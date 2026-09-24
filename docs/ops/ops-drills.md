@@ -28,7 +28,7 @@ executed.
 | `ops.model-rollback` | `ops-drill-model-rollback.yml` | `ops-drill-model-rollback` (`ops-drill-record.json`) | `rollbackSeconds` = the `rollback` job; `servingGateAfterRollback` = the `serving-gate-after-rollback / gate` job |
 | `ops.alert-routing` | `ops-drill-alert-routing.yml` | `ops-drill-alert-routing` | `alertToPageSeconds`, `acknowledgedBy` from the run's own record (paging-provider records) |
 | `ops.capacity-cost-limits` | `ops-drill-capacity-cost.yml` (+ the P09 funded drill, prepared only) | `ops-drill-capacity-cost` | `peakLoad`, `costCeilingRespected` from the run's own record |
-| `ops.incident-runbooks` | `ops-drill-incident-exercise.yml` | `ops-drill-incident-exercise` | `runbooksExercised`, `timeToMitigateSeconds` from the run's own record |
+| `ops.incident-runbooks` | `ops-drill-incident-exercise.yml` (one run per listed runbook) | `ops-drill-incident-exercise` | `runbooksExercised`, `timeToMitigateSeconds` and `approvals` (who approved each gate) from each run's own record; satisfied only when the passed records cover **every** listed runbook |
 
 Every drill run has a `preflight` job (the run **is** the drill for the candidate: `candidate_sha`
 equals the run's own commit, the workflow file is the drill's, the environment is allowed; the
@@ -139,18 +139,42 @@ gh workflow run ops-drill-capacity-cost.yml --ref main \
 
 A record of a human exercise of ONE listed runbook. The Environment's required reviewers — for a
 game day, the runbook owners — approve `start` when the exercise begins and `mitigated` when they
-declare the scenario mitigated; GitHub records who approved each. `timeToMitigateSeconds` is the
-difference of the two jobs' timestamps. A rejected `mitigated` approval or a timeout fails the drill
-(recorded `failed`). No credential, cluster access or write permission is involved.
+declare the scenario mitigated. Each gated job's first step (which GitHub runs only after that
+gate's approval) records its time and reads the run's Environment review history
+(`GET /repos/{repo}/actions/runs/{id}/approvals`, a read-only `actions: read` token; state,
+Environment names and reviewer login/id/type only — never the review comment). GitHub keeps no
+time on an approval, so each gate's time is that first step, and `timeToMitigateSeconds` is the
+difference between the two gates.
+
+The record is `passed` only if:
+
+- at `start` the history holds exactly ONE approval of the drill's Environment and at `mitigated`
+  exactly TWO (the start gate's plus the mitigated gate's) — so each gate was approved once;
+- each approver is a PERSON (GitHub user type `User`; a bot or app approval is
+  `approval-by-non-human`), and neither the one who dispatched the run nor the one who re-ran it
+  (`approval-self-review`) — a game day is dispatched by one person and approved by the owners;
+- no review was rejected, and the history was readable.
+
+**An Environment without required reviewers leaves no approval, so the exercise FAILS**
+(`approval-missing:start`) — however quickly its gates open. `deploy-staging.yml` auto-deploys
+through the `staging` Environment, so staging is not expected to have required reviewers: run the
+game day in an Environment whose required reviewers are the runbook owners (production requires
+its reviewers; `docs/devops/production-deployment-runbook.md`). The drill touches no system in any
+Environment: no credential, cluster access or write permission is involved. A rejection, a
+timeout or a re-run (whose extra approvals are ambiguous) fails the drill (recorded `failed`) —
+dispatch a new run instead.
 
 ```bash
 gh workflow run ops-drill-incident-exercise.yml --ref main \
-  -f environment=staging -f candidate_sha=<sha> \
+  -f environment=production -f candidate_sha=<sha> \
   -f runbook=docs/runbooks/district-dashboard-outage.md -f scenario=dashboard-db-failover -f owner=platform-oncall
 ```
 
-Run it once per listed runbook the release depends on; the certificate is satisfied by a passed,
-fresh (≤ 90 days) record of the candidate.
+Run it once **per listed runbook** (the six in `ops.incident-runbooks`), each dispatched by someone
+other than its approvers. The certificate reads each record's `approvals` itself (each required gate
+approved by exactly one person who is not the dispatcher) and is satisfied only when passed, fresh
+(≤ 90 days) records of the candidate together cover **every** listed runbook; until then it reads
+`drill-runbooks-not-exercised` (BLOCKED_REAL_ENV) and names the runbooks still missing.
 
 ## 6. The post-rollout serving gate (`model-production-readiness.yml` → `reusable-model-serving-gate.yml`)
 
@@ -170,7 +194,9 @@ After a run, commit a pointer (never the evidence itself) under
 { "drillKind": "model-rollback", "workflowRun": { "id": "<run id>" } }
 ```
 
-(`ops-drill-<kind>.json`; `serving-gate.json` = `{ "workflowRun": { "id": "<run id>" } }`). The
+(`ops-drill-<kind>.json`; one pointer per game-day run, e.g.
+`ops-drill-incident-exercise-district-dashboard-outage.json`; `serving-gate.json` =
+`{ "workflowRun": { "id": "<run id>" } }`). The
 certificate CLI reads the run and its artifact through the Actions API and replaces the pointer with
 the artifact's bytes (`docs/release/production-certificate-runbook.md` §5).
 

@@ -3,7 +3,7 @@
 **Decision: no FULL_GO.** The production certificate for the P11 code head
 `9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4` is **HOLD** (0 of 21 conditions satisfied, 9 HOLD,
 12 BLOCKED_REAL_ENV): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json` (sealed, sha256
-`f3762a0b9de2879bb0b3b1139b9f3e94018dc0ef6a929432a19227e0a56113bb`, requirements `2026-09-24.2`)
+`7c0a4b727e8482d119a122db2108a2853b86e7216467dc391a3dc94da78f5347`, requirements `2026-09-24.3`)
 and its summary `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.md`, rendered from the same
 object. The commit that adds these records changes only these files, this document and a test that
 pins them; the certificate describes the code at `9e4260fe`. It replaces the record for `967a3076`
@@ -18,8 +18,10 @@ capacity/cost and incident drills. None of them has run: the four drill conditio
 (`evidence-producer-missing`) to BLOCKED_REAL_ENV (`evidence-missing`), and nothing else changed
 status (the previous seal was `43cf99e8…204b` under `2026-09-23.3`). Re-evaluated again under
 `2026-09-24.2`, which accepts only a staging run of the model-rollback drill (the drill cannot target
-production until the P01 post-rollout quiescence watches it): no status changed (previous seal
-`e4efcb84…2d3c`).
+production until the P01 post-rollout quiescence watches it), and then under `2026-09-24.3`, where the
+incident game day counts only with each gate approved by a person other than the dispatcher and only
+when passed records cover every listed runbook: no status changed (previous seals `e4efcb84…2d3c`,
+`f3762a0b…13bb`).
 
 Each state below is one that was **observed**. Nothing here was deployed, measured in a real
 environment or stage-authorized; this status document does not claim otherwise.

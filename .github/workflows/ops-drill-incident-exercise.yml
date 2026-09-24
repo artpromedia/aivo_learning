@@ -6,15 +6,25 @@ run-name: "Ops drill incident-exercise ${{ inputs.environment }} — ${{ inputs.
 # workflow makes it evidence: the Environment's required reviewers (the
 # runbook owners for a game day — docs/ops/ops-drills.md) approve `start`
 # when the exercise begins and `mitigated` when they declare the scenario
-# mitigated, and GitHub records who approved each and when. The record
-# (aivo.ops-drill-record/v1, artifact `ops-drill-incident-exercise`) carries the
-# exercised runbook, the scenario and timeToMitigateSeconds between the two
-# approvals. It is the declared producer of ops.incident-runbooks in
-# docs/release/production-certificate-requirements.json. A rejected
-# `mitigated` approval (or a timeout) fails the drill and records it failed.
+# mitigated. Each gated job's first step records its time and reads this
+# run's Environment review history (GET .../actions/runs/{id}/approvals,
+# actions:read), so the record names WHO approved each gate; GitHub keeps no
+# approval time, and the step runs only after its approval.
+#
+# The record (aivo.ops-drill-record/v1, artifact `ops-drill-incident-exercise`)
+# carries the exercised runbook, the scenario, the approvals and
+# timeToMitigateSeconds between the two gates. It is `passed` only if each
+# gate was approved by exactly one PERSON (GitHub user type "User") who did
+# not dispatch or re-run the run — an Environment without required reviewers
+# (e.g. staging, which deploy-staging auto-deploys through) leaves no approval
+# and the exercise FAILS. A rejection, a timeout or a re-run's extra approvals
+# fail it too. It is the declared producer of ops.incident-runbooks in
+# docs/release/production-certificate-requirements.json, which is satisfied
+# only when passed records cover EVERY listed runbook (one run per runbook).
 #
 # Dispatch-only, from the candidate's ref. It changes no system: no cluster
-# credential, no token, no write permission — only approvals and timestamps.
+# credential, no secret, no write permission — approvals and timestamps only
+# (the gated jobs hold a read-only actions:read token for the review history).
 
 on:
   workflow_dispatch:
@@ -100,23 +110,32 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     timeout-minutes: 5
-    permissions: {}
+    # Read-only: this run's Environment review history (who approved this gate).
+    permissions:
+      actions: read
     outputs:
       started_at: ${{ steps.start.outputs.started_at }}
       runbook: ${{ steps.start.outputs.runbook }}
       scenario: ${{ steps.start.outputs.scenario }}
+      approvals: ${{ steps.start.outputs.approvals }}
     steps:
-      - name: Exercise started
+      - name: Exercise started (and who approved it)
         id: start
         env:
+          GH_TOKEN: ${{ github.token }}
           DRILL_RUNBOOK: ${{ inputs.runbook }}
           DRILL_SCENARIO: ${{ inputs.scenario }}
         run: |
           set -euo pipefail
+          started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          # State, Environment names and reviewer identity only — never the free-text comment.
+          approvals="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/approvals" \
+            | jq -c '[.[] | {state, environments: [.environments[]?.name], user: {login: .user.login, id: .user.id, type: .user.type}}]')"
           {
-            printf 'started_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            printf 'started_at=%s\n' "$started_at"
             printf 'runbook=%s\n' "$DRILL_RUNBOOK"
             printf 'scenario=%s\n' "$DRILL_SCENARIO"
+            printf 'approvals=%s\n' "$approvals"
           } >> "$GITHUB_OUTPUT"
           echo "Game day started: ${DRILL_SCENARIO} on ${DRILL_RUNBOOK}"
 
@@ -126,13 +145,26 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     timeout-minutes: 5
-    permissions: {}
+    # Read-only: this run's Environment review history (who approved this gate).
+    permissions:
+      actions: read
     outputs:
       mitigated_at: ${{ steps.mitigated.outputs.mitigated_at }}
+      approvals: ${{ steps.mitigated.outputs.approvals }}
     steps:
-      - name: Scenario mitigated
+      - name: Scenario mitigated (and who approved it)
         id: mitigated
-        run: printf 'mitigated_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mitigated_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          approvals="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/approvals" \
+            | jq -c '[.[] | {state, environments: [.environments[]?.name], user: {login: .user.login, id: .user.id, type: .user.type}}]')"
+          {
+            printf 'mitigated_at=%s\n' "$mitigated_at"
+            printf 'approvals=%s\n' "$approvals"
+          } >> "$GITHUB_OUTPUT"
 
   record:
     needs: [preflight, start, mitigated]

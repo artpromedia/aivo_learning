@@ -857,6 +857,15 @@ describe("every production-reaching workflow is classified and behind its barrie
     assert.ok(needsOf(rb["serving-gate-after-rollback"]).includes("rollback"), "the serving gate proves the rolled-back pool serves");
     assert.match(runText(rb.rollback), /--audience model-serving:rollback=rollback\.jwt/);
     assert.match(runText(rb.rollback), /--workflow-path \.github\/workflows\/ops-drill-model-rollback\.yml/);
+    // The game day's gates are Environment approvals that read WHO approved them
+    // (this run's review history, read-only) — the record fails without a person.
+    const gd = loadWorkflow(".github/workflows/ops-drill-incident-exercise.yml").jobs;
+    for (const gate of ["start", "mitigated"]) {
+      assert.equal(gd[gate].environment, "${{ inputs.environment }}", `${gate} is an Environment gate`);
+      assert.deepEqual(gd[gate].permissions, { actions: "read" }, `${gate} holds only a read-only actions token`);
+      assert.match(runText(gd[gate]), /gh api "repos\/\$\{GITHUB_REPOSITORY\}\/actions\/runs\/\$\{GITHUB_RUN_ID\}\/approvals"/, `${gate} reads this run's review history`);
+      assert.match(String(gd[gate].outputs?.approvals ?? ""), /^\$\{\{ steps\.[\w-]+\.outputs\.approvals \}\}$/, `${gate} passes the history to the record`);
+    }
     // Self-tests.
     const file = ".github/workflows/ops-drill-model-rollback.yml";
     const mutants = [

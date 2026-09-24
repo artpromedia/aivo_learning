@@ -212,7 +212,11 @@ const DRILL_PRODUCERS = {
   "model-rollback": fixtureProducer(".github/workflows/fixture-model-rollback.yml", "Model rollback", ["rollback", "serving-gate"], { rollbackSeconds: "job:rollback:seconds", servingGateAfterRollback: "job:serving-gate:conclusion" }),
   "alert-routing": fixtureProducer(".github/workflows/fixture-alert-drill.yml", "Alert drill", ["fire-alert", "await-ack"], { alertToPageSeconds: "job:fire-alert:seconds", acknowledgedBy: "job:await-ack:conclusion" }),
   "capacity-cost": fixtureProducer(".github/workflows/fixture-capacity-drill.yml", "Capacity drill", ["load", "cost-ceiling"], { peakLoad: "job:load:seconds", costCeilingRespected: "job:cost-ceiling:conclusion" }),
-  "incident-exercise": fixtureProducer(".github/workflows/fixture-game-day.yml", "Game day", ["exercise"], { runbooksExercised: "job:exercise:conclusion", timeToMitigateSeconds: "job:exercise:seconds" }),
+  // A game day's facts (runbooks, who approved each gate) live in its record: artifact-bound.
+  "incident-exercise": {
+    ...fixtureProducer(".github/workflows/fixture-game-day.yml", "Game day", ["start", "mitigated"], { runbooksExercised: "artifact:measurements.runbooksExercised", timeToMitigateSeconds: "artifact:measurements.timeToMitigateSeconds", approvals: "artifact:measurements.approvals" }),
+    artifact: { name: "game-day-record", file: "record.json" },
+  },
 };
 const SERVING_GATE_PRODUCER = { workflowPath: ".github/workflows/fixture-serving-gate.yml", artifact: { name: "serving-gate-evidence", file: "serving-gate.json" }, requiredJobs: ["gate"] };
 const LIVE_PRODUCER = { workflowPath: ".github/workflows/fixture-lms-live.yml", artifact: { name: "gc-live-report", file: "vitest.json" }, format: "vitest", requiredJobs: ["live"] };
@@ -245,8 +249,18 @@ const DRILLS = {
   "model-rollback": { runId: 81000002, path: DRILL_PRODUCERS["model-rollback"].workflowPath, title: "Model rollback staging", jobs: ["rollback", "serving-gate"] },
   "alert-routing": { runId: 81000003, path: DRILL_PRODUCERS["alert-routing"].workflowPath, title: "Alert drill production", jobs: ["fire-alert", "await-ack"] },
   "capacity-cost": { runId: 81000004, path: DRILL_PRODUCERS["capacity-cost"].workflowPath, title: "Capacity drill staging", jobs: ["load", "cost-ceiling"] },
-  "incident-exercise": { runId: 81000005, path: DRILL_PRODUCERS["incident-exercise"].workflowPath, title: "Game day staging", jobs: ["exercise"] },
+  "incident-exercise": { runId: 81000005, path: DRILL_PRODUCERS["incident-exercise"].workflowPath, title: "Game day staging", jobs: ["start", "mitigated"] },
 };
+/** The committed game day's runbooks (one exercise per runbook in a real run; the fixture record lists them all). */
+const GAME_DAY_RUNBOOKS = REQ.conditions.find((c) => c.id === "ops.incident-runbooks").runbooks;
+/** A game day's approvals as its producer records them: each gate by a person who did not dispatch it. */
+const gameDayApprovals = (at) => ({
+  dispatchedBy: "release-manager",
+  gates: [
+    { gate: "start", reviewer: "runbook-owner-a", reviewerId: 5101, reviewerType: "User", effectiveAt: F.iso(at) },
+    { gate: "mitigated", reviewer: "runbook-owner-b", reviewerId: 5102, reviewerType: "User", effectiveAt: F.iso(at - 0.5) },
+  ],
+});
 const envOfTitle = (t) => /\b(staging|production)\b/.exec(t)?.[1] ?? /([a-z-]+)$/.exec(t)[1];
 
 /**
@@ -257,11 +271,19 @@ const envOfTitle = (t) => /\b(staging|production)\b/.exec(t)?.[1] ?? /([a-z-]+)$
 function drill(kind, over = {}, { at = 200, provenance = null, run = {} } = {}) {
   const d = DRILLS[kind];
   const facts = runFacts({ id: d.runId, path: d.path, title: d.title, jobs: d.jobs, startedH: at + 2, completedH: at - 2, ...run });
-  return {
-    doc: { schema: OPS_DRILL_SCHEMA, drillKind: kind, evidenceClass: "real", candidateSha: F.SHA, manifestSha256: MANIFEST_SHA, environment: envOfTitle(d.title), workflowRun: { id: d.runId, path: d.path }, owner: "platform-sre", outcome: "passed", executedAt: F.iso(at), ...over },
+  const own = kind === "incident-exercise" ? { measurements: { runbooksExercised: [...GAME_DAY_RUNBOOKS], timeToMitigateSeconds: 1800, approvals: gameDayApprovals(at) } } : {};
+  const rec = {
+    doc: { schema: OPS_DRILL_SCHEMA, drillKind: kind, evidenceClass: "real", candidateSha: F.SHA, manifestSha256: MANIFEST_SHA, environment: envOfTitle(d.title), workflowRun: { id: d.runId, path: d.path }, owner: "platform-sre", outcome: "passed", executedAt: F.iso(at), ...own, ...over },
     source: `ops-drill-${kind}.json`,
     provenance: provenance ?? { verified: true, detail: "fixture: run read through the Actions API", run: facts },
   };
+  // A producer that publishes its record: the evidence is that artifact's bytes.
+  const art = DRILL_PRODUCERS[kind]?.artifact;
+  if (art && !provenance) {
+    rec.sha256 = sha256Hex(bytesOf(rec.doc));
+    rec.provenance.content = { artifact: art.name, file: art.file, sha256: rec.sha256, fromArtifact: true };
+  }
+  return rec;
 }
 
 /** The staging journey report the P01-accepted staging run published, read from that run. */
@@ -1396,6 +1418,10 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
   const COND = { "model-rollback": "ops.model-rollback", "alert-routing": "ops.alert-routing", "capacity-cost": "ops.capacity-cost-limits", "incident-exercise": "ops.incident-runbooks" };
   const DIGEST_A = `sha256:${"1".repeat(64)}`;
   const DIGEST_B = `sha256:${"2".repeat(64)}`;
+  /** One Environment review as the game day's gated jobs read it (gh api .../approvals | jq). */
+  const review = (login, id, type = "User") => ({ state: "approved", environments: ["staging"], user: { login, id, type } });
+  /** The review history at `start` (one approval) and at `mitigated` (two). */
+  const REVIEWS = { start: [review("runbook-owner-a", 5101)], mitigated: [review("runbook-owner-a", 5101), review("runbook-owner-b", 5102)] };
   /** The drill jobs' outputs as the producer workflow passes them to its record job (toJSON(needs)). */
   const NEEDS = {
     "model-rollback": () => ({
@@ -1411,10 +1437,10 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
       preflight: { result: "success", outputs: {} },
       load: { result: "success", outputs: { profile: "pilot-peak", started_at: F.iso(AT), vus_max: "50", peak_rps: "41.2", p95_ms: "312.5", failed_rate: "0", ceiling_respected: "true", hpa_count: "12", max_replicas_seen: "4" } },
     }),
-    "incident-exercise": () => ({
+    "incident-exercise": (runbook = "docs/runbooks/district-dashboard-outage.md", history = REVIEWS) => ({
       preflight: { result: "success", outputs: {} },
-      start: { result: "success", outputs: { started_at: F.iso(AT), runbook: "docs/runbooks/district-dashboard-outage.md", scenario: "dashboard-db-failover" } },
-      mitigated: { result: "success", outputs: { mitigated_at: F.iso(AT - 0.5) } },
+      start: { result: "success", outputs: { started_at: F.iso(AT), runbook, scenario: "dashboard-db-failover", approvals: JSON.stringify(history.start) } },
+      mitigated: { result: "success", outputs: { mitigated_at: F.iso(AT - 0.5), approvals: JSON.stringify(history.mitigated) } },
     }),
   };
   const producerOf = (kind) => REQ.conditions.find((c) => c.id === COND[kind]).producer;
@@ -1424,11 +1450,11 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
    * — the SAME code the workflow runs), published as its artifact and read
    * back with the run's facts through the API.
    */
-  function committedDrill(kind, { env = undefined, sha = F.SHA, needs = null, run = {}, content = {}, recordOver = {} } = {}) {
+  function committedDrill(kind, { env = undefined, sha = F.SHA, needs = null, run = {}, content = {}, recordOver = {}, runId: id = null, actor = "release-manager" } = {}) {
     const prod = producerOf(kind);
     const environment = env ?? (kind === "alert-routing" ? "production" : "staging");
-    const runId = 84000000 + Object.keys(COND).indexOf(kind);
-    const gh = { GITHUB_SHA: sha, GITHUB_RUN_ID: String(runId), GITHUB_RUN_ATTEMPT: "1", GITHUB_REPOSITORY: REPO, GITHUB_WORKFLOW_REF: `${REPO}/${prod.workflowPath}@refs/heads/main` };
+    const runId = id ?? 84000000 + Object.keys(COND).indexOf(kind);
+    const gh = { GITHUB_SHA: sha, GITHUB_RUN_ID: String(runId), GITHUB_RUN_ATTEMPT: "1", GITHUB_REPOSITORY: REPO, GITHUB_WORKFLOW_REF: `${REPO}/${prod.workflowPath}@refs/heads/main`, GITHUB_ACTOR: actor, GITHUB_TRIGGERING_ACTOR: actor };
     const built = buildDrillRecord({ kind, environment, candidateSha: sha, manifestSha256: MANIFEST_SHA, owner: "platform-oncall", needs: needs ?? NEEDS[kind](), env: gh, now: F.NOW - (AT - 1) * H });
     assert.deepEqual(built.problems, [], `${kind}: ${built.problems}`);
     const doc = { ...built.record, ...recordOver };
@@ -1437,11 +1463,14 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
     const art = recordArtifact(kind);
     return { doc, sha256, source: `run ${runId} artifact ${art.name} ${art.file}`, provenance: { verified: true, detail: "fixture: run read through the Actions API", run: facts, content: { artifact: art.name, file: art.file, sha256, fromArtifact: true, ...content } } };
   }
-  const judge = (kind, rec) => {
+  const judge = (kind, recs) => {
     const i = input({ requirements: REQ });
-    i.evidence.opsDrills = [...i.evidence.opsDrills.filter((d) => d.doc.drillKind === "deployment-rollback"), rec];
+    i.evidence.opsDrills = [...i.evidence.opsDrills.filter((d) => d.doc.drillKind === "deployment-rollback"), ...(Array.isArray(recs) ? recs : [recs])];
     return statusAt(evaluateCertificate(i), COND[kind]);
   };
+  /** One real game day per listed runbook (six runs of the committed producer). */
+  const RUNBOOKS = REQ.conditions.find((c) => c.id === "ops.incident-runbooks").runbooks;
+  const gameDays = (runbooks = RUNBOOKS) => runbooks.map((rb) => committedDrill("incident-exercise", { needs: NEEDS["incident-exercise"](rb), runId: 84100000 + RUNBOOKS.indexOf(rb) }));
 
   test("the committed producers declare their artifact, and it is exactly what the drill workflows upload", () => {
     for (const kind of Object.keys(COND)) {
@@ -1460,12 +1489,56 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
       "model-rollback": (m) => m.rollbackSeconds > 0 && m.servingGateAfterRollback === "passed",
       "alert-routing": (m) => m.alertToPageSeconds === 42 && m.acknowledgedBy === "user:PABC123",
       "capacity-cost": (m) => m.peakLoad?.httpReqsPerSecond === 41.2 && m.costCeilingRespected === true,
-      "incident-exercise": (m) => m.timeToMitigateSeconds === 1800 && m.runbooksExercised?.[0] === "docs/runbooks/district-dashboard-outage.md",
+      "incident-exercise": (m) => JSON.stringify(m.runbooksExercised) === JSON.stringify(RUNBOOKS) && m.runbooksNotExercised.length === 0 && m.exercises.length === 6 && m.exercises.every((e) => e.timeToMitigateSeconds === 1800 && e.approvals.gates.map((g) => g.reviewer).join() === "runbook-owner-a,runbook-owner-b"),
     };
     for (const kind of Object.keys(COND)) {
-      const c = judge(kind, committedDrill(kind));
+      const c = judge(kind, kind === "incident-exercise" ? gameDays() : committedDrill(kind));
       assert.equal(c.status, STATUS.SATISFIED, `${kind}: ${JSON.stringify(c.reasons)}`);
       assert.ok(want[kind](c.measurements), `${kind}: ${JSON.stringify(c.measurements)}`);
+    }
+  });
+
+  test("a game day counts only when a PERSON other than the dispatcher approved each gate, and only all listed runbooks satisfy the condition", () => {
+    const codes = (c) => c.reasons.map((r) => r.code);
+    // The verifier's probe: ONE passed exercise of one runbook no longer satisfies six.
+    const one = judge("incident-exercise", committedDrill("incident-exercise"));
+    assert.equal(one.status, STATUS.MISSING);
+    assert.equal(one.outcomeClass, OUTCOME_CLASS.BLOCKED, "the other runbooks need real exercises");
+    assert.ok(codes(one).includes(REASON.RUNBOOKS_NOT_EXERCISED), JSON.stringify(one.reasons));
+    assert.match(one.reasons.find((r) => r.code === REASON.RUNBOOKS_NOT_EXERCISED).detail, /^5 of 6 listed runbooks/);
+    assert.deepEqual(one.measurements.runbooksExercised, ["docs/runbooks/district-dashboard-outage.md"]);
+    const five = judge("incident-exercise", gameDays(RUNBOOKS.slice(1)));
+    assert.equal(five.status, STATUS.MISSING);
+    assert.match(five.reasons[0].detail, new RegExp(RUNBOOKS[0].replace(/[./]/g, "\\$&")));
+    // The same runbook six times is still one runbook.
+    const repeated = RUNBOOKS.map((_, i) => committedDrill("incident-exercise", { runId: 84200000 + i }));
+    assert.equal(judge("incident-exercise", repeated).status, STATUS.MISSING);
+    // An Environment without required reviewers: the gates open, nobody approved — the producer records it failed.
+    const unreviewed = committedDrill("incident-exercise", { needs: NEEDS["incident-exercise"](RUNBOOKS[0], { start: [], mitigated: [] }) });
+    assert.equal(unreviewed.doc.outcome, "failed");
+    assert.ok(unreviewed.doc.factProblems.includes("approval-missing:start"));
+    const withUnreviewed = judge("incident-exercise", [...gameDays(RUNBOOKS.slice(1)), unreviewed]);
+    assert.equal(withUnreviewed.outcomeClass, OUTCOME_CLASS.HOLD, "a failed exercise never hides behind the others");
+    // The producer records a self-approved gate as failed too.
+    assert.equal(committedDrill("incident-exercise", { actor: "runbook-owner-b" }).doc.outcome, "failed");
+    // Defence in depth: the certificate itself re-checks the approvals the (content-bound) record states.
+    const approvalsOf = (gates, dispatchedBy = "release-manager") => ({ measurements: { ...committedDrill("incident-exercise").doc.measurements, approvals: { dispatchedBy, gates } } });
+    const good = committedDrill("incident-exercise").doc.measurements.approvals.gates;
+    const cases = [
+      ["no approvals recorded", { measurements: { ...committedDrill("incident-exercise").doc.measurements, approvals: null } }, REASON.EVIDENCE_RED],
+      ["only the start gate approved", approvalsOf([good[0]]), REASON.HUMAN_APPROVAL_MISSING],
+      ["a gate recorded as approved twice", approvalsOf([good[0], good[1], { ...good[1], reviewer: "runbook-owner-c", reviewerId: 5103 }]), REASON.HUMAN_APPROVAL_MISSING],
+      ["a bot approved the mitigated gate", approvalsOf([good[0], { ...good[1], reviewer: "deploy-bot", reviewerType: "Bot" }]), REASON.HUMAN_APPROVAL_MISSING],
+      ["the dispatcher approved a gate (self-review)", approvalsOf(good, "runbook-owner-b"), REASON.HUMAN_APPROVAL_MISSING],
+      ["no dispatcher named", approvalsOf(good, ""), REASON.HUMAN_APPROVAL_MISSING],
+      ["an exercise of no runbook", { measurements: { ...committedDrill("incident-exercise").doc.measurements, runbooksExercised: [] } }, REASON.EVIDENCE_RED],
+    ];
+    for (const [label, recordOver, code] of cases) {
+      const rec = committedDrill("incident-exercise", { recordOver });
+      const c = judge("incident-exercise", [...gameDays(RUNBOOKS.slice(1)), rec]);
+      assert.notEqual(c.status, STATUS.SATISFIED, label);
+      assert.equal(c.outcomeClass, OUTCOME_CLASS.HOLD, label);
+      assert.ok(codes(c).includes(code), `${label}: ${code} in ${JSON.stringify(c.reasons)}`);
     }
   });
 
@@ -1515,6 +1588,25 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
     const c = judge("alert-routing", unbound);
     assert.equal(c.measurements?.alertToPageSeconds ?? null, null);
     assert.ok(c.reasons.some((r) => /measurements not derivable/.test(r.detail)), JSON.stringify(c.reasons));
+  });
+
+  test("validation: approval gates and runbook coverage are declared with their artifact measurements", () => {
+    const req = (mutate) => {
+      const r = clone(REQ);
+      mutate(r.conditions.find((c) => c.id === "ops.incident-runbooks"));
+      return validateRequirements(r, depsFor(ROOT)).join("\n");
+    };
+    assert.equal(req(() => {}), "");
+    assert.match(req((c) => (c.requiredApprovalGates = ["start", "approve-anything"])), /approval gate approve-anything is not a required job of the producer/);
+    assert.match(req((c) => (c.requiredApprovalGates = [])), /requiredApprovalGates must name the Environment-gated jobs/);
+    assert.match(req((c) => (c.requiredMeasurements = c.requiredMeasurements.filter((m) => m !== "approvals"))), /requiredApprovalGates needs the approvals measurement/);
+    assert.match(req((c) => (c.producer.measure.approvals = "job:start:conclusion")), /requiredApprovalGates needs the approvals measurement/);
+    assert.match(req((c) => (c.requireRunbookCoverage = "yes")), /requireRunbookCoverage must be true or false/);
+    assert.match(req((c) => (c.producer.measure.runbooksExercised = "job:start:conclusion")), /requireRunbookCoverage needs the runbooksExercised measurement/);
+    // The committed game day keeps both rules.
+    const cond = REQ.conditions.find((c) => c.id === "ops.incident-runbooks");
+    assert.deepEqual(cond.requiredApprovalGates, ["start", "mitigated"]);
+    assert.equal(cond.requireRunbookCoverage, true);
   });
 
   test("validation: an artifact measurement needs a declared producer artifact", () => {

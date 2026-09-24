@@ -1,6 +1,6 @@
 {
   "schema": "aivo.production-certificate/v1",
-  "generatedAt": "2026-09-24T02:02:43.829Z",
+  "generatedAt": "2026-09-24T02:12:00.075Z",
   "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
   "targetEnvironment": "production",
   "outcome": "HOLD",
@@ -39,8 +39,8 @@
   },
   "requirements": {
     "schema": "aivo.production-certificate.requirements/v1",
-    "version": "2026-09-24.2",
-    "sha256": "c1aabf6aa0072516ab3b7989fd4bc1ff7d5bdabeefb118ce5350da373ec4b1e1"
+    "version": "2026-09-24.3",
+    "sha256": "474c71899caf8742609254bf4ecba70584229530781dfc6fee26548029796bf5"
   },
   "p01": {
     "policySha256": "7617db1dd2a231089673dfe96c284b86e94036527739bba92fa99556de079223",
@@ -51,8 +51,8 @@
   },
   "evidenceAge": {
     "oldest": "2026-09-23T18:55:49.141Z",
-    "newest": "2026-09-24T02:02:43.829Z",
-    "oldestAgeHours": 7.12
+    "newest": "2026-09-24T02:12:00.075Z",
+    "oldestAgeHours": 7.27
   },
   "conditions": [
     {
@@ -128,7 +128,7 @@
       "outcomeClass": "hold",
       "evidenceClass": "ci-real-db",
       "observedAt": "2026-09-23T18:55:49.141Z",
-      "ageHours": 7.12,
+      "ageHours": 7.27,
       "sources": [
         "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/g2/recert/db-certification-attestation.json"
       ],
@@ -753,7 +753,7 @@
       "status": "RED",
       "outcomeClass": "hold",
       "evidenceClass": "static-audit",
-      "observedAt": "2026-09-24T02:02:43.829Z",
+      "observedAt": "2026-09-24T02:12:00.075Z",
       "ageHours": 0,
       "sources": [
         "scripts/check-public-claims.mjs --root /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/g2/recert/candgit --release"
@@ -935,8 +935,8 @@
           "detail": "no incident-exercise drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-incident-exercise.yml run for the candidate"
         }
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise) published by an ops-drill-incident-exercise.yml run on the candidate commit as its ops-drill-incident-exercise artifact (read from the run through the Actions API): the exercised runbook, the scenario and timeToMitigateSeconds between the Environment approvals of its start and mitigated jobs (GitHub records the approving owners); both measurements are read from the run's own artifact bytes.",
-      "runPackage": "gh workflow run ops-drill-incident-exercise.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f runbook=<listed runbook> -f scenario=<id> (docs/ops/ops-drills.md §5; the Environment's reviewers are the runbook owners for the exercise); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-incident-exercise.json = {\"drillKind\":\"incident-exercise\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise) published by an ops-drill-incident-exercise.yml run on the candidate commit as its ops-drill-incident-exercise artifact (read from the run through the Actions API): the exercised runbook, the scenario, who approved each Environment gate (start, mitigated — read by each gated job from the run's own review history right after its approval) and timeToMitigateSeconds between the two gates. Each gate must be approved by exactly one PERSON (GitHub user type User) who did not dispatch the run: an Environment without required reviewers leaves no approval and the exercise fails. One run exercises ONE runbook; the condition is satisfied only when passed, fresh records of the candidate together cover EVERY listed runbook. All measurements are read from the run's own artifact bytes.",
+      "runPackage": "For EACH listed runbook: gh workflow run ops-drill-incident-exercise.yml --ref <candidate branch at sha> -f environment=<staging|production> -f candidate_sha=<sha> -f runbook=<listed runbook> -f scenario=<id>, dispatched by someone other than the approvers, into an Environment whose required reviewers are the runbook owners (docs/ops/ops-drills.md §5: an Environment without required reviewers fails the exercise; deploy-staging auto-deploys through staging, so staging is not expected to have any, while production requires its reviewers); the owners approve start and mitigated; commit one pointer per run docs/release/certificate-evidence/<sha>/ops-drill-incident-exercise-<runbook basename>.json = {\"drillKind\":\"incident-exercise\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "runbooks": [
         "docs/devops/production-deployment-runbook.md",
         "docs/devops/rollback-runbook.md",
@@ -2141,7 +2141,7 @@
     "runAttempt": null
   },
   "inputs": {
-    "requirements": "c1aabf6aa0072516ab3b7989fd4bc1ff7d5bdabeefb118ce5350da373ec4b1e1",
+    "requirements": "474c71899caf8742609254bf4ecba70584229530781dfc6fee26548029796bf5",
     "p01Policy": "7617db1dd2a231089673dfe96c284b86e94036527739bba92fa99556de079223",
     "scope": "2d047e6df1ad891e6dfb236699609d5b011f00ba6fff69b467b349eaa0fe2b3e",
     "launchCoverageMatrix": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647",
@@ -2154,7 +2154,7 @@
   },
   "integrity": {
     "canonicalization": "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)",
-    "sha256": "f3762a0b9de2879bb0b3b1139b9f3e94018dc0ef6a929432a19227e0a56113bb",
+    "sha256": "7c0a4b727e8482d119a122db2108a2853b86e7216467dc391a3dc94da78f5347",
     "hmac": null
   }
 }

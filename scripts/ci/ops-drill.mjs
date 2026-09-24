@@ -29,7 +29,7 @@
 // credential or prerequisite, never a pass):
 //   preflight        --kind K --environment E --candidate-sha S
 //   manifest         --candidate-sha S                                                                    (env GH_TOKEN, actions:read)
-//   record          --kind K --environment E --candidate-sha S --manifest-sha256 M --owner O --out F   (env NEEDS_JSON)
+//   record          --kind K --environment E --candidate-sha S --manifest-sha256 M --owner O --out F   (env NEEDS_JSON; GITHUB_ACTOR / GITHUB_TRIGGERING_ACTOR for the game day's no-self-review rule)
 //   model-rollback   --gateway-url U --pool P --deployment-id D --read-token-file F --rollback-token-file F
 //   alert-page       --base-url U --environment E --candidate-sha S                                       (env ALERTS_PROXY_SERVICE_TOKEN)
 //   alert-ack        --dedup-key K --fired-at T --timeout-minutes M                                       (env PAGERDUTY_API_TOKEN)
@@ -105,6 +105,8 @@ const SAFE_ID = /^[A-Za-z0-9_.:-]{1,128}$/;
 const ROLE = /^[a-z][a-z0-9-]{1,63}$/;
 const POOL = /^aivo-[a-z]+$/;
 const PD_ID = /^[A-Z0-9]{2,32}$/;
+/** A GitHub login (the approvals API's user.login). */
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const iso = (ms) => new Date(ms).toISOString();
 const instant = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(v) && Number.isFinite(Date.parse(v)) ? v : null);
@@ -175,8 +177,89 @@ export async function resolveReleaseManifest({ client, repository, sha, buildWor
 const outputsOf = (needs, job) => (isObject(needs?.[job]?.outputs) ? needs[job].outputs : {});
 const resultOf = (needs, job) => needs?.[job]?.result ?? "missing";
 
-/** Drill measurements from the drill jobs' outputs (closed shapes; unknown stays null). */
-export function measurementsFor(kind, needs) {
+// ── the game day's Environment approvals ─────────────────────────────────────
+
+/**
+ * This run's Environment review history as a gated job read it
+ * (GET /repos/{repo}/actions/runs/{id}/approvals, shaped by the workflow to
+ * [{state, environments: [name], user: {login, id, type}}]); null when it is
+ * not that shape. The free-text review comment is never carried.
+ */
+export function parseApprovals(raw) {
+  let doc;
+  try {
+    doc = typeof raw === "string" ? JSON.parse(raw) : raw;
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(doc)) return null;
+  const out = [];
+  for (const a of doc) {
+    if (!isObject(a) || !["approved", "rejected", "pending"].includes(a.state) || !Array.isArray(a.environments) || !isObject(a.user)) return null;
+    out.push({
+      state: a.state,
+      environments: a.environments.filter((e) => typeof e === "string"),
+      login: LOGIN.test(String(a.user.login ?? "")) ? a.user.login : null,
+      id: Number.isInteger(a.user.id) && a.user.id > 0 ? a.user.id : null,
+      type: typeof a.user.type === "string" ? a.user.type : null,
+    });
+  }
+  return out;
+}
+
+/**
+ * Who approved each gate of a game day. The `start` and `mitigated` jobs are
+ * gated by the drill's Environment and each reads the run's review history in
+ * its first step, which GitHub runs only after that gate was approved: at
+ * `start` exactly ONE approval of the Environment exists (the start gate's),
+ * at `mitigated` exactly TWO (start's and mitigated's). An Environment without
+ * required reviewers leaves none — the exercise is then nobody's and fails.
+ * Each approval must be a PERSON (GitHub user type "User") who neither
+ * dispatched nor re-ran the run (no self-review); any rejection, a re-run's
+ * extra approvals or an unreadable history fails the exercise. GitHub records
+ * no time on an approval, so each gate's time is its job's first step
+ * (startedAt / mitigatedAt), taken right after the approval.
+ */
+export function gateApprovals({ start, mitigated, environment, startedAt = null, mitigatedAt = null, dispatchedBy = null, triggeredBy = null }) {
+  const s = parseApprovals(start);
+  const m = parseApprovals(mitigated);
+  if (!s || !m) return { approvals: null, problems: ["approvals-unreadable"] };
+  const problems = [];
+  const ofEnv = (list) => list.filter((a) => a.environments.includes(environment));
+  if ([...ofEnv(s), ...ofEnv(m)].some((a) => a.state === "rejected")) problems.push("approval-rejected");
+  const atStart = ofEnv(s).filter((a) => a.state === "approved");
+  const atMitigated = ofEnv(m).filter((a) => a.state === "approved");
+  if (atStart.length === 0) problems.push("approval-missing:start");
+  else if (atStart.length > 1) problems.push("approvals-ambiguous:start");
+  if (atMitigated.length < 2) problems.push("approval-missing:mitigated");
+  else if (atMitigated.length > 2) problems.push("approvals-ambiguous:mitigated");
+  if (problems.length) return { approvals: null, problems };
+  // The mitigated gate's approval: the history at `mitigated` minus the start gate's.
+  const first = atStart[0];
+  const i = atMitigated.findIndex((a) => a.login === first.login && a.id === first.id);
+  if (i < 0) return { approvals: null, problems: ["approvals-inconsistent"] };
+  const second = atMitigated.find((_, j) => j !== i);
+  const dispatcher = LOGIN.test(String(dispatchedBy ?? "")) ? dispatchedBy : null;
+  const rerunBy = LOGIN.test(String(triggeredBy ?? "")) ? triggeredBy : null;
+  if (!dispatcher) problems.push("approval-dispatcher-unknown");
+  const own = new Set([dispatcher, rerunBy].filter(Boolean).map((x) => x.toLowerCase()));
+  const gates = [["start", first, startedAt], ["mitigated", second, mitigatedAt]].map(([gate, a, at]) => ({ gate, reviewer: a.login, reviewerId: a.id, reviewerType: a.type, effectiveAt: at }));
+  for (const g of gates) {
+    if (!g.reviewer || !g.reviewerId) problems.push(`approval-reviewer-unknown:${g.gate}`);
+    else if (g.reviewerType !== "User") problems.push(`approval-by-non-human:${g.gate}`);
+    else if (own.has(g.reviewer.toLowerCase())) problems.push(`approval-self-review:${g.gate}`);
+    if (!g.effectiveAt) problems.push(`approval-time-unknown:${g.gate}`);
+  }
+  return { approvals: { dispatchedBy: dispatcher, gates }, problems };
+}
+
+/**
+ * Drill measurements from the drill jobs' outputs (closed shapes; unknown
+ * stays null). `environment` and `env` (the Actions environment) are needed by
+ * the game day, whose approvals are of that Environment and must not be the
+ * dispatcher's.
+ */
+export function measurementsFor(kind, needs, { environment = null, env = {} } = {}) {
   const problems = [];
   if (kind === "model-rollback") {
     const r = outputsOf(needs, "rollback");
@@ -247,15 +330,19 @@ export function measurementsFor(kind, needs) {
     const startedAt = instant(s.started_at);
     const mitigatedAt = instant(d.mitigated_at);
     const runbook = DRILLS["incident-exercise"].runbooks.includes(s.runbook) ? s.runbook : null;
+    // Between the two approvals (each gated job's first step runs right after its approval).
     const seconds = startedAt && mitigatedAt ? Math.round((Date.parse(mitigatedAt) - Date.parse(startedAt)) / 1000) : null;
+    const { approvals, problems: approvalProblems } = gateApprovals({ start: s.approvals, mitigated: d.approvals, environment, startedAt, mitigatedAt, dispatchedBy: env.GITHUB_ACTOR, triggeredBy: env.GITHUB_TRIGGERING_ACTOR });
     const m = {
       runbooksExercised: runbook ? [runbook] : [],
       scenario: /^[a-z0-9][a-z0-9-]{2,63}$/.test(String(s.scenario ?? "")) ? s.scenario : null,
       startedAt,
       mitigatedAt,
       timeToMitigateSeconds: seconds !== null && seconds >= 0 ? seconds : null,
+      approvals,
     };
     if (!runbook || !m.scenario || m.timeToMitigateSeconds === null) problems.push("exercise-facts-invalid");
+    problems.push(...approvalProblems);
     return { measurements: m, executedAt: startedAt, problems };
   }
   return { measurements: {}, executedAt: null, problems: ["drill-kind-unknown"] };
@@ -274,7 +361,7 @@ export function buildRecord({ kind, environment, candidateSha, manifestSha256, o
   if (problems.length) return { record: null, problems };
   const drill = DRILLS[kind];
   const jobResults = Object.fromEntries(drill.drillJobs.map((j) => [j, resultOf(needs, j)]));
-  const { measurements, executedAt, problems: factProblems } = measurementsFor(kind, needs);
+  const { measurements, executedAt, problems: factProblems } = measurementsFor(kind, needs, { environment, env });
   const allGreen = Object.values(jobResults).every((r) => r === "success");
   const outcome = allGreen && factProblems.length === 0 ? "passed" : "failed";
   return {
@@ -301,7 +388,8 @@ export function buildRecord({ kind, environment, candidateSha, manifestSha256, o
       jobs: jobResults,
       measurements,
       ...(factProblems.length ? { factProblems } : {}),
-      runbooks: drill.runbooks,
+      // A game day exercises ONE runbook per run; the others follow their drill's runbooks.
+      runbooks: kind === "incident-exercise" ? measurements.runbooksExercised : drill.runbooks,
     },
   };
 }

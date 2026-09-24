@@ -18,8 +18,8 @@ import { fileURLToPath } from "node:url";
 import { OPS_DRILL_SCHEMA } from "../../release/production-certificate-core.mjs";
 import { sha256Hex } from "../candidate-evidence-core.mjs";
 import {
-  DRILLS, EXIT, LOAD_PROFILES, acknowledgementFacts, alertAck, alertPage, buildRecord, drillPage, k6Facts, limitsFacts, main,
-  measurementsFor, modelRollback, preflightProblems, recordArtifact, resolveReleaseManifest, rollbackPrecondition,
+  DRILLS, EXIT, LOAD_PROFILES, acknowledgementFacts, alertAck, alertPage, buildRecord, drillPage, gateApprovals, k6Facts, limitsFacts, main,
+  measurementsFor, modelRollback, parseApprovals, preflightProblems, recordArtifact, resolveReleaseManifest, rollbackPrecondition,
 } from "../ops-drill.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -30,7 +30,11 @@ const MANIFEST = "a".repeat(64);
 const NOW = Date.parse("2026-09-24T10:00:00Z");
 const iso = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
 const secret = "drill-credential-must-never-appear";
-const envFor = (kind, over = {}) => ({ GITHUB_SHA: SHA, GITHUB_RUN_ID: "91000001", GITHUB_RUN_ATTEMPT: "1", GITHUB_REPOSITORY: REPO, GITHUB_WORKFLOW_REF: `${REPO}/${DRILLS[kind].workflowPath}@refs/heads/main`, ...over });
+const envFor = (kind, over = {}) => ({ GITHUB_SHA: SHA, GITHUB_RUN_ID: "91000001", GITHUB_RUN_ATTEMPT: "1", GITHUB_REPOSITORY: REPO, GITHUB_WORKFLOW_REF: `${REPO}/${DRILLS[kind].workflowPath}@refs/heads/main`, GITHUB_ACTOR: "release-manager", GITHUB_TRIGGERING_ACTOR: "release-manager", ...over });
+/** One Environment review as the gated jobs' `gh api .../approvals | jq` shapes it. */
+const review = (login, id, { state = "approved", environment = "staging", type = "User" } = {}) => ({ state, environments: [environment], user: { login, id, type } });
+/** The review history each gated job reads right after its own approval (start: one; mitigated: two). */
+const HISTORY = { start: [review("runbook-owner-a", 5101)], mitigated: [review("runbook-owner-a", 5101), review("runbook-owner-b", 5102)] };
 const json = (status, body) => new Response(JSON.stringify(body), { status });
 
 describe("preflight: the run IS the drill for the candidate", () => {
@@ -70,7 +74,11 @@ describe("the record: built from the run, passed only when the run's drill jobs 
     }),
     "alert-routing": () => ({ preflight: { result: "success" }, page: { result: "success", outputs: { fired_at: iso(NOW - 900_000), alert_to_page_seconds: "12", acknowledged_by: "user:P1ABCDE", escalation_policy: "PEP0001", acknowledged_at: iso(NOW - 600_000) } } }),
     "capacity-cost": () => ({ preflight: { result: "success" }, load: { result: "success", outputs: { profile: "baseline", started_at: iso(NOW - 900_000), vus_max: "10", peak_rps: "9.5", p95_ms: "240", failed_rate: "0", ceiling_respected: "true", hpa_count: "8", max_replicas_seen: "3" } } }),
-    "incident-exercise": () => ({ preflight: { result: "success" }, start: { result: "success", outputs: { started_at: iso(NOW - 3_600_000), runbook: "docs/devops/rollback-runbook.md", scenario: "bad-release-rollback" } }, mitigated: { result: "success", outputs: { mitigated_at: iso(NOW - 1_800_000) } } }),
+    "incident-exercise": (history = HISTORY) => ({
+      preflight: { result: "success" },
+      start: { result: "success", outputs: { started_at: iso(NOW - 3_600_000), runbook: "docs/devops/rollback-runbook.md", scenario: "bad-release-rollback", approvals: JSON.stringify(history.start) } },
+      mitigated: { result: "success", outputs: { mitigated_at: iso(NOW - 1_800_000), approvals: JSON.stringify(history.mitigated) } },
+    }),
   };
   const build = (kind, over = {}) => buildRecord({ kind, environment: "staging", candidateSha: SHA, manifestSha256: MANIFEST, owner: "platform-oncall", needs: needs[kind](), env: envFor(kind), now: NOW, ...over });
 
@@ -87,6 +95,14 @@ describe("the record: built from the run, passed only when the run's drill jobs 
       assert.ok(Date.parse(record.executedAt) < NOW, "executedAt is when the drill ran (inside the run)");
     }
     assert.equal(build("incident-exercise").record.measurements.timeToMitigateSeconds, 1800);
+    assert.deepEqual(build("incident-exercise").record.measurements.approvals, {
+      dispatchedBy: "release-manager",
+      gates: [
+        { gate: "start", reviewer: "runbook-owner-a", reviewerId: 5101, reviewerType: "User", effectiveAt: iso(NOW - 3_600_000) },
+        { gate: "mitigated", reviewer: "runbook-owner-b", reviewerId: 5102, reviewerType: "User", effectiveAt: iso(NOW - 1_800_000) },
+      ],
+    }, "who approved each gate, and when that gate took effect");
+    assert.deepEqual(build("incident-exercise").record.runbooks, ["docs/devops/rollback-runbook.md"], "a game day names the ONE runbook it exercised");
     assert.equal(build("alert-routing").record.measurements.acknowledgedBy, "user:P1ABCDE");
     assert.deepEqual(recordArtifact("alert-routing"), { name: "ops-drill-alert-routing", file: "ops-drill-record.json" });
   });
@@ -114,6 +130,42 @@ describe("the record: built from the run, passed only when the run's drill jobs 
     early.mitigated.outputs.mitigated_at = iso(NOW - 7_200_000);
     assert.equal(build("incident-exercise", { needs: early }).record.outcome, "failed", "mitigated before it started");
     assert.equal(measurementsFor("model-rollback", {}).problems.includes("rollback-facts-invalid"), true);
+  });
+
+  test("a game day is passed only when a PERSON other than the dispatcher approved each gate", () => {
+    const withHistory = (start, mitigated, over = {}) => build("incident-exercise", { needs: needs["incident-exercise"]({ start, mitigated }), ...over }).record;
+    const failedWith = (record, problem) => {
+      assert.equal(record.outcome, "failed", problem);
+      assert.ok(record.factProblems.includes(problem), `${problem} in ${JSON.stringify(record.factProblems)}`);
+    };
+    // The verifier's probe: an Environment without required reviewers (staging, which
+    // deploy-staging auto-deploys through) — the gates open in seconds, nobody approved.
+    failedWith(withHistory([], []), "approval-missing:start");
+    failedWith(withHistory([review("runbook-owner-a", 5101)], [review("runbook-owner-a", 5101)]), "approval-missing:mitigated");
+    // Approvals of another Environment are not this exercise's.
+    failedWith(withHistory([review("runbook-owner-a", 5101, { environment: "production" })], HISTORY.mitigated), "approval-missing:start");
+    // A bot / integration approving a gate is not an owner.
+    failedWith(withHistory([review("deploy-bot", 9001, { type: "Bot" })], [review("deploy-bot", 9001, { type: "Bot" }), review("runbook-owner-b", 5102)]), "approval-by-non-human:start");
+    // Self-review: the dispatcher (or whoever re-ran the run) approving their own exercise.
+    failedWith(withHistory(HISTORY.start, HISTORY.mitigated, { env: envFor("incident-exercise", { GITHUB_ACTOR: "runbook-owner-b" }) }), "approval-self-review:mitigated");
+    failedWith(withHistory(HISTORY.start, HISTORY.mitigated, { env: envFor("incident-exercise", { GITHUB_TRIGGERING_ACTOR: "Runbook-Owner-A" }) }), "approval-self-review:start");
+    // A rejection anywhere fails it; a re-run's extra approvals are ambiguous, never counted.
+    failedWith(withHistory(HISTORY.start, [...HISTORY.mitigated, review("runbook-owner-c", 5103, { state: "rejected" })]), "approval-rejected");
+    failedWith(withHistory([review("runbook-owner-a", 5101), review("runbook-owner-a", 5101)], [...HISTORY.mitigated, review("runbook-owner-a", 5101)]), "approvals-ambiguous:start");
+    // The mitigated history must contain the start gate's approval.
+    failedWith(withHistory(HISTORY.start, [review("runbook-owner-c", 5103), review("runbook-owner-b", 5102)]), "approvals-inconsistent");
+    // No review history (the read failed / was removed) is never a pass.
+    const unread = needs["incident-exercise"]();
+    delete unread.start.outputs.approvals;
+    failedWith(build("incident-exercise", { needs: unread }).record, "approvals-unreadable");
+    failedWith(withHistory(HISTORY.start, HISTORY.mitigated, { env: envFor("incident-exercise", { GITHUB_ACTOR: "" }) }), "approval-dispatcher-unknown");
+  });
+
+  test("the review history is read in a closed shape (no comment, no foreign fields)", () => {
+    assert.deepEqual(parseApprovals(JSON.stringify([{ state: "approved", environments: ["staging"], user: { login: "runbook-owner-a", id: 5101, type: "User" }, comment: "ship it" }])), [{ state: "approved", environments: ["staging"], login: "runbook-owner-a", id: 5101, type: "User" }]);
+    for (const bad of ["{", "{}", JSON.stringify([{ state: "approved" }]), JSON.stringify([{ state: "maybe", environments: [], user: {} }])]) assert.equal(parseApprovals(bad), null, bad);
+    const odd = gateApprovals({ start: JSON.stringify([review("bad login!", 5101)]), mitigated: JSON.stringify([review("bad login!", 5101), review("runbook-owner-b", 5102)]), environment: "staging", startedAt: iso(NOW), mitigatedAt: iso(NOW), dispatchedBy: "release-manager" });
+    assert.ok(odd.problems.includes("approval-reviewer-unknown:start"), JSON.stringify(odd.problems));
   });
 
   test("the run identity comes from the Actions environment; invalid inputs build nothing", () => {

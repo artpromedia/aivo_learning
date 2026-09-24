@@ -49,7 +49,7 @@
     },
     ".github/workflows/ops-drill-incident-exercise.yml": {
       "class": "ops-drill",
-      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref; start and mitigated bind the selected Environment (the runbook owners approve each). No credential, no cluster access, no write permission: approvals and timestamps only."
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref; start and mitigated bind the selected Environment (the runbook owners approve each) and read this run's Environment review history with a read-only actions:read token, so the record names who approved each gate; it is passed only when each gate was approved by one person other than the dispatcher (an Environment without required reviewers fails it). No secret, no cluster access, no write permission: approvals and timestamps only."
     },
     ".github/workflows/identity-auth-diagnose.yml": {
       "class": "read-only-diagnostic",

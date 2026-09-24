@@ -1,6 +1,6 @@
 {
   "schema": "aivo.production-certificate.requirements/v1",
-  "version": "2026-09-24.2",
+  "version": "2026-09-24.3",
   "$comment": "P11 production certificate requirements, consumed by scripts/release/production-certificate.mjs. Data only: every condition names the canonical verifier whose decision it CONSUMES (never re-derives) and the real evidence it needs. The certificate's outcome is exactly one of FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV. FULL_GO is impossible while any condition below is unknown, red, skipped, waived, stale, identity-mismatched or supported only by rehearsal/synthetic/fixture evidence. Evidence an operator names (ops drills, the serving gate, execution reports) counts only as the output of its declared producer workflow run, read back through the Actions API and bound to the candidate commit, the run's time window, its inputs and jobs, and (where the producer publishes one) the bytes of its own artifact; where no producer exists the gap is declared (producerGap) and the condition HOLDs. A P01 job conclusion (ci-job-conclusion) never proves which suites executed. Validated by validateRequirements (every path, P01 evidence id, P07 suite, journey-manifest id, Maestro flow, producer workflow and two-tenant test title must exist). The certificate is evidence; the P01 candidate-evidence verdict remains the production gate.",
   "targetEnvironment": "production",
   "freshness": {
@@ -343,10 +343,16 @@
       ],
       "requiredMeasurements": [
         "runbooksExercised",
-        "timeToMitigateSeconds"
+        "timeToMitigateSeconds",
+        "approvals"
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise) published by an ops-drill-incident-exercise.yml run on the candidate commit as its ops-drill-incident-exercise artifact (read from the run through the Actions API): the exercised runbook, the scenario and timeToMitigateSeconds between the Environment approvals of its start and mitigated jobs (GitHub records the approving owners); both measurements are read from the run's own artifact bytes.",
-      "runPackage": "gh workflow run ops-drill-incident-exercise.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f runbook=<listed runbook> -f scenario=<id> (docs/ops/ops-drills.md §5; the Environment's reviewers are the runbook owners for the exercise); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-incident-exercise.json = {\"drillKind\":\"incident-exercise\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "requiredApprovalGates": [
+        "start",
+        "mitigated"
+      ],
+      "requireRunbookCoverage": true,
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise) published by an ops-drill-incident-exercise.yml run on the candidate commit as its ops-drill-incident-exercise artifact (read from the run through the Actions API): the exercised runbook, the scenario, who approved each Environment gate (start, mitigated — read by each gated job from the run's own review history right after its approval) and timeToMitigateSeconds between the two gates. Each gate must be approved by exactly one PERSON (GitHub user type User) who did not dispatch the run: an Environment without required reviewers leaves no approval and the exercise fails. One run exercises ONE runbook; the condition is satisfied only when passed, fresh records of the candidate together cover EVERY listed runbook. All measurements are read from the run's own artifact bytes.",
+      "runPackage": "For EACH listed runbook: gh workflow run ops-drill-incident-exercise.yml --ref <candidate branch at sha> -f environment=<staging|production> -f candidate_sha=<sha> -f runbook=<listed runbook> -f scenario=<id>, dispatched by someone other than the approvers, into an Environment whose required reviewers are the runbook owners (docs/ops/ops-drills.md §5: an Environment without required reviewers fails the exercise; deploy-staging auto-deploys through staging, so staging is not expected to have any, while production requires its reviewers); the owners approve start and mitigated; commit one pointer per run docs/release/certificate-evidence/<sha>/ops-drill-incident-exercise-<runbook basename>.json = {\"drillKind\":\"incident-exercise\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "producer": {
         "workflowPath": ".github/workflows/ops-drill-incident-exercise.yml",
         "displayTitle": "^Ops drill incident-exercise (staging|production) — [0-9a-f]{40}: [a-z0-9][a-z0-9-]{2,63}$",
@@ -359,7 +365,8 @@
         ],
         "measure": {
           "runbooksExercised": "artifact:measurements.runbooksExercised",
-          "timeToMitigateSeconds": "artifact:measurements.timeToMitigateSeconds"
+          "timeToMitigateSeconds": "artifact:measurements.timeToMitigateSeconds",
+          "approvals": "artifact:measurements.approvals"
         },
         "artifact": {
           "name": "ops-drill-incident-exercise",
