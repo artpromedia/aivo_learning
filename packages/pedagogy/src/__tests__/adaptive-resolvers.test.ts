@@ -226,7 +226,7 @@ describe("resolveAccessLevel — evidence-based presentation", () => {
     const { plan } = resolveAccessLevel(canonical);
     // AccessPlan intentionally has no targetGrade. The explanation records
     // that the grade-4 objective is unchanged.
-    expect((plan as Record<string, unknown>).targetGrade).toBeUndefined();
+    expect((plan as unknown as Record<string, unknown>).targetGrade).toBeUndefined();
   });
 
   it("NEGATIVE: AAC response mode never reduces language complexity or choice richness by itself", () => {

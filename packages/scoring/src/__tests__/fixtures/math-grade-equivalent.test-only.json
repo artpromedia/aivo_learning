@@ -1,0 +1,32 @@
+{
+  "format": "measurement-scale-artifact/1",
+  "artifactId": "msa_math_ge_test_only_01",
+  "key": "math-grade-equivalent-test-only",
+  "version": "0.1.0-test",
+  "scope": "test_only",
+  "subjectKey": "math",
+  "unit": "grade_equivalent",
+  "meaning": "TEST-ONLY CONTRACT FIXTURE — no psychometric validity; never backs a production claim. A value is the grade whose authored ladder difficulty (b = (grade - 4) * 0.55) equals theta, in half-grade steps: 5.5 is the midpoint between the grade-5 and grade-6 ladder anchors, not 'halfway through grade 5'.",
+  "resolution": 0.5,
+  "conversion": [
+    { "theta": -2.2, "value": 0 },
+    { "theta": 4.4, "value": 12 }
+  ],
+  "claimRules": { "maxStandardError": 0.3, "minIndependentItems": 6, "intervalZ": 1 },
+  "applicability": {
+    "bankId": "fixture-bank",
+    "bankVersion": "v0.0.0-test",
+    "bankContentHash": "sha256:abababababababababababababababababababababababababababababababab",
+    "kernelVersions": ["aivo-irt-kernel/1.0.0"],
+    "estimatorVersions": ["elo-sgd-3pl/1.0.0", "aivo-posterior/1.0.0"],
+    "enrolledGrades": { "min": "3", "max": "8" },
+    "contentLanguages": ["en"]
+  },
+  "method": { "kind": "test_fixture", "sampleSize": null, "studyRefs": [] },
+  "validFrom": "2026-01-01T00:00:00Z",
+  "validTo": "2027-01-01T00:00:00Z",
+  "approval": null,
+  "withdrawnAt": null,
+  "withdrawnReason": null,
+  "digest": "sha256:788ad86526ed1c66d3d6d14857b51156d93b0659f8ca50cbc5e4b9ef7c1cc8c4"
+}

@@ -23,6 +23,8 @@
  * for QA.
  */
 
+import { sgdStep } from "./kernel.js";
+
 export type Modality = "visual" | "auditory" | "kinesthetic" | "reading";
 
 export type AffectSignal = "frustration" | "disengagement" | "delight" | "calm";
@@ -76,7 +78,7 @@ export interface BaselineItem {
 }
 
 /** Clamp a guessing parameter into [0, 0.5); anything outside is unusable. */
-function guessingOf(item: BaselineItem): number {
+export function guessingOf(item: BaselineItem): number {
   const c = item.guessing;
   if (typeof c !== "number" || !Number.isFinite(c) || c <= 0) return 0;
   // A c at or above 0.5 would make the item uninformative at every θ; treat
@@ -169,9 +171,6 @@ export interface BaselineState {
   readingDifficulty: boolean;
 }
 
-/** Standard learning rate / discrimination for the 1-PL update. */
-const K = 0.4;
-
 /**
  * SE(θ) target at which the assessment should stop.
  *
@@ -182,8 +181,12 @@ const K = 0.4;
  * well-targeted items (earlier with discriminating a>1 items); the
  * placement-stability rule below is the primary early-stop for learners
  * whose band is already decided.
+ *
+ * Exported because it is also the evidence-sufficiency SE ceiling
+ * (@aivo/scoring `assessEvidenceSufficiency`, twin-tested there): an
+ * estimate the stop rule would not accept is at most "provisional".
  */
-const SE_STOP = 0.5;
+export const SE_STOP = 0.5;
 
 /** Hard caps so the assessment never runs forever and never ends too fast. */
 const MIN_ITEMS = 6;
@@ -484,10 +487,10 @@ export interface RecordResponseInput {
 }
 
 /**
- * Apply a 1-PL Elo-style update to θ:
- *   p = sigmoid(θ - b)
- *   θ ← θ + K · (correct - p)
- *   info ← info + p·(1-p)
+ * Apply one SGD θ update (`sgdStep`, the estimation kernel's 3-PL step):
+ *   p = c + (1 − c)·sigmoid(a·(θ − b))
+ *   θ ← θ + K · ∂logL/∂θ
+ *   info ← info + I(θ)
  *
  * Returns a *new* state — the input is not mutated.
  */
@@ -498,25 +501,12 @@ export function recordResponse(input: RecordResponseInput): BaselineState {
       `recordResponse: itemId mismatch (response=${response.itemId} item=${item.id})`,
     );
   }
-  const a = item.discrimination ?? DEFAULT_DISCRIMINATION;
-  const c = guessingOf(item);
-  const p = itemProbability(state.theta, item);
-  const correct = response.correct ? 1 : 0;
-  // Stochastic-gradient θ update. The 3-PL log-likelihood gradient wrt θ is
-  //   a·((p − c)/(1 − c))·((correct − p)/p)
-  // which collapses to the 2-PL a·(correct − p) when c = 0. The correction
-  // matters most where it should (GL-A5-3): a correct answer on a highly
-  // guessable item moves θ LESS, because guessing already explains part of
-  // it — the engine no longer credits a lucky guess as ability.
-  const gradient =
-    c === 0 || p <= 0 ? a * (correct - p) : a * ((p - c) / (1 - c)) * ((correct - p) / p);
-  const nextTheta = state.theta + K * gradient;
-  const info = itemInformation(state.theta, item);
+  const step = sgdStep(state.theta, item, response.correct);
   const nextCovered = new Set(state.coveredSkills);
   nextCovered.add(item.skillId.toLowerCase());
   return {
-    theta: nextTheta,
-    infoSum: state.infoSum + info,
+    theta: step.theta,
+    infoSum: state.infoSum + step.information,
     administered: [...state.administered, response],
     coveredSkills: nextCovered,
     readingDifficulty: state.readingDifficulty,
@@ -907,34 +897,6 @@ export function finalize(state: BaselineState, bank: readonly BaselineItem[]): B
   };
 }
 
-/**
- * Replay a session's administered responses through the SAME sequential
- * 2-PL update the live run used (θ₀ = 0, K = 0.4), yielding the learner's
- * θ *before* each answer. This is the calibration feed: item-difficulty
- * calibration (`@aivo/item-bank` `calibrateDifficulties`) needs the ability
- * estimate at serve time, and replaying the deterministic engine
- * reconstructs it exactly from the persisted session — no extra columns.
- */
-export function replayThetaTrajectory(
-  administered: readonly ItemResponse[],
-  bank: readonly BaselineItem[],
-  opts: { priorTheta?: number } = {},
-): Array<{ itemId: string; correct: boolean; thetaBefore: number }> {
-  const itemById = new Map(bank.map((it) => [it.id, it]));
-  let theta = opts.priorTheta ?? 0;
-  const out: Array<{ itemId: string; correct: boolean; thetaBefore: number }> = [];
-  for (const r of administered) {
-    if (r.skipped) continue; // skips never moved θ live — replay must match
-    const item = itemById.get(r.itemId);
-    if (!item) continue; // bank drifted since the session — skip, never guess
-    out.push({ itemId: r.itemId, correct: r.correct, thetaBefore: theta });
-    const a = item.discrimination ?? DEFAULT_DISCRIMINATION;
-    const p = 1 / (1 + Math.exp(-a * (theta - item.difficulty)));
-    theta = theta + K * a * ((r.correct ? 1 : 0) - p);
-  }
-  return out;
-}
-
 // ---------------------------------------------------------------------------
 // Dynamic assessment — supported retest pass (teach-prompt-retest)
 // ---------------------------------------------------------------------------
@@ -1032,47 +994,13 @@ export function summarizeSupportedRetest(
   };
 }
 
-/** Minimum responses a subject needs before its own θ is trustworthy. */
-export const SUBJECT_THETA_MIN_ITEMS = 4;
-
 /**
- * Per-subject ability estimates (Wave C, G1).
- *
- * Replays the administered responses grouped by the bank items'
- * `subjectId`, running the SAME sequential 2-PL update the live run uses
- * (θ₀ = 0, K = 0.4), so a subject's θ is exactly what the engine would
- * have estimated had it run that subject alone. Subjects with fewer than
- * `minItems` responses are omitted — too little signal to place a
- * neurodiverse learner on, and the caller falls back to the overall θ.
- * Returned values are rounded to 0.1 like `thetaPlacement`.
+ * Minimum responses a subject needs before its own θ is trustworthy. Below
+ * it the kernel (`estimateSubjects`) reports the subject as
+ * `basis: "insufficient"` with no θ; @aivo/scoring's evidence-sufficiency
+ * floor mirrors it (twin-tested).
  */
-export function estimateSubjectThetas(
-  state: BaselineState,
-  bank: readonly BaselineItem[],
-  opts: { minItems?: number } = {},
-): Record<string, number> {
-  const minItems = opts.minItems ?? SUBJECT_THETA_MIN_ITEMS;
-  const itemById = new Map(bank.map((it) => [it.id, it]));
-  const perSubject = new Map<string, { theta: number; n: number }>();
-  for (const response of state.administered) {
-    if (response.skipped) continue; // skips carry zero ability information
-    const item = itemById.get(response.itemId);
-    const subject = item?.subjectId;
-    if (!item || !subject) continue;
-    const cur = perSubject.get(subject) ?? { theta: 0, n: 0 };
-    const a = item.discrimination ?? DEFAULT_DISCRIMINATION;
-    const p = 1 / (1 + Math.exp(-a * (cur.theta - item.difficulty)));
-    cur.theta = cur.theta + K * a * ((response.correct ? 1 : 0) - p);
-    cur.n += 1;
-    perSubject.set(subject, cur);
-  }
-  const out: Record<string, number> = {};
-  for (const [subject, { theta, n }] of perSubject) {
-    if (n < minItems) continue;
-    out[subject] = Math.round(theta * 10) / 10;
-  }
-  return out;
-}
+export const SUBJECT_THETA_MIN_ITEMS = 4;
 
 // Differential Item Functioning + field-test promotion (GL-A5-6).
 export * from "./dif.js";
@@ -1081,3 +1009,8 @@ export * from "./dif.js";
 // against the live SGD θ (GL-A5-3 remainder). Serving cutover is a host-side
 // decision; nothing here changes the live engine's behavior.
 export * from "./estimation.js";
+
+// The one versioned estimation kernel: the SGD step every path shares,
+// per-subject estimation (SGD or posterior), the legacy subject-θ compat
+// shape and the calibration replay (implementation contract §5.1).
+export * from "./kernel.js";

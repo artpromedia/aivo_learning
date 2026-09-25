@@ -16,6 +16,11 @@
  * The result is clamped to [K, enrolled grade] — delivery level never
  * exceeds the enrolled grade (stretch beyond grade level is handled by the
  * upward-progression recommendation loop, not by the baseline placement).
+ *
+ * That clamp is OPERATIONAL only (implementation contract §5.3–5.4): the
+ * policy is `delivery-policy/1`, and `projectOperationalBand` records when
+ * it clamped, so the measurement record (θ, the measurement claim) is never
+ * clamped to enrollment — only the band lessons are delivered at is.
  */
 
 /** Canonical grade bands, foundational → advanced. */
@@ -155,19 +160,127 @@ const THETA_OFFSETS: ReadonlyArray<{ minTheta: number; offset: number }> = [
   { minTheta: Number.NEGATIVE_INFINITY, offset: 3 },
 ];
 
+/** The policy's largest offset: its open-ended bottom class (θ < -1.0). */
+const MAX_THETA_OFFSET = THETA_OFFSETS[THETA_OFFSETS.length - 1]!.offset;
+
+/** The operational delivery policy above — the one lessons are served by. */
+export const DELIVERY_POLICY_VERSION = "delivery-policy/1";
+
 /**
- * Map a baseline θ to the delivery grade band, relative to the enrolled
- * grade band and clamped to [K, enrolled].
+ * An estimate projected onto the whole-grade band instruction is delivered
+ * at. Keeps the source θ and says whether the policy clamped, so the
+ * measurement itself never has to be.
  */
-export function deliveryLevelFromTheta(theta: number, enrolledBand: GradeBand): GradeBand {
+export interface OperationalBandProjection {
+  band: GradeBand;
+  policyVersion: string;
+  /**
+   * The band sits at the target (enrolled) ceiling: θ is in the policy's
+   * open-ended top class, so an ability ABOVE the target is served at it.
+   */
+  clampedAtTarget: boolean;
+  /**
+   * The band sits at the policy floor: θ is in the open-ended bottom class
+   * (three bands below), or the K floor cut the offset short — an ability
+   * further below is served at this band.
+   */
+  clampedAtFloor: boolean;
+  /** The θ that was projected, unchanged. */
+  sourceTheta: number;
+}
+
+function projectWithPolicy(
+  caller: string,
+  theta: number,
+  enrolledBand: GradeBand,
+  policyVersion: string,
+  sourceTheta: number,
+): OperationalBandProjection {
   if (!Number.isFinite(theta)) {
     // A non-finite θ is a caller bug, not a learner signal — fail loudly
     // rather than silently placing the learner at an arbitrary level.
-    throw new Error(`deliveryLevelFromTheta: theta must be finite, got ${theta}`);
+    throw new Error(`${caller}: theta must be finite, got ${theta}`);
   }
   const { offset } = THETA_OFFSETS.find((t) => theta >= t.minTheta)!;
-  const idx = Math.max(0, gradeBandIndex(enrolledBand) - offset);
-  return GRADE_BANDS[idx] as GradeBand;
+  const unclampedIdx = gradeBandIndex(enrolledBand) - offset;
+  const idx = Math.max(0, unclampedIdx);
+  return {
+    band: GRADE_BANDS[idx] as GradeBand,
+    policyVersion,
+    clampedAtTarget: offset === 0,
+    clampedAtFloor: offset === MAX_THETA_OFFSET || unclampedIdx < 0,
+    sourceTheta,
+  };
+}
+
+/**
+ * Project a baseline θ onto the operational delivery band under
+ * `delivery-policy/1` (relative to the enrolled band, clamped to
+ * [K, enrolled]), recording the clamps. The only operational projection.
+ */
+export function projectOperationalBand(theta: number, enrolledBand: GradeBand): OperationalBandProjection {
+  return projectWithPolicy("projectOperationalBand", theta, enrolledBand, DELIVERY_POLICY_VERSION, theta);
+}
+
+/**
+ * Map a baseline θ to the delivery grade band, relative to the enrolled
+ * grade band and clamped to [K, enrolled]. The band of
+ * `projectOperationalBand` — every consumer is unchanged.
+ */
+export function deliveryLevelFromTheta(theta: number, enrolledBand: GradeBand): GradeBand {
+  return projectWithPolicy("deliveryLevelFromTheta", theta, enrolledBand, DELIVERY_POLICY_VERSION, theta).band;
+}
+
+/**
+ * A bank whose item-parameter scale IS an authored grade ladder:
+ * b ≈ (grade − anchorGrade) · logitsPerGrade.
+ */
+export interface AuthoredGradeLadder {
+  anchorGrade: number;
+  logitsPerGrade: number;
+}
+
+/**
+ * baseline-core v2's documented ladder (assessment-bank-v2.json
+ * `calibration.note`: "b = (grade-4)*0.55"; the same ladder seeds the
+ * server run in assessment-svc baseline-run). Authored, not field-calibrated.
+ */
+export const BASELINE_CORE_V2_GRADE_LADDER: Readonly<AuthoredGradeLadder> = Object.freeze({
+  anchorGrade: 4,
+  logitsPerGrade: 0.55,
+});
+
+/**
+ * SHADOW ONLY — never served (contract §5.3, §9 Q2: no cutover without
+ * product + psychometric sign-off). Provisional policy.
+ */
+export const DELIVERY_POLICY_V2_SHADOW_VERSION = "delivery-policy/2";
+
+/**
+ * delivery-policy/2, computed in shadow for banks whose parameter scale is
+ * an authored grade ladder: θ is first made enrollment-relative on the
+ * ladder (θ − (enrolled − anchor)·logitsPerGrade), then the v1 offsets and
+ * clamps apply. v1 reads the ABSOLUTE ladder θ as if it were an offset from
+ * enrollment (review S3: a Grade-7 learner with ladder ability 5.5 is served
+ * on grade 7 under v1, grade 5 here). Persist it as `operational.shadow`;
+ * nothing operational may read it.
+ */
+export function projectOperationalBandShadowV2(
+  theta: number,
+  enrolledBand: GradeBand,
+  ladder: Readonly<AuthoredGradeLadder>,
+): OperationalBandProjection {
+  if (!Number.isFinite(ladder.anchorGrade) || !(Number.isFinite(ladder.logitsPerGrade) && ladder.logitsPerGrade > 0)) {
+    throw new Error("projectOperationalBandShadowV2: ladder must have a finite anchor and a positive step");
+  }
+  const relative = theta - (gradeBandIndex(enrolledBand) - ladder.anchorGrade) * ladder.logitsPerGrade;
+  return projectWithPolicy(
+    "projectOperationalBandShadowV2",
+    relative,
+    enrolledBand,
+    DELIVERY_POLICY_V2_SHADOW_VERSION,
+    theta,
+  );
 }
 
 /**

@@ -35,7 +35,13 @@ export interface DomainPlacement {
   currentIndependentLevel: string;
   /** Band reached WITH support in the dynamic (teach-prompt-retest) pass. */
   currentSupportedLevel: string;
-  confidence: number;
+  /**
+   * @deprecated An item-count ramp (0.25 → 1.0 by 8 items), not an
+   * uncertainty (review B5). Null on new rows once the writer stops
+   * producing it; read the subject's evidence sufficiency instead
+   * (@aivo/scoring `assessEvidenceSufficiency`, contract §5.7).
+   */
+  confidence: number | null;
   evidenceSources: string[];
   lastUpdatedAt: string;
 }

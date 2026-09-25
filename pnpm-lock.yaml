@@ -432,6 +432,10 @@ importers:
         version: 4.1.9(@types/node@25.9.5)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@25.9.5)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/adaptive-baseline:
+    dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../aivo-intelligence-contracts
     devDependencies:
       '@types/node':
         specifier: ^22.0.0
@@ -1154,10 +1158,14 @@ importers:
         version: 5.9.3
 
   packages/scoring:
-    devDependencies:
+    dependencies:
       '@aivo/aivo-intelligence-contracts':
         specifier: workspace:*
         version: link:../aivo-intelligence-contracts
+    devDependencies:
+      '@aivo/adaptive-baseline':
+        specifier: workspace:*
+        version: link:../adaptive-baseline
       '@types/node':
         specifier: ^22.0.0
         version: 22.19.21

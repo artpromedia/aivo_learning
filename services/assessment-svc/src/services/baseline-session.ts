@@ -36,6 +36,7 @@ import {
 } from "./adaptive-baseline-runner.js";
 import {
   estimateSubjectThetas,
+  legacySubjectThetas2pl,
   shadowCompare,
   type ItemResponse,
   type BaselineResult,
@@ -334,8 +335,12 @@ export interface FinalizeServerResult {
    * the same evidence, with versions, SEs, and the agreement verdict. The
    * host persists this so the replace-the-estimator decision is made on
    * measured agreement across real sessions, not assumption.
+   *
+   * `legacySubjectThetas2pl` is the pre-kernel per-subject value (2-PL,
+   * guessing ignored) next to the guessing-aware `subjectThetas` that now
+   * serves — the comparison contract §5.1 keeps for the placement move.
    */
-  estimatorShadow: ShadowComparison;
+  estimatorShadow: ShadowComparison & { legacySubjectThetas2pl: Record<string, number> };
   /** The estimator whose θ is actually in `result.finalTheta`. */
   servingEstimator: ServingEstimator;
   servingEstimatorVersion: string;
@@ -359,8 +364,12 @@ export function finalizeServerSession(input: {
   const result = finalizeRun(run, bank);
   // Shadow record over the SAME independent evidence the SGD θ saw. The
   // supported-retest ledger structurally cannot leak in: shadowCompare
-  // reads only `state.administered`.
-  const estimatorShadow = shadowCompare(run.state, bank);
+  // reads only `state.administered`. The legacy 2-PL subject values ride
+  // along (shadow only) so the guessing-aware subject move stays auditable.
+  const estimatorShadow = {
+    ...shadowCompare(run.state, bank),
+    legacySubjectThetas2pl: legacySubjectThetas2pl(run.state, bank),
+  };
 
   let servingEstimator: ServingEstimator = "sgd";
   let servingEstimatorVersion = estimatorShadow.sgd.version;

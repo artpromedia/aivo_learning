@@ -24,6 +24,7 @@
 import { randomUUID } from "node:crypto";
 import { calibratedConfidence } from "./candidate-scoring.js";
 import {
+  BASELINE_EVIDENCE_MAX_AGE_DAYS,
   GRADE_BANDS,
   gradeBandIndex,
   normalizeGradeBand,
@@ -70,7 +71,12 @@ export const UPWARD_MIN_CONFIDENCE = 0.6;
  * ONE band above the enrolled grade.
  */
 export const STRETCH_MIN_SCORE = 0.85;
-export const REBASELINE_MAX_AGE_DAYS = 90;
+/**
+ * The baseline-evidence age window, owned by @aivo/scoring so the re-baseline
+ * trigger and the profile's "stale evidence" state can never disagree
+ * (implementation contract §9 Q9). Re-exported under its historical name.
+ */
+export const REBASELINE_MAX_AGE_DAYS = BASELINE_EVIDENCE_MAX_AGE_DAYS;
 export const REBASELINE_LEVEL_SHIFT_SKILLS = 5;
 export const REBASELINE_STALL_SIGNALS = 10;
 export const REBASELINE_STALL_DELTA = 0.05;
