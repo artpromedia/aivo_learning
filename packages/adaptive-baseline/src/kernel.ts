@@ -23,11 +23,16 @@
  *     — exactly when the serving path does (prior-only / not converged);
  *   * skips, access barriers and unknown items never enter an estimate
  *     (`pairsFromAdministered`), and supported-retest answers cannot: they
- *     are only COUNTED per subject (`supportedCount`).
+ *     are only COUNTED per subject (`supportedCount`);
+ *   * `floorBound` / `ceilingBound` describe the evidence (no correct / no
+ *     incorrect answer, the serving clamp, the posterior's own bound) —
+ *     never where a seed-shrunk θ sits relative to the items served.
  *
  * Seeds are unchanged (contract §5.2): `priorTheta` defaults to 0, which is
  * what every subject replay has always started from. The kernel stays pure
- * and deterministic — identical inputs give byte-identical outputs.
+ * and deterministic — identical inputs give byte-identical outputs. The
+ * pre-kernel 2-PL subject value survives only as a frozen shadow
+ * (`legacySubjectThetas2pl`, contract §5.1).
  */
 import type { EstimationMode, SubjectMeasurement } from "@aivo/aivo-intelligence-contracts";
 
@@ -139,6 +144,14 @@ export interface KernelOptions {
    * never estimated: supported success is not independent evidence.
    */
   supported?: readonly SupportedRetestRecord[];
+  /**
+   * The serving path's |b| clamp (assessment-svc `MAX_ABS_DIFFICULTY`): no
+   * servable item is easier than −clamp or harder than +clamp, so an
+   * estimate at or beyond it cannot be pinned any further and is marked
+   * `floorBound` / `ceilingBound` (contract §5.5). Absent ⇒ only the
+   * response pattern and the estimator's own bounds decide.
+   */
+  servingDifficultyClamp?: number | null;
 }
 
 /**
@@ -184,6 +197,11 @@ export function estimateSubjects(
   opts: KernelOptions,
 ): Record<string, SubjectEstimate> {
   const minItems = opts.minItems ?? SUBJECT_THETA_MIN_ITEMS;
+  const clamp = opts.servingDifficultyClamp ?? null;
+  if (clamp !== null && !(Number.isFinite(clamp) && clamp > 0)) {
+    // A caller bug, not a learner signal — never silently drop the check.
+    throw new Error(`estimateSubjects: servingDifficultyClamp must be a positive finite number, got ${clamp}`);
+  }
   const itemById = new Map(bank.map((it) => [it.id, it]));
   const keyFor = (itemId: string): string | null => {
     const subject = itemById.get(itemId)?.subjectId;
@@ -240,8 +258,10 @@ function estimateOneSubject(
     kernelVersion: ESTIMATION_KERNEL_VERSION,
   } as const;
 
-  if (independentCount < minItems) {
-    // Too little evidence to place anyone on: say so, carry no θ.
+  if (independentCount === 0 || independentCount < minItems) {
+    // Too little evidence to place anyone on: say so, carry no θ. Zero
+    // independent responses is never an estimate, whatever `minItems` says —
+    // the seed is not evidence.
     return {
       ...common,
       basis: independentCount === 0 ? "prior_only" : "insufficient",
@@ -258,15 +278,18 @@ function estimateOneSubject(
 
   const anyCorrect = pairs.some((p) => p.correct);
   const anyIncorrect = pairs.some((p) => !p.correct);
-  const difficulties = pairs.map((p) => p.item.difficulty);
-  const easiest = Math.min(...difficulties);
-  const hardest = Math.max(...difficulties);
-  // Bound flags: the estimate is not pinned by the evidence on that side —
-  // nothing was answered correctly (resp. incorrectly), or θ sits outside
-  // the difficulty range actually administered (an extrapolation).
+  const clamp = opts.servingDifficultyClamp ?? null;
+  // Set when the posterior piled up against one of its own bounds.
+  let pinned: "floor" | "ceiling" | null = null;
+  // Bound flags: the evidence cannot pin the estimate on that side — nothing
+  // was answered correctly (resp. incorrectly), the estimate sits at or
+  // beyond the serving clamp, or the posterior ran into its bound. They
+  // describe the EVIDENCE, never where a seed- or prior-shrunk θ happens to
+  // sit relative to the items served: a short SGD walk from seed 0 lagging
+  // below on-level items is imprecise (its SE says so), not floor-bound.
   const bounds = (theta: number) => ({
-    floorBound: !anyCorrect || theta < easiest,
-    ceilingBound: !anyIncorrect || theta > hardest,
+    floorBound: !anyCorrect || pinned === "floor" || (clamp !== null && theta <= -clamp),
+    ceilingBound: !anyIncorrect || pinned === "ceiling" || (clamp !== null && theta >= clamp),
   });
 
   let fallbackReason: KernelFallbackReason | undefined;
@@ -276,6 +299,10 @@ function estimateOneSubject(
       fallbackReason = "posterior_prior_only";
     } else if (!posterior.converged) {
       fallbackReason = "posterior_not_converged";
+      // Non-convergence IS the estimate hitting a bound; the side it hit is
+      // the side the evidence could not pin.
+      const { lo, hi } = posterior.config.bounds;
+      pinned = posterior.theta - lo <= hi - posterior.theta ? "floor" : "ceiling";
     } else {
       return {
         ...common,
@@ -343,6 +370,45 @@ export function estimateSubjectThetas(
   for (const [subject, estimate] of Object.entries(estimates)) {
     if (estimate.basis !== "estimated" || estimate.theta === null) continue;
     out[subject] = Math.round(estimate.theta * 10) / 10;
+  }
+  return out;
+}
+
+/**
+ * SHADOW ONLY — never served. The pre-kernel per-subject value, frozen
+ * verbatim: a sequential 2-PL replay from θ₀ = 0 (K = 0.4) that IGNORES the
+ * authored guessing parameter (review finding B3), grouped by the raw bank
+ * `subjectId`, 0.1-rounded, subjects below `minItems` omitted.
+ *
+ * Contract §5.1: guessing-aware subject θ moves new placements, and "the
+ * legacy 2-PL subject value stays in estimatorShadow for comparison" — this
+ * is that value (assessment-svc `finalizeServerSession`). Do not "fix" it:
+ * its whole purpose is to reproduce what the old routine served.
+ */
+export function legacySubjectThetas2pl(
+  state: Pick<BaselineState, "administered">,
+  bank: readonly BaselineItem[],
+  opts: { minItems?: number } = {},
+): Record<string, number> {
+  const minItems = opts.minItems ?? SUBJECT_THETA_MIN_ITEMS;
+  const itemById = new Map(bank.map((it) => [it.id, it]));
+  const perSubject = new Map<string, { theta: number; n: number }>();
+  for (const response of state.administered) {
+    if (response.skipped) continue; // skips carry zero ability information
+    const item = itemById.get(response.itemId);
+    const subject = item?.subjectId;
+    if (!item || !subject) continue;
+    const cur = perSubject.get(subject) ?? { theta: 0, n: 0 };
+    const a = item.discrimination ?? DEFAULT_DISCRIMINATION;
+    const p = 1 / (1 + Math.exp(-a * (cur.theta - item.difficulty)));
+    cur.theta = cur.theta + K * a * ((response.correct ? 1 : 0) - p);
+    cur.n += 1;
+    perSubject.set(subject, cur);
+  }
+  const out: Record<string, number> = {};
+  for (const [subject, { theta, n }] of perSubject) {
+    if (n < minItems) continue;
+    out[subject] = Math.round(theta * 10) / 10;
   }
   return out;
 }

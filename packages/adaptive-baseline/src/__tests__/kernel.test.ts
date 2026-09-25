@@ -19,6 +19,7 @@ import {
   estimateSubjectThetas,
   estimateSubjects,
   initBaseline,
+  legacySubjectThetas2pl,
   pairsFromAdministered,
   recordAccessBarrier,
   recordResponse,
@@ -406,12 +407,163 @@ describe("estimate diagnostics", () => {
     expect(e.standardError).toBe(1 / Math.sqrt(e.information!));
   });
 
-  it("θ below every administered difficulty is floor-bound even with some correct answers", () => {
-    // Only hard items were served: the evidence holds nothing at the learner's level.
-    const bank = [1.65, 1.65, 1.1, 1.1].map((b, i) => item(`h${i}`, { difficulty: b, subjectId: "math", guessing: 0.2 }));
-    const e = estimateSubjects(live(bank, [false, true, false, false]), bank, { mode: "sgd", keyOf: identity }).math!;
-    expect(e.theta!).toBeLessThan(1.1);
-    expect(e.floorBound).toBe(true);
+});
+
+describe("bound flags describe the evidence, not a seed-shrunk θ (contract §5.5)", () => {
+  /** assessment-svc MAX_ABS_DIFFICULTY — the serving clamp every v2 b passes through. */
+  const SERVING_CLAMP = 3;
+  const v2Item = (id: string, b: number, skill: string) =>
+    item(id, { difficulty: b, discrimination: 1.2, guessing: 0.2, subjectId: "math", skillId: skill });
+
+  it("5 of 6 correct on serving-clamped b=3 items is never floor-bound (either mode)", () => {
+    const bank = [0, 1, 2, 3, 4, 5].map((i) => v2Item(`top${i}`, 3, `t${i % 3}`));
+    const state = live(bank, [true, true, true, false, true, true]);
+    for (const mode of ["sgd", "posterior"] as const) {
+      for (const servingDifficultyClamp of [undefined, SERVING_CLAMP]) {
+        const e = estimateSubjects(state, bank, { mode, keyOf: identity, servingDifficultyClamp }).math!;
+        // θ lags far below b=3 (seed 0 / N(0,1) prior) — that is imprecision, not a floor.
+        expect(e.theta!).toBeLessThan(3);
+        expect(e).toMatchObject({ floorBound: false, ceilingBound: false });
+      }
+    }
+  });
+
+  it("50% on on-level Grade-7 items (b 1.1–2.2) is neither floor- nor ceiling-bound", () => {
+    const bank = [1.1, 1.65, 2.2, 1.1, 1.65, 2.2].map((b, i) => v2Item(`g7-${i}`, b, `g${i % 3}`));
+    const state = live(bank, [true, false, true, false, true, false]);
+    for (const mode of ["sgd", "posterior"] as const) {
+      const e = estimateSubjects(state, bank, { mode, keyOf: identity, servingDifficultyClamp: SERVING_CLAMP }).math!;
+      expect(e.theta!).toBeLessThan(1.1); // below every administered b …
+      expect(e).toMatchObject({ floorBound: false, ceilingBound: false, converged: true }); // … yet not bound
+    }
+  });
+
+  it("all-incorrect at the easiest servable items is floor-bound only; all-correct at the hardest ceiling-bound only", () => {
+    const easy = [0, 1, 2, 3, 4, 5].map((i) => v2Item(`lo${i}`, -3, `l${i % 2}`));
+    const hard = [0, 1, 2, 3, 4, 5].map((i) => v2Item(`hi${i}`, 3, `h${i % 2}`));
+    for (const mode of ["sgd", "posterior"] as const) {
+      const opts = { mode, keyOf: identity, servingDifficultyClamp: SERVING_CLAMP };
+      const low = estimateSubjects(live(easy, easy.map(() => false)), easy, opts).math!;
+      expect(low).toMatchObject({ floorBound: true, ceilingBound: false });
+      const high = estimateSubjects(live(hard, hard.map(() => true)), hard, opts).math!;
+      expect(high).toMatchObject({ floorBound: false, ceilingBound: true });
+    }
+  });
+
+  it("an estimate at or beyond the serving clamp is bound on that side — only when the clamp is known", () => {
+    const top = [0, 1, 2, 3].map((i) => v2Item(`c${i}`, 3, `c${i % 2}`));
+    const answers = [true, false, true, true];
+    const high = live(top, answers, 3.5);
+    const seeded = { mode: "sgd" as const, keyOf: identity, priorTheta: 3.5 };
+    const atClamp = estimateSubjects(high, top, { ...seeded, servingDifficultyClamp: SERVING_CLAMP }).math!;
+    expect(atClamp.theta!).toBeGreaterThanOrEqual(SERVING_CLAMP);
+    expect(atClamp).toMatchObject({ ceilingBound: true, floorBound: false });
+    expect(estimateSubjects(high, top, seeded).math!).toMatchObject({ ceilingBound: false, floorBound: false });
+
+    const bottom = [0, 1, 2, 3].map((i) => v2Item(`f${i}`, -3, `f${i % 2}`));
+    const low = live(bottom, [false, true, false, false], -3.5);
+    const floorEst = estimateSubjects(low, bottom, {
+      mode: "sgd",
+      keyOf: identity,
+      priorTheta: -3.5,
+      servingDifficultyClamp: SERVING_CLAMP,
+    }).math!;
+    expect(floorEst.theta!).toBeLessThanOrEqual(-SERVING_CLAMP);
+    expect(floorEst).toMatchObject({ floorBound: true, ceilingBound: false });
+  });
+
+  it("a posterior that ran into its own bound marks that side (and falls back to SGD) — even on a mixed pattern", () => {
+    // Bounded ML over [−1, 1]: the mixed pattern's likelihood peaks outside
+    // the bounds, so the posterior pins to one — that side is not measured.
+    const posterior = { method: "ML" as const, bounds: { lo: -1, hi: 1 } };
+    const hard = [0, 1, 2, 3, 4].map((i) => v2Item(`mlh${i}`, 2, `m${i % 2}`));
+    const high = estimateSubjects(live(hard, [true, true, true, false, true]), hard, { mode: "posterior", posterior, keyOf: identity }).math!;
+    expect(high).toMatchObject({ mode: "sgd", fallbackReason: "posterior_not_converged", ceilingBound: true, floorBound: false });
+    const easy = [0, 1, 2, 3, 4].map((i) => v2Item(`mle${i}`, -2, `m${i % 2}`));
+    const low = estimateSubjects(live(easy, [false, false, true, false, false]), easy, { mode: "posterior", posterior, keyOf: identity }).math!;
+    expect(low).toMatchObject({ mode: "sgd", fallbackReason: "posterior_not_converged", floorBound: true, ceilingBound: false });
+  });
+
+  it("across seeded random patterns, a bound is exactly an all-correct / all-incorrect pattern (clamp not reached)", () => {
+    const rng = makeRng(7);
+    let floors = 0;
+    for (let run = 0; run < 300; run++) {
+      const bank = Array.from({ length: 6 }, (_, k) =>
+        v2Item(`r${run}-${k}`, Math.round((rng() * 4 - 2) * 100) / 100, `s${k % 3}`),
+      );
+      const answers = bank.map(() => rng() < 0.6);
+      const state = live(bank, answers);
+      for (const mode of ["sgd", "posterior"] as const) {
+        const e = estimateSubjects(state, bank, { mode, keyOf: identity, servingDifficultyClamp: SERVING_CLAMP }).math!;
+        expect(e.floorBound).toBe(!answers.some(Boolean));
+        expect(e.ceilingBound).toBe(answers.every(Boolean));
+        if (e.floorBound) floors += 1;
+      }
+    }
+    // The old "θ below the easiest administered item" rule flagged most of these.
+    expect(floors).toBeLessThan(10);
+  });
+
+  it("refuses a non-positive or non-finite serving clamp instead of silently skipping the check", () => {
+    const bank = [v2Item("x", 0, "x")];
+    const state = live(bank, [true]);
+    for (const bad of [0, -3, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => estimateSubjects(state, bank, { mode: "sgd", keyOf: identity, servingDifficultyClamp: bad })).toThrow(
+        /servingDifficultyClamp/,
+      );
+    }
+  });
+});
+
+describe("zero independent evidence is never an estimate, whatever minItems says", () => {
+  it("minItems 0: a skipped-only subject stays prior_only with θ null, and the compat shape omits it", () => {
+    const bank = [item("w", { subjectId: "writing" }), ...[0, 0.2, 0.4, 0.6].map((b, i) => item(`mm${i}`, { difficulty: b, subjectId: "math" }))];
+    let state = initBaseline();
+    state = recordSkip({ state, item: bank[0]! });
+    bank.slice(1).forEach((it, i) => {
+      state = recordResponse({ state, item: it, response: { itemId: it.id, correct: i % 2 === 0, responseTimeMs: 1 } });
+    });
+    for (const mode of ["sgd", "posterior"] as const) {
+      const writing = estimateSubjects(state, bank, { mode, keyOf: identity, minItems: 0 }).writing!;
+      expect(writing).toMatchObject({ basis: "prior_only", theta: null, standardError: null, information: null, estimatorVersion: null });
+    }
+    expect(estimateSubjectThetas(state, bank, { minItems: 0 })).toEqual({ math: expect.any(Number) });
+  });
+});
+
+describe("legacySubjectThetas2pl — the frozen pre-kernel value, shadow only (contract §5.1)", () => {
+  it("still ignores guessing: the review probe gives 0.5 for c = 0 and c = 0.25 alike", () => {
+    const answers = [true, false, true, false, true, false];
+    for (const guessing of [0, 0.25]) {
+      const bank = answers.map((_, i) => item(`lp${i}`, { difficulty: 1, discrimination: 1.2, guessing, subjectId: "math" }));
+      expect(legacySubjectThetas2pl(live(bank, answers), bank)).toEqual({ math: 0.5 });
+    }
+  });
+
+  it("reproduces the pre-kernel estimateSubjectThetas exactly (golden captured from the base commit)", () => {
+    // Mixed subjects (raw keys kept), mixed a / c, periodic skips. Values
+    // captured by running fbaf87393's estimateSubjectThetas on this input.
+    const rng = makeRng(20260925);
+    const subjects = ["math", "reading", "writing", "Mathematics"];
+    const bank = Array.from({ length: 18 }, (_, k) => ({
+      id: `g${k}`,
+      skillId: `sk${k % 5}`,
+      subjectId: subjects[Math.floor(rng() * subjects.length)]!,
+      difficulty: Math.round((rng() * 6 - 3) * 1000) / 1000,
+      modalities: ["visual" as const],
+      lightReading: true,
+      ...(k % 3 === 0 ? {} : { discrimination: Math.round((0.5 + rng() * 1.5) * 1000) / 1000 }),
+      ...(k % 4 === 0 ? {} : { guessing: [0, 0.2, 0.25, 0.3][k % 4] }),
+    }));
+    const administered = bank.map((it, k) => ({
+      itemId: it.id,
+      correct: rng() < 0.55,
+      responseTimeMs: 1,
+      ...(k % 7 === 6 ? { skipped: true } : {}),
+    }));
+    expect(legacySubjectThetas2pl({ administered }, bank)).toEqual({ reading: -0.5, math: 0.7 });
+    // The served (kernel, guessing-aware) value moved — the comparison the shadow exists for.
+    expect(estimateSubjectThetas({ administered }, bank)).toEqual({ reading: -0.6, math: 0.6 });
   });
 });
 
