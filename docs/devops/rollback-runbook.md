@@ -141,6 +141,20 @@ from the prior `release-manifest.json`. **Never** roll back to a mutable tag.
   a **manual, approved** operation using `infra/backup` restore into a verified
   state — never an automatic destructive revert during rollback.
 
+### Migrations flagged unsafe for app rollback (author-time register)
+
+Each row is the flag its author raised; the migration's SQL header carries the
+detail. An image rollback of the named service to a build older than the
+migration is **not** a recovery: roll forward, or first roll the database back
+through that migration's down file (manual, approved —
+[`db-rollback-runbook.md`](./db-rollback-runbook.md)). Migrations complete
+before pods roll, so the older image also serves the new schema for the length
+of every rollout that crosses the row.
+
+| Migration | Older image | What it does against the new schema | Recovery |
+| --- | --- | --- | --- |
+| `packages/db/drizzle/0297_p01_discovery_bundle_sessions.sql` — one in-progress Discovery bundle per learner (partial unique index) | `assessment-svc` built before 0297 | 500 instead of a run on `POST /api/baseline/:learnerId/start` for a learner whose in-progress run has nothing left to serve, and for the loser of two concurrent starts; 500 on `/respond` for an abandoned run while the learner has a newer in-progress run; 500 on the flag-gated client-authoritative start when a run is in progress. That image's error handler echoes a 5xx's message, so the concurrent-start and `/respond` cases put the driver's query parameters — the learner's serialized run state — in the response body | roll forward; a pre-0297 image runs again only after the 0297 down migration |
+
 ## Fail-visibly-on-partial rule
 
 If ANY requested component fails to roll back, or its `rollout status` /

@@ -300,7 +300,7 @@ export const adaptiveBaselineSessions = pgTable(
     policyHash: varchar("policy_hash", { length: 80 }),
     readinessSnapshotId: uuid("readiness_snapshot_id"),
     // ---- Discovery bundle (migration 0297, four-area Discovery P01). NULL /
-    // 0 on every session written before them — never inferred.
+    // 0 (not tracked) on every session written before them — never inferred.
     /**
      * The bundle's four-area coverage — `DiscoveryBundleCoverage`
      * (@aivo/aivo-intelligence-contracts; area keys = exactly math, ela,
@@ -312,7 +312,13 @@ export const adaptiveBaselineSessions = pgTable(
     coverageBlueprintVersion: text("coverage_blueprint_version"),
     /** The last pause (break / finish later). */
     pausedAt: timestamp("paused_at"),
-    /** Breaks taken so far (server-recorded; ≥ 0). */
+    /**
+     * Breaks the bundle's coverage writer counted (≥ 0). On a session written
+     * before migration 0297 (`coverageBlueprintVersion` NULL) the DEFAULT 0
+     * means "not tracked in this column", never "no break": /finalize kept
+     * the learner's exit-ticket count in `state.exitTicket.breaksTaken`. Never
+     * present a legacy row's 0 as a measured count (contract §1.6).
+     */
     breaksTaken: integer("breaks_taken").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),

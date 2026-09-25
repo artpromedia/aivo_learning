@@ -13,8 +13,17 @@
 --                               against (e.g. "discovery-coverage/1"); NULL =
 --                               legacy.
 --   paused_at                   the last pause ("break" / "finish later").
---   breaks_taken                breaks taken so far (0 for every existing row:
---                               breaks were never recorded server-side before).
+--   breaks_taken                breaks the bundle's coverage writer counted.
+--                               Every existing row gets the column DEFAULT 0,
+--                               which for a session written before 0297
+--                               (coverage_blueprint_version IS NULL) means
+--                               "not tracked in this column", NOT "no break":
+--                               /finalize already kept the learner's own
+--                               exit-ticket count in state.exitTicket.breaksTaken.
+--                               A reader never presents a legacy row's 0 as a
+--                               measured count (contract §1.6): such a
+--                               session's count, when the learner gave one, is
+--                               the exit ticket's.
 --
 -- ONE IN-PROGRESS BUNDLE PER LEARNER. /api/baseline/:learnerId/start resumed
 -- the NEWEST in-progress row (ORDER BY started_at DESC) but nothing stopped
@@ -37,6 +46,26 @@
 -- before dropping it. The table lock keeps a concurrent start from inserting a
 -- fresh duplicate between the dedupe and the index build (the index build
 -- blocks writes anyway).
+--
+-- APP ROLLBACK UNSAFE (the author-time flag docs/devops/rollback-runbook.md
+-- requires; registered there). The index is a CONTRACT step shipped with the
+-- assessment-svc code that honours it: an assessment-svc image built before
+-- 0297 does not, and against this schema it answers 500 where it used to
+-- succeed —
+--   (a) /start on a learner whose in-progress run has nothing left to serve
+--       (it never abandoned such a run, so its INSERT hits the index);
+--   (b) the loser of two concurrent /start calls (no unique-violation catch);
+--   (c) /respond on an abandoned run (the dedupe's, or /start's) while the
+--       learner has a newer in-progress run (it re-opened the row by id);
+--   (d) where AIVO_FEATURE_LEGACY_CLIENT_BASELINE is on, the retired
+--       client-authoritative start on a learner with a run in progress;
+-- and its error handler echoed a 5xx's message, so (b) and (c) send the
+-- driver's message — the query parameters, i.e. the serialized run state —
+-- in the response body. Migrations complete before pods roll, so old-image
+-- pods serve this schema for the length of the rollout; after it, recovery
+-- is roll-forward only. Running a pre-0297 image again requires the 0297
+-- down migration first (a manual, approved database rollback,
+-- docs/devops/db-rollback-runbook.md), never an image rollback alone.
 --
 -- assessment_bank_items (implementation contract §6 "bank pipeline accepts
 -- future reviewed Speech/SEL content"), all nullable — NULL = not recorded,
