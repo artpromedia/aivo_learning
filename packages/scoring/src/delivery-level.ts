@@ -316,6 +316,11 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   sel: "social",
   "social-emotional learning": "social",
   "social emotional learning": "social",
+  // Harmony's SEL domain spellings that predate this table folded to the
+  // slug "social-emotional"; canonicalise them to the persisted "social"
+  // key so an SEL placement is never split across two delivery_levels keys
+  // (four-area Discovery, contract §2.5; alias-drift fix).
+  "social emotional": "social",
   speech: "speech",
   "speech & language therapy": "speech",
   "speech and language therapy": "speech",
@@ -328,6 +333,7 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   "executive function & life skills": "life-skills",
   "executive function and life skills": "life-skills",
   "social studies": "social-studies",
+  history: "social-studies", // Chrono's history domain is the social-studies curriculum
   "history & social studies": "social-studies",
   "history and social studies": "social-studies",
   coding: "coding",

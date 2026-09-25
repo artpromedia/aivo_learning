@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  LEGACY_SUBJECT_ALIASES,
+  SUBJECT_IDS,
+  canonicalizeSubject,
+} from "@aivo/aivo-intelligence-contracts";
+import {
   BASELINE_CORE_V2_GRADE_LADDER,
   DELIVERY_POLICY_V2_SHADOW_VERSION,
   DELIVERY_POLICY_VERSION,
@@ -201,6 +206,19 @@ describe("canonicalSubjectKey (Wave C, G1)", () => {
     expect(canonicalSubjectKey("social-studies")).toBe("social-studies");
   });
 
+  it("folds Harmony's SEL and Chrono's history spellings to their persisted keys", () => {
+    // four-area Discovery alias-drift fix: before this, `social_emotional`
+    // slugified to "social-emotional" (a second SEL key) and `history`
+    // slugified to "history" (a second social-studies key), so an SEL or
+    // social-studies placement could be split across two delivery_levels
+    // keys and silently lost.
+    expect(canonicalSubjectKey("social_emotional")).toBe("social");
+    expect(canonicalSubjectKey("social-emotional")).toBe("social");
+    expect(canonicalSubjectKey("Social Emotional")).toBe("social");
+    expect(canonicalSubjectKey("history")).toBe("social-studies");
+    expect(canonicalSubjectKey("History")).toBe("social-studies");
+  });
+
   it("maps the umbrella tutor domains to their historical placement keys", () => {
     // Sage was "English Language Arts" (→ reading); Compass was
     // "Life Skills & Executive Function" (→ life-skills). The renamed
@@ -215,6 +233,41 @@ describe("canonicalSubjectKey (Wave C, G1)", () => {
     expect(canonicalSubjectKey("  ")).toBeNull();
     expect(canonicalSubjectKey(null)).toBeNull();
     expect(canonicalSubjectKey(undefined)).toBeNull();
+  });
+});
+
+describe("canonicalSubjectKey ↔ contracts canonicalizeSubject twin", () => {
+  // @aivo/scoring keys per-subject delivery_levels/mastery; the contract's
+  // canonicalizeSubject is the wire vocabulary (SubjectId). Scoring recognizes
+  // MORE producer spellings (brand/domain labels), but wherever the contract
+  // resolves a spelling to a SubjectId, scoring must never contradict it — or
+  // a persisted band would key differently from the wire and be lost. The one
+  // deliberate divergence is Compass's historical umbrella spellings: the
+  // contract's `life` SubjectId is persisted as `life-skills` by scoring.
+  const ALLOWED_KEYS: Readonly<Record<string, readonly string[]>> = { life: ["life", "life-skills"] };
+  const spellings = [
+    ...SUBJECT_IDS,
+    ...Object.keys(LEGACY_SUBJECT_ALIASES),
+    // the drift-fix spellings the contract does NOT know: scoring extends,
+    // never contradicts (canonicalizeSubject returns null for these).
+    "social_emotional",
+    "history",
+  ];
+
+  it("never contradicts the contract on any spelling the contract recognizes", () => {
+    for (const spelling of spellings) {
+      const contractId = canonicalizeSubject(spelling);
+      if (contractId === null) continue; // scoring may recognize more; that is allowed
+      const allowed = ALLOWED_KEYS[contractId] ?? [contractId];
+      expect(allowed, `canonicalSubjectKey(${spelling})`).toContain(canonicalSubjectKey(spelling));
+    }
+  });
+
+  it("extends the contract for the SEL/history brand spellings it does not resolve", () => {
+    expect(canonicalizeSubject("social_emotional")).toBeNull();
+    expect(canonicalizeSubject("history")).toBeNull();
+    expect(canonicalSubjectKey("social_emotional")).toBe("social");
+    expect(canonicalSubjectKey("history")).toBe("social-studies");
   });
 });
 
