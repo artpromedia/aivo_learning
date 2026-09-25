@@ -83,7 +83,7 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
 
   // No sessionId in the intent (a truncated link) is the same honest dead end
   // as a session the server has no summary for.
-  if (!sessionId) return <View testID="session-review-not-found">{notFound}</View>;
+  if (!sessionId) return notFound;
   if (row.status === "error" && NOT_FOUND_CODES.has(row.error?.code ?? "")) return <View testID="session-review-not-found">{notFound}</View>;
 
   return (

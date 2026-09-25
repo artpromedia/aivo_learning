@@ -210,6 +210,8 @@ const FOCUS_STATE_TONE: Readonly<Record<LearnerFocusState, Tone>> = Object.freez
   offline_expiry: { bg: C.slateBorderSoft, border: C.slateBorder, fg: C.slateInkMid },
   release_requested: { bg: C.primaryWash, border: C.sessionResumedBorder, fg: C.sessionResumedFg },
   adult_release: { bg: C.primaryWash, border: C.sessionResumedBorder, fg: C.sessionResumedFg },
+  completed: { bg: C.slateBorderSoft, border: C.slateBorder, fg: C.slateInkMid },
+  reconnecting: { bg: C.primaryWash, border: C.sessionResumedBorder, fg: C.sessionResumedFg },
 });
 
 const FOCUS_STATE_EMOJI: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
@@ -222,6 +224,8 @@ const FOCUS_STATE_EMOJI: Readonly<Record<LearnerFocusState, string>> = Object.fr
   offline_expiry: "📡",
   release_requested: "🔑",
   adult_release: "🔑",
+  completed: "✅",
+  reconnecting: "🔄",
 });
 
 /** Card headline key per state (learner.focus.*). */
@@ -235,6 +239,8 @@ const TITLE_KEYS: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
   offline_expiry: "card.offlineExpiry.title",
   release_requested: "card.releaseRequested.title",
   adult_release: "card.adultRelease.title",
+  completed: "card.completed.title",
+  reconnecting: "card.reconnecting.title",
 });
 
 /** Card body key per state. Engaged explains its verified scope instead. */
@@ -248,6 +254,8 @@ const BODY_KEYS: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
   offline_expiry: "card.offlineExpiry.body",
   release_requested: "card.releaseRequested.body",
   adult_release: "card.adultRelease.body",
+  completed: "card.completed.body",
+  reconnecting: "card.reconnecting.body",
 });
 
 const ROLE_KEYS: Readonly<Record<string, string>> = Object.freeze({

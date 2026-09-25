@@ -8,7 +8,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
  *      SERVER's learnerFocus reading, with the engaged label named by the
  *      verified SCOPE ("Focus on, this tab only": scope truth, never a
  *      device-lock claim).
- *   2. Minutes appear only while protection genuinely runs (engaged/break).
+ *   2. Minutes appear only while protection genuinely runs (engaged/break/reconnecting).
  *   3. A tab-scope session produces no device-lock language in any state,
  *      chip and details sheet included.
  *   4. Emergency help is present and never disabled in every state AND when
@@ -67,7 +67,7 @@ import { trackLearnerEvent } from "@/lib/learner-analytics";
 const WAIT = { timeout: 4000 };
 const mins = (n: number) => new Date(Date.now() + n * 60_000).toISOString();
 
-const ENDED = new Set(["released", "offline_expiry", "adult_release"]);
+const ENDED = new Set(["released", "offline_expiry", "adult_release", "completed"]);
 
 function payload(state: LearnerFocusState, overrides: Record<string, unknown> = {}) {
   return Promise.resolve({
@@ -99,6 +99,8 @@ const EXPECTED_LABEL: Record<LearnerFocusState, string> = {
   offline_expiry: "Focus expiring",
   release_requested: "A grown-up asked to end focus",
   adult_release: "Adult release",
+  completed: "Lesson finished",
+  reconnecting: "Checking Focus…",
 };
 
 /** Collect every rendered string in the tree. */
@@ -124,7 +126,7 @@ test.each(LEARNER_FOCUS_STATES)("state %s renders its own chip word, scope-truth
   await waitFor(() => expect(screen.getByTestId("focus-status-chip")).toBeTruthy(), WAIT);
   expect(screen.getByText(EXPECTED_LABEL[state])).toBeTruthy();
   // Minutes only while protection genuinely runs.
-  if (state === "engaged" || state === "break") {
+  if (state === "engaged" || state === "break" || state === "reconnecting") {
     expect(screen.getByText(/min left/)).toBeTruthy();
   } else {
     expect(screen.queryByText(/min left/)).toBeNull();
