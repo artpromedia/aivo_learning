@@ -121,7 +121,8 @@ export function SessionList({ sessions }: { sessions: Session[] }) {
   return (
     <View style={{ gap: 10 }}>
       {sessions.map((e) => (
-        <Card key={e.id}>
+        <View key={e.id} testID="sessions-row">
+        <Card testID={`sessions-row-${e.id}`}>
           <View style={s.row}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.name} numberOfLines={1}>{e.title}</Text>
@@ -134,6 +135,7 @@ export function SessionList({ sessions }: { sessions: Session[] }) {
             <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
           </View>
         </Card>
+        </View>
       ))}
     </View>
   );

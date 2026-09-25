@@ -5,8 +5,8 @@
     "perApp": {
       "web": {
         "routes": 331,
-        "apis": 268,
-        "controls": 661
+        "apis": 272,
+        "controls": 665
       },
       "platform-admin": {
         "routes": 63,
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 86,
-        "registered": 86,
-        "controls": 313
+        "screens": 87,
+        "registered": 87,
+        "controls": 314
       }
     },
     "repo": {
       "routes": 408,
-      "apis": 292,
-      "screens": 86,
-      "controls": 1568
+      "apis": 296,
+      "screens": 87,
+      "controls": 1573
     }
   },
   "apps": {
@@ -63,6 +63,13 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/collaboration/decline-invite",
+              "auditWired": null
+            },
+            {
+              "name": "getInvite",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}",
               "auditWired": null
             },
             {
@@ -2698,6 +2705,13 @@
               "auditWired": false
             },
             {
+              "name": "requestBrowserFocusRelease",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/learn/focus/browser-session/${encodeURIComponent(id)}/release-request",
+              "auditWired": false
+            },
+            {
               "name": "settleBrowserFocusSession",
               "wire": "next-local",
               "store": "web-bff",
@@ -3830,6 +3844,13 @@
               "auditWired": false
             },
             {
+              "name": "listBrowserFocusSessions",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/browser-sessions",
+              "auditWired": false
+            },
+            {
               "name": "listFocusDevices",
               "wire": "next-local",
               "store": "web-bff",
@@ -3869,6 +3890,13 @@
               "wire": "next-local",
               "store": "web-bff",
               "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/pairing",
+              "auditWired": false
+            },
+            {
+              "name": "releaseBrowserFocusSession",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/browser-sessions/${encodeURIComponent(id)}/release",
               "auditWired": false
             },
             {
@@ -7343,6 +7371,12 @@
           ]
         },
         {
+          "route": "/api/e2e-fixtures/focus-entitlement",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
           "route": "/api/e2e-fixtures/learner-readiness",
           "methods": [
             "POST"
@@ -7763,6 +7797,12 @@
           ]
         },
         {
+          "route": "/api/learn/focus/browser-session/[id]/release-request",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
           "route": "/api/learn/focus/browser-session/[id]/terminal",
           "methods": [
             "POST"
@@ -8076,6 +8116,18 @@
           "route": "/api/parent/learners/[learnerId]/baseline-readiness/history",
           "methods": [
             "GET"
+          ]
+        },
+        {
+          "route": "/api/parent/learners/[learnerId]/focus/browser-sessions",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/parent/learners/[learnerId]/focus/browser-sessions/[id]/release",
+          "methods": [
+            "POST"
           ]
         },
         {
@@ -14846,6 +14898,19 @@
               "wire": "service",
               "store": "services/learning-svc",
               "path": "/api/learning/scratch-pad/learners/${encodeURIComponent(learnerId)}/history?limit=${limit}"
+            }
+          ]
+        },
+        {
+          "screen": "LearningProfile",
+          "file": "apps/mobile/src/screens/LearningProfile.tsx",
+          "registered": true,
+          "controls": [
+            {
+              "name": "getLearner",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
             }
           ]
         },

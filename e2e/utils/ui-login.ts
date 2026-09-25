@@ -25,6 +25,7 @@ export const UI_LEARNER = {
   pin: "4321",
   guardianUserId: SEEDED.parent, // ppl-sarah — in liam's seeded guardianIds
 } as const;
+export type UiLearner = { id: string; name: string; pin: string; guardianUserId?: string };
 
 const SESSION_COOKIE = "aivo_session";
 const DEVICE_COOKIE = "aivo_learner_profiles";
@@ -37,6 +38,7 @@ const DEVICE_COOKIE = "aivo_learner_profiles";
 export async function provisionLearnerForUiLogin(
   context: BrowserContext,
   baseURL: string,
+  learner: UiLearner = UI_LEARNER,
 ): Promise<void> {
   const url = new URL(baseURL);
   await context.addCookies([
@@ -51,13 +53,13 @@ export async function provisionLearnerForUiLogin(
   // context.request shares the browser cookie jar, so the device-profile
   // Set-Cookie lands where the page will read it.
   const pinRes = await context.request.post(
-    `/api/parent/learners/${UI_LEARNER.id}/pin`,
-    { data: { pin: UI_LEARNER.pin } },
+    `/api/parent/learners/${learner.id}/pin`,
+    { data: { pin: learner.pin } },
   );
   expect(pinRes.status(), "guardian PIN write must succeed").toBe(200);
 
   const profileRes = await context.request.post("/api/auth/learner-profiles", {
-    data: { learnerId: UI_LEARNER.id },
+    data: { learnerId: learner.id },
   });
   expect(profileRes.status(), "device profile registration must succeed").toBe(200);
 

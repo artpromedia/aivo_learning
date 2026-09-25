@@ -360,14 +360,8 @@ export function LessonShellClient({
   // break overlay "End & save") show the supportive guard card instead,
   // completion and session end release normally, and the guard drops the
   // moment the server session ends or its deadline passes.
-  const handleExit = React.useCallback(async () => {
+  const performExit = React.useCallback(async () => {
     if (exiting) return;
-    // The guard reads THIS browser's session — the local handle first (it is
-    // fresher than the 60s poll), the published store as fallback (F10).
-    if (guardDecision(browserFocus.snapshot ?? focusSession).block) {
-      setGuardOpen(true);
-      return;
-    }
     setExiting(true);
     try {
       await view.exitAndSave();
@@ -378,7 +372,17 @@ export function LessonShellClient({
       router.push("/learner/stages");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exiting, focusSession, browserFocus.snapshot, browserFocus.exit, router, view.exitAndSave]);
+  }, [exiting, browserFocus.exit, router, view.exitAndSave]);
+
+  const handleExit = React.useCallback(async () => {
+    // The guard reads THIS browser's session — the local handle first (it is
+    // fresher than the 60s poll), the published store as fallback (F10).
+    if (guardDecision(browserFocus.snapshot ?? focusSession).block) {
+      setGuardOpen(true);
+      return;
+    }
+    await performExit();
+  }, [browserFocus.snapshot, focusSession, performExit]);
 
   /**
    * "Get help now" (board 2a/3g). Never gated: it does NOT run the focus
@@ -639,7 +643,13 @@ export function LessonShellClient({
             pre-symbolic learner's Save & exit sets guardOpen with nothing on
             screen, a dead button on exactly the profile that can least
             explain it. */}
-        <GuardInterceptCard open={guardOpen} onKeepGoing={() => setGuardOpen(false)} />
+        <GuardInterceptCard
+          open={guardOpen}
+          mode={browserFocus.session?.lockMode ?? "save_and_exit"}
+          onKeepGoing={() => setGuardOpen(false)}
+          onSaveExit={performExit}
+          onAskUnlock={browserFocus.requestRelease}
+        />
       </ShellStateRoot>
     );
   }
@@ -1179,7 +1189,13 @@ export function LessonShellClient({
 
       {/* Supportive blocked-navigation card, every in-shell exit path funnels
           through handleExit, so this is the ONE card for all blocked targets. */}
-      <GuardInterceptCard open={guardOpen} onKeepGoing={() => setGuardOpen(false)} />
+      <GuardInterceptCard
+        open={guardOpen}
+        mode={browserFocus.session?.lockMode ?? "save_and_exit"}
+        onKeepGoing={() => setGuardOpen(false)}
+        onSaveExit={performExit}
+        onAskUnlock={browserFocus.requestRelease}
+      />
 
 
       {view.breakNudge && !view.onBreak && (

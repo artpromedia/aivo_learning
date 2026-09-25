@@ -20,6 +20,7 @@ export type AssessmentAuditEventType =
   | "PARENT_INSIGHT_GENERATED"
   | "BASELINE_ASSESSMENT_STARTED"
   | "BASELINE_ASSESSMENT_PROGRESS"
+  | "BASELINE_ASSESSMENT_PAUSED"
   | "BASELINE_ASSESSMENT_COMPLETED"
   // Guardian acknowledgement of a canonical profile revision (WS5) — the
   // family-facing decision receipt, pinned to the exact revision uuid.

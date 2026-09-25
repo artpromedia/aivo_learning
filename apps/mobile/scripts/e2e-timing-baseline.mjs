@@ -288,6 +288,46 @@ export const COMPOSED_FLOW_BOUNDS = {
       "the same sign-in, tutor discovery and lesson walk as learner-lesson-complete (stopping before its last claim), " +
       "plus one airplane-mode loss / kill / relaunch / reconnect cycle of the kind offline-resume measures",
   },
+  "deeplink-wrong-role-recovery-scheme": {
+    of: ["deeplink-wrong-role-recovery"],
+    why: "the same learner sign-in, link and recovery assertions as its universal-link twin; only the link transport differs",
+  },
+  "deeplink-parent-edit-form-scheme": {
+    of: ["deeplink-parent-edit-form"],
+    why: "the same parent sign-in, link and form assertions as its universal-link twin; only the link transport differs",
+  },
+  "deeplink-resource-slug-scheme": {
+    of: ["deeplink-resource-slug"],
+    why: "the same parent sign-in, link and article walk as its universal-link twin; only the link transport differs",
+  },
+  "collaboration-invitation-acceptance": {
+    of: ["push-deeplink-open", "login-parent"],
+    why: "the same invitation deep-link boot and adult credential entry as the measured push and parent-login flows, plus the acceptance and consumed-replay assertions",
+  },
+  "care-team-invitation-access": {
+    of: ["android-back-navigation", "caregiver-restricted-section"],
+    why: "the same parent navigation and caregiver permission-boundary work as the measured flows, plus real invite/revoke controls",
+  },
+  "iep-lifecycle": {
+    of: ["teacher-journey", "login-parent"],
+    why: "the measured teacher shell and parent sign-in cover role setup; the bound adds the server-backed IEP draft lifecycle",
+  },
+  "baseline-handoff": {
+    of: ["login-parent", "login-learner", "offline-resume"],
+    why: "the measured parent/learner handoff and offline resume cover the relaunch behavior; the bound adds baseline item interaction",
+  },
+  "messages-notification-destinations": {
+    of: ["parent-learner-switch", "deeplink-back-restores-context"],
+    why: "the measured parent context switch and destination/back restoration cover notification navigation and read convergence",
+  },
+  "session-review": {
+    of: ["deeplink-back-restores-context"],
+    why: "the measured parent destination/back restoration bounds opening a completed review and a not-found review",
+  },
+  "classroom-sync": {
+    of: ["teacher-journey"],
+    why: "the measured teacher role journey bounds the teacher weekly freshness card and web handoff",
+  },
 };
 
 /**

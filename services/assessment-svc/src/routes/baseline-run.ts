@@ -1822,6 +1822,21 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         throw err;
       });
 
+      await emitAssessmentAudit({
+        db,
+        request: req,
+        eventType: "BASELINE_ASSESSMENT_PAUSED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: row.id,
+        details: {
+          reason: body.reason,
+          deferSection: body.deferSection ?? null,
+          paused: outcome.paused,
+          breaksTaken: outcome.discovery.breaksTaken,
+        },
+      });
+
       return reply.send({
         sessionId: row.id,
         // False when the bundle was already paused (idempotent no-op).

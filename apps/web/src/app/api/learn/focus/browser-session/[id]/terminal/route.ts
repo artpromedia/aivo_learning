@@ -11,13 +11,13 @@ export const dynamic = "force-dynamic";
 
 const Body = z.object({
   learnerId: z.string().min(1),
-  outcome: z.enum(["completed", "released"]),
+  outcome: z.literal("released"),
 });
 
 /**
  * POST /api/learn/focus/browser-session/:id/terminal — settle THIS browser's
- * session (verified completion, or exit-and-save). Idempotent: the first
- * outcome wins and every replay reads it back.
+ * session (exit-and-save only). Lesson completion is settled by the
+ * lesson-shell completion route; the learner client never supplies completed.
  */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return guard(async () => {
@@ -35,6 +35,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       id,
       outcome: parsed.data.outcome,
     });
+    if (session && "error" in session) {
+      if (session.error === "STRICT_LOCKED") {
+        return fail(
+          "STRICT_LOCKED",
+          "This lesson is locked until it is finished or a guardian unlocks it",
+          409,
+        );
+      }
+    }
     if (!session) return fail("NOT_FOUND", "Browser focus session not found", 404);
     return ok({ session });
   });

@@ -485,7 +485,7 @@ export default function AdaptiveBaselineRunner({
           </button>
           <button
             type="button"
-            onClick={() => { /* baseline-intro-safe: pre-session exit (intro handoff / start-failed) — no session or answers exist yet, so there is nothing to persist */ router.push("/parent/home"); }}
+            onClick={() => router.push("/parent/home")}
             className="ml-0 mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline sm:ml-4 sm:inline sm:w-auto"
           >
             {c("saveLater")}
@@ -744,7 +744,7 @@ export default function AdaptiveBaselineRunner({
           <p className="mt-2 text-[#5B5470]">{t("startErrorBody")}</p>
           <button
             type="button"
-            onClick={() => { /* baseline-intro-safe: pre-session exit (intro handoff / start-failed) — no session or answers exist yet, so there is nothing to persist */ router.push("/parent/home"); }}
+            onClick={() => router.push("/parent/home")}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
           >
             {c("startErrorHome")}
@@ -774,7 +774,7 @@ export default function AdaptiveBaselineRunner({
           </p>
           <button
             type="button"
-            onClick={() => { /* baseline-intro-safe: pre-session exit (start refused) — no session or answers exist, so there is nothing to persist */ router.push("/parent/home"); }}
+            onClick={() => router.push("/parent/home")}
             className="mt-7 min-h-[52px] rounded-full bg-gradient-primary px-8 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {c("unsupportedHome")}

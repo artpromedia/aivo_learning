@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: #ECE8F2; font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif; }
+    a { color: #7C3AED; } a:hover { color: #5B21B6; }
+  </style>
+</helmet>
+<div style="padding:40px;display:flex;flex-direction:column;align-items:flex-start;gap:44px;width:max-content;color:#1F1B16">
+<section id="turn-3" style="display:flex;flex-direction:column;align-items:flex-start;gap:36px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1100px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">D1 · Turn 3 · eleven-gap closure addendum · baseline 4651262</div>
+    <h1 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:28px;font-weight:700;color:#0F172A">Finish the existing journeys — notifications, invitations, web Focus, seven Android flows</h1>
+    <p style="margin:0;font-size:14px;line-height:1.6;color:#475569">Not a redesign. Every board reuses the shipped surface (NotificationsView, ParentNotifications, InviteGate → AcceptInvite, FocusStatusChip / GuardInterceptCard, TeacherWeekly…) and changes only the missing or misleading transition. Contracts the code doesn't have yet are named on <a href="#3i">3i</a>, never drawn as working controls. Docs: <b>design_handoff_gap_closure/</b>.</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+
+  <!-- ══════════════ 3a · Web notifications — row anatomy ══════════════ -->
+  <div id="3a" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3a" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3a</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Web · Notifications inbox — open and mark-read are two controls</span><span style="font-size:12.5px;color:#64748B">NotificationsView.tsx · "Other updates" section · 760px column</span></div>
+    <div data-screen-label="3a" style="width:1040px;box-sizing:border-box;display:grid;grid-template-columns:760px 1fr;gap:24px;background:#FBF8F2;border-radius:18px;padding:24px;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06)">
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div><h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:30px;font-weight:700;color:#0F172A">Notifications</h2><p style="margin:4px 0 0;font-size:15px;color:#756E62">Updates and things to review for Diego.</p></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700">Other updates</span><span style="border-radius:9999px;background:rgba(124,58,237,.1);color:#5B21B6;padding:4px 10px;font-size:11px;font-weight:800">3 unread</span></div>
+          <div style="display:flex;align-items:center;gap:8px;position:relative">
+            <div role="tablist" style="display:flex;gap:2px;border:1px solid #EBE4D8;border-radius:9999px;background:#fff;padding:3px"><span role="tab" aria-selected="true" style="border-radius:9999px;padding:6px 12px;font-size:12.5px;font-weight:800;background:#0F172A;color:#fff">All</span><span role="tab" style="border-radius:9999px;padding:6px 12px;font-size:12.5px;font-weight:800;color:#756E62">Unread</span></div>
+            <span style="display:inline-flex;align-items:center;gap:6px;border:1px solid #EBE4D8;border-radius:9999px;background:#fff;padding:5px 10px 5px 5px;font-size:12.5px;font-weight:800"><span style="width:22px;height:22px;border-radius:9999px;display:inline-grid;place-items:center;background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;font-family:'Fredoka',sans-serif;font-size:11px">D</span>Diego ▾</span>
+            <span style="position:absolute;right:-30px;top:2px;display:grid;place-items:center;width:22px;height:22px;border-radius:9999px;background:#7C3AED;color:#fff;font-size:11.5px;font-weight:800">6</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;border-radius:12px;border:1px solid #FDE68A;background:#FFFBEB;padding:9px 12px;font-size:12.5px;font-weight:700;color:#92400E;position:relative"><span aria-hidden="true">◌</span> Showing saved updates from 2:14 PM · Reconnecting… <span style="margin-left:auto;font-weight:800;color:#B45309">Marking as read is paused</span><span style="position:absolute;right:-30px;top:8px;display:grid;place-items:center;width:22px;height:22px;border-radius:9999px;background:#7C3AED;color:#fff;font-size:11.5px;font-weight:800">7</span></div>
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ webRows }}" as="r" hint-placeholder-count="5">
+          <li style="position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;border-radius:14px;border:1px solid #EBE4D8;background:#fff;padding:12px 14px">
+            <span style="display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:{{ r.tintBg }};color:{{ r.tintFg }};font-size:15px" aria-hidden="true">{{ r.glyph }}</span>
+            <sc-if value="{{ r.dest }}" hint-placeholder-val="{{ true }}">
+            <a href="#" data-testid="notif-row-open" aria-label="Open: {{ r.title }}" style="display:flex;flex-direction:column;gap:2px;min-width:0;text-decoration:none;color:inherit">
+              <span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:13.5px;font-weight:800;color:#0F172A">{{ r.title }}</span><span style="border-radius:9999px;background:#F5F3FF;color:#5B21B6;padding:2px 8px;font-size:10.5px;font-weight:800">{{ r.learner }}</span></span>
+              <span style="font-size:12.5px;color:#475569">{{ r.body }}</span>
+              <span style="font-size:12px;color:#78715F">{{ r.time }} · <span style="color:#7C3AED;font-weight:800">{{ r.destLabel }} ›</span></span>
+            </a>
+            </sc-if>
+            <sc-if value="{{ r.info }}" hint-placeholder-val="{{ false }}">
+            <div data-testid="notif-row-notice" style="display:flex;flex-direction:column;gap:2px;min-width:0">
+              <span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:13.5px;font-weight:800;color:#0F172A">{{ r.title }}</span><span style="border-radius:9999px;background:#F1F5F9;color:#475569;padding:2px 8px;font-size:10.5px;font-weight:800">Notice</span></span>
+              <span style="font-size:12.5px;color:#475569">{{ r.body }}</span>
+              <span style="font-size:12px;color:#78715F">{{ r.time }}</span>
+            </div>
+            </sc-if>
+            <div style="display:flex;align-items:center;gap:6px">
+              <sc-if value="{{ r.unread }}" hint-placeholder-val="{{ true }}"><span aria-label="Unread" style="width:8px;height:8px;border-radius:9999px;background:#EC4899"></span><button type="button" data-testid="notif-row-mark-read" aria-label="Mark as read: {{ r.title }}" style="display:grid;place-items:center;width:40px;height:40px;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;color:#475569;font-size:15px;cursor:pointer">✓</button></sc-if>
+              <sc-if value="{{ r.read }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;font-weight:800;color:#78715F;padding:0 6px">Read</span></sc-if>
+            </div>
+            <sc-if value="{{ r.failed }}" hint-placeholder-val="{{ false }}"><div role="status" style="grid-column:2 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #F0EAE0;padding-top:8px;font-size:12px;font-weight:800;color:#B91C1C">Couldn't mark as read <button type="button" data-testid="notif-row-retry" style="border:1px solid #FECACA;border-radius:9999px;background:#fff;color:#B91C1C;font-weight:800;font-size:12px;padding:6px 12px;min-height:32px;cursor:pointer">Try again</button></div></sc-if>
+            <sc-if value="{{ r.pin }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:-30px;top:10px;display:grid;place-items:center;width:22px;height:22px;border-radius:9999px;background:#7C3AED;color:#fff;font-size:11.5px;font-weight:800">{{ r.pin }}</span></sc-if>
+          </li>
+          </sc-for>
+        </ul>
+      </div>
+      <aside style="display:flex;flex-direction:column;gap:10px;padding-top:8px">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#78715F">Annotations</div>
+        <sc-for list="{{ pins3a }}" as="p" hint-placeholder-count="7">
+        <div style="display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start"><span style="display:grid;place-items:center;width:22px;height:22px;border-radius:9999px;background:#7C3AED;color:#fff;font-size:11.5px;font-weight:800">{{ p.n }}</span><p style="margin:0;font-size:12.5px;line-height:1.5;color:#2A2723">{{ p.text }}</p></div>
+        </sc-for>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3b · Web destination + edge states ══════════════ -->
+  <div id="3b" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3b" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3b</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Web · destination and edge states</span><span style="font-size:12.5px;color:#64748B">rendered by the destination page or the inbox, never by a guessed row</span></div>
+    <div data-screen-label="3b" style="width:1040px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:#FBF8F2;border-radius:18px;padding:24px;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06)">
+      <sc-for list="{{ webStates }}" as="s" hint-placeholder-count="9">
+      <article data-testid="{{ s.testid }}" style="display:flex;flex-direction:column;gap:8px;border-radius:16px;border:1px solid {{ s.border }};background:{{ s.bg }};padding:16px;min-height:150px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:{{ s.fg }}">{{ s.label }}</span><span style="font-size:10.5px;font-weight:700;color:#78715F;font-family:ui-monospace,monospace">{{ s.testid }}</span></div>
+        <div style="font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700;color:#0F172A">{{ s.title }}</div>
+        <p style="margin:0;font-size:12.5px;line-height:1.55;color:#475569;flex:1">{{ s.body }}</p>
+        <sc-if value="{{ s.action }}" hint-placeholder-val="{{ true }}"><span style="align-self:flex-start;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(124,58,237,.35);background:#fff;color:#7C3AED;font-size:12.5px;font-weight:800">{{ s.action }}</span></sc-if>
+        <div style="font-size:11.5px;color:#78715F">{{ s.note }}</div>
+      </article>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3c · Android inbox + destination ══════════════ -->
+  <div id="3c" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3c" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3c</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Android · ParentNotifications → exact destination → Back</span><span style="font-size:12.5px;color:#64748B">rows resolve through resolveDeepRoute, same as a push tap</span></div>
+    <div data-screen-label="3c" style="display:flex;gap:28px;align-items:flex-start">
+      <x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" width="{{ 360 }}" height="{{ 840 }}" hint-size="360px,840px">
+        <div style="display:flex;flex-direction:column;gap:12px;padding:12px 16px 20px;font-family:'Nunito',sans-serif;color:#1F1B16;background:#FBF8F2;min-height:100%;box-sizing:border-box">
+          <div><div style="font-family:'Fredoka',sans-serif;font-size:23px;font-weight:700;color:#0F172A">Notifications</div><div style="font-size:13.5px;color:#756E62">Updates for Diego</div></div>
+          <div style="display:flex;gap:8px"><span style="border-radius:9999px;padding:8px 14px;font-size:12.5px;font-weight:800;background:#7C3AED;color:#fff;min-height:36px;display:inline-flex;align-items:center">Diego</span><span style="border-radius:9999px;padding:8px 14px;font-size:12.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#756E62;min-height:36px;display:inline-flex;align-items:center">Maya</span></div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between"><span style="font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700">Other updates</span><span style="border:1px solid #EBE4D8;border-radius:9999px;padding:6px 12px;font-size:12px;font-weight:800;color:#7C3AED;background:#fff">Mark all read</span></div>
+          <sc-for list="{{ aRows }}" as="r" hint-placeholder-count="4">
+          <div data-testid="notif-row" style="border-radius:16px;border:1px solid #EBE4D8;background:#fff;padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:14px;font-weight:800;color:#0F172A">{{ r.title }}</span>
+                <span style="font-size:12px;color:#756E62">{{ r.time }}<sc-if value="{{ r.info }}" hint-placeholder-val="{{ false }}"> · Notice</sc-if></span>
+              </div>
+              <sc-if value="{{ r.unread }}" hint-placeholder-val="{{ true }}"><span style="border-radius:9999px;background:#FFFBEB;color:#B45309;padding:3px 8px;font-size:10.5px;font-weight:800">Unread</span><span role="button" aria-label="Mark as read" style="display:grid;place-items:center;width:44px;height:44px;border-radius:9999px;border:1px solid #EBE4D8;color:#475569;font-size:15px">✓</span></sc-if>
+              <sc-if value="{{ r.dest }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="font-size:20px;color:#A8A29E;padding-left:2px">›</span></sc-if>
+            </div>
+            <sc-if value="{{ r.failed }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:#B91C1C">Couldn't mark as read <span style="border:1px solid #FECACA;border-radius:9999px;padding:6px 12px;font-size:12px;min-height:32px;display:inline-flex;align-items:center">Retry</span></div></sc-if>
+          </div>
+          </sc-for>
+          <div style="margin-top:auto;display:flex;justify-content:space-around;border-top:1px solid #EBE4D8;padding-top:10px;font-size:10.5px;font-weight:800;color:#756E62"><span>Home</span><span>Learners</span><span style="color:#7C3AED">Updates</span><span>Messages</span><span>More</span></div>
+        </div>
+      </x-import>
+      <x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" width="{{ 360 }}" height="{{ 840 }}" hint-size="360px,840px">
+        <div style="display:flex;flex-direction:column;gap:12px;padding:12px 16px 20px;font-family:'Nunito',sans-serif;color:#1F1B16;background:#FBF8F2;min-height:100%;box-sizing:border-box">
+          <div data-testid="notif-context-strip" style="display:flex;align-items:center;gap:10px;border-radius:12px;background:#F5F3FF;padding:8px 10px"><span style="width:26px;height:26px;border-radius:9999px;display:inline-grid;place-items:center;background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;font-family:'Fredoka',sans-serif;font-size:12px">D</span><div style="flex:1;font-size:12px;color:#5B21B6"><b>For Diego</b> · opened from Notifications</div></div>
+          <span style="align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;font-size:13.5px;font-weight:800;color:#756E62">←  Notifications</span>
+          <div style="font-family:'Fredoka',sans-serif;font-size:22px;color:#0F172A">Session review</div>
+          <div data-testid="session-review-root" style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-family:'Fredoka',sans-serif;font-size:16px;line-height:1.4;color:#0F172A">Diego finished Comparing fractions with Nova</div>
+            <div style="font-size:12.5px;color:#756E62">Math · 4.NF.A.2 · 9/24/2026</div>
+            <span style="align-self:flex-start;border-radius:9999px;background:#ECFDF5;color:#047857;padding:4px 10px;font-size:11.5px;font-weight:800">Completed</span>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+              <sc-for list="{{ stats }}" as="st" hint-placeholder-count="4"><div style="border-radius:12px;background:#F4F0E8;padding:8px 10px"><div style="font-family:'Fredoka',sans-serif;font-size:18px;color:#0F172A">{{ st.v }}</div><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#756E62">{{ st.k }}</div></div></sc-for>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800"><span>Mastery</span><span style="color:#047857">48% → 61%</span></div>
+            <div style="height:9px;border-radius:9999px;background:#F4F0E8;overflow:hidden"><div style="width:61%;height:9px;border-radius:9999px;background:#10B981"></div></div>
+            <div style="border-radius:12px;border:1px solid #DDD6FE;background:#F5F3FF;padding:10px 12px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#7C3AED">Next step</div><div style="font-size:13px;font-weight:800;color:#0F172A">Equivalent fractions with number lines</div></div>
+          </div>
+          <p style="margin:0;font-size:11.5px;line-height:1.5;color:#756E62">Back pops to the inbox entry: filter, learner and scroll offset restored from the navigation entry. The row reads "Read" because mark-read persisted server-side before this screen rendered.</p>
+        </div>
+      </x-import>
+      <aside style="width:250px;display:flex;flex-direction:column;gap:10px;padding-top:8px">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#78715F">Android rules</div>
+        <sc-for list="{{ pins3c }}" as="p" hint-placeholder-count="6">
+        <div style="display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start"><span style="display:grid;place-items:center;width:22px;height:22px;border-radius:9999px;background:#7C3AED;color:#fff;font-size:11.5px;font-weight:800">{{ p.n }}</span><p style="margin:0;font-size:12.5px;line-height:1.5;color:#2A2723">{{ p.text }}</p></div>
+        </sc-for>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3d · Notification resolution flow ══════════════ -->
+  <div id="3d" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3d" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3d</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Flow · one resolver for in-app rows, OS push taps and cold starts</span><span style="font-size:12.5px;color:#64748B">push.ts → linking.ts → routeParity.ts → destination read</span></div>
+    <div data-screen-label="3d" style="width:1040px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;background:#FBF8F2;border-radius:18px;padding:24px;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06)">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 12px;align-items:stretch">
+        <sc-for list="{{ flow }}" as="n" hint-placeholder-count="7">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;min-width:0;border-radius:12px;border:1px solid {{ n.border }};background:{{ n.bg }};padding:10px;display:flex;flex-direction:column;gap:4px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:{{ n.fg }}">{{ n.step }}</div><div style="font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.35">{{ n.title }}</div><div style="font-size:11px;color:#475569;line-height:1.4">{{ n.sub }}</div></div>
+          <sc-if value="{{ n.arrow }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="font-size:18px;color:#A8A29E;flex-shrink:0">→</span></sc-if><sc-if value="{{ n.spacer }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:18px;flex-shrink:0"></span></sc-if>
+        </div>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <sc-for list="{{ branches }}" as="b" hint-placeholder-count="8">
+        <div style="border-radius:12px;border:1px dashed {{ b.border }};background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:3px"><div style="font-size:11px;font-weight:800;color:{{ b.fg }}">{{ b.when }}</div><div style="font-size:12.5px;font-weight:800;color:#0F172A">{{ b.then }}</div><div style="font-size:11.5px;color:#475569;line-height:1.4">{{ b.how }}</div></div>
+        </sc-for>
+      </div>
+      <p style="margin:0;font-size:12px;line-height:1.55;color:#475569"><b style="color:#0F172A">Invariants.</b> Possession of a notification never grants access — the destination read authorizes (403/404 render the honest state). Destinations are never inferred from the title, the row kind, or the first learner in the roster: only <span style="font-family:ui-monospace,monospace">row.link + row.learner_id</span>, resolved through the route table. Foreign hosts, <span style="font-family:ui-monospace,monospace">javascript:</span> and protocol-relative links never enter the in-app router. Mark-read is a parallel, idempotent write; its failure is shown on return and never blocks authorized navigation.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3e · Web invitations ══════════════ -->
+  <div id="3e" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3e" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3e</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Web · invitations — identity (new account) vs collaboration (existing account) stay distinct</span><span style="font-size:12.5px;color:#64748B">/accept-invite gate · WelcomeAcceptForm · AcceptInviteClient / AcceptInviteView · InviteUnavailable</span></div>
+    <div data-screen-label="3e" style="width:1200px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;background:#FBF8F2;border-radius:18px;padding:24px;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06)">
+      <div style="display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:16px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#78715F">Gate decision (server, /accept-invite?token)</div>
+          <sc-for list="{{ gate }}" as="g" hint-placeholder-count="4">
+          <div style="border-radius:12px;border:1px solid {{ g.border }};background:{{ g.bg }};padding:10px 12px;display:flex;flex-direction:column;gap:2px"><div style="font-size:12.5px;font-weight:800;color:#0F172A">{{ g.title }}</div><div style="font-size:11.5px;line-height:1.45;color:#475569">{{ g.body }}</div></div>
+          </sc-for>
+          <p style="margin:0;font-size:11.5px;line-height:1.5;color:#78715F">Preview never consumes the token (GET). Cancel / Back / "Not now" leave it unconsumed inside its TTL. Only Accept and Decline are mutations, and each is scoped to THIS token — never "all pending for this email".</p>
+        </div>
+        <div style="border-radius:22px;background:#fff;padding:24px;box-shadow:0 24px 60px -28px rgba(124,58,237,.3);display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center" data-testid="invite-preview">
+          <span style="display:inline-flex;align-items:center;gap:6px;border-radius:9999px;background:#E6F7F4;color:#0D7E72;padding:6px 12px;font-size:12.5px;font-weight:800">🎓 You're invited as a Teacher</span>
+          <div style="font-family:'Fredoka',sans-serif;font-size:24px;line-height:1.2;font-weight:700;color:#0F172A">Maria Rivera invited you to support Diego</div>
+          <p style="margin:0;font-size:14px;line-height:1.55;color:#756E62">You'll share what you see in class so Diego's plan reflects school and home.</p>
+          <div style="align-self:stretch;border-radius:16px;border:1px solid #EBE4D8;background:#FBF8F2;padding:14px;text-align:left"><div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#78715F;margin-bottom:6px">What you'll see</div><div style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#2A2723"><span>✓ Diego's progress and goals</span><span>✓ IEP goals and notes</span><span>✓ Messages with the family</span></div></div>
+          <div style="align-self:stretch;display:flex;align-items:center;gap:10px;border-radius:14px;background:rgba(124,58,237,.05);padding:10px 12px;text-align:left"><span style="display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#fff">✉️</span><div style="min-width:0"><div style="font-size:13px;font-weight:800;color:#0F172A">j•••••@school.org</div><div style="font-size:12px;color:#78715F">Sent today · expires in 7 days</div></div></div>
+          <span data-testid="invite-accept-cta" style="align-self:stretch;display:inline-flex;align-items:center;justify-content:center;height:52px;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;box-shadow:0 12px 24px -12px rgba(76,29,149,.5)">Accept invitation</span>
+          <span data-testid="invite-decline" style="font-size:14px;font-weight:800;color:#756E62;min-height:44px;display:inline-flex;align-items:center">Decline</span>
+          <p style="margin:0;font-size:11.5px;line-height:1.5;color:#78715F;text-align:left">🛡 Only Maria can change what you see. You can leave the team any time.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="border-radius:22px;background:#fff;padding:20px;box-shadow:0 24px 60px -28px rgba(124,58,237,.3);display:flex;flex-direction:column;gap:8px;text-align:center" data-testid="invite-signin-required">
+            <div style="margin:0 auto;display:grid;place-items:center;width:52px;height:52px;border-radius:9999px;background:#F5F3FF;font-size:22px">✉️</div>
+            <div style="font-family:'Fredoka',sans-serif;font-size:20px;font-weight:700;color:#0F172A">Sign in to see your invitation</div>
+            <p style="margin:0;font-size:13.5px;line-height:1.5;color:#756E62">This invitation is for an existing AIVO account. Sign in and we'll bring you right back.</p>
+            <span style="display:inline-flex;align-items:center;justify-content:center;height:48px;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px">Sign in</span>
+            <div style="font-size:11px;color:#78715F;font-family:ui-monospace,monospace">/signin?returnTo=/accept-invite?token=…</div>
+          </div>
+          <div style="border-radius:22px;background:#fff;padding:20px;box-shadow:0 24px 60px -28px rgba(124,58,237,.3);display:flex;flex-direction:column;gap:8px;text-align:center" data-testid="invite-accepted">
+            <div style="margin:0 auto;display:grid;place-items:center;width:56px;height:56px;border-radius:9999px;background:#ECFDF5;color:#10B981;font-size:26px;font-weight:800">✓</div>
+            <div style="font-family:'Fredoka',sans-serif;font-size:20px;font-weight:700;color:#0F172A">You're on Diego's team</div>
+            <p style="margin:0;font-size:13.5px;line-height:1.5;color:#756E62">You joined as a teacher. Maria has been told. The invitation is now used.</p>
+            <span style="display:inline-flex;align-items:center;justify-content:center;height:48px;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px">Share what you see in class →</span>
+            <span style="font-size:13px;font-weight:800;color:#756E62">Skip to my dashboard</span>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#78715F">Terminal and interrupted states · InviteUnavailable reason taxonomy (data-testid="invite-unavailable-{reason}") + two collaboration edges</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+        <sc-for list="{{ inviteStates }}" as="s" hint-placeholder-count="10">
+        <article style="border-radius:14px;border:1px solid {{ s.border }};background:{{ s.bg }};padding:12px;display:flex;flex-direction:column;gap:5px;min-height:150px">
+          <div style="font-size:10.5px;font-weight:700;color:#78715F;font-family:ui-monospace,monospace">{{ s.testid }}</div>
+          <div style="font-size:14px;font-weight:800;color:#0F172A;line-height:1.3">{{ s.title }}</div>
+          <p style="margin:0;font-size:12px;line-height:1.5;color:#475569;flex:1">{{ s.body }}</p>
+          <div style="font-size:12px;font-weight:800;color:{{ s.fg }}">{{ s.action }}</div>
+          <div style="font-size:11px;color:#78715F">{{ s.effect }}</div>
+        </article>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3f · Android invitations ══════════════ -->
+  <div id="3f" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3f" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3f</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Android · InviteGate → Login (token held) → AcceptInvite · WelcomeAccept only for new accounts</span><span style="font-size:12.5px;color:#64748B">manifest fix: collaboration mobileScreen is AcceptInvite, not WelcomeAccept</span></div>
+    <div data-screen-label="3f" style="display:flex;gap:24px;align-items:flex-start">
+      <x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" width="{{ 340 }}" height="{{ 720 }}" hint-size="340px,720px">
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:12px;padding:18px;min-height:100%;box-sizing:border-box;background:#F4F1FA;font-family:'Nunito',sans-serif;color:#1F1B16">
+          <div style="align-self:flex-end;font-size:12px;font-weight:800;color:#756E62">🔒 Secure invitation</div>
+          <div data-testid="auth-invite-gate-signin" style="border-radius:22px;background:#fff;padding:22px;box-shadow:0 20px 40px -20px rgba(15,23,42,.3);display:flex;flex-direction:column;gap:8px;text-align:center">
+            <div style="margin:0 auto;display:grid;place-items:center;width:56px;height:56px;border-radius:9999px;background:#F5F3FF;font-size:22px">✉️</div>
+            <div style="font-family:'Fredoka',sans-serif;font-size:21px;font-weight:700;color:#0F172A">Sign in to see your invitation</div>
+            <p style="margin:0;font-size:13.5px;line-height:1.5;color:#756E62">It's addressed to j•••••@school.org. Your invitation stays waiting while you sign in.</p>
+            <span data-testid="auth-invite-gate-signin-cta" style="display:inline-flex;align-items:center;justify-content:center;height:52px;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px">Sign in</span>
+            <span data-testid="auth-invite-back-to-sign-in" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#756E62">Not now</span>
+            <div style="border-top:1px solid #EBE4D8;padding-top:10px;font-size:11.5px;line-height:1.5;color:#756E62;text-align:left">🛡 Nothing about the family is shown until the right account signs in.</div>
+          </div>
+          <div style="font-size:11px;line-height:1.5;color:#756E62;text-align:center">InviteGate · state k="signin" · hold: pendingInviteToken (persists across process death)</div>
+        </div>
+      </x-import>
+      <x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" width="{{ 340 }}" height="{{ 720 }}" hint-size="340px,720px">
+        <div style="display:flex;flex-direction:column;gap:12px;padding:18px;min-height:100%;box-sizing:border-box;background:#F4F1FA;font-family:'Nunito',sans-serif;color:#1F1B16">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:'Fredoka',sans-serif;font-weight:700;color:#7C3AED;font-size:18px">AIVO</span><span style="font-size:12px;font-weight:800;color:#756E62">🔒 Secure</span></div>
+          <div data-testid="auth-invite-accept" style="border-radius:22px;background:#fff;padding:20px;box-shadow:0 20px 40px -20px rgba(15,23,42,.3);display:flex;flex-direction:column;gap:9px;align-items:center;text-align:center">
+            <span style="display:inline-flex;align-items:center;gap:6px;border-radius:9999px;background:#E6F7F4;color:#0D7E72;padding:6px 12px;font-size:12px;font-weight:800">Invited as Teacher</span>
+            <div style="font-family:'Fredoka',sans-serif;font-size:21px;font-weight:700;color:#0F172A">Join the learning team</div>
+            <div data-testid="auth-invite-mismatch" style="align-self:stretch;text-align:left;border-radius:12px;border:1px solid #FDE68A;background:#FFFBEB;padding:12px;display:flex;flex-direction:column;gap:4px"><div style="font-size:13px;font-weight:800;color:#92400E">This invitation is for a different account</div><div style="font-size:12px;line-height:1.5;color:#92400E">It was sent to j•••••@school.org. You're signed in as ana@home.com.</div><span style="align-self:flex-start;margin-top:4px;border:1px solid #FCD34D;border-radius:10px;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;font-size:13px;font-weight:800;color:#92400E">Switch account</span></div>
+            <div style="align-self:stretch;text-align:left;border-radius:12px;background:#F4F1FA;padding:12px;display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:#2A2723"><div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#78715F">WHAT YOU'LL SEE</div><span>✓ Progress and goals</span><span>✓ IEP goals and notes</span><span>✓ Messages</span></div>
+            <span style="align-self:stretch;display:inline-flex;align-items:center;justify-content:center;height:52px;border-radius:16px;background:#C4B5FD;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px">Accept invitation</span>
+            <span style="font-size:13px;font-weight:800;color:#756E62;min-height:44px;display:inline-flex;align-items:center">Decline</span>
+          </div>
+          <div style="font-size:11px;line-height:1.5;color:#756E62;text-align:center">AcceptInvite · mismatch rendered only from family-svc's addressed email · Accept disabled until the right account · Switch account keeps the token held</div>
+        </div>
+      </x-import>
+      <x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" width="{{ 340 }}" height="{{ 720 }}" hint-size="340px,720px">
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:12px;padding:18px;min-height:100%;box-sizing:border-box;background:#F4F1FA;font-family:'Nunito',sans-serif;color:#1F1B16">
+          <div data-testid="auth-invite-welcome" style="border-radius:22px;background:#fff;padding:22px;box-shadow:0 20px 40px -20px rgba(15,23,42,.3);display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:12px;font-weight:800;color:#756E62">🔒 Secure invitation</div>
+            <div style="font-family:'Fredoka',sans-serif;font-size:22px;font-weight:700;color:#0F172A">Welcome to AIVO</div>
+            <p style="margin:0;font-size:13.5px;line-height:1.5;color:#756E62">Lincoln Elementary set up your account. Create a password to start Diego's learning profile.</p>
+            <div style="border-radius:12px;background:#F4F1FA;padding:10px 12px;font-size:13px;color:#756E62">Signing in as <b style="color:#0F172A">m.rivera@home.com</b></div>
+            <div style="font-size:13px;font-weight:800;color:#2A2723">Create a password</div><div style="height:48px;border-radius:12px;border:1px solid #EBE4D8;background:#fff;padding:0 14px;display:flex;align-items:center;font-size:14px;color:#A8A29E">At least 12 characters</div>
+            <div style="font-size:13px;font-weight:800;color:#2A2723">Confirm password</div><div style="height:48px;border-radius:12px;border:1px solid #EBE4D8;background:#fff;padding:0 14px;display:flex;align-items:center;font-size:14px;color:#A8A29E">Re-enter it</div>
+            <span style="display:inline-flex;align-items:center;justify-content:center;height:52px;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;margin-top:8px">Create account and start</span>
+            <span data-testid="auth-invite-back-to-sign-in" style="min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#756E62">Back to sign in</span>
+          </div>
+          <div style="font-size:11px;line-height:1.5;color:#756E62;text-align:center">WelcomeAccept · identity token only (new account + password) · never the existing-account path</div>
+        </div>
+      </x-import>
+      <aside style="width:250px;display:flex;flex-direction:column;gap:10px;padding-top:8px">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#78715F">Gate states (existing IDs)</div>
+        <sc-for list="{{ gateIds }}" as="g" hint-placeholder-count="8"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:11px;font-weight:700;font-family:ui-monospace,monospace;color:#5B21B6;word-break:break-word">{{ g.id }}</span><span style="font-size:12px;color:#2A2723;line-height:1.45">{{ g.text }}</span></div></sc-for>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3g · Web Focus ══════════════ -->
+  <div id="3g" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3g" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3g</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Web Focus · ordinary save-and-exit vs parent-configured strict lesson lock · browser protection is this tab only</span><span style="font-size:12.5px;color:#64748B">FocusStatusChip · FocusStateCard · GuardInterceptCard · parent FocusReleaseRail</span></div>
+    <div data-screen-label="3g" style="width:1200px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;background:#FBF8F2;border-radius:18px;padding:24px;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div style="border-radius:20px;border:1px solid #EBE4D8;background:#fff;padding:18px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#0E7490">Ordinary Focus · browserLessonLock = save_and_exit</span><span style="display:inline-flex;align-items:center;gap:6px;border-radius:9999px;border:1px solid #A5F3FC;background:#ECFEFF;color:#0E7490;padding:6px 10px;font-size:11.5px;font-weight:800">● Focus on · this tab only · 14 min left</span></div>
+          <div role="dialog" aria-modal="true" style="border-radius:20px;border:1px solid #EBE4D8;background:#FBF8F2;padding:20px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center">
+            <span aria-hidden="true" style="font-size:32px">🎯</span>
+            <div style="font-family:'Fredoka',sans-serif;font-size:19px;font-weight:700;color:#0F172A">Leaving already?</div>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#756E62;max-width:360px">Let's finish or ask an adult before leaving this activity. If you need to stop, your work is saved.</p>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px"><span style="min-height:48px;display:inline-flex;align-items:center;padding:0 20px;border-radius:16px;background:#7C3AED;color:#fff;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px">Keep going</span><span style="min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border-radius:16px;border:1.5px solid rgba(124,58,237,.4);background:#fff;color:#7C3AED;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px">Ask an adult</span><span data-testid="focus-guard-save-exit" style="min-height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:16px;color:#756E62;font-weight:800;font-size:14px">Save and exit</span></div>
+          </div>
+          <p style="margin:0;font-size:12px;line-height:1.5;color:#475569">Save-and-exit settles the browser session as <span style="font-family:ui-monospace,monospace">released · session_end</span> (existing terminal route). Escape and the backdrop mean Keep going. Focus moves to the heading, then Keep going.</p>
+        </div>
+        <div style="border-radius:20px;border:1px solid #EBE4D8;background:#fff;padding:18px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#5B21B6">Strict lesson lock · browserLessonLock = strict (new policy field)</span><span style="display:inline-flex;align-items:center;gap:6px;border-radius:9999px;border:1px solid #A5F3FC;background:#ECFEFF;color:#0E7490;padding:6px 10px;font-size:11.5px;font-weight:800">● Focus on · this tab only · 14 min left</span></div>
+          <div role="dialog" aria-modal="true" data-testid="focus-guard-strict" style="border-radius:20px;border:1px solid #EBE4D8;background:#FBF8F2;padding:20px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center">
+            <span aria-hidden="true" style="font-size:32px">🎯</span>
+            <div style="font-family:'Fredoka',sans-serif;font-size:19px;font-weight:700;color:#0F172A">Let's finish this activity</div>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#756E62;max-width:360px">This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.</p>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px"><span style="min-height:48px;display:inline-flex;align-items:center;padding:0 20px;border-radius:16px;background:#7C3AED;color:#fff;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px">Keep going</span><span data-testid="focus-guard-ask-unlock" style="min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border-radius:16px;border:1.5px solid rgba(124,58,237,.4);background:#fff;color:#7C3AED;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px">Ask a grown-up to unlock</span></div>
+            <p role="status" style="margin:0;font-size:13px;font-weight:800;color:#5B21B6">We let your grown-up know. Keep going while you wait.</p>
+          </div>
+          <p style="margin:0;font-size:12px;line-height:1.5;color:#475569">No exit control. The learner client never sends <span style="font-family:ui-monospace,monospace">completed</span> or <span style="font-family:ui-monospace,monospace">released</span>: completion is settled by the lesson-shell complete route, release by a guardian route (<a href="#3i">3i</a>). Bounded: the session expires at its server deadline, and a lesson that no longer exists releases safely.</p>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#78715F">Learner-facing state cards · chip label = scope while running, state otherwise · status is glyph + words, never color alone</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+        <sc-for list="{{ focusStates }}" as="f" hint-placeholder-count="10">
+        <article data-state="{{ f.key }}" style="border-radius:16px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};padding:12px;display:flex;flex-direction:column;gap:6px;min-height:190px">
+          <span style="align-self:flex-start;display:inline-flex;align-items:center;gap:5px;border-radius:9999px;border:1px solid {{ f.border }};background:rgba(255,255,255,.65);padding:4px 9px;font-size:11px;font-weight:800"><span aria-hidden="true">{{ f.glyph }}</span>{{ f.chip }}</span>
+          <div style="font-family:'Fredoka',sans-serif;font-size:14.5px;font-weight:700;color:#0F172A;line-height:1.3">{{ f.title }}</div>
+          <p style="margin:0;font-size:12px;line-height:1.5;flex:1">{{ f.body }}</p>
+          <div style="font-size:10.5px;font-weight:700;color:#78715F;font-family:ui-monospace,monospace">{{ f.key }}</div>
+          <div style="font-size:11px;line-height:1.4;color:#78715F">{{ f.note }}</div>
+        </article>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px">
+        <div style="border-radius:20px;border:1px solid #EBE4D8;background:#fff;padding:18px;display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#78715F">Guardian release path · parent Focus Center (web) · FocusReleaseRail for browser sessions</div>
+          <div data-testid="focus-browser-session-row" style="display:flex;align-items:center;gap:12px;border-radius:14px;border:1px solid #EBE4D8;background:#FBF8F2;padding:12px 14px"><span style="width:38px;height:38px;border-radius:9999px;display:inline-grid;place-items:center;background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;font-family:'Fredoka',sans-serif">D</span><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:800;color:#0F172A">Diego · Comparing fractions with Nova</div><div style="font-size:12px;color:#756E62">Browser · this tab only · strict lock · 14 min left · asked to unlock 2 min ago</div></div><span data-testid="focus-release-browser" style="min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;border:1.5px solid rgba(124,58,237,.4);color:#7C3AED;font-weight:800;font-size:13px">Unlock now</span></div>
+          <div role="dialog" style="border-radius:16px;border:1px solid #EBE4D8;background:#fff;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 12px 30px -18px rgba(15,23,42,.3)"><div style="font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700;color:#0F172A">Unlock Diego's lesson?</div><p style="margin:0;font-size:13px;line-height:1.5;color:#475569">Diego can leave the lesson right away. His work is saved, and this is recorded as released by you.</p><div style="display:flex;gap:8px"><span style="min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:#7C3AED;color:#fff;font-weight:800;font-size:13.5px">Unlock now</span><span style="min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;color:#756E62;font-weight:800;font-size:13.5px">Keep Focus on</span></div></div>
+          <div style="font-size:12px;color:#047857;font-weight:800">✓ Released by you · 3:42 PM · recorded</div>
+        </div>
+        <div style="border-radius:20px;border:1px solid #EBE4D8;background:#fff;padding:18px;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#78715F">Scope truth · the ceiling on every word</div>
+          <p style="margin:0;font-size:13px;line-height:1.55;color:#2A2723"><b>In the browser:</b> "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left." Never "locks the device", never "blocks other apps".</p>
+          <p style="margin:0;font-size:13px;line-height:1.55;color:#2A2723"><b>On a linked device:</b> protection is described separately, attributed to the device by name ("Diego's Pad · app pinned"), from the device session feed — a browser row never borrows it.</p>
+          <p style="margin:0;font-size:13px;line-height:1.55;color:#2A2723"><b>Emergency help</b> stays on screen in every state, including when the Focus read failed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3h · Android journey matrix ══════════════ -->
+  <div id="3h" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3h" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3h</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Android · seven journeys — screen / state / transition matrix</span><span style="font-size:12.5px;color:#64748B">full matrix with API, auth and test IDs in 04-ANDROID-JOURNEY-MATRIX.md</span></div>
+    <div data-screen-label="3h" style="width:1560px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;background:#FBF8F2;border-radius:18px;padding:24px;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06)">
+      <div style="display:grid;grid-template-columns:150px 200px 1fr 1fr 1fr 190px;gap:0 12px;padding:0 12px 8px;border-bottom:1px solid #EBE4D8;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#78715F"><span>Journey</span><span>Entry · route parity</span><span>Screens in order</span><span>States that must render</span><span>Transitions to add or fix</span><span>Evidence layer</span></div>
+      <sc-for list="{{ matrix }}" as="m" hint-placeholder-count="7">
+      <div style="display:grid;grid-template-columns:150px 200px 1fr 1fr 1fr 190px;gap:0 12px;padding:12px;border-radius:14px;border:1px solid #EBE4D8;background:#fff;font-size:12px;line-height:1.5;color:#2A2723">
+        <div><div style="font-weight:800;color:#0F172A;font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-word">{{ m.id }}</div><div style="margin-top:4px;color:#756E62">{{ m.role }}</div></div>
+        <div>{{ m.entry }}</div>
+        <div>{{ m.screens }}</div>
+        <div>{{ m.states }}</div>
+        <div style="color:#5B21B6;font-weight:700">{{ m.fix }}</div>
+        <div style="color:#475569">{{ m.evidence }}</div>
+      </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3i · Contracts the code doesn't have yet ══════════════ -->
+  <div id="3i" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px"><a href="#3i" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">3i</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Missing backend contracts and manifest reconciliation</span><span style="font-size:12.5px;color:#64748B">nothing above is drawn as working until these land · owners in 07-BACKEND-CONTRACT-GAPS.md</span></div>
+    <div data-screen-label="3i" style="width:1040px;box-sizing:border-box;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;background:#FBF8F2;border-radius:18px;padding:24px;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06)">
+      <sc-for list="{{ gaps }}" as="g" hint-placeholder-count="11">
+      <article style="display:grid;grid-template-columns:28px 1fr;gap:10px;border-radius:14px;border:1px solid #EBE4D8;background:#fff;padding:12px 14px">
+        <span style="display:grid;place-items:center;width:28px;height:28px;border-radius:9999px;background:{{ g.bg }};color:{{ g.fg }};font-size:12px;font-weight:800">{{ g.n }}</span>
+        <div style="display:flex;flex-direction:column;gap:3px"><div style="font-size:13px;font-weight:800;color:#0F172A">{{ g.title }}</div><p style="margin:0;font-size:12px;line-height:1.5;color:#475569">{{ g.body }}</p><div style="font-size:11px;font-weight:800;color:{{ g.fg }}">{{ g.owner }}</div></div>
+      </article>
+      </sc-for>
+    </div>
+  </div>
+
+  </div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const tone = {
+      neutral: { bg: "#fff", border: "#EBE4D8", fg: "#475569" },
+      brand: { bg: "#F5F3FF", border: "#DDD6FE", fg: "#5B21B6" },
+      ok: { bg: "#ECFDF5", border: "#A7F3D0", fg: "#047857" },
+      warn: { bg: "#FFFBEB", border: "#FDE68A", fg: "#B45309" },
+      danger: { bg: "#FEF2F2", border: "#FECACA", fg: "#B91C1C" },
+      slate: { bg: "#F1F5F9", border: "#E2E8F0", fg: "#475569" },
+      teal: { bg: "#ECFEFF", border: "#A5F3FC", fg: "#0E7490" },
+      sky: { bg: "#F0F9FF", border: "#BAE6FD", fg: "#0369A1" },
+    };
+    const webRows = [
+      { glyph: "💬", tintBg: "rgba(124,58,237,.1)", tintFg: "#7C3AED", title: "New message from Ms. Alvarez", body: "\u201cDiego asked great questions about fractions today\u2026\u201d", time: "12 min ago", learner: "Diego", dest: true, info: false, destLabel: "Open thread", unread: true, read: false, failed: false, pin: "1" },
+      { glyph: "🗓", tintBg: "#FFF7ED", tintFg: "#C2410C", title: "Diego finished Comparing fractions with Nova", body: "18 minutes \u00b7 mastery 48% \u2192 61% \u00b7 one break", time: "Yesterday", learner: "Diego", dest: true, info: false, destLabel: "Open session review", unread: false, read: true, failed: false, pin: "2" },
+      { glyph: "✨", tintBg: "rgba(124,58,237,.1)", tintFg: "#7C3AED", title: "A learning recommendation awaits your approval", body: "Starting with: shorter Math sessions on Tuesdays. Nothing changes until you approve it.", time: "2 days ago", learner: "Diego", dest: true, info: false, destLabel: "Review in Learning Brain", unread: true, read: false, failed: true, pin: "5" },
+      { glyph: "🔔", tintBg: "#F1F5F9", tintFg: "#475569", title: "AIVO will be briefly unavailable Sunday 2\u20133 AM", body: "Planned maintenance. Nothing you need to do.", time: "3 days ago", learner: "", dest: false, info: true, destLabel: "", unread: true, read: false, failed: false, pin: "4" },
+      { glyph: "📄", tintBg: "#F0FDFA", tintFg: "#0F766E", title: "IEP progress note added", body: "An older update without a saved link. Open Diego\u2019s IEP from his profile.", time: "Aug 30", learner: "", dest: false, info: true, destLabel: "", unread: false, read: true, failed: false, pin: "3" },
+    ];
+    const pins3a = [
+      { n: "1", text: "The title block is ONE link (<a href=destination.path>, data-testid notif-row-open, aria-label \u201cOpen: {title}\u201d). Unread and already-read rows both open the exact resource. Hover underlines the title; the chevron names the destination kind." },
+      { n: "2", text: "Already-read rows still open. Mark-read is a separate sibling <button> (notif-row-mark-read) \u2014 never nested inside the link. Read rows show a quiet \u201cRead\u201d label and no button." },
+      { n: "3", text: "Legacy row with no stored link: informational. No link styling, no chevron, a muted \u201cNotice\u201d chip. Never made clickable by guessing a thread." },
+      { n: "4", text: "Informational row (system notice) \u2014 same treatment. Mark-read still works; nothing looks like a broken link." },
+      { n: "5", text: "Mark-read failed: the unread dot stays, an inline status line with Try again. The open link keeps working; a failed write never blocks authorized navigation." },
+      { n: "6", text: "Filters (All \u00b7 Unread \u00b7 learner) live in the URL (?unread=1&learner=). Back and refresh restore them; scroll offset is saved per history entry in sessionStorage and restored on popstate." },
+      { n: "7", text: "Offline / stale: the cached, account-scoped list renders read-only with the time it was saved. Opening a cached row is allowed; mark-read is paused (not silently dropped). A server failure never renders as an empty inbox." },
+    ];
+    const webStates = [
+      { label: "Loading", testid: "notif-loading", title: "Loading updates\u2026", body: "Skeleton rows in the list shape. The header and filters render immediately so a slow read never blanks the page.", action: "", note: "Loading (states/Loading)", ...tone.neutral },
+      { label: "Genuine empty", testid: "notif-empty", title: "You\u2019re all caught up.", body: "Only after a successful read with zero rows. Unread filter empty: \u201cNothing unread.\u201d", action: "", note: "EmptyState variant=compact \u00b7 quiet bell, no CTA", ...tone.ok },
+      { label: "Learner context", testid: "notif-context-strip", title: "For Diego \u00b7 opened from Notifications", body: "The destination page sets the active learner from destination.learnerId BEFORE content renders, and shows this strip with \u201cBack to updates\u201d. A learnerId not in the roster renders the revoked state instead.", action: "Back to updates", note: "ParentLearnerContext.setActive(destination.learnerId)", ...tone.brand },
+      { label: "Deleted content", testid: "notif-gone", title: "This isn\u2019t available anymore", body: "The item this update pointed to was removed. Your other updates are still here. The row is marked read; no title of the deleted thing is echoed.", action: "Back to updates", note: "destination read \u2192 404 \u00b7 never a crash", ...tone.slate },
+      { label: "Revoked access", testid: "notif-revoked", title: "You no longer have access to this", body: "Your access changed after this update was sent. Ask the family\u2019s guardian if that seems wrong. No learner name, no participant list.", action: "Back to updates", note: "destination read \u2192 403 \u00b7 indistinguishable from not-found to outsiders", ...tone.danger },
+      { label: "Wrong role", testid: "link-recovery-wrong-role", title: "This link is for a different kind of account", body: "You\u2019re signed in as a parent. Open it from the account it was sent to. Never re-routed onto the other role\u2019s surface.", action: "Go to my home", note: "resolveDeepRoute \u2192 wrong_role \u00b7 LinkRecovery", ...tone.warn },
+      { label: "Wrong account", testid: "notif-wrong-account", title: "Sent to a different account", body: "This update was sent to m\u2022\u2022\u2022\u2022@home.com. Switch accounts to open it. Rendered only when the push payload names a recipient and it isn\u2019t the signed-in user.", action: "Switch account", note: "requires recipientUserId in push data (3i \u00b72)", ...tone.warn },
+      { label: "Held through sign-in", testid: "notif-held", title: "Sign in to continue", body: "We\u2019ll take you to your update right after. The destination path (not the row) is held across sign-in and relaunch; recipient and role are re-checked after sign-in.", action: "Sign in", note: "returnTo (web) \u00b7 pendingLink.ts (native)", ...tone.sky },
+      { label: "Read-write failure on open", testid: "notif-row-retry", title: "Opened, not yet marked read", body: "Navigation proceeds; on return the row is still unread with \u201cCouldn\u2019t mark as read \u00b7 Try again\u201d. The write is idempotent, so a retry can never double-mark.", action: "Try again", note: "POST mark-read {ids:[id]} \u00b7 WHERE readAt IS NULL", ...tone.danger },
+    ];
+    const aRows = [
+      { title: "New message from Ms. Alvarez", time: "12m ago", dest: true, info: false, unread: true, failed: false },
+      { title: "Diego finished Comparing fractions with Nova", time: "1d ago", dest: true, info: false, unread: false, failed: false },
+      { title: "A learning recommendation awaits your approval", time: "2d ago", dest: true, info: false, unread: true, failed: true },
+      { title: "AIVO will be briefly unavailable Sunday 2\u20133 AM", time: "3d ago", dest: false, info: true, unread: true, failed: false },
+    ];
+    const stats = [{ k: "Minutes", v: "18" }, { k: "Hints", v: "2" }, { k: "Breaks", v: "1" }, { k: "Stars", v: "3" }];
+    const pins3c = [
+      { n: "1", text: "Row press = open. Rows with a destination show a trailing chevron and accessibilityHint \u201cOpens the update\u201d; notice rows show neither and are plain text." },
+      { n: "2", text: "Mark-read is its own 44\u201348dp Pressable beside the tag, accessibilityLabel \u201cMark as read\u201d. Not nested: the row is a horizontal group of sibling Pressables." },
+      { n: "3", text: "Open resolves destination.path through resolveDeepRoute(role, segments, {query, fragment, source:\u201cinternal_link\u201d}) \u2014 the same path a push tap takes with source \u201cpush\u201d. Real params ride in intent.params (threadId, sessionId, learnerId), never a bare screen name." },
+      { n: "4", text: "Active learner switches to destination.learnerId only if it is in the guardian roster (setActiveLearnerId); otherwise the revoked state. Caregiver permission gates (ScopeGate) still apply at the destination." },
+      { n: "5", text: "Duplicate taps dedupe by routeIntentKey; a second tap while busy is ignored (accessibilityState busy). TalkBack announces \u201cOpening\u2026\u201d then the destination header." },
+      { n: "6", text: "Failed mark-read keeps the Unread tag with inline Retry (existing F24). Mark all read stays a real server write with a visible failure banner." },
+    ];
+    const flow = [
+      { step: "entry", title: "In-app row \u00b7 OS push tap \u00b7 cold start", sub: "attachNotificationTapHandler reads data.link (+ notificationId, recipientUserId)", arrow: true, ...tone.neutral },
+      { step: "parse", title: "parseDeepLink(link)", sub: "first-party path only; foreign hosts \u2192 OS browser", arrow: true, ...tone.neutral },
+      { step: "resolve", title: "resolveDeepRoute(role, segments, query, fragment, source)", sub: "route table = allowlist; params by name", arrow: true, ...tone.brand },
+      { step: "hold", title: "Signed out? hold it", sub: "pendingLink.ts persists through sign-in and process death \u2193 continues below", arrow: false, spacer: true, ...tone.sky },
+      { step: "check", title: "Recipient + role", sub: "recipientUserId = session user; wrong_role \u2192 recovery", arrow: true, ...tone.warn },
+      { step: "context", title: "Set learner context", sub: "destination.learnerId in roster \u2192 active learner + strip", arrow: true, ...tone.brand },
+      { step: "read", title: "Destination read authorizes", sub: "200 content \u00b7 404 gone \u00b7 403 revoked \u00b7 cached = stale", arrow: false, spacer: true, ...tone.ok },
+    ];
+    const branches = [
+      { when: "kind = none (no link / unresolved / mismatch)", then: "Informational row", how: "No navigation. Mark-read only. Reason kept server-side for backfill work, never shown as a broken link.", ...tone.slate },
+      { when: "resolveDeepRoute \u2192 wrong_role", then: "LinkRecovery (wrong role)", how: "Never the other role\u2019s surface; \u201cGo to my home\u201d.", ...tone.warn },
+      { when: "resolveDeepRoute \u2192 unsupported", then: "Web handoff recovery", how: "Named path, opened on the web with context; never a silent drop.", ...tone.warn },
+      { when: "recipientUserId \u2260 signed-in user", then: "Wrong account", how: "Masked recipient email, Switch account; destination stays held.", ...tone.warn },
+      { when: "read \u2192 404", then: "Gone", how: "\u201cThis isn\u2019t available anymore\u201d; row marked read.", ...tone.slate },
+      { when: "read \u2192 403 / access ended", then: "Revoked", how: "Fail closed; nothing cached is shown; sign-out invalidates cache.", ...tone.danger },
+      { when: "offline", then: "Stale, read-only", how: "Only this account\u2019s cached rows; time-stamped; mark-read paused.", ...tone.sky },
+      { when: "mark-read fails", then: "Open anyway", how: "Inline retry on the row when the inbox is next visible.", ...tone.danger },
+    ];
+    const gate = [
+      { title: "1 \u00b7 Probe identity-svc with the token", body: "Recognised \u2192 identity invite (new account): WelcomeAcceptForm sets a password, no prior sign-in. Guardian \u2192 onboarding; staff \u2192 role home.", ...tone.brand },
+      { title: "2 \u00b7 \u201ccollaboration\u201d (or, today, \u201cinvalid\u201d) \u2192 family-svc path", body: "Signed out \u2192 redirect /signin?returnTo=/accept-invite?token=\u2026 (token travels in returnTo, never stored client-side). Signed in \u2192 AcceptInviteClient previews and accepts THIS token.", ...tone.sky },
+      { title: "3 \u00b7 Any other reason \u2192 InviteUnavailable", body: "expired \u00b7 consumed \u00b7 revoked \u00b7 unknown \u00b7 rate_limited \u00b7 offline \u00b7 server_error, each with its recovery (request a new invitation / try again / return to sign in).", ...tone.warn },
+      { title: "Known gap", body: "Until identity-svc ships NOT_IDENTITY_INVITE, a malformed token cannot be told from a collaboration token at the gate; the malformed state is proven at the family-svc preview instead (3i \u00b710).", ...tone.danger },
+    ];
+    const inviteStates = [
+      { testid: "invite-unavailable-expired", title: "This invitation has expired", body: "Invitations last 7 days. Ask for a new one and we\u2019ll let the sender know.", action: "Request a new invitation", effect: "Token untouched (already expired) \u00b7 request-new rotates server-side", ...tone.warn },
+      { testid: "invite-unavailable-consumed", title: "This invitation was already used", body: "If that was you, just sign in. If not, ask the sender for a fresh one.", action: "Sign in \u00b7 Request a new invitation", effect: "No account or grant created \u00b7 409 from accept also lands here", ...tone.slate },
+      { testid: "invite-unavailable-revoked", title: "This invitation was withdrawn", body: "The person who sent it cancelled it. You can ask them for another.", action: "Request a new invitation", effect: "No family data disclosed", ...tone.danger },
+      { testid: "invite-unavailable-unknown", title: "We can\u2019t find this invitation", body: "The link may be incomplete. Try opening it again from the email, or ask for a new one.", action: "Request a new invitation", effect: "malformed / unknown token \u00b7 never a crash", ...tone.slate },
+      { testid: "invite-unavailable-rate_limited", title: "Too many tries just now", body: "Give it a minute, then try again.", action: "Try again (after {seconds}s)", effect: "Retry-After honoured \u00b7 nothing consumed", ...tone.warn },
+      { testid: "invite-unavailable-offline", title: "You\u2019re offline", body: "We\u2019ll check your invitation as soon as you\u2019re back online.", action: "Try again", effect: "Preview retry never consumes the token", ...tone.sky },
+      { testid: "invite-unavailable-server_error", title: "Something went wrong on our side", body: "Your invitation is still valid. Try again in a moment.", action: "Try again", effect: "Transient \u00b7 hold kept", ...tone.danger },
+      { testid: "invite-wrong-account", title: "This invitation is for a different account", body: "It was sent to j\u2022\u2022\u2022\u2022\u2022@school.org. You\u2019re signed in as ana@home.com.", action: "Switch account", effect: "Accept disabled \u00b7 returnTo keeps the token \u00b7 never a silent merge or family switch", ...tone.warn },
+      { testid: "invite-interrupted", title: "Pick up where you left off", body: "Your invitation is still waiting. Sign in to accept it.", action: "Sign in", effect: "Interrupted sign-in \u00b7 token unconsumed inside TTL", ...tone.sky },
+      { testid: "invite-decline-confirm", title: "Decline this invitation?", body: "Maria will be told you declined. You can still be invited again later.", action: "Decline \u00b7 Go back", effect: "Decline = real mutation (row DECLINED) \u00b7 Go back / Cancel = nothing sent", ...tone.neutral },
+    ];
+    const gateIds = [
+      { id: "auth-invite-gate", text: "InviteGate root (probing \u2192 identity \u2192 signin \u2192 unavailable)" },
+      { id: "auth-invite-gate-probing", text: "spinner + the universal back action" },
+      { id: "auth-invite-gate-signin \u00b7 -signin-cta", text: "collaboration token: sign in first, token held" },
+      { id: "auth-invite-unavailable-{reason}", text: "expired \u00b7 consumed \u00b7 revoked \u00b7 invalid \u00b7 unknown \u00b7 rate_limited \u00b7 offline \u00b7 server_error" },
+      { id: "auth-invite-gate-retry \u00b7 -request-new", text: "transient retry vs. request a fresh invitation" },
+      { id: "auth-invite-accept \u00b7 -mismatch \u00b7 -empty", text: "AcceptInvite landing, wrong-account banner, nothing pending" },
+      { id: "auth-invite-accepted \u00b7 -accepted-continue", text: "server-confirmed join, one forward action" },
+      { id: "auth-invite-welcome", text: "WelcomeAccept \u2014 identity (new-account) path only" },
+    ];
+    const focusStates = [
+      { key: "inactive (no session)", glyph: "\u25cb", chip: "no chip", title: "Stage without lock affordances", body: "No Focus session for this lesson: no chip, no guard, no countdown. Emergency help still present.", note: "latestBrowserFocusSession = null", ...tone.slate },
+      { key: "unavailable (start refused)", glyph: "\u25cb", chip: "no chip for the learner", title: "Focus didn\u2019t start for this lesson", body: "Learner sees the plain stage. The PARENT sees why in Focus Center: not available for your school yet \u00b7 not included in Diego\u2019s plan for the browser \u00b7 your settings don\u2019t protect this kind of lesson.", note: "FOCUS_UNAVAILABLE \u00b7 ENTITLEMENT_DENIED \u00b7 POLICY_DISABLED", ...tone.slate },
+      { key: "engaged \u00b7 scope tab", glyph: "\u25cf", chip: "Focus on \u00b7 this tab only", title: "Focus is on", body: "Focus keeps this lesson in front in this tab. It can\u2019t stop the tab from closing or the browser from being left.", note: "minutes left shown \u00b7 chip label = scope", ...tone.teal },
+      { key: "break (paused)", glyph: "\ud83e\udee7", chip: "On a break", title: "Taking a break", body: "Your lesson is waiting. Come back when you\u2019re ready \u2014 you have 4 minutes.", note: "breakAllowance \u00b7 Back to my lesson", ...tone.brand },
+      { key: "reconnecting / unknown", glyph: "\u25cc", chip: "Checking Focus\u2026", title: "We lost touch for a moment", body: "Your lesson keeps going and your work is saved. We\u2019re reconnecting.", note: "heartbeat failing or read failed \u00b7 guard keeps its last decision until localDeadline; never extends it", ...tone.slate },
+      { key: "release_requested", glyph: "\ud83d\udd11", chip: "Asked a grown-up", title: "We let your grown-up know", body: "Keep going while you wait. Focus stays on until they unlock it.", note: "still LIVE \u00b7 copy never says an adult ended it", ...tone.brand },
+      { key: "released \u00b7 adult_release", glyph: "\ud83d\udd13", chip: "Focus is off", title: "Your grown-up unlocked this", body: "Ended by your parent at 3:42 PM. Your work is saved. You can leave when you\u2019re ready.", note: "releasedBy + settledAt only when the server dated them", ...tone.brand },
+      { key: "offline_expiry \u00b7 expired", glyph: "\ud83d\udce1", chip: "Focus time ended", title: "Focus time ended", body: "Your work is saved. You can leave when you\u2019re ready.", note: "outcome expired \u00b7 max_duration \u00b7 the bounded exit in strict mode", ...tone.slate },
+      { key: "completed (verified)", glyph: "\u2713", chip: "Lesson finished", title: "Lesson finished \u2014 Focus is off", body: "Nice work. Everything\u2019s saved.", note: "rendered ONLY from the server\u2019s completion; the client never claims it", ...tone.ok },
+      { key: "degraded \u00b7 recovery \u00b7 quarantine", glyph: "\u26a0\ufe0f", chip: "Less protection \u00b7 Needs an adult", title: "Device states, shown as remote", body: "A linked device running with less protection or needing an adult is attributed to that device by name. A browser row never inherits these.", note: "device feed only \u00b7 unchanged", ...tone.warn },
+    ];
+    const matrix = [
+      { id: "collaboration-invitation-acceptance", role: "existing account \u00b7 P1", entry: "Invitation link (email/push) \u2192 parseDeepLink \u2192 pendingInviteToken \u2192 InviteGate", screens: "InviteGate (probing \u2192 signin) \u2192 Login \u2192 AcceptInvite (this token) \u2192 auth-invite-accepted \u2192 Continue \u2192 Assessment /assessment/[learnerId] or role home", states: "probing \u00b7 signin \u00b7 unavailable-{expired, consumed, revoked, invalid, unknown, rate_limited, offline, server_error} \u00b7 mismatch (switch account keeps token) \u00b7 empty \u00b7 consumed (409) \u00b7 acceptFailed \u00b7 accepted", fix: "Manifest mobileScreen WelcomeAccept \u2192 AcceptInvite. After accept, pending-invites must no longer list it; granted role/learner verified by authoritative read. \u201cNot now\u201d leaves the token unconsumed.", evidence: "Maestro on real app + family-svc staging; token minted just before the test (C4 fixture)." },
+      { id: "care-team-invitation-access", role: "parent + member \u00b7 P1", entry: "LearnerDetail \u2192 Team \u00b7 /parent/learners/[learnerId]/team \u2192 CareTeam", screens: "CareTeam (roster) \u2192 Invite form (email, role, scope) \u2192 pending seat row \u2192 [member] AcceptInvite \u2192 CaregiverHome with ScopeGate (granted sections; withheld absent, direct nav denied)", states: "empty roster \u00b7 sending \u00b7 sent (remind/resend/revoke) \u00b7 delivery_failed \u00b7 accepted \u00b7 declined \u00b7 expired \u00b7 revoked \u00b7 seat_limit \u00b7 duplicate \u00b7 send failed \u00b7 cancel", fix: "Pending = \u201cInvitation sent \u00b7 waiting\u201d, never a seat. Failed send keeps the form values + retry and never reports granted. Roster refreshes on foreground after the member accepts.", evidence: "Maestro parent invite + member accept on the same run; withheld-section denial asserted on the member side." },
+      { id: "iep-lifecycle", role: "teacher + parent \u00b7 P1", entry: "Teacher tab IEP \u00b7 /teacher/iep \u2192 TeacherIep", screens: "TeacherIep list \u2192 readiness checklist \u2192 IepCreate (draft) \u2192 submit for review \u2192 [parent] ParentIepReview (sign) \u2192 IepLiving (living document)", states: "no IEP (create gated by readiness) \u00b7 readiness incomplete (what\u2019s missing) \u00b7 draft saved \u00b7 in review (waiting on N) \u00b7 signed/finalised \u00b7 amendment proposed \u00b7 transition failed (unchanged + retry) \u00b7 forbidden (relationship 403) \u00b7 not found", fix: "Cancel during authoring \u2192 task list with \u201cDraft saved\u201d. Failed transition keeps the prior state visibly (never half-advanced). Review \u2192 Living carries the exact document id in the intent.", evidence: "Maestro with synthetic teacher + parent; document id asserted; unauthorized denial asserted." },
+      { id: "baseline-handoff", role: "parent \u2192 learner \u00b7 P1", entry: "ParentHome CTA / CareTeam \u2192 /parent/learners/[learnerId]/readiness \u2192 BaselineReadiness", screens: "BaselineReadiness (who\u2019s missing) \u2192 Baseline (parent canonical intake) \u2192 Ready \u2192 Hand off \u2192 Login (learner PIN) \u2192 LearnerBaseline runner \u2192 background/kill \u2192 resume SAME run", states: "waiting (missing contributors) \u00b7 submitting \u00b7 finalize failed (baseline-finalize-retry / -ref) \u00b7 ready \u00b7 handoff \u00b7 running \u00b7 interrupted \u2192 resumed (same runId, progress kept) \u00b7 outage mid-run \u00b7 forbidden contributor \u00b7 not found", fix: "Ready \u2192 explicit \u201cHand off to Diego\u201d CTA \u2192 PinGate with the learner preselected. LearnerBaseline cold-open resumes the same server run: \u201cWelcome back \u2014 picking up where you left off\u201d.", evidence: "Isolated learner fixture with genuinely incomplete state; runId asserted equal before/after kill." },
+      { id: "messages-notification-destinations", role: "parent \u00b7 P1", entry: "ParentNotifications row \u00b7 OS push tap \u00b7 cold start (getLastNotificationResponseAsync)", screens: "ParentNotifications \u2192 resolver \u2192 Messages thread / SessionReview / LearnerDetail (brain) / ParentIepReview / Billing \u2192 Back \u2192 ParentNotifications (offset + filter restored)", states: "loading \u00b7 empty \u00b7 unread/read \u00b7 opening \u00b7 mark-read failed \u00b7 stale \u00b7 notice \u00b7 gone \u00b7 revoked \u00b7 wrong role \u00b7 wrong account \u00b7 held through sign-in \u00b7 duplicate tap", fix: "Replace NOTIF_SCREEN[kind] with the resolver over destination.path + learnerId. Separate mark-read control. Recipient check after sign-in. Same resolver for in-app rows and notification-response taps.", evidence: "In-app row (Maestro) + OS notification tap via a deterministic delivery path; exact resource ids + persisted readAt asserted. Direct openLink alone \u2260 tap proof." },
+      { id: "session-review", role: "parent \u00b7 P2", entry: "Sessions tab \u2192 ParentSessions \u2192 row \u00b7 or a notification destination", screens: "ParentSessions \u2192 SessionReview (/parent/learners/[learnerId]/sessions/[sessionId]) \u2192 Back \u2192 list", states: "loading \u00b7 summary \u00b7 not completed pill \u00b7 not found (missing id / 404 / foreign learner \u2014 identical) \u00b7 error + retry \u00b7 per-card error in list", fix: "List rows must carry BOTH ids into the intent. Back returns to the list with offset. Foreign session renders the same not-found (no oracle).", evidence: "Maestro on a real completed synthetic session; learner context + Back asserted; empty/unavailable/foreign cases." },
+      { id: "classroom-sync", role: "teacher \u00b7 P1", entry: "Teacher tab Weekly \u00b7 classroom-sync destination \u2192 TeacherWeekly", screens: "TeacherWeekly (context chips) \u2192 ClassFocusCard (freshness) \u2192 NEW Sync section: Sync now \u2192 running \u2192 per-item results (roster / classwork: synced \u00b7 skipped \u00b7 failed + reason) \u2192 rerun \u2192 corrections on web (existing handoff)", states: "no classes (direct mode) \u00b7 provider none (connect stays web/admin) \u00b7 fresh / stale / never \u00b7 syncing \u00b7 partial failure (per item, retry) \u00b7 provider unavailable (honest, never success) \u00b7 rerun (no duplicates) \u00b7 forbidden (integration not operable)", fix: "Manifest mobileScreen TeacherClassroomSync \u2192 TeacherWeekly. Add teacher-scoped Sync now + results (POST /api/integrations/[id]/sync; verify teacher auth on integration-svc \u2014 if admin-only, re-scope by decision record, don\u2019t fake it).", evidence: "Maestro against provider sandbox / supported test integration; per-item results + idempotent rerun asserted; provider outage \u2260 success." },
+    ];
+    const gaps = [
+      { n: "1", title: "Notification destination (comms-svc)", body: "List routes (/api/comms/in-app-notifications and the mobile alias) add destination {v:1, kind, path, learnerId, resourceId} resolved from row.link + row.learner_id through the canonical route allowlist; kind from category/template. adaptNotifications stops hardcoding kind=\u201cmessage\u201d and carries learnerId/category/template. Rows without an authoritative destination stay kind=none (backfill only from stored relationships).", owner: "C2 \u00b7 comms-svc + apps/web/src/lib/api/wire/comms.ts", ...tone.brand },
+      { n: "2", title: "Push payload recipient + id", body: "pushToUser data gains notificationId and recipientUserId (both known at insert) so the app can dedupe responses and refuse a tap under a different signed-in account. Additive; link stays for routing.", owner: "C2 \u00b7 comms-svc lib/in-app-notifications.ts, routes/notifications.ts", ...tone.brand },
+      { n: "3", title: "Manifest: notification routes", body: "messages-notification-destinations lists backendReads /api/iep/notifications; the inbox reads /api/comms/in-app-notifications (web) and /api/comms/notifications/[userId] (mobile) and writes \u2026/mark-read and /api/comms/notifications/[id]/read. Reconcile before evidence is attached.", owner: "C2 \u00b7 e2e/journeys/journey-manifest.yaml", ...tone.warn },
+      { n: "4", title: "Focus policy: browserLessonLock", body: "FocusPolicyConfig gains browserLessonLock: \u201csave_and_exit\u201d | \u201cstrict\u201d (default save_and_exit) in @aivo/focus-contract, policy-schema.ts and FocusPolicyCard. Ordinary mode is unchanged; strict is opt-in per learner.", owner: "C3 \u00b7 focus-contract + policy", ...tone.brand },
+      { n: "5", title: "Terminal authority for strict mode", body: "…/browser-session/[id]/terminal must not accept a client-supplied outcome in strict mode: completed is settled server-side from the lesson-shell complete route; released only via a guardian route POST /api/parent/learners/[learnerId]/focus/browser-sessions/[id]/release (guardian auth, role \u2208 policy.releaseRoles, audit focus_browser_session_release with releasedBy). Recommended for ordinary mode too.", owner: "C3 \u00b7 apps/web/src/server/services/focus/browserSessions.ts + routes", ...tone.danger },
+      { n: "6", title: "Release request from the learner", body: "POST …/browser-session/[id]/release-request \u2192 state release_requested + an in-app notification to the guardian with destination \u2192 Focus Center browser-session row. Without it, \u201cAsk a grown-up to unlock\u201d falls back to EmergencyAssist and the guardian releases from Focus Center.", owner: "C3 \u00b7 focus routes + comms in-app-notify", ...tone.brand },
+      { n: "7", title: "Lesson-unavailable recovery", body: "reconcile must settle a session whose sessionRef lesson is gone (releaseReason lesson_unavailable) so a strict lock can never trap a learner on a deleted lesson; the client renders the released card with \u201cThis lesson isn\u2019t available anymore. Your work is saved.\u201d", owner: "C3 \u00b7 browserSessions.ts", ...tone.danger },
+      { n: "8", title: "Manifest: collaboration mobileScreen", body: "collaboration-invitation-acceptance names WelcomeAccept, which is the NEW-account password path (identity journey). The existing-account path is InviteGate (signin) \u2192 Login \u2192 AcceptInvite. Fix the manifest and the C5 prompt wording.", owner: "C1/C5 \u00b7 journey-manifest.yaml", ...tone.warn },
+      { n: "9", title: "Manifest: classroom-sync mobileScreen + teacher sync auth", body: "TeacherClassroomSync no longer exists (replaced by TeacherWeekly at the classroom-sync destination). Verify /api/integrations/[id]/sync is teacher-operable on integration-svc; connect/disconnect stays a web admin control.", owner: "C1/C5 \u00b7 journey-manifest.yaml + integration-svc", ...tone.warn },
+      { n: "10", title: "identity-svc NOT_IDENTITY_INVITE", body: "The /accept-invite gate cannot yet tell a malformed token from a collaboration token (identity-svc answers 400 for both). Until the contract ships, the malformed-token state is proven at the family-svc preview; record it as scoped debt, not as a web failure.", owner: "C4 \u00b7 identity-svc", ...tone.danger },
+      { n: "11", title: "fixtureRevision mismatch", body: "journey-manifest fixtureRevision r2026-08-28.1 vs required-state revision r2026-09-23.1. Fix the binding first; none of the evidence above may inherit it.", owner: "C1 \u00b7 e2e/fixtures + manifest", ...tone.danger },
+    ];
+    return { webRows, pins3a, webStates, aRows, stats, pins3c, flow, branches, gate, inviteStates, gateIds, focusStates, matrix, gaps };
+  }
+}
+</script>
+</body>
+</html>

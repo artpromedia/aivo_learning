@@ -1,0 +1,51 @@
+# The exact member-acceptance leg requires email interception; this Android
+# lane proves the real token gate, addressed sign-in, acceptance, destination,
+# and consumed replay without exposing the token in diagnostics.
+appId: com.aivo.mobile
+name: collaboration-invitation-acceptance
+tags:
+  - android
+  - release-critical
+---
+- launchApp:
+    clearState: true
+- openLink: "aivo://accept-invite?token=${MAESTRO_COLLAB_INVITE_TOKEN}"
+- extendedWaitUntil:
+    visible:
+      id: "auth-invite-gate-signin"
+    timeout: 30000
+- tapOn:
+    id: "auth-invite-gate-signin-cta"
+- runFlow:
+    file: ../helpers/adult-sign-in-in-place.yaml
+    env:
+      ROLE_ID: "auth-role-caregiver"
+      EMAIL: ${MAESTRO_COLLAB_EMAIL}
+      PASSWORD: ${MAESTRO_COLLAB_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: "auth-invite-accept"
+    timeout: 30000
+- assertNotVisible:
+    id: "auth-invite-mismatch"
+- tapOn:
+    id: "auth-invite-accept"
+- extendedWaitUntil:
+    visible:
+      id: "auth-invite-accepted"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "auth-invite-accepted-continue"
+    timeout: 30000
+- tapOn:
+    id: "auth-invite-accepted-continue"
+- extendedWaitUntil:
+    visible:
+      id: "assessment-root"
+    timeout: 30000
+- openLink: "aivo://accept-invite?token=${MAESTRO_COLLAB_INVITE_TOKEN}"
+- extendedWaitUntil:
+    visible:
+      id: "auth-invite-unavailable-consumed"
+    timeout: 30000

@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import crypto from "node:crypto";
 import { verifyJWT, matchesInternalServiceToken } from "@aivo/security";
 import { sendEmail, sendBatchEmails, isConfigured as isPostmarkConfigured } from "../lib/postmark.js";
 // Route-level availability is provider-agnostic: any configured provider
@@ -14,6 +15,7 @@ import { renderTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
 import { createLogger } from "@aivo/observability";
 import { emitCommsAudit } from "../lib/audit.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
+import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { sendSms, isSmsConfigured } from "../providers/sms-router.js";
 import {
   CHANNELS,
@@ -137,6 +139,25 @@ function emailProviderUnconfigured(reply: any): any {
 }
 
 export function registerNotificationRoutes(app: FastifyInstance, db: any) {
+  const fixtureModeEnabled = () =>
+    process.env.COMMS_TEST_MODE === "1" &&
+    process.env.NODE_ENV !== "production" &&
+    Boolean(process.env.FIXTURE_AUTH_TOKEN);
+  const fixtureAuthOk = (request: any) => {
+    const expected = process.env.FIXTURE_AUTH_TOKEN;
+    const presented = request.headers["x-fixture-auth"];
+    if (!expected || typeof presented !== "string" || presented.length === 0) return false;
+    const presentedDigest = crypto.createHash("sha256").update(presented).digest();
+    const expectedDigest = crypto.createHash("sha256").update(expected).digest();
+    return crypto.timingSafeEqual(presentedDigest, expectedDigest);
+  };
+  const fixtureGuard = (request: any, reply: any) => {
+    if (!fixtureModeEnabled() || !fixtureAuthOk(request)) {
+      void reply.code(404).send({ error: "Not found" });
+      return false;
+    }
+    return true;
+  };
   assertEmailConfiguredInProd();
 
   app.post(
@@ -698,6 +719,42 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // Staging-only fixture insertion. Registration follows the other services:
+  // test mode controls route registration, while each request re-checks both
+  // the mode and fixture secret and answers anonymous 404 on failure.
+  if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.COMMS_TEST_MODE === "1" &&
+    Boolean(process.env.FIXTURE_AUTH_TOKEN)
+  ) {
+    app.post("/api/__test__/in-app-notification", async (request, reply) => {
+      if (!fixtureGuard(request, reply)) return;
+      const body = (request.body as any) || {};
+      if (!body.parentId || !body.title || !body.body) {
+        return reply.code(400).send({ error: "parentId, title and body are required" });
+      }
+      try {
+        const { parentInAppNotifications } = await import("@aivo/db");
+        const [row] = await db
+          .insert(parentInAppNotifications)
+          .values({
+            parentId: String(body.parentId),
+            learnerId: body.learnerId ? String(body.learnerId) : null,
+            category: "fixture",
+            template: "e2e_fixture",
+            title: String(body.title).slice(0, 255),
+            body: body.body ? String(body.body).slice(0, 4000) : null,
+            link: body.link ? String(body.link).slice(0, 1024) : null,
+          })
+          .returning();
+        return { status: "created", id: row.id };
+      } catch (err) {
+        logger.error({ err }, "Failed to create fixture in-app notification");
+        return reply.code(500).send({ error: "Failed to create in-app notification" });
+      }
+    });
+  }
+
   // ───────── RECOMMENDATION-PENDING NOTIFY (Sprint 5) ─────────
   // Internal endpoint called by recommendation-svc when new PENDING
   // recommendations are persisted for a learner. Sends the guardian an
@@ -817,7 +874,14 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             ...(learnerFilter ? [eq(parentInAppNotifications.learnerId, learnerFilter)] : []),
           ),
         );
-      return { items, unreadCount: count };
+      // Every row carries its resolved destination: clients navigate to an
+      // exact resource instead of parsing `link` or guessing a screen from the
+      // title. An unresolvable link yields kind "none" + a reason, which the
+      // clients render as an honest informational row.
+      return {
+        items: items.map((r: any) => ({ ...r, destination: resolveNotificationDestination(r) })),
+        unreadCount: count,
+      };
     },
   );
 
@@ -887,6 +951,10 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         readAt: r.readAt instanceof Date ? r.readAt.toISOString() : r.readAt,
         createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : r.createdAt,
         link: r.link ?? null,
+        learnerId: r.learnerId ?? null,
+        category: r.category ?? null,
+        template: r.template ?? null,
+        destination: resolveNotificationDestination(r),
       }));
     },
   );

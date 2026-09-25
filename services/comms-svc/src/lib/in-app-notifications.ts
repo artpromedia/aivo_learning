@@ -74,6 +74,7 @@ export async function insertParentInAppNotificationOnce(
     ? result
     : (((result as { rows?: unknown[] })?.rows ?? []) as unknown[]);
   const inserted = rows.length > 0;
+  const notificationId = ((rows[0] as { id?: string } | undefined)?.id ?? null) as string | null;
 
   // Device mirror: every in-app notification written through this helper also
   // reaches the user's registered devices as push — the SAME chokepoint
@@ -91,6 +92,11 @@ export async function insertParentInAppNotificationOnce(
         template: input.template,
         ...(link ? { link } : {}),
         ...(learnerId ? { learnerId } : {}),
+        // The tap handler dedupes by notificationId for the process lifetime
+        // and compares recipientUserId with the signed-in subject after a
+        // sign-in handoff, so a held link never opens on the wrong account.
+        ...(notificationId ? { notificationId } : {}),
+        recipientUserId: input.parentId,
       },
     });
   }

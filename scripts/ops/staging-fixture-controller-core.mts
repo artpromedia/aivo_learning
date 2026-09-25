@@ -886,6 +886,8 @@ export interface ControllerApi {
     usersMe(session: Session): Promise<{ ok: boolean; detail: string }>;
     /** GET /api/parent/learners — roster DTOs. */
     listLearners(session: Session): Promise<LearnerRecord[]>;
+    /** GET /api/parent/learners/:learnerId/focus/entitlement — ordinary Focus read. */
+    focusEntitlement(session: Session, learnerId: string): Promise<{ granted: boolean; decision: string; source: string | null }>;
     /** Family-svc canonical learner ids (activity feed) — screens web-local ghosts. */
     canonicalLearnerIds(session: Session): Promise<Set<string>>;
     /** POST /api/parent/learners — create canonical learner. */
@@ -1042,6 +1044,14 @@ export interface ControllerApi {
     /** PATCH {uiLocale} — explicit self-source write, exactly like the settings sheet. */
     set(session: Session, uiLocale: string): Promise<void>;
   };
+  lessonShell?: {
+    summaries(session: Session, learnerId: string): Promise<Array<{ sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } }>>;
+    prepare(
+      session: Session,
+      input: { learnerId: string; tutorSlug: string; mode?: "lesson" | "homework"; startFresh?: boolean },
+    ): Promise<{ sessionId: string }>;
+    complete(session: Session, sessionId: string): Promise<{ sessionId: string; status: string }>;
+  };
   // ── Staging fixture-control routes (/api/__test__/* via the BFF) ──────────
   /**
    * The staging fixture capability group. Every op maps 1:1 onto a service
@@ -1094,6 +1104,15 @@ export interface ControllerApi {
      * it). The controller converges BOTH stores.
      */
     proEntitlementLocal(input: { learnerId: string; planId?: "pro" | "premium" }): Promise<{ planId: string; status: string | null }>;
+    /** web POST /api/__test__/focus-entitlement — contract Focus projection fixture. */
+    focusEntitlement(input: { learnerId: string }): Promise<{ granted: boolean; decision: string; source: string | null }>;
+    inAppNotification(input: {
+      parentId: string;
+      learnerId?: string;
+      title: string;
+      body: string;
+      link?: string;
+    }): Promise<{ id: string }>;
     /**
      * family-svc POST /api/__test__/e2e-learner-remove — NAMESPACE-GUARDED
      * removal of one E2E-managed learner (a duplicate, or one the contract does
@@ -1138,6 +1157,7 @@ export const FIXTURE_SERVICES = {
   "family-svc": "FAMILY_TEST_MODE",
   "tutor-svc": "TUTOR_TEST_MODE",
   "learning-svc": "LEARNING_TEST_MODE",
+  "comms-svc": "COMMS_TEST_MODE",
   // The web app itself (learner-readiness + the web-local pro-entitlement
   // twin). Reached DIRECTLY at {base}/api/__test__/* — the web app IS the
   // BFF, there is no proxy hop — and flag-gated by the kustomize overlay,
@@ -2126,7 +2146,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const transientRe = canonical.transientLearners?.pattern ?? null;
       const isTransient = (l: LearnerRecord): boolean =>
         !!transientRe && isE2EManagedName(displayOf(l), marker) && transientRe.test(displayOf(l));
-      const transientIn = (list: LearnerRecord[]): LearnerRecord[] => list.filter(isTransient);
+      const isBaselineHandoff = (l: LearnerRecord): boolean =>
+        isTransient(l) && displayOf(l).toLowerCase().includes("baseline-handoff");
+      const transientIn = (list: LearnerRecord[]): LearnerRecord[] =>
+        list.filter((l) => isTransient(l) && !isBaselineHandoff(l));
       const e2eManagedIn = (list: LearnerRecord[]): LearnerRecord[] =>
         list.filter((l) => isE2EManagedName(displayOf(l), marker) && !isTransient(l));
       const requiredByName = new Map(
@@ -2163,7 +2186,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       observe("roster", projectRoster(roster));
       observe("rosterCount", e2eManagedIn(roster).length);
       observe("extraE2EManaged", extraNamesIn(roster));
-      rosterReport.nonE2ePreserved = roster.length - e2eManagedIn(roster).length;
+      rosterReport.nonE2ePreserved =
+        roster.length -
+        e2eManagedIn(roster).length -
+        roster.filter(isBaselineHandoff).length;
       // What was found BEFORE any repair. The counts below are derived by
       // comparing this against the final roster re-read — never by trusting a
       // removal call's own "removed: true". The route answers that for an
@@ -2422,7 +2448,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const finalTransients = transientIn(finalRoster);
       evaluatedReports.roster = true;
       rosterReport.actualCount = finalE2E.length;
-      rosterReport.nonE2ePreserved = finalRoster.length - finalE2E.length - finalTransients.length;
+      rosterReport.nonE2ePreserved =
+        finalRoster.length -
+        finalE2E.length -
+        finalTransients.length -
+        finalRoster.filter(isBaselineHandoff).length;
       rosterReport.aliasesResolved = canonical.roster.learners
         .filter((spec) => finalE2E.some((l) => displayOf(l).toLowerCase() === spec.name.toLowerCase()))
         .map((spec) => spec.alias);
@@ -2839,6 +2869,152 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  // ── learner.baseline_handoff — transient, deliberately pre-Setup learner ──
+  diagAlias("learner.baseline_handoff");
+  if (!sel("learner.baseline_handoff")) {
+    /* excluded by --only */
+  } else if (!session) {
+    put("learner.baseline_handoff", "reused", failedV("blocked: parent.primary session unavailable"));
+  } else if (!canonical.transientLearners) {
+    put("learner.baseline_handoff", "reused", failedV("required-state.yaml does not define a transient learner pattern"));
+  } else if (!api.pin || !pin) {
+    put("learner.baseline_handoff", "reused", failedV(
+      !api.pin
+        ? "unimplemented-api: canonical PIN route is not wired; learner sign-in cannot be made executable"
+        : "PIN secret unavailable (MAESTRO_LEARNER_PIN or MAESTRO_LEARNER_PIN_D1..D4); learner sign-in cannot be made executable",
+    ));
+  } else {
+    try {
+      let roster = await api.family.listLearners(session);
+      const canon = await api.family.canonicalLearnerIds(session);
+      const nsDigits = createHash("sha256").update(opts.namespace).digest("hex").replace(/\D/g, "").slice(0, 8).padEnd(8, "0");
+      const desiredName = `Ctl${nsDigits}a1-baseline-handoff E2E`;
+      const transientRe = canonical.transientLearners.pattern;
+      let learner = roster.find((l) => {
+        const display = rosterDisplayName(l) || l.firstName || "";
+        return canon.has(l.id) && display.includes("baseline-handoff") && transientRe.test(display);
+      });
+      let action: FixtureEntry["action"] = "reused";
+      if (!learner && mutating) {
+        learner = await api.family.createLearner(session, { firstName: desiredName, gradeBand: "k2" });
+        action = "created";
+      }
+      if (!learner) {
+        put("learner.baseline_handoff", "reused", failedV("no namespace transient baseline-handoff learner exists and this verb does not create"));
+      } else {
+        roster = await api.family.listLearners(session);
+        const canonicalAfterCreate = await api.family.canonicalLearnerIds(session);
+        const observed = roster.find((l) => l.id === learner!.id);
+        const display = observed ? rosterDisplayName(observed) || observed.firstName || "" : "";
+        const setupNeeded = observed?.setupComplete === false;
+        const inNamespace = canonicalAfterCreate.has(learner.id) && transientRe.test(display) && display.includes("baseline-handoff");
+        if (!inNamespace || !setupNeeded) {
+          put("learner.baseline_handoff", action, failedV(
+            `baseline-handoff learner verification failed: namespace=${inNamespace} setup_needed=${setupNeeded}; refusing any readiness/baseline mutation`,
+          ), { learnerId: learner.id, learnerName: display }, { setupNeeded, baselineEvidence: false });
+        } else {
+          await api.pin.set(session, learner.id, pin);
+          const configured = await api.pin.configured(session, learner.id);
+          if (!configured) throw new Error("canonical PIN route did not persist for baseline-handoff learner");
+          put(
+            "learner.baseline_handoff",
+            action,
+            verified("namespace transient learner is setup_needed with no baseline evidence; canonical PIN configured"),
+            { learnerId: learner.id, learnerName: display },
+            { setupNeeded: true, baselineEvidence: false, pinConfigured: true },
+          );
+        }
+      }
+    } catch (err) {
+      put("learner.baseline_handoff", "reused", failedV(`baseline-handoff convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+    }
+  }
+
+  // ── session.completed_alpha — verify first, then prepare + complete ────────
+  diagAlias("session.completed_alpha");
+  if (!sel("session.completed_alpha")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId) {
+    put("session.completed_alpha", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
+  } else if (!api.lessonShell) {
+    put("session.completed_alpha", "reused", failedV("unimplemented-api: lesson-shell summaries/prepare/complete routes are not wired"));
+  } else {
+    try {
+      const isCompleted = (row: { summary?: { completed?: boolean } }) => row.summary?.completed === true;
+      let summaries = await api.lessonShell.summaries(session, alphaId);
+      let completed = summaries.find(isCompleted);
+      let action: FixtureEntry["action"] = "reused";
+      if (!completed && mutating) {
+        const prepared = await api.lessonShell.prepare(session, {
+          learnerId: alphaId,
+          tutorSlug: canonical.lessonTutor?.slug ?? "nova",
+          mode: "lesson",
+          startFresh: true,
+        });
+        await api.lessonShell.complete(session, prepared.sessionId);
+        summaries = await api.lessonShell.summaries(session, alphaId);
+        completed = summaries.find((row) => row.sessionId === prepared.sessionId && isCompleted(row));
+        action = "created";
+      }
+      if (!completed) {
+        put("session.completed_alpha", action, failedV("lesson-shell summary re-read did not prove a completed session"));
+      } else {
+        put(
+          "session.completed_alpha",
+          action,
+          verified("completed lesson-shell summary verified through the parent summaries route"),
+          { sessionId: completed.sessionId, learnerId: alphaId },
+          { completed: true },
+        );
+      }
+    } catch (err) {
+      put("session.completed_alpha", "reused", failedV(`completed lesson-shell convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+    }
+  }
+
+  // ── notification.destination_rows — fresh rows are the reset mechanism ────
+  diagAlias("notification.destination_rows");
+  if (!sel("notification.destination_rows")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId) {
+    put("notification.destination_rows", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
+  } else if (entries.get("session.completed_alpha")?.verification.status !== "verified") {
+    put("notification.destination_rows", "reused", failedV("blocked: session.completed_alpha must verify before notification destinations"));
+  } else if (!api.fixtures) {
+    fixturesDark("notification.destination_rows");
+  } else {
+    try {
+      const sessionId = entries.get("session.completed_alpha")?.resolvedIds.sessionId;
+      if (!sessionId) throw new Error("completed session id was not resolved");
+      const markerTitle = `E2E ${opts.namespace} session`;
+      // The fixture route has no mark-unread operation; each converge creates
+      // fresh unread rows and bridges only those row ids. Older namespace rows
+      // remain harmless historical records and are not selected by the lane.
+      const linked = await api.fixtures.inAppNotification({
+        parentId: session.userId,
+        learnerId: alphaId,
+        title: markerTitle,
+        body: "A lesson session is ready to review.",
+        link: `/parent/learners/${alphaId}/sessions/${sessionId}`,
+      });
+      const legacy = await api.fixtures.inAppNotification({
+        parentId: session.userId,
+        learnerId: alphaId,
+        title: `E2E ${opts.namespace} legacy`,
+        body: "This notification has no destination.",
+      });
+      put(
+        "notification.destination_rows",
+        "created",
+        verified("linked and legacy notification rows created; fresh rows are unread and destination resolution is delegated to authenticated read"),
+        { sessionId: linked.id, legacyId: legacy.id },
+        { linkedDestination: "session", legacyDestination: "none", readAtReset: true },
+      );
+    } catch (err) {
+      put("notification.destination_rows", "reused", failedV(`notification destination convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+    }
+  }
+
   // ── invite.collaboration_existing_account (per-suite lease) ────────────────
   diagAlias("invite.collaboration_existing_account");
   // Minted through the REAL parent product route (family capability group):
@@ -2909,6 +3085,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           alias: "invite.collaboration_existing_account",
           resolvedIds: {
             invitationId: inviteRef.id,
+            ...(collabEmail ? { recipientEmail: collabEmail } : {}),
             ...(inviteRef.publicRef ? { publicRef: inviteRef.publicRef } : {}),
           },
           expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true },
@@ -2947,7 +3124,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         if (preview.ok) {
           const entry: FixtureEntry = {
             alias: "invite.identity_new_account",
-            resolvedIds: minted.publicRef ? { publicRef: minted.publicRef } : {},
+            resolvedIds: {
+              ...(minted.publicRef ? { publicRef: minted.publicRef } : {}),
+              recipientEmail: deriveEmail(parentEmail, `new-${now.getTime()}`),
+            },
             expectedState: { lifecycle: "unconsumed", withinTtl: true, kind: minted.kind, ttlMinutes: state.inviteTtlMinutes },
             fingerprints: { MAESTRO_INVITE_TOKEN: fingerprint(minted.token) },
             verification: verified(`fresh new-account identity invitation minted (ttl ${state.inviteTtlMinutes}m); preview answers the identity-invite contract`),
@@ -2982,6 +3162,40 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
     } catch (err) {
       put("resource.article", "reused", failedV(`resource read errored: ${err instanceof Error ? err.message : String(err)}`));
+    }
+  }
+
+  // ── billing.catalog / billing.pro_upgrade_subject ──────────────────────────
+  // ── focus.entitlement — real contract projection + ordinary parent read ────
+  diagAlias("focus.entitlement");
+  if (!sel("focus.entitlement")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId) {
+    put("focus.entitlement", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
+  } else if (!api.fixtures?.focusEntitlement) {
+    put("focus.entitlement", "reused", failedV(api.fixtures ? "focus entitlement fixture op not wired" : fixturesAbsentDetail));
+  } else {
+    try {
+      let action: FixtureEntry["action"] = "reused";
+      let observed = await api.family.focusEntitlement(session, alphaId);
+      if (!observed.granted && convergesMutable && holdsResource("learner.alpha.focus")) {
+        await api.fixtures.focusEntitlement({ learnerId: alphaId });
+        observed = await api.family.focusEntitlement(session, alphaId);
+        action = "created";
+      }
+      if (!observed.granted) {
+        put("focus.entitlement", action, failedV(`ordinary parent Focus entitlement read is not granted (${observed.decision})`), { learnerId: alphaId }, observed);
+      } else {
+        put(
+          "focus.entitlement",
+          action,
+          verified("ordinary parent Focus entitlement read reports granted"),
+          { learnerId: alphaId },
+          observed,
+        );
+      }
+    } catch (err) {
+      put("focus.entitlement", "reused", failedV(`Focus entitlement convergence errored: ${err instanceof Error ? err.message : String(err)}`));
     }
   }
 
@@ -3856,6 +4070,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     MAESTRO_SETUP_LEARNER_ID: rid("learner.setup_incomplete", "learnerId"),
     MAESTRO_SETUP_LEARNER_NAME: tileFirstName(ALIAS_NAMES.setup),
   });
+  putResolvedEnv("learner.baseline_handoff", {
+    MAESTRO_BASELINE_LEARNER_ID: rid("learner.baseline_handoff", "learnerId"),
+    MAESTRO_BASELINE_LEARNER_NAME: rid("learner.baseline_handoff", "learnerName"),
+  });
   putResolvedEnv("learner.foreign", {
     MAESTRO_FOREIGN_LEARNER_ID: rid("learner.foreign", "learnerId"),
     MAESTRO_FOREIGN_LEARNER_NAME: tileFirstName(ALIAS_NAMES.foreign),
@@ -3874,6 +4092,16 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     // alias VERIFIED (putResolvedEnv's own gate), so a flow can never tap a
     // tutor slug whose entitlement state this run did not converge.
     MAESTRO_LESSON_TUTOR_SLUG: canonical.lessonTutor?.slug,
+  });
+  putResolvedEnv("notification.destination_rows", {
+    MAESTRO_NOTIF_SESSION_ID: rid("notification.destination_rows", "sessionId"),
+    MAESTRO_NOTIF_LEGACY_ID: rid("notification.destination_rows", "legacyId"),
+  });
+  putResolvedEnv("session.completed_alpha", {
+    MAESTRO_SESSION_ID: rid("session.completed_alpha", "sessionId"),
+  });
+  putResolvedEnv("focus.entitlement", {
+    MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID: rid("focus.entitlement", "learnerId"),
   });
 
   // ── manifest assembly ──────────────────────────────────────────────────────

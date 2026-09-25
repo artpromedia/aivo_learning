@@ -103,8 +103,11 @@ export async function inviteTherapist(
   return asJson<CreatedInvitation>(res);
 }
 
-export async function listMyInvitations(): Promise<{ invitations: AccessInvitationSummary[] }> {
-  const res = await fetch(apiUrl(`${BASE}/invitations/me`), fetchOpts());
+export async function listMyInvitations(
+  opts?: { status?: "all" },
+): Promise<{ invitations: AccessInvitationSummary[] }> {
+  const query = opts?.status === "all" ? "?status=all" : "";
+  const res = await fetch(apiUrl(`${BASE}/invitations/me${query}`), fetchOpts());
   return asJson(res);
 }
 

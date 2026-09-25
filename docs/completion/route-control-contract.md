@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 331 | 268 | 661 |
+| apps/web | 331 | 272 | 665 |
 | apps/platform-admin | 63 | 14 | 524 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 86 (86 registered) | — | 313 |
-| **Repo** | **408 + 86 screens** | **292** | **1568** |
+| apps/mobile | 87 (87 registered) | — | 314 |
+| **Repo** | **408 + 87 screens** | **296** | **1573** |
 
 ## apps/web
 
@@ -21,7 +21,7 @@ this contract — drift means an unreviewed surface shipped.
 |---|---|---|
 | `/` | public | — |
 | `/about` | public | — |
-| `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc)<br>listPendingInvites (service → services/family-svc) |
+| `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>listPendingInvites (service → services/family-svc) |
 | `/accessibility` | public | — |
 | `/account/security` | any_authenticated | — |
 | `/admin` | org_admin | — |
@@ -168,7 +168,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/settings` | learner | — |
 | `/learner/setup` | learner | getLearner (service → services/family-svc) |
 | `/learner/special-needs` | learner | getSlpDetail (next-local → web-bff)<br>getSpecialNeeds (next-local → web-bff)<br>recordSpecialNeeds (next-local → web-bff) |
-| `/learner/stage/[tutorId]` | learner | autosaveScratchPad (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearner (service → services/family-svc)<br>getLearnerActiveFocusSession (next-local → web-bff)<br>getLessonStageSession (service → services/learning-svc)<br>reconcileBrowserFocusSession (next-local → web-bff)<br>settleBrowserFocusSession (next-local → web-bff)<br>startBrowserFocusSession (next-local → web-bff)<br>submitScratchPad (service → services/learning-svc)<br>tutorTurn (next-local → web-bff) |
+| `/learner/stage/[tutorId]` | learner | autosaveScratchPad (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearner (service → services/family-svc)<br>getLearnerActiveFocusSession (next-local → web-bff)<br>getLessonStageSession (service → services/learning-svc)<br>reconcileBrowserFocusSession (next-local → web-bff)<br>requestBrowserFocusRelease (next-local → web-bff)<br>settleBrowserFocusSession (next-local → web-bff)<br>startBrowserFocusSession (next-local → web-bff)<br>submitScratchPad (service → services/learning-svc)<br>tutorTurn (next-local → web-bff) |
 | `/learner/stages` | learner | getLearner (service → services/family-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | `/learner/stages/[tutorId]` | learner | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc) |
 | `/learner/surfaces` | learner | autosaveScratchPad (service → services/learning-svc)<br>captureSurface (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearnerSurfaces (service → services/learning-svc)<br>submitScratchPad (service → services/learning-svc) |
@@ -209,7 +209,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/billing/success` | parent | — |
 | `/parent/billing/upgrade` | parent | getFocusEntitlement (next-local → web-bff)<br>getLearnerPlan (service → services/billing-svc)<br>getLearnerSubjects (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>redeemCoupon (service → services/billing-svc)<br>setLearnerSubjects (service → services/billing-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>startLearnerCheckout (service → services/billing-svc)<br>validateCoupon (service → services/billing-svc) |
 | `/parent/calendar` | parent | createCalendarEvent (service → services/family-svc)<br>listCalendarEvents (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc)<br>listSessions (service → services/family-svc) |
-| `/parent/focus` | parent | getFocusEntitlement (next-local → web-bff)<br>getFocusPolicy (next-local → web-bff)<br>issueFocusRecovery (next-local → web-bff)<br>listFocusDevices (next-local → web-bff)<br>listFocusPairings (next-local → web-bff)<br>listFocusReleases (next-local → web-bff)<br>listFocusSessions (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>mintFocusPairingCode (next-local → web-bff)<br>removeFocusDevice (next-local → web-bff)<br>requestFocusRelease (next-local → web-bff)<br>resolveFocusPairing (next-local → web-bff)<br>startFocusAddonCheckout (service → services/billing-svc)<br>updateFocusPolicy (next-local → web-bff) |
+| `/parent/focus` | parent | getFocusEntitlement (next-local → web-bff)<br>getFocusPolicy (next-local → web-bff)<br>issueFocusRecovery (next-local → web-bff)<br>listBrowserFocusSessions (next-local → web-bff)<br>listFocusDevices (next-local → web-bff)<br>listFocusPairings (next-local → web-bff)<br>listFocusReleases (next-local → web-bff)<br>listFocusSessions (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>mintFocusPairingCode (next-local → web-bff)<br>releaseBrowserFocusSession (next-local → web-bff)<br>removeFocusDevice (next-local → web-bff)<br>requestFocusRelease (next-local → web-bff)<br>resolveFocusPairing (next-local → web-bff)<br>startFocusAddonCheckout (service → services/billing-svc)<br>updateFocusPolicy (next-local → web-bff) |
 | `/parent/home` | parent | getBrainCloneReadiness (next-local → web-bff)<br>getIEPForLearner (service → services/family-svc)<br>getIepTeam (next-local → web-bff)<br>getLearnerDashboard (service → services/family-svc)<br>getLearnerEntitlements (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listBrainTasks (service → services/comms-svc)<br>listConversations (service → services/comms-svc)<br>listFindings (service → services/recommendations-svc)<br>listHomework (service → services/tutor-svc)<br>listLearnersForParent (service → services/family-svc)<br>listRecommendations (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | `/parent/learners` | parent | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
 | `/parent/learners/[learnerId]` | parent | getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
@@ -511,6 +511,7 @@ this contract — drift means an unreviewed surface shipped.
 | LearnerSetup | yes | — |
 | LearnerSurfaces | yes | autosaveScratchPad (service → services/learning-svc)<br>captureSurface (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearnerSurfaces (service → services/learning-svc)<br>submitScratchPad (service → services/learning-svc) |
 | LearnerWork | yes | getScratchPadHistory (service → services/learning-svc) |
+| LearningProfile | yes | getLearner (service → services/family-svc) |
 | LinkRecovery | yes | — |
 | Login | yes | — |
 | Messages | yes | listConversations (service → services/comms-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |

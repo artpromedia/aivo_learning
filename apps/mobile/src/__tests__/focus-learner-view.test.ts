@@ -48,7 +48,7 @@ test("state, scope, reason and role vocabularies match the canonical module exac
     [...canonical.LEARNER_FOCUS_DEGRADED_REASONS],
   );
   assert.deepEqual([...mirror.ENDED_FOCUS_STATES], [...canonical.ENDED_FOCUS_STATES]);
-  assert.equal(mirror.LEARNER_FOCUS_STATES.length, 9);
+  assert.equal(mirror.LEARNER_FOCUS_STATES.length, 11);
   assert.equal(mirror.ENDED_FOCUS_VISIBLE_MS, canonical.ENDED_FOCUS_VISIBLE_MS);
 });
 
@@ -161,13 +161,13 @@ test("chip labels, scope claimability and change reasons match the canonical mod
   }
 });
 
-test("minutes are offered only while protection genuinely runs (engaged/break)", () => {
+test("minutes are offered only while protection genuinely runs (engaged/break/reconnecting)", () => {
   for (const state of mirror.LEARNER_FOCUS_STATES) {
     const view = mirror.learnerFocusView(wire({ state }) as never);
     assert.ok(view);
     const chip = mirror.focusStateChip(view, NOW);
     assert.ok(chip, `live ${state} must chip`);
-    if (state === "engaged" || state === "break") {
+    if (state === "engaged" || state === "break" || state === "reconnecting") {
       assert.equal(chip.minutesLeft, 20);
     } else {
       assert.equal(chip.minutesLeft, null, `${state} must carry no countdown`);

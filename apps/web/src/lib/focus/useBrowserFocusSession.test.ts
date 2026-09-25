@@ -19,6 +19,9 @@ const wire = (over: Partial<BrowserFocusSessionViewWire> = {}): BrowserFocusSess
   state: "active",
   outcome: null,
   releaseReason: null,
+  lockMode: "save_and_exit",
+  releaseRequestedAt: null,
+  releasedBy: null,
   startedAt: new Date(Date.now() - 60_000).toISOString(),
   localDeadline: new Date(Date.now() + 30 * 60_000).toISOString(),
   lastSeenAt: new Date().toISOString(),
@@ -52,11 +55,11 @@ describe("browserGuardSnapshot", () => {
 });
 
 describe("browserLearnerView", () => {
-  it("live reads as engaged/tab; settled reads as released with its date", () => {
+  it("live reads as engaged/tab; settled reads as completed with its date", () => {
     expect(browserLearnerView(wire())).toMatchObject({ state: "engaged", scope: "tab", releasedBy: null });
     const at = new Date().toISOString();
     expect(
       browserLearnerView(wire({ state: "settled", outcome: "completed", settledAt: at })),
-    ).toMatchObject({ state: "released", scope: "tab", settledAt: at });
+    ).toMatchObject({ state: "completed", scope: "tab", settledAt: at });
   });
 });

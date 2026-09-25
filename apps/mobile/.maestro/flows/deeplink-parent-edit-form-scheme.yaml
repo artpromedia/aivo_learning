@@ -1,0 +1,26 @@
+# iOS custom-scheme twin: deep link → the real native edit form.
+#
+# Custom-scheme delivery of the route deeplink-parent-edit-form opens as a
+# universal link on Android — identical form assertions, no domain verification
+# involved, so it runs on the iOS simulator. Never taps save: nothing is mutated.
+appId: com.aivo.mobile
+name: deeplink-parent-edit-form-scheme
+tags:
+  - parent
+  - deeplink
+  - custom-scheme
+  - release-critical
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink: "aivo://parent/learners/${MAESTRO_LEARNER_ID}/edit"
+- extendedWaitUntil:
+    visible: "Edit profile"
+    timeout: 30000
+- assertVisible: "First name"
+- assertVisible: "Save changes"

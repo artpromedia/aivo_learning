@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useActionState } from "react";
+import Link from "next/link";
 import { Lock, Shield } from "lucide-react";
 import { acceptInviteWithPassword } from "@/lib/auth/actions";
 
@@ -53,7 +54,7 @@ export function WelcomeAcceptForm({
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-2">
-        <div className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
           <h1 className="text-center font-heading text-[25px] font-bold text-ink">
             {isGuardian ? "Welcome to AIVO Learning" : "Set up your account"}
           </h1>
@@ -117,12 +118,20 @@ export function WelcomeAcceptForm({
             ) : null}
 
             <button
+              data-testid="invite-accept-cta"
               type="submit"
               disabled={pending}
               className="mt-1 h-[54px] w-full rounded-[16px] bg-gradient-primary font-heading text-[18px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {pending ? "Setting up…" : isGuardian ? "Create account & start" : "Create account"}
             </button>
+            <Link
+              href="/"
+              data-testid="invite-decline"
+              className="block pt-1 text-center text-[14.5px] font-extrabold text-muted"
+            >
+              Go back
+            </Link>
           </form>
 
           <p className="mt-3 flex items-start justify-center gap-1.5 text-xs leading-relaxed text-muted-faint">

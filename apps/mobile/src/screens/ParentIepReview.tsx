@@ -115,7 +115,7 @@ export function ParentIepReview() {
     const learners = roster.data ?? [];
     if (learners.length === 0) return <EmptyState title={t("pickLearner")} body={t("noIep")} />;
     return (
-      <View>
+      <View testID="iep-review-root">
         <Text style={s.h1}>{t("pickLearner")}</Text>
         {learners.map((l) => (
           <Pressable
@@ -156,10 +156,10 @@ export function ParentIepReview() {
   // straight through to the legacy view below, UNCHANGED: a flag-off
   // family never sees this branch evaluate true.
   if (canon.status === "success" && canon.data?.version) {
-    return <ParentIepReviewCanonical learnerId={learnerId} overview={canon.data} reload={canon.reload} />;
+    return <View testID="iep-review-root"><ParentIepReviewCanonical learnerId={learnerId} overview={canon.data} reload={canon.reload} /></View>;
   }
   if (canonOffline && cachedCanon) {
-    return <ParentIepReviewCanonical learnerId={learnerId} overview={cachedCanon.payload} offline dataAsOfMs={cachedCanon.cachedAt} reload={canon.reload} />;
+    return <View testID="iep-review-root"><ParentIepReviewCanonical learnerId={learnerId} overview={cachedCanon.payload} offline dataAsOfMs={cachedCanon.cachedAt} reload={canon.reload} /></View>;
   }
 
   const lifecycle = team?.lifecycleState ?? iep.status;
@@ -248,7 +248,7 @@ export function ParentIepReview() {
 
       {banner ? (
         <View style={[s.banner, banner.kind === "error" ? s.bannerErr : null]} accessibilityLiveRegion="polite">
-          <Text style={[s.bannerText, banner.kind === "error" ? s.bannerTextErr : null]}>{banner.text}</Text>
+          <Text style={[s.bannerText, banner.kind === "error" ? s.bannerTextErr : null]} testID={banner.kind === "ok" ? "iep-review-signed" : "iep-transition-error"}>{banner.text}</Text>
         </View>
       ) : null}
 
@@ -301,7 +301,7 @@ export function ParentIepReview() {
         <Card style={{ marginBottom: 14 }}>
           <Text style={s.cardHead}>{t("consentTitle")}</Text>
           <Text style={s.body}>{t("consentBody")}</Text>
-          <GradientButton label={t("consentGive")} onPress={() => decide("consented")} style={{ marginTop: 10 }} />
+          <GradientButton testID="iep-review-sign" label={t("consentGive")} onPress={() => decide("consented")} style={{ marginTop: 10 }} />
           <OutlineButton label={t("consentDecline")} onPress={() => setDeclineOpen((v) => !v)} style={{ marginTop: 8 }} />
           {declineOpen ? (
             <View>
@@ -341,7 +341,7 @@ export function ParentIepReview() {
                     accessibilityLabel={t("signTypedName")}
                     style={s.input}
                   />
-                  <GradientButton label={t("signButton")} onPress={() => { if (typedName.trim().length >= 3 && !busy) void sign(sg.id); }} />
+                  <GradientButton testID="iep-review-sign" label={t("signButton")} onPress={() => { if (typedName.trim().length >= 3 && !busy) void sign(sg.id); }} />
                 </View>
               ) : (
                 <OutlineButton label={t("signButton")} onPress={() => setSignOpen(sg.id)} />

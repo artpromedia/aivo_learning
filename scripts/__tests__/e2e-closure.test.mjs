@@ -260,15 +260,29 @@ test("a stale fixtureRevision on an e2e suite → NOT_READY", () => {
 });
 
 test("a cancelled workflow → NOT_READY", () => {
+  for (const status of ["cancelled", "infrastructure_cancelled"]) {
+    const { code, report } = runAggregator({
+      mutate: (results) => {
+        results.find((x) => x.checkId === "release-gate").status = status;
+      },
+    });
+    assert.equal(code, 1);
+    const item = report.blocking.find((b) => b.id === "cancelled:release-gate");
+    assert.ok(item);
+    assert.match(item.reason, /cancelled/i);
+  }
+});
+
+test("a result with no terminal status → NOT_READY, never an implicit pass", () => {
   const { code, report } = runAggregator({
     mutate: (results) => {
-      results.find((x) => x.checkId === "release-gate").status = "infrastructure_cancelled";
+      results.find((x) => x.checkId === "release-gate").status = undefined;
     },
   });
   assert.equal(code, 1);
-  const item = report.blocking.find((b) => b.id === "cancelled:release-gate");
+  const item = report.blocking.find((b) => b.id === "invalid-status:release-gate");
   assert.ok(item);
-  assert.match(item.reason, /cancelled/i);
+  assert.match(item.reason, /unknown status "undefined"/);
 });
 
 test("an expired accepted coverage debt in the journey manifest → NOT_READY", () => {

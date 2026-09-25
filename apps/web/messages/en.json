@@ -3548,7 +3548,10 @@
       "amendedLabelNoValue": "Amended & approved — applied to {learner}’s plan",
       "contextHint": "Sending your note also accepts this change — AIVO applies it to {learner}’s plan along with your context.",
       "acceptWithNote": "Accept with note",
-      "amendedToastNoValue": "Your amendment was approved and applied to {learner}’s plan"
+      "amendedToastNoValue": "Your amendment was approved and applied to {learner}’s plan",
+      "open": "Open: {text}",
+      "notice": "Notice",
+      "markReadFailed": "Couldn’t mark as read"
     },
     "sessions": {
       "title": "Sessions",
@@ -3941,7 +3944,14 @@
         "recoveryTitle": "Offline recovery code",
         "recoveryBody": "Enter or scan this on the device to release the session without internet. It works once and expires in {minutes} minutes (at {expires}).",
         "recoveryOnce": "Shown once — we never store or log the code itself.",
-        "recoveryFailed": "The recovery code couldn't be created. Please try again."
+        "recoveryFailed": "The recovery code couldn't be created. Please try again.",
+        "title": "Unlock {learner}'s lesson?",
+        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
+        "confirm": "Unlock now",
+        "cancel": "Keep Focus on",
+        "done": "Released by you · {time} · recorded",
+        "roleNotAllowed": "Your role is not permitted to release this session",
+        "failed": "We couldn't unlock this lesson. Try again."
       },
       "devices": {
         "title": "Linked devices",
@@ -4096,7 +4106,12 @@
         "to": "To",
         "save": "Save rules",
         "saving": "Saving…",
-        "nextSessionNote": "Applies to the next session."
+        "nextSessionNote": "Applies to the next session.",
+        "browserLock": {
+          "label": "In-app lesson lock in the browser",
+          "saveExit": "Ordinary — save and exit any time",
+          "strict": "Strict — finish, or a grown-up unlocks"
+        }
       },
       "history": {
         "title": "Recent Focus activity",
@@ -4192,6 +4207,22 @@
           "body": "Focus is set up. During lessons, AIVO will keep this device on task.",
           "done": "Done"
         }
+      },
+      "browser": {
+        "unavailableTitle": "Focus didn't start for this lesson",
+        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "mode": {
+          "save_and_exit": "ordinary",
+          "strict": "strict"
+        },
+        "unlock": "Unlock now",
+        "loading": "Loading browser sessions…",
+        "none": "No browser lesson sessions."
+      },
+      "reason": {
+        "rollout": "Focus isn't available for your school yet.",
+        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
+        "policy": "Your Focus settings don't protect this kind of lesson."
       }
     },
     "classwork": {
@@ -6398,7 +6429,13 @@
         "body": "Let's finish or ask an adult before leaving this activity.",
         "keepGoing": "Keep going",
         "askAdult": "Ask an adult",
-        "askAdultHint": "A grown-up nearby can help you finish, or end Focus from their own AIVO app."
+        "askAdultHint": "A grown-up nearby can help you finish, or end Focus from their own AIVO app.",
+        "saveExit": "Save and exit",
+        "strictTitle": "Let's finish this activity",
+        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
+        "askUnlock": "Ask a grown-up to unlock",
+        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
+        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
       },
       "degraded": "Focus is paused, this device turned protection off. Your work is safe.",
       "emergency": "Get help now",
@@ -6409,7 +6446,7 @@
         "appsShielded": "Focus on, some apps are shielded",
         "managedDevice": "Focus on, this device is set up for focus",
         "detail": {
-          "tab": "AIVO keeps this tab on your activity. Nothing else is changed.",
+          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
           "app": "AIVO keeps your activity in front inside the app. Nothing else on the device is changed.",
           "appPinned": "This app is pinned to the screen, so it stays in front. Nothing else is changed.",
           "appsShielded": "Apps a grown-up chose are shielded while you focus. AIVO itself is not pinned, and the device is not locked.",
@@ -6425,7 +6462,9 @@
         "quarantine": "Quarantined",
         "offlineExpiry": "Focus expiring",
         "releaseRequested": "A grown-up asked to end focus",
-        "adultRelease": "Adult release"
+        "adultRelease": "Adult release",
+        "reconnecting": "Checking Focus…",
+        "completed": "Lesson finished"
       },
       "card": {
         "break": {
@@ -6471,11 +6510,23 @@
         "adultCanRestart": "An adult can start focus again from their AIVO app.",
         "backToLesson": "Back to my lesson",
         "goHome": "Go to home",
-        "close": "Close"
+        "close": "Close",
+        "reconnecting": {
+          "title": "We lost touch for a moment",
+          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+        },
+        "completed": {
+          "title": "Lesson finished. Focus is off",
+          "body": "Nice work. Everything's saved."
+        },
+        "lessonUnavailable": {
+          "body": "This lesson isn't available anymore. Your work is saved."
+        }
       },
       "reason": {
         "capability_not_verified": "This device did not confirm it could hold focus.",
-        "capability_downgraded": "This device turned part of the protection off."
+        "capability_downgraded": "This device turned part of the protection off.",
+        "lesson_unavailable": "This lesson isn't available anymore."
       },
       "by": {
         "parent": "a grown-up at home",
@@ -7064,10 +7115,10 @@
         "upcoming": "Next up"
       },
       "title": "Your Discovery Adventure",
-      "progress": "{done} of 4 parts done. Take a break whenever you like — your progress is saved.",
+      "progress": "{done} of 4 parts done. Take a break whenever you like; your progress is saved.",
       "withTutor": "with {tutor}",
       "stateDone": "Done",
-      "statePaused": "Paused — pick up anytime",
+      "statePaused": "Paused; pick up anytime",
       "stateNotStarted": "Not started yet",
       "keepGoing": "Keep going",
       "takeBreak": "Take a break",
@@ -9030,7 +9081,7 @@
       "usedBody": "It looks like this invite has already been accepted. Ask {inviter} for a new link if you need one.",
       "errorTitle": "We couldn’t open this invitation",
       "wrongAccountTitle": "This invite is for a different account",
-      "wrongAccountBody": "It was sent to {invited}, but you’re signed in as {current}. Sign in with the invited email to continue.",
+      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "Switch account",
       "sentToday": "today",
       "demoLabel": "Preview scenario",
@@ -9051,7 +9102,10 @@
         "sped_lead": "{inviter} invited you to lead special education support for {learner} on AIVO.",
         "platform_admin": "{inviter} invited you to an AIVO platform administration role for {learner}’s organization."
       },
-      "actionError": "We couldn't complete that. Please try again."
+      "actionError": "We couldn't complete that. Please try again.",
+      "revokedTitle": "Invitation no longer available",
+      "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
+      "usedNote": "The invitation is now used."
     }
   },
   "admin": {
@@ -20492,6 +20546,7 @@
         "retryMark": "Retry marking {text} as read",
         "retry": "Retry",
         "rowHint": "Opens the related screen",
+        "noDestination": "No destination available",
         "saving": "Saving…",
         "tryAgain": "Try again",
         "announceRespSaved": "Response saved"

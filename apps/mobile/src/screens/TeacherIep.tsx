@@ -40,11 +40,11 @@ export function TeacherIep() {
   };
 
   return (
-    <View>
+    <View testID="iep-root">
       <Text style={s.title}>{t("caseload.title")}</Text>
       <Text style={s.sub}>{t("caseload.subtitle")}</Text>
       <View style={{ marginBottom: 14, gap: 8 }}>
-        <GradientButton label={t("create.cta")} icon="iep" onPress={() => goTo(null, "iep-create")} />
+        <GradientButton testID="iep-create" label={t("create.cta")} icon="iep" onPress={() => goTo(null, "iep-create")} />
         {/* Classroom implementation inbox (design handoff 2026-09, Surface F):
             active-version duties, acknowledgments and observations over the
             canonical teacher projection; the same link the web caseload shows. */}

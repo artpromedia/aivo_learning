@@ -1,0 +1,77 @@
+# Acceptance of this exact invite requires email interception, unavailable in
+# this lane. This flow stops at the real invited/revoked states.
+appId: com.aivo.mobile
+name: care-team-invitation-access
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- tapOn:
+    id: "nav-tab-more"
+- tapOn:
+    id: "nav-tab-team"
+- extendedWaitUntil:
+    visible:
+      id: "care-team-root"
+    timeout: 30000
+- assertVisible:
+    id: "care-team-invite-form"
+- tapOn:
+    id: "care-team-invite-email"
+- eraseText: 64
+- inputText: ${MAESTRO_CARE_TEAM_INVITE_EMAIL}
+- tapOn:
+    id: "care-team-invite-send"
+- extendedWaitUntil:
+    visible:
+      id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+    timeout: 30000
+- assertNotVisible:
+    id: "care-team-seat-.*-status-accepted"
+- tapOn:
+    id: "care-team-seat-.*-remove"
+- assertNotVisible:
+    id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Caregiver"
+      ROLE_ID: "auth-role-caregiver"
+      EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
+      PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Hi there"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Choose a learner"
+    commands:
+      - tapOn:
+          id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: ${MAESTRO_CAREGIVER_UNGRANTED_SECTION}
+- runFlow:
+    when:
+      visible: "Choose a learner"
+    commands:
+      - tapOn:
+          id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
+- extendedWaitUntil:
+    visible: "Not shared"
+    timeout: 30000
+- assertVisible: ".*ask them to update your caregiver permissions.*"

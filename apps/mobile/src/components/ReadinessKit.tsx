@@ -121,10 +121,12 @@ export function ReadinessBanner({
   readiness,
   learnerName,
   onStartBaseline,
+  testID,
 }: {
   readiness: BaselineReadiness;
   learnerName: string;
   onStartBaseline?: () => void;
+  testID?: string;
 }) {
   const t = useTranslations("parent.readiness");
   const state = bannerStateFor(readiness);
@@ -151,7 +153,7 @@ export function ReadinessBanner({
       </View>
       {showStart ? (
         <View style={{ marginTop: 12 }}>
-          <GradientButton label={t("banner.readyCta")} onPress={onStartBaseline} />
+          <GradientButton testID={testID} label={t("banner.readyCta")} onPress={onStartBaseline} />
         </View>
       ) : null}
     </View>

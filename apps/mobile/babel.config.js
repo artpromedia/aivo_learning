@@ -18,6 +18,7 @@ module.exports = function babelConfig(api) {
             // truth the web app and backend services consume, aliased to source so Metro
             // transpiles it like any other app file (mirrors the @messages pattern).
             "@aivo/i18n-contract": "../../packages/i18n-contract/src/index",
+            "@aivo/aivo-intelligence-contracts": "../../packages/aivo-intelligence-contracts/src/index",
             // Client-side workspace packages the shared apps/web/src code imports.
             // apps/mobile sits outside the pnpm workspace, so these can't resolve from
             // node_modules, so alias each to its source, same pattern as i18n-contract.

@@ -140,7 +140,7 @@ export function IepCreate() {
   const selectedLearner = (learners.data ?? []).find((l) => l.id === draft.learnerId);
 
   return (
-    <View>
+    <View testID="iep-create-root">
       <Pressable onPress={() => setScreen("iep")} accessibilityRole="button" accessibilityLabel={t("back")} style={s.backRow}>
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.slateMuted} /></View>
         <Text style={s.backText}>{t("back")}</Text>
@@ -206,9 +206,9 @@ export function IepCreate() {
 
         <View style={s.navRow}>
           {stepIdx > 0 ? <OutlineButton label={t("back")} onPress={prev} style={{ flexGrow: 1 }} /> : null}
-          <OutlineButton label={busy ? "…" : t("saveDraft")} onPress={() => void persist("save")} style={{ flexGrow: 1 }} />
+          <OutlineButton testID="iep-draft-saved" label={busy ? "…" : t("saveDraft")} onPress={() => void persist("save")} style={{ flexGrow: 1 }} />
           {step === "review" ? (
-            <GradientButton label={busy ? "…" : t("submit")} onPress={() => void persist("submit")} style={{ flexGrow: 1 }} />
+            <GradientButton testID="iep-submit-review" label={busy ? "…" : t("submit")} onPress={() => void persist("submit")} style={{ flexGrow: 1 }} />
           ) : (
             <GradientButton label={t("next")} onPress={next} style={{ flexGrow: 1 }} />
           )}

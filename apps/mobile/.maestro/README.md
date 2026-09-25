@@ -56,6 +56,12 @@ them; Maestro injects `MAESTRO_*`-prefixed shell variables into flows).
 | `MAESTRO_LEARNER_ID` | `rbac-learner-denied-parent-billing` | The seeded learner's id (used inside the denied deep link). |
 | `MAESTRO_PRO_SUBJECT` | `parent-pro-subject-selection` | An eligible, currently **unselected** Pro subject name (e.g. `Science`). The flow toggles it on, saves, then reverts. |
 | `MAESTRO_INVITE_TOKEN` | `push-deeplink-open` | A seeded invitation token (identity or collaboration invite). |
+| `MAESTRO_COLLAB_INVITE_TOKEN` | `collaboration-invitation-acceptance` | Leased existing-account collaboration token; never print or interpolate into names. |
+| `MAESTRO_COLLAB_EMAIL` / `MAESTRO_COLLAB_PASSWORD` | `collaboration-invitation-acceptance` | Addressed collaboration recipient and derived fixture password. |
+| `MAESTRO_CARE_TEAM_INVITE_EMAIL` | `care-team-invitation-access` | Recipient address for the real CareTeam invite/revoke leg. |
+| `MAESTRO_BASELINE_LEARNER_ID` / `MAESTRO_BASELINE_LEARNER_NAME` | `baseline-handoff` | Per-namespace learner with no baseline. |
+| `MAESTRO_NOTIF_SESSION_ID` / `MAESTRO_NOTIF_LEGACY_ID` | `messages-notification-destinations` | Session-destination and legacy notification row ids. |
+| `MAESTRO_SESSION_ID` | `session-review` | Completed learner.alpha lesson-shell session id. |
 | `MAESTRO_FOREIGN_LEARNER_ID` / `MAESTRO_FOREIGN_LEARNER_NAME` | `cross-tenant-denial` | A learner id + display name seeded under a **different tenant** — the name is the leak marker that must never render. |
 | `MAESTRO_CLERK_EMAIL` / `MAESTRO_CLERK_OTP` | `clerk-adult-signin`, `clerk-email-wrong-code` | A Clerk **test-mode** address (`…+clerk_test@example.com`) and the instance's fixed test OTP (`424242`). See the Clerk section below. |
 
@@ -126,6 +132,13 @@ seeded backend — the flow proves the whole chain into the signed-in shell.
 | `push-deeplink-open` | The push/email payload URL (`aivo://accept-invite?token=…`) opens the invitation surface via the same Linking handler a notification tap uses; malformed links degrade to a no-op. |
 | `rbac-learner-denied-parent-billing` | Negative RBAC: a learner session cannot reach parent billing by deep link (custom scheme or universal link) — no billing UI renders, learner stays in the kid space. |
 | `cross-tenant-denial` | A parent deep-linking at another tenant's learner id sees nothing of that tenant: no detail, not in the roster, no plan data (server-side tenant scoping). |
+| `collaboration-invitation-acceptance` | Android collaboration token gate, addressed sign-in, acceptance destination, and consumed replay. |
+| `care-team-invitation-access` | Real CareTeam invite/revoke surface and caregiver permission boundary; exact member acceptance requires email interception. |
+| `iep-lifecycle` | Teacher IEP authoring transition and parent review/signature evidence. |
+| `baseline-handoff` | Parent readiness handoff and learner baseline resume after relaunch. |
+| `messages-notification-destinations` | Notification destination navigation, server read state, and legacy no-link row. |
+| `session-review` | Completed session review and honest not-found deep link. |
+| `classroom-sync` | Teacher weekly classroom freshness/results card and web handoff; no mobile sync trigger exists. |
 
 ## Push-notification taps
 

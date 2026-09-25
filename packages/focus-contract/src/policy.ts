@@ -18,6 +18,9 @@ export type GuidedAccessRequirement = "off" | "recommended" | "required";
 /** Notification behavior while a Focus session is active. */
 export type FocusNotificationBehavior = "silence_all" | "allow_priority" | "unchanged";
 
+export type BrowserLessonLock = "save_and_exit" | "strict";
+export const BROWSER_LESSON_LOCK_MODES = ["save_and_exit", "strict"] as const;
+
 /** A weekly schedule window during which Focus sessions may start. */
 export interface FocusScheduleWindow {
   /** 0 = Sunday … 6 = Saturday. */
@@ -72,6 +75,7 @@ export interface FocusPolicyConfig {
   /** Empty = any time. */
   schedule: FocusScheduleWindow[];
   notificationBehavior: FocusNotificationBehavior;
+  browserLessonLock: BrowserLessonLock;
 }
 
 /**
@@ -102,6 +106,7 @@ export const DEFAULT_FOCUS_POLICY: FocusPolicyConfig = {
   ],
   schedule: [],
   notificationBehavior: "allow_priority",
+  browserLessonLock: "save_and_exit",
 };
 
 /** Bounds shared by both policy editors and server validation. */

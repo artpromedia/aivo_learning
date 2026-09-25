@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
   DEFAULT_FOCUS_POLICY,
+  BROWSER_LESSON_LOCK_MODES,
   FOCUS_POLICY_LIMITS,
   FOCUS_CAPABILITIES,
   PROTECTED_SESSION_TYPES,
@@ -112,6 +113,7 @@ export const FocusPolicySchema = z
     notificationBehavior: z
       .enum(["silence_all", "allow_priority", "unchanged"])
       .default(DEFAULT_FOCUS_POLICY.notificationBehavior),
+    browserLessonLock: z.enum(BROWSER_LESSON_LOCK_MODES).default(DEFAULT_FOCUS_POLICY.browserLessonLock),
   })
   .default({});
 
