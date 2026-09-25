@@ -3,7 +3,7 @@
  * delivery_level_change and rebaseline_request, plus PENDING dedup.
  */
 import { BASELINE_EVIDENCE_MAX_AGE_DAYS } from "@aivo/scoring";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { LearnerSignal } from "../services/recommendation-evidence-builder.js";
 import type { GenerateCandidatesInput } from "../services/recommendation-generator.js";
 import type { ProfileRecommendation } from "../services/types.js";
@@ -215,6 +215,30 @@ describe("buildRebaselineCandidate", () => {
       );
     expect(at(BASELINE_EVIDENCE_MAX_AGE_DAYS)?.type).toBe("rebaseline_request");
     expect(at(BASELINE_EVIDENCE_MAX_AGE_DAYS - 1)).toBeNull();
+  });
+
+  it("follows the @aivo/scoring window — a local copy of 90 would not", async () => {
+    // Both constants are 90 today, so equality alone cannot tell a re-export
+    // from a copy: move the scoring value and the trigger must move with it.
+    vi.resetModules();
+    vi.doMock("@aivo/scoring", async (importOriginal) => ({
+      ...(await importOriginal<typeof import("@aivo/scoring")>()),
+      BASELINE_EVIDENCE_MAX_AGE_DAYS: 45,
+    }));
+    try {
+      const moved = await import("../services/progression-candidates.js");
+      expect(moved.REBASELINE_MAX_AGE_DAYS).toBe(45);
+      const at = (days: number) =>
+        moved.buildRebaselineCandidate(
+          input([], { baselineCompletedAt: new Date(now.getTime() - days * DAY_MS).toISOString() }),
+          now,
+        );
+      expect(at(45)?.type).toBe("rebaseline_request");
+      expect(at(44)).toBeNull();
+    } finally {
+      vi.doUnmock("@aivo/scoring");
+      vi.resetModules();
+    }
   });
 
   it("does not fire on a fresh baseline with no signals", () => {
