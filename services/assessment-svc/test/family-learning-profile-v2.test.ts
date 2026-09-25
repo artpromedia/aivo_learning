@@ -382,6 +382,13 @@ test("a synthesis revision takes its measurement dates from the measured-from ba
         bundleSnapshotId: snapshot.id,
         academicPlacements: baseline.academicPlacements,
         fieldProvenance: {
+          // Each SEL fact list is shown only on its own adult sources.
+          "synthesisProfile.strengths": {
+            evidenceIds: ["EVIDENCE-ID-SECRET"],
+            sourceRoles: ["parent"],
+            settings: ["home"],
+            contradiction: "none",
+          },
           "synthesisProfile.regulationSupports": {
             evidenceIds: ["EVIDENCE-ID-SECRET"],
             sourceRoles: ["parent", "teacher"],

@@ -502,6 +502,13 @@ test("exactly four Discovery areas: persisted, legacy, invalid persisted (report
   );
   // A legacy bundle has no session: its identity says so.
   assert.equal(legacy.discovery.bundleId, `legacy:${REVISION_ID}`);
+  // Its evaluation instant is the revision's, never the request clock: the
+  // same revision read later serves byte-identical coverage.
+  assert.equal(legacy.discovery.evaluatedAt, "2026-09-21T08:00:00.000Z");
+  const later = project(
+    input({ measuredFrom: null, now: new Date(NOW.getTime() + 3 * DAY), revision: synthesisRevision({ discoveryCoverage: null }) }),
+  );
+  assert.deepEqual(later.discovery, legacy.discovery);
 });
 
 test("science / social studies are out of blueprint and never an area; academic `social` is never SEL", () => {
@@ -649,6 +656,29 @@ test("SEL section: adult synthesis facts only — no grade or score, no contribu
   assert.equal(project(input({ bundleContributors: null })).selProfile, null);
   // No adult SEL fact: no section.
   assert.equal(project(input({ revision: synthesisRevision({ synthesisProfile: {} }) })).selProfile, null);
+
+  // Each fact list rides only on ITS OWN adult sources: strengths recorded
+  // only by the learner / official records never enter on the regulation
+  // supports' adult sources, and vice versa.
+  const base = synthesisRevision();
+  const withProvenance = (field: string, sourceRoles: string[]) =>
+    synthesisRevision({
+      fieldProvenance: {
+        ...(base.fieldProvenance as Record<string, unknown>),
+        [field]: { ...(base.fieldProvenance as Record<string, Record<string, unknown>>)[field], sourceRoles },
+      },
+    });
+  const nonAdultStrengths = project(input({ revision: withProvenance("synthesisProfile.strengths", ["learner", "official"]) }));
+  assert.deepEqual(nonAdultStrengths.selProfile?.strengths, []);
+  assert.deepEqual(nonAdultStrengths.selProfile?.supports, sel.supports);
+  const nonAdultSupports = project(
+    input({ revision: withProvenance("synthesisProfile.regulationSupports", ["learner", "system"]) }),
+  );
+  assert.deepEqual(nonAdultSupports.selProfile?.strengths, sel.strengths);
+  assert.deepEqual(nonAdultSupports.selProfile?.supports, []);
+  assert.deepEqual(nonAdultSupports.selProfile?.skills.find((s) => s.key === "regulation")?.sources, []);
+  // The 1.0 fields still carry every stored fact.
+  assert.deepEqual(nonAdultStrengths.strengths, sel.strengths);
 });
 
 test("communicationProfile is the MEASURED Speech section only; the synthesis shape never stands in", () => {

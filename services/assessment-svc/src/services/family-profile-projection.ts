@@ -883,12 +883,14 @@ function projectFamilyPlacement(
  * minimums. An invalid persisted value is reported through `onInvalid`
  * before the legacy rule decides. A legacy row records no bundle, so its
  * identity is the revision's (`legacy:<revisionId>`) unless a baseline
- * session is recorded.
+ * session is recorded, and its `evaluatedAt` is the governing revision's
+ * creation instant — the placement set the rule judges was fixed then, so
+ * the same revision serves the same coverage on every read (never the
+ * request clock).
  */
 function familyDiscovery(
   revision: FamilyProjectionRevision,
   measurement: FamilyMeasurementRevision,
-  now: Date,
   onInvalid: CareTeamProjectionOptions["onInvalidPersistedCoverage"],
 ): DiscoveryBundleCoverage {
   // THE persisted coverage the care-team view reads too (persistedCoverageOf).
@@ -907,7 +909,7 @@ function familyDiscovery(
     status: measuredAny ? "complete" : "not_started",
     resumable: false,
     breaksTaken: 0,
-    evaluatedAt: now.toISOString(),
+    evaluatedAt: isoOrThrow(revision.createdAt),
     itemsNeeded: coverageItemsNeeded(DISCOVERY_COVERAGE_BLUEPRINT_V1),
   });
 }
@@ -967,7 +969,10 @@ const BARE_NUMBER_RE = /^\s*[-+]?\d+(?:\.\d+)?\s*%?\s*$/;
  * in that role's recorded setting when the provenance records it, dated by
  * the latest completion of that role's contributions in the bundle snapshot.
  * A role with no recorded setting or no dated contribution is not a source —
- * nothing is invented to fill it.
+ * nothing is invented to fill it. The provenance records roles and settings
+ * as two sets per FIELD (profile-synthesizer `sourceRoles` / `settings`), not
+ * per evidence item, so the match is by field: a role counts when its ledger
+ * setting is among the field's recorded settings (contract §9 P03-F5).
  */
 function selSourcesOf(provenance: unknown, observedAtByRole: ReadonlyMap<AdultSelRole, string>): SelSource[] {
   const p = record(provenance);
@@ -1028,11 +1033,16 @@ function familySelProfile(
     if (latest) observedAtByRole.set(role, latest);
   }
 
+  // Each fact list is shown only when an adult source backs THAT list: a
+  // strength recorded only by the learner, official records or the system
+  // never rides into the section on the regulation supports' adult sources.
   const strengthSources = strengths.length > 0 ? selSourcesOf(provenance["synthesisProfile.strengths"], observedAtByRole) : [];
   const regulationSources =
     supports.length > 0 ? selSourcesOf(provenance["synthesisProfile.regulationSupports"], observedAtByRole) : [];
   const observedAt = latestIso([...strengthSources, ...regulationSources].map((s) => s.observedAt));
   if (observedAt === null) return null;
+  const adultStrengths = strengthSources.length > 0 ? strengths : [];
+  const adultSupports = regulationSources.length > 0 ? supports : [];
 
   const conflict = regulationSources.length > 0 ? regulationConflict(synthesis.contradictions) : undefined;
   // Adult regulation supports evidence the regulation skill. Nothing is
@@ -1044,7 +1054,7 @@ function familySelProfile(
     sources: key === "regulation" ? regulationSources : [],
     ...(key === "regulation" && conflict ? { conflict } : {}),
   }));
-  return { strengths, skills, supports, observedAt };
+  return { strengths: adultStrengths, skills, supports: adultSupports, observedAt };
 }
 
 /* ------------------------------- Projector ------------------------------ */
@@ -1130,7 +1140,7 @@ export function projectFamilyLearningProfile(
     professionalReviewStatus: professionalReviewStatusFor(revision),
     newerPendingRevision: pending ? { revisionId: pending.id, profileVersion: pending.profileVersion } : null,
     assessment: measuredAt ? { assessedAt: measuredAt, ...(startedAt ? { startedAt } : {}) } : null,
-    discovery: familyDiscovery(revision, measurement, now, options.onInvalidPersistedCoverage),
+    discovery: familyDiscovery(revision, measurement, options.onInvalidPersistedCoverage),
     newerRevisions: {
       newestPending: pending
         ? { revisionId: pending.id, profileVersion: pending.profileVersion, createdAt: isoOrThrow(pending.createdAt) }
