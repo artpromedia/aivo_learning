@@ -423,6 +423,222 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
   });
 });
 
+describeDb("persistAppliedRecommendation — governing base (Postgres)", () => {
+  // The base of a recommendation_effect revision is the GOVERNING (newest
+  // approved) revision. A newer pending_review synthesis has had no SPED
+  // review: copying it into the approved recommendation row would promote
+  // it to governing without one.
+  let db: Database;
+  let tenantId: string;
+  let parentId: string;
+  let learnerId: string;
+  let approvedId: string;
+  let pendingId: string;
+
+  const approvedPlacements = {
+    math: { targetGrade: "4", currentIndependentLevel: "3", currentInstructionalLevel: "3" },
+  };
+
+  beforeAll(async () => {
+    db = createDb(DATABASE_URL!);
+    tenantId = randomUUID();
+    parentId = randomUUID();
+    learnerId = randomUUID();
+    await db.insert(tenants).values({ id: tenantId, name: "apply-governing-test", type: "B2C_FAMILY" });
+    await db.insert(users).values({
+      id: parentId,
+      tenantId,
+      name: "Governing Parent",
+      role: "PARENT",
+      email: `apply-gov-${tenantId}@test.local`,
+    });
+    await db.insert(learners).values({
+      id: learnerId,
+      tenantId,
+      userId: parentId,
+      parentId,
+      name: "Governing Learner",
+      gradeLevel: "4",
+      curriculumAlignment: { grade_band: "4", delivery_level: "3" },
+    });
+    await db.insert(brainStates).values({
+      tenantId,
+      learnerId,
+      activeAccommodations: ["extra_time"],
+      functioningLevelProfile: { deliveryLevel: "3" },
+      curriculumAlignment: { grade_band: "4", delivery_level: "3" },
+      masteryLevels: { math: 0.5 },
+    });
+    const [approved] = await db
+      .insert(learnerAdaptiveProfiles)
+      .values({
+        tenantId,
+        learnerId,
+        profileVersion: 1,
+        enrolledGrade: "4",
+        targetCurriculumGrade: "4",
+        academicPlacements: approvedPlacements,
+        accessProfile: { responseMode: "point" },
+        accommodations: [{ token: "extra_time", required: true }],
+        synthesisProfile: { strengths: ["approved strength"] },
+        revisionReason: "evidence_synthesis",
+        reviewStatus: "approved",
+      })
+      .returning();
+    approvedId = approved.id;
+    const [pending] = await db
+      .insert(learnerAdaptiveProfiles)
+      .values({
+        tenantId,
+        learnerId,
+        profileVersion: 2,
+        enrolledGrade: "4",
+        targetCurriculumGrade: "4",
+        academicPlacements: { math: { targetGrade: "4", currentIndependentLevel: "6" } },
+        accessProfile: { requiresAAC: true },
+        accommodations: [{ token: "pending_only", required: false }],
+        synthesisProfile: { strengths: ["unreviewed strength"] },
+        revisionReason: "evidence_synthesis",
+        reviewStatus: "pending_review",
+      })
+      .returning();
+    pendingId = pending.id;
+  });
+
+  afterAll(async () => {
+    await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.learnerId, learnerId));
+    await db
+      .delete(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
+    await db.delete(brainStates).where(eq(brainStates.learnerId, learnerId));
+    await db.delete(learners).where(eq(learners.id, learnerId));
+    await db.delete(users).where(eq(users.id, parentId));
+    await db.delete(tenants).where(eq(tenants.id, tenantId));
+  });
+
+  it("a proposal based on the pending version is stale; one based on the governing version is not", async () => {
+    const againstPending = {
+      ...rec(learnerId, tenantId, "accommodation_add", "quiet_room"),
+      baseProfileVersion: 2,
+    };
+    expect(await persistAppliedRecommendation(db, log, againstPending, ACTOR)).toEqual({
+      ok: false,
+      reason: "stale_base_profile_version",
+    });
+    // Nothing was written by the refused apply.
+    const rows = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
+    expect(rows.length).toBe(2);
+  });
+
+  it("builds the approved revision on the governing base even when a newer pending synthesis exists", async () => {
+    const r = {
+      ...rec(learnerId, tenantId, "accommodation_add", "read_aloud"),
+      baseProfileVersion: 1,
+    };
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    // Allocated above EVERY revision, so the pending v2 keeps its version.
+    expect(outcome.receipt.profileVersionCreated).toBe(3);
+
+    const [created] = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(1);
+    expect(created.profileVersion).toBe(3);
+    expect(created.reviewStatus).toBe("approved");
+    expect(created.revisionReason).toBe("recommendation_effect");
+    // Content is the governing v1's plus the approved change — nothing of
+    // the unreviewed v2 reaches the approved row.
+    expect(created.synthesisProfile).toEqual({ strengths: ["approved strength"] });
+    expect(created.academicPlacements).toEqual(approvedPlacements);
+    expect(created.accessProfile).toEqual({ responseMode: "point" });
+    const tokens = (created.accommodations as Array<{ token: string }>).map((a) => a.token);
+    expect(tokens).toEqual(["extra_time", "read_aloud"]);
+    expect(JSON.stringify(created)).not.toContain("unreviewed strength");
+    expect(JSON.stringify(created)).not.toContain("pending_only");
+
+    // The pending synthesis is left exactly as it was: still pending.
+    const [pending] = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.id, pendingId));
+    expect(pending.reviewStatus).toBe("pending_review");
+    expect(pending.profileVersion).toBe(2);
+    // And the governing v1 is untouched history.
+    const [approved] = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.id, approvedId));
+    expect(approved.reviewStatus).toBe("approved");
+  });
+
+  it("with no approved revision at all, no pending content is promoted", async () => {
+    const soloLearner = randomUUID();
+    await db.insert(learners).values({
+      id: soloLearner,
+      tenantId,
+      userId: parentId,
+      parentId,
+      name: "Pending Only Learner",
+      gradeLevel: "5",
+      curriculumAlignment: { grade_band: "5", delivery_level: "5" },
+    });
+    await db.insert(brainStates).values({
+      tenantId,
+      learnerId: soloLearner,
+      activeAccommodations: [],
+      functioningLevelProfile: {},
+      curriculumAlignment: { grade_band: "5", delivery_level: "5" },
+      masteryLevels: {},
+    });
+    await db.insert(learnerAdaptiveProfiles).values({
+      tenantId,
+      learnerId: soloLearner,
+      profileVersion: 1,
+      enrolledGrade: "5",
+      targetCurriculumGrade: "5",
+      accommodations: [{ token: "pending_only", required: false }],
+      synthesisProfile: { strengths: ["unreviewed strength"] },
+      revisionReason: "evidence_synthesis",
+      reviewStatus: "pending_review",
+    });
+    try {
+      const outcome = await persistAppliedRecommendation(
+        db,
+        log,
+        rec(soloLearner, tenantId, "accommodation_add", "read_aloud"),
+        ACTOR,
+      );
+      expect(outcome.ok).toBe(true);
+      const [created] = await db
+        .select()
+        .from(learnerAdaptiveProfiles)
+        .where(eq(learnerAdaptiveProfiles.learnerId, soloLearner))
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(1);
+      expect(created.profileVersion).toBe(2);
+      expect(created.reviewStatus).toBe("approved");
+      expect(created.synthesisProfile).toEqual({});
+      expect((created.accommodations as Array<{ token: string }>).map((a) => a.token)).toEqual([
+        "read_aloud",
+      ]);
+    } finally {
+      await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.learnerId, soloLearner));
+      await db
+        .delete(learnerAdaptiveProfiles)
+        .where(eq(learnerAdaptiveProfiles.learnerId, soloLearner));
+      await db.delete(brainStates).where(eq(brainStates.learnerId, soloLearner));
+      await db.delete(learners).where(eq(learners.id, soloLearner));
+    }
+  });
+});
+
 describe("resolveDeliveryLevelTarget", () => {
   it("resolves { to } proposals and clamps stretch to grade+1", () => {
     expect(resolveDeliveryLevelTarget({ to: "4" }, { grade_band: "4" })).toBe("4");

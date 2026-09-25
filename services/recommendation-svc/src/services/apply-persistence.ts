@@ -6,10 +6,13 @@
  * branch and no fake success. The saga:
  *
  *   1. loads the authoritative learner row (tenant revalidation);
- *   2. verifies the base governed-profile version is still current;
+ *   2. verifies the base governed-profile version is still current —
+ *      against the GOVERNING (newest approved) revision, never a newer
+ *      pending one;
  *   3. snapshots the before state;
  *   4. appends a NEW learner_adaptive_profiles revision for governed
- *      changes (revisionReason "recommendation_effect");
+ *      changes (revisionReason "recommendation_effect"), built on the
+ *      governing revision's content;
  *   5. updates the operational projections THIS service owns
  *      (learners.curriculum_alignment) and — CC-08 — sends the brain_states
  *      effect (active_accommodations / sensory_profile /
@@ -39,7 +42,7 @@
  * both in the receipt — the governed profile and observed state stay
  * distinct axes (Phase 0 rule).
  */
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   OWNER_COMMAND_TARGETS,
   brainStates,
@@ -51,6 +54,7 @@ import {
   learners,
   notificationTasks,
   profileRecommendationSnapshots,
+  selectGoverningRevision,
 } from "@aivo/db";
 import {
   GRADE_BANDS,
@@ -232,16 +236,20 @@ export async function persistAppliedRecommendation(
         return { ok: false, reason: "tenant_mismatch" };
       }
 
-      // Latest governed profile revision (may be absent for new learners).
-      const [latestProfile] = await tx
-        .select()
-        .from(learnerAdaptiveProfiles)
-        .where(eq(learnerAdaptiveProfiles.learnerId, recommendation.learnerId))
-        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-        .limit(1);
+      // The GOVERNING profile revision (newest approved, tenant-scoped; may
+      // be absent for new learners). It is the only legitimate base for a
+      // recommendation effect: a newer pending_review synthesis has had no
+      // SPED review, and copying it into an approved recommendation_effect
+      // row would promote it to governing without one.
+      const governingProfile = await selectGoverningRevision(tx, {
+        tenantId: learner.tenantId,
+        learnerId: recommendation.learnerId,
+      });
 
       // 2. Base-version currency: a proposal computed against an older
-      //    governed profile must be re-reviewed, not silently applied.
+      //    governed profile must be re-reviewed, not silently applied. A
+      //    newer non-approved revision governs nothing, so it never makes a
+      //    proposal stale.
       const revisesProfile = ![
         "mastery_adjustment",
         "rebaseline_request",
@@ -250,8 +258,8 @@ export async function persistAppliedRecommendation(
       if (
         revisesProfile &&
         recommendation.baseProfileVersion != null &&
-        latestProfile &&
-        latestProfile.profileVersion !== recommendation.baseProfileVersion
+        governingProfile &&
+        governingProfile.profileVersion !== recommendation.baseProfileVersion
       ) {
         return { ok: false, reason: "stale_base_profile_version" };
       }
@@ -271,7 +279,7 @@ export async function persistAppliedRecommendation(
 
       // 3. Before snapshot (governed + projection).
       const beforeSnapshot = {
-        governedProfile: latestProfile ?? null,
+        governedProfile: governingProfile,
         brainState: brain
           ? {
               activeAccommodations: brain.activeAccommodations,
@@ -558,8 +566,23 @@ export async function persistAppliedRecommendation(
         governed.accommodationsRemove !== undefined ||
         governed.academicPlacementPatch !== undefined;
       if (isGovernedChange) {
-        const base = latestProfile ?? null;
-        const nextVersion = (base?.profileVersion ?? 0) + 1;
+        // Content comes from the GOVERNING revision only. The version is
+        // allocated above every revision of any status (the per-learner
+        // version is unique), so a newer pending synthesis keeps its own
+        // version and stays pending — never copied, never rewritten.
+        const base = governingProfile;
+        const [newest] = await tx
+          .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
+          .from(learnerAdaptiveProfiles)
+          .where(
+            and(
+              eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
+              eq(learnerAdaptiveProfiles.learnerId, recommendation.learnerId),
+            ),
+          )
+          .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+          .limit(1);
+        const nextVersion = (newest?.profileVersion ?? 0) + 1;
         const baseAccommodations: Array<Record<string, unknown>> = Array.isArray(
           base?.accommodations,
         )

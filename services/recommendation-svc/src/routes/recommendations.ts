@@ -21,9 +21,9 @@ import type { TenantRole } from "@aivo/enterprise-core";
 import { and, asc, desc, eq } from "drizzle-orm";
 import {
   RECOMMENDATION_ENGAGEMENT_KINDS,
-  learnerAdaptiveProfiles,
   recommendationEngagements,
   resolveLearnerAccess,
+  selectGoverningRevision,
   type LearnerAccessDecision,
   type LearnerAccessInput,
   type LearnerRelationship,
@@ -500,17 +500,15 @@ export function registerRecommendationRoutes(
     return true;
   }
 
-  /** Latest governed profile version — the "current" side of a stale 409. */
-  async function currentProfileVersion(learnerId: string): Promise<number | null> {
+  /**
+   * The GOVERNING profile version (newest approved, tenant-scoped) — the
+   * "current" side of a stale 409, and exactly the version the apply saga's
+   * stale check compared against. A newer pending revision governs nothing.
+   */
+  async function currentProfileVersion(learnerId: string, tenantId: string): Promise<number | null> {
     if (!db) return null;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const [latest] = (await (db as any)
-      .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
-      .from(learnerAdaptiveProfiles)
-      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
-      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-      .limit(1)) as Array<{ profileVersion: number }>;
-    return latest?.profileVersion ?? null;
+    const governing = await selectGoverningRevision(db, { tenantId, learnerId });
+    return governing?.profileVersion ?? null;
   }
 
   type ApplyOutcome =
@@ -616,7 +614,10 @@ export function registerRecommendationRoutes(
       recommendation.decidedAt = null;
       recommendation.amendedValue = null;
       recommendationStaleConflictsTotal.increment();
-      return { kind: "stale", currentVersion: await currentProfileVersion(recommendation.learnerId) };
+      return {
+        kind: "stale",
+        currentVersion: await currentProfileVersion(recommendation.learnerId, recommendation.tenantId),
+      };
     }
     recommendation.status = "FAILED";
     recommendation.declineReason = outcome.reason;
