@@ -6366,7 +6366,50 @@
         "reading": "읽기",
         "writing": "쓰기",
         "science": "과학",
-        "socialStudies": "사회"
+        "socialStudies": "사회",
+        "speech": "언어 및 말",
+        "sel": "사회정서학습"
+      },
+      "fourAreas": {
+        "precision": {
+          "point": "점 추정값 · 보정된 척도",
+          "pointTestOnly": "점 추정값 · 보정된 척도(테스트 전용 계약)",
+          "band": "범위 · 잠정 구간",
+          "short": {
+            "point": "점 추정값",
+            "pointTestOnly": "점 추정값(테스트 전용)"
+          }
+        },
+        "coverage": {
+          "notStarted": "시작 전",
+          "assessing": "평가 중",
+          "sufficient": "근거 충분",
+          "provisional": "잠정",
+          "insufficient": "근거 부족",
+          "inaccessible": "기기에서 이용 불가",
+          "unsupported": "미지원",
+          "deferred": "보류됨",
+          "stale": "오래된 근거",
+          "sourcesDiffer": "출처마다 다름"
+        },
+        "coverageMeaning": {
+          "notStarted": "탐색의 이 부분은 아직 시작되지 않아 측정된 것이 없습니다.",
+          "assessing": "탐색이 지금 이 영역의 근거를 모으고 있습니다. 공정하게 판단할 만큼 모일 때까지 아무것도 표시되지 않습니다.",
+          "sufficient": "이 영역을 설명할 만큼 독립적으로 수행한 근거가 충분합니다.",
+          "provisional": "활용할 수 있는 근거가 있지만, 근거가 더 쌓이면 범위가 좁혀지거나 바뀔 수 있습니다.",
+          "insufficient": "근거가 일부 있지만 이 영역을 설명하기에는 아직 부족합니다.",
+          "inaccessible": "사용한 기기에서는 제시된 방식대로 과제를 완료할 수 없었습니다. 채점된 것은 없으며, 오답으로 계산되지 않습니다.",
+          "unsupported": "탐색은 아직 이 환경에서 이 영역을 측정할 수 없어 아무것도 표시되지 않습니다.",
+          "deferred": "지금은 보류되었습니다. 측정된 것이 없으며, 실제 근거가 생길 때까지 이 영역은 대기 중으로 계속 표시됩니다.",
+          "stale": "이 근거는 근거 유효 기간보다 오래되었습니다. 이를 바탕으로 판단하기 전에 탐색을 새로 하시기를 권합니다.",
+          "sourcesDiffer": "이 내용을 보고한 사람들의 시각이 서로 다릅니다. 두 보고는 나란히 보관되며 평균을 내지 않습니다."
+        },
+        "coverageElaParts": "읽기: {reading} · 쓰기: {writing}"
+      },
+      "banners": {
+        "changesRequested": "메모가 검토 팀에 전달되었습니다. 이 페이지의 측정된 수준은 바뀌지 않았으며 여기에서 편집할 수 없습니다.",
+        "offline": "오프라인 상태입니다. 마지막으로 불러온 시점({syncedAt})의 버전 {version}입니다. 확인하려면 연결이 필요하므로 다시 온라인이 될 때까지 아무것도 전송되지 않습니다.",
+        "degraded": "지금은 학습 프로필에 연결할 수 없어, 오래되었거나 추측한 정보 대신 아무것도 표시하지 않습니다. 몇 분 후에 다시 시도해 주세요."
       }
     },
     "holiday": {

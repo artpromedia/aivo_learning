@@ -4271,7 +4271,50 @@
         "reading": "Reading",
         "writing": "Writing",
         "science": "Science",
-        "socialStudies": "Social Studies"
+        "socialStudies": "Social Studies",
+        "speech": "Speech & language",
+        "sel": "Social-emotional learning"
+      },
+      "fourAreas": {
+        "precision": {
+          "point": "Point · calibrated scale",
+          "pointTestOnly": "Point · calibrated scale (test-only contract)",
+          "band": "Range · provisional band",
+          "short": {
+            "point": "Point",
+            "pointTestOnly": "Point (test-only)"
+          }
+        },
+        "coverage": {
+          "notStarted": "Not started",
+          "assessing": "Assessing",
+          "sufficient": "Sufficient evidence",
+          "provisional": "Provisional",
+          "insufficient": "Not enough evidence",
+          "inaccessible": "Inaccessible on device",
+          "unsupported": "Unsupported",
+          "deferred": "Deferred",
+          "stale": "Stale evidence",
+          "sourcesDiffer": "Sources differ"
+        },
+        "coverageMeaning": {
+          "notStarted": "This part of Discovery hasn't started yet, so nothing is measured.",
+          "assessing": "Discovery is collecting evidence for this area now. Nothing is shown until there is enough to be fair.",
+          "sufficient": "There is enough independent evidence to describe this area.",
+          "provisional": "There is usable evidence, but more can still narrow or change it.",
+          "insufficient": "Some evidence exists, but not enough to describe this area yet.",
+          "inaccessible": "The tasks couldn't be completed as presented on the device used. Nothing was scored, and it never counts as a wrong answer.",
+          "unsupported": "Discovery can't measure this area in this setting yet, so nothing is shown.",
+          "deferred": "Set aside for now. Nothing has been measured, and the area stays visibly pending until real evidence exists.",
+          "stale": "This evidence is older than the evidence window. A Discovery refresh is suggested before relying on it.",
+          "sourcesDiffer": "The people who reported this see it differently. Both reports are kept side by side, never averaged."
+        },
+        "coverageElaParts": "Reading: {reading} · Writing: {writing}"
+      },
+      "banners": {
+        "changesRequested": "Your note went to the review team. The measured levels on this page did not change, and they can't be edited from here.",
+        "offline": "You're offline. This is version {version} as it was last loaded, {syncedAt}. Acknowledging needs a connection, so nothing is sent until you're back online.",
+        "degraded": "The learning profile can't be reached right now, so nothing is shown rather than something out of date or guessed. Try again in a few minutes."
       }
     },
     "holiday": {

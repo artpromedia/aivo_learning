@@ -6366,7 +6366,50 @@
         "reading": "Lectura",
         "writing": "Escritura",
         "science": "Ciencias",
-        "socialStudies": "Estudios Sociales"
+        "socialStudies": "Estudios Sociales",
+        "speech": "Habla y lenguaje",
+        "sel": "Aprendizaje socioemocional"
+      },
+      "fourAreas": {
+        "precision": {
+          "point": "Punto · escala calibrada",
+          "pointTestOnly": "Punto · escala calibrada (contrato solo de prueba)",
+          "band": "Rango · banda provisional",
+          "short": {
+            "point": "Punto",
+            "pointTestOnly": "Punto (solo de prueba)"
+          }
+        },
+        "coverage": {
+          "notStarted": "Sin comenzar",
+          "assessing": "En evaluación",
+          "sufficient": "Evidencia suficiente",
+          "provisional": "Preliminar",
+          "insufficient": "Evidencia insuficiente",
+          "inaccessible": "Inaccesible en el dispositivo",
+          "unsupported": "No compatible",
+          "deferred": "Aplazado",
+          "stale": "Evidencia desactualizada",
+          "sourcesDiffer": "Las fuentes difieren"
+        },
+        "coverageMeaning": {
+          "notStarted": "Esta parte del descubrimiento aún no ha comenzado, así que no hay nada medido.",
+          "assessing": "El descubrimiento está recopilando evidencia de esta área ahora. No se muestra nada hasta que haya suficiente para ser justos.",
+          "sufficient": "Hay suficiente evidencia independiente para describir esta área.",
+          "provisional": "Hay evidencia utilizable, pero más evidencia todavía puede acotarla o cambiarla.",
+          "insufficient": "Hay algo de evidencia, pero aún no la suficiente para describir esta área.",
+          "inaccessible": "Las tareas no se pudieron completar tal como se presentaron en el dispositivo usado. No se puntuó nada y nunca cuenta como una respuesta incorrecta.",
+          "unsupported": "El descubrimiento aún no puede medir esta área en este entorno, así que no se muestra nada.",
+          "deferred": "Aplazado por ahora. No se ha medido nada y el área sigue visiblemente pendiente hasta que exista evidencia real.",
+          "stale": "Esta evidencia es anterior al período de validez de la evidencia. Se sugiere actualizar el descubrimiento antes de basarse en ella.",
+          "sourcesDiffer": "Las personas que informaron sobre esto lo ven de forma distinta. Ambos informes se conservan uno al lado del otro, nunca se promedian."
+        },
+        "coverageElaParts": "Lectura: {reading} · Escritura: {writing}"
+      },
+      "banners": {
+        "changesRequested": "Tu nota se envió al equipo de revisión. Los niveles medidos en esta página no cambiaron y no se pueden editar desde aquí.",
+        "offline": "Estás sin conexión. Esta es la versión {version} tal como se cargó por última vez, {syncedAt}. Confirmar requiere conexión, así que no se envía nada hasta que vuelvas a estar en línea.",
+        "degraded": "No se puede acceder al perfil de aprendizaje en este momento, así que no se muestra nada en lugar de algo desactualizado o supuesto. Inténtalo de nuevo en unos minutos."
       }
     },
     "holiday": {

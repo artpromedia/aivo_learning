@@ -6366,7 +6366,50 @@
         "reading": "Leitura",
         "writing": "Escrita",
         "science": "Ciências",
-        "socialStudies": "Estudos Sociais"
+        "socialStudies": "Estudos Sociais",
+        "speech": "Fala e linguagem",
+        "sel": "Aprendizagem socioemocional"
+      },
+      "fourAreas": {
+        "precision": {
+          "point": "Ponto · escala calibrada",
+          "pointTestOnly": "Ponto · escala calibrada (contrato somente de teste)",
+          "band": "Intervalo · faixa provisória",
+          "short": {
+            "point": "Ponto",
+            "pointTestOnly": "Ponto (somente teste)"
+          }
+        },
+        "coverage": {
+          "notStarted": "Não iniciado",
+          "assessing": "Em avaliação",
+          "sufficient": "Evidência suficiente",
+          "provisional": "Provisório",
+          "insufficient": "Evidência insuficiente",
+          "inaccessible": "Inacessível no dispositivo",
+          "unsupported": "Sem suporte",
+          "deferred": "Adiado",
+          "stale": "Evidência desatualizada",
+          "sourcesDiffer": "As fontes divergem"
+        },
+        "coverageMeaning": {
+          "notStarted": "Esta parte da descoberta ainda não começou, então nada foi medido.",
+          "assessing": "A descoberta está reunindo evidências desta área agora. Nada é mostrado até haver o suficiente para ser justo.",
+          "sufficient": "Há evidência independente suficiente para descrever esta área.",
+          "provisional": "Há evidência utilizável, mas mais evidência ainda pode refiná-la ou mudá-la.",
+          "insufficient": "Existe alguma evidência, mas ainda não o suficiente para descrever esta área.",
+          "inaccessible": "As tarefas não puderam ser concluídas como apresentadas no dispositivo usado. Nada foi pontuado, e isso nunca conta como resposta errada.",
+          "unsupported": "A descoberta ainda não consegue medir esta área neste contexto, então nada é mostrado.",
+          "deferred": "Adiado por enquanto. Nada foi medido, e a área continua visivelmente pendente até que exista evidência real.",
+          "stale": "Esta evidência é mais antiga que a janela de validade das evidências. Sugere-se atualizar a descoberta antes de confiar nela.",
+          "sourcesDiffer": "As pessoas que relataram isto veem de formas diferentes. Os dois relatos são mantidos lado a lado, nunca com média."
+        },
+        "coverageElaParts": "Leitura: {reading} · Escrita: {writing}"
+      },
+      "banners": {
+        "changesRequested": "Sua observação foi enviada à equipe de revisão. Os níveis medidos nesta página não mudaram e não podem ser editados aqui.",
+        "offline": "Você está offline. Esta é a versão {version} como foi carregada pela última vez, {syncedAt}. Reconhecer exige conexão, então nada é enviado até você voltar a ficar online.",
+        "degraded": "Não é possível acessar o perfil de aprendizagem agora, então nada é mostrado em vez de algo desatualizado ou presumido. Tente novamente em alguns minutos."
       }
     },
     "holiday": {

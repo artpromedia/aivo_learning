@@ -6366,7 +6366,50 @@
         "reading": "阅读",
         "writing": "写作",
         "science": "科学",
-        "socialStudies": "社会研究"
+        "socialStudies": "社会研究",
+        "speech": "言语与语言",
+        "sel": "社会情感学习"
+      },
+      "fourAreas": {
+        "precision": {
+          "point": "点值 · 校准量表",
+          "pointTestOnly": "点值 · 校准量表（仅限测试的校准约定）",
+          "band": "区间 · 暂定范围",
+          "short": {
+            "point": "点值",
+            "pointTestOnly": "点值（仅测试）"
+          }
+        },
+        "coverage": {
+          "notStarted": "未开始",
+          "assessing": "评估中",
+          "sufficient": "证据充足",
+          "provisional": "暂定",
+          "insufficient": "证据不足",
+          "inaccessible": "设备上无法访问",
+          "unsupported": "不支持",
+          "deferred": "已推迟",
+          "stale": "证据已过期",
+          "sourcesDiffer": "来源说法不一"
+        },
+        "coverageMeaning": {
+          "notStarted": "探索的这一部分尚未开始，因此还没有任何测量。",
+          "assessing": "探索正在收集这一领域的证据。在证据足以做出公正判断之前，不显示任何内容。",
+          "sufficient": "已有足够的独立证据来描述这一领域。",
+          "provisional": "已有可用的证据，但更多证据仍可能缩小或改变结果。",
+          "insufficient": "已有一些证据，但还不足以描述这一领域。",
+          "inaccessible": "在所用设备上无法按呈现方式完成这些任务。没有进行任何评分，也绝不会算作答错。",
+          "unsupported": "探索目前还无法在此环境中测量这一领域，因此不显示任何内容。",
+          "deferred": "暂时搁置。尚未进行任何测量，在有真实证据之前，该领域会一直明确显示为待处理。",
+          "stale": "这些证据早于证据有效期。建议在依赖它之前重新进行探索。",
+          "sourcesDiffer": "报告此内容的人看法不同。两份报告并列保留，绝不取平均。"
+        },
+        "coverageElaParts": "阅读：{reading} · 写作：{writing}"
+      },
+      "banners": {
+        "changesRequested": "您的备注已发送给审核团队。此页面上的测量水平没有改变，也无法在此处编辑。",
+        "offline": "您已离线。这是上次加载时的版本 {version}（{syncedAt}）。确认需要网络连接，因此在您恢复在线之前不会发送任何内容。",
+        "degraded": "目前无法访问学习档案，因此不显示任何内容，而不是显示过时或猜测的信息。请几分钟后重试。"
       }
     },
     "holiday": {
