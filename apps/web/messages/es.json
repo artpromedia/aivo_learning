@@ -6378,7 +6378,11 @@
           "short": {
             "point": "Punto",
             "pointTestOnly": "Punto (solo de prueba)"
-          }
+          },
+          "none": "Aún no medido",
+          "pointNote": "{value} es un punto en la escala calibrada de {subject} de Aivo. No es medio año escolar, ni el dominio de todos los estándares del grado {grade}.",
+          "bandNote": "Un rango de trabajo, no un grado exacto. Más evidencia puede estrecharlo; no es un techo ni un intervalo de confianza.",
+          "elaNote": "La lectura y la escritura se miden por separado: ELA nunca es solo lectura."
         },
         "coverage": {
           "notReported": "Estado no disponible",
@@ -6407,13 +6411,181 @@
           "sourcesDiffer": "Las personas que informaron sobre esto lo ven de forma distinta. Ambos informes se conservan uno al lado del otro, nunca se promedian."
         },
         "coverageElaParts": "Lectura: {reading} · Escritura: {writing}",
-        "coverageMeaningElaParts": "Lectura: {reading} Escritura: {writing}"
+        "coverageMeaningElaParts": "Lectura: {reading} Escritura: {writing}",
+        "title": "Cuatro áreas, medidas de cuatro maneras",
+        "subtitle": "Matemáticas y ELA usan escalas académicas · Habla y SEL usan sus propias medidas: sin equivalencias de grado",
+        "coverageFact": "Cobertura de Discovery",
+        "coverageValue": "{count} de 4 áreas",
+        "coverageValueUnknown": "Cobertura en curso",
+        "coverageHint": "Áreas con evidencia utilizable en este momento",
+        "enrolledHint": "Donde {name} está matriculado en la escuela",
+        "targetHint": "Los estándares a los que apunta cada lección",
+        "assessedAt": "Evidencia de Discovery recopilada {range}",
+        "withTutor": "con {tutor}",
+        "curriculumTarget": "Objetivo del currículo",
+        "independent": "Desempeño independiente",
+        "supported": "Con apoyos",
+        "supportedNone": "Aún no hay suficiente evidencia con apoyos",
+        "start": "Punto de partida instruccional",
+        "evidence": "Evidencia",
+        "evidenceCounts": "{independent} independientes · {supported} con apoyos · {total} ítems",
+        "assessed": "Evaluado el {date}",
+        "insideEla": "Dentro de ELA: se miden por separado",
+        "seeEvidence": "Ver evidencia y precisión ›",
+        "howUsed": "Cómo lo usa Aivo",
+        "howUsedBody": "Las lecciones empiezan en el punto de partida instruccional y se ajustan a medida que {name} trabaja. Un rango nunca se trata como un grado fijo ni como un techo.",
+        "notCounted": "Los ítems omitidos o inaccesibles no cuentan como errores.",
+        "pointRange": "{lower}–{upper}",
+        "staleNote": "Esta evidencia es del {since}. Las lecciones aún la usan, con cautela; se sugiere actualizar Discovery antes de basarse en ella.",
+        "staleCta": "Actualizar {subject} en Discovery",
+        "conditions": {
+          "hint_given": "Pistas dadas",
+          "visual_model_shown": "Modelo visual mostrado",
+          "worked_example_shown": "Ejemplo resuelto mostrado"
+        },
+        "drawer": {
+          "title": "{area}: evidencia y precisión",
+          "close": "Cerrar",
+          "measured": "Valores medidos",
+          "meaning": "Qué significan estos números",
+          "indVsSup": "Independiente frente a con apoyos",
+          "evidenceList": "Evidencia",
+          "footer": "Nada en este panel puede ser editado por un padre, un docente o un terapeuta."
+        }
       },
       "banners": {
         "changesRequested": "Tu nota se envió al equipo de revisión. Los niveles medidos en esta página no cambiaron y no se pueden editar desde aquí.",
         "offline": "Estás sin conexión. Esta es la versión {version} tal como se cargó por última vez, {syncedAt}. Confirmar requiere conexión, así que no se envía nada hasta que vuelvas a estar en línea.",
         "offlineUndated": "Estás sin conexión. Esta es la versión {version} tal como se cargó por última vez. Confirmar requiere conexión, así que no se envía nada hasta que vuelvas a estar en línea.",
         "degraded": "No se puede acceder al perfil de aprendizaje en este momento, así que no se muestra nada en lugar de algo desactualizado o supuesto. Inténtalo de nuevo en unos minutos."
+      },
+      "discovery": {
+        "title": "Aventura Discovery · un paquete, cuatro áreas",
+        "body": "Secciones adaptativas cortas con descansos opcionales. {name} puede pausar y reanudar cuando quiera: las secciones terminadas no se repiten y nada se puntúa dos veces.",
+        "resume": "Reanudar Discovery",
+        "resumeOffline": "Reanudar Discovery: disponible en línea",
+        "itemsDetail": "{independent} de {needed} ítems",
+        "status": {
+          "complete": "Completo · {count} de 4 áreas",
+          "paused": "En pausa tras la sección {n}",
+          "inProgress": "En curso",
+          "notStarted": "Sin empezar"
+        },
+        "footer": {
+          "complete": "Las secciones terminadas se guardan · {breaks} descansos tomados · los ítems omitidos no se puntuaron",
+          "paused": "En pausa tras la sección {n} · las secciones terminadas se guardan · nada se puntúa dos veces al reanudar"
+        }
+      },
+      "speech": {
+        "title": "Habla y lenguaje",
+        "badge": "Perfil de comunicación · sin equivalencia de grado",
+        "accessMode": "Modo de acceso",
+        "note": "Medido con una medida de comunicación, no con la escala académica. Las necesidades de acceso nunca reducen las estimaciones académicas de {name}.",
+        "nextLabel": "Qué sigue:",
+        "deferredNext": "Reanuda con la vía basada en imágenes (CAA) en cualquier dispositivo, o un logopeda puede añadir una observación. En cualquier caso, el área permanece visiblemente pendiente hasta que exista evidencia real.",
+        "resumeAac": "Reanudar con la vía basada en imágenes",
+        "evidenceLine": "{count} tareas · {sources}",
+        "dimensions": {
+          "receptive": "Comprensión del lenguaje",
+          "expressive": "Expresión del lenguaje",
+          "classroom_demands": "Comunicación en el aula",
+          "speech_sounds": "Sonidos del habla"
+        },
+        "pending": {
+          "not_started": {
+            "title": "Aún sin empezar",
+            "body": "Esta área no se ha medido, así que no se muestra nada. Los resultados académicos de {name} no se ven afectados."
+          },
+          "assessing": {
+            "title": "Evaluando",
+            "body": "Aún se está recopilando evidencia. No se muestra nada hasta que haya suficiente para describirla con honestidad."
+          },
+          "inaccessible": {
+            "title": "Inaccesible en este dispositivo",
+            "body": "No se ha medido nada, así que no se muestra nada. Los resultados académicos de {name} no se ven afectados y esto nunca cuenta como respuesta incorrecta."
+          },
+          "unsupported": {
+            "title": "Aún no hay tareas revisadas",
+            "body": "No hay tareas de habla revisadas para medir esta área, así que no se muestra nada. Los resultados académicos de {name} no se ven afectados."
+          },
+          "deferred": {
+            "title": "Aplazado: audio no compatible en este dispositivo",
+            "body": "No se ha medido nada, así que no se muestra nada. Los resultados académicos de {name} no se ven afectados y esto nunca cuenta como respuesta incorrecta."
+          }
+        },
+        "dimIndependent": "Independiente",
+        "dimSupported": "Con apoyo",
+        "sourceLabels": {
+          "learner": "Estudiante",
+          "slp": "Logopeda",
+          "teacher": "Docente",
+          "caregiver": "Cuidador"
+        }
+      },
+      "sel": {
+        "title": "Aprendizaje socioemocional",
+        "badge": "Fortalezas, habilidades y apoyos · descritos, no puntuados",
+        "strengths": "Fortalezas",
+        "skills": "Habilidades",
+        "sources": "Fuentes y contexto",
+        "supports": "Apoyos que ayudan",
+        "notDescribed": "Aún no descrito",
+        "note": "Descrito, no puntuado: de aquí no sale ningún grado, edad emocional, CI ni diagnóstico.",
+        "conflictNote": "Los informes del cuidador y del docente difieren: ambos se conservan, nunca se promedian",
+        "pendingObservations": "Las observaciones del cuidador y del docente están pendientes. Las habilidades permanecen “aún no descritas” hasta que lleguen.",
+        "tasksResponded": "{count} tareas respondidas",
+        "sourceLine": "{role} · {setting} · {date}",
+        "skillLabels": {
+          "emotional_awareness": "Conciencia emocional",
+          "regulation": "Autorregulación",
+          "social_interaction": "Interacción social"
+        },
+        "roleLabels": {
+          "learner": "Estudiante",
+          "caregiver": "Cuidador",
+          "teacher": "Docente",
+          "therapist": "Terapeuta"
+        },
+        "settingLabels": {
+          "discovery": "Discovery",
+          "home": "Casa",
+          "class": "Clase",
+          "clinic": "Clínica"
+        },
+        "pending": {
+          "not_started": {
+            "title": "Aún sin empezar",
+            "body": "Esta área no se ha medido, así que no se muestra nada."
+          },
+          "assessing": {
+            "title": "Evaluando",
+            "body": "Aún se está recopilando evidencia. Las habilidades permanecen “aún no descritas” hasta que haya suficiente."
+          },
+          "unsupported": {
+            "title": "Aún no hay tareas apropiadas para la edad",
+            "body": "No hay tareas apropiadas para la edad ni observaciones para describir esta área, así que no se muestra nada."
+          },
+          "provisional": {
+            "title": "Se necesita más evidencia",
+            "body": "Las tareas del estudiante ya están: se necesita la observación de un adulto antes de describir estas habilidades."
+          }
+        }
+      },
+      "ack": {
+        "bodyV2": "Confirmar la versión {version} registra que la has visto. No cambia ningún nivel medido, y aquí nunca puedes escribir uno nuevo.",
+        "noteFootnote": "Se requiere una nota para solicitar cambios. Las solicitudes van al equipo de revisión, que nunca edita directamente los niveles medidos."
+      },
+      "states": {
+        "offline": "Sin conexión. Se muestra el perfil sincronizado por última vez el {time}. Tu confirmación se enviará cuando vuelvas a estar en línea; permanece fijada a la revisión {version}.",
+        "wrongLearnerTitle": "Este enlace es para un estudiante al que no tienes acceso",
+        "wrongLearnerBody": "El perfil de aprendizaje se abre solo para estudiantes vinculados a tu cuenta. No se cargó nada de este enlace.",
+        "wrongLearnerCta": "Ir a mis estudiantes",
+        "revokedTitle": "Tu acceso al perfil de {name} ha finalizado",
+        "revokedBody": "La familia o la escuela cambió este permiso. Todo lo guardado en este dispositivo desde el perfil se ha borrado.",
+        "revokedCta": "Pide a la familia que lo comparta de nuevo",
+        "retry": "Reintentar",
+        "startDiscovery": "Empezar la Aventura Discovery",
+        "emptyBodyV2": "El perfil de {name} aparece tras la primera sección de Discovery. Está incluido en el plan Gratis."
       }
     },
     "holiday": {

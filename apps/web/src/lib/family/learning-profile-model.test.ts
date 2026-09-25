@@ -33,6 +33,7 @@ import {
 } from "@aivo/aivo-intelligence-contracts/fixtures";
 import type { FamilyAcademicPlacement } from "@/lib/api/family-learning-profile";
 import {
+  academicPlacementForArea,
   coverageChipFor,
   discoveryAreasFor,
   discoveryCoverageCount,
@@ -44,6 +45,7 @@ import {
   sourceChipFor,
   subdomainRows,
   subjectLeaf,
+  supportedConditionKeys,
 } from "./learning-profile-model";
 
 describe("placementLevelDisplay — band is never an exact grade", () => {
@@ -571,5 +573,32 @@ describe("coverageChipFor — invariant 8 (server facts, named)", () => {
     expect(isEvidenceStale(familyMathPlacementFixture)).toBe(false);
     expect(isEvidenceStale(v1Placement({ lastUpdatedAt: "2019-01-01T00:00:00Z" }))).toBe(false);
     expect(isEvidenceStale(null)).toBe(false);
+  });
+});
+
+describe("academicPlacementForArea — the area's own academic placement", () => {
+  it("finds math by 2.0 baselineArea", () => {
+    expect(academicPlacementForArea(familyLearningProfileViewV2Fixture, "math")).toBe(familyMathPlacementFixture);
+  });
+
+  it("finds math from a 1.0 subject key (no baselineArea)", () => {
+    const p = v1Placement({ subjectKey: "math" });
+    expect(academicPlacementForArea({ academicPlacements: [p] }, "math")).toBe(p);
+  });
+
+  it("returns null when no placement measures the area", () => {
+    expect(academicPlacementForArea({ academicPlacements: [] }, "math")).toBeNull();
+  });
+});
+
+describe("supportedConditionKeys — supported evidence gates the supported level", () => {
+  it("returns the recorded condition keys when supportedEvidence is present", () => {
+    expect(supportedConditionKeys(familyMathPlacementFixture)).toEqual(["visual_model_shown"]);
+  });
+
+  it("returns null when the placement carries no supportedEvidence (never the 1.0 level)", () => {
+    expect(supportedConditionKeys({ ...familyMathPlacementFixture, supportedEvidence: null })).toBeNull();
+    expect(supportedConditionKeys(v1Placement())).toBeNull();
+    expect(supportedConditionKeys(null)).toBeNull();
   });
 });

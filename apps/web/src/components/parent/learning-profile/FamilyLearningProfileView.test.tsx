@@ -100,13 +100,35 @@ function view(overrides: Partial<FamilyView> = {}): FamilyView {
         currentIndependentLevel: "4",
         currentSupportedLevel: null,
         currentInstructionalLevel: null,
-        confidence: 0.8,
+        confidence: null,
         evidenceSources: [],
         calibration: "point",
         bandLabel: null,
+        // exactGradeEquivalent is NEVER read for precision; the point renders
+        // only under a real point claim backed by a (test-only) artifact.
         exactGradeEquivalent: "4.2",
         precisionReason: null,
         lastUpdatedAt: null,
+        precision: {
+          kind: "point",
+          value: 4.2,
+          lower: 4.0,
+          upper: 4.4,
+          resolution: 0.5,
+          unit: "grade_equivalent",
+          bandLabel: null,
+          storedPolicyLevel: null,
+          reason: "calibrated",
+          artifact: null,
+        },
+        estimate: { independentCount: 5, supportedCount: 0, evidenceCount: 5 },
+        calibrationArtifact: { artifactId: "art-reading-test-only", scope: "test_only" },
+        evidence: { assessedAt: null, stale: false, staleSince: null, sufficiency: "sufficient" },
+        supportedEvidence: null,
+        baselineArea: "ela",
+        subdomain: "reading",
+        source: "baseline",
+        baselineScope: "in_blueprint",
       },
     ],
     accessProfile: {},
@@ -165,10 +187,11 @@ describe("FamilyLearningProfileView — honest labels", () => {
   it("renders a band placement as a range and NEVER the exact grade", async () => {
     getFamilyLearningProfile.mockResolvedValue({ status: "success", data: view() });
     await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
-    // Band subject (math): range label present…
+    // Band subject (math): range label present + the band note…
     expect(text()).toContain("Grades 3-5 (range)");
-    expect(text()).toContain("This subject is measured as a working range, not an exact grade.");
-    // Point subject (reading): the exact equivalent renders.
+    expect(text()).toContain("A working range, not an exact grade.");
+    // Point subject (reading): renders the calibrated point value (from the
+    // point claim + test-only artifact), never from exactGradeEquivalent.
     expect(text()).toContain("4.2");
   });
 
@@ -217,11 +240,71 @@ describe("FamilyLearningProfileView — honest labels", () => {
     expect(text()).not.toContain("AI-personalized");
   });
 
-  it("keeps target grade and current independent level as distinct labeled facts", async () => {
+  it("keeps curriculum target and independent performance as distinct labeled facts", async () => {
     getFamilyLearningProfile.mockResolvedValue({ status: "success", data: view() });
     await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
-    expect(text()).toContain("Target grade");
-    expect(text()).toContain("Current independent level");
+    // The card keeps target and measured level apart (implementation contract §1.3).
+    expect(text()).toContain("Curriculum target");
+    expect(text()).toContain("Independent performance");
+  });
+
+  it("retires the aggregate assessment-band header fact and shows Discovery coverage instead", async () => {
+    getFamilyLearningProfile.mockResolvedValue({ status: "success", data: view() });
+    await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
+    // The old header showed the enrolled band mislabelled as an assessment result.
+    expect(text()).not.toContain("Assessment band");
+    expect(text()).toContain("Discovery coverage");
+    // math (band placement) counts; ELA rolls up to not-started (writing not started).
+    expect(text()).toContain("1 of 4 areas");
+  });
+
+  it("renders exactly four areas in order, dropping a non-Discovery science placement", async () => {
+    getFamilyLearningProfile.mockResolvedValue({
+      status: "success",
+      data: view({
+        academicPlacements: [
+          ...view().academicPlacements,
+          {
+            subjectKey: "science",
+            targetGrade: "4",
+            currentIndependentLevel: "5",
+            currentSupportedLevel: null,
+            currentInstructionalLevel: null,
+            confidence: null,
+            evidenceSources: [],
+            calibration: "band",
+            bandLabel: "4-6",
+            exactGradeEquivalent: null,
+            precisionReason: null,
+            lastUpdatedAt: null,
+          },
+        ],
+      }),
+    });
+    await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
+    const cards = [...container!.querySelectorAll("[data-area]")];
+    const keys = cards.map((c) => c.getAttribute("data-area"));
+    expect(keys).toEqual(["math", "ela", "speech", "sel"]);
+    // The science placement is never rendered as an academic grade tile.
+    expect(text()).not.toContain("Grades 4-6 (range)");
+  });
+
+  it("ELA writing with no placement reads 'not yet measured', never the reading value", async () => {
+    getFamilyLearningProfile.mockResolvedValue({ status: "success", data: view() });
+    await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
+    const reading = container!.querySelector('[data-subdomain="reading"]')!;
+    const writing = container!.querySelector('[data-subdomain="writing"]')!;
+    // Reading renders its point (4.2); writing is not measured and never 4.2.
+    expect(reading.textContent).toContain("4.2");
+    expect(writing.textContent).toContain("Not measured yet");
+    expect(writing.textContent).not.toContain("4.2");
+  });
+
+  it("hides the 'with supports' level when the placement carries no supportedEvidence", async () => {
+    getFamilyLearningProfile.mockResolvedValue({ status: "success", data: view() });
+    await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
+    const math = container!.querySelector('[data-area="math"]')!;
+    expect(math.textContent).toContain("Not enough supported evidence yet");
   });
 
   it("offers no input that could write a placement", async () => {

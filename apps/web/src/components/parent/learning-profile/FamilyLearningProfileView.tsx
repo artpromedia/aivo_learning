@@ -2,52 +2,52 @@
 
 /**
  * Station J — the guardian's view of the canonical learning profile
- * (assessment-svc family-view, WS5).
+ * (assessment-svc family-view, WS5; four-area Discovery D01).
  *
  * Everything renders from the server projection; nothing is re-derived:
- *   - per-subject placement tiles keep TARGET GRADE and CURRENT INDEPENDENT
- *     LEVEL as distinct concepts, and the level honors calibration — a
- *     band-calibrated subject shows its band label as a range and NEVER an
- *     exact grade (lib/family/learning-profile-model, unit-tested);
- *   - the assessment source chip renders ONLY when the wire carries a
- *     sourceMode (family-view serves none today ⇒ no chip), with
- *     "reviewed_bank" as neutral copy and AI-personalized copy reserved for
- *     an explicit llm_personalized mode;
+ *   - the header keeps FOUR distinct facts apart — enrolled grade, curriculum
+ *     target and Discovery coverage (a count of areas with usable evidence);
+ *     the aggregate "assessment band" fact is retired (the server filled it
+ *     with the enrolled band — implementation contract §1–2);
+ *   - each of the four areas renders through its own card
+ *     (`SubjectPlacementOverview`): a band level is a working range and never an
+ *     exact grade, a point renders only under a valid calibration artifact, a
+ *     missing ELA subdomain is "not yet measured" (never its sibling), and
+ *     Speech/SEL show the typed "not yet" state until a governed producer
+ *     exists — never simulated data;
  *   - the three governance concepts stay separate (ApprovalKindsExplainer);
  *   - guardian acknowledge / request-changes pin to THIS revision: a 409
- *     revision_superseded refetches and shows the newer-version state, a 403
- *     renders guardian-seat-denied copy, and a newerPendingRevision from the
+ *     revision_superseded refetches and shows the newer-version banner, a 403
+ *     renders guardian-seat-denied copy, and a newer pending revision from the
  *     read renders its own banner.
  */
 import * as React from "react";
 import { useTranslations, useFormatter } from "next-intl";
-import {
-  AlertTriangle,
-  BookOpen,
-  Check,
-  CloudOff,
-  Loader2,
-  MessageSquareWarning,
-  ScrollText,
-} from "lucide-react";
+import { Check, CloudOff, Loader2, MessageSquareWarning, ScrollText } from "lucide-react";
+import type { DiscoveryAreaKey } from "@aivo/aivo-intelligence-contracts";
 import { cn } from "@/lib/cn";
 import { useResult } from "@/lib/api/useResult";
 import {
   acknowledgeFailure,
   acknowledgeProfileRevision,
   getFamilyLearningProfile,
+  parseDiscoveryCoverage,
   type AcknowledgeDecision,
-  type FamilyAcademicPlacement,
   type FamilyLearningProfileView as FamilyView,
 } from "@/lib/api/family-learning-profile";
 import {
+  discoveryAreasFor,
+  discoveryCoverageCount,
   guardianStatusKey,
-  placementLevelDisplay,
   professionalStatusKey,
   sourceChipFor,
-  subjectLeaf,
 } from "@/lib/family/learning-profile-model";
 import { ApprovalKindsExplainer } from "./ApprovalKindsExplainer";
+import { ProfileRevisionBanner, type ProfileRevisionBannerProps } from "./ProfileRevisionBanner";
+import { SubjectPlacementOverview } from "./SubjectPlacementOverview";
+import { DiscoveryBundleProgress } from "./DiscoveryBundleProgress";
+import { SubjectEvidenceDrawer } from "./SubjectEvidenceDrawer";
+import { BookOpen } from "lucide-react";
 
 type AckPanelState =
   | { kind: "idle" }
@@ -78,6 +78,7 @@ export function FamilyLearningProfileView({
 
   const [ack, setAck] = React.useState<AckPanelState>({ kind: "idle" });
   const [note, setNote] = React.useState("");
+  const [drawerArea, setDrawerArea] = React.useState<DiscoveryAreaKey | null>(null);
 
   const acknowledge = async (view: FamilyView, decision: AcknowledgeDecision) => {
     if (ack.kind === "busy") return;
@@ -96,7 +97,6 @@ export function FamilyLearningProfileView({
     }
     const failure = acknowledgeFailure(r);
     if (failure?.kind === "superseded") {
-      // The revision on screen no longer governs — refetch and say so.
       setAck({ kind: "superseded" });
       profile.reload();
       return;
@@ -106,6 +106,14 @@ export function FamilyLearningProfileView({
       return;
     }
     setAck({ kind: "error" });
+  };
+
+  const onResume = () => {
+    try {
+      window.location.href = `/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(learnerName)}`;
+    } catch {
+      /* navigation is best-effort from here */
+    }
   };
 
   if (profile.status === "loading") {
@@ -129,6 +137,13 @@ export function FamilyLearningProfileView({
             {tc("states.errorRef", { ref: profile.error.ref })}
           </p>
         )}
+        <button
+          type="button"
+          onClick={() => profile.reload()}
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {t("states.retry")}
+        </button>
       </section>
     );
   }
@@ -155,23 +170,25 @@ export function FamilyLearningProfileView({
     ack.kind !== "seat_denied" &&
     ack.kind !== "superseded";
 
+  const areas = discoveryAreasFor(view);
+  const coverageCount = discoveryCoverageCount(areas);
+  const discovery = parseDiscoveryCoverage(view.discovery);
+
+  const newerPendingVersion =
+    view.newerRevisions?.newestPending?.profileVersion ?? view.newerPendingRevision?.profileVersion ?? null;
+
+  let banner: ProfileRevisionBannerProps | null = null;
+  if (ack.kind === "superseded") banner = { kind: "superseded" };
+  else if (newerPendingVersion !== null) banner = { kind: "newerPending", version: newerPendingVersion };
+  else if (guardianKey === "changesRequested") banner = { kind: "changesRequested" };
+
   return (
     <div className="flex flex-col gap-4">
-      {/* Newer pending revision: reported beside the governing one, loudly. */}
-      {view.newerPendingRevision && (
-        <div
-          role="status"
-          className="flex items-start gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3"
-        >
-          <AlertTriangle className="mt-0.5 size-[17px] shrink-0 text-amber-600" aria-hidden />
-          <p className="text-[13px] leading-relaxed text-amber-900">
-            {t("newerPendingBanner", { version: view.newerPendingRevision.profileVersion })}
-          </p>
-        </div>
-      )}
+      {banner && <ProfileRevisionBanner {...banner} />}
 
-      {/* Header facts — exact enrolled grade, normalized band and target
-          curriculum grade are three different things and stay labeled. */}
+      {/* Header facts — enrolled grade, curriculum target and Discovery
+          coverage are three different things and stay labeled. The aggregate
+          assessment band is retired. */}
       <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-heading text-[16px] font-bold text-ink">
@@ -187,14 +204,24 @@ export function FamilyLearningProfileView({
           })}
         </p>
         <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-          <HeaderFact label={t("enrolledGrade")} value={view.exactEnrolledGrade ?? t("notSet")} />
           <HeaderFact
-            label={t("assessmentBand")}
-            value={view.normalizedAssessmentBand ?? t("notSet")}
+            label={t("enrolledGrade")}
+            value={view.exactEnrolledGrade ?? t("notSet")}
+            hint={t("fourAreas.enrolledHint", { name: learnerName })}
           />
           <HeaderFact
             label={t("targetCurriculumGrade")}
             value={view.targetCurriculumGrade ?? t("notSet")}
+            hint={t("fourAreas.targetHint")}
+          />
+          <HeaderFact
+            label={t("fourAreas.coverageFact")}
+            value={
+              coverageCount === null
+                ? t("fourAreas.coverageValueUnknown")
+                : t("fourAreas.coverageValue", { count: coverageCount })
+            }
+            hint={t("fourAreas.coverageHint")}
           />
         </dl>
         {/* Source chip ONLY when the wire carries a sourceMode. */}
@@ -212,21 +239,11 @@ export function FamilyLearningProfileView({
         )}
       </section>
 
-      {/* Per-subject placement tiles. */}
-      <section aria-label={t("placementsTitle")}>
-        <h2 className="mb-2 font-heading text-[15px] font-bold text-ink">{t("placementsTitle")}</h2>
-        {view.academicPlacements.length === 0 ? (
-          <p className="rounded-[14px] border border-default bg-card px-4 py-3 text-[13px] text-muted">
-            {t("noPlacements")}
-          </p>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {view.academicPlacements.map((p) => (
-              <PlacementTile key={p.subjectKey} placement={p} />
-            ))}
-          </div>
-        )}
-      </section>
+      {/* The one Discovery bundle, when the 2.0 server serves coverage. */}
+      {discovery && <DiscoveryBundleProgress coverage={discovery} areas={areas} onResume={onResume} />}
+
+      {/* The four areas. */}
+      <SubjectPlacementOverview view={view} learnerName={learnerName} onOpenEvidence={setDrawerArea} />
 
       <ApprovalKindsExplainer profileVersion={view.profileVersion} />
 
@@ -324,7 +341,7 @@ export function FamilyLearningProfileView({
                 type="button"
                 disabled={ack.kind === "busy" || note.trim().length === 0}
                 onClick={() => void acknowledge(view, "changes_requested")}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-ink-2 hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-ink-2 hover:bg-[color-mix(in_srgb,var(--aivo-primary)_6%,transparent)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {ack.kind === "busy" && ack.decision === "changes_requested" ? (
                   <Loader2 className="size-[15px] animate-spin" aria-hidden />
@@ -338,15 +355,18 @@ export function FamilyLearningProfileView({
           </div>
         )}
       </section>
+
+      <SubjectEvidenceDrawer areaKey={drawerArea} view={view} open={drawerArea !== null} onClose={() => setDrawerArea(null)} />
     </div>
   );
 }
 
-function HeaderFact({ label, value }: { label: string; value: string }) {
+function HeaderFact({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-[12px] bg-surface px-3.5 py-2.5">
       <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{label}</dt>
       <dd className="mt-0.5 text-[14.5px] font-extrabold text-ink">{value}</dd>
+      {hint && <p className="mt-0.5 text-[11px] leading-snug text-muted-faint">{hint}</p>}
     </div>
   );
 }
@@ -363,48 +383,5 @@ function StatusChip({ tone, label }: { tone: "good" | "warn" | "muted"; label: s
     >
       {label}
     </span>
-  );
-}
-
-/**
- * One subject tile. Target grade and current independent level render as two
- * DISTINCT labeled facts; the level display is calibration-honest (band label
- * marked as a working range, exact grade only for point calibration).
- */
-function PlacementTile({ placement }: { placement: FamilyAcademicPlacement }) {
-  const t = useTranslations("parent.learningProfile");
-  const level = placementLevelDisplay(placement);
-  const leaf = subjectLeaf(placement.subjectKey);
-  const subject = leaf ? t(`subjects.${leaf}`) : placement.subjectKey.replaceAll("_", " ");
-  return (
-    <div className="rounded-[16px] border border-default bg-card p-4 shadow-card">
-      <div className="flex items-center justify-between gap-2">
-        <div className="text-[14px] font-extrabold capitalize text-ink">{subject}</div>
-        {level.kind === "band" && (
-          <span className="rounded-pill bg-primary/10 px-2 py-0.5 text-[10.5px] font-extrabold text-primary-dark">
-            {t("bandChip")}
-          </span>
-        )}
-      </div>
-      <dl className="mt-2.5 flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-[12px] font-bold text-muted">{t("targetGrade")}</dt>
-          <dd className="text-[13.5px] font-extrabold text-ink">
-            {placement.targetGrade ?? t("notSet")}
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-[12px] font-bold text-muted">{t("currentIndependentLevel")}</dt>
-          <dd className="text-[13.5px] font-extrabold text-ink">
-            {level.kind === "band" && t("bandLevel", { band: level.label })}
-            {level.kind === "point" && level.label}
-            {level.kind === "unknown" && t("levelUnknown")}
-          </dd>
-        </div>
-      </dl>
-      {level.kind === "band" && (
-        <p className="mt-2 text-[11.5px] leading-relaxed text-muted-faint">{t("bandExplainer")}</p>
-      )}
-    </div>
   );
 }

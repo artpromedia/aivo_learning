@@ -6378,7 +6378,11 @@
           "short": {
             "point": "Point précis",
             "pointTestOnly": "Point précis (test uniquement)"
-          }
+          },
+          "none": "Pas encore mesuré",
+          "pointNote": "{value} est un point sur l'échelle calibrée de {subject} d'Aivo. Ce n'est ni une demi-année scolaire, ni la maîtrise de tous les attendus du niveau {grade}.",
+          "bandNote": "Une fourchette de travail, pas un niveau exact. Plus de preuves peuvent la resserrer ; ce n'est ni un plafond ni un intervalle de confiance.",
+          "elaNote": "La lecture et l'écriture sont mesurées séparément — ELA n'est jamais seulement la lecture."
         },
         "coverage": {
           "notReported": "Statut indisponible",
@@ -6407,13 +6411,181 @@
           "sourcesDiffer": "Les personnes qui ont signalé ceci le perçoivent différemment. Les deux signalements sont conservés côte à côte, jamais moyennés."
         },
         "coverageElaParts": "Lecture : {reading} · Écriture : {writing}",
-        "coverageMeaningElaParts": "Lecture : {reading} Écriture : {writing}"
+        "coverageMeaningElaParts": "Lecture : {reading} Écriture : {writing}",
+        "title": "Quatre domaines, mesurés de quatre façons",
+        "subtitle": "Maths et ELA utilisent des échelles scolaires · Parole et SEL utilisent leurs propres mesures — sans équivalent de niveau",
+        "coverageFact": "Couverture Discovery",
+        "coverageValue": "{count} sur 4 domaines",
+        "coverageValueUnknown": "Couverture en cours",
+        "coverageHint": "Domaines avec des preuves exploitables pour l'instant",
+        "enrolledHint": "Où {name} est inscrit à l'école",
+        "targetHint": "Les attendus que chaque leçon vise",
+        "assessedAt": "Preuves Discovery recueillies {range}",
+        "withTutor": "avec {tutor}",
+        "curriculumTarget": "Objectif du programme",
+        "independent": "Performance en autonomie",
+        "supported": "Avec aides",
+        "supportedNone": "Pas encore assez de preuves avec aides",
+        "start": "Point de départ pédagogique",
+        "evidence": "Preuves",
+        "evidenceCounts": "{independent} en autonomie · {supported} avec aides · {total} items",
+        "assessed": "Évalué le {date}",
+        "insideEla": "Au sein d'ELA — mesurés séparément",
+        "seeEvidence": "Voir les preuves et la précision ›",
+        "howUsed": "Comment Aivo l'utilise",
+        "howUsedBody": "Les leçons commencent au point de départ pédagogique et s'ajustent au fil du travail de {name}. Une fourchette n'est jamais traitée comme un niveau fixe ni comme un plafond.",
+        "notCounted": "Les items ignorés ou inaccessibles ne comptent pas comme des erreurs.",
+        "pointRange": "{lower}–{upper}",
+        "staleNote": "Cette preuve date du {since}. Les leçons l'utilisent encore, avec prudence — une actualisation Discovery est conseillée avant de s'y fier.",
+        "staleCta": "Actualiser {subject} dans Discovery",
+        "conditions": {
+          "hint_given": "Indices donnés",
+          "visual_model_shown": "Modèle visuel montré",
+          "worked_example_shown": "Exemple résolu montré"
+        },
+        "drawer": {
+          "title": "{area} — preuves et précision",
+          "close": "Fermer",
+          "measured": "Valeurs mesurées",
+          "meaning": "Ce que signifient ces chiffres",
+          "indVsSup": "En autonomie ou avec aides",
+          "evidenceList": "Preuves",
+          "footer": "Rien dans ce panneau ne peut être modifié par un parent, un enseignant ou un thérapeute."
+        }
       },
       "banners": {
         "changesRequested": "Votre note a été transmise à l'équipe de révision. Les niveaux mesurés sur cette page n'ont pas changé et ne peuvent pas être modifiés ici.",
         "offline": "Vous êtes hors ligne. Voici la version {version} telle qu'elle a été chargée pour la dernière fois, {syncedAt}. La confirmation nécessite une connexion : rien n'est envoyé tant que vous n'êtes pas de nouveau en ligne.",
         "offlineUndated": "Vous êtes hors ligne. Voici la version {version} telle qu'elle a été chargée pour la dernière fois. La confirmation nécessite une connexion : rien n'est envoyé tant que vous n'êtes pas de nouveau en ligne.",
         "degraded": "Le profil d'apprentissage est inaccessible pour le moment : rien n'est affiché plutôt que des informations obsolètes ou supposées. Réessayez dans quelques minutes."
+      },
+      "discovery": {
+        "title": "Aventure Discovery · un ensemble, quatre domaines",
+        "body": "De courtes sections adaptatives avec des pauses facultatives. {name} peut mettre en pause et reprendre à tout moment — les sections terminées ne sont jamais refaites et rien n'est noté deux fois.",
+        "resume": "Reprendre Discovery",
+        "resumeOffline": "Reprendre Discovery — disponible en ligne",
+        "itemsDetail": "{independent} sur {needed} items",
+        "status": {
+          "complete": "Terminé · {count} sur 4 domaines",
+          "paused": "En pause après la section {n}",
+          "inProgress": "En cours",
+          "notStarted": "Non commencé"
+        },
+        "footer": {
+          "complete": "Les sections terminées sont enregistrées · {breaks} pauses prises · les items ignorés n'ont pas été notés",
+          "paused": "En pause après la section {n} · les sections terminées sont enregistrées · rien n'est noté deux fois à la reprise"
+        }
+      },
+      "speech": {
+        "title": "Parole et langage",
+        "badge": "Profil de communication · sans équivalent de niveau",
+        "accessMode": "Mode d'accès",
+        "note": "Mesuré avec une mesure de communication, pas avec l'échelle scolaire. Les besoins d'accès n'abaissent jamais les estimations scolaires de {name}.",
+        "nextLabel": "Prochaines étapes :",
+        "deferredNext": "Reprenez avec la voie basée sur des images (CAA) sur n'importe quel appareil, ou un orthophoniste peut ajouter une observation. Dans tous les cas, le domaine reste visiblement en attente jusqu'à ce qu'une vraie preuve existe.",
+        "resumeAac": "Reprendre avec la voie basée sur des images",
+        "evidenceLine": "{count} tâches · {sources}",
+        "dimensions": {
+          "receptive": "Compréhension du langage",
+          "expressive": "Expression du langage",
+          "classroom_demands": "Communication en classe",
+          "speech_sounds": "Sons de la parole"
+        },
+        "pending": {
+          "not_started": {
+            "title": "Pas encore commencé",
+            "body": "Ce domaine n'a pas été mesuré, donc rien n'est affiché. Les résultats scolaires de {name} ne sont pas affectés."
+          },
+          "assessing": {
+            "title": "Évaluation en cours",
+            "body": "Des preuves sont encore recueillies. Rien n'est affiché tant qu'il n'y en a pas assez pour décrire honnêtement."
+          },
+          "inaccessible": {
+            "title": "Inaccessible sur cet appareil",
+            "body": "Rien n'a été mesuré, donc rien n'est affiché. Les résultats scolaires de {name} ne sont pas affectés, et cela ne compte jamais comme une mauvaise réponse."
+          },
+          "unsupported": {
+            "title": "Pas encore de tâches révisées",
+            "body": "Il n'existe pas de tâches de parole révisées pour mesurer ce domaine, donc rien n'est affiché. Les résultats scolaires de {name} ne sont pas affectés."
+          },
+          "deferred": {
+            "title": "Reporté — audio non pris en charge sur cet appareil",
+            "body": "Rien n'a été mesuré, donc rien n'est affiché. Les résultats scolaires de {name} ne sont pas affectés, et cela ne compte jamais comme une mauvaise réponse."
+          }
+        },
+        "dimIndependent": "En autonomie",
+        "dimSupported": "Avec aide",
+        "sourceLabels": {
+          "learner": "Apprenant",
+          "slp": "Orthophoniste",
+          "teacher": "Enseignant",
+          "caregiver": "Aidant"
+        }
+      },
+      "sel": {
+        "title": "Apprentissage socio-émotionnel",
+        "badge": "Forces, compétences et aides · décrits, non notés",
+        "strengths": "Forces",
+        "skills": "Compétences",
+        "sources": "Sources et contexte",
+        "supports": "Aides qui aident",
+        "notDescribed": "Pas encore décrit",
+        "note": "Décrit, non noté : aucun niveau, âge émotionnel, QI ni diagnostic n'en découle.",
+        "conflictNote": "Les rapports de l'aidant et de l'enseignant diffèrent — les deux sont conservés, jamais moyennés",
+        "pendingObservations": "Les observations de l'aidant et de l'enseignant sont en attente. Les compétences restent « pas encore décrites » jusqu'à leur arrivée.",
+        "tasksResponded": "{count} tâches réalisées",
+        "sourceLine": "{role} · {setting} · {date}",
+        "skillLabels": {
+          "emotional_awareness": "Conscience émotionnelle",
+          "regulation": "Autorégulation",
+          "social_interaction": "Interaction sociale"
+        },
+        "roleLabels": {
+          "learner": "Apprenant",
+          "caregiver": "Aidant",
+          "teacher": "Enseignant",
+          "therapist": "Thérapeute"
+        },
+        "settingLabels": {
+          "discovery": "Discovery",
+          "home": "Maison",
+          "class": "Classe",
+          "clinic": "Clinique"
+        },
+        "pending": {
+          "not_started": {
+            "title": "Pas encore commencé",
+            "body": "Ce domaine n'a pas été mesuré, donc rien n'est affiché."
+          },
+          "assessing": {
+            "title": "Évaluation en cours",
+            "body": "Des preuves sont encore recueillies. Les compétences restent « pas encore décrites » jusqu'à ce qu'il y en ait assez."
+          },
+          "unsupported": {
+            "title": "Pas encore de tâches adaptées à l'âge",
+            "body": "Il n'y a pas de tâches adaptées à l'âge ni d'observations pour décrire ce domaine, donc rien n'est affiché."
+          },
+          "provisional": {
+            "title": "Plus de preuves nécessaires",
+            "body": "Les tâches de l'apprenant sont là — une observation d'adulte est nécessaire avant de décrire ces compétences."
+          }
+        }
+      },
+      "ack": {
+        "bodyV2": "Accuser réception de la version {version} indique que vous l'avez vue. Cela ne change aucun niveau mesuré — et vous ne pouvez jamais en saisir un nouveau ici.",
+        "noteFootnote": "Une note est requise pour demander des changements. Les demandes vont à l'équipe de révision — elle ne modifie jamais directement les niveaux mesurés."
+      },
+      "states": {
+        "offline": "Hors ligne. Affichage du profil synchronisé pour la dernière fois le {time}. Votre accusé de réception sera envoyé une fois de retour en ligne — il reste rattaché à la révision {version}.",
+        "wrongLearnerTitle": "Ce lien concerne un apprenant auquel vous n'avez pas accès",
+        "wrongLearnerBody": "Le profil d'apprentissage ne s'ouvre que pour les apprenants liés à votre compte. Rien de ce lien n'a été chargé.",
+        "wrongLearnerCta": "Aller à mes apprenants",
+        "revokedTitle": "Votre accès au profil de {name} a pris fin",
+        "revokedBody": "La famille ou l'école a modifié cette autorisation. Tout ce qui était enregistré sur cet appareil depuis le profil a été effacé.",
+        "revokedCta": "Demandez à la famille de partager à nouveau",
+        "retry": "Réessayer",
+        "startDiscovery": "Commencer l'Aventure Discovery",
+        "emptyBodyV2": "Le profil de {name} apparaît après la première section Discovery. Il est inclus dans l'offre Gratuite."
       }
     },
     "holiday": {
