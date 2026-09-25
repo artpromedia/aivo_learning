@@ -303,7 +303,10 @@ describe("resolveMeasurementClaim — a point only when everything holds", () =>
     expect(r.ok).toBe(false);
     const claim = claimFor({}, r.ok ? r.artifact : null);
     expect(claim).toMatchObject({ kind: "policy_band", reason: "no_artifact", value: null, lower: null, artifact: null });
-    expect(claim.bandLabel).toBe(operationalPolicyBand(ladder(5.5), "7").label);
+    // θ 0.825 sits in delivery-policy/1's open top class: "on grade" however
+    // far above, so the claim is open-ended — not the 1.0 label capped at 7.
+    expect(claim.bandLabel).toBe("≥6");
+    expect(operationalPolicyBand(ladder(5.5), "7").label).toBe("6-7");
   });
 
   it("an artifact that does not apply (or without the measurement's facts) is never used", () => {
@@ -371,6 +374,78 @@ describe("the claim is never clamped to enrollment — only the operational band
   it("a whole-grade point above enrollment stays above enrollment", () => {
     expect(claimFor({ theta: ladder(9) })).toMatchObject({ kind: "point", value: 9, lower: 8.5, upper: 9.5 });
     expect(deliveryLevelFromTheta(ladder(9), "7")).toBe("7");
+  });
+
+  it("a floor-bound estimate inside the calibrated range is open below — the evidence cannot pin that side", () => {
+    // θ ± SE stays inside the knots, yet nothing was answered correctly.
+    const claim = claimFor({ theta: ladder(1), floorBound: true });
+    expect(claim).toMatchObject({ kind: "range", reason: "floor_bound", lower: 0, upper: 1.5, bandLabel: "≤1.5" });
+    const ceiling = claimFor({ theta: ladder(10), ceilingBound: true });
+    expect(ceiling).toMatchObject({ kind: "range", reason: "ceiling_bound", lower: 9.5, upper: 12, bandLabel: "≥9.5" });
+  });
+});
+
+describe("no artifact (every production claim today): the policy band is never clamped to enrollment either", () => {
+  const noArtifact = (theta: number, enrolledBand: MeasurementClaimInput["enrolledBand"], over: Partial<ClaimEstimate> = {}) => {
+    const claim = resolveMeasurementClaim({ estimate: estimate({ theta, ...over }), artifact: null, enrolledBand });
+    produced.push(claim);
+    return claim;
+  };
+
+  it("θ = +100, ceiling-bound, enrolled 7: open-ended above with the bound reason — not the capped '6-7'", () => {
+    expect(noArtifact(100, "7", { ceilingBound: true })).toMatchObject({
+      kind: "policy_band",
+      bandLabel: "≥6",
+      reason: "ceiling_bound",
+      value: null,
+      lower: null,
+      upper: null,
+      artifact: null,
+    });
+    // The operational band still clamps (and records it); the claim does not.
+    expect(projectOperationalBand(100, "7")).toMatchObject({ band: "7", clampedAtTarget: true });
+  });
+
+  it("θ = −100, floor-bound, enrolled 12: open-ended below with the bound reason — not the enrollment-anchored '8-10'", () => {
+    expect(noArtifact(-100, "12", { floorBound: true })).toMatchObject({
+      kind: "policy_band",
+      bandLabel: "≤10",
+      reason: "floor_bound",
+    });
+  });
+
+  it("the policy's own open classes are open-ended even when the estimate is not bound", () => {
+    expect(noArtifact(-100, "7")).toMatchObject({ bandLabel: "≤5", reason: "no_artifact" });
+    expect(noArtifact(100, "7")).toMatchObject({ bandLabel: "≥6", reason: "no_artifact" });
+    // The K floor cut the policy short: two bands below grade 1 is below K.
+    expect(noArtifact(-0.5, "1")).toMatchObject({ bandLabel: "≤1", reason: "no_artifact" });
+    // Interior classes keep the WS5 label exactly.
+    expect(noArtifact(-0.5, "6")).toMatchObject({ bandLabel: "3-5", reason: "no_artifact" });
+    expect(noArtifact(0, "7")).toMatchObject({ bandLabel: "5-7", reason: "no_artifact" });
+  });
+
+  it("a bound reason wins on every policy-band path (not applicable, no SE), and both open sides say so", () => {
+    const notApplicable = resolveMeasurementClaim({
+      estimate: estimate({ theta: -100, floorBound: true }),
+      artifact: testOnlyArtifact(),
+      context: CONTEXT,
+      enrolledBand: "11", // outside the fixture's population
+    });
+    produced.push(notApplicable);
+    expect(notApplicable).toMatchObject({ kind: "policy_band", bandLabel: "≤9", reason: "floor_bound" });
+    expect(claimFor({ standardError: null, ceilingBound: true })).toMatchObject({ kind: "policy_band", reason: "ceiling_bound" });
+    expect(noArtifact(1, "5", { floorBound: true })).toMatchObject({ bandLabel: "K-12", reason: "floor_bound" });
+  });
+
+  it("for every enrolled grade, θ = ±100 is open-ended in the measured direction and never capped at enrollment", () => {
+    for (const enrolled of ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as const) {
+      const high = noArtifact(100, enrolled, { ceilingBound: true });
+      const low = noArtifact(-100, enrolled, { floorBound: true });
+      expect(high.bandLabel!.startsWith("≥"), `${enrolled}: ${high.bandLabel}`).toBe(true);
+      expect(low.bandLabel!.startsWith("≤"), `${enrolled}: ${low.bandLabel}`).toBe(true);
+      expect(high.bandLabel).not.toBe(operationalPolicyBand(100, enrolled).label);
+      expect([high.reason, low.reason]).toEqual(["ceiling_bound", "floor_bound"]);
+    }
   });
 });
 

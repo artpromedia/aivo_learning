@@ -44,6 +44,7 @@ import {
   canonicalSubjectKey,
   deliveryLevelFromTheta,
   gradeBandIndex,
+  projectOperationalBand,
   type GradeBand,
 } from "./delivery-level.js";
 import { assessEvidenceSufficiency } from "./evidence-sufficiency.js";
@@ -544,10 +545,12 @@ function clampIndex(i: number): number {
 }
 
 /**
- * The operational policy neighbourhood (WS5): ±1 grade around the
- * delivery-policy/1 band, within [K, enrolled]. A POLICY label, not a
- * measurement and not a confidence interval — which is why a claim that
- * carries it is kind `policy_band` and has no numbers.
+ * The family-learning-profile/1.0 band (WS5): ±1 grade around the
+ * delivery-policy/1 band, within [K, enrolled]. Kept ONLY for the 1.0 fields
+ * (`resolveGradePrecision` → `bandLabel`, `bandMin`, `bandMax`), whose
+ * writers and readers are unchanged until the 2.0 wire replaces them. It is
+ * capped at enrollment, so it is never a measurement claim's label — the
+ * claim uses `policyBandClaimLabel`.
  */
 export function operationalPolicyBand(
   theta: number,
@@ -557,6 +560,51 @@ export function operationalPolicyBand(
   const min = GRADE_BANDS[clampIndex(centerIdx - 1)] as GradeBand;
   const max = GRADE_BANDS[Math.min(clampIndex(centerIdx + 1), gradeBandIndex(enrolledBand))] as GradeBand;
   return { min, max, label: min === max ? min : `${min}-${max}` };
+}
+
+/** A label plus the sides it leaves open-ended (`≤` / `≥`). */
+export interface OpenEndedLabel {
+  label: string;
+  openLower: boolean;
+  openUpper: boolean;
+}
+
+/**
+ * The `policy_band` CLAIM label (contract §5.4: the measurement record is
+ * never clamped to enrollment): the same ±1 neighbourhood around the
+ * delivery-policy/1 band, but NEVER capped at the enrolled band. A side is
+ * left open-ended when the policy cannot see past it — its open top class
+ * (θ ≥ 0.4 reads "on grade" however far above; `clampedAtTarget`), its open
+ * bottom class or the K floor (`clampedAtFloor`) — or when the estimate is
+ * floor / ceiling bound on that side. Still a policy label: no numbers, not
+ * a statistical interval.
+ *
+ *   θ = +100, enrolled 7 → "≥6"     θ = −100, enrolled 12 → "≤10"
+ *   θ = −0.5, enrolled 6 → "3-5"    (the WS5 label wherever it was not capped)
+ */
+export function policyBandClaimLabel(
+  theta: number,
+  enrolledBand: GradeBand,
+  bound: Pick<ClaimEstimate, "floorBound" | "ceilingBound">,
+): OpenEndedLabel {
+  const projection = projectOperationalBand(theta, enrolledBand);
+  const centerIdx = gradeBandIndex(projection.band);
+  const openLower = projection.clampedAtFloor || bound.floorBound;
+  const openUpper = projection.clampedAtTarget || bound.ceilingBound;
+  const min = GRADE_BANDS[clampIndex(centerIdx - 1)] as GradeBand;
+  const max = GRADE_BANDS[clampIndex(centerIdx + 1)] as GradeBand;
+  let label: string;
+  if (openLower && openUpper) {
+    // Nothing pins either side: the whole grade scale, said as such.
+    label = `${GRADE_BANDS[0]}-${GRADE_BANDS[GRADE_BANDS.length - 1]}`;
+  } else if (openLower) {
+    label = `≤${max}`;
+  } else if (openUpper) {
+    label = `≥${min}`;
+  } else {
+    label = min === max ? min : `${min}-${max}`;
+  }
+  return { label, openLower, openUpper };
 }
 
 /** Piecewise-linear θ → value over the knots; θ must lie within them. */
@@ -603,6 +651,11 @@ function rangeLabel(lower: number, upper: number, lowerOpen: boolean, upperOpen:
   return lower === upper ? `${lower}` : `${lower}-${upper}`;
 }
 
+/** A claim plus the sides its label leaves open-ended (projections need them). */
+export interface MeasurementClaimResolution extends Omit<OpenEndedLabel, "label"> {
+  claim: MeasurementClaim;
+}
+
 /**
  * What the measurement may honestly claim for one subject (contract §2.2,
  * §5). Pure; never throws on missing data.
@@ -610,48 +663,74 @@ function rangeLabel(lower: number, upper: number, lowerOpen: boolean, upperOpen:
  *   θ null / not estimated          → `unmeasured`
  *   no artifact / not applicable /
  *   no finite SE                    → `policy_band` (the operational
- *                                     policy's neighbourhood label)
+ *                                     policy's neighbourhood label,
+ *                                     `policyBandClaimLabel`)
  *   artifact applies, point fails   → `range` on the artifact's scale
  *   everything holds                → `point`, snapped to the resolution
  *
  * A point needs: sufficient evidence (`assessEvidenceSufficiency`), no
  * floor / ceiling bound, convergence, n ≥ the artifact's minimum, finite
  * SE ≤ the artifact's cap, and θ ± z·SE inside the calibrated θ range.
- * Values are never clamped to enrollment; a range that leaves the scale is
- * labelled open-ended (≤ / ≥) with a bound reason.
+ * Nothing here is clamped to enrollment. A side the evidence cannot pin (a
+ * floor / ceiling bound, the policy's open classes, a range leaving the
+ * calibrated θ range) is labelled open-ended (≤ / ≥), and a bound estimate
+ * says so in `reason` on every path — `policy_band` included.
  */
 export function resolveMeasurementClaim(input: MeasurementClaimInput): MeasurementClaim {
+  return resolveMeasurementClaimDetail(input).claim;
+}
+
+/** `resolveMeasurementClaim`, plus which sides of the claim are open-ended. */
+export function resolveMeasurementClaimDetail(input: MeasurementClaimInput): MeasurementClaimResolution {
   const { estimate, artifact, enrolledBand } = input;
   const theta = estimate.theta;
   const base = { storedPolicyLevel: null } as const;
 
   if (estimate.basis !== "estimated" || theta === null || !Number.isFinite(theta)) {
     return {
-      ...base,
-      kind: "unmeasured",
-      value: null,
-      lower: null,
-      upper: null,
-      resolution: null,
-      unit: null,
-      bandLabel: null,
-      reason: estimate.basis === "insufficient" ? "insufficient_evidence" : "no_evidence",
-      artifact: null,
+      claim: {
+        ...base,
+        kind: "unmeasured",
+        value: null,
+        lower: null,
+        upper: null,
+        resolution: null,
+        unit: null,
+        bandLabel: null,
+        reason: estimate.basis === "insufficient" ? "insufficient_evidence" : "no_evidence",
+        artifact: null,
+      },
+      openLower: false,
+      openUpper: false,
     };
   }
 
-  const policyBand = (reason: MeasurementClaimReason): MeasurementClaim => ({
-    ...base,
-    kind: "policy_band",
-    value: null,
-    lower: null,
-    upper: null,
-    resolution: null,
-    unit: null,
-    bandLabel: operationalPolicyBand(theta, enrolledBand).label,
-    reason,
-    artifact: null,
-  });
+  // A bound estimate is the learner-facing limitation whatever else is
+  // missing; the claim's kind / `artifact: null` still say no scale backs it.
+  const boundReason: MeasurementClaimReason | null = estimate.floorBound
+    ? "floor_bound"
+    : estimate.ceilingBound
+      ? "ceiling_bound"
+      : null;
+  const policyBand = (reason: MeasurementClaimReason): MeasurementClaimResolution => {
+    const { label, openLower, openUpper } = policyBandClaimLabel(theta, enrolledBand, estimate);
+    return {
+      claim: {
+        ...base,
+        kind: "policy_band",
+        value: null,
+        lower: null,
+        upper: null,
+        resolution: null,
+        unit: null,
+        bandLabel: label,
+        reason: boundReason ?? reason,
+        artifact: null,
+      },
+      openLower,
+      openUpper,
+    };
+  };
 
   if (!artifact) return policyBand("no_artifact");
   const context = input.context ?? null;
@@ -676,30 +755,36 @@ export function resolveMeasurementClaim(input: MeasurementClaimInput): Measureme
   const z = artifact.claimRules.intervalZ;
   const lo = theta - z * se;
   const hi = theta + z * se;
-  const lowerOpen = lo < thetaMin;
-  const upperOpen = hi > thetaMax;
+  // Open-ended where the interval leaves the calibrated θ range, or where
+  // the evidence cannot pin that side at all (a bound estimate): the range
+  // then runs to the scale's end on that side.
+  const openLower = lo < thetaMin || estimate.floorBound;
+  const openUpper = hi > thetaMax || estimate.ceilingBound;
   const clampTheta = (t: number) => Math.min(thetaMax, Math.max(thetaMin, t));
-  const lower = snap(convert(clampTheta(lo), knots), artifact.resolution, "floor");
-  const upper = snap(convert(clampTheta(hi), knots), artifact.resolution, "ceil");
+  const lower = snap(convert(openLower ? thetaMin : clampTheta(lo), knots), artifact.resolution, "floor");
+  const upper = snap(convert(openUpper ? thetaMax : clampTheta(hi), knots), artifact.resolution, "ceil");
   const scaled = {
     ...base,
     resolution: artifact.resolution,
     unit: artifact.unit,
     artifact: artifactRef(artifact),
   };
-  const range = (reason: MeasurementClaimReason): MeasurementClaim => ({
-    ...scaled,
-    kind: "range",
-    value: null,
-    lower,
-    upper,
-    bandLabel: rangeLabel(lower, upper, lowerOpen, upperOpen),
-    reason,
+  const range = (reason: MeasurementClaimReason): MeasurementClaimResolution => ({
+    claim: {
+      ...scaled,
+      kind: "range",
+      value: null,
+      lower,
+      upper,
+      bandLabel: rangeLabel(lower, upper, openLower, openUpper),
+      reason,
+    },
+    openLower,
+    openUpper,
   });
 
-  if (estimate.floorBound) return range("floor_bound");
-  if (estimate.ceilingBound) return range("ceiling_bound");
-  if (lowerOpen || upperOpen) return range("outside_scale_range");
+  if (boundReason) return range(boundReason);
+  if (openLower || openUpper) return range("outside_scale_range");
   if (!estimate.converged) return range("not_converged");
   if (estimate.independentCount < artifact.claimRules.minIndependentItems) return range("below_artifact_min_items");
   if (se > artifact.claimRules.maxStandardError) return range("se_too_wide");
@@ -708,12 +793,16 @@ export function resolveMeasurementClaim(input: MeasurementClaimInput): Measureme
 
   const value = snap(convert(theta, knots), artifact.resolution, "round");
   return {
-    ...scaled,
-    kind: "point",
-    value,
-    lower: Math.min(lower, value),
-    upper: Math.max(upper, value),
-    bandLabel: rangeLabel(Math.min(lower, value), Math.max(upper, value), false, false),
-    reason: "calibrated",
+    claim: {
+      ...scaled,
+      kind: "point",
+      value,
+      lower: Math.min(lower, value),
+      upper: Math.max(upper, value),
+      bandLabel: rangeLabel(Math.min(lower, value), Math.max(upper, value), false, false),
+      reason: "calibrated",
+    },
+    openLower: false,
+    openUpper: false,
   };
 }

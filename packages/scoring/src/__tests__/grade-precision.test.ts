@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 
 import * as scoring from "../index.js";
 import { resolveGradePrecision, type GradePrecisionInput } from "../grade-precision.js";
-import { validateScaleArtifact, type ValidatedScaleArtifact } from "../scale-artifact.js";
+import { computeScaleArtifactDigest, validateScaleArtifact, type ValidatedScaleArtifact } from "../scale-artifact.js";
 
 const sha256Hex = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const NOW = new Date("2026-09-25T12:00:00Z");
@@ -134,14 +134,57 @@ describe("resolveGradePrecision — with a validated artifact (test-only fixture
     expect(r).toMatchObject({ calibration: "band", exactGrade: null, reason: "not_converged" });
   });
 
-  it("an SE wider than the artifact allows is a band (1.0 reason kept)", () => {
+  it("an SE wider than the artifact allows is a band (1.0 reason kept), widened to whole 1.0 grades", () => {
     const r = resolveGradePrecision(calibrated({ standardError: 0.31 }));
-    expect(r).toMatchObject({ calibration: "band", reason: "standard_error_too_wide", bandMin: null, bandMax: null });
-    expect(r.claim.kind).toBe("range");
+    expect(r.claim).toMatchObject({ kind: "range", lower: 4.5, upper: 6.5, bandLabel: "4.5-6.5" });
+    expect(r).toMatchObject({ calibration: "band", reason: "standard_error_too_wide", bandMin: "4", bandMax: "7", bandLabel: "4-7" });
   });
 
   it("too few items for the artifact is a band (1.0 reason kept)", () => {
     const r = resolveGradePrecision(calibrated({ theta: ladder(9), independentItemCount: 5 }));
     expect(r).toMatchObject({ calibration: "band", reason: "insufficient_evidence" });
+  });
+});
+
+describe("resolveGradePrecision — 1.0 fields stay in the 1.0 vocabulary", () => {
+  /** What 1.0 readers (and the family-golden-journey e2e) accept. */
+  const V1_LABEL = /^(K|\d+)(-\d+)?$/;
+
+  it("artifact-scale ranges become whole K–12 grades: K for 0, outward for halves, the scale end for an open side", () => {
+    const cases: Array<[Partial<GradePrecisionInput>, string, string]> = [
+      // [input, claim label (reporting scale, unchanged), 1.0 label]
+      [{ theta: -1.9, floorBound: true, enrolledBand: "5" }, "≤1", "K-1"],
+      [{ theta: 3.0, standardError: 0.32, enrolledBand: "5" }, "8.5-10.5", "8-11"],
+      [{ theta: 100, ceilingBound: true, enrolledBand: "5" }, "≥12", "12"],
+    ];
+    for (const [over, claimLabel, v1Label] of cases) {
+      const r = resolveGradePrecision(calibrated(over));
+      expect(r.claim.kind).toBe("range");
+      expect(r.claim.bandLabel).toBe(claimLabel);
+      expect(r.bandLabel).toBe(v1Label);
+      expect(r.bandLabel).toMatch(V1_LABEL);
+      expect(r.bandLabel).toBe(r.bandMin === r.bandMax ? r.bandMin : `${r.bandMin}-${r.bandMax}`);
+    }
+  });
+
+  it("a range with no grade meaning (scale scores) falls back to the 1.0 policy band, never a scale-score label", () => {
+    const raw = JSON.parse(
+      readFileSync(fileURLToPath(new URL("./fixtures/math-grade-equivalent.test-only.json", import.meta.url)), "utf8"),
+    ) as Record<string, unknown>;
+    const scaleScore = { ...raw, unit: "scale_score" };
+    const v = validateScaleArtifact(
+      { ...scaleScore, digest: computeScaleArtifactDigest(scaleScore, sha256Hex) },
+      { now: NOW, production: false, sha256Hex },
+    );
+    if (!v.ok) throw new Error(v.errors.join(", "));
+    const r = resolveGradePrecision(calibrated({ artifact: v.artifact, standardError: 0.31 }));
+    expect(r.claim).toMatchObject({ kind: "range", unit: "scale_score" });
+    expect(r).toMatchObject({ calibration: "band", bandLabel: "6-7", bandMin: "6", bandMax: "7", reason: "standard_error_too_wide" });
+  });
+
+  it("the policy band keeps the WS5 1.0 label writers already wrote; the uncapped claim travels in `claim`", () => {
+    const r = resolveGradePrecision({ subjectKey: "math", theta: 100, independentItemCount: 8, enrolledBand: "7" });
+    expect(r).toMatchObject({ calibration: "band", bandLabel: "6-7", bandMin: "6", bandMax: "7", reason: "no_validated_cut_scores" });
+    expect(r.claim).toMatchObject({ kind: "policy_band", bandLabel: "≥6", reason: "no_artifact" });
   });
 });
