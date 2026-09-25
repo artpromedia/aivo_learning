@@ -14,12 +14,55 @@
  *      llm_personalized.
  *   4. The measured placement is display-only for guardians — this module
  *      exposes no mutation shape, and the acknowledge wire carries no levels.
+ *
+ * FOUR-AREA INVARIANTS (family-learning-profile/2.0, D01; implementation
+ * contract §1–2 — unit-tested):
+ *   5. Precision comes from ONE rule, the contracts'
+ *      `resolvePlacementPrecisionDisplay`: a point renders only under a
+ *      finite, ordered point claim backed by a calibration artifact
+ *      (test-only → labelled "(test-only contract)"; production → approved).
+ *      `exactGradeEquivalent` never decides precision, and nothing here
+ *      re-implements the rule.
+ *   6. A missing ELA subdomain is "not yet measured" — never its sibling's
+ *      value; reading is never reused as writing.
+ *   7. Exactly four Discovery areas, in DISCOVERY_AREA_KEYS order; anything
+ *      else from the wire is dropped with a warning, never a fifth tile. A
+ *      1.0 server's coverage comes from the contracts' single legacy rule.
+ *   8. Coverage, staleness and conflicts are server facts; the chip only
+ *      names them (derived chips qualify evidence that exists — they never
+ *      replace a state that has none).
  */
-import type { FamilyAcademicPlacement } from "@/lib/api/family-learning-profile";
+import {
+  DISCOVERY_AREA_KEYS,
+  ELA_SUBDOMAIN_KEYS,
+  FAMILY_VIEW_VERSION_2,
+  discoveryAreaForSubject,
+  isCountedCoverageState,
+  legacyInferredCoverage,
+  resolvePlacementPrecisionDisplay,
+  type CoverageBasis,
+  type CoverageReason,
+  type CoverageState,
+  type DiscoveryAreaCoverage,
+  type DiscoveryAreaKey,
+  type ElaSubdomainKey,
+  type LegacyCoverageContext,
+  type PlacementPrecisionDisplay,
+  type PlacementPrecisionInput,
+} from "@aivo/aivo-intelligence-contracts";
+import {
+  parseDiscoveryCoverage,
+  type FamilyAcademicPlacement,
+  type FamilyLearningProfileView,
+} from "@/lib/api/family-learning-profile";
 
 // ---------------------------------------------------------------------------
 // Placement level display (invariant 1)
 // ---------------------------------------------------------------------------
+//
+// The 1.0 tile display, kept byte-for-byte for the current
+// FamilyLearningProfileView. Four-area surfaces use `precisionLabelFor`
+// (invariant 5) instead.
 
 export type PlacementLevelDisplay =
   /** Band calibration: show the band label, explicitly marked as a range. */
@@ -109,4 +152,283 @@ const SUBJECT_LEAF: Record<string, string> = {
 };
 export function subjectLeaf(subjectKey: string): string | null {
   return SUBJECT_LEAF[subjectKey] ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Precision label (invariant 5)
+// ---------------------------------------------------------------------------
+
+/** i18n leaf under parent.learningProfile.fourAreas.precision.* */
+export type PrecisionLabelKey = "point" | "pointTestOnly" | "band" | "none";
+
+/** The contracts' precision display plus the copy leaf that names it. */
+export interface PrecisionLabel extends PlacementPrecisionDisplay {
+  labelKey: PrecisionLabelKey;
+}
+
+/**
+ * Which precision a placement may display. Delegates the whole decision to
+ * the contracts' `resolvePlacementPrecisionDisplay` (the rule the server
+ * shares); this only picks the label leaf. A 1.0 server's placement goes
+ * through the same rule: its band label renders as a range, and a 1.0
+ * "point" (no claim, no artifact) is "not yet measured".
+ */
+export function precisionLabelFor(placement: PlacementPrecisionInput | null | undefined): PrecisionLabel {
+  const display = resolvePlacementPrecisionDisplay(placement);
+  const labelKey: PrecisionLabelKey =
+    display.kind === "point" ? (display.testOnlyContract ? "pointTestOnly" : "point") : display.kind;
+  return { ...display, labelKey };
+}
+
+// ---------------------------------------------------------------------------
+// ELA subdomain rows (invariant 6)
+// ---------------------------------------------------------------------------
+
+/**
+ * The ELA subdomain a placement measures, or null. A 2.0 placement carries
+ * it (`baselineArea` + `subdomain`); a 1.0 placement is resolved from its
+ * subject key through the contracts' vocabulary. The legacy umbrella `ela`
+ * key is the historical READING key (contracts legacy rule) — it never
+ * stands in for writing.
+ */
+function elaSubdomainOf(p: FamilyAcademicPlacement): { key: ElaSubdomainKey; umbrella: boolean } | null {
+  if (p.baselineArea !== undefined) {
+    return p.baselineArea === "ela" && p.subdomain ? { key: p.subdomain, umbrella: false } : null;
+  }
+  const assignment = discoveryAreaForSubject(p.subjectKey);
+  if (assignment?.area !== "ela") return null;
+  return assignment.subdomain
+    ? { key: assignment.subdomain, umbrella: false }
+    : { key: "reading", umbrella: true };
+}
+
+export interface SubdomainRow {
+  key: ElaSubdomainKey;
+  /** Null ⇒ "not yet measured" — a sibling's placement is never used. */
+  placement: FamilyAcademicPlacement | null;
+  precision: PrecisionLabel;
+}
+
+/**
+ * Both ELA rows, always [reading, writing]. A subdomain with no placement
+ * of its own renders "not yet measured". An exact subject key wins over the
+ * legacy umbrella key for reading.
+ */
+export function subdomainRows(view: Pick<FamilyLearningProfileView, "academicPlacements">): SubdomainRow[] {
+  const exact = new Map<ElaSubdomainKey, FamilyAcademicPlacement>();
+  const umbrella = new Map<ElaSubdomainKey, FamilyAcademicPlacement>();
+  for (const p of view.academicPlacements) {
+    const sub = elaSubdomainOf(p);
+    if (!sub) continue;
+    const bucket = sub.umbrella ? umbrella : exact;
+    if (!bucket.has(sub.key)) bucket.set(sub.key, p);
+  }
+  return ELA_SUBDOMAIN_KEYS.map((key) => {
+    const placement = exact.get(key) ?? umbrella.get(key) ?? null;
+    return { key, placement, precision: precisionLabelFor(placement) };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Discovery areas (invariant 7)
+// ---------------------------------------------------------------------------
+
+/**
+ * Where a row's state came from: the server's persisted coverage, the
+ * contracts' legacy rule (1.0 server), or nothing — a 2.0 server that did not
+ * report this area/subdomain (malformed or partial wire). A not-reported row
+ * says "not started" and carries no reason: it is never presented as
+ * measured.
+ */
+export type DiscoveryRowBasis = CoverageBasis | "not_reported";
+
+export interface DiscoverySubdomainRow {
+  key: ElaSubdomainKey;
+  state: CoverageState;
+  reason: CoverageReason | null;
+  basis: DiscoveryRowBasis;
+  /** Persisted coverage only: legacy counts are never evidence volume. */
+  counts: { independent: number; needed: number } | null;
+}
+
+export interface DiscoveryAreaRow {
+  key: DiscoveryAreaKey;
+  state: CoverageState;
+  reason: CoverageReason | null;
+  basis: DiscoveryRowBasis;
+  counts: { independent: number; needed: number } | null;
+  /** ELA only: always [reading, writing]; null for the other areas. */
+  subdomains: DiscoverySubdomainRow[] | null;
+}
+
+/**
+ * A 1.0 server serves no bundle identity, blueprint or item minimums, so the
+ * contracts' legacy rule is handed explicit empty values for them. Only the
+ * STATES and REASONS of its result are surfaced — never counts, identity or
+ * bundle status (legacy rows carry `counts: null`).
+ */
+const LEGACY_CLIENT_CONTEXT: LegacyCoverageContext = {
+  bundleId: "",
+  coverageBlueprintVersion: "",
+  coverageBlueprintHash: "",
+  status: "not_started",
+  resumable: false,
+  breaksTaken: 0,
+  evaluatedAt: "",
+  itemsNeeded: { math: 0, "ela.reading": 0, "ela.writing": 0, speech: 0, sel: 0 },
+};
+
+function notReported<K extends string>(key: K) {
+  return { key, state: "not_started" as const, reason: null, basis: "not_reported" as const, counts: null };
+}
+
+function notReportedArea(key: DiscoveryAreaKey): DiscoveryAreaRow {
+  return { ...notReported(key), subdomains: key === "ela" ? ELA_SUBDOMAIN_KEYS.map((k) => notReported(k)) : null };
+}
+
+function areaRow(area: DiscoveryAreaCoverage, basis: CoverageBasis): DiscoveryAreaRow {
+  const counts = (c: { itemsIndependent: number; itemsNeeded: number }) =>
+    basis === "persisted" ? { independent: c.itemsIndependent, needed: c.itemsNeeded } : null;
+  let subdomains: DiscoverySubdomainRow[] | null = null;
+  if (area.key === "ela") {
+    subdomains = ELA_SUBDOMAIN_KEYS.map((key) => {
+      const sub = area.subdomains?.find((s) => s.key === key);
+      if (!sub) {
+        console.warn(`[learning-profile] Discovery ELA subdomain "${key}" not reported`);
+        return notReported(key);
+      }
+      return { key, state: sub.state, reason: sub.reason, basis, counts: counts(sub) };
+    });
+  }
+  return { key: area.key, state: area.state, reason: area.reason, basis, counts: counts(area), subdomains };
+}
+
+/**
+ * Exactly four Discovery rows, in DISCOVERY_AREA_KEYS order.
+ *   - Served coverage (2.0) is used as served; extras are dropped with a
+ *     console warning by the parser, and an area the server did not report
+ *     becomes a "not reported" row (warned), never a guessed state.
+ *   - A 1.0 server (no coverage on the wire) goes through the contracts'
+ *     `legacyInferredCoverage` — the one rule the server projector uses too:
+ *     academic placements count as provisional, Speech/SEL never do, and
+ *     science / social studies never count.
+ */
+export function discoveryAreasFor(
+  view: Pick<FamilyLearningProfileView, "familyViewVersion" | "academicPlacements" | "discovery">,
+): DiscoveryAreaRow[] {
+  const served = parseDiscoveryCoverage(view.discovery);
+  if (served) {
+    return DISCOVERY_AREA_KEYS.map((key) => {
+      const area = served.areas.find((a) => a.key === key);
+      if (area) return areaRow(area, served.basis);
+      console.warn(`[learning-profile] Discovery area "${key}" not reported`);
+      return notReportedArea(key);
+    });
+  }
+  if (view.familyViewVersion === FAMILY_VIEW_VERSION_2) {
+    // A 2.0 server always serves coverage; an unusable value is reported as
+    // such rather than re-inferred as if it came from a 1.0 revision.
+    console.warn("[learning-profile] 2.0 view without usable Discovery coverage");
+    return DISCOVERY_AREA_KEYS.map(notReportedArea);
+  }
+  const legacy = legacyInferredCoverage(
+    view.academicPlacements.map((p) => p.subjectKey),
+    LEGACY_CLIENT_CONTEXT,
+  );
+  return legacy.areas.map((area) => areaRow(area, "legacy_inferred"));
+}
+
+/** "n of 4 areas": only counted states (sufficient / provisional) count. */
+export function discoveryCoverageCount(rows: readonly Pick<DiscoveryAreaRow, "state">[]): number {
+  return rows.filter((r) => isCountedCoverageState(r.state)).length;
+}
+
+// ---------------------------------------------------------------------------
+// Coverage chip (invariant 8)
+// ---------------------------------------------------------------------------
+
+/** i18n leaf under parent.learningProfile.fourAreas.coverage.* (and
+ *  fourAreas.coverageMeaning.*). */
+export type CoverageChipLabelKey =
+  | "notStarted"
+  | "assessing"
+  | "sufficient"
+  | "provisional"
+  | "insufficient"
+  | "inaccessible"
+  | "unsupported"
+  | "deferred"
+  | "stale"
+  | "sourcesDiffer";
+
+/**
+ * Chip tone — a meaning, not a colour (components map it to token classes).
+ * `failure` does not exist here: red is reserved for service failure, never
+ * for learner evidence.
+ */
+export type CoverageTone = "neutral" | "active" | "good" | "caution" | "attention";
+
+export interface CoverageChipModel {
+  /** The chip shown: the served state, or a derived qualifier of it. */
+  kind: CoverageState | "stale" | "sources_differ";
+  /** The served state underneath — never replaced by a derived chip. */
+  state: CoverageState;
+  labelKey: CoverageChipLabelKey;
+  tone: CoverageTone;
+  /** ELA: both subdomain states for the two-part label (never one averaged
+   *  word). Null for the other areas, and under a derived chip (which names
+   *  the qualifier instead). */
+  parts: { reading: CoverageChipLabelKey; writing: CoverageChipLabelKey } | null;
+}
+
+const COVERAGE_CHIP: Record<
+  CoverageChipModel["kind"],
+  { labelKey: CoverageChipLabelKey; tone: CoverageTone }
+> = {
+  not_started: { labelKey: "notStarted", tone: "neutral" },
+  assessing: { labelKey: "assessing", tone: "active" },
+  sufficient: { labelKey: "sufficient", tone: "good" },
+  provisional: { labelKey: "provisional", tone: "caution" },
+  insufficient: { labelKey: "insufficient", tone: "caution" },
+  inaccessible: { labelKey: "inaccessible", tone: "attention" },
+  unsupported: { labelKey: "unsupported", tone: "attention" },
+  deferred: { labelKey: "deferred", tone: "attention" },
+  stale: { labelKey: "stale", tone: "caution" },
+  sources_differ: { labelKey: "sourcesDiffer", tone: "attention" },
+};
+
+/**
+ * The coverage chip for one area (or one skill row). The two derived chips
+ * are server facts too — `stale` from a placement's `evidence.stale` flag,
+ * `sourcesDiffer` from a served conflict — and they QUALIFY evidence that
+ * exists: they replace only a counted state (sufficient / provisional). An
+ * area with no usable evidence keeps its own state ("stale" evidence that
+ * does not exist would be a false claim). When both apply, staleness wins:
+ * it qualifies every report, the conflicting ones included.
+ */
+export function coverageChipFor(
+  area: { state: CoverageState; subdomains?: readonly { key: ElaSubdomainKey; state: CoverageState }[] | null },
+  flags: { stale?: boolean; sourcesDiffer?: boolean } = {},
+): CoverageChipModel {
+  const counted = isCountedCoverageState(area.state);
+  const kind: CoverageChipModel["kind"] =
+    counted && flags.stale ? "stale" : counted && flags.sourcesDiffer ? "sources_differ" : area.state;
+  const subState = (key: ElaSubdomainKey) => area.subdomains?.find((s) => s.key === key)?.state;
+  const reading = subState("reading");
+  const writing = subState("writing");
+  return {
+    kind,
+    state: area.state,
+    ...COVERAGE_CHIP[kind],
+    parts:
+      kind === area.state && reading && writing
+        ? { reading: COVERAGE_CHIP[reading].labelKey, writing: COVERAGE_CHIP[writing].labelKey }
+        : null,
+  };
+}
+
+/** The server's staleness flag for one placement (policy lives server-side;
+ *  no client date arithmetic). */
+export function isEvidenceStale(p: Pick<FamilyAcademicPlacement, "evidence"> | null | undefined): boolean {
+  return p?.evidence?.stale === true;
 }
