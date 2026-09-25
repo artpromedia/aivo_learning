@@ -41,6 +41,7 @@ import {
   sendProfileReadDenial,
   type ProfileReadDecision,
 } from "../lib/profile-read-authorization.js";
+import { loadMeasuredFromRevision } from "../lib/measured-from-revision.js";
 import { projectCareTeamView } from "../services/family-profile-projection.js";
 
 // The service logger: the app runs Fastify with `logger: false`, so a
@@ -213,12 +214,24 @@ export async function registerCareTeamLearningProfileRoutes(app: FastifyInstance
         });
       }
 
+      // A synthesis / recommendation revision carries a baseline's
+      // placements: its coverage and evidence dates are that baseline's —
+      // the same tenant-scoped row the family view reads.
+      const measuredFrom = await loadMeasuredFromRevision(
+        db,
+        { tenantId: learner.tenantId, learnerId: learner.id },
+        governing,
+      );
       const summary = projectCareTeamView(governing, { name: row.name ?? null }, decision, now, {
-        // A persisted coverage that fails the contracts schema is drift, not
-        // a legacy row: say so (paths and codes only) before the legacy rule
-        // decides the area states.
+        measuredFrom,
+        // A persisted coverage or stored section that fails the contracts
+        // schema is drift, not a legacy row: say so (paths and codes only)
+        // before the legacy rule decides the area states / the section is
+        // withheld.
         onInvalidPersistedCoverage: (issues) =>
           logger.warn("care_team_view_persisted_coverage_invalid", { revisionId: governing.id, issues }),
+        onInvalidProfileSection: (section, issues) =>
+          logger.warn("care_team_view_profile_section_invalid", { revisionId: governing.id, section, issues }),
       });
       const parsed = roleScopedPlacementSummarySchema.safeParse(summary);
       if (!parsed.success) {

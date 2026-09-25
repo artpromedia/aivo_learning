@@ -129,15 +129,15 @@
       "precisionReason": "no_validated_cut_scores",
       "lastUpdatedAt": "2026-05-01T09:00:00.000Z",
       "precision": {
-        "kind": "policy_band",
+        "kind": "legacy_uncalibrated",
         "value": null,
         "lower": null,
         "upper": null,
         "resolution": null,
         "unit": null,
-        "bandLabel": "3-5",
-        "storedPolicyLevel": null,
-        "reason": "no_validated_cut_scores",
+        "bandLabel": null,
+        "storedPolicyLevel": "4",
+        "reason": "legacy_revision",
         "artifact": null
       },
       "estimate": {
@@ -218,15 +218,15 @@
       "precisionReason": "no_validated_cut_scores",
       "lastUpdatedAt": "2026-09-20T15:05:00.000Z",
       "precision": {
-        "kind": "policy_band",
+        "kind": "legacy_uncalibrated",
         "value": null,
         "lower": null,
         "upper": null,
         "resolution": null,
         "unit": null,
-        "bandLabel": "5-7",
-        "storedPolicyLevel": null,
-        "reason": "no_validated_cut_scores",
+        "bandLabel": null,
+        "storedPolicyLevel": "6",
+        "reason": "legacy_revision",
         "artifact": null
       },
       "estimate": {
@@ -262,15 +262,15 @@
       "precisionReason": "no_validated_cut_scores",
       "lastUpdatedAt": "2026-09-20T15:05:00.000Z",
       "precision": {
-        "kind": "policy_band",
+        "kind": "legacy_uncalibrated",
         "value": null,
         "lower": null,
         "upper": null,
         "resolution": null,
         "unit": null,
-        "bandLabel": "3-5",
-        "storedPolicyLevel": null,
-        "reason": "no_validated_cut_scores",
+        "bandLabel": null,
+        "storedPolicyLevel": "4",
+        "reason": "legacy_revision",
         "artifact": null
       },
       "estimate": {

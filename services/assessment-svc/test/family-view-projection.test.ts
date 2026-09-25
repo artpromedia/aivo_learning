@@ -11,7 +11,11 @@
  *   - science / social-studies placements are out of blueprint and never an
  *     area; an academic `social` placement is never an SEL result;
  *   - a legacy placement is `legacy_uncalibrated` carrying its stored level,
- *     never an enrollment-centred band;
+ *     never an enrollment-centred band; so is a WS5 row with no measurement
+ *     record — its enrollment-capped 1.0 label never becomes a claim (§5.4);
+ *   - the care-team projector resolves the same measuring revision: its area
+ *     states and evidence dates match the family view's;
+ *   - a stored section failing its schema is reported, never a silent null;
  *   - staleness is decided here from BASELINE_EVIDENCE_MAX_AGE_DAYS;
  *   - θ, SE, information and lineage never reach the wire;
  *   - the SEL section is adult synthesis facts only, never a grade or score,
@@ -32,18 +36,23 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   DISCOVERY_AREA_KEYS,
+  OMITTED_GROUPS,
   findAcademicKeyPaths,
   legacyInferredCoverage,
   type DiscoveryBundleCoverage,
   type FamilyLearningProfileViewV2,
   type SubjectMeasurement,
 } from "@aivo/aivo-intelligence-contracts";
-import { familyLearningProfileViewV2Schema } from "@aivo/aivo-intelligence-contracts/schema";
+import {
+  familyLearningProfileViewV2Schema,
+  roleScopedPlacementSummarySchema,
+} from "@aivo/aivo-intelligence-contracts/schema";
 import { BASELINE_EVIDENCE_MAX_AGE_DAYS } from "@aivo/scoring";
 import { composeAdaptiveProfileRow } from "../src/services/adaptive-profile-writer.js";
 import {
   SUPPORT_PROMPT_CONDITION_KEYS,
   professionalReviewStatusFor,
+  projectCareTeamView,
   projectFamilyLearningProfile,
   summarizeFieldProvenance,
   type FamilyLearningProfileInput,
@@ -405,9 +414,14 @@ test("2.0 shape: the rich synthesis revision validates, keeps 1.0 fields and car
   assert.equal(writing.evidence.stale, true);
   assert.equal(writing.confidence, 0.75, "a record-less 1.0 row keeps its stored confidence");
   assert.deepEqual(writing.estimate, { independentCount: 0, supportedCount: 0, evidenceCount: 0 });
-  assert.equal(writing.precision.kind, "policy_band");
-  assert.equal(writing.precision.bandLabel, "3-5");
-  assert.equal(writing.precision.reason, "no_validated_cut_scores");
+  // No measurement record: the stored level, uncalibrated — the 1.0 label is
+  // a 1.0 field only (capped at enrollment, never a claim's label).
+  assert.equal(writing.precision.kind, "legacy_uncalibrated");
+  assert.equal(writing.precision.storedPolicyLevel, "4");
+  assert.equal(writing.precision.bandLabel, null);
+  assert.equal(writing.precision.reason, "legacy_revision");
+  assert.equal(writing.bandLabel, "3-5", "the 1.0 field is unchanged");
+  assert.equal(writing.precisionReason, "no_validated_cut_scores");
 
   // The adult-reported synthesis moved off communicationProfile.
   assert.equal(view.communicationProfile, null, "no measured Speech section exists");
@@ -672,7 +686,7 @@ test("an invalid or foreign measurement record is reported and the placement pro
   for (const key of ["math", "reading"]) {
     const p = placementOf(view, key);
     assert.deepEqual(p.estimate, { independentCount: 0, supportedCount: 0, evidenceCount: 0 }, key);
-    assert.equal(p.precision.kind, "policy_band", key);
+    assert.equal(p.precision.kind, "legacy_uncalibrated", key);
   }
 });
 
@@ -689,8 +703,51 @@ test("a 1.0 point with no measurement record cannot satisfy the point rule: both
   const math = placementOf(view, "math");
   assert.equal(math.calibration, "band");
   assert.equal(math.exactGradeEquivalent, null);
-  assert.equal(math.precision.kind, "policy_band");
-  assert.equal(math.precision.bandLabel, "5");
+  assert.equal(math.precision.kind, "legacy_uncalibrated");
+  assert.equal(math.precision.storedPolicyLevel, "5");
+  assert.equal(math.bandLabel, "5");
+});
+
+test("a record-less WS5 band is never a claim: the 1.0 label is capped at enrollment (contract §5.4)", () => {
+  // Enrolled grade 3, measured far above grade: operationalPolicyBand caps the
+  // stored 1.0 label at the enrolled band ("2-3"); the honest claim label
+  // ("≥2") needs θ and the bound flags, which only a measurement record keeps.
+  const view = project(
+    input({
+      measuredFrom: null,
+      revision: synthesisRevision({
+        revisionReason: "baseline",
+        measuredFromRevisionId: null,
+        enrolledGrade: "3",
+        targetCurriculumGrade: "3",
+        discoveryCoverage: null,
+        academicPlacements: {
+          math: placement({
+            targetGrade: "3",
+            currentIndependentLevel: "3",
+            currentSupportedLevel: "3",
+            currentInstructionalLevel: "3",
+            bandLabel: "2-3",
+            precisionReason: "no_validated_cut_scores",
+          }),
+          // Nothing resolved: no label, no claim.
+          reading: placement({ bandLabel: null, precisionReason: "no_theta" }),
+        },
+      }),
+    }),
+  );
+  const math = placementOf(view, "math");
+  assert.notEqual(math.precision.kind, "policy_band");
+  assert.equal(math.precision.bandLabel, null, "the capped 1.0 label never becomes the claim's label");
+  assert.deepEqual(
+    { kind: math.precision.kind, storedPolicyLevel: math.precision.storedPolicyLevel, reason: math.precision.reason },
+    { kind: "legacy_uncalibrated", storedPolicyLevel: "3", reason: "legacy_revision" },
+  );
+  assert.equal(math.bandLabel, "2-3", "the 1.0 field keeps the 1.0 label");
+  assert.equal(math.calibration, "band");
+  const reading = placementOf(view, "reading");
+  assert.equal(reading.precision.kind, "unmeasured");
+  assert.equal(reading.precision.reason, "no_evidence", "a claim-vocabulary reason, not the 1.0 one");
 });
 
 test("the governing revision's own measurement columns count when no measured-from row is found", () => {
@@ -769,9 +826,11 @@ test("a row the current baseline writer composes projects to a valid 2.0 view (n
     }),
   );
   for (const p of view.academicPlacements) {
-    // The WS5 1.0 record: its band label becomes a policy-band claim; no counts are recorded.
-    assert.equal(p.precision.kind, "policy_band", p.subjectKey);
-    assert.equal(p.precision.bandLabel, p.bandLabel, p.subjectKey);
+    // The WS5 1.0 record: its (enrollment-capped) band label stays a 1.0
+    // field; the claim is the stored level, uncalibrated; no counts are recorded.
+    assert.equal(p.precision.kind, "legacy_uncalibrated", p.subjectKey);
+    assert.equal(p.precision.storedPolicyLevel, p.currentIndependentLevel, p.subjectKey);
+    assert.equal(p.precision.bandLabel, null, p.subjectKey);
     assert.equal(p.source, "baseline", p.subjectKey);
     assert.equal(p.evidence.assessedAt, ASSESSED_AT, p.subjectKey);
   }
@@ -779,4 +838,106 @@ test("a row the current baseline writer composes projects to a valid 2.0 view (n
   assert.equal(view.professionalReviewStatus, "not_required");
   assert.equal(view.discovery.basis, "legacy_inferred");
   assert.equal(view.discovery.status, "complete");
+});
+
+test("the care-team view reads the SAME measuring revision: coverage states and evidence dates match the family view", () => {
+  // A synthesis revision with NO coverage of its own, whose measured-from
+  // baseline carries the persisted coverage and the measurement date.
+  const measuredFrom = {
+    id: BASELINE_REVISION_ID,
+    assessedAt: new Date(ASSESSED_AT),
+    assessmentStartedAt: new Date(STARTED_AT),
+    sourceBaselineSessionId: SESSION_ID,
+    discoveryCoverage: persistedCoverage,
+  };
+  const revision = synthesisRevision({
+    discoveryCoverage: null,
+    academicPlacements: {
+      math: placement({ lastUpdatedAt: "2026-09-21T08:00:00.000Z" }),
+      reading: placement({ lastUpdatedAt: "2026-09-21T08:00:00.000Z" }),
+      writing: placement({ lastUpdatedAt: "2026-09-21T08:00:00.000Z" }),
+    },
+  });
+  const family = project(input({ revision, measuredFrom }));
+  // Every tier a care-team role can hold (the v1 groups are always withheld).
+  const allTiers = Object.fromEntries(
+    OMITTED_GROUPS.map((g) => [g, ["academic_levels", "communication_dimensions", "sel_skills", "clinical_supports"].includes(g)]),
+  );
+  const team = projectCareTeamView(revision, { name: "Ada" }, { audience: "teacher", fingerprint: "f".repeat(16), tiers: allTiers }, NOW, {
+    measuredFrom,
+  });
+  const teamParsed = roleScopedPlacementSummarySchema.safeParse(team);
+  assert.ok(teamParsed.success, JSON.stringify(teamParsed.success ? null : teamParsed.error.issues));
+
+  assert.equal(family.discovery.basis, "persisted");
+  assert.deepEqual(
+    team.areas.map((a) => [a.key, a.evidence.state]),
+    family.discovery.areas.map((a) => [a.key, a.state]),
+    "the two views never derive area states two ways",
+  );
+  // Evidence dates: the measuring baseline's, never the synthesis row's placement stamp.
+  assert.equal(placementOf(family, "math").evidence.assessedAt, ASSESSED_AT);
+  assert.equal(team.areas.find((a) => a.key === "math")?.evidence.assessedAt, ASSESSED_AT);
+  assert.equal(team.areas.find((a) => a.key === "ela")?.evidence.assessedAt, ASSESSED_AT);
+
+  // Without the measured-from row both views fall back to the governing row's
+  // own columns and the legacy rule — again the same states.
+  const familyLegacy = project(input({ revision, measuredFrom: null }));
+  const teamLegacy = projectCareTeamView(revision, { name: "Ada" }, { audience: "teacher", fingerprint: "f".repeat(16), tiers: allTiers }, NOW);
+  assert.deepEqual(
+    teamLegacy.areas.map((a) => [a.key, a.evidence.state]),
+    familyLegacy.discovery.areas.map((a) => [a.key, a.state]),
+  );
+  // A legacy placement's evidence ages from its own stamp in both views.
+  assert.equal(teamLegacy.areas.find((a) => a.key === "math")?.evidence.assessedAt, "2026-09-21T08:00:00.000Z");
+});
+
+test("a stored section that fails its schema is reported (paths and codes), never a silent null", () => {
+  const sections: Array<[string, ProjectionIssue[]]> = [];
+  const measured = {
+    measure: { id: "aivo-slp-classroom-communication", version: "1.0.0", kind: "external_assessment" },
+    dimensions: [{ key: "receptive", level: "follows_multi_step_directions_with_visuals", independent: true }],
+    accessMode: "speech_with_aac_backup",
+    supports: ["Visual directions"],
+    evidence: { taskCount: 0, sources: ["slp"], assessedAt: "2026-09-18T14:00:00Z" },
+  };
+  const base = synthesisRevision();
+  const drifted = synthesisRevision({
+    speechProfile: { ...measured, grade: "3" },
+    synthesisProfile: {
+      ...(base.synthesisProfile as Record<string, unknown>),
+      // A synthesizer shape drift: a non-string communication form.
+      communicationProfile: { expressiveForms: ["spoken"], aacAvailable: false, bySetting: [{ setting: "home", forms: [3], sourceRole: "parent" }] },
+    },
+  });
+  const view = projectFamilyLearningProfile(input({ revision: drifted }), {
+    onInvalidProfileSection: (section, issues) => sections.push([section, issues]),
+  });
+  assert.ok(familyLearningProfileViewV2Schema.safeParse(view).success);
+  assert.equal(view.communicationProfile, null);
+  assert.equal(view.reportedCommunication, null);
+  assert.deepEqual(sections.map(([s]) => s).sort(), ["reportedCommunication", "speechProfile"]);
+  for (const [, issues] of sections) {
+    assert.ok(issues.length > 0 && issues.every((i) => typeof i.path === "string" && typeof i.code === "string"));
+  }
+  assert.equal(JSON.stringify(sections).includes("Visual directions"), false, "never the offending values");
+
+  // Absent sections (no producer wrote one) are not drift.
+  const quiet: unknown[] = [];
+  projectFamilyLearningProfile(input({ revision: synthesisRevision({ synthesisProfile: {} }) }), {
+    onInvalidProfileSection: (...args) => quiet.push(args),
+  });
+  assert.deepEqual(quiet, []);
+
+  // The care-team projector reports the same drift.
+  const teamSections: string[] = [];
+  // Every tier a care-team role can hold (the v1 groups are always withheld).
+  const allTiers = Object.fromEntries(
+    OMITTED_GROUPS.map((g) => [g, ["academic_levels", "communication_dimensions", "sel_skills", "clinical_supports"].includes(g)]),
+  );
+  const team = projectCareTeamView(drifted, { name: "Ada" }, { audience: "therapist", fingerprint: "f".repeat(16), tiers: allTiers }, NOW, {
+    onInvalidProfileSection: (section) => teamSections.push(section),
+  });
+  assert.equal(team.communication, null);
+  assert.deepEqual(teamSections, ["speechProfile"]);
 });

@@ -15,7 +15,10 @@
  * notes, field provenance, evidence ids, parent-reported context or
  * independent-vs-supported levels. The family view (the guardian's own
  * surface) carries the 1.0 fields it always carried; θ, SE, measurement
- * lineage, evidence ids and contributor identities have no field on it.
+ * lineage and contributor identities have no field on it, and no 2.0 field
+ * carries an evidence id. The 1.0 `contradictions` passthrough is the one
+ * exception, kept as 1.0 served it until 1.0 is retired: the synthesizer's
+ * positions with their evidence ids and raw values (contract §9 P03-F5).
  *
  * Four-area rules (contracts `discovery.ts`):
  *   - exactly four areas, in DISCOVERY_AREA_KEYS order; placement keys map to
@@ -100,6 +103,42 @@ export interface CareTeamProjectionRevision {
   speechProfile?: unknown;
   /** Governed SEL section (sel_profile, contract §8 0300 — lands with its producer). */
   selProfile?: unknown;
+  /** Why the revision was written; a `baseline` row measured its own placements. */
+  revisionReason?: string;
+  /** Measurement provenance (0296). NULL on legacy rows — unknown, never inferred. */
+  assessedAt?: Date | string | null;
+  assessmentStartedAt?: Date | string | null;
+  sourceBaselineSessionId?: string | null;
+  measuredFromRevisionId?: string | null;
+}
+
+/**
+ * The revision whose baseline MEASURED the governing placements: the
+ * governing row itself when it is a baseline, else the row its
+ * `measured_from_revision_id` names (loaded tenant-scoped by the routes —
+ * lib/measured-from-revision.ts).
+ */
+export interface FamilyMeasurementRevision {
+  id: string;
+  assessedAt?: Date | string | null;
+  assessmentStartedAt?: Date | string | null;
+  sourceBaselineSessionId?: string | null;
+  discoveryCoverage?: unknown;
+}
+
+/**
+ * THE measuring revision both projectors read measurement dates and coverage
+ * from: the governing baseline itself, or the measured-from row of a
+ * synthesis / recommendation revision. Without that row only the governing
+ * revision's own measurement columns count (a writer copies them, and a
+ * synthesis, recommendation or acknowledgement never refreshes them): NULL
+ * there is unknown — never the review or creation date.
+ */
+export function measuringRevisionOf(
+  revision: CareTeamProjectionRevision,
+  measuredFrom: FamilyMeasurementRevision | null | undefined,
+): FamilyMeasurementRevision {
+  return revision.revisionReason === "baseline" ? revision : (measuredFrom ?? revision);
 }
 
 export interface CareTeamProjectionLearner {
@@ -128,7 +167,23 @@ export interface CareTeamProjectionOptions {
    * (the route logs it), never a silent fallback.
    */
   onInvalidPersistedCoverage?: (issues: ProjectionIssue[]) => void;
+  /**
+   * Called when a stored profile section that is present fails its strict
+   * contracts schema (the measured Speech or SEL section, or the family
+   * view's adult-reported communication). The section is then not shown —
+   * reported through this hook (the route logs it), never a silent null.
+   */
+  onInvalidProfileSection?: (section: ProfileSectionKey, issues: ProjectionIssue[]) => void;
+  /**
+   * The governing revision's measured-from row (the route loads it
+   * tenant-scoped with `loadMeasuredFromRevision`); null / absent when the
+   * governing revision is a baseline, names none, or the row was not found.
+   */
+  measuredFrom?: FamilyMeasurementRevision | null;
 }
+
+/** The stored profile sections a projector validates before showing. */
+export type ProfileSectionKey = "speechProfile" | "selProfile" | "reportedCommunication";
 
 /**
  * Neutral learner label when learners.name has no first token (the column is
@@ -253,25 +308,58 @@ function legacyAreaStates(sections: ReadonlyMap<SectionKey, unknown>): AreaState
 }
 
 /**
- * Every area's evidence state: the persisted bundle coverage when the
- * revision carries a valid one (the schema guarantees exactly the four areas
- * in order), else the legacy rule. A persisted value that is present but
- * fails the schema is reported through `onInvalid` before the legacy rule
- * decides — never a silent substitute.
+ * THE persisted Discovery coverage both projectors read: the governing
+ * revision's own when it carries one, else its measuring revision's (the
+ * baseline a synthesis / recommendation row carries the placements of). A
+ * value that is present but fails the schema is reported through
+ * `onInvalid` and yields null, so the caller's legacy rule decides — never a
+ * silent substitute.
+ */
+function persistedCoverageOf(
+  revision: CareTeamProjectionRevision,
+  measuring: FamilyMeasurementRevision,
+  onInvalid: CareTeamProjectionOptions["onInvalidPersistedCoverage"],
+): DiscoveryBundleCoverage | null {
+  const value = revision.discoveryCoverage ?? measuring.discoveryCoverage ?? null;
+  if (value === null) return null;
+  const persisted = discoveryBundleCoverageSchema.safeParse(value);
+  if (persisted.success) return persisted.data as DiscoveryBundleCoverage;
+  onInvalid?.(persisted.error.issues.map((i) => ({ path: i.path.join("."), code: i.code })));
+  return null;
+}
+
+/**
+ * Every area's evidence state: the persisted bundle coverage when valid (the
+ * schema guarantees exactly the four areas in order), else the legacy rule.
  */
 function areaStatesFor(
   revision: CareTeamProjectionRevision,
+  measuring: FamilyMeasurementRevision,
   sections: ReadonlyMap<SectionKey, unknown>,
   onInvalid: CareTeamProjectionOptions["onInvalidPersistedCoverage"],
 ): AreaStates {
-  if (revision.discoveryCoverage !== undefined && revision.discoveryCoverage !== null) {
-    const persisted = discoveryBundleCoverageSchema.safeParse(revision.discoveryCoverage);
-    if (persisted.success) {
-      return Object.fromEntries(persisted.data.areas.map((a) => [a.key, a.state])) as unknown as AreaStates;
-    }
-    onInvalid?.(persisted.error.issues.map((i) => ({ path: i.path.join("."), code: i.code })));
-  }
+  const persisted = persistedCoverageOf(revision, measuring, onInvalid);
+  if (persisted) return Object.fromEntries(persisted.areas.map((a) => [a.key, a.state])) as unknown as AreaStates;
   return legacyAreaStates(sections);
+}
+
+/**
+ * THE evidence date of one academic placement, for both projectors:
+ * `assessedAt` is its recorded measurement date — its own (a carried-forward
+ * placement keeps ITS OWN), else the measuring revision's for a placement
+ * that measurement produced; null when nothing is recorded (unknown, never
+ * inferred). `anchor` is the date its evidence ages from: `assessedAt`, else
+ * (a legacy placement) its own lastUpdatedAt. The family view shows
+ * `assessedAt` and ages staleness from `anchor`; the care-team DTO's area
+ * evidence date is the `anchor`.
+ */
+function placementEvidenceDate(
+  placement: Record<string, unknown>,
+  measuredAt: string | null,
+): { assessedAt: string | null; anchor: string | null } {
+  const assessedAt =
+    isoOrNull(placement.assessedAt) ?? (placement.source === "carried_forward" ? null : measuredAt);
+  return { assessedAt, anchor: assessedAt ?? isoOrNull(placement.lastUpdatedAt) };
 }
 
 /** Lowest of the instructional levels on the whole-grade ladder; null when they cannot be ordered. */
@@ -286,14 +374,41 @@ function lowestLevel(levels: string[]): string | null {
 
 /* ------------------------------ Sections ------------------------------- */
 
-function parsedSpeech(revision: CareTeamProjectionRevision): CommunicationProfile | null {
-  const parsed = communicationProfileSchema.safeParse(revision.speechProfile);
-  return parsed.success ? (parsed.data as CommunicationProfile) : null;
+/**
+ * A stored section through its strict contracts schema: absent (undefined /
+ * NULL — no producer wrote one) is null; present but invalid is reported
+ * (paths and codes) and not shown — a drifted section is never a silent null.
+ */
+function parsedSection<T>(
+  section: ProfileSectionKey,
+  value: unknown,
+  schema: { safeParse(v: unknown): SchemaResult },
+  onInvalid: CareTeamProjectionOptions["onInvalidProfileSection"],
+): T | null {
+  if (value === undefined || value === null) return null;
+  const parsed = schema.safeParse(value);
+  if (parsed.success) return parsed.data as T;
+  onInvalid?.(section, issuesOf(parsed.error));
+  return null;
 }
 
-function parsedSel(revision: CareTeamProjectionRevision): SelProfile | null {
-  const parsed = selProfileSchema.safeParse(revision.selProfile);
-  return parsed.success ? (parsed.data as SelProfile) : null;
+/** The shape of a contracts schema's safeParse result this module reads. */
+type SchemaResult =
+  | { success: true; data: unknown }
+  | { success: false; error: { issues: Array<{ path: Array<string | number>; code: string }> } };
+
+function parsedSpeech(
+  revision: CareTeamProjectionRevision,
+  onInvalid: CareTeamProjectionOptions["onInvalidProfileSection"],
+): CommunicationProfile | null {
+  return parsedSection("speechProfile", revision.speechProfile, communicationProfileSchema, onInvalid);
+}
+
+function parsedSel(
+  revision: CareTeamProjectionRevision,
+  onInvalid: CareTeamProjectionOptions["onInvalidProfileSection"],
+): SelProfile | null {
+  return parsedSection("selProfile", revision.selProfile, selProfileSchema, onInvalid);
 }
 
 /**
@@ -332,10 +447,14 @@ export function projectCareTeamView(
   const academicLevels = granted("academic_levels");
 
   const sections = placementsBySection(revision.academicPlacements);
-  const states = areaStatesFor(revision, sections, options.onInvalidPersistedCoverage);
+  // The same measuring revision, coverage and evidence dates the family view
+  // reads (measuringRevisionOf / persistedCoverageOf / placementEvidenceDate).
+  const measuring = measuringRevisionOf(revision, options.measuredFrom);
+  const measuredAt = isoOrNull(measuring.assessedAt);
+  const states = areaStatesFor(revision, measuring, sections, options.onInvalidPersistedCoverage);
   const supports = instructionalSupports(revision, granted("clinical_supports"));
-  const speech = parsedSpeech(revision);
-  const sel = parsedSel(revision);
+  const speech = parsedSpeech(revision, options.onInvalidProfileSection);
+  const sel = parsedSel(revision, options.onInvalidProfileSection);
 
   const stateOf = (key: DiscoveryAreaKey): CoverageState => states[key];
 
@@ -362,7 +481,7 @@ export function projectCareTeamView(
       instructionalStart: academicLevels ? lowestLevel(starts) : null,
       supports,
       evidence: {
-        assessedAt: oldestIso(evidenced.map((p) => isoOrNull(p.lastUpdatedAt))),
+        assessedAt: oldestIso(evidenced.map((p) => placementEvidenceDate(p, measuredAt).anchor)),
         state: stateOf(key),
       },
     };
@@ -432,10 +551,10 @@ export function projectCareTeamView(
 //     (`placement.measurement`, contracts SubjectMeasurement — θ, SE and
 //     lineage stay on the server: only the claim, counts, sufficiency level
 //     and supported-condition keys are copied). A placement written before
-//     that record existed projects its 1.0 precision record honestly (a
-//     policy band with the stored 1.0 label, or unmeasured); a legacy
-//     placement with no precision record at all is `legacy_uncalibrated`
-//     carrying the stored independent level, never an enrollment-centred band;
+//     that record existed — a WS5 1.0 precision record, or a legacy row with
+//     none — is `legacy_uncalibrated` carrying its stored independent level
+//     (or `unmeasured`), never a band: the stored 1.0 label is capped at
+//     enrollment, so it is never a claim's label;
 //   - counts are recorded counts: a placement with no measurement record
 //     carries zeros (its claim says why) — the rule the contracts' legacy
 //     coverage uses for item counts — never a volume inferred from the
@@ -469,24 +588,6 @@ export interface FamilyProjectionRevision extends CareTeamProjectionRevision {
   reviewStatus: string;
   reviewedBy: string | null;
   guardianReviewStatus: string | null;
-  /** Measurement provenance (0296). NULL on legacy rows — unknown, never inferred. */
-  assessedAt?: Date | string | null;
-  assessmentStartedAt?: Date | string | null;
-  sourceBaselineSessionId?: string | null;
-  measuredFromRevisionId?: string | null;
-}
-
-/**
- * The revision whose baseline MEASURED the governing placements: the
- * governing row itself when it is a baseline, else the row its
- * `measured_from_revision_id` names (loaded tenant-scoped by the route).
- */
-export interface FamilyMeasurementRevision {
-  id: string;
-  assessedAt?: Date | string | null;
-  assessmentStartedAt?: Date | string | null;
-  sourceBaselineSessionId?: string | null;
-  discoveryCoverage?: unknown;
 }
 
 /** One assessment_bundle_snapshots.contributorSummary entry — only its role and date are ever read. */
@@ -525,7 +626,7 @@ export interface FamilyLearningProfileInput {
   now: Date;
 }
 
-export interface FamilyProjectionOptions extends CareTeamProjectionOptions {
+export interface FamilyProjectionOptions extends Omit<CareTeamProjectionOptions, "measuredFrom"> {
   /**
    * Called when a placement carries a measurement record that fails the
    * contracts schema or names another subject. The placement then projects
@@ -643,22 +744,29 @@ function measurementRecordOf(
   return parsed.data as SubjectMeasurement;
 }
 
-/** The 2.0 claim of a placement that carries no measurement record. */
+/**
+ * The 2.0 claim of a placement that carries no measurement record.
+ *
+ * Only the measurement record carries a claim (contract §5.4: never clamped
+ * to enrollment). A WS5 1.0 precision record stores the 1.0 band label,
+ * which `operationalPolicyBand` CAPS at the enrolled band and closes on the
+ * sides the policy cannot see past — a 1.0 display field only (§9 P02-K2),
+ * never a claim's label: as a `policy_band` claim it would say "2-3" of an
+ * enrolled grade-3 learner measured far above grade. The uncapped label
+ * cannot be rebuilt without θ and the bound flags, so a record-less row
+ * states what it stores — its policy level, uncalibrated — exactly as a
+ * legacy row does. Its 1.0 `bandLabel` field is unchanged. A 1.0 "point"
+ * carries no artifact reference that could satisfy the point rule either.
+ */
 function claimWithoutRecord(placement: Record<string, unknown>, legacy: boolean): MeasurementClaim {
-  if (legacy) {
-    // No precision record at all: the stored level, as stored, uncalibrated —
-    // never a band (the old fallback centred one on the ENROLLED grade).
-    const stored = stringOrNull(placement.currentIndependentLevel);
-    return stored
-      ? { ...claimShape("legacy_uncalibrated", "legacy_revision"), storedPolicyLevel: stored }
-      : claimShape("unmeasured", "legacy_revision");
-  }
-  // A WS5 1.0 precision record: its band label is the policy band the writer
-  // resolved; no label means nothing was measured. A 1.0 "point" carries no
-  // artifact reference that could satisfy the point rule, so it is its band.
-  const label = stringOrNull(placement.bandLabel);
-  const reason = stringOrNull(placement.precisionReason) ?? (label ? "no_artifact" : "no_evidence");
-  return label ? { ...claimShape("policy_band", reason), bandLabel: label } : claimShape("unmeasured", reason);
+  // A WS5 row with no band label resolved nothing: no evidence.
+  if (!legacy && stringOrNull(placement.bandLabel) === null) return claimShape("unmeasured", "no_evidence");
+  // The stored level, as stored, uncalibrated — never a band (the old legacy
+  // fallback centred one on the ENROLLED grade; the WS5 label is capped at it).
+  const stored = stringOrNull(placement.currentIndependentLevel);
+  return stored
+    ? { ...claimShape("legacy_uncalibrated", "legacy_revision"), storedPolicyLevel: stored }
+    : claimShape("unmeasured", "legacy_revision");
 }
 
 function placementSource(placement: Record<string, unknown>, legacy: boolean): FamilyPlacementSource {
@@ -670,17 +778,15 @@ function placementSource(placement: Record<string, unknown>, legacy: boolean): F
 function placementEvidence(args: {
   placement: Record<string, unknown>;
   claim: MeasurementClaim;
-  source: FamilyPlacementSource;
   measuredAt: string | null;
   sufficiency: EvidenceSufficiencyLevel;
   now: Date;
 }): FamilyAcademicPlacementV2["evidence"] {
-  // A carried-forward placement keeps ITS OWN evidence date; only a placement
-  // this measurement produced takes the measuring revision's date.
-  const assessedAt =
-    isoOrNull(args.placement.assessedAt) ?? (args.source === "carried_forward" ? null : args.measuredAt);
+  // THE evidence date the care-team view reports too (placementEvidenceDate).
+  const dates = placementEvidenceDate(args.placement, args.measuredAt);
+  const assessedAt = dates.assessedAt;
   // Staleness qualifies evidence that exists: an unmeasured placement is never "stale".
-  const anchor = args.claim.kind === "unmeasured" ? null : (assessedAt ?? isoOrNull(args.placement.lastUpdatedAt));
+  const anchor = args.claim.kind === "unmeasured" ? null : dates.anchor;
   let staleSince: string | null = null;
   if (anchor !== null) {
     const since = Date.parse(anchor) + BASELINE_EVIDENCE_MAX_AGE_DAYS * DAY_MS;
@@ -751,7 +857,7 @@ function projectFamilyPlacement(
         }
       : { independentCount: 0, supportedCount: 0, evidenceCount: 0 },
     calibrationArtifact: artifact,
-    evidence: placementEvidence({ placement, claim, source, measuredAt: ctx.measuredAt, sufficiency, now: ctx.now }),
+    evidence: placementEvidence({ placement, claim, measuredAt: ctx.measuredAt, sufficiency, now: ctx.now }),
     supportedEvidence: supported
       ? {
           conditionKeys: unique([
@@ -785,12 +891,9 @@ function familyDiscovery(
   now: Date,
   onInvalid: CareTeamProjectionOptions["onInvalidPersistedCoverage"],
 ): DiscoveryBundleCoverage {
-  const persistedValue = revision.discoveryCoverage ?? measurement.discoveryCoverage ?? null;
-  if (persistedValue !== null) {
-    const persisted = discoveryBundleCoverageSchema.safeParse(persistedValue);
-    if (persisted.success) return persisted.data as DiscoveryBundleCoverage;
-    onInvalid?.(issuesOf(persisted.error));
-  }
+  // THE persisted coverage the care-team view reads too (persistedCoverageOf).
+  const persisted = persistedCoverageOf(revision, measurement, onInvalid);
+  if (persisted) return persisted;
   const keys = Object.keys(record(revision.academicPlacements));
   const measuredAny = keys.some((k) => {
     const a = discoveryAreaForSubject(k);
@@ -965,13 +1068,8 @@ export function projectFamilyLearningProfile(
   const { revision, learner, now } = input;
   const synthesis = record(revision.synthesisProfile);
   // Measurement dates and coverage come from the revision that MEASURED the
-  // placements: the governing baseline itself, or the measured-from row of a
-  // synthesis / recommendation revision. Without that row only the
-  // revision's own measurement columns count (a writer copies them, and they
-  // are never refreshed by a synthesis, recommendation or acknowledgement):
-  // NULL there is unknown — never the review or creation date.
-  const measurement: FamilyMeasurementRevision =
-    revision.revisionReason === "baseline" ? revision : (input.measuredFrom ?? revision);
+  // placements (measuringRevisionOf — the care-team view resolves the same).
+  const measurement = measuringRevisionOf(revision, input.measuredFrom);
   const measuredAt = isoOrNull(measurement.assessedAt);
   const startedAt = isoOrNull(measurement.assessmentStartedAt);
 
@@ -979,7 +1077,7 @@ export function projectFamilyLearningProfile(
     projectFamilyPlacement(key, raw, { measuredAt, now, onInvalid: options.onInvalidMeasurementRecord }),
   );
 
-  const reported = reportedCommunicationSchema.safeParse(synthesis.communicationProfile);
+  const onInvalidSection = options.onInvalidProfileSection;
   const pending = input.newerRevisions.newestPending;
   const ack = input.acknowledgement;
   const createdAt = isoOrThrow(revision.createdAt);
@@ -1001,8 +1099,13 @@ export function projectFamilyLearningProfile(
     accessProfile: record(revision.accessProfile),
     accommodations: Array.isArray(revision.accommodations) ? revision.accommodations : [],
     prerequisiteGaps: Array.isArray(revision.prerequisiteGaps) ? revision.prerequisiteGaps : [],
-    communicationProfile: parsedSpeech(revision),
-    reportedCommunication: reported.success ? (reported.data as ReportedCommunication) : null,
+    communicationProfile: parsedSpeech(revision, onInvalidSection),
+    reportedCommunication: parsedSection<ReportedCommunication>(
+      "reportedCommunication",
+      synthesis.communicationProfile,
+      reportedCommunicationSchema,
+      onInvalidSection,
+    ),
     selProfile: familySelProfile(revision, input.bundleContributors),
     regulationSupports: Array.isArray(synthesis.regulationSupports) ? synthesis.regulationSupports : [],
     strengths: strings(synthesis.strengths),

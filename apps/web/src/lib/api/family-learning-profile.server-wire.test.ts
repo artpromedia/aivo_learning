@@ -134,6 +134,10 @@ describe("assessment-svc family-learning-profile/2.0 payload", () => {
     expect(reading).toMatchObject({ kind: "point", labelKey: "pointTestOnly", value: 5, lower: 4.5, upper: 5.5 });
     expect(precisionLabelFor(byKey(served2, "math"))).toMatchObject({ kind: "band", bandLabel: "4-6" });
     expect(precisionLabelFor(byKey(served2, "science"))).toMatchObject({ kind: "none", reason: "legacy" });
+    // A record-less WS5 row: its 1.0 label is capped at enrollment, so the
+    // server's claim is the stored level — never upgraded to that band here.
+    expect(byKey(served2, "writing").bandLabel).toBe("3-5");
+    expect(precisionLabelFor(byKey(served2, "writing"))).toMatchObject({ kind: "none", reason: "legacy" });
 
     const rows = subdomainRows(served2);
     expect(rows.map((r) => [r.key, r.placement?.subjectKey ?? null])).toEqual([

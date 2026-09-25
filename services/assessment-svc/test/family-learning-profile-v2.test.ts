@@ -19,7 +19,9 @@
  *   - every read is tenant-scoped (a foreign measured-from row or snapshot
  *     is never read);
  *   - the care-team view projects the SAME governing revision with the same
- *     area states.
+ *     area states — for a synthesis-governed revision too, where both views
+ *     read the measured-from baseline's persisted coverage and evidence date
+ *     (tenant-scoped: a foreign measured-from row is read by neither).
  *
  * DB-backed; skips without DATABASE_URL, fails under
  * AIVO_REQUIRE_DB_CERTIFICATION=1 (test/helpers/db-gate.ts).
@@ -525,6 +527,118 @@ test("care-team view projects the SAME governing revision as the family view, wi
       team.areas.map((a: any) => [a.key, a.evidence.state]),
       family.body.discovery.areas.map((a: any) => [a.key, a.state]),
     );
+  } finally {
+    await h.close();
+  }
+});
+
+test("a synthesis-governed revision: both views read the measured-from baseline's coverage and evidence dates", { skip: SKIP }, async () => {
+  const { learnerAdaptiveProfiles } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { DISCOVERY_COVERAGE_BLUEPRINT_V1_HASH } = await import("../src/services/discovery-coverage-blueprint.js");
+  const h = await harness();
+  try {
+    const assessedAt = new Date(Date.now() - 12 * DAY);
+    const stampedAt = new Date(Date.now() - 2 * DAY).toISOString();
+    // The baseline's persisted Discovery coverage (Speech / SEL are NOT the
+    // legacy rule's not_started, so a view reading the legacy rule differs).
+    const coverage = {
+      bundleId: randomUUID(),
+      coverageBlueprintVersion: "discovery-coverage/1",
+      coverageBlueprintHash: DISCOVERY_COVERAGE_BLUEPRINT_V1_HASH,
+      status: "complete",
+      resumable: false,
+      breaksTaken: 1,
+      basis: "persisted",
+      areas: [
+        { key: "math", state: "provisional", reason: "stopped_stable", itemsIndependent: 6, itemsNeeded: 4 },
+        {
+          key: "ela",
+          state: "provisional",
+          reason: "stopped_item_cap",
+          itemsIndependent: 10,
+          itemsNeeded: 8,
+          subdomains: [
+            { key: "reading", state: "sufficient", reason: "stopped_precise", itemsIndependent: 6, itemsNeeded: 4 },
+            { key: "writing", state: "provisional", reason: "stopped_item_cap", itemsIndependent: 4, itemsNeeded: 4 },
+          ],
+        },
+        { key: "speech", state: "unsupported", reason: "no_reviewed_speech_tasks", itemsIndependent: 0, itemsNeeded: 0 },
+        { key: "sel", state: "provisional", reason: "adult_observation_only", itemsIndependent: 0, itemsNeeded: 4 },
+      ],
+      evaluatedAt: assessedAt.toISOString(),
+    };
+    const [baseline] = await h.insert([{ profileVersion: 1, assessedAt, discoveryCoverage: coverage }]);
+    // A foreign-tenant row with the same learner id and coverage but another
+    // date: naming it must never be read by either view.
+    const [foreign] = await h.db
+      .insert(learnerAdaptiveProfiles)
+      .values({
+        tenantId: h.foreignTenantId,
+        learnerId: h.learnerId,
+        profileVersion: 40,
+        enrolledGrade: "7",
+        targetCurriculumGrade: "7",
+        revisionReason: "baseline",
+        reviewStatus: "approved",
+        assessedAt: new Date("2026-01-01T00:00:00.000Z"),
+        discoveryCoverage: coverage,
+        academicPlacements: {},
+      } as any)
+      .returning();
+    // The synthesis row carries the placements with a LATER stamp and no
+    // coverage or measurement date of its own.
+    const [synthesis] = await h.insert([
+      {
+        profileVersion: 2,
+        revisionReason: "evidence_synthesis",
+        reviewedBy: randomUUID(),
+        reviewedAt: new Date(),
+        effectiveAt: new Date(),
+        measuredFromRevisionId: baseline.id,
+        academicPlacements: {
+          math: bandPlacement("5", stampedAt),
+          reading: bandPlacement("5", stampedAt),
+          writing: bandPlacement("5", stampedAt),
+        },
+      },
+    ]);
+
+    const family = await h.view();
+    const care = await h.careTeam();
+    assert.equal(care.statusCode, 200, care.body);
+    const team = care.json() as any;
+    assert.equal(family.body.revisionId, synthesis.id);
+    assert.equal(team.revisionId, synthesis.id);
+    assert.equal(family.body.discovery.basis, "persisted");
+    assert.deepEqual(
+      team.areas.map((a: any) => [a.key, a.evidence.state]),
+      family.body.discovery.areas.map((a: any) => [a.key, a.state]),
+    );
+    assert.deepEqual(
+      team.areas.map((a: any) => a.evidence.state),
+      ["provisional", "provisional", "unsupported", "provisional"],
+    );
+    // Evidence dates: the measured-from baseline's assessed_at in both views.
+    const familyMath = family.body.academicPlacements.find((p: any) => p.subjectKey === "math");
+    assert.equal(familyMath.evidence.assessedAt, assessedAt.toISOString());
+    for (const key of ["math", "ela"]) {
+      assert.equal(team.areas.find((a: any) => a.key === key).evidence.assessedAt, assessedAt.toISOString(), key);
+    }
+
+    // Point the synthesis row at the foreign baseline: neither view reads it.
+    await h.db
+      .update(learnerAdaptiveProfiles)
+      .set({ measuredFromRevisionId: foreign.id } as any)
+      .where(eq(learnerAdaptiveProfiles.id, synthesis.id));
+    const familyForeign = await h.view();
+    const teamForeign = (await h.careTeam()).json() as any;
+    assert.equal(familyForeign.body.discovery.basis, "legacy_inferred");
+    assert.deepEqual(
+      teamForeign.areas.map((a: any) => [a.key, a.evidence.state]),
+      familyForeign.body.discovery.areas.map((a: any) => [a.key, a.state]),
+    );
+    assert.equal(teamForeign.areas.find((a: any) => a.key === "math").evidence.assessedAt, stampedAt);
   } finally {
     await h.close();
   }

@@ -72,10 +72,8 @@ import {
   supportReasonFrom,
   type ProfileReadDecision,
 } from "../lib/profile-read-authorization.js";
-import {
-  projectFamilyLearningProfile,
-  type FamilyMeasurementRevision,
-} from "../services/family-profile-projection.js";
+import { loadMeasuredFromRevision } from "../lib/measured-from-revision.js";
+import { projectFamilyLearningProfile } from "../services/family-profile-projection.js";
 
 // The service logger: the app runs Fastify with `logger: false`, so a
 // request logger would drop these drift signals.
@@ -374,32 +372,6 @@ const ERROR_RESPONSE_SCHEMA = {
   properties: { error: { type: "string" }, message: { type: "string" } },
 } as const;
 
-/** Tenant-scoped read of the revision a non-baseline governing revision was measured from. */
-async function loadMeasuredFrom(
-  db: any,
-  scope: { tenantId: string; learnerId: string },
-  revisionId: string,
-): Promise<FamilyMeasurementRevision | null> {
-  const [row] = await db
-    .select({
-      id: learnerAdaptiveProfiles.id,
-      assessedAt: learnerAdaptiveProfiles.assessedAt,
-      assessmentStartedAt: learnerAdaptiveProfiles.assessmentStartedAt,
-      sourceBaselineSessionId: learnerAdaptiveProfiles.sourceBaselineSessionId,
-      discoveryCoverage: learnerAdaptiveProfiles.discoveryCoverage,
-    })
-    .from(learnerAdaptiveProfiles)
-    .where(
-      and(
-        eq(learnerAdaptiveProfiles.id, revisionId),
-        eq(learnerAdaptiveProfiles.tenantId, scope.tenantId),
-        eq(learnerAdaptiveProfiles.learnerId, scope.learnerId),
-      ),
-    )
-    .limit(1);
-  return row ?? null;
-}
-
 /**
  * The governing revision's bundle-snapshot contributors — ROLE and completion
  * date only (the SEL section's source dates); contributor ids, relationships
@@ -498,11 +470,9 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
       }
       const newer = await selectNewerRevisionContext(db, { ...scope, governingVersion: governing.profileVersion });
       // A synthesis / recommendation revision carries the baseline's
-      // placements: its measurement dates and coverage are that baseline's.
-      const measuredFrom =
-        governing.revisionReason !== "baseline" && governing.measuredFromRevisionId
-          ? await loadMeasuredFrom(db, scope, governing.measuredFromRevisionId)
-          : null;
+      // placements: its measurement dates and coverage are that baseline's
+      // (the shared loader the care-team view uses too).
+      const measuredFrom = await loadMeasuredFromRevision(db, scope, governing);
       const bundleContributors = governing.bundleSnapshotId
         ? await loadBundleContributors(db, scope, governing.bundleSnapshotId)
         : null;
@@ -549,6 +519,8 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
           onInvalidPersistedCoverage: (issues) => drift("family_view_persisted_coverage_invalid")(issues),
           onInvalidMeasurementRecord: (subjectKey, issues) =>
             drift("family_view_measurement_record_invalid")(issues, subjectKey),
+          onInvalidProfileSection: (section, issues) =>
+            logger.warn("family_view_profile_section_invalid", { revisionId: governing.id, section, issues }),
         },
       );
       const parsed = familyLearningProfileViewV2Schema.safeParse(view);
