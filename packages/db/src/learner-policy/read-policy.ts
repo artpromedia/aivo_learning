@@ -6,7 +6,11 @@
  * Moved verbatim from family-svc `src/lib/learner-read-access.ts` together
  * with the action engine (./action-policy.ts); family-svc re-exports it from
  * there and keeps its Fastify helpers (`requireLearnerRead`,
- * `sendLearnerReadDenied`).
+ * `sendLearnerReadDenied`). The one additive change: an ALLOW decision also
+ * carries the `relationship` and the `grantId` of the row that carried the
+ * authority wherever the engine already knows them (see
+ * `LearnerReadDecision`), so a projection built on the decision can say which
+ * audience it serves without re-deciding.
  *
  * WHY THIS EXISTS (audit A01)
  * ---------------------------
@@ -40,7 +44,7 @@
  * grant does not.
  */
 import { and, eq, inArray } from "drizzle-orm";
-import { getLearnerPermission } from "@aivo/security";
+import { getLearnerPermission, type RelationshipKind } from "@aivo/security";
 import type { Database } from "../index.js";
 import { caseloadAssignments, learnerParents, learners } from "../schema/index.js";
 import {
@@ -86,8 +90,29 @@ export interface LearnerReadPolicy {
   allowTeacher?: boolean;
 }
 
+/**
+ * On ALLOW, `relationship` / `grantId` are set wherever the engine already
+ * knows them (additive — every field the decision carried before is
+ * unchanged):
+ *   - `owner` via learners.parent_id: relationship `guardian`, no grantId
+ *     (the ownership FK is the authority, not a grant row);
+ *   - `owner` via a co-parent: relationship `guardian`, grantId = the
+ *     ACCEPTED `guardian` grant or the ACCEPTED/ACTIVE `learner_parents` seat;
+ *   - `teacher`: the teacher relationship and the canonical grant or legacy
+ *     `learner_teachers` link that decided it;
+ *   - `caseload`: `district_therapist` and the caseload assignment id;
+ *   - `grant`: the resolver candidate's relationship and id (a canonical
+ *     grant or a synthesized legacy link);
+ *   - `self` / `platform_admin`: neither (no relationship row decides them).
+ */
 export type LearnerReadDecision =
-  | { allow: true; via: "self" | "owner" | "platform_admin" | "teacher" | "caseload" | "grant"; reason?: string }
+  | {
+      allow: true;
+      via: "self" | "owner" | "platform_admin" | "teacher" | "caseload" | "grant";
+      reason?: string;
+      relationship?: RelationshipKind;
+      grantId?: string;
+    }
   | { allow: false; reason: PolicyDenyReason | "no_relationship" | "authorization_unavailable" };
 
 /** Academic / progress dashboards: engagement, mastery, lesson history. */
@@ -556,7 +581,7 @@ export async function authorizeLearnerRead(
   // Parent-owner (learners.parent_id) — the ownership FK is the authority;
   // handles the non-uuid web-BFF tenant claim too.
   if (isUuid(claims.sub) && (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId))) {
-    return { allow: true, via: "owner" };
+    return { allow: true, via: "owner", relationship: "guardian" };
   }
 
   // Keep the MOST SPECIFIC denial across every relationship consulted below:
@@ -575,7 +600,15 @@ export async function authorizeLearnerRead(
   if (isUuid(claims.sub) && isUuid(claims.tenantId)) {
     try {
       const guardian = await resolveGuardianSeat(db, claims, learnerId);
-      if (guardian.allow) return { allow: true, via: "owner", reason: guardian.reason };
+      if (guardian.allow) {
+        return {
+          allow: true,
+          via: "owner",
+          reason: guardian.reason,
+          relationship: guardian.relationship,
+          grantId: guardian.grantId,
+        };
+      }
       keepMostSpecific(guardian.reason);
     } catch {
       return { allow: false, reason: "authorization_unavailable" };
@@ -588,7 +621,15 @@ export async function authorizeLearnerRead(
   if (policy.allowTeacher !== false && isUuid(claims.sub) && isUuid(claims.tenantId)) {
     try {
       const teacher = await resolveTeacherLink(db, claims, learnerId);
-      if (teacher.allow) return { allow: true, via: "teacher", reason: teacher.reason };
+      if (teacher.allow) {
+        return {
+          allow: true,
+          via: "teacher",
+          reason: teacher.reason,
+          relationship: teacher.relationship,
+          grantId: teacher.grantId,
+        };
+      }
       keepMostSpecific(teacher.reason);
     } catch {
       return { allow: false, reason: "authorization_unavailable" };
@@ -611,7 +652,7 @@ export async function authorizeLearnerRead(
           ),
         )
         .limit(1);
-      if (caseload) return { allow: true, via: "caseload" };
+      if (caseload) return { allow: true, via: "caseload", relationship: "district_therapist", grantId: caseload.id };
     } catch {
       // fail-closed on a lookup error; fall through to the grant resolver.
     }
@@ -629,7 +670,15 @@ export async function authorizeLearnerRead(
         learnerId,
         resourceCategories: policy.sensitiveCategories,
       });
-      if (decision.allow) return { allow: true, via: "grant", reason: decision.reason };
+      if (decision.allow) {
+        return {
+          allow: true,
+          via: "grant",
+          reason: decision.reason,
+          relationship: decision.relationship,
+          grantId: decision.grantId,
+        };
+      }
       keepMostSpecific(decision.reason);
     }
   } catch {

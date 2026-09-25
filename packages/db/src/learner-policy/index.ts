@@ -29,6 +29,7 @@ export {
   resolveLearnerActionAccess,
   resolveEffectivePermissions,
   listAccessibleLearnerGrants,
+  loadLearnerGrantEntries,
   listAccessibleLearners,
 } from "./action-policy.js";
 export {

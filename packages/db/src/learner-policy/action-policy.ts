@@ -17,7 +17,9 @@
  *   `Decision` → `LearnerActionDecision`, `ResolveOptions` →
  *   `ResolveLearnerActionOptions`, `AuthUser` → `PolicyPrincipal`.
  * family-svc `lib/policy.ts` re-exports these under the old names and keeps
- * its Fastify pre-handler (`requireLearnerScopedPermission`).
+ * its Fastify pre-handler (`requireLearnerScopedPermission`). Additive only:
+ * the bulk grant listing's body is now `loadGrantEntries`, shared with the
+ * new single-learner `loadLearnerGrantEntries`, so the two cannot drift.
  *
  * Design intent:
  *  - Deny by default. Any permission key that does not match an active grant
@@ -48,7 +50,7 @@ import {
   learnerTeachers,
   learnerTherapists,
 } from "../schema/index.js";
-import { withTenantContext, withoutTenantContext } from "../tenant-context.js";
+import { withTenantContext, withoutTenantContext, type TenantTransaction } from "../tenant-context.js";
 import { isUuid, type PolicyPrincipal } from "./principal.js";
 
 export type LearnerActionDecision =
@@ -895,89 +897,138 @@ export async function listAccessibleLearnerGrants(
   const out = new Map<string, AccessibleLearnerGrant[]>();
   if (!isUuid(user.sub) || !isUuid(user.tenantId)) return out;
 
-  return withTenantContext(db, user.tenantId, async (tx) => {
-    const allGrantRows = await tx
-      .select()
-      .from(learnerAccessGrants)
-      .where(eq(learnerAccessGrants.userId, user.sub));
-    const isTimeExpired = (g: { expiresAt: Date | null }) =>
-      g.expiresAt != null && g.expiresAt.getTime() <= now.getTime();
-    const live = allGrantRows.filter((g) => LIVE_GRANT_STATUSES.includes(g.status) && !isTimeExpired(g));
-    const ended = allGrantRows.filter(
-      (g) => g.status === "REVOKED" || g.status === "EXPIRED" || (LIVE_GRANT_STATUSES.includes(g.status) && isTimeExpired(g)),
-    );
+  return withTenantContext(db, user.tenantId, (tx) => loadGrantEntries(tx, user.sub, now));
+}
 
-    const liveIds = live.map((g) => g.id);
-    const permRows = liveIds.length
-      ? await tx.select().from(accessGrantPermissions).where(inArray(accessGrantPermissions.grantId, liveIds))
-      : [];
-    const permsByGrant = new Map<string, { keys: string[]; categories: string[] }>();
-    for (const id of liveIds) permsByGrant.set(id, { keys: [], categories: [] });
-    for (const row of permRows) {
-      const bucket = permsByGrant.get(row.grantId)!;
-      bucket.keys.push(row.permissionKey);
-      if (row.sensitiveCategory) bucket.categories.push(row.sensitiveCategory);
-    }
+/**
+ * Single-learner form of `listAccessibleLearnerGrants`: every LIVE authority
+ * the principal holds on ONE learner, in the same shape and the same
+ * candidate order (canonical grants, then legacy links, then caseload),
+ * decided by the same code — both share `loadGrantEntries`, so
+ * `loadLearnerGrantEntries(db, p, id)` always equals
+ * `(await listAccessibleLearnerGrants(db, p)).get(id) ?? []`. One
+ * transaction, at most six statements, each narrowed to the learner.
+ *
+ * For a per-learner projection that decides several field tiers from the
+ * same facts (`decideFromGrants` per tier) instead of re-running the
+ * resolver per tier. It lists care-team authority only — ownership, a
+ * co-parent seat, the learner themself and platform staff are not grant
+ * entries (`authorizeLearnerRead` decides those). An invalid id yields `[]`;
+ * a lookup failure throws so callers fail closed.
+ */
+export async function loadLearnerGrantEntries(
+  db: Database,
+  principal: Pick<PolicyPrincipal, "sub" | "tenantId">,
+  learnerId: string,
+  now: Date = new Date(),
+): Promise<AccessibleLearnerGrant[]> {
+  if (!isUuid(principal.sub) || !isUuid(principal.tenantId) || !isUuid(learnerId)) return [];
 
-    const push = (entry: AccessibleLearnerGrant) => {
-      const list = out.get(entry.learnerId) ?? [];
-      list.push(entry);
-      out.set(entry.learnerId, list);
-    };
-    // Covered (learner, relationship) pairs: live canonical rows AND tombstones.
-    const covered = new Set<string>();
-    for (const g of live) {
-      covered.add(`${g.learnerId}:${g.relationship}`);
-      push({
-        id: g.id,
-        learnerId: g.learnerId,
-        relationship: g.relationship as RelationshipKind,
-        status: g.status as "PENDING" | "ACCEPTED" | "SUSPENDED",
-        permissions: permsByGrant.get(g.id)?.keys ?? [],
-        sensitiveCategories: permsByGrant.get(g.id)?.categories ?? [],
-        via: "grant",
-      });
-    }
-    for (const g of ended) covered.add(`${g.learnerId}:${g.relationship}`);
-
-    const legacy = await loadLegacyLinkGrants(tx, user.sub);
-    for (const link of legacy) {
-      const key = `${link.learnerId}:${link.relationship}`;
-      if (covered.has(key)) continue;
-      covered.add(key);
-      push({
-        id: link.id,
-        learnerId: link.learnerId,
-        relationship: link.relationship,
-        status: link.status,
-        permissions: link.permissions,
-        sensitiveCategories: link.sensitiveCategories,
-        via: "legacy",
-      });
-    }
-
-    const fromCaseload = await tx
-      .select({ id: caseloadAssignments.id, learnerId: caseloadAssignments.learnerId })
-      .from(caseloadAssignments)
-      .where(
-        and(
-          eq(caseloadAssignments.therapistUserId, user.sub),
-          eq(caseloadAssignments.status, "active"),
-        ),
-      );
-    for (const c of fromCaseload) {
-      push({
-        id: c.id,
-        learnerId: c.learnerId,
-        relationship: "district_therapist",
-        status: "ACCEPTED",
-        permissions: districtDefaultPermissions(),
-        sensitiveCategories: districtDefaultSensitiveCategories(),
-        via: "caseload",
-      });
-    }
-    return out;
+  return withTenantContext(db, principal.tenantId, async (tx) => {
+    const byLearner = await loadGrantEntries(tx, principal.sub, now, learnerId);
+    return byLearner.get(learnerId) ?? [];
   });
+}
+
+/**
+ * The grant loading shared by `listAccessibleLearnerGrants` (every learner)
+ * and `loadLearnerGrantEntries` (`learnerId` set: every statement is also
+ * narrowed to that learner). Runs inside the caller's tenant-context
+ * transaction.
+ */
+async function loadGrantEntries(
+  tx: TenantTransaction,
+  userSub: string,
+  now: Date,
+  learnerId?: string,
+): Promise<Map<string, AccessibleLearnerGrant[]>> {
+  const out = new Map<string, AccessibleLearnerGrant[]>();
+  const allGrantRows = await tx
+    .select()
+    .from(learnerAccessGrants)
+    .where(
+      learnerId
+        ? and(eq(learnerAccessGrants.userId, userSub), eq(learnerAccessGrants.learnerId, learnerId))
+        : eq(learnerAccessGrants.userId, userSub),
+    );
+  const isTimeExpired = (g: { expiresAt: Date | null }) =>
+    g.expiresAt != null && g.expiresAt.getTime() <= now.getTime();
+  const live = allGrantRows.filter((g) => LIVE_GRANT_STATUSES.includes(g.status) && !isTimeExpired(g));
+  const ended = allGrantRows.filter(
+    (g) => g.status === "REVOKED" || g.status === "EXPIRED" || (LIVE_GRANT_STATUSES.includes(g.status) && isTimeExpired(g)),
+  );
+
+  const liveIds = live.map((g) => g.id);
+  const permRows = liveIds.length
+    ? await tx.select().from(accessGrantPermissions).where(inArray(accessGrantPermissions.grantId, liveIds))
+    : [];
+  const permsByGrant = new Map<string, { keys: string[]; categories: string[] }>();
+  for (const id of liveIds) permsByGrant.set(id, { keys: [], categories: [] });
+  for (const row of permRows) {
+    const bucket = permsByGrant.get(row.grantId)!;
+    bucket.keys.push(row.permissionKey);
+    if (row.sensitiveCategory) bucket.categories.push(row.sensitiveCategory);
+  }
+
+  const push = (entry: AccessibleLearnerGrant) => {
+    const list = out.get(entry.learnerId) ?? [];
+    list.push(entry);
+    out.set(entry.learnerId, list);
+  };
+  // Covered (learner, relationship) pairs: live canonical rows AND tombstones.
+  const covered = new Set<string>();
+  for (const g of live) {
+    covered.add(`${g.learnerId}:${g.relationship}`);
+    push({
+      id: g.id,
+      learnerId: g.learnerId,
+      relationship: g.relationship as RelationshipKind,
+      status: g.status as "PENDING" | "ACCEPTED" | "SUSPENDED",
+      permissions: permsByGrant.get(g.id)?.keys ?? [],
+      sensitiveCategories: permsByGrant.get(g.id)?.categories ?? [],
+      via: "grant",
+    });
+  }
+  for (const g of ended) covered.add(`${g.learnerId}:${g.relationship}`);
+
+  const legacy = await loadLegacyLinkGrants(tx, userSub, learnerId);
+  for (const link of legacy) {
+    const key = `${link.learnerId}:${link.relationship}`;
+    if (covered.has(key)) continue;
+    covered.add(key);
+    push({
+      id: link.id,
+      learnerId: link.learnerId,
+      relationship: link.relationship,
+      status: link.status,
+      permissions: link.permissions,
+      sensitiveCategories: link.sensitiveCategories,
+      via: "legacy",
+    });
+  }
+
+  const fromCaseload = await tx
+    .select({ id: caseloadAssignments.id, learnerId: caseloadAssignments.learnerId })
+    .from(caseloadAssignments)
+    .where(
+      and(
+        eq(caseloadAssignments.therapistUserId, userSub),
+        eq(caseloadAssignments.status, "active"),
+        ...(learnerId ? [eq(caseloadAssignments.learnerId, learnerId)] : []),
+      ),
+    );
+  for (const c of fromCaseload) {
+    push({
+      id: c.id,
+      learnerId: c.learnerId,
+      relationship: "district_therapist",
+      status: "ACCEPTED",
+      permissions: districtDefaultPermissions(),
+      sensitiveCategories: districtDefaultSensitiveCategories(),
+      via: "caseload",
+    });
+  }
+  return out;
 }
 
 /**

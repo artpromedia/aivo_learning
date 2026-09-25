@@ -24,6 +24,7 @@ export {
   resolveGuardianSeat,
   resolveEffectivePermissions,
   listAccessibleLearnerGrants,
+  loadLearnerGrantEntries,
   listAccessibleLearners,
 } from "@aivo/db";
 export type {

@@ -35,6 +35,7 @@ test("lib/policy.ts re-exports the @aivo/db action engine under the family-svc n
     "resolveGuardianSeat",
     "resolveEffectivePermissions",
     "listAccessibleLearnerGrants",
+    "loadLearnerGrantEntries",
     "listAccessibleLearners",
   ] as const) {
     assert.equal(typeof shim[name], "function", name);
