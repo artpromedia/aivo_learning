@@ -572,6 +572,7 @@ function Brain({
   const { role, detail, setScreen, navigate } = useApp();
   const t = useTranslations("mobile.pages.learnerDetail");
   const tb = useTranslations("mobile.pages.brainCloneWatch");
+  const ttabs = useTranslations("parent.learnerProfile.tabs");
   if (!brain) return null;
 
   // Review-state line composed from existing translated strings (web brain-profile parity):
@@ -639,6 +640,28 @@ function Brain({
           style={s.brainProfileLink}
         >
           <Text style={s.brainProfileLinkText}>{tb("reviewCorrect")}</Text>
+        </Pressable>
+      ) : null}
+      {/* Web parity (LearnerTabs → /parent/learners/[id]/learning-profile): the
+          Station J family learning-profile (D01 four-area Discovery). */}
+      {role === "parent" && detail?.kind === "learner" ? (
+        <Pressable
+          onPress={() =>
+            navigate("learning-profile", {
+              detail,
+              intent: navIntent({
+                canonicalPath: `/parent/learners/${detail.id}/learning-profile`,
+                role: "parent",
+                screen: "learning-profile",
+                params: { learnerId: detail.id },
+                parentDestination: "learner-detail",
+              }),
+            })
+          }
+          accessibilityRole="button"
+          style={s.brainProfileLink}
+        >
+          <Text style={s.brainProfileLinkText}>{ttabs("learningProfile")}</Text>
         </Pressable>
       ) : null}
       <View style={s.brainGrid}>

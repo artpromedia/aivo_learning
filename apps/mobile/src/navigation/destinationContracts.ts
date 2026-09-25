@@ -208,6 +208,17 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.learnerId", "query.change"],
   },
   {
+    // Station J family learning-profile (assessment-svc family-view; D01). The
+    // learner is the record; the screen reads the same governing revision the
+    // web view does and pins acknowledgement to it.
+    component: "LearningProfile",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.learnerId", "getFamilyLearningProfile(", "acknowledgeProfileRevision("],
+  },
+  {
     component: "BrainCloneWatch",
     consumes: ["learnerId"],
     optionalQuery: [],
