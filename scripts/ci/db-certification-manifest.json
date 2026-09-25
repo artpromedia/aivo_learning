@@ -1092,7 +1092,7 @@
         },
         {
           "file": "test/bank-inventory.test.ts",
-          "minCases": 7
+          "minCases": 9
         },
         {
           "file": "test/bank-version-pinning.test.ts",
