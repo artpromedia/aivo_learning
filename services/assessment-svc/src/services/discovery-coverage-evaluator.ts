@@ -13,7 +13,10 @@
  *     other. The sufficiency rule itself lives in @aivo/scoring
  *     (`assessEvidenceSufficiency`, evidence-sufficiency/1); it is INJECTED
  *     (`assessSufficiency`) so this module never restates it and the bundle
- *     wiring passes the real one.
+ *     wiring passes the real one. The seam speaks the contracts' shapes
+ *     (`SubjectMeasurement` field names in, `SubjectMeasurementSufficiency`
+ *     out), so that function plugs in without an adapter. A closed section
+ *     with no measurement is never given an invented one.
  *   - SEL and Speech follow their own evidence rules (§6): SEL learner tasks
  *     are never scored and alone are at most `provisional`; Speech has no
  *     learner tasks in discovery-coverage/1 and is `unsupported` unless
@@ -41,8 +44,8 @@ import {
   type DiscoveryBundleStatus,
   type DiscoverySectionKey,
   type DiscoverySubdomainCoverage,
-  type EvidenceSufficiencyLevel,
-  type MeasurementBasis,
+  type SubjectMeasurement,
+  type SubjectMeasurementSufficiency,
 } from "@aivo/aivo-intelligence-contracts";
 import type { SnapshotCoverageReport } from "./baseline-bank-readiness.js";
 import {
@@ -77,15 +80,16 @@ export interface DiscoverySectionServing {
   supported?: boolean;
 }
 
-/** The measured subject behind an academic section (@aivo/adaptive-baseline kernel output). */
-export interface AcademicSectionMeasurement {
-  basis: MeasurementBasis;
-  se: number | null;
-  converged: boolean;
-  floorBound: boolean;
-  ceilingBound: boolean;
-  distinctSkills: number;
-}
+/**
+ * The measured subject behind an academic section: the estimate facts of the
+ * contracts' `SubjectMeasurement` record (field names and all), so the bundle
+ * wiring passes the persisted record as-is. Its `independentCount` is NOT read
+ * — the evaluator counts independence itself from the servings.
+ */
+export type AcademicSectionMeasurement = Pick<
+  SubjectMeasurement,
+  "basis" | "standardError" | "converged" | "floorBound" | "ceilingBound" | "distinctSkills"
+>;
 
 export interface DiscoverySectionEvidence {
   key: DiscoverySectionKey;
@@ -98,17 +102,17 @@ export interface DiscoverySectionEvidence {
   measurement?: AcademicSectionMeasurement;
 }
 
-/** What the injected sufficiency rule sees: the measurement plus the evaluator's own independent count. */
-export interface EvidenceSufficiencyInput extends AcademicSectionMeasurement {
-  independentItems: number;
-}
-export interface EvidenceSufficiencyResult {
-  level: EvidenceSufficiencyLevel;
-  reasons: string[];
-  version: string;
-}
-/** @aivo/scoring `assessEvidenceSufficiency` (evidence-sufficiency/1), injected by the bundle wiring. */
-export type AssessEvidenceSufficiency = (input: EvidenceSufficiencyInput) => EvidenceSufficiencyResult;
+/**
+ * What the injected sufficiency rule reads: the same `SubjectMeasurement`
+ * fields @aivo/scoring's `SufficiencyEvidence` picks, with `independentCount`
+ * set to the evaluator's own count.
+ */
+export type EvidenceSufficiencyInput = AcademicSectionMeasurement & Pick<SubjectMeasurement, "independentCount">;
+/**
+ * @aivo/scoring `assessEvidenceSufficiency` (evidence-sufficiency/1), injected
+ * by the bundle wiring; it returns the contracts' `SubjectMeasurementSufficiency`.
+ */
+export type AssessEvidenceSufficiency = (input: EvidenceSufficiencyInput) => SubjectMeasurementSufficiency;
 
 /** An access-barrier event recorded against a section (access_barrier_events). */
 export interface DiscoveryBarrierRecord {
@@ -235,18 +239,32 @@ function evaluateAcademic(
   if (itemsIndependent < section.minItems && hadBarrier(ev, input.barriers)) {
     return out("inaccessible", "access_barrier");
   }
-  const measurement: AcademicSectionMeasurement = ev.measurement ?? {
-    basis: itemsIndependent === 0 ? "prior_only" : "insufficient",
-    se: null,
-    converged: false,
-    floorBound: false,
-    ceilingBound: false,
-    distinctSkills: 0,
-  };
-  const sufficiency = input.assessSufficiency({ ...measurement, independentItems: itemsIndependent });
+  const m = ev.measurement;
+  if (!m) {
+    // Nothing measured is never dressed up as a measurement. With no
+    // independent answer this is the contract's not_assessed → insufficient
+    // (§4). With independent answers the kernel always records one (basis
+    // "insufficient" below SUBJECT_THETA_MIN_ITEMS), so a missing record is a
+    // wiring defect — refused rather than guessed.
+    if (itemsIndependent > 0) {
+      throw new Error(
+        `discovery coverage: closed section ${ev.key} has ${itemsIndependent} independent answer(s) but no measurement`,
+      );
+    }
+    return out("insufficient", CLOSE_REASON_CODE[closedReason!]);
+  }
+  const sufficiency = input.assessSufficiency({
+    basis: m.basis,
+    standardError: m.standardError,
+    converged: m.converged,
+    floorBound: m.floorBound,
+    ceilingBound: m.ceilingBound,
+    distinctSkills: m.distinctSkills,
+    independentCount: itemsIndependent,
+  });
   const state: CoverageState = sufficiency.level === "not_assessed" ? "insufficient" : sufficiency.level;
-  if (state === "provisional" && measurement.floorBound) return out(state, "floor_bound");
-  if (state === "provisional" && measurement.ceilingBound) return out(state, "ceiling_bound");
+  if (state === "provisional" && m.floorBound) return out(state, "floor_bound");
+  if (state === "provisional" && m.ceilingBound) return out(state, "ceiling_bound");
   return out(state, CLOSE_REASON_CODE[closedReason!]);
 }
 
@@ -284,6 +302,10 @@ function evaluateSel(
   if (adult > 0) {
     return tasks > 0 ? out("provisional", "learner_and_adult_evidence") : out("provisional", "adult_observation_only");
   }
+  // §6: no in-window SEL item and no observation is `unsupported` whether the
+  // section is still pending or was closed empty — never an "insufficient"
+  // learner result for tasks that did not exist.
+  if (tasks === 0 && snap.availability === "unsupported") return out("unsupported", "no_age_appropriate_sel_tasks");
   if (hadBarrier(ev, input.barriers)) return out("inaccessible", "access_barrier");
   return out("insufficient", CLOSE_REASON_CODE[closedReason!]);
 }
@@ -331,7 +353,8 @@ function bundleStatus(input: EvaluateDiscoveryCoverageInput): DiscoveryBundleSta
  * Evaluate a bundle's four-area coverage. Throws on inputs that would make
  * the result a lie: a snapshot report judged against a different blueprint,
  * a section key outside the contract (science, social studies, …) or given
- * twice, a closed section with no close reason, Speech learner servings.
+ * twice, a closed section with no close reason, a closed academic section
+ * with independent answers but no measurement, Speech learner servings.
  */
 export function evaluateDiscoveryCoverage(input: EvaluateDiscoveryCoverageInput): DiscoveryBundleCoverage {
   const { bp, snapshotReport } = input;

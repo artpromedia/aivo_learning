@@ -3,12 +3,16 @@
  *
  * The sufficiency rule is injected (the bundle wiring passes @aivo/scoring
  * `assessEvidenceSufficiency`). These tests inject `contractSufficiency`, a
- * TEST-ONLY transcription of the contract §4 truth table (reusing the
- * engine's SUBJECT_THETA_MIN_ITEMS and the SE_STOP value 0.5), so every case
- * proves the evaluator's own layer: workflow states, the "closed academic
- * section = its sufficiency level" rule, SEL / Speech evidence rules, the
- * ELA roll-up, and that skips / barriers / supported answers are never
- * independent. Every result is validated against the contracts' Zod schema.
+ * TEST-ONLY transcription of that rule (contract §4, evidence-sufficiency/1,
+ * reusing the engine's SUBJECT_THETA_MIN_ITEMS and SE_STOP) written against
+ * the same contracts `SubjectMeasurement` field names it reads
+ * (`independentCount`, `standardError`, a non-"estimated" basis is never
+ * more than insufficient), so the real function plugs into the seam
+ * unchanged. Every case proves the evaluator's own layer: workflow states,
+ * the "closed academic section = its sufficiency level" rule, SEL / Speech
+ * evidence rules, the ELA roll-up, and that skips / barriers / supported
+ * answers are never independent. Every result is validated against the
+ * contracts' Zod schema.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -33,18 +37,25 @@ import {
 
 const BP = DISCOVERY_COVERAGE_BLUEPRINT_V1;
 
-/** TEST-ONLY: contract §4 truth table (evidence-sufficiency/1). */
+/**
+ * TEST-ONLY: the @aivo/scoring evidence-sufficiency/1 rule (contract §4),
+ * over exactly the fields its `SufficiencyEvidence` picks from the contracts'
+ * `SubjectMeasurement`.
+ */
+/** The engine's SE_STOP (module-private in @aivo/adaptive-baseline). */
 const SE_STOP = 0.5;
 const contractSufficiency: AssessEvidenceSufficiency = (e) => {
   const version = "evidence-sufficiency/1";
-  if (e.basis === "prior_only" || e.independentItems === 0) return { level: "not_assessed", reasons: ["no_evidence"], version };
-  if (e.independentItems < SUBJECT_THETA_MIN_ITEMS) return { level: "insufficient", reasons: ["below_min_items"], version };
+  const n = Number.isFinite(e.independentCount) ? Math.max(0, e.independentCount) : 0;
+  if (e.basis === "prior_only" || n === 0) return { level: "not_assessed", reasons: ["no_independent_evidence"], version };
+  if (e.basis !== "estimated" || n < SUBJECT_THETA_MIN_ITEMS) return { level: "insufficient", reasons: ["below_min_items"], version };
   const reasons: string[] = [];
-  if (e.se === null || !(e.se <= SE_STOP)) reasons.push("se_above_threshold");
+  if (e.standardError === null || !Number.isFinite(e.standardError)) reasons.push("no_standard_error");
+  else if (e.standardError > SE_STOP) reasons.push("se_above_stop");
   if (e.floorBound) reasons.push("floor_bound");
   if (e.ceilingBound) reasons.push("ceiling_bound");
   if (!e.converged) reasons.push("not_converged");
-  if (e.distinctSkills < 2) reasons.push("few_skills");
+  if (!(e.distinctSkills >= 2)) reasons.push("few_distinct_skills");
   return reasons.length > 0 ? { level: "provisional", reasons, version } : { level: "sufficient", reasons, version };
 };
 
@@ -86,7 +97,7 @@ const supported = (n: number): DiscoverySectionServing[] => Array.from({ length:
 
 const precise: AcademicSectionMeasurement = {
   basis: "estimated",
-  se: 0.42,
+  standardError: 0.42,
   converged: true,
   floorBound: false,
   ceilingBound: false,
@@ -165,8 +176,8 @@ test("closed academic section = its sufficiency level (contract §4 truth table)
     ["precise stop, SE 0.42", closed("math", independent(6), { closedReason: "se_below_threshold" }), ["sufficient", "stopped_precise"]],
     ["placement-stable stop, SE 0.42", closed("math", independent(6)), ["sufficient", "stopped_stable"]],
     // THE contract example: placement_stable at SE 0.8 is provisional, never "sufficient".
-    ["placement-stable stop, SE 0.8", closed("math", independent(6), { measurement: { ...precise, se: 0.8 } }), ["provisional", "stopped_stable"]],
-    ["SE unknown", closed("math", independent(6), { measurement: { ...precise, se: null } }), ["provisional", "stopped_stable"]],
+    ["placement-stable stop, SE 0.8", closed("math", independent(6), { measurement: { ...precise, standardError: 0.8 } }), ["provisional", "stopped_stable"]],
+    ["SE unknown", closed("math", independent(6), { measurement: { ...precise, standardError: null } }), ["provisional", "stopped_stable"]],
     ["floor bound", closed("math", independent(6), { measurement: { ...precise, floorBound: true } }), ["provisional", "floor_bound"]],
     ["ceiling bound", closed("math", independent(6), { measurement: { ...precise, ceilingBound: true } }), ["provisional", "ceiling_bound"]],
     ["not converged", closed("math", independent(6), { measurement: { ...precise, converged: false } }), ["provisional", "stopped_stable"]],
@@ -174,7 +185,7 @@ test("closed academic section = its sufficiency level (contract §4 truth table)
     ["section cap, precise", closed("math", independent(8), { closedReason: "max_items" }), ["sufficient", "stopped_item_cap"]],
     [
       "bank exhausted at 5, SE 0.7",
-      closed("math", independent(5), { closedReason: "bank_exhausted", measurement: { ...precise, se: 0.7 } }),
+      closed("math", independent(5), { closedReason: "bank_exhausted", measurement: { ...precise, standardError: 0.7 } }),
       ["provisional", "bank_exhausted"],
     ],
     [
@@ -189,13 +200,41 @@ test("closed academic section = its sufficiency level (contract §4 truth table)
       closed("math", independent(4), { measurement: { ...precise, basis: "prior_only" } }),
       ["insufficient", "stopped_stable"],
     ],
-    // No measurement for a closed section is never "sufficient".
-    ["closed, no measurement", closed("math", independent(6), { measurement: undefined }), ["provisional", "stopped_stable"]],
+    // A non-"estimated" basis is never counted, whatever the answer count (§5.1).
+    [
+      "insufficient basis despite 5 answers",
+      closed("math", independent(5), { closedReason: "bank_exhausted", measurement: { ...precise, basis: "insufficient" } }),
+      ["insufficient", "bank_exhausted"],
+    ],
   ];
   for (const [name, ev, expected] of cases) {
     const c = run({ sections: [ev] });
     assert.deepEqual([area(c, "math").state, area(c, "math").reason], expected, name);
   }
+});
+
+test("a closed academic section without a measurement is never given an invented one", () => {
+  const calls: EvidenceSufficiencyInput[] = [];
+  const spy: AssessEvidenceSufficiency = (e) => {
+    calls.push(e);
+    return contractSufficiency(e);
+  };
+  // Nothing answered independently, nothing measured → not_assessed → insufficient, without consulting the rule.
+  const empty = run({
+    sections: [closed("math", skipped(2), { closedReason: "skip_streak", measurement: undefined })],
+    assessSufficiency: spy,
+  });
+  assert.deepEqual([area(empty, "math").state, area(empty, "math").reason], ["insufficient", "skip_streak"]);
+  assert.equal(area(empty, "math").itemsIndependent, 0);
+  assert.equal(calls.length, 0, "no fabricated measurement reaches the sufficiency rule");
+  // Independent answers but no measurement: the kernel always records one, so this is a wiring defect — refused.
+  for (const n of [1, 4, 6]) {
+    assert.throws(
+      () => run({ sections: [closed("math", independent(n), { measurement: undefined })], assessSufficiency: spy }),
+      new RegExp(`closed section math has ${n} independent answer\\(s\\) but no measurement`),
+    );
+  }
+  assert.equal(calls.length, 0);
 });
 
 test("skips, barriers and supported answers are NEVER independent — the evaluator counts, not the caller", () => {
@@ -205,9 +244,13 @@ test("skips, barriers and supported answers are NEVER independent — the evalua
     return contractSufficiency(e);
   };
   const servings = [...independent(3), ...skipped(4), ...supported(5), { skipped: true }, { supported: true, skipped: true }];
-  const c = run({ sections: [closed("math", servings, { closedReason: "max_items" })], assessSufficiency: spy });
+  // The wiring may hand over the persisted SubjectMeasurement record as-is,
+  // including its own counts: the evaluator's count still wins.
+  const record = { ...precise, independentCount: 14, supportedCount: 5, theta: 1.2 };
+  const c = run({ sections: [closed("math", servings, { closedReason: "max_items", measurement: record })], assessSufficiency: spy });
   assert.equal(area(c, "math").itemsIndependent, 3);
-  assert.equal(seen[0].independentItems, 3, "the sufficiency rule sees only independent items");
+  // Exactly the SubjectMeasurement fields @aivo/scoring's SufficiencyEvidence reads, nothing else.
+  assert.deepEqual(seen[0], { ...precise, independentCount: 3 }, "the sufficiency rule sees only independent items");
   assert.deepEqual([area(c, "math").state, area(c, "math").reason], ["insufficient", "stopped_item_cap"]);
   // Twelve supported successes still cannot make a section sufficient.
   const helped = run({ sections: [closed("math", supported(12), { closedReason: "max_items" })] });
@@ -276,7 +319,7 @@ test("ELA roll-up is never an average: both counted → sufficient only if both 
   assert.equal(area(both, "ela").itemsNeeded, 8);
 
   const oneProvisional = run({
-    sections: [closed("ela.reading", independent(6)), closed("ela.writing", independent(6), { measurement: { ...precise, se: 0.9 } })],
+    sections: [closed("ela.reading", independent(6)), closed("ela.writing", independent(6), { measurement: { ...precise, standardError: 0.9 } })],
   });
   assert.deepEqual(stateOf(oneProvisional).ela, ["provisional", "stopped_stable"]);
 
@@ -352,6 +395,20 @@ test("SEL (§6): unscored learner tasks alone are at most provisional; + governe
   const noSel = snapshotReport({ noSel: true });
   assert.deepEqual(sel([], [], { snapshotReport: noSel }), ["unsupported", "no_age_appropriate_sel_tasks"]);
   assert.deepEqual(sel([], obs(), { snapshotReport: noSel }), ["provisional", "adult_observation_only"]);
+  // ...whether the section is pending or was CLOSED empty (e.g. Grade 11: the bank has no in-window SEL task) —
+  // never an "insufficient" learner result for tasks that did not exist.
+  assert.deepEqual(sel([closedSel([])], [], { snapshotReport: noSel }), ["unsupported", "no_age_appropriate_sel_tasks"]);
+  assert.deepEqual(
+    sel([closedSel([])], [], { snapshotReport: noSel, barriers: [{ section: "sel", barrierKind: "fatigue" }] }),
+    ["unsupported", "no_age_appropriate_sel_tasks"],
+  );
+  assert.deepEqual(
+    sel([{ key: "sel", status: "active", servings: [] }], [], { snapshotReport: noSel, finalized: true }),
+    ["unsupported", "no_age_appropriate_sel_tasks"],
+  );
+  assert.deepEqual(sel([closedSel([])], obs(), { snapshotReport: noSel }), ["provisional", "adult_observation_only"]);
+  // With tasks in the snapshot, closing empty is an honest insufficient (not unsupported).
+  assert.deepEqual(sel([closedSel([])]), ["insufficient", "bank_exhausted"]);
   // Workflow states.
   assert.deepEqual(sel([{ key: "sel", status: "active", servings: independent(2) }]), ["assessing", "section_active"]);
   assert.deepEqual(sel([{ key: "sel", status: "deferred", servings: [] }]), ["deferred", "deferred_by_adult"]);
@@ -403,6 +460,6 @@ test("inputs that would make the result a lie are refused", () => {
 });
 
 test("pure: the same input evaluates to the same record (no clock, no randomness)", () => {
-  const sections = [closed("math", independent(6)), closed("ela.reading", independent(5), { measurement: { ...precise, se: 0.6 } })];
+  const sections = [closed("math", independent(6)), closed("ela.reading", independent(5), { measurement: { ...precise, standardError: 0.6 } })];
   assert.deepEqual(run({ sections }), run({ sections }));
 });
