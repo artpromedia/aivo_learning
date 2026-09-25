@@ -353,7 +353,7 @@
                 "src/__tests__/db-certification-gate.test.ts": 6
               },
               "assessment-svc": {
-                "test/adult-capability.test.ts": 3,
+                "test/adult-capability.test.ts": 4,
                 "test/assessment-bank-db.test.ts": 4,
                 "test/bank-inventory.test.ts": 7,
                 "test/bank-version-pinning.test.ts": 8,
@@ -362,6 +362,7 @@
                 "test/baseline-grade-coverage.test.ts": 1,
                 "test/baseline-item-presentation.test.ts": 16,
                 "test/baseline-legacy-retirement.test.ts": 3,
+                "test/baseline-one-in-progress.test.ts": 4,
                 "test/baseline-personalizer.test.ts": 6,
                 "test/baseline-policy-exceptions.test.ts": 4,
                 "test/baseline-policy-templates.test.ts": 8,

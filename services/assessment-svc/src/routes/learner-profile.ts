@@ -22,7 +22,7 @@
 import { FastifyInstance } from "fastify";
 import { learners, learnerProfiles, adaptiveBaselineSessions } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import {
   estimateSubjectThetas,
   shouldStop,
@@ -38,6 +38,7 @@ import {
   type SerializedRunSession,
 } from "../services/adaptive-baseline-runner.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
+import { isOneInProgressViolation } from "../services/baseline-one-in-progress.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
@@ -208,15 +209,43 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
         priorTheta,
       });
 
-      const [row] = await db
-        .insert(adaptiveBaselineSessions)
-        .values({
-          tenantId: learner.tenantId,
-          learnerId: learner.id,
-          status: "in_progress",
-          state: serializeSession(session),
-        })
-        .returning();
+      // A start here always opens a NEW run (the client holds the bank), and
+      // at most one run per learner is in progress (migration 0297's unique
+      // index): the learner's previous in-progress run — which this route
+      // could never resume — is abandoned first (answers stay in the row), in
+      // the same transaction as the insert. A concurrent start that commits
+      // first makes this one a typed 409, never a 500.
+      let row: any;
+      try {
+        row = await db.transaction(async (tx: any) => {
+          await tx
+            .update(adaptiveBaselineSessions)
+            .set({ status: "abandoned", updatedAt: new Date() })
+            .where(
+              and(
+                eq(adaptiveBaselineSessions.learnerId, learner.id),
+                eq(adaptiveBaselineSessions.status, "in_progress"),
+              ),
+            );
+          const [inserted] = await tx
+            .insert(adaptiveBaselineSessions)
+            .values({
+              tenantId: learner.tenantId,
+              learnerId: learner.id,
+              status: "in_progress",
+              state: serializeSession(session),
+            })
+            .returning();
+          return inserted;
+        });
+      } catch (err) {
+        if (!isOneInProgressViolation(err)) throw err;
+        return reply.status(409).send({
+          error: "baseline_session_in_progress",
+          code: "baseline_session_in_progress",
+          retryable: true,
+        });
+      }
 
       await emitAssessmentAudit({
         db,

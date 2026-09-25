@@ -1048,6 +1048,9 @@
         "baseline-transactional-finalize-and-idempotency": [
           "test/baseline-finalize-e2e.test.ts"
         ],
+        "one-in-progress-discovery-bundle": [
+          "test/baseline-one-in-progress.test.ts"
+        ],
         "family-profile-governing-revision-and-guardian-ack": [
           "test/family-learning-profile.test.ts",
           "test/governing-revision-parity.test.ts"
@@ -1081,7 +1084,7 @@
       "suites": [
         {
           "file": "test/adult-capability.test.ts",
-          "minCases": 3
+          "minCases": 4
         },
         {
           "file": "test/assessment-bank-db.test.ts",
@@ -1114,6 +1117,10 @@
         {
           "file": "test/baseline-legacy-retirement.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "test/baseline-one-in-progress.test.ts",
+          "minCases": 4
         },
         {
           "file": "test/baseline-personalizer.test.ts",

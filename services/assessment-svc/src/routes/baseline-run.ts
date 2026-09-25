@@ -92,6 +92,7 @@ import {
   type ServingEstimator,
 } from "../services/baseline-session.js";
 import { readLatestAdaptiveProfile } from "../services/adaptive-profile-writer.js";
+import { isOneInProgressViolation } from "../services/baseline-one-in-progress.js";
 import {
   finalizeBaselineSession,
   BASELINE_GRADE_UNRESOLVABLE,
@@ -338,19 +339,28 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       // RESUME (ADR 0009 §4): "Finish later" keeps every answer — when an
       // in-progress session exists, re-serve its pending item instead of
-      // opening a fresh run. A drifted bank falls through to a new session.
-      const [inProgress] = await db
-        .select()
-        .from(adaptiveBaselineSessions)
-        .where(
-          and(
-            eq(adaptiveBaselineSessions.learnerId, learner.id),
-            eq(adaptiveBaselineSessions.status, "in_progress"),
-          ),
-        )
-        .orderBy(desc(adaptiveBaselineSessions.startedAt))
-        .limit(1);
-      if (inProgress) {
+      // opening a fresh run. A run that cannot be resumed (drifted bank, or
+      // nothing left to serve) is abandoned — its answers stay in the row —
+      // and a new session opens below: at most ONE bundle per learner is in
+      // progress (migration 0297's unique index), so the unresumable row
+      // must give way first. Returns the resume response, or null. A
+      // concurrent start's just-committed winner is only ever resumed, never
+      // abandoned (`abandonUnresumable: false`).
+      const resumeInProgress = async (
+        { abandonUnresumable }: { abandonUnresumable: boolean } = { abandonUnresumable: true },
+      ): Promise<Record<string, unknown> | null> => {
+        const [inProgress] = await db
+          .select()
+          .from(adaptiveBaselineSessions)
+          .where(
+            and(
+              eq(adaptiveBaselineSessions.learnerId, learner.id),
+              eq(adaptiveBaselineSessions.status, "in_progress"),
+            ),
+          )
+          .orderBy(desc(adaptiveBaselineSessions.startedAt))
+          .limit(1);
+        if (!inProgress) return null;
         try {
           const persisted = inProgress.state as PersistedState;
           const existing = hydrateServerSession(persisted);
@@ -392,7 +402,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
                 throw new Error("served_instance_missing_on_resume");
               }
             }
-            return reply.send({
+            return {
               sessionId: inProgress.id,
               bank: { bankId: existingSnapshot.bankId, bankVersion: existingSnapshot.bankVersion },
               item: wireItem,
@@ -400,19 +410,32 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               resumed: true,
               itemsAnswered: resumed.itemsAnswered,
               phase: resumed.phase,
-            });
+            };
           }
+          // The run holds no item to re-serve: it cannot be resumed.
+          req.log?.warn?.({ sessionId: inProgress.id }, "baseline_resume_nothing_to_serve");
         } catch (err: any) {
           // Snapshot drift since the session started — the old run can't be
-          // resumed honestly. Abandon it (answers stay persisted in the row)
-          // and open a fresh session below.
+          // resumed honestly.
           req.log?.warn?.({ err_message: err?.message, sessionId: inProgress.id }, "baseline_resume_failed");
-          await db
-            .update(adaptiveBaselineSessions)
-            .set({ status: "abandoned", updatedAt: new Date() })
-            .where(eq(adaptiveBaselineSessions.id, inProgress.id));
         }
-      }
+        if (!abandonUnresumable) return null;
+        // Abandon it (answers stay persisted in the row) and open a fresh
+        // session below. Only while still in progress: a concurrent respond
+        // that just completed it keeps its status.
+        await db
+          .update(adaptiveBaselineSessions)
+          .set({ status: "abandoned", updatedAt: new Date() })
+          .where(
+            and(
+              eq(adaptiveBaselineSessions.id, inProgress.id),
+              eq(adaptiveBaselineSessions.status, "in_progress"),
+            ),
+          );
+        return null;
+      };
+      const resumedResponse = await resumeInProgress();
+      if (resumedResponse) return reply.send(resumedResponse);
 
       // ─────────────────────────────────────────────────────────────────
       // CARE-TEAM READINESS GATE (ADR 0014 Decision 3). Evaluated AFTER the
@@ -791,7 +814,23 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           idempotencyKey: `baseline_started:${session.id}`,
         });
         return { ...session, readinessSnapshotId: startSnap.id };
+      }).catch((err: unknown) => {
+        // A concurrent start for the same learner committed its in-progress
+        // bundle first (migration 0297's unique index refused this one; the
+        // whole transaction — instance, snapshot, outbox event — rolled
+        // back): resume the winner below instead of opening a second bundle.
+        if (isOneInProgressViolation(err)) return null;
+        throw err;
       });
+      if (row === null) {
+        const winner = await resumeInProgress({ abandonUnresumable: false });
+        if (winner) return reply.send(winner);
+        return reply.status(409).send({
+          error: "baseline_session_in_progress",
+          code: "baseline_session_in_progress",
+          retryable: true,
+        });
+      }
 
       await emitAssessmentAudit({
         db,
