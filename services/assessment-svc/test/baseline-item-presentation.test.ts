@@ -46,8 +46,9 @@ import {
   bankVersionOrdinal,
   hashPayload,
 } from "../src/services/baseline-item-presenter.js";
+import { dbSuiteDatabaseUrl } from "./helpers/db-gate.js";
 
-const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+const URL = dbSuiteDatabaseUrl() ?? "";
 const SKIP = !URL;
 
 // ─────────────────────────────────────────────────────────────────────────────

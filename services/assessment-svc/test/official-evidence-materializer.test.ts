@@ -16,7 +16,8 @@
  *     superseded rows excluded) and feeds the baseline access context
  *   · an iep_document readiness requirement is satisfied by reviewed official
  *     evidence rows (no iep_profiles row needed)
- *   · the legacy write routes answer typed 410s and never write
+ *   · the legacy write routes answer an authenticated caller typed 410s
+ *     (401 to an anonymous one), audit each refusal, and never write
  *     learners.functioningLevel from parsed payloads
  *   · loadIepContext reads finalised profiles only and no longer forwards
  *     recommendedFunctioningLevel
@@ -27,8 +28,9 @@ import net from "node:net";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 const closers: Array<() => Promise<void>> = [];
 async function closeAll() {
@@ -494,14 +496,25 @@ test("legacy write routes answer 410 and never write learners.functioningLevel",
     assert.equal(upload.json().error, "gone");
     assert.equal(upload.json().replacement, "/api/iep/documents");
 
-    const parse = await app.inject({
+    // A retired surface is not an anonymous one (c16e1d532): the stubs
+    // authenticate first, so an anonymous caller gets 401, never the 410.
+    const anonymousParse = await app.inject({
       method: "POST",
       url: "/api/iep/parse",
       headers: { "content-type": "application/json" },
       payload: JSON.stringify({ learnerId: fx.learnerId, documentText: IEP_TEXT }),
     });
+    assert.equal(anonymousParse.statusCode, 401);
+
+    const parse = await app.inject({
+      method: "POST",
+      url: "/api/iep/parse",
+      headers: { authorization: `Bearer ${fx.parentToken}`, "content-type": "application/json" },
+      payload: JSON.stringify({ learnerId: fx.learnerId, documentText: IEP_TEXT }),
+    });
     assert.equal(parse.statusCode, 410);
     assert.equal(parse.json().error, "gone");
+    assert.equal(parse.json().replacement, "/api/iep/documents");
 
     const { payload, headers } = multipartPayload(
       { learnerId: fx.learnerId },
@@ -515,6 +528,23 @@ test("legacy write routes answer 410 and never write learners.functioningLevel",
     });
     assert.equal(uploadPdf.statusCode, 410);
     assert.equal(uploadPdf.json().replacement, "/api/iep/documents");
+
+    // Each authenticated refusal is audited as a stale-client signal, naming
+    // the caller and the retired path; the anonymous 401 never reaches it.
+    const { auditEvents } = await import("@aivo/db");
+    const { and } = await import("drizzle-orm");
+    const refusals = await db
+      .select()
+      .from(auditEvents)
+      .where(and(eq(auditEvents.tenantId, fx.tenantId), eq(auditEvents.eventType, "LEGACY_IEP_INGESTION_REFUSED")));
+    assert.deepEqual(
+      refusals.map((r: any) => r.details.path).sort(),
+      ["/api/iep/parse", "/api/iep/upload", "/api/iep/upload-pdf"],
+    );
+    for (const r of refusals) {
+      assert.equal(r.userId, fx.parentId);
+      assert.equal(r.resourceType, "iep_legacy_ingestion");
+    }
 
     // NOTHING was written: learner level untouched, no derived rows.
     const [learner] = await db.select().from(learners).where(eq(learners.id, fx.learnerId));

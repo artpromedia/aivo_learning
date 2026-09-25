@@ -27,8 +27,8 @@
 //
 // It also pins the REAL wiring: the committed manifest equals source
 // discovery, the P07 acceptance groups exist, and ci.yml runs one leg per
-// manifest service (family, IEP, web) against postgres:16 and makes
-// `verify` depend on all of them.
+// manifest service (family, IEP, web, learning, integration, assessment)
+// against postgres:16 and makes `verify` depend on all of them.
 //
 // Run: node --test scripts/ci/__tests__/db-certification.test.mjs
 // =============================================================================
@@ -1350,7 +1350,7 @@ describe("the committed certification (real repository)", () => {
   });
 
   test("CLI: removing the database (and runtime credential) makes EVERY real leg FAIL without running anything", () => {
-    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc"]);
+    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc", "assessment-svc"]);
     for (const svc of real.manifest.services) {
       const service = svc.id;
       const out = fs.mkdtempSync(path.join(SCRATCH, `cli-${service}-`));
@@ -1458,6 +1458,48 @@ describe("the committed certification (real repository)", () => {
     assert.deepEqual(integration.nonDbSkipGates.map((g) => g.file).sort(), ["__tests__/sis-connectors.live.test.ts", "src/__tests__/google-classroom-live.gated.test.ts"]);
   });
 
+  test("assessment-svc is certified as its own leg: packages/db journal, DATABASE_URL, no runtime role, the reviewed v2 bank imported before the run", () => {
+    const svc = cert.serviceConfig(real.manifest, "assessment-svc");
+    assert.deepEqual(
+      { runner: svc.runner, databaseEnv: svc.databaseEnv, runtimeRole: svc.runtimeRole, journal: cert.journalPathOf(svc), migrate: svc.schema?.migrate },
+      { runner: "node-test", databaseEnv: "DATABASE_URL", runtimeRole: undefined, journal: "packages/db/drizzle/meta/_journal.json", migrate: undefined },
+    );
+    // Discovery covers exactly what the package's own `test` script collects.
+    const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, svc.dir, "package.json"), "utf8"));
+    assert.match(pkg.scripts.test, /tsx --test test\/\*\.test\.ts$/);
+    assert.deepEqual({ roots: svc.testRoot, recursive: svc.recursive }, { roots: "test", recursive: false });
+    // Every DB suite goes through the strict gate, including the two that used to skip themselves on a bank topology.
+    const found = cert.discoverService(REPO_ROOT, svc);
+    assert.equal(svc.suites.length, found.db.length);
+    assert.deepEqual(found.ungated, [], "assessment-svc: every DB suite calls the strict gate");
+    const need = {
+      "baseline-transactional-finalize-and-idempotency": ["test/baseline-finalize-e2e.test.ts"],
+      "family-profile-governing-revision-and-guardian-ack": ["test/family-learning-profile.test.ts", "test/governing-revision-parity.test.ts"],
+      // The grade-band suite needs the v2 bank; the refusal suite brings its own database — both run in one leg.
+      "reviewed-bank-serving-and-adequacy": ["test/baseline-grade-coverage.test.ts", "test/baseline-bank-insufficient.test.ts"],
+      "official-evidence-and-retired-iep-ingestion": ["test/official-evidence-materializer.test.ts"],
+      "strict-gate-self-test": ["test/db-certification-gate.test.ts"],
+    };
+    for (const [group, files] of Object.entries(need)) for (const f of files) assert.ok(svc.acceptance[group]?.includes(f), `assessment-svc acceptance ${group} must include ${f}`);
+    const src = (f) => fs.readFileSync(path.join(REPO_ROOT, svc.dir, f), "utf8");
+    assert.match(src("test/baseline-grade-coverage.test.ts"), /prerequisiteSkipOrFail\(/, "a missing or inadequate bank FAILS the certification run");
+    assert.doesNotMatch(src("test/baseline-bank-insufficient.test.ts"), /t\.skip\(/, "the refusal suite never skips itself on the leg's bank");
+    assert.ok(svc.suites.reduce((n, s) => n + s.minCases, 0) >= 170, "assessment-svc: ~180 real-Postgres cases");
+    // ci.yml: the leg imports the reviewed bank after migrating and before certifying.
+    const py = spawnSync(
+      "python3",
+      ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", path.join(REPO_ROOT, ".github", "workflows", "ci.yml")],
+      { encoding: "utf8" },
+    );
+    assert.equal(py.status, 0, py.stderr);
+    const runs = JSON.parse(py.stdout).jobs["db-certification-assessment"].steps.map((st) => st.run ?? "");
+    const at = (re) => runs.findIndex((r) => re.test(r));
+    const [migrate, bank, run] = [at(/pnpm --filter @aivo\/db run db:migrate/), at(/^pnpm assessment:bank:import:v2$/), at(/db-certification\.mjs run --service assessment-svc /)];
+    assert.ok(migrate >= 0 && bank > migrate && run > bank, `migrate (${migrate}) → import the v2 bank (${bank}) → certify (${run})`);
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+    assert.match(rootPkg.scripts["assessment:bank:import:v2"], /import-assessment-bank\.ts \.\.\/item-bank\/data\/assessment-bank-v2\.json$/);
+  });
+
   test("every service whose suites share one strict gate helper pins it, so a new ungated suite is drift", () => {
     const pinned = Object.fromEntries(real.manifest.services.filter((s) => s.strictGateMarkers).map((s) => [s.id, s.strictGateMarkers]));
     assert.deepEqual(pinned, {
@@ -1465,6 +1507,7 @@ describe("the committed certification (real repository)", () => {
       web: ["pgSuiteDatabaseUrl("],
       "learning-svc": ["dbSuiteSkip("],
       "integration-svc": ["dbSuiteSkip(", "dbSuiteDatabaseUrl("],
+      "assessment-svc": ["dbSuiteSkip(", "dbSuiteDatabaseUrl("],
     });
   });
 
@@ -1502,6 +1545,7 @@ describe("the committed certification (real repository)", () => {
       "db-certification-web": "web",
       "db-certification-learning": "learning-svc",
       "db-certification-integration": "integration-svc",
+      "db-certification-assessment": "assessment-svc",
     };
     assert.deepEqual(Object.values(legs).sort(), real.manifest.services.map((s) => s.id).sort(), "a leg for every manifest service, and no other");
     const fan = jobs["db-certification"];

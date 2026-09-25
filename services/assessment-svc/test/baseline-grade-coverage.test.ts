@@ -11,17 +11,22 @@
  * POST /start serves an item for EVERY band the onboarding UI can produce.
  *
  * DB-backed under prod-like NODE_ENV for the request (the adequacy gate
- * fails closed); skips without AIVO_TEST_DATABASE_URL/DATABASE_URL, and
- * skips when the database's winning approved bank does not cover all five
- * bands (v1-only databases — where baseline-bank-insufficient.test.ts pins
- * the refusal envelope instead; the two tests are complementary).
+ * fails closed); skips without AIVO_TEST_DATABASE_URL/DATABASE_URL, and on
+ * an ordinary run skips loudly when the database's winning approved bank
+ * does not cover all five bands (v1-only databases). Under
+ * AIVO_REQUIRE_DB_CERTIFICATION=1 both are FAILURES: the certification leg
+ * migrates its database and imports the reviewed v2 bank, so a missing or
+ * inadequate bank is a broken run, never a green skip. The refusal side is
+ * pinned by baseline-bank-insufficient.test.ts on its own database, so the
+ * two complementary tests run together in one leg.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import { dbSuiteDatabaseUrl, prerequisiteSkipOrFail } from "./helpers/db-gate.js";
 
-const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+const URL = dbSuiteDatabaseUrl() ?? "";
 const SKIP = !URL;
 
 /** The five gradeLevel values the web BFF's GRADE_FROM_BAND can write. */
@@ -81,10 +86,14 @@ after(async () => {
 });
 
 test("every Add-Learner grade band starts a baseline under prod-like serving", { skip: SKIP }, async (t) => {
-  if (!allBandsCovered) {
-    t.skip(
-      "the winning approved bank does not cover all onboarding bands (v1-only DB) — the refusal side is pinned by baseline-bank-insufficient.test.ts; import the approved v2 bank (pnpm assessment:bank:import:v2) to exercise this test",
-    );
+  // Ordinary runs skip loudly; the certification run FAILS here instead.
+  const missing = prerequisiteSkipOrFail(
+    allBandsCovered
+      ? null
+      : "the winning approved bank does not cover all onboarding bands (v1-only DB) — the refusal side is pinned by baseline-bank-insufficient.test.ts; import the approved v2 bank (pnpm assessment:bank:import:v2) to exercise this test",
+  );
+  if (missing) {
+    t.skip(missing);
     return;
   }
   const { users, learners, parentAssessments } = await import("@aivo/db");

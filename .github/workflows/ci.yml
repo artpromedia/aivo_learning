@@ -5,8 +5,8 @@ name: CI
 # in-process PGlite and the brain LLM falls back to deterministic output, so they need no
 # DATABASE_URL / ANTHROPIC_API_KEY. That is NOT true of the whole workflow: the jobs that
 # certify real-database behaviour start their own disposable service containers — the P07
-# db-certification-family / -iep / -web / -learning / -integration legs (postgres:16,
-# which `verify` depends on), model-program-integration, billing-integration, infra-integration and
+# db-certification-family / -iep / -web / -learning / -integration / -assessment legs
+# (postgres:16, which `verify` depends on), model-program-integration, billing-integration, infra-integration and
 # admin-svc-district-certification — and none of them uses a shared or production database.
 
 on:
@@ -517,16 +517,17 @@ jobs:
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
 
   # ---------------------------------------------------------------------------
-  # P07 — real-Postgres family + IEP + web + learning + integration
-  # certification, no required skips. verify-test runs the DB-gated
-  # family-svc / iep-svc / apps/web / learning-svc / integration-svc suites
-  # WITHOUT a database, where they skip: green run 35805408452 (job
-  # 107004991344) skipped 375 family and 159 IEP cases — the app_runtime RLS
-  # read matrix, all 18 observations-atomic cases, the C06 replay/repair and
-  # C07 consent-binding/race probes — and CI 35845291805 (job 107130379524)
-  # skipped every apps/web *.pg.test.ts suite. These legs run exactly the
-  # suites the committed manifest (scripts/ci/db-certification-manifest.json)
-  # lists — which must equal source discovery — against a fresh postgres:16
+  # P07 — real-Postgres family + IEP + web + learning + integration +
+  # assessment certification, no required skips. verify-test runs the
+  # DB-gated family-svc / iep-svc / apps/web / learning-svc / integration-svc
+  # / assessment-svc suites WITHOUT a database, where they skip: green run
+  # 35805408452 (job 107004991344) skipped 375 family and 159 IEP cases —
+  # the app_runtime RLS read matrix, all 18 observations-atomic cases, the
+  # C06 replay/repair and C07 consent-binding/race probes — and CI
+  # 35845291805 (job 107130379524) skipped every apps/web *.pg.test.ts
+  # suite. These legs run exactly the suites the committed manifest
+  # (scripts/ci/db-certification-manifest.json) lists — which must equal
+  # source discovery — against a fresh postgres:16
   # carrying the service's COMPLETE migration journal, with each service's
   # own DB env contract, a per-run disposable app_runtime login where the
   # service has a runtime role (random, masked, only a SCRAM verifier reaches
@@ -916,6 +917,94 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+  # assessment-svc's real-Postgres suites: the transactional baseline
+  # finalize (atomic, idempotent, concurrent, reconciled), the family view's
+  # governing revision past the 10-row window and guardian acknowledgement,
+  # reviewed-bank serving (every onboarding grade band starts; a grade the
+  # bank cannot measure gets the typed non-retryable 503), baseline
+  # readiness gates and requirement / district policy, official IEP evidence
+  # and the retired ingestion stubs, co-parent and onboarding projections.
+  # No CI job gave them a database before this leg: verify-test ran them
+  # without one, where every DB case skipped, and a 401-vs-410 regression in
+  # official-evidence-materializer stayed red for a month unseen. Same
+  # contract as the learning leg (packages/db journal, DATABASE_URL, no
+  # runtime role: the service connects as the owner and no suite uses
+  # app_runtime), plus the reviewed v2 bank imported before the run — the
+  # grade-band suite FAILS under the strict env when the winning approved
+  # bank cannot serve every onboarding band, and the bank-refusal suite
+  # provisions its own database, so both run in this one leg.
+  db-certification-assessment:
+    runs-on: ubuntu-latest
+    # 29 suites / 179 cases in 72 s at the manifest's concurrency 3 measured
+    # locally on a shared 4-CPU host, plus ~33 s for the v2 bank import;
+    # install + migrate dominate. The runner kills the whole suite process
+    # tree at 15 min.
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_assessment_cert
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_assessment_cert"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # assessment-svc's certified contract: DATABASE_URL (the suites' strict
+      # gate refuses an AIVO_TEST_DATABASE_URL naming another DB).
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_assessment_cert
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Required-suite manifest equals source discovery (no DB needed)
+        run: node scripts/ci/db-certification.mjs check-manifest
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build @aivo/db (the suites import its dist)
+        run: pnpm --filter @aivo/db run build:if-stale
+
+      - name: Migrate the certification DB (complete journal)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      # The checked-in, review-approved K-12 bank (packages/item-bank/data/
+      # assessment-bank-v2.json), frozen by the importer — the bank the
+      # serving suites certify. It is the repository's bank, not the deployed
+      # one; the deployed bank's inventory is an operator step.
+      - name: Import the reviewed v2 assessment bank
+        run: pnpm assessment:bank:import:v2
+
+      - name: Certify assessment-svc real-Postgres suites (zero skips)
+        env:
+          AIVO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/db-certification.mjs run --service assessment-svc --out db-certification
+
+      - name: Upload the sanitized assessment attestation (always, incl. failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-certification-assessment-svc
+          path: db-certification/
+          retention-days: 90
+          if-no-files-found: error
+
   # Fan-in: proves the harness can fail, then re-verifies EVERY leg's
   # attestation (not just job colours) — PASS, zero skips, this exact SHA,
   # one schema revision per migration journal, the committed manifest, and
@@ -924,7 +1013,7 @@ jobs:
   # verifier to bind to. always(): a skipped or cancelled leg is a FAIL here,
   # never a silently passing required check.
   db-certification:
-    needs: [db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration]
+    needs: [db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification-assessment]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -951,8 +1040,8 @@ jobs:
           merge-multiple: true
 
       # combine requires one PASS attestation per manifest service (family-svc,
-      # iep-svc, web, learning-svc, integration-svc): a leg that never uploaded
-      # is combine.service-missing.
+      # iep-svc, web, learning-svc, integration-svc, assessment-svc): a leg
+      # that never uploaded is combine.service-missing.
       - name: Combine and verify (every leg PASS for this exact SHA and schema)
         if: always()
         env:
@@ -988,13 +1077,13 @@ jobs:
   # cross-platform-status, so the name is load-bearing; it must run even when
   # a leg fails (always()) — a skipped required check counts as passing.
   # The P07 real-Postgres certification legs are verify legs too: main/PR is
-  # not green unless the family, IEP, apps/web, learning-svc and
-  # integration-svc DB suites executed with zero skips.
+  # not green unless the family, IEP, apps/web, learning-svc,
+  # integration-svc and assessment-svc DB suites executed with zero skips.
   # model-program-integration is a leg (P02): its real-Postgres model-plane
   # suites — including the audited-read regressions that may not skip — are
   # otherwise only a red job no required context depends on.
   verify:
-    needs: [verify-static, verify-test, verify-build, db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification, model-program-integration]
+    needs: [verify-static, verify-test, verify-build, db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification-assessment, db-certification, model-program-integration]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1014,7 +1103,7 @@ jobs:
             fail=1
           done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
           [ "${fail}" -eq 0 ] || exit 1
-          echo "verify-static, verify-test, verify-build, the real-Postgres family + IEP + web + learning + integration certification (db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification) and model-program-integration all passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "verify-static, verify-test, verify-build, the real-Postgres family + IEP + web + learning + integration + assessment certification (db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification-assessment, db-certification) and model-program-integration all passed." >> "$GITHUB_STEP_SUMMARY"
 
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,

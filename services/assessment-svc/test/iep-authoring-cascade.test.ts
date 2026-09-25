@@ -14,8 +14,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 async function bootstrap() {
   const { createDb } = await import("@aivo/db");
