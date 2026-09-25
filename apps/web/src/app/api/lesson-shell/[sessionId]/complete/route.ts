@@ -25,6 +25,7 @@ import {
 } from "@/server/services/lesson-shell/store";
 import { NextResponse } from "next/server";
 import * as s from "@/server/db/schema";
+import { completeBrowserFocusSessionsForLesson } from "@/server/services/focus/browserSessions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,6 +62,17 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
     });
     if (!claimed) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
     const { shellData, state, alreadyCompleted } = claimed;
+
+    try {
+      await completeBrowserFocusSessionsForLesson(db, {
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        sessionRef: sessionId,
+        actor: auth.actor,
+      });
+    } catch {
+      // Focus settlement is non-fatal to lesson completion.
+    }
 
     const mode = row.mode === "homework" ? "homework" : "lesson";
     const shellDef = getTutorShell(mode === "homework" ? "homework" : row.tutorSlug)!;

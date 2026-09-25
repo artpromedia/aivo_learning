@@ -463,6 +463,13 @@
       "when": 1788500000065,
       "tag": "0065_c10_legacy_offset_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1788500000066,
+      "tag": "0066_browser_focus_strict_lock",
+      "breakpoints": true
     }
   ]
 }

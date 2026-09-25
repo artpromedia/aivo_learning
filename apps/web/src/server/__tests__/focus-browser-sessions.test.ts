@@ -148,10 +148,10 @@ describe("lifecycle", () => {
   it("terminal is idempotent: the first outcome wins and replays read it back", async () => {
     const started = await startBrowserFocusSession(db, learnerActor, startInput());
     if ("error" in started) throw new Error("unexpected");
-    const done = await settleBrowserFocusSession(db, learnerActor, { learnerId: "liam", id: started.session.id, outcome: "completed" });
-    expect(done).toMatchObject({ state: "settled", outcome: "completed", releaseReason: "completed" });
+    const done = await settleBrowserFocusSession(db, learnerActor, { learnerId: "liam", id: started.session.id, outcome: "released" });
+    expect(done).toMatchObject({ state: "settled", outcome: "released", releaseReason: "session_end" });
     const again = await settleBrowserFocusSession(db, learnerActor, { learnerId: "liam", id: started.session.id, outcome: "released" });
-    expect(again?.outcome).toBe("completed"); // first outcome is the truth
+    expect(again && !("error" in again) ? again.outcome : null).toBe("released"); // first outcome is the truth
   });
 
   it("F10 isolation: browser lifecycle never touches native focus_sessions, and vice versa", async () => {

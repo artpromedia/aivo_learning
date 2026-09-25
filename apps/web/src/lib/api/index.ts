@@ -2294,7 +2294,7 @@ export const reconcileBrowserFocusSession = (
 export const settleBrowserFocusSession = (
   id: string,
   learnerId: ID,
-  outcome: "completed" | "released",
+  outcome: "released",
 ): Promise<Result<{ session: BrowserFocusSessionViewWire }>> =>
   call<{ session: BrowserFocusSessionViewWire }>(
     `/api/learn/focus/browser-session/${encodeURIComponent(id)}/terminal`,

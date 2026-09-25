@@ -226,7 +226,7 @@ export function useBrowserFocusSession(input: {
   }, [active, learnerId, sessionRef, sessionType, adopt]);
 
   const settle = React.useCallback(
-    async (outcome: "completed" | "released") => {
+    async (outcome: "released") => {
       const current = sessionRef_.current;
       if (!current || !learnerId) return;
       const res = await api.settleBrowserFocusSession(current.id, learnerId, outcome);
@@ -248,7 +248,9 @@ export function useBrowserFocusSession(input: {
     snapshot: browserGuardSnapshot(session),
     view: browserLearnerView(session),
     conflicted,
-    complete: React.useCallback(() => settle("completed"), [settle]),
+    complete: React.useCallback(async () => {
+      requestLearnerFocusRefresh();
+    }, []),
     exit: React.useCallback(() => settle("released"), [settle]),
   };
 }
