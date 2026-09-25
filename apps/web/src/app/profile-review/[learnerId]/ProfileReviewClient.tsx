@@ -19,7 +19,8 @@
  * need-to-know reads for a platform admin (four-area Discovery contract §7,
  * §9 Q15) — the service answers `403 admin_requires_reason` without an
  * `x-support-reason`. So a platform admin states a reason first; it is sent
- * on every raw read of this screen, and nothing is fetched before it exists.
+ * (percent-encoded, in any language) on every raw read of this screen, and
+ * nothing is fetched before it exists.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -53,6 +54,20 @@ const SUPPORT_REASON_ROLES = new Set(["platform_admin"]);
 const ADMIN_REQUIRES_REASON = "admin_requires_reason";
 /** Mirrors the service's cap on the audited reason. */
 const SUPPORT_REASON_MAX = 500;
+
+/**
+ * The reason as an `x-support-reason` header value. Header values are
+ * ByteStrings — any character above U+00FF (Japanese, Arabic, Hindi… every UI
+ * language support staff write in) makes fetch() throw — so the reason
+ * travels percent-encoded UTF-8; assessment-svc decodes it before auditing
+ * (`supportReasonFrom`). A lone surrogate (which cannot be encoded) becomes
+ * U+FFFD instead of throwing.
+ */
+function supportReasonHeader(reason: string): string {
+  return encodeURIComponent(
+    reason.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "�"),
+  );
+}
 
 interface Revision {
   id: string;
@@ -140,7 +155,7 @@ export function ProfileReviewClient({
   const readHeaders = React.useCallback(
     (): Record<string, string> => ({
       accept: "application/json",
-      ...(supportReason ? { "x-support-reason": supportReason } : {}),
+      ...(supportReason ? { "x-support-reason": supportReasonHeader(supportReason) } : {}),
     }),
     [supportReason],
   );

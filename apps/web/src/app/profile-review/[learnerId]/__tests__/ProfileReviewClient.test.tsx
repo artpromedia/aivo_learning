@@ -7,7 +7,8 @@
  *
  *   • a platform admin states a reason BEFORE any raw read leaves the
  *     browser, and the reason rides on the revision read and the evidence
- *     drawer reads;
+ *     drawer reads — percent-encoded, so a reason in any language is a valid
+ *     header value (never a fetch TypeError and a dead-end card);
  *   • other reviewer roles read directly, with no reason header;
  *   • a service answer of `admin_requires_reason` brings the reason form
  *     back instead of the generic "not available" card.
@@ -68,6 +69,12 @@ function headerOf(call: unknown[], name: string): string | null {
   return new Headers(init.headers).get(name);
 }
 
+/** The support reason a request carries, as assessment-svc decodes it before auditing. */
+function reasonOf(call: unknown[]): string | null {
+  const raw = headerOf(call, "x-support-reason");
+  return raw === null ? null : decodeURIComponent(raw);
+}
+
 async function settle() {
   await act(async () => {
     await new Promise((r) => setTimeout(r, 0));
@@ -116,7 +123,7 @@ describe("ProfileReviewClient support reason", () => {
     await giveReason("  ticket 4411: parent reports blank profile  ");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0][0])).toContain("/profile/revisions/latest?status=any");
-    expect(headerOf(fetchMock.mock.calls[0], "x-support-reason")).toBe("ticket 4411: parent reports blank profile");
+    expect(reasonOf(fetchMock.mock.calls[0])).toBe("ticket 4411: parent reports blank profile");
     expect(container.textContent).toContain("Visual models");
 
     // The evidence drawer's reads carry the same reason.
@@ -126,8 +133,27 @@ describe("ProfileReviewClient support reason", () => {
     const evidenceCalls = fetchMock.mock.calls.filter((c) => String(c[0]).includes("/evidence"));
     expect(evidenceCalls.length).toBeGreaterThan(0);
     for (const call of evidenceCalls) {
-      expect(headerOf(call, "x-support-reason")).toBe("ticket 4411: parent reports blank profile");
+      expect(reasonOf(call)).toBe("ticket 4411: parent reports blank profile");
     }
+  });
+
+  it("a reason in any language reaches the service — header values are ByteStrings, so it travels percent-encoded", async () => {
+    // Build the request headers exactly as fetch() does: a value with a
+    // character above U+00FF throws "Cannot convert argument to a ByteString"
+    // — which used to strand the admin on the "not available" card.
+    fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => {
+      new Headers(init?.headers);
+      return json(200, { revision: REVISION });
+    });
+    await render("platform_admin");
+    const reason = "チケット 4411: 空のプロフィール — تذكرة";
+    await giveReason(reason);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const sent = headerOf(fetchMock.mock.calls[0], "x-support-reason")!;
+    expect([...sent].every((ch) => ch.charCodeAt(0) <= 0x7f)).toBe(true);
+    expect(reasonOf(fetchMock.mock.calls[0])).toBe(reason);
+    expect(container.textContent).toContain("Visual models");
+    expect(container.textContent).not.toContain("Profile review isn't available here");
   });
 
   it("other reviewer roles read directly, with no reason header", async () => {
