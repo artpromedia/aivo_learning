@@ -96,5 +96,5 @@ test.describe("identity invitation acceptance", () => {
     await expect(page.getByTestId(/invite-unavailable-(invalid|unknown)/)).toBeVisible();
   });
 
-  test.fixme("expired identity token is rejected", "The fixture controller does not expose a short-TTL mint option.");
+  test.fixme("expired identity token is rejected", async () => {});
 });
