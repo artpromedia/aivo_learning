@@ -105,6 +105,7 @@ interface Inserted {
 /** Thenable query chain resolving the table's rows; records every insert. */
 function fakeDb() {
   const inserted: Inserted[] = [];
+  const updated: Inserted[] = [];
   const rowsFor = (table: unknown): Array<Record<string, unknown>> => {
     if (table === learners) return [LEARNER_ROW];
     if (table === parentAssessments) {
@@ -188,9 +189,14 @@ function fakeDb() {
         return c;
       },
     }),
-    update: () => ({ set: () => ({ where: () => Promise.resolve([]) }) }),
+    update: (table: unknown) => ({
+      set: (v: unknown) => {
+        updated.push({ table, values: v });
+        return { where: () => Promise.resolve([]) };
+      },
+    }),
   };
-  return { db, inserted };
+  return { db, inserted, updated };
 }
 
 const realFetch = globalThis.fetch;
@@ -260,7 +266,7 @@ async function buildApp() {
   (app as unknown as { db: unknown }).db = fake.db;
   await registerLearnerBaselineRoutes(app);
   await app.ready();
-  return { app, inserted: fake.inserted };
+  return { app, inserted: fake.inserted, updated: fake.updated };
 }
 
 async function learnerToken() {
@@ -331,6 +337,31 @@ test("published resolver context lands on the attempt columns + metadata label",
   assert.equal(prov.curriculumGrounding, "published");
   assert.equal(prov.bySubject.math.grounding, "published");
   assert.equal(prov.bySubject.math.sourceStatus, "published");
+  await app.close();
+});
+
+// ---- legacy producer label (four-area contract §5.10, §9 Q8) -------------
+
+test("the legacy chapter route stamps its delivery levels as discovery_accuracy_logit, never kernel output", async () => {
+  stubFetch((subject) => jsonResponse(publishedContext(subject)));
+  const { app, updated } = await buildApp();
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/assessments/learner/discovery/${LEARNER}/complete`,
+    headers: { authorization: `Bearer ${await learnerToken()}` },
+    payload: completePayload([MATH_CHAPTER]),
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  const alignment = updated
+    .filter((u) => u.table === learners)
+    .map((u) => (u.values as Record<string, any>).curriculumAlignment)
+    .find((a) => a && a.delivery_level_source);
+  assert.ok(alignment, "the placement was written onto the learner's alignment");
+  assert.equal(alignment.delivery_level_source, "discovery_accuracy_logit");
+  assert.equal(alignment.delivery_level_estimator, "discovery-accuracy-logit/1");
+  assert.equal(alignment.delivery_levels_source, "discovery_accuracy_logit");
+  assert.equal(alignment.delivery_levels_estimator, "discovery-accuracy-logit/1");
+  assert.ok(alignment.delivery_levels.math, "the math chapter placed math");
   await app.close();
 });
 

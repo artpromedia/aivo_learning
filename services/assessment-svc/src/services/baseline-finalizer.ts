@@ -23,6 +23,18 @@
  *     sanitized support ref — and returns only
  *     { error: "finalize_failed", retryable: true, ref } to the client.
  *     Database details never leave the server.
+ *   - NO STALE STATE (critic S2): the session row is re-read UNDER the
+ *     `FOR UPDATE` lock and the placement is computed from THAT state. The
+ *     caller's pre-lock row is used only to find the bank; an answer that
+ *     committed between the caller's read and the lock is measured and kept,
+ *     never overwritten by a spread of the older state.
+ *   - TRUE DATES: `completedAt` keeps the run's own completion (a finalize
+ *     only fills it when the run never completed), and the revision's
+ *     `assessed_at` is that completion — not the finalize time.
+ *   - FOUR-AREA SCOPE: SEL (`social`) and Speech never produce an academic
+ *     placement, a mastery seed or a delivery band; every measured academic
+ *     subject persists its contracts `SubjectMeasurement`
+ *     (learner_profiles.subject_estimates + the revision's placements).
  */
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -37,6 +49,7 @@ import {
 } from "@aivo/db";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { selectRevisionForBaselineSession } from "@aivo/db";
 import {
   loadBaselineReadiness,
   persistReadinessSnapshot,
@@ -55,8 +68,30 @@ import {
   hydrateServerSession,
   type ServingEstimator,
 } from "./baseline-session.js";
-import { composeAdaptiveProfileRow, writeAdaptiveProfile } from "./adaptive-profile-writer.js";
-import { canonicalSubjectKey, normalizeGradeBand, resolveGradePrecision } from "@aivo/scoring";
+import {
+  PROFILE_WRITER_VERSION,
+  SUPPORTED_LEVEL_POLICY_VERSION,
+  composeAdaptiveProfileRow,
+  writeAdaptiveProfile,
+} from "./adaptive-profile-writer.js";
+import {
+  DELIVERY_POLICY_V2_SHADOW_VERSION,
+  DELIVERY_POLICY_VERSION,
+  EVIDENCE_SUFFICIENCY_VERSION,
+  GRADE_PRECISION_VERSION,
+  MEASUREMENT_CLAIM_VERSION,
+  canonicalSubjectKey,
+  normalizeGradeBand,
+  type ValidatedScaleArtifact,
+} from "@aivo/scoring";
+import { ESTIMATOR_VERSION, SGD_ESTIMATOR_VERSION } from "@aivo/adaptive-baseline";
+import { loadPinnedScaleArtifacts } from "./scale-artifacts.js";
+import {
+  SUBJECT_ESTIMATE_SEED,
+  SUBJECT_ESTIMATE_SEED_SOURCE,
+  authoredGradeLadderFor,
+  type PersistedSubjectEstimate,
+} from "./subject-measurement.js";
 import {
   baselineReadinessBlockedTotal,
   baselineFinalizeOutcomeTotal,
@@ -95,6 +130,27 @@ export class BaselineGradeUnresolvableError extends Error {
   constructor(readonly gradeRaw: string | null) {
     super(BASELINE_GRADE_UNRESOLVABLE);
     this.name = "BaselineGradeUnresolvableError";
+  }
+}
+
+/** The locked session state could not be re-scored against its pinned bank. */
+class LockedStateBankIntegrityError extends Error {
+  constructor(readonly causeMessage: string | undefined) {
+    super("baseline_locked_state_bank_integrity");
+    this.name = "LockedStateBankIntegrityError";
+  }
+}
+
+/**
+ * The pinned calibration artifacts by subject. Fails closed: any problem —
+ * none pinned, refused, unreadable — is an empty map, i.e. band output.
+ */
+async function pinnedArtifactsFor(db: any, log: any): Promise<ReadonlyMap<string, ValidatedScaleArtifact>> {
+  try {
+    return (await loadPinnedScaleArtifacts(db)).bySubject;
+  } catch (err: any) {
+    log?.warn?.({ err_message: err?.message }, "baseline_scale_artifacts_unavailable");
+    return new Map();
   }
 }
 
@@ -220,7 +276,12 @@ async function latestProfileRevision(db: any, learnerId: string) {
   return rev ?? null;
 }
 
-/** Idempotent replay: the persisted placement + profile revision + finalizedAt. */
+/**
+ * Idempotent replay: the persisted placement + THIS session's profile
+ * revision (source_baseline_session_id, migration 0296) + finalizedAt. A
+ * session finalized before 0296 has no linked revision and keeps the
+ * historical answer (the learner's latest revision).
+ */
 async function readFinalizedReplay(
   db: any,
   learner: any,
@@ -231,7 +292,14 @@ async function readFinalizedReplay(
     .from(learnerProfiles)
     .where(eq(learnerProfiles.learnerId, learner.id))
     .limit(1);
-  const rev = await latestProfileRevision(db, learner.id);
+  const own = learner.tenantId
+    ? await selectRevisionForBaselineSession(db, {
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        sessionId,
+      })
+    : null;
+  const rev = own ?? (await latestProfileRevision(db, learner.id));
   const [sess] = await db
     .select({ finalizedAt: adaptiveBaselineSessions.finalizedAt })
     .from(adaptiveBaselineSessions)
@@ -269,42 +337,24 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
     return { kind: "already_finalized", response: await readFinalizedReplay(db, learner, row.id) };
   }
 
+  // The caller's row locates the bank only. The placement is computed from
+  // the state re-read under the row lock below (S2) — never from this read.
   const persisted = row.state as any;
-  const session = hydrateServerSession(persisted);
   let snapshot!: BankSnapshot;
-  let final!: ReturnType<typeof finalizeServerSession>;
   try {
     snapshot = persisted.generatedBank
       ? makeSnapshot(persisted.generatedBank)
       : await resolveBaselineSnapshot(db, { learnerId: learner.id, ...persisted.bankParams });
-    final = finalizeServerSession({ session, snapshot, estimator });
   } catch (err: any) {
     const ref = newSupportRef();
     log?.error?.({ err_message: err?.message, session_id: row.id, ref }, "baseline_finalize_failed");
     baselineFinalizeOutcomeTotal.increment(1, { outcome: "bank_integrity" });
     return { kind: "bank_integrity", ref };
   }
-
-  const {
-    result,
-    subjectThetas,
-    retestSummaries,
-    subjectItemCounts,
-    supportedRetest,
-    estimatorShadow,
-    servingEstimator,
-    servingEstimatorVersion,
-    servingFallbackReason,
-  } = final;
-  if (servingFallbackReason) {
-    // Posterior serving was requested but unusable (prior-only or
-    // bound-pinned) — the finalize FELL BACK to SGD. Fail-closed, loud.
-    log?.warn?.(
-      { reason: servingFallbackReason, session_id: row.id },
-      "baseline_estimator_posterior_fallback",
-    );
-  }
-  const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
+  const artifacts = await pinnedArtifactsFor(db, log);
+  const enrolledBand = normalizeGradeBand(learner.gradeLevel ?? null);
+  // Known only once the transaction has recomputed from the locked state.
+  let final: ReturnType<typeof finalizeServerSession> | null = null;
 
   // ATOMIC FINALIZATION. Every required downstream write — learner profile,
   // canonical adaptive profile, curriculum delivery level, decision
@@ -318,17 +368,111 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
   let committed: { profileId: string; profileVersion: number; finalizedAt: string } | null = null;
   try {
     committed = await db.transaction(async (tx: any) => {
-      // Lock the session row so concurrent finalizes serialize.
+      // Lock the session row so concurrent finalizes serialize — and re-read
+      // EVERYTHING the finalize consumes under that lock (S2): an answer that
+      // committed after the caller's read is part of the evidence, and the
+      // state written back below is this one, never the caller's copy.
       const [locked] = await tx
-        .select({ finalizedAt: adaptiveBaselineSessions.finalizedAt })
+        .select({
+          finalizedAt: adaptiveBaselineSessions.finalizedAt,
+          state: adaptiveBaselineSessions.state,
+          startedAt: adaptiveBaselineSessions.startedAt,
+          completedAt: adaptiveBaselineSessions.completedAt,
+        })
         .from(adaptiveBaselineSessions)
         .where(eq(adaptiveBaselineSessions.id, row.id))
         .for("update")
         .limit(1);
-      if (locked?.finalizedAt != null) {
+      if (!locked || locked.finalizedAt != null) {
         // A peer already finalized while we waited on the lock — replay.
         return null;
       }
+      const finalizeClock = new Date();
+      const lockedState = locked.state as any;
+      const session = hydrateServerSession(lockedState);
+      try {
+        final = finalizeServerSession({
+          session,
+          snapshot,
+          estimator,
+          measurement: { enrolledBand, artifacts, now: finalizeClock },
+        });
+      } catch (err: any) {
+        throw new LockedStateBankIntegrityError(err?.message);
+      }
+      const {
+        result,
+        subjectThetas,
+        subjectMeasurements,
+        retestSummaries,
+        subjectItemCounts,
+        estimatorShadow,
+        servingEstimator,
+        servingEstimatorVersion,
+        servingFallbackReason,
+      } = final;
+      if (servingFallbackReason) {
+        // Posterior serving was requested but unusable (prior-only or
+        // bound-pinned) — the finalize FELL BACK to SGD. Fail-closed, loud.
+        log?.warn?.(
+          { reason: servingFallbackReason, session_id: row.id },
+          "baseline_estimator_posterior_fallback",
+        );
+      }
+      const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
+      // The run's own completion (never overwritten); a finalize of a run
+      // that never completed completes it now. That instant is when the
+      // evidence was assessed.
+      const completedAt: Date = locked.completedAt ?? finalizeClock;
+      const measured = subjectMeasurements ?? {};
+      const subjectEstimateRecords: Record<string, PersistedSubjectEstimate> = {};
+      // Academic θ per canonical subject for the delivery bands — exactly
+      // the θ each placement's operational band came from.
+      const academicThetas: Record<string, number> = {};
+      for (const [key, m] of Object.entries(measured)) {
+        subjectEstimateRecords[key] = m.record;
+        if (m.record.basis === "estimated" && m.record.theta !== null) academicThetas[key] = m.record.theta;
+      }
+      const hasSubjectEstimates = Object.keys(subjectEstimateRecords).length > 0;
+      const subjectEstimatorVersion =
+        final.subjectEstimatorMode === "posterior" ? ESTIMATOR_VERSION : SGD_ESTIMATOR_VERSION;
+      const measurementLineage: Record<string, unknown> = {
+        writerVersion: PROFILE_WRITER_VERSION,
+        kernelVersion: final.kernelVersion,
+        estimatorMode: final.subjectEstimatorMode,
+        estimatorVersion: subjectEstimatorVersion,
+        servingEstimator,
+        servingEstimatorVersion,
+        ...(servingFallbackReason ? { servingFallbackReason } : {}),
+        sufficiencyVersion: EVIDENCE_SUFFICIENCY_VERSION,
+        claimVersion: MEASUREMENT_CLAIM_VERSION,
+        gradePrecisionVersion: GRADE_PRECISION_VERSION,
+        deliveryPolicyVersion: DELIVERY_POLICY_VERSION,
+        deliveryPolicyShadowVersion: authoredGradeLadderFor(snapshot.bankId, snapshot.bankVersion)
+          ? DELIVERY_POLICY_V2_SHADOW_VERSION
+          : null,
+        supportedLevelPolicy: SUPPORTED_LEVEL_POLICY_VERSION,
+        bankId: snapshot.bankId,
+        bankVersion: snapshot.bankVersion,
+        bankContentHash: snapshot.bankContentHash ?? null,
+        itemPoolSnapshotHash: snapshot.itemPoolSnapshotHash,
+        // Per-subject estimates start at 0 (contract §5.2); the serving run's
+        // own seed (prior profile / enrolled-grade ladder) is not persisted on
+        // the session, so it is recorded as unrecorded — never guessed.
+        seed: SUBJECT_ESTIMATE_SEED,
+        seedSource: SUBJECT_ESTIMATE_SEED_SOURCE,
+        servingRunSeedSource: "legacy_unrecorded",
+        scaleArtifacts: Object.values(measured)
+          .filter((m) => m.artifact !== null)
+          .map((m) => ({
+            subjectKey: m.record.subjectKey,
+            artifactId: m.artifact!.artifactId,
+            key: m.artifact!.key,
+            version: m.artifact!.version,
+            digest: m.artifact!.digest,
+            scope: m.artifact!.scope,
+          })),
+      };
 
       // 0) CARE-TEAM FINALIZE GATE (ADR 0014 Decision 3). Re-evaluate the
       // PINNED requirement set (the policy this run started under — legacy
@@ -373,6 +517,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
           attentionRunLength: result.profile.attentionRunLength,
           frustrationTolerance: result.profile.frustrationTolerance,
           itemsAdministered: result.itemsAdministered,
+          subjectEstimates: hasSubjectEstimates ? subjectEstimateRecords : null,
           baselineCompletedAt: new Date(),
           updatedAt: new Date(),
         })
@@ -381,6 +526,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
           set: {
             thetaPlacement: result.finalTheta,
             subjectThetas: hasSubjectThetas ? subjectThetas : null,
+            subjectEstimates: hasSubjectEstimates ? subjectEstimateRecords : null,
             modalityFit: result.profile.modalityFit,
             processingSpeedMs: result.profile.processingSpeedMs,
             frustrationRate: result.profile.frustrationRate,
@@ -403,23 +549,29 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         tenantId: learner.tenantId,
         enrolledGradeRaw: learner.gradeLevel ?? null,
         result,
-        subjectThetas,
+        subjectMeasurements: measured,
         retestSummaries,
-        subjectItemCounts,
         readingDifficulty: session.run.state.readingDifficulty,
         // Carried from the pre-run access check through the session state,
         // so the finalized profile records what the learner actually chose
         // instead of a hardcoded neutral default.
-        accessPreferences: persisted.accessPreferences,
+        accessPreferences: lockedState.accessPreferences,
         // Adult/official access evidence loaded at start (with row-level
         // provenance) — the legitimate source for requiresAAC etc.
-        accessContext: persisted.accessContext,
-        now: new Date().toISOString(),
+        accessContext: lockedState.accessContext,
+        now: finalizeClock.toISOString(),
         // Measurement-method provenance (WS5) — persisted as first-class
         // columns on the revision so the family view can disclose how the
         // placements were measured and against which calibrated bank.
-        assessmentMethod: `adaptive-baseline-2pl/${servingEstimatorVersion}`,
+        assessmentMethod: `adaptive-baseline-3pl/${final.kernelVersion}/${servingEstimatorVersion}`,
         calibrationVersion: `${snapshot.bankId}@${snapshot.bankVersion}`,
+        // Measurement provenance (migration 0296): when and from which run
+        // the evidence was collected, and by which estimator.
+        assessedAt: completedAt.toISOString(),
+        assessmentStartedAt: locked.startedAt ? new Date(locked.startedAt).toISOString() : null,
+        sourceBaselineSessionId: row.id,
+        estimatorVersion: subjectEstimatorVersion,
+        measurementLineage,
       });
       if (!composed) {
         throw new BaselineGradeUnresolvableError(learner.gradeLevel ?? null);
@@ -444,10 +596,13 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
 
       // 3) Curriculum delivery level + 4) decision provenance.
       stage = "curriculum_alignment";
+      // Academic subjects only (SEL / Speech never get a delivery band), from
+      // the same θ the placements' operational bands were projected from.
       const applied = await applyBaselineDeliveryLevel(tx, log, {
         learnerId: learner.id,
         theta: result.finalTheta,
-        subjectThetas: hasSubjectThetas ? subjectThetas : null,
+        subjectThetas: Object.keys(academicThetas).length > 0 ? academicThetas : null,
+        estimator: subjectEstimatorVersion,
       });
       const patch =
         (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ??
@@ -484,12 +639,19 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       // 5) Per-subject mastery placement — seed learner_skill_mastery from
       // the baseline θ so mastery-svc's model starts from a real placement
       // (previously the baseline never wrote mastery).
+      //
+      // Keys: the skill id keeps the RAW subject (`baseline:${raw}`) for
+      // upsert continuity with every earlier seed; the evidence volume is
+      // looked up by the CANONICAL key subjectItemCounts is keyed by (critic
+      // §B16 — a raw lookup gave `social_studies` nObs 0). SEL / Speech never
+      // appear here (the compat θ map carries academic subjects only).
       stage = "mastery_seed";
       if (learner.tenantId) {
         for (const [subject, theta] of Object.entries(subjectThetas)) {
           const t = Number(theta);
           const pMastery = 1 / (1 + Math.exp(-t));
           const skillId = `baseline:${subject}`;
+          const nObs = subjectItemCounts?.[canonicalSubjectKey(subject) ?? subject] ?? 0;
           await tx
             .insert(learnerSkillMastery)
             .values({
@@ -500,7 +662,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
               pMastery,
               theta: t,
               pInit: pMastery,
-              nObs: subjectItemCounts?.[subject] ?? 0,
+              nObs,
               modelVersion: "baseline-v2",
               updatedAt: new Date(),
             })
@@ -512,7 +674,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
                 pMastery,
                 theta: t,
                 pInit: pMastery,
-                nObs: subjectItemCounts?.[subject] ?? 0,
+                nObs,
                 modelVersion: "baseline-v2",
                 updatedAt: new Date(),
               },
@@ -610,17 +772,20 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       // stays null, and the finalize is safely retryable). The exit ticket
       // (learner voice + break telemetry) rides in the session state so the
       // evidence ledger can cite it as learner self-report.
+      //
+      // `completedAt` keeps the run's own completion; the state written back
+      // is the LOCKED state the placement was computed from (S2).
       stage = "session_finalize";
-      const finalizedAt = new Date();
+      const finalizedAt = finalizeClock;
       await tx
         .update(adaptiveBaselineSessions)
         .set({
           status: "completed",
-          completedAt: finalizedAt,
+          completedAt,
           finalizedAt,
           updatedAt: finalizedAt,
           state: {
-            ...(row.state as any),
+            ...lockedState,
             ...(exitTicket ? { exitTicket } : {}),
             // Estimator shadow record (GL-A5-3 remainder): both estimators
             // over the same evidence + which one served. The cutover
@@ -689,6 +854,15 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       };
     });
   } catch (err: any) {
+    if (err instanceof LockedStateBankIntegrityError) {
+      // The locked state no longer verifies against the pinned bank (drift /
+      // swap): rolled back, nothing written — the same typed refusal as a
+      // snapshot that fails to resolve.
+      const ref = newSupportRef();
+      log?.error?.({ err_message: err.causeMessage, session_id: row.id, ref }, "baseline_finalize_failed");
+      baselineFinalizeOutcomeTotal.increment(1, { outcome: "bank_integrity" });
+      return { kind: "bank_integrity", ref };
+    }
     if (err instanceof BaselineFinalizeBlockedError) {
       for (const b of err.loaded.readiness.blockers) {
         baselineReadinessBlockedTotal.increment(1, { reason: b.code });
@@ -763,30 +937,25 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
   }
 
   // If a concurrent finalize won the race, replay its persisted placement.
-  if (committed === null) {
+  if (committed === null || final === null) {
     baselineFinalizeOutcomeTotal.increment(1, { outcome: "already_finalized" });
     return { kind: "already_finalized", response: await readFinalizedReplay(db, learner, row.id) };
   }
 
   baselineFinalizeOutcomeTotal.increment(1, { outcome: "finalized" });
-  // Per-subject calibration disclosure (WS5): computed from the same thetas
-  // and item counts the committed revision recorded, keyed canonically.
-  const enrolledBandForPrecision = normalizeGradeBand(learner.gradeLevel ?? null);
+  const { result, subjectThetas, subjectMeasurements, retestSummaries, supportedRetest } =
+    final as ReturnType<typeof finalizeServerSession>;
+  const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
+  // Per-subject calibration disclosure (WS5): the SAME 1.0 projection the
+  // committed revision's placements carry, keyed canonically.
   let subjectPlacements: Record<string, FinalizeSubjectPlacement> | null = null;
-  if (enrolledBandForPrecision && hasSubjectThetas) {
-    subjectPlacements = {};
-    for (const [rawKey, theta] of Object.entries(subjectThetas)) {
-      const key = canonicalSubjectKey(rawKey) ?? rawKey;
-      const itemCount = subjectItemCounts?.[key] ?? subjectItemCounts?.[rawKey] ?? 0;
-      const precision = resolveGradePrecision({
-        subjectKey: key,
-        theta,
-        independentItemCount: itemCount,
-        enrolledBand: enrolledBandForPrecision,
-      });
-      subjectPlacements[key] = {
-        theta,
-        independentItemCount: itemCount,
+  if (subjectMeasurements) {
+    for (const [key, m] of Object.entries(subjectMeasurements)) {
+      const precision = m.gradePrecision;
+      if (!precision || m.record.theta === null) continue;
+      (subjectPlacements ??= {})[key] = {
+        theta: Math.round(m.record.theta * 10) / 10,
+        independentItemCount: m.record.independentCount,
         calibration: precision.calibration,
         bandLabel: precision.bandLabel,
         exactGradeEquivalent: precision.exactGrade,

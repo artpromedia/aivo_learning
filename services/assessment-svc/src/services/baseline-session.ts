@@ -29,16 +29,21 @@ import {
   hydrateSession,
   summarizeRetestBySubject,
   administeredCountsBySubject,
+  retestEvidenceBySubject,
+  type SubjectRetestEvidence,
   type RunSession,
   type RunPhase,
   type SerializedRunSession,
   type RespondRejection,
 } from "./adaptive-baseline-runner.js";
 import {
+  ESTIMATION_KERNEL_VERSION,
   estimateSubjectThetas,
+  estimateSubjects,
   legacySubjectThetas2pl,
   shadowCompare,
   type ItemResponse,
+  type SubjectEstimate,
   type BaselineResult,
   type ShadowComparison,
   type SupportedRetestRecord,
@@ -57,6 +62,14 @@ import {
   toRenderSafeItem,
   verifySnapshot,
 } from "./baseline-bank.js";
+import { canonicalSubjectKey, type GradeBand, type ValidatedScaleArtifact } from "@aivo/scoring";
+import { MAX_ABS_DIFFICULTY } from "./baseline-difficulty.js";
+import {
+  SUBJECT_ESTIMATE_SEED,
+  buildSubjectMeasurements,
+  isAcademicPlacementSubject,
+  type MeasuredSubject,
+} from "./subject-measurement.js";
 
 export interface ServerSession {
   run: RunSession;
@@ -323,7 +336,32 @@ export type ServingEstimator = "sgd" | "posterior";
 
 export interface FinalizeServerResult {
   result: BaselineResult;
+  /**
+   * Compat per-subject θ (learner_profiles.subject_thetas, lesson-shell,
+   * brain-svc): the SAME kernel run as `subjectEstimates` — configured mode,
+   * seed 0 — keyed by the RAW bank subject, 0.1-rounded, estimated subjects
+   * only. SEL / Speech never appear (no academic θ exists for them).
+   */
   subjectThetas: Record<string, number>;
+  /**
+   * The kernel's per-CANONICAL-subject estimates (`estimateSubjects`,
+   * guessing-aware, configured mode, seed 0, serving clamp), every subject
+   * administered — SEL / Speech included here, as raw kernel output; they
+   * are dropped from every placement path (`subjectMeasurements`).
+   */
+  subjectEstimates: Record<string, SubjectEstimate>;
+  /**
+   * The contract `SubjectMeasurement` per academic subject (SEL / Speech
+   * never), with its 1.0 precision projection and supported-level inputs.
+   * Null when no enrolled band was supplied (nothing can be projected).
+   */
+  subjectMeasurements: Record<string, MeasuredSubject> | null;
+  /** Supported-retest evidence per canonical subject (condition keys mapped). */
+  retestEvidence: Record<string, SubjectRetestEvidence>;
+  /** `aivo-irt-kernel/…` — the kernel behind every subject value above. */
+  kernelVersion: string;
+  /** The per-subject estimator mode actually requested (`AIVO_BASELINE_ESTIMATOR`). */
+  subjectEstimatorMode: ServingEstimator;
   /** Raw supported-retest ledger (θ-free). */
   supportedRetest: SupportedRetestRecord[];
   /** Per-canonical-subject dynamic-assessment summaries. */
@@ -357,6 +395,18 @@ export function finalizeServerSession(input: {
   snapshot: BankSnapshot;
   /** Host serving decision (AIVO_BASELINE_ESTIMATOR). Defaults to "sgd". */
   estimator?: ServingEstimator;
+  /**
+   * What the per-subject measurement records need beyond the evidence: the
+   * learner's enrolled band (operational projection, claim anchor), the
+   * PINNED validated calibration artifacts by canonical subject (none ⇒
+   * every claim is a policy band) and the clock artifacts are checked
+   * against. Absent ⇒ `subjectMeasurements: null`.
+   */
+  measurement?: {
+    enrolledBand: GradeBand | null;
+    artifacts?: ReadonlyMap<string, ValidatedScaleArtifact>;
+    now?: Date;
+  };
 }): FinalizeServerResult {
   verifySnapshot(input.snapshot, input.session.bankRef);
   const bank = bankBaselineItems(input.snapshot);
@@ -391,9 +441,53 @@ export function finalizeServerSession(input: {
     }
   }
 
+  // THE per-subject kernel run (contract §5.1): authored a/b/c honoured,
+  // the configured mode applied to each canonical subject's own evidence,
+  // seed unchanged (0 — §5.2), the serving |b| clamp marking bound estimates
+  // (§5.5). The supported ledger is only COUNTED.
+  const mode: ServingEstimator = input.estimator === "posterior" ? "posterior" : "sgd";
+  const subjectEstimates = estimateSubjects(run.state, bank, {
+    mode,
+    priorTheta: SUBJECT_ESTIMATE_SEED,
+    servingDifficultyClamp: MAX_ABS_DIFFICULTY,
+    keyOf: canonicalSubjectKey,
+    supported: run.supportedRetest,
+  });
+  // The compat shape from the SAME kernel, mode and seed — raw keys, 0.1
+  // rounding — minus SEL / Speech, which carry no academic θ anywhere.
+  const subjectThetas: Record<string, number> = {};
+  for (const [rawSubject, theta] of Object.entries(
+    estimateSubjectThetas(run.state, bank, { mode, priorTheta: SUBJECT_ESTIMATE_SEED }),
+  )) {
+    if (isAcademicPlacementSubject(rawSubject)) subjectThetas[rawSubject] = theta;
+  }
+  const retestEvidence = retestEvidenceBySubject(run, bank);
+  const enrolledBand = input.measurement?.enrolledBand ?? null;
+  const subjectMeasurements = enrolledBand
+    ? buildSubjectMeasurements({
+        estimates: subjectEstimates,
+        retestEvidence,
+        enrolledBand,
+        artifacts: input.measurement?.artifacts ?? new Map(),
+        bank: {
+          bankId: input.snapshot.bankId,
+          bankVersion: input.snapshot.bankVersion,
+          bankContentHash: input.snapshot.bankContentHash ?? null,
+          contentLanguage: input.snapshot.contentLanguage ?? null,
+        },
+        mode,
+        now: input.measurement?.now ?? new Date(),
+      })
+    : null;
+
   return {
     result,
-    subjectThetas: estimateSubjectThetas(run.state, bank),
+    subjectThetas,
+    subjectEstimates,
+    subjectMeasurements,
+    retestEvidence,
+    kernelVersion: ESTIMATION_KERNEL_VERSION,
+    subjectEstimatorMode: mode,
     supportedRetest: run.supportedRetest,
     retestSummaries: summarizeRetestBySubject(run, bank),
     subjectItemCounts: administeredCountsBySubject(run, bank),

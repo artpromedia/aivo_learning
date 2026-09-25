@@ -160,6 +160,26 @@ test("baseline evidence keeps independent vs supported levels separate", () => {
   assert.equal(value.supportedLevel, "4");
 });
 
+test("a carried-forward placement (and the legacy `all` override) is never ledgered again as new direct-task evidence", () => {
+  const out = extractBaselineEvidence({
+    adaptiveProfileRow: {
+      id: "rev-2",
+      profileVersion: 3,
+      academicPlacements: {
+        math: { currentIndependentLevel: "3", source: "baseline" },
+        reading: { currentIndependentLevel: "2", source: "carried_forward", carriedFromRevisionId: "rev-1" },
+        all: { currentInstructionalLevel: "3" },
+      },
+      prerequisiteGaps: [],
+    },
+    learnerProfileRow: null,
+  });
+  assert.deepEqual(
+    out.filter((e) => e.domain === "academic_placement").map((e) => e.constructId),
+    ["PLACEMENT-MATH"],
+  );
+});
+
 test("only finalised IEP profiles extract as verified official evidence", () => {
   const draft = extractIepEvidence({ id: "iep-1", lifecycleState: "draft", disabilityCategories: ["autism"] });
   assert.equal(draft.length, 0);

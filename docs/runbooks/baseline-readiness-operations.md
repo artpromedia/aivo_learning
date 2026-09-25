@@ -243,7 +243,12 @@ in provenance columns and source events regardless of mode.
   |Δ|, ±2·SE agreement) in the session state (`estimatorShadow`) and in the
   `BASELINE_ASSESSMENT_COMPLETED` audit details. Flip to `posterior` only
   after reviewing measured agreement across real sessions — never on
-  assumption. Per-subject θs remain SGD-based in either mode.
+  assumption. The per-subject estimates follow the same setting: the one
+  kernel (`aivo-irt-kernel/1.0.0`) runs the configured estimator on each
+  canonical subject's own evidence (a per-subject posterior that is
+  prior-only or non-converged falls back to SGD with its reason recorded on
+  that subject's measurement record), so flipping the variable moves new
+  subject placements too.
 - **Fail-closed:** in `posterior` mode a prior-only (zero usable evidence)
   or non-converged (bound-pinned) posterior NEVER serves — finalize falls
   back to SGD and logs `baseline_estimator_posterior_fallback` with the
@@ -252,6 +257,29 @@ in provenance columns and source events regardless of mode.
   assessment-svc. Already-finalized placements are untouched — the serving
   estimator + version are stamped per session, so a mixed history stays
   attributable.
+
+### `AIVO_SCALE_ARTIFACT_PINS` (assessment-svc) — calibration-artifact pins
+
+- **Format:** a comma list of `<key>@<version>#sha256:<hex64>`, each naming
+  one immutable `measurement_scale_artifacts` row (imported with
+  `pnpm assessment:scale-artifact:import`). Unset / empty = no artifact:
+  every subject claim is a policy band (the shipped state — no production
+  artifact exists).
+- **What the loader checks (per pin):** the row exists; the digest
+  recomputed from its stored document equals the stored digest AND the pin;
+  `validateScaleArtifact` passes (validity window, not withdrawn, approval
+  for `production`). NODE_ENV `production` / `staging` also refuses a
+  `test_only` artifact. Two pins for one subject are ambiguous: neither is
+  used.
+- **Fail closed, never crash:** a refused pin, a missing row or an
+  unreadable table leaves that subject without an artifact (band output);
+  the baseline finalizes as usual. The boot line `baseline scale artifacts:`
+  lists each loaded pin and each refusal with its reason codes
+  (configuration only — no learner data).
+- **Lifecycle:** loaded once per process. A pin change, an import or a
+  withdrawal takes effect on the next restart / deploy. Which artifact backed
+  each claim is recorded on the revision (`measurement_lineage.scaleArtifacts`)
+  and on each claim (`claim.artifact`).
 
 ## 6. PII rules for traces, logs and metrics
 

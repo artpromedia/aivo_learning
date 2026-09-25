@@ -24,7 +24,11 @@ import {
   type LearnerInterestProfile,
   type LearnerInterestSignal,
 } from "@aivo/special-interest-engine";
-import { deriveLearningProfile, deriveSubjectThetas } from "../services/learning-profile.js";
+import {
+  DISCOVERY_ACCURACY_LOGIT_ESTIMATOR,
+  deriveLearningProfile,
+  deriveSubjectThetas,
+} from "../services/learning-profile.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { partitionChapterActivitiesPayload } from "../services/discovery-activity-validator.js";
 import { normalizeBaselineItems } from "../services/baselineSurfaceNormalizer.js";
@@ -1302,11 +1306,20 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         // curriculum_alignment BEFORE the brain clone below, so the cloned
         // brain state (which learning-svc reads at lesson-generation time)
         // carries the placement. Non-fatal by contract — logs on failure.
+        //
+        // This is the LEGACY client-counted Discovery chapter producer
+        // (contract §5.10, §9 Q8): its θ is an accuracy logit over
+        // client-reported chapter counts, not the server-scored IRT kernel.
+        // The bands are stamped with that source + estimator label so no
+        // reader mistakes them for kernel output, and it never contributes
+        // Discovery coverage (it writes no profile revision and no coverage).
         if (learningProfile) {
           await applyBaselineDeliveryLevel(db, app.log, {
             learnerId: learner.id,
             theta: learningProfile.thetaPlacement,
             subjectThetas: Object.keys(subjectThetas).length > 0 ? subjectThetas : null,
+            source: "discovery_accuracy_logit",
+            estimator: DISCOVERY_ACCURACY_LOGIT_ESTIMATOR,
           });
           // A completed discovery run satisfies any outstanding rebaseline
           // request (the profile upsert above refreshed the placement).

@@ -13,15 +13,52 @@
  *   - `applyBaselineDeliveryLevel` — thin Drizzle writer that updates the
  *     learners row AND the learner's latest brain_states row (so an already
  *     -cloned brain picks up the placement without waiting for a re-clone)
+ *
+ * SEL / Speech (four-area Discovery contract §1.2, critic N-C): an academic
+ * θ never produces a delivery band for `social` (SEL) or `speech`. New
+ * writes skip them, and a legacy `delivery_levels.social` / `.speech` band
+ * written before that rule is IGNORED from now on: the merge below drops
+ * those two keys (and their `delivery_levels_theta` twins) from the prior
+ * alignment on the next write, so a Harmony / Echo lesson falls back to the
+ * global delivery level instead of an academic band that was never a
+ * Speech / SEL result. History is not rewritten — earlier brain_states /
+ * audit rows keep what they recorded; only the live alignment stops carrying
+ * the ignored keys.
  */
 import { eq, sql } from "drizzle-orm";
 import { learners, brainStates } from "@aivo/db";
 import {
+  DELIVERY_POLICY_VERSION,
+  canonicalSubjectKey,
   deliveryLevelFromTheta,
   deliveryLevelsFromThetas,
   normalizeGradeBand,
   type GradeBand,
 } from "@aivo/scoring";
+
+/**
+ * Canonical subject keys whose delivery band an academic θ must never set,
+ * and whose LEGACY band a reader ignores (N-C): SEL (`social`) and Speech.
+ */
+export const IGNORED_DELIVERY_LEVEL_KEYS: ReadonlySet<string> = new Set(["social", "speech"]);
+
+/**
+ * What produced a delivery level. `baseline_theta` is the server-scored
+ * adaptive baseline; `discovery_accuracy_logit` is the legacy
+ * client-counted Discovery chapter route (contract §5.10), labelled so its
+ * output is never mistaken for kernel output.
+ */
+export type DeliveryLevelSource = "baseline_theta" | "discovery_accuracy_logit";
+
+/** `delivery_levels` / `delivery_levels_theta` without the ignored SEL / Speech keys. */
+function withoutIgnoredKeys(value: unknown): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (!value || typeof value !== "object") return out;
+  for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!IGNORED_DELIVERY_LEVEL_KEYS.has(canonicalSubjectKey(key) ?? key)) out[key] = v;
+  }
+  return out;
+}
 
 export interface AlignmentPatch {
   /** The merged curriculum_alignment object to persist. */
@@ -53,15 +90,28 @@ export function buildBaselineAlignmentPatch(opts: {
    * `deliveryLevelsFromThetas`. Subjects measured this run OVERWRITE
    * their prior band; subjects not re-measured keep their existing
    * `delivery_levels` entry (a math-only re-baseline must not wipe the
-   * reading placement).
+   * reading placement). SEL / Speech keys never produce a band.
    */
   subjectThetas?: Record<string, number> | null;
   now?: Date;
+  /** Who produced θ (default `baseline_theta`, the server-scored baseline). */
+  source?: DeliveryLevelSource;
+  /** The estimator behind θ (recorded as `delivery_levels_estimator` when set). */
+  estimator?: string | null;
 }): AlignmentPatchResult {
   const base: Record<string, unknown> =
     opts.currentAlignment && typeof opts.currentAlignment === "object"
       ? { ...(opts.currentAlignment as Record<string, unknown>) }
       : {};
+  // N-C: a legacy SEL / Speech academic band is ignored from here on — never
+  // merged forward, whatever this write measures.
+  if (base.delivery_levels && typeof base.delivery_levels === "object") {
+    base.delivery_levels = withoutIgnoredKeys(base.delivery_levels);
+  }
+  if (base.delivery_levels_theta && typeof base.delivery_levels_theta === "object") {
+    base.delivery_levels_theta = withoutIgnoredKeys(base.delivery_levels_theta);
+  }
+  const source: DeliveryLevelSource = opts.source ?? "baseline_theta";
   const gradeBand =
     normalizeGradeBand(typeof base.grade_band === "string" ? base.grade_band : null) ??
     normalizeGradeBand(opts.gradeLevel);
@@ -79,14 +129,21 @@ export function buildBaselineAlignmentPatch(opts: {
     ...base,
     grade_band: gradeBand,
     delivery_level: deliveryLevel,
-    delivery_level_source: "baseline_theta",
+    delivery_level_source: source,
     delivery_level_theta: opts.theta,
     delivery_level_updated_at: now,
+    ...(opts.estimator ? { delivery_level_estimator: opts.estimator } : {}),
   };
 
+  // Academic subjects only: an SEL / Speech θ never becomes a band.
+  const academicThetas: Record<string, number> = {};
+  for (const [rawSubject, theta] of Object.entries(opts.subjectThetas ?? {})) {
+    const key = canonicalSubjectKey(rawSubject);
+    if (key && !IGNORED_DELIVERY_LEVEL_KEYS.has(key)) academicThetas[rawSubject] = theta;
+  }
   let deliveryLevels: Record<string, GradeBand> | undefined;
-  if (opts.subjectThetas && Object.keys(opts.subjectThetas).length > 0) {
-    deliveryLevels = deliveryLevelsFromThetas(opts.subjectThetas, gradeBand);
+  if (Object.keys(academicThetas).length > 0) {
+    deliveryLevels = deliveryLevelsFromThetas(academicThetas, gradeBand);
     if (Object.keys(deliveryLevels).length > 0) {
       const existingLevels =
         base.delivery_levels && typeof base.delivery_levels === "object"
@@ -103,15 +160,18 @@ export function buildBaselineAlignmentPatch(opts: {
         canonicalThetas[key] = Number.NaN;
       }
       // Single pass to align θs with their canonical keys.
-      for (const [rawSubject, theta] of Object.entries(opts.subjectThetas)) {
+      for (const [rawSubject, theta] of Object.entries(academicThetas)) {
         const bands = deliveryLevelsFromThetas({ [rawSubject]: theta }, gradeBand);
         const key = Object.keys(bands)[0];
         if (key) canonicalThetas[key] = theta;
       }
       alignment.delivery_levels = { ...existingLevels, ...deliveryLevels };
       alignment.delivery_levels_theta = { ...existingThetas, ...canonicalThetas };
-      alignment.delivery_levels_source = "baseline_theta";
+      alignment.delivery_levels_source = source;
+      // The operational policy the bands were projected with (contract §5.3).
+      alignment.delivery_levels_policy = DELIVERY_POLICY_VERSION;
       alignment.delivery_levels_updated_at = now;
+      if (opts.estimator) alignment.delivery_levels_estimator = opts.estimator;
     }
   }
 
@@ -146,7 +206,13 @@ interface DbLike {
 export async function applyBaselineDeliveryLevel(
   dbLike: DbLike,
   log: LogLike,
-  opts: { learnerId: string; theta: number; subjectThetas?: Record<string, number> | null },
+  opts: {
+    learnerId: string;
+    theta: number;
+    subjectThetas?: Record<string, number> | null;
+    source?: DeliveryLevelSource;
+    estimator?: string | null;
+  },
 ): Promise<AlignmentPatchResult | { ok: false; reason: "learner_not_found" | "write_failed" }> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
@@ -173,6 +239,8 @@ export async function applyBaselineDeliveryLevel(
       gradeLevel: learner.gradeLevel,
       theta: opts.theta,
       subjectThetas: opts.subjectThetas,
+      source: opts.source,
+      estimator: opts.estimator,
     });
     if (!result.ok) {
       log.warn(

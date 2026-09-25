@@ -373,6 +373,11 @@ export function extractBaselineEvidence(input: BaselineSourceInput): ExtractedEv
   if (ap) {
     const placements = (ap.academicPlacements ?? {}) as Record<string, any>;
     for (const [subject, placement] of Object.entries(placements)) {
+      // A carried-forward placement was measured by an EARLIER revision and
+      // ledgered from it then; this revision did not re-measure it, so it
+      // is not new direct-task evidence (it would double-count). The legacy
+      // `all` pseudo-placement is an instructional override, not a subject.
+      if (placement?.source === "carried_forward" || subject === "all") continue;
       out.push({
         sourceAssessmentId: ap.id,
         sourceKind: "adaptive_profile_baseline",

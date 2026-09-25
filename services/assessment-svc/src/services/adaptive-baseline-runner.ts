@@ -497,6 +497,71 @@ export function summarizeRetestBySubject(
 }
 
 /**
+ * Supported-retest prompt type → the support-condition catalog key clients
+ * render ("with a hint", …; copy lives in their i18n catalogs). Closed over
+ * `SupportPromptType`: a new prompt type is a compile error here, never an
+ * unlabelled condition.
+ */
+export const SUPPORT_PROMPT_CONDITION_KEYS: Readonly<Record<SupportPromptType, string>> = {
+  hint: "hint_given",
+  visual_model: "visual_model_shown",
+  worked_example: "worked_example_shown",
+};
+
+/**
+ * One subject's supported-retest evidence (contracts `SupportedEvidence`),
+ * plus the difficulties of the items answered correctly WITH support — the
+ * input of the supported-level rule, kept off the persisted record.
+ */
+export interface SubjectRetestEvidence {
+  attempted: number;
+  helped: number;
+  /** Distinct prompt types served, in first-served order. */
+  promptTypes: SupportPromptType[];
+  /** `promptTypes` mapped through SUPPORT_PROMPT_CONDITION_KEYS, same order. */
+  conditionKeys: string[];
+  /** Authored difficulty (b) of every item answered correctly with support. */
+  helpedDifficulties: number[];
+}
+
+/**
+ * The supported-retest ledger grouped by CANONICAL subject key — what was
+ * attempted with support, what the support unlocked, under which prompts.
+ * Evidence only: nothing here touches θ, and a supported success is never
+ * independent evidence (contract §1.5). Items that left the bank or carry no
+ * subject are skipped, as in `summarizeRetestBySubject`.
+ */
+export function retestEvidenceBySubject(
+  session: RunSession,
+  bank: readonly BaselineItem[],
+): Record<string, SubjectRetestEvidence> {
+  const itemById = new Map(bank.map((it) => [it.id, it]));
+  const out: Record<string, SubjectRetestEvidence> = {};
+  for (const rec of session.supportedRetest) {
+    const item = itemById.get(rec.itemId);
+    const key = canonicalSubjectKey(item?.subjectId ?? null);
+    if (!item || !key) continue;
+    const evidence = (out[key] ??= {
+      attempted: 0,
+      helped: 0,
+      promptTypes: [],
+      conditionKeys: [],
+      helpedDifficulties: [],
+    });
+    evidence.attempted += 1;
+    if (rec.correctWithSupport) {
+      evidence.helped += 1;
+      evidence.helpedDifficulties.push(item.difficulty);
+    }
+    if (!evidence.promptTypes.includes(rec.promptType)) {
+      evidence.promptTypes.push(rec.promptType);
+      evidence.conditionKeys.push(SUPPORT_PROMPT_CONDITION_KEYS[rec.promptType]);
+    }
+  }
+  return out;
+}
+
+/**
  * Independently-SCORED item counts per CANONICAL subject key — the evidence
  * volume behind each subject's placement confidence. Skips are excluded: a
  * skipped serving measured nothing and must not inflate confidence.

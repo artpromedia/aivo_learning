@@ -524,6 +524,7 @@ export async function buildBaselineSnapshotFromDb(
     bankVersion: bank.version,
     contentLanguage: "en",
     items,
+    bankContentHash: bank.contentHash,
   });
 }
 
@@ -692,6 +693,7 @@ function buildDiscoverySnapshot(
     bankVersion: bank.version,
     contentLanguage: "en",
     items,
+    bankContentHash: bank.contentHash,
   });
   const selected = assessSnapshotCoverage(snapshot, bp, { gradeBand });
   if (!selected.adequate) {
