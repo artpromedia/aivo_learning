@@ -3035,12 +3035,12 @@
         "keepGoing": "つづける",
         "askAdult": "大人に聞く",
         "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。",
-        "saveExit": "Save and exit",
-        "strictTitle": "Let's finish this activity",
-        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
-        "askUnlock": "Ask a grown-up to unlock",
-        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
-        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
+        "saveExit": "保存して終了",
+        "strictTitle": "このアクティビティを終えましょう",
+        "strictBody": "このレッスンは、完了するか大人が解除するまでこのタブで開いたままになります。作業は進行中に保存されます。",
+        "askUnlock": "大人に解除を頼む",
+        "unlockRequested": "大人にお知らせしました。待っている間も続けて取り組みましょう。",
+        "unlockFailed": "大人に連絡できませんでした。もう一度試すか、緊急ヘルプを使ってください。"
       },
       "degraded": "フォーカスはおやすみ中だよ。この端末が保護をオフにしたよ。きみの学習はぶじだよ。",
       "emergency": "いますぐ助けをよぶ",
@@ -3051,7 +3051,7 @@
         "appsShielded": "フォーカス中、いくつかのアプリはシールドされています",
         "managedDevice": "フォーカス オン、この端末はフォーカス用に設定ずみ",
         "detail": {
-          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
+          "tab": "Focus はこのタブでレッスンを前面に表示し続けます。タブを閉じたりブラウザを離れたりすることは防げません。",
           "app": "AIVOはアプリの中であなたのアクティビティを前面に保ちます。端末のほかの部分は変わりません。",
           "appPinned": "このアプリは画面に固定されていて、前に出たままだよ。ほかは何も変わらないよ。",
           "appsShielded": "フォーカス中は、おとなが選んだアプリがシールドされます。AIVOは固定されておらず、端末もロックされていません。",
@@ -3068,8 +3068,8 @@
         "offlineExpiry": "フォーカスまもなく終了",
         "releaseRequested": "おとなの人がフォーカスの終了をリクエストしました",
         "adultRelease": "おとなの人が終了したよ",
-        "reconnecting": "Checking Focus…",
-        "completed": "Lesson finished"
+        "reconnecting": "Focus を確認中…",
+        "completed": "レッスン完了"
       },
       "card": {
         "break": {
@@ -3117,21 +3117,21 @@
         "goHome": "ホームへ行く",
         "close": "閉じる",
         "reconnecting": {
-          "title": "We lost touch for a moment",
-          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+          "title": "一時的に接続が途切れました",
+          "body": "レッスンは続いており、作業は保存されています。再接続しています。"
         },
         "completed": {
-          "title": "Lesson finished — Focus is off",
-          "body": "Nice work. Everything's saved."
+          "title": "レッスン完了。Focus はオフです",
+          "body": "よくできました。すべて保存されています。"
         },
         "lessonUnavailable": {
-          "body": "This lesson isn't available anymore. Your work is saved."
+          "body": "このレッスンは利用できなくなりました。作業は保存されています。"
         }
       },
       "reason": {
         "capability_not_verified": "この端末はフォーカスを保てるかどうかを確認できなかったよ。",
         "capability_downgraded": "この端末は保護の一部をオフにしたよ。",
-        "lesson_unavailable": "This lesson isn't available anymore."
+        "lesson_unavailable": "このレッスンは利用できなくなりました。"
       },
       "by": {
         "parent": "おうちのおとなの人",
@@ -6060,13 +6060,13 @@
         "recoveryBody": "デバイスで入力またはスキャンすると、インターネットなしでセッションを解除できます。1 回のみ有効で、{minutes} 分後（{expires}）に失効します。",
         "recoveryOnce": "表示は 1 回だけです——コード自体を保存・記録することは決してありません。",
         "recoveryFailed": "リカバリーコードを作成できませんでした。もう一度お試しください。",
-        "title": "Unlock {learner}'s lesson?",
-        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
-        "confirm": "Unlock now",
-        "cancel": "Keep Focus on",
-        "done": "Released by you · {time} · recorded",
-        "roleNotAllowed": "Your role is not permitted to release this session",
-        "failed": "We couldn't unlock this lesson. Try again."
+        "title": "{learner} のレッスンのロックを解除しますか？",
+        "body": "{learner} は今すぐレッスンを終了できます。学習内容は保存され、あなたがロックを解除したことが記録されます。",
+        "confirm": "今すぐ解除",
+        "cancel": "Focus をオンのままにする",
+        "done": "あなたが解除 · {time} · 記録済み",
+        "roleNotAllowed": "このセッションを解除できる権限がありません",
+        "failed": "このレッスンを解除できませんでした。もう一度お試しください。"
       },
       "devices": {
         "title": "リンク済みデバイス",
@@ -6223,9 +6223,9 @@
         "saving": "保存中…",
         "nextSessionNote": "次のセッションから適用されます。",
         "browserLock": {
-          "label": "In-app lesson lock in the browser",
-          "saveExit": "Ordinary — save and exit any time",
-          "strict": "Strict — finish, or a grown-up unlocks"
+          "label": "ブラウザ内のアプリレッスンロック",
+          "saveExit": "通常: いつでも保存して終了",
+          "strict": "厳格: 終了するか、大人に解除してもらう"
         }
       },
       "history": {
@@ -6324,20 +6324,20 @@
         }
       },
       "browser": {
-        "unavailableTitle": "Focus didn't start for this lesson",
-        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "unavailableTitle": "このレッスンでは Focus が開始されませんでした",
+        "row": "{learner} · ブラウザ · このタブのみ · {mode} · 残り {minutes} 分 · {ago} 前に解除をリクエスト",
         "mode": {
           "save_and_exit": "ordinary",
           "strict": "strict"
         },
-        "unlock": "Unlock now",
-        "loading": "Loading browser sessions…",
-        "none": "No browser lesson sessions."
+        "unlock": "今すぐ解除",
+        "loading": "ブラウザの Focus セッションを読み込んでいます…",
+        "none": "ブラウザのレッスンセッションはありません。"
       },
       "reason": {
-        "rollout": "Focus isn't available for your school yet.",
-        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
-        "policy": "Your Focus settings don't protect this kind of lesson."
+        "rollout": "Focus はまだあなたの学校では利用できません。",
+        "entitlement": "{learner} のプランにはブラウザ版 Focus が含まれていません。",
+        "policy": "Focus の設定ではこの種類のレッスンを保護しません。"
       }
     },
     "classwork": {
@@ -14004,12 +14004,12 @@
       "usedBody": "この招待はすでに承認されているようです。必要な場合は{inviter}に新しいリンクを依頼してください。",
       "usedTitle": "この招待はすでに使用されています",
       "willSee": "あなたが確認できる内容",
-      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
+      "wrongAccountBody": "この招待は別のアカウント宛てです。{invited} に送信されましたが、現在は {current} としてログインしています。",
       "wrongAccountCta": "アカウントを切り替え",
       "wrongAccountTitle": "この招待は別のアカウント宛てです",
-      "revokedTitle": "Invitation no longer available",
-      "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
-      "usedNote": "The invitation is now used."
+      "revokedTitle": "招待を利用できません",
+      "revokedBody": "この招待は取り消されたか、もう有効ではありません。招待した人に新しいリンクを依頼してください。",
+      "usedNote": "この招待は使用済みです。"
     },
     "hub": {
       "invalidEmail": "有効なメールアドレスを入力してください。",

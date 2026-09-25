@@ -6297,7 +6297,7 @@
           "body": "Your lesson keeps going and your work is saved. We're reconnecting."
         },
         "completed": {
-          "title": "Lesson finished — Focus is off",
+          "title": "Lesson finished. Focus is off",
           "body": "Nice work. Everything's saved."
         },
         "lessonUnavailable": {

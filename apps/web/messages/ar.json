@@ -3035,12 +3035,12 @@
         "keepGoing": "أكمل",
         "askAdult": "اسأل شخصًا بالغًا",
         "askAdultHint": "يمكن لشخص بالغ قريب مساعدتك على الإنهاء، أو إنهاء التركيز من تطبيق AIVO الخاص به.",
-        "saveExit": "Save and exit",
-        "strictTitle": "Let's finish this activity",
-        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
-        "askUnlock": "Ask a grown-up to unlock",
-        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
-        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
+        "saveExit": "حفظ وخروج",
+        "strictTitle": "لنُكمل هذا النشاط",
+        "strictBody": "سيظل هذا الدرس مفتوحًا في علامة التبويب هذه حتى تكمله أو يفتح شخص بالغ القفل. يتم حفظ عملك أثناء التقدم.",
+        "askUnlock": "اطلب من شخص بالغ فتح القفل",
+        "unlockRequested": "أبلغنا الشخص البالغ المسؤول عنك. واصل العمل أثناء الانتظار.",
+        "unlockFailed": "تعذر الوصول إلى الشخص البالغ المسؤول عنك. حاول مرة أخرى أو استخدم المساعدة الطارئة."
       },
       "degraded": "التركيز متوقّف مؤقتًا، أوقف هذا الجهاز الحماية. عملك آمن.",
       "emergency": "احصل على مساعدة الآن",
@@ -3049,7 +3049,7 @@
         "appPinned": "التركيز مفعّل، هذا التطبيق مثبّت",
         "managedDevice": "التركيز مفعّل، هذا الجهاز مجهّز للتركيز",
         "detail": {
-          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
+          "tab": "يبقي Focus هذا الدرس في مقدمة علامة التبويب هذه. ولا يمكنه منع إغلاق علامة التبويب أو مغادرة المتصفح.",
           "appPinned": "هذا التطبيق مثبّت على الشاشة ليبقى في المقدمة. لا يتغيّر أي شيء آخر.",
           "managedDevice": "جهّز شخص بالغ هذا الجهاز للتركيز، فيبقى على نشاطك.",
           "app": "يبقي AIVO نشاطك في المقدمة داخل التطبيق. لا يتغير أي شيء آخر على الجهاز.",
@@ -3068,8 +3068,8 @@
         "offlineExpiry": "التركيز على وشك الانتهاء",
         "adultRelease": "أنهاه شخص بالغ",
         "releaseRequested": "طلب شخص بالغ إنهاء التركيز",
-        "reconnecting": "Checking Focus…",
-        "completed": "Lesson finished"
+        "reconnecting": "جارٍ التحقق من Focus…",
+        "completed": "اكتمل الدرس"
       },
       "card": {
         "break": {
@@ -3117,21 +3117,21 @@
           "title": "طلب شخص بالغ إنهاء التركيز"
         },
         "reconnecting": {
-          "title": "We lost touch for a moment",
-          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+          "title": "انقطع الاتصال للحظة",
+          "body": "يستمر الدرس وتم حفظ عملك. جارٍ إعادة الاتصال."
         },
         "completed": {
-          "title": "Lesson finished — Focus is off",
-          "body": "Nice work. Everything's saved."
+          "title": "اكتمل الدرس. تم إيقاف Focus",
+          "body": "أحسنت. تم حفظ كل شيء."
         },
         "lessonUnavailable": {
-          "body": "This lesson isn't available anymore. Your work is saved."
+          "body": "لم يعد هذا الدرس متاحًا. تم حفظ عملك."
         }
       },
       "reason": {
         "capability_not_verified": "لم يؤكد هذا الجهاز قدرته على تشغيل التركيز.",
         "capability_downgraded": "أوقف هذا الجهاز جزءًا من الحماية.",
-        "lesson_unavailable": "This lesson isn't available anymore."
+        "lesson_unavailable": "لم يعد هذا الدرس متاحًا."
       },
       "by": {
         "parent": "شخص كبير في البيت",
@@ -6060,13 +6060,13 @@
         "recoveryBody": "أدخله أو امسحه على الجهاز لفك قفل الجلسة دون إنترنت. يعمل مرة واحدة وينتهي خلال {minutes} دقيقة (عند {expires}).",
         "recoveryOnce": "يُعرض مرة واحدة فقط — لا نخزّن الرمز نفسه ولا نسجّله أبدًا.",
         "recoveryFailed": "تعذّر إنشاء رمز الاسترداد. حاول مجددًا.",
-        "title": "Unlock {learner}'s lesson?",
-        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
-        "confirm": "Unlock now",
-        "cancel": "Keep Focus on",
-        "done": "Released by you · {time} · recorded",
-        "roleNotAllowed": "Your role is not permitted to release this session",
-        "failed": "We couldn't unlock this lesson. Try again."
+        "title": "هل تريد فتح درس {learner}؟",
+        "body": "يمكن لـ {learner} مغادرة الدرس الآن. تم حفظ العمل، وسيُسجَّل أنك فتحت القفل.",
+        "confirm": "فتح القفل الآن",
+        "cancel": "إبقاء Focus مفعّلًا",
+        "done": "تم فتح القفل بواسطتك · {time} · مسجّل",
+        "roleNotAllowed": "لا يسمح دورك بفتح قفل هذه الجلسة",
+        "failed": "تعذر فتح قفل هذا الدرس. حاول مرة أخرى."
       },
       "devices": {
         "title": "الأجهزة المرتبطة",
@@ -6223,9 +6223,9 @@
         "saving": "جارٍ الحفظ…",
         "nextSessionNote": "يسري على الجلسة التالية.",
         "browserLock": {
-          "label": "In-app lesson lock in the browser",
-          "saveExit": "Ordinary — save and exit any time",
-          "strict": "Strict — finish, or a grown-up unlocks"
+          "label": "قفل الدرس داخل التطبيق في المتصفح",
+          "saveExit": "عادي: احفظ واخرج متى شئت",
+          "strict": "صارم: أكمل الدرس أو ليفتح شخص بالغ القفل"
         }
       },
       "history": {
@@ -6324,20 +6324,20 @@
         }
       },
       "browser": {
-        "unavailableTitle": "Focus didn't start for this lesson",
-        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "unavailableTitle": "لم يبدأ Focus لهذا الدرس",
+        "row": "{learner} · المتصفح · علامة التبويب هذه فقط · {mode} · متبقٍ {minutes} دقيقة · طُلب فتح القفل قبل {ago}",
         "mode": {
           "save_and_exit": "ordinary",
           "strict": "strict"
         },
-        "unlock": "Unlock now",
-        "loading": "Loading browser sessions…",
-        "none": "No browser lesson sessions."
+        "unlock": "فتح القفل الآن",
+        "loading": "جارٍ تحميل جلسات Focus في المتصفح…",
+        "none": "لا توجد جلسات دروس في المتصفح."
       },
       "reason": {
-        "rollout": "Focus isn't available for your school yet.",
-        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
-        "policy": "Your Focus settings don't protect this kind of lesson."
+        "rollout": "لا يتوفر Focus لمدرستك حتى الآن.",
+        "entitlement": "لا تتضمن خطة {learner} ميزة Focus في المتصفح.",
+        "policy": "لا تحمي إعدادات Focus هذا النوع من الدروس."
       }
     },
     "classwork": {
@@ -14004,12 +14004,12 @@
       "usedBody": "يبدو أن هذه الدعوة قد قُبِلت بالفعل. اطلب من {inviter} رابطًا جديدًا إذا احتجت إلى واحد.",
       "usedTitle": "تم استخدام هذه الدعوة بالفعل",
       "willSee": "ما ستتمكن من رؤيته",
-      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
+      "wrongAccountBody": "هذه الدعوة لحساب آخر. أُرسلت إلى {invited}، وأنت مسجّل الدخول باسم {current}.",
       "wrongAccountCta": "تبديل الحساب",
       "wrongAccountTitle": "هذه الدعوة لحساب مختلف",
-      "revokedTitle": "Invitation no longer available",
-      "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
-      "usedNote": "The invitation is now used."
+      "revokedTitle": "الدعوة لم تعد متاحة",
+      "revokedBody": "تم إلغاء هذه الدعوة أو لم تعد نشطة. اطلب رابطًا جديدًا من الشخص الذي دعاك.",
+      "usedNote": "تم استخدام الدعوة."
     },
     "hub": {
       "invalidEmail": "يرجى إدخال عنوان بريد إلكتروني صالح.",

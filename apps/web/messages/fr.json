@@ -3035,12 +3035,12 @@
         "keepGoing": "Continuer",
         "askAdult": "Demander à un adulte",
         "askAdultHint": "Un adulte à proximité peut t'aider à finir, ou arrêter Focus depuis sa propre app AIVO.",
-        "saveExit": "Save and exit",
-        "strictTitle": "Let's finish this activity",
-        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
-        "askUnlock": "Ask a grown-up to unlock",
-        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
-        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
+        "saveExit": "Enregistrer et quitter",
+        "strictTitle": "Finissons cette activité",
+        "strictBody": "Cette leçon reste ouverte dans cet onglet jusqu’à ce que vous la terminiez ou qu’un adulte la déverrouille. Votre travail est enregistré au fil de votre progression.",
+        "askUnlock": "Demander à un adulte de déverrouiller",
+        "unlockRequested": "La personne qui vous accompagne a été informée. Continuez pendant que vous attendez.",
+        "unlockFailed": "Nous n’avons pas réussi à joindre votre accompagnant. Réessayez ou utilisez l’aide d’urgence."
       },
       "degraded": "Le focus est en pause, cet appareil a désactivé la protection. Ton travail est en sécurité.",
       "emergency": "Demander de l'aide maintenant",
@@ -3051,7 +3051,7 @@
         "appsShielded": "Concentration activée, certaines applis sont protégées",
         "managedDevice": "Focus activé, cet appareil est réglé pour le focus",
         "detail": {
-          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
+          "tab": "Focus garde cette leçon au premier plan dans cet onglet. Il ne peut pas empêcher la fermeture de l’onglet ou la sortie du navigateur.",
           "app": "AIVO garde ton activité au premier plan dans l'appli. Rien d'autre ne change sur l'appareil.",
           "appPinned": "Cette appli est épinglée à l'écran, alors elle reste devant. Rien d'autre n'est changé.",
           "appsShielded": "Les applis choisies par un adulte sont protégées pendant que tu te concentres. AIVO n'est pas épinglée et l'appareil n'est pas verrouillé.",
@@ -3068,8 +3068,8 @@
         "offlineExpiry": "Focus bientôt fini",
         "releaseRequested": "Un adulte a demandé d'arrêter la concentration",
         "adultRelease": "Fin par un adulte",
-        "reconnecting": "Checking Focus…",
-        "completed": "Lesson finished"
+        "reconnecting": "Vérification de Focus…",
+        "completed": "Leçon terminée"
       },
       "card": {
         "break": {
@@ -3117,21 +3117,21 @@
         "goHome": "Aller à l'accueil",
         "close": "Fermer",
         "reconnecting": {
-          "title": "We lost touch for a moment",
-          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+          "title": "Nous avons perdu la connexion un instant",
+          "body": "Votre leçon continue et votre travail est enregistré. Nous nous reconnectons."
         },
         "completed": {
-          "title": "Lesson finished — Focus is off",
-          "body": "Nice work. Everything's saved."
+          "title": "Leçon terminée. Focus est désactivé",
+          "body": "Bravo ! Tout est enregistré."
         },
         "lessonUnavailable": {
-          "body": "This lesson isn't available anymore. Your work is saved."
+          "body": "Cette leçon n’est plus disponible. Votre travail est enregistré."
         }
       },
       "reason": {
         "capability_not_verified": "Cet appareil n'a pas confirmé qu'il pouvait tenir le focus.",
         "capability_downgraded": "Cet appareil a désactivé une partie de la protection.",
-        "lesson_unavailable": "This lesson isn't available anymore."
+        "lesson_unavailable": "Cette leçon n’est plus disponible."
       },
       "by": {
         "parent": "un adulte à la maison",
@@ -6060,13 +6060,13 @@
         "recoveryBody": "Saisissez-le ou scannez-le sur l'appareil pour libérer la session sans internet. Il fonctionne une seule fois et expire dans {minutes} minutes (à {expires}).",
         "recoveryOnce": "Affiché une seule fois — nous ne stockons ni ne journalisons jamais le code lui-même.",
         "recoveryFailed": "Le code de récupération n'a pas pu être créé. Réessayez.",
-        "title": "Unlock {learner}'s lesson?",
-        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
-        "confirm": "Unlock now",
-        "cancel": "Keep Focus on",
-        "done": "Released by you · {time} · recorded",
-        "roleNotAllowed": "Your role is not permitted to release this session",
-        "failed": "We couldn't unlock this lesson. Try again."
+        "title": "Déverrouiller la leçon de {learner} ?",
+        "body": "{learner} peut quitter la leçon maintenant. Le travail est enregistré et cela sera indiqué comme un déverrouillage effectué par vous.",
+        "confirm": "Déverrouiller maintenant",
+        "cancel": "Garder Focus activé",
+        "done": "Déverrouillé par vous · {time} · enregistré",
+        "roleNotAllowed": "Votre rôle ne vous permet pas de déverrouiller cette session",
+        "failed": "Nous n’avons pas pu déverrouiller cette leçon. Réessayez."
       },
       "devices": {
         "title": "Appareils liés",
@@ -6223,9 +6223,9 @@
         "saving": "Enregistrement…",
         "nextSessionNote": "S'applique à la prochaine session.",
         "browserLock": {
-          "label": "In-app lesson lock in the browser",
-          "saveExit": "Ordinary — save and exit any time",
-          "strict": "Strict — finish, or a grown-up unlocks"
+          "label": "Verrouillage de leçon intégré au navigateur",
+          "saveExit": "Ordinaire : enregistrer et quitter quand vous voulez",
+          "strict": "Strict : terminez ou un adulte déverrouille"
         }
       },
       "history": {
@@ -6324,20 +6324,20 @@
         }
       },
       "browser": {
-        "unavailableTitle": "Focus didn't start for this lesson",
-        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "unavailableTitle": "Focus n’a pas démarré pour cette leçon",
+        "row": "{learner} · Navigateur · cet onglet uniquement · {mode} · {minutes} min restantes · déverrouillage demandé il y a {ago}",
         "mode": {
           "save_and_exit": "ordinary",
           "strict": "strict"
         },
-        "unlock": "Unlock now",
-        "loading": "Loading browser sessions…",
-        "none": "No browser lesson sessions."
+        "unlock": "Déverrouiller maintenant",
+        "loading": "Chargement des sessions Focus du navigateur…",
+        "none": "Aucune session de leçon dans le navigateur."
       },
       "reason": {
-        "rollout": "Focus isn't available for your school yet.",
-        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
-        "policy": "Your Focus settings don't protect this kind of lesson."
+        "rollout": "Focus n’est pas encore disponible pour votre établissement.",
+        "entitlement": "Le forfait de {learner} n’inclut pas Focus pour le navigateur.",
+        "policy": "Vos réglages Focus ne protègent pas ce type de leçon."
       }
     },
     "classwork": {
@@ -14004,12 +14004,12 @@
       "usedBody": "Il semble que cette invitation ait déjà été acceptée. Demandez un nouveau lien à {inviter} si vous en avez besoin.",
       "usedTitle": "Cette invitation a déjà été utilisée",
       "willSee": "Ce que vous pourrez voir",
-      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
+      "wrongAccountBody": "Cette invitation est destinée à un autre compte. Elle a été envoyée à {invited}. Vous êtes connecté en tant que {current}.",
       "wrongAccountCta": "Changer de compte",
       "wrongAccountTitle": "Cette invitation concerne un autre compte",
-      "revokedTitle": "Invitation no longer available",
-      "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
-      "usedNote": "The invitation is now used."
+      "revokedTitle": "Invitation indisponible",
+      "revokedBody": "Cette invitation a été révoquée ou n’est plus active. Demandez un nouveau lien à la personne qui vous a invité.",
+      "usedNote": "L’invitation est maintenant utilisée."
     },
     "hub": {
       "invalidEmail": "Veuillez saisir une adresse e-mail valide.",

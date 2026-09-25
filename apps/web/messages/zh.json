@@ -3035,12 +3035,12 @@
         "keepGoing": "继续加油",
         "askAdult": "请大人帮忙",
         "askAdultHint": "身边的大人可以帮你完成，或在他们自己的 AIVO 应用里结束专注模式。",
-        "saveExit": "Save and exit",
-        "strictTitle": "Let's finish this activity",
-        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
-        "askUnlock": "Ask a grown-up to unlock",
-        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
-        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
+        "saveExit": "保存并退出",
+        "strictTitle": "完成此活动",
+        "strictBody": "此课程会一直在此标签页中打开，直到你完成课程或由成人解锁。学习内容会随时保存。",
+        "askUnlock": "请求成人解锁",
+        "unlockRequested": "我们已通知你的家长。等待期间请继续学习。",
+        "unlockFailed": "无法联系到你的家长。请重试，或使用紧急帮助。"
       },
       "degraded": "专注暂停了，这台设备关掉了保护。你的作品是安全的。",
       "emergency": "马上找人帮忙",
@@ -3049,7 +3049,7 @@
         "appPinned": "专注已开，这个应用已固定",
         "managedDevice": "专注已开，这台设备已设置好专注",
         "detail": {
-          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
+          "tab": "Focus 会让此课程保持在当前标签页的前台，但无法阻止你关闭标签页或离开浏览器。",
           "appPinned": "这个应用被固定在屏幕上，所以它会一直在前面。其他什么都没变。",
           "managedDevice": "大人把这台设备设置成了专注模式，所以它会停在你的活动上。",
           "app": "AIVO 会在应用内让你的活动保持在前台。设备上的其他内容不会改变。",
@@ -3068,8 +3068,8 @@
         "offlineExpiry": "专注快到时间了",
         "adultRelease": "大人已结束",
         "releaseRequested": "有大人请求结束专注",
-        "reconnecting": "Checking Focus…",
-        "completed": "Lesson finished"
+        "reconnecting": "正在检查 Focus…",
+        "completed": "课程已完成"
       },
       "card": {
         "break": {
@@ -3117,21 +3117,21 @@
           "title": "有大人请求结束专注"
         },
         "reconnecting": {
-          "title": "We lost touch for a moment",
-          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+          "title": "我们暂时失去连接",
+          "body": "课程会继续进行，你的学习内容已保存。正在重新连接。"
         },
         "completed": {
-          "title": "Lesson finished — Focus is off",
-          "body": "Nice work. Everything's saved."
+          "title": "课程已完成。Focus 已关闭",
+          "body": "做得好。一切都已保存。"
         },
         "lessonUnavailable": {
-          "body": "This lesson isn't available anymore. Your work is saved."
+          "body": "此课程已不再可用。你的学习内容已保存。"
         }
       },
       "reason": {
         "capability_not_verified": "这台设备没能确认它可以保持专注。",
         "capability_downgraded": "这台设备关掉了一部分保护。",
-        "lesson_unavailable": "This lesson isn't available anymore."
+        "lesson_unavailable": "此课程已不再可用。"
       },
       "by": {
         "parent": "家里的大人",
@@ -6060,13 +6060,13 @@
         "recoveryBody": "在设备上输入或扫描它即可在无网络时解除该时段。仅可使用一次，{minutes} 分钟后（{expires}）过期。",
         "recoveryOnce": "仅显示一次——我们绝不存储或记录恢复码本身。",
         "recoveryFailed": "恢复码生成失败。请重试。",
-        "title": "Unlock {learner}'s lesson?",
-        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
-        "confirm": "Unlock now",
-        "cancel": "Keep Focus on",
-        "done": "Released by you · {time} · recorded",
-        "roleNotAllowed": "Your role is not permitted to release this session",
-        "failed": "We couldn't unlock this lesson. Try again."
+        "title": "要解锁 {learner} 的课程吗？",
+        "body": "{learner} 现在可以离开课程。作业已保存，并会记录为由你解锁。",
+        "confirm": "立即解锁",
+        "cancel": "保持 Focus 开启",
+        "done": "已由你解锁 · {time} · 已记录",
+        "roleNotAllowed": "你的角色无权解锁此会话",
+        "failed": "无法解锁此课程。请重试。"
       },
       "devices": {
         "title": "已关联设备",
@@ -6223,9 +6223,9 @@
         "saving": "正在保存…",
         "nextSessionNote": "自下一时段起生效。",
         "browserLock": {
-          "label": "In-app lesson lock in the browser",
-          "saveExit": "Ordinary — save and exit any time",
-          "strict": "Strict — finish, or a grown-up unlocks"
+          "label": "浏览器内的应用课程锁定",
+          "saveExit": "普通：随时保存并退出",
+          "strict": "严格：完成课程，或由成人解锁"
         }
       },
       "history": {
@@ -6324,20 +6324,20 @@
         }
       },
       "browser": {
-        "unavailableTitle": "Focus didn't start for this lesson",
-        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "unavailableTitle": "Focus 未为此课程启动",
+        "row": "{learner} · 浏览器 · 仅此标签页 · {mode} · 剩余 {minutes} 分钟 · {ago} 前请求解锁",
         "mode": {
           "save_and_exit": "ordinary",
           "strict": "strict"
         },
-        "unlock": "Unlock now",
-        "loading": "Loading browser sessions…",
-        "none": "No browser lesson sessions."
+        "unlock": "立即解锁",
+        "loading": "正在加载浏览器 Focus 会话…",
+        "none": "没有浏览器课程会话。"
       },
       "reason": {
-        "rollout": "Focus isn't available for your school yet.",
-        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
-        "policy": "Your Focus settings don't protect this kind of lesson."
+        "rollout": "你的学校暂时还无法使用 Focus。",
+        "entitlement": "{learner} 的方案不包含浏览器 Focus。",
+        "policy": "你的 Focus 设置不会保护此类课程。"
       }
     },
     "classwork": {
@@ -14004,12 +14004,12 @@
       "usedBody": "此邀请似乎已被接受。如有需要，请向 {inviter} 索取新链接。",
       "usedTitle": "此邀请已被使用",
       "willSee": "您将能够看到的内容",
-      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
+      "wrongAccountBody": "此邀请属于其他账户。邀请发送给 {invited}，而你登录的是 {current}。",
       "wrongAccountCta": "切换账户",
       "wrongAccountTitle": "此邀请面向另一个账户",
-      "revokedTitle": "Invitation no longer available",
-      "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
-      "usedNote": "The invitation is now used."
+      "revokedTitle": "邀请已不可用",
+      "revokedBody": "此邀请已被撤销或不再有效。请向邀请你的人索取新链接。",
+      "usedNote": "该邀请已使用。"
     },
     "hub": {
       "invalidEmail": "请输入有效的电子邮箱地址。",
