@@ -18,12 +18,16 @@
 import { pickFallbackBaseline } from "@aivo/item-bank";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
-import { buildBaselineSnapshotFromDb } from "./assessment-bank-db.js";
+import { buildBaselineSnapshotFromDb, type BuildFromDbParams } from "./assessment-bank-db.js";
 
 export interface BuildSnapshotParams {
   learnerId: string;
   gradeBand?: string | null;
   countPerSubject?: number;
+  /** Pinned bank version (DB bank only; see BuildFromDbParams). */
+  bankVersion?: string;
+  /** Pinned selection algorithm (DB bank only; see BuildFromDbParams). */
+  selectionVersion?: BuildFromDbParams["selectionVersion"];
 }
 
 /** Reading-heavy subjects render through the reading modality (and are not light-reading). */
@@ -100,6 +104,16 @@ export async function resolveBaselineSnapshot(
 ): Promise<BankSnapshot> {
   const fromDb = await buildBaselineSnapshotFromDb(db, params);
   if (fromDb) return fromDb;
+  // The dev seed is a LEGACY-selection double: it buckets by raw subject and
+  // carries speech/SEL MCQs, so a Discovery (coverage-blueprint) session
+  // served from it would administer out-of-blueprint items and "speech"
+  // MCQs as if they measured speech. A pinned selection needs the real bank.
+  if (params.selectionVersion !== undefined) {
+    throw new Error(
+      `assessment-svc: selectionVersion "${params.selectionVersion}" requires a frozen DB assessment bank; ` +
+        `the dev seed serves legacy selection only.`,
+    );
+  }
   // Dev/test only (buildBaselineSnapshotFromDb throws in production/staging
   // when no frozen bank exists).
   return buildBaselineSnapshot(params);

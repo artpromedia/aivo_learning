@@ -1,0 +1,282 @@
+/**
+ * Versioned selection (contract §1.9 + §6; review B2; critic S1).
+ *
+ *   1. LEGACY REPLAY. A session with no `bankParams.selectionVersion` must
+ *      rebuild the byte-identical snapshot it started on — its pinned
+ *      `itemPoolSnapshotHash` is re-verified on every respond/finalize. The
+ *      hashes below were computed with the selection code at fbaf87393
+ *      (before coverage-blueprint selection existed) over the checked-in v2
+ *      bank; they must never move.
+ *   2. The B2 defect, reproduced on the legacy path: a Grade-7 learner's
+ *      math/reading pool is G6/G7 only (no G4/G5 probe), and 12 of 36 items
+ *      are science / social studies.
+ *   3. `discovery-v1`: the same learner gets a Grade 3-6 prerequisite ladder
+ *      in math and reading, zero science / social studies, SEL only as
+ *      in-window unscored task candidates, no speech tasks — and the tags
+ *      (section, role, gradeBand) never enter the snapshot hash.
+ *
+ * Runs the REAL loader + selection over the v2 JSON through a drizzle-shaped
+ * fake (test/helpers/bank-json-db.ts): no Postgres needed.
+ */
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildBaselineSnapshotFromDb,
+  clearBankCacheForTest,
+  type BuildFromDbParams,
+} from "../src/services/assessment-bank-db.js";
+import { resolveBaselineSnapshot } from "../src/services/baseline-bank-provider.js";
+import { computeSnapshotHash, type BankSnapshot, type ScoredBankItem } from "../src/services/baseline-bank.js";
+import { assessSnapshotCoverage, BankInsufficientError, parseGrade } from "../src/services/baseline-bank-readiness.js";
+import { DISCOVERY_COVERAGE_BLUEPRINT_V1 } from "../src/services/discovery-coverage-blueprint.js";
+import { bankRowsFromJson, fakeBankDb, readBankJson } from "./helpers/bank-json-db.js";
+
+const originalEnv = process.env.NODE_ENV;
+beforeEach(() => {
+  process.env.NODE_ENV = "test";
+  clearBankCacheForTest();
+});
+afterEach(() => {
+  process.env.NODE_ENV = originalEnv;
+  clearBankCacheForTest();
+});
+
+const V2_ROWS = bankRowsFromJson(readBankJson());
+
+function v2Db(rows: any[] = V2_ROWS) {
+  return fakeBankDb([{ id: "v2id", version: "v2.0.0", reviewState: "approved" }], { v2id: rows }).db;
+}
+
+async function build(params: BuildFromDbParams, rows?: any[]): Promise<BankSnapshot> {
+  clearBankCacheForTest();
+  const snap = await buildBaselineSnapshotFromDb(v2Db(rows), params);
+  assert.ok(snap, "the v2 bank serves");
+  return snap!;
+}
+
+const gradeOf = (it: ScoredBankItem) => {
+  // Legacy items carry no gradeBand; v2 item keys are `<subject>-<grade>-…`.
+  const fromKey = it.baseline.id.split("-")[1];
+  return parseGrade(it.baseline.gradeBand ?? (fromKey === "k" ? "K" : fromKey));
+};
+const bySubject = (snap: BankSnapshot, subject: string) => snap.items.filter((it) => it.baseline.subjectId === subject);
+
+/* ------------------------------ 1. legacy ------------------------------ */
+
+/** Computed at fbaf87393 (pre-change selection) — see file header. */
+const LEGACY_PINNED_HASHES: Record<string, string> = {
+  "legacy-pin-learner-a|null": "fnv1a64-630236b6181653bc",
+  "legacy-pin-learner-a|K": "fnv1a64-5feaa5b8bd026282",
+  "legacy-pin-learner-a|3": "fnv1a64-cc29ae1ef250eaf2",
+  "legacy-pin-learner-a|7": "fnv1a64-d5c54759e32173dc",
+  "legacy-pin-learner-a|Grade 10": "fnv1a64-69f6ad311afd8c51",
+  "legacy-pin-learner-a|12": "fnv1a64-14ad995967b1b7b7",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|null": "fnv1a64-cf080419aa25c399",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|K": "fnv1a64-3d95904aae4c824c",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|3": "fnv1a64-03c88229a9b31058",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|7": "fnv1a64-1d9d3f7b63a1c173",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|Grade 10": "fnv1a64-99022b140321bee3",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|12": "fnv1a64-1114d9953ae923fa",
+};
+
+test("legacy selection (no selectionVersion) replays byte-identically: pinned pre-change hashes still verify", async () => {
+  for (const [key, pinned] of Object.entries(LEGACY_PINNED_HASHES)) {
+    const [learnerId, band] = key.split("|");
+    const gradeBand = band === "null" ? null : band;
+    // Exactly how resolveSessionSnapshot rebuilds: `{ learnerId, ...persisted.bankParams }`.
+    const persistedBankParams = { gradeBand, countPerSubject: 6 };
+    const snap = await build({ learnerId, ...persistedBankParams });
+    assert.equal(snap.bankVersion, "v2.0.0");
+    assert.equal(snap.itemPoolSnapshotHash, pinned, `legacy snapshot drifted for ${key}`);
+    // Legacy items carry none of the discovery-v1 tags.
+    for (const it of snap.items) {
+      assert.equal(it.role, undefined);
+      assert.equal(it.section, undefined);
+      assert.equal(it.baseline.gradeBand, undefined);
+    }
+  }
+});
+
+test("the B2 defect, reproduced on the (unchanged) legacy path: Grade 7 gets no G4/G5 probe and 12 out-of-scope items", async () => {
+  const snap = await build({ learnerId: "legacy-pin-learner-a", gradeBand: "7", countPerSubject: 6 });
+  for (const subject of ["math", "reading"]) {
+    const grades = new Set(bySubject(snap, subject).map(gradeOf));
+    assert.ok([...grades].every((g) => g === 6 || g === 7), `${subject} legacy grades ${[...grades]}`);
+    assert.equal(grades.has(4) || grades.has(5), false);
+  }
+  assert.equal(bySubject(snap, "science").length + bySubject(snap, "social_studies").length, 12);
+  assert.equal(snap.items.length, 36);
+});
+
+/* ---------------------------- 2. discovery-v1 --------------------------- */
+
+const G7 = { learnerId: "legacy-pin-learner-a", gradeBand: "7", countPerSubject: 6, selectionVersion: "discovery-v1" } as const;
+
+test("discovery-v1, Grade 7: math and reading get Grade 3-6 prerequisite probes; zero science / social studies", async () => {
+  const snap = await build(G7);
+  for (const subject of ["math", "reading"]) {
+    const items = bySubject(snap, subject);
+    const probes = items.filter((it) => it.role === "prerequisite_probe");
+    assert.deepEqual(
+      probes.map(gradeOf).sort((a, b) => a! - b!),
+      [3, 4, 5, 6],
+      `${subject}: one approved probe per grade g-1 … g-4`,
+    );
+    const grades = new Set(items.map(gradeOf));
+    for (const g of [4, 5, 6]) assert.ok(grades.has(g), `${subject} has a Grade ${g} probe`);
+    // The near pool is the legacy one, untouched.
+    assert.equal(items.filter((it) => it.role === "near").length, 6);
+  }
+  assert.equal(bySubject(snap, "science").length, 0);
+  assert.equal(bySubject(snap, "social_studies").length, 0);
+  assert.equal(bySubject(snap, "speech").length, 0, "no speech learner task exists; reading items are never relabelled");
+  for (const it of snap.items) {
+    assert.ok(it.section, `${it.baseline.id} carries its section`);
+    assert.ok(it.role, `${it.baseline.id} carries its role`);
+    assert.ok(it.baseline.gradeBand, `${it.baseline.id} carries its grade`);
+  }
+  // Post-selection check agrees.
+  const report = assessSnapshotCoverage(snap, DISCOVERY_COVERAGE_BLUEPRINT_V1, { gradeBand: "7" });
+  assert.equal(report.adequate, true, report.blockers.join("; "));
+  assert.equal(report.outOfBlueprint.total, 0);
+});
+
+test("discovery-v1 SEL: in-window items only, as unscored sel_task candidates (no ladder)", async () => {
+  const snap = await build(G7);
+  const sel = bySubject(snap, "sel");
+  assert.ok(sel.length > 0);
+  for (const it of sel) {
+    assert.equal(it.role, "sel_task");
+    assert.equal(it.section, "sel");
+    assert.ok(Math.abs(gradeOf(it)! - 7) <= 3, `SEL ${it.baseline.id} is in the ±3 window`);
+  }
+  // Grade 10+: the v2 bank has no in-window SEL item — none is served (unsupported, not stretched down).
+  const g11 = await build({ ...G7, gradeBand: "11" });
+  assert.equal(bySubject(g11, "sel").length, 0);
+});
+
+test("discovery-v1 near pools are the legacy near pools, item for item (math / reading / writing)", async () => {
+  const legacy = await build({ learnerId: G7.learnerId, gradeBand: "7", countPerSubject: 6 });
+  const discovery = await build(G7);
+  for (const subject of ["math", "reading", "writing"]) {
+    assert.deepEqual(
+      bySubject(discovery, subject)
+        .filter((it) => it.role === "near")
+        .map((it) => it.baseline.id)
+        .sort(),
+      bySubject(legacy, subject)
+        .map((it) => it.baseline.id)
+        .sort(),
+      subject,
+    );
+  }
+});
+
+test("discovery-v1 is deterministic per learner and hash-rotates the ladder across learners", async () => {
+  const a = await build(G7);
+  const b = await build(G7);
+  assert.equal(a.itemPoolSnapshotHash, b.itemPoolSnapshotHash);
+  assert.notEqual(
+    a.itemPoolSnapshotHash,
+    LEGACY_PINNED_HASHES["legacy-pin-learner-a|7"],
+    "a discovery-v1 snapshot is a different pool from the legacy one",
+  );
+  const g4Probes = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    const snap = await build({ ...G7, learnerId: `rotation-learner-${i}` });
+    const probe = snap.items.find((it) => it.baseline.subjectId === "math" && it.role === "prerequisite_probe" && gradeOf(it) === 4);
+    assert.ok(probe, "every learner gets a Grade 4 math probe");
+    g4Probes.add(probe!.baseline.id);
+  }
+  assert.ok(g4Probes.size > 1, "different learners draw different Grade 4 cells (hash(learnerId:section:grade) rotation)");
+});
+
+test("section / role / gradeBand never enter computeSnapshotHash", async () => {
+  const snap = await build(G7);
+  const stripped = snap.items.map(({ section: _s, role: _r, ...rest }) => {
+    const { gradeBand: _g, ...baseline } = rest.baseline;
+    return { ...rest, baseline };
+  });
+  assert.equal(computeSnapshotHash(stripped), snap.itemPoolSnapshotHash);
+  const retagged = snap.items.map((it) => ({
+    ...it,
+    role: "near" as const,
+    section: "math" as const,
+    baseline: { ...it.baseline, gradeBand: "12" },
+  }));
+  assert.equal(computeSnapshotHash(retagged), snap.itemPoolSnapshotHash);
+});
+
+test("an unknown selectionVersion is refused, never guessed", async () => {
+  await assert.rejects(
+    () => buildBaselineSnapshotFromDb(v2Db(), { learnerId: "l", gradeBand: "7", selectionVersion: "discovery-v9" }),
+    /unknown baseline selectionVersion "discovery-v9"/,
+  );
+});
+
+/** math + reading items at Grade 7 only (plenty for legacy), plus science. */
+function gradeSevenOnlyRows(): any[] {
+  const rows: any[] = [];
+  for (const subject of ["math", "reading", "science"]) {
+    for (let i = 0; i < 8; i++) {
+      rows.push({ ...V2_ROWS[0], itemKey: `${subject}-7-only-${i}`, subject, skillId: `${subject}.x.7`, gradeBand: "7", irtB: 1.65 });
+    }
+  }
+  return rows;
+}
+
+test("discovery-v1 readiness fails closed in production/staging BEFORE selection (per-area blockers); legacy still serves", async () => {
+  process.env.NODE_ENV = "staging";
+  const rows = gradeSevenOnlyRows();
+  // Legacy gate: 24 in-window items across 3 raw subjects → adequate, serves.
+  const legacy = await build({ learnerId: "l", gradeBand: "7" }, rows);
+  assert.equal(legacy.items.length, 18);
+  clearBankCacheForTest();
+  const err = await buildBaselineSnapshotFromDb(v2Db(rows), { learnerId: "l", gradeBand: "7", selectionVersion: "discovery-v1" }).then(
+    () => null,
+    (e) => e,
+  );
+  assert.ok(err instanceof BankInsufficientError, String(err));
+  assert.equal(err.report.blueprintVersion, "discovery-coverage/1");
+  assert.match(err.report.blockers.join(" "), /math: no prerequisite probe at grade\(s\) 6, 5, 4, 3/);
+  assert.deepEqual(
+    err.report.areas?.filter((a) => a.blockers.length > 0).map((a) => a.section),
+    ["math", "ela.reading"],
+  );
+  // dev/test: warns and serves (as the legacy gate does), still without science.
+  process.env.NODE_ENV = "test";
+  const dev = await build({ learnerId: "l", gradeBand: "7", selectionVersion: "discovery-v1" }, rows);
+  assert.equal(bySubject(dev, "science").length, 0);
+});
+
+test("discovery-v1 fails closed AFTER selection when the selected snapshot cannot meet the floors", async () => {
+  // The bank passes pre-selection readiness at Grade K (27 in-window math,
+  // no ladder below K), but a 1-per-section draw cannot hold 4 items.
+  process.env.NODE_ENV = "production";
+  const err = await buildBaselineSnapshotFromDb(v2Db(), {
+    learnerId: "l",
+    gradeBand: "K",
+    countPerSubject: 1,
+    selectionVersion: "discovery-v1",
+  }).then(
+    () => null,
+    (e) => e,
+  );
+  assert.ok(err instanceof BankInsufficientError, String(err));
+  assert.match(err.report.blockers.join(" "), /math: only 1 item\(s\) in the selected snapshot/);
+  // Legacy with the same params is not judged by the blueprint.
+  clearBankCacheForTest();
+  const legacy = await buildBaselineSnapshotFromDb(v2Db(), { learnerId: "l", gradeBand: "K", countPerSubject: 1 });
+  assert.ok(legacy);
+});
+
+test("the dev seed never stands in for a discovery-v1 snapshot (it serves out-of-blueprint and 'speech' MCQs)", async () => {
+  // No DB bank (null db, dev/test): legacy falls back to the seed as before...
+  const seed = await resolveBaselineSnapshot(null, { learnerId: "l", gradeBand: "7" });
+  assert.equal(seed.bankId, "baseline-fallback");
+  // ...a discovery-v1 session refuses it.
+  await assert.rejects(
+    () => resolveBaselineSnapshot(null, { learnerId: "l", gradeBand: "7", selectionVersion: "discovery-v1" }),
+    /requires a frozen DB assessment bank/,
+  );
+});

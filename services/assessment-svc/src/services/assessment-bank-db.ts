@@ -9,17 +9,55 @@
  * bank can never ship.
  *
  * A frozen bank version is immutable, so its items are cached in-process by
- * bankId. Item selection per (subject, grade band) is deterministic by
+ * bankId@version. Item selection per (subject, grade band) is deterministic by
  * learnerId, so the snapshot content hash is stable across start/respond/
  * finalize (verifySnapshot rejects drift).
+ *
+ * Two selection algorithms, chosen by the session's persisted
+ * `bankParams.selectionVersion` (contract §1.9):
+ *   - absent       → the legacy per-raw-subject near pool, byte-identical, so
+ *                    every in-flight session's pinned snapshot hash verifies;
+ *   - "discovery-v1" → the four-area coverage-blueprint selection
+ *                    (`buildDiscoverySnapshot`): out-of-blueprint subjects
+ *                    dropped, a prerequisite ladder below the enrolled grade,
+ *                    SEL as unscored task candidates, readiness judged before
+ *                    AND after selection.
  */
 import { and, desc, eq } from "drizzle-orm";
 import { assessmentBankVersions, assessmentBankItems } from "@aivo/db";
-import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
+import type { DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
+import { makeSnapshot, type BankSnapshot, type ScoredBankItem, type SnapshotItemRole } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
-import { assessBankCoverage, BankInsufficientError, GRADE_WINDOW, parseGrade } from "./baseline-bank-readiness.js";
+import {
+  assessBankCoverage,
+  assessCoverageBlueprint,
+  assessSnapshotCoverage,
+  blueprintReportAsBankCoverage,
+  BankInsufficientError,
+  GRADE_WINDOW,
+  parseGrade,
+  prerequisiteLadderGrades,
+} from "./baseline-bank-readiness.js";
+import {
+  DISCOVERY_COVERAGE_BLUEPRINT_V1,
+  sectionForBankSubject,
+  type DiscoveryCoverageBlueprint,
+} from "./discovery-coverage-blueprint.js";
 
 export const BASELINE_BANK_ID = "baseline-core";
+
+/**
+ * Selection algorithms a session can pin in `bankParams.selectionVersion`.
+ * Absence means the legacy algorithm; anything else is refused (fail closed),
+ * never guessed.
+ */
+export const BASELINE_SELECTION_VERSIONS = ["discovery-v1"] as const;
+export type BaselineSelectionVersion = (typeof BASELINE_SELECTION_VERSIONS)[number];
+
+/** The coverage blueprint each selection version selects against. */
+const SELECTION_BLUEPRINTS: Readonly<Record<BaselineSelectionVersion, DiscoveryCoverageBlueprint>> = {
+  "discovery-v1": DISCOVERY_COVERAGE_BLUEPRINT_V1,
+};
 
 interface LoadedItem {
   itemKey: string;
@@ -59,40 +97,152 @@ function isProdLike(): boolean {
   return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging";
 }
 
+/* --------------------------- Version ordering ---------------------------- */
+
+interface ParsedBankVersion {
+  core: [number, number, number];
+  prerelease: string[];
+}
+
+/** `v1.2.3`, `1.2.3`, `v1.2.3-rc.1`, `v1.2.3+build` → parts; anything else → null. */
+function parseBankVersion(raw: string): ParsedBankVersion | null {
+  const m = /^[vV]?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(String(raw).trim());
+  if (!m) return null;
+  return {
+    core: [Number(m[1]), Number(m[2]), Number(m[3])],
+    prerelease: m[4] ? m[4].split(".") : [],
+  };
+}
+
+/** SemVer 2.0.0 §11 prerelease precedence (a release outranks its prereleases). */
+function comparePrerelease(a: string[], b: string[]): number {
+  if (a.length === 0 || b.length === 0) return (a.length === 0 ? 1 : 0) - (b.length === 0 ? 1 : 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    if (a[i] === undefined) return -1;
+    if (b[i] === undefined) return 1;
+    const an = /^\d+$/.test(a[i]);
+    const bn = /^\d+$/.test(b[i]);
+    if (an && bn) {
+      const d = Number(a[i]) - Number(b[i]);
+      if (d !== 0) return Math.sign(d);
+    } else if (an !== bn) {
+      return an ? -1 : 1; // numeric identifiers rank below alphanumeric ones
+    } else if (a[i] !== b[i]) {
+      return a[i] < b[i] ? -1 : 1;
+    }
+  }
+  return 0;
+}
+
 /**
- * Load the latest FROZEN, REVIEW-APPROVED bank version + items (cached).
+ * Bank-version precedence, SEMVER-correct (critic S10): `v10.0.0` outranks
+ * `v2.0.0`, a release outranks its own prereleases. `assessment_bank_versions
+ * .version` is a varchar, so the SQL `ORDER BY version DESC` the loader used
+ * to trust is LEXICAL — it sorts `v10.0.0` BELOW `v2.0.0` and would serve the
+ * older bank forever once a tenth major version existed. A version string
+ * that is not semver ranks below every semver one (a malformed label never
+ * wins); ties (and two malformed labels) fall back to lexical order so the
+ * result is always deterministic. Returns <0 / 0 / >0 like a comparator.
+ */
+export function compareBankVersions(a: string, b: string): number {
+  const pa = parseBankVersion(a);
+  const pb = parseBankVersion(b);
+  if (pa && !pb) return 1;
+  if (!pa && pb) return -1;
+  if (pa && pb) {
+    for (let i = 0; i < 3; i += 1) {
+      const d = pa.core[i] - pb.core[i];
+      if (d !== 0) return Math.sign(d);
+    }
+    const pre = comparePrerelease(pa.prerelease, pb.prerelease);
+    if (pre !== 0) return pre;
+  }
+  return a === b ? 0 : a < b ? -1 : 1;
+}
+
+/** A frozen version row as the loader (and the bank inventory) sees it. */
+export interface BankVersionCandidate {
+  version: string;
+  reviewState: string;
+}
+
+/**
+ * THE serving rule, shared by `loadFrozenBank` and the operational bank
+ * inventory so both always name the same winner:
+ *   - pinned (`version` given): exactly that frozen row; served when
+ *     approved, or — outside production/staging only — when pending (with the
+ *     same loud warning as the latest rule);
+ *   - latest: the semver-highest APPROVED frozen row; outside
+ *     production/staging, the semver-highest frozen row of any review state
+ *     when none is approved.
+ * `frozenVersions` must already be the FROZEN rows of one bankId.
+ */
+export function selectServingBankVersion<V extends BankVersionCandidate>(
+  frozenVersions: readonly V[],
+  opts: { version?: string; prodLike: boolean },
+): { row: V; unreviewed: boolean } | null {
+  if (opts.version !== undefined) {
+    const row = frozenVersions.find((v) => v.version === opts.version);
+    if (!row) return null;
+    if (row.reviewState === "approved") return { row, unreviewed: false };
+    return opts.prodLike ? null : { row, unreviewed: true };
+  }
+  const ordered = [...frozenVersions].sort((a, b) => compareBankVersions(b.version, a.version));
+  const approved = ordered.find((v) => v.reviewState === "approved");
+  if (approved) return { row: approved, unreviewed: false };
+  if (ordered.length > 0 && !opts.prodLike) return { row: ordered[0], unreviewed: true };
+  return null;
+}
+
+/**
+ * Load a FROZEN, REVIEW-APPROVED bank version + items (cached per
+ * bankId@version).
  *
- * Two fixes live here (AIVO-P0-06 follow-through):
+ * Fixes that live here (AIVO-P0-06 follow-through):
  *   1. Latest-version selection. The old query ordered by version ASCENDING
  *      and took the first row — correct only while exactly one version
  *      existed; the moment v2 was imported it would have served the OLDEST
- *      bank forever.
+ *      bank forever. "Latest" is now SEMVER-latest (`compareBankVersions`),
+ *      not the varchar's lexical order.
  *   2. The review gate. Production/staging serve ONLY review_state='approved'
  *      versions: a frozen-but-pending bank (e.g. v2's 309 AI-authored items
  *      awaiting human curriculum review) is pinned and reviewable but must
  *      not reach children. Dev/test fall back to the latest frozen version
  *      with a loud warning so the pending bank is exercisable locally.
+ *   3. Pinning (contract §6). With `version`, EXACTLY that frozen row is
+ *      loaded — so a session rebuilding its snapshot keeps the bank it
+ *      started on even after a newer version is approved — or null when it
+ *      is not servable here; the latest rule is never substituted for it.
+ *      The cache is keyed bankId@version (`@latest` for the unpinned rule),
+ *      so a pinned load never answers from another version's entry.
  */
-export async function loadFrozenBank(db: any, bankId = BASELINE_BANK_ID): Promise<LoadedBank | null> {
-  if (cache.has(bankId)) return cache.get(bankId)!;
+export async function loadFrozenBank(
+  db: any,
+  bankId = BASELINE_BANK_ID,
+  version?: string,
+): Promise<LoadedBank | null> {
+  const cacheKey = `${bankId}@${version ?? "latest"}`;
+  if (cache.has(cacheKey)) return cache.get(cacheKey)!;
+  // The SQL order is only a deterministic pre-order; `selectServingBankVersion`
+  // decides by semver precedence.
   const frozenVersions = await db
     .select()
     .from(assessmentBankVersions)
     .where(and(eq(assessmentBankVersions.bankId, bankId), eq(assessmentBankVersions.frozen, true)))
     .orderBy(desc(assessmentBankVersions.version));
-  let version = frozenVersions.find((v: any) => v.reviewState === "approved");
-  if (!version && frozenVersions.length > 0 && !isProdLike()) {
-    version = frozenVersions[0];
+  const serving = selectServingBankVersion<any>(frozenVersions, { version, prodLike: isProdLike() });
+  if (!serving) return null;
+  const selected = serving.row;
+  if (serving.unreviewed) {
     console.warn(
-      `[assessment-svc] serving UNREVIEWED bank ${bankId}@${version.version} ` +
-        `(review_state=${version.reviewState}) because NODE_ENV is not production/staging.`,
+      `[assessment-svc] serving UNREVIEWED bank ${bankId}@${selected.version} ` +
+        `(review_state=${selected.reviewState}) because NODE_ENV is not production/staging.`,
     );
   }
-  if (!version) return null;
   const rows = await db
     .select()
     .from(assessmentBankItems)
-    .where(eq(assessmentBankItems.bankVersionId, version.id));
+    .where(eq(assessmentBankItems.bankVersionId, selected.id));
   const items: LoadedItem[] = rows.map((r: any) => ({
     itemKey: r.itemKey,
     subject: r.subject,
@@ -111,8 +261,8 @@ export async function loadFrozenBank(db: any, bankId = BASELINE_BANK_ID): Promis
     calibrationMethod: typeof r.calibrationMethod === "string" && r.calibrationMethod ? r.calibrationMethod : "authored",
     calibrationRunId: r.calibrationRunId ?? null,
   }));
-  const bank: LoadedBank = { version: version.version, contentHash: version.contentHash, items };
-  cache.set(bankId, bank);
+  const bank: LoadedBank = { version: selected.version, contentHash: selected.contentHash, items };
+  cache.set(cacheKey, bank);
   return bank;
 }
 
@@ -163,6 +313,47 @@ export interface BuildFromDbParams {
   learnerId: string;
   gradeBand?: string | null;
   countPerSubject?: number;
+  /**
+   * The bank version the session pinned at start. Absent = the latest
+   * servable version (every session persisted before pinning existed).
+   * Present = exactly that version or a `BankVersionUnavailableError` —
+   * never another version, never the dev seed.
+   */
+  bankVersion?: string;
+  /**
+   * The selection algorithm the session pinned at start. Absent = the legacy
+   * algorithm, byte-identical (in-flight snapshot hashes keep verifying);
+   * `"discovery-v1"` = the four-area coverage-blueprint selection. Typed as a
+   * string because it arrives from persisted session JSON: an unknown value
+   * is refused, never guessed.
+   */
+  selectionVersion?: BaselineSelectionVersion | (string & {});
+}
+
+/**
+ * A session pinned a bank version this process cannot serve (absent,
+ * unfrozen, or not review-approved in production/staging). Thrown in every
+ * environment: substituting another version would score the learner against a
+ * bank they did not start on, and the snapshot pin exists to prevent exactly
+ * that.
+ */
+export class BankVersionUnavailableError extends Error {
+  readonly code = "bank_version_unavailable";
+
+  constructor(
+    readonly bankId: string,
+    readonly bankVersion: string,
+  ) {
+    super(
+      `assessment-svc: pinned assessment bank ${bankId}@${bankVersion} is not servable here ` +
+        `(absent, unfrozen, or not review-approved in production/staging); refusing to substitute another version.`,
+    );
+    this.name = "BankVersionUnavailableError";
+  }
+}
+
+function isBaselineSelectionVersion(v: unknown): v is BaselineSelectionVersion {
+  return typeof v === "string" && (BASELINE_SELECTION_VERSIONS as readonly string[]).includes(v);
 }
 
 /**
@@ -175,14 +366,25 @@ export async function buildBaselineSnapshotFromDb(
   db: any,
   params: BuildFromDbParams,
 ): Promise<BankSnapshot | null> {
-  const bank = db ? await loadFrozenBank(db) : null;
+  const selectionVersion = params.selectionVersion;
+  if (selectionVersion !== undefined && !isBaselineSelectionVersion(selectionVersion)) {
+    throw new Error(
+      `assessment-svc: unknown baseline selectionVersion "${String(selectionVersion)}" ` +
+        `(known: ${BASELINE_SELECTION_VERSIONS.join(", ")}); refusing to guess a selection algorithm.`,
+    );
+  }
+  const bank = db ? await loadFrozenBank(db, BASELINE_BANK_ID, params.bankVersion) : null;
   if (!bank) {
+    if (params.bankVersion !== undefined) throw new BankVersionUnavailableError(BASELINE_BANK_ID, params.bankVersion);
     if (isProdLike()) {
       throw new Error(
         "assessment-svc: no frozen assessment bank found — refusing to serve a baseline from synthetic content in production. Import a curriculum-reviewed bank (pnpm assessment:bank:import).",
       );
     }
     return null;
+  }
+  if (selectionVersion !== undefined) {
+    return buildDiscoverySnapshot(bank, params, SELECTION_BLUEPRINTS[selectionVersion]);
   }
   const gradeBand = params.gradeBand ?? null;
   const countPerSubject = params.countPerSubject ?? 6;
@@ -197,7 +399,14 @@ export async function buildBaselineSnapshotFromDb(
   // dev/test it warns and proceeds so the 12-item demo bank stays usable.
   const coverage = assessBankCoverage(bank.items, gradeBand);
   if (!coverage.adequate) {
-    if (isProdLike()) throw new BankInsufficientError(coverage);
+    // The refusal also names each four-area section's gap (additive report
+    // field); the legacy decision itself stays `assessBankCoverage`'s.
+    if (isProdLike()) {
+      throw new BankInsufficientError(
+        coverage,
+        assessCoverageBlueprint(bank.items, gradeBand, DISCOVERY_COVERAGE_BLUEPRINT_V1),
+      );
+    }
     console.warn(
       `[assessment-svc] bank coverage is inadequate for grade band "${gradeBand ?? "unknown"}": ` +
         `${coverage.blockers.join("; ")}. Serving anyway because NODE_ENV is not production/staging.`,
@@ -254,6 +463,170 @@ export async function buildBaselineSnapshotFromDb(
     contentLanguage: "en",
     items,
   });
+}
+
+/* ----------------------- discovery-v1 selection -------------------------- */
+
+/**
+ * The near pool of one section: the legacy per-subject rule applied to the
+ * section's items — window filter (±GRADE_WINDOW, unknown grades in scope),
+ * nearest grade first then itemKey, `take` items rotated by `seed` inside the
+ * nearest `2 × take`. Seeded by the section's canonical subject id, so for a
+ * bank whose raw subjects are the canonical ids (v2: math, reading, writing)
+ * the academic near pools are item-for-item the ones legacy selection drew.
+ */
+function nearPoolForSection(
+  list: readonly LoadedItem[],
+  learnerGrade: number | null,
+  seed: string,
+  countPerSubject: number,
+): LoadedItem[] {
+  const inWindow = list.filter((it) => {
+    if (learnerGrade === null) return true;
+    const g = parseGrade(it.gradeBand);
+    if (g === null) return true;
+    return Math.abs(g - learnerGrade) <= GRADE_WINDOW;
+  });
+  if (inWindow.length === 0) return [];
+  const distance = (it: LoadedItem) => {
+    const g = parseGrade(it.gradeBand);
+    return learnerGrade === null || g === null ? 0 : Math.abs(g - learnerGrade);
+  };
+  const sorted = [...inWindow].sort((a, b) => distance(a) - distance(b) || a.itemKey.localeCompare(b.itemKey));
+  const offset = hash32(seed) % sorted.length;
+  const take = Math.min(countPerSubject, sorted.length);
+  const poolSize = Math.min(sorted.length, Math.max(take, take * 2));
+  const out: LoadedItem[] = [];
+  for (let i = 0; i < take; i++) out.push(sorted[(offset + i) % poolSize]);
+  return out;
+}
+
+/**
+ * The deterministic prerequisite ladder of one academic section: one approved
+ * item per grade g-1 … max(0, g-depth) — below the ±GRADE_WINDOW window when
+ * depth > window — rotated inside each grade cell by
+ * hash(learnerId:section:grade) and never repeating an item already chosen.
+ * A grade with no remaining item is skipped here; the post-selection check
+ * (`assessSnapshotCoverage`) reports it.
+ */
+function prerequisiteLadderForSection(
+  list: readonly LoadedItem[],
+  learnerGrade: number,
+  depth: number,
+  learnerId: string,
+  section: DiscoverySectionKey,
+  taken: ReadonlySet<string>,
+): LoadedItem[] {
+  const out: LoadedItem[] = [];
+  for (const grade of prerequisiteLadderGrades(learnerGrade, depth)) {
+    const cell = list
+      .filter((it) => parseGrade(it.gradeBand) === grade)
+      .sort((a, b) => a.itemKey.localeCompare(b.itemKey));
+    if (cell.length === 0) continue;
+    const start = hash32(`${learnerId}:${section}:${grade}`) % cell.length;
+    for (let j = 0; j < cell.length; j++) {
+      const candidate = cell[(start + j) % cell.length];
+      if (!taken.has(candidate.itemKey)) {
+        out.push(candidate);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * `discovery-v1` selection (contract §6), for sessions whose persisted
+ * `bankParams.selectionVersion` names it — never for a legacy session.
+ *
+ *   1. Blueprint readiness BEFORE selection (`assessCoverageBlueprint`):
+ *      math + reading floors incl. their prerequisite ladders; fails closed
+ *      in production/staging exactly like the legacy gate, warns in dev/test.
+ *   2. Out-of-blueprint subjects (science, social studies, …) are dropped:
+ *      they can be neither administered nor counted.
+ *   3. Per academic section: the near pool (as legacy) PLUS the prerequisite
+ *      ladder, tagged `near` / `prerequisite_probe`.
+ *   4. SEL: in-window items only, as unscored `sel_task` candidates (no
+ *      ladder). Speech: no learner tasks in this blueprint version — none
+ *      selected (reading items are never relabelled as speech).
+ *   5. Every item carries its `gradeBand`, `section` and `role`; none of the
+ *      three enters `computeSnapshotHash`.
+ *   6. Blueprint readiness AFTER selection (`assessSnapshotCoverage`) over
+ *      what the snapshot actually holds; fails closed in production/staging.
+ */
+function buildDiscoverySnapshot(
+  bank: LoadedBank,
+  params: BuildFromDbParams,
+  bp: DiscoveryCoverageBlueprint,
+): BankSnapshot {
+  const gradeBand = params.gradeBand ?? null;
+  const countPerSubject = params.countPerSubject ?? 6;
+
+  const readiness = assessCoverageBlueprint(bank.items, gradeBand, bp);
+  if (!readiness.adequate) {
+    if (isProdLike()) throw new BankInsufficientError(blueprintReportAsBankCoverage(readiness), readiness);
+    console.warn(
+      `[assessment-svc] bank ${bank.version} does not meet coverage blueprint ${bp.version} for grade band ` +
+        `"${gradeBand ?? "unknown"}": ${readiness.blockers.join("; ")}. Serving anyway because NODE_ENV is not production/staging.`,
+    );
+  }
+
+  const learnerGrade = parseGrade(gradeBand);
+  const bySection = new Map<DiscoverySectionKey, LoadedItem[]>();
+  for (const it of bank.items) {
+    const key = sectionForBankSubject(it.subject);
+    if (key === null) continue;
+    const list = bySection.get(key) ?? [];
+    list.push(it);
+    bySection.set(key, list);
+  }
+
+  const items: ScoredBankItem[] = [];
+  const tag = (it: LoadedItem, section: DiscoverySectionKey, role: SnapshotItemRole): ScoredBankItem => {
+    const scored = toScored(it, gradeBand);
+    return {
+      ...scored,
+      baseline: { ...scored.baseline, ...(it.gradeBand ? { gradeBand: it.gradeBand } : {}) },
+      section,
+      role,
+    };
+  };
+  for (const section of bp.sections) {
+    if (!section.learnerTasks) continue;
+    const list = bySection.get(section.key) ?? [];
+    if (list.length === 0) continue;
+    const near = nearPoolForSection(list, learnerGrade, `${params.learnerId}:${section.subjects[0]}`, countPerSubject);
+    const nearRole: SnapshotItemRole = section.measure === "sel_task" ? "sel_task" : "near";
+    for (const it of near) items.push(tag(it, section.key, nearRole));
+    if (section.measure === "academic_irt" && learnerGrade !== null && section.prerequisiteDepth > 0) {
+      const taken = new Set(near.map((it) => it.itemKey));
+      const ladder = prerequisiteLadderForSection(
+        list,
+        learnerGrade,
+        section.prerequisiteDepth,
+        params.learnerId,
+        section.key,
+        taken,
+      );
+      for (const it of ladder) items.push(tag(it, section.key, "prerequisite_probe"));
+    }
+  }
+
+  const snapshot = makeSnapshot({
+    bankId: BASELINE_BANK_ID,
+    bankVersion: bank.version,
+    contentLanguage: "en",
+    items,
+  });
+  const selected = assessSnapshotCoverage(snapshot, bp, { gradeBand });
+  if (!selected.adequate) {
+    if (isProdLike()) throw new BankInsufficientError(blueprintReportAsBankCoverage(selected), selected);
+    console.warn(
+      `[assessment-svc] discovery snapshot for grade band "${gradeBand ?? "unknown"}" does not meet coverage ` +
+        `blueprint ${bp.version}: ${selected.blockers.join("; ")}. Serving anyway because NODE_ENV is not production/staging.`,
+    );
+  }
+  return snapshot;
 }
 
 /** Test seam: clear the in-process frozen-bank cache. */
