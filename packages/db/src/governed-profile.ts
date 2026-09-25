@@ -1,0 +1,119 @@
+/**
+ * Governing-revision selector — THE one answer every service gives to
+ * "which learner_adaptive_profiles revision governs this learner right now?"
+ * (four-area Discovery implementation contract §3).
+ *
+ * The rule: the newest revision whose review_status is 'approved', ordered by
+ * profile_version DESC, tenant-scoped to the learner's tenant. Nothing else
+ * governs. In particular:
+ *
+ *   - a pending_review or superseded revision NEVER displaces the governing
+ *     one, however many of them are newer. The historic family-view reader
+ *     took the 10 newest rows of ANY status and searched them for an approved
+ *     row, so 10 newer non-approved revisions made it answer "no profile
+ *     exists" while lessons kept using the approved one;
+ *   - newer non-governing revisions are reported BESIDE the governing one
+ *     (selectNewerRevisionContext), from their own query, never mixed into
+ *     the governing selection;
+ *   - every query is tenant-scoped: a row carrying the same learner_id under
+ *     another tenant is invisible here (contract §7).
+ *
+ * Queries are parameterised drizzle builders only (no string SQL).
+ *
+ * `selectRevisionForBaselineSession` (the revision a given baseline session
+ * wrote) is deliberately NOT here yet: no column links a revision to its
+ * baseline session today. Migration 0296 adds
+ * learner_adaptive_profiles.source_baseline_session_id; the session selector
+ * lands with it (Phase 3) rather than guessing from created_at or provenance
+ * text.
+ */
+import { and, count, desc, eq, gt, ne } from "drizzle-orm";
+import { learnerAdaptiveProfiles } from "./schema/adaptive.js";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type DbLike = any;
+
+/** One persisted learner_adaptive_profiles revision. */
+export type LearnerAdaptiveProfileRevision = typeof learnerAdaptiveProfiles.$inferSelect;
+
+/** The only review status that governs instruction. */
+export const GOVERNING_REVIEW_STATUS = "approved" as const;
+
+export interface GovernedProfileScope {
+  /** The learner's own tenant (learners.tenant_id) — never a caller claim. */
+  tenantId: string;
+  learnerId: string;
+}
+
+/** Newer revisions that exist beside the governing one but do not govern. */
+export interface NewerRevisionContext {
+  /** Newest pending_review revision above the governing version, if any. */
+  newestPending: { id: string; profileVersion: number; createdAt: Date } | null;
+  /** Every non-approved revision above the governing version (pending or superseded). */
+  newerNonGoverningCount: number;
+}
+
+/**
+ * The governing revision: newest approved by profile_version, tenant-scoped.
+ * `null` only when the learner truly has no approved revision in its tenant.
+ */
+export async function selectGoverningRevision(
+  db: DbLike,
+  scope: GovernedProfileScope,
+): Promise<LearnerAdaptiveProfileRevision | null> {
+  const [row] = await db
+    .select()
+    .from(learnerAdaptiveProfiles)
+    .where(
+      and(
+        eq(learnerAdaptiveProfiles.tenantId, scope.tenantId),
+        eq(learnerAdaptiveProfiles.learnerId, scope.learnerId),
+        eq(learnerAdaptiveProfiles.reviewStatus, GOVERNING_REVIEW_STATUS),
+      ),
+    )
+    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+    .limit(1);
+  return (row as LearnerAdaptiveProfileRevision | undefined) ?? null;
+}
+
+/**
+ * What exists ABOVE the governing version, read by its own queries (never a
+ * bounded window shared with the governing selection): the newest pending
+ * revision awaiting review and the count of non-approved newer revisions.
+ * Pass `governingVersion: 0` when there is no governing revision to report
+ * every non-approved revision.
+ */
+export async function selectNewerRevisionContext(
+  db: DbLike,
+  args: GovernedProfileScope & { governingVersion: number },
+): Promise<NewerRevisionContext> {
+  const newer = and(
+    eq(learnerAdaptiveProfiles.tenantId, args.tenantId),
+    eq(learnerAdaptiveProfiles.learnerId, args.learnerId),
+    gt(learnerAdaptiveProfiles.profileVersion, args.governingVersion),
+  );
+  const [pending] = await db
+    .select({
+      id: learnerAdaptiveProfiles.id,
+      profileVersion: learnerAdaptiveProfiles.profileVersion,
+      createdAt: learnerAdaptiveProfiles.createdAt,
+    })
+    .from(learnerAdaptiveProfiles)
+    .where(and(newer, eq(learnerAdaptiveProfiles.reviewStatus, "pending_review")))
+    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+    .limit(1);
+  const [tally] = await db
+    .select({ n: count() })
+    .from(learnerAdaptiveProfiles)
+    .where(and(newer, ne(learnerAdaptiveProfiles.reviewStatus, GOVERNING_REVIEW_STATUS)));
+  return {
+    newestPending: pending
+      ? {
+          id: String(pending.id),
+          profileVersion: Number(pending.profileVersion),
+          createdAt: pending.createdAt as Date,
+        }
+      : null,
+    newerNonGoverningCount: Number(tally?.n ?? 0),
+  };
+}
