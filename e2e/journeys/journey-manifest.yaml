@@ -330,10 +330,8 @@ journeys:
     evidence:
       webPlaywrightSpec: e2e/tests/auth-rbac.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-wrong-role-recovery.yaml
-      iosMaestroFlow:
-        debt: "device-lab: universal-link-tagged flows need verified app links, which an unsigned simulator build cannot provide (mobile-e2e.yml ios plan --exclude-tags universal-link; custom-scheme twin not yet authored for this journey)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      # Custom-scheme twin — executes on the iOS simulator lane.
+      iosMaestroFlow: apps/mobile/.maestro/flows/deeplink-wrong-role-recovery-scheme.yaml
 
   # Both directions run against real services: the deployed staging lane
   # (e2e/tests/staging/parent-write-journeys.spec.ts) has the fixture parent
@@ -402,10 +400,8 @@ journeys:
     evidence:
       webPlaywrightSpec: e2e/tests/parent-pin-handoff.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-parent-edit-form.yaml
-      iosMaestroFlow:
-        debt: "device-lab: universal-link-tagged flows need verified app links, which an unsigned simulator build cannot provide (mobile-e2e.yml ios plan --exclude-tags universal-link; custom-scheme twin not yet authored for this journey)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      # Custom-scheme twin — executes on the iOS simulator lane.
+      iosMaestroFlow: apps/mobile/.maestro/flows/deeplink-parent-edit-form-scheme.yaml
 
   - id: billing-upgrade-context
     role: parent
@@ -697,10 +693,8 @@ journeys:
         expires: "2026-09-30"
         owner: e2e-platform
       androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-resource-slug.yaml
-      iosMaestroFlow:
-        debt: "device-lab: universal-link-tagged flows need verified app links, which an unsigned simulator build cannot provide (mobile-e2e.yml ios plan --exclude-tags universal-link; custom-scheme twin not yet authored for this journey)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      # Custom-scheme twin — executes on the iOS simulator lane.
+      iosMaestroFlow: apps/mobile/.maestro/flows/deeplink-resource-slug-scheme.yaml
 
   - id: session-review
     role: parent

@@ -288,6 +288,18 @@ export const COMPOSED_FLOW_BOUNDS = {
       "the same sign-in, tutor discovery and lesson walk as learner-lesson-complete (stopping before its last claim), " +
       "plus one airplane-mode loss / kill / relaunch / reconnect cycle of the kind offline-resume measures",
   },
+  "deeplink-wrong-role-recovery-scheme": {
+    of: ["deeplink-wrong-role-recovery"],
+    why: "the same learner sign-in, link and recovery assertions as its universal-link twin; only the link transport differs",
+  },
+  "deeplink-parent-edit-form-scheme": {
+    of: ["deeplink-parent-edit-form"],
+    why: "the same parent sign-in, link and form assertions as its universal-link twin; only the link transport differs",
+  },
+  "deeplink-resource-slug-scheme": {
+    of: ["deeplink-resource-slug"],
+    why: "the same parent sign-in, link and article walk as its universal-link twin; only the link transport differs",
+  },
 };
 
 /**

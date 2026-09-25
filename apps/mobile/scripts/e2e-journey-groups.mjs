@@ -107,7 +107,9 @@ export const JOURNEY_GROUPS = {
       "deeplink-multichild-pin-handoff",
       "deeplink-parent-curriculum-tab",
       "deeplink-parent-edit-form",
+      "deeplink-parent-edit-form-scheme",
       "deeplink-resource-slug",
+      "deeplink-resource-slug-scheme",
       "push-deeplink-open",
     ],
   },
@@ -170,6 +172,7 @@ export const JOURNEY_GROUPS = {
       "cross-tenant-denial",
       "rbac-learner-denied-parent-billing",
       "deeplink-wrong-role-recovery",
+      "deeplink-wrong-role-recovery-scheme",
     ],
   },
   onboarding: {

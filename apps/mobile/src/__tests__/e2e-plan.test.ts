@@ -268,8 +268,8 @@ const scheduled = plan({ event: "schedule" });
 const shardsOf = (p: unknown, platform: string): Shard[] => shardMatrix(p, platform);
 
 // P04: +1 Android flow (learner-lesson-complete-recovery, android-only).
-test("the nightly keeps its coverage: 54 Android / 32 iOS flows, each in exactly one shard", () => {
-  for (const [platform, expected] of [["android", 54], ["ios", 32]] as const) {
+test("the nightly keeps its coverage: 57 Android / 35 iOS flows, each in exactly one shard", () => {
+  for (const [platform, expected] of [["android", 57], ["ios", 35]] as const) {
     const selectedFlows = Object.keys(manifest({ suite: "full", platform }).flows).sort();
     assert.equal(selectedFlows.length, expected, `${platform} full-suite selection drifted`);
     const all = shardsOf(scheduled, platform).flatMap((s) => list(s.flows));
@@ -687,7 +687,7 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 423 min .*= 468 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 433 min .*= 478 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
@@ -767,7 +767,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 423 min, ios-device-e2e ≤ 423 min; latest \+ 45 min queueing = 468 min ≤ run lease 480 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 433 min, ios-device-e2e ≤ 433 min; latest \+ 45 min queueing = 478 min ≤ run lease 480 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });
