@@ -368,9 +368,15 @@ def attach_gate_outcome(receipt_id: str | None, quality: dict[str, Any]) -> bool
         from sqlalchemy import text as sql_text
 
         with engine.begin() as conn:
+            # Merge (not overwrite) so provenance already merged into `gates`
+            # (curriculum grounding, the P04 instructional context) survives a
+            # gate outcome attached afterwards. The `passed`/`gates` keys are
+            # replaced; every other key is kept (four-area Discovery P04,
+            # NEW-receipt-gates-overwrite).
             updated = conn.execute(
                 sql_text(
-                    "UPDATE ai_routing_receipts SET gates = CAST(:gates AS jsonb) "
+                    "UPDATE ai_routing_receipts "
+                    "SET gates = COALESCE(gates, '{}'::jsonb) || CAST(:gates AS jsonb) "
                     "WHERE receipt_id = :rid RETURNING 1"
                 ),
                 {"gates": json.dumps(gates), "rid": receipt_id},
@@ -641,6 +647,92 @@ def build_brain_attribution(
             else None
         ),
     }
+
+
+#: Closed vocabulary for the P04 instructional-context provenance state.
+INSTRUCTIONAL_CONTEXT_STATES = frozenset({"present", "absent", "invalid"})
+
+
+def attach_instructional_context(
+    receipt_id: str | None,
+    *,
+    state: str,
+    view: dict[str, Any] | None = None,
+    ignored_top_level_delivery_level: bool = False,
+) -> bool:
+    """Append the four-area Discovery instructional-context provenance to a
+    receipt (content-free: contract version, fingerprint, opaque revision id and
+    the resolved bands/state only — never learner content). Merged into the
+    unconstrained ``gates`` jsonb under ``instructionalContext`` so no migration
+    is needed and the gate outcome (which now also merges) is not disturbed.
+
+    ``state`` records whether a context was ``present``, ``absent`` (legacy path)
+    or ``invalid`` (a producer bug). ``ignored_top_level_delivery_level`` flags
+    that a conflicting top-level ``brain_context.delivery_level`` was ignored in
+    favour of the context. Same never-raises posture as ``attach_gate_outcome``.
+    """
+    if state not in INSTRUCTIONAL_CONTEXT_STATES:
+        state = "invalid"
+    provenance: dict[str, Any] = {"state": state}
+    if ignored_top_level_delivery_level:
+        provenance["ignoredTopLevelDeliveryLevel"] = True
+    if state == "present" and view is not None:
+        provenance.update(view)
+    payload = {"instructionalContext": provenance}
+
+    if not receipt_id:
+        logger.info(
+            json.dumps({"event": "routing_receipt_instructional_context", "receipt_id": None, **payload})
+        )
+        return False
+    engine = _engine()
+    if engine is None:
+        logger.info(
+            json.dumps(
+                {
+                    "event": "routing_receipt_instructional_context",
+                    "receipt_id": receipt_id,
+                    "durable": False,
+                    **payload,
+                }
+            )
+        )
+        return False
+    try:
+        from sqlalchemy import text as sql_text
+
+        with engine.begin() as conn:
+            updated = conn.execute(
+                sql_text(
+                    "UPDATE ai_routing_receipts "
+                    "SET gates = COALESCE(gates, '{}'::jsonb) || CAST(:payload AS jsonb) "
+                    "WHERE receipt_id = :rid RETURNING 1"
+                ),
+                {"payload": json.dumps(payload), "rid": receipt_id},
+            ).fetchone()
+        durable = updated is not None
+    except Exception as exc:
+        logger.error(
+            json.dumps(
+                {
+                    "event": "routing_receipt_instructional_context_persist_failed",
+                    "receipt_id": receipt_id,
+                    "error": str(exc),
+                }
+            )
+        )
+        durable = False
+    logger.info(
+        json.dumps(
+            {
+                "event": "routing_receipt_instructional_context",
+                "receipt_id": receipt_id,
+                "durable": durable,
+                **payload,
+            }
+        )
+    )
+    return durable
 
 
 def _reset_engine_for_tests() -> None:

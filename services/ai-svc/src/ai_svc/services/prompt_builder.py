@@ -269,6 +269,7 @@ def build_tutor_system_prompt(
     mastery_trend: str = "stable",
     current_mastery: float | None = None,
     locale: str | None = None,
+    instructional_context: dict | None = None,
 ) -> str:
     persona = TUTOR_PERSONAS.get(tutor_sku, {})
     adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"])
@@ -415,6 +416,16 @@ def build_tutor_system_prompt(
     # commands instead of inline HTML/SVG.
     if _surface_tool_protocol_enabled():
         layer2_parts.append(_build_surface_tool_protocol_block())
+
+    # INSTRUCTIONAL CONTEXT — the ONE per-subject context resolved upstream
+    # (four-area Discovery P04). Rendered late so the class objective, the
+    # measured band (or "not assessed"), the reading demand and the Speech/SEL
+    # supports are among the most recent instructions the model sees. ai-svc
+    # computes no grade; it only renders what the resolver produced.
+    if instructional_context:
+        from ai_svc.services.instructional_context import render_prompt_block
+
+        layer2_parts.append("\n" + render_prompt_block(instructional_context))
 
     # ACCESS PLAN — the per-lesson presentation contract resolved upstream
     # (learning-svc → brain_context.access_plan). Rendered late in the prompt

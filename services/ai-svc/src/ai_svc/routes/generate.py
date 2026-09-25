@@ -36,7 +36,16 @@ from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
-from ..services.routing_receipts import attach_gate_outcome, attach_grounding_status
+from ..services.instructional_context import (
+    receipt_view,
+    resolve_for_gate,
+    strict_mode,
+)
+from ..services.routing_receipts import (
+    attach_gate_outcome,
+    attach_grounding_status,
+    attach_instructional_context,
+)
 from ..services.scaffold_enforcer import (
     build_pre_symbolic_observation_payload,
     enforce_batch as enforce_scaffold_batch,
@@ -101,6 +110,11 @@ class ContentRequest(BaseModel):
     # standard codes). Must be declared — pydantic silently drops undeclared
     # fields, which would sever the curriculum from the prompt with no error.
     curriculum_context: dict | None = None
+    # Four-area Discovery P04: the ONE per-subject instructional context resolved
+    # upstream (@aivo/pedagogy). Must be declared — pydantic silently drops
+    # undeclared fields. When present it is the single source of the delivery /
+    # reading-demand levels; ai-svc computes no grade.
+    instructional_context: dict | None = None
 
 
 class ContentResponse(BaseModel):
@@ -126,6 +140,11 @@ class TutorChatRequest(BaseModel):
     current_mastery: float | None = None
     mastery_trend: str = "stable"
     attempts_on_current_topic: int = 0
+    # Four-area Discovery P04: the ONE per-subject instructional context resolved
+    # upstream (tutor-svc → @aivo/pedagogy). When present it feeds the prompt,
+    # the routing band and the readability gate, and any top-level
+    # brain_context.delivery_level is ignored and flagged.
+    instructional_context: dict | None = None
 
 
 class TutorChatResponse(BaseModel):
@@ -288,6 +307,22 @@ async def generate_content(req: ContentRequest):
 
 @router.post("/tutor/chat", response_model=TutorChatResponse)
 async def tutor_chat(req: TutorChatRequest):
+    # Four-area Discovery P04: a present instructional context is the single
+    # source of the delivery / reading-demand levels. Its reading demand drives
+    # the readability gate, its delivery band drives routing, and any top-level
+    # brain_context.delivery_level is ignored and flagged. Absent → the legacy
+    # permissive "12" ceiling (safety/PII gates are level-independent), unless
+    # strict rollout is on.
+    gate_ctx = resolve_for_gate(
+        req.instructional_context,
+        top_level_delivery_level=req.brain_context.get("delivery_level"),
+        legacy_level="12",
+    )
+    if gate_ctx.state == "invalid":
+        raise HTTPException(status_code=422, detail="invalid instructional_context")
+    if gate_ctx.state == "absent" and strict_mode():
+        raise HTTPException(status_code=422, detail="instructional_context required")
+
     system_prompt = build_tutor_system_prompt(
         tutor_sku=req.tutor_sku,
         brain_context=req.brain_context,
@@ -296,6 +331,7 @@ async def tutor_chat(req: TutorChatRequest):
         mastery_trend=req.mastery_trend,
         current_mastery=req.current_mastery,
         locale=req.locale,
+        instructional_context=gate_ctx.ctx,
     )
 
     # Full multi-turn history. Callers (tutor-svc) send the whole
@@ -309,15 +345,14 @@ async def tutor_chat(req: TutorChatRequest):
 
     # Chat replies run the SAME quality gate as /generate — this route used to
     # return raw model output, making legacy chat the one child-facing path
-    # with no safety/PII screen. Chat has no per-cell delivery level unless the
-    # caller's brain context carries one; "12" keeps readability permissive for
-    # conversational replies (safety/PII gates are level-independent) instead
-    # of imposing a mid-band ceiling on every high-schooler's chat.
-    chat_delivery_level = str(
-        req.brain_context.get("delivery_level")
-        or (req.brain_context.get("access_plan") or {}).get("delivery_level")
-        or "12"
-    )
+    # with no safety/PII screen. With an instructional context, the readability
+    # gate targets its reading-demand band (stricter, matching the access plan)
+    # and routing keys on its delivery band. Without one, "12" keeps readability
+    # permissive for conversational replies (safety/PII gates are
+    # level-independent) instead of imposing a mid-band ceiling on every
+    # high-schooler's chat — the legacy behaviour.
+    chat_delivery_level = str(gate_ctx.gate_level)
+    routing_delivery_band = str(gate_ctx.routing_band)
     result = None
     quality = None
     gated = False
@@ -340,7 +375,7 @@ async def tutor_chat(req: TutorChatRequest):
                     mastery_trend=req.mastery_trend,
                     current_mastery=req.current_mastery,
                     learner_id=req.brain_context.get("learner_id") or req.learner_id,
-                    delivery_level=chat_delivery_level,
+                    delivery_level=routing_delivery_band,
                 ),
             )
         except BudgetExceeded as e:
@@ -391,6 +426,16 @@ async def tutor_chat(req: TutorChatRequest):
 
     # Complete the routing receipt with the gate verdict (GL-A9-1).
     attach_gate_outcome(result.get("receipt_id"), quality)
+
+    # Four-area Discovery P04: record which instructional context the turn used
+    # (content-free provenance), after the gate outcome so both survive in the
+    # merged `gates` jsonb.
+    attach_instructional_context(
+        result.get("receipt_id"),
+        state=gate_ctx.state,
+        view=receipt_view(gate_ctx.ctx) if gate_ctx.ctx else None,
+        ignored_top_level_delivery_level=gate_ctx.ignored_top_level_delivery_level,
+    )
 
     # Sprint 10: responsible-AI evaluation in warn mode for tutor chat.
     rai_result = await evaluate_responsible_ai(

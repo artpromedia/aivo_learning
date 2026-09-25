@@ -9,6 +9,8 @@ A present context always wins over any top-level ``brain_context.delivery_level`
 from __future__ import annotations
 
 import logging
+import os
+from dataclasses import dataclass
 from typing import Any
 
 from ai_svc.contracts.instructional_context import (
@@ -18,6 +20,49 @@ from ai_svc.contracts.instructional_context import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def strict_mode() -> bool:
+    """True when AIVO_REQUIRE_INSTRUCTIONAL_CONTEXT=strict — an absent context
+    then fails closed (422) instead of falling back to the legacy path."""
+    return os.environ.get("AIVO_REQUIRE_INSTRUCTIONAL_CONTEXT", "").strip().lower() == "strict"
+
+
+@dataclass
+class GateContext:
+    """The resolved gate/routing levels for one turn, from the instructional
+    context when present, else the legacy fallback."""
+
+    ctx: dict[str, Any] | None
+    state: str  # 'present' | 'absent' | 'invalid'
+    gate_level: str | None
+    routing_band: str | None
+    ignored_top_level_delivery_level: bool = False
+    error: str | None = None
+
+
+def resolve_for_gate(
+    raw: Any,
+    *,
+    top_level_delivery_level: Any = None,
+    legacy_level: str,
+) -> GateContext:
+    """Resolve the readability-gate level and routing band for a turn. A present
+    context wins over any ``top_level_delivery_level`` (which is ignored and
+    flagged); an absent context keeps ``legacy_level``; an invalid context (a
+    producer bug) is reported so the route can fail closed."""
+    try:
+        ctx = parse_context(raw)
+    except InstructionalContextError as exc:
+        logger.warning("instructional_context invalid, ignoring: %s", exc)
+        return GateContext(None, "invalid", legacy_level, legacy_level, error=str(exc))
+    if ctx is None:
+        return GateContext(None, "absent", legacy_level, legacy_level)
+    gate = gate_delivery_level(ctx) or legacy_level
+    routing = routing_grade_band(ctx) or legacy_level
+    delivery = ctx["operational"].get("deliveryBand")
+    ignored = top_level_delivery_level is not None and str(top_level_delivery_level) != str(delivery or "")
+    return GateContext(ctx, "present", gate, routing, ignored_top_level_delivery_level=ignored)
 
 
 class InstructionalContextError(ValueError):
