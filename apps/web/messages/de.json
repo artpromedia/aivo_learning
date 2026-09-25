@@ -6366,7 +6366,54 @@
         "reading": "Lesen",
         "writing": "Schreiben",
         "science": "Naturwissenschaften",
-        "socialStudies": "Sozialkunde"
+        "socialStudies": "Sozialkunde",
+        "speech": "Sprache & Sprechen",
+        "sel": "Sozial-emotionales Lernen"
+      },
+      "fourAreas": {
+        "precision": {
+          "point": "Punktwert · kalibrierte Skala",
+          "pointTestOnly": "Punktwert · kalibrierte Skala (nur Testvertrag)",
+          "band": "Bereich · vorläufiges Band",
+          "short": {
+            "point": "Punktwert",
+            "pointTestOnly": "Punktwert (nur Test)"
+          }
+        },
+        "coverage": {
+          "notReported": "Status nicht verfügbar",
+          "notStarted": "Nicht begonnen",
+          "assessing": "Wird erhoben",
+          "sufficient": "Ausreichende Belege",
+          "provisional": "Vorläufig",
+          "insufficient": "Nicht genug Belege",
+          "inaccessible": "Auf dem Gerät nicht zugänglich",
+          "unsupported": "Nicht unterstützt",
+          "deferred": "Zurückgestellt",
+          "stale": "Veraltete Belege",
+          "sourcesDiffer": "Quellen weichen ab"
+        },
+        "coverageMeaning": {
+          "notReported": "Der Status dieses Teils der Entdeckung wurde nicht geladen, daher wird er als unbekannt angezeigt statt geschätzt.",
+          "notStarted": "Dieser Teil der Entdeckung hat noch nicht begonnen, daher ist noch nichts gemessen.",
+          "assessing": "Die Entdeckung sammelt gerade Belege für diesen Bereich. Es wird nichts angezeigt, bis genug für eine faire Einschätzung vorliegt.",
+          "sufficient": "Es gibt genug selbstständige Belege, um diesen Bereich zu beschreiben.",
+          "provisional": "Es gibt verwertbare Belege, aber weitere können das Bild noch eingrenzen oder verändern.",
+          "insufficient": "Noch nicht genug selbstständige Belege, um diesen Bereich zu beschreiben.",
+          "inaccessible": "Die Aufgaben konnten auf dem verwendeten Gerät nicht wie dargestellt bearbeitet werden. Nichts wurde bewertet, und es zählt nie als falsche Antwort.",
+          "unsupported": "Die Entdeckung kann diesen Bereich in dieser Umgebung noch nicht messen, daher wird nichts angezeigt.",
+          "deferred": "Vorerst zurückgestellt. Es wurde nichts gemessen, und der Bereich bleibt sichtbar offen, bis echte Belege vorliegen.",
+          "stale": "Diese Belege sind älter als das Belegzeitfenster. Bevor Sie sich darauf stützen, wird eine Auffrischung der Entdeckung empfohlen.",
+          "sourcesDiffer": "Die Personen, die dies berichtet haben, sehen es unterschiedlich. Beide Berichte werden nebeneinander aufbewahrt und nie gemittelt."
+        },
+        "coverageElaParts": "Lesen: {reading} · Schreiben: {writing}",
+        "coverageMeaningElaParts": "Lesen: {reading} Schreiben: {writing}"
+      },
+      "banners": {
+        "changesRequested": "Ihre Notiz wurde an das Prüfteam gesendet. Die gemessenen Stufen auf dieser Seite haben sich nicht geändert und können hier nicht bearbeitet werden.",
+        "offline": "Sie sind offline. Dies ist Version {version}, wie sie zuletzt geladen wurde, {syncedAt}. Das Bestätigen erfordert eine Verbindung, daher wird nichts gesendet, bis Sie wieder online sind.",
+        "offlineUndated": "Sie sind offline. Dies ist Version {version}, wie sie zuletzt geladen wurde. Das Bestätigen erfordert eine Verbindung, daher wird nichts gesendet, bis Sie wieder online sind.",
+        "degraded": "Das Lernprofil ist gerade nicht erreichbar, daher wird nichts angezeigt statt etwas Veraltetem oder Geschätztem. Versuchen Sie es in ein paar Minuten erneut."
       }
     },
     "holiday": {

@@ -6366,7 +6366,54 @@
         "reading": "Lecture",
         "writing": "Écriture",
         "science": "Sciences",
-        "socialStudies": "Sciences sociales"
+        "socialStudies": "Sciences sociales",
+        "speech": "Parole et langage",
+        "sel": "Apprentissage socio-émotionnel"
+      },
+      "fourAreas": {
+        "precision": {
+          "point": "Point précis · échelle calibrée",
+          "pointTestOnly": "Point précis · échelle calibrée (contrat de test uniquement)",
+          "band": "Plage · bande provisoire",
+          "short": {
+            "point": "Point précis",
+            "pointTestOnly": "Point précis (test uniquement)"
+          }
+        },
+        "coverage": {
+          "notReported": "Statut indisponible",
+          "notStarted": "Pas commencé",
+          "assessing": "Évaluation en cours",
+          "sufficient": "Preuves suffisantes",
+          "provisional": "Provisoire",
+          "insufficient": "Preuves insuffisantes",
+          "inaccessible": "Inaccessible sur l'appareil",
+          "unsupported": "Non pris en charge",
+          "deferred": "Reporté",
+          "stale": "Preuves obsolètes",
+          "sourcesDiffer": "Les sources divergent"
+        },
+        "coverageMeaning": {
+          "notReported": "Le statut de cette partie de la découverte n'a pas été chargé : il est donc affiché comme inconnu plutôt que deviné.",
+          "notStarted": "Cette partie de la découverte n'a pas encore commencé : rien n'est donc mesuré.",
+          "assessing": "La découverte recueille actuellement des preuves pour ce domaine. Rien n'est affiché tant qu'il n'y en a pas assez pour être juste.",
+          "sufficient": "Il y a suffisamment de preuves autonomes pour décrire ce domaine.",
+          "provisional": "Des preuves exploitables existent, mais d'autres peuvent encore les affiner ou les modifier.",
+          "insufficient": "Pas encore assez de preuves autonomes pour décrire ce domaine.",
+          "inaccessible": "Les tâches n'ont pas pu être réalisées telles que présentées sur l'appareil utilisé. Rien n'a été noté, et cela ne compte jamais comme une mauvaise réponse.",
+          "unsupported": "La découverte ne peut pas encore mesurer ce domaine dans ce contexte : rien n'est donc affiché.",
+          "deferred": "Mis de côté pour l'instant. Rien n'a été mesuré, et le domaine reste visiblement en attente jusqu'à ce que de vraies preuves existent.",
+          "stale": "Ces preuves sont plus anciennes que la période de validité des preuves. Il est conseillé d'actualiser la découverte avant de s'y fier.",
+          "sourcesDiffer": "Les personnes qui ont signalé ceci le perçoivent différemment. Les deux signalements sont conservés côte à côte, jamais moyennés."
+        },
+        "coverageElaParts": "Lecture : {reading} · Écriture : {writing}",
+        "coverageMeaningElaParts": "Lecture : {reading} Écriture : {writing}"
+      },
+      "banners": {
+        "changesRequested": "Votre note a été transmise à l'équipe de révision. Les niveaux mesurés sur cette page n'ont pas changé et ne peuvent pas être modifiés ici.",
+        "offline": "Vous êtes hors ligne. Voici la version {version} telle qu'elle a été chargée pour la dernière fois, {syncedAt}. La confirmation nécessite une connexion : rien n'est envoyé tant que vous n'êtes pas de nouveau en ligne.",
+        "offlineUndated": "Vous êtes hors ligne. Voici la version {version} telle qu'elle a été chargée pour la dernière fois. La confirmation nécessite une connexion : rien n'est envoyé tant que vous n'êtes pas de nouveau en ligne.",
+        "degraded": "Le profil d'apprentissage est inaccessible pour le moment : rien n'est affiché plutôt que des informations obsolètes ou supposées. Réessayez dans quelques minutes."
       }
     },
     "holiday": {
