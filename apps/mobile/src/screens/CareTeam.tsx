@@ -153,7 +153,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   // deep link) — ask for a selection rather than showing anyone's data.
   if (!id) {
     return (
-      <View>
+      <View testID="care-team-root">
         <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
         <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("pickLearnerBody")}</Text>
         <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
@@ -164,7 +164,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   }
 
   return (
-    <View>
+    <View testID="care-team-root">
       <Pressable onPress={() => setScreen("learner-detail")} style={s.back} accessibilityRole="button">
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
         <Text style={s.backText}>{t("backTo", { name })}</Text>
@@ -195,7 +195,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
 
       {(() => {
         const inviteCard = (
-          <Card>
+        <Card testID="care-team-invite-form">
             <Text style={s.cardHead}>{t("inviteHead")}</Text>
             <Text style={s.cardSub}>{t("inviteSub")}</Text>
 
@@ -220,7 +220,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
             <Text style={s.label}>{t("theirRole")}</Text>
             <View style={{ gap: 9 }}>
               {ROLES.map((rr) => (
-                <Pressable key={rr.id} onPress={() => setRole(rr.id)} style={[s.role, role === rr.id && s.roleActive]}>
+                <Pressable key={rr.id} testID={`care-team-invite-role-${rr.id}`} onPress={() => setRole(rr.id)} style={[s.role, role === rr.id && s.roleActive]}>
                   <View style={[s.roleIcon, role === rr.id && { backgroundColor: C.primaryWash }]}>
                     <Icon name={rr.icon} size={17} color={role === rr.id ? C.primary : C.muted} />
                   </View>
@@ -233,7 +233,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
               ))}
             </View>
             <Text style={s.label}>{t("emailAddress")}</Text>
-            <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight}
+            <TextInput testID="care-team-invite-email" value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight}
               autoCapitalize="none" keyboardType="email-address" style={s.input} />
 
             {/* Requirement fields (board 1b): required/optional + due date,
@@ -262,7 +262,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
               style={[s.input, dueError && { borderColor: C.dangerBorder }]}
             />
             {dueError ? (
-              <Text style={s.fieldError} accessibilityLiveRegion="polite">{t("dueInvalid")}</Text>
+              <Text style={s.fieldError} testID="care-team-invite-error" accessibilityLiveRegion="polite">{t("dueInvalid")}</Text>
             ) : null}
 
             {seatBlocked ? (
@@ -277,7 +277,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
               </View>
             ) : (
               <View style={{ marginTop: 12 }}>
-                <GradientButton label={sending ? tstep("sending") : t("sendInvite")} icon="messages" onPress={send} />
+                <GradientButton testID="care-team-invite-send" label={sending ? tstep("sending") : t("sendInvite")} icon="messages" onPress={send} />
               </View>
             )}
           </Card>
@@ -298,7 +298,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                     // non-requirement members (explicitly not requirement proof).
                     const reqInfo = entryForMember(readiness, m.id);
                     return (
-                      <Card key={m.id}>
+                      <Card key={m.id} testID="care-team-seat">
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
                           <Avatar text={initialsFor(m.name)} size={42} />
                           <View style={{ flex: 1, minWidth: 0 }}>
@@ -319,7 +319,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                             <EvidenceStateBadge entry={reqInfo.entry} />
                           </View>
                         ) : (
-                          <Text style={s.statusLine}>{statusKey[m.status] ? t(statusKey[m.status]) : m.status}</Text>
+                          <Text style={s.statusLine} testID={`care-team-seat-status-${m.status}`}>{statusKey[m.status] ? t(statusKey[m.status]) : m.status}</Text>
                         )}
                         {reqInfo && readiness ? (
                           <RequirementTogglePanel
@@ -344,7 +344,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                             )
                           ) : null}
                           {ACTIVE_STATUS.includes(m.status) ? (
-                            <Pressable onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
+                            <Pressable testID="care-team-seat-remove" onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
                               <Text style={s.remove}>{t("remove")}</Text>
                             </Pressable>
                           ) : null}
@@ -433,7 +433,7 @@ function RequirementTogglePanel({
   };
 
   return (
-    <View style={p.wrap}>
+    <View style={p.wrap} testID="care-team-seat-scope">
       <Pressable
         onPress={() => { setNotice(null); setNextRequired((v) => !v); }}
         disabled={saving}

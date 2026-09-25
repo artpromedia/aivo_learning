@@ -183,10 +183,10 @@ export function IepLiving() {
   // tenant never sees this branch evaluate true, so its render is
   // byte-identical to the pre-canonical behavior.
   if (canon.status === "success" && canon.data?.renderedVersion) {
-    return <IepLivingCanonical overview={canon.data} reload={canon.reload} />;
+    return <View testID="iep-living-root"><IepLivingCanonical overview={canon.data} reload={canon.reload} /></View>;
   }
   if (canonOffline && cachedCanon) {
-    return <IepLivingCanonical overview={cachedCanon.payload} offline dataAsOfMs={cachedCanon.cachedAt} reload={canon.reload} />;
+    return <View testID="iep-living-root"><IepLivingCanonical overview={cachedCanon.payload} offline dataAsOfMs={cachedCanon.cachedAt} reload={canon.reload} /></View>;
   }
 
   const statusKey = iep.status === "active" || iep.status === "draft" || iep.status === "archived" ? iep.status : "active";
@@ -200,7 +200,7 @@ export function IepLiving() {
     : null;
 
   return (
-    <View>
+    <View testID="iep-living-root">
       <Pressable onPress={() => setScreen("iep")} accessibilityRole="button" accessibilityLabel={t("back")} style={s.backRow}>
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.slateMuted} /></View>
         <Text style={s.backText}>{t("back")}</Text>
@@ -942,7 +942,7 @@ function SignerRow({ iep, signerId, onOk, onErr, reload }: TabProps & { signerId
             </View>
             <Text style={[s.bodyText, { flex: 1 }]}>{t("sign.consent")}</Text>
           </Pressable>
-          <GradientButton label={t("sign.sign")} onPress={sign} />
+          <GradientButton testID={sg.signed ? "iep-review-signed" : "iep-review-sign"} label={t("sign.sign")} onPress={sign} />
         </View>
       ) : null}
     </View>

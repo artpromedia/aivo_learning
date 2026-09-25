@@ -83,18 +83,18 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
 
   // No sessionId in the intent (a truncated link) is the same honest dead end
   // as a session the server has no summary for.
-  if (!sessionId) return notFound;
-  if (row.status === "error" && NOT_FOUND_CODES.has(row.error?.code ?? "")) return notFound;
+  if (!sessionId) return <View testID="session-review-not-found">{notFound}</View>;
+  if (row.status === "error" && NOT_FOUND_CODES.has(row.error?.code ?? "")) return <View testID="session-review-not-found">{notFound}</View>;
 
   return (
-    <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
+    <View testID="session-review-root" style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
       <Pressable
         onPress={back}
         accessibilityRole="button"
         accessibilityLabel={t("back")}
         style={s.backRow}
       >
-        <Text style={s.backText}>←  {t("back")}</Text>
+        <Text testID="session-review-back" style={s.backText}>←  {t("back")}</Text>
       </Pressable>
 
       <Text style={s.title} accessibilityRole="header">{t("title")}</Text>
@@ -136,6 +136,7 @@ function SummaryBody({
       <Text style={s.meta}>{meta}</Text>
 
       <Text
+        testID={summary.completed ? "session-review-completed" : undefined}
         style={[s.pill, summary.completed ? s.pillDone : s.pillOpen]}
         accessibilityRole="text"
       >

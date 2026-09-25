@@ -231,7 +231,7 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
   };
 
   return (
-    <View>
+    <View testID="readiness-root">
       <Pressable
         onPress={() => { if (!goBack()) setScreen("home"); }}
         style={s.back}
@@ -248,13 +248,16 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
         {() =>
           readiness ? (
             <View style={{ gap: 14 }}>
+              <View testID={readiness.required.length === 0 ? "readiness-ready" : `readiness-missing-${readiness.required[0]?.role ?? "contributor"}`}>
               <ReadinessBanner
                 readiness={readiness}
                 learnerName={name}
+                testID="readiness-handoff-cta"
                 onStartBaseline={() =>
                   navigate("onboarding", { detail: { kind: "learner", id, title: detail?.title ?? name } })
                 }
               />
+              </View>
               <Text style={s.asOf}>
                 {t("asOf", {
                   time: new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(

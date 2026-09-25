@@ -130,7 +130,7 @@ export function ParentNotifications() {
   ].filter(Boolean);
 
   return (
-    <View>
+    <View testID="notif-root">
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{learner ? t("subWithLearner", { name: learner.firstName }) : t("sub")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
@@ -193,6 +193,7 @@ export function ParentNotifications() {
               const failed = rowFailed.has(n.id);
               return (
                 <Pressable
+                  testID="notif-row-open"
                   key={n.id}
                   onPress={() => {
                     // Navigation and mark-read are INDEPENDENT: the row opens
@@ -208,7 +209,7 @@ export function ParentNotifications() {
                   accessibilityLabel={n.read ? n.text : t("unreadLabel", { text: n.text })}
                   accessibilityHint={navigable ? t("rowHint") : undefined}
                 >
-                  <Card>
+                  <Card testID={`notif-row-${n.id}`}>
                     <View style={s.notifRow}>
                       <View style={{ flex: 1 }}>
                         <Text style={s.rowTitle}>{n.text}</Text>
@@ -216,6 +217,8 @@ export function ParentNotifications() {
                       </View>
                       {busy ? <ActivityIndicator size="small" color={C.primary} /> : null}
                       {!n.read && !busy ? <Tag label={t("unread")} tone="warn" /> : null}
+                      {!n.read ? <Text testID="notif-row-unread">{t("unread")}</Text> : null}
+                      {!navigable ? <Text testID="notif-row-notice">{t("noDestination")}</Text> : null}
                     </View>
                     {failed ? (
                       <View style={s.rowFailRow}>
@@ -226,7 +229,7 @@ export function ParentNotifications() {
                           accessibilityLabel={t("retryMark", { text: n.text })}
                           style={s.retryBtn}
                         >
-                          <Text style={s.retryBtnText}>{t("retry")}</Text>
+                          <Text testID="notif-row-retry" style={s.retryBtnText}>{t("retry")}</Text>
                         </Pressable>
                       </View>
                     ) : null}

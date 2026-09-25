@@ -193,7 +193,7 @@ export function Baseline({
 
   if (phase === "intro") {
     return (
-      <View style={s.center}>
+      <View style={s.center} testID="baseline-root">
         <Card style={s.card}>
           <Text style={s.eyebrow}>{t("eyebrow")}</Text>
           <Text style={s.title}>{t("introTitle", { name })}</Text>
@@ -211,7 +211,7 @@ export function Baseline({
 
   if (phase === "loading" || phase === "finalizing") {
     return (
-      <View style={s.center}>
+      <View style={s.center} testID="baseline-root">
         <ActivityIndicator color={C.primary} />
         <Text style={s.loadingText}>{phase === "finalizing" ? t("building") : t("gettingReady")}</Text>
       </View>
@@ -244,7 +244,7 @@ export function Baseline({
     };
     const c = copy[kind] ?? copy.transaction;
     return (
-      <View style={s.center}>
+      <View style={s.center} testID="baseline-root">
         <Card style={s.card} testID={`baseline-finalize-${kind}`}>
           <Text style={s.title}>{c.title}</Text>
           <Text style={s.sub}>{c.sub}</Text>
@@ -274,7 +274,7 @@ export function Baseline({
   // items — just a gentle explanation and a refresh that re-checks the gate.
   if (phase === "waiting") {
     return (
-      <View style={s.center}>
+      <View style={s.center} testID="baseline-root">
         <Card style={s.card}>
           <Text style={s.waitingEmoji} accessibilityElementsHidden importantForAccessibility="no">🌱</Text>
           <Text style={[s.title, { textAlign: "center" }]}>{t("waitingTitle")}</Text>
@@ -289,7 +289,7 @@ export function Baseline({
 
   if (phase === "error") {
     return (
-      <View style={s.center}>
+      <View style={s.center} testID="baseline-root">
         <Card style={s.card}>
           <Text style={s.title}>{t("errorTitle")}</Text>
           <Text style={s.sub}>{t("errorSub", { name })}</Text>
@@ -323,9 +323,9 @@ export function Baseline({
 
   // phase === "item"
   return (
-    <View style={s.itemWrap}>
-      {answered > 0 ? <Text style={s.progress}>{t("answeredDone", { answered })}</Text> : null}
-      <Card style={s.card}>
+    <View style={s.itemWrap} testID="baseline-root">
+      <Text testID="learner-baseline-progress" style={s.progress}>{t("answeredDone", { answered })}</Text>
+      <Card style={s.card} testID="learner-baseline-resume">
         <Text style={s.prompt}>{item?.prompt}</Text>
         <View style={{ gap: 10, marginTop: 16 }}>
           {(item?.choices ?? []).map((c) => (
@@ -335,6 +335,7 @@ export function Baseline({
               disabled={busy}
               accessibilityRole="button"
               accessibilityLabel={c.label}
+              testID="learner-baseline-choice"
               style={[s.choice, busy && { opacity: 0.6 }]}
             >
               <Text style={s.choiceText}>{c.label}</Text>
