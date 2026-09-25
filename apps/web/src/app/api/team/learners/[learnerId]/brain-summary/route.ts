@@ -2,9 +2,10 @@ import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
-import { brainStates, learnerAssessments, learners, iepProfiles } from "@/server/db/schema";
+import { learnerAssessments, learners, iepProfiles } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { appendAudit } from "@/server/core/audit";
+import { governingBrainState } from "@/server/services/brain/clone";
 import { deriveBrainProfile } from "@/server/services/brain/derive-profile";
 import {
   classifySupport,
@@ -85,12 +86,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
       .from(learners)
       .where(and(eq(learners.tenantId, auth.actor.tenantId), eq(learners.id, learnerId)))
       .limit(1);
-    const [brain] = await db
-      .select()
-      .from(brainStates)
-      .where(and(eq(brainStates.tenantId, auth.actor.tenantId), eq(brainStates.learnerId, learnerId)))
-      .limit(1);
-    if (!learner || !brain) return ok(null); // no built profile yet — honest empty
+    // The GOVERNING clone (newest approved/amended, deterministic order) — the
+    // one the teach gate lets instruct. An arbitrary row (no ORDER BY, no
+    // approval filter) could put a stale or in-review clone beside the
+    // governing care-team placement summary on the same page.
+    const brain = await governingBrainState(db, auth.actor.tenantId, learnerId);
+    if (!learner || !brain) return ok(null); // no governing profile yet — honest empty
 
     const [parentAssessment] = await db
       .select({ responses: learnerAssessments.responses })
