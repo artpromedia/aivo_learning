@@ -1,0 +1,346 @@
+{
+  "handoff": "design_handoff_subject_levels",
+  "source": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY@main (reviewed 118063bcaad1f24d44b0fc852e621af66652694c)",
+  "design": "designs/Learning Profile Four Areas.dc.html",
+  "recreationBaseline": {
+    "board": "0a",
+    "file": "apps/web/src/components/parent/learning-profile/FamilyLearningProfileView.tsx"
+  },
+  "slices": [
+    {
+      "id": "LP-FOUNDATIONS-00",
+      "boards": [
+        "1k"
+      ],
+      "status": "sliced",
+      "owner": "A",
+      "components": [
+        "PlacementPrecisionLabel",
+        "CoverageChip",
+        "ProfileRevisionBanner"
+      ],
+      "files": [
+        "apps/web/src/lib/api/family-learning-profile.ts",
+        "apps/web/src/lib/family/learning-profile-model.ts",
+        "apps/web/src/components/parent/learning-profile/PlacementPrecisionLabel.tsx",
+        "apps/web/src/components/parent/learning-profile/CoverageChip.tsx",
+        "apps/web/src/components/parent/learning-profile/ProfileRevisionBanner.tsx",
+        "apps/web/messages/en.json"
+      ],
+      "tests": [
+        "learning-profile-model.test.ts: point requires uncertainty+artifact; band never prints exact; unknown never guesses"
+      ],
+      "code": [
+        "code-slices/apps/web/src/lib/api/family-learning-profile.v2.ts",
+        "code-slices/apps/web/src/lib/family/learning-profile-model.v2.ts",
+        "code-slices/apps/web/src/lib/family/learning-profile-model.v2.test.ts",
+        "code-slices/apps/web/src/components/parent/learning-profile/area-meta.ts",
+        "code-slices/apps/web/src/components/parent/learning-profile/PlacementPrecisionLabel.tsx",
+        "code-slices/apps/web/src/components/parent/learning-profile/CoverageChip.tsx",
+        "code-slices/apps/web/src/components/parent/learning-profile/ProfileRevisionBanner.tsx",
+        "code-slices/apps/web/messages/en.learning-profile.fragment.json",
+        "code-slices/apps/web/src/test-utils/intl.tsx"
+      ]
+    },
+    {
+      "id": "LP-PARENT-OVERVIEW-01",
+      "boards": [
+        "1a",
+        "1b",
+        "1c"
+      ],
+      "status": "sliced",
+      "owner": "B",
+      "dependsOn": [
+        "LP-FOUNDATIONS-00"
+      ],
+      "components": [
+        "DiscoveryBundleProgress",
+        "SubjectPlacementOverview"
+      ],
+      "files": [
+        "apps/web/src/components/parent/learning-profile/FamilyLearningProfileView.tsx",
+        "apps/web/src/components/parent/learning-profile/DiscoveryBundleProgress.tsx",
+        "apps/web/src/components/parent/learning-profile/SubjectPlacementOverview.tsx"
+      ],
+      "tests": [
+        "exactly four areas in fixed order",
+        "science/social_studies placements never render a tile",
+        "coverage count excludes non-baseline subjects"
+      ],
+      "code": [
+        "code-slices/apps/web/src/components/parent/learning-profile/DiscoveryBundleProgress.tsx",
+        "code-slices/apps/web/src/components/parent/learning-profile/SubjectPlacementOverview.tsx",
+        "code-slices/apps/web/src/components/parent/learning-profile/FamilyLearningProfileView.patch.md"
+      ]
+    },
+    {
+      "id": "LP-PARENT-ACADEMIC-02",
+      "boards": [
+        "1a",
+        "1b",
+        "1c"
+      ],
+      "status": "sliced",
+      "owner": "B",
+      "dependsOn": [
+        "LP-FOUNDATIONS-00"
+      ],
+      "components": [
+        "SubjectPlacementCard"
+      ],
+      "files": [
+        "apps/web/src/components/parent/learning-profile/SubjectPlacementCard.tsx"
+      ],
+      "tests": [
+        "band math never prints 3.7",
+        "writing missing renders Not yet measured, not reading value",
+        "supported never overwrites independent",
+        "stale note only from server flag"
+      ],
+      "code": [
+        "code-slices/apps/web/src/components/parent/learning-profile/SubjectPlacementCard.tsx",
+        "code-slices/apps/web/src/components/parent/learning-profile/__tests__/SubjectPlacementCard.test.tsx"
+      ]
+    },
+    {
+      "id": "LP-PARENT-SPEECH-SEL-03",
+      "boards": [
+        "1a",
+        "1b",
+        "1c"
+      ],
+      "status": "sliced",
+      "owner": "C",
+      "dependsOn": [
+        "LP-FOUNDATIONS-00"
+      ],
+      "components": [
+        "CommunicationProfileCard",
+        "SELProfileCard"
+      ],
+      "files": [
+        "apps/web/src/components/parent/learning-profile/CommunicationProfileCard.tsx",
+        "apps/web/src/components/parent/learning-profile/SELProfileCard.tsx"
+      ],
+      "tests": [
+        "no numeric grade field renders for speech/sel by type",
+        "deferred body renders with next step",
+        "conflict renders both sources, no average"
+      ],
+      "code": [
+        "code-slices/apps/web/src/components/parent/learning-profile/CommunicationProfileCard.tsx",
+        "code-slices/apps/web/src/components/parent/learning-profile/SELProfileCard.tsx",
+        "code-slices/apps/web/src/components/parent/learning-profile/__tests__/SpeechSelCards.test.tsx"
+      ]
+    },
+    {
+      "id": "LP-PARENT-DRAWER-04",
+      "boards": [
+        "1d"
+      ],
+      "status": "sliced",
+      "owner": "C",
+      "dependsOn": [
+        "LP-PARENT-ACADEMIC-02"
+      ],
+      "components": [
+        "SubjectEvidenceDrawer"
+      ],
+      "files": [
+        "apps/web/src/components/parent/learning-profile/SubjectEvidenceDrawer.tsx"
+      ],
+      "tests": [
+        "dialog focus trap + Esc + focus return",
+        "no editable control inside"
+      ],
+      "code": [
+        "code-slices/apps/web/src/components/parent/learning-profile/SubjectEvidenceDrawer.tsx"
+      ]
+    },
+    {
+      "id": "LP-NATIVE-05",
+      "boards": [
+        "1e",
+        "1f",
+        "1g"
+      ],
+      "status": "sliced",
+      "owner": "D",
+      "dependsOn": [
+        "LP-FOUNDATIONS-00"
+      ],
+      "components": [
+        "LearningProfileScreen",
+        "DiscoveryBundleProgressRN",
+        "SubjectPlacementCardRN",
+        "CommunicationProfileCardRN",
+        "SELProfileCardRN",
+        "PlacementPrecisionLabelRN",
+        "ProfileRevisionBannerRN"
+      ],
+      "files": [
+        "apps/mobile/src/screens/LearningProfile.tsx",
+        "apps/mobile/src/components/learning-profile/*",
+        "apps/mobile/src/routeParity.ts",
+        "apps/mobile/src/navigation/destinationContracts.ts",
+        "apps/mobile/src/screens/LearnerDetail.tsx"
+      ],
+      "tests": [
+        "deep link resolves learner+governing revision",
+        "wrong learner renders PermissionDenied variant, no silent swap",
+        "offline banner shows synced time; ack queued pinned to revisionId",
+        "parity exception removed"
+      ],
+      "code": [
+        "code-slices/apps/mobile/src/screens/LearningProfile.tsx",
+        "code-slices/apps/mobile/src/components/learning-profile/theme-bridge.ts",
+        "code-slices/apps/mobile/src/components/learning-profile/strings.ts",
+        "code-slices/apps/mobile/src/components/learning-profile/Chips.tsx",
+        "code-slices/apps/mobile/src/components/learning-profile/SubjectPlacementCardRN.tsx",
+        "code-slices/apps/mobile/src/components/learning-profile/ProfileCardsRN.tsx",
+        "code-slices/apps/mobile/src/components/learning-profile/useFamilyLearningProfile.ts",
+        "code-slices/apps/mobile/ROUTING.patch.md"
+      ]
+    },
+    {
+      "id": "LP-CARE-TEAM-06",
+      "boards": [
+        "1h",
+        "1i",
+        "1j"
+      ],
+      "status": "sliced",
+      "owner": "E",
+      "dependsOn": [
+        "LP-FOUNDATIONS-00"
+      ],
+      "blockedBy": [
+        "P05 role-scoped DTO"
+      ],
+      "components": [
+        "RoleScopedPlacementSummary"
+      ],
+      "files": [
+        "apps/web/src/components/care-team/RoleScopedPlacementSummary.tsx",
+        "apps/web/src/lib/brain-clone/team.ts",
+        "apps/web/src/app/teacher/students/[learnerId]/adaptive/page.tsx",
+        "apps/web/src/app/therapist/clients/[learnerId]/adaptive/page.tsx",
+        "apps/web/src/components/care-adaptive/CareAdaptiveOverviewCard.tsx"
+      ],
+      "tests": [
+        "omitted[] renders locked rows",
+        "caregiver never receives levels",
+        "teacher never receives guardian notes"
+      ],
+      "code": [
+        "code-slices/apps/web/src/lib/brain-clone/team.v2.ts",
+        "code-slices/apps/web/src/components/care-team/RoleScopedPlacementSummary.tsx",
+        "code-slices/apps/web/src/components/care-team/MOUNT.patch.md",
+        "code-slices/apps/web/src/components/care-team/__tests__/RoleScopedPlacementSummary.test.tsx"
+      ]
+    },
+    {
+      "id": "LP-STATES-07",
+      "boards": [
+        "1k",
+        "1b",
+        "1c"
+      ],
+      "status": "sliced",
+      "owner": "B",
+      "dependsOn": [
+        "LP-PARENT-OVERVIEW-01",
+        "LP-NATIVE-05"
+      ],
+      "tests": [
+        "all 15 states from 03-STATE-VOCABULARY have a render test",
+        "409 refetch path",
+        "SVC_404 -> empty state, not error"
+      ],
+      "code": [
+        "code-slices/apps/web/src/components/parent/learning-profile/ProfileRevisionBanner.tsx",
+        "code-slices/apps/web/src/components/parent/learning-profile/FamilyLearningProfileView.patch.md",
+        "code-slices/apps/mobile/src/components/learning-profile/useFamilyLearningProfile.ts"
+      ]
+    },
+    {
+      "id": "LP-LEARNER-08",
+      "boards": [
+        "1l"
+      ],
+      "status": "sliced",
+      "owner": "D",
+      "files": [
+        "packages/lesson-shell (Discovery progress copy)",
+        "apps/web/src/app/learner/** Discovery progress tile"
+      ],
+      "tests": [
+        "no grade string reachable on learner surface"
+      ],
+      "code": [
+        "code-slices/apps/web/src/components/learner/DiscoveryProgress.tsx"
+      ]
+    },
+    {
+      "id": "LP-RESPONSIVE-10",
+      "boards": [
+        "2a",
+        "2b",
+        "2c",
+        "2d"
+      ],
+      "status": "sliced",
+      "owner": "B+D",
+      "dependsOn": [
+        "LP-PARENT-OVERVIEW-01",
+        "LP-NATIVE-05",
+        "LP-CARE-TEAM-06"
+      ],
+      "components": [
+        "LearningProfileTabletLayout",
+        "responsive rules on SubjectPlacementOverview/SubjectPlacementCard/DiscoveryBundleProgress/RoleScopedPlacementSummary"
+      ],
+      "files": [
+        "apps/mobile/src/components/learning-profile/LearningProfileTabletLayout.tsx",
+        "apps/mobile/src/screens/LearningProfile.tsx",
+        "apps/web/src/components/parent/learning-profile/*.tsx",
+        "apps/web/src/components/care-team/RoleScopedPlacementSummary.tsx"
+      ],
+      "code": [
+        "code-slices/RESPONSIVE.patch.md",
+        "code-slices/apps/mobile/src/components/learning-profile/LearningProfileTabletLayout.tsx"
+      ],
+      "tests": [
+        "visual baselines 390/834/1024 (web) + iPad landscape (native)",
+        "rail tab selects and scrolls the matching section",
+        "no value text truncates at 200% zoom / fontScale 1.3"
+      ]
+    },
+    {
+      "id": "LP-CERT-09",
+      "boards": [
+        "all"
+      ],
+      "status": "designed",
+      "owner": "F",
+      "dependsOn": [
+        "all"
+      ],
+      "tests": [
+        "axe clean",
+        "keyboard/VoiceOver/TalkBack scripts in 24-ACCESSIBILITY",
+        "visual baselines 1440/768/390",
+        "pnpm i18n:audit:strict",
+        "pnpm check:mobile-web-parity",
+        "pnpm ci:design-system"
+      ],
+      "code": []
+    }
+  ],
+  "codeSlices": "code-slices/README.md",
+  "designs": [
+    "designs/Learning Profile Four Areas.dc.html",
+    "designs/Learning Profile Responsive.dc.html"
+  ]
+}

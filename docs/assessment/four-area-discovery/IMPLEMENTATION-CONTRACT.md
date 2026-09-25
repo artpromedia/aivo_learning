@@ -1,0 +1,471 @@
+# Four-area Discovery baseline: implementation contract
+
+Status: **governing spec for the P01–P07 + D01 implementation** (review:
+[`REVIEW-2026-09-23.md`](./REVIEW-2026-09-23.md); design handoff:
+[`docs/design-handoffs/d01-subject-levels/`](../../design-handoffs/d01-subject-levels/README.md)).
+Base: `main@d5540df30` (none of the reviewed files changed since the reviewed
+`118063bca`; every finding B1–B8 was re-verified at this base — see
+[`CODEBASE-MAP.md`](./CODEBASE-MAP.md)).
+
+This document exists because the eight independent slice maps proposed
+**incompatible** versions of the same things (four area vocabularies, five
+estimate shapes, two coverage-column shapes, one migration number claimed four
+times, two projection modules, three governing-revision selectors). Where this
+document and a slice map disagree, **this document wins**. Anything it does not
+settle is decided by the slice owner, conservatively (preserve behaviour), and
+recorded in §9.
+
+---
+
+## 1. Non-negotiables (from the review preamble, restated as testable rules)
+
+1. The Discovery baseline has **exactly four top-level areas**, in this order:
+   `math`, `ela` (subdomains `reading`, `writing`), `speech`, `sel`.
+   Science and social studies are never administered by the Discovery
+   selection, never count toward coverage, never block completion.
+2. Math/ELA use academic IRT measures; Speech and SEL use their own measures.
+   No Speech/SEL grade, emotional age, IQ, diagnosis or academic score is ever
+   produced. Enforced by type (no academic keys on their section types) and by
+   test.
+3. **Enrolled grade ≠ curriculum target ≠ measured ability ≠ operational
+   instructional band.** Four distinct fields, never derived from each other
+   on the client.
+4. Precision is honest: a point value exists only with a validated, pinned,
+   applicable calibration artifact and finite uncertainty. Otherwise a range /
+   policy band, or `unmeasured`. Item-count heuristics are never shown as
+   confidence.
+5. Independent ≠ supported. Supported success never becomes independent
+   mastery and never grants an automatic whole-grade gain.
+6. Missing / partial / inaccessible / unsupported / deferred / stale /
+   conflicting evidence is a **visible typed state**, never a blank, a zero, a
+   fabricated value, or an aggregate default.
+7. Preserve: server scoring, snapshot pinning (never change
+   `computeSnapshotHash` inputs for in-flight sessions), transactional
+   finalization + outbox idempotency, append-only revisions, skip/barrier/
+   supported-ledger exclusions, Free plan + onboarding, formal IEP human
+   authority, tenant/learner isolation, no private learner data in logs or
+   cross-tenant training.
+8. No invented normative cut scores. Reuse existing constants (named below);
+   any new threshold is a named, versioned, documented policy constant marked
+   provisional-pending-sign-off in §9.
+9. Behaviour change is gated: new selection behaviour only for sessions whose
+   `bankParams.selectionVersion === "discovery-v1"`; legacy sessions replay
+   byte-identically.
+
+---
+
+## 2. Contract home — `@aivo/aivo-intelligence-contracts` **1.6.0** (additive)
+
+One additive minor bump (core-lane rule, `CONTRACT_FREEZE_V1.md`), noted in
+`docs/aivo-intelligence-engine/parallel/claude-to-codex-impact.md`. Types in the
+zero-dependency `index` entry (React Native safe); zod in `./schema`
+(registered in `CONTRACT_SCHEMAS`); JSON Schema artifacts regenerated
+(`schemas:generate`, `schemas:check` green) for the Python consumers (ai-svc,
+brain-svc) which get pydantic twins validated against the artifacts.
+
+Web and mobile **import these types**; the handoff's local
+`family-learning-profile.v2.ts` / `team.v2.ts` types become re-exports or
+adapters over them (no second definition).
+
+### 2.1 `src/discovery.ts`
+
+```ts
+export const DISCOVERY_AREA_KEYS = ["math", "ela", "speech", "sel"] as const;      // display + wire order
+export type DiscoveryAreaKey = (typeof DISCOVERY_AREA_KEYS)[number];
+export const ELA_SUBDOMAIN_KEYS = ["reading", "writing"] as const;
+export type ElaSubdomainKey = (typeof ELA_SUBDOMAIN_KEYS)[number];
+
+/** Area → canonical SubjectIds (vocabulary.ts). SEL's canonical subject id is "social"
+ *  (Harmony); "social-studies" is a DIFFERENT subject and maps to NO area. */
+export const DISCOVERY_AREA_SUBJECTS: Readonly<Record<DiscoveryAreaKey, readonly SubjectId[]>> =
+  { math: ["math"], ela: ["reading", "writing"], speech: ["speech"], sel: ["social"] };
+
+/** Any subject spelling (canonical, legacy alias, @aivo/scoring key) → area (+ELA subdomain) or null.
+ *  Goes through canonicalizeSubject. science / social-studies / everything else → null. */
+export function discoveryAreaForSubject(subject: string): { area: DiscoveryAreaKey; subdomain?: ElaSubdomainKey } | null;
+
+export const COVERAGE_STATES = ["not_started","assessing","sufficient","provisional",
+  "insufficient","inaccessible","unsupported","deferred"] as const;
+export type CoverageState = (typeof COVERAGE_STATES)[number];
+/** States that count toward "n of 4 areas" in the header. */
+export const COUNTED_COVERAGE_STATES = ["sufficient", "provisional"] as const;
+
+/** Closed reason vocabulary (machine codes; copy lives in i18n catalogs). */
+export const COVERAGE_REASONS = [
+  "section_pending", "section_active", "paused_below_minimum",
+  "stopped_precise", "stopped_stable", "stopped_item_cap", "bank_exhausted",
+  "floor_bound", "ceiling_bound", "finalized_early", "skip_streak",
+  "access_barrier", "no_items_for_grade", "no_items_for_access_path",
+  "no_items_for_language", "no_reviewed_speech_tasks", "no_age_appropriate_sel_tasks",
+  "learner_tasks_only", "adult_observation_only", "learner_and_adult_evidence",
+  "external_evidence_governed", "awaiting_external_evidence", "deferred_by_adult",
+  "legacy_placement_inferred", "legacy_academic_items_only",
+] as const;
+export type CoverageReason = (typeof COVERAGE_REASONS)[number];
+
+export const DISCOVERY_BUNDLE_STATUSES = ["not_started","in_progress","paused","complete"] as const;
+
+export interface DiscoverySubdomainCoverage { key: ElaSubdomainKey; state: CoverageState;
+  reason: CoverageReason; itemsIndependent: number; itemsNeeded: number; }
+export interface DiscoveryAreaCoverage { key: DiscoveryAreaKey; state: CoverageState;
+  reason: CoverageReason; itemsIndependent: number; itemsNeeded: number;
+  subdomains?: DiscoverySubdomainCoverage[]; /* present iff key === "ela", exactly [reading, writing] */ }
+export interface DiscoveryBundleCoverage {
+  bundleId: string;                  // adaptive_baseline_sessions.id
+  coverageBlueprintVersion: string;  // e.g. "discovery-coverage/1"
+  coverageBlueprintHash: string;     // sha256 of the canonical blueprint JSON
+  status: DiscoveryBundleStatus;
+  resumable: boolean; breaksTaken: number; pausedAfterSection?: number;
+  basis: "persisted" | "legacy_inferred";
+  areas: DiscoveryAreaCoverage[];    // EXACTLY 4, in DISCOVERY_AREA_KEYS order (zod-refined)
+  evaluatedAt: string;               // ISO
+}
+
+/** ELA roll-up — NEVER an average. Both counted → "sufficient" iff both sufficient, else
+ *  "provisional". Otherwise the area takes the non-counted subdomain state with the highest
+ *  precedence: assessing > insufficient > deferred > inaccessible > unsupported > not_started.
+ *  Subdomains are always carried so UIs render the two-part label. */
+export function rollUpElaCoverage(reading: DiscoverySubdomainCoverage, writing: DiscoverySubdomainCoverage): Pick<DiscoveryAreaCoverage, "state" | "reason">;
+
+/** THE single legacy rule (1.0 revisions with no persisted coverage). Used by the server
+ *  projector; clients use it ONLY when talking to a 1.0 server.
+ *  math/reading/writing: an existing placement → "provisional" (reason legacy_placement_inferred),
+ *  else "not_started". speech/sel → "not_started" (an academic "social" placement sets reason
+ *  legacy_academic_items_only and is NEVER an SEL result). basis = "legacy_inferred". */
+export function legacyInferredCoverage(placementSubjectKeys: readonly string[], ctx: {...}): DiscoveryBundleCoverage;
+```
+
+Persistence shape = `DiscoveryBundleCoverage` (array of exactly 4, `NULL` =
+legacy row). The wire's `blueprintVersion` (handoff) is the
+`coverageBlueprintVersion` field; the web adapter maps names, the server never
+emits two spellings.
+
+### 2.2 `src/subject-measurement.ts`
+
+```ts
+export const EVIDENCE_SUFFICIENCY_LEVELS = ["sufficient","provisional","insufficient","not_assessed"] as const; // spelling: not_assessed (matches pedagogy types)
+export const MEASUREMENT_CLAIM_KINDS = ["point","range","policy_band","legacy_uncalibrated","unmeasured"] as const;
+export interface CalibrationArtifactRef { artifactId: string; key: string; version: string;
+  digest: string /* sha256:… */; scope: "test_only" | "production"; approvedAt?: string; }
+export interface MeasurementClaim {
+  kind: MeasurementClaimKind;
+  value: number | null;            // reporting-scale value (e.g. 5.5) — ONLY for kind "point"
+  lower: number | null; upper: number | null;   // reporting-scale bounds (point: θ±z·SE mapped; range: range)
+  resolution: number | null;       // artifact resolution (0.5 ⇒ halves allowed)
+  unit: "grade_equivalent" | "scale_score" | null;
+  bandLabel: string | null;        // policy band / range label for kinds range | policy_band
+  storedPolicyLevel: string | null;// legacy_uncalibrated only
+  reason: string;                  // closed code, e.g. no_artifact | artifact_not_applicable | se_too_wide | floor_bound | legacy_revision | no_evidence
+  artifact: CalibrationArtifactRef | null;
+}
+export interface SupportedEvidence { attempted: number; helped: number;
+  promptTypes: string[];           // existing SupportPromptType values
+  conditionKeys: string[];         // catalog keys for UI ("directions_read_aloud", …) — projector maps promptTypes
+}
+export interface SubjectMeasurement {   // SERVER-SIDE persisted record; θ/SE never go on family wires
+  subjectKey: string; area: DiscoveryAreaKey | null; subdomain?: ElaSubdomainKey;
+  basis: "estimated" | "insufficient" | "prior_only";
+  mode: "sgd" | "posterior"; fallbackReason?: string;
+  theta: number | null; standardError: number | null; information: number | null;
+  independentCount: number; supportedCount: number; distinctSkills: number;
+  floorBound: boolean; ceilingBound: boolean; converged: boolean;
+  sufficiency: { level: EvidenceSufficiencyLevel; reasons: string[]; version: string };
+  claim: MeasurementClaim;
+  operational: { band: string /* GradeBand */; policyVersion: string; clampedAtTarget: boolean;
+                 clampedAtFloor: boolean; shadow?: { policyVersion: string; band: string } };
+  supportedEvidence: SupportedEvidence;
+  lineage: { kernelVersion: string; estimatorVersion: string; sufficiencyVersion: string;
+             bankId: string; bankVersion: string; bankContentHash: string | null;
+             seed: number; seedSource: "none" | "prior_profile" | "enrolled_grade_ladder" | "legacy_unrecorded" };
+}
+```
+
+### 2.3 `src/learner-profile-sections.ts` (Speech / SEL typed sections)
+
+The handoff shapes (`20-DATA-CONTRACT-MAP.md`), with an `observation` /
+`self_report` / `external_assessment` measure kind added so provenance is
+honest. **Compile-time guard**: `AssertNoAcademicKeys<CommunicationProfile>`
+and `<SelProfile>` (no `exactGradeEquivalent`, `bandLabel`,
+`current*Level`, `targetGrade`, `gradeLevel`, `score`, `percentile`, `theta`).
+`gradeEquivalent` on the communication profile exists only when the measure
+record says the measure yields one (`measure.yieldsGradeEquivalent === true`,
+approved) — no producer sets it today.
+
+```ts
+export interface MeasureRef { id: string; version: string;
+  kind: "criterion_referenced" | "dynamic" | "norm_referenced" | "observation" | "self_report" | "external_assessment";
+  yieldsGradeEquivalent?: boolean; }
+export interface CommunicationProfile {   // 2.0 wire key: communicationProfile (MEASURED Speech section)
+  measure: MeasureRef;
+  dimensions: Array<{ key: "receptive"|"expressive"|"classroom_demands"|"speech_sounds"; level: string /* catalog key, descriptive */; note?: string; independent: boolean }>;
+  accessMode: string; supports: string[];
+  evidence: { taskCount: number; sources: Array<"learner"|"slp"|"teacher"|"caregiver">; assessedAt: string };
+  gradeEquivalent?: { value: string; measureId: string };
+}
+export interface SelProfile {
+  strengths: string[];
+  skills: Array<{ key: "emotional_awareness"|"regulation"|"social_interaction"; description: string | null;
+    sources: Array<{ role: "learner"|"caregiver"|"teacher"|"therapist"; setting: "discovery"|"home"|"class"|"clinic"; observedAt: string }>;
+    conflict?: { entries: Array<{ role; setting; description: string }> } }>;
+  supports: string[]; observedAt: string;
+  learnerTaskEvidence?: { tasksResponded: number; bySkill: Record<string, number> }; // counts only, never a score
+}
+```
+
+**Key decision:** on the 2.0 wire, `communicationProfile` is the **measured
+Speech section** (handoff key). The 1.0 adult-reported synthesis communication
+shape moves to `reportedCommunication`. The handoff's structural parser
+(`parseCommunicationProfile` requires `measure` + `dimensions`) makes an old
+server's value parse to `null`, so a web/server version skew degrades to the
+typed "not yet" state, never a crash or a fake section.
+
+### 2.4 `src/family-profile.ts` (wire 2.0 + care-team DTO)
+
+`FAMILY_VIEW_VERSION_2 = "family-learning-profile/2.0"`. All 1.0 fields keep
+their names/types (`calibration` stays `"point" | "band"`; `confidence` stays
+on the wire and is `null` for new rows). Additive per placement:
+
+```ts
+precision: MeasurementClaim            // server claim, projected (no θ/SE)
+estimate: { independentCount; supportedCount; evidenceCount }  // counts only
+calibrationArtifact: { artifactId; scope; approvedAt? } | null
+evidence: { assessedAt: string | null; stale: boolean; staleSince: string | null; sufficiency: EvidenceSufficiencyLevel }
+supportedEvidence: { conditionKeys: string[] } | null
+baselineArea: DiscoveryAreaKey | null; subdomain?: ElaSubdomainKey
+source: "baseline" | "carried_forward" | "recommendation" | "legacy"
+baselineScope: "in_blueprint" | "out_of_blueprint"
+```
+
+Header additive: `assessment: { assessedAt; startedAt? } | null`,
+`discovery: DiscoveryBundleCoverage` (always 4 areas; `basis` says whether
+persisted or legacy-inferred), `communicationProfile`, `reportedCommunication`,
+`selProfile`, `newerRevisions: { newestPending: {revisionId, profileVersion, createdAt} | null; newerNonGoverningCount: number }`,
+`authorization: { audience; fingerprint }`.
+
+**Point rule (UI and server agree):** render a point iff
+`precision.kind === "point"` AND `precision.value`, `precision.lower`,
+`precision.upper` are finite AND `calibrationArtifact` present AND
+(`scope === "test_only"` → label "(test-only contract)"; `scope ===
+"production"` → `approvedAt` present). Anything else degrades to
+`precision.bandLabel` (range/policy band) or "Not yet measured". The UI never
+reads `exactGradeEquivalent` to decide precision.
+
+Care-team DTO (`GET …/profile/care-team-view?role=`):
+
+```ts
+export const CARE_TEAM_ROLES = ["teacher","therapist","caregiver"] as const;
+export const OMITTED_GROUPS = ["academic_levels","independent_vs_supported","guardian_notes",
+  "evidence_provenance","sel_skills","communication_dimensions","clinical_supports"] as const;
+export interface RoleScopedPlacementSummary {
+  role: CareTeamRole; learnerLabel: string; revisionId: string; profileVersion: number;
+  approvedAt: string | null;          // ISO — clients format labels
+  areas: Array<{ key: DiscoveryAreaKey; classTarget: string | null; instructionalStart: string | null;
+                 supports: string[]; evidence: { assessedAt: string | null; state: CoverageState } }>; // EXACTLY 4
+  communication: { dimensions: Array<{ key; level }>; accessMode: string | null; measureId: string | null } | null;
+  sel: { supports: string[]; strengths: string[] | null } | null;
+  readingDemand: string | null;
+  omitted: OmittedGroup[];            // every withheld group — drives locked rows
+  authorization: { audience: CareTeamRole; fingerprint: string };
+}
+```
+
+Built **by allowlist** from the governing revision, never by deleting keys
+from the parent payload. `?role=` is an optional disambiguator: it can only
+select among the caller's own proven audiences, never widen, and is echoed.
+
+### 2.5 `src/instructional-context.ts` (P04)
+
+`SubjectInstructionalContext` — one resolved per-subject context shared by
+lesson shell, tutor chat, homework adaptation, homework chat:
+`{ contractVersion, fingerprint, governedProfileRevisionId, profileVersion,
+subjectRequested, subjectCanonical, area, subdomain,
+classObjective{enrolledGrade, targetCurriculumGrade, curriculumFramework},
+academic{ state: "measured"|"provisional"|"legacy_uncalibrated"|"not_assessed"|"not_applicable",
+independentBand, supportedBand, instructionalBand, claimKind, assessedAt, sufficiency },
+operational{ deliveryBand, deliveryBandSource, readingDemandBand, languageComplexity, policyVersion },
+access{ supports, responseModes, audioSupport, accessPlan },
+communication{ state, accessMode, supports }, sel{ state, supports, strengths },
+missingEvidence: string[] }`. Python gets a pydantic twin + shared golden
+fixtures (`schemas/golden/instructional-context.cases.json`) proving parity.
+**No grade computation in Python.**
+
+---
+
+## 3. Logic homes (contracts stay logic-light)
+
+| Logic | Home |
+|---|---|
+| Estimation kernel (`estimateSubjects`, `sgdStep`, posterior per subject) | `packages/adaptive-baseline/src/kernel.ts` |
+| Sufficiency evaluator (one), claim resolver, operational band projection, scale-artifact validation, `BASELINE_EVIDENCE_MAX_AGE_DAYS` | `packages/scoring` |
+| Governing-revision selector (`selectGoverningRevision`, `selectNewerRevisionContext`, `selectRevisionForBaselineSession`) | `packages/db/src/governed-profile.ts` |
+| Canonical learner policy engine (moved verbatim from family-svc; family-svc re-export shims) | `packages/db/src/learner-policy/` |
+| Coverage blueprint + coverage evaluator + bank inventory | `services/assessment-svc` |
+| Family-view 2.0 projector + care-team projector (ONE module) | `services/assessment-svc/src/services/family-profile-projection.ts` |
+| Instructional-context resolver | `packages/pedagogy/src/adaptive/instructional-context.ts` |
+
+## 4. Evidence sufficiency vs coverage (one evaluator, two layers)
+
+* **Sufficiency** (per measured subject, `@aivo/scoring`
+  `assessEvidenceSufficiency`, version `evidence-sufficiency/1`), reusing
+  existing constants only: `SUBJECT_THETA_MIN_ITEMS = 4`, `SE_STOP = 0.5`.
+  `not_assessed` (n = 0 / prior-only) · `insufficient` (n < 4) · `provisional`
+  (SE > 0.5, floor/ceiling bound, not converged, or < 2 distinct skills) ·
+  `sufficient`.
+* **Coverage** (per area, assessment-svc) = workflow layer
+  (`not_started`/`assessing`/`inaccessible`/`unsupported`/`deferred`) **on top
+  of** sufficiency for academic sections: a closed academic section's coverage
+  state **is** its sufficiency level (`not_assessed`→`insufficient` once
+  closed). A `placement_stable` stop with SE 0.8 is therefore `provisional` in
+  both places — never "sufficient" in one and "provisional" in the other.
+* Speech / SEL coverage come from their own evidence rules (§6).
+
+## 5. Measurement decisions (P02)
+
+1. One versioned kernel (`aivo-irt-kernel/1.0.0`) honouring authored a/b/**c**
+   and the configured mode (`AIVO_BASELINE_ESTIMATOR`, default `sgd`),
+   applied **independently per canonical subject**; never borrows another
+   subject's evidence; below 4 items → `basis: "insufficient"`, θ null.
+   Guessing-aware subject θ **will move new placements** (every v2 item has
+   c = 0.2) — intended by the review; the legacy 2-PL subject value stays in
+   `estimatorShadow` for comparison.
+2. **Seed / prior: unchanged in the serving path** (seed 0, recorded
+   `seedSource: "none"` / legacy `"legacy_unrecorded"`). The critic proved a
+   ladder seed alone moves a 6-wrong Grade-7 learner from band 5 to band 7;
+   it ships only together with delivery-policy/2.
+3. **Delivery policy stays `delivery-policy/1` operationally.**
+   `projectOperationalBand` wraps today's `deliveryLevelFromTheta`
+   (every consumer unchanged). **delivery-policy/2** (ladder-relative, for
+   banks whose parameter scale is the authored grade ladder) is computed in
+   **shadow** and persisted in `operational.shadow` — no cutover without
+   product + psychometric sign-off (§9 Q2).
+4. The **measurement record is never clamped to enrollment**; only the
+   operational band clamps (and records `clampedAtTarget/Floor`).
+5. `MAX_ABS_DIFFICULTY = 3` and the enrolled-grade prior are **not changed**
+   (both alter snapshot/stop behaviour); items with |b| > 3 are reported by the
+   bank inventory as "outside serving clamp" (74 in v2) and the claim resolver
+   marks estimates at the clamp as `ceilingBound`/`floorBound`.
+6. **Supported level:** the automatic one-band boost is removed. Supported =
+   independent unless ≥ 2 helped successes whose median difficulty projects
+   to a higher operational band (capped at target); the evidence is recorded
+   either way (`supportedEvidence`). (§9 Q3 for sign-off.)
+7. `confidence` (item-count ramp) → `null` on new rows (type `number | null`,
+   `@deprecated`); `evidence.sufficiency` replaces it everywhere it was shown.
+8. **Calibration artifacts:** immutable `measurement_scale_artifacts` table +
+   env pins `AIVO_SCALE_ARTIFACT_PINS="key@version#sha256:…"`; digest
+   recomputed at load; production/staging refuse `test_only`, unapproved,
+   withdrawn or mismatched artifacts and **fail closed to band output** (never
+   crash a baseline). `registerExactGradeCutScores` (test-only registry) is
+   deleted. **No production artifact ships.** Test-only fixtures live only
+   under `__tests__/fixtures/*.test-only.json`.
+9. Fractional values only via an artifact whose `resolution` divides them;
+   `normalizeGradeBand("5.5")` stays `null` (whole-band consumers go through
+   the explicit operational projection).
+10. Legacy producer `/api/assessments/learner/discovery/*/complete` is **not
+    retired** (no owner decision) but stamps
+    `delivery_levels_source: "discovery_accuracy_logit"` and never contributes
+    coverage.
+
+## 6. Coverage decisions (P01) — blueprint `discovery-coverage/1`
+
+| Section | Measure | Items | Evidence rule |
+|---|---|---|---|
+| `math` | academic_irt | min 4 (`SUBJECT_THETA_MIN_ITEMS`), per-section cap 8 | sufficiency (§4) |
+| `ela.reading` | academic_irt | min 4, cap 8 | sufficiency |
+| `ela.writing` | academic_irt | min 4, cap 6 | sufficiency |
+| `sel` | sel_task (learner responses, **not scored**) + governed adult observations | min 4 tasks | learner tasks only → at most `provisional` (`learner_tasks_only`); learner + ≥1 adult observation → `sufficient`; adult only → `provisional` (`adult_observation_only`); no in-window SEL items and no observations → `unsupported` (`no_age_appropriate_sel_tasks`) |
+| `speech` | communication_measure | no learner tasks exist | governed external evidence (therapist/SLP assessment) → `provisional`/`sufficient` per its own record; pending requirement → `deferred`; otherwise `unsupported` (`no_reviewed_speech_tasks`) |
+
+* Bundle cap = existing `MAX_ITEMS` × sections is **not** used; the bundle
+  keeps brief sections with breaks at section boundaries (the existing web
+  every-5 break stays). Per-section caps above are provisional (§9 Q4).
+* **Prerequisite exploration:** for `discovery-v1`, each academic section's
+  candidate snapshot = today's near pool (nearest-12 / take-6, hash-rotated)
+  **plus** a deterministic ladder of one approved item per grade from
+  `g-1` down to `max(0, g-4)` (depth 4, provisional §9 Q4), rotated by
+  `hash(learnerId:section:grade)`, tagged `role: "prerequisite_probe"`
+  (role/grade never enter `computeSnapshotHash`).
+* Blueprint-aware readiness **before and after** selection
+  (`assessCoverageBlueprint`, `assessSnapshotCoverage`); `assessBankCoverage`
+  and its constants stay for existing callers. Missing writing/SEL/speech
+  never blocks start; they become explicit states. Math + reading floors
+  still gate start (fail closed in prod, as today).
+* `loadFrozenBank(db, bankId, version?)` pins the session's bank version and
+  orders versions **semver-correctly** (today `desc(version)` on varchar sorts
+  `v10` below `v2`).
+* Skips, barriers, unsupported audio and supported answers are never
+  independent wrong answers (existing ledgers).
+* Finalize of an unfinished bundle stays allowed (current behaviour) but
+  coverage shows the truth; the finalizer **re-reads state under `FOR
+  UPDATE`** and recomputes (or 409s on `servedCount` change) — fixing the
+  stale-state spread, the `completedAt` overwrite, and the raw-key `nObs`
+  lookup in one PR.
+* Operational bank inventory: `pnpm assessment:bank:inventory [--json]
+  [--bank] [--version] [--file]` — bank/version/digest, section×grade
+  coverage, access/language paths, calibration state, gaps. **No learner
+  records read.** Staff-only; any workflow wrapper registered in
+  `scripts/ci/production-mutation-inventory.json`.
+* Bank pipeline accepts future reviewed Speech/SEL content (`speech`
+  subject, `measure`, `response_modes`, `content_language`, `rubric`);
+  **reading MCQs are never relabelled as speech**.
+
+## 7. Authorization decisions (P05)
+
+* family-view: owner or guardian seat (primary **and** valid secondary
+  guardians) via the canonical engine. LEARNER tokens → 403
+  `learner_token_refused` on every adult/raw profile surface (confirmed leak
+  fixed). PLATFORM_ADMIN → requires `x-support-reason` + audit.
+  SCHOOL_/DISTRICT_ADMIN, SPED_LEAD → no family-view/care-team-view; raw review
+  surfaces only with school assignment.
+* care-team-view: teacher = accepted teacher relationship; therapist = active
+  caseload / therapist grant; caregiver = caregiver grant; expired / revoked /
+  suspended / narrowed canonical grants override stale ACCEPTED legacy links.
+  Tier allowlists anchored to the existing permission catalogue.
+  **Caregiver is supports-only in v1** (design 1j: `academic_levels` always
+  omitted for caregiver). Teacher gets class target + instructional start;
+  `independent_vs_supported`, `guardian_notes`, `evidence_provenance` are
+  omitted for all care-team roles in v1.
+* Every revision/evidence query tenant-scoped to `learner.tenantId`.
+  `cache-control: private, no-store`. `authorization_unavailable` → **503**
+  (maps to the designed "service unavailable + retry" state); policy denials →
+  403 with `policy.*` code.
+* Client caches keyed `learnerId + revisionId + authorization.fingerprint`;
+  cleared on any policy 403, account switch, child switch.
+* The web care-team brain summary route (`api/team/learners/[id]/brain-summary`)
+  reads an arbitrary `brain_states` row (no ORDER BY / approval filter) — fixed
+  to the governing/approved brain so one page never shows two revisions.
+
+## 8. Migration allocation (merge order; each: SQL + down file + journal
+entry with `when` > previous + `down/destructive-exports.json` +
+`verify-finalize-objects.mjs` update where finalize writes)
+
+| # | Owner | Contents |
+|---|---|---|
+| 0296 | P03 | `learner_adaptive_profiles`: `assessed_at`, `assessment_started_at`, `source_baseline_session_id`, `measured_from_revision_id`, `discovery_coverage jsonb NULL`, `estimator_version`, `measurement_lineage jsonb NULL`; `uq_lap_baseline_session`; declare existing `uq_learner_adaptive_profiles_version`; partial governing index `(learner_id, profile_version DESC) WHERE review_status='approved'` |
+| 0297 | P01 | `adaptive_baseline_sessions`: `coverage jsonb NULL`, `coverage_blueprint_version`, `paused_at`, `breaks_taken`; one-in-progress partial unique index (dedupe first, recorded in destructive-exports); `assessment_bank_items`: `measure`, `response_modes`, `content_language`, `rubric` (nullable) |
+| 0298 | P02 | `measurement_scale_artifacts` (immutable); `learner_profiles.subject_estimates jsonb NULL` |
+| 0299 | P04 | lesson-cache `reading_demand` key + instructional-context fingerprint/revision columns on `homework_assignments` |
+| 0300 | Speech/SEL producer | `speech_profile jsonb NULL`, `sel_profile jsonb NULL` on `learner_adaptive_profiles` — only together with a real producer |
+
+## 9. Decisions taken by default — need owner sign-off (not blockers)
+
+| # | Decision (default shipped) | Owner |
+|---|---|---|
+| Q1 | Deployed winning bank contents unknown; inventory command shipped, not run against prod | ops (authorized operator) |
+| Q2 | delivery-policy/2 + ladder seed: **shadow only**; no operational band change | product + psychometrics |
+| Q3 | Supported level: ≥ 2 helped successes above the independent band, capped at target | assessment owner |
+| Q4 | Section caps (8/8/6), SEL min 4 tasks, prerequisite depth 4 | product + psychometrics |
+| Q5 | SEL learner MCQs served as unscored `sel_task` evidence; never described/interpreted into strengths; sufficiency requires adult observation | SEL/clinical owner |
+| Q6 | Speech: no reviewed tasks → `unsupported` unless governed SLP evidence | SLP/clinical owner + content |
+| Q7 | Caregiver care-team view supports-only; teacher no independent/supported | product + privacy |
+| Q8 | Legacy discovery-chapter route kept, relabelled, excluded from coverage | product |
+| Q9 | Staleness window = existing `REBASELINE_MAX_AGE_DAYS` (90) moved to `@aivo/scoring` | product |
+| Q10 | ELA umbrella for chat/homework = requested subdomain when evidenced, else minimum of evidenced subdomains (labelled) | education owner |
+| Q11 | Educationally reviewed end-to-end generated-content evaluation set — not produced (needs educators) | education owner |
+
+## 10. What can NOT be claimed from this repo alone
+
+Production grade-equivalent accuracy (needs a real calibration study + an
+approved artifact), deployed bank coverage (needs the authorized inventory
+run), Speech/SEL construct validity (needs reviewed content / governed
+clinical measures), generated-content quality (needs the educator-reviewed
+evaluation set). Wiring and contract tests prove plumbing, not psychometrics.

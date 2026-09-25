@@ -1,0 +1,216 @@
+{
+  "parent": {
+    "learningProfile": {
+      "subjects": { "ela": "ELA", "speech": "Speech & language", "sel": "Social-emotional learning" },
+      "fourAreas": {
+        "title": "Four areas, measured four ways",
+        "subtitle": "Math and ELA use academic scales · Speech and SEL use their own measures — no grade equivalents",
+        "cardAria": "{subject} placement",
+        "coverageFact": "Discovery coverage",
+        "coverageValue": "{count} of 4 areas",
+        "coverageHint": "Areas with usable evidence right now",
+        "enrolledHint": "Where {name} is enrolled at school",
+        "targetHint": "The standards every lesson aims for",
+        "assessedAt": "Discovery evidence collected {range}",
+        "governing": "Approved · governs lessons",
+        "withTutor": "with {tutor}",
+        "curriculumTarget": "Curriculum target",
+        "independent": "Independent performance",
+        "supported": "With supports",
+        "start": "Instructional starting point",
+        "evidence": "Evidence",
+        "assessed": "Assessed {date}",
+        "insideEla": "Inside ELA — measured separately",
+        "seeEvidence": "See evidence and precision ›",
+        "howUsed": "How Aivo uses this",
+        "items": "{count, plural, one {# independent item} other {# independent items}}",
+        "evidenceCounts": "{independent} independent · {supported} supported items",
+        "evidenceUnknown": "Evidence counts are not available for this version",
+        "noSupportedEvidence": "Not enough supported evidence yet",
+        "supportedCondition": "When {condition}",
+        "pointValue": "{value} (±{uncertainty}) on the {subject} scale",
+        "resumeToMeasure": "Resume in Discovery to measure",
+        "staleNote": "This evidence is older than Aivo's evidence window. Lessons still use it, cautiously — a Discovery refresh is suggested before relying on it.",
+        "staleCta": "Refresh {subject} in Discovery",
+        "sourcesDiffer": "Sources differ",
+        "howUsedFallback": {
+          "math": "Lessons keep the Grade {target} math goals and start practice at the instructional starting point above, adding prerequisite bridges where the evidence shows gaps.",
+          "ela": "Texts in every subject are presented at the reading demand shown above, with audio available; Grade {target} content goals stay in place.",
+          "unknown": "Lessons keep the curriculum goals in place and start practice at the instructional starting point above."
+        },
+        "precision": {
+          "point": "Point · calibrated scale",
+          "pointTestOnly": "Point · calibrated scale (test-only contract)",
+          "band": "Range · provisional band",
+          "none": "Not yet measured",
+          "short": { "point": "Point", "band": "Range", "none": "Unmeasured" },
+          "pointNote": "A point on Aivo's calibrated scale. It is not a fraction of a school year, and not mastery of every standard at that grade.",
+          "bandNote": "A working range, not an exact grade. More evidence can narrow it; it is not a ceiling and not a confidence interval.",
+          "noneNote": "Nothing is shown until real evidence exists — no estimate is guessed.",
+          "elaNote": "Reading and writing are measured separately — ELA is never just reading."
+        },
+        "coverage": {
+          "not_started": "Not started",
+          "assessing": "Assessing",
+          "sufficient": "Sufficient evidence",
+          "provisional": "Provisional",
+          "insufficient": "Not enough evidence",
+          "inaccessible": "Inaccessible on device",
+          "unsupported": "Unsupported",
+          "deferred": "Deferred",
+          "stale": "Stale evidence"
+        }
+      },
+      "discovery": {
+        "aria": "Discovery Adventure progress",
+        "title": "Discovery Adventure · one bundle, four areas",
+        "body": "Short adaptive sections with optional breaks. {name} can pause and resume anytime — finished sections are never redone, and nothing is scored twice.",
+        "status": { "not_started": "Not started", "in_progress": "In progress", "paused": "Paused after section {n}", "complete": "Complete" },
+        "footer": {
+          "complete": "{breaks, plural, =0 {Finished · skipped items were not scored} one {Finished · # break taken · skipped items were not scored} other {Finished · # breaks taken · skipped items were not scored}}",
+          "paused": "Finished sections are saved · nothing is scored twice on resume",
+          "inProgress": "In progress · finished sections are saved"
+        },
+        "resume": "Resume Discovery",
+        "resumeOffline": "Resume Discovery — available online",
+        "notServedYet": "Section-level progress will appear here once this profile version carries Discovery details."
+      },
+      "speech": {
+        "aria": "Speech and language communication profile",
+        "title": "Speech & language",
+        "badge": "Communication profile · no grade equivalent",
+        "accessMode": "Access mode",
+        "gradeEquivalent": "Grade equivalent (validated measure)",
+        "evidence": "{count} tasks · {sources, plural, one {# source} other {# sources}}",
+        "note": "Measured with a communication measure, not the academic scale. Access needs never lower {name}'s academic estimates.",
+        "howUsedFallback": "Tutors give extra response time, offer sentence starters and keep directions short. AAC stays available in every activity.",
+        "nextLabel": "What happens next:",
+        "resumeAac": "Resume with the picture-based path",
+        "dimension": { "receptive": "Receptive language", "expressive": "Expressive language", "classroom_demands": "Classroom language demands", "speech_sounds": "Speech sounds" },
+        "pending": {
+          "deferred": { "title": "Deferred — audio unsupported on this device", "body": "Nothing has been measured, so nothing is shown. {name}'s academic results are unaffected, and this is never counted as a wrong answer.", "next": "Resume with the picture-based (AAC) path on any device, or an SLP can add an observation. The area stays visibly pending until real evidence exists." },
+          "inaccessible": { "title": "Not accessible on the device used", "body": "The speech section could not be completed as presented. Nothing was scored and nothing counts against {name}.", "next": "Try again with a supported access mode, or ask the care team to add an observation." },
+          "unsupported": { "title": "Not supported in this setting yet", "body": "This part of Discovery is not available in the current setting, so nothing is shown.", "next": "The area stays pending; an SLP observation can add evidence in the meantime." },
+          "insufficient": { "title": "Not enough evidence yet", "body": "A few tasks were completed, but not enough to describe {name}'s communication fairly.", "next": "Resume Discovery to finish the speech section — finished tasks are never redone." },
+          "not_started": { "title": "Not started yet", "body": "The speech and language section of Discovery has not been started, so nothing is shown.", "next": "It opens after the ELA section; spoken and picture-based paths are both available." },
+          "assessing": { "title": "Assessing", "body": "Tasks are in progress. Nothing is shown until there is enough evidence to be fair.", "next": "Finish the section in one sitting or across several — progress is saved." }
+        }
+      },
+      "sel": {
+        "aria": "Social-emotional learning profile",
+        "title": "Social-emotional learning",
+        "badge": "Strengths, skills and supports · described, not scored",
+        "described": "{count, plural, one {Described · # source} other {Described · # sources}}",
+        "strengths": "Strengths",
+        "skills": "Skills",
+        "sources": "Sources & context",
+        "supports": "Supports that help",
+        "notDescribed": "Not yet described",
+        "pendingObservations": "{roles} observations are pending — invitations sent {date}. Skills stay \"not yet described\" until they arrive.",
+        "note": "Described, not scored: no grade, emotional age, IQ or diagnosis comes from this.",
+        "conflictNote": "Reports differ — both kept with their source and setting, never averaged",
+        "howUsedFallback": "Sessions start with a short check-in, warn before transitions and offer the break card. Feedback stays calm and specific.",
+        "skill": { "emotional_awareness": "Emotional awareness", "regulation": "Regulation", "social_interaction": "Social interaction" },
+        "role": { "learner": "Learner check-in", "caregiver": "Caregiver observation", "teacher": "Teacher observation", "therapist": "Therapist observation" },
+        "setting": { "discovery": "Discovery", "home": "Home", "class": "Class", "clinic": "Clinic" },
+        "pending": { "assessing": "The learner check-in is in progress; caregiver and teacher observations follow.", "not_started": "Nothing has been described yet. The SEL section opens as part of Discovery." }
+      },
+      "banners": {
+        "newerPending": "A newer profile version (v{version}) is awaiting professional review. The current version still governs lessons until it is approved.",
+        "superseded": "A newer profile version exists — we reloaded it for you. Your acknowledgement was not recorded against the old version.",
+        "changesRequested": "Your note went to the review team. The measured levels on this page did not change and cannot be edited from here.",
+        "offline": "Offline. Showing the profile last synced {syncedAt}. Your acknowledgement will send when you're back online — it stays pinned to version {version}.",
+        "degraded": "The learning profile can't be reached right now. Nothing is shown rather than something stale or guessed; lessons keep using the last approved version."
+      },
+      "drawer": {
+        "title": "{subject} — evidence and precision",
+        "meta": "Profile version {version} · assessed {date}",
+        "close": "Close",
+        "pointAria": "{value}, uncertainty {uncertainty}",
+        "pointDetail": "±{uncertainty} on the calibrated scale · {count} independent items",
+        "bandDetail": "Provisional band · {count} items — more evidence will narrow it",
+        "meaning": "What the numbers mean",
+        "meaningPoint": "A point is a position on Aivo's calibrated scale under a calibration contract. It is not a fraction of a school year and does not mean every standard at that grade is mastered — it is where independent work is most likely to be productive right now.",
+        "meaningBand": "A range is a provisional instructional band, not a statistical interval. It is a starting place, never a ceiling.",
+        "indVsSup": "Independent vs. with supports",
+        "alone": "Alone",
+        "withSupport": "With support",
+        "notCompared": "not yet compared",
+        "indVsSupNote": "Supported results describe the same tasks with help. Success after a prompt never counts as independent mastery, and it never moves a whole grade by itself.",
+        "evidenceLine": "{subject}: {independent} independent · {supported} supported items",
+        "noEvidence": "{subject}: no evidence recorded yet",
+        "skipped": "Skipped or inaccessible items",
+        "skippedNote": "not counted as wrong",
+        "footer": "Nothing in this drawer can be edited by a parent, teacher or therapist."
+      },
+      "approvalKinds": {
+        "measuredBody": "Comes only from the learner's own responses in Discovery, plus observations that are always labeled by source. Nobody can edit it here — not you, not the school.",
+        "professionalTitle": "Professional review and IEP decisions",
+        "professionalBody": "Separate statuses with their own reviewers. Formal IEP changes stay with the IEP team; neither implies the other."
+      },
+      "ackBodyV2": "Acknowledging version {version} records that you have seen it. It does not change any measured level — and you can never type a new one here.",
+      "ackNoteFootnote": "A note is required to request changes. Requests go to the review team — they never edit measured levels directly.",
+      "emptyBodyV2": "{name}'s profile appears after the first Discovery section. It is included in the Free plan.",
+      "startDiscovery": "Start Discovery Adventure",
+      "states": {
+        "retry": "Try again",
+        "wrongLearnerTitle": "This link is for a learner you don't have access to",
+        "wrongLearnerBody": "The learning profile opens only for learners linked to your account. Nothing from this link was loaded.",
+        "wrongLearnerCta": "Go to my learners",
+        "revokedTitle": "Your access to {name}'s profile has ended",
+        "revokedBody": "The family or school changed this grant. Anything saved on this device from the profile has been cleared.",
+        "revokedCta": "Ask the family to re-share"
+      }
+    }
+  },
+  "careTeam": {
+    "placementSummary": {
+      "title": "Subject placement summary",
+      "communicationTitle": "Communication profile",
+      "supportsTitle": "Supports and strengths",
+      "readOnly": "Read-only",
+      "approved": "Approved v{version} · {date}",
+      "col": { "area": "Area", "classTarget": "Class target", "startAt": "Start practice at", "supports": "Supports in class", "evidence": "Evidence" },
+      "noGrade": "— no grade",
+      "communicationProfile": "— communication profile",
+      "skillsSupports": "— skills & supports",
+      "notServed": "Not part of this projection",
+      "state": { "not_started": "not started", "assessing": "assessing", "sufficient": "sufficient", "provisional": "provisional", "insufficient": "not enough evidence", "inaccessible": "inaccessible", "unsupported": "unsupported", "deferred": "deferred" },
+      "omitted": {
+        "academic_levels": "Math and ELA levels",
+        "independent_vs_supported": "Independent vs. supported scores",
+        "guardian_notes": "Guardian notes",
+        "evidence_provenance": "Evidence provenance",
+        "sel_skills": "SEL skill descriptions",
+        "communication_dimensions": "Communication dimensions"
+      },
+      "notInGrant": "Not part of your grant",
+      "measure": "Measure:",
+      "accessContext": "Academic access context",
+      "readingDemand": "Reading demand used in lessons",
+      "selSupports": "SEL regulation supports",
+      "speechSupports": "Communication supports",
+      "strengths": "Strengths to build on",
+      "noSupportsYet": "No supports recorded yet",
+      "caregiverArea": { "math": "Math homework", "ela": "Reading & writing", "speech": "Talking & listening", "sel": "Feelings & regulation" },
+      "teacherFooter": "Independent vs. supported scores, guardian notes and evidence provenance are not part of the teacher projection — the server omits them, the UI never hides them.",
+      "therapistFooter": "Your observations attach to communication facts with your role as source. They never overwrite measured academic placement.",
+      "caregiverFooter": "Your notes are labeled \"caregiver · home\" and never change a measured level.",
+      "addInput": "Add your input →",
+      "addNotice": "Add what you notice →"
+    }
+  },
+  "learner": {
+    "discovery": {
+      "title": "Your Discovery Adventure",
+      "progress": "{done} of 4 parts done. Take a break whenever you like — your progress is saved.",
+      "area": { "math": "Numbers", "ela": "Reading & writing", "speech": "Talking & listening", "sel": "Feelings & friends" },
+      "done": "Done · with {tutor}",
+      "paused": "Paused — pick up anytime · with {tutor}",
+      "notStarted": "Not started yet · with {tutor}",
+      "keepGoing": "Keep going",
+      "takeBreak": "Take a break",
+      "aacHint": "You can use pictures or your talker for the talking part."
+    }
+  }
+}

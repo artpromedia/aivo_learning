@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="assets/ds/colors_and_type.css">
+  <link rel="stylesheet" href="assets/ds/styles.css">
+  <script src="assets/ds/_ds_bundle.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #ECE8F2; font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif; }
+    a { color: #7C3AED; } a:hover { color: #5B21B6; }
+    @keyframes lp-spin { to { transform: rotate(360deg); } }
+    @keyframes lp-shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+  </style>
+</helmet>
+<div style="padding:40px;display:flex;flex-direction:column;align-items:flex-start;gap:56px;width:max-content;color:#1E293B">
+<section id="turn-1" style="display:flex;flex-direction:column;align-items:flex-start;gap:44px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1440px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">D01 · Turn 1</div>
+    <h1 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:30px;font-weight:700;color:#0F172A">Learning Profile — four Discovery areas, measured four ways</h1>
+    <p style="margin:0;font-size:14.5px;line-height:1.6;color:#475569;max-width:900px">Extends the existing parent Learning Profile tab, the native detail and the care-team adaptive pages. Math and ELA keep academic scales; Speech and SEL use their own measures. Every artboard renders from a labeled fixture — point-calibrated values appear only under the test-only contract marker.</p>
+  </div>
+
+  <!-- ═══════════ Parent web boards (data-driven: 1a full shell · 1b band/partial · 1c governance states) ═══════════ -->
+  <sc-for list="{{ boards }}" as="b" hint-placeholder-count="1">
+  <div id="{{ b.id }}" style="display:flex;flex-direction:column;gap:10px">
+    <sc-if value="{{ showBadges }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;align-items:center;gap:10px">
+      <a href="#{{ b.id }}" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">{{ b.id }}</a>
+      <span style="font-size:13.5px;font-weight:800;color:#0F172A">{{ b.title }}</span>
+      <span style="font-size:12.5px;color:#64748B">{{ b.subtitle }}</span>
+    </div>
+    </sc-if>
+    <div data-screen-label="{{ b.id }}" style="display:flex;width:{{ b.width }};box-sizing:border-box;background:#FBF8F2;color:#1F1B16;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06)">
+      <sc-if value="{{ b.chrome }}" hint-placeholder-val="{{ true }}">
+      <aside style="width:256px;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid #EBE4D8;background:#FFFFFF">
+        <div style="display:flex;align-items:center;gap:8px;height:64px;padding:0 20px">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:28px;width:auto">
+          <span style="margin-left:auto;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;color:#756E62"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path><path d="m16 15-3-3 3-3"></path></svg></span>
+        </div>
+        <nav aria-label="Primary" style="flex:1;padding:0 12px 16px;display:flex;flex-direction:column">
+          <div style="padding:12px 12px 6px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#2A2723">Workspace</div>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span style="flex:1">Home</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg><span style="flex:1">Progress</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg><span style="flex:1">IEP</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span style="flex:1">Messages</span><span style="display:grid;height:20px;min-width:20px;place-items:center;border-radius:9999px;background:#EC4899;padding:0 6px;font-size:11px;font-weight:800;color:#fff">2</span></a>
+            <a href="#" aria-current="page" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:800;color:#7C3AED;background:rgba(124,58,237,.10);text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span style="flex:1">Learners</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h5"></path><path d="M17.5 17.5 16 16.3V14"></path><circle cx="16" cy="16" r="6"></circle></svg><span style="flex:1">Sessions</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg><span style="flex:1">Calendar</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M8 18v-2"></path><path d="M12 18v-4"></path><path d="M16 18v-6"></path></svg><span style="flex:1">Reports</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="flex:1">Notifications</span></a>
+          </div>
+          <div style="padding:12px 12px 6px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#2A2723">Family</div>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg><span style="flex:1">Team</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg><span style="flex:1">Focus</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span style="flex:1">Privacy</span></a>
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg><span style="flex:1">Settings</span></a>
+          </div>
+          <div style="padding:12px 12px 6px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#2A2723">Utility</div>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <a href="#" style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px;font-weight:700;color:#2A2723;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg><span style="flex:1">Resources</span></a>
+          </div>
+        </nav>
+        <div style="margin:12px;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#F4F0FE,#EDE7FB);padding:14px 14px 16px;text-align:center">
+          <div style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:14px;font-weight:700;color:#0F172A">You're doing great</div>
+          <p style="margin:4px 0 0;font-size:12px;line-height:1.375;color:#64748B">Small, steady steps add up for {{ name }}.</p>
+        </div>
+      </aside>
+      </sc-if>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+        <sc-if value="{{ b.chrome }}" hint-placeholder-val="{{ true }}">
+        <header style="border-bottom:1px solid #EBE4D8;background:rgba(251,248,242,.85)">
+          <div style="display:flex;height:64px;width:100%;max-width:1200px;align-items:center;gap:16px;padding:0 24px;box-sizing:border-box">
+            <img src="assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:34px;width:auto">
+            <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+              <span style="display:flex;align-items:center;gap:8px;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;padding:4px 10px 4px 4px"><span style="width:32px;height:32px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:#fff;font-size:12px;background:linear-gradient(135deg,#A78BFA,#7C3AED)">{{ initial }}</span><span style="font-size:13.5px;font-weight:800;color:#1F1B16">{{ name }}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#78715F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+              <span style="position:relative;display:grid;width:40px;height:40px;place-items:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;color:#2A2723"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="position:absolute;right:-2px;top:-2px;display:grid;width:17px;height:17px;place-items:center;border-radius:9999px;border:2px solid #FBF8F2;background:#EC4899;font-size:10px;font-weight:800;color:#fff">2</span></span>
+              <span style="display:grid;width:40px;height:40px;place-items:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;color:#2A2723"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></span>
+              <span style="display:grid;width:40px;height:40px;place-items:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;color:#2A2723;font-size:12px;font-weight:800">EN</span>
+              <span style="display:flex;align-items:center;gap:10px;padding:2px">
+                <span style="text-align:right;line-height:1.2"><span style="display:block;font-size:13.5px;font-weight:800;color:#1F1B16">Dana Rivera</span><span style="display:block;font-size:11px;color:#756E62">Parent</span></span>
+                <span style="width:40px;height:40px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:#fff;font-size:14px;background:#10B981">DR</span>
+              </span>
+            </div>
+          </div>
+        </header>
+        </sc-if>
+        <main style="width:100%;max-width:1200px;flex:1;padding:24px 24px 32px;box-sizing:border-box">
+          <sc-if value="{{ b.chrome }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <a href="#" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#756E62;text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg> Back</a>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+              <span style="width:52px;height:52px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:#fff;font-size:18px;background:linear-gradient(135deg,#A78BFA,#7C3AED)">{{ initial }}</span>
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <h1 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:26px;font-weight:700;color:#1F1B16">{{ name }} Rivera</h1>
+                  <span style="display:inline-flex;align-items:center;gap:6px;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800;line-height:1;background:#ECFDF5;color:#047857">Active learning</span>
+                </div>
+                <div style="margin-top:2px;font-size:13.5px;color:#756E62">{{ b.meta }}</div>
+              </div>
+              <a href="#" style="display:inline-flex;align-items:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;padding:8px 16px;font-size:13px;font-weight:800;color:#2A2723;text-decoration:none">Edit profile</a>
+              <a href="#" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;font-size:14px;border-radius:16px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;box-shadow:0 25px 50px -12px rgba(88,28,135,.4);text-decoration:none">Open learning</a>
+            </div>
+            <div role="tablist" style="margin:14px -4px 0;display:flex;gap:6px;overflow-x:auto;padding:0 4px 4px">
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Overview</a>
+              <a href="#" role="tab" aria-selected="true" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #7C3AED;background:#7C3AED;color:#fff;text-decoration:none">Learning profile</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">IEP</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Progress</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Gradebook</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Curriculum</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Classwork</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Homework</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Work</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Brain profile</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Team</a>
+              <a href="#" role="tab" style="flex-shrink:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:800;border:1px solid #EBE4D8;background:#fff;color:#2A2723;text-decoration:none">Readiness</a>
+            </div>
+            <p style="margin:20px 0 16px;font-size:14px;color:#756E62">How Aivo currently understands {{ pos }} learning — and the profile version that governs lessons.</p>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ b.legacy }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <section style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:16px;font-weight:700;color:#1F1B16">{{ pos }} learning profile</h2>
+                <span style="border-radius:9999px;background:#FBF8F2;padding:4px 10px;font-size:11.5px;font-weight:800;color:#2A2723">Version 3</span>
+              </div>
+              <p style="margin:2px 0 0;font-size:12px;color:#78715F">Effective Aug 20, 2026</p>
+              <dl style="margin:12px 0 0;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))">
+                <div style="border-radius:12px;background:#FBF8F2;padding:10px 14px"><dt style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.025em;color:#78715F">Enrolled grade</dt><dd style="margin:2px 0 0;font-size:14.5px;font-weight:800;color:#1F1B16">4</dd></div>
+                <div style="border-radius:12px;background:#FBF8F2;padding:10px 14px"><dt style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.025em;color:#78715F">Assessment band</dt><dd style="margin:2px 0 0;font-size:14.5px;font-weight:800;color:#1F1B16">3-5</dd></div>
+                <div style="border-radius:12px;background:#FBF8F2;padding:10px 14px"><dt style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.025em;color:#78715F">Target curriculum grade</dt><dd style="margin:2px 0 0;font-size:14.5px;font-weight:800;color:#1F1B16">4</dd></div>
+              </dl>
+            </section>
+            <section aria-label="Subject placements">
+              <h2 style="margin:0 0 8px;font-family:'Fredoka',ui-rounded,sans-serif;font-size:15px;font-weight:700;color:#1F1B16">Subject placements</h2>
+              <div style="display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))">
+                <div style="border-radius:16px;border:1px solid #EBE4D8;background:#fff;padding:16px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-size:14px;font-weight:800;text-transform:capitalize;color:#1F1B16">math</div><span style="border-radius:9999px;background:rgba(124,58,237,.10);padding:2px 8px;font-size:10.5px;font-weight:800;color:#5B21B6">Range</span></div>
+                  <dl style="margin:10px 0 0;display:flex;flex-direction:column;gap:8px">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62">Target grade</dt><dd style="margin:0;font-size:13.5px;font-weight:800;color:#1F1B16">4</dd></div>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62">Current independent level</dt><dd style="margin:0;font-size:13.5px;font-weight:800;color:#1F1B16">Grades 3-5 (range)</dd></div>
+                  </dl>
+                  <p style="margin:8px 0 0;font-size:11.5px;line-height:1.625;color:#78715F">This subject is measured as a working range, not an exact grade.</p>
+                </div>
+                <div style="border-radius:16px;border:1px solid #EBE4D8;background:#fff;padding:16px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="font-size:14px;font-weight:800;text-transform:capitalize;color:#1F1B16">reading</div></div>
+                  <dl style="margin:10px 0 0;display:flex;flex-direction:column;gap:8px">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62">Target grade</dt><dd style="margin:0;font-size:13.5px;font-weight:800;color:#1F1B16">4</dd></div>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62">Current independent level</dt><dd style="margin:0;font-size:13.5px;font-weight:800;color:#1F1B16">4.2</dd></div>
+                  </dl>
+                </div>
+              </div>
+            </section>
+            <section aria-label="Three separate things" style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+              <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:15px;font-weight:700;color:#1F1B16">Three separate things</h2>
+              <ol style="margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">
+                <li style="display:flex;align-items:flex-start;gap:12px"><span style="margin-top:2px;display:grid;width:32px;height:32px;flex-shrink:0;place-items:center;border-radius:10px;background:rgba(124,58,237,.10);color:#7C3AED"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span><div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1F1B16">Measured placement</div><p style="margin:2px 0 0;font-size:12.5px;line-height:1.625;color:#756E62">Comes only from {{ pos }} own scored responses. Nobody can edit it here.</p></div></li>
+                <li style="display:flex;align-items:flex-start;gap:12px"><span style="margin-top:2px;display:grid;width:32px;height:32px;flex-shrink:0;place-items:center;border-radius:10px;background:rgba(124,58,237,.10);color:#7C3AED"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1F1B16">Your acknowledgement</div><p style="margin:2px 0 0;font-size:12.5px;line-height:1.625;color:#756E62">Pinned to version 3 — a receipt that you have reviewed it, never an override.</p></div></li>
+                <li style="display:flex;align-items:flex-start;gap:12px"><span style="margin-top:2px;display:grid;width:32px;height:32px;flex-shrink:0;place-items:center;border-radius:10px;background:rgba(124,58,237,.10);color:#7C3AED"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path><path d="M8 15v1a6 6 0 0 0 6 6a6 6 0 0 0 6-6v-4"></path><circle cx="20" cy="10" r="2"></circle></svg></span><div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1F1B16">Professional review</div><p style="margin:2px 0 0;font-size:12.5px;line-height:1.625;color:#756E62">An independent status with its own reviewers; neither implies the other.</p></div></li>
+              </ol>
+            </section>
+            <section aria-label="Your acknowledgement" style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:15px;font-weight:700;color:#1F1B16">Your acknowledgement</h2>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="border-radius:9999px;padding:4px 10px;font-size:11px;font-weight:800;background:#F1F5F9;color:#475569">Awaiting your acknowledgement</span><span style="border-radius:9999px;padding:4px 10px;font-size:11px;font-weight:800;background:#F1F5F9;color:#475569">Professional review not required</span></div>
+              </div>
+              <p style="margin:4px 0 0;font-size:12.5px;line-height:1.625;color:#756E62">Acknowledging records that you have seen version 3. It does not change the measured placement.</p>
+              <div style="margin-top:16px">
+                <label style="display:block;margin-bottom:4px;font-size:12.5px;font-weight:800;color:#2A2723">Note (required to request changes)</label>
+                <div style="width:100%;box-sizing:border-box;min-height:58px;border-radius:11px;border:1px solid #F0EAE0;background:#fff;padding:10px 14px;font-size:13.5px;color:#78715F">What looks off, and what you have noticed at home</div>
+                <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+                  <a href="#" style="display:inline-flex;min-height:44px;align-items:center;gap:6px;border-radius:11px;background:linear-gradient(90deg,#7C3AED,#6D28D9);padding:10px 20px;font-size:13px;font-weight:800;color:#fff;box-shadow:0 25px 50px -12px rgba(88,28,135,.4);text-decoration:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Acknowledge this version</a>
+                  <span style="display:inline-flex;min-height:44px;align-items:center;gap:6px;border-radius:11px;border:1px solid #F0EAE0;background:#fff;padding:10px 14px;font-size:13px;font-weight:800;color:#2A2723;opacity:.6">Request changes</span>
+                </div>
+                <p style="margin:6px 0 0;font-size:11.5px;color:#78715F">A note is required to request changes.</p>
+              </div>
+            </section>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ b.modern }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <sc-if value="{{ b.hasBanner }}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="display:flex;align-items:flex-start;gap:10px;border-radius:14px;border:1px solid #FDE68A;background:#FFFBEB;padding:12px 16px">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+              <p style="margin:0;font-size:13px;line-height:1.625;color:#78350F">{{ b.bannerText }}</p>
+            </div>
+            </sc-if>
+
+            <!-- ProfileRevisionBanner + header facts -->
+            <section style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:16px;font-weight:700;color:#1F1B16">{{ pos }} learning profile</h2>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span style="border-radius:9999px;background:#FBF8F2;padding:4px 10px;font-size:11.5px;font-weight:800;color:#2A2723">Version {{ b.header.version }}</span>
+                  <span style="border-radius:9999px;padding:4px 10px;font-size:11px;font-weight:800;background:{{ b.header.govBg }};color:{{ b.header.govFg }}">{{ b.header.govLabel }}</span>
+                </div>
+              </div>
+              <p style="margin:2px 0 0;font-size:12px;color:#78715F">Effective {{ b.header.effective }} · Discovery evidence collected {{ b.header.assessed }}</p>
+              <dl style="margin:12px 0 0;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))">
+                <div style="border-radius:12px;background:#FBF8F2;padding:10px 14px">
+                  <dt style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.025em;color:#78715F">Enrolled grade</dt>
+                  <dd style="margin:2px 0 0;font-size:14.5px;font-weight:800;color:#1F1B16">{{ b.header.enrolled }}</dd>
+                  <div style="margin-top:2px;font-size:11.5px;color:#756E62">Where {{ name }} is enrolled at school</div>
+                </div>
+                <div style="border-radius:12px;background:#FBF8F2;padding:10px 14px">
+                  <dt style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.025em;color:#78715F">Curriculum target</dt>
+                  <dd style="margin:2px 0 0;font-size:14.5px;font-weight:800;color:#1F1B16">{{ b.header.target }}</dd>
+                  <div style="margin-top:2px;font-size:11.5px;color:#756E62">The standards every lesson aims for</div>
+                </div>
+                <div style="border-radius:12px;background:#FBF8F2;padding:10px 14px">
+                  <dt style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.025em;color:#78715F">Discovery coverage</dt>
+                  <dd style="margin:2px 0 0;font-size:14.5px;font-weight:800;color:#1F1B16">{{ b.header.coverage }}</dd>
+                  <div style="margin-top:2px;font-size:11.5px;color:#756E62">Areas with usable evidence right now</div>
+                </div>
+              </dl>
+            </section>
+
+            <!-- DiscoveryBundleProgress -->
+            <section aria-label="Discovery Adventure progress" style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:15px;font-weight:700;color:#1F1B16">Discovery Adventure · one bundle, four areas</h2>
+                <span style="border-radius:9999px;padding:4px 10px;font-size:11px;font-weight:800;background:{{ b.bundle.statusBg }};color:{{ b.bundle.statusFg }}">{{ b.bundle.status }}</span>
+              </div>
+              <p style="margin:4px 0 0;font-size:12.5px;line-height:1.6;color:#756E62">Short adaptive sections with optional breaks. {{ name }} can pause and resume anytime — finished sections are never redone, and nothing is scored twice.</p>
+              <div style="margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                <sc-for list="{{ b.bundle.sections }}" as="s" hint-placeholder-count="4">
+                <div style="border-radius:12px;background:#FBF8F2;padding:10px 12px;display:flex;flex-direction:column;gap:6px;border-top:3px solid {{ s.color }}">
+                  <div style="font-size:13px;font-weight:800;color:#1F1B16">{{ s.name }}</div>
+                  <span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:{{ s.bg }};color:{{ s.fg }}">{{ s.state }}</span>
+                  <div style="font-size:11.5px;line-height:1.45;color:#756E62">{{ s.detail }}</div>
+                </div>
+                </sc-for>
+              </div>
+              <div style="margin-top:10px;display:flex;align-items:center;gap:8px;font-size:12px;color:#756E62">
+                <sc-if value="{{ b.bundle.paused }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></sc-if>
+                <span>{{ b.bundle.footer }}</span>
+                <sc-if value="{{ b.bundle.paused }}" hint-placeholder-val="{{ false }}"><a href="#" style="margin-left:auto;display:inline-flex;align-items:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;padding:7px 14px;font-size:12.5px;font-weight:800;color:#2A2723;text-decoration:none">Resume Discovery</a></sc-if>
+              </div>
+            </section>
+
+            <!-- SubjectPlacementOverview -->
+            <section aria-label="Four Discovery areas">
+              <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px">
+                <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:15px;font-weight:700;color:#1F1B16">Four areas, measured four ways</h2>
+                <span style="font-size:12px;color:#756E62">Math and ELA use academic scales · Speech and SEL use their own measures — no grade equivalents</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+                <sc-for list="{{ b.academic }}" as="a" hint-placeholder-count="2">
+                <article aria-label="{{ a.name }} placement" style="border-radius:16px;border:1px solid #EBE4D8;background:#fff;padding:16px;box-shadow:0 4px 14px rgba(42,39,35,.03);display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+                    <div style="display:flex;align-items:center;gap:8px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="{{ a.color }}"></circle></svg><span style="font-size:14px;font-weight:800;color:#1F1B16">{{ a.name }}</span><span style="font-size:11.5px;color:#78715F">with {{ a.tutor }}</span></div>
+                    <span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;white-space:nowrap;background:{{ a.covBg }};color:{{ a.covFg }}">{{ a.covLabel }}</span>
+                  </div>
+                  <span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:{{ a.precBg }};color:{{ a.precFg }}">{{ a.precLabel }}</span>
+                  <dl style="margin:0;display:flex;flex-direction:column;gap:8px">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62">Curriculum target</dt><dd style="margin:0;font-size:13.5px;font-weight:800;color:#1F1B16;text-align:right">{{ a.target }}</dd></div>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62;flex-shrink:0">Independent performance</dt><dd style="margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right"><span style="font-size:13.5px;font-weight:800;color:#1F1B16">{{ a.independent }}</span><span style="font-size:11px;color:#756E62">{{ a.independentNote }}</span></dd></div>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62;flex-shrink:0">With supports</dt><dd style="margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right"><span style="font-size:13.5px;font-weight:800;color:#1F1B16">{{ a.supported }}</span><span style="font-size:11px;color:#756E62">{{ a.supportedNote }}</span></dd></div>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-radius:10px;background:rgba(124,58,237,.06);padding:8px 10px"><dt style="font-size:12px;font-weight:800;color:#5B21B6;flex-shrink:0">Instructional starting point</dt><dd style="margin:0;font-size:13px;font-weight:800;color:#1F1B16;text-align:right">{{ a.start }}</dd></div>
+                  </dl>
+                  <sc-if value="{{ a.hasSubs }}" hint-placeholder-val="{{ false }}">
+                  <div style="border-top:1px solid #F0EAE0;padding-top:8px;display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">Inside ELA — measured separately</div>
+                    <sc-for list="{{ a.subs }}" as="s" hint-placeholder-count="2">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+                      <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#2A2723">{{ s.name }}<span style="border-radius:9999px;padding:2px 6px;font-size:10px;font-weight:800;background:{{ s.precBg }};color:{{ s.precFg }}">{{ s.precShort }}</span></span>
+                      <span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right"><span style="font-size:13px;font-weight:800;color:#1F1B16">{{ s.value }}</span><span style="font-size:11px;color:#756E62">{{ s.note }}</span></span>
+                    </div>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:#756E62"><span style="font-weight:800;color:#2A2723">Evidence</span><span>{{ a.evidence }}</span><span aria-hidden="true">·</span><span>Assessed {{ a.assessed }}</span></div>
+                  <sc-if value="{{ a.stale }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:8px;align-items:flex-start;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;padding:8px 10px;font-size:12px;line-height:1.5;color:#78350F"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>{{ a.staleNote }}</span></div>
+                  </sc-if>
+                  <p style="margin:0;font-size:11.5px;line-height:1.6;color:#78715F">{{ a.precisionNote }}</p>
+                  <div style="border-radius:12px;background:#FBF8F2;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">How Aivo uses this</div>
+                    <p style="margin:0;font-size:12.5px;line-height:1.55;color:#2A2723">{{ a.use }}</p>
+                    <sc-if value="{{ showAnchors }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ a.fields }}" as="f" hint-placeholder-count="3"><code style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;border-radius:6px;background:#fff;border:1px solid #EBE4D8;padding:2px 6px;color:#5B21B6">{{ f }}</code></sc-for></div>
+                    </sc-if>
+                  </div>
+                  <a href="#1d" style="font-size:12.5px;font-weight:800;color:#7C3AED;text-decoration:none">See evidence and precision ›</a>
+                </article>
+                </sc-for>
+
+                <!-- CommunicationProfileCard -->
+                <article aria-label="Speech and language communication profile" style="border-radius:16px;border:1px solid #EBE4D8;background:#fff;padding:16px;box-shadow:0 4px 14px rgba(42,39,35,.03);display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+                    <div style="display:flex;align-items:center;gap:8px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#EC4899"></circle></svg><span style="font-size:14px;font-weight:800;color:#1F1B16">Speech &amp; language</span><span style="font-size:11.5px;color:#78715F">with Echo</span></div>
+                    <span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;white-space:nowrap;background:{{ b.speech.covBg }};color:{{ b.speech.covFg }}">{{ b.speech.covLabel }}</span>
+                  </div>
+                  <span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:#FCE7F3;color:#BE185D">Communication profile · no grade equivalent</span>
+                  <sc-if value="{{ b.speech.assessed }}" hint-placeholder-val="{{ true }}">
+                  <dl style="margin:0;display:flex;flex-direction:column;gap:8px">
+                    <sc-for list="{{ b.speech.dims }}" as="d" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62;flex-shrink:0">{{ d.name }}</dt><dd style="margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right"><span style="font-size:13.5px;font-weight:800;color:#1F1B16">{{ d.value }}</span><span style="font-size:11px;color:#756E62">{{ d.note }}</span></dd></div>
+                    </sc-for>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-radius:10px;background:#FDF2F8;padding:8px 10px"><dt style="font-size:12px;font-weight:800;color:#BE185D">Access mode</dt><dd style="margin:0;font-size:13px;font-weight:800;color:#1F1B16;text-align:right">{{ b.speech.access }}</dd></div>
+                  </dl>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:#756E62"><span style="font-weight:800;color:#2A2723">Evidence</span><span>{{ b.speech.evidence }}</span><span aria-hidden="true">·</span><span>Assessed {{ b.speech.assessedAt }}</span></div>
+                  <p style="margin:0;font-size:11.5px;line-height:1.6;color:#78715F">{{ b.speech.note }}</p>
+                  <div style="border-radius:12px;background:#FBF8F2;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">How Aivo uses this</div>
+                    <p style="margin:0;font-size:12.5px;line-height:1.55;color:#2A2723">{{ b.speech.use }}</p>
+                    <sc-if value="{{ showAnchors }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ b.speech.fields }}" as="f" hint-placeholder-count="3"><code style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;border-radius:6px;background:#fff;border:1px solid #EBE4D8;padding:2px 6px;color:#5B21B6">{{ f }}</code></sc-for></div>
+                    </sc-if>
+                  </div>
+                  </sc-if>
+                  <sc-if value="{{ b.speech.pending }}" hint-placeholder-val="{{ false }}">
+                  <div style="border-radius:12px;border:1px dashed #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:8px">
+                    <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#1F1B16"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="22"></line><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>{{ b.speech.pendingTitle }}</div>
+                    <p style="margin:0;font-size:12.5px;line-height:1.55;color:#756E62">{{ b.speech.pendingBody }}</p>
+                    <p style="margin:0;font-size:12.5px;line-height:1.55;color:#2A2723"><strong>What happens next:</strong> {{ b.speech.pendingNext }}</p>
+                    <a href="#" style="align-self:flex-start;display:inline-flex;align-items:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;padding:7px 14px;font-size:12.5px;font-weight:800;color:#2A2723;text-decoration:none">Resume with the picture-based path</a>
+                  </div>
+                  </sc-if>
+                </article>
+
+                <!-- SELProfileCard -->
+                <article aria-label="Social-emotional learning profile" style="border-radius:16px;border:1px solid #EBE4D8;background:#fff;padding:16px;box-shadow:0 4px 14px rgba(42,39,35,.03);display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+                    <div style="display:flex;align-items:center;gap:8px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#8B5CF6"></circle></svg><span style="font-size:14px;font-weight:800;color:#1F1B16">Social-emotional learning</span><span style="font-size:11.5px;color:#78715F">with Harmony</span></div>
+                    <span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;white-space:nowrap;background:{{ b.sel.covBg }};color:{{ b.sel.covFg }}">{{ b.sel.covLabel }}</span>
+                  </div>
+                  <span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">Strengths, skills and supports · described, not scored</span>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">Strengths</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ b.sel.strengths }}" as="s" hint-placeholder-count="2"><span style="border-radius:9999px;background:#ECFDF5;color:#047857;padding:4px 10px;font-size:12px;font-weight:700">{{ s }}</span></sc-for></div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">Skills</div>
+                    <dl style="margin:0;display:flex;flex-direction:column;gap:8px">
+                      <sc-for list="{{ b.sel.skills }}" as="k" hint-placeholder-count="3">
+                      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><dt style="font-size:12px;font-weight:700;color:#756E62;flex-shrink:0">{{ k.name }}</dt><dd style="margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right"><span style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#1F1B16"><sc-if value="{{ k.conflict }}" hint-placeholder-val="{{ false }}"><span style="border-radius:9999px;padding:2px 6px;font-size:10px;font-weight:800;background:#FFF7ED;color:#C2410C">Sources differ</span></sc-if>{{ k.value }}</span><span style="font-size:11px;color:#756E62">{{ k.note }}</span></dd></div>
+                      </sc-for>
+                    </dl>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">Sources &amp; context</div>
+                    <div style="display:flex;flex-direction:column;gap:4px"><sc-for list="{{ b.sel.sources }}" as="src" hint-placeholder-count="3"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:12px;line-height:1.4"><span style="font-weight:700;color:#2A2723;white-space:nowrap">{{ src.who }} <span style="font-weight:400;color:#756E62">· {{ src.where }}</span></span><span style="color:#756E62;white-space:nowrap">{{ src.when }}</span></div></sc-for></div>
+                    <sc-if value="{{ b.sel.hasPending }}" hint-placeholder-val="{{ false }}"><div style="border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;padding:8px 10px;font-size:12px;line-height:1.5;color:#78350F">{{ b.sel.pendingNote }}</div></sc-if>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">Supports that help</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ b.sel.supports }}" as="s" hint-placeholder-count="3"><span style="border-radius:9999px;background:#F5F3FF;color:#5B21B6;padding:4px 10px;font-size:12px;font-weight:700">{{ s }}</span></sc-for></div>
+                  </div>
+                  <p style="margin:0;font-size:11.5px;line-height:1.6;color:#78715F">{{ b.sel.note }}</p>
+                  <div style="border-radius:12px;background:#FBF8F2;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+                    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">How Aivo uses this</div>
+                    <p style="margin:0;font-size:12.5px;line-height:1.55;color:#2A2723">{{ b.sel.use }}</p>
+                    <sc-if value="{{ showAnchors }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ b.sel.fields }}" as="f" hint-placeholder-count="3"><code style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;border-radius:6px;background:#fff;border:1px solid #EBE4D8;padding:2px 6px;color:#5B21B6">{{ f }}</code></sc-for></div>
+                    </sc-if>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- ApprovalKindsExplainer (existing component, copy extended for IEP) -->
+            <section aria-label="Three separate things" style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+              <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:15px;font-weight:700;color:#1F1B16">Three separate things</h2>
+              <ol style="margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">
+                <li style="display:flex;align-items:flex-start;gap:12px"><span style="margin-top:2px;display:grid;width:32px;height:32px;flex-shrink:0;place-items:center;border-radius:10px;background:rgba(124,58,237,.10);color:#7C3AED"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span><div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1F1B16">Measured placement</div><p style="margin:2px 0 0;font-size:12.5px;line-height:1.625;color:#756E62">Comes only from {{ pos }} own responses in Discovery, plus observations that are always labeled by source. Nobody can edit it here — not you, not the school.</p></div></li>
+                <li style="display:flex;align-items:flex-start;gap:12px"><span style="margin-top:2px;display:grid;width:32px;height:32px;flex-shrink:0;place-items:center;border-radius:10px;background:rgba(124,58,237,.10);color:#7C3AED"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1F1B16">Your acknowledgement</div><p style="margin:2px 0 0;font-size:12.5px;line-height:1.625;color:#756E62">Pinned to version {{ b.header.version }} — a receipt that you have reviewed it, never an override of a measurement.</p></div></li>
+                <li style="display:flex;align-items:flex-start;gap:12px"><span style="margin-top:2px;display:grid;width:32px;height:32px;flex-shrink:0;place-items:center;border-radius:10px;background:rgba(124,58,237,.10);color:#7C3AED"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path><path d="M8 15v1a6 6 0 0 0 6 6a6 6 0 0 0 6-6v-4"></path><circle cx="20" cy="10" r="2"></circle></svg></span><div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#1F1B16">Professional review and IEP decisions</div><p style="margin:2px 0 0;font-size:12.5px;line-height:1.625;color:#756E62">Separate statuses with their own reviewers. Formal IEP changes stay with the IEP team; neither implies the other.</p></div></li>
+              </ol>
+            </section>
+
+            <!-- Guardian acknowledgement (existing, pinned to THIS revision) -->
+            <section aria-label="Your acknowledgement" style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:20px;box-shadow:0 4px 14px rgba(42,39,35,.03)">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:15px;font-weight:700;color:#1F1B16">Your acknowledgement</h2>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+                  <span style="border-radius:9999px;padding:4px 10px;font-size:11px;font-weight:800;background:{{ b.ack.sBg }};color:{{ b.ack.sFg }}">{{ b.ack.statusLabel }}</span>
+                  <span style="border-radius:9999px;padding:4px 10px;font-size:11px;font-weight:800;background:{{ b.ack.pBg }};color:{{ b.ack.pFg }}">{{ b.ack.profLabel }}</span>
+                </div>
+              </div>
+              <p style="margin:4px 0 0;font-size:12.5px;line-height:1.625;color:#756E62">Acknowledging version {{ b.header.version }} records that you have seen it. It does not change any measured level — and you can never type a new one here.</p>
+              <sc-if value="{{ b.ack.hasReceipt }}" hint-placeholder-val="{{ false }}"><p style="margin:8px 0 0;border-radius:10px;background:#FBF8F2;padding:8px 12px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:#78715F">{{ b.ack.receipt }}</p></sc-if>
+              <sc-if value="{{ b.ack.showActions }}" hint-placeholder-val="{{ true }}">
+              <div style="margin-top:16px">
+                <label style="display:block;margin-bottom:4px;font-size:12.5px;font-weight:800;color:#2A2723">Note (required to request changes)</label>
+                <div style="width:100%;box-sizing:border-box;min-height:58px;border-radius:11px;border:1px solid #F0EAE0;background:#fff;padding:10px 14px;font-size:13.5px;color:#78715F">What looks off, and what you have noticed at home</div>
+                <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+                  <a href="#" style="display:inline-flex;min-height:44px;align-items:center;gap:6px;border-radius:11px;background:linear-gradient(90deg,#7C3AED,#6D28D9);padding:10px 20px;font-size:13px;font-weight:800;color:#fff;box-shadow:0 25px 50px -12px rgba(88,28,135,.4);text-decoration:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>Acknowledge this version</a>
+                  <span style="display:inline-flex;min-height:44px;align-items:center;gap:6px;border-radius:11px;border:1px solid #F0EAE0;background:#fff;padding:10px 14px;font-size:13px;font-weight:800;color:#2A2723;opacity:.6">Request changes</span>
+                </div>
+                <p style="margin:6px 0 0;font-size:11.5px;color:#78715F">A note is required to request changes. Requests go to the review team — they never edit measured levels directly.</p>
+              </div>
+              </sc-if>
+            </section>
+          </div>
+          </sc-if>
+        </main>
+      </div>
+    </div>
+  </div>
+  </sc-for>
+
+  <!-- ═══════════ Row: evidence drawer + native ═══════════ -->
+  <div style="display:flex;gap:40px;align-items:flex-start">
+    <div id="1d" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1d" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1d</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">SubjectEvidenceDrawer — ELA</span><span style="font-size:12.5px;color:#64748B">reading and writing inside ELA · point-calibrated fixture</span></div>
+      <div data-screen-label="1d" style="width:520px;background:#fff;border-radius:24px 0 0 24px;border:1px solid #EBE4D8;box-shadow:0 25px 50px -12px rgba(15,23,42,.25);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;color:#1F1B16">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#10B981"></circle></svg><h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:18px;font-weight:700">ELA — evidence and precision</h2></div>
+            <p style="margin:4px 0 0;font-size:12.5px;color:#756E62">Profile version 3 · assessed 10–12 Sep 2026 · reviewed item bank</p>
+          </div>
+          <span aria-label="Close" style="display:grid;width:36px;height:36px;place-items:center;border-radius:9999px;border:1px solid #EBE4D8;color:#2A2723;font-size:16px;font-weight:800">×</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="border-radius:14px;border:1px solid #EBE4D8;padding:12px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;font-weight:800">Reading</span><span style="border-radius:9999px;padding:2px 7px;font-size:10px;font-weight:800;background:#EEF2FF;color:#4338CA">Point</span></div>
+            <div style="font-family:'Fredoka',sans-serif;font-size:28px;font-weight:700;line-height:1">4.2</div>
+            <div style="font-size:11.5px;color:#756E62">±0.5 on the ELA reading scale · 12 independent items</div>
+            <div style="font-size:11.5px;color:#756E62">With text read aloud: 4.6 (±0.6)</div>
+          </div>
+          <div style="border-radius:14px;border:1px solid #EBE4D8;padding:12px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;font-weight:800">Writing</span><span style="border-radius:9999px;padding:2px 7px;font-size:10px;font-weight:800;background:rgba(124,58,237,.10);color:#5B21B6">Range</span></div>
+            <div style="font-family:'Fredoka',sans-serif;font-size:28px;font-weight:700;line-height:1">3–5</div>
+            <div style="font-size:11.5px;color:#756E62">Provisional band · 6 items — more evidence will narrow it</div>
+            <div style="font-size:11.5px;color:#756E62">With sentence frames: not yet compared</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">What the numbers mean</div>
+          <p style="margin:0;font-size:12.5px;line-height:1.6;color:#2A2723">4.2 is a point on Aivo's calibrated ELA reading scale under a test-only calibration contract. It is not "a fifth of the way through Grade 4" and it does not mean every Grade 4 reading standard is mastered — it is where independent reading work is most likely to be productive right now.</p>
+          <p style="margin:0;font-size:12.5px;line-height:1.6;color:#2A2723">3–5 for writing is a provisional instructional band, not a statistical interval. It is a starting place, never a ceiling.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">Independent vs. with supports</div>
+          <div style="border-radius:12px;background:#FBF8F2;padding:10px 12px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px 12px;font-size:12px">
+            <span style="color:#756E62;font-weight:700"></span><span style="color:#756E62;font-weight:700">Alone</span><span style="color:#756E62;font-weight:700">With support</span>
+            <span style="font-weight:700">Reading</span><span style="font-weight:800">4.2</span><span style="font-weight:800">4.6 <span style="font-weight:400;color:#756E62">read aloud</span></span>
+            <span style="font-weight:700">Writing</span><span style="font-weight:800">3–5</span><span style="color:#756E62">not yet compared</span>
+          </div>
+          <p style="margin:0;font-size:11.5px;line-height:1.5;color:#78715F">Supported results describe the same tasks with help. Success after a prompt never counts as independent mastery, and it never moves a whole grade by itself.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">Evidence</div>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#2A2723">
+            <li style="display:flex;justify-content:space-between;gap:8px"><span>12 reading items, independent</span><span style="color:#756E62">10–12 Sep 2026</span></li>
+            <li style="display:flex;justify-content:space-between;gap:8px"><span>4 reading items with text read aloud</span><span style="color:#756E62">12 Sep 2026</span></li>
+            <li style="display:flex;justify-content:space-between;gap:8px"><span>6 writing tasks, rubric-scored</span><span style="color:#756E62">11 Sep 2026</span></li>
+            <li style="display:flex;justify-content:space-between;gap:8px"><span>Skipped or inaccessible items</span><span style="color:#756E62">2 · not counted as wrong</span></li>
+          </ul>
+        </div>
+        <div style="border-radius:12px;background:#FBF8F2;padding:12px;display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F">How Aivo uses this</div>
+          <p style="margin:0;font-size:12.5px;line-height:1.55;color:#2A2723">Grade 7 goals stay in place in every subject. Texts are presented at a Grade 4 reading demand with audio available; writing tasks use sentence frames and shorter drafts. Science and history keep their Grade 7 objectives — only the reading demand and response mode change.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <code style="font-family:'JetBrains Mono',monospace;font-size:10px;border-radius:6px;background:#fff;border:1px solid #EBE4D8;padding:2px 6px;color:#5B21B6">academicPlacements[reading].currentIndependentLevel</code>
+            <code style="font-family:'JetBrains Mono',monospace;font-size:10px;border-radius:6px;background:#fff;border:1px solid #EBE4D8;padding:2px 6px;color:#5B21B6">academicPlacements[writing].bandLabel</code>
+            <code style="font-family:'JetBrains Mono',monospace;font-size:10px;border-radius:6px;background:#fff;border:1px solid #EBE4D8;padding:2px 6px;color:#5B21B6">accessProfile.readingDemand</code>
+            <code style="font-family:'JetBrains Mono',monospace;font-size:10px;border-radius:6px;background:#fff;border:1px solid #EBE4D8;padding:2px 6px;color:#5B21B6">calibration.artifactId</code>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <a href="#" style="display:inline-flex;min-height:44px;align-items:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;padding:0 18px;font-size:13px;font-weight:800;color:#2A2723;text-decoration:none">Close</a>
+          <span style="font-size:11.5px;color:#78715F">Nothing in this drawer can be edited by a parent, teacher or therapist.</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="1e" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1e" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1e</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Native LearningProfile — deep link target</span><span style="font-size:12.5px;color:#64748B">frame extended to show the full scroll</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" height="{{ tallPhone }}" hint-size="402px,1640px">
+        <div data-screen-label="1e" style="padding:64px 14px 48px;display:flex;flex-direction:column;gap:12px;background:#FBF8F2;min-height:100%;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#1F1B16">
+          <a href="#" style="align-self:flex-start;padding:4px 0;color:#7C3AED;font-weight:800;font-size:14px;text-decoration:none">‹ Back</a>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="font-size:19px;font-weight:800">Learning profile</div>
+            <div style="font-size:12.5px;font-weight:800;color:#756E62">Approved · Revision 3 · Approved by you Sep 12</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-family:'Fredoka',sans-serif;font-weight:700;color:#fff;font-size:14px;background:linear-gradient(135deg,#A78BFA,#7C3AED)">{{ initial }}</span><div><div style="font-size:14px;font-weight:800">{{ name }} Rivera</div><div style="font-size:12px;color:#756E62">Enrolled Grade 7 · Curriculum target Grade 7</div></div></div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:13px;font-weight:800;color:#756E62;text-transform:uppercase;letter-spacing:.4px">Discovery Adventure</div>
+            <div style="font-size:12px;line-height:17px;color:#756E62">One bundle, four areas. Finished 12 Sep · 2 breaks taken.</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EBE4D8;padding-top:10px"><span style="font-size:13.5px;font-weight:800">Math</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#ECFDF5;color:#047857">Complete · sufficient</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EBE4D8;padding-top:10px"><span style="font-size:13.5px;font-weight:800">ELA</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#FFFBEB;color:#B45309">Reading complete · writing provisional</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EBE4D8;padding-top:10px"><span style="font-size:13.5px;font-weight:800">Speech &amp; language</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#ECFDF5;color:#047857">Complete</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EBE4D8;padding-top:10px"><span style="font-size:13.5px;font-weight:800">SEL</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#ECFDF5;color:#047857">Complete</span></div>
+          </div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#7C3AED"></circle></svg>Math</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#78715F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div>
+            <span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#EEF2FF;color:#4338CA">Point · calibrated scale (test-only contract)</span>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">Independent</span><span style="font-weight:800">5.5 (±0.4) on the Math scale</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">With supports</span><span style="font-weight:800">6.0 (±0.5)</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-radius:10px;background:rgba(124,58,237,.06);padding:8px 10px"><span style="color:#5B21B6;font-weight:800">Starting point</span><span style="font-weight:800;text-align:right">Grade 5 skills → Grade 7 goals</span></div>
+            <div style="font-size:11.5px;color:#78715F">14 independent · 3 supported items · 12 Sep 2026</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#10B981"></circle></svg>ELA</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#78715F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="m6 9 6 6 6-6"></path></svg></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">Independent</span><span style="font-weight:800">4.0 (±0.5) on the ELA scale</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">With supports</span><span style="font-weight:800">4.5 (±0.6) read aloud</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-radius:10px;background:rgba(124,58,237,.06);padding:8px 10px"><span style="color:#5B21B6;font-weight:800">Starting point</span><span style="font-weight:800;text-align:right">Grade 4 reading demand · sentence frames</span></div>
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#78715F;margin-top:2px">Inside ELA</div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-top:1px solid #EBE4D8;padding-top:8px"><span style="display:flex;align-items:center;gap:6px;color:#2A2723;font-weight:700">Reading <span style="border-radius:9999px;padding:2px 6px;font-size:10px;font-weight:800;background:#EEF2FF;color:#4338CA">Point</span></span><span style="text-align:right"><span style="font-weight:800">4.2 (±0.5)</span><br><span style="font-size:11px;color:#756E62">12 items · sufficient</span></span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-top:1px solid #EBE4D8;padding-top:8px"><span style="display:flex;align-items:center;gap:6px;color:#2A2723;font-weight:700">Writing <span style="border-radius:9999px;padding:2px 6px;font-size:10px;font-weight:800;background:rgba(124,58,237,.10);color:#5B21B6">Range</span></span><span style="text-align:right"><span style="font-weight:800">Grades 3–5</span><br><span style="font-size:11px;color:#756E62">6 items · provisional</span></span></div>
+            <div style="font-size:11.5px;line-height:17px;color:#78715F">Reading and writing are measured separately — ELA is never just reading.</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#EC4899"></circle></svg>Speech &amp; language</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#78715F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div>
+            <span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#FCE7F3;color:#BE185D">Communication profile · no grade equivalent</span>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">Receptive language</span><span style="font-weight:800">Strong</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">Expressive language</span><span style="font-weight:800">Emerging · supports</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">Access mode</span><span style="font-weight:800">Spoken + AAC available</span></div>
+          </div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#8B5CF6"></circle></svg>SEL</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#78715F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div>
+            <span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#F5F3FF;color:#6D28D9">Described, not scored</span>
+            <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="border-radius:9999px;background:#ECFDF5;color:#047857;padding:3px 9px;font-size:11.5px;font-weight:700">Notices her feelings early</span><span style="border-radius:9999px;background:#ECFDF5;color:#047857;padding:3px 9px;font-size:11.5px;font-weight:700">Asks a trusted adult for help</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">Regulation</span><span style="font-weight:800">Uses break card independently</span></div>
+            <div style="font-size:11.5px;color:#78715F">Learner check-in · caregiver (home) · teacher (class) · 10–12 Sep</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:13px;font-weight:800;color:#756E62;text-transform:uppercase;letter-spacing:.4px">How Aivo uses this</div>
+            <div style="font-size:12.5px;line-height:18px;color:#2A2723">Grade 7 goals stay. Math practice starts at Grade 5 skills; texts are presented at a Grade 4 reading demand with audio; extra response time and the break card are always on.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <a href="#" style="display:flex;min-height:48px;align-items:center;justify-content:center;border-radius:9999px;background:#7C3AED;color:#fff;font-weight:800;font-size:14px;text-decoration:none">Acknowledge version 3</a>
+            <a href="#" style="display:flex;min-height:48px;align-items:center;justify-content:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;color:#1F1B16;font-weight:800;font-size:14px;text-decoration:none">Request changes</a>
+            <div style="font-size:11.5px;line-height:17px;color:#78715F;text-align:center">Acknowledging never changes a measured level.</div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div id="1f" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1f" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1f</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Native — offline, last-synced · band-only fixture</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" height="{{ offlinePhone }}" hint-size="402px,940px">
+        <div data-screen-label="1f" style="padding:64px 14px 48px;display:flex;flex-direction:column;gap:12px;background:#FBF8F2;min-height:100%;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#1F1B16">
+          <a href="#" style="align-self:flex-start;padding:4px 0;color:#7C3AED;font-weight:800;font-size:14px;text-decoration:none">‹ Back</a>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="font-size:19px;font-weight:800">Learning profile</div>
+            <div style="font-size:12.5px;font-weight:800;color:#756E62">Awaiting your acknowledgement · Revision 2</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;border-radius:14px;border:1px solid #F4D9A6;background:#FFF7E6;padding:10px 12px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M12 20h.01"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path><path d="M5 12.859a10 10 0 0 1 5.17-2.69"></path><path d="M19 12.859a10 10 0 0 0-2.007-1.523"></path><path d="M2 8.82a15 15 0 0 1 4.177-2.643"></path><path d="M22 8.82a15 15 0 0 0-11.288-3.764"></path><path d="m2 2 20 20"></path></svg>
+            <div style="font-size:12.5px;line-height:17px;color:#8A5A00"><b>Offline.</b> Showing the profile last synced Sep 14, 9:10 AM. Your acknowledgement will send when you're back online — it stays pinned to revision 2.</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:800;color:#756E62;text-transform:uppercase;letter-spacing:.4px">Discovery Adventure</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#FFF7ED;color:#C2410C">Paused after section 3</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EBE4D8;padding-top:10px"><span style="font-size:13.5px;font-weight:800">Math</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#FFFBEB;color:#B45309">Provisional · 8 items</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EBE4D8;padding-top:10px"><span style="font-size:13.5px;font-weight:800">ELA</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#FFFBEB;color:#B45309">Reading provisional · writing paused</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EBE4D8;padding-top:10px"><span style="font-size:13.5px;font-weight:800">Speech &amp; language</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#FFF7ED;color:#C2410C">Deferred · audio unsupported</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EBE4D8;padding-top:10px"><span style="font-size:13.5px;font-weight:800">SEL</span><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:700;background:#F5F3FF;color:#6D28D9">Assessing</span></div>
+            <a href="#" style="display:flex;min-height:44px;align-items:center;justify-content:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;color:#1F1B16;font-weight:800;font-size:13px;text-decoration:none;opacity:.6">Resume Discovery — available online</a>
+          </div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#7C3AED"></circle></svg>Math</span><span style="border-radius:9999px;padding:2px 7px;font-size:10px;font-weight:800;background:rgba(124,58,237,.10);color:#5B21B6">Range</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">Independent</span><span style="font-weight:800">Grades 4–6 (range)</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#756E62">With supports</span><span style="font-weight:800;color:#756E62">Not enough evidence yet</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-radius:10px;background:rgba(124,58,237,.06);padding:8px 10px"><span style="color:#5B21B6;font-weight:800">Starting point</span><span style="font-weight:800;text-align:right">Grade 4–5 skills → Grade 7 goals</span></div>
+            <div style="font-size:11.5px;line-height:17px;color:#78715F">A working range, not an exact grade. More evidence can narrow it; it is not a ceiling.</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#EC4899"></circle></svg>Speech &amp; language</span><span style="border-radius:9999px;padding:2px 7px;font-size:10px;font-weight:800;background:#FFF7ED;color:#C2410C">Deferred</span></div>
+            <div style="font-size:12.5px;line-height:18px;color:#756E62">Nothing measured yet, so nothing is shown. Audio wasn't supported on the device used — the picture-based path is ready whenever {{ name }} is.</div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div id="1g" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1g" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1g</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Native deep link — wrong learner · access revoked</span></div>
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" height="{{ shortPhone }}" hint-size="402px,400px">
+          <div data-screen-label="1g-wrong-learner" style="padding:64px 14px 24px;display:flex;flex-direction:column;gap:12px;background:#FBF8F2;min-height:100%;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#1F1B16">
+            <a href="#" style="align-self:flex-start;padding:4px 0;color:#7C3AED;font-weight:800;font-size:14px;text-decoration:none">‹ Back</a>
+            <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+              <span style="display:grid;width:44px;height:44px;place-items:center;border-radius:9999px;background:#F1ECE2;color:#6F6759"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="17" x2="22" y1="8" y2="13"></line><line x1="22" x2="17" y1="8" y2="13"></line></svg></span>
+              <div style="font-size:15px;font-weight:800">This link is for a learner you don't have access to</div>
+              <div style="font-size:12.5px;line-height:18px;color:#756E62">The learning profile opens only for learners linked to your account. Nothing from this link was loaded.</div>
+              <a href="#" style="margin-top:4px;display:flex;min-height:44px;width:100%;align-items:center;justify-content:center;border-radius:9999px;background:#7C3AED;color:#fff;font-weight:800;font-size:13.5px;text-decoration:none">Go to my learners</a>
+            </div>
+          </div>
+        </x-import>
+        <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" height="{{ shortPhone }}" hint-size="402px,400px">
+          <div data-screen-label="1g-access-revoked" style="padding:64px 14px 24px;display:flex;flex-direction:column;gap:12px;background:#FBF8F2;min-height:100%;box-sizing:border-box;font-family:'Nunito',sans-serif;color:#1F1B16">
+            <a href="#" style="align-self:flex-start;padding:4px 0;color:#7C3AED;font-weight:800;font-size:14px;text-decoration:none">‹ Back</a>
+            <div style="background:#fff;border-radius:20px;border:1px solid #EBE4D8;padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+              <span style="display:grid;width:44px;height:44px;place-items:center;border-radius:9999px;background:#F1ECE2;color:#6F6759"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+              <div style="font-size:15px;font-weight:800">Your access to {{ pos }} profile has ended</div>
+              <div style="font-size:12.5px;line-height:18px;color:#756E62">The family or school changed this grant. Anything saved on this device from the profile has been cleared.</div>
+              <a href="#" style="margin-top:4px;display:flex;min-height:44px;width:100%;align-items:center;justify-content:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;color:#1F1B16;font-weight:800;font-size:13.5px;text-decoration:none">Ask the family to re-share</a>
+            </div>
+          </div>
+        </x-import>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ Row: role-scoped summaries ═══════════ -->
+  <div style="display:flex;gap:40px;align-items:flex-start">
+    <div id="1h" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1h" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1h</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Teacher — RoleScopedPlacementSummary</span><span style="font-size:12.5px;color:#64748B">/teacher/students/[learnerId]/adaptive · server-projected fields only</span></div>
+      <div data-screen-label="1h" style="width:800px;background:#FBF8F2;border-radius:14px;padding:16px;box-sizing:border-box;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06);display:flex;flex-direction:column;gap:16px;color:#0F172A">
+        <header style="display:flex;align-items:center;gap:8px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path d="M22 10v6"></path><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg>
+          <div><h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">Adaptive learning — {{ name }} R.</h1><p style="margin:0;font-size:12px;color:#64748B">What the profile means in your classroom. Measured levels come from Discovery; you can add observations, not edit them.</p></div>
+        </header>
+        <div style="background:#fff;border-radius:24px;border:1px solid #F1F5F9;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:24px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:14px;font-weight:700">Subject placement summary</h2>
+            <span style="display:flex;align-items:center;gap:4px;border-radius:9999px;background:#F1F5F9;padding:2px 8px;font-size:11px;font-weight:700;color:#475569"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Read-only</span>
+            <span style="margin-left:auto;border-radius:9999px;background:#ECFDF5;padding:2px 8px;font-size:11px;font-weight:700;color:#047857">Approved v3 · Sep 12</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1.1fr .8fr 1.3fr 1.6fr 1fr;gap:8px 12px;font-size:12.5px;align-items:start">
+            <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B">Area</div><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B">Class target</div><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B">Start practice at</div><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B">Supports in class</div><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748B">Evidence</div>
+            <div style="display:flex;align-items:center;gap:6px;font-weight:800;border-top:1px solid #F1F5F9;padding-top:8px"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#7C3AED"></circle></svg>Math</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;font-weight:700">Grade 7</div><div style="border-top:1px solid #F1F5F9;padding-top:8px">Grade 5 skills <span style="color:#64748B">(instructional band)</span></div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#334155">Read directions aloud · worked examples first</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#64748B">Sep 12 · <span style="color:#047857;font-weight:700">sufficient</span></div>
+            <div style="display:flex;align-items:center;gap:6px;font-weight:800;border-top:1px solid #F1F5F9;padding-top:8px"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#10B981"></circle></svg>ELA</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;font-weight:700">Grade 7</div><div style="border-top:1px solid #F1F5F9;padding-top:8px">Reading: Grade 4 demand<br><span style="color:#64748B">Writing: sentence frames (provisional)</span></div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#334155">Chunked text · audio option · shorter drafts</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#64748B">Sep 12 · <span style="color:#B45309;font-weight:700">writing provisional</span></div>
+            <div style="display:flex;align-items:center;gap:6px;font-weight:800;border-top:1px solid #F1F5F9;padding-top:8px"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#EC4899"></circle></svg>Speech &amp; language</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#64748B">— no grade</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#64748B">— communication profile</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#334155">Extra response time · sentence starters · visual schedule · AAC available</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#64748B">Sep 12 · <span style="color:#047857;font-weight:700">sufficient</span></div>
+            <div style="display:flex;align-items:center;gap:6px;font-weight:800;border-top:1px solid #F1F5F9;padding-top:8px"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#8B5CF6"></circle></svg>SEL</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#64748B">— no grade</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#64748B">— skills &amp; supports</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#334155">Warn before transitions · 2-minute break card · role card for group work</div><div style="border-top:1px solid #F1F5F9;padding-top:8px;color:#64748B">Sep 11 · <span style="color:#047857;font-weight:700">described</span></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid #F1F5F9;padding-top:12px">
+            <a href="#" style="display:inline-flex;height:40px;align-items:center;border-radius:16px;border:1px solid #E2E8F0;background:#fff;padding:0 16px;font-size:14px;font-weight:800;color:#1E293B;text-decoration:none">Add your input →</a>
+            <p style="margin:0;font-size:11.5px;color:#64748B">Independent vs. supported scores, guardian notes and evidence provenance are not part of the teacher projection — the server omits them, the UI never hides them.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="1i" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1i" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1i</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Therapist (SLP) — discipline-scoped variant</span><span style="font-size:12.5px;color:#64748B">/therapist/clients/[learnerId]/adaptive</span></div>
+      <div data-screen-label="1i" style="width:560px;background:#FBF8F2;border-radius:14px;padding:16px;box-sizing:border-box;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06);display:flex;flex-direction:column;gap:16px;color:#0F172A">
+        <header style="display:flex;align-items:center;gap:8px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path><path d="M8 15v1a6 6 0 0 0 6 6a6 6 0 0 0 6-6v-4"></path><circle cx="20" cy="10" r="2"></circle></svg>
+          <div><h1 style="margin:0;font-size:18px;font-weight:800">Adaptive learning — {{ name }} R.</h1><p style="margin:0;font-size:12px;color:#64748B">Speech-language scope. Academic measures appear only as access context.</p></div>
+        </header>
+        <div style="background:#fff;border-radius:24px;border:1px solid #F1F5F9;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:24px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:14px;font-weight:700">Communication profile</h2>
+            <span style="display:flex;align-items:center;gap:4px;border-radius:9999px;background:#F1F5F9;padding:2px 8px;font-size:11px;font-weight:700;color:#475569"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Read-only</span>
+            <span style="margin-left:auto;border-radius:9999px;background:#FCE7F3;padding:2px 8px;font-size:11px;font-weight:700;color:#BE185D">Approved v3 · Sep 12</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <div style="border-radius:10px;border:1px solid #F1F5F9;background:#F8FAFC;padding:8px 10px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:#64748B">Receptive language</div><div style="margin-top:2px;font-size:13px;font-weight:700">Strong · 3-step directions independently</div></div>
+            <div style="border-radius:10px;border:1px solid #F1F5F9;background:#F8FAFC;padding:8px 10px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:#64748B">Expressive language</div><div style="margin-top:2px;font-size:13px;font-weight:700">Emerging · 4–6 word utterances with starters</div></div>
+            <div style="border-radius:10px;border:1px solid #F1F5F9;background:#F8FAFC;padding:8px 10px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:#64748B">Classroom language demands</div><div style="margin-top:2px;font-size:13px;font-weight:700">Needs supports · chunked directions</div></div>
+            <div style="border-radius:10px;border:1px solid #F1F5F9;background:#F8FAFC;padding:8px 10px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:#64748B">Access mode</div><div style="margin-top:2px;font-size:13px;font-weight:700">Spoken + AAC available (not required)</div></div>
+          </div>
+          <div style="font-size:12.5px;line-height:1.55;color:#334155"><b style="color:#0F172A">Measure:</b> criterion-referenced communication tasks + your observation (Sep 12). No grade equivalent is produced; independent and supported responses are stored separately.</div>
+          <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #F1F5F9;padding-top:10px">
+            <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:#1E293B">Academic access context</div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#64748B">Reading demand used in lessons</span><span style="font-weight:700">Grade 4 · audio available</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#64748B"><span style="display:flex;align-items:center;gap:6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Math and ELA levels</span><span>Not part of your grant</span></div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="color:#64748B">SEL regulation supports</span><span style="font-weight:700">Break card · predictable transitions</span></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid #F1F5F9;padding-top:12px">
+            <a href="#" style="display:inline-flex;height:40px;align-items:center;border-radius:16px;border:1px solid #E2E8F0;background:#fff;padding:0 16px;font-size:14px;font-weight:800;color:#1E293B;text-decoration:none">Add your input →</a>
+            <p style="margin:0;font-size:11.5px;color:#64748B">Your observations attach to communication facts with your role as source. They never overwrite measured academic placement.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="1j" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1j" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1j</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Caregiver — supports-only variant</span><span style="font-size:12.5px;color:#64748B">/caregiver/adaptive · CareAdaptiveOverviewCard</span></div>
+      <div data-screen-label="1j" style="width:560px;background:#FBF8F2;border-radius:14px;padding:16px;box-sizing:border-box;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06);display:flex;flex-direction:column;gap:16px;color:#0F172A">
+        <header style="display:flex;align-items:center;gap:8px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path></svg>
+          <div><h1 style="margin:0;font-size:18px;font-weight:800">Adaptive learning — {{ name }}</h1><p style="margin:0;font-size:12px;color:#64748B">What helps {{ name }} at home, from the family-approved profile.</p></div>
+        </header>
+        <div style="background:#fff;border-radius:24px;border:1px solid #F1F5F9;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:24px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <h2 style="margin:0;font-family:'Fredoka',ui-rounded,sans-serif;font-size:14px;font-weight:700">Supports and strengths</h2>
+            <span style="margin-left:auto;border-radius:9999px;background:#FBEFD9;padding:2px 8px;font-size:11px;font-weight:700;color:#B45309">Approved v3 · Sep 12</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <div style="border-radius:12px;background:#F8FAFC;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#7C3AED"></circle></svg>Math homework</div><div style="font-size:12px;color:#334155">Read directions aloud · one step at a time · worked example first</div><span style="align-self:flex-start;border-radius:9999px;padding:2px 7px;font-size:10px;font-weight:800;background:#ECFDF5;color:#047857">Discovery complete</span></div>
+            <div style="border-radius:12px;background:#F8FAFC;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#10B981"></circle></svg>Reading &amp; writing</div><div style="font-size:12px;color:#334155">Audio version available · short drafts · sentence starters</div><span style="align-self:flex-start;border-radius:9999px;padding:2px 7px;font-size:10px;font-weight:800;background:#FFFBEB;color:#B45309">Writing still provisional</span></div>
+            <div style="border-radius:12px;background:#F8FAFC;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#EC4899"></circle></svg>Talking &amp; listening</div><div style="font-size:12px;color:#334155">Give extra time to answer · offer a sentence starter · AAC board is welcome</div><span style="align-self:flex-start;border-radius:9999px;padding:2px 7px;font-size:10px;font-weight:800;background:#ECFDF5;color:#047857">Discovery complete</span></div>
+            <div style="border-radius:12px;background:#F8FAFC;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#8B5CF6"></circle></svg>Feelings &amp; regulation</div><div style="font-size:12px;color:#334155">Warn before transitions · quiet corner · 2-minute break card</div><span style="align-self:flex-start;border-radius:9999px;padding:2px 7px;font-size:10px;font-weight:800;background:#ECFDF5;color:#047857">Described</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:#1E293B">Strengths to build on</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="border-radius:9999px;background:#ECFDF5;color:#047857;padding:4px 10px;font-size:12px;font-weight:700">Notices her feelings early</span><span style="border-radius:9999px;background:#ECFDF5;color:#047857;padding:4px 10px;font-size:12px;font-weight:700">Follows multi-step directions</span><span style="border-radius:9999px;background:#ECFDF5;color:#047857;padding:4px 10px;font-size:12px;font-weight:700">Asks a trusted adult for help</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#64748B;border-top:1px solid #F1F5F9;padding-top:10px"><span style="display:flex;align-items:center;gap:6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Measured grade levels and evidence details</span><span>Shared with parents and teachers, not caregivers</span></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <a href="#" style="display:inline-flex;height:40px;align-items:center;border-radius:16px;border:1px solid #E2E8F0;background:#fff;padding:0 16px;font-size:14px;font-weight:800;color:#1E293B;text-decoration:none">Add what you notice →</a>
+            <p style="margin:0;font-size:11.5px;color:#64748B">Your notes are labeled "caregiver · home" and never change a measured level.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ Row: state gallery + learner-facing ═══════════ -->
+  <div style="display:flex;gap:40px;align-items:flex-start">
+    <div id="1k" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1k" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1k</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">State gallery — every non-happy path is a designed state</span></div>
+      <div data-screen-label="1k" style="width:1000px;background:#FBF8F2;border-radius:14px;padding:20px;box-sizing:border-box;box-shadow:0 20px 50px -20px rgba(15,23,42,.25);border:1px solid rgba(15,23,42,.06);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;color:#1F1B16">
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Initial loading</div><div style="display:grid;place-items:center;padding:12px 0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" style="animation:lp-spin .8s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg></div><div style="height:10px;border-radius:9999px;background:linear-gradient(90deg,#F1F5F9 25%,#E2E8F0 37%,#F1F5F9 63%);background-size:800px 100%;animation:lp-shimmer 1.4s linear infinite"></div><div style="height:10px;width:70%;border-radius:9999px;background:linear-gradient(90deg,#F1F5F9 25%,#E2E8F0 37%,#F1F5F9 63%);background-size:800px 100%;animation:lp-shimmer 1.4s linear infinite"></div><div style="font-size:11.5px;color:#78715F">role="status" · aria-live="polite" · no layout shift on resolve</div></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:center"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F;text-align:left">No baseline yet</div><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(124,58,237,.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:4px auto 0"><path d="M15 12h-5"></path><path d="M15 8h-5"></path><path d="M19 17V5a2 2 0 0 0-2-2H4"></path><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"></path></svg><div style="font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700">No learning profile yet</div><p style="margin:0;font-size:12.5px;line-height:1.6;color:#756E62">{{ pos }} profile appears after the first Discovery section. It is included in the Free plan.</p><a href="#" style="display:inline-flex;min-height:44px;align-items:center;justify-content:center;border-radius:11px;background:linear-gradient(90deg,#7C3AED,#6D28D9);padding:0 18px;font-size:13px;font-weight:800;color:#fff;text-decoration:none">Start Discovery Adventure</a></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Service unavailable · retry</div><div style="display:flex;align-items:center;gap:10px;font-family:'Fredoka',sans-serif;font-size:15px;font-weight:700"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2A2723" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"></path><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"></path><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"></path></svg>The learning profile can't be reached</div><p style="margin:0;font-size:13px;line-height:1.6;color:#756E62">Nothing is shown rather than something stale or guessed. Lessons keep using the last approved revision on the server.</p><div style="display:flex;align-items:center;gap:10px"><a href="#" style="display:inline-flex;min-height:40px;align-items:center;gap:6px;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;padding:0 14px;font-size:12.5px;font-weight:800;color:#2A2723;text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>Try again</a><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#78715F">Ref AIVO-FLP-503</span></div></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Pending newer revision</div><div style="display:flex;align-items:flex-start;gap:10px;border-radius:14px;border:1px solid #FDE68A;background:#FFFBEB;padding:12px 14px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><p style="margin:0;font-size:13px;line-height:1.6;color:#78350F">A newer profile version (v4) is awaiting professional review. Version 3 still governs lessons until it is approved.</p></div><div style="font-size:11.5px;color:#78715F">The governing revision is resolved directly; pending rows never displace it, however many exist.</div></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Changes requested</div><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="border-radius:9999px;padding:4px 10px;font-size:11px;font-weight:800;background:#FFFBEB;color:#B45309">Changes requested</span><span style="border-radius:9999px;padding:4px 10px;font-size:11px;font-weight:800;background:#FFFBEB;color:#B45309">Professional review pending</span></div><p style="margin:0;border-radius:10px;background:#FBF8F2;padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#78715F">changes_requested · 15 Sep 2026, 08:42 · pinned to v3</p><p style="margin:0;font-size:12.5px;line-height:1.6;color:#756E62">Your note went to the review team. The measured levels on this page did not change and cannot be edited from here.</p></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Superseded on acknowledge (409)</div><p style="margin:0;font-size:13px;font-weight:800;color:#B45309">A newer profile version exists — we reloaded it for you.</p><p style="margin:0;font-size:12.5px;line-height:1.6;color:#756E62">Your acknowledgement was not recorded against the old version. Review version 4 below and acknowledge again if it looks right.</p></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Access revoked / narrowed</div><div style="display:flex;align-items:center;gap:8px;font-family:'Fredoka',sans-serif;font-size:15px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6F6759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Your access to this profile changed</div><p style="margin:0;font-size:12.5px;line-height:1.6;color:#756E62">A narrowed grant removes fields at the API and the UI at the same time — this card, not a blank space, replaces what you can no longer see.</p><a href="#" style="align-self:flex-start;font-size:12.5px;font-weight:800;color:#7C3AED;text-decoration:none">Back to my learners ›</a></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Stale evidence</div><div style="display:flex;gap:6px;align-items:center"><span style="border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:#FFFBEB;color:#B45309">Stale evidence</span><span style="font-size:12px;color:#756E62">Assessed 14 Jul 2025</span></div><div style="display:flex;gap:8px;align-items:flex-start;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;padding:8px 10px;font-size:12px;line-height:1.5;color:#78350F"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>This evidence is 14 months old. Lessons still use it, cautiously — a Discovery refresh is suggested.</span></div><a href="#" style="align-self:flex-start;display:inline-flex;min-height:40px;align-items:center;border-radius:9999px;border:1px solid #EBE4D8;background:#fff;padding:0 14px;font-size:12.5px;font-weight:800;color:#2A2723;text-decoration:none">Refresh Math in Discovery</a></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Access barrier · incomplete</div><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="22"></line><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>Speech deferred — audio unsupported</div><p style="margin:0;font-size:12.5px;line-height:1.6;color:#756E62">Skips, sensory or motor barriers and unsupported audio are never counted as wrong answers, and never lower an academic estimate.</p><span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:#FFF7ED;color:#C2410C">Deferred · AAC path available</span></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Conflicting evidence</div><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>Regulation — sources differ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px"><div style="border-radius:10px;background:#FBF8F2;padding:8px"><div style="font-weight:800">Caregiver · home</div><div style="color:#756E62">Uses break card independently</div></div><div style="border-radius:10px;background:#FBF8F2;padding:8px"><div style="font-weight:800">Teacher · class</div><div style="color:#756E62">Needs a prompt to use it</div></div></div><p style="margin:0;font-size:11.5px;line-height:1.5;color:#78715F">Both are kept with their source and setting. Nothing is averaged; nothing overrides {{ pos }} own responses.</p></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Offline · last synced</div><div style="display:flex;gap:10px;align-items:flex-start;border-radius:14px;border:1px solid #F4D9A6;background:#FFF7E6;padding:10px 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><path d="M12 20h.01"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path><path d="M5 12.859a10 10 0 0 1 5.17-2.69"></path><path d="M19 12.859a10 10 0 0 0-2.007-1.523"></path><path d="M2 8.82a15 15 0 0 1 4.177-2.643"></path><path d="M22 8.82a15 15 0 0 0-11.288-3.764"></path><path d="m2 2 20 20"></path></svg><div style="font-size:12.5px;line-height:1.5;color:#8A5A00">Showing the profile last synced Sep 14, 9:10 AM. Cached data never claims current authorization — it is cleared when access changes.</div></div></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">Wrong learner (deep link)</div><div style="display:flex;align-items:center;gap:8px;font-family:'Fredoka',sans-serif;font-size:15px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6F6759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="17" x2="22" y1="8" y2="13"></line><line x1="22" x2="17" y1="8" y2="13"></line></svg>Not one of your learners</div><p style="margin:0;font-size:12.5px;line-height:1.6;color:#756E62">The link named a learner outside your grants. The app did not swap silently to another child — it says so and offers your own learners.</p></div>
+        <div style="border-radius:18px;border:1px solid #EBE4D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#78715F">PlacementPrecisionLabel — all three</div><div style="display:flex;flex-direction:column;gap:6px"><span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:#EEF2FF;color:#4338CA">Point · calibrated scale (test-only contract)</span><span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:rgba(124,58,237,.10);color:#5B21B6">Range · provisional band</span><span style="align-self:flex-start;border-radius:9999px;padding:3px 8px;font-size:10.5px;font-weight:800;background:#F1F5F9;color:#475569">Not yet measured</span></div><p style="margin:0;font-size:11.5px;line-height:1.5;color:#78715F">A point renders only when calibration === "point" with finite uncertainty from a pinned artifact. Item-count "confidence" is never shown as an interval.</p></div>
+      </div>
+    </div>
+
+    <div id="1l" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><a href="#1l" style="display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;background:#0F172A;color:#fff;font-size:12px;font-weight:800;text-decoration:none">1l</a><span style="font-size:13.5px;font-weight:800;color:#0F172A">Learner-facing Discovery progress</span><span style="font-size:12.5px;color:#64748B">no grades, no gap badges</span></div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" height="{{ learnerPhone }}" hint-size="402px,800px">
+        <div data-screen-label="1l" style="padding:64px 18px 40px;display:flex;flex-direction:column;gap:14px;background:#FAF7F4;min-height:100%;box-sizing:border-box;font-family:'Quicksand','Nunito',sans-serif;color:#1F1B16">
+          <div style="font-family:'Fredoka',sans-serif;font-size:26px;font-weight:700;line-height:1.15">Your Discovery Adventure</div>
+          <div style="font-size:15px;font-weight:600;color:#6B6459">3 of 4 parts done. Take a break whenever you like — your progress is saved.</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EFE8DF;border-radius:20px;padding:14px 16px;min-height:56px"><span style="display:grid;width:36px;height:36px;place-items:center;border-radius:9999px;background:#ECFDF5;color:#047857"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><div style="flex:1"><div style="font-size:16px;font-weight:700">Numbers</div><div style="font-size:13px;color:#6B6459">Done · with Nova</div></div></div>
+            <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EFE8DF;border-radius:20px;padding:14px 16px;min-height:56px"><span style="display:grid;width:36px;height:36px;place-items:center;border-radius:9999px;background:#ECFDF5;color:#047857"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><div style="flex:1"><div style="font-size:16px;font-weight:700">Reading &amp; writing</div><div style="font-size:13px;color:#6B6459">Done · with Sage</div></div></div>
+            <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EFE8DF;border-radius:20px;padding:14px 16px;min-height:56px"><span style="display:grid;width:36px;height:36px;place-items:center;border-radius:9999px;background:#EBF7F8;color:#0E7490"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1"></rect><rect x="6" y="4" width="4" height="16" rx="1"></rect></svg></span><div style="flex:1"><div style="font-size:16px;font-weight:700">Talking &amp; listening</div><div style="font-size:13px;color:#6B6459">Paused — pick up anytime · with Echo</div></div></div>
+            <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EFE8DF;border-radius:20px;padding:14px 16px;min-height:56px"><span style="display:grid;width:36px;height:36px;place-items:center;border-radius:9999px;background:#ECFDF5;color:#047857"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><div style="flex:1"><div style="font-size:16px;font-weight:700">Feelings &amp; friends</div><div style="font-size:13px;color:#6B6459">Done · with Harmony</div></div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+            <a href="#" style="display:flex;min-height:56px;align-items:center;justify-content:center;border-radius:9999px;background:linear-gradient(90deg,#7C3AED,#6D28D9);color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px;text-decoration:none;box-shadow:0 25px 50px -12px rgba(88,28,135,.4)">Keep going</a>
+            <a href="#" style="display:flex;min-height:56px;align-items:center;justify-content:center;border-radius:9999px;border:1.5px solid #E4DCD2;background:#fff;color:#1F1B16;font-weight:700;font-size:17px;text-decoration:none">Take a break</a>
+          </div>
+          <div style="font-size:13px;color:#6B6459;text-align:center">You can use pictures or your talker for the talking part.</div>
+        </div>
+      </x-import>
+    </div>
+  </div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;learnerName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Maya&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Fixture&quot;},&quot;showFieldAnchors&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Explainability&quot;},&quot;showBoardLabels&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Canvas&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const P = this.props;
+    const name = ((P.learnerName ?? 'Maya') + '').trim() || 'Maya';
+    const pos = /s$/i.test(name) ? name + "\u2019" : name + "\u2019s";
+    const showAnchors = P.showFieldAnchors ?? true;
+    const showBadges = P.showBoardLabels ?? true;
+
+    const COV = {
+      sufficient: ['#ECFDF5', '#047857', 'Sufficient evidence'],
+      provisional: ['#FFFBEB', '#B45309', 'Provisional'],
+      mixed: ['#FFFBEB', '#B45309', 'Reading sufficient · writing provisional'],
+      mixedLow: ['#FFFBEB', '#B45309', 'Reading provisional · writing not measured'],
+      assessing: ['#F5F3FF', '#6D28D9', 'Assessing'],
+      deferred: ['#FFF7ED', '#C2410C', 'Deferred'],
+      stale: ['#FFFBEB', '#B45309', 'Stale evidence'],
+      described: ['#ECFDF5', '#047857', 'Described · 3 sources'],
+    };
+    const PREC = {
+      point: ['#EEF2FF', '#4338CA', 'Point · calibrated scale (test-only contract)', 'Point'],
+      band: ['rgba(124,58,237,.10)', '#5B21B6', 'Range · provisional band', 'Range'],
+      none: ['#F1F5F9', '#475569', 'Not yet measured', 'Unmeasured'],
+    };
+    const cov = (k) => ({ covBg: COV[k][0], covFg: COV[k][1], covLabel: COV[k][2] });
+    const prec = (k) => ({ precBg: PREC[k][0], precFg: PREC[k][1], precLabel: PREC[k][2], precShort: PREC[k][3] });
+    const sub = (n, k, value, note, measured) => ({ name: n, ...prec(k), value, note, measured });
+
+    const MATH_FIELDS = ['academicPlacements[math].targetGrade', 'academicPlacements[math].currentIndependentLevel', 'academicPlacements[math].currentSupportedLevel', 'academicPlacements[math].currentInstructionalLevel', 'prerequisiteGaps'];
+    const ELA_FIELDS = ['academicPlacements[reading].currentIndependentLevel', 'academicPlacements[writing].bandLabel', 'academicPlacements[ela].currentInstructionalLevel', 'accessProfile.readingDemand'];
+    const SPEECH_FIELDS = ['communicationProfile.dimensions[]', 'communicationProfile.accessMode', 'communicationProfile.supports[]', 'evidenceProvenance[source=slp]'];
+    const SEL_FIELDS = ['selProfile.strengths[]', 'selProfile.skills[].source', 'selProfile.supports[]', 'selProfile.observedAt'];
+
+    const mathA = {
+      key: 'math', name: 'Math', tutor: 'Nova', color: '#7C3AED', ...cov('sufficient'), ...prec('point'),
+      target: 'Grade 7', independent: '5.5 (±0.4) on the Math scale', independentNote: 'Measured alone · roughly Grade 5–6 skills',
+      supported: '6.0 (±0.5)', supportedNote: 'When directions were read aloud',
+      start: 'Grade 5 skills, building toward Grade 7 goals',
+      evidence: '14 independent · 3 supported items', assessed: '12 Sep 2026', stale: false, staleNote: '',
+      precisionNote: '5.5 is a point on Aivo\u2019s calibrated Math scale under a test-only contract. It is not half a school year, and not mastery of every Grade 5 standard.',
+      use: `Lessons keep ${pos} Grade 7 math goals and start practice at Grade 5 skills, adding prerequisite bridges where the evidence shows gaps. Reading demand follows her ELA reading level, not this score.`,
+      fields: MATH_FIELDS, hasSubs: false, subs: [],
+    };
+    const elaA = {
+      key: 'ela', name: 'ELA', tutor: 'Sage', color: '#10B981', ...cov('mixed'), ...prec('point'),
+      target: 'Grade 7', independent: '4.0 (±0.5) on the ELA scale', independentNote: 'Reading and writing measured separately (below)',
+      supported: '4.5 (±0.6)', supportedNote: 'With text read aloud',
+      start: 'Grade 4 reading demand · sentence-frame writing scaffolds',
+      evidence: '12 reading · 6 writing items', assessed: '12 Sep 2026', stale: false, staleNote: '',
+      precisionNote: 'A calibrated point for reading; writing is still a provisional range. ELA is never just reading.',
+      use: 'Texts in every subject are presented at a Grade 4 reading demand with audio available; writing tasks use sentence frames and shorter drafts. Grade 7 content goals stay in place.',
+      fields: ELA_FIELDS, hasSubs: true,
+      subs: [sub('Reading', 'point', '4.2 (±0.5)', '12 independent items · sufficient', true), sub('Writing', 'band', 'Grades 3–5 (range)', '6 items · provisional — more evidence needed', true)],
+    };
+    const speechA = {
+      assessed: true, pending: false, ...cov('sufficient'),
+      dims: [
+        { name: 'Receptive language', value: 'Strong', note: 'Followed 3-step directions independently' },
+        { name: 'Expressive language', value: 'Emerging', note: 'Supports: extra response time, sentence starters' },
+        { name: 'Classroom language demands', value: 'Needs supports', note: 'Chunked directions, visual schedule' },
+        { name: 'Speech sounds', value: 'Age-typical', note: 'Screened, no concern noted' },
+      ],
+      access: 'Spoken + AAC available (not required)', evidence: '9 tasks · learner tasks + SLP observation', assessedAt: '12 Sep 2026',
+      note: `Measured with a communication measure, not the academic scale. Access needs never lower ${pos} academic estimates.`,
+      use: 'Tutors give extra response time, offer sentence starters and keep directions short. AAC stays available in every activity.',
+      fields: SPEECH_FIELDS, pendingTitle: '', pendingBody: '', pendingNext: '',
+    };
+    const selA = {
+      assessed: true, ...cov('described'),
+      strengths: ['Notices her feelings early', 'Asks a trusted adult for help'],
+      skills: [
+        { name: 'Emotional awareness', value: 'Developing', note: 'Names 4 feelings; mixes up frustration and tiredness', conflict: false },
+        { name: 'Regulation', value: 'Uses break card independently', note: 'Learner + caregiver + teacher agree', conflict: false },
+        { name: 'Social interaction', value: 'Supported with scripts', note: 'Joins group work with a role card', conflict: false },
+      ],
+      sources: [
+        { who: 'Learner check-in', where: 'Discovery', when: '12 Sep 2026' },
+        { who: 'Caregiver observation', where: 'Home', when: '10 Sep 2026' },
+        { who: 'Teacher observation', where: 'Class', when: '11 Sep 2026' },
+      ],
+      hasPending: false, pendingNote: '',
+      supports: ['Predictable transitions', 'Quiet corner', '2-minute break card'],
+      note: 'Described, not scored: no grade, emotional age, IQ or diagnosis comes from this.',
+      use: 'Sessions start with a 1-minute check-in, warn before transitions and offer the break card. Feedback stays calm and specific.',
+      fields: SEL_FIELDS,
+    };
+
+    const mathB = {
+      ...mathA, ...cov('provisional'), ...prec('band'),
+      independent: 'Grades 4–6 (range)', independentNote: 'Provisional instructional band · 8 items',
+      supported: 'Not enough supported evidence yet', supportedNote: 'No supported retest recorded',
+      start: 'Grade 4–5 skills, keeping Grade 7 goals', evidence: '8 independent items · early signal', assessed: '09 Sep 2026',
+      precisionNote: 'A working range, not an exact grade. More evidence can narrow it; it is not a ceiling and not a confidence interval.',
+    };
+    const elaB = {
+      ...elaA, ...cov('mixedLow'), ...prec('band'),
+      independent: 'Grades 3–5 (range)', independentNote: 'From reading only — writing is not yet measured',
+      supported: 'Grades 4–5 (range)', supportedNote: 'With text read aloud', start: 'Grade 3–4 reading demand · writing scaffolds to be confirmed',
+      evidence: '8 reading · 2 writing items', assessed: '09 Sep 2026',
+      precisionNote: 'Reading is a provisional range. Writing shows nothing until at least 6 reviewed tasks exist — an umbrella ELA label never reuses reading as writing.',
+      subs: [sub('Reading', 'band', 'Grades 3–5 (range)', '8 items · provisional', true), sub('Writing', 'none', 'Not yet measured', '2 items — needs 6 · resume in Discovery', false)],
+    };
+    const speechB = {
+      ...speechA, assessed: false, pending: true, ...cov('deferred'), dims: [],
+      pendingTitle: 'Deferred — audio unsupported on this device',
+      pendingBody: `Nothing has been measured, so nothing is shown. ${pos} academic results are unaffected, and this is never counted as a wrong answer.`,
+      pendingNext: 'Resume with the picture-based (AAC) path on any device, or an SLP can add an observation. Either way the area stays visibly pending until real evidence exists.',
+    };
+    const selB = {
+      ...selA, ...cov('assessing'),
+      strengths: ['Notices her feelings early'],
+      skills: [
+        { name: 'Emotional awareness', value: 'Developing', note: 'From learner check-in only', conflict: false },
+        { name: 'Regulation', value: 'Not yet described', note: 'Waiting for caregiver observation', conflict: false },
+        { name: 'Social interaction', value: 'Not yet described', note: 'Waiting for teacher observation', conflict: false },
+      ],
+      sources: [{ who: 'Learner check-in', where: 'Discovery', when: '09 Sep 2026' }],
+      hasPending: true, pendingNote: 'Caregiver and teacher observations are pending — invitations sent 09 Sep. Skills stay "not yet described" until they arrive.',
+      supports: ['Predictable transitions (from learner check-in)'],
+    };
+
+    const mathC = {
+      ...mathA, ...cov('stale'), assessed: '14 Jul 2025', stale: true,
+      staleNote: 'This evidence is 14 months old. Lessons still use it, cautiously — a Discovery refresh is suggested before relying on it.',
+    };
+    const selC = {
+      ...selA,
+      skills: [
+        selA.skills[0],
+        { name: 'Regulation', value: 'Independent at home · prompted in class', note: 'Caregiver and teacher reports differ — both kept, never averaged', conflict: true },
+        selA.skills[2],
+      ],
+    };
+
+    const section = (name, color, k, state, detail) => ({ name, color, bg: COV[k][0], fg: COV[k][1], state, detail });
+
+    const ackA = {
+      statusLabel: 'Acknowledged', sBg: '#ECFDF5', sFg: '#047857', profLabel: 'Professional review not required', pBg: '#F1F5F9', pFg: '#475569',
+      hasReceipt: true, receipt: 'approved · 12 Sep 2026, 18:04 · pinned to v3 · guardian seat', showActions: false,
+    };
+    const ackB = {
+      statusLabel: 'Awaiting your acknowledgement', sBg: '#F1F5F9', sFg: '#475569', profLabel: 'Professional review not required', pBg: '#F1F5F9', pFg: '#475569',
+      hasReceipt: false, receipt: '', showActions: true,
+    };
+    const ackC = {
+      statusLabel: 'Changes requested', sBg: '#FFFBEB', sFg: '#B45309', profLabel: 'Professional review pending', pBg: '#FFFBEB', pFg: '#B45309',
+      hasReceipt: true, receipt: 'changes_requested · 15 Sep 2026, 08:42 · pinned to v3 · note delivered to review team', showActions: false,
+    };
+
+    const legacyBoard = {
+      id: '0a', chrome: true, noChrome: false, legacy: true, modern: false, meta: 'Age 9 · Grade 4 · 3-day streak',
+      title: 'Current production UI — recreated from source', subtitle: 'apps/web/src/components/parent/learning-profile/FamilyLearningProfileView.tsx @ main · fixture from its unit test (band math 3-5, point reading 4.2)',
+      hasBanner: false, bannerText: '', header: {}, bundle: { sections: [] }, academic: [], speech: { dims: [], fields: [] }, sel: { strengths: [], skills: [], sources: [], supports: [], fields: [] }, ack: {},
+    };
+    const boards = [
+      {
+        id: '1a', chrome: true, noChrome: false, legacy: false, modern: true, meta: 'Age 12 · Grade 7 · 5-day streak',
+        title: 'Parent web · Learning profile tab', subtitle: 'point-calibrated fixture (test-only contract) · approved governing revision · 1440',
+        hasBanner: false, bannerText: '',
+        header: { version: 3, govLabel: 'Approved · governs lessons', govBg: '#ECFDF5', govFg: '#047857', effective: '12 Sep 2026', assessed: '10–12 Sep 2026', enrolled: 'Grade 7', target: 'Grade 7', coverage: '4 of 4 areas' },
+        bundle: {
+          status: 'Complete · 4 of 4 areas', statusBg: '#ECFDF5', statusFg: '#047857', paused: false,
+          footer: 'Finished in 4 short sections over 3 days · 2 breaks taken · skipped items were not scored',
+          sections: [
+            section('Math', '#7C3AED', 'sufficient', 'Complete', '14 items · sufficient evidence'),
+            section('ELA', '#10B981', 'mixed', 'Complete', 'Reading sufficient · writing provisional'),
+            section('Speech & language', '#EC4899', 'sufficient', 'Complete', '9 tasks · spoken + AAC path'),
+            section('SEL', '#8B5CF6', 'described', 'Complete', 'Check-in + 2 observations'),
+          ],
+        },
+        academic: [mathA, elaA], speech: speechA, sel: selA, ack: ackA,
+      },
+      {
+        id: '1b', chrome: false, noChrome: true, legacy: false, modern: true, meta: 'Age 12 · Grade 7 · 5-day streak',
+        title: 'Parent web · band-only + partial coverage', subtitle: 'production shape without calibration · Speech deferred · SEL assessing · guardian ack pending',
+        hasBanner: false, bannerText: '',
+        header: { version: 2, govLabel: 'Approved · governs lessons', govBg: '#ECFDF5', govFg: '#047857', effective: '09 Sep 2026', assessed: '09 Sep 2026', enrolled: 'Grade 7', target: 'Grade 7', coverage: '2 of 4 areas' },
+        bundle: {
+          status: 'Paused after section 3', statusBg: '#FFF7ED', statusFg: '#C2410C', paused: true,
+          footer: 'Paused 09 Sep · finished sections are saved · nothing is scored twice on resume',
+          sections: [
+            section('Math', '#7C3AED', 'provisional', 'Provisional', '8 items · early signal'),
+            section('ELA', '#10B981', 'mixedLow', 'In progress', 'Reading provisional · writing paused (2 of 6)'),
+            section('Speech & language', '#EC4899', 'deferred', 'Deferred', 'Audio unsupported · AAC path available'),
+            section('SEL', '#8B5CF6', 'assessing', 'Assessing', 'Check-in done · observations pending'),
+          ],
+        },
+        academic: [mathB, elaB], speech: speechB, sel: selB, ack: ackB,
+      },
+      {
+        id: '1c', chrome: false, noChrome: true, legacy: false, modern: true, meta: 'Age 12 · Grade 7 · 5-day streak',
+        title: 'Parent web · governance & evidence-quality states', subtitle: 'newer pending revision · changes requested · stale Math evidence · conflicting SEL sources',
+        hasBanner: true, bannerText: 'A newer profile version (v4) is awaiting professional review. Version 3 still governs lessons until it is approved.',
+        header: { version: 3, govLabel: 'Approved · governs lessons', govBg: '#ECFDF5', govFg: '#047857', effective: '12 Sep 2026', assessed: 'Jul 2025 – Sep 2026', enrolled: 'Grade 7', target: 'Grade 7', coverage: '4 of 4 · 1 stale' },
+        bundle: {
+          status: 'Complete · Math refresh suggested', statusBg: '#FFFBEB', statusFg: '#B45309', paused: false,
+          footer: 'Math evidence is from Jul 2025 · everything else from Sep 2026',
+          sections: [
+            section('Math', '#7C3AED', 'stale', 'Stale', 'Assessed 14 Jul 2025'),
+            section('ELA', '#10B981', 'mixed', 'Complete', 'Reading sufficient · writing provisional'),
+            section('Speech & language', '#EC4899', 'sufficient', 'Complete', '9 tasks · spoken + AAC path'),
+            section('SEL', '#8B5CF6', 'described', 'Complete', 'Sources differ on regulation'),
+          ],
+        },
+        academic: [mathC, elaA], speech: speechA, sel: selC, ack: ackC,
+      },
+    ];
+
+    boards.push(legacyBoard);
+    for (const b of boards) b.width = b.chrome ? '1440px' : '880px';
+    return { name, pos, initial: name.slice(0, 1).toUpperCase(), showAnchors, showBadges, boards, tallPhone: 1640, shortPhone: 400, offlinePhone: 940, learnerPhone: 800 };
+  }
+}
+</script>
+</body>
+</html>
