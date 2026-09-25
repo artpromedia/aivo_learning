@@ -326,6 +326,11 @@ def test_route_response_models_carry_no_routing_internals():
 def test_signal_helpers_normalise_closed_values():
     assert normalize_grade_band("K") == "k-2" and normalize_grade_band(7) == "6-8"
     assert normalize_grade_band("grade 11") == "9-12" and normalize_grade_band("") is None
+    # Four-area Discovery P04 (NEW-fractional-5.5): a fractional grade is an
+    # uncalibrated estimate, never a band. Stripping the dot would place "5.5"
+    # at "9-12" (55), three bands too high — reject it instead.
+    assert normalize_grade_band("5.5") is None
+    assert normalize_grade_band("7.0") is None
     assert tutor_key_from_sku("ADDON_TUTOR_MATH") == "nova" and tutor_key_from_sku("Nova") == "nova"
     assert tutor_key_from_sku("ADDON_TUTOR_UNKNOWN") is None
     n = RoutingSignals(

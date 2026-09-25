@@ -192,6 +192,12 @@ def normalize_grade_band(value: Any) -> str | None:
         return text
     if text in ("k", "kindergarten", "pre-k", "prek", "tk"):
         return "k-2"
+    # Reject fractional/decimal grades (e.g. "5.5"): a decimal is an
+    # uncalibrated estimate, never a whole-grade band. Stripping the dot and
+    # concatenating the digits ("5.5" → "55" → "9-12") would place the learner
+    # three bands too high (four-area Discovery P04, NEW-fractional-5.5).
+    if "." in text:
+        return None
     digits = "".join(ch for ch in text if ch.isdigit())
     if not digits:
         return None
