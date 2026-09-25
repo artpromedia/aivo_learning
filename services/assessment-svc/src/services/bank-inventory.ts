@@ -385,9 +385,6 @@ export function tabulateInventory(
     }
   }
 
-  for (const m of Object.values(byMethod)) {
-    if (!Number.isFinite(m.sampleSizeMin)) m.sampleSizeMin = 0;
-  }
   return {
     blueprint: {
       version: bp.version,
@@ -398,7 +395,7 @@ export function tabulateInventory(
     surfaces,
     unrecorded: {
       measure:
-        "no measure column (migration 0297): every item is served as a scored multiple-choice academic item; SEL is re-labelled sel_task only by the Discovery selection",
+        "no measure column (migration 0297): legacy selection serves every item as a scored multiple-choice academic item; only the discovery-v1 selection serves SEL items as unscored sel_task candidates",
       responseModes: "no response_modes column: the bank records no AAC / non-speaking response path",
       contentLanguage: 'no content_language column: every snapshot is served as contentLanguage "en"',
     },

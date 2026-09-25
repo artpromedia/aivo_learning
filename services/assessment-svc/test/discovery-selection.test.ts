@@ -97,6 +97,31 @@ test("legacy selection (no selectionVersion) replays byte-identically: pinned pr
   }
 });
 
+test("a legacy refusal keeps its decision and blockers, and additively names each area's gap", async () => {
+  process.env.NODE_ENV = "staging";
+  const kTo3 = V2_ROWS.filter((r) => ["K", "1", "2", "3"].includes(r.gradeBand));
+  const err = await buildBaselineSnapshotFromDb(v2Db(kTo3), { learnerId: "l", gradeBand: "Grade 10" }).then(
+    () => null,
+    (e) => e,
+  );
+  assert.ok(err instanceof BankInsufficientError, String(err));
+  // The legacy decision and its blockers, exactly as before.
+  assert.equal(err.report.itemsInWindow, 0);
+  assert.match(err.report.blockers.join(" "), /only 0 item\(s\) within 3 grade\(s\) of Grade 10/);
+  // Additive: which areas the bank cannot measure at this grade.
+  assert.equal(err.report.blueprintVersion, "discovery-coverage/1");
+  assert.deepEqual(
+    err.report.areas?.map((a) => [a.section, a.availability]),
+    [
+      ["math", "unsupported"],
+      ["ela.reading", "unsupported"],
+      ["ela.writing", "unsupported"],
+      ["sel", "unsupported"],
+      ["speech", "unsupported"],
+    ],
+  );
+});
+
 test("the B2 defect, reproduced on the (unchanged) legacy path: Grade 7 gets no G4/G5 probe and 12 out-of-scope items", async () => {
   const snap = await build({ learnerId: "legacy-pin-learner-a", gradeBand: "7", countPerSubject: 6 });
   for (const subject of ["math", "reading"]) {
