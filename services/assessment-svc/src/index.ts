@@ -89,6 +89,11 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
       return reply.status(503).send(AUTHORIZATION_UNAVAILABLE_BODY);
     }
     const status = err?.statusCode && err.statusCode >= 400 ? err.statusCode : 500;
+    // A server error never echoes its message to the caller: a database
+    // driver error's message is the failed query WITH its parameters (for a
+    // baseline write, the learner's serialized run state). Client errors
+    // (validation, typed refusals thrown with a 4xx statusCode) keep theirs.
+    if (status >= 500) return reply.status(status).send({ error: "Internal Server Error" });
     reply.status(status).send({ error: err?.message ?? "Internal Server Error" });
   });
 
