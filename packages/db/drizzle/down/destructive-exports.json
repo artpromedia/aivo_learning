@@ -1,5 +1,37 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0298_p02_measurement_scale_artifacts": [
+    {
+      "table": "measurement_scale_artifacts"
+    },
+    {
+      "table": "learner_profiles",
+      "columns": ["id", "tenant_id", "learner_id", "subject_estimates"],
+      "where": "subject_estimates IS NOT NULL"
+    }
+  ],
+  "0297_p01_discovery_bundle_sessions": [
+    {
+      "table": "adaptive_baseline_session_dedupes"
+    },
+    {
+      "table": "adaptive_baseline_sessions",
+      "columns": ["id", "tenant_id", "learner_id", "status", "coverage", "coverage_blueprint_version", "paused_at", "breaks_taken"],
+      "where": "coverage IS NOT NULL OR coverage_blueprint_version IS NOT NULL OR paused_at IS NOT NULL OR breaks_taken <> 0"
+    },
+    {
+      "table": "assessment_bank_items",
+      "columns": ["id", "bank_version_id", "item_key", "subject", "measure", "response_modes", "content_language", "rubric"],
+      "where": "measure IS NOT NULL OR response_modes IS NOT NULL OR content_language IS NOT NULL OR rubric IS NOT NULL"
+    }
+  ],
+  "0296_p03_profile_measurement_provenance": [
+    {
+      "table": "learner_adaptive_profiles",
+      "columns": ["id", "tenant_id", "learner_id", "profile_version", "assessed_at", "assessment_started_at", "source_baseline_session_id", "measured_from_revision_id", "discovery_coverage", "estimator_version", "measurement_lineage"],
+      "where": "assessed_at IS NOT NULL OR assessment_started_at IS NOT NULL OR source_baseline_session_id IS NOT NULL OR measured_from_revision_id IS NOT NULL OR discovery_coverage IS NOT NULL OR estimator_version IS NOT NULL OR measurement_lineage IS NOT NULL"
+    }
+  ],
   "0295_campaign_job_kind_progress": [
     {
       "table": "training_campaigns",

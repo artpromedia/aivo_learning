@@ -85,6 +85,22 @@ export const assessmentBankItems = pgTable(
     calibrationSampleSize: integer("calibration_sample_size").notNull().default(0),
     calibrationRunId: varchar("calibration_run_id", { length: 96 }),
     calibratedAt: timestamp("calibrated_at", { withTimezone: true }),
+    // ---- Four-area Discovery content (migration 0297, implementation
+    // contract §6). NULL = not recorded, which serving reads as today's
+    // item: an academic_irt, English, multiple-choice item.
+    /**
+     * academic_irt | sel_task | communication_measure (CHECKed). A
+     * non-academic measure labels only its own subject (sel_task → sel,
+     * communication_measure → speech); a Speech-named subject never carries
+     * academic_irt — reading MCQs are never relabelled as Speech.
+     */
+    measure: varchar("measure", { length: 32 }),
+    /** Learner response modes the task supports (non-empty array of RESPONSE_MODES). */
+    responseModes: jsonb("response_modes"),
+    /** Content language tag (e.g. "en", "es-MX"). */
+    contentLanguage: varchar("content_language", { length: 35 }),
+    /** Evidence format of a non-multiple-choice task ({ criteria: [...] }). */
+    rubric: jsonb("rubric"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({

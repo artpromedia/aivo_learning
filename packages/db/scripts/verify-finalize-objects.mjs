@@ -31,7 +31,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const journalPath = path.resolve(here, "..", "drizzle", "meta", "_journal.json");
 
 /** Every table the finalize transaction writes (or reads FOR UPDATE), with
- *  the columns the transaction's statements actually reference. */
+ *  the columns the transaction's statements actually reference — including
+ *  the four-area Discovery columns the finalizer writes (migrations 0296,
+ *  0297, 0298): a database missing one of them fails finalize the same way a
+ *  missing table does, so it is refused here first. */
 const FINALIZE_TABLES = {
   adaptive_baseline_sessions: [
     "id",
@@ -42,6 +45,9 @@ const FINALIZE_TABLES = {
     "finalized_at",
     "requirement_set_id",
     "updated_at",
+    // 0297: the bundle's persisted coverage, written with the finalized state.
+    "coverage",
+    "coverage_blueprint_version",
   ],
   baseline_requirement_sets: ["id", "version", "policy_hash", "status"],
   baseline_requirements: ["id", "requirement_set_id"],
@@ -77,6 +83,8 @@ const FINALIZE_TABLES = {
     "baseline_completed_at",
     "rebaseline_requested_at",
     "updated_at",
+    // 0298: the per-subject measurement records.
+    "subject_estimates",
   ],
   learner_adaptive_profiles: [
     "id",
@@ -86,6 +94,14 @@ const FINALIZE_TABLES = {
     "enrolled_grade",
     "review_status",
     "created_at",
+    // 0296: the revision's measurement provenance.
+    "assessed_at",
+    "assessment_started_at",
+    "source_baseline_session_id",
+    "measured_from_revision_id",
+    "discovery_coverage",
+    "estimator_version",
+    "measurement_lineage",
   ],
   brain_profile_changes: ["id", "tenant_id", "learner_id", "kind", "fields", "created_at"],
   learner_skill_mastery: [
