@@ -260,6 +260,10 @@ describe("parseCommunicationProfile — the MEASURED Speech section only", () =>
     expect(p?.evidence.sources).toEqual(["slp"]);
   });
 
+  it("a supports value that is not a list refuses the section (never coerced)", () => {
+    expect(parseCommunicationProfile({ ...communicationProfileFixture, supports: "visual schedule" })).toBeNull();
+    expect(parseCommunicationProfile({ ...communicationProfileFixture, supports: undefined })).toBeNull();
+  });
 });
 
 describe("parseReportedCommunication — the adult-reported synthesis", () => {
@@ -272,6 +276,13 @@ describe("parseReportedCommunication — the adult-reported synthesis", () => {
     expect(parseReportedCommunication(communicationProfileFixture)).toBeNull();
   });
 
+  it("drops a setting whose source role is outside the contracts' vocabulary", () => {
+    const p = parseReportedCommunication({
+      ...reportedCommunicationFixture,
+      bySetting: [...reportedCommunicationFixture.bySetting, { setting: "clinic", forms: ["aac"], sourceRole: "robot" }],
+    });
+    expect(p?.bySetting).toEqual(reportedCommunicationFixture.bySetting);
+  });
 });
 
 describe("parseSelProfile — described, never scored", () => {
@@ -303,6 +314,42 @@ describe("parseSelProfile — described, never scored", () => {
       ],
     });
     expect(p?.skills[0].conflict).toBeUndefined();
+  });
+
+  it("a conflict entry with no description is dropped — what remains is not a conflict", () => {
+    const entries = selProfileFixture.skills[1].conflict!.entries;
+    for (const broken of [{ ...entries[1], description: "   " }, { role: entries[1].role, setting: entries[1].setting }]) {
+      const p = parseSelProfile({
+        ...selProfileFixture,
+        skills: [{ ...selProfileFixture.skills[1], conflict: { entries: [entries[0], broken] } }],
+      });
+      expect(p?.skills[0].conflict).toBeUndefined();
+    }
+  });
+
+  it("keeps only the contracts' skill keys, once each (the first report wins)", () => {
+    const [awareness, regulation] = selProfileFixture.skills;
+    const p = parseSelProfile({
+      ...selProfileFixture,
+      skills: [
+        { key: "diagnosis", description: "Anxious", sources: [] },
+        regulation,
+        { ...regulation, description: "A later, different report" },
+        awareness,
+      ],
+    });
+    // Display order is the contracts' SEL_SKILL_KEYS order, not wire order.
+    expect(p?.skills.map((s) => s.key)).toEqual(["emotional_awareness", "regulation"]);
+    expect(p?.skills[1].description).toBe(regulation.description);
+  });
+
+  it("learner task evidence is counts only — a non-count per skill drops it entirely", () => {
+    expect(parseSelProfile(selProfileFixture)?.learnerTaskEvidence).toEqual(selProfileFixture.learnerTaskEvidence);
+    for (const bySkill of [{ regulation: "high" }, { regulation: 2.5 }, { regulation: -1 }]) {
+      const p = parseSelProfile({ ...selProfileFixture, learnerTaskEvidence: { tasksResponded: 4, bySkill } });
+      expect(p).not.toBeNull();
+      expect(p?.learnerTaskEvidence).toBeUndefined();
+    }
   });
 
   it("refuses academic keys and malformed sections", () => {
