@@ -1055,7 +1055,9 @@
         "reviewed-bank-serving-and-adequacy": [
           "test/assessment-bank-db.test.ts",
           "test/baseline-grade-coverage.test.ts",
-          "test/baseline-bank-insufficient.test.ts"
+          "test/baseline-bank-insufficient.test.ts",
+          "test/bank-inventory.test.ts",
+          "test/bank-version-pinning.test.ts"
         ],
         "baseline-readiness-gates-and-requirement-policy": [
           "test/baseline-readiness-gates.test.ts",
@@ -1070,6 +1072,9 @@
         ],
         "strict-gate-self-test": [
           "test/db-certification-gate.test.ts"
+        ],
+        "care-team-profile-authorization-and-role-projection": [
+          "test/care-team-profile-authorization.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -1081,6 +1086,14 @@
         {
           "file": "test/assessment-bank-db.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "test/bank-inventory.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/bank-version-pinning.test.ts",
+          "minCases": 8
         },
         {
           "file": "test/baseline-bank-insufficient.test.ts",
@@ -1125,6 +1138,10 @@
         {
           "file": "test/baseline-requirements-api.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/care-team-profile-authorization.test.ts",
+          "minCases": 19
         },
         {
           "file": "test/co-parent-assessment.test.ts",
