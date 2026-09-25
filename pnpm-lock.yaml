@@ -1158,10 +1158,14 @@ importers:
         version: 5.9.3
 
   packages/scoring:
-    devDependencies:
+    dependencies:
       '@aivo/aivo-intelligence-contracts':
         specifier: workspace:*
         version: link:../aivo-intelligence-contracts
+    devDependencies:
+      '@aivo/adaptive-baseline':
+        specifier: workspace:*
+        version: link:../adaptive-baseline
       '@types/node':
         specifier: ^22.0.0
         version: 22.19.21

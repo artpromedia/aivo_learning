@@ -13,8 +13,11 @@
     "schemes:generate": "node scripts/emit-grade-schemes.mjs",
     "schemes:check": "node scripts/emit-grade-schemes.mjs --check"
   },
+  "dependencies": {
+    "@aivo/aivo-intelligence-contracts": "workspace:*"
+  },
   "devDependencies": {
-    "@aivo/aivo-intelligence-contracts": "workspace:*",
+    "@aivo/adaptive-baseline": "workspace:*",
     "@types/node": "^22.0.0",
     "typescript": "^5.7.3",
     "vitest": "^4.1.8"

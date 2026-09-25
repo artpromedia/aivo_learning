@@ -52,12 +52,14 @@ export interface ComposedDomainPlacement {
   lastUpdatedAt: string;
   /**
    * WS5 grade precision — what the measurement may honestly CLAIM about the
-   * independent level: "point" only under validated cut scores + sufficient
-   * evidence (resolveGradePrecision); otherwise "band" with the honest band
-   * label ("3-5"). Clients render the band as a band, never as a grade.
+   * independent level: "point" only under a validated, applicable scale
+   * artifact + finite SE + sufficient evidence (resolveGradePrecision);
+   * otherwise "band" with the honest band label ("3-5"). Clients render the
+   * band as a band, never as a grade. Null only when nothing was measured —
+   * never an enrollment-centred band; placements composed here carry a θ.
    */
   calibration: "point" | "band";
-  bandLabel: string;
+  bandLabel: string | null;
   /** Set only when calibration === "point". */
   exactGradeEquivalent: string | null;
   precisionReason: string;

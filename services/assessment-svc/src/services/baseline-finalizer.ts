@@ -155,8 +155,12 @@ export interface FinalizeSubjectPlacement {
   independentItemCount: number;
   /** "point" (validated exact grade) or "band" (honest range). */
   calibration: "point" | "band";
-  /** "4" for a point, "3-5" for a band — never a band formatted as a grade. */
-  bandLabel: string;
+  /**
+   * "4" for a point, "3-5" for a band — never a band formatted as a grade.
+   * Null only when nothing was measured (never an enrollment-centred band);
+   * every entry here carries a θ, so it is set.
+   */
+  bandLabel: string | null;
   exactGradeEquivalent: string | null;
   precisionReason: string;
   precisionMethod: string;

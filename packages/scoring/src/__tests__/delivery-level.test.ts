@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  BASELINE_CORE_V2_GRADE_LADDER,
+  DELIVERY_POLICY_V2_SHADOW_VERSION,
+  DELIVERY_POLICY_VERSION,
   EXTENDED_GRADE_BANDS,
   GRADE_BANDS,
   canonicalSubjectKey,
@@ -10,6 +13,8 @@ import {
   umbrellaSubjectKeys,
   normalizeExtendedGradeBand,
   normalizeGradeBand,
+  projectOperationalBand,
+  projectOperationalBandShadowV2,
 } from "../delivery-level.js";
 
 describe("normalizeGradeBand", () => {
@@ -40,6 +45,12 @@ describe("normalizeGradeBand", () => {
 
   it("returns null for unparseable input — never a default", () => {
     for (const v of [null, undefined, "", "  ", "n/a", "elementary", "13", "grade 13", "abc"]) {
+      expect(normalizeGradeBand(v)).toBeNull();
+    }
+  });
+
+  it("never parses a fractional grade — 5.5 is a claim value, not an operational band (contract §5.9)", () => {
+    for (const v of ["5.5", "grade 5.5", "5.0", "K.5"]) {
       expect(normalizeGradeBand(v)).toBeNull();
     }
   });
@@ -83,6 +94,84 @@ describe("deliveryLevelFromTheta", () => {
     expect(() => deliveryLevelFromTheta(Number.NaN, "5")).toThrow(/finite/);
     expect(() => deliveryLevelFromTheta(Number.POSITIVE_INFINITY, "5")).toThrow(/finite/);
     expect(() => deliveryLevelFromTheta(Number.NEGATIVE_INFINITY, "5")).toThrow(/finite/);
+  });
+});
+
+describe("projectOperationalBand (delivery-policy/1)", () => {
+  it("is exactly deliveryLevelFromTheta's band for every policy class and enrollment", () => {
+    for (const enrolled of GRADE_BANDS) {
+      for (const theta of [-100, -3, -1.01, -1, -0.5, -0.31, -0.3, 0, 0.39, 0.4, 2, 100]) {
+        expect(projectOperationalBand(theta, enrolled).band).toBe(deliveryLevelFromTheta(theta, enrolled));
+      }
+    }
+  });
+
+  it("keeps the source θ and the policy version", () => {
+    expect(projectOperationalBand(-0.5, "7")).toEqual({
+      band: "5",
+      policyVersion: DELIVERY_POLICY_VERSION,
+      clampedAtTarget: false,
+      clampedAtFloor: false,
+      sourceTheta: -0.5,
+    });
+    expect(DELIVERY_POLICY_VERSION).toBe("delivery-policy/1");
+  });
+
+  it("records the target clamp: any θ in the open top class is served at the target", () => {
+    for (const theta of [0.4, 3, 100]) {
+      expect(projectOperationalBand(theta, "7")).toMatchObject({ band: "7", clampedAtTarget: true, clampedAtFloor: false, sourceTheta: theta });
+    }
+  });
+
+  it("records the floor clamp: the open bottom class, or the K floor cutting the offset short", () => {
+    expect(projectOperationalBand(-100, "7")).toMatchObject({ band: "4", clampedAtFloor: true, clampedAtTarget: false, sourceTheta: -100 });
+    expect(projectOperationalBand(-0.5, "1")).toMatchObject({ band: "K", clampedAtFloor: true });
+    expect(projectOperationalBand(-0.5, "2")).toMatchObject({ band: "K", clampedAtFloor: false });
+  });
+
+  it("deliveryLevelFromTheta's clamp is unchanged at θ = ±100", () => {
+    expect(deliveryLevelFromTheta(100, "7")).toBe("7");
+    expect(deliveryLevelFromTheta(-100, "7")).toBe("4");
+  });
+
+  it("throws on a non-finite θ like the policy always has", () => {
+    expect(() => projectOperationalBand(Number.NaN, "5")).toThrow(/finite/);
+  });
+});
+
+describe("projectOperationalBandShadowV2 (shadow only)", () => {
+  const ladderTheta = (grade: number) =>
+    (grade - BASELINE_CORE_V2_GRADE_LADDER.anchorGrade) * BASELINE_CORE_V2_GRADE_LADDER.logitsPerGrade;
+
+  it("uses the bank's documented ladder: b = (grade − 4)·0.55", () => {
+    expect(BASELINE_CORE_V2_GRADE_LADDER).toEqual({ anchorGrade: 4, logitsPerGrade: 0.55 });
+    expect(Object.isFrozen(BASELINE_CORE_V2_GRADE_LADDER)).toBe(true);
+  });
+
+  it("reads ladder θ relative to enrollment where v1 reads it as an offset (review S3)", () => {
+    // Enrolled Grade 7, ladder ability 5.5: v1 serves grade 7, v2 grade 5.
+    const theta = ladderTheta(5.5);
+    expect(deliveryLevelFromTheta(theta, "7")).toBe("7");
+    const shadow = projectOperationalBandShadowV2(theta, "7", BASELINE_CORE_V2_GRADE_LADDER);
+    expect(shadow).toMatchObject({ band: "5", policyVersion: DELIVERY_POLICY_V2_SHADOW_VERSION, sourceTheta: theta });
+    // An on-level Grade-2 learner: v1 reads ladder θ −1.1 as "three bands
+    // below" (K); v2 reads it as enrollment-relative 0 — the same class v1
+    // gives relative θ 0 on the proxy scale (one band below).
+    expect(deliveryLevelFromTheta(ladderTheta(2), "2")).toBe("K");
+    expect(projectOperationalBandShadowV2(ladderTheta(2), "2", BASELINE_CORE_V2_GRADE_LADDER).band).toBe("1");
+    // At the ladder anchor (grade 4) the two policies agree.
+    expect(projectOperationalBandShadowV2(ladderTheta(4), "4", BASELINE_CORE_V2_GRADE_LADDER).band).toBe(
+      deliveryLevelFromTheta(ladderTheta(4), "4"),
+    );
+  });
+
+  it("is versioned as the shadow policy, never as the operational one", () => {
+    expect(DELIVERY_POLICY_V2_SHADOW_VERSION).toBe("delivery-policy/2");
+    expect(DELIVERY_POLICY_V2_SHADOW_VERSION).not.toBe(DELIVERY_POLICY_VERSION);
+  });
+
+  it("refuses a ladder without a positive step", () => {
+    expect(() => projectOperationalBandShadowV2(0, "7", { anchorGrade: 4, logitsPerGrade: 0 })).toThrow(/ladder/);
   });
 });
 
