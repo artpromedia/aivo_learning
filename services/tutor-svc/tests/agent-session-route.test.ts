@@ -673,7 +673,9 @@ describe("POST /api/tutor/agent/session/open", () => {
     assert.equal(degBody.profileRevision, null);
   });
 
-  it("a body deliveryLevel from a trusted caller beats the brain profile", async () => {
+  it("a body deliveryLevel from a TRUSTED SERVICE caller beats the brain profile", async () => {
+    // The harness caller is a service token; its validated override is honoured
+    // and recorded as `trusted_service_override` (four-area Discovery P04).
     const app = makeApp({
       sessionRow: null,
       captured,
@@ -690,7 +692,7 @@ describe("POST /api/tutor/agent/session/open", () => {
     assert.equal(res.statusCode, 200);
     const inserted = captured.sessionInserts[0] as { agentState: { deliveryLevel: string } };
     assert.equal(inserted.agentState.deliveryLevel, "6");
-    assert.equal(openedAudit(captured)!.details.deliveryLevelSource, "body");
+    assert.equal(openedAudit(captured)!.details.deliveryLevelSource, "trusted_service_override");
   });
 
   it("empty brain + empty body falls back to '3' and the audit SAYS it defaulted", async () => {

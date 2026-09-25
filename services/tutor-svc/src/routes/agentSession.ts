@@ -58,7 +58,12 @@ import {
   tutorAgenticModeFlagOn,
   TUTOR_AGENTIC_FLAG_OFF_REASON,
 } from "../agent/agentic-availability.js";
-import { negotiateFunctioningLevel, resolveDeliveryLevel } from "../lib/learnerContext.js";
+import {
+  gateClientGradeOverrides,
+  negotiateFunctioningLevel,
+  resolveDeliveryLevel,
+  type DeliveryLevelSource,
+} from "../lib/learnerContext.js";
 import { resolveMemoryConsent } from "../lib/personalizationConsent.js";
 import { composeAndPersistPlanForSession, loadLatestPlanRow } from "./learningPlan.js";
 import { composeOutcomeRecord } from "../agent/outcome-updater.js";
@@ -764,8 +769,26 @@ export function registerAgentSessionRoutes(
     const brainFetch = await fetchBrainContextDetailed(learnerId);
     const profileState = brainFetch.state;
     const brainContext = brainFetch.context;
+
+    // Four-area Discovery P04 (NEW-agent-session-resolver-and-client-grade):
+    // client-supplied grade signals are honoured ONLY for a trusted SERVICE
+    // caller (BFF), after normalizeGradeBand validation. For a learner or parent
+    // token they are IGNORED and audited — a learner must never raise or lower
+    // their own delivery band, grade or functioning level through the body.
+    const isServiceCaller = (request as { auth?: { role?: string } }).auth?.role === "service";
+    const trusted = gateClientGradeOverrides(body, isServiceCaller);
+    const { deliveryLevel: trustedDeliveryLevel, gradeBand: trustedGradeBand } = trusted;
+    const ignoredClientOverrides = trusted.ignored;
+    if (ignoredClientOverrides.length > 0) {
+      logger.warn("agent session: ignored client-supplied grade overrides (non-service token)", {
+        learnerId,
+        role: (request as { auth?: { role?: string } }).auth?.role ?? null,
+        ignored: ignoredClientOverrides,
+      });
+    }
+
     const requestedLevel =
-      (typeof body.functioningLevel === "string" && body.functioningLevel) ||
+      trusted.functioningLevel ||
       (brainContext as { functioning_level_profile?: { level?: string } })
         .functioning_level_profile?.level ||
       "STANDARD";
@@ -796,18 +819,29 @@ export function registerAgentSessionRoutes(
         // best-effort enrichment only
       }
     }
-    if (typeof body.gradeBand === "string" && body.gradeBand) {
-      (brainContext as Record<string, unknown>).grade_band = body.gradeBand;
+    if (trustedGradeBand) {
+      (brainContext as Record<string, unknown>).grade_band = trustedGradeBand;
     }
 
-    // F06b: the delivery level derives from the profile the server already
-    // holds; the body override remains for trusted callers, and the "3"
-    // default is a LAST resort that names itself in the audit row.
-    const { level: deliveryLevel, source: deliveryLevelSource } = resolveDeliveryLevel(
-      body,
+    // F06b + P04: the delivery level derives from the profile the server already
+    // holds; a body override is honoured ONLY for a trusted service caller
+    // (validated), recorded as `trusted_service_override`. The "3" default is a
+    // LAST resort that names itself in the audit row.
+    const gatedBody: Record<string, unknown> = {
+      ...body,
+      deliveryLevel: trustedDeliveryLevel ?? undefined,
+      gradeBand: trustedGradeBand ?? undefined,
+    };
+    const resolved = resolveDeliveryLevel(
+      gatedBody,
       brainContext as Record<string, unknown>,
       subject,
     );
+    const deliveryLevel = resolved.level;
+    const deliveryLevelSource: DeliveryLevelSource =
+      trustedDeliveryLevel && deliveryLevel === trustedDeliveryLevel
+        ? "trusted_service_override"
+        : resolved.source;
     const lessonRunId = typeof body.lessonRunId === "string" ? body.lessonRunId : null;
     // A07: tutor memory is gated on a CURRENT server decision from the
     // canonical ai_personalization ledger — NEVER a client-declared body
@@ -893,6 +927,8 @@ export function registerAgentSessionRoutes(
         profileState,
         deliveryLevel,
         deliveryLevelSource,
+        // P04: client-supplied grade overrides ignored for a non-service token.
+        ...(ignoredClientOverrides.length > 0 ? { ignoredClientOverrides } : {}),
       },
     });
 

@@ -165,7 +165,14 @@ export type DeliveryLevelSource =
   | "brain_flp"
   | "brain_alignment"
   | "grade_band"
-  | "default";
+  | "default"
+  /**
+   * A grade level supplied by a TRUSTED SERVICE caller (auth.role==='service'),
+   * validated through normalizeGradeBand. A learner or parent token can never
+   * produce this — their body values are ignored and audited (four-area
+   * Discovery P04, NEW-agent-session-resolver-and-client-grade).
+   */
+  | "trusted_service_override";
 
 function asNonEmptyString(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
@@ -225,6 +232,46 @@ export function resolveDeliveryLevel(
   if (gradeBand) return { level: gradeBand, source: "grade_band" };
 
   return { level: "3", source: "default" };
+}
+
+/** Client-supplied grade overrides, gated by caller trust. */
+export interface GatedGradeOverrides {
+  /** Validated whole-grade band, or null (not supplied / not trusted / invalid). */
+  deliveryLevel: string | null;
+  gradeBand: string | null;
+  functioningLevel: string | null;
+  /** Fields a NON-service caller supplied that were IGNORED (for the audit). */
+  ignored: string[];
+}
+
+/**
+ * Four-area Discovery P04 (NEW-agent-session-resolver-and-client-grade): a
+ * client-supplied delivery level, grade band or functioning level is honoured
+ * ONLY for a trusted SERVICE caller (auth.role==='service'), after
+ * normalizeGradeBand validation. For a learner or parent token every one is
+ * IGNORED and named for the audit — a learner can never raise or lower their own
+ * delivery band, grade or functioning level through the request body.
+ */
+export function gateClientGradeOverrides(
+  body: { deliveryLevel?: unknown; gradeBand?: unknown; functioningLevel?: unknown },
+  isServiceCaller: boolean,
+): GatedGradeOverrides {
+  const deliveryLevel = asNonEmptyString(body.deliveryLevel);
+  const gradeBand = asNonEmptyString(body.gradeBand);
+  const functioningLevel = asNonEmptyString(body.functioningLevel);
+  if (isServiceCaller) {
+    return {
+      deliveryLevel: deliveryLevel ? normalizeGradeBand(deliveryLevel) ?? null : null,
+      gradeBand: gradeBand ? normalizeGradeBand(gradeBand) ?? null : null,
+      functioningLevel: functioningLevel ?? null,
+      ignored: [],
+    };
+  }
+  const ignored: string[] = [];
+  if (deliveryLevel) ignored.push("deliveryLevel");
+  if (gradeBand) ignored.push("gradeBand");
+  if (functioningLevel) ignored.push("functioningLevel");
+  return { deliveryLevel: null, gradeBand: null, functioningLevel: null, ignored };
 }
 
 export function negotiateFunctioningLevel(
