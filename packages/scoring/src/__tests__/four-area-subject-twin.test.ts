@@ -14,6 +14,7 @@ import {
   OPERATIONAL_GRADE_BANDS,
   canonicalizeSubject,
   discoveryAreaForSubject,
+  resolveDiscoverySubject,
 } from "@aivo/aivo-intelligence-contracts";
 import { describe, expect, it } from "vitest";
 
@@ -74,6 +75,24 @@ describe("canonicalSubjectKey ⇄ contracts canonicalizeSubject agree on the Dis
         const canonical = canonicalizeSubject(canonicalSubjectKey(spelling));
         expect(DISCOVERY_AREA_SUBJECTS[area], spelling).toContain(canonical);
       }
+    }
+  });
+
+  it("resolveDiscoverySubject names the same canonical subject as the scoring key (umbrellas aside)", () => {
+    for (const spelling of Object.values(SPELLINGS).flat()) {
+      const resolved = resolveDiscoverySubject(spelling);
+      if (!resolved.recognized || resolved.umbrella) continue;
+      expect(canonicalizeSubject(canonicalSubjectKey(spelling)), spelling).toBe(resolved.canonical);
+    }
+    // Every social-studies spelling a producer uses is RECOGNIZED on the contracts side, so an
+    // instructional context can never carry it as SEL.
+    for (const spelling of ["social_studies", "social-studies", "Social Studies", "History & Social Studies"]) {
+      expect(resolveDiscoverySubject(spelling), spelling).toStrictEqual({
+        recognized: true,
+        canonical: "social-studies",
+        umbrella: false,
+        assignment: null,
+      });
     }
   });
 

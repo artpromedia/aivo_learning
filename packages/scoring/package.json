@@ -8,6 +8,7 @@
   "scripts": {
     "build": "tsc",
     "prepare": "tsc",
+    "typecheck": "tsc -p tsconfig.test.json",
     "test": "vitest run",
     "schemes:generate": "node scripts/emit-grade-schemes.mjs",
     "schemes:check": "node scripts/emit-grade-schemes.mjs --check"
