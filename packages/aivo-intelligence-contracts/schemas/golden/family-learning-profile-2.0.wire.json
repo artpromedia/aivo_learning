@@ -1,0 +1,548 @@
+{
+  "familyViewVersion": "family-learning-profile/2.0",
+  "learnerId": "4b0c9f7e-2d1a-4c3b-9e8f-7a6b5c4d3e2f",
+  "revisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+  "profileVersion": 7,
+  "revisionReason": "evidence_synthesis",
+  "exactEnrolledGrade": "7",
+  "normalizedAssessmentBand": "7",
+  "targetCurriculumGrade": "7",
+  "curriculumFramework": "AIVO",
+  "assessmentMethod": "adaptive-baseline-2pl/elo-sgd-3pl/1.0.0",
+  "calibrationVersion": "baseline-core@v2.0.0",
+  "academicPlacements": [
+    {
+      "subjectKey": "math",
+      "targetGrade": "7",
+      "currentIndependentLevel": "5",
+      "currentSupportedLevel": "5",
+      "currentInstructionalLevel": "5",
+      "confidence": null,
+      "evidenceSources": [
+        "baseline_adaptive"
+      ],
+      "calibration": "band",
+      "bandLabel": "4-6",
+      "exactGradeEquivalent": null,
+      "precisionReason": "no_validated_cut_scores",
+      "lastUpdatedAt": "2026-09-20T15:05:00.000Z",
+      "precision": {
+        "kind": "policy_band",
+        "value": null,
+        "lower": null,
+        "upper": null,
+        "resolution": null,
+        "unit": null,
+        "bandLabel": "4-6",
+        "storedPolicyLevel": null,
+        "reason": "no_artifact",
+        "artifact": null
+      },
+      "estimate": {
+        "independentCount": 6,
+        "supportedCount": 2,
+        "evidenceCount": 8
+      },
+      "calibrationArtifact": null,
+      "evidence": {
+        "assessedAt": "2026-09-20T15:05:00.000Z",
+        "stale": false,
+        "staleSince": null,
+        "sufficiency": "provisional"
+      },
+      "supportedEvidence": {
+        "conditionKeys": [
+          "visual_model_shown"
+        ]
+      },
+      "baselineArea": "math",
+      "source": "baseline",
+      "baselineScope": "in_blueprint"
+    },
+    {
+      "subjectKey": "reading",
+      "targetGrade": "7",
+      "currentIndependentLevel": "5",
+      "currentSupportedLevel": "5",
+      "currentInstructionalLevel": "5",
+      "confidence": null,
+      "evidenceSources": [
+        "baseline_adaptive"
+      ],
+      "calibration": "point",
+      "bandLabel": "5",
+      "exactGradeEquivalent": "5",
+      "precisionReason": "validated_scale_artifact",
+      "lastUpdatedAt": "2026-09-20T15:05:00.000Z",
+      "precision": {
+        "kind": "point",
+        "value": 5,
+        "lower": 4.5,
+        "upper": 5.5,
+        "resolution": 0.5,
+        "unit": "grade_equivalent",
+        "bandLabel": "4-6",
+        "storedPolicyLevel": null,
+        "reason": "calibrated",
+        "artifact": {
+          "artifactId": "reading-ge@1.0.0-test",
+          "key": "reading-ge",
+          "version": "1.0.0-test",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope": "test_only"
+        }
+      },
+      "estimate": {
+        "independentCount": 8,
+        "supportedCount": 0,
+        "evidenceCount": 8
+      },
+      "calibrationArtifact": {
+        "artifactId": "reading-ge@1.0.0-test",
+        "scope": "test_only"
+      },
+      "evidence": {
+        "assessedAt": "2026-09-20T15:05:00.000Z",
+        "stale": false,
+        "staleSince": null,
+        "sufficiency": "sufficient"
+      },
+      "supportedEvidence": null,
+      "baselineArea": "ela",
+      "subdomain": "reading",
+      "source": "baseline",
+      "baselineScope": "in_blueprint"
+    },
+    {
+      "subjectKey": "writing",
+      "targetGrade": "7",
+      "currentIndependentLevel": "4",
+      "currentSupportedLevel": "5",
+      "currentInstructionalLevel": "5",
+      "confidence": 0.75,
+      "evidenceSources": [
+        "baseline_adaptive"
+      ],
+      "calibration": "band",
+      "bandLabel": "3-5",
+      "exactGradeEquivalent": null,
+      "precisionReason": "no_validated_cut_scores",
+      "lastUpdatedAt": "2026-05-01T09:00:00.000Z",
+      "precision": {
+        "kind": "legacy_uncalibrated",
+        "value": null,
+        "lower": null,
+        "upper": null,
+        "resolution": null,
+        "unit": null,
+        "bandLabel": null,
+        "storedPolicyLevel": "4",
+        "reason": "legacy_revision",
+        "artifact": null
+      },
+      "estimate": {
+        "independentCount": 0,
+        "supportedCount": 0,
+        "evidenceCount": 0
+      },
+      "calibrationArtifact": null,
+      "evidence": {
+        "assessedAt": "2026-05-01T09:00:00.000Z",
+        "stale": true,
+        "staleSince": "2026-07-30T09:00:00.000Z",
+        "sufficiency": "provisional"
+      },
+      "supportedEvidence": null,
+      "baselineArea": "ela",
+      "subdomain": "writing",
+      "source": "carried_forward",
+      "baselineScope": "in_blueprint"
+    },
+    {
+      "subjectKey": "science",
+      "targetGrade": "7",
+      "currentIndependentLevel": "6",
+      "currentSupportedLevel": "7",
+      "currentInstructionalLevel": "6",
+      "confidence": 0.75,
+      "evidenceSources": [
+        "baseline_adaptive"
+      ],
+      "calibration": "band",
+      "bandLabel": null,
+      "exactGradeEquivalent": null,
+      "precisionReason": "legacy_revision",
+      "lastUpdatedAt": "2026-05-02T09:00:00.000Z",
+      "precision": {
+        "kind": "legacy_uncalibrated",
+        "value": null,
+        "lower": null,
+        "upper": null,
+        "resolution": null,
+        "unit": null,
+        "bandLabel": null,
+        "storedPolicyLevel": "6",
+        "reason": "legacy_revision",
+        "artifact": null
+      },
+      "estimate": {
+        "independentCount": 0,
+        "supportedCount": 0,
+        "evidenceCount": 0
+      },
+      "calibrationArtifact": null,
+      "evidence": {
+        "assessedAt": "2026-09-20T15:05:00.000Z",
+        "stale": false,
+        "staleSince": null,
+        "sufficiency": "provisional"
+      },
+      "supportedEvidence": null,
+      "baselineArea": null,
+      "source": "legacy",
+      "baselineScope": "out_of_blueprint"
+    },
+    {
+      "subjectKey": "social-studies",
+      "targetGrade": "7",
+      "currentIndependentLevel": "6",
+      "currentSupportedLevel": "5",
+      "currentInstructionalLevel": "5",
+      "confidence": 0.75,
+      "evidenceSources": [
+        "baseline_adaptive"
+      ],
+      "calibration": "band",
+      "bandLabel": "5-7",
+      "exactGradeEquivalent": null,
+      "precisionReason": "no_validated_cut_scores",
+      "lastUpdatedAt": "2026-09-20T15:05:00.000Z",
+      "precision": {
+        "kind": "legacy_uncalibrated",
+        "value": null,
+        "lower": null,
+        "upper": null,
+        "resolution": null,
+        "unit": null,
+        "bandLabel": null,
+        "storedPolicyLevel": "6",
+        "reason": "legacy_revision",
+        "artifact": null
+      },
+      "estimate": {
+        "independentCount": 0,
+        "supportedCount": 0,
+        "evidenceCount": 0
+      },
+      "calibrationArtifact": null,
+      "evidence": {
+        "assessedAt": "2026-09-20T15:05:00.000Z",
+        "stale": false,
+        "staleSince": null,
+        "sufficiency": "provisional"
+      },
+      "supportedEvidence": null,
+      "baselineArea": null,
+      "source": "baseline",
+      "baselineScope": "out_of_blueprint"
+    },
+    {
+      "subjectKey": "social",
+      "targetGrade": "7",
+      "currentIndependentLevel": "4",
+      "currentSupportedLevel": "5",
+      "currentInstructionalLevel": "5",
+      "confidence": 0.75,
+      "evidenceSources": [
+        "baseline_adaptive"
+      ],
+      "calibration": "band",
+      "bandLabel": "3-5",
+      "exactGradeEquivalent": null,
+      "precisionReason": "no_validated_cut_scores",
+      "lastUpdatedAt": "2026-09-20T15:05:00.000Z",
+      "precision": {
+        "kind": "legacy_uncalibrated",
+        "value": null,
+        "lower": null,
+        "upper": null,
+        "resolution": null,
+        "unit": null,
+        "bandLabel": null,
+        "storedPolicyLevel": "4",
+        "reason": "legacy_revision",
+        "artifact": null
+      },
+      "estimate": {
+        "independentCount": 0,
+        "supportedCount": 0,
+        "evidenceCount": 0
+      },
+      "calibrationArtifact": null,
+      "evidence": {
+        "assessedAt": "2026-09-20T15:05:00.000Z",
+        "stale": false,
+        "staleSince": null,
+        "sufficiency": "provisional"
+      },
+      "supportedEvidence": null,
+      "baselineArea": null,
+      "source": "baseline",
+      "baselineScope": "out_of_blueprint"
+    }
+  ],
+  "accessProfile": {
+    "readingAccessLevel": "5",
+    "responseMode": "touch",
+    "audioSupportRequired": true
+  },
+  "accommodations": [
+    {
+      "source": "parent",
+      "accommodation": "Directions read aloud",
+      "required": false
+    }
+  ],
+  "prerequisiteGaps": [],
+  "communicationProfile": null,
+  "reportedCommunication": {
+    "expressiveForms": [
+      "spoken",
+      "aac"
+    ],
+    "aacAvailable": true,
+    "bySetting": [
+      {
+        "setting": "home",
+        "forms": [
+          "spoken"
+        ],
+        "sourceRole": "parent"
+      },
+      {
+        "setting": "classroom",
+        "forms": [
+          "spoken",
+          "aac"
+        ],
+        "sourceRole": "teacher"
+      }
+    ]
+  },
+  "selProfile": {
+    "strengths": [
+      "Pattern spotting",
+      "Names feelings with a visual scale"
+    ],
+    "skills": [
+      {
+        "key": "emotional_awareness",
+        "description": null,
+        "sources": []
+      },
+      {
+        "key": "regulation",
+        "description": null,
+        "sources": [
+          {
+            "role": "caregiver",
+            "setting": "home",
+            "observedAt": "2026-09-12T18:00:00.000Z"
+          },
+          {
+            "role": "teacher",
+            "setting": "class",
+            "observedAt": "2026-09-15T10:00:00.000Z"
+          }
+        ],
+        "conflict": {
+          "entries": [
+            {
+              "role": "teacher",
+              "setting": "class",
+              "description": "Takes a break after an adult prompt"
+            },
+            {
+              "role": "caregiver",
+              "setting": "home",
+              "description": "Asks for a break independently"
+            }
+          ]
+        }
+      },
+      {
+        "key": "social_interaction",
+        "description": null,
+        "sources": []
+      }
+    ],
+    "supports": [
+      "Movement break every 15 minutes",
+      "Advance warning before transitions"
+    ],
+    "observedAt": "2026-09-15T10:00:00.000Z"
+  },
+  "regulationSupports": [
+    "Movement break every 15 minutes",
+    "Advance warning before transitions"
+  ],
+  "strengths": [
+    "Pattern spotting",
+    "Names feelings with a visual scale"
+  ],
+  "interestsAndMotivators": [
+    "Trains"
+  ],
+  "evidenceSufficiency": [],
+  "contradictions": [
+    {
+      "constructId": "REG-02",
+      "domain": "regulation",
+      "summary": "Contributors reported different pictures across settings.",
+      "positions": [
+        {
+          "evidenceIds": [
+            "ev-contradiction-4"
+          ],
+          "sourceRole": "teacher",
+          "setting": "classroom",
+          "value": "Takes a break after an adult prompt"
+        },
+        {
+          "evidenceIds": [
+            "ev-contradiction-5"
+          ],
+          "sourceRole": "parent",
+          "setting": "home",
+          "value": "Asks for a break independently"
+        },
+        {
+          "evidenceIds": [
+            "ev-contradiction-7"
+          ],
+          "sourceRole": "learner",
+          "setting": "home",
+          "value": "I ask for breaks"
+        },
+        {
+          "evidenceIds": [
+            "ev-contradiction-6"
+          ],
+          "sourceRole": "therapist",
+          "setting": "therapy",
+          "value": "3"
+        }
+      ],
+      "rule": "explained_by_setting",
+      "status": "explained_by_setting"
+    }
+  ],
+  "missingEvidence": [],
+  "fieldProvenanceSummary": {
+    "synthesisProfile.strengths": {
+      "evidenceCount": 1,
+      "sourceRoles": [
+        "parent",
+        "teacher"
+      ],
+      "contradiction": false
+    },
+    "synthesisProfile.regulationSupports": {
+      "evidenceCount": 2,
+      "sourceRoles": [
+        "parent",
+        "teacher",
+        "learner"
+      ],
+      "contradiction": true
+    }
+  },
+  "evidenceProvenance": [
+    {
+      "source": "evidence_synthesis",
+      "detail": "bundle",
+      "at": "2026-09-20T15:05:00.000Z"
+    }
+  ],
+  "createdAt": "2026-09-21T08:00:00.000Z",
+  "effectiveAt": "2026-09-22T10:00:00.000Z",
+  "guardianReviewStatus": "pending",
+  "guardianAcknowledgement": null,
+  "professionalReviewStatus": "approved",
+  "newerPendingRevision": {
+    "revisionId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+    "profileVersion": 9
+  },
+  "assessment": {
+    "assessedAt": "2026-09-20T15:05:00.000Z",
+    "startedAt": "2026-09-20T14:30:00.000Z"
+  },
+  "discovery": {
+    "bundleId": "0b9e8d7c-6a5f-4e3d-8c2b-1a0f9e8d7c6b",
+    "coverageBlueprintVersion": "discovery-coverage/1",
+    "coverageBlueprintHash": "sha256:4c3b2a194c3b2a194c3b2a194c3b2a194c3b2a194c3b2a194c3b2a194c3b2a19",
+    "status": "complete",
+    "resumable": false,
+    "breaksTaken": 1,
+    "basis": "persisted",
+    "areas": [
+      {
+        "key": "math",
+        "state": "provisional",
+        "reason": "stopped_stable",
+        "itemsIndependent": 6,
+        "itemsNeeded": 4
+      },
+      {
+        "key": "ela",
+        "state": "provisional",
+        "reason": "stopped_item_cap",
+        "itemsIndependent": 12,
+        "itemsNeeded": 8,
+        "subdomains": [
+          {
+            "key": "reading",
+            "state": "sufficient",
+            "reason": "stopped_precise",
+            "itemsIndependent": 8,
+            "itemsNeeded": 4
+          },
+          {
+            "key": "writing",
+            "state": "provisional",
+            "reason": "stopped_item_cap",
+            "itemsIndependent": 4,
+            "itemsNeeded": 4
+          }
+        ]
+      },
+      {
+        "key": "speech",
+        "state": "unsupported",
+        "reason": "no_reviewed_speech_tasks",
+        "itemsIndependent": 0,
+        "itemsNeeded": 0
+      },
+      {
+        "key": "sel",
+        "state": "provisional",
+        "reason": "adult_observation_only",
+        "itemsIndependent": 0,
+        "itemsNeeded": 4
+      }
+    ],
+    "evaluatedAt": "2026-09-20T15:05:00Z"
+  },
+  "newerRevisions": {
+    "newestPending": {
+      "revisionId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      "profileVersion": 9,
+      "createdAt": "2026-09-24T08:00:00.000Z"
+    },
+    "newerNonGoverningCount": 2
+  },
+  "authorization": {
+    "audience": "guardian",
+    "fingerprint": "a3f19c07d2b845e6"
+  }
+}

@@ -11,6 +11,9 @@
  *     is invisible, even when it is approved and newer;
  *   - a learner with no approved revision has no governing revision (null),
  *     and its pending revisions are still reported;
+ *   - selectNewerRevisionContext reads the newest pending revision and the
+ *     count from ONE snapshot: a pending revision approved between two
+ *     reads can never be reported while counted as none;
  *   - selectNewestPendingRevision answers exactly what
  *     selectNewerRevisionContext(...).newestPending answers, in ONE query
  *     and without the COUNT (the 1.0 family view reads only that).
@@ -181,6 +184,78 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
     const ctx = await selectNewerRevisionContext(db, { tenantId, learnerId, governingVersion: 0 });
     expect(ctx.newestPending?.profileVersion).toBe(2);
     expect(ctx.newerNonGoverningCount).toBe(2);
+  });
+
+  it("reports the newest pending revision and the count from ONE snapshot: an approval between reads never splits them", async () => {
+    const { tenantId, learnerId } = newLearner();
+    await db.insert(learnerAdaptiveProfiles).values(revision(tenantId, learnerId, 1, "approved", "baseline"));
+    const [pending] = await db
+      .insert(learnerAdaptiveProfiles)
+      .values(revision(tenantId, learnerId, 2, "pending_review"))
+      .returning();
+
+    // A professional approves the pending revision right after the FIRST
+    // statement the selector issues completes — the interleaving that made
+    // the two-query read report a pending revision while counting none.
+    let approvals = 0;
+    const approveOnce = async () => {
+      if (approvals++ > 0) return;
+      await db
+        .update(learnerAdaptiveProfiles)
+        .set({ reviewStatus: "approved" })
+        .where(eq(learnerAdaptiveProfiles.id, pending.id));
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const afterEachStatement = (builder: any): any =>
+      new Proxy(builder, {
+        get(target, prop) {
+          const value = Reflect.get(target, prop, target);
+          if (prop === "then") {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            return (resolve: any, reject: any) =>
+              target.then(async (rows: unknown) => (await approveOnce(), rows)).then(resolve, reject);
+          }
+          if (typeof value !== "function") return value;
+          return (...args: unknown[]) => {
+            const next = value.apply(target, args);
+            return next !== null && typeof next === "object" ? afterEachStatement(next) : next;
+          };
+        },
+      });
+    const racing = new Proxy(db, {
+      get(target, prop) {
+        const value = Reflect.get(target, prop, target);
+        return prop === "select" ? (...args: unknown[]) => afterEachStatement(value.apply(target, args)) : value;
+      },
+    });
+
+    const ctx = await selectNewerRevisionContext(racing, { tenantId, learnerId, governingVersion: 1 });
+    expect(approvals).toBeGreaterThan(0);
+    // The one snapshot preceded the approval: pending, and counted.
+    expect(ctx.newestPending?.id).toBe(pending.id);
+    expect(ctx.newerNonGoverningCount).toBe(1);
+    // After it, the snapshot sees neither.
+    expect(await selectNewerRevisionContext(db, { tenantId, learnerId, governingVersion: 1 })).toEqual({
+      newestPending: null,
+      newerNonGoverningCount: 0,
+    });
+  });
+
+  it("the newest pending revision is reported even when a newer superseded row is the newest non-approved one", async () => {
+    const { tenantId, learnerId } = newLearner();
+    await db.insert(learnerAdaptiveProfiles).values([
+      revision(tenantId, learnerId, 1, "approved", "baseline"),
+      revision(tenantId, learnerId, 2, "pending_review"),
+      revision(tenantId, learnerId, 3, "superseded"),
+    ]);
+    const ctx = await selectNewerRevisionContext(db, { tenantId, learnerId, governingVersion: 1 });
+    expect(ctx.newestPending?.profileVersion).toBe(2);
+    expect(ctx.newerNonGoverningCount).toBe(2);
+    // Only superseded rows above the head: counted, nothing pending.
+    expect(await selectNewerRevisionContext(db, { tenantId, learnerId, governingVersion: 2 })).toEqual({
+      newestPending: null,
+      newerNonGoverningCount: 1,
+    });
   });
 
   it("selectNewestPendingRevision matches the context's newestPending in one query, without the COUNT", async () => {

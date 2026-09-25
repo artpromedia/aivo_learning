@@ -1054,6 +1054,7 @@
         ],
         "family-profile-governing-revision-and-guardian-ack": [
           "test/family-learning-profile.test.ts",
+          "test/family-learning-profile-v2.test.ts",
           "test/governing-revision-parity.test.ts"
         ],
         "reviewed-bank-serving-and-adequacy": [
@@ -1165,6 +1166,10 @@
         },
         {
           "file": "test/family-learning-profile.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/family-learning-profile-v2.test.ts",
           "minCases": 8
         },
         {
