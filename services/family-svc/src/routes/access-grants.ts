@@ -567,10 +567,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       .select()
       .from(accessInvitations)
       .where(
-        and(
-          eq(accessInvitations.status, "PENDING"),
-          recipientMatch.length === 1 ? recipientMatch[0] : or(...recipientMatch),
-        ),
+        and(recipientMatch.length === 1 ? recipientMatch[0] : or(...recipientMatch)),
       );
     // Fail-closed: an email-matched invitation that was pre-bound to a
     // DIFFERENT account is not this caller's to see.

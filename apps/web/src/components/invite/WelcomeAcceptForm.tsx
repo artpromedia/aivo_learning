@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useActionState } from "react";
+import Link from "next/link";
 import { Lock, Shield } from "lucide-react";
 import { acceptInviteWithPassword } from "@/lib/auth/actions";
 
@@ -124,6 +125,13 @@ export function WelcomeAcceptForm({
             >
               {pending ? "Setting up…" : isGuardian ? "Create account & start" : "Create account"}
             </button>
+            <Link
+              href="/"
+              data-testid="invite-decline"
+              className="block pt-1 text-center text-[14.5px] font-extrabold text-muted"
+            >
+              Go back
+            </Link>
           </form>
 
           <p className="mt-3 flex items-start justify-center gap-1.5 text-xs leading-relaxed text-muted-faint">

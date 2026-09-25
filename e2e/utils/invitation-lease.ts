@@ -19,6 +19,7 @@ export interface LeasedInvitation {
   recipientEmail: string;
   masked: string;
   release(): Promise<void>;
+  revoke(): Promise<void>;
   toJSON(): { alias: string; fingerprint: string; masked: string; expiresAt: string };
 }
 
@@ -138,7 +139,7 @@ export async function leaseInvitation(
       // The controller may fail before creating the file.
     }
   }
-  let leasedManifest: { lease?: { expiresAt?: string } } = {};
+  let leasedManifest: { lease?: { expiresAt?: string }; entries?: Array<{ alias: string; resolvedIds?: Record<string, string> }> } = {};
   try {
     leasedManifest = JSON.parse(readFileSync(manifestFile, "utf8")) as typeof leasedManifest;
   } finally {
@@ -149,11 +150,19 @@ export async function leaseInvitation(
     }
   }
   const entry = manifest.entries.find((candidate) => candidate.alias === alias);
+  const leasedEntry = leasedManifest.entries?.find((candidate) => candidate.alias === alias);
   const recipientEmail =
-    kind === "identity"
+    leasedEntry?.resolvedIds?.recipientEmail ??
+    (kind === "identity"
       ? `${process.env.E2E_STAGING_PARENT_EMAIL ?? process.env.MAESTRO_PARENT_EMAIL}+new`
       : (process.env.E2E_STAGING_COLLAB_EMAIL ??
-        `${process.env.E2E_STAGING_PARENT_EMAIL ?? process.env.MAESTRO_PARENT_EMAIL}+e2e-collab`);
+        (() => {
+          const parent = process.env.E2E_STAGING_PARENT_EMAIL ?? process.env.MAESTRO_PARENT_EMAIL ?? "";
+          const at = parent.indexOf("@");
+          return at < 0
+            ? `${parent}+e2e-collab`
+            : `${parent.slice(0, at)}+e2e-collab@${parent.slice(at + 1)}`;
+        })()));
   const expiresAt = leasedManifest.lease?.expiresAt ?? String(entry?.expectedState?.expiresAt ?? "");
   validateInvitationExpiry(expiresAt);
   const fingerprint = tokenFingerprint(token);
@@ -167,6 +176,15 @@ export async function leaseInvitation(
     recipientEmail,
     masked: maskToken(token),
     async release() {
+      if (released) return;
+      released = true;
+      await runController(
+        ["cleanup", "--base", base, "--only", alias, "--platform", "web", "--namespace", namespace],
+        controllerEnv,
+        [token],
+      );
+    },
+    async revoke() {
       if (released) return;
       released = true;
       await runController(

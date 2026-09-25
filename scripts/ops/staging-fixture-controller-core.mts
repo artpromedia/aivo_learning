@@ -2909,6 +2909,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           alias: "invite.collaboration_existing_account",
           resolvedIds: {
             invitationId: inviteRef.id,
+            ...(collabEmail ? { recipientEmail: collabEmail } : {}),
             ...(inviteRef.publicRef ? { publicRef: inviteRef.publicRef } : {}),
           },
           expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true },
@@ -2947,7 +2948,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         if (preview.ok) {
           const entry: FixtureEntry = {
             alias: "invite.identity_new_account",
-            resolvedIds: minted.publicRef ? { publicRef: minted.publicRef } : {},
+            resolvedIds: {
+              ...(minted.publicRef ? { publicRef: minted.publicRef } : {}),
+              recipientEmail: deriveEmail(parentEmail, `new-${now.getTime()}`),
+            },
             expectedState: { lifecycle: "unconsumed", withinTtl: true, kind: minted.kind, ttlMinutes: state.inviteTtlMinutes },
             fingerprints: { MAESTRO_INVITE_TOKEN: fingerprint(minted.token) },
             verification: verified(`fresh new-account identity invitation minted (ttl ${state.inviteTtlMinutes}m); preview answers the identity-invite contract`),
