@@ -3681,6 +3681,20 @@
       "footer": "復習は「覚えていた」「もう少し」「また出すね」と記録されるだけ — 合格や不合格ではないよ。",
       "unavailableTitle": "この復習はまだ準備できていません",
       "unavailableBody": "今日の画面からほかのものを選んでね — これはまたAIVOが出してくれるよ。"
+    },
+    "discoveryProgress": {
+      "label": "たんけんのしんちょく",
+      "areas": {
+        "math": "かず",
+        "ela": "ことば",
+        "speech": "はなす",
+        "sel": "きもち"
+      },
+      "status": {
+        "done": "かんりょう",
+        "active": "いま",
+        "upcoming": "つぎ"
+      }
     }
   },
   "parent": {
@@ -18798,7 +18812,25 @@
         "answeredDone": "{answered} 完了",
         "waitingTitle": "おとなの人が、きみの学びのぼうけんを準備しているよ！",
         "waitingBody": "きみは何もわるくないよ。ぼうけんはもうすぐ準備できるから、少ししたらまた見てみてね。",
-        "waitingRefresh": "もう一度見てみる"
+        "waitingRefresh": "もう一度見てみる",
+        "breakTitle": "よくできたね — ひとやすみする？",
+        "breakBody": "つづけても、あとでもどってもいいよ。きえたりしないよ。",
+        "breakKeepGoing": "つづける",
+        "breakFinishLater": "あとでおわる",
+        "discoveryProgress": {
+          "label": "たんけんのしんちょく",
+          "areas": {
+            "math": "かず",
+            "ela": "ことば",
+            "speech": "はなす",
+            "sel": "きもち"
+          },
+          "status": {
+            "done": "かんりょう",
+            "active": "いま",
+            "upcoming": "つぎ"
+          }
+        }
       },
       "accessScope": {
         "title": "あなたのアクセス",

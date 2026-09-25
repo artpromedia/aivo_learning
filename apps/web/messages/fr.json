@@ -3681,6 +3681,20 @@
       "footer": "Les révisions sont marquées « retenu », « presque », ou « on te le repropose » — jamais réussite/échec.",
       "unavailableTitle": "Cette révision n’est pas encore prête",
       "unavailableBody": "Choisis autre chose dans Aujourd’hui — AIVO te ramènera celle-ci plus tard."
+    },
+    "discoveryProgress": {
+      "label": "Ta progression Découverte",
+      "areas": {
+        "math": "Nombres",
+        "ela": "Mots",
+        "speech": "Parler",
+        "sel": "Émotions"
+      },
+      "status": {
+        "done": "Terminé",
+        "active": "Maintenant",
+        "upcoming": "À suivre"
+      }
     }
   },
   "parent": {
@@ -18798,7 +18812,25 @@
         "answeredDone": "{answered} terminées",
         "waitingTitle": "Un adulte prépare ton aventure d'apprentissage !",
         "waitingBody": "Tu n'as rien fait de mal. Ton aventure sera bientôt prête — tu peux revérifier dans un petit moment.",
-        "waitingRefresh": "Vérifier à nouveau"
+        "waitingRefresh": "Vérifier à nouveau",
+        "breakTitle": "Bravo — une petite pause ?",
+        "breakBody": "Tu peux continuer ou revenir plus tard. Rien n'est perdu.",
+        "breakKeepGoing": "Continuer",
+        "breakFinishLater": "Terminer plus tard",
+        "discoveryProgress": {
+          "label": "Ta progression Découverte",
+          "areas": {
+            "math": "Nombres",
+            "ela": "Mots",
+            "speech": "Parler",
+            "sel": "Émotions"
+          },
+          "status": {
+            "done": "Terminé",
+            "active": "Maintenant",
+            "upcoming": "À suivre"
+          }
+        }
       },
       "accessScope": {
         "title": "Votre accès",

@@ -6873,6 +6873,20 @@
       "footer": "Reviews are marked “remembered,” “almost there,” or “we’ll bring it back,” never pass/fail.",
       "unavailableTitle": "This review isn't ready",
       "unavailableBody": "Choose anything else from Today. AIVO will bring this back."
+    },
+    "discoveryProgress": {
+      "label": "Your Discovery progress",
+      "areas": {
+        "math": "Numbers",
+        "ela": "Words",
+        "speech": "Talking",
+        "sel": "Feelings"
+      },
+      "status": {
+        "done": "Done",
+        "active": "Now",
+        "upcoming": "Next up"
+      }
     }
   },
   "lesson": {
@@ -19721,7 +19735,25 @@
         "answeredDone": "{answered} done",
         "waitingTitle": "A grown-up is getting your learning adventure ready!",
         "waitingBody": "You haven't done anything wrong. Your adventure will be ready soon — you can check again in a little while.",
-        "waitingRefresh": "Check again"
+        "waitingRefresh": "Check again",
+        "breakTitle": "Nice work — take a breath?",
+        "breakBody": "You can keep going or come back later. Nothing is lost.",
+        "breakKeepGoing": "Keep going",
+        "breakFinishLater": "Finish later",
+        "discoveryProgress": {
+          "label": "Your Discovery progress",
+          "areas": {
+            "math": "Numbers",
+            "ela": "Words",
+            "speech": "Talking",
+            "sel": "Feelings"
+          },
+          "status": {
+            "done": "Done",
+            "active": "Now",
+            "upcoming": "Next up"
+          }
+        }
       },
       "accessScope": {
         "title": "Your access",

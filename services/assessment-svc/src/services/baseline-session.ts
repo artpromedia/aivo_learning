@@ -497,3 +497,23 @@ export function finalizeServerSession(input: {
     ...(servingFallbackReason ? { servingFallbackReason } : {}),
   };
 }
+
+/* ------------------------- Four-area Discovery ---------------------------- */
+//
+// The section-aware bundle wrappers live in `baseline-discovery-session.ts`
+// (one bundle = one session row; each blueprint section runs its own scoped run)
+// and are re-exported here so callers find the whole baseline-session surface in
+// one place. Legacy callers of the single-run wrappers above are unaffected.
+export {
+  startDiscoveryBundle,
+  submitDiscoveryResponse,
+  resumeDiscoveryBundle,
+  pauseDiscoveryBundle,
+  isDiscoveryBundle,
+  combinedAcademicRun,
+  buildDiscoveryCoverage,
+  bundleBlueprintVersion,
+  type DiscoveryBundleState,
+  type DiscoverySectionRunState,
+  type DiscoveryPauseReason,
+} from "./baseline-discovery-session.js";

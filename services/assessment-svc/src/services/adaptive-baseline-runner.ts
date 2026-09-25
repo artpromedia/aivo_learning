@@ -154,12 +154,37 @@ export function hydrateSession(s: SerializedRunSession): RunSession {
   };
 }
 
+/**
+ * Optional per-run item floor / cap (four-area Discovery sections). Omitted ⇒
+ * the engine's whole-run MIN_ITEMS / MAX_ITEMS, so a legacy caller that passes
+ * no `limits` is byte-identical. A section passes its own blueprint floor
+ * (`SUBJECT_THETA_MIN_ITEMS`) and cap.
+ */
+export interface RunLimits {
+  minItems?: number;
+  maxItems?: number;
+}
+
+/**
+ * Optional per-run overrides (four-area Discovery). A section run scopes the
+ * subject balance to its own core subject and its own item floor/cap. Both are
+ * omitted by every legacy caller (`learner-profile.ts`, the whole-bank
+ * `baseline-session.ts` path), which therefore behaves exactly as before.
+ */
+export interface RunOverrides {
+  limits?: RunLimits;
+  /** Replace the bank-derived subject balance (e.g. one section's subject). */
+  subjectBalance?: SubjectBalanceOptions;
+}
+
 export interface StartInput {
   bank: BaselineItem[];
   priorTheta?: number;
   /** Per-session exposure seed (GL-A5-2); omit for pure argmin selection. */
   exposureSeed?: string;
   readingDifficulty?: boolean;
+  /** Four-area Discovery section overrides; omit for whole-run behaviour. */
+  overrides?: RunOverrides;
 }
 
 export interface StartResult {
@@ -183,8 +208,9 @@ function runOptions(
   state: BaselineState,
   bank: readonly BaselineItem[],
   exposureSeed?: string,
+  overrides?: RunOverrides,
 ) {
-  const subjectBalance = subjectBalanceForBank(bank);
+  const subjectBalance = overrides?.subjectBalance ?? subjectBalanceForBank(bank);
   const pick = {
     applyFrustrationCeiling: true,
     subjectBalance,
@@ -200,6 +226,9 @@ function runOptions(
       placementBoundaries: DELIVERY_THETA_BOUNDARIES,
       holdForSubjectCoverage: !coreSubjectsCovered(state, bank, subjectBalance),
       bankExhausted: candidate === null,
+      // Section floor/cap; omitted ⇒ the engine's MIN_ITEMS / MAX_ITEMS.
+      ...(overrides?.limits?.minItems !== undefined ? { minItems: overrides.limits.minItems } : {}),
+      ...(overrides?.limits?.maxItems !== undefined ? { maxItems: overrides.limits.maxItems } : {}),
     } as const,
   };
 }
@@ -210,7 +239,7 @@ export function startRun(input: StartInput): StartResult {
     priorTheta: input.priorTheta,
     readingDifficulty: input.readingDifficulty,
   });
-  const opts = runOptions(state, input.bank, input.exposureSeed);
+  const opts = runOptions(state, input.bank, input.exposureSeed, input.overrides);
   const stop = shouldStop(state, opts.stop);
   const nextItem = !stop.stop ? opts.candidate : null;
   return {
@@ -276,6 +305,13 @@ export interface RespondInput {
    * routes in learner-profile.ts) keep their exact stop-means-done contract.
    */
   enableSupportedRetest?: boolean;
+  /**
+   * Four-area Discovery section overrides (item floor/cap + subject balance);
+   * omit for whole-run behaviour. The section runner passes the SAME overrides
+   * it started the section with, so the section's stop rule stays consistent
+   * across every answer.
+   */
+  overrides?: RunOverrides;
 }
 
 /**
@@ -331,7 +367,7 @@ export function respondToItem(input: RespondInput): RespondResult {
     };
     state = recordResponse({ state: session.state, item, response });
   }
-  const opts = runOptions(state, bank, session.exposureSeed);
+  const opts = runOptions(state, bank, session.exposureSeed, input.overrides);
   const stop = shouldStop(state, opts.stop);
   // "That's plenty — thank you!" — the run ended on the learner's own two
   // consecutive skips, not on a measurement or fatigue bound. Pinned on the

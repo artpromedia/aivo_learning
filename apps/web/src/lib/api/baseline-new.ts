@@ -13,7 +13,8 @@
  * local baseline and these calls answer with the unavailable() envelope.
  */
 import type { ID, Result } from "../contracts/types";
-import { viaServiceWrite } from "./wire/transport";
+import type { DiscoveryAreaKey, DiscoveryBundleCoverage } from "@aivo/aivo-intelligence-contracts";
+import { viaService, viaServiceWrite } from "./wire/transport";
 
 function unavailable<T>(): Promise<Result<T>> {
   return Promise.resolve({
@@ -64,6 +65,13 @@ export interface RenderItem {
    * metadata — the client only translates it.
    */
   area?: string;
+  /**
+   * Four-area Discovery: the coverage AREA this serving belongs to
+   * (`math` | `ela` | `speech` | `sel`), so the learner's per-area progress
+   * knows which area advanced. Area key only — no psychometrics. Absent on a
+   * legacy serving.
+   */
+  section?: DiscoveryAreaKey;
 }
 
 /**
@@ -108,6 +116,12 @@ export interface StartBaselineResult {
   resumed?: boolean;
   itemsAnswered?: number;
   phase?: BaselinePhase;
+  /**
+   * Four-area Discovery: the bundle's four-area coverage (contracts
+   * `DiscoveryBundleCoverage`) — exactly four areas, no levels. Absent on a
+   * legacy session.
+   */
+  discovery?: DiscoveryBundleCoverage;
 }
 /** Dynamic-assessment phase of the run (server-owned). After a respond flips
  * this to "supported_retest", every later respond MUST carry supported:true —
@@ -129,6 +143,12 @@ export interface RespondBaselineResult {
    * Absent/false for every other ending, bank exhaustion included.
    */
   earlyDone?: boolean;
+  /** Four-area Discovery: a section boundary was crossed on this answer. */
+  sectionCompleted?: boolean;
+  /** Four-area Discovery: offer a calm break at the section boundary. */
+  offerBreak?: boolean;
+  /** Four-area Discovery: the bundle's four-area coverage after this answer. */
+  discovery?: DiscoveryBundleCoverage;
 }
 export interface FinalizeBaselineResult {
   learnerId: string;
@@ -147,6 +167,8 @@ export interface FinalizeBaselineResult {
   finalizedAt?: string | null;
   /** True when this response replayed an already-finalized session. */
   alreadyFinalized?: boolean;
+  /** Four-area Discovery: the bundle's finalized four-area coverage. */
+  discovery?: DiscoveryBundleCoverage;
 }
 /** Learner exit ticket (self-report) + break telemetry — never scored. */
 export interface BaselineExitTicket {
@@ -392,6 +414,54 @@ export const finalizeAdaptiveBaseline = async (
   }
   return res;
 };
+
+/** Four-area Discovery pause result (contracts DiscoveryBundleCoverage). */
+export interface PauseBaselineResult {
+  sessionId: string;
+  /** False when the bundle was already paused (idempotent no-op). */
+  paused: boolean;
+  breaksTaken: number;
+  discovery?: DiscoveryBundleCoverage;
+}
+
+/**
+ * Pause a four-area Discovery bundle: a calm break, or "finish later". Idempotent
+ * and NEVER scored — the server records the pause, bumps the break count, and
+ * re-persists coverage. `deferSection` (the current section key) skips that
+ * section for later. Learner-self is allowed, like the other run writes.
+ */
+export const pauseAdaptiveBaseline = async (
+  learnerId: ID,
+  sessionId: string,
+  reason: "break" | "finish_later",
+  deferSection?: string,
+): Promise<Result<PauseBaselineResult>> =>
+  viaServiceWrite<PauseBaselineResult, PauseBaselineResult>(
+    "assessment",
+    `/api/baseline/${encodeURIComponent(learnerId)}/pause`,
+    {
+      method: "POST",
+      body: { sessionId, reason, ...(deferSection ? { deferSection } : {}) },
+    },
+    (w) => w,
+    () => unavailable<PauseBaselineResult>(),
+  );
+
+/** The learner's four-area Discovery coverage (contracts DiscoveryBundleCoverage). */
+export interface DiscoveryProgressResult {
+  discovery: DiscoveryBundleCoverage;
+}
+
+/** Read the learner's four-area Discovery coverage (NO levels; learner-safe). */
+export const getDiscoveryProgress = async (
+  learnerId: ID,
+): Promise<Result<DiscoveryProgressResult>> =>
+  viaService<DiscoveryProgressResult, DiscoveryProgressResult>(
+    "assessment",
+    `/api/baseline/${encodeURIComponent(learnerId)}/discovery`,
+    (w) => w,
+    () => unavailable<DiscoveryProgressResult>(),
+  );
 
 /**
  * Typed finalize-failure classification (red-team AIVO P0 §E) — the ONE

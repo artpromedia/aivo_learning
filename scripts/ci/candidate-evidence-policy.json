@@ -373,6 +373,7 @@
                 "test/care-team-profile-authorization.test.ts": 19,
                 "test/co-parent-assessment.test.ts": 7,
                 "test/db-certification-gate.test.ts": 5,
+                "test/discovery-bundle-sections.test.ts": 9,
                 "test/family-learning-profile.test.ts": 8,
                 "test/family-learning-profile-v2.test.ts": 8,
                 "test/governing-revision-parity.test.ts": 4,

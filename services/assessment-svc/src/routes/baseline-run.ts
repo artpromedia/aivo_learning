@@ -91,6 +91,29 @@ import {
   type SerializedServerSession,
   type ServingEstimator,
 } from "../services/baseline-session.js";
+import {
+  startDiscoveryBundle,
+  submitDiscoveryResponse,
+  resumeDiscoveryBundle,
+  pauseDiscoveryBundle,
+  isDiscoveryBundle,
+  type DiscoveryBundleState,
+  type DiscoveryPauseReason,
+} from "../services/baseline-discovery-session.js";
+import { resolveBundleCoverage } from "../services/discovery-coverage-service.js";
+import {
+  DISCOVERY_COVERAGE_BLUEPRINT_V1,
+  DISCOVERY_COVERAGE_BLUEPRINT_VERSION,
+  coverageBlueprintHash,
+  coverageItemsNeeded,
+} from "../services/discovery-coverage-blueprint.js";
+import { BASELINE_SELECTION_VERSIONS } from "../services/assessment-bank-db.js";
+import {
+  DISCOVERY_SECTION_KEYS,
+  legacyInferredCoverage,
+  type DiscoveryBundleCoverage,
+  type DiscoverySectionKey,
+} from "@aivo/aivo-intelligence-contracts";
 import { rawRevisionWire, readLatestAdaptiveProfile } from "../services/adaptive-profile-writer.js";
 import { isOneInProgressViolation } from "../services/baseline-one-in-progress.js";
 import {
@@ -154,6 +177,28 @@ function sessionNotInProgress(reply: any, status: string | null) {
 interface BankParams {
   gradeBand: string | null;
   countPerSubject: number;
+  /**
+   * Four-area Discovery (contract §1.9): the selection algorithm the session
+   * pinned at start. Absent = legacy per-subject selection, byte-identical, so
+   * an in-flight legacy session's pinned snapshot hash keeps verifying. Present
+   * = `discovery-v1` sectioned selection. Set ONLY on NEW sessions when the
+   * rollout knob is on; never back-filled onto a legacy session.
+   */
+  selectionVersion?: (typeof BASELINE_SELECTION_VERSIONS)[number];
+  /** The frozen bank version the session pinned at start (Discovery only). */
+  bankVersion?: string;
+}
+
+/**
+ * Four-area Discovery sections rollout gate (contract §1.9). A conservative
+ * operator knob, like `AIVO_BASELINE_ESTIMATOR`: OFF ⇒ NEW sessions keep the
+ * legacy single run (every in-flight session already does, whatever the knob),
+ * ON ⇒ NEW `/start` stamps `selectionVersion: "discovery-v1"` and runs the
+ * sectioned bundle. Read at call time so a rollout / rollback needs no redeploy.
+ */
+function discoverySectionsEnabled(): boolean {
+  const v = process.env.AIVO_BASELINE_DISCOVERY_SECTIONS;
+  return v === "1" || v === "true";
 }
 /**
  * The learner's own access/response choices from the pre-run access check.
@@ -170,6 +215,14 @@ export interface AccessPreferences {
 
 interface PersistedState extends SerializedServerSession {
   bankParams: BankParams;
+  /**
+   * Four-area Discovery bundle state (present iff this is a discovery-v1
+   * session): the per-section runs, the section order, the active section, the
+   * pauses and the break count. The top-level `run`/`itemsAnswered` mirror the
+   * current section / bundle total so onboarding-projection and the existing
+   * clients keep working. Absent on every legacy session.
+   */
+  discovery?: DiscoveryBundleState;
   /**
    * The access choices the learner/parent made before the first item. The web
    * and mobile runners used to collect these (response mode, read-aloud) and
@@ -381,9 +434,35 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         if (!inProgress) return null;
         try {
           const persisted = inProgress.state as PersistedState;
-          const existing = hydrateServerSession(persisted);
           const existingSnapshot = await resolveSessionSnapshot(db, learner.id, persisted);
-          const resumed = resumeServerSession({ session: existing, snapshot: existingSnapshot });
+          // Four-area Discovery bundles resume the CURRENT section's pending
+          // item and re-serve the bundle's coverage; legacy sessions keep the
+          // single-run resume unchanged.
+          let resumed: { item: RenderSafeItem | null; done: boolean; itemsAnswered: number; phase: string };
+          let discoveryCoverage: DiscoveryBundleCoverage | null = null;
+          if (isDiscoveryBundle(persisted)) {
+            const r = resumeDiscoveryBundle({
+              discovery: persisted.discovery,
+              bankRef: persisted.bankRef,
+              itemsAnswered: persisted.itemsAnswered,
+              snapshot: existingSnapshot,
+            });
+            resumed = { item: r.item, done: r.done, itemsAnswered: r.itemsAnswered, phase: r.phase };
+            discoveryCoverage = await resolveBundleCoverage(db, {
+              learnerId: learner.id,
+              bundleId: inProgress.id,
+              snapshot: existingSnapshot,
+              discovery: persisted.discovery,
+              gradeBand: persisted.bankParams?.gradeBand ?? learner.gradeLevel ?? null,
+              finalized: false,
+              evaluatedAt: new Date().toISOString(),
+              estimator: configuredServingEstimator(),
+            });
+          } else {
+            const existing = hydrateServerSession(persisted);
+            const r = resumeServerSession({ session: existing, snapshot: existingSnapshot });
+            resumed = { item: r.item, done: r.done, itemsAnswered: r.itemsAnswered, phase: r.phase };
+          }
           if (!resumed.done && resumed.item) {
             // Instance-tracked sessions re-serve the FROZEN payload (an
             // already-served presentation is never regenerated); legacy
@@ -428,6 +507,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               resumed: true,
               itemsAnswered: resumed.itemsAnswered,
               phase: resumed.phase,
+              ...(discoveryCoverage ? { discovery: discoveryCoverage } : {}),
             };
           }
           // The run holds no item to re-serve: it cannot be resumed.
@@ -500,9 +580,16 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // now a measurement-adjacent input, and a caller must not be able to
       // shift a learner's item window by sending a different grade. The body
       // field remains only as a fallback for genuinely ungraded learners.
+      // Four-area Discovery: NEW sessions pin `selectionVersion: "discovery-v1"`
+      // when the rollout knob is on (contract §1.9). The `bankVersion` is pinned
+      // below once the snapshot resolves it, so respond/finalize rebuild the
+      // SAME frozen bank + selection. A legacy in-flight session carries neither
+      // and replays byte-identically.
+      const isDiscovery = discoverySectionsEnabled();
       const bankParams: BankParams = {
         gradeBand: learner.gradeLevel ?? body.gradeBand ?? null,
         countPerSubject: 6,
+        ...(isDiscovery ? { selectionVersion: "discovery-v1" as const } : {}),
       };
       // ADULT / POST-SECONDARY CAPABILITY GATE (GL-A5-4 remainder). An adult
       // grade band used to fall through parseGrade() as "unknown grade" and
@@ -543,6 +630,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       try {
         snapshot = await resolveBaselineSnapshot(db, { learnerId: learner.id, ...bankParams });
       } catch (err: any) {
+        // A discovery-v1 session never falls back to the dev seed or another
+        // bank version (contract P01a-5): a pinned bank that is not servable is
+        // a typed refusal. resolveBaselineSnapshot already throws for that.
         if (err?.code === "bank_insufficient") {
           req.log?.error?.(
             { learner_grade_band: bankParams.gradeBand, coverage: err.report },
@@ -563,6 +653,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         }
         throw err;
       }
+
+      // Pin the resolved bank version so respond/finalize rebuild the SAME
+      // frozen bank + sectioned selection (Discovery only; a legacy session
+      // carries no bankVersion and keeps the latest-servable rebuild).
+      if (isDiscovery) bankParams.bankVersion = snapshot.bankVersion;
 
       // LLM POOL PERSONALIZATION — psychometrically governed (WS4).
       //
@@ -585,7 +680,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         resolveEnterpriseFlags(process.env).baselineLlmPersonalization,
         process.env,
       );
-      if (poolDecision.permitted) {
+      // The LLM-personalized pool is a LEGACY-selection artifact (it buckets by
+      // raw subject and cannot be rebuilt deterministically from bankParams); a
+      // sectioned discovery-v1 bundle never uses it.
+      if (!isDiscovery && poolDecision.permitted) {
         try {
           const personalized = await personalizeBaselineSnapshot(db, {
             learner: {
@@ -681,14 +779,38 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         accessPreferences?.readAloud === "always" ||
         accessContext.requiresReadAloud;
 
-      const { session, item, done } = startServerSession({
-        snapshot,
-        priorTheta,
-        readingDifficulty,
-        // GL-A5-2: one exposure seed per run, persisted with the session so
-        // resume replays identically while runs spread item exposure.
-        exposureSeed: randomUUID(),
-      });
+      // Four-area Discovery opens ONE bundle with per-section runs; a legacy
+      // start opens the single run. Both yield the same top-level persist fields
+      // (`run`/`bankRef`/`itemsAnswered`) plus the render-safe first item, so the
+      // presentation pipeline and the insert transaction below are unchanged.
+      const exposureSeed = randomUUID();
+      let startPersist: SerializedServerSession & { discovery?: DiscoveryBundleState };
+      let item: RenderSafeItem | null;
+      let done: boolean;
+      if (isDiscovery) {
+        const r = startDiscoveryBundle({
+          snapshot,
+          bp: DISCOVERY_COVERAGE_BLUEPRINT_V1,
+          priorTheta,
+          readingDifficulty,
+          exposureSeed,
+        });
+        startPersist = { run: r.run, bankRef: r.bankRef, itemsAnswered: r.itemsAnswered, discovery: r.discovery };
+        item = r.item;
+        done = r.done;
+      } else {
+        const r = startServerSession({
+          snapshot,
+          priorTheta,
+          readingDifficulty,
+          // GL-A5-2: one exposure seed per run, persisted with the session so
+          // resume replays identically while runs spread item exposure.
+          exposureSeed,
+        });
+        startPersist = serializeServerSession(r.session);
+        item = r.item;
+        done = r.done;
+      }
 
       // ─────────────────────────────────────────────────────────────────
       // ITEM PRESENTATION PIPELINE (ADR 0014 Decision 5). The runner's
@@ -742,7 +864,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         baselineUncalibratedExcludedTotal.increment(uncalibratedItemCount(snapshot), { surface: "baseline_start" });
       }
       const state: PersistedState = {
-        ...serializeServerSession(session),
+        ...startPersist,
         bankParams,
         ...(accessPreferences ? { accessPreferences } : {}),
         accessContext,
@@ -807,9 +929,33 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           trigger: "baseline_start",
           sessionId: session.id,
         });
+        // Four-area Discovery: persist the bundle's coverage on the session row
+        // in the SAME transaction as its state (contract §6). `bundleId` is the
+        // just-created session id.
+        let startCoverage: DiscoveryBundleCoverage | null = null;
+        if (isDiscovery && startPersist.discovery) {
+          startCoverage = await resolveBundleCoverage(tx, {
+            learnerId: learner.id,
+            bundleId: session.id,
+            snapshot,
+            discovery: startPersist.discovery,
+            gradeBand: bankParams.gradeBand,
+            finalized: false,
+            evaluatedAt: new Date().toISOString(),
+            estimator: configuredServingEstimator(),
+          });
+        }
         await tx
           .update(adaptiveBaselineSessions)
-          .set({ readinessSnapshotId: startSnap.id })
+          .set({
+            readinessSnapshotId: startSnap.id,
+            ...(isDiscovery
+              ? {
+                  coverage: startCoverage,
+                  coverageBlueprintVersion: DISCOVERY_COVERAGE_BLUEPRINT_VERSION,
+                }
+              : {}),
+          })
           .where(eq(adaptiveBaselineSessions.id, session.id));
         const startedPayload: BaselineLifecyclePayload = {
           learnerId: learner.id,
@@ -831,7 +977,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           targetPath: BRAIN_READINESS_RECHECK_PATH,
           idempotencyKey: `baseline_started:${session.id}`,
         });
-        return { ...session, readinessSnapshotId: startSnap.id };
+        return { ...session, readinessSnapshotId: startSnap.id, discoveryCoverage: startCoverage };
       }).catch((err: unknown) => {
         // A concurrent start for the same learner committed its in-progress
         // bundle first (migration 0297's unique index refused this one; the
@@ -921,6 +1067,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               )
             : item,
         done,
+        // Four-area Discovery: the bundle's four-area coverage (contracts
+        // DiscoveryBundleCoverage). Absent on a legacy session.
+        ...((row as { discoveryCoverage?: DiscoveryBundleCoverage | null }).discoveryCoverage
+          ? { discovery: (row as { discoveryCoverage?: DiscoveryBundleCoverage | null }).discoveryCoverage }
+          : {}),
       });
     },
   );
@@ -1086,25 +1237,78 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         pinnedRow = inst;
       }
 
-      let outcome;
+      // Four-area Discovery bundles route the answer to the CURRENT section's
+      // run (SEL answers stay UNSCORED and never touch a subject θ); legacy
+      // sessions keep the single-run path. Both normalize to the same shape so
+      // the presentation pipeline, the state write and the transaction below are
+      // unchanged. `sectionCompleted` / `offerBreak` ride only on Discovery.
+      const isDisc = isDiscoveryBundle(persisted);
+      let norm: {
+        item: RenderSafeItem | null;
+        done: boolean;
+        itemsAnswered: number;
+        skipped: boolean;
+        phase: string;
+        earlyDone: boolean;
+        persist: SerializedServerSession & { discovery?: DiscoveryBundleState };
+        sectionCompleted: boolean;
+        offerBreak: boolean;
+      };
       try {
-        outcome = submitServerResponse({
-          session,
-          snapshot,
-          servedActivityId: body.servedActivityId,
-          response: body.response,
-          responseTimeMs: body.responseTimeMs,
-          supported: body.supported,
-          skipped: body.skipped,
-          accessBarrier: body.accessBarrier ? { kind: body.accessBarrier.kind } : undefined,
-        });
+        if (isDisc) {
+          const o = submitDiscoveryResponse({
+            discovery: persisted.discovery!,
+            bankRef: persisted.bankRef,
+            itemsAnswered: persisted.itemsAnswered,
+            snapshot,
+            bp: DISCOVERY_COVERAGE_BLUEPRINT_V1,
+            servedActivityId: body.servedActivityId,
+            response: body.response,
+            responseTimeMs: body.responseTimeMs,
+            supported: body.supported,
+            skipped: body.skipped,
+            accessBarrier: body.accessBarrier ? { kind: body.accessBarrier.kind } : undefined,
+          });
+          if (!o.ok) return reply.status(409).send({ error: "response_rejected", reason: o.reason });
+          norm = {
+            item: o.item,
+            done: o.done,
+            itemsAnswered: o.itemsAnswered,
+            skipped: o.skipped,
+            phase: o.phase,
+            earlyDone: o.earlyDone,
+            persist: { run: o.run, bankRef: o.bankRef, itemsAnswered: o.itemsAnswered, discovery: o.discovery },
+            sectionCompleted: o.sectionCompleted,
+            offerBreak: o.offerBreak,
+          };
+        } else {
+          const o = submitServerResponse({
+            session,
+            snapshot,
+            servedActivityId: body.servedActivityId,
+            response: body.response,
+            responseTimeMs: body.responseTimeMs,
+            supported: body.supported,
+            skipped: body.skipped,
+            accessBarrier: body.accessBarrier ? { kind: body.accessBarrier.kind } : undefined,
+          });
+          if (!o.ok) return reply.status(409).send({ error: "response_rejected", reason: o.reason });
+          norm = {
+            item: o.item,
+            done: o.done,
+            itemsAnswered: o.itemsAnswered,
+            skipped: o.skipped,
+            phase: o.phase,
+            earlyDone: o.earlyDone,
+            persist: serializeServerSession(o.session),
+            sectionCompleted: false,
+            offerBreak: false,
+          };
+        }
       } catch (err: any) {
         // Snapshot drift / render-safety violation — fail closed.
         req.log?.error?.({ err_message: err?.message }, "baseline_respond_failed");
         return reply.status(409).send({ error: "bank_integrity_error" });
-      }
-      if (!outcome.ok) {
-        return reply.status(409).send({ error: "response_rejected", reason: outcome.reason });
       }
 
       // Rebuild the persisted state from the new run state, carrying forward
@@ -1122,11 +1326,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const itemMode = baselineItemMode(process.env);
       let nextServing: PreparedServing | null = null;
       let nextInstanceId: string | null = null;
-      if (instanceTracked && outcome.item && !outcome.done) {
-        const blueprint = resolveItem(snapshot, outcome.item.servedActivityId);
+      if (instanceTracked && norm.item && !norm.done) {
+        const blueprint = resolveItem(snapshot, norm.item.servedActivityId);
         if (!blueprint) {
           req.log?.error?.(
-            { item_id: outcome.item.servedActivityId },
+            { item_id: norm.item.servedActivityId },
             "baseline_respond_blueprint_missing",
           );
           return reply.status(409).send({ error: "bank_integrity_error" });
@@ -1143,7 +1347,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             },
             snapshot,
             item: blueprint,
-            renderItem: outcome.item as RenderSafeItem,
+            renderItem: norm.item as RenderSafeItem,
             sessionId: row.id,
             readingSupport: session.run.state.readingDifficulty === true,
             log: req.log,
@@ -1158,7 +1362,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       }
 
       const nextState: PersistedState = {
-        ...serializeServerSession(outcome.session),
+        ...norm.persist,
         bankParams: persisted.bankParams,
         ...(persisted.accessPreferences ? { accessPreferences: persisted.accessPreferences } : {}),
         ...(persisted.accessContext ? { accessContext: persisted.accessContext } : {}),
@@ -1172,17 +1376,37 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           ? {
               servedCount: (persisted.servedCount ?? 0) + (nextServing ? 1 : 0),
               servedInstance:
-                nextServing && nextInstanceId && outcome.item
+                nextServing && nextInstanceId && norm.item
                   ? {
                       id: nextInstanceId,
                       sequence: persisted.servedCount ?? 0,
-                      itemId: outcome.item.servedActivityId,
+                      itemId: norm.item.servedActivityId,
                       payloadHash: nextServing.payloadHash,
                     }
                   : null,
             }
           : {}),
       };
+
+      // Four-area Discovery: recompute the bundle's coverage from the new state
+      // and persist it in the SAME transaction as the state (contract §6).
+      let respondCoverage: DiscoveryBundleCoverage | null = null;
+      if (isDisc && norm.persist.discovery) {
+        try {
+          respondCoverage = await resolveBundleCoverage(db, {
+            learnerId: learner.id,
+            bundleId: row.id,
+            snapshot,
+            discovery: norm.persist.discovery,
+            gradeBand: persisted.bankParams?.gradeBand ?? learner.gradeLevel ?? null,
+            finalized: false,
+            evaluatedAt: new Date().toISOString(),
+            estimator: configuredServingEstimator(),
+          });
+        } catch (err: any) {
+          req.log?.warn?.({ err_message: err?.message, sessionId: row.id }, "baseline_discovery_coverage_failed");
+        }
+      }
 
       // ONE transaction: the answered-instance terminal transition, the next
       // frozen serving (+ its mandatory source event), and the session state
@@ -1224,9 +1448,18 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             .update(adaptiveBaselineSessions)
             .set({
               state: nextState,
-              status: outcome.done ? "completed" : "in_progress",
-              completedAt: outcome.done ? new Date() : null,
+              status: norm.done ? "completed" : "in_progress",
+              completedAt: norm.done ? new Date() : null,
               updatedAt: new Date(),
+              // Discovery coverage + break count persist with the state. A
+              // legacy session leaves these untouched.
+              ...(isDisc && norm.persist.discovery
+                ? {
+                    coverage: respondCoverage,
+                    coverageBlueprintVersion: DISCOVERY_COVERAGE_BLUEPRINT_VERSION,
+                    breaksTaken: norm.persist.discovery.breaksTaken,
+                  }
+                : {}),
             })
             .where(
               and(
@@ -1282,10 +1515,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         learnerId: learner.id,
         resourceId: row.id,
         details: {
-          itemsAnswered: outcome.itemsAnswered,
-          done: outcome.done,
-          skipped: outcome.skipped,
-          earlyDone: outcome.earlyDone,
+          itemsAnswered: norm.itemsAnswered,
+          done: norm.done,
+          skipped: norm.skipped,
+          earlyDone: norm.earlyDone,
         },
       });
 
@@ -1301,19 +1534,30 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
                 itemMode,
                 persisted.servedCount ?? 0,
               )
-            : outcome.item,
-        done: outcome.done,
-        itemsAnswered: outcome.itemsAnswered,
-        skipped: outcome.skipped,
+            : norm.item,
+        done: norm.done,
+        itemsAnswered: norm.itemsAnswered,
+        skipped: norm.skipped,
         // Dynamic-assessment phase AFTER this answer; when it flips to
         // "supported_retest" the item above carries its support prompt.
-        phase: outcome.phase,
+        phase: norm.phase,
         // The run ended because the learner said "not sure yet" twice in a
         // row — "we have what we need at this level". The client owes that a
         // DISTINCT completion state ("That's plenty — thank you!"), never the
         // ordinary "all done" copy, which would read as if the skips had been
         // measured. False for every other ending, bank exhaustion included.
-        earlyDone: outcome.earlyDone,
+        earlyDone: norm.earlyDone,
+        // Four-area Discovery additive fields. `sectionCompleted` flags a
+        // section boundary on this answer, `offerBreak` invites a calm pause at
+        // it (the client keeps its own every-5), and `discovery` is the bundle's
+        // four-area coverage. Absent on a legacy session.
+        ...(isDisc
+          ? {
+              sectionCompleted: norm.sectionCompleted,
+              offerBreak: norm.offerBreak,
+              ...(respondCoverage ? { discovery: respondCoverage } : {}),
+            }
+          : {}),
       });
     },
   );
@@ -1394,8 +1638,22 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       });
       switch (outcome.kind) {
         case "finalized":
-        case "already_finalized":
-          return reply.send(outcome.response);
+        case "already_finalized": {
+          // Four-area Discovery: attach the bundle's persisted coverage
+          // (contracts DiscoveryBundleCoverage) to the finalize response. Read
+          // from the row the finalizer just wrote so a mid-bundle finalize shows
+          // the truth. Absent on a legacy session.
+          let discovery: DiscoveryBundleCoverage | null = null;
+          if (isDiscoveryBundle(row.state)) {
+            const [finalRow] = await db
+              .select({ coverage: adaptiveBaselineSessions.coverage })
+              .from(adaptiveBaselineSessions)
+              .where(eq(adaptiveBaselineSessions.id, row.id))
+              .limit(1);
+            discovery = (finalRow?.coverage as DiscoveryBundleCoverage | null) ?? null;
+          }
+          return reply.send(discovery ? { ...outcome.response, discovery } : outcome.response);
+        }
         case "blocked":
           return reply.status(409).send({
             error: BASELINE_PREREQ_ERROR,
@@ -1430,6 +1688,228 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             ref: outcome.ref,
           });
       }
+    },
+  );
+
+  // ===================================================================
+  // POST /api/baseline/:learnerId/pause  (four-area Discovery)
+  // ===================================================================
+  // Pause an in-progress Discovery bundle (a calm break, or "finish later").
+  // Idempotent and NEVER scores: it only records the pause, bumps breaks_taken,
+  // stamps paused_at, and re-persists coverage. `deferSection` advances past the
+  // current section so the learner can continue with the rest. Learner-self is
+  // allowed (canAccessLearner, as the other run writes).
+  app.post(
+    "/api/baseline/:learnerId/pause",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+        body: {
+          type: "object",
+          required: ["sessionId", "reason"],
+          properties: {
+            sessionId: { type: "string" },
+            reason: { type: "string", enum: ["break", "finish_later"] },
+            deferSection: { type: "string", enum: [...DISCOVERY_SECTION_KEYS] },
+          },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+      const body = req.body as {
+        sessionId: string;
+        reason: DiscoveryPauseReason;
+        deferSection?: DiscoverySectionKey;
+      };
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return learnerNotReachable(reply, user);
+      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+
+      const [row] = await db
+        .select()
+        .from(adaptiveBaselineSessions)
+        .where(eq(adaptiveBaselineSessions.id, body.sessionId))
+        .limit(1);
+      if (!row) return reply.status(404).send({ error: "Session not found" });
+      if (row.learnerId !== learner.id) {
+        return reply.status(403).send({ error: "Session does not belong to learner" });
+      }
+      if (row.status !== "in_progress") return sessionNotInProgress(reply, row.status);
+      const persisted = row.state as PersistedState;
+      if (!isDiscoveryBundle(persisted)) {
+        // Pause is a four-area Discovery capability; a legacy single run has no
+        // section boundaries to pause between.
+        return reply.status(409).send({ error: "not_a_discovery_bundle", code: "not_a_discovery_bundle" });
+      }
+
+      let snapshot: BankSnapshot;
+      try {
+        snapshot = await resolveSessionSnapshot(db, learner.id, persisted);
+      } catch (err: any) {
+        req.log?.error?.({ err_message: err?.message }, "baseline_pause_snapshot_failed");
+        return reply.status(409).send({ error: "bank_integrity_error" });
+      }
+
+      let outcome;
+      try {
+        outcome = pauseDiscoveryBundle({
+          discovery: persisted.discovery,
+          bankRef: persisted.bankRef,
+          itemsAnswered: persisted.itemsAnswered,
+          snapshot,
+          bp: DISCOVERY_COVERAGE_BLUEPRINT_V1,
+          reason: body.reason,
+          deferSection: body.deferSection,
+        });
+      } catch (err: any) {
+        req.log?.error?.({ err_message: err?.message }, "baseline_pause_failed");
+        return reply.status(409).send({ error: "bank_integrity_error" });
+      }
+
+      const pauseCoverage = await resolveBundleCoverage(db, {
+        learnerId: learner.id,
+        bundleId: row.id,
+        snapshot,
+        discovery: outcome.discovery,
+        gradeBand: persisted.bankParams?.gradeBand ?? learner.gradeLevel ?? null,
+        finalized: false,
+        evaluatedAt: new Date().toISOString(),
+        estimator: configuredServingEstimator(),
+      });
+
+      const nextState: PersistedState = {
+        ...persisted,
+        run: outcome.run,
+        itemsAnswered: outcome.itemsAnswered,
+        discovery: outcome.discovery,
+      };
+      await db.transaction(async (tx: any) => {
+        const written = await tx
+          .update(adaptiveBaselineSessions)
+          .set({
+            state: nextState,
+            coverage: pauseCoverage,
+            coverageBlueprintVersion: DISCOVERY_COVERAGE_BLUEPRINT_VERSION,
+            breaksTaken: outcome.discovery.breaksTaken,
+            pausedAt: new Date(),
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(adaptiveBaselineSessions.id, row.id),
+              eq(adaptiveBaselineSessions.status, "in_progress"),
+            ),
+          )
+          .returning({ id: adaptiveBaselineSessions.id });
+        if (written.length === 0) {
+          const notInProgressErr: any = new Error(SESSION_NOT_IN_PROGRESS);
+          notInProgressErr.code = SESSION_NOT_IN_PROGRESS;
+          throw notInProgressErr;
+        }
+      }).catch((err: any) => {
+        if (err?.code === SESSION_NOT_IN_PROGRESS) return "not_in_progress";
+        throw err;
+      });
+
+      return reply.send({
+        sessionId: row.id,
+        // False when the bundle was already paused (idempotent no-op).
+        paused: outcome.paused,
+        breaksTaken: outcome.discovery.breaksTaken,
+        discovery: pauseCoverage,
+      });
+    },
+  );
+
+  // ===================================================================
+  // GET /api/baseline/:learnerId/discovery  (four-area Discovery)
+  // ===================================================================
+  // The learner's four-area Discovery coverage (contracts
+  // DiscoveryBundleCoverage): NO levels, no psychometrics — safe for the learner
+  // to read about their own progress (canAccessLearner; P05 hardens the adult
+  // rules). Serves the in-progress bundle's stored coverage, else the latest
+  // finalized revision's persisted coverage, else the contracts legacy-inference
+  // rule over the governing revision's academic placements.
+  app.get(
+    "/api/baseline/:learnerId/discovery",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return learnerNotReachable(reply, user);
+      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+
+      // 1) In-progress bundle: its stored coverage (kept current on every write).
+      const [inProgress] = await db
+        .select()
+        .from(adaptiveBaselineSessions)
+        .where(
+          and(
+            eq(adaptiveBaselineSessions.learnerId, learner.id),
+            eq(adaptiveBaselineSessions.status, "in_progress"),
+          ),
+        )
+        .orderBy(desc(adaptiveBaselineSessions.startedAt))
+        .limit(1);
+      if (inProgress && isDiscoveryBundle(inProgress.state) && inProgress.coverage) {
+        return reply.send({ discovery: inProgress.coverage as DiscoveryBundleCoverage });
+      }
+
+      // 2) Latest finalized revision's persisted coverage.
+      const rev = await readLatestAdaptiveProfile(db, {
+        learnerId: learner.id,
+        tenantId: learner.tenantId,
+      });
+      if (rev?.discoveryCoverage) {
+        return reply.send({ discovery: rev.discoveryCoverage as DiscoveryBundleCoverage });
+      }
+
+      // 3) Legacy inference (the ONE contracts rule) over the governing
+      // revision's academic placements, so a pre-sections learner still sees a
+      // coherent four-area view.
+      if (rev) {
+        const placements = (rev.academicPlacements ?? {}) as Record<string, unknown>;
+        const coverage = legacyInferredCoverage(Object.keys(placements), {
+          bundleId: rev.sourceBaselineSessionId ?? `legacy:${rev.id}`,
+          coverageBlueprintVersion: DISCOVERY_COVERAGE_BLUEPRINT_VERSION,
+          coverageBlueprintHash: coverageBlueprintHash(DISCOVERY_COVERAGE_BLUEPRINT_V1),
+          status: Object.keys(placements).length > 0 ? "complete" : "not_started",
+          resumable: false,
+          breaksTaken: 0,
+          evaluatedAt:
+            rev.createdAt instanceof Date ? rev.createdAt.toISOString() : (rev.createdAt as string),
+          itemsNeeded: coverageItemsNeeded(DISCOVERY_COVERAGE_BLUEPRINT_V1),
+        });
+        return reply.send({ discovery: coverage });
+      }
+
+      return reply.status(404).send({ error: "no_discovery_bundle" });
     },
   );
 

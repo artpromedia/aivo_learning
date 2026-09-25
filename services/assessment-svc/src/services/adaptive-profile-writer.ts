@@ -45,6 +45,7 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { learnerAdaptiveProfiles, selectGoverningRevision } from "@aivo/db";
 import type {
+  DiscoveryBundleCoverage,
   MeasurementClaim,
   SubjectMeasurement,
   SupportedEvidence,
@@ -182,6 +183,14 @@ export interface ComposeProfileInput {
   sourceBaselineSessionId?: string | null;
   estimatorVersion?: string | null;
   measurementLineage?: Record<string, unknown> | null;
+  /**
+   * The bundle's four-area coverage (contracts `DiscoveryBundleCoverage`,
+   * migration 0296 column, exactly four areas) — persisted on the revision so
+   * the family view reports the truth of what Discovery covered. Absent ⇒ null
+   * (a legacy / non-Discovery finalize), and the family view falls back to the
+   * contracts' legacy inference rule.
+   */
+  discoveryCoverage?: DiscoveryBundleCoverage | null;
 }
 
 export interface ComposedProfileRow {
@@ -204,6 +213,7 @@ export interface ComposedProfileRow {
   sourceBaselineSessionId: string | null;
   estimatorVersion: string | null;
   measurementLineage: Record<string, unknown> | null;
+  discoveryCoverage: DiscoveryBundleCoverage | null;
 }
 
 function median(values: readonly number[]): number {
@@ -426,6 +436,7 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
     sourceBaselineSessionId: input.sourceBaselineSessionId ?? null,
     estimatorVersion: input.estimatorVersion ?? null,
     measurementLineage: input.measurementLineage ?? null,
+    discoveryCoverage: input.discoveryCoverage ?? null,
   };
 }
 

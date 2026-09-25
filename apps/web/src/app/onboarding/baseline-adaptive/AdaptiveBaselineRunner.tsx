@@ -26,12 +26,16 @@ import {
   respondAdaptiveBaseline,
   skipAdaptiveBaselineItem,
   finalizeAdaptiveBaseline,
+  pauseAdaptiveBaseline,
   isBaselineItemUnavailable,
   provenanceChip,
   type BaselineExitTicket,
   type RenderItem,
   type RespondBaselineResult,
+  type StartBaselineResult,
 } from "@/lib/api/baseline-new";
+import type { DiscoveryBundleCoverage } from "@aivo/aivo-intelligence-contracts";
+import { DiscoveryProgress } from "./DiscoveryProgress";
 import { classifyBaselineStartError } from "@/lib/onboarding/baseline-routing";
 import { getConsentStatus, grantConsent } from "@/lib/api";
 
@@ -215,6 +219,10 @@ export default function AdaptiveBaselineRunner({
   const [showBreak, setShowBreak] = React.useState(false);
   const breaksTaken = React.useRef(0);
   const lastBreakAt = React.useRef(0);
+  // Four-area Discovery: the bundle's four-area coverage, refreshed on start and
+  // every answer, drives the learner-facing per-area progress strip. Null on a
+  // legacy session (the strip is simply not shown).
+  const [discovery, setDiscovery] = React.useState<DiscoveryBundleCoverage | null>(null);
   // Exit ticket (learner voice) — collected before finalize.
   const [exitFeeling, setExitFeeling] = React.useState<BaselineExitTicket["feeling"]>(undefined);
   const [exitWorked, setExitWorked] = React.useState<string[]>([]);
@@ -256,6 +264,7 @@ export default function AdaptiveBaselineRunner({
     });
     if (r.status === "success" && r.data) {
       setSessionId(r.data.sessionId);
+      if ((r.data as StartBaselineResult).discovery) setDiscovery((r.data as StartBaselineResult).discovery ?? null);
       if (r.data.done || !r.data.item) {
         await finish(r.data.sessionId);
       } else {
@@ -371,15 +380,18 @@ export default function AdaptiveBaselineRunner({
       setPhase("exitTicket");
       return;
     }
+    if (data.discovery) setDiscovery(data.discovery);
     setItem(data.item);
     shownAt.current = Date.now();
     if (readAloud === "always" && data.item.prompt) speak(data.item.prompt);
-    // Offer a calm break every BREAK_EVERY scored answers.
-    if (
+    // Offer a calm break at a SECTION boundary (four-area Discovery) OR every
+    // BREAK_EVERY scored answers (the existing cadence) — whichever comes first.
+    const atSectionBoundary = data.offerBreak === true;
+    const atEveryFive =
       data.itemsAnswered > 0 &&
       data.itemsAnswered % BREAK_EVERY === 0 &&
-      data.itemsAnswered !== lastBreakAt.current
-    ) {
+      data.itemsAnswered !== lastBreakAt.current;
+    if (atSectionBoundary || atEveryFive) {
       lastBreakAt.current = data.itemsAnswered;
       setShowBreak(true);
     }
@@ -946,6 +958,10 @@ export default function AdaptiveBaselineRunner({
       </header>
       <main className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
         <div className="w-full max-w-[840px]">
+          {/* Four-area Discovery: the learner's per-area progress. Coverage
+              STATES only (no grades, no gap language, no psychometrics) — the
+              current section is highlighted. Omitted on a legacy session. */}
+          {discovery && <DiscoveryProgress coverage={discovery} currentArea={item?.section ?? null} />}
           {inRetest.current && (
             <p className="mb-3 text-center text-sm font-extrabold uppercase tracking-[0.18em] text-amber-600">
               {t("togetherHint")}
@@ -1073,7 +1089,22 @@ export default function AdaptiveBaselineRunner({
               </button>
               <button
                 type="button"
-                onClick={() => router.push("/parent/home")}
+                onClick={async () => {
+                  // Four-area Discovery: "Finish later" durably pauses the
+                  // bundle server-side (paused_at / breaks_taken, never scored)
+                  // so the learner picks up exactly where they left off. On a
+                  // legacy session (no discovery) it simply navigates away, as
+                  // before. Navigation happens regardless — a pause that fails to
+                  // reach the server must never trap the family on this screen.
+                  if (sessionId && discovery) {
+                    try {
+                      await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
+                    } catch {
+                      /* best-effort; the in-progress bundle resumes on return */
+                    }
+                  }
+                  router.push("/parent/home");
+                }}
                 className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-6 text-base font-bold text-[#5B5470] hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {t("breakFinishLater")}

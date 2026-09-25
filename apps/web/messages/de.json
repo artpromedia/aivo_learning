@@ -3681,6 +3681,20 @@
       "footer": "Wiederholungen werden als „erinnert“, „fast geschafft“ oder „wir bringen es zurück“ markiert — nie als bestanden oder durchgefallen.",
       "unavailableTitle": "Diese Wiederholung ist noch nicht bereit",
       "unavailableBody": "Wähle etwas anderes von Heute — AIVO bringt dies zurück."
+    },
+    "discoveryProgress": {
+      "label": "Dein Entdeckungs-Fortschritt",
+      "areas": {
+        "math": "Zahlen",
+        "ela": "Wörter",
+        "speech": "Sprechen",
+        "sel": "Gefühle"
+      },
+      "status": {
+        "done": "Fertig",
+        "active": "Jetzt",
+        "upcoming": "Als Nächstes"
+      }
     }
   },
   "parent": {
@@ -18798,7 +18812,25 @@
         "answeredDone": "{answered} erledigt",
         "waitingTitle": "Ein Erwachsener macht gerade dein Lernabenteuer bereit!",
         "waitingBody": "Du hast nichts falsch gemacht. Dein Abenteuer ist bald bereit — du kannst in einer kleinen Weile nochmal nachsehen.",
-        "waitingRefresh": "Nochmal nachsehen"
+        "waitingRefresh": "Nochmal nachsehen",
+        "breakTitle": "Gut gemacht — kurz durchatmen?",
+        "breakBody": "Du kannst weitermachen oder später zurückkommen. Nichts geht verloren.",
+        "breakKeepGoing": "Weitermachen",
+        "breakFinishLater": "Später fertig machen",
+        "discoveryProgress": {
+          "label": "Dein Entdeckungs-Fortschritt",
+          "areas": {
+            "math": "Zahlen",
+            "ela": "Wörter",
+            "speech": "Sprechen",
+            "sel": "Gefühle"
+          },
+          "status": {
+            "done": "Fertig",
+            "active": "Jetzt",
+            "upcoming": "Als Nächstes"
+          }
+        }
       },
       "accessScope": {
         "title": "Ihr Zugriff",

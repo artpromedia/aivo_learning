@@ -1052,6 +1052,9 @@
         "one-in-progress-discovery-bundle": [
           "test/baseline-one-in-progress.test.ts"
         ],
+        "discovery-sections-bundle-coverage-and-pause": [
+          "test/discovery-bundle-sections.test.ts"
+        ],
         "family-profile-governing-revision-and-guardian-ack": [
           "test/family-learning-profile.test.ts",
           "test/family-learning-profile-v2.test.ts",
@@ -1163,6 +1166,10 @@
         {
           "file": "test/db-certification-gate.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/discovery-bundle-sections.test.ts",
+          "minCases": 9
         },
         {
           "file": "test/family-learning-profile.test.ts",
