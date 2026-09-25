@@ -4317,6 +4317,7 @@
       "banners": {
         "changesRequested": "Your note went to the review team. The measured levels on this page did not change, and they can't be edited from here.",
         "offline": "You're offline. This is version {version} as it was last loaded, {syncedAt}. Acknowledging needs a connection, so nothing is sent until you're back online.",
+        "offlineUndated": "You're offline. This is version {version} as it was last loaded. Acknowledging needs a connection, so nothing is sent until you're back online.",
         "degraded": "The learning profile can't be reached right now, so nothing is shown rather than something out of date or guessed. Try again in a few minutes."
       }
     },

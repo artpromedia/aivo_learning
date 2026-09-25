@@ -6412,6 +6412,7 @@
       "banners": {
         "changesRequested": "Votre note a été transmise à l'équipe de révision. Les niveaux mesurés sur cette page n'ont pas changé et ne peuvent pas être modifiés ici.",
         "offline": "Vous êtes hors ligne. Voici la version {version} telle qu'elle a été chargée pour la dernière fois, {syncedAt}. La confirmation nécessite une connexion : rien n'est envoyé tant que vous n'êtes pas de nouveau en ligne.",
+        "offlineUndated": "Vous êtes hors ligne. Voici la version {version} telle qu'elle a été chargée pour la dernière fois. La confirmation nécessite une connexion : rien n'est envoyé tant que vous n'êtes pas de nouveau en ligne.",
         "degraded": "Le profil d'apprentissage est inaccessible pour le moment : rien n'est affiché plutôt que des informations obsolètes ou supposées. Réessayez dans quelques minutes."
       }
     },

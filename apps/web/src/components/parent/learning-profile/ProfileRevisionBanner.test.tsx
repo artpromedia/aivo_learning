@@ -3,7 +3,8 @@
  * ProfileRevisionBanner — every banner kind (D01 03 governance states):
  *   • each kind renders its own copy as a role="status" live region;
  *   • newer-pending and offline name the version they are about, offline
- *     formats its time (never a raw ISO string) and promises no queued send;
+ *     formats its time (never a raw ISO string, never "Invalid Date" — an
+ *     unparseable time is left out) and promises no queued send;
  *   • governance banners are amber, never a learner-performance colour;
  *   • every kind resolves in every locale catalog.
  */
@@ -69,6 +70,15 @@ describe("ProfileRevisionBanner — every kind", () => {
     expect(b.el.className).toContain("var(--session-offline-bg)");
   });
 
+  it("offline with an unparseable load time leaves the time out — never 'Invalid Date'", async () => {
+    for (const syncedAt of ["not-a-date", ""]) {
+      const b = await banner({ kind: "offline", version: 3, syncedAt });
+      expect(b.text).toBe(lp.banners.offlineUndated.replace("{version}", "3"));
+      expect(b.text).not.toMatch(/invalid/i);
+      expect(b.errors).toEqual([]);
+    }
+  });
+
   it("degraded shows nothing rather than stale or guessed data", async () => {
     const b = await banner({ kind: "degraded" });
     expect(b.text).toBe(lp.banners.degraded);
@@ -89,7 +99,7 @@ describe("ProfileRevisionBanner — every kind", () => {
 describe("ProfileRevisionBanner — every locale carries every kind", () => {
   it.each(WEB_LOCALES)("%s", async (locale) => {
     const messages = await messagesFor(locale);
-    for (const props of KINDS) {
+    for (const props of [...KINDS, { kind: "offline", version: 3, syncedAt: "not-a-date" } as const]) {
       r = await renderWithIntl(<ProfileRevisionBanner {...props} />, { locale, messages });
       expect(r.intlErrors).toEqual([]);
       const text = r.container.textContent ?? "";

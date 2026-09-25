@@ -6412,6 +6412,7 @@
       "banners": {
         "changesRequested": "Ihre Notiz wurde an das Prüfteam gesendet. Die gemessenen Stufen auf dieser Seite haben sich nicht geändert und können hier nicht bearbeitet werden.",
         "offline": "Sie sind offline. Dies ist Version {version}, wie sie zuletzt geladen wurde, {syncedAt}. Das Bestätigen erfordert eine Verbindung, daher wird nichts gesendet, bis Sie wieder online sind.",
+        "offlineUndated": "Sie sind offline. Dies ist Version {version}, wie sie zuletzt geladen wurde. Das Bestätigen erfordert eine Verbindung, daher wird nichts gesendet, bis Sie wieder online sind.",
         "degraded": "Das Lernprofil ist gerade nicht erreichbar, daher wird nichts angezeigt statt etwas Veraltetem oder Geschätztem. Versuchen Sie es in ein paar Minuten erneut."
       }
     },

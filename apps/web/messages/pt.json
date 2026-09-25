@@ -6412,6 +6412,7 @@
       "banners": {
         "changesRequested": "Sua observação foi enviada à equipe de revisão. Os níveis medidos nesta página não mudaram e não podem ser editados aqui.",
         "offline": "Você está offline. Esta é a versão {version} como foi carregada pela última vez, {syncedAt}. Reconhecer exige conexão, então nada é enviado até você voltar a ficar online.",
+        "offlineUndated": "Você está offline. Esta é a versão {version} como foi carregada pela última vez. Reconhecer exige conexão, então nada é enviado até você voltar a ficar online.",
         "degraded": "Não é possível acessar o perfil de aprendizagem agora, então nada é mostrado em vez de algo desatualizado ou presumido. Tente novamente em alguns minutos."
       }
     },

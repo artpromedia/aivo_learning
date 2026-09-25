@@ -6412,6 +6412,7 @@
       "banners": {
         "changesRequested": "Tu nota se envió al equipo de revisión. Los niveles medidos en esta página no cambiaron y no se pueden editar desde aquí.",
         "offline": "Estás sin conexión. Esta es la versión {version} tal como se cargó por última vez, {syncedAt}. Confirmar requiere conexión, así que no se envía nada hasta que vuelvas a estar en línea.",
+        "offlineUndated": "Estás sin conexión. Esta es la versión {version} tal como se cargó por última vez. Confirmar requiere conexión, así que no se envía nada hasta que vuelvas a estar en línea.",
         "degraded": "No se puede acceder al perfil de aprendizaje en este momento, así que no se muestra nada en lugar de algo desactualizado o supuesto. Inténtalo de nuevo en unos minutos."
       }
     },

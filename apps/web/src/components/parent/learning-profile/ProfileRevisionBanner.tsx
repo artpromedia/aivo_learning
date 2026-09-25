@@ -10,7 +10,8 @@
  *     (reuses ackSuperseded);
  *   - changesRequested: the guardian's note went to review — nothing
  *     measured changed;
- *   - offline: the last-loaded version, with its load time. The web client
+ *   - offline: the last-loaded version, with its load time (an unparseable
+ *     time is left out, never shown as "Invalid Date"). The web client
  *     keeps no acknowledgement outbox, so the copy says nothing is sent
  *     until the connection is back (it never promises a queued send);
  *   - degraded: the profile service cannot be reached — nothing is shown
@@ -49,12 +50,18 @@ export function ProfileRevisionBanner(props: ProfileRevisionBannerProps) {
     case "changesRequested":
       message = t("banners.changesRequested");
       break;
-    case "offline":
-      message = t("banners.offline", {
-        version: props.version,
-        syncedAt: format.dateTime(new Date(props.syncedAt), { dateStyle: "medium", timeStyle: "short" }),
-      });
+    case "offline": {
+      // An unparseable load time is left out (the undated copy) — never
+      // printed as "Invalid Date" or guessed.
+      const syncedAt = new Date(props.syncedAt);
+      message = Number.isNaN(syncedAt.getTime())
+        ? t("banners.offlineUndated", { version: props.version })
+        : t("banners.offline", {
+            version: props.version,
+            syncedAt: format.dateTime(syncedAt, { dateStyle: "medium", timeStyle: "short" }),
+          });
       break;
+    }
     case "degraded":
       message = t("banners.degraded");
       break;
