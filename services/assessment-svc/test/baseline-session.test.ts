@@ -15,7 +15,12 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { itemProbability, estimateSubjectThetas, type BaselineItem } from "@aivo/adaptive-baseline";
+import {
+  itemProbability,
+  estimateSubjectThetas,
+  legacySubjectThetas2pl,
+  type BaselineItem,
+} from "@aivo/adaptive-baseline";
 import {
   makeSnapshot,
   snapshotRef,
@@ -358,6 +363,32 @@ test("finalize always carries the estimator shadow, serving SGD by default", () 
   assert.equal(fin.estimatorShadow.posterior.basis, "estimated");
   assert.ok(fin.estimatorShadow.posterior.se > 0);
   assert.ok(Number.isFinite(fin.estimatorShadow.absDifference));
+});
+
+test("the shadow keeps the legacy 2-PL subject θ next to the guessing-aware one that now serves (contract §5.1)", () => {
+  // Every v2 item carries c = 0.2: the served subject θ is 3-PL now, and the
+  // pre-kernel value that ignored guessing must stay on record beside it.
+  const items: ScoredBankItem[] = [];
+  for (const s of ["math", "reading"]) {
+    for (let i = 0; i < 20; i++) {
+      const it = mkItem(`${s}-g${i}`, s, Math.round((-3 + (6 * i) / 19) * 100) / 100);
+      it.baseline.guessing = 0.2;
+      items.push(it);
+    }
+  }
+  const bank = makeSnapshot({ bankId: "guessing-bank", bankVersion: "v1", items });
+  const r = simulate(bank, { math: 0.4, reading: -0.6 }, { seed: 31 });
+  const fin = finalizeServerSession({ session: r.session, snapshot: bank });
+  const baselineItems = bank.items.map((i) => i.baseline);
+  assert.deepEqual(fin.estimatorShadow.legacySubjectThetas2pl, legacySubjectThetas2pl(r.session.run.state, baselineItems));
+  assert.deepEqual(fin.subjectThetas, estimateSubjectThetas(r.session.run.state, baselineItems));
+  assert.deepEqual(Object.keys(fin.estimatorShadow.legacySubjectThetas2pl).sort(), Object.keys(fin.subjectThetas).sort());
+  assert.ok(
+    Object.keys(fin.subjectThetas).some((s) => fin.subjectThetas[s] !== fin.estimatorShadow.legacySubjectThetas2pl[s]),
+    `guessing moved no subject: ${JSON.stringify(fin.subjectThetas)} vs ${JSON.stringify(fin.estimatorShadow.legacySubjectThetas2pl)}`,
+  );
+  // The global shadow is untouched by the addition.
+  assert.equal(fin.result.finalTheta, fin.estimatorShadow.sgd.theta);
 });
 
 test("estimator: 'posterior' serves the EAP θ (and its rounded placement twin)", () => {
