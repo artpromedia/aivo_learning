@@ -215,9 +215,12 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         governingVersion: governing.profileVersion,
       });
 
-      const placements = Object.entries((governing.academicPlacements ?? {}) as Record<string, any>).map(
-        ([subjectKey, placement]) => familyPlacement(subjectKey, placement),
-      );
+      // `all` is not a subject: legacy recommendation_effect revisions stored a
+      // subject-less instructional override under that key (it now lives in
+      // accessProfile.instructionalOverride). It is never a placement row.
+      const placements = Object.entries((governing.academicPlacements ?? {}) as Record<string, any>)
+        .filter(([subjectKey]) => subjectKey !== "all")
+        .map(([subjectKey, placement]) => familyPlacement(subjectKey, placement));
 
       const [latestAck] = await db
         .select()

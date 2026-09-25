@@ -31,9 +31,9 @@ const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_
 
 const SERVICE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TSX_CLI = path.join(SERVICE_DIR, "node_modules", "tsx", "dist", "cli.mjs");
-/** dbSuiteSkip() shape: 7 cases, every one DB-backed. */
+/** dbSuiteSkip() shape: 8 cases, every one DB-backed. */
 const SKIP_SHAPE_SUITE = "test/family-learning-profile.test.ts";
-const SKIP_SHAPE_CASES = 7;
+const SKIP_SHAPE_CASES = 8;
 /** dbSuiteDatabaseUrl() shape + the reviewed-bank prerequisite: 1 case. */
 const URL_SHAPE_SUITE = "test/baseline-grade-coverage.test.ts";
 const GATE_KEYS = ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_REQUIRE_DB_CERTIFICATION"];

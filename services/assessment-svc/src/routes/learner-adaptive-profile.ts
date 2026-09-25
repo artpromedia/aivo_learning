@@ -403,6 +403,11 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           reviewedBy: claims.sub ?? null,
           reviewedAt: now,
           reviewNote: body.note ?? null,
+          // An approved revision begins governing NOW (effective_at); a
+          // rejected one never governs, so its effective_at is left alone.
+          // The review is an adult act: assessed_at (when the learner was
+          // measured) is never touched here.
+          ...(body.action === "approve" ? { effectiveAt: now } : {}),
         })
         .where(and(eq(learnerAdaptiveProfiles.id, revisionId), ownRows))
         .returning();

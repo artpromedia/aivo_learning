@@ -1046,7 +1046,8 @@
       "timeoutMinutes": 15,
       "acceptance": {
         "baseline-transactional-finalize-and-idempotency": [
-          "test/baseline-finalize-e2e.test.ts"
+          "test/baseline-finalize-e2e.test.ts",
+          "test/baseline-measurement-persistence.test.ts"
         ],
         "one-in-progress-discovery-bundle": [
           "test/baseline-one-in-progress.test.ts"
@@ -1119,6 +1120,10 @@
           "minCases": 3
         },
         {
+          "file": "test/baseline-measurement-persistence.test.ts",
+          "minCases": 9
+        },
+        {
           "file": "test/baseline-one-in-progress.test.ts",
           "minCases": 10
         },
@@ -1160,7 +1165,7 @@
         },
         {
           "file": "test/family-learning-profile.test.ts",
-          "minCases": 7
+          "minCases": 8
         },
         {
           "file": "test/governing-revision-parity.test.ts",

@@ -538,3 +538,48 @@ test("legacy placement without calibration: no enrollment-centred band, stored l
     await h.close();
   }
 });
+
+test("a legacy `all` pseudo-placement is an instructional override, never a family placement row", { skip: SKIP }, async () => {
+  const { createDb, learnerAdaptiveProfiles } = await import("@aivo/db");
+  const { initKeys, signJWT } = await import("@aivo/security");
+  await initKeys();
+  const db = createDb(process.env.DATABASE_URL!);
+  const s = await seed(db);
+  const app = await buildApp(db);
+  try {
+    // A pre-Phase-3 recommendation_effect revision stored a subject-less
+    // delivery change under academicPlacements.all.
+    const [legacy] = await db
+      .insert(learnerAdaptiveProfiles)
+      .values({
+        tenantId: s.tenantId,
+        learnerId: s.learnerId,
+        profileVersion: 2,
+        enrolledGrade: "6",
+        targetCurriculumGrade: "6",
+        academicPlacements: {
+          ...(s.rev1.academicPlacements as Record<string, unknown>),
+          all: { currentInstructionalLevel: "5", source: "parent_approved_recommendation" },
+        },
+        revisionReason: "recommendation_effect",
+        reviewStatus: "approved",
+      })
+      .returning();
+    const token = await signJWT({ sub: s.parentId, role: "PARENT", tenantId: s.tenantId }, "5m");
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/assessments/learner/${s.learnerId}/profile/family-view`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.equal(body.revisionId, legacy.id);
+    assert.deepEqual(
+      body.academicPlacements.map((p: any) => p.subjectKey),
+      ["reading"],
+    );
+  } finally {
+    await app.close();
+    await (db as any).$client?.end?.({ timeout: 2 });
+  }
+});
