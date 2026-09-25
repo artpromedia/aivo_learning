@@ -1529,6 +1529,10 @@ jobs:
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_ANDROID_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
           MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_COLLAB_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_COLLAB_INVITE_TOKEN }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL || secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD || secrets.MAESTRO_COLLAB_PASSWORD || secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
         with:
           # API 36 = Android 16, matching the app's compileSdk/targetSdk 36
           # (app.json expo-build-properties) so the flows exercise the
@@ -1753,6 +1757,9 @@ jobs:
             ${{ secrets.MAESTRO_LEARNER_PIN }}
             ${{ env.LEASED_MAESTRO_INVITE_TOKEN }}
             ${{ env.LEASED_MAESTRO_COLLAB_INVITE_TOKEN }}
+            ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL || secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
+            ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD || secrets.MAESTRO_COLLAB_PASSWORD || secrets.E2E_STAGING_COLLAB_PASSWORD }}
+            ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
             ${{ secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
           python3 - <<'EOF'

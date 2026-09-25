@@ -42,6 +42,7 @@ export const FIXTURE_ALIASES = [
   "learner.alpha", // learner ONE — past Setup, valid DOB or explicit unknown-age, canonical grade
   "learner.beta", // learner TWO — same completeness + a not-started lesson run
   "learner.setup_incomplete", // learner THREE — DELIBERATELY pre-Setup (setup/baseline-resume journeys); never doubles as a ready learner
+  "learner.baseline_handoff", // per-namespace transient learner for baseline handoff
   "learner.foreign", // learner under a DIFFERENT tenant (isolation tests)
   // ── content state ─────────────────────────────────────────────────────────
   "quiz.assigned_unsubmitted", // published, assigned to learner.alpha, not submitted
@@ -52,6 +53,8 @@ export const FIXTURE_ALIASES = [
   // ── invitations (leased immediately before the consuming suite) ───────────
   "invite.identity_new_account", // new-account identity invitation token
   "invite.collaboration_existing_account", // existing-account collaboration invitation token
+  "notification.destination_rows", // session destination and legacy notification rows
+  "session.completed_alpha", // completed lesson-shell session for learner.alpha
   // ── other required state ──────────────────────────────────────────────────
   "resource.article", // resource guide slug WITH a written article
   "caregiver.restricted", // caregiver account + a section its grant withholds
@@ -92,6 +95,10 @@ export const ALIAS_ENV_BRIDGE: Record<
     { env: "MAESTRO_SETUP_LEARNER_ID", secret: false },
     { env: "MAESTRO_SETUP_LEARNER_NAME", secret: false },
   ],
+  "learner.baseline_handoff": [
+    { env: "MAESTRO_BASELINE_LEARNER_ID", secret: false },
+    { env: "MAESTRO_BASELINE_LEARNER_NAME", secret: false },
+  ],
   "learner.foreign": [
     { env: "MAESTRO_FOREIGN_LEARNER_ID", secret: false },
     { env: "MAESTRO_FOREIGN_LEARNER_NAME", secret: false },
@@ -107,6 +114,11 @@ export const ALIAS_ENV_BRIDGE: Record<
   "invite.collaboration_existing_account": [
     { env: "MAESTRO_COLLAB_INVITE_TOKEN", secret: true },
   ],
+  "notification.destination_rows": [
+    { env: "MAESTRO_NOTIF_SESSION_ID", secret: false },
+    { env: "MAESTRO_NOTIF_LEGACY_ID", secret: false },
+  ],
+  "session.completed_alpha": [{ env: "MAESTRO_SESSION_ID", secret: false }],
   "resource.article": [{ env: "MAESTRO_RESOURCE_SLUG", secret: false }],
   "caregiver.restricted": [
     { env: "MAESTRO_CAREGIVER_UNGRANTED_SECTION", secret: false },

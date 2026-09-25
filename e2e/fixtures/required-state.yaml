@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-09-23.1
+revision: r2026-09-25.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -410,6 +410,33 @@ aliases:
         fixture)
     verify:
       - baseline_completed_at reads non-null per ready learner
+
+  learner.baseline_handoff:
+    kind: learner
+    parent: parent.primary
+    converge:
+      - per-namespace transient learner associated with parent.primary
+      - no baseline row exists
+      - canonical learner PIN matches learner.alpha
+    verify:
+      - learner id belongs to parent.primary
+      - baseline is absent
+
+  notification.destination_rows:
+    kind: content
+    converge:
+      - one session notification points to learner.alpha completed session
+      - one legacy notification has no destination link
+      - readAt is reset on every convergence
+    verify:
+      - both rows belong to parent.primary
+
+  session.completed_alpha:
+    kind: content
+    converge:
+      - one completed lesson-shell session for learner.alpha
+    verify:
+      - completed summary route resolves for the bridged session id
 
   invite.identity_new_account:
     kind: token

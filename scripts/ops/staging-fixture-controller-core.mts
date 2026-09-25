@@ -2839,6 +2839,18 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  // C5 aliases currently have no supported staging mutation contract. Keep
+  // them explicit and fail closed rather than fabricating rows or identifiers.
+  if (sel("learner.baseline_handoff")) {
+    put("learner.baseline_handoff", "reused", failedV("unsupported fixture contract: no staging route creates a per-namespace learner without baseline evidence"));
+  }
+  if (sel("notification.destination_rows")) {
+    put("notification.destination_rows", "reused", failedV("unsupported fixture contract: no staging route converges parent notification destination rows"));
+  }
+  if (sel("session.completed_alpha")) {
+    put("session.completed_alpha", "reused", failedV("unsupported fixture contract: no staging route verifies or creates a completed lesson-shell session"));
+  }
+
   // ── invite.collaboration_existing_account (per-suite lease) ────────────────
   diagAlias("invite.collaboration_existing_account");
   // Minted through the REAL parent product route (family capability group):
@@ -3860,6 +3872,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     MAESTRO_SETUP_LEARNER_ID: rid("learner.setup_incomplete", "learnerId"),
     MAESTRO_SETUP_LEARNER_NAME: tileFirstName(ALIAS_NAMES.setup),
   });
+  putResolvedEnv("learner.baseline_handoff", {
+    MAESTRO_BASELINE_LEARNER_ID: rid("learner.baseline_handoff", "learnerId"),
+    MAESTRO_BASELINE_LEARNER_NAME: rid("learner.baseline_handoff", "learnerName"),
+  });
   putResolvedEnv("learner.foreign", {
     MAESTRO_FOREIGN_LEARNER_ID: rid("learner.foreign", "learnerId"),
     MAESTRO_FOREIGN_LEARNER_NAME: tileFirstName(ALIAS_NAMES.foreign),
@@ -3878,6 +3894,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     // alias VERIFIED (putResolvedEnv's own gate), so a flow can never tap a
     // tutor slug whose entitlement state this run did not converge.
     MAESTRO_LESSON_TUTOR_SLUG: canonical.lessonTutor?.slug,
+  });
+  putResolvedEnv("notification.destination_rows", {
+    MAESTRO_NOTIF_SESSION_ID: rid("notification.destination_rows", "sessionId"),
+    MAESTRO_NOTIF_LEGACY_ID: rid("notification.destination_rows", "legacyId"),
+  });
+  putResolvedEnv("session.completed_alpha", {
+    MAESTRO_SESSION_ID: rid("session.completed_alpha", "sessionId"),
   });
 
   // ── manifest assembly ──────────────────────────────────────────────────────
