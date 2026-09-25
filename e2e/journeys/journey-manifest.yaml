@@ -662,7 +662,7 @@ journeys:
     feature: communication
     criticality: P1
     requiredEntitlement: null
-    webRoute: /parent/messages
+    webRoute: /parent/notifications
     mobileScreen: ParentNotifications
     entrySource: push-notification
     requiredPlatforms: [web, android]
@@ -689,16 +689,16 @@ journeys:
     requiredAuditEvent: null
     requiredTestIds:
       - notif-root
-      - notif-row-{id}
-      - notif-row-{id}-open
-      - notif-row-{id}-unread
-      - notif-row-{id}-notice
+      - notif-row
+      - notif-row-open
+      - notif-row-mark-read
+      - notif-row-notice
       - session-review-root
+      - session-review-completed
+      - session-review-not-found
+      - session-review-back
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives messages/notification destinations end-to-end"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      webPlaywrightSpec: e2e/tests/staging/notification-destinations.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/messages-notification-destinations.yaml
 
   - id: resource-detail
@@ -829,12 +829,10 @@ journeys:
     requiredTestIds:
       - focus-guard-card
       - focus-guard-ask-unlock
+      - focus-guard-save-exit
       - focus-release-browser
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives focus-mode or lesson-lock in a real browser (devices.spec.ts covers the fleet API only)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      webPlaywrightSpec: e2e/tests/staging/focus-browser-strict-lock.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-lock.yaml
       iosMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-lock.yaml
 

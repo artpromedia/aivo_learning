@@ -114,6 +114,14 @@ The server auto-migrates + seeds the demo tenant (`tenant-demo`) on first reques
 roster (`liam`, `maya`, …) is queryable. Auth cookies are minted in `utils/session.ts` to match the
 BFF's `aivo_session` format exactly.
 
+The staging browser journeys for server-resolved notification destinations and Browser Focus
+lock are `tests/staging/notification-destinations.spec.ts` and
+`tests/staging/focus-browser-strict-lock.spec.ts`. Both adopt the fixture manifest and skip
+closed when `E2E_BASE_URL`, `JOURNEY_FIXTURE_MANIFEST`, `FIXTURE_AUTH_TOKEN`, or the staging
+parent email/password pair is absent. The Focus journey also refuses to run until the
+manifest contains a verified `focus.entitlement` alias; the current fixture contract does not
+publish that alias, so it remains an explicit entitlement gap rather than a fabricated pass.
+
 ### Database isolation (PGlite namespaces)
 
 The BFF's PGlite data directory is resolved by `utils/db-namespace.ts`:
@@ -144,3 +152,5 @@ helpers and `tests/ui/locale-actor-isolation.ui.spec.ts` for the guarded invaria
 | `learner-surfaces.spec.ts` | S5 work surfaces | surface config + capture |
 | `progress-bkt.spec.ts` | S8 BKT mastery | calibrated series; learner 403 |
 | `devices.spec.ts` | S9 device fleet | fleet KPIs; teacher 403 |
+| `tests/staging/notification-destinations.spec.ts` | parent notification inbox | server-resolved linked destination; legacy notice; read persistence; honest unknown-session state |
+| `tests/staging/focus-browser-strict-lock.spec.ts` | learner Browser Focus | strict-lock guard and ordinary save-and-exit behavior when a verified Focus entitlement fixture is available |

@@ -122,7 +122,7 @@ export function NotificationsView() {
   }).length;
 
   return (
-    <div>
+    <div data-testid="notif-root">
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
 

@@ -72,6 +72,7 @@ export function SessionReviewClient({
   const back = (
     <Link
       href="/parent/sessions"
+      data-testid="session-review-back"
       className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <ChevronLeft className="size-4" aria-hidden /> {t("back")}
@@ -91,9 +92,9 @@ export function SessionReviewClient({
 
   if (row.status === "error" && NOT_FOUND_CODES.has(row.error?.code ?? "")) {
     return (
-      <div>
+      <div data-testid="session-review-root">
         {back}
-        <div className="mt-4">
+        <div className="mt-4" data-testid="session-review-not-found">
           <EmptyState variant="compact" title={t("notFoundTitle")} body={t("notFoundBody")} />
         </div>
       </div>
@@ -102,7 +103,7 @@ export function SessionReviewClient({
 
   if (row.status === "error" || !row.data?.summary) {
     return (
-      <div>
+      <div data-testid="session-review-root">
         {back}
         <div className="mt-4">
           <ErrorState
@@ -122,12 +123,14 @@ export function SessionReviewClient({
   const dateText = Number.isFinite(dateMs) ? new Date(dateMs).toLocaleDateString() : summary.date;
 
   return (
-    <div className="mx-auto max-w-2xl" data-learner={learnerId}>
+    <div className="mx-auto max-w-2xl" data-testid="session-review-root" data-learner={learnerId}>
       {back}
       <h1 className="mt-3 font-heading text-[24px] font-bold text-ink">{t("title")}</h1>
 
       <div className="mt-4">
-        <LessonShellSummaryCard summary={summary} />
+        <div data-testid="session-review-completed">
+          <LessonShellSummaryCard summary={summary} />
+        </div>
       </div>
 
       {/* Provenance block — real payload fields only. */}
