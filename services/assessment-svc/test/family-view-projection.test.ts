@@ -1,0 +1,782 @@
+/**
+ * Family-learning-profile/2.0 projector (pure, no DB) —
+ * services/family-profile-projection.ts `projectFamilyLearningProfile`.
+ *
+ * Pins, against the contracts Zod schema on every output:
+ *   - the 2.0 shape: every 1.0 field kept, the additive placement block, the
+ *     header (assessment dates, Discovery coverage, sections, newer
+ *     revisions, authorization);
+ *   - exactly four Discovery areas whatever the revision holds (persisted,
+ *     legacy, invalid persisted — reported, not silent — or no placements);
+ *   - science / social-studies placements are out of blueprint and never an
+ *     area; an academic `social` placement is never an SEL result;
+ *   - a legacy placement is `legacy_uncalibrated` carrying its stored level,
+ *     never an enrollment-centred band;
+ *   - staleness is decided here from BASELINE_EVIDENCE_MAX_AGE_DAYS;
+ *   - θ, SE, information and lineage never reach the wire;
+ *   - the SEL section is adult synthesis facts only, never a grade or score,
+ *     never a contributor id, conflicts kept side by side;
+ *   - no measured Speech section → communicationProfile null (the adult
+ *     synthesis goes to reportedCommunication);
+ *   - the shared web golden (packages/aivo-intelligence-contracts/schemas/
+ *     golden/family-learning-profile-2.0.wire.json) IS this projector's
+ *     output, and the route's closed serialization schema loses none of it.
+ *
+ * Regenerate the golden after an intended wire change with
+ *   AIVO_UPDATE_FAMILY_VIEW_GOLDEN=1 npx tsx --test test/family-view-projection.test.ts
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  DISCOVERY_AREA_KEYS,
+  findAcademicKeyPaths,
+  legacyInferredCoverage,
+  type DiscoveryBundleCoverage,
+  type FamilyLearningProfileViewV2,
+  type SubjectMeasurement,
+} from "@aivo/aivo-intelligence-contracts";
+import { familyLearningProfileViewV2Schema } from "@aivo/aivo-intelligence-contracts/schema";
+import { BASELINE_EVIDENCE_MAX_AGE_DAYS } from "@aivo/scoring";
+import { composeAdaptiveProfileRow } from "../src/services/adaptive-profile-writer.js";
+import {
+  SUPPORT_PROMPT_CONDITION_KEYS,
+  professionalReviewStatusFor,
+  projectFamilyLearningProfile,
+  summarizeFieldProvenance,
+  type FamilyLearningProfileInput,
+  type FamilyProjectionRevision,
+  type ProjectionIssue,
+} from "../src/services/family-profile-projection.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const GOLDEN = join(
+  HERE,
+  "../../../packages/aivo-intelligence-contracts/schemas/golden/family-learning-profile-2.0.wire.json",
+);
+
+const NOW = new Date("2026-09-25T12:00:00.000Z");
+const DAY = 24 * 60 * 60 * 1000;
+const ASSESSED_AT = "2026-09-20T15:05:00.000Z";
+const STARTED_AT = "2026-09-20T14:30:00.000Z";
+const LEARNER_ID = "4b0c9f7e-2d1a-4c3b-9e8f-7a6b5c4d3e2f";
+const REVISION_ID = "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d";
+const BASELINE_REVISION_ID = "0c2e4a6b-8d1f-4e3a-9b5c-7d9e1f3a5b7c";
+const SESSION_ID = "0b9e8d7c-6a5f-4e3d-8c2b-1a0f9e8d7c6b";
+const PENDING_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+const ARTIFACT_DIGEST = `sha256:${"a".repeat(64)}`;
+const BLUEPRINT_HASH = `sha256:${"4c3b2a19".repeat(8)}`;
+
+/** A persisted SubjectMeasurement (θ / SE / lineage are server-side only). */
+function measurement(subjectKey: string, overrides: Partial<SubjectMeasurement> = {}): SubjectMeasurement {
+  const area =
+    subjectKey === "math"
+      ? { area: "math" as const }
+      : { area: "ela" as const, subdomain: subjectKey as "reading" | "writing" };
+  return {
+    subjectKey,
+    ...area,
+    basis: "estimated",
+    mode: "sgd",
+    theta: -0.4217,
+    standardError: 0.7133,
+    information: 1.9654,
+    independentCount: 6,
+    supportedCount: 2,
+    distinctSkills: 3,
+    floorBound: false,
+    ceilingBound: false,
+    converged: true,
+    sufficiency: { level: "provisional", reasons: ["se_above_stop"], version: "evidence-sufficiency/1" },
+    claim: {
+      kind: "policy_band",
+      value: null,
+      lower: null,
+      upper: null,
+      resolution: null,
+      unit: null,
+      bandLabel: "4-6",
+      storedPolicyLevel: null,
+      reason: "no_artifact",
+      artifact: null,
+    },
+    operational: { band: "5", policyVersion: "delivery-policy/1", clampedAtTarget: false, clampedAtFloor: false },
+    supportedEvidence: { attempted: 2, helped: 1, promptTypes: ["visual_model"], conditionKeys: [] },
+    lineage: {
+      kernelVersion: "aivo-irt-kernel/1.0.0",
+      estimatorVersion: "elo-sgd-3pl/1.0.0",
+      sufficiencyVersion: "evidence-sufficiency/1",
+      bankId: "baseline-core",
+      bankVersion: "v2.0.0",
+      bankContentHash: `sha256:${"9".repeat(64)}`,
+      seed: 0,
+      seedSource: "none",
+    },
+    ...overrides,
+  };
+}
+
+/** A calibrated point (test-only artifact) with sufficient evidence. */
+const readingPointMeasurement = measurement("reading", {
+  standardError: 0.3,
+  independentCount: 8,
+  supportedCount: 0,
+  sufficiency: { level: "sufficient", reasons: [], version: "evidence-sufficiency/1" },
+  claim: {
+    kind: "point",
+    value: 5,
+    lower: 4.5,
+    upper: 5.5,
+    resolution: 0.5,
+    unit: "grade_equivalent",
+    bandLabel: "4-6",
+    storedPolicyLevel: null,
+    reason: "calibrated",
+    artifact: {
+      artifactId: "reading-ge@1.0.0-test",
+      key: "reading-ge",
+      version: "1.0.0-test",
+      digest: ARTIFACT_DIGEST,
+      scope: "test_only",
+    },
+  },
+  supportedEvidence: { attempted: 0, helped: 0, promptTypes: [], conditionKeys: [] },
+});
+
+const placement = (overrides: Record<string, unknown> = {}) => ({
+  targetGrade: "7",
+  currentIndependentLevel: "5",
+  currentSupportedLevel: "5",
+  currentInstructionalLevel: "5",
+  confidence: 0.75,
+  evidenceSources: ["baseline_adaptive"],
+  lastUpdatedAt: ASSESSED_AT,
+  calibration: "band",
+  bandLabel: "4-6",
+  exactGradeEquivalent: null,
+  precisionReason: "no_validated_cut_scores",
+  precisionMethod: "grade-precision/2.0.0",
+  cutScoreVersion: null,
+  ...overrides,
+});
+
+const persistedCoverage: DiscoveryBundleCoverage = {
+  bundleId: SESSION_ID,
+  coverageBlueprintVersion: "discovery-coverage/1",
+  coverageBlueprintHash: BLUEPRINT_HASH,
+  status: "complete",
+  resumable: false,
+  breaksTaken: 1,
+  basis: "persisted",
+  areas: [
+    { key: "math", state: "provisional", reason: "stopped_stable", itemsIndependent: 6, itemsNeeded: 4 },
+    {
+      key: "ela",
+      state: "provisional",
+      reason: "stopped_item_cap",
+      itemsIndependent: 12,
+      itemsNeeded: 8,
+      subdomains: [
+        { key: "reading", state: "sufficient", reason: "stopped_precise", itemsIndependent: 8, itemsNeeded: 4 },
+        { key: "writing", state: "provisional", reason: "stopped_item_cap", itemsIndependent: 4, itemsNeeded: 4 },
+      ],
+    },
+    { key: "speech", state: "unsupported", reason: "no_reviewed_speech_tasks", itemsIndependent: 0, itemsNeeded: 0 },
+    { key: "sel", state: "provisional", reason: "adult_observation_only", itemsIndependent: 0, itemsNeeded: 4 },
+  ],
+  evaluatedAt: "2026-09-20T15:05:00Z",
+};
+
+/** An approved synthesis revision carrying the baseline's placements (the rich golden case). */
+function synthesisRevision(overrides: Partial<FamilyProjectionRevision> = {}): FamilyProjectionRevision {
+  return {
+    id: REVISION_ID,
+    profileVersion: 7,
+    revisionReason: "evidence_synthesis",
+    enrolledGrade: "7",
+    targetCurriculumGrade: "7",
+    curriculumFramework: "AIVO",
+    assessmentMethod: "adaptive-baseline-2pl/elo-sgd-3pl/1.0.0",
+    calibrationVersion: "baseline-core@v2.0.0",
+    academicPlacements: {
+      math: placement({ confidence: null, measurement: measurement("math") }),
+      reading: placement({
+        confidence: null,
+        calibration: "point",
+        bandLabel: "5",
+        exactGradeEquivalent: "5",
+        precisionReason: "validated_scale_artifact",
+        currentIndependentLevel: "5",
+        measurement: readingPointMeasurement,
+      }),
+      // Carried forward from an earlier run: keeps its own (stale) date.
+      writing: placement({
+        currentIndependentLevel: "4",
+        bandLabel: "3-5",
+        source: "carried_forward",
+        assessedAt: "2026-05-01T09:00:00.000Z",
+        lastUpdatedAt: "2026-05-01T09:00:00.000Z",
+      }),
+      // Legacy placements outside the four areas.
+      science: {
+        targetGrade: "7",
+        currentIndependentLevel: "6",
+        currentSupportedLevel: "7",
+        currentInstructionalLevel: "6",
+        confidence: 0.75,
+        evidenceSources: ["baseline_adaptive"],
+        lastUpdatedAt: "2026-05-02T09:00:00.000Z",
+      },
+      "social-studies": placement({ bandLabel: "5-7", currentIndependentLevel: "6" }),
+      // An academic "social" placement (legacy SEL items scored as academics).
+      social: placement({ bandLabel: "3-5", currentIndependentLevel: "4" }),
+    },
+    accessProfile: { readingAccessLevel: "5", responseMode: "touch", audioSupportRequired: true },
+    accommodations: [{ source: "parent", accommodation: "Directions read aloud", required: false }],
+    prerequisiteGaps: [],
+    evidenceProvenance: [{ source: "evidence_synthesis", detail: "bundle", at: ASSESSED_AT }],
+    fieldProvenance: {
+      "synthesisProfile.strengths": {
+        evidenceIds: ["EVIDENCE-ID-SECRET-1"],
+        evidenceKinds: ["informant_report"],
+        sourceRoles: ["parent", "teacher"],
+        settings: ["home", "classroom"],
+        confidence: 0.65,
+        contradiction: "none",
+        verification: "reported",
+      },
+      "synthesisProfile.regulationSupports": {
+        evidenceIds: ["EVIDENCE-ID-SECRET-2", "EVIDENCE-ID-SECRET-3"],
+        evidenceKinds: ["informant_report", "direct_observation"],
+        sourceRoles: ["parent", "teacher", "learner"],
+        settings: ["home; school"],
+        confidence: 0.45,
+        contradiction: "range_published",
+        verification: "reported",
+      },
+    },
+    synthesisProfile: {
+      communicationProfile: {
+        expressiveForms: ["spoken", "aac"],
+        aacAvailable: true,
+        bySetting: [
+          { setting: "home", forms: ["spoken"], sourceRole: "parent" },
+          { setting: "classroom", forms: ["spoken", "aac"], sourceRole: "teacher" },
+        ],
+      },
+      strengths: ["Pattern spotting", "Names feelings with a visual scale"],
+      interestsAndMotivators: ["Trains"],
+      regulationSupports: ["Movement break every 15 minutes", "Advance warning before transitions"],
+      contradictions: [
+        {
+          constructId: "REG-02",
+          domain: "regulation",
+          summary: "Contributors reported different pictures across settings.",
+          positions: [
+            { evidenceIds: ["ev-contradiction-4"], sourceRole: "teacher", setting: "classroom", value: "Takes a break after an adult prompt" },
+            { evidenceIds: ["ev-contradiction-5"], sourceRole: "parent", setting: "home", value: "Asks for a break independently" },
+            // The learner is not an adult observer: never a conflict side.
+            { evidenceIds: ["ev-contradiction-7"], sourceRole: "learner", setting: "home", value: "I ask for breaks" },
+            // A number is never a description.
+            { evidenceIds: ["ev-contradiction-6"], sourceRole: "therapist", setting: "therapy", value: "3" },
+          ],
+          rule: "explained_by_setting",
+          status: "explained_by_setting",
+        },
+      ],
+      missingEvidence: [],
+      evidenceSufficiency: [],
+    },
+    reviewStatus: "approved",
+    reviewedBy: "7e6d5c4b-3a2f-4e1d-8c9b-0a1b2c3d4e5f",
+    reviewedAt: new Date("2026-09-22T10:00:00.000Z"),
+    guardianReviewStatus: "pending",
+    effectiveAt: new Date("2026-09-22T10:00:00.000Z"),
+    createdAt: new Date("2026-09-21T08:00:00.000Z"),
+    measuredFromRevisionId: BASELINE_REVISION_ID,
+    // Adult-private columns a raw row carries — never on the family wire.
+    reviewNote: "REVIEWER-PRIVATE-NOTE",
+    measurementLineage: { kernelVersion: "LINEAGE-SECRET" },
+    ...overrides,
+  } as FamilyProjectionRevision;
+}
+
+function input(overrides: Partial<FamilyLearningProfileInput> = {}): FamilyLearningProfileInput {
+  return {
+    revision: synthesisRevision(),
+    measuredFrom: {
+      id: BASELINE_REVISION_ID,
+      assessedAt: new Date(ASSESSED_AT),
+      assessmentStartedAt: new Date(STARTED_AT),
+      sourceBaselineSessionId: SESSION_ID,
+      discoveryCoverage: persistedCoverage,
+    },
+    learner: { id: LEARNER_ID, gradeLevel: "7" },
+    acknowledgement: null,
+    newerRevisions: {
+      newestPending: { id: PENDING_ID, profileVersion: 9, createdAt: new Date("2026-09-24T08:00:00.000Z") },
+      newerNonGoverningCount: 2,
+    },
+    bundleContributors: [
+      { contributorId: "CONTRIBUTOR-ID-SECRET-1", role: "parent", completedAt: "2026-09-12T18:00:00.000Z" },
+      { contributorId: "CONTRIBUTOR-ID-SECRET-2", role: "teacher", completedAt: "2026-09-15T10:00:00.000Z" },
+      { contributorId: "CONTRIBUTOR-ID-SECRET-3", role: "teacher", completedAt: "2026-09-10T10:00:00.000Z" },
+      { role: "learner", sourceAssessmentId: BASELINE_REVISION_ID, kind: "adaptive_baseline" },
+    ] as FamilyLearningProfileInput["bundleContributors"],
+    authorization: { audience: "guardian", fingerprint: "a3f19c07d2b845e6" },
+    now: NOW,
+    ...overrides,
+  };
+}
+
+/** Project and validate: every output must pass the contracts schema. */
+function project(i: FamilyLearningProfileInput, issues: ProjectionIssue[][] = []): FamilyLearningProfileViewV2 {
+  const view = projectFamilyLearningProfile(i, {
+    onInvalidPersistedCoverage: (found) => issues.push(found),
+    onInvalidMeasurementRecord: (_subject, found) => issues.push(found),
+  });
+  const parsed = familyLearningProfileViewV2Schema.safeParse(view);
+  assert.ok(parsed.success, JSON.stringify(parsed.success ? null : parsed.error.issues, null, 2));
+  return view;
+}
+
+function keysDeep(value: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) value.forEach((v) => keysDeep(v, out));
+  else if (value !== null && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) {
+      out.add(k);
+      keysDeep(v, out);
+    }
+  }
+  return out;
+}
+
+const placementOf = (view: FamilyLearningProfileViewV2, key: string) => {
+  const p = view.academicPlacements.find((x) => x.subjectKey === key);
+  assert.ok(p, `placement ${key}`);
+  return p;
+};
+
+test("2.0 shape: the rich synthesis revision validates, keeps 1.0 fields and carries the additive block", () => {
+  const view = project(input());
+  assert.equal(view.familyViewVersion, "family-learning-profile/2.0");
+  assert.equal(view.revisionId, REVISION_ID);
+  assert.equal(view.normalizedAssessmentBand, "7");
+  assert.equal(view.exactEnrolledGrade, "7");
+  assert.equal(view.professionalReviewStatus, "approved");
+  // Measurement dates are the measured-from BASELINE's, not the synthesis row's.
+  assert.deepEqual(view.assessment, { assessedAt: ASSESSED_AT, startedAt: STARTED_AT });
+  assert.notEqual(view.effectiveAt, ASSESSED_AT);
+  assert.equal(view.discovery.basis, "persisted");
+  assert.deepEqual(view.discovery, persistedCoverage);
+  assert.deepEqual(view.newerRevisions, {
+    newestPending: { revisionId: PENDING_ID, profileVersion: 9, createdAt: "2026-09-24T08:00:00.000Z" },
+    newerNonGoverningCount: 2,
+  });
+  assert.deepEqual(view.newerPendingRevision, { revisionId: PENDING_ID, profileVersion: 9 });
+  assert.deepEqual(view.authorization, { audience: "guardian", fingerprint: "a3f19c07d2b845e6" });
+
+  const math = placementOf(view, "math");
+  assert.equal(math.precision.kind, "policy_band");
+  assert.equal(math.precision.bandLabel, "4-6");
+  assert.equal(math.confidence, null, "a row with a measurement record carries no confidence ramp");
+  assert.deepEqual(math.estimate, { independentCount: 6, supportedCount: 2, evidenceCount: 8 });
+  assert.equal(math.evidence.sufficiency, "provisional");
+  assert.deepEqual(math.evidence, { assessedAt: ASSESSED_AT, stale: false, staleSince: null, sufficiency: "provisional" });
+  assert.deepEqual(math.supportedEvidence, { conditionKeys: [SUPPORT_PROMPT_CONDITION_KEYS.visual_model] });
+  assert.equal(math.source, "baseline");
+  assert.equal(math.baselineArea, "math");
+  assert.equal(math.baselineScope, "in_blueprint");
+
+  // A calibrated test-only point: the point rule holds, so 1.0 keeps its point.
+  const reading = placementOf(view, "reading");
+  assert.equal(reading.precision.kind, "point");
+  assert.equal(reading.calibration, "point");
+  assert.equal(reading.exactGradeEquivalent, "5");
+  assert.deepEqual(reading.calibrationArtifact, { artifactId: "reading-ge@1.0.0-test", scope: "test_only" });
+  assert.equal(reading.supportedEvidence, null, "no supported attempt, no supported evidence");
+  assert.equal(reading.subdomain, "reading");
+
+  const writing = placementOf(view, "writing");
+  assert.equal(writing.source, "carried_forward");
+  assert.equal(writing.evidence.assessedAt, "2026-05-01T09:00:00.000Z", "a carried placement keeps its own date");
+  assert.equal(writing.evidence.stale, true);
+  assert.equal(writing.confidence, 0.75, "a record-less 1.0 row keeps its stored confidence");
+  assert.deepEqual(writing.estimate, { independentCount: 0, supportedCount: 0, evidenceCount: 0 });
+  assert.equal(writing.precision.kind, "policy_band");
+  assert.equal(writing.precision.bandLabel, "3-5");
+  assert.equal(writing.precision.reason, "no_validated_cut_scores");
+
+  // The adult-reported synthesis moved off communicationProfile.
+  assert.equal(view.communicationProfile, null, "no measured Speech section exists");
+  assert.equal(view.reportedCommunication?.aacAvailable, true);
+  assert.equal(view.fieldProvenanceSummary["synthesisProfile.regulationSupports"].contradiction, true);
+});
+
+test("the shared web golden IS this projector's output, and the closed response schema loses none of it", async () => {
+  const view = project(input());
+  const json = `${JSON.stringify(view, null, 2)}\n`;
+  if (process.env.AIVO_UPDATE_FAMILY_VIEW_GOLDEN === "1") writeFileSync(GOLDEN, json);
+  assert.equal(readFileSync(GOLDEN, "utf8"), json, "golden drifted from the projector — regenerate it (see header)");
+
+  // Serialize through the route's closed response schema (fast-json-stringify).
+  const Fastify = (await import("fastify")).default;
+  const { FAMILY_VIEW_RESPONSE_SCHEMA } = await import("../src/routes/family-learning-profile.js");
+  const app = Fastify({ logger: false });
+  app.get("/golden", { schema: { response: { 200: FAMILY_VIEW_RESPONSE_SCHEMA } } }, async () => ({
+    ...view,
+    // A key the projector never sets is dropped by the closed schema.
+    theta: -0.42,
+    academicPlacements: view.academicPlacements.map((p) => ({ ...p, standardError: 0.71 })),
+  }));
+  await app.ready();
+  try {
+    const res = await app.inject({ method: "GET", url: "/golden" });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(JSON.parse(res.body), JSON.parse(json));
+  } finally {
+    await app.close();
+  }
+});
+
+test("θ, SE, information and lineage never reach the family wire", () => {
+  const view = project(input());
+  const keys = keysDeep(view);
+  for (const forbidden of ["theta", "standardError", "information", "lineage", "seed", "operational", "measurement", "measurementLineage"]) {
+    assert.equal(keys.has(forbidden), false, `${forbidden} reached the wire`);
+  }
+  const body = JSON.stringify(view);
+  for (const secret of ["-0.4217", "0.7133", "1.9654", "LINEAGE-SECRET", "REVIEWER-PRIVATE-NOTE", "EVIDENCE-ID-SECRET", "CONTRIBUTOR-ID-SECRET"]) {
+    assert.equal(body.includes(secret), false, `${secret} reached the wire`);
+  }
+});
+
+test("exactly four Discovery areas: persisted, legacy, invalid persisted (reported) and no placements", () => {
+  const legacy = project(input({ measuredFrom: null, revision: synthesisRevision({ discoveryCoverage: null }) }));
+  const issues: ProjectionIssue[][] = [];
+  const invalid = project(
+    input({
+      measuredFrom: null,
+      revision: synthesisRevision({
+        discoveryCoverage: { ...persistedCoverage, areas: [...persistedCoverage.areas, { key: "science" }] },
+      }),
+    }),
+    issues,
+  );
+  const empty = project(
+    input({ measuredFrom: null, revision: synthesisRevision({ academicPlacements: {}, discoveryCoverage: null }) }),
+  );
+  for (const [name, view] of [["persisted", project(input())], ["legacy", legacy], ["invalid", invalid], ["empty", empty]] as const) {
+    assert.deepEqual(view.discovery.areas.map((a) => a.key), [...DISCOVERY_AREA_KEYS], name);
+  }
+  assert.equal(legacy.discovery.basis, "legacy_inferred");
+  assert.equal(issues.length, 1, "an invalid persisted coverage is reported, never a silent fallback");
+  assert.ok(issues[0].every((i) => typeof i.path === "string" && typeof i.code === "string"));
+  assert.equal(invalid.discovery.basis, "legacy_inferred");
+  assert.equal(empty.discovery.status, "not_started");
+  assert.ok(empty.discovery.areas.every((a) => a.state === "not_started"));
+  // The legacy states are THE contracts rule's, for this placement key set.
+  const rule = legacyInferredCoverage(Object.keys(synthesisRevision().academicPlacements as object), {
+    ...legacy.discovery,
+    itemsNeeded: { math: 4, "ela.reading": 4, "ela.writing": 4, speech: 0, sel: 4 },
+  });
+  assert.deepEqual(
+    legacy.discovery.areas.map((a) => [a.key, a.state, a.reason]),
+    rule.areas.map((a) => [a.key, a.state, a.reason]),
+  );
+  // A legacy bundle has no session: its identity says so.
+  assert.equal(legacy.discovery.bundleId, `legacy:${REVISION_ID}`);
+});
+
+test("science / social studies are out of blueprint and never an area; academic `social` is never SEL", () => {
+  const view = project(input({ measuredFrom: null, revision: synthesisRevision({ discoveryCoverage: null }) }));
+  for (const key of ["science", "social-studies", "social"]) {
+    const p = placementOf(view, key);
+    assert.equal(p.baselineArea, null, key);
+    assert.equal(p.baselineScope, "out_of_blueprint", key);
+    assert.equal("subdomain" in p, false, key);
+  }
+  assert.deepEqual(view.discovery.areas.map((a) => a.key), ["math", "ela", "speech", "sel"]);
+  const sel = view.discovery.areas.find((a) => a.key === "sel");
+  assert.equal(sel?.state, "not_started", "an academic social placement is never an SEL result");
+  assert.equal(sel?.reason, "legacy_academic_items_only");
+  // The SEL section holds no academic key even though a `social` band exists.
+  assert.deepEqual(findAcademicKeyPaths(view.selProfile), []);
+});
+
+test("legacy low placement: legacy_uncalibrated with the stored level, never a near-enrollment band", () => {
+  const legacyRevision = synthesisRevision({
+    revisionReason: "baseline",
+    reviewedBy: null,
+    measuredFromRevisionId: null,
+    enrolledGrade: "7",
+    discoveryCoverage: null,
+    academicPlacements: {
+      math: {
+        targetGrade: "7",
+        currentIndependentLevel: "3",
+        currentSupportedLevel: "4",
+        currentInstructionalLevel: "4",
+        confidence: 0.5,
+        evidenceSources: ["baseline_adaptive"],
+        lastUpdatedAt: "2025-01-15T00:00:00.000Z",
+      },
+    },
+    synthesisProfile: {},
+    fieldProvenance: {},
+  });
+  const view = project(input({ revision: legacyRevision, measuredFrom: null, bundleContributors: null }));
+  const math = placementOf(view, "math");
+  assert.deepEqual(math.precision, {
+    kind: "legacy_uncalibrated",
+    value: null,
+    lower: null,
+    upper: null,
+    resolution: null,
+    unit: null,
+    bandLabel: null,
+    storedPolicyLevel: "3",
+    reason: "legacy_revision",
+    artifact: null,
+  });
+  assert.equal(math.calibration, "band");
+  assert.equal(math.bandLabel, null);
+  assert.equal(math.precisionReason, "legacy_revision");
+  assert.equal(math.source, "legacy");
+  assert.equal(math.currentIndependentLevel, "3");
+  assert.equal(view.professionalReviewStatus, "not_required");
+  assert.equal(view.assessment, null, "a legacy row records no measurement date — none is inferred");
+  assert.equal(math.evidence.assessedAt, null);
+  assert.equal(JSON.stringify(view.academicPlacements).includes("5-7"), false);
+});
+
+test("staleness is a server decision from BASELINE_EVIDENCE_MAX_AGE_DAYS and the evidence date", () => {
+  const at = (daysAgo: number) => new Date(NOW.getTime() - daysAgo * DAY).toISOString();
+  const revisionAt = (assessedAt: string) =>
+    synthesisRevision({
+      revisionReason: "baseline",
+      measuredFromRevisionId: null,
+      assessedAt,
+      discoveryCoverage: null,
+      academicPlacements: {
+        math: placement({ lastUpdatedAt: assessedAt }),
+        // Unmeasured (no label): never "stale" — there is no evidence to age.
+        reading: placement({ bandLabel: null, precisionReason: "no_theta", lastUpdatedAt: at(400) }),
+      },
+    });
+  const fresh = project(input({ revision: revisionAt(at(BASELINE_EVIDENCE_MAX_AGE_DAYS - 1)), measuredFrom: null }));
+  assert.equal(placementOf(fresh, "math").evidence.stale, false);
+  assert.equal(placementOf(fresh, "math").evidence.staleSince, null);
+
+  const old = at(BASELINE_EVIDENCE_MAX_AGE_DAYS + 1);
+  const staleView = project(input({ revision: revisionAt(old), measuredFrom: null }));
+  const math = placementOf(staleView, "math");
+  assert.equal(math.evidence.stale, true);
+  assert.equal(math.evidence.assessedAt, old);
+  assert.equal(math.evidence.staleSince, new Date(Date.parse(old) + BASELINE_EVIDENCE_MAX_AGE_DAYS * DAY).toISOString());
+  const reading = placementOf(staleView, "reading");
+  assert.equal(reading.precision.kind, "unmeasured");
+  assert.equal(reading.evidence.sufficiency, "not_assessed");
+  assert.equal(reading.evidence.stale, false, "unmeasured evidence is never stale");
+
+  // A legacy placement with no recorded date ages from its own lastUpdatedAt;
+  // its assessedAt stays unknown.
+  const legacy = project(
+    input({
+      measuredFrom: null,
+      revision: synthesisRevision({
+        revisionReason: "baseline",
+        measuredFromRevisionId: null,
+        discoveryCoverage: null,
+        academicPlacements: { science: { currentIndependentLevel: "6", lastUpdatedAt: "2026-05-02T09:00:00.000Z" } },
+      }),
+    }),
+  );
+  const science = placementOf(legacy, "science");
+  assert.equal(science.evidence.assessedAt, null);
+  assert.equal(science.evidence.stale, true);
+  assert.equal(science.evidence.staleSince, "2026-07-31T09:00:00.000Z");
+});
+
+test("SEL section: adult synthesis facts only — no grade or score, no contributor id, conflicts side by side", () => {
+  const view = project(input());
+  const sel = view.selProfile;
+  assert.ok(sel);
+  assert.deepEqual(sel.strengths, ["Pattern spotting", "Names feelings with a visual scale"]);
+  assert.deepEqual(sel.supports, ["Movement break every 15 minutes", "Advance warning before transitions"]);
+  assert.deepEqual(sel.skills.map((s) => s.key), ["emotional_awareness", "regulation", "social_interaction"]);
+  const regulation = sel.skills.find((s) => s.key === "regulation");
+  // The learner is not an adult observer; each adult role in its recorded
+  // setting, dated by that role's latest contribution.
+  assert.deepEqual(regulation?.sources, [
+    { role: "caregiver", setting: "home", observedAt: "2026-09-12T18:00:00.000Z" },
+    { role: "teacher", setting: "class", observedAt: "2026-09-15T10:00:00.000Z" },
+  ]);
+  assert.equal(regulation?.description, null, "adult supports are never interpreted into a description");
+  assert.deepEqual(regulation?.conflict, {
+    entries: [
+      { role: "teacher", setting: "class", description: "Takes a break after an adult prompt" },
+      { role: "caregiver", setting: "home", description: "Asks for a break independently" },
+    ],
+  });
+  assert.equal(sel.observedAt, "2026-09-15T10:00:00.000Z");
+  for (const skill of sel.skills.filter((s) => s.key !== "regulation")) {
+    assert.deepEqual(skill.sources, [], `${skill.key} never borrows another skill's evidence`);
+    assert.equal(skill.description, null);
+  }
+  assert.deepEqual(findAcademicKeyPaths(sel), []);
+  const text = JSON.stringify(sel);
+  assert.equal(/"\s*-?\d+(\.\d+)?\s*%?"/.test(text), false, "no bare number anywhere in the SEL section");
+  assert.equal(text.includes("CONTRIBUTOR-ID-SECRET"), false);
+
+  // Undatable facts (no bundle snapshot) never fabricate a date: no section.
+  assert.equal(project(input({ bundleContributors: null })).selProfile, null);
+  // No adult SEL fact: no section.
+  assert.equal(project(input({ revision: synthesisRevision({ synthesisProfile: {} }) })).selProfile, null);
+});
+
+test("communicationProfile is the MEASURED Speech section only; the synthesis shape never stands in", () => {
+  const none = project(input());
+  assert.equal(none.communicationProfile, null);
+  const measured = {
+    measure: { id: "aivo-slp-classroom-communication", version: "1.0.0", kind: "external_assessment" },
+    dimensions: [{ key: "receptive", level: "follows_multi_step_directions_with_visuals", independent: true }],
+    accessMode: "speech_with_aac_backup",
+    supports: ["Visual directions"],
+    evidence: { taskCount: 0, sources: ["slp"], assessedAt: "2026-09-18T14:00:00Z" },
+  };
+  const withSection = project(input({ revision: synthesisRevision({ speechProfile: measured }) }));
+  assert.deepEqual(withSection.communicationProfile, measured);
+  // A section smuggling a grade is refused, never shown.
+  const graded = project(input({ revision: synthesisRevision({ speechProfile: { ...measured, grade: "3" } }) }));
+  assert.equal(graded.communicationProfile, null);
+});
+
+test("an invalid or foreign measurement record is reported and the placement projects without it", () => {
+  const issues: ProjectionIssue[][] = [];
+  const view = project(
+    input({
+      revision: synthesisRevision({
+        academicPlacements: {
+          math: placement({ measurement: { ...measurement("math"), theta: "not-a-number" } }),
+          reading: placement({ measurement: measurement("writing") }),
+        },
+      }),
+    }),
+    issues,
+  );
+  assert.equal(issues.length, 2);
+  assert.deepEqual(issues[1], [{ path: "subjectKey", code: "subject_mismatch" }]);
+  for (const key of ["math", "reading"]) {
+    const p = placementOf(view, key);
+    assert.deepEqual(p.estimate, { independentCount: 0, supportedCount: 0, evidenceCount: 0 }, key);
+    assert.equal(p.precision.kind, "policy_band", key);
+  }
+});
+
+test("a 1.0 point with no measurement record cannot satisfy the point rule: both wires say band", () => {
+  const view = project(
+    input({
+      revision: synthesisRevision({
+        academicPlacements: {
+          math: placement({ calibration: "point", bandLabel: "5", exactGradeEquivalent: "5", precisionReason: "validated_scale_artifact" }),
+        },
+      }),
+    }),
+  );
+  const math = placementOf(view, "math");
+  assert.equal(math.calibration, "band");
+  assert.equal(math.exactGradeEquivalent, null);
+  assert.equal(math.precision.kind, "policy_band");
+  assert.equal(math.precision.bandLabel, "5");
+});
+
+test("the governing revision's own measurement columns count when no measured-from row is found", () => {
+  const view = project(
+    input({
+      measuredFrom: null,
+      revision: synthesisRevision({ assessedAt: new Date(ASSESSED_AT), discoveryCoverage: null }),
+    }),
+  );
+  assert.deepEqual(view.assessment, { assessedAt: ASSESSED_AT });
+  const noDates = project(input({ measuredFrom: null, revision: synthesisRevision({ discoveryCoverage: null }) }));
+  assert.equal(noDates.assessment, null, "never the synthesis row's review or creation date");
+});
+
+test("helpers: provenance summary counts only; professional review status unchanged", () => {
+  assert.deepEqual(
+    summarizeFieldProvenance({
+      a: { evidenceIds: ["x", "y"], sourceRoles: ["parent"], contradiction: "range_published" },
+      b: { evidenceIds: [], sourceRoles: ["teacher"], contradiction: "none" },
+      c: "not-an-object",
+    }),
+    {
+      a: { evidenceCount: 2, sourceRoles: ["parent"], contradiction: true },
+      b: { evidenceCount: 0, sourceRoles: ["teacher"], contradiction: false },
+    },
+  );
+  assert.equal(professionalReviewStatusFor({ reviewStatus: "approved", revisionReason: "baseline", reviewedBy: null }), "not_required");
+  assert.equal(professionalReviewStatusFor({ reviewStatus: "approved", revisionReason: "evidence_synthesis", reviewedBy: "u" }), "approved");
+  assert.equal(professionalReviewStatusFor({ reviewStatus: "pending_review", revisionReason: "baseline", reviewedBy: null }), "pending");
+});
+
+test("a row the current baseline writer composes projects to a valid 2.0 view (no measurement record yet)", () => {
+  const row = composeAdaptiveProfileRow({
+    learnerId: LEARNER_ID,
+    tenantId: "tenant-1",
+    enrolledGradeRaw: "7",
+    result: {
+      finalTheta: -0.6,
+      itemsAdministered: 16,
+      profile: {
+        modalityFit: [],
+        processingSpeedMs: 8000,
+        frustrationRate: 0.1,
+        attentionRunLength: 12,
+        thetaPlacement: -0.6,
+        frustrationTolerance: "high",
+      },
+    },
+    subjectThetas: { math: -0.6, reading: 0.5, science: -1.4 },
+    retestSummaries: { math: { attempted: 3, helped: 2, supportBoost: true } },
+    subjectItemCounts: { math: 8, reading: 6, science: 2 },
+    readingDifficulty: false,
+    now: ASSESSED_AT,
+    assessmentMethod: "adaptive-baseline-2pl/test",
+    calibrationVersion: "baseline-core@v2.0.0",
+  });
+  assert.ok(row);
+  const view = project(
+    input({
+      measuredFrom: null,
+      bundleContributors: null,
+      revision: {
+        ...row,
+        id: REVISION_ID,
+        profileVersion: 1,
+        curriculumFramework: "AIVO",
+        fieldProvenance: {},
+        synthesisProfile: {},
+        reviewStatus: "approved",
+        reviewedBy: null,
+        reviewedAt: null,
+        guardianReviewStatus: "pending",
+        createdAt: new Date(ASSESSED_AT),
+        assessedAt: new Date(ASSESSED_AT),
+      } as unknown as FamilyProjectionRevision,
+    }),
+  );
+  for (const p of view.academicPlacements) {
+    // The WS5 1.0 record: its band label becomes a policy-band claim; no counts are recorded.
+    assert.equal(p.precision.kind, "policy_band", p.subjectKey);
+    assert.equal(p.precision.bandLabel, p.bandLabel, p.subjectKey);
+    assert.equal(p.source, "baseline", p.subjectKey);
+    assert.equal(p.evidence.assessedAt, ASSESSED_AT, p.subjectKey);
+  }
+  assert.equal(placementOf(view, "science").baselineScope, "out_of_blueprint");
+  assert.equal(view.professionalReviewStatus, "not_required");
+  assert.equal(view.discovery.basis, "legacy_inferred");
+  assert.equal(view.discovery.status, "complete");
+});

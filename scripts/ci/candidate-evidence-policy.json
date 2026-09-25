@@ -373,6 +373,7 @@
                 "test/co-parent-assessment.test.ts": 7,
                 "test/db-certification-gate.test.ts": 5,
                 "test/family-learning-profile.test.ts": 7,
+                "test/family-learning-profile-v2.test.ts": 7,
                 "test/governing-revision-parity.test.ts": 4,
                 "test/iep-authoring-cascade.test.ts": 1,
                 "test/iep-documents.test.ts": 11,

@@ -39,7 +39,7 @@ import {
   type ReadinessRequirementEntry,
   type EvidenceLinkDraft,
 } from "./baseline-readiness.js";
-import { professionalReviewStatusFor } from "../routes/family-learning-profile.js";
+import { professionalReviewStatusFor } from "./family-profile-projection.js";
 
 export const ONBOARDING_PROJECTION_VERSION = "adaptive-onboarding-1.0";
 

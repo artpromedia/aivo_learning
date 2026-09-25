@@ -4,6 +4,7 @@
  * append-only guardian acknowledgement that pins to it.
  *
  *   GET  /api/assessments/learner/:learnerId/profile/family-view
+ *        → family-learning-profile/2.0 (contracts FamilyLearningProfileViewV2)
  *   POST /api/assessments/learner/:learnerId/profile/revisions/:revisionId/acknowledge
  *        { decision: "approved" | "changes_requested" | "context_added", note? }
  *
@@ -17,6 +18,15 @@
  *     /profile/revisions/:id/review (SPED/admin) — reported here as its own
  *     status, never conflated.
  *
+ * The view is built by THE projection module
+ * (services/family-profile-projection.ts `projectFamilyLearningProfile`, the
+ * same module the care-team view uses), validated against the contracts Zod
+ * schema, and serialized through a closed response schema
+ * (additionalProperties: false) — a field the projector did not put there
+ * cannot reach the wire, and θ / SE / measurement lineage have no field on it.
+ * Every 1.0 field keeps its name and type (1.0 clients keep working); the
+ * acknowledge wire is unchanged.
+ *
  * Deliberately NOT behind AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS: baseline
  * revisions exist and govern instruction with the synthesis feature off.
  *
@@ -29,20 +39,23 @@
  * unrelated same-tenant role and a learner session are denied with the
  * uniform policy 403 (a missing learner answers exactly the same), and a
  * policy lookup failure is a 503 `authorization_unavailable`. Every
- * revision/acknowledgement query is scoped to the LEARNER's tenant, and every
- * response is `cache-control: private, no-store`.
+ * revision/acknowledgement/snapshot query is scoped to the LEARNER's tenant,
+ * and every response is `cache-control: private, no-store`.
  */
 import { FastifyInstance } from "fastify";
 import { createHash } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { familyLearningProfileViewV2Schema } from "@aivo/aivo-intelligence-contracts/schema";
 import {
+  assessmentBundleSnapshots,
   learnerAdaptiveProfiles,
   learnerProfileAcknowledgements,
   PROFILE_ACKNOWLEDGEMENT_DECISIONS,
   resolveGuardianSeat,
   selectGoverningRevision,
-  selectNewestPendingRevision,
+  selectNewerRevisionContext,
 } from "@aivo/db";
+import { createLogger } from "@aivo/observability";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   AUTHORIZATION_UNAVAILABLE_BODY,
@@ -59,6 +72,14 @@ import {
   supportReasonFrom,
   type ProfileReadDecision,
 } from "../lib/profile-read-authorization.js";
+import {
+  projectFamilyLearningProfile,
+  type FamilyMeasurementRevision,
+} from "../services/family-profile-projection.js";
+
+// The service logger: the app runs Fastify with `logger: false`, so a
+// request logger would drop these drift signals.
+const logger = createLogger("assessment-svc");
 
 type AcknowledgingGuardian =
   | { ok: true; actorRole: "parent" | "guardian"; relationshipId: string | null }
@@ -86,66 +107,325 @@ async function acknowledgingGuardian(
   return { ok: true, actorRole: "guardian", relationshipId: await guardianSeatId(db, claims.sub, learner.id) };
 }
 
-/**
- * Professional review status for the family view. Baseline revisions are
- * system-valid without a professional signature (ordinary B2C instruction
- * never dead-ends waiting for a district administrator); synthesized or
- * governed revisions surface the real review state.
- */
-export function professionalReviewStatusFor(row: {
-  reviewStatus: string;
-  revisionReason: string;
-  reviewedBy: string | null;
-}): "not_required" | "pending" | "approved" | "rejected" | "superseded" {
-  if (row.reviewStatus === "pending_review") return "pending";
-  if (row.reviewStatus === "superseded") return "superseded";
-  if (row.reviewStatus === "rejected") return "rejected";
-  // approved: distinguish an actual human professional decision from the
-  // baseline default (review_status defaults 'approved' with no reviewer).
-  if (row.revisionReason === "baseline" && !row.reviewedBy) return "not_required";
-  return "approved";
-}
 
-/** Per-subject family projection from a persisted DomainPlacement. */
-function familyPlacement(subjectKey: string, placement: any) {
-  // Legacy placements (written before the calibration fields existed) have
-  // no precision record at all, and say exactly that: no band, no point,
-  // reason "legacy_revision", stored levels passed through verbatim. A band
-  // is never invented for them — the old fallback centred one on the
-  // ENROLLED grade ("5-7" beside a stored independent level of 3 in grade
-  // 7), contradicting the learner's own measured placement.
-  const legacy = !placement.calibration;
-  const calibration = placement.calibration === "point" ? "point" : "band";
+/* ------------------------ 2.0 serialization schema ---------------------- */
+
+const nullableString = { type: ["string", "null"] } as const;
+const nullableNumber = { type: ["number", "null"] } as const;
+const stringArray = { type: "array", items: { type: "string" } } as const;
+/** An opaque 1.0 passthrough value (JSON as stored — its shape is the writer's). */
+const openArray = { type: "array", items: {} } as const;
+const openObject = { type: "object", additionalProperties: true } as const;
+
+function closed(properties: Record<string, unknown>, optional: readonly string[] = []) {
   return {
-    subjectKey,
-    targetGrade: placement.targetGrade ?? null,
-    currentIndependentLevel: placement.currentIndependentLevel ?? null,
-    currentSupportedLevel: placement.currentSupportedLevel ?? null,
-    currentInstructionalLevel: placement.currentInstructionalLevel ?? null,
-    confidence: typeof placement.confidence === "number" ? placement.confidence : null,
-    evidenceSources: Array.isArray(placement.evidenceSources) ? placement.evidenceSources : [],
-    calibration,
-    bandLabel: !legacy && typeof placement.bandLabel === "string" ? placement.bandLabel : null,
-    exactGradeEquivalent:
-      !legacy && calibration === "point" ? (placement.exactGradeEquivalent ?? null) : null,
-    precisionReason: legacy ? "legacy_revision" : (placement.precisionReason ?? null),
-    lastUpdatedAt: placement.lastUpdatedAt ?? null,
-  };
+    type: "object",
+    additionalProperties: false,
+    required: Object.keys(properties).filter((k) => !optional.includes(k)),
+    properties,
+  } as const;
 }
 
-/** Field-level provenance summarized for the family audience — counts and
- *  roles, never raw evidence ids or contributor identities. */
-function summarizeFieldProvenance(fieldProvenance: Record<string, any> | null | undefined) {
-  const out: Record<string, { evidenceCount: number; sourceRoles: string[]; contradiction: boolean }> = {};
-  for (const [field, p] of Object.entries(fieldProvenance ?? {})) {
-    if (!p || typeof p !== "object") continue;
-    out[field] = {
-      evidenceCount: Array.isArray((p as any).evidenceIds) ? (p as any).evidenceIds.length : 0,
-      sourceRoles: Array.isArray((p as any).sourceRoles) ? (p as any).sourceRoles : [],
-      contradiction: (p as any).contradiction === true,
-    };
-  }
-  return out;
+const nullable = <T extends Record<string, unknown>>(schema: T) => ({ ...schema, nullable: true });
+
+const subdomainCoverage = closed({
+  key: { type: "string" },
+  state: { type: "string" },
+  reason: { type: "string" },
+  itemsIndependent: { type: "integer" },
+  itemsNeeded: { type: "integer" },
+});
+
+const MEASUREMENT_CLAIM_RESPONSE_SCHEMA = closed({
+  kind: { type: "string" },
+  value: nullableNumber,
+  lower: nullableNumber,
+  upper: nullableNumber,
+  resolution: nullableNumber,
+  unit: nullableString,
+  bandLabel: nullableString,
+  storedPolicyLevel: nullableString,
+  reason: { type: "string" },
+  artifact: nullable(
+    closed(
+      {
+        artifactId: { type: "string" },
+        key: { type: "string" },
+        version: { type: "string" },
+        digest: { type: "string" },
+        scope: { type: "string" },
+        approvedAt: { type: "string" },
+      },
+      ["approvedAt"],
+    ),
+  ),
+});
+
+const PLACEMENT_RESPONSE_SCHEMA = closed(
+  {
+    subjectKey: { type: "string" },
+    targetGrade: nullableString,
+    currentIndependentLevel: nullableString,
+    currentSupportedLevel: nullableString,
+    currentInstructionalLevel: nullableString,
+    confidence: nullableNumber,
+    evidenceSources: stringArray,
+    calibration: { type: "string" },
+    bandLabel: nullableString,
+    exactGradeEquivalent: nullableString,
+    precisionReason: nullableString,
+    lastUpdatedAt: nullableString,
+    precision: MEASUREMENT_CLAIM_RESPONSE_SCHEMA,
+    estimate: closed({
+      independentCount: { type: "integer" },
+      supportedCount: { type: "integer" },
+      evidenceCount: { type: "integer" },
+    }),
+    calibrationArtifact: nullable(
+      closed({ artifactId: { type: "string" }, scope: { type: "string" }, approvedAt: { type: "string" } }, [
+        "approvedAt",
+      ]),
+    ),
+    evidence: closed({
+      assessedAt: nullableString,
+      stale: { type: "boolean" },
+      staleSince: nullableString,
+      sufficiency: { type: "string" },
+    }),
+    supportedEvidence: nullable(closed({ conditionKeys: stringArray })),
+    baselineArea: nullableString,
+    subdomain: { type: "string" },
+    source: { type: "string" },
+    baselineScope: { type: "string" },
+  },
+  ["subdomain"],
+);
+
+const SEL_SOURCE_SHAPE = { role: { type: "string" }, setting: { type: "string" } } as const;
+
+/**
+ * Closed serialization schema for the 200 body — the contracts
+ * FamilyLearningProfileViewV2 shape. Fastify's serializer drops any key not
+ * declared here, so a value the projector did not put on the wire (θ, SE,
+ * lineage, evidence ids) cannot reach it even if a later edit spreads one in.
+ * The 1.0 passthrough fields whose shape is the writer's (access profile,
+ * accommodations, gaps, synthesis lists, provenance) stay open, as in 1.0.
+ */
+export const FAMILY_VIEW_RESPONSE_SCHEMA = closed({
+  familyViewVersion: { type: "string" },
+  learnerId: { type: "string" },
+  revisionId: { type: "string" },
+  profileVersion: { type: "integer" },
+  revisionReason: { type: "string" },
+  exactEnrolledGrade: nullableString,
+  normalizedAssessmentBand: nullableString,
+  targetCurriculumGrade: nullableString,
+  curriculumFramework: nullableString,
+  assessmentMethod: nullableString,
+  calibrationVersion: nullableString,
+  academicPlacements: { type: "array", items: PLACEMENT_RESPONSE_SCHEMA },
+  accessProfile: openObject,
+  accommodations: openArray,
+  prerequisiteGaps: openArray,
+  communicationProfile: nullable(
+    closed(
+      {
+        measure: closed(
+          {
+            id: { type: "string" },
+            version: { type: "string" },
+            kind: { type: "string" },
+            yieldsGradeEquivalent: { type: "boolean" },
+          },
+          ["yieldsGradeEquivalent"],
+        ),
+        dimensions: {
+          type: "array",
+          items: closed(
+            { key: { type: "string" }, level: { type: "string" }, note: { type: "string" }, independent: { type: "boolean" } },
+            ["note"],
+          ),
+        },
+        accessMode: { type: "string" },
+        supports: stringArray,
+        evidence: closed({ taskCount: { type: "integer" }, sources: stringArray, assessedAt: { type: "string" } }),
+        gradeEquivalent: closed({ value: { type: "string" }, measureId: { type: "string" } }),
+      },
+      ["gradeEquivalent"],
+    ),
+  ),
+  reportedCommunication: nullable(
+    closed(
+      {
+        expressiveForms: stringArray,
+        aacAvailable: { type: "boolean" },
+        bySetting: {
+          type: "array",
+          items: closed({ setting: { type: "string" }, forms: stringArray, sourceRole: { type: "string" } }),
+        },
+        receptiveNotes: { type: "string" },
+        languageOfInstruction: { type: "string" },
+        homeLanguage: { type: "string" },
+      },
+      ["receptiveNotes", "languageOfInstruction", "homeLanguage"],
+    ),
+  ),
+  selProfile: nullable(
+    closed(
+      {
+        strengths: stringArray,
+        skills: {
+          type: "array",
+          items: closed(
+            {
+              key: { type: "string" },
+              description: nullableString,
+              sources: { type: "array", items: closed({ ...SEL_SOURCE_SHAPE, observedAt: { type: "string" } }) },
+              conflict: closed({
+                entries: { type: "array", items: closed({ ...SEL_SOURCE_SHAPE, description: { type: "string" } }) },
+              }),
+            },
+            ["conflict"],
+          ),
+        },
+        supports: stringArray,
+        observedAt: { type: "string" },
+        learnerTaskEvidence: closed({
+          tasksResponded: { type: "integer" },
+          bySkill: { type: "object", additionalProperties: { type: "integer" } },
+        }),
+      },
+      ["learnerTaskEvidence"],
+    ),
+  ),
+  regulationSupports: openArray,
+  strengths: stringArray,
+  interestsAndMotivators: stringArray,
+  evidenceSufficiency: { type: ["array", "null"], items: {} },
+  contradictions: openArray,
+  missingEvidence: openArray,
+  fieldProvenanceSummary: {
+    type: "object",
+    additionalProperties: closed({
+      evidenceCount: { type: "integer" },
+      sourceRoles: stringArray,
+      contradiction: { type: "boolean" },
+    }),
+  },
+  evidenceProvenance: openArray,
+  createdAt: { type: "string" },
+  effectiveAt: { type: "string" },
+  guardianReviewStatus: { type: "string" },
+  guardianAcknowledgement: nullable(
+    closed({
+      decision: { type: "string" },
+      actorUserId: { type: "string" },
+      actorRole: { type: "string" },
+      note: nullableString,
+      at: { type: "string" },
+    }),
+  ),
+  professionalReviewStatus: { type: "string" },
+  newerPendingRevision: nullable(closed({ revisionId: { type: "string" }, profileVersion: { type: "integer" } })),
+  assessment: nullable(closed({ assessedAt: { type: "string" }, startedAt: { type: "string" } }, ["startedAt"])),
+  discovery: closed(
+    {
+      bundleId: { type: "string" },
+      coverageBlueprintVersion: { type: "string" },
+      coverageBlueprintHash: { type: "string" },
+      status: { type: "string" },
+      resumable: { type: "boolean" },
+      breaksTaken: { type: "integer" },
+      pausedAfterSection: { type: "integer" },
+      basis: { type: "string" },
+      areas: {
+        type: "array",
+        minItems: 4,
+        maxItems: 4,
+        items: closed(
+          {
+            key: { type: "string" },
+            state: { type: "string" },
+            reason: { type: "string" },
+            itemsIndependent: { type: "integer" },
+            itemsNeeded: { type: "integer" },
+            subdomains: { type: "array", items: subdomainCoverage },
+          },
+          ["subdomains"],
+        ),
+      },
+      evaluatedAt: { type: "string" },
+    },
+    ["pausedAfterSection"],
+  ),
+  newerRevisions: closed({
+    newestPending: nullable(
+      closed({ revisionId: { type: "string" }, profileVersion: { type: "integer" }, createdAt: { type: "string" } }),
+    ),
+    newerNonGoverningCount: { type: "integer" },
+  }),
+  authorization: closed({ audience: { type: "string" }, fingerprint: { type: "string" } }),
+});
+
+const ERROR_RESPONSE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["error"],
+  properties: { error: { type: "string" }, message: { type: "string" } },
+} as const;
+
+/** Tenant-scoped read of the revision a non-baseline governing revision was measured from. */
+async function loadMeasuredFrom(
+  db: any,
+  scope: { tenantId: string; learnerId: string },
+  revisionId: string,
+): Promise<FamilyMeasurementRevision | null> {
+  const [row] = await db
+    .select({
+      id: learnerAdaptiveProfiles.id,
+      assessedAt: learnerAdaptiveProfiles.assessedAt,
+      assessmentStartedAt: learnerAdaptiveProfiles.assessmentStartedAt,
+      sourceBaselineSessionId: learnerAdaptiveProfiles.sourceBaselineSessionId,
+      discoveryCoverage: learnerAdaptiveProfiles.discoveryCoverage,
+    })
+    .from(learnerAdaptiveProfiles)
+    .where(
+      and(
+        eq(learnerAdaptiveProfiles.id, revisionId),
+        eq(learnerAdaptiveProfiles.tenantId, scope.tenantId),
+        eq(learnerAdaptiveProfiles.learnerId, scope.learnerId),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+/**
+ * The governing revision's bundle-snapshot contributors — ROLE and completion
+ * date only (the SEL section's source dates); contributor ids, relationships
+ * and source ids are never selected out of the entries.
+ */
+async function loadBundleContributors(
+  db: any,
+  scope: { tenantId: string; learnerId: string },
+  snapshotId: string,
+): Promise<Array<{ role: unknown; completedAt: unknown }> | null> {
+  const [row] = await db
+    .select({ contributorSummary: assessmentBundleSnapshots.contributorSummary })
+    .from(assessmentBundleSnapshots)
+    .where(
+      and(
+        eq(assessmentBundleSnapshots.id, snapshotId),
+        eq(assessmentBundleSnapshots.tenantId, scope.tenantId),
+        eq(assessmentBundleSnapshots.learnerId, scope.learnerId),
+      ),
+    )
+    .limit(1);
+  if (!row || !Array.isArray(row.contributorSummary)) return null;
+  return (row.contributorSummary as Array<Record<string, unknown>>).map((c) => ({
+    role: c?.role,
+    completedAt: c?.completedAt,
+  }));
 }
 
 export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) {
@@ -160,6 +440,11 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
           required: ["learnerId"],
           properties: { learnerId: { type: "string" } },
         },
+        response: {
+          200: FAMILY_VIEW_RESPONSE_SCHEMA,
+          404: ERROR_RESPONSE_SCHEMA,
+          500: ERROR_RESPONSE_SCHEMA,
+        },
       },
     },
     async (req, reply) => {
@@ -170,6 +455,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
       (req as any).auth = claims;
       const db = (app as any).db;
       const { learnerId } = req.params as { learnerId: string };
+      const now = new Date();
 
       let row: any | null = null;
       let decision: ProfileReadDecision;
@@ -198,10 +484,10 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
       const learner = row;
 
       // The revision that GOVERNS instruction: newest approved, tenant-scoped
-      // (the shared @aivo/db selector every governing reader uses). The newest
-      // pending revision above it comes from its own query and is reported
-      // beside it — never substituted, and never able to hide it. (The 1.0
-      // wire carries no newer-revision count, so none is queried.)
+      // (the shared @aivo/db selector every governing reader uses). What sits
+      // above it — the newest pending revision and the count of newer
+      // non-governing ones — comes from its own queries and is reported
+      // beside it, never substituted and never able to hide it.
       const scope = { tenantId: learner.tenantId, learnerId: learner.id };
       const governing = await selectGoverningRevision(db, scope);
       if (!governing) {
@@ -210,14 +496,16 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
           message: "No canonical learning-profile revision exists yet for this learner.",
         });
       }
-      const newestPending = await selectNewestPendingRevision(db, {
-        ...scope,
-        governingVersion: governing.profileVersion,
-      });
-
-      const placements = Object.entries((governing.academicPlacements ?? {}) as Record<string, any>).map(
-        ([subjectKey, placement]) => familyPlacement(subjectKey, placement),
-      );
+      const newer = await selectNewerRevisionContext(db, { ...scope, governingVersion: governing.profileVersion });
+      // A synthesis / recommendation revision carries the baseline's
+      // placements: its measurement dates and coverage are that baseline's.
+      const measuredFrom =
+        governing.revisionReason !== "baseline" && governing.measuredFromRevisionId
+          ? await loadMeasuredFrom(db, scope, governing.measuredFromRevisionId)
+          : null;
+      const bundleContributors = governing.bundleSnapshotId
+        ? await loadBundleContributors(db, scope, governing.bundleSnapshotId)
+        : null;
 
       const [latestAck] = await db
         .select()
@@ -232,54 +520,46 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         .orderBy(desc(learnerProfileAcknowledgements.createdAt))
         .limit(1);
 
-      const synthesis = (governing.synthesisProfile ?? {}) as Record<string, any>;
-      return reply.send({
-        familyViewVersion: "family-learning-profile/1.0",
-        learnerId: learner.id,
-        revisionId: governing.id,
-        profileVersion: governing.profileVersion,
-        revisionReason: governing.revisionReason,
-        /** Exact enrolled grade as entered — separate from the band. */
-        exactEnrolledGrade: learner.gradeLevel ?? null,
-        normalizedAssessmentBand: governing.enrolledGrade,
-        targetCurriculumGrade: governing.targetCurriculumGrade,
-        curriculumFramework: governing.curriculumFramework,
-        assessmentMethod: governing.assessmentMethod ?? null,
-        calibrationVersion: governing.calibrationVersion ?? null,
-        academicPlacements: placements,
-        accessProfile: governing.accessProfile ?? {},
-        accommodations: governing.accommodations ?? [],
-        prerequisiteGaps: governing.prerequisiteGaps ?? [],
-        communicationProfile: synthesis.communicationProfile ?? null,
-        regulationSupports: synthesis.regulationSupports ?? [],
-        strengths: synthesis.strengths ?? [],
-        interestsAndMotivators: synthesis.interestsAndMotivators ?? [],
-        evidenceSufficiency: synthesis.evidenceSufficiency ?? null,
-        contradictions: synthesis.contradictions ?? [],
-        missingEvidence: synthesis.missingEvidence ?? [],
-        fieldProvenanceSummary: summarizeFieldProvenance(
-          governing.fieldProvenance as Record<string, any> | null,
-        ),
-        evidenceProvenance: governing.evidenceProvenance ?? [],
-        createdAt: governing.createdAt,
-        effectiveAt: governing.effectiveAt ?? governing.createdAt,
-        guardianReviewStatus: governing.guardianReviewStatus ?? "pending",
-        guardianAcknowledgement: latestAck
-          ? {
-              decision: latestAck.decision,
-              actorUserId: latestAck.actorUserId,
-              actorRole: latestAck.actorRole,
-              note: latestAck.note,
-              at: latestAck.createdAt,
-            }
-          : null,
-        professionalReviewStatus: professionalReviewStatusFor(governing),
-        newerPendingRevision: newestPending
-          ? { revisionId: newestPending.id, profileVersion: newestPending.profileVersion }
-          : null,
-        /** Additive (1.x): the proven audience + grant fingerprint — clients key caches on it. */
-        authorization: { audience: decision.audience, fingerprint: decision.fingerprint },
-      });
+      const drift = (event: string) => (issues: unknown, subjectKey?: string) =>
+        // Paths and codes only — never the offending values (learner data).
+        logger.warn(event, { revisionId: governing.id, ...(subjectKey ? { subjectKey } : {}), issues });
+      const view = projectFamilyLearningProfile(
+        {
+          revision: governing,
+          measuredFrom,
+          learner: { id: learner.id, gradeLevel: learner.gradeLevel ?? null },
+          acknowledgement: latestAck
+            ? {
+                decision: latestAck.decision,
+                actorUserId: latestAck.actorUserId,
+                actorRole: latestAck.actorRole,
+                note: latestAck.note ?? null,
+                createdAt: latestAck.createdAt,
+              }
+            : null,
+          newerRevisions: newer,
+          bundleContributors,
+          authorization: { audience: decision.audience, fingerprint: decision.fingerprint },
+          now,
+        },
+        {
+          // A persisted coverage / measurement record failing the contracts
+          // schema is drift, not a legacy row: say so before the legacy rule
+          // (or the record-less projection) decides.
+          onInvalidPersistedCoverage: (issues) => drift("family_view_persisted_coverage_invalid")(issues),
+          onInvalidMeasurementRecord: (subjectKey, issues) =>
+            drift("family_view_measurement_record_invalid")(issues, subjectKey),
+        },
+      );
+      const parsed = familyLearningProfileViewV2Schema.safeParse(view);
+      if (!parsed.success) {
+        logger.error("family_view_projection_invalid", {
+          revisionId: governing.id,
+          issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), code: i.code })),
+        });
+        return reply.status(500).send({ error: "family_view_unavailable" });
+      }
+      return reply.send(parsed.data);
     },
   );
 
