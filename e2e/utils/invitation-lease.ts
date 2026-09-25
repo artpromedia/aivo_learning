@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import { fixtureManifest } from "./fixture-manifest";
+import { fixtureManifest } from "./fixture-manifest.ts";
 
 export type InvitationKind = "identity" | "collaboration";
 export type InvitationAlias =
