@@ -10,29 +10,32 @@ type InvitationFixtures = {
   collaborationInvite: LeasedInvitation;
   redactedPage: Page;
 };
+type RedactedPage = Page & { registerRedactionToken(token: string): void };
 
 const runId = () => process.env.GITHUB_RUN_ID ?? `local-${process.pid}`;
 const consumer = (title: string) => title.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 70) || "invitation";
 
 export const test = base.extend<InvitationFixtures>({
-  identityInvite: async ({}, use, testInfo) => {
+  identityInvite: async ({ redactedPage }, use, testInfo) => {
     const lease = await leaseInvitation("identity", {
       consumer: consumer(testInfo.title),
       attempt: testInfo.retry,
       runId: runId(),
     });
+    (redactedPage as RedactedPage).registerRedactionToken(lease.token());
     try {
       await use(lease);
     } finally {
       await lease.release();
     }
   },
-  collaborationInvite: async ({}, use, testInfo) => {
+  collaborationInvite: async ({ redactedPage }, use, testInfo) => {
     const lease = await leaseInvitation("collaboration", {
       consumer: consumer(testInfo.title),
       attempt: testInfo.retry,
       runId: runId(),
     });
+    (redactedPage as RedactedPage).registerRedactionToken(lease.token());
     try {
       await use(lease);
     } finally {
@@ -41,6 +44,9 @@ export const test = base.extend<InvitationFixtures>({
   },
   redactedPage: async ({ page }, use, testInfo) => {
     const tokens: string[] = [];
+    (page as RedactedPage).registerRedactionToken = (token: string) => {
+      if (!tokens.includes(token)) tokens.push(token);
+    };
     const originalGoto = page.goto.bind(page);
     page.goto = async (url, options) => {
       const result = await originalGoto(url, options);
