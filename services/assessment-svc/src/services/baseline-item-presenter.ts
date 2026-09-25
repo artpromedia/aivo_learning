@@ -257,6 +257,10 @@ function bankSurfacePayload(renderItem: RenderSafeItem): Record<string, unknown>
     surface: renderItem.surface,
     modalities: [...renderItem.modalities],
     lightReading: renderItem.lightReading,
+    // Four-area Discovery coverage AREA of this serving (math|ela|speech|sel),
+    // so the learner's per-area progress knows which area advanced. Present only
+    // on a discovery-v1 serving, so a legacy payload's hash is unchanged.
+    ...(renderItem.section ? { section: renderItem.section } : {}),
     // Coarse curriculum area key for the learner-facing chip. Frozen with the
     // rest of the presentation so the served payload and the provenance row
     // describe the same thing.

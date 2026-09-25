@@ -45,9 +45,11 @@ const FINALIZE_TABLES = {
     "finalized_at",
     "requirement_set_id",
     "updated_at",
-    // 0297: the bundle's persisted coverage, written with the finalized state.
+    // 0297: the bundle's persisted coverage + break count, written with the
+    // finalized state (four-area Discovery sections).
     "coverage",
     "coverage_blueprint_version",
+    "breaks_taken",
   ],
   baseline_requirement_sets: ["id", "version", "policy_hash", "status"],
   baseline_requirements: ["id", "requirement_set_id"],

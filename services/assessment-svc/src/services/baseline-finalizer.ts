@@ -63,6 +63,14 @@ import { applyBaselineDeliveryLevel } from "./curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "./baseline-decision-provenance.js";
 import { resolveBaselineSnapshot } from "./baseline-bank-provider.js";
 import { makeSnapshot, type BankSnapshot } from "./baseline-bank.js";
+import { hydrateSession } from "./adaptive-baseline-runner.js";
+import {
+  bundleBlueprintVersion,
+  combinedAcademicRun,
+  isDiscoveryBundle,
+} from "./baseline-discovery-session.js";
+import { resolveBundleCoverage } from "./discovery-coverage-service.js";
+import type { DiscoveryBundleCoverage } from "@aivo/aivo-intelligence-contracts";
 import {
   finalizeServerSession,
   hydrateServerSession,
@@ -397,7 +405,17 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       await lockLearnerRevisionWriters(tx, learner.id);
       const finalizeClock = new Date();
       const lockedState = locked.state as any;
-      const session = hydrateServerSession(lockedState);
+      let session = hydrateServerSession(lockedState);
+      // Four-area Discovery bundle: the legacy global outputs are finalized from
+      // ONE combined BaselineState built from the ACADEMIC sections' records in
+      // bundle order (contract §1.2, maps/P01.md step 5). SEL / Speech never
+      // enter it, so the combined placement can carry no `social` / `speech`
+      // academic score. The top-level run on the locked state is only the
+      // current section's run.
+      const discoveryBundle = isDiscoveryBundle(lockedState) ? lockedState.discovery : null;
+      if (discoveryBundle) {
+        session = { ...session, run: hydrateSession(combinedAcademicRun(discoveryBundle, snapshot)) };
+      }
       try {
         final = finalizeServerSession({
           session,
@@ -407,6 +425,32 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         });
       } catch (err: any) {
         throw new LockedStateBankIntegrityError(err?.message);
+      }
+      // The bundle's four-area coverage, evaluated from the LOCKED state under
+      // the FOR UPDATE lock (S2). Unfinished sections close as `finalized_early`
+      // and coverage shows the truth (contract §6). Governed external Speech
+      // evidence is read here; adult SEL observations have no landed governed
+      // source yet (§9 Q5), so none are passed.
+      let discoveryCoverage: DiscoveryBundleCoverage | null = null;
+      if (discoveryBundle) {
+        try {
+          discoveryCoverage = await resolveBundleCoverage(tx, {
+            learnerId: learner.id,
+            bundleId: row.id,
+            snapshot,
+            discovery: discoveryBundle,
+            gradeBand: lockedState.bankParams?.gradeBand ?? learner.gradeLevel ?? null,
+            finalized: true,
+            evaluatedAt: finalizeClock.toISOString(),
+            estimator: final.subjectEstimatorMode,
+          });
+        } catch (err: any) {
+          // Coverage is additive disclosure — a computation problem must never
+          // fail an otherwise-committed finalize. Fail closed to no coverage
+          // (the family view then falls back to the contracts legacy rule).
+          log?.warn?.({ err_message: err?.message, session_id: row.id }, "baseline_discovery_coverage_failed");
+          discoveryCoverage = null;
+        }
       }
       const {
         result,
@@ -580,6 +624,9 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         sourceBaselineSessionId: row.id,
         estimatorVersion: subjectEstimatorVersion,
         measurementLineage,
+        // Four-area coverage persisted on the revision (migration 0296 column);
+        // null for a non-Discovery finalize (the family view then infers legacy).
+        discoveryCoverage,
       });
       if (!composed) {
         throw new BaselineGradeUnresolvableError(learner.gradeLevel ?? null);
@@ -800,6 +847,16 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
           completedAt,
           finalizedAt,
           updatedAt: finalizedAt,
+          // Persist the bundle's coverage on the session in the SAME
+          // transaction as its finalized state (contract §6). A non-Discovery
+          // finalize leaves these NULL / 0 (never presented as a measured count).
+          ...(discoveryBundle
+            ? {
+                coverage: discoveryCoverage,
+                coverageBlueprintVersion: bundleBlueprintVersion(discoveryBundle),
+                breaksTaken: discoveryBundle.breaksTaken,
+              }
+            : {}),
           state: {
             ...lockedState,
             ...(exitTicket ? { exitTicket } : {}),

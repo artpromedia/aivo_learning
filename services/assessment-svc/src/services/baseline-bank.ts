@@ -21,7 +21,11 @@
  *
  * Pure: depends only on the `@aivo/adaptive-baseline` *types*. No DB, no IO.
  */
-import { snapshotFingerprintsEqual, type DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
+import {
+  snapshotFingerprintsEqual,
+  type DiscoveryAreaKey,
+  type DiscoverySectionKey,
+} from "@aivo/aivo-intelligence-contracts";
 import type { BaselineItem, Modality, SupportPromptType } from "@aivo/adaptive-baseline";
 
 export interface RenderChoice {
@@ -133,6 +137,20 @@ export interface RenderSafeItem {
    * so the chip localizes like the rest of the UI.
    */
   area?: string;
+  /**
+   * Four-area Discovery only: the coverage AREA this serving belongs to
+   * (`math` | `ela` | `speech` | `sel`) so the learner-facing per-area progress
+   * knows which area advanced. The AREA key only — never the section key
+   * (`ela.reading`), the psychometrics, the answer information or the selection
+   * `role`. Absent on a legacy (non-Discovery) serving, whose item carries no
+   * section.
+   */
+  section?: DiscoveryAreaKey;
+}
+
+/** The Discovery AREA a section key belongs to (`ela.reading` → `ela`). */
+export function areaKeyForSection(section: DiscoverySectionKey): DiscoveryAreaKey {
+  return section.split(".")[0] as DiscoveryAreaKey;
 }
 
 /** Keys that must NEVER appear on a payload sent to the client. */
@@ -339,7 +357,45 @@ export function toRenderSafeItem(item: ScoredBankItem): RenderSafeItem {
     modalities: [...item.baseline.modalities],
     lightReading: item.baseline.lightReading,
     area: areaKeyForItem(item),
+    // Four-area Discovery: the coverage AREA of the item's section, never the
+    // section key or the selection role. Absent on a legacy serving.
+    ...(item.section ? { section: areaKeyForSection(item.section) } : {}),
   };
+}
+
+/**
+ * The engine bank for ONE Discovery section (four-area Discovery): the section's
+ * items only, uncalibrated ones excluded (like `bankBaselineItems`). This is how
+ * a section run is scoped to its own subject: the run's engine never sees another
+ * section's items, so a section answer can only ever move that section's run —
+ * an SEL task can never touch a math θ. A legacy snapshot carries no `section`,
+ * so this is only used on discovery-v1 snapshots.
+ */
+export function discoverySectionItems(
+  snapshot: BankSnapshot,
+  section: DiscoverySectionKey,
+): BaselineItem[] {
+  return snapshot.items
+    .filter((it) => it.uncalibrated !== true && it.section === section)
+    .map((it) => it.baseline);
+}
+
+/**
+ * The engine bank of the ACADEMIC sections only (`math`, `ela.reading`,
+ * `ela.writing`) — the universe the combined bundle θ is finalized over. SEL and
+ * Speech are structurally absent, so the combined placement can never carry a
+ * `social` / `speech` academic score (contract §1.2). Legacy snapshots (no
+ * `section`) return no items here and never go through the combined path.
+ */
+export function academicDiscoveryItems(snapshot: BankSnapshot): BaselineItem[] {
+  const academic: ReadonlySet<DiscoverySectionKey> = new Set<DiscoverySectionKey>([
+    "math",
+    "ela.reading",
+    "ela.writing",
+  ]);
+  return snapshot.items
+    .filter((it) => it.uncalibrated !== true && it.section !== undefined && academic.has(it.section))
+    .map((it) => it.baseline);
 }
 
 /**
