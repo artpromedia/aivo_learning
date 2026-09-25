@@ -19,6 +19,7 @@ certification tooling.
 | Playwright fixture-manifest consumption | `e2e/utils/fixture-manifest.ts` |
 | Executable journey manifest + validator | `e2e/journeys/` + `scripts/ci/check-journey-manifest.mjs` |
 | Same-SHA closure aggregator (READY / NOT_READY) | `scripts/ci/e2e-closure.mjs` |
+| Journey gap-closure (eleven-gap) verification report | `journey-gap-closure-verification.md` |
 | Branch governance (required checks + `gh api` ruleset) | `docs/ops/branch-protection.md` + `scripts/ci/check-branch-protection.mjs` |
 
 ## The five run-#111 repairs (Prompt 3)
