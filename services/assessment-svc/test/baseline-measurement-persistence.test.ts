@@ -914,15 +914,22 @@ test("synthesis takes the revision writers' lock before it reads: a concurrent w
   });
   await held;
   const synthesizing = runProfileSynthesis(db, { tenantId, learnerId, requestedBy: null });
-  assert.ok(await waitForAdvisoryWaiter(lockKey), "the synthesis queued behind the writer's advisory lock");
-  // Queued before its first read: nothing of the synthesis exists yet.
-  const [early] = await rows<{ snapshots: number; pending: number }>(sql`
-    SELECT (SELECT count(*)::int FROM assessment_bundle_snapshots WHERE learner_id = ${learnerId}) AS snapshots,
-           (SELECT count(*)::int FROM learner_adaptive_profiles WHERE learner_id = ${learnerId} AND review_status = 'pending_review') AS pending
-  `);
-  assert.deepEqual(early, { snapshots: 0, pending: 0 });
-  proceed();
+  let queued = false;
+  let early: { snapshots: number; pending: number } | undefined;
+  try {
+    queued = await waitForAdvisoryWaiter(lockKey);
+    // Queued before its first read: nothing of the synthesis exists yet.
+    [early] = await rows<{ snapshots: number; pending: number }>(sql`
+      SELECT (SELECT count(*)::int FROM assessment_bundle_snapshots WHERE learner_id = ${learnerId}) AS snapshots,
+             (SELECT count(*)::int FROM learner_adaptive_profiles WHERE learner_id = ${learnerId} AND review_status = 'pending_review') AS pending
+    `);
+  } finally {
+    // Always release the held writer, so a failing assertion cannot hang the suite.
+    proceed();
+  }
   const [written, synthesized] = await Promise.allSettled([writer, synthesizing]);
+  assert.ok(queued, "the synthesis queued behind the writer's advisory lock");
+  assert.deepEqual(early, { snapshots: 0, pending: 0 });
   assert.equal(written.status, "fulfilled", written.status === "rejected" ? String((written as PromiseRejectedResult).reason) : "");
   assert.equal(synthesized.status, "fulfilled", synthesized.status === "rejected" ? String((synthesized as PromiseRejectedResult).reason) : "");
   const out: any = (synthesized as PromiseFulfilledResult<any>).value;
