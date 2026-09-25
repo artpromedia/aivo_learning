@@ -221,6 +221,14 @@ describe("MeasurementClaim.schema.json", () => {
     expect(claim(point, (v) => (v.unit = null))).toBe(false);
   });
 
+  it("a range carries ordered bounds, a unit and its label (never rendered as \"Not yet measured\")", () => {
+    const range = { ...point, kind: "range", value: null, lower: 4.5, upper: 5.5, bandLabel: "4.5–5.5", reason: "se_too_wide" };
+    expect(claim(range)).toBe(true);
+    expect(claim(range, (v) => (v.bandLabel = null))).toBe(false);
+    expect(claim(range, (v) => (v.unit = null))).toBe(false);
+    expect(claim(range, (v) => (v.lower = null))).toBe(false);
+  });
+
   it("policy bands carry a label and no numbers; storedPolicyLevel only on legacy", () => {
     expect(claim(measurementClaimFixture, (v) => (v.value = 5))).toBe(false);
     expect(claim(measurementClaimFixture, (v) => ((v.lower = 4), (v.upper = 6)))).toBe(false);
@@ -288,6 +296,21 @@ describe("FamilyLearningProfileView.schema.json — nested rules hold on the wir
     expect(rejects((v) => (v.communicationProfile.score = 1))).toBe(true);
     expect(rejects((v) => ((v.selProfile = null), (v.communicationProfile = null)))).toBe(false);
   });
+
+  it("the 1.0 evidenceSufficiency key is always present (array or null)", () => {
+    expect(rejects((v) => delete v.evidenceSufficiency)).toBe(true);
+    expect(rejects((v) => (v.evidenceSufficiency = "insufficient"))).toBe(true);
+    expect(rejects((v) => (v.evidenceSufficiency = null))).toBe(false);
+  });
+
+  it("a range placement without its label is rejected on the wire", () => {
+    const toRange = (bandLabel: string | null) => (v: Loose) => {
+      const p = v.academicPlacements[0];
+      p.precision = { ...p.precision, kind: "range", lower: 4.5, upper: 5.5, unit: "grade_equivalent", bandLabel };
+    };
+    expect(rejects(toRange("4.5–5.5"))).toBe(false);
+    expect(rejects(toRange(null))).toBe(true);
+  });
 });
 
 describe("RoleScopedPlacementSummary.schema.json", () => {
@@ -305,6 +328,15 @@ describe("RoleScopedPlacementSummary.schema.json", () => {
   it("rejects five areas and Speech/SEL levels", () => {
     expect(teacherRejects((v) => v.areas.push(clone(v.areas[3])))).toBe(true);
     expect(teacherRejects((v) => (v.areas[2].classTarget = "7"))).toBe(true);
+  });
+
+  it("every role always lists the v1 always-withheld groups", () => {
+    const always = ["independent_vs_supported", "guardian_notes", "evidence_provenance"];
+    expect(teacherRejects((v) => (v.omitted = []))).toBe(true);
+    for (const group of always) {
+      expect(teacherRejects((v) => (v.omitted = v.omitted.filter((g: string) => g !== group))), group).toBe(true);
+      expect(caregiverRejects((v) => (v.omitted = v.omitted.filter((g: string) => g !== group))), group).toBe(true);
+    }
   });
 
   it("omitted groups are unique and withheld; the role is the proven audience", () => {

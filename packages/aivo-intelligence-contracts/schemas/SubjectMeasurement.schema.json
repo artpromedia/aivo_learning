@@ -711,7 +711,7 @@
                   }
                 },
                 {
-                  "$comment": "A range carries lower/upper and a unit.",
+                  "$comment": "A range carries lower/upper, a unit and its label (a degraded display shows the label).",
                   "if": {
                     "properties": {
                       "kind": {
@@ -752,6 +752,16 @@
                         },
                         "required": [
                           "unit"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "bandLabel": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "bandLabel"
                         ]
                       }
                     ]

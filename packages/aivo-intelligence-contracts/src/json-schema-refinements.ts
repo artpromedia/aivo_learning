@@ -23,7 +23,7 @@ import {
   TRAFFIC_STAGES,
 } from "./model-plane.js";
 import { CURRICULUM_CROSSWALK_JSON_SCHEMA_INVARIANTS } from "./curriculum-crosswalk.js";
-import { CARE_TEAM_ROLES } from "./family-profile.js";
+import { CARE_TEAM_ROLES, CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS } from "./family-profile.js";
 import { ACADEMIC_LEVEL_KEY_PATTERN, ACADEMIC_SECTION_KEYS } from "./learner-profile-sections.js";
 
 type JsonObject = Record<string, unknown>;
@@ -218,8 +218,8 @@ function measurementClaimRules(): JsonObject[] {
         ],
       },
     ),
-    rule("A range carries lower/upper and a unit.", kindIs("range"), {
-      allOf: [at("lower", { type: "number" }), at("upper", { type: "number" }), at("unit", STRING)],
+    rule("A range carries lower/upper, a unit and its label (a degraded display shows the label).", kindIs("range"), {
+      allOf: [at("lower", { type: "number" }), at("upper", { type: "number" }), at("unit", STRING), at("bandLabel", STRING)],
     }),
     rule(
       "Policy bands, legacy levels and unmeasured claims carry no reporting-scale numbers and no unit.",
@@ -361,8 +361,11 @@ const EVIDENCED_ACADEMIC = ["measured", "provisional", "legacy_uncalibrated"];
 
 /**
  * SubjectInstructionalContext rules (mirrors `instructionalContextIssues`).
- * Zod-only: the fingerprint digest, missingEvidence ORDER, and the access
- * plan restating operational/access facts (draft-07 cannot compare fields).
+ * Zod-only: the fingerprint digest, missingEvidence ORDER, the access plan
+ * restating operational/access facts (draft-07 cannot compare fields), and
+ * `subjectRequested` resolving to the carried subject/area/subdomain
+ * (`resolveDiscoverySubject` normalizes free spellings; the Python twin
+ * restates it against the corpus' `subjectResolutions` table).
  */
 function instructionalContextRules(): JsonObject[] {
   const state = (s: string) => at("academic.state", { const: s });
@@ -502,6 +505,10 @@ REFINEMENTS.RoleScopedPlacementSummary = (definition) => ({
   ...definition,
   allOf: [
     { $comment: "Omitted groups are unique.", properties: { omitted: { uniqueItems: true } } },
+    {
+      $comment: "v1 (contract §7): independent_vs_supported, guardian_notes and evidence_provenance are withheld from every care-team role, so they are always listed.",
+      allOf: CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS.map((group) => at("omitted", { contains: { const: group } })),
+    },
     ...CARE_TEAM_ROLES.map((role) =>
       rule(`The echoed role is the proven audience (${role}).`, at("role", { const: role }), at("authorization.audience", { const: role })),
     ),

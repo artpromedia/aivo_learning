@@ -1,5 +1,5 @@
 {
-  "$comment": "P04 parity corpus for SubjectInstructionalContext (contract §2.5). Every `cases[].context` must be accepted by the Zod schema (src/instructional-context.test.ts), the generated schemas/SubjectInstructionalContext.schema.json (draft-07) and the Python pydantic twin; its `fingerprint` must recompute byte-for-byte (sha256 over the canonical JSON of the context without `fingerprint`: sorted keys, no whitespace, UTF-8, non-ASCII unescaped, integral numbers as ints). Every `rejectCases[].context` must be rejected by Zod and the Python twin with exactly `rule` (an INSTRUCTIONAL_CONTEXT_ISSUE_CODES value, or `structural` for a shape violation); `jsonSchemaRejects` says whether draft-07 can express the rule (false = Zod/Python only: fingerprint, ordering, cross-field equality). Consumers of the resolved context derive nothing numeric from it in Python — no grade computation outside the TypeScript resolver.",
+  "$comment": "P04 parity corpus for SubjectInstructionalContext (contract §2.5). Every `cases[].context` must be accepted by the Zod schema (src/instructional-context.test.ts), the generated schemas/SubjectInstructionalContext.schema.json (draft-07) and the Python pydantic twin; its `fingerprint` must recompute byte-for-byte (sha256 over the canonical JSON of the context without `fingerprint`: sorted keys, no whitespace, UTF-8, non-ASCII unescaped, integral numbers as ints). Every `rejectCases[].context` must be rejected by Zod and the Python twin with exactly `rule` (an INSTRUCTIONAL_CONTEXT_ISSUE_CODES value, or `structural` for a shape violation); `jsonSchemaRejects` says whether draft-07 can express the rule (false = Zod/Python only: fingerprint, ordering, cross-field equality, request resolution). `subjectResolutions` pins resolveDiscoverySubject: a recognized `subjectRequested` must resolve to exactly the context's subjectCanonical/area/subdomain (rule subject_request_mismatch); an unrecognized one is unconstrained. The governed Grade-7 learner (enrolled and target grade 7; Math policy band 5 provisional; reading band 4 measured; writing and Speech not assessed; SEL observed; aggregate delivery-policy/1 band 5) is delivered as today's lesson path does: a subject's own band (subject_placement), else the aggregate band labelled aggregate_policy; enrolled_grade_policy only when there is no placement at all. Consumers of the resolved context derive nothing numeric from it in Python — no grade computation outside the TypeScript resolver.",
   "version": 1,
   "contextVersion": "instructional-context/1",
   "cases": [
@@ -169,10 +169,10 @@
     },
     {
       "id": "g7-ela-writing-not-assessed",
-      "description": "Same learner, writing: not assessed — no band is borrowed from reading; delivery falls back to the labelled class objective and writing is named as missing.",
+      "description": "Same learner, writing: not assessed — no band is borrowed from reading; delivery keeps today's fallback (the aggregate delivery-policy/1 band 5, labelled aggregate_policy) and writing is named as missing.",
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:5022ba53b83f822fa148e6a5de453c373ba8127b0e1a50a01e8a5d2e1ea7a683",
+        "fingerprint": "sha256:b8501e875451849cb6024f9ff05c093d9df00b775d60add86c4c88473c7810a1",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "writing",
@@ -194,8 +194,8 @@
           "sufficiency": "not_assessed"
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -333,10 +333,10 @@
     },
     {
       "id": "g7-speech-not-assessed",
-      "description": "Same learner, Speech ('Speech & Language Therapy'): not an academic subject — no band, no grade; communication not assessed and listed as missing.",
+      "description": "Same learner, Speech ('Speech & Language Therapy'): not an academic subject — no band, no grade; communication not assessed and listed as missing; delivered at the labelled aggregate band.",
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:b4d79859a4af261bb6c9dc04c02c413f661c9c94910815e0896c5f6b0da474d0",
+        "fingerprint": "sha256:ca46c0471d0638c12131dce7659e4918d3cf5213e4585e5c61063ed3587f9492",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "Speech & Language Therapy",
@@ -358,8 +358,8 @@
           "sufficiency": null
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -415,10 +415,10 @@
     },
     {
       "id": "g7-sel-supports",
-      "description": "Same learner, SEL: observed supports and strengths, never a score or grade.",
+      "description": "Same learner, SEL: observed supports and strengths, never a score or grade; delivered at the labelled aggregate band.",
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:b812165102a9154e531c717f407e74578b5167acb1d16fd227aa87f43766e297",
+        "fingerprint": "sha256:63d3ca1edba369c3e7657c9de1b689458fc61b435b757692d9a87b69c6ef5bf0",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "sel",
@@ -440,8 +440,8 @@
           "sufficiency": null
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -497,10 +497,10 @@
     },
     {
       "id": "g7-science-not-applicable",
-      "description": "Same learner, science: outside the four Discovery areas — academic not_applicable, target kept at 7 with reading demand 4.",
+      "description": "Same learner, science: outside the four Discovery areas — academic not_applicable, target kept at 7, delivered at the labelled aggregate band 5 with reading demand 4.",
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:2f88c607989913ea9e1336603e0cb19635d9cc6b7e8d74c9c31c26904e5c72db",
+        "fingerprint": "sha256:632469ab375b68be82b2ee808b89f90dd957d34924220e618ec6b2344dcc39a4",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "science",
@@ -522,8 +522,8 @@
           "sufficiency": null
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -579,10 +579,10 @@
     },
     {
       "id": "g7-social-studies-not-sel",
-      "description": "Same learner, social studies ('social_studies'): a different subject from SEL — no Discovery area.",
+      "description": "Same learner, social studies ('social_studies'): a different subject from SEL — no Discovery area; delivered at the labelled aggregate band.",
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:8135e23c821c9a6b6d2a1dac7b1759b938a3edb525086667d3a67f4b927fcdd6",
+        "fingerprint": "sha256:d2553db30f1d5b465a12336e13cdf49bf5694fd2dd70fe5cecab72d0c5946cc6",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "social_studies",
@@ -604,8 +604,8 @@
           "sufficiency": null
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -722,7 +722,7 @@
     },
     {
       "id": "no-governed-profile",
-      "description": "No approved profile revision yet: nothing is measured or invented — the enrolled grade is the only anchor and every section is missing.",
+      "description": "No approved profile revision yet: nothing is measured or invented — no placement of any kind, so the enrolled grade is the only anchor (enrolled_grade_policy) and every section is missing.",
       "context": {
         "contractVersion": "instructional-context/1",
         "fingerprint": "sha256:20e5aff117a72b13ee81c4b6587c7f7c8b58d4a13c1a8dd7f912ea0e445ebd29",
@@ -787,7 +787,7 @@
       "jsonSchemaRejects": true,
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:7c74ec1f864f0f9ce43a3056e811ebaec0e8959d526879d9410616dbb59363fc",
+        "fingerprint": "sha256:db62904f99feb917c6c80180c8cc8c66f1322f640b5de5936859f979fb772598",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "sel",
@@ -809,8 +809,8 @@
           "sufficiency": "sufficient"
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -871,7 +871,7 @@
       "jsonSchemaRejects": true,
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:d696afb9f4d2353767817f98a8435cd61f38b2fb785e8aee88bfab40978aa58a",
+        "fingerprint": "sha256:5e0afc14fd2b542c456b74455809b48f8d7e375f8476044219bf939341d42bea",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "science",
@@ -893,8 +893,8 @@
           "sufficiency": "sufficient"
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -950,15 +950,15 @@
     },
     {
       "id": "reject-social-studies-as-sel",
-      "description": "Social studies mapped to the SEL area.",
+      "description": "Social studies (canonical social-studies) carried in the SEL area — rejected by shape even when the request is free text the resolver does not recognize.",
       "rule": "subject_area_mismatch",
       "jsonSchemaRejects": true,
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:7cdbe9c41c2771ea48b2e72ae02efcc6f83bed3d1dfbad10a7293ffb9b01bcbb",
+        "fingerprint": "sha256:2e3b4e96a12736899a7af7a4c6695b3647b89cf06a54f8497187874342878c5b",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
-        "subjectRequested": "social_studies",
+        "subjectRequested": "Civics",
         "subjectCanonical": "social-studies",
         "area": "sel",
         "subdomain": null,
@@ -977,8 +977,8 @@
           "sufficiency": null
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -1034,16 +1034,352 @@
     },
     {
       "id": "reject-umbrella-as-reading",
-      "description": "An ELA umbrella request relabelled as reading.",
+      "description": "An ELA-umbrella-shaped context (no subdomain) claiming the single subject reading — rejected by shape even for a free-text request.",
       "rule": "subject_area_mismatch",
       "jsonSchemaRejects": true,
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:d0a803d139a230125a34b460a10cd2dfd674daea4c5d375556a1e59a61b4c68a",
+        "fingerprint": "sha256:2db7580e97d156e0c246ae6bc975764b0ab88d66bae2c7fe4f3effbb05f3fc4c",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "Literacy",
+        "subjectCanonical": "reading",
+        "area": "ela",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "instructionalBand": "4",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "sufficient"
+        },
+        "operational": {
+          "deliveryBand": "4",
+          "deliveryBandSource": "ela_evidenced_minimum",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-social-studies-request-as-sel",
+      "description": "A social_studies request resolved to SEL (Harmony): subject and area agree with each other, not with the request — social studies is never SEL.",
+      "rule": "subject_request_mismatch",
+      "jsonSchemaRejects": false,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:6967884bf0582ca2354849225658e96f7a2cfe236f1ffb70f054ad090f587725",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "social_studies",
+        "subjectCanonical": "social",
+        "area": "sel",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_applicable",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": null,
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-science-request-as-math",
+      "description": "A science request resolved to Math: science is outside the four Discovery areas and never borrows the Math band.",
+      "rule": "subject_request_mismatch",
+      "jsonSchemaRejects": false,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:68b390571078f4a6c67014ca0f745432a77ece08951b8747b45977b7d416dbf8",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "science",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-umbrella-request-as-reading",
+      "description": "An ELA umbrella request narrowed to the reading subdomain: an umbrella has no single subject.",
+      "rule": "subject_request_mismatch",
+      "jsonSchemaRejects": false,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:c8d4f84c80841c29d538797c41160539e87c4bc0080834cb8b84b506caa499a4",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "English Language Arts",
         "subjectCanonical": "reading",
+        "area": "ela",
+        "subdomain": "reading",
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "instructionalBand": "4",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "sufficient"
+        },
+        "operational": {
+          "deliveryBand": "4",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-writing-request-as-umbrella",
+      "description": "A writing request widened to the ELA umbrella — it would be delivered reading's band through ela_evidenced_minimum.",
+      "rule": "subject_request_mismatch",
+      "jsonSchemaRejects": false,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:85f743b1de17151ffc810ff5c54b1e1f2edb22110565d359e5b4a63d0fc09882",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "writing",
+        "subjectCanonical": null,
         "area": "ela",
         "subdomain": null,
         "classObjective": {
@@ -1123,7 +1459,7 @@
       "jsonSchemaRejects": true,
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:b59d60bb3c5747362b252dbaa007ebc5ddbfd01c83c9e3fe0116c7f7abe0140e",
+        "fingerprint": "sha256:617cfe9a8b7644ffff5019fa4010f35b9eb5f98845106cff5273b4d8b2e6be8e",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "math",
@@ -1145,8 +1481,8 @@
           "sufficiency": null
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -1291,7 +1627,7 @@
       "jsonSchemaRejects": true,
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:3408899e0ad46e22d85bb5a2d359d5ee7b23c807843c723f363ec4f8ffed852e",
+        "fingerprint": "sha256:569d813fcc2b87d0742a6aa3e2a25bf0c0753cffad77004a3c79cac8e0c81fb5",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "writing",
@@ -1313,8 +1649,8 @@
           "sufficiency": "not_assessed"
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -2132,7 +2468,7 @@
       "jsonSchemaRejects": true,
       "context": {
         "contractVersion": "instructional-context/1",
-        "fingerprint": "sha256:6ef84aefb996f1f084275b88a82802832f4d7fbe44c269f89db15b72a947408a",
+        "fingerprint": "sha256:dc773f8c3fba16c8064b80309512a3bdf3d5710e972340230ea3aef04e203d9e",
         "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
         "profileVersion": 7,
         "subjectRequested": "sel",
@@ -2154,8 +2490,8 @@
           "sufficiency": null
         },
         "operational": {
-          "deliveryBand": "7",
-          "deliveryBandSource": "enrolled_grade_policy",
+          "deliveryBand": "5",
+          "deliveryBandSource": "aggregate_policy",
           "readingDemandBand": "4",
           "languageComplexity": "5",
           "policyVersion": "delivery-policy/1"
@@ -2209,6 +2545,248 @@
           "speech"
         ]
       }
+    }
+  ],
+  "subjectResolutions": [
+    {
+      "requested": "math",
+      "recognized": true,
+      "canonical": "math",
+      "umbrella": false,
+      "area": "math",
+      "subdomain": null
+    },
+    {
+      "requested": "Mathematics",
+      "recognized": true,
+      "canonical": "math",
+      "umbrella": false,
+      "area": "math",
+      "subdomain": null
+    },
+    {
+      "requested": "reading",
+      "recognized": true,
+      "canonical": "reading",
+      "umbrella": false,
+      "area": "ela",
+      "subdomain": "reading"
+    },
+    {
+      "requested": "Reading",
+      "recognized": true,
+      "canonical": "reading",
+      "umbrella": false,
+      "area": "ela",
+      "subdomain": "reading"
+    },
+    {
+      "requested": "writing",
+      "recognized": true,
+      "canonical": "writing",
+      "umbrella": false,
+      "area": "ela",
+      "subdomain": "writing"
+    },
+    {
+      "requested": "ela",
+      "recognized": true,
+      "canonical": null,
+      "umbrella": true,
+      "area": "ela",
+      "subdomain": null
+    },
+    {
+      "requested": "ELA",
+      "recognized": true,
+      "canonical": null,
+      "umbrella": true,
+      "area": "ela",
+      "subdomain": null
+    },
+    {
+      "requested": "english",
+      "recognized": true,
+      "canonical": null,
+      "umbrella": true,
+      "area": "ela",
+      "subdomain": null
+    },
+    {
+      "requested": "English Language Arts",
+      "recognized": true,
+      "canonical": null,
+      "umbrella": true,
+      "area": "ela",
+      "subdomain": null
+    },
+    {
+      "requested": "Reading & Writing",
+      "recognized": true,
+      "canonical": null,
+      "umbrella": true,
+      "area": "ela",
+      "subdomain": null
+    },
+    {
+      "requested": "reading_and_writing",
+      "recognized": true,
+      "canonical": null,
+      "umbrella": true,
+      "area": "ela",
+      "subdomain": null
+    },
+    {
+      "requested": "speech",
+      "recognized": true,
+      "canonical": "speech",
+      "umbrella": false,
+      "area": "speech",
+      "subdomain": null
+    },
+    {
+      "requested": "Speech & Language Therapy",
+      "recognized": true,
+      "canonical": "speech",
+      "umbrella": false,
+      "area": "speech",
+      "subdomain": null
+    },
+    {
+      "requested": "speech-language",
+      "recognized": true,
+      "canonical": "speech",
+      "umbrella": false,
+      "area": "speech",
+      "subdomain": null
+    },
+    {
+      "requested": "sel",
+      "recognized": true,
+      "canonical": "social",
+      "umbrella": false,
+      "area": "sel",
+      "subdomain": null
+    },
+    {
+      "requested": "SEL",
+      "recognized": true,
+      "canonical": "social",
+      "umbrella": false,
+      "area": "sel",
+      "subdomain": null
+    },
+    {
+      "requested": "social",
+      "recognized": true,
+      "canonical": "social",
+      "umbrella": false,
+      "area": "sel",
+      "subdomain": null
+    },
+    {
+      "requested": "Social-Emotional Learning",
+      "recognized": true,
+      "canonical": "social",
+      "umbrella": false,
+      "area": "sel",
+      "subdomain": null
+    },
+    {
+      "requested": "social_emotional",
+      "recognized": true,
+      "canonical": "social",
+      "umbrella": false,
+      "area": "sel",
+      "subdomain": null
+    },
+    {
+      "requested": "social_studies",
+      "recognized": true,
+      "canonical": "social-studies",
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "social-studies",
+      "recognized": true,
+      "canonical": "social-studies",
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "Social Studies",
+      "recognized": true,
+      "canonical": "social-studies",
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "History & Social Studies",
+      "recognized": true,
+      "canonical": "social-studies",
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "science",
+      "recognized": true,
+      "canonical": "science",
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "Science",
+      "recognized": true,
+      "canonical": "science",
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "coding",
+      "recognized": true,
+      "canonical": "coding",
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "geography",
+      "recognized": true,
+      "canonical": "geography",
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "history",
+      "recognized": false,
+      "canonical": null,
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "Civics",
+      "recognized": false,
+      "canonical": null,
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
+    },
+    {
+      "requested": "Literacy",
+      "recognized": false,
+      "canonical": null,
+      "umbrella": false,
+      "area": null,
+      "subdomain": null
     }
   ]
 }

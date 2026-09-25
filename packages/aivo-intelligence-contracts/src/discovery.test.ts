@@ -12,11 +12,13 @@ import {
   discoveryAreaForSubject,
   isCountedCoverageState,
   legacyInferredCoverage,
+  resolveDiscoverySubject,
   rollUpElaCoverage,
   type CoverageReason,
   type CoverageState,
   type DiscoveryBundleCoverage,
   type DiscoverySubdomainCoverage,
+  type DiscoverySubjectResolution,
   type LegacyCoverageContext,
 } from "./discovery.js";
 import { completeDiscoveryBundleCoverageFixture, discoveryBundleCoverageFixture } from "./four-area-fixtures.js";
@@ -138,6 +140,61 @@ describe("discoveryAreaForSubject truth table", () => {
     const a = discoveryAreaForSubject("reading")!;
     a.subdomain = "writing";
     expect(discoveryAreaForSubject("reading")).toStrictEqual({ area: "ela", subdomain: "reading" });
+  });
+});
+
+describe("resolveDiscoverySubject truth table", () => {
+  const unrecognized: DiscoverySubjectResolution = { recognized: false, canonical: null, umbrella: false, assignment: null };
+  const subject = (
+    canonical: DiscoverySubjectResolution["canonical"],
+    assignment: DiscoverySubjectResolution["assignment"] = null,
+  ): DiscoverySubjectResolution => ({ recognized: true, canonical, umbrella: false, assignment });
+  const umbrella: DiscoverySubjectResolution = { recognized: true, canonical: null, umbrella: true, assignment: { area: "ela" } };
+
+  const table: Array<[string | null | undefined, DiscoverySubjectResolution]> = [
+    ["math", subject("math", { area: "math" })],
+    ["Mathematics", subject("math", { area: "math" })],
+    ["reading", subject("reading", { area: "ela", subdomain: "reading" })],
+    ["WRITING", subject("writing", { area: "ela", subdomain: "writing" })],
+    // The umbrella spans two subjects: no canonical subject, no subdomain.
+    ["ela", umbrella],
+    ["English Language Arts", umbrella],
+    ["reading_and_writing", umbrella],
+    ["Speech & Language Therapy", subject("speech", { area: "speech" })],
+    ["sel", subject("social", { area: "sel" })],
+    ["Social-Emotional Learning", subject("social", { area: "sel" })],
+    // Recognized, with NO area — so a consumer can pin them away from SEL / Math.
+    ["social_studies", subject("social-studies")],
+    ["social-studies", subject("social-studies")],
+    ["Social Studies", subject("social-studies")],
+    ["History & Social Studies", subject("social-studies")],
+    ["history and social studies", subject("social-studies")],
+    ["science", subject("science")],
+    ["Science", subject("science")],
+    ["coding", subject("coding")],
+    // Free text: nothing is guessed.
+    ["history", unrecognized],
+    ["Civics", unrecognized],
+    ["", unrecognized],
+    ["   ", unrecognized],
+    [null, unrecognized],
+    [undefined, unrecognized],
+  ];
+
+  for (const [spelling, expected] of table) {
+    it(`${JSON.stringify(spelling)} → ${JSON.stringify(expected)}`, () => {
+      expect(resolveDiscoverySubject(spelling)).toStrictEqual(expected);
+    });
+  }
+
+  it("discoveryAreaForSubject is exactly the resolver's assignment", () => {
+    for (const spelling of [...table.map(([s]) => s), ...SUBJECT_IDS, "social_emotional", "speech-language", "Reading & Writing"]) {
+      expect(discoveryAreaForSubject(spelling), String(spelling)).toStrictEqual(resolveDiscoverySubject(spelling).assignment);
+    }
+  });
+
+  it("every canonical SubjectId resolves to itself", () => {
+    for (const id of SUBJECT_IDS) expect(resolveDiscoverySubject(id).canonical, id).toBe(id);
   });
 });
 
@@ -324,8 +381,8 @@ describe("DiscoveryBundleCoverage schema", () => {
     expect(discoveryBundleCoverageSchema.safeParse(completeDiscoveryBundleCoverageFixture).success).toBe(true);
   });
 
-  const rejects = (mutate: (c: DiscoveryBundleCoverage & { areas: unknown[] }) => void) => {
-    const c = clone(discoveryBundleCoverageFixture) as DiscoveryBundleCoverage & { areas: unknown[] };
+  const rejects = (mutate: (c: Omit<DiscoveryBundleCoverage, "areas"> & { areas: unknown[] }) => void) => {
+    const c = clone(discoveryBundleCoverageFixture) as Omit<DiscoveryBundleCoverage, "areas"> & { areas: unknown[] };
     mutate(c);
     return discoveryBundleCoverageSchema.safeParse(c).success === false;
   };

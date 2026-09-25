@@ -89,7 +89,9 @@ const ELA_UMBRELLA_SPELLINGS: ReadonlySet<string> = new Set([
  * Brand-domain spellings (the @aivo/scoring `canonicalSubjectKey` vocabulary
  * and the ai-svc chapter domains) that `canonicalizeSubject` does not know.
  * Kept here — not in LEGACY_SUBJECT_ALIASES — so the canonical 1:1 alias
- * table and its Python twin (mastery-svc codecs) stay unchanged.
+ * table and its Python twin (mastery-svc codecs) stay unchanged. Chrono's
+ * domain label is listed so a social-studies request is RECOGNIZED as
+ * social studies (and so can never be resolved to SEL).
  */
 const DISCOVERY_SUBJECT_SPELLINGS: Readonly<Record<string, SubjectId>> = {
   "social emotional": "social",
@@ -98,6 +100,7 @@ const DISCOVERY_SUBJECT_SPELLINGS: Readonly<Record<string, SubjectId>> = {
   "speech & language therapy": "speech",
   "speech language": "speech",
   "speech language therapy": "speech",
+  "history & social studies": "social-studies",
 };
 
 /** Lowercase, `_`/`-` → space, `and` → `&`, collapsed whitespace. */
@@ -121,28 +124,70 @@ const AREA_BY_SUBJECT: ReadonlyMap<SubjectId, DiscoveryAreaAssignment> = new Map
   ["social", { area: "sel" }],
 ]);
 
+/** How one subject spelling resolves against the canonical vocabulary and the four areas. */
+export interface DiscoverySubjectResolution {
+  /**
+   * False only for a spelling nothing here knows (free text): every other
+   * field is then null/false, and what it means is the caller's decision —
+   * never guessed.
+   */
+  recognized: boolean;
+  /**
+   * The canonical SubjectId; null for an ELA umbrella spelling (it spans
+   * reading AND writing) and for an unrecognized spelling.
+   */
+  canonical: SubjectId | null;
+  /** True for a spelling naming the WHOLE ELA area (no single subject, no subdomain). */
+  umbrella: boolean;
+  /** Discovery area (+ ELA subdomain); null for science, social studies, every other subject. */
+  assignment: DiscoveryAreaAssignment | null;
+}
+
 /**
- * Any subject spelling (canonical SubjectId, legacy alias, @aivo/scoring key
- * or brand-domain label) → Discovery area (+ ELA subdomain), or null.
+ * THE subject-spelling resolver: any spelling (canonical SubjectId, legacy
+ * alias, @aivo/scoring key or brand-domain label) → canonical subject,
+ * ELA-umbrella flag and Discovery area (+ ELA subdomain).
  *
  * Goes through `canonicalizeSubject` for everything but the ELA umbrella and
  * the brand-domain spellings above. `science`, `social-studies`
+ * (`social_studies`, `Social Studies`, `History & Social Studies`) and every
+ * other non-Discovery subject resolve to their SubjectId with no area. A
+ * consumer that pins a resolved subject (the instructional context's
+ * `subjectRequested`) checks it against this, so social studies can never be
+ * carried as SEL nor science as math.
+ */
+export function resolveDiscoverySubject(subject: string | null | undefined): DiscoverySubjectResolution {
+  const unrecognized: DiscoverySubjectResolution = {
+    recognized: false,
+    canonical: null,
+    umbrella: false,
+    assignment: null,
+  };
+  if (subject == null) return unrecognized;
+  const normalized = normalizeSubjectSpelling(subject);
+  if (normalized.length === 0) return unrecognized;
+  if (ELA_UMBRELLA_SPELLINGS.has(normalized)) {
+    return { recognized: true, canonical: null, umbrella: true, assignment: { area: "ela" } };
+  }
+  const canonical =
+    DISCOVERY_SUBJECT_SPELLINGS[normalized] ??
+    canonicalizeSubject(subject) ??
+    canonicalizeSubject(normalized.replace(/ /g, "-"));
+  if (canonical === null) return unrecognized;
+  const assignment = AREA_BY_SUBJECT.get(canonical);
+  return { recognized: true, canonical, umbrella: false, assignment: assignment ? { ...assignment } : null };
+}
+
+/**
+ * Any subject spelling (canonical SubjectId, legacy alias, @aivo/scoring key
+ * or brand-domain label) → Discovery area (+ ELA subdomain), or null — the
+ * `assignment` of `resolveDiscoverySubject`. `science`, `social-studies`
  * (`social_studies`, `history`, …) and every other subject → null.
  */
 export function discoveryAreaForSubject(
   subject: string | null | undefined,
 ): DiscoveryAreaAssignment | null {
-  if (subject == null) return null;
-  const normalized = normalizeSubjectSpelling(subject);
-  if (normalized.length === 0) return null;
-  if (ELA_UMBRELLA_SPELLINGS.has(normalized)) return { area: "ela" };
-  const canonical =
-    DISCOVERY_SUBJECT_SPELLINGS[normalized] ??
-    canonicalizeSubject(subject) ??
-    canonicalizeSubject(normalized.replace(/ /g, "-"));
-  if (canonical === null) return null;
-  const assignment = AREA_BY_SUBJECT.get(canonical);
-  return assignment ? { ...assignment } : null;
+  return resolveDiscoverySubject(subject).assignment;
 }
 
 /* ------------------------------- Coverage ------------------------------ */

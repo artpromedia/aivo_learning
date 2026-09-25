@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   CARE_TEAM_ROLES,
+  CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS,
   FAMILY_VIEW_VERSION_2,
   OMITTED_GROUPS,
   resolvePlacementPrecisionDisplay,
+  type CareTeamRole,
   type FamilyAcademicPlacementV2,
   type FamilyCalibrationArtifact,
   type PlacementPrecisionInput,
@@ -119,12 +121,12 @@ describe("resolvePlacementPrecisionDisplay — THE point rule", () => {
       { ...bandOf("4-6"), reason: "band_claim" },
     ],
     [
-      "range without a label falls back to the 1.0 band only when calibration === 'band'",
+      "unvalidated range without a label falls back to the 1.0 band only when calibration === 'band' (the schema rejects it)",
       { precision: { ...pointClaim, kind: "range", value: null, bandLabel: null }, calibration: "band", bandLabel: "4-6" },
       { ...bandOf("4-6"), reason: "band_claim" },
     ],
     [
-      "range without any label → none",
+      "unvalidated range without any label → none (the schema rejects it)",
       { precision: { ...pointClaim, kind: "range", value: null, bandLabel: null }, calibration: "point", bandLabel: "4-6" },
       { kind: "none", reason: "no_band_label" },
     ],
@@ -273,6 +275,17 @@ describe("FamilyAcademicPlacementV2 schema", () => {
     expect(accepted((p) => (p.precision.theta = 0.2))).toBe(false);
   });
 
+  it("a range placement carries the label its display degrades to — measured evidence never reads as unmeasured", () => {
+    const rangePlacement = (bandLabel: string | null): FamilyAcademicPlacementV2 => {
+      const p = clone(familyMathPlacementFixture);
+      p.precision = { ...p.precision, kind: "range", lower: 4.5, upper: 5.5, unit: "grade_equivalent", bandLabel };
+      return p;
+    };
+    expect(familyAcademicPlacementV2Schema.safeParse(rangePlacement("4.5–5.5")).success).toBe(true);
+    expect(resolvePlacementPrecisionDisplay(rangePlacement("4.5–5.5"))).toMatchObject(bandOf("4.5–5.5"));
+    expect(familyAcademicPlacementV2Schema.safeParse(rangePlacement(null)).success).toBe(false);
+  });
+
   it("confidence stays on the wire (nullable, deprecated) with its 1.0 type", () => {
     expect(accepted((p) => (p.confidence = 0.75))).toBe(true);
     expect(accepted((p) => delete p.confidence)).toBe(false);
@@ -301,6 +314,14 @@ describe("FamilyLearningProfileView 2.0 schema", () => {
     expect(accepted((v) => (v.selProfile.score = 1))).toBe(false);
     expect(accepted((v) => (v.communicationProfile.gradeLevel = "3"))).toBe(false);
     expect(accepted((v) => ((v.selProfile = null), (v.communicationProfile = null)))).toBe(true);
+  });
+
+  it("the 1.0 evidenceSufficiency key is always present: the synthesis array or null, as the 1.0 wire sends it", () => {
+    expect(accepted((v) => delete v.evidenceSufficiency)).toBe(false);
+    expect(accepted((v) => (v.evidenceSufficiency = undefined))).toBe(false);
+    expect(accepted((v) => (v.evidenceSufficiency = null))).toBe(true);
+    expect(accepted((v) => (v.evidenceSufficiency = [{ domain: "reading", level: "adequate" }]))).toBe(true);
+    expect(accepted((v) => (v.evidenceSufficiency = "insufficient"))).toBe(false);
   });
 
   it("the 1.0 adult-reported communication lives on reportedCommunication, not communicationProfile", () => {
@@ -398,6 +419,29 @@ describe("RoleScopedPlacementSummary schema (care-team DTO)", () => {
   it("Speech/SEL areas never carry a class target or instructional start (no Speech/SEL grade)", () => {
     expect(accepted((s) => (s.areas[2].classTarget = "7"))).toBe(false);
     expect(accepted((s) => (s.areas[3].instructionalStart = "5"))).toBe(false);
+  });
+
+  it("v1: every role always lists independent_vs_supported, guardian_notes and evidence_provenance", () => {
+    expect(CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS).toEqual(["independent_vs_supported", "guardian_notes", "evidence_provenance"]);
+    expect(accepted((s) => (s.omitted = []))).toBe(false);
+    const roles: Array<[CareTeamRole, RoleScopedPlacementSummary]> = [
+      ["teacher", roleScopedPlacementSummaryFixture],
+      ["therapist", { ...roleScopedPlacementSummaryFixture, role: "therapist", authorization: { audience: "therapist", fingerprint: "9d4e2a7c1b0f3e58" } }],
+      ["caregiver", caregiverPlacementSummaryFixture],
+    ];
+    for (const [role, base] of roles) {
+      expect(accepted(() => {}, base), role).toBe(true);
+      for (const group of CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS) {
+        expect(accepted((s) => (s.omitted = s.omitted.filter((g: string) => g !== group)), base), `${role} without ${group}`).toBe(
+          false,
+        );
+      }
+    }
+  });
+
+  it("omitted names grant-withheld groups, not absent data: a granted section with no data is not a locked row", () => {
+    // Teacher grant includes communication/SEL; the learner simply has neither section yet.
+    expect(accepted((s) => ((s.communication = null), (s.sel = null)))).toBe(true);
   });
 
   it("omitted is a unique subset of OMITTED_GROUPS", () => {

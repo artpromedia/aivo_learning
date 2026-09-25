@@ -24,7 +24,7 @@
  * (CommunicationProfile, SelProfile — no academic keys by type and at
  * runtime), family-learning-profile/2.0 + RoleScopedPlacementSummary with
  * the shared point rule, and SubjectInstructionalContext + its golden
- * corpus.
+ * corpus (the requested subject pinned through resolveDiscoverySubject).
  *
  * 1.5.0 (additive, Day-One Adaptive Intelligence Workstreams 1/3/4/8/9):
  * LearnerInteractionEventV2, LearnerSkillMemoryState,

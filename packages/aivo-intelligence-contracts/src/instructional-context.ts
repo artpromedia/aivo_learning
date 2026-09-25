@@ -18,7 +18,11 @@
  *   SEL, science and social-studies contexts are `not_applicable` and carry
  *   no academic band — Speech/SEL never get a grade.
  * - `social-studies` is never SEL; an ELA umbrella request has no single
- *   canonical subject and no subdomain.
+ *   canonical subject and no subdomain. Both hold twice: the resolved
+ *   subject/area/subdomain agree with each other, AND a recognized
+ *   `subjectRequested` resolves to exactly them (`resolveDiscoverySubject`),
+ *   so a `social_studies` request can never be carried as SEL nor a
+ *   `science` request as math.
  * - Operational bands are whole grades (OPERATIONAL_GRADE_BANDS); "5.5" is
  *   never an operational band.
  * - Missing evidence is named per Discovery section, never defaulted.
@@ -29,6 +33,7 @@
 import {
   DISCOVERY_AREA_SUBJECTS,
   DISCOVERY_SECTION_KEYS,
+  resolveDiscoverySubject,
   type DiscoveryAreaKey,
   type DiscoverySectionKey,
   type ElaSubdomainKey,
@@ -71,8 +76,10 @@ export type InstructionalAcademicState = (typeof INSTRUCTIONAL_ACADEMIC_STATES)[
  * - `subject_placement`: this subject's own placement.
  * - `ela_evidenced_minimum`: ELA umbrella request — the minimum of the
  *   evidenced subdomains (labelled, contract §9 Q10).
- * - `aggregate_policy`: the aggregate delivery policy band (labelled).
- * - `enrolled_grade_policy`: the class objective (no subject evidence).
+ * - `aggregate_policy`: a subject without its own band — the learner's
+ *   aggregate delivery-policy/1 band (`curriculum_alignment.delivery_level`),
+ *   labelled; today's lesson path keeps this fallback (contract §5.3).
+ * - `enrolled_grade_policy`: no placement at all — the class objective.
  * - `none`: no band could be resolved.
  */
 export const DELIVERY_BAND_SOURCES = [
@@ -181,7 +188,11 @@ export interface SubjectInstructionalContext {
   fingerprint: string;
   governedProfileRevisionId: string | null;
   profileVersion: number | null;
-  /** The subject exactly as the channel asked for it. */
+  /**
+   * The subject exactly as the channel asked for it. When
+   * `resolveDiscoverySubject` recognizes it, `subjectCanonical`, `area` and
+   * `subdomain` are exactly its resolution; free text is the resolver's call.
+   */
   subjectRequested: string;
   /** Null for an ELA umbrella request (two subjects) and for unknown subjects. */
   subjectCanonical: SubjectId | null;
@@ -224,6 +235,7 @@ export function computeInstructionalContextFingerprint(
 export const INSTRUCTIONAL_CONTEXT_ISSUE_CODES = [
   "revision_pin_mismatch",
   "subject_area_mismatch",
+  "subject_request_mismatch",
   "academic_on_non_academic_area",
   "academic_missing_on_academic_area",
   "academic_state_inconsistent",
@@ -291,6 +303,22 @@ export function instructionalContextIssues(ctx: SubjectInstructionalContext): In
     }
   } else if (ctx.subjectCanonical !== null && DISCOVERY_SUBJECTS.includes(ctx.subjectCanonical)) {
     add("subject_area_mismatch", "area", `subject ${ctx.subjectCanonical} belongs to a Discovery area`);
+  }
+
+  // Request ↔ resolution: a recognized spelling pins the subject, area and subdomain (a
+  // social_studies request is never SEL, science never math, an umbrella never one subdomain).
+  // Unrecognized free text is the resolver's decision.
+  const requested = resolveDiscoverySubject(ctx.subjectRequested);
+  if (requested.recognized) {
+    const area = requested.assignment?.area ?? null;
+    const subdomain = requested.assignment?.subdomain ?? null;
+    if (ctx.subjectCanonical !== requested.canonical || ctx.area !== area || ctx.subdomain !== subdomain) {
+      add(
+        "subject_request_mismatch",
+        "subjectRequested",
+        `the request resolves to subject ${requested.canonical ?? "none (ELA umbrella)"}, area ${area ?? "none"}, subdomain ${subdomain ?? "none"}`,
+      );
+    }
   }
 
   // Academic block: Math/ELA only; Speech/SEL/science/social studies never get a band.

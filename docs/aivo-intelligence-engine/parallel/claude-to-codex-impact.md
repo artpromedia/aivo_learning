@@ -19,9 +19,11 @@ this is the vocabulary to build against, not a live behaviour change.
 - **Zero-dependency types + helpers (RN-safe, `@aivo/aivo-intelligence-contracts`):**
   - `discovery.ts` — `DISCOVERY_AREA_KEYS` (`math`, `ela`, `speech`, `sel`,
     exactly four, in display order), `ELA_SUBDOMAIN_KEYS`, coverage states /
-    closed reasons, `DiscoveryBundleCoverage`, `discoveryAreaForSubject`
-    (SEL is the `social` subject; `social-studies`/`history`/`science` map to
-    no area; ELA umbrella spellings map to the area with no subdomain),
+    closed reasons, `DiscoveryBundleCoverage`, `resolveDiscoverySubject`
+    (THE spelling resolver: canonical subject, ELA-umbrella flag, area) and
+    `discoveryAreaForSubject` (its area — SEL is the `social` subject;
+    `social-studies`/`history`/`science` map to no area; ELA umbrella
+    spellings map to the area with no subdomain),
     `rollUpElaCoverage` (never an average), `isCountedCoverageState` (the
     "n of 4" count) and `legacyInferredCoverage` (the ONE legacy rule).
   - `subject-measurement.ts` — `SubjectMeasurement` (server-side; θ/SE never
@@ -34,11 +36,21 @@ this is the vocabulary to build against, not a live behaviour change.
   - `family-profile.ts` — `FamilyLearningProfileViewV2` /
     `FamilyAcademicPlacementV2` (`family-learning-profile/2.0`),
     `RoleScopedPlacementSummary` + `OMITTED_GROUPS` (caregiver is
-    supports-only), and **`resolvePlacementPrecisionDisplay`** — the shared
-    point rule.
+    supports-only; `CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS` —
+    independent_vs_supported, guardian_notes, evidence_provenance — are
+    listed for every role, so their locked rows always render; `omitted`
+    names grant-withheld groups, never absent data), and
+    **`resolvePlacementPrecisionDisplay`** — the shared point rule. A
+    `range` claim always carries its `bandLabel` (the display degrades to
+    it); the 1.0 `evidenceSufficiency` key is always present (array or null).
   - `instructional-context.ts` — `SubjectInstructionalContext`, its
     fingerprint and cross-field issue codes (the P04 resolver lands in
-    `@aivo/pedagogy`).
+    `@aivo/pedagogy`). A recognized `subjectRequested` must resolve
+    (`resolveDiscoverySubject`) to exactly the context's subject, area and
+    subdomain (`subject_request_mismatch`): a `social_studies` request is
+    never SEL, `science` never Math, an umbrella never one subdomain. A
+    subject without its own band is delivered the labelled aggregate band
+    (`aggregate_policy`), as the lesson path does today.
 - **Zod (`./schema`, in `CONTRACT_SCHEMAS`):** `DiscoveryBundleCoverage`,
   `MeasurementClaim`, `SubjectMeasurement`, `CommunicationProfile`,
   `SelProfile`, `FamilyLearningProfileView`, `RoleScopedPlacementSummary`,
@@ -48,7 +60,9 @@ this is the vocabulary to build against, not a live behaviour change.
   no academic keys on Speech/SEL).
 - **Python consumers:** `schemas/golden/instructional-context.cases.json` is
   the parity corpus for the ai-svc/brain-svc pydantic twin (valid contexts
-  with fingerprints, reject cases naming the rule each must fail).
+  with fingerprints, reject cases naming the rule each must fail, and a
+  `subjectResolutions` table the twin's restated resolver must match —
+  request resolution is Zod/Python only, draft-07 cannot normalize spellings).
 - **Action for Codex (web + native, P06/D01):** import these types; the
   handoff's local `family-learning-profile.v2.ts` / `team.v2.ts` types become
   re-exports or adapters. Decide precision ONLY with

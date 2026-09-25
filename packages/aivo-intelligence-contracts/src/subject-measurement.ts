@@ -78,7 +78,10 @@ export const MEASUREMENT_SEED_SOURCES = [
 ] as const;
 export type MeasurementSeedSource = (typeof MEASUREMENT_SEED_SOURCES)[number];
 
-/** Mirrors @aivo/adaptive-baseline `SupportPromptType` (the dynamic retest prompts). */
+/**
+ * Mirrors @aivo/adaptive-baseline `SupportPromptType` (the dynamic retest
+ * prompts); pinned by the twin test in subject-measurement.test.ts.
+ */
 export const SUPPORT_PROMPT_TYPES = ["hint", "visual_model", "worked_example"] as const;
 export type SupportPromptType = (typeof SUPPORT_PROMPT_TYPES)[number];
 

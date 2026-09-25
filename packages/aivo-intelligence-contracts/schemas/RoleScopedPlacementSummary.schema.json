@@ -458,6 +458,47 @@
           }
         },
         {
+          "$comment": "v1 (contract §7): independent_vs_supported, guardian_notes and evidence_provenance are withheld from every care-team role, so they are always listed.",
+          "allOf": [
+            {
+              "properties": {
+                "omitted": {
+                  "contains": {
+                    "const": "independent_vs_supported"
+                  }
+                }
+              },
+              "required": [
+                "omitted"
+              ]
+            },
+            {
+              "properties": {
+                "omitted": {
+                  "contains": {
+                    "const": "guardian_notes"
+                  }
+                }
+              },
+              "required": [
+                "omitted"
+              ]
+            },
+            {
+              "properties": {
+                "omitted": {
+                  "contains": {
+                    "const": "evidence_provenance"
+                  }
+                }
+              },
+              "required": [
+                "omitted"
+              ]
+            }
+          ]
+        },
+        {
           "$comment": "The echoed role is the proven audience (teacher).",
           "if": {
             "properties": {

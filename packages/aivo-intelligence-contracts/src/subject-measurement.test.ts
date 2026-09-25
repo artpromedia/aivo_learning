@@ -1,3 +1,6 @@
+import { join } from "node:path";
+
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { measurementClaimFixture, subjectMeasurementFixture } from "./four-area-fixtures.js";
@@ -6,6 +9,7 @@ import {
   EVIDENCE_SUFFICIENCY_LEVELS,
   MEASUREMENT_CLAIM_KINDS,
   OPERATIONAL_GRADE_BANDS,
+  SUPPORT_PROMPT_TYPES,
   type CalibrationArtifactRef,
   type MeasurementClaim,
   type SubjectMeasurement,
@@ -109,6 +113,13 @@ describe("MeasurementClaim — precision is honest", () => {
     expect(claimAccepted({ value: 5.5 }, range)).toBe(false);
   });
 
+  it("a range carries its label — the point rule degrades to it, so a labelless range would read as unmeasured", () => {
+    const range: MeasurementClaim = { ...pointClaim, kind: "range", value: null, lower: 4.5, upper: 6.5, reason: "se_too_wide" };
+    expect(claimAccepted({ bandLabel: "4.5–6.5" }, range)).toBe(true);
+    expect(claimAccepted({ bandLabel: null }, range)).toBe(false);
+    expect(claimAccepted({ bandLabel: null, artifact: null, resolution: null }, range)).toBe(false);
+  });
+
   it("storedPolicyLevel exactly for legacy_uncalibrated; legacy carries no artifact", () => {
     const legacy: MeasurementClaim = {
       ...measurementClaimFixture,
@@ -192,5 +203,43 @@ describe("SubjectMeasurement", () => {
     expect(measurement({ standardError: -0.1 })).toBe(false);
     expect(measurement({ information: -1 })).toBe(false);
     expect(measurement({ lineage: { ...subjectMeasurementFixture.lineage, seedSource: "guess" as never } })).toBe(false);
+  });
+});
+
+/**
+ * The string-literal members of a type alias exported from a TypeScript
+ * source file, read through the compiler's type checker (so a union written
+ * as `(typeof X)[number]` resolves too). Pins a producer's vocabulary
+ * without a dependency edge from the frozen contracts onto the producer.
+ */
+function exportedStringUnion(file: string, typeName: string): string[] {
+  const program = ts.createProgram([file], {
+    strict: true,
+    noEmit: true,
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    skipLibCheck: true,
+    types: [],
+  });
+  const checker = program.getTypeChecker();
+  const source = program.getSourceFile(file);
+  const moduleSymbol = source && checker.getSymbolAtLocation(source);
+  if (!moduleSymbol) throw new Error(`cannot load ${file}`);
+  const symbol = checker.getExportsOfModule(moduleSymbol).find((s) => s.name === typeName);
+  if (!symbol) throw new Error(`${typeName} is not exported from ${file}`);
+  const type = checker.getDeclaredTypeOfSymbol(symbol);
+  return (type.isUnion() ? type.types : [type]).map((member) => {
+    if (!member.isStringLiteral()) throw new Error(`${typeName} is not a union of string literals`);
+    return member.value;
+  });
+}
+
+describe("SUPPORT_PROMPT_TYPES twin", () => {
+  it("mirrors @aivo/adaptive-baseline SupportPromptType exactly (a new producer prompt type fails here, not in Zod)", () => {
+    const producer = join(__dirname, "..", "..", "adaptive-baseline", "src", "index.ts");
+    const members = exportedStringUnion(producer, "SupportPromptType");
+    expect(members.length).toBeGreaterThan(0);
+    expect([...members].sort()).toEqual([...SUPPORT_PROMPT_TYPES].sort());
   });
 });

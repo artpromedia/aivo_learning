@@ -2415,6 +2415,7 @@ import {
   rollUpElaCoverage,
   type AcademicDiscoveryAreaKey,
   type DiscoveryAreaKey,
+  type DiscoveryBundleCoverage,
   type ElaSubdomainKey,
 } from "./discovery.js";
 import {
@@ -2428,7 +2429,9 @@ import {
   OPERATIONAL_GRADE_BANDS,
   SCALED_MEASUREMENT_CLAIM_KINDS,
   SUPPORT_PROMPT_TYPES,
+  type CalibrationArtifactRef,
   type MeasurementClaim,
+  type SubjectMeasurement,
 } from "./subject-measurement.js";
 import {
   COMMUNICATION_DIMENSION_KEYS,
@@ -2439,10 +2442,14 @@ import {
   SEL_SKILL_KEYS,
   SEL_SOURCE_ROLES,
   findAcademicKeyPaths,
+  type CommunicationProfile,
+  type ReportedCommunication,
+  type SelProfile,
 } from "./learner-profile-sections.js";
 import {
   BASELINE_SCOPES,
   CARE_TEAM_ROLES,
+  CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS,
   FAMILY_PLACEMENT_SOURCES,
   FAMILY_VIEW_AUDIENCES,
   FAMILY_VIEW_VERSION_2,
@@ -2450,6 +2457,9 @@ import {
   OMITTED_GROUPS,
   PROFESSIONAL_REVIEW_STATUSES,
   resolvePlacementPrecisionDisplay,
+  type FamilyAcademicPlacementV2,
+  type FamilyLearningProfileViewV2,
+  type RoleScopedPlacementSummary,
 } from "./family-profile.js";
 import {
   ACCESS_BREAK_POLICIES,
@@ -2463,6 +2473,7 @@ import {
   INSTRUCTIONAL_CONTEXT_CONTRACT_VERSION,
   NON_ACADEMIC_CONTEXT_STATES,
   instructionalContextIssues,
+  type SubjectInstructionalContext,
 } from "./instructional-context.js";
 
 const count = z.number().int().min(0);
@@ -2615,6 +2626,8 @@ function measurementClaimProblems(c: MeasurementClaim): string[] {
   if (c.kind === "range") {
     if (c.lower === null || c.upper === null) problems.push("a range carries lower and upper");
     else if (c.lower > c.upper) problems.push("a range requires lower ≤ upper");
+    /* The point rule degrades to precision.bandLabel: a labelless range would render as "Not yet measured". */
+    if (c.bandLabel === null) problems.push("a range carries its label");
   }
   if (!scaled && (c.lower !== null || c.upper !== null)) {
     problems.push(`${c.kind} claims carry no reporting-scale bounds`);
@@ -2632,7 +2645,11 @@ function measurementClaimProblems(c: MeasurementClaim): string[] {
   return problems;
 }
 
-/** Precision is honest: point ⇔ artifact + finite ordered bounds; policy bands carry no numbers. */
+/**
+ * Precision is honest: point ⇔ artifact + finite ordered bounds; ranges and
+ * policy bands carry the label a degraded display shows; policy bands carry
+ * no numbers.
+ */
 export const measurementClaimSchema = z
   .object({
     kind: z.enum(MEASUREMENT_CLAIM_KINDS),
@@ -2971,7 +2988,8 @@ export const familyLearningProfileViewV2Schema = z
     regulationSupports: z.array(z.unknown()),
     strengths: z.array(z.string()),
     interestsAndMotivators: z.array(z.string()),
-    evidenceSufficiency: z.unknown(),
+    /* Required (a bare z.unknown() would make the key optional): the 1.0 wire always sends the array or null. */
+    evidenceSufficiency: z.array(z.unknown()).nullable(),
     contradictions: z.array(z.unknown()),
     missingEvidence: z.array(z.unknown()),
     fieldProvenanceSummary: z.record(
@@ -3072,6 +3090,11 @@ export const roleScopedPlacementSummarySchema = z
   .refine((s) => s.authorization.audience === s.role, {
     message: "the echoed role is the proven audience",
     path: ["authorization", "audience"],
+  })
+  /* v1 (contract §7): these groups are withheld from every care-team role, so their locked rows always render. */
+  .refine((s) => CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS.every((g) => s.omitted.includes(g)), {
+    message: `every care-team summary lists ${CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS.join(", ")} as omitted (v1)`,
+    path: ["omitted"],
   })
   /* Caregiver is supports-only in v1 (design 1j). */
   .refine(
@@ -3184,6 +3207,42 @@ export const subjectInstructionalContextSchema = z
       });
     }
   });
+
+/**
+ * Compile-time: a value a schema accepts is usable as its TypeScript contract
+ * (`z.output` assignable to the interface). The V1.6 schemas are deliberately
+ * NARROWER than their interfaces (4-tuples, literal area keys, closed
+ * vocabularies), so only this direction is asserted — but a key the schema
+ * leaves optional where the interface requires it (a bare `z.unknown()`), or
+ * a widened field, fails to compile.
+ */
+export type SchemaParsesAs<S extends z.ZodTypeAny, T> = [z.output<S>] extends [T] ? true : false;
+
+export const V1_6_SCHEMAS_PARSE_AS_CONTRACT_TYPES: {
+  DiscoveryBundleCoverage: SchemaParsesAs<typeof discoveryBundleCoverageSchema, DiscoveryBundleCoverage>;
+  CalibrationArtifactRef: SchemaParsesAs<typeof calibrationArtifactRefSchema, CalibrationArtifactRef>;
+  MeasurementClaim: SchemaParsesAs<typeof measurementClaimSchema, MeasurementClaim>;
+  SubjectMeasurement: SchemaParsesAs<typeof subjectMeasurementSchema, SubjectMeasurement>;
+  CommunicationProfile: SchemaParsesAs<typeof communicationProfileSchema, CommunicationProfile>;
+  SelProfile: SchemaParsesAs<typeof selProfileSchema, SelProfile>;
+  ReportedCommunication: SchemaParsesAs<typeof reportedCommunicationSchema, ReportedCommunication>;
+  FamilyAcademicPlacementV2: SchemaParsesAs<typeof familyAcademicPlacementV2Schema, FamilyAcademicPlacementV2>;
+  FamilyLearningProfileViewV2: SchemaParsesAs<typeof familyLearningProfileViewV2Schema, FamilyLearningProfileViewV2>;
+  RoleScopedPlacementSummary: SchemaParsesAs<typeof roleScopedPlacementSummarySchema, RoleScopedPlacementSummary>;
+  SubjectInstructionalContext: SchemaParsesAs<typeof subjectInstructionalContextSchema, SubjectInstructionalContext>;
+} = {
+  DiscoveryBundleCoverage: true,
+  CalibrationArtifactRef: true,
+  MeasurementClaim: true,
+  SubjectMeasurement: true,
+  CommunicationProfile: true,
+  SelProfile: true,
+  ReportedCommunication: true,
+  FamilyAcademicPlacementV2: true,
+  FamilyLearningProfileViewV2: true,
+  RoleScopedPlacementSummary: true,
+  SubjectInstructionalContext: true,
+};
 
 export const CONTRACT_SCHEMAS = {
   VersionPins: versionPinsSchema,

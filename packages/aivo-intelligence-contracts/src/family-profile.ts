@@ -21,8 +21,10 @@
  *   vs legacy-inferred); Speech/SEL sections carry no academic keys.
  * - The care-team DTO is built by ALLOWLIST from the governing revision;
  *   `omitted` names every withheld group so clients render truthful locked
- *   rows. A caregiver is supports-only in v1: `academic_levels` is always
- *   omitted and no class target or instructional start is present.
+ *   rows. In v1 independent-vs-supported levels, guardian notes and evidence
+ *   provenance are withheld from every care-team role (always listed). A
+ *   caregiver is supports-only in v1: `academic_levels` is always omitted and
+ *   no class target or instructional start is present.
  */
 
 import type {
@@ -179,7 +181,8 @@ export interface FamilyLearningProfileViewV2 {
   regulationSupports: unknown[];
   strengths: string[];
   interestsAndMotivators: string[];
-  evidenceSufficiency: unknown;
+  /** 1.0 wire value: the synthesis' per-domain entries, or null — always present. */
+  evidenceSufficiency: unknown[] | null;
   contradictions: unknown[];
   missingEvidence: unknown[];
   fieldProvenanceSummary: Record<
@@ -219,6 +222,17 @@ export const OMITTED_GROUPS = [
 ] as const;
 export type OmittedGroup = (typeof OMITTED_GROUPS)[number];
 
+/**
+ * Groups withheld from EVERY care-team role in v1 (contract §7): the DTO has
+ * no field for any of them, so each is always listed and always renders its
+ * locked row. The other groups follow the caller's grant tiers.
+ */
+export const CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS = [
+  "independent_vs_supported",
+  "guardian_notes",
+  "evidence_provenance",
+] as const satisfies readonly OmittedGroup[];
+
 export interface RoleScopedAreaSummary {
   key: DiscoveryAreaKey;
   /** Academic areas only; null for Speech/SEL and whenever `academic_levels` is omitted. */
@@ -244,7 +258,13 @@ export interface RoleScopedPlacementSummary {
   } | null;
   sel: { supports: string[]; strengths: string[] | null } | null;
   readingDemand: string | null;
-  /** Every withheld group — drives locked rows. */
+  /**
+   * Every group the grant withholds — drives locked rows. Always includes
+   * CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS (and `academic_levels` for a
+   * caregiver). A group is listed because the grant excludes it, never
+   * because the learner has no data for it: absent data is its own typed
+   * state (a null section, an area's coverage state).
+   */
   omitted: OmittedGroup[];
   authorization: ProfileAuthorization<CareTeamRole>;
 }
