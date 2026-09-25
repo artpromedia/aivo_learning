@@ -165,6 +165,62 @@ def subject_family_key(subject: str) -> str:
     return re.sub(r"[^a-z]+", "_", s)
 
 
+# The ability ladder the baseline θ sits on (mirror of @aivo/scoring
+# BASELINE_CORE_V2_GRADE_LADDER) and the served delivery policy's θ boundaries
+# (DELIVERY_THETA_BOUNDARIES). Four-area Discovery P04, N-B: bands are relative
+# to the ENROLLED grade, and the ELA θ is read under the canonical subdomain
+# keys, not the display family key "ela".
+_LADDER_ANCHOR_GRADE = 4
+_LADDER_LOGITS_PER_GRADE = 0.55
+_DELIVERY_THETA_BOUNDARIES = (0.4, -0.3, -1.0)
+_GRADE_BANDS = ("K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12")
+
+# Baseline θ is stored under the CANONICAL subject key(s); the display family
+# key ("ela") is never a persisted θ key, so an ELA learner's θ was never read.
+_THETA_KEYS_BY_SUBJECT: dict[str, list[str]] = {
+    "reading & ela": ["reading", "writing"],
+    "reading & writing": ["reading", "writing"],
+    "ela": ["reading", "writing"],
+    "english": ["reading", "writing"],
+    "english language arts": ["reading", "writing"],
+    "math": ["math"],
+    "mathematics": ["math"],
+    "science": ["science"],
+    "history": ["social-studies"],
+    "coding": ["coding"],
+    "geography": ["geography"],
+    "music": ["music"],
+}
+
+
+def subject_theta_keys(subject: str) -> list[str]:
+    """Canonical subject key(s) the baseline θ is stored under — mirror of the
+    @aivo/scoring ``umbrellaSubjectKeys`` result for the tutor subjects. An ELA
+    tutor spans both reading and writing; every other tutor resolves to one key,
+    falling back to the family key for an unmapped subject."""
+    s = re.sub(r"\s+", " ", subject.strip().lower())
+    return _THETA_KEYS_BY_SUBJECT.get(s, [subject_family_key(subject)])
+
+
+def _normalize_grade_band(grade: object) -> str | None:
+    """Minimal mirror of @aivo/scoring ``normalizeGradeBand`` (K + 1..12)."""
+    if grade is None:
+        return None
+    text = str(grade).strip().lower()
+    if not text:
+        return None
+    if text in ("k", "0", "kindergarten", "pre-k", "prek"):
+        return "K"
+    m = re.match(r"^(?:grade|year|gr|g)?\s*(\d{1,2})(?:st|nd|rd|th)?$", text)
+    if m:
+        n = int(m.group(1))
+        if n == 0:
+            return "K"
+        if 1 <= n <= 12:
+            return _GRADE_BANDS[n]
+    return None
+
+
 def mastery_for_subject(brain: dict | None, subject: str) -> float | None:
     """Mirror of adaptation.ts ``masteryForSubject``: probe subject, lowercase
     subject and family key; accept bare numbers or ``{mastery}`` objects;
@@ -183,7 +239,24 @@ def mastery_for_subject(brain: dict | None, subject: str) -> float | None:
     return None
 
 
-def _band_from_theta(theta: float) -> str:
+def _band_from_theta(theta: float, enrolled_grade: object = None) -> str:
+    enrolled_band = _normalize_grade_band(enrolled_grade)
+    if enrolled_band is not None:
+        # Enrolled grade known: anchor θ to the learner's own grade on the
+        # ability ladder so the band means "below / on / above MY grade",
+        # using the served delivery policy's named boundaries.
+        relative = theta - (
+            _GRADE_BANDS.index(enrolled_band) - _LADDER_ANCHOR_GRADE
+        ) * _LADDER_LOGITS_PER_GRADE
+        above, on, approaching = _DELIVERY_THETA_BOUNDARIES
+        if relative >= above:
+            return "above_grade"
+        if relative >= on:
+            return "on_grade"
+        if relative >= approaching:
+            return "approaching_grade"
+        return "below_grade"
+    # No enrolled grade to anchor to: preserve the legacy raw-θ reading.
     if theta <= -1:
         return "below_grade"
     if theta < -0.25:
@@ -205,11 +278,12 @@ def _band_from_mastery_score(mastery: float | None) -> str:
     return "above_grade"
 
 
-def band_from_mastery(mastery: float | None, theta: object = None) -> str:
+def band_from_mastery(mastery: float | None, theta: object = None, enrolled_grade: object = None) -> str:
     """Mirror of adaptation.ts ``bandFromMastery``: a numeric baseline theta
-    overrides the mastery-derived band."""
+    overrides the mastery-derived band, banded relative to the enrolled grade
+    when it is known (four-area Discovery P04, N-B)."""
     if _is_number(theta):
-        return _band_from_theta(float(theta))  # type: ignore[arg-type]
+        return _band_from_theta(float(theta), enrolled_grade)  # type: ignore[arg-type]
     return _band_from_mastery_score(mastery)
 
 
@@ -305,8 +379,19 @@ def derive_adaptation_profile(
 
     family_key = subject_family_key(resolved_subject)
     mastery = mastery_for_subject(brain, resolved_subject)
-    theta = _as_dict(baseline.get("subject_thetas")).get(family_key)
-    band = band_from_mastery(mastery, theta)
+    # Baseline θ is stored under the CANONICAL subject key(s). The old lookup
+    # used the display family key ("ela"), which no persisted row uses, so an
+    # ELA learner's θ was never read (P04, N-B). For an umbrella tutor take the
+    # lowest evidenced subdomain θ, mirroring ela_evidenced_minimum.
+    thetas = _as_dict(baseline.get("subject_thetas"))
+    theta: float | None = None
+    for key in subject_theta_keys(resolved_subject):
+        value = thetas.get(key)
+        if _is_number(value) and value is not None:
+            fv = float(value)
+            theta = fv if theta is None else min(theta, fv)
+    resolved_grade = resolve_grade_level(brain, grade_level)
+    band = band_from_mastery(mastery, theta, resolved_grade)
 
     supports = [chip for key, chip in SUPPORT_CHIPS.items() if flags.get(key)][:5]
 
@@ -322,7 +407,6 @@ def derive_adaptation_profile(
         # floor(x + 0.5) matches JS Math.round (Python round() half-rounds to even).
         mastery_by_skill[family_key] = math.floor(mastery + 0.5)
 
-    resolved_grade = resolve_grade_level(brain, grade_level)
     version = brain.get("version")
 
     return {

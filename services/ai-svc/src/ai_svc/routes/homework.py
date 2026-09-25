@@ -25,8 +25,15 @@ from ..services.prompt_builder import (
     _effective_locale,
     build_tutor_system_prompt,
 )
+from ..services.instructional_context import (
+    receipt_view,
+    render_prompt_block,
+    resolve_for_gate,
+    strict_mode,
+)
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
+from ..services.routing_receipts import attach_gate_outcome, attach_instructional_context
 from ..vision.homework_adapter import adapt_homework
 from ..vision.ocr_processor import process_ocr
 from ..vision.upload_validation import validate_upload
@@ -81,6 +88,10 @@ class AdaptRequest(BaseModel):
     # CC-07 follow-up: explicit tenant (preferred) — falls back to
     # ``brain_context.tenant_id``; the adaptation is refused without one.
     tenant_id: str | None = Field(default=None, max_length=128)
+    # Four-area Discovery P04: the ONE per-subject instructional context resolved
+    # upstream for the canonicalised detected subject. Keeps the original
+    # objective; adds a soft reading-band check.
+    instructional_context: dict | None = None
 
 
 class HomeworkChatRequest(BaseModel):
@@ -92,6 +103,11 @@ class HomeworkChatRequest(BaseModel):
     messages: list[dict[str, str]] = Field(default_factory=list)
     max_tokens: int = 1500
     locale: str | None = None
+    # Four-area Discovery P04: the ONE per-subject instructional context resolved
+    # fresh each turn. Feeds the readability gate, routing and the prompt block
+    # (appended UNtruncated, unlike the persona). When homework_context reports
+    # a stale adaptation, the original problems are used.
+    instructional_context: dict | None = None
 
 
 _HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patient, encouraging AI tutor that helps students work through their homework.
@@ -167,6 +183,7 @@ async def adapt_homework_route(body: AdaptRequest):
             brain_context=body.brain_context,
             subject=body.subject,
             tenant_id=body.tenant_id,
+            instructional_context=body.instructional_context,
         )
         return result.to_dict()
     except TenantBudgetRequired as e:
@@ -178,6 +195,23 @@ async def adapt_homework_route(body: AdaptRequest):
 
 @router.post("/chat")
 async def homework_chat(body: HomeworkChatRequest):
+    # Four-area Discovery P04: a present instructional context drives the
+    # readability gate (its reading demand), routing (its delivery band) and the
+    # prompt block; a conflicting top-level brain_context.delivery_level is
+    # ignored and flagged.
+    gate_ctx = resolve_for_gate(
+        body.instructional_context,
+        top_level_delivery_level=body.brain_context.get("delivery_level"),
+        legacy_level="12",
+    )
+    if gate_ctx.state == "invalid":
+        raise HTTPException(status_code=422, detail="invalid instructional_context")
+    if gate_ctx.state == "absent" and strict_mode():
+        raise HTTPException(status_code=422, detail="instructional_context required")
+
+    # The persona is what gets truncated below; the instructional context block
+    # is appended UNtruncated later, so functioning level, reading demand and
+    # supports always reach the model (NEW-homework-chat-truncation).
     tutor_system = build_tutor_system_prompt(
         tutor_sku=body.tutor_sku,
         brain_context=body.brain_context,
@@ -206,6 +240,11 @@ async def homework_chat(body: HomeworkChatRequest):
             "gated": True,
         }
 
+    # When the adaptation is stale (the assignment's instructional-context
+    # fingerprint no longer matches the learner's governing revision), the
+    # ORIGINAL problem text is used, never the outdated higher-demand adaptation
+    # (four-area Discovery P04).
+    adaptation_stale = bool(body.homework_context.get("adaptation_stale"))
     homework_summary = ""
     if body.homework_context:
         problems = body.homework_context.get("adapted_problems", [])
@@ -213,7 +252,10 @@ async def homework_chat(body: HomeworkChatRequest):
             homework_summary = "Problems being worked on:\n"
             for p in problems[:10]:
                 num = p.get("problem_number", "?")
-                text = p.get("adapted", p.get("original", ""))
+                if adaptation_stale:
+                    text = p.get("original", p.get("adapted", ""))
+                else:
+                    text = p.get("adapted", p.get("original", ""))
                 if detect_prompt_injection(str(text)):
                     logger.warning("homework_chat: dropped injected problem text (problem=%s)", num)
                     continue
@@ -223,6 +265,12 @@ async def homework_chat(body: HomeworkChatRequest):
         tutor_context=f"You are acting as the homework helper with the persona context:\n{tutor_system[:500]}",
         homework_summary=homework_summary or "No specific homework loaded yet.",
     )
+
+    # Append the instructional context UNtruncated (the persona above is what the
+    # 500-char cap trims): reading demand, measured level or 'not assessed', and
+    # Speech/SEL supports always reach the model.
+    if gate_ctx.ctx:
+        system_prompt += "\n" + render_prompt_block(gate_ctx.ctx)
 
     # Re-append the language directive AFTER the homework wrapper so the
     # final instruction the model sees is "respond in {language}". The
@@ -249,18 +297,19 @@ async def homework_chat(body: HomeworkChatRequest):
                 functioning_level=body.functioning_level,
                 locale=body.locale,
                 learner_id=body.brain_context.get("learner_id") or body.learner_id,
-                delivery_level=str(body.brain_context.get("delivery_level") or "12"),
+                delivery_level=str(gate_ctx.routing_band),
             ),
         )
 
         # Homework replies are child-facing: run the same quality gate as
         # /generate and /tutor/chat. Safety/PII failures REPLACE the reply
         # with the deterministic safe line; soft failures (readability/
-        # compliance) are served but logged for moderation.
+        # compliance) are served but logged for moderation. The readability
+        # ceiling is the context's reading demand (never a silent "12").
         gated = False
         quality = run_quality_gate(
             content=result["content"],
-            delivery_level=str(body.brain_context.get("delivery_level") or "12"),
+            delivery_level=str(gate_ctx.gate_level),
             functioning_level=body.functioning_level,
             sensory_profile=body.brain_context.get("sensory_profile"),
             accommodations=body.brain_context.get("active_accommodations"),
@@ -304,6 +353,17 @@ async def homework_chat(body: HomeworkChatRequest):
                 "responsible-AI flagged homework response: severity=%s",
                 rai_result.get("severity"),
             )
+
+        # Four-area Discovery P04: complete the routing receipt with the gate
+        # verdict (homework chat previously attached none) and the content-free
+        # instructional-context provenance.
+        attach_gate_outcome(result.get("receipt_id"), quality)
+        attach_instructional_context(
+            result.get("receipt_id"),
+            state=gate_ctx.state,
+            view=receipt_view(gate_ctx.ctx) if gate_ctx.ctx else None,
+            ignored_top_level_delivery_level=gate_ctx.ignored_top_level_delivery_level,
+        )
 
         return {
             "response": result["content"],

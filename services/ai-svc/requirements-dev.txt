@@ -12,3 +12,9 @@ moto>=5.0.0
 # ADR 0024: property-based tests for the deterministic routing policy and the
 # validation pipeline (tests/test_dual_model_routing_properties.py).
 hypothesis>=6.100
+# four-area Discovery P04: the SubjectInstructionalContext contract-parity test
+# (tests/test_instructional_context_contract_parity.py) validates the shared
+# golden corpus against the generated draft-07 JSON Schema. jsonschema is
+# present transitively today; pin it so an ImportError is a hard failure, never
+# a skipped test (the model-serving parity pattern).
+jsonschema>=4.20

@@ -1,8 +1,14 @@
-"""Grade anchoring for homework adaptation (adaptive-learning E2E Sprint 2).
+"""Grade anchoring for homework adaptation (adaptive-learning E2E Sprint 2,
+extended for four-area Discovery P04).
 
-The adapter must anchor to the learner's baseline-derived delivery_level,
-fall back to the enrolled grade_band, and NEVER substitute a hardcoded
-grade ("THIRD" was the old silent default) when the alignment is empty.
+Legacy path (no instructional context): the adapter anchors to the learner's
+baseline-derived delivery_level, falls back to the enrolled grade_band, and
+NEVER substitutes a hardcoded grade ("THIRD" was the old silent default) when
+the alignment is empty.
+
+P04 path (instructional context present): the SUBJECT-specific delivery band
+wins over the aggregate delivery_level (B6), the reading demand is carried, the
+class objective is preserved, and the adaptation records content-free provenance.
 """
 
 from unittest.mock import AsyncMock, patch
@@ -33,27 +39,49 @@ def _brain_context(alignment: dict | None) -> dict:
     }
 
 
-async def _run_and_capture_prompt(alignment: dict | None) -> str:
+async def _run_and_capture_prompt(alignment: dict | None, instructional_context: dict | None = None) -> str:
     with patch(
         "ai_svc.vision.homework_adapter.generate_completion",
         new=AsyncMock(return_value=_LLM_RESPONSE),
     ) as mock_gen:
-        await adapt_homework(_PROBLEMS, _brain_context(alignment), subject="math")
+        await adapt_homework(
+            _PROBLEMS,
+            _brain_context(alignment),
+            subject="math",
+            instructional_context=instructional_context,
+        )
         return mock_gen.call_args.kwargs["user_prompt"]
 
+
+async def _run_and_capture_result(alignment: dict | None, instructional_context: dict | None = None):
+    with patch(
+        "ai_svc.vision.homework_adapter.generate_completion",
+        new=AsyncMock(return_value=_LLM_RESPONSE),
+    ):
+        return await adapt_homework(
+            _PROBLEMS,
+            _brain_context(alignment),
+            subject="math",
+            instructional_context=instructional_context,
+        )
+
+
+# --------------------------------------------------------------------------- #
+# Legacy path (no instructional context) — behaviour preserved.
+# --------------------------------------------------------------------------- #
 
 @pytest.mark.asyncio
 async def test_prefers_baseline_delivery_level():
     prompt = await _run_and_capture_prompt(
         {"grade_band": "5", "delivery_level": "3", "delivery_level_source": "baseline_theta"}
     )
-    assert "Grade Level: 3" in prompt
+    assert "Delivery Level (adapt the presentation to this): 3" in prompt
 
 
 @pytest.mark.asyncio
 async def test_falls_back_to_enrolled_grade_band():
     prompt = await _run_and_capture_prompt({"grade_band": "5"})
-    assert "Grade Level: 5" in prompt
+    assert "Delivery Level (adapt the presentation to this): 5" in prompt
 
 
 @pytest.mark.asyncio
@@ -68,3 +96,51 @@ async def test_missing_alignment_key_never_defaults_to_a_grade():
     prompt = await _run_and_capture_prompt(None)
     assert "THIRD" not in prompt
     assert "not specified" in prompt
+
+
+# --------------------------------------------------------------------------- #
+# P04 path — the subject band wins over the aggregate (B6).
+# --------------------------------------------------------------------------- #
+
+_MATH_CONTEXT = {
+    "operational": {
+        "deliveryBand": "4",  # this subject's own band
+        "deliveryBandSource": "subject_placement",
+        "readingDemandBand": "3",
+        "languageComplexity": "4",
+        "policyVersion": "delivery-policy/1",
+    },
+    "classObjective": {"enrolledGrade": "7", "targetCurriculumGrade": "7", "curriculumFramework": "AIVO"},
+    "fingerprint": "sha256:" + "a" * 64,
+}
+
+
+@pytest.mark.asyncio
+async def test_subject_band_wins_over_aggregate_delivery_level():
+    # Aggregate delivery_level 6, but the subject's band is 4 → 4 is used.
+    prompt = await _run_and_capture_prompt(
+        {"grade_band": "7", "delivery_level": "6"}, instructional_context=_MATH_CONTEXT
+    )
+    assert "Delivery Level (adapt the presentation to this): 4" in prompt
+    assert "Delivery Level (adapt the presentation to this): 6" not in prompt
+
+
+@pytest.mark.asyncio
+async def test_reading_demand_and_objective_preserved():
+    prompt = await _run_and_capture_prompt(
+        {"grade_band": "7", "delivery_level": "6"}, instructional_context=_MATH_CONTEXT
+    )
+    assert "Reading Demand (keep ALL wording at or below this reading level): 3" in prompt
+    assert "Grade 7 objective." in prompt  # class objective preserved, never lowered
+
+
+@pytest.mark.asyncio
+async def test_provenance_recorded_in_result():
+    result = await _run_and_capture_result(
+        {"grade_band": "7", "delivery_level": "6"}, instructional_context=_MATH_CONTEXT
+    )
+    d = result.to_dict()
+    assert d["instructional_context_fingerprint"] == _MATH_CONTEXT["fingerprint"]
+    assert d["delivery_band"] == "4"
+    assert d["delivery_band_source"] == "subject_placement"
+    assert d["reading_demand_band"] == "3"

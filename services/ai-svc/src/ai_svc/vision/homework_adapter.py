@@ -22,6 +22,34 @@ from ..services.llm_gateway import generate_completion
 logger = logging.getLogger(__name__)
 
 
+def _soft_reading_check(assignment: "AdaptedAssignment", reading_demand_band: str) -> None:
+    """Four-area Discovery P04: a NON-blocking readability check of the adapted
+    problem text against the reading-demand band. Logs when the estimated grade
+    exceeds the band ceiling; never rewrites or drops the adaptation (the
+    structural quality gate owns hard failures, and the original-problem
+    fallbacks are preserved)."""
+    try:
+        from ..services.quality_gate import flesch_kincaid_grade, readability_ceiling
+
+        ceiling = readability_ceiling(reading_demand_band)
+        text = " ".join(
+            p.adapted or p.original or "" for p in assignment.adapted_problems
+        ).strip()
+        if not text:
+            return
+        fk = flesch_kincaid_grade(text)
+        if fk is not None and fk > ceiling:
+            logger.info(
+                "homework_adapter: adapted reading load %.1f exceeds demand band ceiling %.1f "
+                "(band=%s) — served, flagged for observability",
+                fk,
+                ceiling,
+                reading_demand_band,
+            )
+    except Exception as exc:  # never let a soft check break the adaptation
+        logger.debug("homework_adapter: soft reading check skipped: %s", exc)
+
+
 def _self_regulation_hub_enabled() -> bool:
     """Sprint 06 flag check. When on, adapted problems are also handed
     off to the new homework-svc so the four-step engine can pick up the
@@ -106,6 +134,13 @@ class AdaptedAssignment:
     estimated_minutes: int = 15
     functioning_level: str = "STANDARD"
     model: str = ""
+    # Four-area Discovery P04: content-free provenance of the instructional
+    # context the adaptation was produced under, so a later homework session can
+    # tell whether the stored adaptation is still current.
+    instructional_context_fingerprint: str | None = None
+    delivery_band: str | None = None
+    delivery_band_source: str | None = None
+    reading_demand_band: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -115,6 +150,10 @@ class AdaptedAssignment:
             "estimated_minutes": self.estimated_minutes,
             "functioning_level": self.functioning_level,
             "model": self.model,
+            "instructional_context_fingerprint": self.instructional_context_fingerprint,
+            "delivery_band": self.delivery_band,
+            "delivery_band_source": self.delivery_band_source,
+            "reading_demand_band": self.reading_demand_band,
         }
 
 
@@ -181,11 +220,17 @@ _ADAPTATION_PROMPT = """Adapt these homework problems for a learner with the fol
 ## Brain Context
 - Functioning Level: {functioning_level}
 - Communication Mode: {communication_mode}
-- Grade Level: {grade_level}
+- Delivery Level (adapt the presentation to this): {grade_level}
+- Reading Demand (keep ALL wording at or below this reading level): {reading_demand}
 - Active Accommodations: {accommodations}
 - Delivery Level Parameters:
   - Max sentences per block: {max_sentences}
   - Max choices: {max_choices}
+
+## Objective (do NOT change)
+{objective} Keep each problem's academic objective and answer intact — adapt only
+the presentation (wording, scaffolding, reading load), never the difficulty of
+the underlying skill.
 
 ## Adaptation Rules for {functioning_level}
 {adaptation_rules}
@@ -221,6 +266,7 @@ async def adapt_homework(
     brain_context: dict[str, Any],
     subject: str = "math",
     tenant_id: str | None = None,
+    instructional_context: dict[str, Any] | None = None,
 ) -> AdaptedAssignment:
     # CC-07 follow-up: the adaptation is a hosted call and must be charged to
     # the learner's tenant — the explicit ``tenant_id`` the route resolved, or
@@ -233,18 +279,34 @@ async def adapt_homework(
     communication_mode = brain_context.get("disability_signals", {}).get(
         "communication_mode", "verbal"
     )
-    # The learner's working level: prefer the baseline-derived delivery_level,
-    # then the enrolled grade_band. NEVER a hardcoded grade — when neither is
-    # present we say so explicitly and let the model adapt from the problem
-    # content, logging the gap so it shows up in observability.
+    # Four-area Discovery P04: prefer the SUBJECT-specific instructional context
+    # (delivery band + reading demand) over the aggregate delivery_level, which
+    # was the enrolled/aggregate θ band and never subject-specific (B6). The
+    # class objective is preserved — only the presentation adapts.
     alignment = brain_context.get("curriculum_alignment") or {}
-    grade_level = alignment.get("delivery_level") or alignment.get("grade_band")
+    ic_fingerprint = ic_delivery_source = reading_demand_band = None
+    objective = "Teach at the enrolled grade objective."
+    if instructional_context:
+        op = instructional_context.get("operational", {})
+        obj = instructional_context.get("classObjective", {})
+        grade_level = op.get("deliveryBand") or alignment.get("delivery_level") or alignment.get("grade_band")
+        reading_demand_band = op.get("readingDemandBand")
+        ic_fingerprint = instructional_context.get("fingerprint")
+        ic_delivery_source = op.get("deliveryBandSource")
+        target = obj.get("targetCurriculumGrade")
+        if target:
+            objective = f"Grade {target} objective."
+    else:
+        # Legacy path: prefer the baseline-derived delivery_level, then the
+        # enrolled grade_band. NEVER a hardcoded grade.
+        grade_level = alignment.get("delivery_level") or alignment.get("grade_band")
     if not grade_level:
         logger.warning(
             "homework_adapter: no delivery_level/grade_band in curriculum_alignment; "
             "adapting without a grade anchor"
         )
         grade_level = "not specified — infer an appropriate level from the problems themselves"
+    reading_demand = reading_demand_band or "match the delivery level above"
     accommodations = brain_context.get("active_accommodations", [])
 
     max_choices = _LEVEL_MAX_CHOICES.get(functioning_level, 4)
@@ -267,6 +329,8 @@ async def adapt_homework(
         functioning_level=functioning_level,
         communication_mode=communication_mode,
         grade_level=grade_level,
+        reading_demand=reading_demand,
+        objective=objective,
         accommodations=", ".join(accommodations)
         if isinstance(accommodations, list)
         else str(accommodations),
@@ -275,6 +339,13 @@ async def adapt_homework(
         adaptation_rules=rules,
         problems_text=problems_text,
     )
+
+    def _with_provenance(assignment: AdaptedAssignment) -> AdaptedAssignment:
+        assignment.instructional_context_fingerprint = ic_fingerprint
+        assignment.delivery_band = grade_level if instructional_context else None
+        assignment.delivery_band_source = ic_delivery_source
+        assignment.reading_demand_band = reading_demand_band
+        return assignment
 
     try:
         result = await generate_completion(
@@ -297,24 +368,33 @@ async def adapt_homework(
                 "Adaptation quality gate failed",
                 extra={"issues_sha256": content_digest(issues), "issue_count": len(issues)},
             )
-            return AdaptedAssignment(
-                original_summary="Quality gate failed — using original problems",
-                adapted_problems=[
-                    AdaptedProblem(
-                        problem_number=p.get("number", i + 1),
-                        original=p.get("problem_text", p.get("text", "")),
-                        adapted=p.get("problem_text", p.get("text", "")),
-                    )
-                    for i, p in enumerate(extracted_problems)
-                ],
-                functioning_level=functioning_level,
-                model=adapted.model,
+            return _with_provenance(
+                AdaptedAssignment(
+                    original_summary="Quality gate failed — using original problems",
+                    adapted_problems=[
+                        AdaptedProblem(
+                            problem_number=p.get("number", i + 1),
+                            original=p.get("problem_text", p.get("text", "")),
+                            adapted=p.get("problem_text", p.get("text", "")),
+                        )
+                        for i, p in enumerate(extracted_problems)
+                    ],
+                    functioning_level=functioning_level,
+                    model=adapted.model,
+                )
             )
         if issues:
             logger.info(
                 "Adaptation quality warnings",
                 extra={"issues_sha256": content_digest(issues), "issue_count": len(issues)},
             )
+
+        # Four-area Discovery P04: a SOFT reading-demand check — the adaptation
+        # is served regardless (the structural gate above owns hard failures),
+        # but an over-band reading load is logged for observability so a
+        # persistently high-demand adaptation is visible.
+        if reading_demand_band:
+            _soft_reading_check(adapted, reading_demand_band)
 
         # Sprint 06: hand off to homework-svc (flag-gated, fire-and-forget).
         await _forward_to_homework_svc(
@@ -324,21 +404,23 @@ async def adapt_homework(
             problems=extracted_problems,
         )
 
-        return adapted
+        return _with_provenance(adapted)
 
     except Exception as e:
         logger.error("Homework adaptation failed: %s", e)
-        return AdaptedAssignment(
-            original_summary="Adaptation failed",
-            adapted_problems=[
-                AdaptedProblem(
-                    problem_number=p.get("number", i + 1),
-                    original=p.get("problem_text", p.get("text", "")),
-                    adapted=p.get("problem_text", p.get("text", "")),
-                )
-                for i, p in enumerate(extracted_problems)
-            ],
-            functioning_level=functioning_level,
+        return _with_provenance(
+            AdaptedAssignment(
+                original_summary="Adaptation failed",
+                adapted_problems=[
+                    AdaptedProblem(
+                        problem_number=p.get("number", i + 1),
+                        original=p.get("problem_text", p.get("text", "")),
+                        adapted=p.get("problem_text", p.get("text", "")),
+                    )
+                    for i, p in enumerate(extracted_problems)
+                ],
+                functioning_level=functioning_level,
+            )
         )
 
 

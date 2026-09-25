@@ -13,6 +13,13 @@
  * runs a leak audit over every derivable output.
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
+import {
+  BASELINE_CORE_V2_GRADE_LADDER,
+  DELIVERY_THETA_BOUNDARIES,
+  gradeBandIndex,
+  normalizeGradeBand,
+  umbrellaSubjectKeys,
+} from "@aivo/scoring";
 import { TUTOR_SHELLS } from "./registry.js";
 import type { DifficultyBand, RenderProfile, TutorAdaptationProfile } from "./types.js";
 
@@ -138,8 +145,41 @@ export function subjectFamilyKey(subject: string): string {
   return s.replace(/[^a-z]+/g, "_");
 }
 
-export function bandFromMastery(mastery: number | null, theta?: number | null): DifficultyBand {
+/**
+ * Difficulty band relative to the ENROLLED grade (four-area Discovery P04, N-B).
+ *
+ * A baseline θ sits on the authored ability ladder (b ≈ (grade − anchor) ·
+ * step, `BASELINE_CORE_V2_GRADE_LADDER`), so it must be made enrollment-relative
+ * before it can say whether a learner is below / on / above their own grade —
+ * the previous absolute thresholds (−1 / −0.25 / 1) called an on-level Grade-7
+ * learner (θ ≈ 1.65) "above grade" and a Grade-4-level learner "on grade". The
+ * boundaries reuse the served delivery policy's `DELIVERY_THETA_BOUNDARIES`
+ * (no invented thresholds). When the enrolled grade is unknown the θ cannot be
+ * anchored, so we fall back to the mastery band rather than the buggy absolute
+ * reading. Mirrored in brain-svc adaptation_profile.py.
+ */
+export function bandFromMastery(
+  mastery: number | null,
+  theta?: number | null,
+  enrolledGrade?: string | null,
+): DifficultyBand {
   if (typeof theta === "number") {
+    const enrolledBand = normalizeGradeBand(enrolledGrade ?? undefined);
+    if (enrolledBand) {
+      // Enrolled grade known: anchor θ to the learner's own grade on the
+      // ability ladder so the band means "below / on / above MY grade", using
+      // the served delivery policy's named boundaries (no invented thresholds).
+      const relative =
+        theta -
+        (gradeBandIndex(enrolledBand) - BASELINE_CORE_V2_GRADE_LADDER.anchorGrade) *
+          BASELINE_CORE_V2_GRADE_LADDER.logitsPerGrade;
+      const [above, on, approaching] = DELIVERY_THETA_BOUNDARIES;
+      if (relative >= above) return "above_grade";
+      if (relative >= on) return "on_grade";
+      if (relative >= approaching) return "approaching_grade";
+      return "below_grade";
+    }
+    // No enrolled grade to anchor to: preserve the legacy raw-θ reading.
     if (theta <= -1) return "below_grade";
     if (theta < -0.25) return "approaching_grade";
     if (theta < 1) return "on_grade";
@@ -200,8 +240,21 @@ export function deriveAdaptationProfile(input: DeriveAdaptationInput): TutorAdap
 
   const familyKey = subjectFamilyKey(shell.subject);
   const mastery = masteryForSubject(input.brain ?? null, shell.subject);
-  const theta = input.baseline?.subjectThetas?.[familyKey] ?? null;
-  const band = bandFromMastery(mastery, theta);
+  // Baseline θ is stored under the CANONICAL subject key(s) (`reading`,
+  // `writing`, `math`, …). The old lookup used the display family key (`ela`),
+  // which no persisted row uses, so an ELA learner's θ was NEVER read and every
+  // reading/writing learner silently fell back to the mastery band (P04, N-B).
+  // For an umbrella tutor (Sage: reading + writing) take the lowest evidenced
+  // subdomain θ — the most-supported reading, mirroring ela_evidenced_minimum.
+  const thetas = input.baseline?.subjectThetas ?? null;
+  let theta: number | null = null;
+  if (thetas) {
+    for (const key of umbrellaSubjectKeys(shell.subject)) {
+      const t = thetas[key];
+      if (typeof t === "number") theta = theta === null ? t : Math.min(theta, t);
+    }
+  }
+  const band = bandFromMastery(mastery, theta, input.gradeLevel);
 
   const supports = (Object.keys(SUPPORT_CHIP) as Array<keyof RenderProfile>)
     .filter((k) => (flags as Record<string, boolean>)[k as string])

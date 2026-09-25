@@ -7,6 +7,8 @@ import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { supportReasonFrom } from "../lib/scope.js";
 import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
+import { resolveInstructionalContextForLearner } from "../lib/instructional-context.js";
+import type { SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
 import {
   fetchCurriculumContext,
   fetchExternalInstructionalFocus,
@@ -443,6 +445,26 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         const brainContext = await fetchBrainContext(learnerId);
         const functioningLevel = getFunctioningLevel(brainContext);
 
+        // Four-area Discovery P04: resolve the ONE per-subject instructional
+        // context for the canonicalised detected subject and adapt against IT
+        // (the subject band + reading demand), not the aggregate. Persisted on
+        // the assignment so a later homework session can detect staleness.
+        let instructionalContext: SubjectInstructionalContext | undefined;
+        if (uploadTenantId) {
+          try {
+            instructionalContext = await resolveInstructionalContextForLearner(db, {
+              tenantId: uploadTenantId,
+              learnerId,
+              subject: detectedSubject.toLowerCase(),
+            });
+          } catch (err) {
+            logger.error("instructional context resolve failed at upload (non-blocking)", {
+              err: String(err),
+              learnerId,
+            });
+          }
+        }
+
         let adaptedProblems: any[] = [];
         if (ocrData.problems && ocrData.problems.length > 0) {
           try {
@@ -454,6 +476,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                 brain_context: brainContext,
                 subject: detectedSubject.toLowerCase(),
                 tenant_id: uploadTenantId,
+                instructional_context: instructionalContext,
               }),
             });
 
@@ -482,6 +505,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             status: finalStatus,
             detectedSubject,
             subjectConfidence: String(ocrData.detected_subject?.confidence || 0),
+            // P04 provenance: the governing revision + context the adaptation
+            // was produced under, and its fingerprint (the staleness check).
+            profileRevisionId: instructionalContext?.governedProfileRevisionId ?? null,
+            instructionalContext: instructionalContext ?? null,
+            instructionalContextFingerprint: instructionalContext?.fingerprint ?? null,
           })
           .returning();
 
@@ -677,6 +705,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           tutorSku,
           ...brainIdentity,
           ...provenanceColumns,
+          // P04: stamp the instructional-context fingerprint the assignment's
+          // adaptation was produced under, so a later message can detect that
+          // the learner's governing revision has moved on (adaptation stale).
+          instructionalContextFingerprint:
+            (assignment as { instructionalContextFingerprint?: string | null }).instructionalContextFingerprint ?? null,
           messages: [],
         })
         .returning();
@@ -879,6 +912,43 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // Four-area Discovery P04: re-resolve the instructional context fresh and
+      // compare it to the fingerprint/revision the assignment was adapted under.
+      // If it has moved on (a profile change since upload), flag the adaptation
+      // as stale so the ai-svc homework chat uses the ORIGINAL problem texts
+      // instead of the outdated higher-demand adaptation.
+      let instructionalContext: SubjectInstructionalContext | undefined;
+      let adaptationStale = false;
+      const [msgTenantRow] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, session.learnerId))
+        .limit(1);
+      const msgTenantId: string | null = msgTenantRow?.tenantId ?? null;
+      if (msgTenantId) {
+        try {
+          instructionalContext = await resolveInstructionalContextForLearner(db, {
+            tenantId: msgTenantId,
+            learnerId: session.learnerId,
+            subject: focusSubject,
+          });
+          const assignedFp =
+            (assignment as { instructionalContextFingerprint?: string | null } | undefined)
+              ?.instructionalContextFingerprint ?? null;
+          const assignedRev =
+            (assignment as { profileRevisionId?: string | null } | undefined)?.profileRevisionId ?? null;
+          adaptationStale =
+            !!instructionalContext &&
+            ((assignedFp !== null && assignedFp !== instructionalContext.fingerprint) ||
+              (assignedRev !== null && assignedRev !== instructionalContext.governedProfileRevisionId));
+        } catch (err) {
+          logger.error("instructional context resolve failed on homework message (non-blocking)", {
+            err: String(err),
+            learnerId: session.learnerId,
+          });
+        }
+      }
+
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
@@ -888,10 +958,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             learner_id: session.learnerId,
             functioning_level: functioningLevel,
             brain_context: brainContext,
+            instructional_context: instructionalContext,
             homework_context: assignment
               ? {
                   subject: assignment.subject,
                   adapted_problems: assignment.adaptedProblems,
+                  // The adapted problems carry their `original` text; the ai-svc
+                  // homework chat serves the original when the adaptation is stale.
+                  adaptation_stale: adaptationStale,
                 }
               : {},
             messages: existingMessages.map((m: any) => ({ role: m.role, content: m.content })),

@@ -207,6 +207,10 @@ export const tutorSessions = pgTable("tutor_sessions", {
   brainVersion: integer("brain_version"),
   brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
   profileRevisionId: uuid("profile_revision_id"),
+  // ── Four-area Discovery P04 (migration 0299): the instructional-context
+  // fingerprint stamped at session start; a later turn re-resolves and
+  // compares it to detect a mid-session profile change.
+  instructionalContextFingerprint: varchar("instructional_context_fingerprint", { length: 80 }),
   // ---- GEN-ED Curriculum Alignment (migration 0182): the resolved source
   // + exact published curriculum this tutoring session taught from.
   curriculumSource: varchar("curriculum_source", { length: 40 }),

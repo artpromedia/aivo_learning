@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildLearnerContext,
+  gateClientGradeOverrides,
   isScaffoldAllowedByEnv,
   negotiateFunctioningLevel,
   normalizeFunctioningLevel,
@@ -238,5 +239,40 @@ describe("tutor-svc resolveDeliveryLevel", () => {
 
   it("'3' is the LAST resort and names itself as the default", () => {
     assert.deepEqual(resolveDeliveryLevel({}, {}, "math"), { level: "3", source: "default" });
+  });
+});
+
+describe("gateClientGradeOverrides — a learner can never override their own grade (P04)", () => {
+  const body = { deliveryLevel: "6", gradeBand: "8", functioningLevel: "SUPPORTED" };
+
+  it("honours a trusted SERVICE caller's overrides, validated", () => {
+    const g = gateClientGradeOverrides(body, true);
+    assert.equal(g.deliveryLevel, "6");
+    assert.equal(g.gradeBand, "8");
+    assert.equal(g.functioningLevel, "SUPPORTED");
+    assert.deepEqual(g.ignored, []);
+  });
+
+  it("validates a service caller's grade through normalizeGradeBand", () => {
+    // A non-grade string never becomes a delivery band, even from a service caller.
+    const g = gateClientGradeOverrides({ deliveryLevel: "not-a-grade" }, true);
+    assert.equal(g.deliveryLevel, null);
+  });
+
+  it("IGNORES and names every override from a learner/parent token", () => {
+    const g = gateClientGradeOverrides(body, false);
+    assert.equal(g.deliveryLevel, null);
+    assert.equal(g.gradeBand, null);
+    assert.equal(g.functioningLevel, null);
+    assert.deepEqual(g.ignored.sort(), ["deliveryLevel", "functioningLevel", "gradeBand"]);
+  });
+
+  it("a learner token that sends nothing has nothing to ignore", () => {
+    assert.deepEqual(gateClientGradeOverrides({}, false), {
+      deliveryLevel: null,
+      gradeBand: null,
+      functioningLevel: null,
+      ignored: [],
+    });
   });
 });

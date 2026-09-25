@@ -53,6 +53,17 @@ export {
   type TeacherPlanLike,
 } from "./adaptive/curriculum-target.js";
 export {
+  resolveGradeTargets,
+  type GradeTargetResolution,
+  type GradeTargetSource,
+} from "./adaptive/grade-target.js";
+export {
+  resolveSubjectInstructionalContext,
+  canonicalContextJson,
+  type ResolveInstructionalContextInput,
+  type GoverningProfileRevisionInput,
+} from "./adaptive/instructional-context.js";
+export {
   countSyllables,
   extractProseFromLesson,
   fleschKincaidGrade,
