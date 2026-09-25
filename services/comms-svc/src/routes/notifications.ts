@@ -158,30 +158,6 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     }
     return true;
   };
-  const insertNotificationRow = async (input: {
-    parentId: string;
-    learnerId?: string | null;
-    category: string;
-    template: string;
-    title: string;
-    body?: string | null;
-    link?: string | null;
-  }) => {
-    const { parentInAppNotifications } = await import("@aivo/db");
-    const [row] = await db
-      .insert(parentInAppNotifications)
-      .values({
-        parentId: input.parentId,
-        learnerId: input.learnerId || null,
-        category: input.category,
-        template: input.template,
-        title: String(input.title).slice(0, 255),
-        body: input.body ? String(input.body).slice(0, 4000) : null,
-        link: input.link ? String(input.link).slice(0, 1024) : null,
-      })
-      .returning();
-    return row;
-  };
   assertEmailConfiguredInProd();
 
   app.post(
@@ -697,7 +673,19 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           .send({ error: "parentId, category, template and title are required" });
       }
       try {
-        const row = await insertNotificationRow({ parentId, learnerId, category, template, title, body, link });
+        const { parentInAppNotifications } = await import("@aivo/db");
+        const [row] = await db
+          .insert(parentInAppNotifications)
+          .values({
+            parentId,
+            learnerId: learnerId || null,
+            category,
+            template,
+            title: String(title).slice(0, 255),
+            body: body ? String(body).slice(0, 4000) : null,
+            link: link ? String(link).slice(0, 1024) : null,
+          })
+          .returning();
         // Mirror the in-app notification to the user's mobile devices (best-effort,
         // no-op when none registered). This is the single chokepoint through which
         // the documented events (subscription, baseline, PIN ready, invitations,
@@ -746,15 +734,19 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         return reply.code(400).send({ error: "parentId, title and body are required" });
       }
       try {
-        const row = await insertNotificationRow({
-          parentId: String(body.parentId),
-          learnerId: body.learnerId ? String(body.learnerId) : null,
-          category: "fixture",
-          template: "e2e_fixture",
-          title: String(body.title),
-          body: String(body.body),
-          link: body.link ? String(body.link) : null,
-        });
+        const { parentInAppNotifications } = await import("@aivo/db");
+        const [row] = await db
+          .insert(parentInAppNotifications)
+          .values({
+            parentId: String(body.parentId),
+            learnerId: body.learnerId ? String(body.learnerId) : null,
+            category: "fixture",
+            template: "e2e_fixture",
+            title: String(body.title).slice(0, 255),
+            body: body.body ? String(body.body).slice(0, 4000) : null,
+            link: body.link ? String(body.link).slice(0, 1024) : null,
+          })
+          .returning();
         return { status: "created", id: row.id };
       } catch (err) {
         logger.error({ err }, "Failed to create fixture in-app notification");
