@@ -14,6 +14,12 @@
  * Data flows through the BFF proxy (`/api/bff/assessment/...`) so the browser
  * never holds service URLs; in the self-contained topology (no
  * assessment-svc) an honest "not available" card renders instead.
+ *
+ * Platform support: the raw revision and evidence reads are audited
+ * need-to-know reads for a platform admin (four-area Discovery contract §7,
+ * §9 Q15) — the service answers `403 admin_requires_reason` without an
+ * `x-support-reason`. So a platform admin states a reason first; it is sent
+ * on every raw read of this screen, and nothing is fetched before it exists.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -40,6 +46,13 @@ const BADGES: Record<string, { bg: string; fg: string; label: string }> = {
 };
 
 const REVIEWER_ROLES = new Set(["admin", "district_admin", "school_admin", "sped_lead", "platform_admin"]);
+
+/** Roles whose raw profile reads are audited platform-support reads (need `x-support-reason`). */
+const SUPPORT_REASON_ROLES = new Set(["platform_admin"]);
+/** The service's refusal code for a support read without a reason (assessment-svc, iep-svc, tutor-svc). */
+const ADMIN_REQUIRES_REASON = "admin_requires_reason";
+/** Mirrors the service's cap on the audited reason. */
+const SUPPORT_REASON_MAX = 500;
 
 interface Revision {
   id: string;
@@ -111,19 +124,38 @@ export function ProfileReviewClient({
     | { phase: "loading" }
     | { phase: "unavailable" }
     | { phase: "empty" }
+    | { phase: "reason_required" }
     | { phase: "ready"; revision: Revision }
   >({ phase: "loading" });
   const [drawer, setDrawer] = React.useState<{ title: string; provKey: string; evidence: EvidenceRow[] | null } | null>(null);
   const [acting, setActing] = React.useState<"approve" | "synthesize" | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
+  // The audited need-to-know reason for a platform-support read (never
+  // persisted client-side; the service audits it with each read).
+  const needsSupportReason = SUPPORT_REASON_ROLES.has(viewerRole);
+  const [supportReason, setSupportReason] = React.useState<string | null>(null);
+  const [reasonDraft, setReasonDraft] = React.useState("");
+
+  /** Headers for every raw read: the support reason rides along when one was given. */
+  const readHeaders = React.useCallback(
+    (): Record<string, string> => ({
+      accept: "application/json",
+      ...(supportReason ? { "x-support-reason": supportReason } : {}),
+    }),
+    [supportReason],
+  );
 
   const load = React.useCallback(async () => {
+    // No raw read leaves the browser before a platform admin states why.
+    if (needsSupportReason && !supportReason) return setState({ phase: "reason_required" });
     try {
-      const res = await fetch(bff(learnerId, "/revisions/latest?status=any"), {
-        headers: { accept: "application/json" },
-      });
+      const res = await fetch(bff(learnerId, "/revisions/latest?status=any"), { headers: readHeaders() });
       if (res.status === 503) return setState({ phase: "unavailable" });
       if (res.status === 404) return setState({ phase: "empty" });
+      if (res.status === 403) {
+        const body = (await res.json().catch(() => null)) as { code?: unknown } | null;
+        return setState({ phase: body?.code === ADMIN_REQUIRES_REASON ? "reason_required" : "unavailable" });
+      }
       if (!res.ok) return setState({ phase: "unavailable" });
       const json = (await res.json()) as { revision?: Revision };
       if (!json.revision) return setState({ phase: "empty" });
@@ -131,7 +163,7 @@ export function ProfileReviewClient({
     } catch {
       setState({ phase: "unavailable" });
     }
-  }, [learnerId]);
+  }, [learnerId, needsSupportReason, supportReason, readHeaders]);
 
   React.useEffect(() => {
     void load();
@@ -186,7 +218,9 @@ export function ProfileReviewClient({
     try {
       const rows: EvidenceRow[] = [];
       for (const cid of constructIds.slice(0, 4)) {
-        const res = await fetch(bff(learnerId, `/evidence?constructId=${encodeURIComponent(cid)}`));
+        const res = await fetch(bff(learnerId, `/evidence?constructId=${encodeURIComponent(cid)}`), {
+          headers: readHeaders(),
+        });
         if (res.ok) {
           const json = (await res.json()) as { evidence: EvidenceRow[] };
           rows.push(...json.evidence);
@@ -202,6 +236,47 @@ export function ProfileReviewClient({
     return (
       <div className="grid min-h-[60vh] place-items-center">
         <Loader2 className="size-8 animate-spin text-primary" aria-label="Loading" />
+      </div>
+    );
+  }
+
+  if (state.phase === "reason_required") {
+    const draft = reasonDraft.trim();
+    return (
+      <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-[#F8F7FC] px-6 text-ink">
+        <form
+          className="w-full max-w-[520px] rounded-[26px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.2)]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (draft.length === 0) return;
+            setState({ phase: "loading" });
+            setSupportReason(draft.slice(0, SUPPORT_REASON_MAX));
+          }}
+        >
+          <Scale className="mx-auto mb-3 size-10 text-primary" aria-hidden />
+          <h1 className="font-heading text-[24px] font-bold">{t("supportReasonTitle")}</h1>
+          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+            {t("supportReasonBody", { name: learnerName })}
+          </p>
+          <label className="mt-5 block text-left text-[14px] font-bold text-ink" htmlFor="support-reason">
+            {t("supportReasonLabel")}
+          </label>
+          <textarea
+            id="support-reason"
+            value={reasonDraft}
+            maxLength={SUPPORT_REASON_MAX}
+            onChange={(e) => setReasonDraft(e.target.value)}
+            rows={3}
+            className="mt-1.5 w-full rounded-[14px] border-[1.5px] border-subtle px-3.5 py-2.5 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+          <button
+            type="submit"
+            disabled={draft.length === 0}
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-6 py-3 text-[15px] font-bold text-white shadow-purple disabled:opacity-50"
+          >
+            {t("supportReasonCta")}
+          </button>
+        </form>
       </div>
     );
   }
