@@ -2,6 +2,7 @@
  * Fire / don't-fire matrices for the Sprint 4 progression rules: upward
  * delivery_level_change and rebaseline_request, plus PENDING dedup.
  */
+import { BASELINE_EVIDENCE_MAX_AGE_DAYS } from "@aivo/scoring";
 import { describe, expect, it } from "vitest";
 import type { LearnerSignal } from "../services/recommendation-evidence-builder.js";
 import type { GenerateCandidatesInput } from "../services/recommendation-generator.js";
@@ -202,6 +203,18 @@ describe("buildRebaselineCandidate", () => {
     );
     expect(rec?.type).toBe("rebaseline_request");
     expect((rec?.proposedValue as { reason: string }).reason).toBe("baseline_age");
+  });
+
+  it("uses the shared @aivo/scoring evidence-age window (contract §9 Q9)", () => {
+    expect(BASELINE_EVIDENCE_MAX_AGE_DAYS).toBe(90);
+    expect(REBASELINE_MAX_AGE_DAYS).toBe(BASELINE_EVIDENCE_MAX_AGE_DAYS);
+    const at = (days: number) =>
+      buildRebaselineCandidate(
+        input([], { baselineCompletedAt: new Date(now.getTime() - days * DAY_MS).toISOString() }),
+        now,
+      );
+    expect(at(BASELINE_EVIDENCE_MAX_AGE_DAYS)?.type).toBe("rebaseline_request");
+    expect(at(BASELINE_EVIDENCE_MAX_AGE_DAYS - 1)).toBeNull();
   });
 
   it("does not fire on a fresh baseline with no signals", () => {
