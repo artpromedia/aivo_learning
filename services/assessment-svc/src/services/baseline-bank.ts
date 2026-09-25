@@ -21,7 +21,7 @@
  *
  * Pure: depends only on the `@aivo/adaptive-baseline` *types*. No DB, no IO.
  */
-import { snapshotFingerprintsEqual } from "@aivo/aivo-intelligence-contracts";
+import { snapshotFingerprintsEqual, type DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
 import type { BaselineItem, Modality, SupportPromptType } from "@aivo/adaptive-baseline";
 
 export interface RenderChoice {
@@ -64,7 +64,24 @@ export interface ScoredBankItem {
    * unknown (legacy snapshots); uncalibrated items carry null by definition.
    */
   calibrationVersion?: string | null;
+  /**
+   * Discovery selection (`bankParams.selectionVersion === "discovery-v1"`)
+   * only: the coverage-blueprint section the item belongs to and the role it
+   * was selected for. Selection metadata, not content — like
+   * `baseline.gradeBand`, neither enters `computeSnapshotHash`, so legacy
+   * snapshots (which never carry them) hash exactly as before and an
+   * in-flight session's pinned hash still verifies.
+   */
+  section?: DiscoverySectionKey;
+  role?: SnapshotItemRole;
 }
+
+/**
+ * Why the Discovery selection chose an item: the near pool around the
+ * learner's grade, one prerequisite probe per grade below it, or an
+ * (unscored) SEL task candidate.
+ */
+export type SnapshotItemRole = "near" | "prerequisite_probe" | "sel_task";
 
 export interface BankSnapshotRef {
   bankId: string;

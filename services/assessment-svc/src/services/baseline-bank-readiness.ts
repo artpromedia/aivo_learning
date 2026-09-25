@@ -26,6 +26,20 @@
  * invent items and it does NOT lower the bar; it reports honestly what the bank
  * can and cannot support so the caller can fail closed with a real reason.
  */
+import type {
+  CoverageReason,
+  DiscoveryAreaKey,
+  DiscoverySectionKey,
+  ElaSubdomainKey,
+} from "@aivo/aivo-intelligence-contracts";
+import type { BankSnapshot, SnapshotItemRole } from "./baseline-bank.js";
+import {
+  coverageBlueprintHash,
+  sectionForBankSubject,
+  type CoverageBlueprintSection,
+  type CoverageMeasure,
+  type DiscoveryCoverageBlueprint,
+} from "./discovery-coverage-blueprint.js";
 
 /** One item's coverage-relevant facts (a structural subset of LoadedItem). */
 export interface CoverageItem {
@@ -132,23 +146,464 @@ export function assessBankCoverage(
   };
 }
 
+/* ======================================================================== */
+/* Blueprint-aware readiness (discovery-coverage/1, contract §6)            */
+/* ======================================================================== */
+//
+// WHY (review B2). `assessBankCoverage` counts raw items and DISTINCT RAW
+// SUBJECTS in the window, with no area identity: 7 math + 1 science passes
+// with no reading at all, and 4 science + 4 social-studies items pass with no
+// math and no reading. It also runs once, BEFORE selection, so nothing checks
+// what the snapshot actually holds. The two functions below judge a bank (and
+// a selected snapshot) against the four-area coverage blueprint instead:
+// science / social studies are excluded by construction, math + reading
+// floors (with a prerequisite ladder below the enrolled grade) gate start,
+// and a missing writing / SEL / speech section is an explicit `unsupported`
+// state — visible, never a blocker, never silently dropped.
+//
+// `assessBankCoverage` and its constants above stay exactly as they were for
+// their existing callers (legacy selection, adult capability, validate-bank).
+
+/** Per-section availability for one learner grade. */
+export type SectionAvailability = "available" | "thin" | "unsupported";
+
+/** Blueprint-relevant facts of a bank item (structural subset of a loaded bank item). */
+export interface BlueprintCoverageItem extends CoverageItem {
+  modalities?: readonly string[];
+  lightReading?: boolean;
+  irtB?: number;
+  calibrationMethod?: string;
+}
+
+export interface PrerequisiteLadderReport {
+  depth: number;
+  /** Grades g-1 … max(0, g-depth), nearest first ("K", "1", …). */
+  required: string[];
+  available: string[];
+  missing: string[];
+}
+
+export interface BlueprintSectionReport {
+  section: DiscoverySectionKey;
+  area: DiscoveryAreaKey;
+  subdomain?: ElaSubdomainKey;
+  measure: CoverageMeasure;
+  learnerTasks: boolean;
+  gatesStart: boolean;
+  availability: SectionAvailability;
+  /** Closed coverage reason when not `available`; null when available. */
+  reason: CoverageReason | null;
+  minItems: number;
+  /** Section items in the whole bank (any grade). */
+  totalItems: number;
+  /** Section items within ±GRADE_WINDOW of the learner (the legacy window rule). */
+  inWindow: number;
+  /** Graded section items below / above the window. */
+  belowWindow: number;
+  aboveWindow: number;
+  /** Grades with ≥1 in-window section item, ascending. */
+  gradesSpanned: string[];
+  /** Academic sections with a known learner grade only. */
+  ladder: PrerequisiteLadderReport | null;
+  /** Authored b range over the in-window items. */
+  bRange: { min: number; max: number } | null;
+  /** In-window access paths (light reading; auditory delivery). */
+  accessPaths: { lightReading: number; auditory: number };
+  /** In-window items per calibration method. */
+  calibration: Record<string, number>;
+  /** Start blockers — only ever non-empty for a `gatesStart` section. */
+  blockers: string[];
+}
+
+export interface BlueprintCoverageReport {
+  blueprintVersion: string;
+  blueprintHash: string;
+  /** Math AND reading floors met, prerequisite ladders included. */
+  adequate: boolean;
+  gradeBand: string | null;
+  grade: number | null;
+  /** One per blueprint section, in blueprint order. */
+  sections: BlueprintSectionReport[];
+  /** Out-of-blueprint items (science, social studies, …): never administered, never counted. */
+  excluded: { total: number; inWindow: number; bySubject: Record<string, number> };
+  blockers: string[];
+}
+
+/** "K" for 0, else the grade number. */
+export function gradeLabel(grade: number): string {
+  return grade === 0 ? "K" : String(grade);
+}
+
+/** Grades g-1 … max(0, g-depth), nearest first. Empty for K or depth 0. */
+export function prerequisiteLadderGrades(grade: number, depth: number): number[] {
+  const out: number[] = [];
+  for (let h = grade - 1; h >= Math.max(0, grade - depth); h -= 1) out.push(h);
+  return out;
+}
+
+/** The legacy window rule, per item (mirrors `assessBankCoverage`). */
+function inWindowOf(learnerGrade: number | null, itemGradeBand: string | null | undefined): boolean {
+  if (learnerGrade === null) return true; // no learner grade → no window to apply
+  const g = parseGrade(itemGradeBand);
+  if (g === null) return true; // ungraded item → usable at any grade
+  return Math.abs(g - learnerGrade) <= GRADE_WINDOW;
+}
+
+function unavailableReason(section: CoverageBlueprintSection): CoverageReason {
+  if (section.measure === "communication_measure") return "no_reviewed_speech_tasks";
+  if (section.measure === "sel_task") return "no_age_appropriate_sel_tasks";
+  return "no_items_for_grade";
+}
+
+function ladderReport(
+  section: CoverageBlueprintSection,
+  learnerGrade: number | null,
+  gradesPresent: ReadonlySet<number>,
+): PrerequisiteLadderReport | null {
+  if (section.measure !== "academic_irt" || learnerGrade === null || section.prerequisiteDepth <= 0) return null;
+  const required = prerequisiteLadderGrades(learnerGrade, section.prerequisiteDepth);
+  return {
+    depth: section.prerequisiteDepth,
+    required: required.map(gradeLabel),
+    available: required.filter((h) => gradesPresent.has(h)).map(gradeLabel),
+    missing: required.filter((h) => !gradesPresent.has(h)).map(gradeLabel),
+  };
+}
+
+/**
+ * Availability + start blockers, shared by the bank and snapshot checks.
+ * `count` is the section's in-window (bank) or eligible (snapshot) items.
+ */
+function judgeSection(
+  section: CoverageBlueprintSection,
+  count: number,
+  ladder: PrerequisiteLadderReport | null,
+  where: string,
+): { availability: SectionAvailability; reason: CoverageReason | null; blockers: string[] } {
+  const blockers: string[] = [];
+  if (!section.learnerTasks) {
+    return { availability: "unsupported", reason: unavailableReason(section), blockers };
+  }
+  const missingLadder = ladder?.missing ?? [];
+  if (section.gatesStart) {
+    if (count < section.minItems) {
+      blockers.push(
+        `${section.key}: only ${count} item(s) ${where}; ${section.minItems} are required (SUBJECT_THETA_MIN_ITEMS)`,
+      );
+    }
+    if (missingLadder.length > 0) {
+      blockers.push(
+        `${section.key}: no prerequisite probe at grade(s) ${missingLadder.join(", ")} ` +
+          `(ladder depth ${ladder!.depth} below the enrolled grade)`,
+      );
+    }
+  }
+  if (count === 0) return { availability: "unsupported", reason: unavailableReason(section), blockers };
+  if (count < section.minItems || missingLadder.length > 0) {
+    return { availability: "thin", reason: unavailableReason(section), blockers };
+  }
+  return { availability: "available", reason: null, blockers };
+}
+
+function bumpCount(map: Record<string, number>, key: string): void {
+  map[key] = (map[key] ?? 0) + 1;
+}
+
+/**
+ * Judge a bank against the coverage blueprint for one learner grade (BEFORE
+ * selection). Same window rule as `assessBankCoverage` (±GRADE_WINDOW;
+ * unknown learner grade and ungraded items stay in scope), but per blueprint
+ * section: out-of-blueprint subjects are excluded and reported; math + reading
+ * need `minItems` in-window items AND an item at every prerequisite-ladder
+ * grade (g-1 … max(0, g-depth)) to be adequate; every other section's gap is
+ * an explicit availability state, never a blocker.
+ */
+export function assessCoverageBlueprint(
+  items: readonly BlueprintCoverageItem[],
+  gradeBand: string | null,
+  bp: DiscoveryCoverageBlueprint,
+): BlueprintCoverageReport {
+  const grade = parseGrade(gradeBand);
+  const bySection = new Map<DiscoverySectionKey, BlueprintCoverageItem[]>();
+  const excluded = { total: 0, inWindow: 0, bySubject: {} as Record<string, number> };
+  for (const it of items) {
+    const key = sectionForBankSubject(it.subject);
+    if (key === null) {
+      excluded.total += 1;
+      if (inWindowOf(grade, it.gradeBand)) excluded.inWindow += 1;
+      bumpCount(excluded.bySubject, it.subject);
+      continue;
+    }
+    const list = bySection.get(key) ?? [];
+    list.push(it);
+    bySection.set(key, list);
+  }
+
+  const sections: BlueprintSectionReport[] = bp.sections.map((section) => {
+    const all = bySection.get(section.key) ?? [];
+    const inWindow = all.filter((it) => inWindowOf(grade, it.gradeBand));
+    let belowWindow = 0;
+    let aboveWindow = 0;
+    const gradesPresent = new Set<number>();
+    for (const it of all) {
+      const g = parseGrade(it.gradeBand);
+      if (g === null) continue;
+      gradesPresent.add(g);
+      if (grade !== null && g < grade - GRADE_WINDOW) belowWindow += 1;
+      if (grade !== null && g > grade + GRADE_WINDOW) aboveWindow += 1;
+    }
+    const spanned = [
+      ...new Set(inWindow.map((it) => parseGrade(it.gradeBand)).filter((g): g is number => g !== null)),
+    ]
+      .sort((a, b) => a - b)
+      .map(gradeLabel);
+    const bs = inWindow
+      .map((it) => it.irtB)
+      .filter((b): b is number => typeof b === "number" && Number.isFinite(b));
+    const calibration: Record<string, number> = {};
+    for (const it of inWindow) bumpCount(calibration, it.calibrationMethod ?? "unrecorded");
+    const ladder = section.learnerTasks ? ladderReport(section, grade, gradesPresent) : null;
+    const where = `within ${GRADE_WINDOW} grade(s) of ${gradeBand ?? "the learner's grade"}`;
+    const judged = judgeSection(section, inWindow.length, ladder, where);
+    return {
+      section: section.key,
+      area: section.area,
+      ...(section.subdomain ? { subdomain: section.subdomain } : {}),
+      measure: section.measure,
+      learnerTasks: section.learnerTasks,
+      gatesStart: section.gatesStart,
+      availability: judged.availability,
+      reason: judged.reason,
+      minItems: section.minItems,
+      totalItems: all.length,
+      inWindow: inWindow.length,
+      belowWindow,
+      aboveWindow,
+      gradesSpanned: spanned,
+      ladder,
+      bRange: bs.length > 0 ? { min: Math.min(...bs), max: Math.max(...bs) } : null,
+      accessPaths: {
+        lightReading: inWindow.filter((it) => it.lightReading === true).length,
+        auditory: inWindow.filter((it) => (it.modalities ?? []).includes("auditory")).length,
+      },
+      calibration,
+      blockers: judged.blockers,
+    };
+  });
+
+  const blockers = sections.flatMap((s) => s.blockers);
+  return {
+    blueprintVersion: bp.version,
+    blueprintHash: coverageBlueprintHash(bp),
+    adequate: blockers.length === 0,
+    gradeBand,
+    grade,
+    sections,
+    excluded,
+    blockers,
+  };
+}
+
+export interface SnapshotSectionReport {
+  section: DiscoverySectionKey;
+  area: DiscoveryAreaKey;
+  subdomain?: ElaSubdomainKey;
+  measure: CoverageMeasure;
+  learnerTasks: boolean;
+  gatesStart: boolean;
+  availability: SectionAvailability;
+  reason: CoverageReason | null;
+  minItems: number;
+  /** Engine-eligible (calibrated) section items in the snapshot. */
+  items: number;
+  /** Held-for-calibration items (excluded from the engine's bank). */
+  uncalibrated: number;
+  byRole: Record<SnapshotItemRole | "untagged", number>;
+  /** Grades present among the eligible items (from `baseline.gradeBand`), ascending. */
+  grades: string[];
+  ladder: PrerequisiteLadderReport | null;
+  blockers: string[];
+}
+
+export interface SnapshotCoverageReport {
+  blueprintVersion: string;
+  blueprintHash: string;
+  adequate: boolean;
+  bankId: string;
+  bankVersion: string;
+  itemPoolSnapshotHash: string;
+  gradeBand: string | null;
+  grade: number | null;
+  sections: SnapshotSectionReport[];
+  /** Out-of-blueprint items IN the snapshot — a Discovery selection must hold none. */
+  outOfBlueprint: { total: number; bySubject: Record<string, number> };
+  blockers: string[];
+}
+
+/**
+ * The post-selection check: what the SELECTED snapshot can actually measure.
+ * Counts only engine-eligible (calibrated) items per blueprint section and —
+ * given the learner's grade — whether every prerequisite-ladder grade is
+ * present (grades read from `baseline.gradeBand`, which the Discovery
+ * selection carries; a snapshot without it cannot prove its ladder). Any
+ * out-of-blueprint item, or a learner task in a section that has none in this
+ * blueprint, is a blocker: the Discovery selection must never produce either.
+ */
+export function assessSnapshotCoverage(
+  snapshot: BankSnapshot,
+  bp: DiscoveryCoverageBlueprint,
+  opts: { gradeBand?: string | null } = {},
+): SnapshotCoverageReport {
+  const gradeBand = opts.gradeBand ?? null;
+  const grade = parseGrade(gradeBand);
+  const outOfBlueprint = { total: 0, bySubject: {} as Record<string, number> };
+  const bySection = new Map<DiscoverySectionKey, BankSnapshot["items"]>();
+  for (const it of snapshot.items) {
+    const key = sectionForBankSubject(it.baseline.subjectId);
+    if (key === null) {
+      outOfBlueprint.total += 1;
+      bumpCount(outOfBlueprint.bySubject, it.baseline.subjectId ?? "(none)");
+      continue;
+    }
+    const list = bySection.get(key) ?? [];
+    list.push(it);
+    bySection.set(key, list);
+  }
+
+  const sections: SnapshotSectionReport[] = bp.sections.map((section) => {
+    const all = bySection.get(section.key) ?? [];
+    const eligible = all.filter((it) => it.uncalibrated !== true);
+    const byRole: Record<SnapshotItemRole | "untagged", number> = {
+      near: 0,
+      prerequisite_probe: 0,
+      sel_task: 0,
+      untagged: 0,
+    };
+    for (const it of eligible) byRole[it.role ?? "untagged"] += 1;
+    const gradesPresent = new Set(
+      eligible.map((it) => parseGrade(it.baseline.gradeBand)).filter((g): g is number => g !== null),
+    );
+    const ladder = section.learnerTasks ? ladderReport(section, grade, gradesPresent) : null;
+    const judged = judgeSection(section, eligible.length, ladder, "in the selected snapshot");
+    const blockers = [...judged.blockers];
+    if (!section.learnerTasks && all.length > 0) {
+      blockers.push(
+        `${section.key}: ${all.length} learner task(s) selected, but ${bp.version} has no learner tasks for this section`,
+      );
+    }
+    return {
+      section: section.key,
+      area: section.area,
+      ...(section.subdomain ? { subdomain: section.subdomain } : {}),
+      measure: section.measure,
+      learnerTasks: section.learnerTasks,
+      gatesStart: section.gatesStart,
+      availability: judged.availability,
+      reason: judged.reason,
+      minItems: section.minItems,
+      items: eligible.length,
+      uncalibrated: all.length - eligible.length,
+      byRole,
+      grades: [...gradesPresent].sort((a, b) => a - b).map(gradeLabel),
+      ladder,
+      blockers,
+    };
+  });
+
+  const blockers = sections.flatMap((s) => s.blockers);
+  if (outOfBlueprint.total > 0) {
+    blockers.push(
+      `${outOfBlueprint.total} out-of-blueprint item(s) selected ` +
+        `(${Object.keys(outOfBlueprint.bySubject).sort().join(", ")}); a Discovery snapshot ` +
+        `administers only ${bp.sections.map((s) => s.key).join(", ")}`,
+    );
+  }
+  return {
+    blueprintVersion: bp.version,
+    blueprintHash: coverageBlueprintHash(bp),
+    adequate: blockers.length === 0,
+    bankId: snapshot.bankId,
+    bankVersion: snapshot.bankVersion,
+    itemPoolSnapshotHash: snapshot.itemPoolSnapshotHash,
+    gradeBand,
+    grade,
+    sections,
+    outOfBlueprint,
+    blockers,
+  };
+}
+
+/** One section's gap, as carried by a bank_insufficient refusal (additive). */
+export interface BankInsufficientAreaReport {
+  section: DiscoverySectionKey;
+  area: DiscoveryAreaKey;
+  subdomain?: ElaSubdomainKey;
+  availability: SectionAvailability;
+  reason: CoverageReason | null;
+  blockers: string[];
+}
+
+/** `BankCoverageReport` plus the additive per-area view of a blueprint check. */
+export interface BankInsufficientReport extends BankCoverageReport {
+  /** Coverage blueprint the areas were judged against (absent on legacy-only reports). */
+  blueprintVersion?: string;
+  /** Per-section availability + blockers, in blueprint order (absent on legacy-only reports). */
+  areas?: BankInsufficientAreaReport[];
+}
+
+/**
+ * A blueprint report in the legacy `BankCoverageReport` shape, for refusal
+ * paths that keep the existing envelope (`blockers`, counts).
+ */
+export function blueprintReportAsBankCoverage(
+  report: BlueprintCoverageReport | SnapshotCoverageReport,
+): BankCoverageReport {
+  const counted = (s: BlueprintSectionReport | SnapshotSectionReport) => ("inWindow" in s ? s.inWindow : s.items);
+  const withItems = report.sections.filter((s) => s.learnerTasks && counted(s) > 0);
+  return {
+    adequate: report.adequate,
+    gradeBand: report.gradeBand,
+    grade: report.grade,
+    itemsInWindow: withItems.reduce((n, s) => n + counted(s), 0),
+    subjectsInWindow: withItems.map((s) => s.section),
+    blockers: [...report.blockers],
+  };
+}
+
 /**
  * Thrown when the bank cannot support the requested cell. Carries the report so
  * the route can surface a specific, operator-actionable reason instead of a
  * generic 500 — and so the learner is told the baseline is unavailable rather
  * than being handed a mis-levelled one.
+ *
+ * Additive (discovery-coverage/1): given the blueprint report behind the
+ * refusal, `report.areas` names each section's availability and blockers, so
+ * an operator sees WHICH area the bank cannot measure, not only a count.
  */
 export class BankInsufficientError extends Error {
   readonly code = "bank_insufficient";
-  readonly report: BankCoverageReport;
+  readonly report: BankInsufficientReport;
 
-  constructor(report: BankCoverageReport) {
+  constructor(report: BankCoverageReport, blueprint?: BlueprintCoverageReport | SnapshotCoverageReport) {
     super(
       `assessment-svc: the frozen assessment bank cannot support a baseline for ` +
         `grade band "${report.gradeBand ?? "unknown"}" — ${report.blockers.join("; ")}. ` +
         `Import a bank with adequate coverage (pnpm assessment:bank:import) before serving placements.`,
     );
     this.name = "BankInsufficientError";
-    this.report = report;
+    this.report = blueprint
+      ? {
+          ...report,
+          blueprintVersion: blueprint.blueprintVersion,
+          areas: blueprint.sections.map((s) => ({
+            section: s.section,
+            area: s.area,
+            ...(s.subdomain ? { subdomain: s.subdomain } : {}),
+            availability: s.availability,
+            reason: s.reason,
+            blockers: [...s.blockers],
+          })),
+        }
+      : report;
   }
 }
