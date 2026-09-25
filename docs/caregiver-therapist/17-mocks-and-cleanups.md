@@ -52,7 +52,7 @@ Tracked items the team needs to retire before this stack reaches GA:
 
 | File                                                              | TODO                                                                  |
 | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `services/family-svc/src/lib/policy.ts`                           | Consent lookup is plumbed as `consentTopicId` but not yet implemented.|
+| `packages/db/src/learner-policy/action-policy.ts`                 | Consent lookup is plumbed as `consentTopicId` but not yet implemented.|
 | `apps/web/src/components/parent/views/TeamView.tsx`               | Activity feed is grant-status only; wire the audit-event search next. |
 | `apps/web/src/components/caregiver/CaregiverHome.tsx`             | Hard-coded learner/inviter (see above).                               |
 | `apps/mobile/src/screens/AcceptInvite.tsx`                        | Still mock acceptance (see above).                                    |

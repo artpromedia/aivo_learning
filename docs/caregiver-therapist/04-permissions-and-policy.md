@@ -67,7 +67,15 @@ catalogue level (no row exists).
 
 ## Resolution algorithm
 
-The resolver lives at `services/family-svc/src/lib/policy.ts`. Its signature:
+The resolver lives in the canonical learner policy engine,
+`packages/db/src/learner-policy/action-policy.ts` (exported from `@aivo/db`
+as `resolveLearnerActionAccess`; the read policy is `read-policy.ts` beside
+it). family-svc imports it through the re-export shims
+`services/family-svc/src/lib/policy.ts` (as `resolveLearnerAccess`) and
+`services/family-svc/src/lib/learner-read-access.ts`. Do not confuse it with
+`@aivo/db`'s lower-level `resolveLearnerAccess` (`packages/db/src/learner-access.ts`),
+which is relationship-only and not tombstone-, expiry- or permission-key-aware.
+Its signature:
 
 ```ts
 type Decision = { allow: boolean; reason: string };
