@@ -388,7 +388,8 @@
                 "test/iep-updates-in-app-notify.test.ts": 4,
                 "test/iep-updates-timeline.test.ts": 15,
                 "test/official-evidence-materializer.test.ts": 5,
-                "test/onboarding-projection.test.ts": 5
+                "test/onboarding-projection.test.ts": 5,
+                "test/speech-sel-profile.test.ts": 6
               }
             }
           }

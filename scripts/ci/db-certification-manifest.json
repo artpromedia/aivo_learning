@@ -1230,6 +1230,10 @@
         {
           "file": "test/onboarding-projection.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/speech-sel-profile.test.ts",
+          "minCases": 6
         }
       ]
     }
