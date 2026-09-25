@@ -19318,6 +19318,7 @@
         "retryMark": "{text} を再度既読にする",
         "retry": "再試行",
         "rowHint": "関連画面を開きます",
+        "noDestination": "利用できる移動先がありません",
         "saving": "保存中…",
         "tryAgain": "再試行",
         "announceRespSaved": "回答を保存しました"

@@ -19318,6 +19318,7 @@
         "retryMark": "Réessayer de marquer {text} comme lue",
         "retry": "Réessayer",
         "rowHint": "Ouvre l'écran associé",
+        "noDestination": "Aucune destination disponible",
         "saving": "Enregistrement…",
         "tryAgain": "Réessayer",
         "announceRespSaved": "Réponse enregistrée"

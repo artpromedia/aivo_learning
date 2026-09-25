@@ -19318,6 +19318,7 @@
         "retryMark": "{text} erneut als gelesen markieren",
         "retry": "Erneut versuchen",
         "rowHint": "Öffnet den zugehörigen Bildschirm",
+        "noDestination": "Kein Ziel verfügbar",
         "saving": "Wird gespeichert…",
         "tryAgain": "Erneut versuchen",
         "announceRespSaved": "Antwort gespeichert"

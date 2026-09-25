@@ -84,6 +84,7 @@ export function AcceptInviteClient({
 }) {
   const t = useTranslations("mobile.pages.inviteGate");
   const ta = useTranslations("mobile.pages.acceptInvite");
+  const tc = useTranslations("common");
   const teamAccept = useTranslations("team.accept");
   const [phase, setPhase] = React.useState<Phase>("confirm");
   const [busy, setBusy] = React.useState(false);
@@ -97,6 +98,7 @@ export function AcceptInviteClient({
   const [pendingGuardian, setPendingGuardian] = React.useState(false);
   const [canonicalInvitationId, setCanonicalInvitationId] = React.useState<string | null>(null);
   const [canonicalLearnerId, setCanonicalLearnerId] = React.useState<string | null>(null);
+  const [inviterName, setInviterName] = React.useState<string | null>(null);
   // Set from the accept RESPONSE (server truth): the learner whose PARENT
   // assessment the new guardian is routed to.
   const [guardianLearnerId, setGuardianLearnerId] = React.useState<string | null>(null);
@@ -115,6 +117,7 @@ export function AcceptInviteClient({
       .then(([{ invitations }, previewResult]) => {
         if (cancelled) return;
         const preview = previewResult.status === "success" ? previewResult.data : undefined;
+        setInviterName(preview?.inviterName || null);
         const learnerId = preview?.learnerId || null;
         const invitationId = preview?.id || null;
         const recipientEmail = inviteEmail || preview?.inviteeEmail || null;
@@ -321,7 +324,7 @@ export function AcceptInviteClient({
             <>
               <h1 className="font-heading text-[25px] font-bold text-ink">{teamAccept("declineTitle")}</h1>
               <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
-                {teamAccept("declineBody")}
+                {teamAccept("declineBody", { inviter: inviterName || tc("theParent") })}
               </p>
               <button
                 data-testid="invite-decline"

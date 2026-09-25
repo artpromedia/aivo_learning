@@ -19318,6 +19318,7 @@
         "retryMark": "Tentar marcar {text} como lida novamente",
         "retry": "Tentar novamente",
         "rowHint": "Abre a tela relacionada",
+        "noDestination": "Nenhum destino disponível",
         "saving": "Salvando…",
         "tryAgain": "Tentar novamente",
         "announceRespSaved": "Resposta salva"

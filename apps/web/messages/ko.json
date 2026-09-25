@@ -19318,6 +19318,7 @@
         "retryMark": "{text} 읽음 표시 다시 시도",
         "retry": "다시 시도",
         "rowHint": "관련 화면을 엽니다",
+        "noDestination": "이동할 수 있는 대상이 없습니다",
         "saving": "저장 중…",
         "tryAgain": "다시 시도",
         "announceRespSaved": "응답이 저장되었습니다"

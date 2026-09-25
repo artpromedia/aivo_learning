@@ -19318,6 +19318,7 @@
         "retryMark": "Reintentar marcar {text} como leída",
         "retry": "Reintentar",
         "rowHint": "Abre la pantalla relacionada",
+        "noDestination": "No hay un destino disponible",
         "saving": "Guardando…",
         "tryAgain": "Inténtalo de nuevo",
         "announceRespSaved": "Respuesta guardada"

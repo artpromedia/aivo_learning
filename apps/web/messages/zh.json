@@ -19318,6 +19318,7 @@
         "retryMark": "重试将 {text} 标记为已读",
         "retry": "重试",
         "rowHint": "打开相关屏幕",
+        "noDestination": "没有可用的目标",
         "saving": "保存中…",
         "tryAgain": "重试",
         "announceRespSaved": "回复已保存"
