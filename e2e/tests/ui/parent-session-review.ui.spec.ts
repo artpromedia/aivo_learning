@@ -1,0 +1,101 @@
+import { test, expect, request as apiRequest } from "@playwright/test";
+import { authHeaders, expectOk, roleContext, LEARNER_ID } from "../../utils/session";
+import { stepAnswerer, submitStep, type LessonStep as Step } from "../../utils/steps";
+
+/**
+ * Journey session-review (e2e/journeys/journey-manifest.yaml): after a learner
+ * finishes a lesson, the parent's sessions surface lists its summary and the
+ * parent opens the per-session review; back returns to the list; an unknown
+ * session is an honest not-found; a learner session and another family's
+ * parent never reach the review.
+ *
+ * No interception: the lesson is completed through the app's own
+ * in-process lesson-shell routes (/api/lesson-shell/prepare → step answers →
+ * /complete), and the parent surfaces read the persisted summary through the
+ * same dual transport production uses when learning-svc is not configured.
+ */
+
+let appUp = false;
+let sessionId = "";
+
+test.beforeAll(async ({ baseURL }) => {
+  const request = await apiRequest.newContext({ baseURL });
+  try {
+    appUp = await request
+      .get("/api/health")
+      .then((r) => r.ok())
+      .catch(() => false);
+    if (!appUp) return;
+    // A setup failure here fails the suite: a skip would hide a broken completion path.
+    const learner = authHeaders("learner");
+    const prep = await expectOk<{ sessionId: string; lesson: { steps: Step[] } }>(
+      await request.post("/api/lesson-shell/prepare", {
+        headers: learner,
+        data: { learnerId: LEARNER_ID, tutorSlug: "nova", startFresh: true },
+      }),
+    );
+    const answerer = await stepAnswerer(request, prep.sessionId);
+    for (const step of prep.lesson.steps) {
+      const verdict = await submitStep(request, prep.sessionId, step, answerer, {
+        headers: learner,
+        clientEventId: `e2e-session-review-${prep.sessionId}-${step.id}`,
+      });
+      if (verdict.completed) break;
+    }
+    await expectOk(await request.post(`/api/lesson-shell/${prep.sessionId}/complete`, { headers: learner, data: {} }));
+    sessionId = prep.sessionId;
+  } finally {
+    await request.dispose();
+  }
+});
+test.beforeEach(() => {
+  test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
+});
+
+const reviewPath = () => `/parent/learners/${LEARNER_ID}/sessions/${encodeURIComponent(sessionId)}`;
+
+test("the completed lesson is listed on the parent sessions surface and opens its review; back returns to the list", async ({ browser, baseURL }) => {
+  const context = await roleContext(browser, baseURL!, "parent");
+  const page = await context.newPage();
+  await page.goto("/parent/sessions");
+  const summaries = page.getByRole("region", { name: "Lesson summaries" });
+  const link = summaries.locator(`a[href="${reviewPath()}"]`);
+  await expect(link).toHaveText(/Review this session/);
+  await link.click();
+
+  await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}$`));
+  await expect(page.getByRole("heading", { level: 1, name: "Session review" })).toBeVisible();
+  await expect(page.getByText("We couldn't load this session")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Back to sessions" }).click();
+  await expect(page).toHaveURL(/\/parent\/sessions$/);
+  await expect(summaries.locator(`a[href="${reviewPath()}"]`)).toBeVisible();
+  await context.close();
+});
+
+test("an unknown session id renders the honest not-found state", async ({ browser, baseURL }) => {
+  const context = await roleContext(browser, baseURL!, "parent");
+  const page = await context.newPage();
+  await page.goto(`/parent/learners/${LEARNER_ID}/sessions/00000000-0000-4000-8000-00000000e2e0`);
+  await expect(page.getByText("We couldn't find this session")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to sessions" })).toBeVisible();
+  await context.close();
+});
+
+test("a learner session cannot open the parent review surface", async ({ browser, baseURL }) => {
+  const context = await roleContext(browser, baseURL!, "learner");
+  const page = await context.newPage();
+  await page.goto(reviewPath());
+  await expect(page.getByText("You don’t have access to this area")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Session review" })).toHaveCount(0);
+  await context.close();
+});
+
+test("another family's parent fails closed on this learner's session", async ({ browser, baseURL }) => {
+  const context = await roleContext(browser, baseURL!, "parent", "session-review-other-family-e2e");
+  const page = await context.newPage();
+  await page.goto(reviewPath());
+  await expect(page.getByRole("heading", { name: "Session review" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "This area is parent-only" })).toBeVisible();
+  await context.close();
+});

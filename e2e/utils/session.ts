@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Browser, BrowserContext } from "@playwright/test";
 
 /**
  * Mint the same session cookie the BFF reads (see apps/web/src/server/core/http.ts getActor):
@@ -135,6 +135,19 @@ export function schoolAuthHeaders(
 /** Cookie header for an authenticated actor of `role`. */
 export function authHeaders(role: Role, userId?: string): Record<string, string> {
   return { Cookie: mintCookie(role, userId) };
+}
+
+/** A browser context carrying a minted `role` session (seeded user unless `userId` is given). */
+export async function roleContext(
+  browser: Browser,
+  baseURL: string,
+  role: Role,
+  userId?: string,
+): Promise<BrowserContext> {
+  const context = await browser.newContext();
+  const [name, value] = mintCookie(role, userId).split("=");
+  await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" }]);
+  return context;
 }
 
 /**

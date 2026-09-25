@@ -190,10 +190,8 @@ journeys:
       - quiz-take-submit
       - quiz-take-notfound
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives the /quiz/[id] take surface end-to-end (teacher-parity covers the authoring side only)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      # Real page + local attempt route; family-svc quiz wire served at the BFF seam.
+      webPlaywrightSpec: e2e/tests/ui/learner-quiz-take.ui.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-learner-quiz-cold.yaml
       # Custom-scheme twin — executes on the iOS simulator lane (no AASA
       # needed); the https transport itself stays Android CI + device lab.
@@ -521,10 +519,8 @@ journeys:
     requiredAuditEvent: null
     requiredTestIds: []
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives the therapist client workspace (session notes API is covered only incidentally elsewhere)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      # Real therapist shell + pages; family-svc access/caseload/note wires served at the BFF seam.
+      webPlaywrightSpec: e2e/tests/ui/therapist-learner-access.ui.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/therapist-journey.yaml
       iosMaestroFlow: apps/mobile/.maestro/flows/therapist-journey.yaml
 
@@ -552,10 +548,8 @@ journeys:
     requiredAuditEvent: null
     requiredTestIds: []
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives the caregiver restricted-section denial in a real browser"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      # Real caregiver shell + grant gate; family-svc access wire served at the BFF seam.
+      webPlaywrightSpec: e2e/tests/ui/caregiver-restricted-section.ui.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/caregiver-restricted-section.yaml
       iosMaestroFlow: apps/mobile/.maestro/flows/caregiver-restricted-section.yaml
 
@@ -688,10 +682,7 @@ journeys:
     requiredAuditEvent: null
     requiredTestIds: []
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives the resource detail surface"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      webPlaywrightSpec: e2e/tests/ui/parent-resource-detail.ui.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-resource-slug.yaml
       # Custom-scheme twin — executes on the iOS simulator lane.
       iosMaestroFlow: apps/mobile/.maestro/flows/deeplink-resource-slug-scheme.yaml
@@ -720,10 +711,7 @@ journeys:
     requiredAuditEvent: null
     requiredTestIds: []
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives the parent session-review surface"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      webPlaywrightSpec: e2e/tests/ui/parent-session-review.ui.spec.ts
       androidMaestroFlow:
         debt: "no Maestro flow exercises the SessionReview screen"
         expires: "2026-09-30"
@@ -1115,7 +1103,8 @@ journeys:
     evidence:
       webPlaywrightSpec:
         debt: "provider: the social OAuth consent round-trip runs on Google/Apple/Microsoft-owned UI a certification browser must not script; the certified provider inventory render IS executed (clerk-adult-journeys.spec.ts J3) and the post-consent exchange contract is executed by clerk-parent-email-otp-link on the shared resolution path"
-        expires: "2026-09-30"
+        # Renewed 2026-09-25: decision record in docs/e2e-closure/README.md ("Coverage-debt decisions").
+        expires: "2026-12-31"
         owner: e2e-platform
       androidMaestroFlow: apps/mobile/.maestro/flows/clerk-start-methods.yaml
 

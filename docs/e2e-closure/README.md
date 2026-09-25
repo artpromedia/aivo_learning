@@ -45,3 +45,12 @@ zero-flow platforms, missing evidence, stale fixture revisions, foreign-SHA
 results, cancellations, expired coverage debt, and unverified branch
 protection. Certification is an EXECUTION, not a document: nothing here claims
 readiness — run the twenty same-SHA lanes and let the aggregator decide.
+
+## Coverage-debt decisions
+
+A debt in `e2e/journeys/journey-manifest.yaml` is renewed only with a dated
+decision here, in the same commit as the new expiry.
+
+| Date | Journey · platform | Decision | New expiry | Revisit when |
+|---|---|---|---|---|
+| 2026-09-25 | `clerk-parent-social-oauth` · web | Renew as `provider:` debt. The Google/Apple/Microsoft consent round-trip runs on provider-owned UI that a certification browser must not script. The provider inventory render (`clerk-adult-journeys.spec.ts` J3) and the post-consent exchange contract (`clerk-parent-email-otp-link`) stay executed. | 2026-12-31 | A provider sandbox lane exists (for example, a mock OIDC provider configured as a Clerk custom OAuth connection on a non-production instance). |
