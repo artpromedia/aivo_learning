@@ -1,0 +1,700 @@
+/**
+ * Operational assessment-bank inventory (implementation contract §6; the
+ * "inventory the winning approved deployed bank" requirement of review P01).
+ *
+ * Answers, from the bank tables alone, what a deployment can actually
+ * measure: which version wins (the SAME rule `loadFrozenBank` serves by),
+ * which won under the pre-semver lexical rule (flagged when a deploy would
+ * move unpinned sessions to another bank),
+ * every version with its review/freeze state, the stored content hash beside
+ * a recomputed one plus a digest over every serving column, section × grade
+ * counts against the four-area coverage blueprint, out-of-blueprint subjects,
+ * access / language paths, calibration methods and sample sizes, the items
+ * the serving clamp flattens, and the per-grade blueprint verdict with a gap
+ * list.
+ *
+ * Reads ONLY `assessment_bank_versions` and `assessment_bank_items` — never a
+ * learner, session, profile or tenant table (the test pins the SQL touched).
+ * Staff-only: exposed through the operator CLI
+ * (services/assessment-svc/scripts/bank-inventory.ts,
+ * `pnpm assessment:bank:inventory`), not through any learner-facing route.
+ * `--file` runs the same report over a bank JSON for offline CI.
+ */
+import { createHash } from "node:crypto";
+import { count, desc, eq, inArray } from "drizzle-orm";
+import { assessmentBankItems, assessmentBankVersions } from "@aivo/db";
+import { stableStringify, type CoverageReason, type DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
+import {
+  BASELINE_BANK_ID,
+  compareBankVersions,
+  selectServingBankVersion,
+  type BankVersionCandidate,
+} from "./assessment-bank-db.js";
+import { MAX_ABS_DIFFICULTY } from "./baseline-difficulty.js";
+import {
+  assessCoverageBlueprint,
+  gradeLabel,
+  parseGrade,
+  type SectionAvailability,
+} from "./baseline-bank-readiness.js";
+import {
+  DISCOVERY_COVERAGE_BLUEPRINT_V1,
+  DISCOVERY_V1_PROVISIONAL_POLICY,
+  coverageBlueprintHash,
+  sectionForBankSubject,
+  type DiscoveryCoverageBlueprint,
+} from "./discovery-coverage-blueprint.js";
+
+export const BANK_INVENTORY_VERSION = "bank-inventory/1";
+
+/** Grades the inventory tabulates, K first; items outside them count as "ungraded". */
+const INVENTORY_GRADES = Array.from({ length: 13 }, (_, g) => gradeLabel(g));
+const UNGRADED = "ungraded";
+
+/** One bank item's columns, as `assessment_bank_items` stores them. */
+export interface InventoryItem {
+  itemKey: string;
+  subject: string;
+  skillId: string;
+  gradeBand: string | null;
+  standardCode: string | null;
+  surface: string;
+  prompt: string;
+  choices: unknown;
+  answerKey: string;
+  hints: unknown[];
+  modalities: string[];
+  lightReading: boolean;
+  /**
+   * IRT parameters. Always numbers for a DB row (NOT NULL columns); null only
+   * for a bank-JSON item authored without `irt` — a non-academic (SEL /
+   * Speech) task, which validate-bank allows and which is never scored on
+   * the academic scale.
+   */
+  irtA: number | null;
+  irtB: number | null;
+  irtC: number | null;
+  calibrationMethod: string;
+  calibrationSampleSize: number;
+  calibrationRunId: string | null;
+}
+
+export interface InventoryVersionRow {
+  version: string;
+  reviewState: string;
+  frozen: boolean;
+  frozenAt: string | null;
+  contentHash: string | null;
+  itemCount: number;
+}
+
+/** A checked-in bank JSON (packages/item-bank/data/assessment-bank-*.json). */
+export interface BankJsonFile {
+  bankId: string;
+  version: string;
+  calibration?: { method?: string; runId?: string };
+  items: Array<Record<string, any>>;
+}
+
+export interface BankInventoryReport {
+  inventoryVersion: typeof BANK_INVENTORY_VERSION;
+  source: { kind: "db" } | { kind: "file"; path: string };
+  bankId: string;
+  /** Every version of the bank, semver-descending. */
+  versions: InventoryVersionRow[];
+  /** The version `loadFrozenBank` serves, under the production/staging rule and the dev/test rule. */
+  winning: { production: string | null; nonProduction: string | null };
+  /**
+   * The winners under the PRE-SEMVER rule (`preSemverServingVersion`) beside
+   * this build's. `differs` = a deploy of the semver rule moves an unpinned
+   * rebuild to another bank on this database (null in file mode).
+   */
+  versionOrdering: {
+    preSemverWinning: { production: string | null; nonProduction: string | null };
+    differs: boolean;
+  } | null;
+  /** The version the rest of the report describes, and why it was chosen. */
+  inspected: {
+    version: string;
+    reviewState: string;
+    frozen: boolean;
+    selectedBy: "requested" | "winning_production" | "winning_non_production" | "file";
+  } | null;
+  integrity: {
+    /** content_hash as stored (null in file mode). */
+    storedContentHash: string | null;
+    /** The importer's content hash (itemKey/subject/skillId/prompt/choices/answerKey/irt), recomputed. */
+    recomputedContentHash: string;
+    contentHashMatches: boolean | null;
+    /** sha256 over EVERY serving column (grade, modalities, surface, hints, calibration, …) — the import hash covers fewer. */
+    servingDigest: string;
+  } | null;
+  blueprint: {
+    version: string;
+    hash: string;
+    provisionalPolicy: typeof DISCOVERY_V1_PROVISIONAL_POLICY;
+  };
+  items: {
+    total: number;
+    bySubject: Record<string, number>;
+    /** Blueprint section → grade → items. */
+    bySectionGrade: Record<DiscoverySectionKey, Record<string, number>>;
+    /** Out-of-blueprint subject → grade → items (never administered by Discovery, never counted). */
+    excludedBySubjectGrade: Record<string, Record<string, number>>;
+    /** Items with no IRT parameters (non-academic tasks in a bank JSON; always 0 for DB rows). */
+    withoutIrt: number;
+  };
+  surfaces: Record<string, number>;
+  /** Schema-level facts the bank cannot state yet (columns arrive with migration 0297). */
+  unrecorded: {
+    measure: string;
+    responseModes: string;
+    contentLanguage: string;
+  };
+  accessPaths: {
+    lightReading: number;
+    modalities: Record<string, number>;
+    /** Blueprint section → items with an auditory delivery path. */
+    auditoryBySection: Record<DiscoverySectionKey, number>;
+  };
+  calibration: {
+    byMethod: Record<string, { items: number; sampleSizeMin: number; sampleSizeMax: number; zeroSample: number }>;
+    runIds: string[];
+  };
+  servingClamp: {
+    maxAbsDifficulty: number;
+    /** Items whose authored |b| exceeds the clamp (served flattened to ±maxAbsDifficulty). */
+    outside: number;
+    bySubjectGrade: Record<string, Record<string, number>>;
+  };
+  /** `assessCoverageBlueprint` for every grade K-12. */
+  gradeCoverage: Array<{
+    grade: string;
+    adequate: boolean;
+    sections: Record<
+      DiscoverySectionKey,
+      { availability: SectionAvailability; reason: CoverageReason | null; inWindow: number; ladderMissing: string[] }
+    >;
+    blockers: string[];
+  }>;
+  /** Human-readable gaps, most severe first. */
+  gaps: string[];
+}
+
+/* ------------------------------- Mapping -------------------------------- */
+
+/**
+ * A bank JSON's items as the importer writes them
+ * (packages/db/scripts/import-assessment-bank.ts `insertItems`, column for
+ * column: surface default "multiple_choice", per-item calibrationMethod over
+ * the bank-level method, irt.c default 0, the bank-level calibration run id).
+ * A non-academic task authored without `irt` (validate-bank allows it) maps
+ * to null IRT parameters instead of crashing the offline inventory.
+ */
+export function inventoryItemsFromBankJson(bank: BankJsonFile): InventoryItem[] {
+  const calibration = bank.calibration ?? {};
+  return bank.items.map((item) => ({
+    itemKey: item.itemKey,
+    subject: item.subject,
+    skillId: item.skillId,
+    gradeBand: item.gradeBand ?? null,
+    standardCode: item.standardCode ?? null,
+    surface: item.surface ?? "multiple_choice",
+    prompt: item.prompt,
+    choices: item.choices,
+    answerKey: item.answerKey,
+    hints: item.hints ?? [],
+    modalities: item.modalities ?? [],
+    lightReading: Boolean(item.lightReading),
+    irtA: item.irt ? item.irt.a : null,
+    irtB: item.irt ? item.irt.b : null,
+    irtC: item.irt ? (item.irt.c ?? 0) : null,
+    calibrationMethod: item.calibrationMethod ?? calibration.method ?? "authored",
+    calibrationSampleSize: item.calibrationSampleSize ?? 0,
+    calibrationRunId: calibration.runId ?? null,
+  }));
+}
+
+function inventoryItemFromRow(r: any): InventoryItem {
+  return {
+    itemKey: r.itemKey,
+    subject: r.subject,
+    skillId: r.skillId,
+    gradeBand: r.gradeBand ?? null,
+    standardCode: r.standardCode ?? null,
+    surface: r.surface,
+    prompt: r.prompt,
+    choices: r.choices,
+    answerKey: r.answerKey,
+    hints: r.hints ?? [],
+    modalities: r.modalities ?? [],
+    lightReading: Boolean(r.lightReading),
+    irtA: Number(r.irtA),
+    irtB: Number(r.irtB),
+    irtC: Number(r.irtC ?? 0),
+    calibrationMethod: r.calibrationMethod,
+    calibrationSampleSize: Number(r.calibrationSampleSize ?? 0),
+    calibrationRunId: r.calibrationRunId ?? null,
+  };
+}
+
+/* ------------------------------- Digests -------------------------------- */
+
+/**
+ * The importer's `contentHashOf`, recomputed from item columns: items sorted
+ * by itemKey, each `{itemKey, subject, skillId, prompt, choices, answerKey,
+ * irt}` in that key order, over `{bankId, version, items}`. `irt` is rebuilt
+ * as `{a, b, c}` — a bank authored WITHOUT `irt.c` therefore recomputes to a
+ * different value and is reported as a mismatch, never as silently equal. An
+ * item with no IRT parameters has no `irt` key, as `JSON.stringify` drops the
+ * importer's undefined `item.irt`.
+ */
+export function recomputeImportContentHash(bankId: string, version: string, items: readonly InventoryItem[]): string {
+  const material = [...items]
+    .sort((left, right) => left.itemKey.localeCompare(right.itemKey))
+    .map((item) => ({
+      itemKey: item.itemKey,
+      subject: item.subject,
+      skillId: item.skillId,
+      prompt: item.prompt,
+      choices: item.choices,
+      answerKey: item.answerKey,
+      ...(item.irtA === null ? {} : { irt: { a: item.irtA, b: item.irtB, c: item.irtC } }),
+    }));
+  return `sha256:${createHash("sha256").update(JSON.stringify({ bankId, version, items: material })).digest("hex")}`;
+}
+
+/** sha256 over every column the serving path reads (canonical JSON, items by itemKey). */
+export function servingDigest(bankId: string, version: string, items: readonly InventoryItem[]): string {
+  const material = [...items].sort((a, b) => a.itemKey.localeCompare(b.itemKey));
+  return `sha256:${createHash("sha256").update(stableStringify({ bankId, version, items: material })).digest("hex")}`;
+}
+
+/* ------------------------------ Tabulation ------------------------------ */
+
+function bump(map: Record<string, number>, key: string, by = 1): void {
+  map[key] = (map[key] ?? 0) + by;
+}
+
+function gradeKey(gradeBand: string | null): string {
+  const g = parseGrade(gradeBand);
+  return g === null ? UNGRADED : gradeLabel(g);
+}
+
+/** ["K","1","2","5","6"] → "K-2, 5-6". */
+export function compressGrades(grades: readonly string[]): string {
+  const nums = [...new Set(grades.map((g) => parseGrade(g)).filter((g): g is number => g !== null))].sort(
+    (a, b) => a - b,
+  );
+  const runs: string[] = [];
+  for (let i = 0; i < nums.length; i++) {
+    let j = i;
+    while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+    runs.push(i === j ? gradeLabel(nums[i]) : `${gradeLabel(nums[i])}-${gradeLabel(nums[j])}`);
+    i = j;
+  }
+  return runs.join(", ");
+}
+
+function emptyBySection<T>(bp: DiscoveryCoverageBlueprint, make: () => T): Record<DiscoverySectionKey, T> {
+  const out = {} as Record<DiscoverySectionKey, T>;
+  for (const s of bp.sections) out[s.key] = make();
+  return out;
+}
+
+/**
+ * The item-level half of the report (everything but versions / winner /
+ * stored hash), shared by the DB and file sources.
+ */
+export function tabulateInventory(
+  items: readonly InventoryItem[],
+  bp: DiscoveryCoverageBlueprint = DISCOVERY_COVERAGE_BLUEPRINT_V1,
+): Omit<
+  BankInventoryReport,
+  "inventoryVersion" | "source" | "bankId" | "versions" | "winning" | "versionOrdering" | "inspected" | "integrity"
+> {
+  const bySubject: Record<string, number> = {};
+  const bySectionGrade = emptyBySection(bp, () => ({}) as Record<string, number>);
+  const excludedBySubjectGrade: Record<string, Record<string, number>> = {};
+  const surfaces: Record<string, number> = {};
+  const modalities: Record<string, number> = {};
+  const auditoryBySection = emptyBySection(bp, () => 0);
+  const byMethod: BankInventoryReport["calibration"]["byMethod"] = {};
+  const runIds = new Set<string>();
+  const clampBySubjectGrade: Record<string, Record<string, number>> = {};
+  let lightReading = 0;
+  let outside = 0;
+  let withoutIrt = 0;
+
+  for (const it of items) {
+    bump(bySubject, it.subject);
+    const grade = gradeKey(it.gradeBand);
+    const section = sectionForBankSubject(it.subject);
+    if (section) {
+      bump(bySectionGrade[section], grade);
+      if (it.modalities.includes("auditory")) auditoryBySection[section] += 1;
+    } else {
+      bump((excludedBySubjectGrade[it.subject] ??= {}), grade);
+    }
+    bump(surfaces, it.surface);
+    for (const m of it.modalities) bump(modalities, m);
+    if (it.lightReading) lightReading += 1;
+    const method = (byMethod[it.calibrationMethod] ??= {
+      items: 0,
+      sampleSizeMin: Number.POSITIVE_INFINITY,
+      sampleSizeMax: 0,
+      zeroSample: 0,
+    });
+    method.items += 1;
+    method.sampleSizeMin = Math.min(method.sampleSizeMin, it.calibrationSampleSize);
+    method.sampleSizeMax = Math.max(method.sampleSizeMax, it.calibrationSampleSize);
+    if (it.calibrationSampleSize === 0) method.zeroSample += 1;
+    if (it.calibrationRunId) runIds.add(it.calibrationRunId);
+    if (it.irtB === null) {
+      // No IRT: never scored on the academic scale, so outside the clamp question.
+      withoutIrt += 1;
+    } else if (Math.abs(it.irtB) > MAX_ABS_DIFFICULTY) {
+      outside += 1;
+      bump((clampBySubjectGrade[it.subject] ??= {}), grade);
+    }
+  }
+
+  const coverageItems = items.map((it) => ({
+    subject: it.subject,
+    gradeBand: it.gradeBand,
+    modalities: it.modalities,
+    lightReading: it.lightReading,
+    irtB: it.irtB ?? undefined,
+    calibrationMethod: it.calibrationMethod,
+  }));
+  const gradeCoverage = INVENTORY_GRADES.map((grade) => {
+    const r = assessCoverageBlueprint(coverageItems, grade, bp);
+    const sections = emptyBySection(bp, () => ({
+      availability: "unsupported" as SectionAvailability,
+      reason: null as CoverageReason | null,
+      inWindow: 0,
+      ladderMissing: [] as string[],
+    }));
+    for (const s of r.sections) {
+      sections[s.section] = {
+        availability: s.availability,
+        reason: s.reason,
+        inWindow: s.inWindow,
+        ladderMissing: s.ladder?.missing ?? [],
+      };
+    }
+    return { grade, adequate: r.adequate, sections, blockers: r.blockers };
+  });
+
+  const gaps: string[] = [];
+  const notAdequate = gradeCoverage.filter((g) => !g.adequate);
+  if (notAdequate.length > 0) {
+    gaps.push(
+      `start blocked (math/reading floors) at grade(s) ${compressGrades(notAdequate.map((g) => g.grade))}: ` +
+        [...new Set(notAdequate.flatMap((g) => g.blockers))].join("; "),
+    );
+  }
+  for (const section of bp.sections) {
+    for (const availability of ["unsupported", "thin"] as const) {
+      const at = gradeCoverage.filter((g) => g.sections[section.key].availability === availability);
+      if (at.length === 0) continue;
+      const codes = [...new Set(at.map((g) => g.sections[section.key].reason ?? ""))].filter(Boolean).join(", ");
+      const detail =
+        availability === "unsupported" && !section.learnerTasks
+          ? `no learner tasks in ${bp.version}${section.externalEvidence ? "; governed external evidence only" : ""}`
+          : section.measure === "academic_irt" && availability === "thin"
+            ? `fewer than ${section.minItems} in-window items or a prerequisite-ladder grade missing`
+            : `${availability === "unsupported" ? "no" : `fewer than ${section.minItems}`} in-window item(s)`;
+      gaps.push(`${section.key}: ${availability} at grade(s) ${compressGrades(at.map((g) => g.grade))} (${codes}: ${detail})`);
+    }
+  }
+  if (outside > 0) {
+    gaps.push(
+      `serving clamp: ${outside} item(s) have authored |b| > ${MAX_ABS_DIFFICULTY} and are served flattened to ` +
+        `±${MAX_ABS_DIFFICULTY} (estimates at the clamp are floor/ceiling-bound)`,
+    );
+  }
+  for (const [method, m] of Object.entries(byMethod)) {
+    if (m.zeroSample > 0) {
+      gaps.push(`calibration: ${m.zeroSample} of ${items.length} item(s) are ${method} with sample size 0 (not field-calibrated)`);
+    }
+  }
+  if (withoutIrt > 0) {
+    gaps.push(
+      `no IRT: ${withoutIrt} item(s) carry no IRT parameters (non-academic tasks); the bank tables cannot store them ` +
+        `until migration 0297 and the importer refuses them`,
+    );
+  }
+
+  return {
+    blueprint: {
+      version: bp.version,
+      hash: coverageBlueprintHash(bp),
+      provisionalPolicy: DISCOVERY_V1_PROVISIONAL_POLICY,
+    },
+    items: { total: items.length, bySubject, bySectionGrade, excludedBySubjectGrade, withoutIrt },
+    surfaces,
+    unrecorded: {
+      measure:
+        "no measure column (migration 0297): legacy selection serves every item as a scored multiple-choice academic item; the discovery-v1 selection tags SEL items as sel_task candidates, but nothing excludes them from scoring yet (Phase 3)",
+      responseModes: "no response_modes column: the bank records no AAC / non-speaking response path",
+      contentLanguage: 'no content_language column: every snapshot is served as contentLanguage "en"',
+    },
+    accessPaths: { lightReading, modalities, auditoryBySection },
+    calibration: { byMethod, runIds: [...runIds].sort() },
+    servingClamp: { maxAbsDifficulty: MAX_ABS_DIFFICULTY, outside, bySubjectGrade: clampBySubjectGrade },
+    gradeCoverage,
+    gaps,
+  };
+}
+
+/* ------------------------------- Sources -------------------------------- */
+
+/** The inventory of a bank JSON file (offline CI; no database). */
+export function bankInventoryFromFile(bank: BankJsonFile, filePath: string): BankInventoryReport {
+  const items = inventoryItemsFromBankJson(bank);
+  return {
+    inventoryVersion: BANK_INVENTORY_VERSION,
+    source: { kind: "file", path: filePath },
+    bankId: bank.bankId,
+    versions: [],
+    winning: { production: null, nonProduction: null },
+    versionOrdering: null,
+    inspected: { version: bank.version, reviewState: "file", frozen: false, selectedBy: "file" },
+    integrity: {
+      storedContentHash: null,
+      recomputedContentHash: recomputeImportContentHash(bank.bankId, bank.version, items),
+      contentHashMatches: null,
+      servingDigest: servingDigest(bank.bankId, bank.version, items),
+    },
+    ...tabulateInventory(items),
+  };
+}
+
+/**
+ * The winner under the PRE-SEMVER serving rule — `loadFrozenBank` before it
+ * ordered by `compareBankVersions`: the database's own `ORDER BY version
+ * DESC` over the varchar (collation order: `v2.0.0` above `v10.0.0`,
+ * `v2.0.0-hotfix` above `v2.0.0`), then the first approved frozen row;
+ * outside production/staging, the first frozen row when none is approved.
+ * `dbOrderedFrozen` must be the bank's frozen rows in exactly that database
+ * order.
+ *
+ * Reported because sessions persist no `bankVersion` until Phase 3: where
+ * this winner differs from the semver one, deploying the semver rule moves
+ * every unpinned in-flight session's rebuild to another bank, and its pinned
+ * snapshot hash then fails verification (bank_snapshot_mismatch).
+ */
+export function preSemverServingVersion<V extends BankVersionCandidate>(
+  dbOrderedFrozen: readonly V[],
+  opts: { prodLike: boolean },
+): V | null {
+  const approved = dbOrderedFrozen.find((v) => v.reviewState === "approved");
+  if (approved) return approved;
+  if (dbOrderedFrozen.length > 0 && !opts.prodLike) return dbOrderedFrozen[0];
+  return null;
+}
+
+/**
+ * The inventory of a bank in the database. Reads only the two bank tables:
+ * the bank's version rows, per-version item counts, and the inspected
+ * version's items. `version` inspects that version whatever its state;
+ * otherwise the production-rule winner (falling back to the dev/test-rule
+ * winner when nothing is approved, which the report says).
+ */
+export async function bankInventoryReport(
+  db: any,
+  opts: { bankId?: string; version?: string } = {},
+): Promise<BankInventoryReport> {
+  const bankId = opts.bankId ?? BASELINE_BANK_ID;
+  // In the database's own version order: the pre-semver rule is judged on it.
+  const rows: any[] = await db
+    .select()
+    .from(assessmentBankVersions)
+    .where(eq(assessmentBankVersions.bankId, bankId))
+    .orderBy(desc(assessmentBankVersions.version));
+  const counts: Array<{ bankVersionId: string; n: number }> =
+    rows.length === 0
+      ? []
+      : await db
+          .select({ bankVersionId: assessmentBankItems.bankVersionId, n: count() })
+          .from(assessmentBankItems)
+          .where(
+            inArray(
+              assessmentBankItems.bankVersionId,
+              rows.map((r) => r.id),
+            ),
+          )
+          .groupBy(assessmentBankItems.bankVersionId);
+  const itemCount = new Map(counts.map((c) => [c.bankVersionId, Number(c.n)]));
+  const ordered = [...rows].sort((a, b) => compareBankVersions(b.version, a.version));
+  const versions: InventoryVersionRow[] = ordered.map((r) => ({
+    version: r.version,
+    reviewState: r.reviewState,
+    frozen: Boolean(r.frozen),
+    frozenAt: r.frozenAt ? new Date(r.frozenAt).toISOString() : null,
+    contentHash: r.contentHash ?? null,
+    itemCount: itemCount.get(r.id) ?? 0,
+  }));
+  const frozen = ordered.filter((r) => r.frozen === true);
+  const production = selectServingBankVersion(frozen, { prodLike: true })?.row ?? null;
+  const nonProduction = selectServingBankVersion(frozen, { prodLike: false })?.row ?? null;
+  const dbOrderedFrozen = rows.filter((r) => r.frozen === true);
+  const preSemverWinning = {
+    production: preSemverServingVersion(dbOrderedFrozen, { prodLike: true })?.version ?? null,
+    nonProduction: preSemverServingVersion(dbOrderedFrozen, { prodLike: false })?.version ?? null,
+  };
+  const flips = (
+    [
+      ["production/staging", production?.version ?? null, preSemverWinning.production],
+      ["dev/test", nonProduction?.version ?? null, preSemverWinning.nonProduction],
+    ] as const
+  ).filter(([, now, before]) => now !== before);
+
+  let inspectedRow: any = null;
+  let selectedBy: "requested" | "winning_production" | "winning_non_production" = "winning_production";
+  if (opts.version !== undefined) {
+    inspectedRow = ordered.find((r) => r.version === opts.version) ?? null;
+    if (!inspectedRow) throw new Error(`bank inventory: ${bankId}@${opts.version} does not exist`);
+    selectedBy = "requested";
+  } else if (production) {
+    inspectedRow = production;
+  } else if (nonProduction) {
+    inspectedRow = nonProduction;
+    selectedBy = "winning_non_production";
+  }
+
+  const items: InventoryItem[] = inspectedRow
+    ? (
+        await db
+          .select()
+          .from(assessmentBankItems)
+          .where(eq(assessmentBankItems.bankVersionId, inspectedRow.id))
+      ).map(inventoryItemFromRow)
+    : [];
+  const tabulated = tabulateInventory(items);
+  const report: BankInventoryReport = {
+    inventoryVersion: BANK_INVENTORY_VERSION,
+    source: { kind: "db" },
+    bankId,
+    versions,
+    winning: { production: production?.version ?? null, nonProduction: nonProduction?.version ?? null },
+    versionOrdering: { preSemverWinning, differs: flips.length > 0 },
+    inspected: inspectedRow
+      ? {
+          version: inspectedRow.version,
+          reviewState: inspectedRow.reviewState,
+          frozen: Boolean(inspectedRow.frozen),
+          selectedBy,
+        }
+      : null,
+    integrity: null,
+    ...tabulated,
+  };
+  for (const [rule, now, before] of [...flips].reverse()) {
+    report.gaps.unshift(
+      `version order (${rule} rule): this build serves ${now ?? "nothing"}; the pre-semver (lexical) rule served ` +
+        `${before ?? "nothing"}. Sessions persist no bankVersion until Phase 3, so after deploy an unpinned ` +
+        `in-flight session started on ${before ?? "nothing"} rebuilds on ${now ?? "nothing"} and fails snapshot ` +
+        `verification (bank_snapshot_mismatch)`,
+    );
+  }
+  if (inspectedRow) {
+    const recomputed = recomputeImportContentHash(bankId, inspectedRow.version, items);
+    const stored = inspectedRow.contentHash ?? null;
+    report.integrity = {
+      storedContentHash: stored,
+      recomputedContentHash: recomputed,
+      contentHashMatches: stored === null ? null : stored === recomputed,
+      servingDigest: servingDigest(bankId, inspectedRow.version, items),
+    };
+    if (stored !== null && stored !== recomputed) {
+      report.gaps.unshift(
+        `integrity: stored content hash ${stored} != recomputed ${recomputed} — the frozen rows no longer match what was imported`,
+      );
+    }
+  }
+  if (rows.length === 0) report.gaps.unshift(`no versions of bank ${bankId} exist`);
+  else if (!production) report.gaps.unshift(`no frozen APPROVED version of ${bankId}: production/staging serve nothing`);
+  return report;
+}
+
+/* ------------------------------ Rendering ------------------------------- */
+
+/** The operator-facing text rendering (the CLI's default output). */
+export function renderBankInventory(r: BankInventoryReport): string {
+  const lines: string[] = [];
+  const kv = (m: Record<string, number>) =>
+    Object.entries(m)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([k, v]) => `${k} ${v}`)
+      .join(", ") || "none";
+  lines.push(`Assessment bank inventory (${r.inventoryVersion}) — source: ${r.source.kind === "file" ? `file ${r.source.path}` : "database"}`);
+  lines.push(`bank: ${r.bankId}`);
+  if (r.source.kind === "db") {
+    lines.push(
+      `versions: ${
+        r.versions.map((v) => `${v.version} [${v.reviewState}${v.frozen ? ", frozen" : ", NOT frozen"}, ${v.itemCount} items]`).join("; ") ||
+        "none"
+      }`,
+    );
+    lines.push(`winning (production/staging rule): ${r.winning.production ?? "none"}; (dev/test rule): ${r.winning.nonProduction ?? "none"}`);
+    if (r.versionOrdering) {
+      const before = r.versionOrdering.preSemverWinning;
+      lines.push(
+        `winning before the semver rule (lexical order): ${before.production ?? "none"}; (dev/test rule): ${before.nonProduction ?? "none"}` +
+          (r.versionOrdering.differs ? " — DIFFERS from this build (see gaps)" : " — same"),
+      );
+    }
+  }
+  if (r.inspected) lines.push(`inspected: ${r.inspected.version} (${r.inspected.selectedBy})`);
+  if (r.integrity) {
+    lines.push(
+      `content hash: stored ${r.integrity.storedContentHash ?? "n/a"}; recomputed ${r.integrity.recomputedContentHash}` +
+        (r.integrity.contentHashMatches === null ? "" : r.integrity.contentHashMatches ? " (match)" : " (MISMATCH)"),
+    );
+    lines.push(`serving digest: ${r.integrity.servingDigest}`);
+  }
+  lines.push(`coverage blueprint: ${r.blueprint.version} ${r.blueprint.hash} (provisional: ${r.blueprint.provisionalPolicy.signOff})`);
+  lines.push(
+    `items: ${r.items.total} (${kv(r.items.bySubject)})` +
+      (r.items.withoutIrt > 0 ? `; ${r.items.withoutIrt} without IRT parameters (non-academic)` : ""),
+  );
+  const header = ["section".padEnd(18), ...INVENTORY_GRADES.map((g) => g.padStart(3)), UNGRADED.padStart(9), "total".padStart(6)];
+  lines.push("section x grade:");
+  lines.push(`  ${header.join("")}`);
+  const row = (label: string, cells: Record<string, number>) => {
+    const total = Object.values(cells).reduce((a, b) => a + b, 0);
+    return `  ${label.padEnd(18)}${INVENTORY_GRADES.map((g) => String(cells[g] ?? 0).padStart(3)).join("")}${String(cells[UNGRADED] ?? 0).padStart(9)}${String(total).padStart(6)}`;
+  };
+  for (const [section, cells] of Object.entries(r.items.bySectionGrade)) lines.push(row(section, cells));
+  for (const [subject, cells] of Object.entries(r.items.excludedBySubjectGrade)) lines.push(row(`(${subject})`, cells));
+  lines.push(`  (parenthesised rows are out of the Discovery blueprint: never administered, never counted)`);
+  lines.push(`surfaces: ${kv(r.surfaces)}`);
+  lines.push(`measure: ${r.unrecorded.measure}`);
+  lines.push(`response modes: ${r.unrecorded.responseModes}`);
+  lines.push(`language: ${r.unrecorded.contentLanguage}`);
+  lines.push(`access paths: lightReading ${r.accessPaths.lightReading}; modalities ${kv(r.accessPaths.modalities)}`);
+  lines.push(
+    `calibration: ${
+      Object.entries(r.calibration.byMethod)
+        .map(([m, c]) => `${m} ${c.items} (sample size ${c.sampleSizeMin}-${c.sampleSizeMax}, ${c.zeroSample} at 0)`)
+        .join("; ") || "none"
+    }; run ids: ${r.calibration.runIds.join(", ") || "none"}`,
+  );
+  lines.push(`serving clamp |b| <= ${r.servingClamp.maxAbsDifficulty}: ${r.servingClamp.outside} item(s) outside`);
+  lines.push("per-grade blueprint coverage (A available, t thin, - unsupported; * = start blocked):");
+  lines.push(`  grade ${Object.keys(r.gradeCoverage[0]?.sections ?? {}).map((s) => s.padStart(12)).join("")}`);
+  const mark = { available: "A", thin: "t", unsupported: "-" } as const;
+  for (const g of r.gradeCoverage) {
+    lines.push(
+      `  ${(g.grade + (g.adequate ? "" : "*")).padEnd(6)}${Object.values(g.sections)
+        .map((s) => `${mark[s.availability]}(${s.inWindow})`.padStart(12))
+        .join("")}`,
+    );
+  }
+  lines.push("gaps:");
+  for (const gap of r.gaps) lines.push(`  - ${gap}`);
+  if (r.gaps.length === 0) lines.push("  (none)");
+  return lines.join("\n");
+}
