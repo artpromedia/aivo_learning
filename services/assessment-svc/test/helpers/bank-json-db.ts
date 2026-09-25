@@ -8,7 +8,7 @@
  * per-item calibrationMethod over the bank-level method, irt c default 0,
  * run id from the bank-level calibration block), so a row here is what
  * `SELECT * FROM assessment_bank_items` returns after an import (the DB
- * pinning test proves the loaded items of both are identical).
+ * inventory test proves the digest of both is identical).
  *
  * The fake answers the two queries `loadFrozenBank` issues:
  *   versions: select().from(versions).where(...).orderBy(...) — rows returned
@@ -24,6 +24,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assessmentBankItems, assessmentBankVersions } from "@aivo/db";
+import { inventoryItemsFromBankJson } from "../../src/services/bank-inventory.js";
 
 export interface BankJson {
   bankId: string;
@@ -39,29 +40,13 @@ export function readBankJson(file = "assessment-bank-v2.json"): BankJson {
   return JSON.parse(readFileSync(path.resolve(here, "../../../../packages/item-bank/data", file), "utf8"));
 }
 
-/** Rows as the importer writes them (see file header). */
+/**
+ * Rows as the importer writes them — the bank inventory's own mapping
+ * (`inventoryItemsFromBankJson`), so tests and the offline inventory can
+ * never disagree about what an imported row holds.
+ */
 export function bankRowsFromJson(bank: BankJson): Array<Record<string, any>> {
-  const calibration = bank.calibration ?? {};
-  return bank.items.map((item) => ({
-    itemKey: item.itemKey,
-    subject: item.subject,
-    skillId: item.skillId,
-    gradeBand: item.gradeBand ?? null,
-    standardCode: item.standardCode ?? null,
-    surface: item.surface ?? "multiple_choice",
-    prompt: item.prompt,
-    choices: item.choices,
-    answerKey: item.answerKey,
-    hints: item.hints ?? [],
-    modalities: item.modalities ?? [],
-    lightReading: Boolean(item.lightReading),
-    irtA: item.irt.a,
-    irtB: item.irt.b,
-    irtC: item.irt.c ?? 0,
-    calibrationMethod: item.calibrationMethod ?? calibration.method ?? "authored",
-    calibrationSampleSize: item.calibrationSampleSize ?? 0,
-    calibrationRunId: calibration.runId ?? null,
-  }));
+  return inventoryItemsFromBankJson(bank) as unknown as Array<Record<string, any>>;
 }
 
 export interface FakeVersion {

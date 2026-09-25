@@ -1,0 +1,190 @@
+/**
+ * Operational bank inventory (contract §6; review P01 "inventory the winning
+ * approved deployed bank … without learner records").
+ *
+ *   - File mode over the checked-in v2 JSON pins the recorded content facts:
+ *     321 items, speech 0, SEL K-6 only, 74 items outside the |b| ≤ 3
+ *     serving clamp, science / social studies out of blueprint, the
+ *     importer's content hash reproduced exactly.
+ *   - DB mode runs on a real database (unique bank id, cleaned up) and proves
+ *     the report reads ONLY assessment_bank_versions / assessment_bank_items
+ *     — every statement it issues is captured and its tables checked — that
+ *     the winner is the loader's semver rule, and that the DB-imported rows
+ *     digest identically to the file.
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { drizzle } from "drizzle-orm/postgres-js";
+import {
+  bankInventoryFromFile,
+  bankInventoryReport,
+  compressGrades,
+  inventoryItemsFromBankJson,
+  recomputeImportContentHash,
+  renderBankInventory,
+} from "../src/services/bank-inventory.js";
+import { readBankJson } from "./helpers/bank-json-db.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
+
+const V2 = readBankJson();
+/** The content hash `pnpm assessment:bank:import:v2` stores for the v2 JSON. */
+const V2_IMPORTED_CONTENT_HASH = "sha256:3e29d98d49f1f03414f16fdaac48ee54c3e510c64b787052c167b6b2b23d94aa";
+
+test("file mode: the v2 bank's recorded content facts", () => {
+  const r = bankInventoryFromFile(V2 as any, "packages/item-bank/data/assessment-bank-v2.json");
+  assert.equal(r.inventoryVersion, "bank-inventory/1");
+  assert.equal(r.items.total, 321);
+  assert.deepEqual(r.items.bySubject, { math: 82, reading: 81, writing: 45, science: 50, social_studies: 41, sel: 22 });
+  const total = (cells: Record<string, number>) => Object.values(cells).reduce((a, b) => a + b, 0);
+  assert.equal(total(r.items.bySectionGrade.speech), 0, "no speech task exists");
+  assert.deepEqual(Object.keys(r.items.bySectionGrade.sel).sort(), ["1", "2", "3", "4", "5", "6", "K"], "SEL is authored K-6 only");
+  assert.equal(total(r.items.bySectionGrade.sel), 22);
+  assert.equal(r.items.bySectionGrade["ela.writing"].K, undefined, "writing starts at Grade 2");
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(r.items.excludedBySubjectGrade).map(([s, cells]) => [s, total(cells)])),
+    { science: 50, social_studies: 41 },
+  );
+  assert.equal(r.servingClamp.maxAbsDifficulty, 3);
+  assert.equal(r.servingClamp.outside, 74);
+  assert.deepEqual(r.surfaces, { multiple_choice: 321 });
+  assert.equal(r.calibration.byMethod.authored_provisional.items, 309);
+  assert.equal(r.calibration.byMethod.authored_provisional.sampleSizeMax, 0);
+  assert.equal(r.calibration.byMethod.field_calibrated_2pl.items, 12);
+  assert.equal(r.accessPaths.modalities.auditory, 50);
+  // The importer's hash is reproduced from the file.
+  assert.equal(r.integrity?.recomputedContentHash, V2_IMPORTED_CONTENT_HASH);
+  assert.equal(r.integrity?.contentHashMatches, null, "a file has no stored hash to compare");
+  assert.match(r.integrity!.servingDigest, /^sha256:[0-9a-f]{64}$/);
+  // Per-grade blueprint coverage + the gap list.
+  assert.equal(r.gradeCoverage.length, 13);
+  assert.ok(r.gradeCoverage.every((g) => g.adequate), "math + reading floors hold K-12");
+  assert.ok(r.gradeCoverage.every((g) => g.sections.speech.availability === "unsupported"));
+  assert.deepEqual(
+    r.gradeCoverage.filter((g) => g.sections.sel.availability === "unsupported").map((g) => g.grade),
+    ["10", "11", "12"],
+  );
+  const gaps = r.gaps.join("\n");
+  assert.match(gaps, /speech: unsupported at grade\(s\) K-12 \(no_reviewed_speech_tasks/);
+  assert.match(gaps, /sel: unsupported at grade\(s\) 10-12 \(no_age_appropriate_sel_tasks/);
+  assert.match(gaps, /ela\.writing: thin at grade\(s\) 1-5/);
+  assert.match(gaps, /serving clamp: 74 item\(s\)/);
+  assert.match(gaps, /309 of 321 item\(s\) are authored_provisional with sample size 0/);
+  // The text rendering carries the key numbers.
+  const text = renderBankInventory(r);
+  assert.match(text, /items: 321 /);
+  assert.match(text, /serving clamp \|b\| <= 3: 74 item\(s\) outside/);
+});
+
+test("the recomputed content hash is the importer's and moves with any hashed content change", () => {
+  const items = inventoryItemsFromBankJson(V2 as any);
+  assert.equal(recomputeImportContentHash(V2.bankId, V2.version, items), V2_IMPORTED_CONTENT_HASH);
+  const edited = items.map((it, i) => (i === 0 ? { ...it, answerKey: it.answerKey === "a" ? "b" : "a" } : it));
+  assert.notEqual(recomputeImportContentHash(V2.bankId, V2.version, edited), V2_IMPORTED_CONTENT_HASH);
+  assert.equal(compressGrades(["K", "1", "2", "5", "6", "9"]), "K-2, 5-6, 9");
+});
+
+/* ---------------------------- real Postgres ------------------------------ */
+
+const SKIP = dbSuiteSkip();
+const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+let db: any;
+let teardown: (() => Promise<void>) | null = null;
+const BANK_ID = `inventory-test-${randomUUID().slice(0, 8)}`;
+const versionIds: string[] = [];
+
+before(async () => {
+  if (SKIP) return;
+  const { provisionTestDatabase, assessmentBankVersions, assessmentBankItems } = await import("@aivo/db");
+  const provisioned = await provisionTestDatabase(URL);
+  db = provisioned.db;
+  teardown = provisioned.teardown;
+  const rows = inventoryItemsFromBankJson(V2 as any);
+  const insert = async (version: string, reviewState: string, items: typeof rows, contentHash: string) => {
+    const [v] = await db
+      .insert(assessmentBankVersions)
+      .values({
+        bankId: BANK_ID,
+        version,
+        contentHash,
+        reviewedBy: "bank-inventory test",
+        reviewedAt: new Date(),
+        reviewState,
+        frozen: true,
+        frozenAt: new Date(),
+      })
+      .returning();
+    versionIds.push(v.id);
+    if (items.length > 0) await db.insert(assessmentBankItems).values(items.map((it) => ({ ...it, bankVersionId: v.id })));
+  };
+  // The v2 content under this test's bank id, stored with the hash the
+  // importer computes for it (the hash covers bankId + version), a
+  // semver-higher approved v10 (5 items, deliberately wrong stored hash) and
+  // a pending v11.
+  await insert("v2.0.0", "approved", rows, recomputeImportContentHash(BANK_ID, "v2.0.0", rows));
+  await insert("v10.0.0", "approved", rows.slice(0, 5), `sha256:${"1".repeat(64)}`);
+  await insert("v11.0.0", "pending_review", rows.slice(0, 2), `sha256:${"2".repeat(64)}`);
+});
+
+after(async () => {
+  if (SKIP) return;
+  const { sql } = await import("drizzle-orm");
+  for (const id of versionIds) {
+    await db.execute(sql`DELETE FROM assessment_bank_items WHERE bank_version_id = ${id}`);
+    await db.execute(sql`DELETE FROM assessment_bank_versions WHERE id = ${id}`);
+  }
+  await teardown?.();
+});
+
+/** A db on the same pool that records every statement issued through it. */
+function recordingDb(statements: string[]) {
+  return drizzle(db.$client, { logger: { logQuery: (query: string) => void statements.push(query) } });
+}
+
+test("DB mode reads ONLY the two bank tables (every statement captured and checked)", { skip: SKIP }, async () => {
+  const statements: string[] = [];
+  const r = await bankInventoryReport(recordingDb(statements), { bankId: BANK_ID, version: "v2.0.0" });
+  assert.ok(statements.length >= 3, "versions, per-version counts and the inspected items were read");
+  const tables = new Set<string>();
+  for (const s of statements) {
+    assert.match(s, /^\s*select\b/i, `read-only: ${s}`);
+    for (const m of s.matchAll(/\b(?:from|join)\s+"?([a-z_][a-z0-9_]*)"?/gi)) tables.add(m[1]);
+  }
+  assert.deepEqual([...tables].sort(), ["assessment_bank_items", "assessment_bank_versions"]);
+  assert.equal(r.items.total, 321);
+});
+
+test("DB mode: loader's semver winner, versions + review state, stored vs recomputed hash, file ⇔ DB digest parity", { skip: SKIP }, async () => {
+  const winner = await bankInventoryReport(db, { bankId: BANK_ID });
+  assert.deepEqual(
+    winner.versions.map((v) => [v.version, v.reviewState, v.itemCount]),
+    [
+      ["v11.0.0", "pending_review", 2],
+      ["v10.0.0", "approved", 5],
+      ["v2.0.0", "approved", 321],
+    ],
+  );
+  assert.deepEqual(winner.winning, { production: "v10.0.0", nonProduction: "v10.0.0" });
+  assert.equal(winner.inspected?.version, "v10.0.0");
+  assert.equal(winner.inspected?.selectedBy, "winning_production");
+  assert.equal(winner.integrity?.contentHashMatches, false);
+  assert.match(winner.gaps[0], /integrity: stored content hash sha256:1{64} != recomputed/);
+
+  const v2 = await bankInventoryReport(db, { bankId: BANK_ID, version: "v2.0.0" });
+  assert.equal(v2.inspected?.selectedBy, "requested");
+  assert.equal(v2.integrity?.contentHashMatches, true);
+  // The same v2 JSON under this bank id, inventoried offline: every serving
+  // column (and the importer hash) survived the database unchanged.
+  const file = bankInventoryFromFile({ ...V2, bankId: BANK_ID } as any, "v2.json");
+  assert.equal(v2.integrity?.storedContentHash, file.integrity?.recomputedContentHash);
+  assert.equal(v2.integrity?.recomputedContentHash, file.integrity?.recomputedContentHash);
+  assert.equal(v2.integrity?.servingDigest, file.integrity?.servingDigest);
+  assert.deepEqual(v2.items, file.items);
+  assert.equal(v2.servingClamp.outside, 74);
+  assert.deepEqual(v2.gradeCoverage, file.gradeCoverage);
+
+  await assert.rejects(() => bankInventoryReport(db, { bankId: BANK_ID, version: "v9.9.9" }), /does not exist/);
+  const none = await bankInventoryReport(db, { bankId: `${BANK_ID}-absent` });
+  assert.equal(none.inspected, null);
+  assert.match(none.gaps[0], /no versions of bank/);
+});

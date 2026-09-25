@@ -34,7 +34,12 @@ export interface ItemDifficulty {
 
 /** Logits of difficulty added per grade band of distance from the learner. */
 export const GRADE_BAND_SLOPE = 0.6;
-const MAX_ABS_DIFFICULTY = 3;
+/**
+ * Serving clamp on |difficulty|. Exported read-only for the bank inventory,
+ * which reports the authored items this flattens (contract §5.5); changing
+ * it moves snapshot hashes, so it is not a tuning knob.
+ */
+export const MAX_ABS_DIFFICULTY = 3;
 
 /** PK/PRE_K → -1, K → 0, 1..12 → as-is. Tolerant of "Grade 3", "K", "3". */
 export function gradeToOrdinal(band: string | null | undefined): number | null {

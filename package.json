@@ -161,6 +161,7 @@
     "assessment:bank:import": "pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts ../item-bank/data/assessment-bank-v1.json",
     "assessment:bank:import:v2": "pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts ../item-bank/data/assessment-bank-v2.json",
     "assessment:bank:validate": "node packages/item-bank/scripts/validate-bank.mjs packages/item-bank/data/assessment-bank-v2.json",
+    "assessment:bank:inventory": "pnpm --filter @aivo/assessment-svc exec tsx scripts/bank-inventory.ts",
     "setup:hooks": "bash scripts/setup-hooks.sh",
     "aivoos:evidence": "node scripts/aivoos/check-release-evidence.mjs",
     "evidence:launch": "node scripts/ci/check-evidence-launch.mjs",
