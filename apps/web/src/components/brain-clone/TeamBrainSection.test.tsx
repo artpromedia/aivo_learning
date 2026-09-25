@@ -7,6 +7,8 @@
  *   • newest clone back in review → the "In review" chip AND a line saying
  *     the update awaits the family's review — never the generic "not
  *     available yet" card, and no clone content (the route sends none);
+ *   • newest clone declined → "Not in use" and a neutral line — never "waiting
+ *     for the family's review" (the family already reviewed it);
  *   • nothing built / an error → the honest "not available yet" card.
  */
 
@@ -73,6 +75,7 @@ describe("TeamBrainSection", () => {
       role: "teacher",
       learnerLabel: "Ada's Learning Brain",
       status: "review_required",
+      reviewState: "awaiting_family_review",
       strengths: [],
       supports: [],
       focus: [],
@@ -81,6 +84,25 @@ describe("TeamBrainSection", () => {
     expect(text).toContain("An updated profile is waiting for the family");
     expect(text).not.toContain("isn't available yet");
     expect(text).not.toContain("Approved");
+  });
+
+  it("a declined newest clone is 'Not in use' — never 'waiting for the family's review'", async () => {
+    const text = await renderWith({
+      learnerId: "lrn-1",
+      role: "teacher",
+      learnerLabel: "Ada's Learning Brain",
+      status: "review_required",
+      reviewState: "not_in_use",
+      strengths: [],
+      supports: [],
+      focus: [],
+    });
+    expect(text).toContain("Not in use");
+    expect(text).toContain("No approved profile is in use right now");
+    expect(text).not.toContain("waiting for the family");
+    expect(text).not.toContain("In review");
+    expect(text).not.toContain("Approved");
+    expect(text).not.toContain("isn't available yet");
   });
 
   it("no clone yet keeps the honest not-available card", async () => {

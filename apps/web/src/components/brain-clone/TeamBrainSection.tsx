@@ -63,6 +63,10 @@ export function TeamBrainSection({
 
   const s = summary.data;
   const isTeacher = s.role === "teacher";
+  // Nothing governs: waiting for the family's review, or not in use (the
+  // family declined the newest update) — never "awaiting the family" for a
+  // clone the family already reviewed.
+  const awaitingFamily = s.status === "review_required" && s.reviewState === "awaiting_family_review";
 
   return (
     <Card padding="md">
@@ -81,14 +85,22 @@ export function TeamBrainSection({
                   ? ` · ${new Date(s.approvedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
                   : ""
               }`
-            : "In review"}
+            : awaitingFamily
+              ? "In review"
+              : "Not in use"}
         </span>
       </div>
 
-      {s.status === "review_required" && (
+      {awaitingFamily && (
         <p className="mt-1.5 text-[12.5px] text-muted">
           An updated profile is waiting for the family&apos;s review. Its classroom effects appear here
           once it&apos;s approved — nothing from it is used before then.
+        </p>
+      )}
+      {s.status === "review_required" && !awaitingFamily && (
+        <p className="mt-1.5 text-[12.5px] text-muted">
+          No approved profile is in use right now. Its classroom effects appear here once the family
+          approves an update — nothing unapproved is used.
         </p>
       )}
 

@@ -35,7 +35,8 @@ const IN_REVIEW_ONLY = "lrn-na-governing-l2";
 const REVIEWED = "lrn-na-governing-l3";
 const TIED = "lrn-na-governing-l4";
 const NO_CLONE = "lrn-na-governing-l5";
-const ALL = [LEARNER, IN_REVIEW_ONLY, REVIEWED, TIED, NO_CLONE];
+const DECLINED = "lrn-na-governing-l6";
+const ALL = [LEARNER, IN_REVIEW_ONLY, REVIEWED, TIED, NO_CLONE, DECLINED];
 const originalFamily = process.env.FAMILY_SVC_URL;
 
 let T: string;
@@ -66,7 +67,7 @@ beforeAll(async () => {
 
   await db.insert(s.people).values({ id: TEACHER, tenantId: T, name: "Ms. Governing", email: "governing@example.com", role: "teacher" });
   await db.insert(s.learners).values(
-    ALL.map((id, i) => ({ id, tenantId: T, firstName: ["Ada", "Ben", "Cy", "Di", "Ed"][i], lastName: "Governing", grade: "Grade 7" })),
+    ALL.map((id, i) => ({ id, tenantId: T, firstName: ["Ada", "Ben", "Cy", "Di", "Ed", "Flo"][i], lastName: "Governing", grade: "Grade 7" })),
   );
   const sync = await import("../services/family/teacher-scope-sync");
   await sync.applyTeacherRoster(
@@ -93,6 +94,10 @@ beforeAll(async () => {
     // Two rows tied on version AND updatedAt: the id breaks the tie.
     { id: "brain-na-tie-a", tenantId: T, learnerId: TIED, version: 1, approvalStatus: "approved", accommodations: ["Tie A support"], updatedAt: new Date(t0) },
     { id: "brain-na-tie-b", tenantId: T, learnerId: TIED, version: 1, approvalStatus: "approved", accommodations: ["Tie B support"], updatedAt: new Date(t0) },
+    // The family DECLINED the newest clone: nothing governs, and nothing is
+    // waiting for their review either.
+    { tenantId: T, learnerId: DECLINED, version: 1, approvalStatus: "approved", accommodations: ["Stale v1 support"], updatedAt: new Date(t0) },
+    { tenantId: T, learnerId: DECLINED, version: 2, approvalStatus: "declined", accommodations: ["Declined v2 support"], updatedAt: new Date(t0 + 1_000) },
   ]);
 
   const { sealSession } = await import("../../lib/auth/cookie-crypto");
@@ -104,9 +109,9 @@ afterAll(() => {
   else process.env.FAMILY_SVC_URL = originalFamily;
 });
 
-/** The typed in-review state: no revision, no content from any clone. */
-function expectInReview(data: any, learnerId: string) {
-  expect(data).toMatchObject({ learnerId, role: "teacher", status: "review_required", strengths: [], supports: [], focus: [] });
+/** The typed not-governing state: no revision, no content from any clone. */
+function expectInReview(data: any, learnerId: string, reviewState = "awaiting_family_review") {
+  expect(data).toMatchObject({ learnerId, role: "teacher", status: "review_required", reviewState, strengths: [], supports: [], focus: [] });
   expect(data.revision).toBeUndefined();
   expect(data.approvedAt).toBeUndefined();
   expect(data.stats).toBeUndefined();
@@ -144,6 +149,16 @@ describe("team brain summary serves the governing Brain Clone", () => {
     expect(res.status).toBe(200);
     expectInReview(body.data, IN_REVIEW_ONLY);
     expect(JSON.stringify(body.data)).not.toContain("Unapproved support");
+  });
+
+  it("a declined newest clone is not in use — typed as such, never 'awaiting the family' and never an older clone", async () => {
+    const { latestBrainState } = await import("../services/lesson-shell/store");
+    expect((await latestBrainState(db, T, DECLINED))?.approvalStatus).toBe("declined");
+    const { res, body } = await brainSummary(DECLINED);
+    expect(res.status).toBe(200);
+    expectInReview(body.data, DECLINED, "not_in_use");
+    const wire = JSON.stringify(body.data);
+    for (const text of ["Declined v2 support", "Stale v1 support"]) expect(wire).not.toContain(text);
   });
 
   it("is deterministic and matches the gate's row, ties included", async () => {

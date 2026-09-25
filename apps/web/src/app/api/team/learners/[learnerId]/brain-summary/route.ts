@@ -93,16 +93,19 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     const brain = await newestBrainState(db, auth.actor.tenantId, learnerId);
     if (!learner || !brain) return ok(null); // no clone built yet — honest empty
     if (!isTeachReadyBrain(brain)) {
-      // The newest clone is back in review: nothing governs (the teach gate
+      // The newest clone is not teach-ready: nothing governs (the teach gate
       // refuses it, and an older approved row is not what the gate teaches
-      // from). Say so as a typed state — "In review" — carrying NO content of
-      // the unapproved clone and no revision number (contract §7: one page
-      // never shows two revisions).
+      // from). Say so as a typed state carrying NO content of that clone and
+      // no revision number (contract §7: one page never shows two
+      // revisions) — and say WHY: waiting for the family's review
+      // (pending_parent_review), or not in use (declined: the family has
+      // already reviewed it; never "awaiting the family").
       const inReview: TeamBrainSummary = {
         learnerId,
         role,
         learnerLabel: learnerLabel(learner.firstName),
         status: "review_required",
+        reviewState: brain.approvalStatus === "pending_parent_review" ? "awaiting_family_review" : "not_in_use",
         strengths: [],
         supports: [],
         focus: [],
@@ -114,7 +117,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
         action: "view_team_brain_summary",
         resource: `team/${learnerId}/brain-summary`,
         subjectId: learnerId,
-        details: { role, status: inReview.status },
+        details: { role, status: inReview.status, reviewState: inReview.reviewState },
       });
       return ok(inReview);
     }
