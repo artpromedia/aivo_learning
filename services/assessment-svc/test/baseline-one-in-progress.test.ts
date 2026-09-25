@@ -22,7 +22,9 @@
  *     is in flight;
  *   - the retired client-authoritative start (flag-gated) always opens a new
  *     run: it abandons the learner's previous in-progress run in the same
- *     transaction instead of failing on the index;
+ *     transaction instead of failing on the index, and when a concurrent
+ *     start commits first it answers the typed, retryable 409
+ *     `baseline_session_in_progress`, never a 500;
  *   - `isOneInProgressViolation` recognises only that index's violation,
  *     wrapped or not.
  *
@@ -292,6 +294,43 @@ test("the retired client-authoritative start abandons the previous run instead o
         [aId, "abandoned"],
         [bId, "in_progress"],
       ],
+    );
+  } finally {
+    if (flagWas === undefined) delete process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE;
+    else process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE = flagWas;
+  }
+});
+
+test("the retired client-authoritative start that loses the insert race answers 409 baseline_session_in_progress and leaves the winner", { skip: SKIP }, async () => {
+  const flagWas = process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE;
+  process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE = "true";
+  try {
+    const learnerId = await seedLearner();
+    // A concurrent start's row, not yet committed: the legacy start's abandon
+    // cannot see it, so its own insert waits on the winner's.
+    const winnerId = randomUUID();
+    const winner = await holdUncommitted(sql`
+      INSERT INTO adaptive_baseline_sessions (id, tenant_id, learner_id, status, state)
+      VALUES (${winnerId}, ${tenantId}, ${learnerId}, 'in_progress', '{}'::jsonb)`);
+    const pending = app.inject({
+      method: "POST",
+      url: `/api/assessments/adaptive-baseline/${learnerId}/start`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { bank: [] },
+    });
+    await waitUntilBlockedBy(winner.pid);
+    await winner.commit();
+    const loser = await pending;
+    assert.equal(loser.statusCode, 409, loser.body);
+    assert.deepEqual(loser.json(), {
+      error: "baseline_session_in_progress",
+      code: "baseline_session_in_progress",
+      retryable: true,
+    });
+    assert.deepEqual(
+      (await sessionsOf(learnerId)).map((r) => [r.id, r.status]),
+      [[winnerId, "in_progress"]],
+      "the loser rolled its whole transaction back and left the winner in progress",
     );
   } finally {
     if (flagWas === undefined) delete process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE;
