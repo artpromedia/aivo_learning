@@ -1,0 +1,358 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.6.0/DiscoveryBundleCoverage.schema.json",
+  "contractVersion": "1.6.0",
+  "$ref": "#/definitions/DiscoveryBundleCoverage",
+  "definitions": {
+    "DiscoveryBundleCoverage": {
+      "type": "object",
+      "properties": {
+        "bundleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverageBlueprintVersion": {
+          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/bundleId"
+        },
+        "coverageBlueprintHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_started",
+            "in_progress",
+            "paused",
+            "complete"
+          ]
+        },
+        "resumable": {
+          "type": "boolean"
+        },
+        "breaksTaken": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pausedAfterSection": {
+          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "persisted",
+            "legacy_inferred"
+          ]
+        },
+        "areas": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": [
+            {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "const": "math"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "not_started",
+                    "assessing",
+                    "sufficient",
+                    "provisional",
+                    "insufficient",
+                    "inaccessible",
+                    "unsupported",
+                    "deferred"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "section_pending",
+                    "section_active",
+                    "paused_below_minimum",
+                    "stopped_precise",
+                    "stopped_stable",
+                    "stopped_item_cap",
+                    "bank_exhausted",
+                    "floor_bound",
+                    "ceiling_bound",
+                    "finalized_early",
+                    "skip_streak",
+                    "access_barrier",
+                    "no_items_for_grade",
+                    "no_items_for_access_path",
+                    "no_items_for_language",
+                    "no_reviewed_speech_tasks",
+                    "no_age_appropriate_sel_tasks",
+                    "learner_tasks_only",
+                    "adult_observation_only",
+                    "learner_and_adult_evidence",
+                    "external_evidence_governed",
+                    "awaiting_external_evidence",
+                    "deferred_by_adult",
+                    "legacy_placement_inferred",
+                    "legacy_academic_items_only"
+                  ]
+                },
+                "itemsIndependent": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                },
+                "itemsNeeded": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                }
+              },
+              "required": [
+                "key",
+                "state",
+                "reason",
+                "itemsIndependent",
+                "itemsNeeded"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "const": "ela"
+                },
+                "state": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/state"
+                },
+                "reason": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/reason"
+                },
+                "itemsIndependent": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                },
+                "itemsNeeded": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                },
+                "subdomains": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "const": "reading"
+                        },
+                        "state": {
+                          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/state"
+                        },
+                        "reason": {
+                          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/reason"
+                        },
+                        "itemsIndependent": {
+                          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                        },
+                        "itemsNeeded": {
+                          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "state",
+                        "reason",
+                        "itemsIndependent",
+                        "itemsNeeded"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "const": "writing"
+                        },
+                        "state": {
+                          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/state"
+                        },
+                        "reason": {
+                          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/reason"
+                        },
+                        "itemsIndependent": {
+                          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                        },
+                        "itemsNeeded": {
+                          "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "state",
+                        "reason",
+                        "itemsIndependent",
+                        "itemsNeeded"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "state",
+                "reason",
+                "itemsIndependent",
+                "itemsNeeded",
+                "subdomains"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "const": "speech"
+                },
+                "state": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/state"
+                },
+                "reason": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/reason"
+                },
+                "itemsIndependent": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                },
+                "itemsNeeded": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                }
+              },
+              "required": [
+                "key",
+                "state",
+                "reason",
+                "itemsIndependent",
+                "itemsNeeded"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "const": "sel"
+                },
+                "state": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/state"
+                },
+                "reason": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/areas/items/0/properties/reason"
+                },
+                "itemsIndependent": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                },
+                "itemsNeeded": {
+                  "$ref": "#/definitions/DiscoveryBundleCoverage/properties/breaksTaken"
+                }
+              },
+              "required": [
+                "key",
+                "state",
+                "reason",
+                "itemsIndependent",
+                "itemsNeeded"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "evaluatedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "bundleId",
+        "coverageBlueprintVersion",
+        "coverageBlueprintHash",
+        "status",
+        "resumable",
+        "breaksTaken",
+        "basis",
+        "areas",
+        "evaluatedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "A complete bundle is not resumable.",
+          "if": {
+            "properties": {
+              "status": {
+                "const": "complete"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "resumable": {
+                "const": false
+              }
+            },
+            "required": [
+              "resumable"
+            ]
+          }
+        },
+        {
+          "$comment": "The single legacy rule only ever infers provisional or not_started.",
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "legacy_inferred"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "areas": {
+                "items": {
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "provisional",
+                        "not_started"
+                      ]
+                    },
+                    "subdomains": {
+                      "items": {
+                        "properties": {
+                          "state": {
+                            "enum": [
+                              "provisional",
+                              "not_started"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

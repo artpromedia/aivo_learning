@@ -1,0 +1,704 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.6.0/RoleScopedPlacementSummary.schema.json",
+  "contractVersion": "1.6.0",
+  "$ref": "#/definitions/RoleScopedPlacementSummary",
+  "definitions": {
+    "RoleScopedPlacementSummary": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "teacher",
+            "therapist",
+            "caregiver"
+          ]
+        },
+        "learnerLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revisionId": {
+          "$ref": "#/definitions/RoleScopedPlacementSummary/properties/learnerLabel"
+        },
+        "profileVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "approvedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "areas": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": [
+            {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "const": "math"
+                },
+                "classTarget": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "instructionalStart": {
+                  "$ref": "#/definitions/RoleScopedPlacementSummary/properties/areas/items/0/properties/classTarget"
+                },
+                "supports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "evidence": {
+                  "type": "object",
+                  "properties": {
+                    "assessedAt": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/RoleScopedPlacementSummary/properties/approvedAt/anyOf/0"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "assessing",
+                        "sufficient",
+                        "provisional",
+                        "insufficient",
+                        "inaccessible",
+                        "unsupported",
+                        "deferred"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "assessedAt",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "key",
+                "classTarget",
+                "instructionalStart",
+                "supports",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "const": "ela"
+                },
+                "classTarget": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "instructionalStart": {
+                  "$ref": "#/definitions/RoleScopedPlacementSummary/properties/areas/items/1/properties/classTarget"
+                },
+                "supports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "evidence": {
+                  "type": "object",
+                  "properties": {
+                    "assessedAt": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/RoleScopedPlacementSummary/properties/approvedAt/anyOf/0"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "state": {
+                      "$ref": "#/definitions/RoleScopedPlacementSummary/properties/areas/items/0/properties/evidence/properties/state"
+                    }
+                  },
+                  "required": [
+                    "assessedAt",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "key",
+                "classTarget",
+                "instructionalStart",
+                "supports",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "const": "speech"
+                },
+                "classTarget": {
+                  "type": "null"
+                },
+                "instructionalStart": {
+                  "$ref": "#/definitions/RoleScopedPlacementSummary/properties/areas/items/2/properties/classTarget"
+                },
+                "supports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "evidence": {
+                  "type": "object",
+                  "properties": {
+                    "assessedAt": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/RoleScopedPlacementSummary/properties/approvedAt/anyOf/0"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "state": {
+                      "$ref": "#/definitions/RoleScopedPlacementSummary/properties/areas/items/0/properties/evidence/properties/state"
+                    }
+                  },
+                  "required": [
+                    "assessedAt",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "key",
+                "classTarget",
+                "instructionalStart",
+                "supports",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "const": "sel"
+                },
+                "classTarget": {
+                  "type": "null"
+                },
+                "instructionalStart": {
+                  "$ref": "#/definitions/RoleScopedPlacementSummary/properties/areas/items/3/properties/classTarget"
+                },
+                "supports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "evidence": {
+                  "type": "object",
+                  "properties": {
+                    "assessedAt": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/RoleScopedPlacementSummary/properties/approvedAt/anyOf/0"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "state": {
+                      "$ref": "#/definitions/RoleScopedPlacementSummary/properties/areas/items/0/properties/evidence/properties/state"
+                    }
+                  },
+                  "required": [
+                    "assessedAt",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "key",
+                "classTarget",
+                "instructionalStart",
+                "supports",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "communication": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "dimensions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "receptive",
+                          "expressive",
+                          "classroom_demands",
+                          "speech_sounds"
+                        ]
+                      },
+                      "level": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "level"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "accessMode": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "measureId": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/RoleScopedPlacementSummary/properties/learnerLabel"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "dimensions",
+                "accessMode",
+                "measureId"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sel": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "supports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "strengths": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "supports",
+                "strengths"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "readingDemand": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "academic_levels",
+              "independent_vs_supported",
+              "guardian_notes",
+              "evidence_provenance",
+              "sel_skills",
+              "communication_dimensions",
+              "clinical_supports"
+            ]
+          }
+        },
+        "authorization": {
+          "type": "object",
+          "properties": {
+            "audience": {
+              "type": "string",
+              "enum": [
+                "teacher",
+                "therapist",
+                "caregiver"
+              ]
+            },
+            "fingerprint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "audience",
+            "fingerprint"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "role",
+        "learnerLabel",
+        "revisionId",
+        "profileVersion",
+        "approvedAt",
+        "areas",
+        "communication",
+        "sel",
+        "readingDemand",
+        "omitted",
+        "authorization"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "Omitted groups are unique.",
+          "properties": {
+            "omitted": {
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "$comment": "v1 (contract §7): independent_vs_supported, guardian_notes and evidence_provenance are withheld from every care-team role, so they are always listed.",
+          "allOf": [
+            {
+              "properties": {
+                "omitted": {
+                  "contains": {
+                    "const": "independent_vs_supported"
+                  }
+                }
+              },
+              "required": [
+                "omitted"
+              ]
+            },
+            {
+              "properties": {
+                "omitted": {
+                  "contains": {
+                    "const": "guardian_notes"
+                  }
+                }
+              },
+              "required": [
+                "omitted"
+              ]
+            },
+            {
+              "properties": {
+                "omitted": {
+                  "contains": {
+                    "const": "evidence_provenance"
+                  }
+                }
+              },
+              "required": [
+                "omitted"
+              ]
+            }
+          ]
+        },
+        {
+          "$comment": "The echoed role is the proven audience (teacher).",
+          "if": {
+            "properties": {
+              "role": {
+                "const": "teacher"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authorization": {
+                "properties": {
+                  "audience": {
+                    "const": "teacher"
+                  }
+                },
+                "required": [
+                  "audience"
+                ]
+              }
+            },
+            "required": [
+              "authorization"
+            ]
+          }
+        },
+        {
+          "$comment": "The echoed role is the proven audience (therapist).",
+          "if": {
+            "properties": {
+              "role": {
+                "const": "therapist"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authorization": {
+                "properties": {
+                  "audience": {
+                    "const": "therapist"
+                  }
+                },
+                "required": [
+                  "audience"
+                ]
+              }
+            },
+            "required": [
+              "authorization"
+            ]
+          }
+        },
+        {
+          "$comment": "The echoed role is the proven audience (caregiver).",
+          "if": {
+            "properties": {
+              "role": {
+                "const": "caregiver"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authorization": {
+                "properties": {
+                  "audience": {
+                    "const": "caregiver"
+                  }
+                },
+                "required": [
+                  "audience"
+                ]
+              }
+            },
+            "required": [
+              "authorization"
+            ]
+          }
+        },
+        {
+          "$comment": "Caregiver is supports-only in v1 (design 1j): academic_levels omitted, no class target or instructional start.",
+          "if": {
+            "properties": {
+              "role": {
+                "const": "caregiver"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "omitted": {
+                    "contains": {
+                      "const": "academic_levels"
+                    }
+                  }
+                },
+                "required": [
+                  "omitted"
+                ]
+              },
+              {
+                "properties": {
+                  "areas": {
+                    "items": {
+                      "properties": {
+                        "classTarget": {
+                          "type": "null"
+                        },
+                        "instructionalStart": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "academic_levels is omitted, so no area carries a class target or instructional start.",
+          "if": {
+            "properties": {
+              "omitted": {
+                "contains": {
+                  "const": "academic_levels"
+                }
+              }
+            },
+            "required": [
+              "omitted"
+            ]
+          },
+          "then": {
+            "properties": {
+              "areas": {
+                "items": {
+                  "properties": {
+                    "classTarget": {
+                      "type": "null"
+                    },
+                    "instructionalStart": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "communication_dimensions is omitted, so no dimension is present.",
+          "if": {
+            "properties": {
+              "omitted": {
+                "contains": {
+                  "const": "communication_dimensions"
+                }
+              }
+            },
+            "required": [
+              "omitted"
+            ]
+          },
+          "then": {
+            "properties": {
+              "communication": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "properties": {
+                      "dimensions": {
+                        "maxItems": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

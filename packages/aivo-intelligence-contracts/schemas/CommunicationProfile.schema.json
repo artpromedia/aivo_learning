@@ -1,0 +1,171 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.6.0/CommunicationProfile.schema.json",
+  "contractVersion": "1.6.0",
+  "$ref": "#/definitions/CommunicationProfile",
+  "definitions": {
+    "CommunicationProfile": {
+      "type": "object",
+      "properties": {
+        "measure": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "$ref": "#/definitions/CommunicationProfile/properties/measure/properties/id"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "criterion_referenced",
+                "dynamic",
+                "norm_referenced",
+                "observation",
+                "self_report",
+                "external_assessment"
+              ]
+            },
+            "yieldsGradeEquivalent": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "enum": [
+                  "receptive",
+                  "expressive",
+                  "classroom_demands",
+                  "speech_sounds"
+                ]
+              },
+              "level": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              },
+              "independent": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "key",
+              "level",
+              "independent"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "accessMode": {
+          "$ref": "#/definitions/CommunicationProfile/properties/measure/properties/id"
+        },
+        "supports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "taskCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "learner",
+                  "slp",
+                  "teacher",
+                  "caregiver"
+                ]
+              }
+            },
+            "assessedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+            }
+          },
+          "required": [
+            "taskCount",
+            "sources",
+            "assessedAt"
+          ],
+          "additionalProperties": false
+        },
+        "gradeEquivalent": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/definitions/CommunicationProfile/properties/measure/properties/id"
+            },
+            "measureId": {
+              "$ref": "#/definitions/CommunicationProfile/properties/measure/properties/id"
+            }
+          },
+          "required": [
+            "value",
+            "measureId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "measure",
+        "dimensions",
+        "accessMode",
+        "supports",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "A grade equivalent only from a measure that yields one.",
+          "if": {
+            "required": [
+              "gradeEquivalent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "measure": {
+                "properties": {
+                  "yieldsGradeEquivalent": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "yieldsGradeEquivalent"
+                ]
+              }
+            },
+            "required": [
+              "measure"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,509 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.6.0/MeasurementClaim.schema.json",
+  "contractVersion": "1.6.0",
+  "$ref": "#/definitions/MeasurementClaim",
+  "definitions": {
+    "MeasurementClaim": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "point",
+            "range",
+            "policy_band",
+            "legacy_uncalibrated",
+            "unmeasured"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lower": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upper": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "grade_equivalent",
+                "scale_score"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bandLabel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storedPolicyLevel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "artifactId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key": {
+                  "$ref": "#/definitions/MeasurementClaim/properties/artifact/anyOf/0/properties/artifactId"
+                },
+                "version": {
+                  "$ref": "#/definitions/MeasurementClaim/properties/artifact/anyOf/0/properties/artifactId"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "test_only",
+                    "production"
+                  ]
+                },
+                "approvedAt": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+                }
+              },
+              "required": [
+                "artifactId",
+                "key",
+                "version",
+                "digest",
+                "scope"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "lower",
+        "upper",
+        "resolution",
+        "unit",
+        "bandLabel",
+        "storedPolicyLevel",
+        "reason",
+        "artifact"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "value is only for point claims.",
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "point"
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "$comment": "A point carries value/lower/upper, a unit and a calibration artifact — a production artifact only once approved.",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "point"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              },
+              {
+                "properties": {
+                  "lower": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "lower"
+                ]
+              },
+              {
+                "properties": {
+                  "upper": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "upper"
+                ]
+              },
+              {
+                "properties": {
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "unit"
+                ]
+              },
+              {
+                "properties": {
+                  "artifact": {
+                    "type": "object",
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "scope": {
+                            "const": "test_only"
+                          }
+                        },
+                        "required": [
+                          "scope"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "approvedAt"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "artifact"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "A range carries lower/upper, a unit and its label (a degraded display shows the label).",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "range"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "lower": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "lower"
+                ]
+              },
+              {
+                "properties": {
+                  "upper": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "upper"
+                ]
+              },
+              {
+                "properties": {
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "unit"
+                ]
+              },
+              {
+                "properties": {
+                  "bandLabel": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "bandLabel"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "Policy bands, legacy levels and unmeasured claims carry no reporting-scale numbers and no unit.",
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "policy_band",
+                  "legacy_uncalibrated",
+                  "unmeasured"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "lower": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "lower"
+                ]
+              },
+              {
+                "properties": {
+                  "upper": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "upper"
+                ]
+              },
+              {
+                "properties": {
+                  "unit": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "unit"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "A policy band carries its label.",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "policy_band"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "bandLabel": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bandLabel"
+            ]
+          }
+        },
+        {
+          "$comment": "storedPolicyLevel is present exactly for legacy_uncalibrated claims.",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "legacy_uncalibrated"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "storedPolicyLevel": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "storedPolicyLevel"
+            ]
+          },
+          "else": {
+            "properties": {
+              "storedPolicyLevel": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "storedPolicyLevel"
+            ]
+          }
+        },
+        {
+          "$comment": "Legacy and unmeasured claims carry no calibration artifact.",
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "legacy_uncalibrated",
+                  "unmeasured"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "artifact": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "artifact"
+            ]
+          }
+        },
+        {
+          "$comment": "Unmeasured claims carry no band label.",
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "unmeasured"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "bandLabel": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "bandLabel"
+            ]
+          }
+        },
+        {
+          "$comment": "A resolution comes from an artifact.",
+          "if": {
+            "properties": {
+              "resolution": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "resolution"
+            ]
+          },
+          "then": {
+            "properties": {
+              "artifact": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "artifact"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

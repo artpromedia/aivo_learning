@@ -8,11 +8,13 @@
   "scripts": {
     "build": "tsc",
     "prepare": "tsc",
+    "typecheck": "tsc -p tsconfig.test.json",
     "test": "vitest run",
     "schemes:generate": "node scripts/emit-grade-schemes.mjs",
     "schemes:check": "node scripts/emit-grade-schemes.mjs --check"
   },
   "devDependencies": {
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@types/node": "^22.0.0",
     "typescript": "^5.7.3",
     "vitest": "^4.1.8"

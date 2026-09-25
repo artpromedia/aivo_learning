@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.5.0/TutorAgentScorecard.schema.json",
-  "contractVersion": "1.5.0",
+  "$id": "https://contracts.aivolearning.com/1.6.0/TutorAgentScorecard.schema.json",
+  "contractVersion": "1.6.0",
   "$ref": "#/definitions/TutorAgentScorecard",
   "definitions": {
     "TutorAgentScorecard": {

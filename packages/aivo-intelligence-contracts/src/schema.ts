@@ -2400,6 +2400,850 @@ export const aivoTutorTrainingExampleSchema = z
     }
   });
 
+/* ------------------ Four-area Discovery baseline (V1.6) ------------------ */
+
+import {
+  ACADEMIC_DISCOVERY_AREA_KEYS,
+  COVERAGE_BASES,
+  COVERAGE_REASONS,
+  COVERAGE_STATES,
+  DISCOVERY_AREA_KEYS,
+  DISCOVERY_BUNDLE_STATUSES,
+  DISCOVERY_SECTION_KEYS,
+  ELA_SUBDOMAIN_KEYS,
+  discoveryAreaForSubject,
+  rollUpElaCoverage,
+  type AcademicDiscoveryAreaKey,
+  type DiscoveryAreaKey,
+  type DiscoveryBundleCoverage,
+  type ElaSubdomainKey,
+} from "./discovery.js";
+import {
+  CALIBRATION_ARTIFACT_SCOPES,
+  ESTIMATION_MODES,
+  EVIDENCE_SUFFICIENCY_LEVELS,
+  MEASUREMENT_BASES,
+  MEASUREMENT_CLAIM_KINDS,
+  MEASUREMENT_SEED_SOURCES,
+  MEASUREMENT_UNITS,
+  OPERATIONAL_GRADE_BANDS,
+  SCALED_MEASUREMENT_CLAIM_KINDS,
+  SUPPORT_PROMPT_TYPES,
+  type CalibrationArtifactRef,
+  type MeasurementClaim,
+  type SubjectMeasurement,
+} from "./subject-measurement.js";
+import {
+  COMMUNICATION_DIMENSION_KEYS,
+  COMMUNICATION_EVIDENCE_SOURCES,
+  MEASURE_KINDS,
+  REPORTED_COMMUNICATION_SOURCE_ROLES,
+  SEL_SETTINGS,
+  SEL_SKILL_KEYS,
+  SEL_SOURCE_ROLES,
+  findAcademicKeyPaths,
+  type CommunicationProfile,
+  type ReportedCommunication,
+  type SelProfile,
+} from "./learner-profile-sections.js";
+import {
+  BASELINE_SCOPES,
+  CARE_TEAM_ROLES,
+  CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS,
+  FAMILY_PLACEMENT_SOURCES,
+  FAMILY_VIEW_AUDIENCES,
+  FAMILY_VIEW_VERSION_2,
+  GUARDIAN_REVIEW_STATUSES,
+  OMITTED_GROUPS,
+  PROFESSIONAL_REVIEW_STATUSES,
+  resolvePlacementPrecisionDisplay,
+  type FamilyAcademicPlacementV2,
+  type FamilyLearningProfileViewV2,
+  type RoleScopedPlacementSummary,
+} from "./family-profile.js";
+import {
+  ACCESS_BREAK_POLICIES,
+  ACCESS_HINT_POLICIES,
+  ACCESS_PLAN_RESPONSE_MODES,
+  ACCESS_SCAFFOLD_TIERS,
+  ACCESS_STEP_SIZES,
+  ACCESS_SUPPORT_LEVELS,
+  DELIVERY_BAND_SOURCES,
+  INSTRUCTIONAL_ACADEMIC_STATES,
+  INSTRUCTIONAL_CONTEXT_CONTRACT_VERSION,
+  NON_ACADEMIC_CONTEXT_STATES,
+  instructionalContextIssues,
+  type SubjectInstructionalContext,
+} from "./instructional-context.js";
+
+const count = z.number().int().min(0);
+/** Descriptive catalog key (snake_case) — never a number or a grade. */
+const catalogKey = z.string().regex(/^[a-z][a-z0-9_]*$/, "must be a snake_case catalog key");
+/** Opaque grant fingerprint (cache key component). */
+const grantFingerprint = z.string().min(1).max(128);
+const operationalGradeBandSchema = z.enum(OPERATIONAL_GRADE_BANDS);
+const coverageStateSchema = z.enum(COVERAGE_STATES);
+const coverageReasonSchema = z.enum(COVERAGE_REASONS);
+const evidenceSufficiencyLevelSchema = z.enum(EVIDENCE_SUFFICIENCY_LEVELS);
+
+/**
+ * The academic area (and ELA subdomain) a subject key belongs to, or null —
+ * Speech/SEL subjects are never academic areas.
+ */
+function academicAssignment(
+  subjectKey: string,
+): { area: AcademicDiscoveryAreaKey; subdomain?: ElaSubdomainKey } | null {
+  const assignment = discoveryAreaForSubject(subjectKey);
+  if (!assignment || !(ACADEMIC_DISCOVERY_AREA_KEYS as readonly string[]).includes(assignment.area)) return null;
+  return assignment as { area: AcademicDiscoveryAreaKey; subdomain?: ElaSubdomainKey };
+}
+
+function uniqueValues(values: readonly unknown[]): boolean {
+  return new Set(values).size === values.length;
+}
+
+/* Discovery coverage ------------------------------------------------------ */
+
+const subdomainCoverageSchema = (key: ElaSubdomainKey) =>
+  z
+    .object({
+      key: z.literal(key),
+      state: coverageStateSchema,
+      reason: coverageReasonSchema,
+      itemsIndependent: count,
+      itemsNeeded: count,
+    })
+    .strict();
+
+const singleAreaCoverageSchema = (key: Exclude<DiscoveryAreaKey, "ela">) =>
+  z
+    .object({
+      key: z.literal(key),
+      state: coverageStateSchema,
+      reason: coverageReasonSchema,
+      itemsIndependent: count,
+      itemsNeeded: count,
+    })
+    .strict();
+
+/* ELA always carries exactly [reading, writing]; its state is the roll-up, never an average. */
+const elaAreaCoverageSchema = z
+  .object({
+    key: z.literal("ela"),
+    state: coverageStateSchema,
+    reason: coverageReasonSchema,
+    itemsIndependent: count,
+    itemsNeeded: count,
+    subdomains: z.tuple([subdomainCoverageSchema("reading"), subdomainCoverageSchema("writing")]),
+  })
+  .strict()
+  .refine(
+    (a) => {
+      const rolled = rollUpElaCoverage(a.subdomains[0], a.subdomains[1]);
+      return rolled.state === a.state && rolled.reason === a.reason;
+    },
+    { message: "ela state/reason must equal rollUpElaCoverage(reading, writing)" },
+  );
+
+/**
+ * Exactly four areas in DISCOVERY_AREA_KEYS order — a tuple, so the JSON
+ * Schema artifact carries the rule structurally (no fifth area, no science,
+ * no subdomains outside ELA).
+ */
+export const discoveryBundleCoverageSchema = z
+  .object({
+    bundleId: id,
+    coverageBlueprintVersion: id,
+    coverageBlueprintHash: sha256Digest,
+    status: z.enum(DISCOVERY_BUNDLE_STATUSES),
+    resumable: z.boolean(),
+    breaksTaken: count,
+    pausedAfterSection: count.optional(),
+    basis: z.enum(COVERAGE_BASES),
+    areas: z.tuple([
+      singleAreaCoverageSchema("math"),
+      elaAreaCoverageSchema,
+      singleAreaCoverageSchema("speech"),
+      singleAreaCoverageSchema("sel"),
+    ]),
+    evaluatedAt: rfc3339,
+  })
+  .strict()
+  .refine((c) => c.status !== "complete" || !c.resumable, {
+    message: "a complete bundle is not resumable",
+    path: ["resumable"],
+  })
+  /* The single legacy rule only ever infers provisional or not_started. */
+  .refine(
+    (c) =>
+      c.basis !== "legacy_inferred" ||
+      c.areas.every(
+        (a) =>
+          (a.state === "provisional" || a.state === "not_started") &&
+          (!("subdomains" in a) ||
+            a.subdomains.every((s) => s.state === "provisional" || s.state === "not_started")),
+      ),
+    { message: "legacy_inferred coverage is only provisional or not_started", path: ["areas"] },
+  );
+
+/* Measurement ------------------------------------------------------------ */
+
+export const calibrationArtifactRefSchema = z
+  .object({
+    artifactId: id,
+    key: id,
+    version: id,
+    digest: sha256Digest,
+    scope: z.enum(CALIBRATION_ARTIFACT_SCOPES),
+    approvedAt: rfc3339.optional(),
+  })
+  .strict();
+
+/** Tolerance for "the artifact resolution divides the value" (5.5 / 0.5 = 11). */
+const RESOLUTION_EPSILON = 1e-9;
+
+function measurementClaimProblems(c: MeasurementClaim): string[] {
+  const problems: string[] = [];
+  const scaled = (SCALED_MEASUREMENT_CLAIM_KINDS as readonly string[]).includes(c.kind);
+  if (c.value !== null && c.kind !== "point") problems.push("value is only for point claims");
+  if (c.kind === "point") {
+    if (c.value === null || c.lower === null || c.upper === null) {
+      problems.push("a point carries value, lower and upper");
+    } else if (c.lower > c.value || c.value > c.upper) {
+      problems.push("a point requires lower ≤ value ≤ upper");
+    } else {
+      const steps = c.resolution === null ? c.value : c.value / c.resolution;
+      if (Math.abs(steps - Math.round(steps)) > RESOLUTION_EPSILON) {
+        problems.push("a fractional point needs an artifact resolution that divides it");
+      }
+    }
+    if (c.artifact === null) {
+      problems.push("a point requires a calibration artifact");
+    } else if (c.artifact.scope === "production" && !c.artifact.approvedAt) {
+      problems.push("a production artifact backs a point only once approved");
+    }
+  }
+  if (c.kind === "range") {
+    if (c.lower === null || c.upper === null) problems.push("a range carries lower and upper");
+    else if (c.lower > c.upper) problems.push("a range requires lower ≤ upper");
+    /* The point rule degrades to precision.bandLabel: a labelless range would render as "Not yet measured". */
+    if (c.bandLabel === null) problems.push("a range carries its label");
+  }
+  if (!scaled && (c.lower !== null || c.upper !== null)) {
+    problems.push(`${c.kind} claims carry no reporting-scale bounds`);
+  }
+  if ((c.unit !== null) !== scaled) problems.push("a unit is present exactly for point/range claims");
+  if (c.resolution !== null && c.artifact === null) problems.push("a resolution comes from an artifact");
+  if (c.kind === "policy_band" && c.bandLabel === null) problems.push("a policy band carries its label");
+  if ((c.storedPolicyLevel !== null) !== (c.kind === "legacy_uncalibrated")) {
+    problems.push("storedPolicyLevel is present exactly for legacy_uncalibrated claims");
+  }
+  if ((c.kind === "unmeasured" || c.kind === "legacy_uncalibrated") && c.artifact !== null) {
+    problems.push(`${c.kind} claims carry no calibration artifact`);
+  }
+  if (c.kind === "unmeasured" && c.bandLabel !== null) problems.push("unmeasured claims carry no band label");
+  return problems;
+}
+
+/**
+ * Precision is honest: point ⇔ artifact + finite ordered bounds; ranges and
+ * policy bands carry the label a degraded display shows; policy bands carry
+ * no numbers.
+ */
+export const measurementClaimSchema = z
+  .object({
+    kind: z.enum(MEASUREMENT_CLAIM_KINDS),
+    value: z.number().finite().nullable(),
+    lower: z.number().finite().nullable(),
+    upper: z.number().finite().nullable(),
+    resolution: z.number().finite().positive().nullable(),
+    unit: z.enum(MEASUREMENT_UNITS).nullable(),
+    bandLabel: z.string().min(1).nullable(),
+    storedPolicyLevel: z.string().min(1).nullable(),
+    reason: reasonCode,
+    artifact: calibrationArtifactRefSchema.nullable(),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    for (const message of measurementClaimProblems(c)) ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+  });
+
+const supportedEvidenceSchema = z
+  .object({
+    attempted: count,
+    helped: count,
+    promptTypes: z.array(z.enum(SUPPORT_PROMPT_TYPES)),
+    conditionKeys: z.array(catalogKey),
+  })
+  .strict()
+  .refine((e) => e.helped <= e.attempted, { message: "helped cannot exceed attempted" });
+
+export const subjectMeasurementSchema = z
+  .object({
+    subjectKey: id,
+    area: z.enum(ACADEMIC_DISCOVERY_AREA_KEYS).nullable(),
+    subdomain: z.enum(ELA_SUBDOMAIN_KEYS).optional(),
+    basis: z.enum(MEASUREMENT_BASES),
+    mode: z.enum(ESTIMATION_MODES),
+    fallbackReason: reasonCode.optional(),
+    theta: z.number().finite().nullable(),
+    standardError: z.number().finite().min(0).nullable(),
+    information: z.number().finite().min(0).nullable(),
+    independentCount: count,
+    supportedCount: count,
+    distinctSkills: count,
+    floorBound: z.boolean(),
+    ceilingBound: z.boolean(),
+    converged: z.boolean(),
+    sufficiency: z
+      .object({ level: evidenceSufficiencyLevelSchema, reasons: z.array(reasonCode), version: id })
+      .strict(),
+    claim: measurementClaimSchema,
+    operational: z
+      .object({
+        band: operationalGradeBandSchema,
+        policyVersion: id,
+        clampedAtTarget: z.boolean(),
+        clampedAtFloor: z.boolean(),
+        shadow: z.object({ policyVersion: id, band: operationalGradeBandSchema }).strict().optional(),
+      })
+      .strict(),
+    supportedEvidence: supportedEvidenceSchema,
+    lineage: z
+      .object({
+        kernelVersion: id,
+        estimatorVersion: id,
+        sufficiencyVersion: id,
+        bankId: id,
+        bankVersion: id,
+        bankContentHash: id.nullable(),
+        seed: z.number().finite(),
+        seedSource: z.enum(MEASUREMENT_SEED_SOURCES),
+      })
+      .strict(),
+  })
+  .strict()
+  /* Never borrows another subject: area/subdomain follow the subject key; ELA is per subdomain. */
+  .refine(
+    (m) => {
+      const expected = academicAssignment(m.subjectKey);
+      return (
+        m.area === (expected?.area ?? null) &&
+        m.subdomain === expected?.subdomain &&
+        (m.area !== "ela" || m.subdomain !== undefined)
+      );
+    },
+    { message: "area/subdomain must follow the subject key (academic areas only, ELA per subdomain)", path: ["area"] },
+  )
+  .refine((m) => m.basis === "estimated" || (m.theta === null && m.standardError === null), {
+    message: "θ and SE exist only for an estimated basis",
+    path: ["theta"],
+  })
+  .refine((m) => m.basis !== "estimated" || m.theta !== null, {
+    message: "an estimated basis carries θ",
+    path: ["theta"],
+  })
+  .refine(
+    (m) =>
+      m.claim.kind !== "point" ||
+      (m.basis === "estimated" && m.standardError !== null && m.sufficiency.level === "sufficient"),
+    { message: "a point claim needs an estimated θ with SE and sufficient evidence", path: ["claim"] },
+  );
+
+/* Speech / SEL sections --------------------------------------------------- */
+
+/**
+ * Runtime twin of the compile-time AssertNoAcademicKeys guard (any depth).
+ * A preprocess step, because refinements only see the PARSED value — from
+ * which `.strict()` has already dropped an unknown top-level `score` — while
+ * the raw input still carries it. JSON Schema generation uses the inner
+ * schema (its closed objects reject such keys structurally).
+ */
+function withoutAcademicKeys<T extends z.ZodTypeAny>(schema: T) {
+  return z.preprocess((raw, ctx) => {
+    for (const path of findAcademicKeyPaths(raw)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `academic key not allowed on a Speech/SEL section: ${path}`,
+        path: path.replace(/^\$\.?/, "").split(/[.[\]]+/).filter(Boolean),
+      });
+    }
+    return raw;
+  }, schema);
+}
+
+const measureRefSchema = z
+  .object({
+    id,
+    version: id,
+    kind: z.enum(MEASURE_KINDS),
+    yieldsGradeEquivalent: z.boolean().optional(),
+  })
+  .strict();
+
+export const communicationProfileSchema = withoutAcademicKeys(
+  z
+    .object({
+      measure: measureRefSchema,
+      dimensions: z.array(
+        z
+          .object({
+            key: z.enum(COMMUNICATION_DIMENSION_KEYS),
+            level: catalogKey,
+            note: z.string().min(1).optional(),
+            independent: z.boolean(),
+          })
+          .strict(),
+      ),
+      accessMode: id,
+      supports: z.array(z.string().min(1)),
+      evidence: z
+        .object({
+          taskCount: count,
+          sources: z.array(z.enum(COMMUNICATION_EVIDENCE_SOURCES)),
+          assessedAt: rfc3339,
+        })
+        .strict(),
+      gradeEquivalent: z.object({ value: id, measureId: id }).strict().optional(),
+    })
+    .strict()
+    .refine((p) => uniqueValues(p.dimensions.map((d) => d.key)), {
+      message: "one entry per communication dimension",
+      path: ["dimensions"],
+    })
+    /* A grade equivalent only from a measure that yields one — and only that measure's. */
+    .refine(
+      (p) =>
+        p.gradeEquivalent === undefined ||
+        (p.measure.yieldsGradeEquivalent === true && p.gradeEquivalent.measureId === p.measure.id),
+      { message: "gradeEquivalent requires measure.yieldsGradeEquivalent and the same measureId", path: ["gradeEquivalent"] },
+    ),
+);
+
+const selSourceShape = { role: z.enum(SEL_SOURCE_ROLES), setting: z.enum(SEL_SETTINGS) };
+/** A bare number (or percentage) smuggled into free text is a score. */
+const BARE_NUMBER_RE = /^\s*[-+]?\d+(?:\.\d+)?\s*%?\s*$/;
+
+export const selProfileSchema = withoutAcademicKeys(
+  z
+    .object({
+      strengths: z.array(z.string().min(1)),
+      skills: z.array(
+        z
+          .object({
+            key: z.enum(SEL_SKILL_KEYS),
+            description: z
+              .string()
+              .min(1)
+              .refine((d) => !BARE_NUMBER_RE.test(d), { message: "an SEL description is never a number" })
+              .nullable(),
+            sources: z.array(z.object({ ...selSourceShape, observedAt: rfc3339 }).strict()),
+            conflict: z
+              .object({
+                entries: z.array(z.object({ ...selSourceShape, description: z.string().min(1) }).strict()).min(2),
+              })
+              .strict()
+              .optional(),
+          })
+          .strict(),
+      ),
+      supports: z.array(z.string().min(1)),
+      observedAt: rfc3339,
+      learnerTaskEvidence: z
+        .object({ tasksResponded: count, bySkill: z.record(z.string().min(1), count) })
+        .strict()
+        .optional(),
+    })
+    .strict()
+    .refine((p) => uniqueValues(p.skills.map((s) => s.key)), {
+      message: "one entry per SEL skill",
+      path: ["skills"],
+    }),
+);
+
+export const reportedCommunicationSchema = withoutAcademicKeys(
+  z
+    .object({
+      expressiveForms: z.array(z.string().min(1)),
+      aacAvailable: z.boolean(),
+      bySetting: z.array(
+        z
+          .object({
+            setting: id,
+            forms: z.array(z.string().min(1)),
+            sourceRole: z.enum(REPORTED_COMMUNICATION_SOURCE_ROLES),
+          })
+          .strict(),
+      ),
+      receptiveNotes: z.string().optional(),
+      languageOfInstruction: z.string().optional(),
+      homeLanguage: z.string().optional(),
+    })
+    .strict(),
+);
+
+/* Family view 2.0 ---------------------------------------------------------- */
+
+const familyCalibrationArtifactSchema = z
+  .object({
+    artifactId: id,
+    scope: z.enum(CALIBRATION_ARTIFACT_SCOPES),
+    approvedAt: rfc3339.optional(),
+  })
+  .strict();
+
+export const familyAcademicPlacementV2Schema = z
+  .object({
+    subjectKey: id,
+    targetGrade: z.string().min(1).nullable(),
+    currentIndependentLevel: z.string().min(1).nullable(),
+    currentSupportedLevel: z.string().min(1).nullable(),
+    currentInstructionalLevel: z.string().min(1).nullable(),
+    confidence: unitInterval.nullable(),
+    evidenceSources: z.array(z.string()),
+    calibration: z.enum(["point", "band"]),
+    bandLabel: z.string().min(1).nullable(),
+    exactGradeEquivalent: z.string().min(1).nullable(),
+    precisionReason: z.string().min(1).nullable(),
+    lastUpdatedAt: z.string().min(1).nullable(),
+    precision: measurementClaimSchema,
+    estimate: z.object({ independentCount: count, supportedCount: count, evidenceCount: count }).strict(),
+    calibrationArtifact: familyCalibrationArtifactSchema.nullable(),
+    evidence: z
+      .object({
+        assessedAt: rfc3339.nullable(),
+        stale: z.boolean(),
+        staleSince: rfc3339.nullable(),
+        sufficiency: evidenceSufficiencyLevelSchema,
+      })
+      .strict(),
+    supportedEvidence: z.object({ conditionKeys: z.array(catalogKey) }).strict().nullable(),
+    baselineArea: z.enum(ACADEMIC_DISCOVERY_AREA_KEYS).nullable(),
+    subdomain: z.enum(ELA_SUBDOMAIN_KEYS).optional(),
+    source: z.enum(FAMILY_PLACEMENT_SOURCES),
+    baselineScope: z.enum(BASELINE_SCOPES),
+  })
+  .strict()
+  /* A legacy umbrella `ela` key is the historical READING key (same rule as legacyInferredCoverage). */
+  .refine(
+    (p) => {
+      const expected = academicAssignment(p.subjectKey);
+      const subdomain = expected?.area === "ela" ? (expected.subdomain ?? "reading") : undefined;
+      return p.baselineArea === (expected?.area ?? null) && p.subdomain === subdomain;
+    },
+    { message: "baselineArea/subdomain must follow the subject key (academic areas only)", path: ["baselineArea"] },
+  )
+  .refine((p) => (p.baselineScope === "in_blueprint") === (p.baselineArea !== null), {
+    message: "in_blueprint exactly when the placement belongs to a Discovery area",
+    path: ["baselineScope"],
+  })
+  .refine((p) => p.evidence.stale === (p.evidence.staleSince !== null), {
+    message: "staleSince is present exactly when the evidence is stale",
+    path: ["evidence", "staleSince"],
+  })
+  /* UI and server agree: a point on the wire satisfies THE point rule. */
+  .refine((p) => p.precision.kind !== "point" || resolvePlacementPrecisionDisplay(p).kind === "point", {
+    message: "a point claim must satisfy the point rule (artifact, approval, finite ordered bounds)",
+    path: ["precision"],
+  })
+  /* 1.0 consumers read calibration/exactGradeEquivalent — they may never show a point 2.0 would not. */
+  .refine((p) => p.calibration !== "point" || p.precision.kind === "point", {
+    message: "calibration 'point' requires a point claim",
+    path: ["calibration"],
+  })
+  .refine((p) => p.exactGradeEquivalent === null || p.calibration === "point", {
+    message: "exactGradeEquivalent is nulled for band placements",
+    path: ["exactGradeEquivalent"],
+  })
+  .refine(
+    (p) =>
+      (p.calibrationArtifact === null) === (p.precision.artifact === null) &&
+      (p.calibrationArtifact === null ||
+        (p.calibrationArtifact.artifactId === p.precision.artifact?.artifactId &&
+          p.calibrationArtifact.scope === p.precision.artifact?.scope &&
+          p.calibrationArtifact.approvedAt === p.precision.artifact?.approvedAt)),
+    { message: "calibrationArtifact is the projection of precision.artifact", path: ["calibrationArtifact"] },
+  );
+
+export const familyLearningProfileViewV2Schema = z
+  .object({
+    familyViewVersion: z.literal(FAMILY_VIEW_VERSION_2),
+    learnerId: id,
+    revisionId: id,
+    profileVersion: count,
+    revisionReason: id,
+    exactEnrolledGrade: z.string().nullable(),
+    normalizedAssessmentBand: z.string().nullable(),
+    targetCurriculumGrade: z.string().nullable(),
+    curriculumFramework: z.string().nullable(),
+    assessmentMethod: z.string().nullable(),
+    calibrationVersion: z.string().nullable(),
+    academicPlacements: z.array(familyAcademicPlacementV2Schema),
+    accessProfile: z.record(z.string(), z.unknown()),
+    accommodations: z.array(z.unknown()),
+    prerequisiteGaps: z.array(z.unknown()),
+    communicationProfile: communicationProfileSchema.nullable(),
+    reportedCommunication: reportedCommunicationSchema.nullable(),
+    selProfile: selProfileSchema.nullable(),
+    regulationSupports: z.array(z.unknown()),
+    strengths: z.array(z.string()),
+    interestsAndMotivators: z.array(z.string()),
+    /* Required (a bare z.unknown() would make the key optional): the 1.0 wire always sends the array or null. */
+    evidenceSufficiency: z.array(z.unknown()).nullable(),
+    contradictions: z.array(z.unknown()),
+    missingEvidence: z.array(z.unknown()),
+    fieldProvenanceSummary: z.record(
+      z.string(),
+      z.object({ evidenceCount: count, sourceRoles: z.array(z.string()), contradiction: z.boolean() }).strict(),
+    ),
+    evidenceProvenance: z.array(z.unknown()),
+    createdAt: rfc3339,
+    effectiveAt: rfc3339,
+    guardianReviewStatus: z.enum(GUARDIAN_REVIEW_STATUSES),
+    guardianAcknowledgement: z
+      .object({ decision: id, actorUserId: id, actorRole: id, note: z.string().nullable(), at: rfc3339 })
+      .strict()
+      .nullable(),
+    professionalReviewStatus: z.enum(PROFESSIONAL_REVIEW_STATUSES),
+    newerPendingRevision: z.object({ revisionId: id, profileVersion: count }).strict().nullable(),
+    assessment: z.object({ assessedAt: rfc3339, startedAt: rfc3339.optional() }).strict().nullable(),
+    discovery: discoveryBundleCoverageSchema,
+    newerRevisions: z
+      .object({
+        newestPending: z.object({ revisionId: id, profileVersion: count, createdAt: rfc3339 }).strict().nullable(),
+        newerNonGoverningCount: count,
+      })
+      .strict(),
+    authorization: z.object({ audience: z.enum(FAMILY_VIEW_AUDIENCES), fingerprint: grantFingerprint }).strict(),
+  })
+  .strict()
+  .refine((v) => uniqueValues(v.academicPlacements.map((p) => p.subjectKey)), {
+    message: "one placement per subject key",
+    path: ["academicPlacements"],
+  })
+  .refine(
+    (v) => {
+      const pending = v.newerRevisions.newestPending;
+      const legacy = v.newerPendingRevision;
+      if (pending === null || legacy === null) return pending === legacy;
+      return pending.revisionId === legacy.revisionId && pending.profileVersion === legacy.profileVersion;
+    },
+    { message: "newerPendingRevision mirrors newerRevisions.newestPending", path: ["newerPendingRevision"] },
+  )
+  .refine(
+    (v) =>
+      v.newerRevisions.newestPending === null ||
+      (v.newerRevisions.newestPending.profileVersion > v.profileVersion &&
+        v.newerRevisions.newerNonGoverningCount >= 1),
+    { message: "a newer pending revision is newer than the governing one and counted", path: ["newerRevisions"] },
+  );
+
+/* Care-team view ------------------------------------------------------------ */
+
+/* Speech/SEL areas never carry a class target or instructional start (no Speech/SEL grade). */
+const roleScopedAreaSchema = (key: DiscoveryAreaKey) => {
+  const level = (ACADEMIC_DISCOVERY_AREA_KEYS as readonly string[]).includes(key)
+    ? z.string().min(1).nullable()
+    : z.null();
+  return z
+    .object({
+      key: z.literal(key),
+      classTarget: level,
+      instructionalStart: level,
+      supports: z.array(z.string().min(1)),
+      evidence: z.object({ assessedAt: rfc3339.nullable(), state: coverageStateSchema }).strict(),
+    })
+    .strict();
+};
+
+export const roleScopedPlacementSummarySchema = z
+  .object({
+    role: z.enum(CARE_TEAM_ROLES),
+    learnerLabel: id,
+    revisionId: id,
+    profileVersion: count,
+    approvedAt: rfc3339.nullable(),
+    areas: z.tuple([
+      roleScopedAreaSchema("math"),
+      roleScopedAreaSchema("ela"),
+      roleScopedAreaSchema("speech"),
+      roleScopedAreaSchema("sel"),
+    ]),
+    communication: z
+      .object({
+        dimensions: z.array(z.object({ key: z.enum(COMMUNICATION_DIMENSION_KEYS), level: catalogKey }).strict()),
+        accessMode: z.string().min(1).nullable(),
+        measureId: id.nullable(),
+      })
+      .strict()
+      .nullable(),
+    sel: z
+      .object({ supports: z.array(z.string().min(1)), strengths: z.array(z.string().min(1)).nullable() })
+      .strict()
+      .nullable(),
+    readingDemand: z.string().min(1).nullable(),
+    omitted: z.array(z.enum(OMITTED_GROUPS)),
+    authorization: z.object({ audience: z.enum(CARE_TEAM_ROLES), fingerprint: grantFingerprint }).strict(),
+  })
+  .strict()
+  .refine((s) => uniqueValues(s.omitted), { message: "omitted groups are unique", path: ["omitted"] })
+  .refine((s) => s.authorization.audience === s.role, {
+    message: "the echoed role is the proven audience",
+    path: ["authorization", "audience"],
+  })
+  /* v1 (contract §7): these groups are withheld from every care-team role, so their locked rows always render. */
+  .refine((s) => CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS.every((g) => s.omitted.includes(g)), {
+    message: `every care-team summary lists ${CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS.join(", ")} as omitted (v1)`,
+    path: ["omitted"],
+  })
+  /* Caregiver is supports-only in v1 (design 1j). */
+  .refine(
+    (s) =>
+      s.role !== "caregiver" ||
+      (s.omitted.includes("academic_levels") &&
+        s.areas.every((a) => a.classTarget === null && a.instructionalStart === null)),
+    { message: "a caregiver summary omits academic_levels and carries no class target or instructional start", path: ["omitted"] },
+  )
+  /* An omitted group is actually withheld — never listed as locked while still present. */
+  .refine(
+    (s) =>
+      !s.omitted.includes("academic_levels") ||
+      s.areas.every((a) => a.classTarget === null && a.instructionalStart === null),
+    { message: "academic_levels is omitted, so no area carries a class target or instructional start", path: ["areas"] },
+  )
+  .refine(
+    (s) => !s.omitted.includes("communication_dimensions") || s.communication === null || s.communication.dimensions.length === 0,
+    { message: "communication_dimensions is omitted, so no dimension is present", path: ["communication"] },
+  );
+
+/* Instructional context ---------------------------------------------------- */
+
+const accessPlanSchema = z
+  .object({
+    languageComplexity: operationalGradeBandSchema,
+    readingDemand: operationalGradeBandSchema,
+    visualSupport: z.enum(ACCESS_SUPPORT_LEVELS),
+    audioSupport: z.boolean(),
+    responseMode: z.enum(ACCESS_PLAN_RESPONSE_MODES),
+    choiceCount: z.number().int().min(1),
+    stepSize: z.enum(ACCESS_STEP_SIZES),
+    examplesRequired: count,
+    hintPolicy: z.enum(ACCESS_HINT_POLICIES),
+    promptHierarchy: z.array(id),
+    breakPolicy: z.enum(ACCESS_BREAK_POLICIES),
+    estimatedSessionLengthMinutes: z.number().finite().positive(),
+    scaffoldLevel: z.enum(ACCESS_SCAFFOLD_TIERS),
+  })
+  .strict();
+
+export const subjectInstructionalContextSchema = z
+  .object({
+    contractVersion: z.literal(INSTRUCTIONAL_CONTEXT_CONTRACT_VERSION),
+    fingerprint: sha256Digest,
+    governedProfileRevisionId: id.nullable(),
+    profileVersion: count.nullable(),
+    subjectRequested: z.string().min(1).max(128),
+    subjectCanonical: subjectIdSchema.nullable(),
+    area: z.enum(DISCOVERY_AREA_KEYS).nullable(),
+    subdomain: z.enum(ELA_SUBDOMAIN_KEYS).nullable(),
+    classObjective: z
+      .object({
+        enrolledGrade: operationalGradeBandSchema.nullable(),
+        targetCurriculumGrade: operationalGradeBandSchema.nullable(),
+        curriculumFramework: id.nullable(),
+      })
+      .strict(),
+    academic: z
+      .object({
+        state: z.enum(INSTRUCTIONAL_ACADEMIC_STATES),
+        independentBand: operationalGradeBandSchema.nullable(),
+        supportedBand: operationalGradeBandSchema.nullable(),
+        instructionalBand: operationalGradeBandSchema.nullable(),
+        claimKind: z.enum(MEASUREMENT_CLAIM_KINDS).nullable(),
+        assessedAt: rfc3339.nullable(),
+        sufficiency: evidenceSufficiencyLevelSchema.nullable(),
+      })
+      .strict(),
+    operational: z
+      .object({
+        deliveryBand: operationalGradeBandSchema.nullable(),
+        deliveryBandSource: z.enum(DELIVERY_BAND_SOURCES),
+        readingDemandBand: operationalGradeBandSchema.nullable(),
+        languageComplexity: operationalGradeBandSchema.nullable(),
+        policyVersion: id,
+      })
+      .strict(),
+    access: z
+      .object({
+        supports: z.array(catalogKey),
+        responseModes: z.array(z.enum(ACCESS_PLAN_RESPONSE_MODES)),
+        audioSupport: z.boolean(),
+        accessPlan: accessPlanSchema.nullable(),
+      })
+      .strict(),
+    communication: z
+      .object({
+        state: z.enum(NON_ACADEMIC_CONTEXT_STATES),
+        accessMode: z.string().min(1).nullable(),
+        supports: z.array(z.string().min(1)),
+      })
+      .strict(),
+    sel: z
+      .object({
+        state: z.enum(NON_ACADEMIC_CONTEXT_STATES),
+        supports: z.array(z.string().min(1)),
+        strengths: z.array(z.string().min(1)),
+      })
+      .strict(),
+    missingEvidence: z.array(z.enum(DISCOVERY_SECTION_KEYS)),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    for (const issue of instructionalContextIssues(c)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `${issue.code}: ${issue.detail}`,
+        path: issue.path.split("."),
+      });
+    }
+  });
+
+/**
+ * Compile-time: a value a schema accepts is usable as its TypeScript contract
+ * (`z.output` assignable to the interface). The V1.6 schemas are deliberately
+ * NARROWER than their interfaces (4-tuples, literal area keys, closed
+ * vocabularies), so only this direction is asserted — but a key the schema
+ * leaves optional where the interface requires it (a bare `z.unknown()`), or
+ * a widened field, fails to compile.
+ */
+export type SchemaParsesAs<S extends z.ZodTypeAny, T> = [z.output<S>] extends [T] ? true : false;
+
+export const V1_6_SCHEMAS_PARSE_AS_CONTRACT_TYPES: {
+  DiscoveryBundleCoverage: SchemaParsesAs<typeof discoveryBundleCoverageSchema, DiscoveryBundleCoverage>;
+  CalibrationArtifactRef: SchemaParsesAs<typeof calibrationArtifactRefSchema, CalibrationArtifactRef>;
+  MeasurementClaim: SchemaParsesAs<typeof measurementClaimSchema, MeasurementClaim>;
+  SubjectMeasurement: SchemaParsesAs<typeof subjectMeasurementSchema, SubjectMeasurement>;
+  CommunicationProfile: SchemaParsesAs<typeof communicationProfileSchema, CommunicationProfile>;
+  SelProfile: SchemaParsesAs<typeof selProfileSchema, SelProfile>;
+  ReportedCommunication: SchemaParsesAs<typeof reportedCommunicationSchema, ReportedCommunication>;
+  FamilyAcademicPlacementV2: SchemaParsesAs<typeof familyAcademicPlacementV2Schema, FamilyAcademicPlacementV2>;
+  FamilyLearningProfileViewV2: SchemaParsesAs<typeof familyLearningProfileViewV2Schema, FamilyLearningProfileViewV2>;
+  RoleScopedPlacementSummary: SchemaParsesAs<typeof roleScopedPlacementSummarySchema, RoleScopedPlacementSummary>;
+  SubjectInstructionalContext: SchemaParsesAs<typeof subjectInstructionalContextSchema, SubjectInstructionalContext>;
+} = {
+  DiscoveryBundleCoverage: true,
+  CalibrationArtifactRef: true,
+  MeasurementClaim: true,
+  SubjectMeasurement: true,
+  CommunicationProfile: true,
+  SelProfile: true,
+  ReportedCommunication: true,
+  FamilyAcademicPlacementV2: true,
+  FamilyLearningProfileViewV2: true,
+  RoleScopedPlacementSummary: true,
+  SubjectInstructionalContext: true,
+};
+
 export const CONTRACT_SCHEMAS = {
   VersionPins: versionPinsSchema,
   BrainIdentity: brainIdentitySchema,
@@ -2458,6 +3302,14 @@ export const CONTRACT_SCHEMAS = {
   MisconceptionRemediationRecipe: misconceptionRemediationRecipeSchema,
   LanguageContext: languageContextSchema,
   GroundingReceipt: groundingReceiptSchema,
+  DiscoveryBundleCoverage: discoveryBundleCoverageSchema,
+  MeasurementClaim: measurementClaimSchema,
+  SubjectMeasurement: subjectMeasurementSchema,
+  CommunicationProfile: communicationProfileSchema,
+  SelProfile: selProfileSchema,
+  FamilyLearningProfileView: familyLearningProfileViewV2Schema,
+  RoleScopedPlacementSummary: roleScopedPlacementSummarySchema,
+  SubjectInstructionalContext: subjectInstructionalContextSchema,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

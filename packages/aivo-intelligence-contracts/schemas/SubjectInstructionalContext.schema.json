@@ -1,0 +1,2082 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.6.0/SubjectInstructionalContext.schema.json",
+  "contractVersion": "1.6.0",
+  "$ref": "#/definitions/SubjectInstructionalContext",
+  "definitions": {
+    "SubjectInstructionalContext": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "type": "string",
+          "const": "instructional-context/1"
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "governedProfileRevisionId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profileVersion": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subjectRequested": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subjectCanonical": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "math",
+                "reading",
+                "writing",
+                "science",
+                "social-studies",
+                "coding",
+                "speech",
+                "social",
+                "geography",
+                "music",
+                "physical-education",
+                "world-languages",
+                "engineering",
+                "executive-function",
+                "life",
+                "art"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "area": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "math",
+                "ela",
+                "speech",
+                "sel"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subdomain": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "reading",
+                "writing"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classObjective": {
+          "type": "object",
+          "properties": {
+            "enrolledGrade": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "K",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "targetCurriculumGrade": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "curriculumFramework": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SubjectInstructionalContext/properties/governedProfileRevisionId/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "enrolledGrade",
+            "targetCurriculumGrade",
+            "curriculumFramework"
+          ],
+          "additionalProperties": false
+        },
+        "academic": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "measured",
+                "provisional",
+                "legacy_uncalibrated",
+                "not_assessed",
+                "not_applicable"
+              ]
+            },
+            "independentBand": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "supportedBand": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "instructionalBand": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "claimKind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "point",
+                    "range",
+                    "policy_band",
+                    "legacy_uncalibrated",
+                    "unmeasured"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assessedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sufficiency": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "sufficient",
+                    "provisional",
+                    "insufficient",
+                    "not_assessed"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "independentBand",
+            "supportedBand",
+            "instructionalBand",
+            "claimKind",
+            "assessedAt",
+            "sufficiency"
+          ],
+          "additionalProperties": false
+        },
+        "operational": {
+          "type": "object",
+          "properties": {
+            "deliveryBand": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "deliveryBandSource": {
+              "type": "string",
+              "enum": [
+                "subject_placement",
+                "ela_evidenced_minimum",
+                "aggregate_policy",
+                "enrolled_grade_policy",
+                "none"
+              ]
+            },
+            "readingDemandBand": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "languageComplexity": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "policyVersion": {
+              "$ref": "#/definitions/SubjectInstructionalContext/properties/governedProfileRevisionId/anyOf/0"
+            }
+          },
+          "required": [
+            "deliveryBand",
+            "deliveryBandSource",
+            "readingDemandBand",
+            "languageComplexity",
+            "policyVersion"
+          ],
+          "additionalProperties": false
+        },
+        "access": {
+          "type": "object",
+          "properties": {
+            "supports": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "responseModes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "typing",
+                  "speech",
+                  "touch",
+                  "switch",
+                  "eye_gaze",
+                  "aac",
+                  "partner_assisted"
+                ]
+              }
+            },
+            "audioSupport": {
+              "type": "boolean"
+            },
+            "accessPlan": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "languageComplexity": {
+                      "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                    },
+                    "readingDemand": {
+                      "$ref": "#/definitions/SubjectInstructionalContext/properties/classObjective/properties/enrolledGrade/anyOf/0"
+                    },
+                    "visualSupport": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "light",
+                        "moderate",
+                        "high"
+                      ]
+                    },
+                    "audioSupport": {
+                      "type": "boolean"
+                    },
+                    "responseMode": {
+                      "type": "string",
+                      "enum": [
+                        "typing",
+                        "speech",
+                        "touch",
+                        "switch",
+                        "eye_gaze",
+                        "aac",
+                        "partner_assisted"
+                      ]
+                    },
+                    "choiceCount": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "stepSize": {
+                      "type": "string",
+                      "enum": [
+                        "micro",
+                        "small",
+                        "standard"
+                      ]
+                    },
+                    "examplesRequired": {
+                      "$ref": "#/definitions/SubjectInstructionalContext/properties/profileVersion/anyOf/0"
+                    },
+                    "hintPolicy": {
+                      "type": "string",
+                      "enum": [
+                        "immediate",
+                        "after_first_error",
+                        "on_request"
+                      ]
+                    },
+                    "promptHierarchy": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/SubjectInstructionalContext/properties/governedProfileRevisionId/anyOf/0"
+                      }
+                    },
+                    "breakPolicy": {
+                      "type": "string",
+                      "enum": [
+                        "frequent",
+                        "standard",
+                        "minimal"
+                      ]
+                    },
+                    "estimatedSessionLengthMinutes": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "scaffoldLevel": {
+                      "type": "string",
+                      "enum": [
+                        "high",
+                        "moderate",
+                        "light",
+                        "independent"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "languageComplexity",
+                    "readingDemand",
+                    "visualSupport",
+                    "audioSupport",
+                    "responseMode",
+                    "choiceCount",
+                    "stepSize",
+                    "examplesRequired",
+                    "hintPolicy",
+                    "promptHierarchy",
+                    "breakPolicy",
+                    "estimatedSessionLengthMinutes",
+                    "scaffoldLevel"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "supports",
+            "responseModes",
+            "audioSupport",
+            "accessPlan"
+          ],
+          "additionalProperties": false
+        },
+        "communication": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "evidenced",
+                "reported",
+                "not_assessed"
+              ]
+            },
+            "accessMode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "supports": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "state",
+            "accessMode",
+            "supports"
+          ],
+          "additionalProperties": false
+        },
+        "sel": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "evidenced",
+                "reported",
+                "not_assessed"
+              ]
+            },
+            "supports": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "strengths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "state",
+            "supports",
+            "strengths"
+          ],
+          "additionalProperties": false
+        },
+        "missingEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "math",
+              "ela.reading",
+              "ela.writing",
+              "speech",
+              "sel"
+            ]
+          }
+        }
+      },
+      "required": [
+        "contractVersion",
+        "fingerprint",
+        "governedProfileRevisionId",
+        "profileVersion",
+        "subjectRequested",
+        "subjectCanonical",
+        "area",
+        "subdomain",
+        "classObjective",
+        "academic",
+        "operational",
+        "access",
+        "communication",
+        "sel",
+        "missingEvidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "Revision id and profile version are both set or both null.",
+          "if": {
+            "properties": {
+              "governedProfileRevisionId": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "governedProfileRevisionId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "profileVersion": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "profileVersion"
+            ]
+          },
+          "else": {
+            "properties": {
+              "profileVersion": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "profileVersion"
+            ]
+          }
+        },
+        {
+          "$comment": "Area math is subject math.",
+          "if": {
+            "properties": {
+              "area": {
+                "const": "math"
+              }
+            },
+            "required": [
+              "area"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subjectCanonical": {
+                "const": "math"
+              }
+            },
+            "required": [
+              "subjectCanonical"
+            ]
+          }
+        },
+        {
+          "$comment": "Area speech is subject speech.",
+          "if": {
+            "properties": {
+              "area": {
+                "const": "speech"
+              }
+            },
+            "required": [
+              "area"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subjectCanonical": {
+                "const": "speech"
+              }
+            },
+            "required": [
+              "subjectCanonical"
+            ]
+          }
+        },
+        {
+          "$comment": "Area sel is subject social (never social-studies).",
+          "if": {
+            "properties": {
+              "area": {
+                "const": "sel"
+              }
+            },
+            "required": [
+              "area"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subjectCanonical": {
+                "const": "social"
+              }
+            },
+            "required": [
+              "subjectCanonical"
+            ]
+          }
+        },
+        {
+          "$comment": "A reading context is ELA reading.",
+          "if": {
+            "properties": {
+              "subdomain": {
+                "const": "reading"
+              }
+            },
+            "required": [
+              "subdomain"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "area": {
+                    "const": "ela"
+                  }
+                },
+                "required": [
+                  "area"
+                ]
+              },
+              {
+                "properties": {
+                  "subjectCanonical": {
+                    "const": "reading"
+                  }
+                },
+                "required": [
+                  "subjectCanonical"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "A writing context is ELA writing.",
+          "if": {
+            "properties": {
+              "subdomain": {
+                "const": "writing"
+              }
+            },
+            "required": [
+              "subdomain"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "area": {
+                    "const": "ela"
+                  }
+                },
+                "required": [
+                  "area"
+                ]
+              },
+              {
+                "properties": {
+                  "subjectCanonical": {
+                    "const": "writing"
+                  }
+                },
+                "required": [
+                  "subjectCanonical"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "An ELA umbrella context has no single canonical subject.",
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "area": {
+                    "const": "ela"
+                  }
+                },
+                "required": [
+                  "area"
+                ]
+              },
+              {
+                "properties": {
+                  "subdomain": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "subdomain"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "subjectCanonical": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "subjectCanonical"
+            ]
+          }
+        },
+        {
+          "$comment": "A subject outside the four areas is never a Discovery subject.",
+          "if": {
+            "properties": {
+              "area": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "area"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subjectCanonical": {
+                "not": {
+                  "enum": [
+                    "math",
+                    "reading",
+                    "writing",
+                    "speech",
+                    "social"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "subjectCanonical"
+            ]
+          }
+        },
+        {
+          "$comment": "Only Math/ELA contexts carry an academic block.",
+          "if": {
+            "properties": {
+              "area": {
+                "not": {
+                  "enum": [
+                    "math",
+                    "ela"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "area"
+            ]
+          },
+          "then": {
+            "properties": {
+              "academic": {
+                "properties": {
+                  "state": {
+                    "const": "not_applicable"
+                  },
+                  "independentBand": {
+                    "type": "null"
+                  },
+                  "supportedBand": {
+                    "type": "null"
+                  },
+                  "instructionalBand": {
+                    "type": "null"
+                  },
+                  "claimKind": {
+                    "type": "null"
+                  },
+                  "assessedAt": {
+                    "type": "null"
+                  },
+                  "sufficiency": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            "required": [
+              "academic"
+            ]
+          }
+        },
+        {
+          "$comment": "A Math/ELA context is never not_applicable.",
+          "if": {
+            "properties": {
+              "area": {
+                "enum": [
+                  "math",
+                  "ela"
+                ]
+              }
+            },
+            "required": [
+              "area"
+            ]
+          },
+          "then": {
+            "properties": {
+              "academic": {
+                "properties": {
+                  "state": {
+                    "not": {
+                      "const": "not_applicable"
+                    }
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "academic"
+            ]
+          }
+        },
+        {
+          "$comment": "measured: sufficient evidence, all bands, a range/band/point claim.",
+          "if": {
+            "properties": {
+              "academic": {
+                "properties": {
+                  "state": {
+                    "const": "measured"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "academic"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "independentBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "independentBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "supportedBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "supportedBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "instructionalBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "instructionalBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "sufficiency": {
+                        "const": "sufficient"
+                      }
+                    },
+                    "required": [
+                      "sufficiency"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "claimKind": {
+                        "enum": [
+                          "point",
+                          "range",
+                          "policy_band"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "claimKind"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "provisional: provisional evidence, all bands, a range/band claim.",
+          "if": {
+            "properties": {
+              "academic": {
+                "properties": {
+                  "state": {
+                    "const": "provisional"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "academic"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "independentBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "independentBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "supportedBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "supportedBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "instructionalBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "instructionalBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "sufficiency": {
+                        "const": "provisional"
+                      }
+                    },
+                    "required": [
+                      "sufficiency"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "claimKind": {
+                        "enum": [
+                          "range",
+                          "policy_band"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "claimKind"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "legacy_uncalibrated: stored bands, a legacy claim, no sufficiency record.",
+          "if": {
+            "properties": {
+              "academic": {
+                "properties": {
+                  "state": {
+                    "const": "legacy_uncalibrated"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "academic"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "independentBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "independentBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "supportedBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "supportedBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "instructionalBand": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "instructionalBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "sufficiency": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "sufficiency"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "claimKind": {
+                        "const": "legacy_uncalibrated"
+                      }
+                    },
+                    "required": [
+                      "claimKind"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "not_assessed: no bands, an unmeasured claim.",
+          "if": {
+            "properties": {
+              "academic": {
+                "properties": {
+                  "state": {
+                    "const": "not_assessed"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "academic"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "independentBand": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "independentBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "supportedBand": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "supportedBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "instructionalBand": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "instructionalBand"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "claimKind": {
+                        "const": "unmeasured"
+                      }
+                    },
+                    "required": [
+                      "claimKind"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "sufficiency": {
+                        "enum": [
+                          "not_assessed",
+                          "insufficient"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "sufficiency"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "A delivery band has a source; none has no band.",
+          "if": {
+            "properties": {
+              "operational": {
+                "properties": {
+                  "deliveryBandSource": {
+                    "const": "none"
+                  }
+                },
+                "required": [
+                  "deliveryBandSource"
+                ]
+              }
+            },
+            "required": [
+              "operational"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operational": {
+                "properties": {
+                  "deliveryBand": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "deliveryBand"
+                ]
+              }
+            },
+            "required": [
+              "operational"
+            ]
+          },
+          "else": {
+            "properties": {
+              "operational": {
+                "properties": {
+                  "deliveryBand": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "deliveryBand"
+                ]
+              }
+            },
+            "required": [
+              "operational"
+            ]
+          }
+        },
+        {
+          "$comment": "subject_placement needs this subject's own evidenced placement.",
+          "if": {
+            "properties": {
+              "operational": {
+                "properties": {
+                  "deliveryBandSource": {
+                    "const": "subject_placement"
+                  }
+                },
+                "required": [
+                  "deliveryBandSource"
+                ]
+              }
+            },
+            "required": [
+              "operational"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "measured",
+                          "provisional",
+                          "legacy_uncalibrated"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "area": {
+                        "const": "math"
+                      }
+                    },
+                    "required": [
+                      "area"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "subdomain": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "subdomain"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "ela_evidenced_minimum is only for an evidenced ELA umbrella.",
+          "if": {
+            "properties": {
+              "operational": {
+                "properties": {
+                  "deliveryBandSource": {
+                    "const": "ela_evidenced_minimum"
+                  }
+                },
+                "required": [
+                  "deliveryBandSource"
+                ]
+              }
+            },
+            "required": [
+              "operational"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "area": {
+                    "const": "ela"
+                  }
+                },
+                "required": [
+                  "area"
+                ]
+              },
+              {
+                "properties": {
+                  "subdomain": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "subdomain"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "measured",
+                          "provisional",
+                          "legacy_uncalibrated"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "A not_assessed communication section is empty.",
+          "if": {
+            "properties": {
+              "communication": {
+                "properties": {
+                  "state": {
+                    "const": "not_assessed"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "communication"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "communication": {
+                    "properties": {
+                      "accessMode": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "accessMode"
+                    ]
+                  }
+                },
+                "required": [
+                  "communication"
+                ]
+              },
+              {
+                "properties": {
+                  "communication": {
+                    "properties": {
+                      "supports": {
+                        "maxItems": 0
+                      }
+                    },
+                    "required": [
+                      "supports"
+                    ]
+                  }
+                },
+                "required": [
+                  "communication"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "A not_assessed SEL section is empty.",
+          "if": {
+            "properties": {
+              "sel": {
+                "properties": {
+                  "state": {
+                    "const": "not_assessed"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "sel"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "sel": {
+                    "properties": {
+                      "supports": {
+                        "maxItems": 0
+                      }
+                    },
+                    "required": [
+                      "supports"
+                    ]
+                  }
+                },
+                "required": [
+                  "sel"
+                ]
+              },
+              {
+                "properties": {
+                  "sel": {
+                    "properties": {
+                      "strengths": {
+                        "maxItems": 0
+                      }
+                    },
+                    "required": [
+                      "strengths"
+                    ]
+                  }
+                },
+                "required": [
+                  "sel"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "missingEvidence and response modes are unique (ORDER is Zod-only).",
+          "properties": {
+            "missingEvidence": {
+              "uniqueItems": true
+            },
+            "access": {
+              "properties": {
+                "responseModes": {
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Speech not assessed is listed as missing.",
+          "if": {
+            "properties": {
+              "communication": {
+                "properties": {
+                  "state": {
+                    "const": "not_assessed"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "communication"
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "contains": {
+                  "const": "speech"
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "Evidenced Speech is not listed as missing.",
+          "if": {
+            "properties": {
+              "communication": {
+                "properties": {
+                  "state": {
+                    "const": "evidenced"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "communication"
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "not": {
+                  "contains": {
+                    "const": "speech"
+                  }
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "SEL not assessed is listed as missing.",
+          "if": {
+            "properties": {
+              "sel": {
+                "properties": {
+                  "state": {
+                    "const": "not_assessed"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "sel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "contains": {
+                  "const": "sel"
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "Evidenced SEL is not listed as missing.",
+          "if": {
+            "properties": {
+              "sel": {
+                "properties": {
+                  "state": {
+                    "const": "evidenced"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "sel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "not": {
+                  "contains": {
+                    "const": "sel"
+                  }
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "math not assessed is listed as missing.",
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "area": {
+                    "const": "math"
+                  }
+                },
+                "required": [
+                  "area"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "state": {
+                        "const": "not_assessed"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "contains": {
+                  "const": "math"
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "math with evidence is not listed as missing.",
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "area": {
+                    "const": "math"
+                  }
+                },
+                "required": [
+                  "area"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "measured",
+                          "provisional"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "not": {
+                  "contains": {
+                    "const": "math"
+                  }
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "ela.reading not assessed is listed as missing.",
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "subdomain": {
+                    "const": "reading"
+                  }
+                },
+                "required": [
+                  "subdomain"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "state": {
+                        "const": "not_assessed"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "contains": {
+                  "const": "ela.reading"
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "ela.reading with evidence is not listed as missing.",
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "subdomain": {
+                    "const": "reading"
+                  }
+                },
+                "required": [
+                  "subdomain"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "measured",
+                          "provisional"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "not": {
+                  "contains": {
+                    "const": "ela.reading"
+                  }
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "ela.writing not assessed is listed as missing.",
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "subdomain": {
+                    "const": "writing"
+                  }
+                },
+                "required": [
+                  "subdomain"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "state": {
+                        "const": "not_assessed"
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "contains": {
+                  "const": "ela.writing"
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        },
+        {
+          "$comment": "ela.writing with evidence is not listed as missing.",
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "subdomain": {
+                    "const": "writing"
+                  }
+                },
+                "required": [
+                  "subdomain"
+                ]
+              },
+              {
+                "properties": {
+                  "academic": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "measured",
+                          "provisional"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ]
+                  }
+                },
+                "required": [
+                  "academic"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "missingEvidence": {
+                "not": {
+                  "contains": {
+                    "const": "ela.writing"
+                  }
+                }
+              }
+            },
+            "required": [
+              "missingEvidence"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

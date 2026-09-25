@@ -1155,6 +1155,9 @@ importers:
 
   packages/scoring:
     devDependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../aivo-intelligence-contracts
       '@types/node':
         specifier: ^22.0.0
         version: 22.19.21
