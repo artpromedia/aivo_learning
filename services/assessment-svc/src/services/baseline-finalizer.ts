@@ -73,6 +73,7 @@ import {
   SUPPORTED_LEVEL_POLICY_VERSION,
   composeAdaptiveProfileRow,
   writeAdaptiveProfile,
+  lockLearnerRevisionWriters,
 } from "./adaptive-profile-writer.js";
 import {
   DELIVERY_POLICY_V2_SHADOW_VERSION,
@@ -387,6 +388,13 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         // A peer already finalized while we waited on the lock — replay.
         return null;
       }
+      // The revision writers' per-learner lock, BEFORE the first
+      // learner-scoped row lock below (the learner_profiles upsert, the
+      // learners curriculum update): recommendation-svc's apply takes this
+      // lock first and then updates those rows, so taking it any later
+      // (writeAdaptiveProfile re-takes it, re-entrantly) closes a deadlock
+      // cycle with a concurrent apply.
+      await lockLearnerRevisionWriters(tx, learner.id);
       const finalizeClock = new Date();
       const lockedState = locked.state as any;
       const session = hydrateServerSession(lockedState);
@@ -602,7 +610,10 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         learnerId: learner.id,
         theta: result.finalTheta,
         subjectThetas: Object.keys(academicThetas).length > 0 ? academicThetas : null,
-        estimator: subjectEstimatorVersion,
+        // The global θ is the SERVING estimator's (which can fall back from
+        // posterior to SGD); the per-subject θs are the configured mode's.
+        estimator: servingEstimatorVersion,
+        subjectEstimator: subjectEstimatorVersion,
       });
       const patch =
         (applied as { patch?: { deliveryLevel?: string; gradeBand?: string } } | null)?.patch ??

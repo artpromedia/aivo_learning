@@ -719,6 +719,25 @@ test("carry-forward: a subject this run did not measure is carried with its orig
   assert.equal(rev.academic_placements.social, undefined, "SEL is never carried into academic placements");
   assert.equal(rev.academic_placements.all, undefined, "the pseudo-placement is never carried");
   assert.equal(rev.academic_placements.math.source, "baseline");
+
+  // A synthesis over this revision cites the carried subject: its placement
+  // is ledgered under THIS revision (the only baseline revision a bundle
+  // reads), flagged carried_forward with the revision that measured it.
+  const { runProfileSynthesis } = await import("../src/services/evidence-ledger.js");
+  const out: any = await runProfileSynthesis(db, { tenantId, learnerId, requestedBy: null });
+  assert.ok(!("error" in out), JSON.stringify(out));
+  const [carried] = await rows(sql`
+    SELECT id, validity_flags, value FROM assessment_evidence
+     WHERE learner_id = ${learnerId} AND source_assessment_id = ${rev.id} AND construct_id = 'PLACEMENT-GEOGRAPHY'
+  `);
+  assert.ok(carried, "the carried placement is in the synthesis bundle");
+  assert.deepEqual(carried.validity_flags, ["carried_forward"]);
+  assert.equal(carried.value.carriedFromRevisionId, prior.id);
+  const [synth] = await rows(sql`SELECT field_provenance FROM learner_adaptive_profiles WHERE id = ${out.revision.id}`);
+  assert.ok(
+    (synth.field_provenance.academicPlacements.evidenceIds as string[]).includes(carried.id),
+    "the synthesized placements cite the carried subject's evidence",
+  );
 });
 
 test("synthesis inherits assessed_at from the baseline revision; approval and a guardian acknowledgement never refresh it", { skip: SKIP }, async () => {
@@ -795,4 +814,147 @@ test("finalize replay answers the session's OWN revision and writes no duplicate
            (SELECT count(*)::int FROM adaptive_event_outbox WHERE idempotency_key = ${`baseline_finalized:${sessionId}`}) AS outbox
   `);
   assert.deepEqual(countsAfter, countsBefore);
+});
+
+test("lock order: a recommendation apply (advisory lock, then learner rows) never deadlocks a concurrent finalize", { skip: SKIP }, async () => {
+  // recommendation-svc's apply takes the revision writers' per-learner
+  // advisory lock FIRST and then updates learner_profiles (rebaseline_request)
+  // and learners (delivery_level_change). This drives exactly that order in
+  // its own transaction, held open while a real finalize for the same learner
+  // queues behind the advisory lock, then lets the apply touch the rows. A
+  // finalize that locked learner_profiles before the advisory lock would close
+  // a deadlock cycle here (Postgres aborts one side after deadlock_timeout).
+  const { learnerId } = await seedLearner();
+  // A learner_profiles row exists, so the finalize's upsert contends for it.
+  await db.execute(sql`INSERT INTO learner_profiles (tenant_id, learner_id) VALUES (${tenantId}, ${learnerId})`);
+  const { sessionId } = await drive(learnerId, alternate);
+  const lockKey = `adaptive_profile:${learnerId}`;
+  let holding!: () => void;
+  const held = new Promise<void>((resolve) => (holding = resolve));
+  let proceed!: () => void;
+  const go = new Promise<void>((resolve) => (proceed = resolve));
+  const apply = db.transaction(async (tx: any) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`);
+    holding();
+    await go;
+    await tx.execute(sql`UPDATE learner_profiles SET rebaseline_requested_at = now(), updated_at = now() WHERE learner_id = ${learnerId}`);
+    await tx.execute(sql`UPDATE learners SET updated_at = now() WHERE id = ${learnerId}`);
+  });
+  await held;
+  const finalizing = finalize(learnerId, sessionId);
+  // Wait until the finalize is queued on THIS learner's advisory lock.
+  let waiting = false;
+  for (let i = 0; i < 200 && !waiting; i++) {
+    const [w] = await rows<{ n: number }>(sql`
+      SELECT count(*)::int AS n FROM pg_locks
+       WHERE locktype = 'advisory' AND NOT granted
+         AND objid::text::bigint = (hashtext(${lockKey})::bigint & 4294967295)
+    `);
+    waiting = w.n > 0;
+    if (!waiting) await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.ok(waiting, "the finalize queued behind the apply's advisory lock");
+  // Give a finalize that already holds a learner row lock time to hold it.
+  await new Promise((r) => setTimeout(r, 200));
+  proceed();
+  const [applied, finalized] = await Promise.allSettled([apply, finalizing]);
+  assert.equal(applied.status, "fulfilled", applied.status === "rejected" ? String((applied as PromiseRejectedResult).reason) : "");
+  assert.equal(finalized.status, "fulfilled");
+  const res = (finalized as PromiseFulfilledResult<any>).value;
+  assert.equal(res.statusCode, 200, res.body);
+  assert.ok(await revisionFor(sessionId), "the finalize committed its revision");
+  const [profile] = await rows(sql`SELECT rebaseline_requested_at FROM learner_profiles WHERE learner_id = ${learnerId}`);
+  assert.equal(profile.rebaseline_requested_at, null, "the finalize ran after the apply and satisfied its rebaseline request");
+});
+
+test("delivery bands record their own estimators: the global θ's serving estimator, the subjects' configured mode", { skip: SKIP }, async () => {
+  // (a) A run finalized before any independent answer: the global posterior
+  // is prior-only, so serving FALLS BACK to SGD while the configured
+  // per-subject mode is the posterior. The global band must carry the SGD
+  // label — the estimator its θ actually came from.
+  const { learnerId } = await seedLearner();
+  const s = await start(learnerId);
+  // (b) A measured run: the subject bands carry the per-subject mode's label.
+  const measured = await seedLearner();
+  const { sessionId } = await drive(measured.learnerId, alternate);
+  setEnv("AIVO_BASELINE_ESTIMATOR", "posterior");
+  try {
+    const res = await finalize(learnerId, s.sessionId);
+    assert.equal(res.statusCode, 200, res.body);
+    const res2 = await finalize(measured.learnerId, sessionId);
+    assert.equal(res2.statusCode, 200, res2.body);
+  } finally {
+    setEnv("AIVO_BASELINE_ESTIMATOR", undefined);
+  }
+  const rev = await revisionFor(s.sessionId);
+  const lineage = rev.measurement_lineage as Record<string, any>;
+  assert.equal(lineage.servingFallbackReason, "posterior_prior_only", "serving fell back (the case this pins)");
+  assert.equal(lineage.servingEstimatorVersion, "elo-sgd-3pl/1.0.0");
+  assert.equal(rev.estimator_version, "aivo-posterior/1.0.0");
+  const [learner] = await rows(sql`SELECT curriculum_alignment FROM learners WHERE id = ${learnerId}`);
+  assert.equal(learner.curriculum_alignment.delivery_level_estimator, "elo-sgd-3pl/1.0.0", "the global θ is the SGD fallback's");
+
+  const measuredRev = await revisionFor(sessionId);
+  const [measuredLearner] = await rows(sql`SELECT curriculum_alignment FROM learners WHERE id = ${measured.learnerId}`);
+  const alignment = measuredLearner.curriculum_alignment as Record<string, any>;
+  assert.equal(alignment.delivery_level_estimator, measuredRev.measurement_lineage.servingEstimatorVersion);
+  assert.ok(alignment.delivery_levels && Object.keys(alignment.delivery_levels).length > 0);
+  assert.equal(alignment.delivery_levels_estimator, "aivo-posterior/1.0.0", "the subject θs are the posterior's");
+});
+
+test("legacy client-baseline finalize: no SEL θ, no stale kernel subject_estimates, completedAt kept", { skip: SKIP }, async () => {
+  setEnv("AIVO_FEATURE_LEGACY_CLIENT_BASELINE", "1");
+  try {
+    const { learnerId } = await seedLearner();
+    // A kernel finalize's record from an earlier run.
+    await db.execute(sql`
+      INSERT INTO learner_profiles (tenant_id, learner_id, subject_estimates)
+      VALUES (${tenantId}, ${learnerId}, ${JSON.stringify({ math: { subjectKey: "math", basis: "estimated" } })}::jsonb)
+    `);
+    const bank: Array<Record<string, unknown>> = [];
+    for (let i = 0; i < 12; i++) {
+      for (const subjectId of ["math", "sel"]) {
+        bank.push({
+          id: `${subjectId}-${i}`,
+          skillId: `${subjectId}.skill.${i % 3}`,
+          difficulty: -1.5 + (i % 6) * 0.5,
+          modalities: ["visual"],
+          lightReading: false,
+          subjectId,
+        });
+      }
+    }
+    const post = (url: string, payload: unknown) =>
+      app.inject({ method: "POST", url, headers: { authorization: `Bearer ${adminToken}` }, payload: payload as any });
+    const started = await post(`/api/assessments/adaptive-baseline/${learnerId}/start`, { bank, priorTheta: 0 });
+    assert.equal(started.statusCode, 200, started.body);
+    const { sessionId } = started.json() as { sessionId: string };
+    let next = (started.json() as { nextItem: { id: string } | null }).nextItem;
+    for (let i = 0; next && i < 40; i++) {
+      const r = await post(`/api/assessments/adaptive-baseline/${learnerId}/respond`, {
+        sessionId,
+        item: next,
+        response: { correct: i % 2 === 0, responseTimeMs: 1500 },
+        bank,
+      });
+      assert.equal(r.statusCode, 200, r.body);
+      const j = r.json() as { nextItem: { id: string } | null; stop: { stop?: boolean } | null };
+      next = j.stop?.stop ? null : j.nextItem;
+    }
+    const completedAt = "2026-03-01T10:00:00.000Z";
+    await db.execute(sql`UPDATE adaptive_baseline_sessions SET completed_at = ${completedAt} WHERE id = ${sessionId}`);
+    const fin = await post(`/api/assessments/adaptive-baseline/${learnerId}/finalize`, { sessionId, bank });
+    assert.equal(fin.statusCode, 200, fin.body);
+    const body = fin.json() as { subjectThetas: Record<string, number> | null };
+    assert.ok(body.subjectThetas && body.subjectThetas.math !== undefined, "math is estimated");
+    assert.equal(body.subjectThetas!.sel, undefined, "the response carries no SEL θ");
+    const [profile] = await rows(sql`SELECT subject_thetas, subject_estimates FROM learner_profiles WHERE learner_id = ${learnerId}`);
+    assert.ok(profile.subject_thetas.math !== undefined);
+    assert.equal(profile.subject_thetas.sel, undefined, "subject_thetas never carries an SEL θ");
+    assert.equal(profile.subject_estimates, null, "the earlier kernel record no longer sits beside this run's placement");
+    const row = await sessionRow(sessionId);
+    assert.equal(new Date(row.completed_at).toISOString(), completedAt, "the run's own completion is kept");
+  } finally {
+    setEnv("AIVO_FEATURE_LEGACY_CLIENT_BASELINE", undefined);
+  }
 });

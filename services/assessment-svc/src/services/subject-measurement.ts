@@ -66,6 +66,22 @@ export function isAcademicPlacementSubject(subject: string | null | undefined): 
   return key !== null && !NON_ACADEMIC_BASELINE_SUBJECTS.has(key);
 }
 
+/**
+ * A compat `subject_thetas` map (raw keys) without its SEL / Speech entries —
+ * the rule every `learner_profiles.subject_thetas` writer applies (contract
+ * §1.2), so no reader (brain-svc's per-family lookup, learning-svc) ever
+ * receives an academic θ for SEL or Speech. Keys that do not canonicalise are
+ * kept: this removes SEL / Speech, it does not re-validate the producer's keys.
+ */
+export function withoutNonAcademicSubjectThetas(thetas: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [rawSubject, theta] of Object.entries(thetas)) {
+    const key = canonicalSubjectKey(rawSubject);
+    if (key === null || !NON_ACADEMIC_BASELINE_SUBJECTS.has(key)) out[rawSubject] = theta;
+  }
+  return out;
+}
+
 export type BaselineScope = "in_blueprint" | "out_of_blueprint";
 
 /** math / reading / writing are the Discovery blueprint; every other academic subject is outside it. */

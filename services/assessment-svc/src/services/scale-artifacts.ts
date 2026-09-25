@@ -22,7 +22,10 @@
  *
  * Cached per process, keyed by the pin string and the environment class: a
  * pin change or a withdrawal takes effect on the next deploy / restart (the
- * same lifecycle as the env pin itself). A load that could not read the
+ * same lifecycle as the env pin itself). EXPIRY is not frozen by the cache:
+ * every claim re-checks the artifact's validity window against the
+ * finalize's own clock (@aivo/scoring `isArtifactApplicable`), so an artifact
+ * that expires while the process runs stops backing claims at that instant. A load that could not read the
  * table is NOT cached, so a transient database error at boot does not
  * disable calibration for the life of the process.
  */

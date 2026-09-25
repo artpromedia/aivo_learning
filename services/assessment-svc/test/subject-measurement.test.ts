@@ -119,6 +119,28 @@ test("a production validation refuses the test-only artifact, so the same estima
   assert.equal(out.math!.record.claim.artifact, null);
 });
 
+test("an artifact validated (and cached) earlier is re-checked against THIS finalize's clock: once expired it backs no claim", () => {
+  // loadPinnedScaleArtifacts caches the validated artifact per process; the
+  // validity window is still enforced per use, at the finalize clock.
+  const validated = fixtureArtifact(false);
+  assert.equal(validated.ok, true);
+  const artifact = (validated as { ok: true; artifact: ValidatedScaleArtifact }).artifact;
+  assert.ok(artifact.validTo, "the fixture has a validity window");
+  const afterExpiry = new Date(Date.parse(artifact.validTo!) + 1000);
+  const out = buildSubjectMeasurements({
+    estimates: { math: tightEstimate("math", 0.55) },
+    retestEvidence: {},
+    enrolledBand: "5",
+    artifacts: new Map([["math", artifact]]),
+    bank: FIXTURE_BANK,
+    mode: "sgd",
+    now: afterExpiry,
+  });
+  assert.equal(out.math!.record.claim.kind, "policy_band");
+  assert.equal(out.math!.record.claim.reason, "artifact_not_applicable");
+  assert.equal(out.math!.record.claim.artifact, null);
+});
+
 test("records: valid SubjectMeasurements; SEL / Speech dropped; policy/2 shadow only on the authored ladder; unestimated ⇒ no operational band", () => {
   const estimates: Record<string, SubjectEstimate> = {
     math: tightEstimate("math", -0.5),

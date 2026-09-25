@@ -96,8 +96,21 @@ export function buildBaselineAlignmentPatch(opts: {
   now?: Date;
   /** Who produced θ (default `baseline_theta`, the server-scored baseline). */
   source?: DeliveryLevelSource;
-  /** The estimator behind θ (recorded as `delivery_levels_estimator` when set). */
+  /**
+   * The estimator behind the GLOBAL `theta` (`delivery_level_estimator`).
+   * Always written next to `delivery_level_source` — null when the caller
+   * does not know it — so a later write never inherits an earlier writer's
+   * label beside its own θ.
+   */
   estimator?: string | null;
+  /**
+   * The estimator behind `subjectThetas` (`delivery_levels_estimator`),
+   * when it differs from the global θ's — the adaptive finalizer serves
+   * the global θ with one estimator (which may fall back) and measures
+   * subjects with the configured per-subject mode. Defaults to `estimator`.
+   * Always written (null when unknown) whenever per-subject bands are.
+   */
+  subjectEstimator?: string | null;
 }): AlignmentPatchResult {
   const base: Record<string, unknown> =
     opts.currentAlignment && typeof opts.currentAlignment === "object"
@@ -132,7 +145,7 @@ export function buildBaselineAlignmentPatch(opts: {
     delivery_level_source: source,
     delivery_level_theta: opts.theta,
     delivery_level_updated_at: now,
-    ...(opts.estimator ? { delivery_level_estimator: opts.estimator } : {}),
+    delivery_level_estimator: opts.estimator ?? null,
   };
 
   // Academic subjects only: an SEL / Speech θ never becomes a band.
@@ -171,7 +184,7 @@ export function buildBaselineAlignmentPatch(opts: {
       // The operational policy the bands were projected with (contract §5.3).
       alignment.delivery_levels_policy = DELIVERY_POLICY_VERSION;
       alignment.delivery_levels_updated_at = now;
-      if (opts.estimator) alignment.delivery_levels_estimator = opts.estimator;
+      alignment.delivery_levels_estimator = opts.subjectEstimator ?? opts.estimator ?? null;
     }
   }
 
@@ -212,6 +225,7 @@ export async function applyBaselineDeliveryLevel(
     subjectThetas?: Record<string, number> | null;
     source?: DeliveryLevelSource;
     estimator?: string | null;
+    subjectEstimator?: string | null;
   },
 ): Promise<AlignmentPatchResult | { ok: false; reason: "learner_not_found" | "write_failed" }> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -241,6 +255,7 @@ export async function applyBaselineDeliveryLevel(
       subjectThetas: opts.subjectThetas,
       source: opts.source,
       estimator: opts.estimator,
+      subjectEstimator: opts.subjectEstimator,
     });
     if (!result.ok) {
       log.warn(

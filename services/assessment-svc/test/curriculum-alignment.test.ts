@@ -217,3 +217,43 @@ test("the legacy Discovery chapter producer is labelled, never mistaken for kern
   const kernel = buildBaselineAlignmentPatch({ currentAlignment: {}, gradeLevel: "5", theta: 0, subjectThetas: { math: 0 } });
   assert.equal(kernel.ok && kernel.patch.alignment.delivery_levels_source, "baseline_theta");
 });
+
+test("the global θ and the per-subject θs carry their OWN estimator labels", () => {
+  // The adaptive finalizer serves the global θ with one estimator (which can
+  // fall back from the posterior to SGD) and measures subjects with the
+  // configured per-subject mode — each band records the estimator behind it.
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: {},
+    gradeLevel: "5",
+    theta: 0.2,
+    subjectThetas: { math: -0.5 },
+    estimator: "elo-sgd-3pl/1.0.0",
+    subjectEstimator: "aivo-posterior/1.0.0",
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.patch.alignment.delivery_level_estimator, "elo-sgd-3pl/1.0.0");
+  assert.equal(r.patch.alignment.delivery_levels_estimator, "aivo-posterior/1.0.0");
+});
+
+test("a write that names no estimator never inherits the previous writer's label", () => {
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: {
+      grade_band: "5",
+      delivery_level_source: "discovery_accuracy_logit",
+      delivery_level_estimator: "discovery-accuracy-logit/1",
+      delivery_levels: { math: "4" },
+      delivery_levels_source: "discovery_accuracy_logit",
+      delivery_levels_estimator: "discovery-accuracy-logit/1",
+    },
+    gradeLevel: "5",
+    theta: 0.2,
+    subjectThetas: { reading: 0.1 },
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.patch.alignment.delivery_level_source, "baseline_theta");
+  assert.equal(r.patch.alignment.delivery_level_estimator, null);
+  assert.equal(r.patch.alignment.delivery_levels_source, "baseline_theta");
+  assert.equal(r.patch.alignment.delivery_levels_estimator, null);
+});

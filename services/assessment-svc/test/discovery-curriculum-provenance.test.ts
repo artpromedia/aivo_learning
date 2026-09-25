@@ -27,6 +27,7 @@ import {
   assessmentResponses,
   baselineRequirementSets,
   baselineRequirements,
+  learnerProfiles,
 } from "@aivo/db";
 import {
   registerLearnerBaselineRoutes,
@@ -106,6 +107,8 @@ interface Inserted {
 function fakeDb() {
   const inserted: Inserted[] = [];
   const updated: Inserted[] = [];
+  /** `onConflictDoUpdate({ set })` of every upsert (table + the conflict SET). */
+  const upserted: Inserted[] = [];
   const rowsFor = (table: unknown): Array<Record<string, unknown>> => {
     if (table === learners) return [LEARNER_ROW];
     if (table === parentAssessments) {
@@ -183,7 +186,10 @@ function fakeDb() {
         inserted.push({ table, values: v });
         const c: Record<string, unknown> = {};
         c.returning = async () => [{ id: ATTEMPT_ID, ...(Array.isArray(v) ? {} : (v as object)) }];
-        c.onConflictDoUpdate = () => c;
+        c.onConflictDoUpdate = (arg: { set?: unknown } | undefined) => {
+          upserted.push({ table, values: arg?.set });
+          return c;
+        };
         c.then = (resolve: (v: unknown) => void, reject: (e: unknown) => void) =>
           Promise.resolve([]).then(resolve, reject);
         return c;
@@ -196,7 +202,7 @@ function fakeDb() {
       },
     }),
   };
-  return { db, inserted, updated };
+  return { db, inserted, updated, upserted };
 }
 
 const realFetch = globalThis.fetch;
@@ -266,7 +272,7 @@ async function buildApp() {
   (app as unknown as { db: unknown }).db = fake.db;
   await registerLearnerBaselineRoutes(app);
   await app.ready();
-  return { app, inserted: fake.inserted, updated: fake.updated };
+  return { app, inserted: fake.inserted, updated: fake.updated, upserted: fake.upserted };
 }
 
 async function learnerToken() {
@@ -362,6 +368,30 @@ test("the legacy chapter route stamps its delivery levels as discovery_accuracy_
   assert.equal(alignment.delivery_levels_source, "discovery_accuracy_logit");
   assert.equal(alignment.delivery_levels_estimator, "discovery-accuracy-logit/1");
   assert.ok(alignment.delivery_levels.math, "the math chapter placed math");
+  await app.close();
+});
+
+test("the legacy chapter route never writes an SEL subject θ and clears the kernel's subject_estimates (P03-W1)", async () => {
+  stubFetch((subject) => jsonResponse(publishedContext(subject)));
+  const { app, inserted, upserted } = await buildApp();
+  const SEL_CHAPTER = { chapterId: "harmony_heart_meadow", domain: "sel", correct: 2, total: 5, difficulty: "medium", avgLatencyMs: 1200 };
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/assessments/learner/discovery/${LEARNER}/complete`,
+    headers: { authorization: `Bearer ${await learnerToken()}` },
+    payload: completePayload([MATH_CHAPTER, SEL_CHAPTER]),
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  const insert = inserted.find((i) => i.table === learnerProfiles)?.values as Record<string, any> | undefined;
+  const set = upserted.find((i) => i.table === learnerProfiles)?.values as Record<string, any> | undefined;
+  assert.ok(insert && set, "the learner_profiles upsert was recorded");
+  for (const row of [insert!, set!]) {
+    assert.ok(row.subjectThetas.math !== undefined, "the math chapter keeps its θ");
+    assert.equal(row.subjectThetas.sel, undefined, "an SEL chapter never carries an academic θ");
+    // The kernel record belongs to an earlier run — it never sits beside
+    // this accuracy-logit placement.
+    assert.ok("subjectEstimates" in row && row.subjectEstimates === null);
+  }
   await app.close();
 });
 

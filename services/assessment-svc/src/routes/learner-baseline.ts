@@ -30,6 +30,7 @@ import {
   deriveSubjectThetas,
 } from "../services/learning-profile.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
+import { withoutNonAcademicSubjectThetas } from "../services/subject-measurement.js";
 import { partitionChapterActivitiesPayload } from "../services/discovery-activity-validator.js";
 import { normalizeBaselineItems } from "../services/baselineSurfaceNormalizer.js";
 import {
@@ -1256,7 +1257,9 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           // Per-subject θ (Wave C, G1): each Discovery chapter is a subject
           // domain — split the placement so math and reading land at their
           // own delivery bands. Empty when chapters are too small to split.
-          subjectThetas = deriveSubjectThetas(body.chapterResults || []);
+          // SEL / Speech chapters never carry an academic θ (contract §1.2,
+          // P03-W1) — the rule every subject_thetas writer applies.
+          subjectThetas = withoutNonAcademicSubjectThetas(deriveSubjectThetas(body.chapterResults || []));
           const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
           await db
             .insert(learnerProfiles)
@@ -1272,6 +1275,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
               attentionRunLength: learningProfile.attentionRunLength,
               frustrationTolerance: learningProfile.frustrationTolerance,
               itemsAdministered: learningProfile.itemsAdministered,
+              subjectEstimates: null,
               baselineCompletedAt: new Date(),
               updatedAt: new Date(),
             })
@@ -1281,6 +1285,10 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
                 attemptId: attempt.id,
                 thetaPlacement: learningProfile.thetaPlacement,
                 ...(hasSubjectThetas ? { subjectThetas } : {}),
+                // subject_estimates describes the kernel run behind the row's
+                // placement; this accuracy-logit run replaced that placement,
+                // so an earlier kernel record must not sit beside it.
+                subjectEstimates: null,
                 modalityFit: learningProfile.modalityFit,
                 processingSpeedMs: learningProfile.processingSpeedMs,
                 frustrationRate: learningProfile.frustrationRate,

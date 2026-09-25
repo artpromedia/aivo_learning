@@ -160,24 +160,36 @@ test("baseline evidence keeps independent vs supported levels separate", () => {
   assert.equal(value.supportedLevel, "4");
 });
 
-test("a carried-forward placement (and the legacy `all` override) is never ledgered again as new direct-task evidence", () => {
+test("a carried-forward placement is ledgered under this revision, flagged carried_forward with its origin; the legacy `all` override never is", () => {
   const out = extractBaselineEvidence({
     adaptiveProfileRow: {
       id: "rev-2",
       profileVersion: 3,
       academicPlacements: {
         math: { currentIndependentLevel: "3", source: "baseline" },
-        reading: { currentIndependentLevel: "2", source: "carried_forward", carriedFromRevisionId: "rev-1" },
+        reading: {
+          currentIndependentLevel: "2",
+          source: "carried_forward",
+          carriedFromRevisionId: "rev-1",
+          assessedAt: "2026-02-01T09:00:00.000Z",
+        },
         all: { currentInstructionalLevel: "3" },
       },
       prerequisiteGaps: [],
     },
     learnerProfileRow: null,
   });
-  assert.deepEqual(
-    out.filter((e) => e.domain === "academic_placement").map((e) => e.constructId),
-    ["PLACEMENT-MATH"],
-  );
+  const placements = out.filter((e) => e.domain === "academic_placement");
+  assert.deepEqual(placements.map((e) => e.constructId), ["PLACEMENT-MATH", "PLACEMENT-READING"]);
+  const [math, reading] = placements;
+  // A synthesis bundle reads only this revision's evidence: the carried
+  // subject must be cited from here, never silently dropped.
+  assert.equal(reading!.sourceAssessmentId, "rev-2");
+  assert.deepEqual(reading!.validityFlags, ["carried_forward"]);
+  const value = reading!.value as Record<string, unknown>;
+  assert.equal(value.carriedFromRevisionId, "rev-1");
+  assert.equal(value.assessedAt, "2026-02-01T09:00:00.000Z");
+  assert.equal(math!.validityFlags, undefined, "a placement this revision measured is not flagged");
 });
 
 test("only finalised IEP profiles extract as verified official evidence", () => {

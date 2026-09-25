@@ -480,6 +480,24 @@ export function carryForwardPlacements(
 }
 
 /**
+ * Take the revision writers' shared per-learner lock
+ * (`pg_advisory_xact_lock(hashtext('adaptive_profile:'||learnerId))` — the
+ * evidence synthesis and recommendation-svc's apply take the same key).
+ * Transaction-scoped and re-entrant, so a caller that already holds it may
+ * take it again.
+ *
+ * LOCK ORDER: every revision writer takes this lock BEFORE any learner-scoped
+ * row lock (learner_profiles, learners). recommendation-svc's apply takes it
+ * first and then updates learner_profiles / learners; a writer that locked one
+ * of those rows first and only then waited here would close a deadlock cycle
+ * with it. The baseline finalizer therefore takes it right after its session
+ * row lock, before its first learner-scoped write.
+ */
+export async function lockLearnerRevisionWriters(db: any, learnerId: string): Promise<void> {
+  await db.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${learnerId}`}))`);
+}
+
+/**
  * Append the next profile revision (profileVersion = latest + 1). Append-only
  * by construction — nothing here updates or deletes a previous version.
  */
@@ -488,10 +506,9 @@ export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Pr
   // allocated read-modify-write, so without the advisory lock two writers in
   // separate transactions could both read v(N) and both insert v(N+1). The
   // xact-scoped lock releases with the caller's transaction (the finalizer
-  // runs this inside its atomic finalize tx).
-  await db.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${row.learnerId}`}))`,
-  );
+  // runs this inside its atomic finalize tx, where it already holds it —
+  // re-taking it is a no-op).
+  await lockLearnerRevisionWriters(db, row.learnerId);
   // Carry-forward reads the GOVERNING revision under the lock, so no
   // concurrent revision writer can move it between this read and the insert.
   const prior = await selectGoverningRevision(db, { tenantId: row.tenantId, learnerId: row.learnerId });
