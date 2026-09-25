@@ -111,7 +111,8 @@ export const learnerAdaptiveProfiles = pgTable(
     measuredFromRevisionId: uuid("measured_from_revision_id"),
     /**
      * Four-area coverage the baseline measured — `DiscoveryBundleCoverage`
-     * (@aivo/aivo-intelligence-contracts; areas = exactly 4, CHECKed).
+     * (@aivo/aivo-intelligence-contracts; area keys = exactly math, ela, speech,
+     * sel in order, CHECKed by migration 0296).
      * NULL = legacy row, never `{}`.
      */
     discoveryCoverage: jsonb("discovery_coverage"),

@@ -14,8 +14,8 @@
  *   * `document` is the artifact exactly as imported minus `digest` and the
  *     withdrawal facts — every field the digest covers — so a loader
  *     recomputes the digest from the row; every other content column is a
- *     typed projection of it (identity / scale projections CHECKed against
- *     it by the migration).
+ *     typed projection of it, CHECKed against it by the migration (the
+ *     instants as the document's own ISO strings cast to timestamptz).
  *   * IMMUTABLE: the migration's trigger refuses every UPDATE except
  *     withdrawing a row once (`withdrawnAt` + `withdrawnReason`), and refuses
  *     DELETE and TRUNCATE.

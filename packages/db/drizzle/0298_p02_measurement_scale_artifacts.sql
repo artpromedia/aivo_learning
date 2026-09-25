@@ -15,10 +15,13 @@
 --   * `document` is the artifact exactly as imported, minus `digest` and the
 --     withdrawal facts — every field the digest covers — so a loader
 --     recomputes the digest from the row (never trusts `digest`). Every other
---     content column is a typed projection of it for lookup and constraints;
---     the identity / scale projections are CHECKed against it here, and the
---     instants (validity, approval) are derived from it by the importer and
---     frozen by the immutability trigger.
+--     content column is a typed projection of it for lookup and constraints,
+--     and every projection is CHECKed against it here: identity, scale and
+--     approval fields for equality, the instants (validity window, approval
+--     time) as the document's own ISO-8601 strings cast to timestamptz (a
+--     string that is not an ISO instant with an offset is a mismatch). The
+--     importer writes the instants through the same cast, so they agree to
+--     the microsecond.
 --   * IMMUTABLE: the trigger refuses every UPDATE except withdrawing a row
 --     once (withdrawn_at + withdrawn_reason, both or neither), and refuses
 --     DELETE and TRUNCATE. A wrong artifact is withdrawn and superseded by a
@@ -88,7 +91,29 @@ CREATE TABLE IF NOT EXISTS "measurement_scale_artifacts" (
                  ELSE false
             END)
        AND ("document" -> 'approval' ->> 'approvedBy') IS NOT DISTINCT FROM "approved_by"
-       AND ("document" -> 'approval' -> 'approvalRefs') IS NOT DISTINCT FROM "approval_refs")
+       AND ("document" -> 'approval' -> 'approvalRefs') IS NOT DISTINCT FROM "approval_refs"),
+  -- The instants, as CASEs: a missing or non-ISO string is FALSE (never the
+  -- NULL a CHECK lets through; an impossible date that fits the pattern fails
+  -- the cast, which refuses the row as well); validTo / approval are JSON null
+  -- exactly when their column is NULL. The pattern is @aivo/scoring's
+  -- ISO_INSTANT_RE (an explicit offset, so the cast never depends on TimeZone).
+  CONSTRAINT "measurement_scale_artifacts_instants_ck"
+    CHECK ((CASE WHEN ("document" ->> 'validFrom') ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$'
+                 THEN ("document" ->> 'validFrom')::timestamptz = "validity_from"
+                 ELSE false
+            END)
+       AND (CASE WHEN jsonb_typeof("document" -> 'validTo') = 'null'
+                 THEN "validity_to" IS NULL
+                 WHEN ("document" ->> 'validTo') ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$'
+                 THEN ("document" ->> 'validTo')::timestamptz IS NOT DISTINCT FROM "validity_to"
+                 ELSE false
+            END)
+       AND (CASE WHEN jsonb_typeof("document" -> 'approval') = 'null'
+                 THEN "approved_at" IS NULL
+                 WHEN ("document" -> 'approval' ->> 'approvedAt') ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$'
+                 THEN ("document" -> 'approval' ->> 'approvedAt')::timestamptz IS NOT DISTINCT FROM "approved_at"
+                 ELSE false
+            END))
 );--> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "uq_measurement_scale_artifact_version"
   ON "measurement_scale_artifacts" ("artifact_key", "version");--> statement-breakpoint

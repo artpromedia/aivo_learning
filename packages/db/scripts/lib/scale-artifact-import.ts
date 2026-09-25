@@ -24,7 +24,7 @@
  * under `__tests__/fixtures/*.test-only.json`.
  */
 import { createHash } from "node:crypto";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import {
   canonicalScaleArtifactJson,
   computeScaleArtifactDigest,
@@ -45,6 +45,7 @@ export interface ScaleArtifactImportPlan {
   artifact: ValidatedScaleArtifact;
   /** The digest recomputed from the canonical JSON (equals the document's). */
   digest: string;
+  /** The planned row. Its instants are JS Dates (milliseconds); the insert casts the document's own strings instead (`storedRow`). */
   row: typeof measurementScaleArtifacts.$inferInsert;
 }
 
@@ -118,6 +119,26 @@ export function prepareScaleArtifactImport(input: unknown, opts: ScaleArtifactIm
   };
 }
 
+/** An ISO-8601 instant from the document, cast by Postgres (see `storedRow`). */
+const instant = (iso: string) => sql`${iso}::timestamptz`;
+
+/**
+ * The row as written: `plan.row`, with the instants (validity window,
+ * approval time) cast from the document's OWN strings by Postgres — exactly
+ * what migration 0298's instants CHECK compares them with. A JS Date would
+ * drop sub-millisecond digits the document may carry and the row would then
+ * disagree with its document.
+ */
+function storedRow(plan: ScaleArtifactImportPlan) {
+  const { artifact } = plan;
+  return {
+    ...plan.row,
+    validityFrom: instant(artifact.validFrom),
+    validityTo: artifact.validTo === null ? null : instant(artifact.validTo),
+    approvedAt: artifact.approval ? instant(artifact.approval.approvedAt) : null,
+  };
+}
+
 function isUniqueViolation(err: unknown): boolean {
   let cursor: unknown = err;
   for (let depth = 0; cursor && depth < 4; depth += 1) {
@@ -178,7 +199,7 @@ export async function importScaleArtifact(
     // so a refused insert leaves that transaction usable for the re-read.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await db.transaction(async (tx: any) => {
-      await tx.insert(measurementScaleArtifacts).values(plan.row);
+      await tx.insert(measurementScaleArtifacts).values(storedRow(plan));
     });
   } catch (err) {
     if (!isUniqueViolation(err)) throw err;

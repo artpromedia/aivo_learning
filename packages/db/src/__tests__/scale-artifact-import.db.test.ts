@@ -10,6 +10,8 @@
  *   - an import stores the canonical document (every digest-covered field)
  *     and its projections, and a loader can recompute the digest from the
  *     stored row alone;
+ *   - the instants (validity window, approval time) are stored exactly as the
+ *     document states them, sub-millisecond digits included;
  *   - re-importing the identical document is a no-op (`unchanged`, one row);
  *   - changed content under an existing key@version is refused (the stored
  *     row is untouched) — a new version is required; so is reusing an
@@ -31,7 +33,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { computeScaleArtifactDigest, validateScaleArtifact } from "@aivo/scoring";
 import { createDb } from "../index.js";
 import { measurementScaleArtifacts } from "../schema/measurement-scale-artifacts.js";
@@ -187,6 +189,25 @@ describe.runIf(!!url)("scale-artifact import (live Postgres)", () => {
       const reloaded = { ...row.document, digest: row.digest, withdrawnAt: null, withdrawnReason: null };
       const validation = validateScaleArtifact(reloaded, { now: NOW, production: false, sha256Hex });
       expect(validation.ok, JSON.stringify(validation)).toBe(true);
+    });
+  });
+
+  it("stores the instants exactly as the document states them, to the microsecond", async () => {
+    await rolledBack(async (tx) => {
+      // Sub-millisecond digits and an offset: a JS Date would round them away
+      // and the row would disagree with its document (the 0298 CHECK refuses that).
+      const a = freshArtifact((x) => {
+        x.validFrom = "2026-01-01T00:00:00.123456Z";
+        x.validTo = "2026-12-31T23:59:59.999999+02:00";
+        x.approval = { approvedBy: "Psychometrics Lead", approvedAt: "2026-05-01T12:00:00.000001Z", approvalRefs: ["STUDY-1"] };
+      });
+      expect((await importScaleArtifact(tx, a, { production: false, now: NOW })).outcome).toBe("imported");
+      const [exact] = await tx.execute(sql`
+        SELECT validity_from = ${a.validFrom}::timestamptz
+           AND validity_to = ${a.validTo}::timestamptz
+           AND approved_at = ${a.approval.approvedAt}::timestamptz AS ok
+          FROM measurement_scale_artifacts WHERE artifact_key = ${a.key}`);
+      expect(exact.ok).toBe(true);
     });
   });
 

@@ -38,6 +38,8 @@ ALTER TABLE "assessment_bank_items" DROP CONSTRAINT IF EXISTS "assessment_bank_i
 --> statement-breakpoint
 ALTER TABLE "assessment_bank_items" DROP CONSTRAINT IF EXISTS "assessment_bank_items_response_modes_ck";
 --> statement-breakpoint
+ALTER TABLE "assessment_bank_items" DROP CONSTRAINT IF EXISTS "assessment_bank_items_speech_measure_ck";
+--> statement-breakpoint
 ALTER TABLE "assessment_bank_items" DROP CONSTRAINT IF EXISTS "assessment_bank_items_measure_ck";
 --> statement-breakpoint
 ALTER TABLE "assessment_bank_items" DROP COLUMN IF EXISTS "rubric";

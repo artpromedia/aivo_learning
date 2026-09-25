@@ -6,22 +6,28 @@
  *   0296  the revision's measurement-provenance columns exist and are NULL on
  *         a legacy-shaped row; one revision per baseline session
  *         (uq_lap_baseline_session) while legacy NULLs stay unconstrained; a
- *         persisted discovery_coverage is an object with EXACTLY four areas
- *         ('{}' is refused — NULL is the legacy value); the governing partial
- *         index exists; the 0176 version index is declared in Drizzle.
+ *         persisted discovery_coverage is an object whose areas are EXACTLY
+ *         math, ela, speech, sel in that order (a science area, a keyless
+ *         entry, another order and '{}' are refused — NULL is the legacy
+ *         value); the governing partial index exists; the 0176 version index
+ *         is declared in Drizzle.
  *   0297  one in-progress bundle per learner, enforced by the database;
  *         breaks_taken defaults to 0 and never goes negative; the forward
  *         dedupe keeps each learner's NEWEST in-progress session (the start
  *         route's resume order), marks the others abandoned and records every
  *         one of them — kept session, pre-update status and updated_at — in
  *         adaptive_baseline_session_dedupes; bank items refuse a measure that
- *         labels another subject, the academic measure on a Speech-named
- *         subject and an empty response-mode list.
+ *         labels another subject and an empty response-mode list, and a
+ *         Speech-named subject requires the communication measure (an
+ *         explicit academic_irt and a NULL are both refused) — validated on a
+ *         clean table, left NOT VALID (new rows still enforced, the stored
+ *         rows untouched) when a legacy Speech-named row exists.
  *   0298  measurement_scale_artifacts is immutable in place (only a one-time
- *         withdrawal may change a row; DELETE and TRUNCATE are refused); the
- *         identity projections must equal the stored document; a production
- *         artifact needs an approval; learner_profiles.subject_estimates is
- *         an object or NULL.
+ *         withdrawal may change a row; DELETE and TRUNCATE are refused); every
+ *         projection must equal the stored document — identity and scale
+ *         fields, and the instants (validity window, approval time) as the
+ *         document's own ISO strings; a production artifact needs an
+ *         approval; learner_profiles.subject_estimates is an object or NULL.
  *
  * Every case runs inside a transaction that is rolled back, so the suite
  * leaves no rows behind (and the immutable artifact table stays clean).
@@ -101,8 +107,9 @@ async function insertSession(
   return row.id;
 }
 
-function coverage(areaCount: number): Record<string, unknown> {
-  const keys = ["math", "ela", "speech", "sel", "science"].slice(0, areaCount);
+/** A coverage document: the first `areaCount` of math, ela, speech, sel, science — or explicit area keys (null = a keyless entry). */
+function coverage(areaCount: number | Array<string | null>): Record<string, unknown> {
+  const keys = Array.isArray(areaCount) ? areaCount : ["math", "ela", "speech", "sel", "science"].slice(0, areaCount);
   return {
     bundleId: randomUUID(),
     coverageBlueprintVersion: "discovery-coverage/1",
@@ -111,7 +118,13 @@ function coverage(areaCount: number): Record<string, unknown> {
     resumable: true,
     breaksTaken: 0,
     basis: "persisted",
-    areas: keys.map((key) => ({ key, state: "not_started", reason: "section_pending", itemsIndependent: 0, itemsNeeded: 4 })),
+    areas: keys.map((key) => ({
+      ...(key === null ? {} : { key }),
+      state: "not_started",
+      reason: "section_pending",
+      itemsIndependent: 0,
+      itemsNeeded: 4,
+    })),
     evaluatedAt: "2026-09-25T00:00:00.000Z",
   };
 }
@@ -259,10 +272,21 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
     });
   });
 
-  it("0296: a persisted coverage holds exactly four areas; '{}' is refused (NULL is the legacy value)", async () => {
+  /** Coverages whose `areas` are not exactly math, ela, speech, sel in that order. */
+  const WRONG_AREAS = [
+    {},
+    coverage(3),
+    coverage(5),
+    coverage(["math", "ela", "speech", "science"]),
+    coverage(["math", "ela", "sel", "speech"]),
+    coverage(["math", "ela", "speech", null]),
+    { ...coverage(4), areas: ["math", "ela", "speech", "sel"] },
+  ];
+
+  it("0296: a persisted coverage holds exactly the four Discovery areas in order; '{}' is refused (NULL is the legacy value)", async () => {
     await rolledBack(sql, async (tx) => {
       await insertRevision(tx, { discovery_coverage: tx.json(coverage(4) as any) });
-      for (const bad of [{}, coverage(3), coverage(5)]) {
+      for (const bad of WRONG_AREAS) {
         const err = await pgError(tx, (sp) => insertRevision(sp as TransactionSql, { discovery_coverage: sp.json(bad as any) }));
         expect(err.code).toBe("23514");
         expect(err.constraint_name).toBe("learner_adaptive_profiles_discovery_coverage_ck");
@@ -299,8 +323,10 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
       expect(row).toEqual({ breaks_taken: 0, coverage: null, coverage_blueprint_version: null, paused_at: null });
       const negative = await pgError(tx, (sp) => sp`UPDATE adaptive_baseline_sessions SET breaks_taken = -1 WHERE id = ${first}`);
       expect(negative.constraint_name).toBe("adaptive_baseline_sessions_breaks_taken_ck");
-      const badCoverage = await pgError(tx, (sp) => sp`UPDATE adaptive_baseline_sessions SET coverage = '{}'::jsonb WHERE id = ${first}`);
-      expect(badCoverage.constraint_name).toBe("adaptive_baseline_sessions_coverage_ck");
+      for (const bad of WRONG_AREAS) {
+        const badCoverage = await pgError(tx, (sp) => sp`UPDATE adaptive_baseline_sessions SET coverage = ${sp.json(bad as any)} WHERE id = ${first}`);
+        expect(badCoverage.constraint_name, JSON.stringify(bad)).toBe("adaptive_baseline_sessions_coverage_ck");
+      }
       await tx`UPDATE adaptive_baseline_sessions SET coverage = ${tx.json(coverage(4) as any)} WHERE id = ${first}`;
     });
   });
@@ -349,27 +375,34 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
     });
   });
 
-  it("0297: a bank measure labels only its own subject and a Speech-named subject never carries the academic measure", async () => {
+  /** A bank version in `tx` and an inserter for its items (a reading MCQ unless `fields` say otherwise). */
+  async function bankItemInserter(tx: TransactionSql) {
+    const [version] = await tx`
+      INSERT INTO assessment_bank_versions (bank_id, version, content_hash, reviewed_by, reviewed_at)
+      VALUES (${`mig-0297-${randomUUID().slice(0, 8)}`}, 'v0.0.1-test', ${`sha256:${"b".repeat(64)}`}, 'Test', now())
+      RETURNING id`;
+    let n = 0;
+    const item = (fields: Record<string, unknown>) => ({
+      bank_version_id: version.id,
+      item_key: `item-${n++}`,
+      subject: "reading",
+      skill_id: "reading.test",
+      prompt: "A test prompt for the migration suite",
+      choices: tx.json([{ id: "a", label: "A" }] as any),
+      answer_key: "a",
+      irt_a: 1,
+      irt_b: 0,
+      calibration_method: "authored",
+      ...fields,
+    });
+    return (sp: TransactionSql, fields: Record<string, unknown>) => sp`INSERT INTO assessment_bank_items ${sp(item(fields))}`;
+  }
+
+  it("0297: a bank measure labels only its own subject and a Speech-named subject requires the communication measure", async () => {
+    const [speechRule] = await sql`SELECT convalidated FROM pg_constraint WHERE conname = 'assessment_bank_items_speech_measure_ck'`;
+    expect(speechRule?.convalidated, "validated on a table without legacy Speech-named rows").toBe(true);
     await rolledBack(sql, async (tx) => {
-      const [version] = await tx`
-        INSERT INTO assessment_bank_versions (bank_id, version, content_hash, reviewed_by, reviewed_at)
-        VALUES (${`mig-0297-${randomUUID().slice(0, 8)}`}, 'v0.0.1-test', ${`sha256:${"b".repeat(64)}`}, 'Test', now())
-        RETURNING id`;
-      let n = 0;
-      const item = (fields: Record<string, unknown>) => ({
-        bank_version_id: version.id,
-        item_key: `item-${n++}`,
-        subject: "reading",
-        skill_id: "reading.test",
-        prompt: "A test prompt for the migration suite",
-        choices: tx.json([{ id: "a", label: "A" }] as any),
-        answer_key: "a",
-        irt_a: 1,
-        irt_b: 0,
-        calibration_method: "authored",
-        ...fields,
-      });
-      const insert = (sp: TransactionSql, fields: Record<string, unknown>) => sp`INSERT INTO assessment_bank_items ${sp(item(fields))}`;
+      const insert = await bankItemInserter(tx);
 
       // Accepted: what the importer may now store.
       await insert(tx, {});
@@ -387,9 +420,12 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
       for (const [fields, constraint] of [
         [{ measure: "communication_measure" }, "assessment_bank_items_measure_ck"],
         [{ subject: "math", measure: "sel_task" }, "assessment_bank_items_measure_ck"],
-        [{ subject: "speech", measure: "academic_irt" }, "assessment_bank_items_measure_ck"],
-        [{ subject: "Speech & Language Therapy", measure: "academic_irt" }, "assessment_bank_items_measure_ck"],
         [{ measure: "iq_score" }, "assessment_bank_items_measure_ck"],
+        // A reading MCQ relabelled as Speech: explicit academic measure, or none (serving reads NULL as academic).
+        [{ subject: "speech", measure: "academic_irt" }, "assessment_bank_items_speech_measure_ck"],
+        [{ subject: "speech", skill_id: "speech.expressive.3" }, "assessment_bank_items_speech_measure_ck"],
+        [{ subject: "Speech & Language Therapy", measure: "academic_irt" }, "assessment_bank_items_speech_measure_ck"],
+        [{ subject: "Speech" }, "assessment_bank_items_speech_measure_ck"],
         [{ response_modes: tx.json([] as any) }, "assessment_bank_items_response_modes_ck"],
         [{ rubric: tx.json(["criteria"] as any) }, "assessment_bank_items_rubric_ck"],
       ] as const) {
@@ -397,6 +433,25 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
         expect(err.code, JSON.stringify(fields)).toBe("23514");
         expect(err.constraint_name, JSON.stringify(fields)).toBe(constraint);
       }
+    });
+  });
+
+  it("0297: a legacy Speech-named row leaves the Speech rule NOT VALID — stored rows untouched, new rows still refused", async () => {
+    const forward = splitSqlStatements(read("drizzle/0297_p01_discovery_bundle_sessions.sql"));
+    await rolledBack(sql, async (tx) => {
+      // The pre-0297 state for this rule: a Speech-named academic row an older importer stored.
+      await tx`ALTER TABLE assessment_bank_items DROP CONSTRAINT assessment_bank_items_speech_measure_ck`;
+      const insert = await bankItemInserter(tx);
+      await insert(tx, { subject: "Speech", skill_id: "reading.main-idea" });
+
+      for (const statement of forward) await tx.unsafe(statement);
+
+      const [rule] = await tx`SELECT convalidated FROM pg_constraint WHERE conname = 'assessment_bank_items_speech_measure_ck'`;
+      expect(rule?.convalidated).toBe(false);
+      const [{ n }] = await tx`SELECT count(*)::int AS n FROM assessment_bank_items WHERE subject = 'Speech' AND measure IS NULL`;
+      expect(n).toBe(1);
+      const refused = await pgError(tx, (sp) => insert(sp as TransactionSql, { subject: "speech" }));
+      expect(refused.constraint_name).toBe("assessment_bank_items_speech_measure_ck");
     });
   });
 
@@ -434,7 +489,7 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
     });
   });
 
-  it("0298: one row per key@version; projections must equal the document; production needs an approval", async () => {
+  it("0298: one row per key@version; every projection, instants included, must equal the document; production needs an approval", async () => {
     await rolledBack(sql, async (tx) => {
       const row = artifactRow();
       await tx`INSERT INTO measurement_scale_artifacts ${tx(row as any)}`;
@@ -458,6 +513,33 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
         );
         expect(missing.constraint_name, field).toBe("measurement_scale_artifacts_document_ck");
       }
+      // The instants: each column must be the document's own ISO string, cast.
+      const approvalOf = (approvedAt: string) => ({ approvedBy: "Psychometrics Lead", approvedAt, approvalRefs: ["STUDY-1"] });
+      for (const [fields, approvedAt, label] of [
+        [{ validity_from: "2000-01-01T00:00:00Z" }, "2026-09-01T00:00:00Z", "validity_from"],
+        [{ validity_to: "2099-01-01T00:00:00Z" }, "2026-09-01T00:00:00Z", "validity_to"],
+        [{ validity_to: null }, "2026-09-01T00:00:00Z", "validity_to NULL while the document has one"],
+        [{ approved_at: "2026-09-02T00:00:00Z" }, "2026-09-01T00:00:00Z", "approved_at"],
+        // The document says .123456; the column holds .123 (what a JS Date keeps).
+        [{}, "2026-09-01T00:00:00.123456Z", "approved_at off by microseconds"],
+      ] as const) {
+        const base = artifactRow({ approval: approvalOf(approvedAt) });
+        const err = await pgError(tx, (sp) => sp`INSERT INTO measurement_scale_artifacts ${sp({ ...base, ...fields } as any)}`);
+        expect(err.constraint_name, label).toBe("measurement_scale_artifacts_instants_ck");
+      }
+      for (const [edit, label] of [
+        [(d: Record<string, unknown>) => delete d.validTo, "validTo missing"],
+        [(d: Record<string, unknown>) => (d.validFrom = "2026-01-01 00:00:00"), "validFrom without an offset"],
+        [(d: Record<string, unknown>) => delete d.approval, "approval missing"],
+      ] as const) {
+        const base = artifactRow();
+        const document = { ...(base.document as Record<string, unknown>) };
+        edit(document);
+        const err = await pgError(tx, (sp) => sp`INSERT INTO measurement_scale_artifacts ${sp({ ...base, document } as any)}`);
+        expect(err.constraint_name, label).toBe("measurement_scale_artifacts_instants_ck");
+      }
+      await tx`INSERT INTO measurement_scale_artifacts ${tx(artifactRow({ approval: approvalOf("2026-09-01T00:00:00.5+02:00") }) as any)}`;
+
       const withDigest = artifactRow();
       const digestInDocument = await pgError(tx, (sp) =>
         sp`INSERT INTO measurement_scale_artifacts ${sp({ ...withDigest, document: { ...withDigest.document, digest: withDigest.digest } } as any)}`,

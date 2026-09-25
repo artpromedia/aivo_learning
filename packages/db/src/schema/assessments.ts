@@ -303,8 +303,9 @@ export const adaptiveBaselineSessions = pgTable(
     // 0 on every session written before them — never inferred.
     /**
      * The bundle's four-area coverage — `DiscoveryBundleCoverage`
-     * (@aivo/aivo-intelligence-contracts; areas = exactly 4, CHECKed). NULL =
-     * legacy session, never `{}`.
+     * (@aivo/aivo-intelligence-contracts; area keys = exactly math, ela,
+     * speech, sel in order, CHECKed by migration 0297). NULL = legacy session,
+     * never `{}`.
      */
     coverage: jsonb("coverage"),
     /** The coverage blueprint the bundle is evaluated against (e.g. "discovery-coverage/1"). */

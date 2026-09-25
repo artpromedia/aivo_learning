@@ -6,8 +6,9 @@
 -- adaptive_baseline_sessions (one row = one Discovery bundle):
 --   coverage                    the bundle's four-area coverage, the contracts
 --                               `DiscoveryBundleCoverage` shape (areas =
---                               EXACTLY 4). NULL = a session written before
---                               coverage existed (legacy) — never '{}'.
+--                               EXACTLY the 4 area keys, in order). NULL = a
+--                               session written before coverage existed
+--                               (legacy) — never '{}'.
 --   coverage_blueprint_version  the coverage blueprint the bundle is evaluated
 --                               against (e.g. "discovery-coverage/1"); NULL =
 --                               legacy.
@@ -38,9 +39,25 @@
 --   measure           academic_irt | sel_task | communication_measure (the
 --                     coverage blueprint's COVERAGE_MEASURES). A non-academic
 --                     measure may only label its own subject (sel_task → sel,
---                     communication_measure → speech) and a Speech-named
---                     subject can never carry the academic measure: reading
---                     MCQs are never relabelled as Speech (contract §6).
+--                     communication_measure → speech), and a Speech-named
+--                     subject (any spelling containing "speech") REQUIRES
+--                     communication_measure — an explicit academic_irt and a
+--                     NULL (which serving reads as academic) are both refused:
+--                     reading MCQs are never relabelled as Speech (contract
+--                     §6). That rule is added NOT VALID (enforced for every
+--                     new and updated row at once) and VALIDATED below when
+--                     no stored row violates it. Before 0297 the importers did
+--                     not always refuse Speech-named subjects, so a deployed
+--                     bank (contents unknown, contract §9 Q1) may hold such a
+--                     row: the constraint then stays NOT VALID with a NOTICE
+--                     naming the count — this migration never deletes or
+--                     relabels reviewed bank content (a frozen version is
+--                     never edited). Run
+--                       pnpm assessment:bank:inventory
+--                     to list each version's subjects; once the versions
+--                     holding them are retired and deleted,
+--                       ALTER TABLE assessment_bank_items VALIDATE CONSTRAINT
+--                         assessment_bank_items_speech_measure_ck;
 --   response_modes    the learner response modes the task supports (non-empty
 --                     array of RESPONSE_MODES).
 --   content_language  the item's content language tag (e.g. "en", "es-MX").
@@ -54,11 +71,16 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'adaptive_baseline_sessions_coverage_ck'
   ) THEN
-    -- CASE, so a missing `areas` is FALSE, never the NULL a CHECK lets through.
+    -- Exactly the four areas, keyed math, ela, speech, sel in
+    -- DISCOVERY_AREA_KEYS order (the rest of the shape is the writer's
+    -- contracts schema). CASE, so a missing `areas` is FALSE, never the NULL
+    -- a CHECK lets through.
     ALTER TABLE "adaptive_baseline_sessions" ADD CONSTRAINT "adaptive_baseline_sessions_coverage_ck"
       CHECK ("coverage" IS NULL OR (
         CASE WHEN jsonb_typeof("coverage" -> 'areas') = 'array'
              THEN jsonb_array_length("coverage" -> 'areas') = 4
+                  AND jsonb_path_query_array("coverage", '$.areas[*].key')
+                      = '["math", "ela", "speech", "sel"]'::jsonb
              ELSE false
         END
       ));
@@ -122,8 +144,15 @@ BEGIN
         "measure" IN ('academic_irt', 'sel_task', 'communication_measure')
         AND ("measure" <> 'sel_task' OR "subject" = 'sel')
         AND ("measure" <> 'communication_measure' OR "subject" = 'speech')
-        AND ("measure" <> 'academic_irt' OR "subject" !~* 'speech')
       ));
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'assessment_bank_items_speech_measure_ck'
+  ) THEN
+    -- IS NOT DISTINCT FROM: a NULL measure is a violation (FALSE), never the
+    -- NULL a CHECK would let through.
+    ALTER TABLE "assessment_bank_items" ADD CONSTRAINT "assessment_bank_items_speech_measure_ck"
+      CHECK ("subject" !~* 'speech' OR "measure" IS NOT DISTINCT FROM 'communication_measure') NOT VALID;
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'assessment_bank_items_response_modes_ck'
@@ -141,5 +170,18 @@ BEGIN
   ) THEN
     ALTER TABLE "assessment_bank_items" ADD CONSTRAINT "assessment_bank_items_rubric_ck"
       CHECK ("rubric" IS NULL OR jsonb_typeof("rubric") = 'object');
+  END IF;
+END $$;--> statement-breakpoint
+DO $$
+DECLARE
+  relabelled integer;
+BEGIN
+  SELECT count(*) INTO relabelled
+    FROM "assessment_bank_items"
+   WHERE "subject" ~* 'speech' AND "measure" IS DISTINCT FROM 'communication_measure';
+  IF relabelled = 0 THEN
+    ALTER TABLE "assessment_bank_items" VALIDATE CONSTRAINT "assessment_bank_items_speech_measure_ck";
+  ELSE
+    RAISE NOTICE '0297: % assessment_bank_items row(s) carry a Speech-named subject without the communication measure — assessment_bank_items_speech_measure_ck stays NOT VALID (new and updated rows are enforced). Run pnpm assessment:bank:inventory to list each version''s subjects; once the versions holding them are retired and deleted, VALIDATE CONSTRAINT.', relabelled;
   END IF;
 END $$;

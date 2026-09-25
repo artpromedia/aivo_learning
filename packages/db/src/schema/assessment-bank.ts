@@ -91,8 +91,9 @@ export const assessmentBankItems = pgTable(
     /**
      * academic_irt | sel_task | communication_measure (CHECKed). A
      * non-academic measure labels only its own subject (sel_task → sel,
-     * communication_measure → speech); a Speech-named subject never carries
-     * academic_irt — reading MCQs are never relabelled as Speech.
+     * communication_measure → speech); a Speech-named subject requires
+     * communication_measure (academic_irt and NULL are both refused) —
+     * reading MCQs are never relabelled as Speech.
      */
     measure: varchar("measure", { length: 32 }),
     /** Learner response modes the task supports (non-empty array of RESPONSE_MODES). */

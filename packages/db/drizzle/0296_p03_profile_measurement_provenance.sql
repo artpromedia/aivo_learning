@@ -51,11 +51,14 @@ ALTER TABLE "learner_adaptive_profiles" ADD COLUMN IF NOT EXISTS "measured_from_
 ALTER TABLE "learner_adaptive_profiles" ADD COLUMN IF NOT EXISTS "discovery_coverage" jsonb;--> statement-breakpoint
 ALTER TABLE "learner_adaptive_profiles" ADD COLUMN IF NOT EXISTS "estimator_version" text;--> statement-breakpoint
 ALTER TABLE "learner_adaptive_profiles" ADD COLUMN IF NOT EXISTS "measurement_lineage" jsonb;--> statement-breakpoint
--- Shape guards (the jsonb content itself is validated by the writer against
--- the contracts zod schema): a persisted coverage is an object whose `areas`
--- holds exactly the four Discovery areas ('{}' is refused: NULL is the legacy
--- value); a lineage is an object. Written as a CASE so a missing `areas` is
--- FALSE, never the NULL a CHECK would let through.
+-- Shape guards (the rest of the jsonb content — states, reasons, counts, the
+-- ELA subdomains — is validated by the writer against the contracts zod
+-- schema): a persisted coverage is an object whose `areas` holds exactly the
+-- four Discovery areas, keyed math, ela, speech, sel in DISCOVERY_AREA_KEYS
+-- order (four entries, every one keyed: a science area, a keyless entry or
+-- another order is refused; '{}' is refused: NULL is the legacy value); a
+-- lineage is an object. Written as a CASE so a missing `areas` is FALSE,
+-- never the NULL a CHECK would let through.
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -65,6 +68,8 @@ BEGIN
       CHECK ("discovery_coverage" IS NULL OR (
         CASE WHEN jsonb_typeof("discovery_coverage" -> 'areas') = 'array'
              THEN jsonb_array_length("discovery_coverage" -> 'areas') = 4
+                  AND jsonb_path_query_array("discovery_coverage", '$.areas[*].key')
+                      = '["math", "ela", "speech", "sel"]'::jsonb
              ELSE false
         END
       ));
