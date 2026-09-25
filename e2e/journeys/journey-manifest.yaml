@@ -299,14 +299,14 @@ journeys:
     backCancelBehavior: abandoning at the sign-in step leaves the token unconsumed for a later attempt inside TTL
     requiredAuditEvent: invitation.accepted
     requiredTestIds:
-      - invite-preview
-      - invite-accept-cta
-      - invite-decline
-      - invite-wrong-account
-      - invite-accepted
-      - invite-unavailable-invalid
-      - invite-unavailable-unknown
-      - invite-unavailable-consumed
+      - auth-invite-gate-signin
+      - auth-invite-gate-signin-cta
+      - auth-invite-accept
+      - auth-invite-mismatch
+      - auth-invite-accepted
+      - auth-invite-accepted-continue
+      - assessment-root
+      - auth-invite-unavailable-consumed
     evidence:
       webPlaywrightSpec: e2e/tests/staging/invitation-collaboration-acceptance.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/collaboration-invitation-acceptance.yaml
@@ -470,8 +470,10 @@ journeys:
       - care-team-invite-form
       - care-team-invite-email
       - care-team-invite-send
-      - care-team-seat
-      - care-team-seat-status-invited
+      - care-team-seat-{id}
+      - care-team-seat-{id}-status-invited
+      - care-team-seat-email-{email}
+      - care-team-seat-{id}-remove
     evidence:
       webPlaywrightSpec: e2e/tests/team-seats.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/care-team-invitation-access.yaml
@@ -600,7 +602,16 @@ journeys:
       offlineOrServerError: a failed lifecycle transition never leaves the document in a half-advanced state
     backCancelBehavior: cancel during authoring preserves the draft server-side and returns to the task list
     requiredAuditEvent: iep.lifecycle.transition
-    requiredTestIds: []
+    requiredTestIds:
+      - iep-root
+      - iep-create
+      - iep-create-root
+      - iep-draft-saved
+      - iep-submit-review
+      - iep-living-root
+      - iep-review-root
+      - iep-review-sign
+      - iep-review-signed
     evidence:
       webPlaywrightSpec: e2e/tests/iep-lifecycle.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/iep-lifecycle.yaml
@@ -630,6 +641,7 @@ journeys:
     requiredAuditEvent: null
     requiredTestIds:
       - readiness-root
+      - readiness-ready
       - readiness-handoff-cta
       - baseline-root
       - baseline-submit
@@ -651,7 +663,7 @@ journeys:
     criticality: P1
     requiredEntitlement: null
     webRoute: /parent/messages
-    mobileScreen: Messages
+    mobileScreen: ParentNotifications
     entrySource: push-notification
     requiredPlatforms: [web, android]
     fixtureAliases: [parent.primary, notification.destination_rows, session.completed_alpha]
@@ -677,9 +689,10 @@ journeys:
     requiredAuditEvent: null
     requiredTestIds:
       - notif-root
-      - notif-row
-      - notif-row-open
-      - notif-row-notice
+      - notif-row-{id}
+      - notif-row-{id}-open
+      - notif-row-{id}-unread
+      - notif-row-{id}-notice
       - session-review-root
     evidence:
       webPlaywrightSpec:
@@ -900,7 +913,13 @@ journeys:
       offlineOrServerError: admin reads degrade to honest error panels, never stale silent data
     backCancelBehavior: browser back navigates the admin sections without losing table filter state
     requiredAuditEvent: admin.console.accessed
-    requiredTestIds: []
+    requiredTestIds:
+      - sessions-root
+      - sessions-row-{sessionId}
+      - session-review-root
+      - session-review-completed
+      - session-review-not-found
+      - session-review-back
     evidence:
       webPlaywrightSpec: e2e/tests/ui/admin-journeys.ui.spec.ts
 

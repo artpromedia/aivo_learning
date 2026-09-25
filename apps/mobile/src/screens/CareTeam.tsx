@@ -298,7 +298,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                     // non-requirement members (explicitly not requirement proof).
                     const reqInfo = entryForMember(readiness, m.id);
                     return (
-                      <Card key={m.id} testID="care-team-seat">
+                      <Card key={m.id} testID={`care-team-seat-${m.id}`}>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
                           <Avatar text={initialsFor(m.name)} size={42} />
                           <View style={{ flex: 1, minWidth: 0 }}>
@@ -307,20 +307,19 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                               <Tag label={m.status} tone={tones[m.status] ?? "info"} />
                             </View>
                             <Text style={s.memberName} numberOfLines={1}>{m.name}</Text>
-                            <Text style={s.memberEmail} numberOfLines={1}>{m.email}</Text>
+                            <Text testID={`care-team-seat-email-${m.email}`} style={s.memberEmail} numberOfLines={1}>{m.email}</Text>
                           </View>
                           {reqInfo ? <RequirementChip entry={reqInfo.entry} required={reqInfo.required} /> : null}
                         </View>
                         {/* Requirement rows show the canonical evidence claim;
                             unknown server status falls back to the raw value
                             rather than a guessed translation. */}
+                        <Text style={s.statusLine} testID={`care-team-seat-${m.id}-status-${m.status}`}>{statusKey[m.status] ? t(statusKey[m.status]) : m.status}</Text>
                         {reqInfo ? (
                           <View style={{ marginTop: 10 }}>
                             <EvidenceStateBadge entry={reqInfo.entry} />
                           </View>
-                        ) : (
-                          <Text style={s.statusLine} testID={`care-team-seat-status-${m.status}`}>{statusKey[m.status] ? t(statusKey[m.status]) : m.status}</Text>
-                        )}
+                        ) : null}
                         {reqInfo && readiness ? (
                           <RequirementTogglePanel
                             learnerId={id}
@@ -344,7 +343,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                             )
                           ) : null}
                           {ACTIVE_STATUS.includes(m.status) ? (
-                            <Pressable testID="care-team-seat-remove" onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
+                            <Pressable testID={`care-team-seat-${m.id}-remove`} onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
                               <Text style={s.remove}>{t("remove")}</Text>
                             </Pressable>
                           ) : null}

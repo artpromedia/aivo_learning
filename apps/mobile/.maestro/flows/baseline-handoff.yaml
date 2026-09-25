@@ -10,32 +10,28 @@ tags:
       ROLE_ID: "auth-role-parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
-- tapOn:
-    id: "nav-tab-more"
-- tapOn: "Baseline readiness"
-- assertVisible:
-    id: "readiness-root"
-- assertVisible:
-    id: "readiness-handoff-cta"
-- tapOn:
-    id: "readiness-handoff-cta"
-- assertVisible:
-    id: "baseline-submit"
 - runFlow:
-    file: ../helpers/learner-sign-in.yaml
+    file: ../helpers/reveal-learner-chip.yaml
     env:
-      LEARNER_NAME: ${MAESTRO_BASELINE_LEARNER_NAME}
-      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
-      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
-      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
-      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
-- assertVisible:
-    id: "learner-baseline-root"
+      CHIP_LEARNER_ID: ${MAESTRO_BASELINE_LEARNER_ID}
 - tapOn:
-    id: "learner-baseline-choice"
+    id: "learner-switch-chip-${MAESTRO_BASELINE_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- tapOn: "Baseline"
+- extendedWaitUntil:
+    visible:
+      id: "readiness-root"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "readiness-handoff-cta"
+    timeout: 30000
+- tapOn:
+    id: "readiness-handoff-cta"
+# BaselineReadiness hands off to the full onboarding assessment. The current
+# native product does not expose a parent canonical-submit screen directly
+# after this handoff, so the flow stops on the real onboarding root instead of
+# inventing a baseline-submit transition. Learner baseline durability remains
+# blocked on that missing product state (and its fixture alias is fail-closed).
 - stopApp
-- launchApp
-- assertVisible:
-    id: "learner-baseline-resume"
-- assertVisible:
-    id: "learner-baseline-progress"

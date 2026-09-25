@@ -267,9 +267,9 @@ function simulateGuard(s: Shard, platform: string, inflateSeconds = 0): number {
 const scheduled = plan({ event: "schedule" });
 const shardsOf = (p: unknown, platform: string): Shard[] => shardMatrix(p, platform);
 
-// P04: +1 Android flow (learner-lesson-complete-recovery, android-only).
-test("the nightly keeps its coverage: 57 Android / 35 iOS flows, each in exactly one shard", () => {
-  for (const [platform, expected] of [["android", 57], ["ios", 35]] as const) {
+// C5: seven Android journeys are included in the full suite.
+test("the nightly keeps its coverage: 64 Android / 35 iOS flows, each in exactly one shard", () => {
+  for (const [platform, expected] of [["android", 64], ["ios", 35]] as const) {
     const selectedFlows = Object.keys(manifest({ suite: "full", platform }).flows).sort();
     assert.equal(selectedFlows.length, expected, `${platform} full-suite selection drifted`);
     const all = shardsOf(scheduled, platform).flatMap((s) => list(s.flows));

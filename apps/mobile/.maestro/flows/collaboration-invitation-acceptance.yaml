@@ -14,15 +14,18 @@ tags:
     visible:
       id: "auth-invite-gate-signin"
     timeout: 30000
+- tapOn:
+    id: "auth-invite-gate-signin-cta"
 - runFlow:
-    file: ../helpers/adult-sign-in.yaml
+    file: ../helpers/adult-sign-in-in-place.yaml
     env:
-      ROLE_LABEL: "Parent"
-      ROLE_ID: "auth-role-parent"
+      ROLE_ID: "auth-role-caregiver"
       EMAIL: ${MAESTRO_COLLAB_EMAIL}
       PASSWORD: ${MAESTRO_COLLAB_PASSWORD}
-- assertVisible:
-    id: "auth-invite-accept"
+- extendedWaitUntil:
+    visible:
+      id: "auth-invite-accept"
+    timeout: 30000
 - assertNotVisible:
     id: "auth-invite-mismatch"
 - tapOn:
@@ -31,12 +34,16 @@ tags:
     visible:
       id: "auth-invite-accepted"
     timeout: 30000
-- assertVisible:
-    id: "auth-invite-continue"
+- extendedWaitUntil:
+    visible:
+      id: "auth-invite-accepted-continue"
+    timeout: 30000
 - tapOn:
-    id: "auth-invite-continue"
-- assertVisible:
-    id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
+    id: "auth-invite-accepted-continue"
+- extendedWaitUntil:
+    visible:
+      id: "assessment-root"
+    timeout: 30000
 - openLink: "aivo://accept-invite?token=${MAESTRO_COLLAB_INVITE_TOKEN}"
 - extendedWaitUntil:
     visible:

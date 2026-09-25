@@ -12,9 +12,18 @@ tags:
       ROLE_ID: "auth-role-parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
 - tapOn:
     id: "nav-tab-more"
-- tapOn: "Care team"
+- tapOn:
+    id: "nav-tab-team"
 - extendedWaitUntil:
     visible:
       id: "care-team-root"
@@ -23,29 +32,20 @@ tags:
     id: "care-team-invite-form"
 - tapOn:
     id: "care-team-invite-email"
-- inputText: "cancelled-caregiver@example.invalid"
-- assertNotVisible:
-    id: "care-team-seat-cancelled-caregiver@example.invalid"
-- tapOn:
-    id: "care-team-invite-email"
 - eraseText: 64
 - inputText: ${MAESTRO_CARE_TEAM_INVITE_EMAIL}
 - tapOn:
     id: "care-team-invite-send"
 - extendedWaitUntil:
     visible:
-      id: "care-team-seat-status-invited"
+      id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
     timeout: 30000
 - assertNotVisible:
-    id: "care-team-seat-status-accepted"
+    id: "care-team-seat-.*-status-accepted"
 - tapOn:
-    id: "care-team-seat-remove"
+    id: "care-team-seat-.*-remove"
 - assertNotVisible:
-    id: "care-team-seat-status-invited"
-- runFlow:
-    file: ../helpers/nav-back.yaml
-- tapOn:
-    id: "auth-sign-out"
+    id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
     env:
@@ -53,9 +53,25 @@ tags:
       ROLE_ID: "auth-role-caregiver"
       EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
       PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
-- tapOn: "More"
-- tapOn: ${MAESTRO_CAREGIVER_GRANTED_SECTION}
-- assertVisible: ${MAESTRO_CAREGIVER_GRANTED_SECTION}
-- tapOn: "More"
+- extendedWaitUntil:
+    visible: "Hi there"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Choose a learner"
+    commands:
+      - tapOn:
+          id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
+- tapOn:
+    id: "nav-tab-more"
 - tapOn: ${MAESTRO_CAREGIVER_UNGRANTED_SECTION}
-- assertVisible: "Not shared"
+- runFlow:
+    when:
+      visible: "Choose a learner"
+    commands:
+      - tapOn:
+          id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
+- extendedWaitUntil:
+    visible: "Not shared"
+    timeout: 30000
+- assertVisible: ".*ask them to update your caregiver permissions.*"

@@ -193,7 +193,7 @@ export function ParentNotifications() {
               const failed = rowFailed.has(n.id);
               return (
                 <Pressable
-                  testID="notif-row-open"
+                  testID={`notif-row-${n.id}-open`}
                   key={n.id}
                   onPress={() => {
                     // Navigation and mark-read are INDEPENDENT: the row opens
@@ -217,8 +217,8 @@ export function ParentNotifications() {
                       </View>
                       {busy ? <ActivityIndicator size="small" color={C.primary} /> : null}
                       {!n.read && !busy ? <Tag label={t("unread")} tone="warn" /> : null}
-                      {!n.read ? <Text testID="notif-row-unread">{t("unread")}</Text> : null}
-                      {!navigable ? <Text testID="notif-row-notice">{t("noDestination")}</Text> : null}
+                      {!n.read ? <Text testID={`notif-row-${n.id}-unread`}>{t("unread")}</Text> : null}
+                      {!navigable ? <Text testID={`notif-row-${n.id}-notice`}>{t("noDestination")}</Text> : null}
                     </View>
                     {failed ? (
                       <View style={s.rowFailRow}>
@@ -229,7 +229,7 @@ export function ParentNotifications() {
                           accessibilityLabel={t("retryMark", { text: n.text })}
                           style={s.retryBtn}
                         >
-                          <Text testID="notif-row-retry" style={s.retryBtnText}>{t("retry")}</Text>
+                          <Text testID={`notif-row-${n.id}-retry`} style={s.retryBtnText}>{t("retry")}</Text>
                         </Pressable>
                       </View>
                     ) : null}

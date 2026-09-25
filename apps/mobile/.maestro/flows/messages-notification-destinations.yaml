@@ -11,23 +11,33 @@ tags:
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 - tapOn:
-    id: "nav-tab-messages"
-- assertVisible:
-    id: "notif-root"
-- assertVisible:
-    id: "notif-row-${MAESTRO_NOTIF_SESSION_ID}"
+    id: "nav-tab-notifications"
+- extendedWaitUntil:
+    visible:
+      id: "notif-root"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "notif-row-${MAESTRO_NOTIF_SESSION_ID}"
+    timeout: 30000
 - tapOn:
-    id: "notif-row-open"
-- assertVisible:
-    id: "session-review-root"
+    id: "notif-row-${MAESTRO_NOTIF_SESSION_ID}-open"
+- extendedWaitUntil:
+    visible:
+      id: "session-review-root"
+    timeout: 30000
 - back
-- assertVisible:
-    id: "notif-root"
+- extendedWaitUntil:
+    visible:
+      id: "notif-root"
+    timeout: 30000
 - assertNotVisible:
-    id: "notif-row-unread"
+    id: "notif-row-${MAESTRO_NOTIF_SESSION_ID}-unread"
+- extendedWaitUntil:
+    visible:
+      id: "notif-row-${MAESTRO_NOTIF_LEGACY_ID}"
+    timeout: 30000
 - assertVisible:
-    id: "notif-row-${MAESTRO_NOTIF_LEGACY_ID}"
-- assertVisible:
-    id: "notif-row-notice"
+    id: "notif-row-${MAESTRO_NOTIF_LEGACY_ID}-notice"
 - assertNotVisible:
-    id: "notif-row-open"
+    id: "notif-row-${MAESTRO_NOTIF_LEGACY_ID}-open"

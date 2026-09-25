@@ -140,7 +140,7 @@ export function IepCreate() {
   const selectedLearner = (learners.data ?? []).find((l) => l.id === draft.learnerId);
 
   return (
-    <View testID="iep-create">
+    <View testID="iep-create-root">
       <Pressable onPress={() => setScreen("iep")} accessibilityRole="button" accessibilityLabel={t("back")} style={s.backRow}>
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.slateMuted} /></View>
         <Text style={s.backText}>{t("back")}</Text>

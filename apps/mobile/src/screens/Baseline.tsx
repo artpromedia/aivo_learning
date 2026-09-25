@@ -199,7 +199,7 @@ export function Baseline({
           <Text style={s.title}>{t("introTitle", { name })}</Text>
           <Text style={s.sub}>{t("introSub")}</Text>
           <View style={{ marginTop: 18 }}>
-            <GradientButton label={t("startCta", { name })} onPress={start} />
+            <GradientButton testID="baseline-submit" label={t("startCta", { name })} onPress={start} />
           </View>
           <Pressable onPress={onComplete} accessibilityRole="button" style={s.skip}>
             <Text style={s.skipText}>{t("saveLater")}</Text>

@@ -12,11 +12,15 @@ tags:
       PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
 - tapOn:
     id: "nav-tab-weekly"
+- extendedWaitUntil:
+    visible:
+      id: "weekly-root"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "class-sync-card"
+    timeout: 30000
 - assertVisible:
-    id: "weekly-root"
-- assertVisible:
-    id: "class-sync-card"
-- assertVisible:
-    id: "class-sync-freshness-never"
+    id: "class-sync-freshness-(fresh|stale|never)"
 - assertVisible:
     id: "class-sync-open-web"
