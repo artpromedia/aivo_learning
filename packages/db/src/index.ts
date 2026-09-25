@@ -67,6 +67,7 @@ export * from "./schema/index.js";
 export * from "./audit-append.js";
 export * from "./school-scope.js";
 export * from "./learner-access.js";
+export * from "./learner-policy/index.js";
 export * from "./adaptive-outbox.js";
 export * from "./governed-profile.js";
 export * from "./lead-intake.js";
