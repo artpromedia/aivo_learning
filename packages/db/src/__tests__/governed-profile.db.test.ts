@@ -10,27 +10,37 @@
  *   - tenant scoping: a row with the same learner_id under another tenant
  *     is invisible, even when it is approved and newer;
  *   - a learner with no approved revision has no governing revision (null),
- *     and its pending revisions are still reported.
+ *     and its pending revisions are still reported;
+ *   - selectNewestPendingRevision answers exactly what
+ *     selectNewerRevisionContext(...).newestPending answers, in ONE query
+ *     and without the COUNT (the 1.0 family view reads only that).
  *
- * Needs a migrated database in DATABASE_URL (run with
- * `DATABASE_URL=… npx vitest run src/__tests__/governed-profile.db.test.ts`).
- * Skips without one on ordinary runs; under AIVO_REQUIRE_DB_CERTIFICATION=1 a
- * missing database FAILS instead of skipping.
+ * Needs a MIGRATED database, resolved like the package's other real-Postgres
+ * suites: AIVO_TEST_DATABASE_URL first (what both CI legs that run
+ * `pnpm --filter @aivo/db test` provide — ci.yml infra-integration and the
+ * migrations.yml post-cycle step, each on a database already migrated to
+ * HEAD), then DATABASE_URL for local runs
+ * (`DATABASE_URL=… npx vitest run src/__tests__/governed-profile.db.test.ts`).
+ * Skips with neither on ordinary runs; under AIVO_REQUIRE_DB_CERTIFICATION=1
+ * a missing database FAILS instead of skipping.
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { desc, eq, inArray } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
 import { createDb } from "../index.js";
 import { learnerAdaptiveProfiles } from "../schema/adaptive.js";
 import {
   selectGoverningRevision,
   selectNewerRevisionContext,
+  selectNewestPendingRevision,
 } from "../governed-profile.js";
 
-const url = process.env.DATABASE_URL;
+const url = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL;
 if (!url && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1") {
   throw new Error(
-    "AIVO_REQUIRE_DB_CERTIFICATION=1 but DATABASE_URL is not set — the governed-profile selector suite must execute, not skip",
+    "AIVO_REQUIRE_DB_CERTIFICATION=1 but neither AIVO_TEST_DATABASE_URL nor DATABASE_URL is set — the governed-profile selector suite must execute, not skip",
   );
 }
 
@@ -170,5 +180,40 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
     const ctx = await selectNewerRevisionContext(db, { tenantId, learnerId, governingVersion: 0 });
     expect(ctx.newestPending?.profileVersion).toBe(2);
     expect(ctx.newerNonGoverningCount).toBe(2);
+  });
+
+  it("selectNewestPendingRevision matches the context's newestPending in one query, without the COUNT", async () => {
+    const { tenantId, learnerId } = newLearner();
+    const foreignTenant = randomUUID();
+    await db.insert(learnerAdaptiveProfiles).values([
+      revision(tenantId, learnerId, 1, "approved", "baseline"),
+      revision(tenantId, learnerId, 2, "pending_review"),
+      revision(tenantId, learnerId, 3, "superseded"),
+      revision(tenantId, learnerId, 4, "pending_review"),
+      revision(tenantId, learnerId, 5, "superseded"),
+      // Newer, pending, same learner id — but another tenant's row.
+      revision(foreignTenant, learnerId, 9, "pending_review"),
+    ]);
+
+    // A private drizzle handle whose logger records every statement issued.
+    const statements: string[] = [];
+    const client = postgres(url!, { max: 1, onnotice: () => {} });
+    const logged = drizzle(client, { logger: { logQuery: (query: string) => statements.push(query) } });
+    try {
+      const pending = await selectNewestPendingRevision(logged, { tenantId, learnerId, governingVersion: 1 });
+      expect(statements).toHaveLength(1);
+      expect(statements[0]).not.toMatch(/count\(/i);
+      expect(pending?.profileVersion).toBe(4);
+      expect(pending?.createdAt).toBeInstanceOf(Date);
+
+      const ctx = await selectNewerRevisionContext(db, { tenantId, learnerId, governingVersion: 1 });
+      expect(pending).toEqual(ctx.newestPending);
+      expect(ctx.newerNonGoverningCount).toBe(4);
+
+      // Nothing pending above a head that is above every pending row.
+      expect(await selectNewestPendingRevision(logged, { tenantId, learnerId, governingVersion: 4 })).toBeNull();
+    } finally {
+      await client.end({ timeout: 2 });
+    }
   });
 });

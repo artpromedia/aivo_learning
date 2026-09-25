@@ -13,7 +13,8 @@
  *     row, so 10 newer non-approved revisions made it answer "no profile
  *     exists" while lessons kept using the approved one;
  *   - newer non-governing revisions are reported BESIDE the governing one
- *     (selectNewerRevisionContext), from their own query, never mixed into
+ *     (selectNewerRevisionContext, or selectNewestPendingRevision when only
+ *     the pending one is needed), from their own queries, never mixed into
  *     the governing selection;
  *   - every query is tenant-scoped: a row carrying the same learner_id under
  *     another tenant is invisible here (contract §7).
@@ -76,6 +77,46 @@ export async function selectGoverningRevision(
   return (row as LearnerAdaptiveProfileRevision | undefined) ?? null;
 }
 
+type NewerScope = GovernedProfileScope & { governingVersion: number };
+
+/** Rows of this learner in its tenant ABOVE the governing version. */
+function newerThanGoverning(args: NewerScope) {
+  return and(
+    eq(learnerAdaptiveProfiles.tenantId, args.tenantId),
+    eq(learnerAdaptiveProfiles.learnerId, args.learnerId),
+    gt(learnerAdaptiveProfiles.profileVersion, args.governingVersion),
+  );
+}
+
+/**
+ * Only the newest pending_review revision above the governing version (one
+ * query). For readers that report the pending revision but not the count —
+ * the family view's 1.0 `newerPendingRevision`. Same rule as
+ * `selectNewerRevisionContext(...).newestPending`, which is built on it.
+ */
+export async function selectNewestPendingRevision(
+  db: DbLike,
+  args: NewerScope,
+): Promise<NewerRevisionContext["newestPending"]> {
+  const [pending] = await db
+    .select({
+      id: learnerAdaptiveProfiles.id,
+      profileVersion: learnerAdaptiveProfiles.profileVersion,
+      createdAt: learnerAdaptiveProfiles.createdAt,
+    })
+    .from(learnerAdaptiveProfiles)
+    .where(and(newerThanGoverning(args), eq(learnerAdaptiveProfiles.reviewStatus, "pending_review")))
+    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+    .limit(1);
+  return pending
+    ? {
+        id: String(pending.id),
+        profileVersion: Number(pending.profileVersion),
+        createdAt: pending.createdAt as Date,
+      }
+    : null;
+}
+
 /**
  * What exists ABOVE the governing version, read by its own queries (never a
  * bounded window shared with the governing selection): the newest pending
@@ -85,35 +126,12 @@ export async function selectGoverningRevision(
  */
 export async function selectNewerRevisionContext(
   db: DbLike,
-  args: GovernedProfileScope & { governingVersion: number },
+  args: NewerScope,
 ): Promise<NewerRevisionContext> {
-  const newer = and(
-    eq(learnerAdaptiveProfiles.tenantId, args.tenantId),
-    eq(learnerAdaptiveProfiles.learnerId, args.learnerId),
-    gt(learnerAdaptiveProfiles.profileVersion, args.governingVersion),
-  );
-  const [pending] = await db
-    .select({
-      id: learnerAdaptiveProfiles.id,
-      profileVersion: learnerAdaptiveProfiles.profileVersion,
-      createdAt: learnerAdaptiveProfiles.createdAt,
-    })
-    .from(learnerAdaptiveProfiles)
-    .where(and(newer, eq(learnerAdaptiveProfiles.reviewStatus, "pending_review")))
-    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-    .limit(1);
+  const newestPending = await selectNewestPendingRevision(db, args);
   const [tally] = await db
     .select({ n: count() })
     .from(learnerAdaptiveProfiles)
-    .where(and(newer, ne(learnerAdaptiveProfiles.reviewStatus, GOVERNING_REVIEW_STATUS)));
-  return {
-    newestPending: pending
-      ? {
-          id: String(pending.id),
-          profileVersion: Number(pending.profileVersion),
-          createdAt: pending.createdAt as Date,
-        }
-      : null,
-    newerNonGoverningCount: Number(tally?.n ?? 0),
-  };
+    .where(and(newerThanGoverning(args), ne(learnerAdaptiveProfiles.reviewStatus, GOVERNING_REVIEW_STATUS)));
+  return { newestPending, newerNonGoverningCount: Number(tally?.n ?? 0) };
 }
