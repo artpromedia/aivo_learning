@@ -1022,6 +1022,175 @@
           "minCases": 6
         }
       ]
+    },
+    {
+      "id": "assessment-svc",
+      "dir": "services/assessment-svc",
+      "runner": "node-test",
+      "testRoot": "test",
+      "recursive": false,
+      "databaseEnv": "DATABASE_URL",
+      "dbMarkers": [
+        "dbSuiteSkip(",
+        "dbSuiteDatabaseUrl(",
+        "process.env.DATABASE_URL",
+        "process.env.AIVO_TEST_DATABASE_URL",
+        "provisionTestDatabase",
+        "createDb("
+      ],
+      "strictGateMarkers": [
+        "dbSuiteSkip(",
+        "dbSuiteDatabaseUrl("
+      ],
+      "concurrency": 3,
+      "timeoutMinutes": 15,
+      "acceptance": {
+        "baseline-transactional-finalize-and-idempotency": [
+          "test/baseline-finalize-e2e.test.ts"
+        ],
+        "family-profile-governing-revision-and-guardian-ack": [
+          "test/family-learning-profile.test.ts",
+          "test/governing-revision-parity.test.ts"
+        ],
+        "reviewed-bank-serving-and-adequacy": [
+          "test/assessment-bank-db.test.ts",
+          "test/baseline-grade-coverage.test.ts",
+          "test/baseline-bank-insufficient.test.ts"
+        ],
+        "baseline-readiness-gates-and-requirement-policy": [
+          "test/baseline-readiness-gates.test.ts",
+          "test/baseline-readiness-resolver.test.ts",
+          "test/baseline-requirements-api.test.ts",
+          "test/baseline-policy-templates.test.ts",
+          "test/baseline-policy-exceptions.test.ts"
+        ],
+        "official-evidence-and-retired-iep-ingestion": [
+          "test/official-evidence-materializer.test.ts",
+          "test/iep-documents.test.ts"
+        ],
+        "strict-gate-self-test": [
+          "test/db-certification-gate.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [],
+      "suites": [
+        {
+          "file": "test/adult-capability.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/assessment-bank-db.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/baseline-bank-insufficient.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/baseline-finalize-e2e.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/baseline-grade-coverage.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/baseline-item-presentation.test.ts",
+          "minCases": 16
+        },
+        {
+          "file": "test/baseline-legacy-retirement.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/baseline-personalizer.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "test/baseline-policy-exceptions.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/baseline-policy-templates.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/baseline-readiness-gates.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "test/baseline-readiness-resolver.test.ts",
+          "minCases": 17
+        },
+        {
+          "file": "test/baseline-requirements-api.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/co-parent-assessment.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/db-certification-gate.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/family-learning-profile.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/governing-revision-parity.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/iep-authoring-cascade.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/iep-documents.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "test/iep-draft-from-evaluation.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/iep-evaluation-notify.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/iep-evaluations.test.ts",
+          "minCases": 18
+        },
+        {
+          "file": "test/iep-notify-in-review.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/iep-parent-share.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/iep-sped-lead-licensing.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/iep-updates-in-app-notify.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/iep-updates-timeline.test.ts",
+          "minCases": 15
+        },
+        {
+          "file": "test/official-evidence-materializer.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/onboarding-projection.test.ts",
+          "minCases": 5
+        }
+      ]
     }
   ]
 }

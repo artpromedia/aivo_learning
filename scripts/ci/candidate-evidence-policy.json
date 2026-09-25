@@ -163,17 +163,17 @@
       "events": ["push"],
       "phaseOverrides": { "staging-certification": { "branches": ["main", "claude/**"] } },
       "shaBinding": "head_sha",
-      "requiredJobs": ["db-certification-family", "db-certification-iep", "db-certification-web", "db-certification-learning", "db-certification-integration", "db-certification"],
+      "requiredJobs": ["db-certification-family", "db-certification-iep", "db-certification-web", "db-certification-learning", "db-certification-integration", "db-certification-assessment", "db-certification"],
       "artifacts": [
         {
           "name": "db-certification-attestation",
           "producerJob": "db-certification",
           "file": "db-certification-attestation.json",
           "content": "db-certification",
-          "requiredServices": ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc"],
+          "requiredServices": ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc", "assessment-svc"],
           "floor": "trusted-manifest",
           "requiredSuites": {
-            "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc, iep-svc, web, learning-svc and integration-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too — that needs code-owner review of the release policy.",
+            "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc, iep-svc, web, learning-svc, integration-svc and assessment-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures, the transactional baseline finalize, the family view's governing revision and guardian acknowledgement, reviewed-bank serving and adequacy) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too — that needs code-owner review of the release policy.",
             "services": {
               "family-svc": {
                 "test/aac-board.test.ts": 2,
@@ -351,6 +351,37 @@
                 "src/__tests__/connection-credential-refresh-retry.test.ts": 6,
                 "src/__tests__/connection-disconnect-data-delete.test.ts": 6,
                 "src/__tests__/db-certification-gate.test.ts": 6
+              },
+              "assessment-svc": {
+                "test/adult-capability.test.ts": 3,
+                "test/assessment-bank-db.test.ts": 4,
+                "test/baseline-bank-insufficient.test.ts": 1,
+                "test/baseline-finalize-e2e.test.ts": 7,
+                "test/baseline-grade-coverage.test.ts": 1,
+                "test/baseline-item-presentation.test.ts": 16,
+                "test/baseline-legacy-retirement.test.ts": 3,
+                "test/baseline-personalizer.test.ts": 6,
+                "test/baseline-policy-exceptions.test.ts": 4,
+                "test/baseline-policy-templates.test.ts": 8,
+                "test/baseline-readiness-gates.test.ts": 6,
+                "test/baseline-readiness-resolver.test.ts": 17,
+                "test/baseline-requirements-api.test.ts": 8,
+                "test/co-parent-assessment.test.ts": 7,
+                "test/db-certification-gate.test.ts": 5,
+                "test/family-learning-profile.test.ts": 7,
+                "test/governing-revision-parity.test.ts": 4,
+                "test/iep-authoring-cascade.test.ts": 1,
+                "test/iep-documents.test.ts": 11,
+                "test/iep-draft-from-evaluation.test.ts": 3,
+                "test/iep-evaluation-notify.test.ts": 2,
+                "test/iep-evaluations.test.ts": 18,
+                "test/iep-notify-in-review.test.ts": 1,
+                "test/iep-parent-share.test.ts": 5,
+                "test/iep-sped-lead-licensing.test.ts": 2,
+                "test/iep-updates-in-app-notify.test.ts": 4,
+                "test/iep-updates-timeline.test.ts": 15,
+                "test/official-evidence-materializer.test.ts": 5,
+                "test/onboarding-projection.test.ts": 5
               }
             }
           }

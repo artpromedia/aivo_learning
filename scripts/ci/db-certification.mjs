@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // =============================================================================
 // db-certification.mjs — P07 real-Postgres family + IEP + web + learning +
-// integration certification.
+// integration + assessment certification.
 // -----------------------------------------------------------------------------
 // Green CI run 35805408452 (verify-test job 107004991344) reported 375
 // family-svc and 159 iep-svc real-Postgres cases as SKIPPED — the app_runtime
@@ -11,8 +11,8 @@
 // races, C10 claim races and legacy ledger, the P08 two-replica revocation
 // proof) skipped the same way. learning-svc's and integration-svc's DB
 // suites ran only inside billing-integration, whose job conclusion never
-// showed which of them executed or skipped. This tool makes that outcome
-// impossible to certify:
+// showed which of them executed or skipped; assessment-svc's never ran with
+// a database in any job. This tool makes that outcome impossible to certify:
 //
 //   * a committed, machine-readable REQUIRED-SUITE MANIFEST
 //     (scripts/ci/db-certification-manifest.json) that must equal what source
