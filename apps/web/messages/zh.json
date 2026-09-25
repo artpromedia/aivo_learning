@@ -3681,6 +3681,20 @@
       "footer": "复习结果只会标记为“记住了”“就快到了”或“我们会再带回来”——从不评判通过或不通过。",
       "unavailableTitle": "这次复习还没准备好",
       "unavailableBody": "从今天的计划里选择其他内容吧——AIVO 会再带回这个复习。"
+    },
+    "discoveryProgress": {
+      "label": "你的探索进度",
+      "areas": {
+        "math": "数字",
+        "ela": "文字",
+        "speech": "说话",
+        "sel": "情感"
+      },
+      "status": {
+        "done": "完成",
+        "active": "进行中",
+        "upcoming": "接下来"
+      }
     }
   },
   "parent": {
@@ -18798,7 +18812,25 @@
         "answeredDone": "已完成 {answered}",
         "waitingTitle": "大人们正在为你准备学习探险哦！",
         "waitingBody": "你没有做错任何事。你的探险很快就会准备好——过一会儿可以再来看看。",
-        "waitingRefresh": "再看看"
+        "waitingRefresh": "再看看",
+        "breakTitle": "做得好——要休息一下吗？",
+        "breakBody": "你可以继续，也可以稍后再来。什么都不会丢。",
+        "breakKeepGoing": "继续",
+        "breakFinishLater": "稍后完成",
+        "discoveryProgress": {
+          "label": "你的探索进度",
+          "areas": {
+            "math": "数字",
+            "ela": "文字",
+            "speech": "说话",
+            "sel": "情感"
+          },
+          "status": {
+            "done": "完成",
+            "active": "进行中",
+            "upcoming": "接下来"
+          }
+        }
       },
       "accessScope": {
         "title": "您的访问权限",

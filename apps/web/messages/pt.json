@@ -3681,6 +3681,20 @@
       "footer": "As revisões são marcadas como “lembrou”, “quase lá” ou “vamos trazer de volta” — nunca como aprovado ou reprovado.",
       "unavailableTitle": "Esta revisão ainda não está pronta",
       "unavailableBody": "Escolha outra coisa em Hoje — a AIVO vai trazer isso de volta."
+    },
+    "discoveryProgress": {
+      "label": "Seu progresso na Descoberta",
+      "areas": {
+        "math": "Números",
+        "ela": "Palavras",
+        "speech": "Falar",
+        "sel": "Sentimentos"
+      },
+      "status": {
+        "done": "Concluído",
+        "active": "Agora",
+        "upcoming": "A seguir"
+      }
     }
   },
   "parent": {
@@ -18798,7 +18812,25 @@
         "answeredDone": "{answered} concluídas",
         "waitingTitle": "Um adulto está preparando a sua aventura de aprender!",
         "waitingBody": "Você não fez nada de errado. Sua aventura vai ficar pronta logo — você pode ver de novo daqui a pouco.",
-        "waitingRefresh": "Ver de novo"
+        "waitingRefresh": "Ver de novo",
+        "breakTitle": "Bom trabalho — quer respirar?",
+        "breakBody": "Você pode continuar ou voltar depois. Nada se perde.",
+        "breakKeepGoing": "Continuar",
+        "breakFinishLater": "Terminar depois",
+        "discoveryProgress": {
+          "label": "Seu progresso na Descoberta",
+          "areas": {
+            "math": "Números",
+            "ela": "Palavras",
+            "speech": "Falar",
+            "sel": "Sentimentos"
+          },
+          "status": {
+            "done": "Concluído",
+            "active": "Agora",
+            "upcoming": "A seguir"
+          }
+        }
       },
       "accessScope": {
         "title": "Seu acesso",

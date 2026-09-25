@@ -3681,6 +3681,20 @@
       "footer": "Los repasos se marcan como «recordado», «casi lo tienes» o «lo traeremos de vuelta» — nunca aprobado/reprobado.",
       "unavailableTitle": "Este repaso no está listo",
       "unavailableBody": "Elige cualquier otra cosa de Hoy — AIVO lo traerá de vuelta."
+    },
+    "discoveryProgress": {
+      "label": "Tu progreso de Descubrimiento",
+      "areas": {
+        "math": "Números",
+        "ela": "Palabras",
+        "speech": "Hablar",
+        "sel": "Sentimientos"
+      },
+      "status": {
+        "done": "Listo",
+        "active": "Ahora",
+        "upcoming": "A continuación"
+      }
     }
   },
   "parent": {
@@ -18798,7 +18812,25 @@
         "answeredDone": "{answered} completadas",
         "waitingTitle": "¡Una persona mayor está preparando tu aventura de aprendizaje!",
         "waitingBody": "No has hecho nada malo. Tu aventura estará lista pronto — puedes revisar otra vez dentro de un ratito.",
-        "waitingRefresh": "Revisar otra vez"
+        "waitingRefresh": "Revisar otra vez",
+        "breakTitle": "¡Buen trabajo! ¿Respiras un momento?",
+        "breakBody": "Puedes seguir o volver más tarde. No se pierde nada.",
+        "breakKeepGoing": "Seguir",
+        "breakFinishLater": "Terminar más tarde",
+        "discoveryProgress": {
+          "label": "Tu progreso de Descubrimiento",
+          "areas": {
+            "math": "Números",
+            "ela": "Palabras",
+            "speech": "Hablar",
+            "sel": "Sentimientos"
+          },
+          "status": {
+            "done": "Listo",
+            "active": "Ahora",
+            "upcoming": "A continuación"
+          }
+        }
       },
       "accessScope": {
         "title": "Tu acceso",

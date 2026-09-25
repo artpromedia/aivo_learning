@@ -7,12 +7,19 @@ import {
   startAdaptiveBaseline,
   respondAdaptiveBaseline,
   finalizeAdaptiveBaseline,
+  pauseAdaptiveBaseline,
   finalizeFailureFrom,
   ADULT_BASELINE_UNSUPPORTED,
   BASELINE_BANK_INSUFFICIENT,
   type FinalizeFailure,
   type RenderItem,
 } from "@/lib/api/baseline-new";
+import {
+  DISCOVERY_AREA_KEYS,
+  isCountedCoverageState,
+  type DiscoveryAreaKey,
+  type DiscoveryBundleCoverage,
+} from "@aivo/aivo-intelligence-contracts";
 import { listProfileRevisions } from "@/lib/api/profile-revisions";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
@@ -58,6 +65,11 @@ export function Baseline({
   // Server flips the run into supported_retest — answers to items served in
   // that phase must carry supported:true or the server 409s them.
   const inRetest = React.useRef(false);
+  // Four-area Discovery: the bundle's four-area coverage (per-area progress) and
+  // the section-boundary break overlay. Null on a legacy session (no strip, no
+  // extra break).
+  const [discovery, setDiscovery] = React.useState<DiscoveryBundleCoverage | null>(null);
+  const [showBreak, setShowBreak] = React.useState(false);
 
   // AIVO Focus (Phase 14): the adaptive baseline is a protectable session
   // type. Engages while items are being served (policy + entitlement
@@ -137,6 +149,7 @@ export function Baseline({
     const r = await startAdaptiveBaseline(learnerId);
     if (r.status === "success" && r.data) {
       setSessionId(r.data.sessionId);
+      if (r.data.discovery) setDiscovery(r.data.discovery);
       if (r.data.done || !r.data.item) {
         await finish(r.data.sessionId);
       } else {
@@ -183,13 +196,34 @@ export function Baseline({
     // Phase AFTER this answer governs how the NEXT item must be answered.
     inRetest.current = r.data.phase === "supported_retest";
     setAnswered(r.data.itemsAnswered);
+    if (r.data.discovery) setDiscovery(r.data.discovery);
     if (r.data.done || !r.data.item) {
       await finish(sessionId);
     } else {
       setItem(r.data.item);
       shownAt.current = Date.now();
+      // Four-area Discovery: offer a calm break at a section boundary.
+      if (r.data.offerBreak) setShowBreak(true);
     }
   };
+
+  /**
+   * "Finish later" (four-area Discovery): durably pause the bundle server-side
+   * (never scored) so the learner resumes exactly where they left off, then hand
+   * control back to onboarding. Navigation happens regardless — a failed pause
+   * must never trap the family on this screen; the in-progress bundle resumes on
+   * return either way.
+   */
+  const finishLater = React.useCallback(async () => {
+    if (sessionId && discovery) {
+      try {
+        await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
+      } catch {
+        /* best-effort */
+      }
+    }
+    onComplete();
+  }, [learnerId, sessionId, discovery, onComplete]);
 
   if (phase === "intro") {
     return (
@@ -321,9 +355,30 @@ export function Baseline({
     );
   }
 
+  // Four-area Discovery: a section-boundary break (never a penalty), with a
+  // durable "Finish later" that pauses the bundle server-side. The web runner's
+  // every-5 cadence is server-driven here via offerBreak at section boundaries.
+  if (showBreak) {
+    return (
+      <View style={s.center}>
+        <Card style={s.card} testID="baseline-break">
+          <Text style={s.title}>{t("breakTitle")}</Text>
+          <Text style={s.sub}>{t("breakBody")}</Text>
+          <View style={{ marginTop: 16 }}>
+            <GradientButton label={t("breakKeepGoing")} testID="baseline-break-keep" onPress={() => setShowBreak(false)} />
+          </View>
+          <Pressable onPress={finishLater} accessibilityRole="button" style={s.skip} testID="baseline-break-finish-later">
+            <Text style={s.skipText}>{t("breakFinishLater")}</Text>
+          </Pressable>
+        </Card>
+      </View>
+    );
+  }
+
   // phase === "item"
   return (
     <View style={s.itemWrap}>
+      {discovery ? <DiscoveryProgress coverage={discovery} currentArea={item?.section ?? null} t={t} /> : null}
       {answered > 0 ? <Text style={s.progress}>{t("answeredDone", { answered })}</Text> : null}
       <Card style={s.card}>
         <Text style={s.prompt}>{item?.prompt}</Text>
@@ -346,6 +401,49 @@ export function Baseline({
   );
 }
 
+/** Learner-facing four-area progress strip: coverage STATES only, current area
+ *  highlighted (D01 1l). No grades, no gaps, no psychometrics. */
+function DiscoveryProgress({
+  coverage,
+  currentArea,
+  t,
+}: {
+  coverage: DiscoveryBundleCoverage;
+  currentArea: DiscoveryAreaKey | null;
+  t: ReturnType<typeof useTranslations>;
+}): React.JSX.Element {
+  return (
+    <View style={s.progressStrip} accessibilityLabel={t("discoveryProgress.label")}>
+      {DISCOVERY_AREA_KEYS.map((area) => {
+        const entry = coverage.areas.find((a) => a.key === area);
+        const status = area === currentArea ? "active" : entry && isCountedCoverageState(entry.state) ? "done" : "upcoming";
+        return (
+          <View
+            key={area}
+            accessibilityLabel={`${t(`discoveryProgress.areas.${area}`)}: ${t(`discoveryProgress.status.${status}`)}`}
+            style={[
+              s.progressPill,
+              status === "active" && s.progressPillActive,
+              status === "done" && s.progressPillDone,
+            ]}
+          >
+            <Text
+              style={[
+                s.progressPillText,
+                status === "active" && s.progressPillTextActive,
+                status === "done" && s.progressPillTextDone,
+              ]}
+            >
+              {status === "done" ? "✓ " : ""}
+              {t(`discoveryProgress.areas.${area}`)}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20 },
   itemWrap: { flex: 1, justifyContent: "center", padding: 20 },
@@ -358,6 +456,13 @@ const s = StyleSheet.create({
   choice: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 16 },
   choiceText: { fontSize: 16, fontWeight: "700", color: C.ink },
   progress: { textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10 },
+  progressStrip: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 12 },
+  progressPill: { borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft },
+  progressPillActive: { backgroundColor: C.primaryWash, borderColor: C.primaryBorderTint },
+  progressPillDone: { backgroundColor: C.successWash, borderColor: C.successBorder },
+  progressPillText: { fontSize: 11.5, fontWeight: "800", color: C.muted },
+  progressPillTextActive: { color: C.primaryDeep },
+  progressPillTextDone: { color: C.successInk },
   refText: { marginTop: 14, fontSize: 12, color: C.muted, fontWeight: "600" },
   waitingEmoji: { fontSize: 44, textAlign: "center", marginBottom: 4 },
   skip: { alignItems: "center", paddingVertical: 14 },
