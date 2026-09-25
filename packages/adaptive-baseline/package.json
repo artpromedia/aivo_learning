@@ -20,7 +20,11 @@
   "scripts": {
     "build": "tsc",
     "prepare": "tsc",
+    "typecheck": "tsc -p tsconfig.test.json",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/aivo-intelligence-contracts": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
