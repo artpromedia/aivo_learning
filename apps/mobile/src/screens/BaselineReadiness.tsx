@@ -248,7 +248,7 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
         {() =>
           readiness ? (
             <View style={{ gap: 14 }}>
-              <View testID={readiness.required.length === 0 ? "readiness-ready" : `readiness-missing-${readiness.required[0]?.role ?? "contributor"}`}>
+              <View testID={readiness.required.length === 0 ? "readiness-ready" : `readiness-missing-${readiness.required[0]?.member?.role ?? "contributor"}`}>
               <ReadinessBanner
                 readiness={readiness}
                 learnerName={name}
