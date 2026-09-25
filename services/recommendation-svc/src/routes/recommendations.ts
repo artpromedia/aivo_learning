@@ -18,7 +18,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { TenantRole } from "@aivo/enterprise-core";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import {
   RECOMMENDATION_ENGAGEMENT_KINDS,
   recommendationEngagements,

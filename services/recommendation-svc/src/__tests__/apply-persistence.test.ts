@@ -23,7 +23,7 @@
  *   - teacher_review_request's durable effect is the notification task.
  */
 import { randomUUID } from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   brainStates,
@@ -628,6 +628,98 @@ describeDb("persistAppliedRecommendation — governing base (Postgres)", () => {
       expect((created.accommodations as Array<{ token: string }>).map((a) => a.token)).toEqual([
         "read_aloud",
       ]);
+    } finally {
+      await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.learnerId, soloLearner));
+      await db
+        .delete(learnerAdaptiveProfiles)
+        .where(eq(learnerAdaptiveProfiles.learnerId, soloLearner));
+      await db.delete(brainStates).where(eq(brainStates.learnerId, soloLearner));
+      await db.delete(learners).where(eq(learners.id, soloLearner));
+    }
+  });
+
+  it("a higher same-learner_id row under another tenant neither feeds the base nor collides on the version key", async () => {
+    // uq_learner_adaptive_profiles_version is (learner_id, profile_version)
+    // with no tenant: the version must be allocated in that scope, while the
+    // CONTENT base stays tenant-scoped (the governing selector).
+    const soloLearner = randomUUID();
+    const foreignTenant = randomUUID();
+    await db.insert(learners).values({
+      id: soloLearner,
+      tenantId,
+      userId: parentId,
+      parentId,
+      name: "Cross Tenant Learner",
+      gradeLevel: "4",
+      curriculumAlignment: { grade_band: "4", delivery_level: "4" },
+    });
+    await db.insert(brainStates).values({
+      tenantId,
+      learnerId: soloLearner,
+      activeAccommodations: [],
+      functioningLevelProfile: {},
+      curriculumAlignment: { grade_band: "4", delivery_level: "4" },
+      masteryLevels: {},
+    });
+    await db.insert(learnerAdaptiveProfiles).values([
+      {
+        tenantId,
+        learnerId: soloLearner,
+        profileVersion: 1,
+        enrolledGrade: "4",
+        targetCurriculumGrade: "4",
+        accommodations: [{ token: "extra_time", required: true }],
+        synthesisProfile: { strengths: ["own strength"] },
+        revisionReason: "baseline",
+        reviewStatus: "approved",
+      },
+      {
+        tenantId: foreignTenant,
+        learnerId: soloLearner,
+        profileVersion: 2,
+        enrolledGrade: "9",
+        targetCurriculumGrade: "9",
+        accommodations: [{ token: "foreign_only", required: true }],
+        synthesisProfile: { strengths: ["foreign strength"] },
+        revisionReason: "evidence_synthesis",
+        reviewStatus: "approved",
+      },
+    ]);
+    try {
+      const outcome = await persistAppliedRecommendation(
+        db,
+        log,
+        {
+          ...rec(soloLearner, tenantId, "accommodation_add", "read_aloud"),
+          // The learner's own governing version: the foreign v2 never makes
+          // this proposal stale.
+          baseProfileVersion: 1,
+        },
+        ACTOR,
+      );
+      expect(outcome).toMatchObject({ ok: true });
+      if (!outcome.ok) return;
+      // Above EVERY row the unique key sees, including the foreign v2.
+      expect(outcome.receipt.profileVersionCreated).toBe(3);
+
+      const [created] = await db
+        .select()
+        .from(learnerAdaptiveProfiles)
+        .where(
+          and(
+            eq(learnerAdaptiveProfiles.learnerId, soloLearner),
+            eq(learnerAdaptiveProfiles.profileVersion, 3),
+          ),
+        );
+      expect(created.tenantId).toBe(tenantId);
+      expect(created.reviewStatus).toBe("approved");
+      expect(created.enrolledGrade).toBe("4");
+      expect(created.synthesisProfile).toEqual({ strengths: ["own strength"] });
+      expect((created.accommodations as Array<{ token: string }>).map((a) => a.token)).toEqual([
+        "extra_time",
+        "read_aloud",
+      ]);
+      expect(JSON.stringify(created)).not.toContain("foreign");
     } finally {
       await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.learnerId, soloLearner));
       await db

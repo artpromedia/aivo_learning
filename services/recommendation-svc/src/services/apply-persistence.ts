@@ -42,7 +42,7 @@
  * both in the receipt — the governed profile and observed state stay
  * distinct axes (Phase 0 rule).
  */
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import {
   OWNER_COMMAND_TARGETS,
   brainStates,
@@ -566,20 +566,21 @@ export async function persistAppliedRecommendation(
         governed.accommodationsRemove !== undefined ||
         governed.academicPlacementPatch !== undefined;
       if (isGovernedChange) {
-        // Content comes from the GOVERNING revision only. The version is
-        // allocated above every revision of any status (the per-learner
-        // version is unique), so a newer pending synthesis keeps its own
-        // version and stays pending — never copied, never rewritten.
+        // Content comes from the GOVERNING revision only (tenant-scoped,
+        // above). The version is allocated above every revision of any
+        // status, so a newer pending synthesis keeps its own version and
+        // stays pending — never copied, never rewritten. The allocation is
+        // scoped exactly like the unique key it must satisfy,
+        // uq_learner_adaptive_profiles_version (learner_id, profile_version):
+        // a tenant-scoped max would collide with a same-learner_id row under
+        // another tenant and fail the apply. Only the version NUMBER is read
+        // across that boundary, never content (evidence-ledger.ts allocates
+        // the same way).
         const base = governingProfile;
         const [newest] = await tx
           .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
           .from(learnerAdaptiveProfiles)
-          .where(
-            and(
-              eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
-              eq(learnerAdaptiveProfiles.learnerId, recommendation.learnerId),
-            ),
-          )
+          .where(eq(learnerAdaptiveProfiles.learnerId, recommendation.learnerId))
           .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
           .limit(1);
         const nextVersion = (newest?.profileVersion ?? 0) + 1;
