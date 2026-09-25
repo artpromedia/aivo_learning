@@ -82,6 +82,15 @@ jobs:
             "wip(day-one): in-flight parallel implementation snapshot (agents running)"
             "wip(day-one): in-flight snapshot"
             "wip(day-one): in-flight snapshot (10 tracks running)"
+            # Four-area Discovery session branch: comma-joined scopes predate
+            # this gate reaching the branch.
+            "feat(web,mobile): Discovery per-area progress, break/pause and client types"
+            "feat(db,learning-svc): migration 0299 + reading-demand in the lesson cache key"
+            "fix(lesson-shell,brain-svc): read the ELA theta and band relative to enrolled grade"
+            "feat(assessment-svc,recommendation-svc): keep measurement facts on every revision writer"
+            "fix(db,assessment-svc): hash a bank rubric by content so the inventory verifies imported banks"
+            "fix(db,assessment-svc): keep pre-0297 frozen banks re-importable and inventory coverage honest"
+            "feat(db,assessment-svc): import reviewed Speech/SEL bank content with its measure"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0
