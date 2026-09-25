@@ -11,7 +11,8 @@ tags:
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 - tapOn:
-    id: "nav-tab-sessions"
+    id: "nav-tab-more"
+- tapOn: "Sessions"
 - extendedWaitUntil:
     visible:
       id: "sessions-root"

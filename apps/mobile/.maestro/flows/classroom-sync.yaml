@@ -11,7 +11,8 @@ tags:
       EMAIL: ${MAESTRO_TEACHER_EMAIL}
       PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
 - tapOn:
-    id: "nav-tab-weekly"
+    id: "nav-tab-more"
+- tapOn: "Classroom"
 - extendedWaitUntil:
     visible:
       id: "weekly-root"

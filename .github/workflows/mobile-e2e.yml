@@ -548,6 +548,13 @@ jobs:
           MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
           MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
           MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_FOREIGN_LEARNER_NAME }}
+          # These identifiers are resolved by fixture-manifest adoption before
+          # the device jobs. Their names are declared here so preflight's
+          # selected-flow check stays in lockstep with the bridge contract.
+          MAESTRO_BASELINE_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_BASELINE_LEARNER_ID }}
+          MAESTRO_NOTIF_LEGACY_ID: ${{ env.RESOLVED_MAESTRO_NOTIF_LEGACY_ID }}
+          MAESTRO_NOTIF_SESSION_ID: ${{ env.RESOLVED_MAESTRO_NOTIF_SESSION_ID }}
+          MAESTRO_SESSION_ID: ${{ env.RESOLVED_MAESTRO_SESSION_ID }}
           MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
           MAESTRO_CLERK_OTP: "424242"
         working-directory: apps/mobile
@@ -574,7 +581,7 @@ jobs:
                 MAESTRO_LEARNER_PIN_D[1-4])
                   [ -n "${MAESTRO_LEARNER_PIN:-}" ] || missing="${missing} MAESTRO_LEARNER_PIN(${platform})"
                   continue ;;
-                MAESTRO_LESSON_TUTOR_SLUG|MAESTRO_LESSON_RUN_ID)
+                MAESTRO_LESSON_TUTOR_SLUG|MAESTRO_LESSON_RUN_ID|MAESTRO_BASELINE_LEARNER_ID|MAESTRO_NOTIF_LEGACY_ID|MAESTRO_NOTIF_SESSION_ID|MAESTRO_SESSION_ID)
                   # Controller-resolved from THIS run's leased manifest (the
                   # converge below this step produces it) — never a repository
                   # variable. The manifest adoption enforces presence
@@ -1533,6 +1540,10 @@ jobs:
           MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL || secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
           MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD || secrets.MAESTRO_COLLAB_PASSWORD || secrets.E2E_STAGING_COLLAB_PASSWORD }}
           MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
+          MAESTRO_BASELINE_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_BASELINE_LEARNER_ID }}
+          MAESTRO_NOTIF_LEGACY_ID: ${{ env.RESOLVED_MAESTRO_NOTIF_LEGACY_ID }}
+          MAESTRO_NOTIF_SESSION_ID: ${{ env.RESOLVED_MAESTRO_NOTIF_SESSION_ID }}
+          MAESTRO_SESSION_ID: ${{ env.RESOLVED_MAESTRO_SESSION_ID }}
         with:
           # API 36 = Android 16, matching the app's compileSdk/targetSdk 36
           # (app.json expo-build-properties) so the flows exercise the
