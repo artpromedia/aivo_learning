@@ -673,6 +673,22 @@ export interface StopOptions {
    * The host computes it; the engine stays free of bank bookkeeping here.
    */
   bankExhausted?: boolean;
+  /**
+   * Item floor override (default `MIN_ITEMS`). Four-area Discovery runs one
+   * SHORTER run per section, so the section's own floor (`SUBJECT_THETA_MIN_ITEMS`)
+   * replaces the whole-run MIN_ITEMS. Omitted ⇒ MIN_ITEMS, so every legacy
+   * caller (`shouldStop(state)` / `shouldStop(state, {…without minItems})`)
+   * behaves byte-identically. A non-finite / negative value is ignored.
+   */
+  minItems?: number;
+  /**
+   * Item cap override (default `MAX_ITEMS`, the hard fatigue bound). A section
+   * caps its serving well below the whole-run MAX_ITEMS. Omitted ⇒ MAX_ITEMS,
+   * so legacy callers are unchanged. A cap above MAX_ITEMS never widens the
+   * hard bound — MAX_ITEMS still wins — and a non-finite / negative value is
+   * ignored.
+   */
+  maxItems?: number;
 }
 
 /** True once every core subject has received at least `sb.minItems` items. */
@@ -721,19 +737,33 @@ export function shouldStop(state: BaselineState, opts: StopOptions = {}): StopDe
   const n = state.administered.length;
   const se = state.infoSum > 0 ? 1 / Math.sqrt(state.infoSum) : Infinity;
   const skipStreak = trailingSkipStreak(state);
+  // Overrides default to the whole-run constants, so a caller that passes
+  // neither (every legacy caller) is byte-identical. A section run passes its
+  // own floor/cap. The MAX_ITEMS hard fatigue bound can only ever TIGHTEN: a
+  // maxItems above it is clamped down; a minItems is clamped to [0, effective
+  // cap] so a floor can never sit above the cap. Non-finite / negative values
+  // fall back to the constant.
+  const cap =
+    Number.isFinite(opts.maxItems) && (opts.maxItems as number) >= 0
+      ? Math.min(opts.maxItems as number, MAX_ITEMS)
+      : MAX_ITEMS;
+  const floor =
+    Number.isFinite(opts.minItems) && (opts.minItems as number) >= 0
+      ? Math.min(opts.minItems as number, cap)
+      : MIN_ITEMS;
   const decide = (
     stop: boolean,
     reason: StopDecision["reason"],
     earlyDone = false,
   ): StopDecision => ({ stop, reason, se, skipStreak, earlyDone });
 
-  if (n >= MAX_ITEMS) return decide(true, "max_items");
+  if (n >= cap) return decide(true, "max_items");
   // The learner's own signal wins over the item quota. A skip carries no
   // ability information, so this can never be a measurement claim — it is a
   // "that's plenty, thank you" end, and `earlyDone` marks it as one.
   if (skipStreak >= SKIP_STREAK_STOP) return decide(true, "skip_streak", true);
   if (opts.bankExhausted) return decide(true, "bank_exhausted");
-  if (n < MIN_ITEMS) return decide(false, "min_items_pending");
+  if (n < floor) return decide(false, "min_items_pending");
   if (!opts.holdForSubjectCoverage) {
     if (opts.placementBoundaries && opts.placementBoundaries.length > 0 && Number.isFinite(se)) {
       const lo = placementOffset(state.theta - se, opts.placementBoundaries);
