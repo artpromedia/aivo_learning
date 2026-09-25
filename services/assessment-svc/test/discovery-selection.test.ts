@@ -325,7 +325,7 @@ function gradeSevenOnlyRows(): any[] {
   return rows;
 }
 
-test("discovery-v1 readiness fails closed in production/staging BEFORE selection (per-area blockers); legacy still serves", async () => {
+test("discovery-v1 fails closed in production/staging on a missing prerequisite ladder (per-area blockers); legacy still serves", async () => {
   process.env.NODE_ENV = "staging";
   const rows = gradeSevenOnlyRows();
   // Legacy gate: 24 in-window items across 3 raw subjects → adequate, serves.
@@ -338,6 +338,10 @@ test("discovery-v1 readiness fails closed in production/staging BEFORE selection
   );
   assert.ok(err instanceof BankInsufficientError, String(err));
   assert.equal(err.report.blueprintVersion, "discovery-coverage/1");
+  // Both gates would refuse this bank (no ladder anywhere); the report is the
+  // PRE-selection gate's — the bank's 8 + 8 in-window items, not the 6 + 6 a
+  // snapshot would hold.
+  assert.equal(err.report.itemsInWindow, 16);
   assert.match(err.report.blockers.join(" "), /math: no prerequisite probe at grade\(s\) 6, 5, 4, 3/);
   assert.deepEqual(
     err.report.areas?.filter((a) => a.blockers.length > 0).map((a) => a.section),
@@ -347,6 +351,66 @@ test("discovery-v1 readiness fails closed in production/staging BEFORE selection
   process.env.NODE_ENV = "test";
   const dev = await build({ learnerId: "l", gradeBand: "7", selectionVersion: "discovery-v1" }, rows);
   assert.equal(bySubject(dev, "science").length, 0);
+});
+
+/** One real v2 math item and one real v2 reading item at each of grades 6, 5, 4 and 3. */
+function oneItemPerGradeRows(): any[] {
+  const rows: any[] = [];
+  for (const subject of ["math", "reading"]) {
+    for (const grade of ["6", "5", "4", "3"]) {
+      const row = V2_ROWS.find((r) => r.subject === subject && r.gradeBand === grade);
+      assert.ok(row, `v2 has a ${subject} item at grade ${grade}`);
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
+test("discovery-v1 readiness BEFORE selection is the in-window floor: it refuses what the post-selection check alone accepts", async () => {
+  // Grade 7 over one math + one reading item at each of G6-G3: only G6/G5/G4
+  // are within ±3, so each section has 3 in-window items (< 4). The ladder
+  // G6 … G3 is complete. Selection would draw G6/G5/G4 as the near pool plus
+  // the G3 prerequisite probe — 4 items per section — and the post-selection
+  // check (which counts below-window probes toward minItems) accepts that.
+  const rows = oneItemPerGradeRows();
+  const params = { learnerId: "l", gradeBand: "7", selectionVersion: "discovery-v1" } as const;
+
+  // What selection yields when it is allowed to run (dev/test warns and serves):
+  process.env.NODE_ENV = "test";
+  const served = await build(params, rows);
+  for (const subject of ["math", "reading"]) {
+    const items = bySubject(served, subject);
+    assert.deepEqual(items.filter((it) => it.role === "near").map(gradeOf).sort(), [4, 5, 6], subject);
+    assert.deepEqual(items.filter((it) => it.role === "prerequisite_probe").map(gradeOf), [3], subject);
+  }
+  const late = assessSnapshotCoverage(served, DISCOVERY_COVERAGE_BLUEPRINT_V1, { gradeBand: "7" });
+  assert.equal(late.adequate, true, "the post-selection check alone would serve this snapshot");
+
+  // Production/staging: the pre-selection gate refuses it.
+  for (const env of ["staging", "production"]) {
+    process.env.NODE_ENV = env;
+    clearBankCacheForTest();
+    const err = await buildBaselineSnapshotFromDb(v2Db(rows), params).then(
+      () => null,
+      (e) => e,
+    );
+    assert.ok(err instanceof BankInsufficientError, `${env}: ${String(err)}`);
+    assert.deepEqual(err.report.blockers, [
+      "math: only 3 item(s) within 3 grade(s) of 7; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+      "ela.reading: only 3 item(s) within 3 grade(s) of 7; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+    ]);
+    assert.equal(err.report.itemsInWindow, 6);
+    assert.deepEqual(
+      err.report.areas?.map((a) => [a.section, a.availability]),
+      [
+        ["math", "thin"],
+        ["ela.reading", "thin"],
+        ["ela.writing", "unsupported"],
+        ["sel", "unsupported"],
+        ["speech", "unsupported"],
+      ],
+    );
+  }
 });
 
 test("discovery-v1 fails closed AFTER selection when the selected snapshot cannot meet the floors", async () => {

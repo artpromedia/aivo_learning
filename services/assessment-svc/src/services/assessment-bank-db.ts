@@ -540,6 +540,8 @@ function prerequisiteLadderForSection(
  *   1. Blueprint readiness BEFORE selection (`assessCoverageBlueprint`):
  *      math + reading floors incl. their prerequisite ladders; fails closed
  *      in production/staging exactly like the legacy gate, warns in dev/test.
+ *      This is the IN-WINDOW floor: step 6 counts below-window ladder probes
+ *      toward `minItems`, so it cannot stand in for this gate.
  *   2. Out-of-blueprint subjects (science, social studies, …) are dropped:
  *      they can be neither administered nor counted.
  *   3. Per academic section: the near pool (as legacy) PLUS the prerequisite

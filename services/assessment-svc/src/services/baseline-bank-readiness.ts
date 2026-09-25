@@ -458,6 +458,13 @@ export interface SnapshotCoverageReport {
  * out-of-blueprint item, or a learner task in a section that has none in this
  * blueprint, is a blocker: the Discovery selection must never produce either.
  *
+ * NOT an in-window floor: every eligible item counts toward `minItems`,
+ * including prerequisite probes BELOW the grade window, so a snapshot of
+ * three in-window items plus one below-window probe passes here. The
+ * in-window floor is `assessCoverageBlueprint`, which the Discovery
+ * selection runs BEFORE selecting; this check complements it and never
+ * replaces it.
+ *
  * `gradeBand` is REQUIRED (explicitly `null` for an unknown grade): the ladder
  * floor is judged only against a grade, so an optional argument would let a
  * caller drop the ladder check by leaving it out.
