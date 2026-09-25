@@ -617,7 +617,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // the session either way.
       let accessContext = EMPTY_ACCESS_CONTEXT;
       try {
-        accessContext = await loadBaselineAccessContext(db, learner.id);
+        accessContext = await loadBaselineAccessContext(db, learner.id, learner.tenantId);
       } catch (err: any) {
         req.log?.warn?.({ err_message: err?.message }, "baseline_access_context_load_failed");
       }

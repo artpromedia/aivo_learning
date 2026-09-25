@@ -17,7 +17,13 @@
  */
 import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
-import { assessmentBundleSnapshots, assessmentEvidence, learnerAdaptiveProfiles, learners } from "@aivo/db";
+import {
+  assessmentBundleSnapshots,
+  assessmentEvidence,
+  learnerAdaptiveProfiles,
+  learners,
+  selectGoverningRevision,
+} from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { canAccessLearner } from "../lib/learner-access.js";
@@ -258,19 +264,24 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       if (!learner) return;
 
       const wanted = status ?? "approved";
-      const where =
-        wanted === "any"
-          ? eq(learnerAdaptiveProfiles.learnerId, learner.id)
-          : and(
-              eq(learnerAdaptiveProfiles.learnerId, learner.id),
-              eq(learnerAdaptiveProfiles.reviewStatus, wanted),
-            );
-      const [row] = await db
-        .select()
-        .from(learnerAdaptiveProfiles)
-        .where(where)
-        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-        .limit(1);
+      let row: any = null;
+      if (wanted === "approved") {
+        // The GOVERNING revision — the shared tenant-scoped selector, so this
+        // answer is the same revision the family view and lessons use.
+        row = await selectGoverningRevision(db, { tenantId: learner.tenantId, learnerId: learner.id });
+      } else {
+        const ownRows = and(
+          eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
+          eq(learnerAdaptiveProfiles.learnerId, learner.id),
+        );
+        const [latest] = await db
+          .select()
+          .from(learnerAdaptiveProfiles)
+          .where(wanted === "any" ? ownRows : and(ownRows, eq(learnerAdaptiveProfiles.reviewStatus, wanted)))
+          .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+          .limit(1);
+        row = latest ?? null;
+      }
       if (!row) return reply.status(404).send({ error: "no_revision", status: wanted });
 
       let snapshot = null;

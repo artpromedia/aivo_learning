@@ -5,6 +5,13 @@
  * flags and separated review statuses; acknowledgement is guardian-seat-only,
  * pinned to the revision uuid, idempotent, refuses superseded revisions with
  * a typed 409, and carries no path that could write a measured placement.
+ *
+ * Governing selection (shared @aivo/db selector): the newest APPROVED
+ * revision governs however many newer pending/superseded revisions exist
+ * (the old "10 newest of any status" window answered 404 behind 10 of them);
+ * a newer pending revision is reported, never substituted; another tenant's
+ * rows under the same learner id never leak. Legacy placements (no
+ * calibration record) never get an enrollment-centred band.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -257,5 +264,230 @@ test("acknowledgement: guardian seat only, pinned to the exact revision, idempot
   } finally {
     await app.close();
     await (db as any).$client?.end?.({ timeout: 2 });
+  }
+});
+
+type RevisionSpec = {
+  profileVersion: number;
+  reviewStatus: "approved" | "pending_review" | "superseded";
+  tenantId?: string;
+  enrolledGrade?: string;
+  revisionReason?: string;
+  academicPlacements?: Record<string, unknown>;
+};
+
+/** Append revisions straight into the table (the writers' own suites cover how they are produced). */
+async function insertRevisions(db: any, s: { tenantId: string; learnerId: string }, specs: RevisionSpec[]) {
+  const { learnerAdaptiveProfiles } = await import("@aivo/db");
+  return db
+    .insert(learnerAdaptiveProfiles)
+    .values(
+      specs.map((r) => ({
+        tenantId: r.tenantId ?? s.tenantId,
+        learnerId: s.learnerId,
+        profileVersion: r.profileVersion,
+        enrolledGrade: r.enrolledGrade ?? "6",
+        targetCurriculumGrade: r.enrolledGrade ?? "6",
+        academicPlacements: r.academicPlacements ?? {},
+        revisionReason: r.revisionReason ?? "evidence_synthesis",
+        reviewStatus: r.reviewStatus,
+      })),
+    )
+    .returning();
+}
+
+async function openHarness() {
+  const { createDb } = await import("@aivo/db");
+  const { initKeys, signJWT } = await import("@aivo/security");
+  await initKeys();
+  const db = createDb(process.env.DATABASE_URL!);
+  const s = await seed(db);
+  const app = await buildApp(db);
+  const parentToken = await signJWT({ sub: s.parentId, role: "PARENT", tenantId: s.tenantId }, "5m");
+  const close = async () => {
+    await app.close();
+    await (db as any).$client?.end?.({ timeout: 2 });
+  };
+  const view = () =>
+    app.inject({
+      method: "GET",
+      url: `/api/assessments/learner/${s.learnerId}/profile/family-view`,
+      headers: { authorization: `Bearer ${parentToken}` },
+    });
+  const acknowledge = (revisionId: string) =>
+    app.inject({
+      method: "POST",
+      url: `/api/assessments/learner/${s.learnerId}/profile/revisions/${revisionId}/acknowledge`,
+      headers: { authorization: `Bearer ${parentToken}` },
+      payload: { decision: "approved" },
+    });
+  return { db, s, view, acknowledge, close };
+}
+
+test("more than ten newer pending/superseded revisions never hide the governing one (was 404)", { skip: SKIP }, async () => {
+  const { learnerAdaptiveProfiles } = await import("@aivo/db");
+  const { desc, eq } = await import("drizzle-orm");
+  const h = await openHarness();
+  try {
+    // v2..v12 above the approved v1: even versions pending, odd superseded,
+    // so v12 is the newest pending one.
+    const newer = await insertRevisions(
+      h.db,
+      h.s,
+      Array.from({ length: 11 }, (_, i) => ({
+        profileVersion: i + 2,
+        reviewStatus: (i + 2) % 2 === 0 ? ("pending_review" as const) : ("superseded" as const),
+      })),
+    );
+    const v12 = newer.find((r: any) => r.profileVersion === 12);
+
+    // The regression condition: the historic window (10 newest rows of any
+    // status) holds no approved row at all.
+    const window = await h.db
+      .select({ reviewStatus: learnerAdaptiveProfiles.reviewStatus })
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, h.s.learnerId))
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(10);
+    assert.equal(window.some((r: any) => r.reviewStatus === "approved"), false);
+
+    const res = await h.view();
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.equal(body.revisionId, h.s.rev1.id);
+    assert.equal(body.profileVersion, 1);
+    assert.deepEqual(body.newerPendingRevision, { revisionId: v12.id, profileVersion: 12 });
+    // The governing placements are served, not a newer revision's.
+    assert.equal(body.academicPlacements.find((p: any) => p.subjectKey === "reading").bandLabel, "3-5");
+
+    // The acknowledge route resolves the same governing revision: v1 is
+    // acknowledgeable, the newest pending one is a typed conflict.
+    const ackGoverning = await h.acknowledge(h.s.rev1.id);
+    assert.equal(ackGoverning.statusCode, 200, ackGoverning.body);
+    assert.equal((ackGoverning.json() as any).revisionId, h.s.rev1.id);
+    const ackPending = await h.acknowledge(v12.id);
+    assert.equal(ackPending.statusCode, 409);
+    assert.deepEqual(ackPending.json(), {
+      error: "revision_superseded",
+      currentRevisionId: h.s.rev1.id,
+      currentProfileVersion: 1,
+    });
+  } finally {
+    await h.close();
+  }
+});
+
+test("a newer pending revision never displaces the governing one and is reported beside it", { skip: SKIP }, async () => {
+  const h = await openHarness();
+  try {
+    const [pending] = await insertRevisions(h.db, h.s, [
+      {
+        profileVersion: 2,
+        reviewStatus: "pending_review",
+        academicPlacements: {
+          reading: { currentIndependentLevel: "6", calibration: "band", bandLabel: "5-7" },
+        },
+      },
+    ]);
+    const res = await h.view();
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.equal(body.revisionId, h.s.rev1.id);
+    const reading = body.academicPlacements.find((p: any) => p.subjectKey === "reading");
+    assert.equal(reading.currentIndependentLevel, "4", "governing placement, not the pending one");
+    assert.equal(reading.bandLabel, "3-5");
+    assert.deepEqual(body.newerPendingRevision, { revisionId: pending.id, profileVersion: 2 });
+    assert.equal(body.professionalReviewStatus, "not_required");
+
+    // Only an APPROVED newer revision takes over; the pending one is then
+    // below the head and no longer reported as newer.
+    const [approved] = await insertRevisions(h.db, h.s, [{ profileVersion: 3, reviewStatus: "approved" }]);
+    const after = (await h.view()).json() as any;
+    assert.equal(after.revisionId, approved.id);
+    assert.equal(after.newerPendingRevision, null);
+  } finally {
+    await h.close();
+  }
+});
+
+test("tenant scoping: the same learner id under another tenant never leaks into view or acknowledge", { skip: SKIP }, async () => {
+  const h = await openHarness();
+  try {
+    const foreignTenant = randomUUID();
+    // Foreign rows are newer on both axes — an approved v5 carrying a math
+    // placement and a pending v6.
+    const foreign = await insertRevisions(h.db, h.s, [
+      {
+        profileVersion: 5,
+        reviewStatus: "approved",
+        tenantId: foreignTenant,
+        academicPlacements: { math: { currentIndependentLevel: "9", calibration: "band", bandLabel: "8-9" } },
+      },
+      { profileVersion: 6, reviewStatus: "pending_review", tenantId: foreignTenant },
+    ]);
+    const foreignApproved = foreign.find((r: any) => r.profileVersion === 5);
+
+    const res = await h.view();
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.equal(body.revisionId, h.s.rev1.id);
+    assert.equal(body.newerPendingRevision, null);
+    assert.equal(body.academicPlacements.some((p: any) => p.subjectKey === "math"), false);
+
+    // A foreign revision id is not this learner's revision at all…
+    const ackForeign = await h.acknowledge(foreignApproved.id);
+    assert.equal(ackForeign.statusCode, 404);
+    assert.equal((ackForeign.json() as any).error, "revision_not_found");
+    // …and the foreign approved row does not supersede the learner's own.
+    const ackOwn = await h.acknowledge(h.s.rev1.id);
+    assert.equal(ackOwn.statusCode, 200, ackOwn.body);
+  } finally {
+    await h.close();
+  }
+});
+
+test("legacy placement without calibration: no enrollment-centred band, stored levels untouched", { skip: SKIP }, async () => {
+  const h = await openHarness();
+  try {
+    // A pre-calibration baseline row: enrolled 7, measured independent 3,
+    // supported 4 — none of the calibration/precision fields exist.
+    const [legacy] = await insertRevisions(h.db, h.s, [
+      {
+        profileVersion: 2,
+        reviewStatus: "approved",
+        revisionReason: "baseline",
+        enrolledGrade: "7",
+        academicPlacements: {
+          math: {
+            targetGrade: "7",
+            currentIndependentLevel: "3",
+            currentSupportedLevel: "4",
+            currentInstructionalLevel: "4",
+            confidence: 0.5,
+            evidenceSources: ["baseline_adaptive"],
+            lastUpdatedAt: "2025-01-15T00:00:00.000Z",
+          },
+        },
+      },
+    ]);
+    const res = await h.view();
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.equal(body.revisionId, legacy.id);
+    assert.equal(body.normalizedAssessmentBand, "7");
+    const math = body.academicPlacements.find((p: any) => p.subjectKey === "math");
+    assert.equal(math.calibration, "band");
+    assert.equal(math.bandLabel, null, "no band is invented for a legacy placement");
+    assert.equal(math.exactGradeEquivalent, null);
+    assert.equal(math.precisionReason, "legacy_revision");
+    assert.equal(math.currentIndependentLevel, "3");
+    assert.equal(math.currentSupportedLevel, "4");
+    assert.equal(math.currentInstructionalLevel, "4");
+    assert.equal(math.targetGrade, "7");
+    // The enrollment-centred fallback produced "5-7" here; nothing in the
+    // payload may carry it.
+    assert.equal(res.body.includes("5-7"), false);
+  } finally {
+    await h.close();
   }
 });

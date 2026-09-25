@@ -28,9 +28,9 @@ import {
   assessmentEvidence,
   iepIngestions,
   adaptiveBaselineSessions,
-  learnerAdaptiveProfiles,
   brainStates,
   canTeach,
+  selectGoverningRevision,
 } from "@aivo/db";
 import { normalizeGradeBand } from "@aivo/scoring";
 import {
@@ -618,24 +618,12 @@ export async function loadOnboardingProjection(
     .orderBy(desc(adaptiveBaselineSessions.startedAt))
     .limit(1);
 
-  const [revision] = await db
-    .select({
-      id: learnerAdaptiveProfiles.id,
-      profileVersion: learnerAdaptiveProfiles.profileVersion,
-      revisionReason: learnerAdaptiveProfiles.revisionReason,
-      reviewStatus: learnerAdaptiveProfiles.reviewStatus,
-      reviewedBy: learnerAdaptiveProfiles.reviewedBy,
-      guardianReviewStatus: learnerAdaptiveProfiles.guardianReviewStatus,
-    })
-    .from(learnerAdaptiveProfiles)
-    .where(
-      and(
-        eq(learnerAdaptiveProfiles.learnerId, learner.id),
-        eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
-      ),
-    )
-    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-    .limit(1);
+  // The governing revision — the shared tenant-scoped selector, so this
+  // projection and the family view always name the same revision.
+  const revision = await selectGoverningRevision(db, {
+    tenantId: learner.tenantId,
+    learnerId: learner.id,
+  });
 
   const [brain] = await db
     .select({
