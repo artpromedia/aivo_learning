@@ -177,6 +177,21 @@ test("verifySet: suite coverage — a superset cert satisfies the required suite
   assert.ok(gap.problems.some((p) => p.includes("not-certified.yaml")));
 });
 
+test("full required scope includes all seven C5 Android journeys", async () => {
+  const required = await defaultLoadSelection("full", "android");
+  for (const flow of [
+    "collaboration-invitation-acceptance.yaml",
+    "care-team-invitation-access.yaml",
+    "iep-lifecycle.yaml",
+    "baseline-handoff.yaml",
+    "messages-notification-destinations.yaml",
+    "session-review.yaml",
+    "classroom-sync.yaml",
+  ]) {
+    assert.ok(required.includes(flow), `release-critical required scope lost ${flow}`);
+  }
+});
+
 test("verifySet: duplicate manifests for one platform are ambiguous evidence → refuse", async () => {
   const dir = mkdtempSync(join(tmpdir(), "certdup-"));
   writeFileSync(join(dir, "e2e-certification-android-1.json"), JSON.stringify(greenCert()));
@@ -211,6 +226,16 @@ test("verifyOne: zero EXECUTED flows never verifies, even with a nonempty plan (
   cert.journeyCoverage = {};
   const problems = verifyOne(cert, { sha: SHA });
   assert.ok(problems.some((p) => p.includes("zero flows executed")));
+});
+
+test("verifyOne: a required flow marked not-executed never counts as clean", () => {
+  const cert = greenCert();
+  cert.flows[1] = { ...cert.flows[1], status: "not-executed", classification: "not-executed" };
+  cert.counts = { planned: 2, passed: 1, failed: 0, notExecuted: 1, missing: 0 };
+  cert.complete = false;
+  const problems = verifyOne(cert, { sha: SHA });
+  assert.ok(problems.some((p) => p.includes("did not pass")));
+  assert.deepEqual(classifyCertFailures(cert), ["test_plan_failure"]);
 });
 
 test("verifyOne: flow accounting identity — planned == executed + notExecuted + missing", () => {
