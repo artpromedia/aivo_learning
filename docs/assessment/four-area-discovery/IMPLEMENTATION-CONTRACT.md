@@ -462,6 +462,11 @@ entry with `when` > previous + `down/destructive-exports.json` +
 | Q10 | ELA umbrella for chat/homework = requested subdomain when evidenced, else minimum of evidenced subdomains (labelled) | education owner |
 | Q11 | Educationally reviewed end-to-end generated-content evaluation set — not produced (needs educators) | education owner |
 | Q12 | A pending synthesis **below** a newer approved head (a later baseline or recommendation_effect row — the latter now built on the governing base, never on the pending content, critic S11) stays below it: the review route still approves it (200) but does not re-head, so it never governs, and the family view (which reports only pending rows *above* the head) stops listing it. Behaviour kept as shipped. Options for the owner: approve → 409 `newer_approved_head` or re-head (new approved revision on top); or recommendation apply refuses with a typed reason while a synthesis is pending | product + SPED/assessment owner |
+| P01a-1 | `discovery-v1` start floor: math and reading each need `SUBJECT_THETA_MIN_ITEMS` in-window items **and** an item at every prerequisite-ladder grade g-1 … max(0, g-4); any ladder gap blocks start in production/staging (fail closed, like the existing gate) | product + psychometrics |
+| P01a-2 | SEL in `discovery-coverage/1`: no per-section cap (the contract sets none; the engine's MAX_ITEMS still bounds a run). `sufficient` needs ≥ 4 unscored tasks **and** ≥ 1 governed adult observation; fewer tasks with an observation → `provisional` (`learner_and_adult_evidence`) | SEL/clinical owner |
+| P01a-3 | A closed academic section below its minimum that recorded any access barrier is `inaccessible` (`access_barrier`), not `insufficient` | assessment owner |
+| P01a-4 | An ELA-umbrella bank subject (`ela`, `English Language Arts`) counts as **reading** evidence, never writing (same fold as `legacyInferredCoverage`) | education owner |
+| P01a-5 | A pinned bank version that is not servable is a typed refusal (`bank_version_unavailable`) in every environment — never the latest version, never the dev seed; a `discovery-v1` session never falls back to the dev seed | assessment owner |
 
 ## 10. What can NOT be claimed from this repo alone
 
