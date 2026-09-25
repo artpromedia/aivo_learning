@@ -40,6 +40,7 @@ import {
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
+import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 
 async function authenticate(req: any, reply: any) {
@@ -108,11 +109,13 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
 
-      const learner = await loadLearner(db, learnerId);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!(await canAccessLearner(db, user, learner))) {
-        return reply.status(403).send({ error: "Access denied" });
-      }
+      // The learning-profile record (theta placement, modality fit,
+      // frustration tolerance) is adult review data: a raw review surface
+      // (contract §7) — never a learner session or a care-team professional.
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+      const authorized = await authorizeRawProfileRead(req, reply, db, user, learnerId);
+      if (!authorized) return;
+      const learner = authorized.row;
 
       const [profile] = await db
         .select()

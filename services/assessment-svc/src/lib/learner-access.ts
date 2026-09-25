@@ -1,41 +1,61 @@
 /**
- * Learner access check shared by the learner-profile and baseline-run routes.
+ * Learner access check for the baseline-run WRITES (start / respond /
+ * finalize), the legacy 410-gated adaptive-baseline routes and the evidence
+ * synthesis trigger.
  *
- * Replaces the permissive per-route `checkAccess`, which returned true for ANY
- * authenticated role other than LEARNER/PARENT with no tenant comparison —
- * any teacher/therapist/admin token from any tenant could read learner
- * profiles and drive baseline runs. This helper is fail-closed:
+ * Profile READS do not come here: every adult/raw profile read goes through
+ * lib/profile-read-authorization.ts (`authorizeProfileRead`), which refuses
+ * learner sessions and care-team professionals on raw surfaces.
+ *
+ * Decided on the canonical @aivo/db learner-policy engine (four-area
+ * Discovery contract §7, P05 step 6) instead of "an ACCEPTED legacy row
+ * exists" — so a teacher, therapist or caregiver whose canonical grant the
+ * parent revoked, suspended or let expire can no longer drive a baseline
+ * through a stale ACCEPTED legacy link:
  *
  *   • PLATFORM_ADMIN            → allowed (platform support surface)
- *   • LEARNER                   → self only
- *   • PARENT                    → own child only (learners.parentId)
- *   • any other role            → must share the learner's tenant, AND
- *     TEACHER / THERAPIST / CAREGIVER additionally need an ACCEPTED
- *     relationship row for that learner (mirrors iep-authoring.ts).
- *     DISTRICT_ADMIN / SCHOOL_ADMIN / SPED_LEAD are bounded by tenant.
+ *   • LEARNER                   → self only — the learner runs their own
+ *                                 baseline (critic §B20: start/respond/
+ *                                 finalize keep learner self)
+ *   • owner (learners.parent_id) → allowed, whatever the role claim
+ *   • PARENT                    → a guardian seat (`resolveGuardianSeat`:
+ *                                 primary or valid secondary guardian)
+ *   • any other role            → must share the learner's tenant (staff
+ *     roles never cross tenants — unchanged), AND:
+ *       TEACHER                 → a live teacher relationship (`resolveTeacherLink`)
+ *       THERAPIST / CAREGIVER   → the progress read (`authorizeLearnerRead`
+ *                                 PROGRESS_READ: a grant carrying a progress
+ *                                 key, or an active caseload)
+ *       DISTRICT_ADMIN / SCHOOL_ADMIN / SPED_LEAD
+ *                               → school-scoped (assignment to the learner's
+ *                                 campus), never bare tenant membership
+ *
+ * Fail-closed, and honest about it: a policy lookup that could not DECIDE —
+ * a resolver that throws, or `authorizeLearnerRead` reporting
+ * `authorization_unavailable` — throws `AuthorizationUnavailableError`, which
+ * the service error handler answers as a 503 `authorization_unavailable`
+ * (contract §7). It is never an allow, and never the policy 403 a client
+ * would read as "your access was removed".
  */
-import { and, eq } from "drizzle-orm";
-import { learnerTeachers, learnerTherapists, learnerCaregivers } from "@aivo/db";
+import {
+  PROGRESS_READ,
+  authorizeLearnerRead,
+  resolveGuardianSeat,
+  resolveTeacherLink,
+} from "@aivo/db";
+import {
+  AuthorizationUnavailableError,
+  hasReviewerSchoolScope,
+  SCHOOL_REVIEWER_ROLES,
+} from "./profile-read-authorization.js";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
-
-async function hasAcceptedLink(
-  db: any,
-  table: any,
-  userCol: any,
-  learnerCol: any,
-  statusCol: any,
-  userSub: string,
-  learnerId: string,
-): Promise<boolean> {
-  if (!isUuid(userSub) || !isUuid(learnerId)) return false;
-  const rows = await db
-    .select()
-    .from(table)
-    .where(and(eq(learnerCol, learnerId), eq(userCol, userSub), eq(statusCol, "ACCEPTED")))
-    .limit(1);
-  return rows.length > 0;
+/** Run one policy lookup; a failure to decide becomes AuthorizationUnavailableError. */
+async function decided<T>(lookup: () => Promise<T>): Promise<T> {
+  try {
+    return await lookup();
+  } catch {
+    throw new AuthorizationUnavailableError();
+  }
 }
 
 export async function canAccessLearner(db: any, user: any, learner: any): Promise<boolean> {
@@ -43,30 +63,39 @@ export async function canAccessLearner(db: any, user: any, learner: any): Promis
   const role = String(user.role ?? "").toUpperCase();
   if (role === "PLATFORM_ADMIN") return true;
   if (role === "LEARNER") return user.sub === learner.userId || user.sub === learner.id;
-  if (role === "PARENT") return Boolean(learner.parentId) && learner.parentId === user.sub;
+  if (typeof user.sub === "string" && learner.parentId && learner.parentId === user.sub) return true;
+  if (role === "PARENT") {
+    const seat = await decided(() => resolveGuardianSeat(db, { sub: user.sub, tenantId: user.tenantId }, learner.id));
+    return seat.allow;
+  }
 
   // Staff roles never cross tenants.
   if (!learner.tenantId || !user.tenantId || String(user.tenantId) !== String(learner.tenantId)) {
     return false;
   }
   if (role === "TEACHER") {
-    return hasAcceptedLink(
-      db, learnerTeachers, learnerTeachers.teacherUserId, learnerTeachers.learnerId,
-      learnerTeachers.status, user.sub, learner.id,
+    const link = await decided(() => resolveTeacherLink(db, { sub: user.sub, tenantId: user.tenantId }, learner.id));
+    return link.allow;
+  }
+  if (role === "THERAPIST" || role === "CAREGIVER") {
+    const decision = await decided(() =>
+      authorizeLearnerRead(db, { sub: user.sub, tenantId: user.tenantId, role }, learner.id, PROGRESS_READ),
+    );
+    // The engine reports its own lookup failures as a denial reason: that is
+    // "could not decide", not "denied".
+    if (!decision.allow && decision.reason === "authorization_unavailable") throw new AuthorizationUnavailableError();
+    return decision.allow;
+  }
+  if (SCHOOL_REVIEWER_ROLES.includes(role)) {
+    return decided(() =>
+      hasReviewerSchoolScope(db, user, {
+        id: learner.id,
+        tenantId: learner.tenantId,
+        parentId: learner.parentId ?? null,
+        userId: learner.userId ?? null,
+        schoolId: learner.schoolId ?? null,
+      }),
     );
   }
-  if (role === "THERAPIST") {
-    return hasAcceptedLink(
-      db, learnerTherapists, learnerTherapists.therapistUserId, learnerTherapists.learnerId,
-      learnerTherapists.status, user.sub, learner.id,
-    );
-  }
-  if (role === "CAREGIVER") {
-    return hasAcceptedLink(
-      db, learnerCaregivers, learnerCaregivers.caregiverUserId, learnerCaregivers.learnerId,
-      learnerCaregivers.status, user.sub, learner.id,
-    );
-  }
-  // Tenant-scoped administrative roles.
-  return role === "DISTRICT_ADMIN" || role === "SCHOOL_ADMIN" || role === "SPED_LEAD";
+  return false;
 }

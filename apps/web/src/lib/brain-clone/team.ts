@@ -25,12 +25,23 @@ export interface TeamBrainInsight {
   open?: boolean;
 }
 
+/** Why a care-team summary carries no governing clone (see `TeamBrainSummary.reviewState`). */
+export type TeamBrainReviewState = "awaiting_family_review" | "not_in_use";
+
 /** Teacher (R1) / therapist-caregiver (R2) projection — served by BC-08. */
 export interface TeamBrainSummary {
   learnerId: string;
   role: TeamRole;
   learnerLabel: string;
   status: CloneStatus;
+  /**
+   * Only with `status: "review_required"` — why no clone governs:
+   * `awaiting_family_review` (the newest clone waits for the family's
+   * review) or `not_in_use` (the family declined the newest clone, or its
+   * state is not a review state). The card never says a declined update
+   * awaits the family.
+   */
+  reviewState?: TeamBrainReviewState;
   revision?: number;
   approvedAt?: string;
   /** R1: strengths to build on. */

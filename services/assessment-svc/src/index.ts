@@ -38,6 +38,8 @@ import { registerLearnerBaselineRoutes } from "./routes/learner-baseline.js";
 import { registerLearnerProfileRoutes } from "./routes/learner-profile.js";
 import { registerLearnerAdaptiveProfileRoutes } from "./routes/learner-adaptive-profile.js";
 import { registerFamilyLearningProfileRoutes } from "./routes/family-learning-profile.js";
+import { registerCareTeamLearningProfileRoutes } from "./routes/care-team-learning-profile.js";
+import { AUTHORIZATION_UNAVAILABLE_BODY, AuthorizationUnavailableError } from "./lib/profile-read-authorization.js";
 import { registerBaselineRunRoutes, configuredServingEstimator } from "./routes/baseline-run.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
 import { registerOnboardingProjectionRoutes } from "./routes/onboarding-projection.js";
@@ -80,6 +82,12 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
       cause_constraint: err?.cause?.constraint,
       cause_stack: err?.cause?.stack,
     });
+    // A learner-access decision the policy engine could not make: the
+    // designed retryable 503 (contract §7), in the same shape the profile
+    // read surfaces send.
+    if (err instanceof AuthorizationUnavailableError) {
+      return reply.status(503).send(AUTHORIZATION_UNAVAILABLE_BODY);
+    }
     const status = err?.statusCode && err.statusCode >= 400 ? err.statusCode : 500;
     reply.status(status).send({ error: err?.message ?? "Internal Server Error" });
   });
@@ -141,6 +149,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerLearnerProfileRoutes(app);
   await registerLearnerAdaptiveProfileRoutes(app);
   await registerFamilyLearningProfileRoutes(app);
+  await registerCareTeamLearningProfileRoutes(app);
   await registerBaselineRunRoutes(app);
   await registerBaselineRequirementRoutes(app);
   await registerOnboardingProjectionRoutes(app);

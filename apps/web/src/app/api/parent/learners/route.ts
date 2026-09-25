@@ -90,7 +90,7 @@ async function fetchLearnersFromFamilySvc(actor: {
  * Provision the canonical learner in identity-svc (`aivo.learners`) so the rest of the platform —
  * assessment-svc (adaptive baseline), family-svc (dashboard/IEP/activity) — can find it. The web
  * BFF's local `aivo_web.learners` is dev/seed only; in production a learner created there is
- * invisible to the services (baseline → 404 "Learner not found", family reads → 403). When
+ * invisible to the services (baseline and family reads → 403, as for any unauthorized id). When
  * IDENTITY_SVC_URL is configured we create it canonically and use the returned id everywhere.
  * Returns null (→ caller falls back to the local insert) when identity-svc is unset/unreachable.
  */

@@ -10,10 +10,21 @@
  *        { action: "approve" | "reject", note? } — ROLE-GATED human review
  *   GET  /api/assessments/learner/:learnerId/profile/evidence[?constructId=]
  *
- * Access: canAccessLearner (fail-closed, relationship-scoped). Review is
- * restricted to SPED_LEAD / SCHOOL_ADMIN / DISTRICT_ADMIN / PLATFORM_ADMIN —
- * a synthesized revision never becomes brain input without a human approval.
- * Feature-gated by AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS.
+ * Access (four-area Discovery contract §7): the READS return raw revision
+ * rows — guardian review notes, field provenance and evidence ids,
+ * parent-reported context, raw evidence rows — so they are raw review
+ * surfaces (`authorizeProfileRead` surface raw_revision): the guardian
+ * (owner / valid co-parent), a school-scoped reviewer, audited platform
+ * support, and the SERVICE principal (the web brain build). LEARNER sessions
+ * and care-team professionals are refused (they read the care-team
+ * projection). Review is restricted to PLATFORM_ADMIN and to SPED_LEAD /
+ * SCHOOL_ADMIN / DISTRICT_ADMIN assigned to the learner's campus
+ * (`authorizeSchoolReview` — being the learner's guardian never stands in
+ * for that assignment) — a synthesized revision never becomes brain input
+ * without a human approval. The synthesis trigger keeps the engine-based
+ * `canAccessLearner`. Every revision/evidence query is scoped to the
+ * learner's tenant. Synthesis is feature-gated by
+ * AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS.
  */
 import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
@@ -21,50 +32,51 @@ import {
   assessmentBundleSnapshots,
   assessmentEvidence,
   learnerAdaptiveProfiles,
-  learners,
   selectGoverningRevision,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import {
+  PROFILE_READ_CACHE_CONTROL,
+  authenticateProfileCaller,
+  authorizeRawProfileRead,
+  authorizeSchoolReview,
+  loadProfileLearner,
+} from "../lib/profile-read-authorization.js";
 import { runProfileSynthesis } from "../services/evidence-ledger.js";
 
 const REVIEWER_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"]);
 
+/** Bearer JWT or the SERVICE principal; the verified caller becomes the audit actor. */
 async function authenticate(req: any, reply: any): Promise<any | null> {
-  const serviceToken = req.headers["x-service-token"];
-  const expected = process.env.INTERNAL_SERVICE_TOKEN;
-  if (serviceToken && expected && serviceToken === expected) {
-    return { sub: `service:${req.headers["x-internal-service"] || "unknown"}`, role: "SERVICE", tenantId: "*" };
-  }
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "Authentication required" });
-    return null;
-  }
-  try {
-    return await verifyJWT(auth.slice(7));
-  } catch {
-    reply.code(401).send({ error: "Invalid token" });
-    return null;
-  }
+  const claims = await authenticateProfileCaller(req, reply);
+  if (claims) req.auth = claims;
+  return claims;
 }
 
-async function loadLearner(db: any, learnerId: string): Promise<any | null> {
-  const [row] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
-  if (row) return row;
-  const [byUser] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
-  return byUser ?? null;
+/** Raw revision READS: the canonical raw_revision decision (lib/profile-read-authorization.ts). */
+async function authorizeRawRead(db: any, claims: any, learnerId: string, req: any, reply: any): Promise<any | null> {
+  reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+  const authorized = await authorizeRawProfileRead(req, reply, db, claims, learnerId);
+  return authorized?.row ?? null;
 }
 
-async function authorizeLearner(db: any, claims: any, learnerId: string, reply: any): Promise<any | null> {
-  const learner = await loadLearner(db, learnerId);
+/**
+ * The synthesis trigger (a write that returns only a revision summary):
+ * SERVICE or `canAccessLearner`. A learner id that names nothing answers
+ * exactly like an unauthorized one (403) — only the SERVICE principal and
+ * platform support, who may reach any learner, are told it does not exist.
+ */
+async function authorizeSynthesis(db: any, claims: any, learnerId: string, reply: any): Promise<any | null> {
+  const role = String(claims.role).toUpperCase();
+  const learner = await loadProfileLearner(db, learnerId);
   if (!learner) {
-    reply.status(404).send({ error: "Learner not found" });
+    if (role === "SERVICE" || role === "PLATFORM_ADMIN") reply.status(404).send({ error: "Learner not found" });
+    else reply.status(403).send({ error: "Forbidden" });
     return null;
   }
-  if (String(claims.role).toUpperCase() === "SERVICE") return learner;
+  if (role === "SERVICE") return learner;
   const allowed = await canAccessLearner(db, claims, learner);
   if (!allowed) {
     reply.status(403).send({ error: "Forbidden" });
@@ -153,7 +165,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       if (!claims) return;
       const db = (app as any).db;
       const { learnerId } = req.params as { learnerId: string };
-      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      const learner = await authorizeSynthesis(db, claims, learnerId, reply);
       if (!learner) return;
 
       const result = await runProfileSynthesis(db, {
@@ -219,12 +231,14 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       const db = (app as any).db;
       const { learnerId } = req.params as { learnerId: string };
       const { status, limit } = req.query as { status?: string; limit?: number };
-      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      const learner = await authorizeRawRead(db, claims, learnerId, req, reply);
       if (!learner) return;
 
-      const where = status
-        ? and(eq(learnerAdaptiveProfiles.learnerId, learner.id), eq(learnerAdaptiveProfiles.reviewStatus, status))
-        : eq(learnerAdaptiveProfiles.learnerId, learner.id);
+      const ownRows = and(
+        eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
+        eq(learnerAdaptiveProfiles.learnerId, learner.id),
+      );
+      const where = status ? and(ownRows, eq(learnerAdaptiveProfiles.reviewStatus, status)) : ownRows;
       const rows = await db
         .select()
         .from(learnerAdaptiveProfiles)
@@ -260,7 +274,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       const db = (app as any).db;
       const { learnerId } = req.params as { learnerId: string };
       const { status } = req.query as { status?: string };
-      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      const learner = await authorizeRawRead(db, claims, learnerId, req, reply);
       if (!learner) return;
 
       const wanted = status ?? "approved";
@@ -289,7 +303,12 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
         const [snap] = await db
           .select()
           .from(assessmentBundleSnapshots)
-          .where(eq(assessmentBundleSnapshots.id, row.bundleSnapshotId))
+          .where(
+            and(
+              eq(assessmentBundleSnapshots.id, row.bundleSnapshotId),
+              eq(assessmentBundleSnapshots.tenantId, learner.tenantId),
+            ),
+          )
           .limit(1);
         snapshot = snap ?? null;
       }
@@ -333,15 +352,28 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           .status(403)
           .send({ error: "Only a SPED lead or admin may review profile revisions" });
       }
-      const learner = await authorizeLearner(db, claims, learnerId, reply);
-      if (!learner) return;
+      // Platform review keeps its role gate (the review audit row carries the
+      // reviewer); school/district reviewers must be scoped to the learner's
+      // campus — tenant membership alone reviews no one's child, and being
+      // the learner's parent or co-parent never stands in for that
+      // assignment (the read decision's guardian allow never reaches here).
+      let learner: any | null;
+      if (role === "PLATFORM_ADMIN") {
+        learner = await loadProfileLearner(db, learnerId);
+        if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      } else {
+        learner = await authorizeSchoolReview(req, reply, db, claims, learnerId);
+        if (!learner) return;
+      }
 
+      const ownRows = and(
+        eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
+        eq(learnerAdaptiveProfiles.learnerId, learner.id),
+      );
       const [revision] = await db
         .select()
         .from(learnerAdaptiveProfiles)
-        .where(
-          and(eq(learnerAdaptiveProfiles.id, revisionId), eq(learnerAdaptiveProfiles.learnerId, learner.id)),
-        )
+        .where(and(eq(learnerAdaptiveProfiles.id, revisionId), ownRows))
         .limit(1);
       if (!revision) return reply.status(404).send({ error: "Revision not found" });
       if (revision.reviewStatus !== "pending_review") {
@@ -357,7 +389,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           .set({ reviewStatus: "superseded" })
           .where(
             and(
-              eq(learnerAdaptiveProfiles.learnerId, learner.id),
+              ownRows,
               eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
               eq(learnerAdaptiveProfiles.revisionReason, "evidence_synthesis"),
             ),
@@ -371,7 +403,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           reviewedAt: now,
           reviewNote: body.note ?? null,
         })
-        .where(eq(learnerAdaptiveProfiles.id, revisionId))
+        .where(and(eq(learnerAdaptiveProfiles.id, revisionId), ownRows))
         .returning();
 
       await emitAssessmentAudit({
@@ -413,7 +445,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       if (!claims) return;
       const db = (app as any).db;
       const { learnerId } = req.params as { learnerId: string };
-      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      const learner = await authorizeRawRead(db, claims, learnerId, req, reply);
       if (!learner) return;
 
       const [baselineRev] = await db
@@ -421,6 +453,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
         .from(learnerAdaptiveProfiles)
         .where(
           and(
+            eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
             eq(learnerAdaptiveProfiles.learnerId, learner.id),
             eq(learnerAdaptiveProfiles.revisionReason, "baseline"),
           ),
@@ -432,6 +465,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
         .from(learnerAdaptiveProfiles)
         .where(
           and(
+            eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
             eq(learnerAdaptiveProfiles.learnerId, learner.id),
             eq(learnerAdaptiveProfiles.revisionReason, "evidence_synthesis"),
           ),
@@ -493,12 +527,14 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       const db = (app as any).db;
       const { learnerId } = req.params as { learnerId: string };
       const { constructId, limit } = req.query as { constructId?: string; limit?: number };
-      const learner = await authorizeLearner(db, claims, learnerId, reply);
+      const learner = await authorizeRawRead(db, claims, learnerId, req, reply);
       if (!learner) return;
 
-      const where = constructId
-        ? and(eq(assessmentEvidence.learnerId, learner.id), eq(assessmentEvidence.constructId, constructId))
-        : eq(assessmentEvidence.learnerId, learner.id);
+      const ownEvidence = and(
+        eq(assessmentEvidence.tenantId, learner.tenantId),
+        eq(assessmentEvidence.learnerId, learner.id),
+      );
+      const where = constructId ? and(ownEvidence, eq(assessmentEvidence.constructId, constructId)) : ownEvidence;
       const rows = await db
         .select()
         .from(assessmentEvidence)

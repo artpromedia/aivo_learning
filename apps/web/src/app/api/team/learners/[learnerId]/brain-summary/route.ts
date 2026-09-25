@@ -2,9 +2,10 @@ import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
-import { brainStates, learnerAssessments, learners, iepProfiles } from "@/server/db/schema";
+import { learnerAssessments, learners, iepProfiles } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { appendAudit } from "@/server/core/audit";
+import { isTeachReadyBrain, newestBrainState } from "@/server/services/brain/governing";
 import { deriveBrainProfile } from "@/server/services/brain/derive-profile";
 import {
   classifySupport,
@@ -85,12 +86,41 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
       .from(learners)
       .where(and(eq(learners.tenantId, auth.actor.tenantId), eq(learners.id, learnerId)))
       .limit(1);
-    const [brain] = await db
-      .select()
-      .from(brainStates)
-      .where(and(eq(brainStates.tenantId, auth.actor.tenantId), eq(brainStates.learnerId, learnerId)))
-      .limit(1);
-    if (!learner || !brain) return ok(null); // no built profile yet — honest empty
+    // THE row the lesson-shell teach gate decides on (the shared governing
+    // selection: newest version, deterministic order). An arbitrary row (no
+    // ORDER BY, no approval filter) could put a stale or in-review clone
+    // beside the governing care-team placement summary on the same page.
+    const brain = await newestBrainState(db, auth.actor.tenantId, learnerId);
+    if (!learner || !brain) return ok(null); // no clone built yet — honest empty
+    if (!isTeachReadyBrain(brain)) {
+      // The newest clone is not teach-ready: nothing governs (the teach gate
+      // refuses it, and an older approved row is not what the gate teaches
+      // from). Say so as a typed state carrying NO content of that clone and
+      // no revision number (contract §7: one page never shows two
+      // revisions) — and say WHY: waiting for the family's review
+      // (pending_parent_review), or not in use (declined: the family has
+      // already reviewed it; never "awaiting the family").
+      const inReview: TeamBrainSummary = {
+        learnerId,
+        role,
+        learnerLabel: learnerLabel(learner.firstName),
+        status: "review_required",
+        reviewState: brain.approvalStatus === "pending_parent_review" ? "awaiting_family_review" : "not_in_use",
+        strengths: [],
+        supports: [],
+        focus: [],
+      };
+      await appendAudit(db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "view_team_brain_summary",
+        resource: `team/${learnerId}/brain-summary`,
+        subjectId: learnerId,
+        details: { role, status: inReview.status, reviewState: inReview.reviewState },
+      });
+      return ok(inReview);
+    }
 
     const [parentAssessment] = await db
       .select({ responses: learnerAssessments.responses })
