@@ -283,24 +283,52 @@ function inventoryItemFromRow(r: any): InventoryItem {
 /* ------------------------------- Digests -------------------------------- */
 
 /**
- * The values the importer's hash never covers (the guard's
- * `HASH_NEUTRAL_VALUES`): what an unrecorded column already means, so a bank
- * that states them hashes like one that leaves them out.
+ * The values the importer's hash never covers — the import guard's
+ * `HASH_NEUTRAL_VALUES` (packages/db/scripts/lib/assessment-bank-import-guard.mjs;
+ * twin-tested): what an unrecorded column already means, so a bank that
+ * states them hashes like one that leaves them out.
  */
-const HASH_NEUTRAL_MEASURE = "academic_irt";
+export const HASH_NEUTRAL_VALUES: Readonly<Record<string, string>> = Object.freeze({
+  measure: "academic_irt",
+  content_language: SERVED_CONTENT_LANGUAGE,
+});
+
+/**
+ * The guard's `discoveryHashMaterial` over the stored columns: the
+ * migration-0297 fields the item records — present, not a hash-neutral value
+ * — in the importer's key order, an object value (the rubric) as its
+ * canonical JSON text (`stableStringify`, keys sorted at every depth). The
+ * rubric column is jsonb, which does not keep the authored key order, so only
+ * the canonical text recomputes to what the importer hashed from the file.
+ */
+function contentHashMaterial(item: InventoryItem): Record<string, unknown> {
+  const recorded: Record<string, unknown> = {
+    measure: item.measure,
+    response_modes: item.responseModes,
+    content_language: item.contentLanguage,
+    rubric: item.rubric,
+  };
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(recorded)) {
+    if (value === undefined || value === null || value === HASH_NEUTRAL_VALUES[key]) continue;
+    out[key] = typeof value === "object" && !Array.isArray(value) ? stableStringify(value) : value;
+  }
+  return out;
+}
 
 /**
  * The importer's `contentHashOf`, recomputed from item columns: items sorted
  * by itemKey, each `{itemKey, subject, skillId, prompt, choices, answerKey,
  * irt}` in that key order — then the migration-0297 fields the item records
- * (`measure`, `response_modes`, `content_language`, `rubric`, the importer's
- * `discoveryHashMaterial`, packages/db/scripts/lib/assessment-bank-import-guard.mjs:
- * recorded, and not the hash-neutral measure "academic_irt" / language
- * SERVED_CONTENT_LANGUAGE) — over `{bankId, version, items}`. `irt` is rebuilt
- * as `{a, b, c}` — a bank authored WITHOUT `irt.c` therefore recomputes to a
- * different value and is reported as a mismatch, never as silently equal. An
- * item with no IRT parameters has no `irt` key, as `JSON.stringify` drops the
- * importer's undefined `item.irt`.
+ * (`contentHashMaterial`, the guard's `discoveryHashMaterial`) — over
+ * `{bankId, version, items}`. `irt` is rebuilt as `{a, b, c}` — a bank
+ * authored WITHOUT `irt.c` therefore recomputes to a different value and is
+ * reported as a mismatch, never as silently equal. An item with no IRT
+ * parameters has no `irt` key, as `JSON.stringify` drops the importer's
+ * undefined `item.irt`. `choices` are hashed as stored: a bank whose choice
+ * objects were authored in another key order than jsonb keeps (shorter keys
+ * first — v1 / v2's `id`, `label`, `correct` already are) recomputes to a
+ * different value from the database and is reported as a mismatch.
  */
 export function recomputeImportContentHash(bankId: string, version: string, items: readonly InventoryItem[]): string {
   const material = [...items]
@@ -313,12 +341,7 @@ export function recomputeImportContentHash(bankId: string, version: string, item
       choices: item.choices,
       answerKey: item.answerKey,
       ...(item.irtA === null ? {} : { irt: { a: item.irtA, b: item.irtB, c: item.irtC } }),
-      ...(item.measure !== undefined && item.measure !== HASH_NEUTRAL_MEASURE ? { measure: item.measure } : {}),
-      ...(item.responseModes !== undefined ? { response_modes: item.responseModes } : {}),
-      ...(item.contentLanguage !== undefined && item.contentLanguage !== SERVED_CONTENT_LANGUAGE
-        ? { content_language: item.contentLanguage }
-        : {}),
-      ...(item.rubric !== undefined ? { rubric: item.rubric } : {}),
+      ...contentHashMaterial(item),
     }));
   return `sha256:${createHash("sha256").update(JSON.stringify({ bankId, version, items: material })).digest("hex")}`;
 }

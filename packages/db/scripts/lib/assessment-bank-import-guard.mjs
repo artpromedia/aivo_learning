@@ -164,21 +164,43 @@ export function discoveryColumns(item) {
 export const HASH_NEUTRAL_VALUES = Object.freeze({ measure: "academic_irt", content_language: SERVED_CONTENT_LANGUAGE });
 
 /**
+ * Canonical JSON text: object keys sorted at every depth (array order kept),
+ * undefined properties dropped — a transcription of the contracts'
+ * `stableStringify` (@aivo/aivo-intelligence-contracts), which the bank
+ * inventory uses for the same material (twin-tested in assessment-svc
+ * test/bank-inventory.test.ts).
+ */
+export function canonicalJson(value) {
+  if (value === null || typeof value !== "object") return value === undefined ? "null" : JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((v) => canonicalJson(v)).join(",")}]`;
+  const keys = Object.keys(value)
+    .filter((k) => value[k] !== undefined)
+    .sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
+}
+
+/**
  * The same four fields as content-hash material: only the ones the item
  * records — present, not null, and not a hash-neutral value — in a fixed
  * order after the base fields. An item recording none of them (every v1 / v2
  * item) hashes exactly as before migration 0297, so a frozen v1 / v2 version
  * re-imports as a no-op; a frozen version whose measure, modes, language or
- * rubric changed is a different hash — refused. The bank inventory's
- * `recomputeImportContentHash` (assessment-svc) applies the same rule to the
- * stored columns.
+ * rubric changed is a different hash — refused.
+ *
+ * An object value (the rubric) enters as its canonical JSON text
+ * (`canonicalJson`), never in the file's key order: the column is jsonb,
+ * which does not keep key order, so a hash over the authored order could not
+ * be recomputed from the stored row. No bank frozen before 0297 carries a
+ * rubric (the pre-0297 guard refused one), so no frozen hash moves. The bank
+ * inventory's `recomputeImportContentHash` (assessment-svc) applies the same
+ * rule to the stored columns.
  */
 export function discoveryHashMaterial(item) {
   const out = {};
   for (const key of ["measure", "response_modes", "content_language", "rubric"]) {
     const value = item[key];
     if (value === undefined || value === null || value === HASH_NEUTRAL_VALUES[key]) continue;
-    out[key] = value;
+    out[key] = isPlainObject(value) ? canonicalJson(value) : value;
   }
   return out;
 }

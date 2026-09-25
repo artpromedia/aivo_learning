@@ -30,6 +30,7 @@ import {
   MEASURES,
   RESPONSE_MODES,
   assertImportableBank,
+  canonicalJson,
   discoveryColumns,
   discoveryHashMaterial,
   unimportableItemProblems,
@@ -168,6 +169,23 @@ test("reviewed Speech / SEL content the tables can hold imports with its measure
   ]) {
     assert.notEqual(importerContentHash({ ...bank, items: [{ ...speech, ...edit }] }), importerContentHash(bank), JSON.stringify(edit));
   }
+});
+
+test("a rubric is hashed by its content, never its key order (the column is jsonb, which keeps none)", () => {
+  const speech = speechChoiceTask();
+  // The stored order jsonb hands back (shorter keys first), not the file's.
+  const rekeyed = { ...speech, rubric: { criteria: speech.rubric.criteria.map(({ id, weight, description }) => ({ id, weight, description })) } };
+  assert.notEqual(JSON.stringify(rekeyed.rubric), JSON.stringify(speech.rubric));
+  const bank = (item) => ({ bankId: "b", version: "v1.0.0", items: [item] });
+  assert.equal(importerContentHash(bank(rekeyed)), importerContentHash(bank(speech)));
+  // Canonical JSON text: keys sorted at every depth; the other fields as recorded.
+  assert.equal(
+    discoveryHashMaterial(speech).rubric,
+    '{"criteria":[{"description":"Selects the named picture","id":"receptive_match","weight":1}]}',
+  );
+  assert.equal(canonicalJson(rekeyed.rubric), discoveryHashMaterial(speech).rubric);
+  assert.deepEqual(discoveryHashMaterial(speech).response_modes, ["touch", "aac"]);
+  assert.equal(discoveryHashMaterial(speech).content_language, "es-MX");
 });
 
 test("academic items are never relabelled as Speech", () => {
