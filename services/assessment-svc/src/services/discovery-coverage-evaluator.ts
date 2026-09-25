@@ -16,7 +16,9 @@
  *     wiring passes the real one. The seam speaks the contracts' shapes
  *     (`SubjectMeasurement` field names in, `SubjectMeasurementSufficiency`
  *     out), so that function plugs in without an adapter. A closed section
- *     with no measurement is never given an invented one.
+ *     with no measurement is never given an invented one, and one the
+ *     selected snapshot holds no item for stays `unsupported` (as while
+ *     pending) rather than becoming an "insufficient" learner result.
  *   - SEL and Speech follow their own evidence rules (§6): SEL learner tasks
  *     are never scored and alone are at most `provisional`; Speech has no
  *     learner tasks in discovery-coverage/1 and is `unsupported` unless
@@ -234,7 +236,15 @@ function evaluateAcademic(
   const open = openSectionState(status, itemsIndependent, section);
   if (open) return out(open.state, open.reason);
 
-  // Closed. A section that could not gather its minimum because access broke
+  // Closed. A section the selected snapshot holds no item for, closed (or
+  // finalized) with no independent answer, is `unsupported` exactly as it is
+  // while pending — never an "insufficient" learner result for items that did
+  // not exist (§1.6, §6; the same rule as SEL). With nothing to administer, a
+  // barrier recorded against it is not why no evidence exists.
+  if (itemsIndependent === 0 && snap.availability === "unsupported") {
+    return out("unsupported", snap.reason ?? "no_items_for_grade");
+  }
+  // A section that could not gather its minimum because access broke
   // down is INACCESSIBLE — a barrier is never low ability.
   if (itemsIndependent < section.minItems && hadBarrier(ev, input.barriers)) {
     return out("inaccessible", "access_barrier");

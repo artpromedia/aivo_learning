@@ -76,9 +76,9 @@ function item(id: string, subject: string, grade: string, role: ScoredBankItem["
 }
 
 /** A Grade-7 discovery snapshot: math/reading/writing near + ladder, SEL tasks (unless `noSel`). */
-function snapshotReport(opts: { noSel?: boolean; noWriting?: boolean } = {}): SnapshotCoverageReport {
+function snapshotReport(opts: { noSel?: boolean; noWriting?: boolean; noMath?: boolean } = {}): SnapshotCoverageReport {
   const items: ScoredBankItem[] = [];
-  const subjects = ["math", "reading", ...(opts.noWriting ? [] : ["writing"])];
+  const subjects = [...(opts.noMath ? [] : ["math"]), "reading", ...(opts.noWriting ? [] : ["writing"])];
   for (const s of subjects) {
     ["7", "7", "7", "6", "6", "6"].forEach((g, i) => items.push(item(`${s}-n${i}`, s, g, "near")));
     ["6", "5", "4", "3"].forEach((g) => items.push(item(`${s}-p${g}`, s, g, "prerequisite_probe")));
@@ -298,6 +298,51 @@ test("workflow states: active, paused (below / at minimum), deferred, unsupporte
   // No writing items in the selected snapshot → writing is unsupported, visibly.
   const noWriting = run({ snapshotReport: snapshotReport({ noWriting: true }) });
   assert.deepEqual(stateOf(noWriting).writing, ["unsupported", "no_items_for_grade"]);
+});
+
+test("an academic section the snapshot holds no item for stays UNSUPPORTED once closed or finalized — never a learner deficit", () => {
+  const noWriting = snapshotReport({ noWriting: true });
+  const noMath = snapshotReport({ noMath: true });
+  const emptyClose = (key: DiscoverySectionKey): DiscoverySectionEvidence => ({
+    key,
+    status: "closed",
+    closedReason: "bank_exhausted",
+    servings: [],
+  });
+  // Pending, closed empty, active-then-finalized, and closed empty with a
+  // barrier recorded against it: the same explicit state (§1.6, §6) in every case.
+  assert.deepEqual(stateOf(run({ snapshotReport: noWriting, finalized: true })).writing, ["unsupported", "no_items_for_grade"]);
+  assert.deepEqual(stateOf(run({ snapshotReport: noWriting, sections: [emptyClose("ela.writing")] })).writing, [
+    "unsupported",
+    "no_items_for_grade",
+  ]);
+  assert.deepEqual(
+    stateOf(run({ snapshotReport: noWriting, finalized: true, sections: [{ key: "ela.writing", status: "active", servings: [] }] })).writing,
+    ["unsupported", "no_items_for_grade"],
+  );
+  assert.deepEqual(
+    stateOf(
+      run({
+        snapshotReport: noWriting,
+        sections: [emptyClose("ela.writing")],
+        barriers: [{ section: "ela.writing", barrierKind: "device-failure" }],
+      }),
+    ).writing,
+    ["unsupported", "no_items_for_grade"],
+  );
+  assert.deepEqual(stateOf(run({ snapshotReport: noMath, sections: [emptyClose("math")] })).math, [
+    "unsupported",
+    "no_items_for_grade",
+  ]);
+  // ELA shows the unsupported writing, not an "insufficient" one, beside a sufficient reading.
+  const ela = run({ snapshotReport: noWriting, sections: [closed("ela.reading", independent(6)), emptyClose("ela.writing")] });
+  assert.deepEqual(stateOf(ela).ela, ["unsupported", "no_items_for_grade"]);
+  // With items in the snapshot, closing empty is an honest insufficient (not unsupported).
+  assert.deepEqual(stateOf(run({ sections: [emptyClose("ela.writing")] })).writing, ["insufficient", "bank_exhausted"]);
+  assert.deepEqual(stateOf(run({ finalized: true, sections: [{ key: "math", status: "active", servings: [] }] })).math, [
+    "insufficient",
+    "finalized_early",
+  ]);
 });
 
 test("a precise Math result never marks unfinished ELA, Speech or SEL sufficient", () => {
