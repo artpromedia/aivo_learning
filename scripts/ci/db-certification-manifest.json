@@ -1120,7 +1120,7 @@
         },
         {
           "file": "test/baseline-one-in-progress.test.ts",
-          "minCases": 4
+          "minCases": 9
         },
         {
           "file": "test/baseline-personalizer.test.ts",

@@ -362,7 +362,7 @@
                 "test/baseline-grade-coverage.test.ts": 1,
                 "test/baseline-item-presentation.test.ts": 16,
                 "test/baseline-legacy-retirement.test.ts": 3,
-                "test/baseline-one-in-progress.test.ts": 4,
+                "test/baseline-one-in-progress.test.ts": 9,
                 "test/baseline-personalizer.test.ts": 6,
                 "test/baseline-policy-exceptions.test.ts": 4,
                 "test/baseline-policy-templates.test.ts": 8,

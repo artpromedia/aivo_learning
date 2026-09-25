@@ -128,8 +128,26 @@ async function loadLearner(db: any, learnerId: string) {
   return learner ?? null;
 }
 
+/** /respond on a run that is not in progress (typed 409; see `sessionNotInProgress`). */
+const SESSION_NOT_IN_PROGRESS = "baseline_session_not_in_progress";
 
-
+/**
+ * /respond refusal for a run that no longer takes answers. A completed run
+ * keeps its existing answer. Any other status (an abandoned run — see
+ * migration 0297 and /start's unresumable-run rule) is the typed
+ * `baseline_session_not_in_progress`: answering it again can never succeed
+ * (`retryable: false`); POST /start resumes the learner's current run or
+ * opens a new one. `status` is omitted when it could not be read.
+ */
+function sessionNotInProgress(reply: any, status: string | null) {
+  if (status === "completed") return reply.status(409).send({ error: "Session already completed" });
+  return reply.status(409).send({
+    error: SESSION_NOT_IN_PROGRESS,
+    code: SESSION_NOT_IN_PROGRESS,
+    ...(status !== null ? { status } : {}),
+    retryable: false,
+  });
+}
 
 /** Bank-build params persisted alongside the session so respond/finalize
  *  rebuild the IDENTICAL snapshot the session started on. */
@@ -1004,9 +1022,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (row.learnerId !== learner.id) {
         return reply.status(403).send({ error: "Session does not belong to learner" });
       }
-      if (row.status === "completed") {
-        return reply.status(409).send({ error: "Session already completed" });
-      }
+      // Only an IN-PROGRESS run takes answers, refused before any scoring or
+      // serving work. An abandoned run (migration 0297's dedupe, or a /start
+      // that could not resume it) is never re-opened: the state write below
+      // used to set it back to in_progress — a stale resumable run, or, with
+      // the learner's newer run in progress, a 500 on the one-in-progress
+      // index.
+      if (row.status !== "in_progress") return sessionNotInProgress(reply, row.status);
 
       const persisted = row.state as PersistedState;
       const session = hydrateServerSession(persisted);
@@ -1195,7 +1217,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               instanceId: nextInstanceId,
             });
           }
-          await tx
+          // Only while still in progress: a concurrent /start may have
+          // abandoned the run (or a concurrent answer completed it) since it
+          // was read above. Nothing of this answer commits then.
+          const written = await tx
             .update(adaptiveBaselineSessions)
             .set({
               state: nextState,
@@ -1203,7 +1228,18 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               completedAt: outcome.done ? new Date() : null,
               updatedAt: new Date(),
             })
-            .where(eq(adaptiveBaselineSessions.id, row.id));
+            .where(
+              and(
+                eq(adaptiveBaselineSessions.id, row.id),
+                eq(adaptiveBaselineSessions.status, "in_progress"),
+              ),
+            )
+            .returning({ id: adaptiveBaselineSessions.id });
+          if (written.length === 0) {
+            const notInProgressErr: any = new Error(SESSION_NOT_IN_PROGRESS);
+            notInProgressErr.code = SESSION_NOT_IN_PROGRESS;
+            throw notInProgressErr;
+          }
           // Invariant 4: the barrier's durable record commits WITH the
           // session state that excluded the serving — never separately.
           if (body.accessBarrier) {
@@ -1224,6 +1260,14 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         if (err?.code === "stale_served_item") {
           assessmentGenerationFailureTotal.increment(1, { gate: "answer_verification" });
           return reply.status(409).send({ error: "stale_served_item" });
+        }
+        if (err?.code === SESSION_NOT_IN_PROGRESS) {
+          const [current] = await db
+            .select({ status: adaptiveBaselineSessions.status })
+            .from(adaptiveBaselineSessions)
+            .where(eq(adaptiveBaselineSessions.id, row.id))
+            .limit(1);
+          return sessionNotInProgress(reply, current?.status ?? null);
         }
         throw err;
       }

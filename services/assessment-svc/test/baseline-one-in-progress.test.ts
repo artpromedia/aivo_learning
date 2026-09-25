@@ -9,12 +9,26 @@
  *     the insert race resume the winner), never a 500 and never a second row;
  *   - an in-progress run with nothing left to serve is abandoned (its answers
  *     stay in the row) and a fresh session opens — the index would otherwise
- *     refuse the new row;
+ *     refuse the new row — but only while it is still in progress: a run a
+ *     concurrent writer completed keeps its status;
+ *   - a start that loses the insert race to a winner it cannot resume answers
+ *     the typed, retryable 409 `baseline_session_in_progress` and never
+ *     abandons the winner;
+ *   - POST /respond never re-opens a run that is not in progress: an
+ *     abandoned run (the 0297 dedupe, /start's unresumable-run rule) answers
+ *     the typed 409 `baseline_session_not_in_progress` — never the index's
+ *     500 (whose driver message would carry the serialized run state), never
+ *     a silent re-open — including when the abandon lands while the answer
+ *     is in flight;
  *   - the retired client-authoritative start (flag-gated) always opens a new
  *     run: it abandons the learner's previous in-progress run in the same
  *     transaction instead of failing on the index;
  *   - `isOneInProgressViolation` recognises only that index's violation,
  *     wrapped or not.
+ *
+ * The races are made deterministic with a second connection: a transaction
+ * that writes the competing row and holds it uncommitted until the route's
+ * statement is observed waiting on it (`pg_blocking_pids`), then commits.
  *
  * Skips without a database on ordinary runs (FAILS under
  * AIVO_REQUIRE_DB_CERTIFICATION=1); needs the reviewed v2 bank imported
@@ -74,6 +88,89 @@ const start = (learnerId: string) =>
     headers: { authorization: `Bearer ${adminToken}` },
     payload: {},
   });
+
+interface StartedRun {
+  sessionId: string;
+  item: { servedActivityId: string; servedItemId: string; choices: Array<{ id: string }> };
+}
+
+/** Answer a started run's pending item (the first choice; correctness is irrelevant here). */
+const respond = (learnerId: string, run: StartedRun, overrides: Record<string, unknown> = {}) =>
+  app.inject({
+    method: "POST",
+    url: `/api/baseline/${learnerId}/respond`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: {
+      sessionId: run.sessionId,
+      servedActivityId: run.item.servedActivityId,
+      servedItemId: run.item.servedItemId,
+      response: run.item.choices[0].id,
+      responseTimeMs: 900,
+      ...overrides,
+    },
+  });
+
+async function startedRun(learnerId: string): Promise<StartedRun> {
+  const res = await start(learnerId);
+  assert.equal(res.statusCode, 200, res.body);
+  const body = res.json() as StartedRun;
+  assert.ok(body.item?.servedItemId, "an instance-tracked serving");
+  return body;
+}
+
+async function sessionStatus(sessionId: string): Promise<string> {
+  const r = await db.execute(sql`SELECT status FROM adaptive_baseline_sessions WHERE id = ${sessionId}`);
+  return ((r.rows ?? r) as Array<{ status: string }>)[0].status;
+}
+
+async function instanceStatuses(sessionId: string): Promise<string[]> {
+  const r = await db.execute(sql`SELECT status FROM baseline_generated_items WHERE session_id = ${sessionId} ORDER BY sequence`);
+  return ((r.rows ?? r) as Array<{ status: string }>).map((x) => x.status);
+}
+
+/**
+ * Run `statement` in a transaction on its own connection and hold it
+ * uncommitted — a competing writer caught mid-flight — until `commit()`.
+ */
+async function holdUncommitted(statement: ReturnType<typeof sql>): Promise<{ pid: number; commit: () => Promise<void> }> {
+  let commit!: () => void;
+  const released = new Promise<void>((resolve) => (commit = resolve));
+  let holding!: (pid: number) => void;
+  let failed!: (err: unknown) => void;
+  const held = new Promise<number>((resolve, reject) => {
+    holding = resolve;
+    failed = reject;
+  });
+  const tx = db
+    .transaction(async (t: any) => {
+      const r = await t.execute(sql`SELECT pg_backend_pid() AS pid`);
+      await t.execute(statement);
+      holding(Number(((r.rows ?? r) as Array<{ pid: number }>)[0].pid));
+      await released;
+    })
+    .catch((err: unknown) => {
+      failed(err);
+      throw err;
+    });
+  const pid = await held;
+  return {
+    pid,
+    commit: async () => {
+      commit();
+      await tx;
+    },
+  };
+}
+
+/** Wait until some backend is blocked on a lock held by backend `pid` (this file's own held writer). */
+async function waitUntilBlockedBy(pid: number): Promise<void> {
+  for (let i = 0; i < 200; i += 1) {
+    const r = await db.execute(sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE ${pid} = ANY(pg_blocking_pids(pid))`);
+    if (Number(((r.rows ?? r) as Array<{ n: number }>)[0]?.n ?? 0) > 0) return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.fail(`no statement ever waited on the held writer (pid ${pid})`);
+}
 
 before(async () => {
   if (SKIP) return;
@@ -200,4 +297,139 @@ test("the retired client-authoritative start abandons the previous run instead o
     if (flagWas === undefined) delete process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE;
     else process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE = flagWas;
   }
+});
+
+test("an unresumable run is abandoned only while still in progress: a run completed meanwhile keeps its status", { skip: SKIP }, async () => {
+  const learnerId = await seedLearner();
+  const first = await startedRun(learnerId);
+  await db.execute(sql`
+    UPDATE adaptive_baseline_sessions
+       SET state = jsonb_set(state, '{run,phase}', '"done"')
+     WHERE id = ${first.sessionId}`);
+  // A concurrent writer is completing the run while /start judges it
+  // unresumable; /start's abandon waits on that row, then must not override it.
+  const completing = await holdUncommitted(sql`
+    UPDATE adaptive_baseline_sessions SET status = 'completed', completed_at = now()
+     WHERE id = ${first.sessionId}`);
+  const pending = start(learnerId);
+  await waitUntilBlockedBy(completing.pid);
+  await completing.commit();
+  const second = await pending;
+  assert.equal(second.statusCode, 200, second.body);
+  const secondId = (second.json() as { sessionId: string }).sessionId;
+  assert.notEqual(secondId, first.sessionId);
+  assert.deepEqual(
+    (await sessionsOf(learnerId)).map((r) => [r.id, r.status]),
+    [
+      [first.sessionId, "completed"],
+      [secondId, "in_progress"],
+    ],
+  );
+});
+
+test("a start that loses the race to a winner it cannot resume answers 409 baseline_session_in_progress and never abandons it", { skip: SKIP }, async () => {
+  const learnerId = await seedLearner();
+  // A real run's state, as the winner's (its phase says done: nothing to re-serve).
+  const template = await startedRun(learnerId);
+  await db.execute(sql`UPDATE adaptive_baseline_sessions SET status = 'abandoned' WHERE id = ${template.sessionId}`);
+  const winnerId = randomUUID();
+  const winner = await holdUncommitted(sql`
+    INSERT INTO adaptive_baseline_sessions (id, tenant_id, learner_id, status, state)
+    SELECT ${winnerId}, tenant_id, learner_id, 'in_progress', jsonb_set(state, '{run,phase}', '"done"')
+      FROM adaptive_baseline_sessions WHERE id = ${template.sessionId}`);
+  // The start sees no in-progress run, then its insert waits on the winner's.
+  const pending = start(learnerId);
+  await waitUntilBlockedBy(winner.pid);
+  await winner.commit();
+  const loser = await pending;
+  assert.equal(loser.statusCode, 409, loser.body);
+  assert.deepEqual(loser.json(), {
+    error: "baseline_session_in_progress",
+    code: "baseline_session_in_progress",
+    retryable: true,
+  });
+  assert.deepEqual(
+    (await sessionsOf(learnerId)).map((r) => [r.id, r.status]),
+    [
+      [template.sessionId, "abandoned"],
+      [winnerId, "in_progress"],
+    ],
+    "the loser rolled back and left the winner in progress",
+  );
+});
+
+test("/respond on an abandoned run while a newer run is in progress is a typed 409, never a 500, and re-opens nothing", { skip: SKIP }, async () => {
+  const learnerId = await seedLearner();
+  const older = await startedRun(learnerId);
+  // What the 0297 dedupe (or /start's unresumable-run rule) leaves behind.
+  await db.execute(sql`UPDATE adaptive_baseline_sessions SET status = 'abandoned' WHERE id = ${older.sessionId}`);
+  const newer = await startedRun(learnerId);
+  assert.notEqual(newer.sessionId, older.sessionId);
+
+  const res = await respond(learnerId, older);
+  assert.equal(res.statusCode, 409, res.body);
+  assert.deepEqual(res.json(), {
+    error: "baseline_session_not_in_progress",
+    code: "baseline_session_not_in_progress",
+    status: "abandoned",
+    retryable: false,
+  });
+  assert.doesNotMatch(res.body, /theta|administered|Failed query/, "no run state in the answer");
+  assert.deepEqual(
+    (await sessionsOf(learnerId)).map((r) => [r.id, r.status]),
+    [
+      [older.sessionId, "abandoned"],
+      [newer.sessionId, "in_progress"],
+    ],
+  );
+  assert.deepEqual(await instanceStatuses(older.sessionId), ["served"], "the answer was not recorded");
+});
+
+test("/respond on an abandoned run is refused before the answer is judged, and the run stays abandoned", { skip: SKIP }, async () => {
+  const learnerId = await seedLearner();
+  const run = await startedRun(learnerId);
+  await db.execute(sql`UPDATE adaptive_baseline_sessions SET status = 'abandoned' WHERE id = ${run.sessionId}`);
+  // No other run is in progress, so the index cannot refuse a re-open: only
+  // the status rule keeps the stale run from becoming resumable again.
+  const res = await respond(learnerId, run);
+  assert.equal(res.statusCode, 409, res.body);
+  assert.equal((res.json() as { code: string }).code, "baseline_session_not_in_progress");
+  assert.equal(await sessionStatus(run.sessionId), "abandoned");
+  assert.deepEqual(await instanceStatuses(run.sessionId), ["served"]);
+  // The status decides first: even an answer this run could never take (no
+  // served-instance id) is told the run is over, not how to fix the request.
+  const bare = await respond(learnerId, run, { servedItemId: undefined });
+  assert.equal(bare.statusCode, 409, bare.body);
+  assert.equal((bare.json() as { code: string }).code, "baseline_session_not_in_progress");
+  // A completed run keeps its existing answer.
+  await db.execute(sql`UPDATE adaptive_baseline_sessions SET status = 'completed' WHERE id = ${run.sessionId}`);
+  const done = await respond(learnerId, run);
+  assert.equal(done.statusCode, 409, done.body);
+  assert.deepEqual(done.json(), { error: "Session already completed" });
+});
+
+test("/respond racing an abandon commits nothing: the run stays abandoned and the answer is refused", { skip: SKIP }, async () => {
+  const learnerId = await seedLearner();
+  const run = await startedRun(learnerId);
+  // The abandon lands after /respond read the run as in progress.
+  const abandoning = await holdUncommitted(sql`
+    UPDATE adaptive_baseline_sessions SET status = 'abandoned', updated_at = now()
+     WHERE id = ${run.sessionId}`);
+  const pending = respond(learnerId, run);
+  await waitUntilBlockedBy(abandoning.pid);
+  await abandoning.commit();
+  const res = await pending;
+  assert.equal(res.statusCode, 409, res.body);
+  assert.deepEqual(res.json(), {
+    error: "baseline_session_not_in_progress",
+    code: "baseline_session_not_in_progress",
+    status: "abandoned",
+    retryable: false,
+  });
+  assert.equal(await sessionStatus(run.sessionId), "abandoned");
+  assert.deepEqual(
+    await instanceStatuses(run.sessionId),
+    ["served"],
+    "the answered-instance transition and the next serving rolled back",
+  );
 });
