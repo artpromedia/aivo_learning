@@ -280,6 +280,26 @@ describe("subject aliases resolve", () => {
   });
 });
 
+describe("N-C: legacy social/speech delivery bands are never used operationally", () => {
+  it("delivers SEL and Speech at the aggregate band, ignoring legacy delivery_levels[social|speech]", () => {
+    const alignmentWithLegacyBands = {
+      ...G7_ALIGNMENT,
+      // A pre-P02 finalizer left academic-looking bands on non-academic
+      // subjects; these must never drive an operational band.
+      delivery_levels: { ...G7_ALIGNMENT.delivery_levels, social: "2", speech: "1" },
+    };
+    const sel = g7("sel", { curriculumAlignment: alignmentWithLegacyBands });
+    const speech = g7("Speech & Language Therapy", { curriculumAlignment: alignmentWithLegacyBands });
+    for (const ctx of [sel, speech]) {
+      expect(ctx.academic.state).toBe("not_applicable");
+      // The aggregate delivery-policy band (5), never the legacy 2/1 band.
+      expect(ctx.operational.deliveryBand).toBe("5");
+      expect(ctx.operational.deliveryBandSource).toBe("aggregate_policy");
+      expect(instructionalContextIssues(ctx)).toEqual([]);
+    }
+  });
+});
+
 describe("no governing profile — enrolled grade is the only anchor", () => {
   it("measures nothing and invents nothing", () => {
     const ctx = resolveSubjectInstructionalContext({

@@ -1,5 +1,33 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0299_p04_instructional_context_provenance": [
+    {
+      "table": "homework_assignments",
+      "columns": [
+        "id",
+        "learner_id",
+        "profile_revision_id",
+        "instructional_context",
+        "instructional_context_fingerprint"
+      ],
+      "where": "profile_revision_id IS NOT NULL OR instructional_context IS NOT NULL OR instructional_context_fingerprint IS NOT NULL"
+    },
+    {
+      "table": "tutor_sessions",
+      "columns": ["id", "instructional_context_fingerprint"],
+      "where": "instructional_context_fingerprint IS NOT NULL"
+    },
+    {
+      "table": "homework_sessions",
+      "columns": ["id", "instructional_context_fingerprint"],
+      "where": "instructional_context_fingerprint IS NOT NULL"
+    },
+    {
+      "table": "generated_lesson_scripts",
+      "columns": ["id", "reading_demand"],
+      "where": "reading_demand IS NOT NULL"
+    }
+  ],
   "0298_p02_measurement_scale_artifacts": [
     {
       "table": "measurement_scale_artifacts"

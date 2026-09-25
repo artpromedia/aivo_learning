@@ -29,6 +29,15 @@ export const homeworkAssignments = pgTable(
     status: homeworkStatusEnum("status").notNull().default("PROCESSING"),
     detectedSubject: varchar("detected_subject", { length: 64 }),
     subjectConfidence: numeric("subject_confidence", { precision: 3, scale: 2 }),
+    // ── Four-area Discovery P04 (migration 0299): the instructional context the
+    // adaptation was produced under, so a later homework session can tell
+    // whether it is still current. NULL = unrecorded (legacy). No tenant_id
+    // column here; the loader scopes by learners.tenant_id via the learner join.
+    profileRevisionId: uuid("profile_revision_id"),
+    /** The resolved SubjectInstructionalContext (closed-key CHECK, migration 0299). */
+    instructionalContext: jsonb("instructional_context"),
+    /** That context's fingerprint (sha256:<hex>) — the cheap staleness check. */
+    instructionalContextFingerprint: varchar("instructional_context_fingerprint", { length: 80 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -60,6 +69,10 @@ export const homeworkSessions = pgTable(
     brainVersion: integer("brain_version"),
     brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
     profileRevisionId: uuid("profile_revision_id"),
+    // ── Four-area Discovery P04 (migration 0299): the instructional-context
+    // fingerprint stamped at session start; a later turn re-resolves and
+    // compares it to detect a mid-session profile change.
+    instructionalContextFingerprint: varchar("instructional_context_fingerprint", { length: 80 }),
     // ── GEN-ED Curriculum Alignment (migration 0182): the resolved source +
     // exact published curriculum this homework session was supported against.
     curriculumSource: varchar("curriculum_source", { length: 40 }),

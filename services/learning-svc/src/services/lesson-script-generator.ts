@@ -22,11 +22,13 @@
  * explicit 503 "preparing" state.
  *
  * Scripts are cached per CELL, keyed by
- * (tutorSlug, skillCode, gradeTarget, deliveryLevel, accessPlanClass,
- *  locale, promptVersion, modelPolicyVersion, status='active') —
- * cross-learner by design; the key may NEVER contain learner ids/PII.
- * Bumping LESSON_PROMPT_VERSION or MODEL_POLICY_VERSION naturally
- * invalidates stale cells.
+ * (tutorSlug, skillCode, gradeTarget, deliveryLevel, readingDemand,
+ *  accessPlanClass, locale, promptVersion, modelPolicyVersion,
+ *  status='active') — cross-learner by design; the key may NEVER contain
+ * learner ids/PII. readingDemand (four-area Discovery P04) keeps a cell
+ * written at a higher reading demand from being re-served to a learner with
+ * a lower reading access at the same delivery band. Bumping
+ * LESSON_PROMPT_VERSION or MODEL_POLICY_VERSION naturally invalidates cells.
  */
 import { createHash } from "node:crypto";
 import { and, desc, eq, isNull } from "drizzle-orm";
@@ -560,6 +562,14 @@ export function dbScriptStore(db: any): ScriptStore {
             eq(generatedLessonScripts.skillCode, cell.skillCode),
             eq(generatedLessonScripts.gradeTarget, cell.gradeTarget),
             eq(generatedLessonScripts.deliveryLevel, cell.deliveryLevel),
+            // Reading demand is part of the cross-learner cache key (four-area
+            // Discovery P04): a cell written at reading demand 7 must never be
+            // re-served to a learner with reading access 3 at the same delivery
+            // band. A legacy row (NULL demand) matches only a cell that also
+            // carries no demand, so it regenerates honestly when one is set.
+            cell.readingDemand == null
+              ? isNull(generatedLessonScripts.readingDemand)
+              : eq(generatedLessonScripts.readingDemand, cell.readingDemand),
             eq(generatedLessonScripts.accessPlanClass, cell.accessPlanClass),
             eq(generatedLessonScripts.locale, cell.locale),
             eq(generatedLessonScripts.promptVersion, LESSON_PROMPT_VERSION),
@@ -581,6 +591,7 @@ export function dbScriptStore(db: any): ScriptStore {
           skillCode: cell.skillCode,
           gradeTarget: cell.gradeTarget,
           deliveryLevel: cell.deliveryLevel,
+          readingDemand: cell.readingDemand ?? null,
           template: row.template,
           model: row.model,
           qualityLog: row.qualityLog,

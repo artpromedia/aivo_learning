@@ -68,16 +68,25 @@ export const generatedLessonScripts = pgTable(
     gradeTarget: text("grade_target").notNull(),
     /** Ability band the language is written at (≤ gradeTarget + stretch). */
     deliveryLevel: text("delivery_level").notNull(),
+    /**
+     * Reading-demand band the text was written for (four-area Discovery P04).
+     * Part of the CROSS-LEARNER cache key so a cell generated at a higher
+     * reading demand is never re-served to a learner with a lower reading
+     * access at the same delivery band. NULL on legacy rows, which then never
+     * match a cell that carries a demand.
+     */
+    readingDemand: text("reading_demand"),
     /** Shell-ready LessonTemplate (validated with @aivo/lesson-shell lessonSchema). */
     template: jsonb("template").notNull(),
     model: text("model"),
     qualityLog: jsonb("quality_log"),
     status: text("status").notNull().default("active"),
-    // ---- Safe cache key extensions (ADR 0014, migration 0188). The cache
-    // key is (tutor, skill, gradeTarget, deliveryLevel, accessPlanClass,
-    // locale, promptVersion, modelPolicyVersion) — cross-learner by design,
-    // so it may NEVER contain learner PII. Bumping promptVersion or
-    // modelPolicyVersion naturally invalidates stale cells.
+    // ---- Safe cache key extensions (ADR 0014, migration 0188; readingDemand
+    // added by P04 migration 0299). The cache key is (tutor, skill, gradeTarget,
+    // deliveryLevel, readingDemand, accessPlanClass, locale, promptVersion,
+    // modelPolicyVersion) — cross-learner by design, so it may NEVER contain
+    // learner PII. Bumping promptVersion or modelPolicyVersion naturally
+    // invalidates stale cells.
     locale: text("locale").notNull().default("en"),
     /** Access-plan CLASS (e.g. standard | reduced_choices | aac_first) — never a learner id. */
     accessPlanClass: text("access_plan_class").notNull().default("standard"),
@@ -105,6 +114,7 @@ export const generatedLessonScripts = pgTable(
       t.skillCode,
       t.gradeTarget,
       t.deliveryLevel,
+      t.readingDemand,
       t.accessPlanClass,
       t.locale,
       t.promptVersion,
