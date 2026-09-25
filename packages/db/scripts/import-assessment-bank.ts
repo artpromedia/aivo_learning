@@ -2,6 +2,8 @@
 /**
  * Import a curriculum-reviewed assessment bank into the DB and freeze the
  * version. A frozen version is immutable; an identical re-import is a no-op.
+ * A bank carrying Speech / non-academic fields the tables cannot store yet
+ * (migration 0297) is refused before any write (lib/assessment-bank-import-guard.mjs).
  *
  * Usage (from packages/db):
  *   DATABASE_URL=... tsx scripts/import-assessment-bank.ts \
@@ -17,6 +19,7 @@ import {
   createDb,
   type Database,
 } from "../src/index.js";
+import { assertImportableBank } from "./lib/assessment-bank-import-guard.mjs";
 
 interface BankItem {
   itemKey: string;
@@ -128,6 +131,8 @@ async function main() {
   if (!url) throw new Error("DATABASE_URL is required");
 
   const bank = JSON.parse(readFileSync(file, "utf8")) as AssessmentBank;
+  // Fail before connecting: nothing is written for a bank the tables cannot hold faithfully.
+  assertImportableBank(bank);
   const hash = contentHashOf(bank);
   const db = createDb(url);
   const [existing] = await db
