@@ -166,6 +166,81 @@ test("discovery-v1, Grade 7: math and reading get Grade 3-6 prerequisite probes;
   assert.equal(report.outOfBlueprint.total, 0);
 });
 
+test("discovery-v1, Grade 7 writing: the ladder applies to every academic section and never repeats a near item", async () => {
+  // Learner B: the writing near pool is G7/G8 only → a probe at every ladder grade, 6 … 3.
+  const b = await build({ ...G7, learnerId: "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60" });
+  const bProbes = bySubject(b, "writing").filter((it) => it.role === "prerequisite_probe");
+  assert.deepEqual(bProbes.map(gradeOf).sort((x, y) => x! - y!), [3, 4, 5, 6]);
+  for (const it of bProbes) assert.equal(it.section, "ela.writing");
+
+  // Learner A: the near pool already holds ALL four G6 writing items, so the
+  // G6 rung has no unused item — it is skipped, never filled with a repeat.
+  const a = await build(G7);
+  const writing = bySubject(a, "writing");
+  const g6Near = writing.filter((it) => it.role === "near" && gradeOf(it) === 6);
+  assert.equal(g6Near.length, 4, "every G6 writing item in the v2 bank is in learner A's near pool");
+  assert.deepEqual(
+    writing
+      .filter((it) => it.role === "prerequisite_probe")
+      .map(gradeOf)
+      .sort((x, y) => x! - y!),
+    [3, 4, 5],
+  );
+  assert.equal(new Set(writing.map((it) => it.baseline.id)).size, writing.length, "no writing item is served twice");
+  // The ladder grade is still covered (by the near pool), so the post-selection check holds.
+  const report = assessSnapshotCoverage(a, DISCOVERY_COVERAGE_BLUEPRINT_V1, { gradeBand: "7" });
+  assert.deepEqual(report.sections.find((s) => s.section === "ela.writing")?.ladder?.missing, []);
+});
+
+test("discovery-v1 never serves an item twice in one snapshot (grades K-12 and unknown, many learners)", async () => {
+  const bands = [null, "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+  let snapshots = 0;
+  for (let i = 0; i < 8; i++) {
+    for (const gradeBand of bands) {
+      const snap = await build({ ...G7, learnerId: `dedupe-learner-${i}`, gradeBand });
+      const ids = snap.items.map((it) => it.baseline.id);
+      assert.equal(new Set(ids).size, ids.length, `duplicate item for dedupe-learner-${i} at ${gradeBand}`);
+      snapshots += 1;
+    }
+  }
+  assert.equal(snapshots, 112);
+});
+
+/**
+ * discovery-v1 snapshot hashes, computed at wf/p2-coverage-blueprint
+ * 66bad2f80 (the first discovery-v1 selection) over the v2 bank. Not live
+ * yet — Phase 3 persists `selectionVersion: "discovery-v1"` on new sessions,
+ * after which every in-flight discovery session re-verifies its hash on each
+ * respond/finalize. These pins freeze the selection before that happens: a
+ * change that moves any of them needs a new selection version, not an edit.
+ */
+const DISCOVERY_V1_PINNED_HASHES: Record<string, string> = {
+  "legacy-pin-learner-a|null": "fnv1a64-0c07d2c8bc053c3f",
+  "legacy-pin-learner-a|K": "fnv1a64-b6b87ab877985396",
+  "legacy-pin-learner-a|3": "fnv1a64-ac36d364fd03d219",
+  "legacy-pin-learner-a|7": "fnv1a64-8a84355f940511fe",
+  "legacy-pin-learner-a|Grade 10": "fnv1a64-b7f221e2e61b4a4a",
+  "legacy-pin-learner-a|12": "fnv1a64-3569ba515fffc398",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|null": "fnv1a64-f2fdfb0cf010a84a",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|K": "fnv1a64-73211067766a6b44",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|3": "fnv1a64-c5a7df1278215acf",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|7": "fnv1a64-6699b6566688c396",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|Grade 10": "fnv1a64-8ed34e73f28474aa",
+  "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60|12": "fnv1a64-2f2cc2d5f916def9",
+};
+
+test("discovery-v1 selection is frozen: pinned snapshot hashes still verify", async () => {
+  for (const [key, pinned] of Object.entries(DISCOVERY_V1_PINNED_HASHES)) {
+    const [learnerId, band] = key.split("|");
+    const gradeBand = band === "null" ? null : band;
+    // How a discovery-v1 session will rebuild: `{ learnerId, ...persisted.bankParams }`.
+    const snap = await build({ learnerId, gradeBand, countPerSubject: 6, selectionVersion: "discovery-v1" });
+    assert.equal(snap.bankVersion, "v2.0.0");
+    assert.equal(snap.itemPoolSnapshotHash, pinned, `discovery-v1 snapshot drifted for ${key}`);
+    assert.notEqual(snap.itemPoolSnapshotHash, LEGACY_PINNED_HASHES[key], `${key}: discovery-v1 is a different pool from legacy`);
+  }
+});
+
 test("discovery-v1 SEL: in-window items only, as unscored sel_task candidates (no ladder)", async () => {
   const snap = await build(G7);
   const sel = bySubject(snap, "sel");
