@@ -4,6 +4,8 @@
  *
  * Answers, from the bank tables alone, what a deployment can actually
  * measure: which version wins (the SAME rule `loadFrozenBank` serves by),
+ * which won under the pre-semver lexical rule (flagged when a deploy would
+ * move unpinned sessions to another bank),
  * every version with its review/freeze state, the stored content hash beside
  * a recomputed one plus a digest over every serving column, section × grade
  * counts against the four-area coverage blueprint, out-of-blueprint subjects,
@@ -19,10 +21,15 @@
  * `--file` runs the same report over a bank JSON for offline CI.
  */
 import { createHash } from "node:crypto";
-import { count, eq, inArray } from "drizzle-orm";
+import { count, desc, eq, inArray } from "drizzle-orm";
 import { assessmentBankItems, assessmentBankVersions } from "@aivo/db";
 import { stableStringify, type CoverageReason, type DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
-import { BASELINE_BANK_ID, compareBankVersions, selectServingBankVersion } from "./assessment-bank-db.js";
+import {
+  BASELINE_BANK_ID,
+  compareBankVersions,
+  selectServingBankVersion,
+  type BankVersionCandidate,
+} from "./assessment-bank-db.js";
 import { MAX_ABS_DIFFICULTY } from "./baseline-difficulty.js";
 import {
   assessCoverageBlueprint,
@@ -97,6 +104,15 @@ export interface BankInventoryReport {
   versions: InventoryVersionRow[];
   /** The version `loadFrozenBank` serves, under the production/staging rule and the dev/test rule. */
   winning: { production: string | null; nonProduction: string | null };
+  /**
+   * The winners under the PRE-SEMVER rule (`preSemverServingVersion`) beside
+   * this build's. `differs` = a deploy of the semver rule moves an unpinned
+   * rebuild to another bank on this database (null in file mode).
+   */
+  versionOrdering: {
+    preSemverWinning: { production: string | null; nonProduction: string | null };
+    differs: boolean;
+  } | null;
   /** The version the rest of the report describes, and why it was chosen. */
   inspected: {
     version: string;
@@ -293,7 +309,10 @@ function emptyBySection<T>(bp: DiscoveryCoverageBlueprint, make: () => T): Recor
 export function tabulateInventory(
   items: readonly InventoryItem[],
   bp: DiscoveryCoverageBlueprint = DISCOVERY_COVERAGE_BLUEPRINT_V1,
-): Omit<BankInventoryReport, "inventoryVersion" | "source" | "bankId" | "versions" | "winning" | "inspected" | "integrity"> {
+): Omit<
+  BankInventoryReport,
+  "inventoryVersion" | "source" | "bankId" | "versions" | "winning" | "versionOrdering" | "inspected" | "integrity"
+> {
   const bySubject: Record<string, number> = {};
   const bySectionGrade = emptyBySection(bp, () => ({}) as Record<string, number>);
   const excludedBySubjectGrade: Record<string, Record<string, number>> = {};
@@ -440,6 +459,7 @@ export function bankInventoryFromFile(bank: BankJsonFile, filePath: string): Ban
     bankId: bank.bankId,
     versions: [],
     winning: { production: null, nonProduction: null },
+    versionOrdering: null,
     inspected: { version: bank.version, reviewState: "file", frozen: false, selectedBy: "file" },
     integrity: {
       storedContentHash: null,
@@ -449,6 +469,30 @@ export function bankInventoryFromFile(bank: BankJsonFile, filePath: string): Ban
     },
     ...tabulateInventory(items),
   };
+}
+
+/**
+ * The winner under the PRE-SEMVER serving rule — `loadFrozenBank` before it
+ * ordered by `compareBankVersions`: the database's own `ORDER BY version
+ * DESC` over the varchar (collation order: `v2.0.0` above `v10.0.0`,
+ * `v2.0.0-hotfix` above `v2.0.0`), then the first approved frozen row;
+ * outside production/staging, the first frozen row when none is approved.
+ * `dbOrderedFrozen` must be the bank's frozen rows in exactly that database
+ * order.
+ *
+ * Reported because sessions persist no `bankVersion` until Phase 3: where
+ * this winner differs from the semver one, deploying the semver rule moves
+ * every unpinned in-flight session's rebuild to another bank, and its pinned
+ * snapshot hash then fails verification (bank_snapshot_mismatch).
+ */
+export function preSemverServingVersion<V extends BankVersionCandidate>(
+  dbOrderedFrozen: readonly V[],
+  opts: { prodLike: boolean },
+): V | null {
+  const approved = dbOrderedFrozen.find((v) => v.reviewState === "approved");
+  if (approved) return approved;
+  if (dbOrderedFrozen.length > 0 && !opts.prodLike) return dbOrderedFrozen[0];
+  return null;
 }
 
 /**
@@ -463,10 +507,12 @@ export async function bankInventoryReport(
   opts: { bankId?: string; version?: string } = {},
 ): Promise<BankInventoryReport> {
   const bankId = opts.bankId ?? BASELINE_BANK_ID;
+  // In the database's own version order: the pre-semver rule is judged on it.
   const rows: any[] = await db
     .select()
     .from(assessmentBankVersions)
-    .where(eq(assessmentBankVersions.bankId, bankId));
+    .where(eq(assessmentBankVersions.bankId, bankId))
+    .orderBy(desc(assessmentBankVersions.version));
   const counts: Array<{ bankVersionId: string; n: number }> =
     rows.length === 0
       ? []
@@ -493,6 +539,17 @@ export async function bankInventoryReport(
   const frozen = ordered.filter((r) => r.frozen === true);
   const production = selectServingBankVersion(frozen, { prodLike: true })?.row ?? null;
   const nonProduction = selectServingBankVersion(frozen, { prodLike: false })?.row ?? null;
+  const dbOrderedFrozen = rows.filter((r) => r.frozen === true);
+  const preSemverWinning = {
+    production: preSemverServingVersion(dbOrderedFrozen, { prodLike: true })?.version ?? null,
+    nonProduction: preSemverServingVersion(dbOrderedFrozen, { prodLike: false })?.version ?? null,
+  };
+  const flips = (
+    [
+      ["production/staging", production?.version ?? null, preSemverWinning.production],
+      ["dev/test", nonProduction?.version ?? null, preSemverWinning.nonProduction],
+    ] as const
+  ).filter(([, now, before]) => now !== before);
 
   let inspectedRow: any = null;
   let selectedBy: "requested" | "winning_production" | "winning_non_production" = "winning_production";
@@ -522,6 +579,7 @@ export async function bankInventoryReport(
     bankId,
     versions,
     winning: { production: production?.version ?? null, nonProduction: nonProduction?.version ?? null },
+    versionOrdering: { preSemverWinning, differs: flips.length > 0 },
     inspected: inspectedRow
       ? {
           version: inspectedRow.version,
@@ -533,6 +591,14 @@ export async function bankInventoryReport(
     integrity: null,
     ...tabulated,
   };
+  for (const [rule, now, before] of [...flips].reverse()) {
+    report.gaps.unshift(
+      `version order (${rule} rule): this build serves ${now ?? "nothing"}; the pre-semver (lexical) rule served ` +
+        `${before ?? "nothing"}. Sessions persist no bankVersion until Phase 3, so after deploy an unpinned ` +
+        `in-flight session started on ${before ?? "nothing"} rebuilds on ${now ?? "nothing"} and fails snapshot ` +
+        `verification (bank_snapshot_mismatch)`,
+    );
+  }
   if (inspectedRow) {
     const recomputed = recomputeImportContentHash(bankId, inspectedRow.version, items);
     const stored = inspectedRow.contentHash ?? null;
@@ -573,6 +639,13 @@ export function renderBankInventory(r: BankInventoryReport): string {
       }`,
     );
     lines.push(`winning (production/staging rule): ${r.winning.production ?? "none"}; (dev/test rule): ${r.winning.nonProduction ?? "none"}`);
+    if (r.versionOrdering) {
+      const before = r.versionOrdering.preSemverWinning;
+      lines.push(
+        `winning before the semver rule (lexical order): ${before.production ?? "none"}; (dev/test rule): ${before.nonProduction ?? "none"}` +
+          (r.versionOrdering.differs ? " — DIFFERS from this build (see gaps)" : " — same"),
+      );
+    }
   }
   if (r.inspected) lines.push(`inspected: ${r.inspected.version} (${r.inspected.selectedBy})`);
   if (r.integrity) {

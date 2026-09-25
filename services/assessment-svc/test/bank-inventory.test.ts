@@ -21,9 +21,11 @@ import {
   bankInventoryReport,
   compressGrades,
   inventoryItemsFromBankJson,
+  preSemverServingVersion,
   recomputeImportContentHash,
   renderBankInventory,
 } from "../src/services/bank-inventory.js";
+import { selectServingBankVersion } from "../src/services/assessment-bank-db.js";
 import { readBankJson } from "./helpers/bank-json-db.js";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 
@@ -134,11 +136,34 @@ test("the recomputed content hash is the importer's and moves with any hashed co
 
 /* ---------------------------- real Postgres ------------------------------ */
 
+test("the pre-semver winner is the database order's first approved row; it can differ from the semver winner", () => {
+  const row = (version: string, reviewState = "approved") => ({ version, reviewState });
+  // What `ORDER BY version DESC` returns for these labels (varchar collation order).
+  const cases: Array<[string, Array<ReturnType<typeof row>>, string | null, string | null]> = [
+    // [name, frozen rows in DB order, pre-semver prod winner, semver prod winner]
+    ["v10 sorts below v2 lexically", [row("v2.0.0"), row("v10.0.0")], "v2.0.0", "v10.0.0"],
+    ["a prerelease sorts above its release lexically", [row("v2.0.0-hotfix"), row("v2.0.0")], "v2.0.0-hotfix", "v2.0.0"],
+    ["the checked-in labels agree", [row("v2.0.0"), row("v1.0.0")], "v2.0.0", "v2.0.0"],
+    ["pending rows never win in production", [row("v3.0.0", "pending_review"), row("v2.0.0")], "v2.0.0", "v2.0.0"],
+    ["nothing approved", [row("v3.0.0", "pending_review")], null, null],
+  ];
+  for (const [name, dbOrder, before, now] of cases) {
+    assert.equal(preSemverServingVersion(dbOrder, { prodLike: true })?.version ?? null, before, name);
+    assert.equal(selectServingBankVersion(dbOrder, { prodLike: true })?.row.version ?? null, now, name);
+  }
+  // Dev/test with nothing approved: the first row in database order (pre-semver) vs the semver-highest.
+  const pending = [row("v2.0.0", "pending_review"), row("v10.0.0", "pending_review")];
+  assert.equal(preSemverServingVersion(pending, { prodLike: false })?.version, "v2.0.0");
+  assert.equal(selectServingBankVersion(pending, { prodLike: false })?.row.version, "v10.0.0");
+});
+
 const SKIP = dbSuiteSkip();
 const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
 let db: any;
 let teardown: (() => Promise<void>) | null = null;
 const BANK_ID = `inventory-test-${randomUUID().slice(0, 8)}`;
+/** A second bank whose labels (the checked-in v1.0.0 / v2.0.0 pair) order the same under both rules. */
+const SAME_ORDER_BANK_ID = `${BANK_ID}-same-order`;
 const versionIds: string[] = [];
 
 before(async () => {
@@ -148,11 +173,11 @@ before(async () => {
   db = provisioned.db;
   teardown = provisioned.teardown;
   const rows = inventoryItemsFromBankJson(V2 as any);
-  const insert = async (version: string, reviewState: string, items: typeof rows, contentHash: string) => {
+  const insert = async (version: string, reviewState: string, items: typeof rows, contentHash: string, bankId = BANK_ID) => {
     const [v] = await db
       .insert(assessmentBankVersions)
       .values({
-        bankId: BANK_ID,
+        bankId,
         version,
         contentHash,
         reviewedBy: "bank-inventory test",
@@ -172,6 +197,8 @@ before(async () => {
   await insert("v2.0.0", "approved", rows, recomputeImportContentHash(BANK_ID, "v2.0.0", rows));
   await insert("v10.0.0", "approved", rows.slice(0, 5), `sha256:${"1".repeat(64)}`);
   await insert("v11.0.0", "pending_review", rows.slice(0, 2), `sha256:${"2".repeat(64)}`);
+  await insert("v1.0.0", "approved", rows.slice(0, 2), `sha256:${"3".repeat(64)}`, SAME_ORDER_BANK_ID);
+  await insert("v2.0.0", "approved", rows.slice(0, 3), `sha256:${"4".repeat(64)}`, SAME_ORDER_BANK_ID);
 });
 
 after(async () => {
@@ -235,4 +262,39 @@ test("DB mode: loader's semver winner, versions + review state, stored vs recomp
   const none = await bankInventoryReport(db, { bankId: `${BANK_ID}-absent` });
   assert.equal(none.inspected, null);
   assert.match(none.gaps[0], /no versions of bank/);
+});
+
+test("DB mode flags a winner the semver rule moves (pre-semver lexical winner, from the database's own order)", { skip: SKIP }, async () => {
+  // v2.0.0 / v10.0.0 approved, v11.0.0 pending: the database orders v2.0.0 first,
+  // so the pre-change loader served v2.0.0 in every environment; this build serves v10.0.0.
+  const flipped = await bankInventoryReport(db, { bankId: BANK_ID });
+  assert.deepEqual(flipped.versionOrdering, {
+    preSemverWinning: { production: "v2.0.0", nonProduction: "v2.0.0" },
+    differs: true,
+  });
+  const orderGaps = flipped.gaps.filter((g) => g.startsWith("version order"));
+  assert.deepEqual(orderGaps, [
+    "version order (production/staging rule): this build serves v10.0.0; the pre-semver (lexical) rule served v2.0.0. " +
+      "Sessions persist no bankVersion until Phase 3, so after deploy an unpinned in-flight session started on v2.0.0 " +
+      "rebuilds on v10.0.0 and fails snapshot verification (bank_snapshot_mismatch)",
+    "version order (dev/test rule): this build serves v10.0.0; the pre-semver (lexical) rule served v2.0.0. " +
+      "Sessions persist no bankVersion until Phase 3, so after deploy an unpinned in-flight session started on v2.0.0 " +
+      "rebuilds on v10.0.0 and fails snapshot verification (bank_snapshot_mismatch)",
+  ]);
+  // Integrity stays the most severe gap; the ordering flip comes right after it.
+  assert.match(flipped.gaps[0], /^integrity:/);
+  assert.match(flipped.gaps[1], /^version order \(production\/staging rule\)/);
+  assert.match(renderBankInventory(flipped), /winning before the semver rule \(lexical order\): v2\.0\.0; \(dev\/test rule\): v2\.0\.0 — DIFFERS/);
+
+  // The checked-in label pair orders the same under both rules: reported, not flagged.
+  const same = await bankInventoryReport(db, { bankId: SAME_ORDER_BANK_ID });
+  assert.deepEqual(same.winning, { production: "v2.0.0", nonProduction: "v2.0.0" });
+  assert.deepEqual(same.versionOrdering, {
+    preSemverWinning: { production: "v2.0.0", nonProduction: "v2.0.0" },
+    differs: false,
+  });
+  assert.equal(same.gaps.filter((g) => g.startsWith("version order")).length, 0);
+  assert.match(renderBankInventory(same), /winning before the semver rule \(lexical order\): v2\.0\.0; \(dev\/test rule\): v2\.0\.0 — same/);
+  // File mode has no versions to order.
+  assert.equal(bankInventoryFromFile(V2 as any, "v2.json").versionOrdering, null);
 });

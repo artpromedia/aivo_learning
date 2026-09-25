@@ -450,7 +450,7 @@ entry with `when` > previous + `down/destructive-exports.json` +
 
 | # | Decision (default shipped) | Owner |
 |---|---|---|
-| Q1 | Deployed winning bank contents unknown; inventory command shipped, not run against prod | ops (authorized operator) |
+| Q1 | Deployed winning bank contents unknown; inventory command shipped, not run against prod. It also names the winner under the pre-semver (lexical) order and flags a difference: until sessions persist `bankVersion` (Phase 3), such a flip moves unpinned in-flight sessions to another bank at deploy (`bank_snapshot_mismatch`) — run it before deploying the semver rule | ops (authorized operator) |
 | Q2 | delivery-policy/2 + ladder seed: **shadow only**; no operational band change | product + psychometrics |
 | Q3 | Supported level: ≥ 2 helped successes above the independent band, capped at target | assessment owner |
 | Q4 | Section caps (8/8/6), SEL min 4 tasks, prerequisite depth 4 | product + psychometrics |
