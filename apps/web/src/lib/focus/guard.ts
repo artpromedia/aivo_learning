@@ -145,6 +145,8 @@ export const LEARNER_FOCUS_STATES = [
    */
   "release_requested",
   "adult_release",
+  "completed",
+  "reconnecting",
 ] as const;
 export type LearnerFocusState = (typeof LEARNER_FOCUS_STATES)[number];
 
@@ -170,11 +172,11 @@ export const LEARNER_FOCUS_SCOPES = ["tab", "app", "app_pinned", "apps_shielded"
 export type LearnerFocusScope = (typeof LEARNER_FOCUS_SCOPES)[number];
 
 /** Closed reasons a session runs with less protection than the policy asked for. */
-export const LEARNER_FOCUS_DEGRADED_REASONS = ["capability_not_verified", "capability_downgraded"] as const;
+export const LEARNER_FOCUS_DEGRADED_REASONS = ["capability_not_verified", "capability_downgraded", "lesson_unavailable"] as const;
 export type LearnerFocusDegradedReason = (typeof LEARNER_FOCUS_DEGRADED_REASONS)[number];
 
 /** The states that describe a session that is over rather than one running now. */
-export const ENDED_FOCUS_STATES = ["released", "offline_expiry", "adult_release"] as const;
+export const ENDED_FOCUS_STATES = ["released", "offline_expiry", "adult_release", "completed"] as const;
 
 /** The learner-facing view, narrowed: every value here is one this build knows. */
 export interface LearnerFocusView {
@@ -285,7 +287,7 @@ export function focusStateChip(
   // flight is the real case) is live by definition and keeps its window rule.
   const expiresAt = msAt(view.expiresAt);
   if (expiresAt === null || expiresAt <= now) return null;
-  const running = view.state === "engaged" || view.state === "break";
+  const running = view.state === "engaged" || view.state === "break" || view.state === "reconnecting";
   return {
     state: view.state,
     scope: view.scope,
@@ -309,6 +311,8 @@ export const FOCUS_STATE_LABEL_KEYS: Readonly<Record<LearnerFocusState, string>>
   offline_expiry: "state.offlineExpiry",
   release_requested: "state.releaseRequested",
   adult_release: "state.adultRelease",
+  completed: "state.completed",
+  reconnecting: "state.reconnecting",
 });
 
 export const FOCUS_SCOPE_LABEL_KEYS: Readonly<Record<LearnerFocusScope, string>> = Object.freeze({

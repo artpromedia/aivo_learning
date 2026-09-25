@@ -554,6 +554,8 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
   app.get("/api/access/invitations/me", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
+    const requestedStatus = (request.query as { status?: string } | undefined)?.status;
+    const includeTerminal = requestedStatus === "all";
     // Match on the pre-resolved recipient user id AND on the signed-in email:
     // invitations issued before the invitee had an account carry only the
     // email, so a user-id-only match hid them from the invitee forever.
@@ -568,7 +570,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       .from(accessInvitations)
       .where(
         and(
-          eq(accessInvitations.status, "PENDING"),
+          ...(includeTerminal ? [] : [eq(accessInvitations.status, "PENDING")]),
           recipientMatch.length === 1 ? recipientMatch[0] : or(...recipientMatch),
         ),
       );

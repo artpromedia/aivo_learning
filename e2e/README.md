@@ -92,9 +92,35 @@ build Playwright wants may not be the one on disk and every browser project dies
 E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --project=ui-chromium
 ```
 
+### Staging invitation fixtures
+
+The collaboration invitation fixture is leased through the staging fixture controller; no
+separate helper is required. With a ready `JOURNEY_FIXTURE_MANIFEST` and staging credentials,
+the web lane uses:
+
+```bash
+node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+  --base "$E2E_BASE_URL" \
+  --only invite.collaboration_existing_account \
+  --platform web \
+  --namespace "<manifest-namespace>-web-<consumer>-a<attempt>" \
+  --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+```
+
+The lease utility reads and removes the mode-0600 secrets file, and cleanup uses the same
+alias and namespace. Raw invitation tokens are never written to the fixture manifest.
+
 The server auto-migrates + seeds the demo tenant (`tenant-demo`) on first request, so the seeded
 roster (`liam`, `maya`, …) is queryable. Auth cookies are minted in `utils/session.ts` to match the
 BFF's `aivo_session` format exactly.
+
+The staging browser journeys for server-resolved notification destinations and Browser Focus
+lock are `tests/staging/notification-destinations.spec.ts` and
+`tests/staging/focus-browser-strict-lock.spec.ts`. Both adopt the fixture manifest and skip
+closed when `E2E_BASE_URL`, `JOURNEY_FIXTURE_MANIFEST`, `FIXTURE_AUTH_TOKEN`, or the staging
+parent email/password pair is absent. The Focus journey also refuses to run until the
+manifest contains a verified `focus.entitlement` alias; the current fixture contract does not
+publish that alias, so it remains an explicit entitlement gap rather than a fabricated pass.
 
 ### Database isolation (PGlite namespaces)
 
@@ -126,3 +152,5 @@ helpers and `tests/ui/locale-actor-isolation.ui.spec.ts` for the guarded invaria
 | `learner-surfaces.spec.ts` | S5 work surfaces | surface config + capture |
 | `progress-bkt.spec.ts` | S8 BKT mastery | calibrated series; learner 403 |
 | `devices.spec.ts` | S9 device fleet | fleet KPIs; teacher 403 |
+| `tests/staging/notification-destinations.spec.ts` | parent notification inbox | server-resolved linked destination; legacy notice; read persistence; honest unknown-session state |
+| `tests/staging/focus-browser-strict-lock.spec.ts` | learner Browser Focus | strict-lock guard and ordinary save-and-exit behavior when a verified Focus entitlement fixture is available |

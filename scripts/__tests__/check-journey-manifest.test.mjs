@@ -120,10 +120,13 @@ function baseJourneys(overrides = {}) {
   };
 }
 
-function manifestYaml(journeyBlocks, { extraJourneys = "" } = {}) {
+/** The fixture contract revision the throwaway repo declares. */
+const REQUIRED_STATE_REVISION = "r2026-08-20.1";
+
+function manifestYaml(journeyBlocks, { extraJourneys = "", fixtureRevision = REQUIRED_STATE_REVISION } = {}) {
   return `manifestVersion: 1
 revision: r2026-08-20.1
-fixtureRevision: r2026-08-20.1
+fixtureRevision: ${fixtureRevision}
 requiredRoles: [parent, learner, teacher, therapist, caregiver]
 journeys:
 ${Object.values(journeyBlocks).join("")}${extraJourneys}`;
@@ -137,6 +140,10 @@ function runValidator(manifestText, { dropJourney } = {}) {
   fs.mkdirSync(path.join(root, "e2e", "tests"), { recursive: true });
   fs.mkdirSync(path.join(root, "apps", "mobile", ".maestro", "flows"), { recursive: true });
   fs.writeFileSync(path.join(root, "e2e", "fixtures", "schema.ts"), SCHEMA_TS);
+  fs.writeFileSync(
+    path.join(root, "e2e", "fixtures", "required-state.yaml"),
+    `revision: ${REQUIRED_STATE_REVISION}\n`,
+  );
   fs.writeFileSync(path.join(root, "e2e", "tests", "stub.spec.ts"), "// evidence stub\n");
   fs.writeFileSync(path.join(root, "apps", "mobile", ".maestro", "flows", "login-parent.yaml"), MAESTRO_LOGIN_FLOW);
   fs.writeFileSync(path.join(root, "apps", "mobile", ".maestro", "flows", "parent-journey.yaml"), MAESTRO_NIGHTLY_FLOW);
@@ -310,6 +317,20 @@ test("null mobileScreen without approvedSurfaceDifference fails", () => {
 // ---------------------------------------------------------------------------
 // Meta-test: the REAL checked-in manifest is internally honest
 // ---------------------------------------------------------------------------
+
+test("a fixtureRevision behind required-state.yaml fails (stale fixture identity)", () => {
+  const { code, out } = runValidator(
+    manifestYaml(baseJourneys(), { fixtureRevision: "r2026-08-19.1" }),
+  );
+  assert.equal(code, 1, out);
+  assert.match(out, /fixtureRevision r2026-08-19\.1 ≠ e2e\/fixtures\/required-state\.yaml revision r2026-08-20\.1/);
+});
+
+test("a malformed fixtureRevision fails", () => {
+  const { code, out } = runValidator(manifestYaml(baseJourneys(), { fixtureRevision: "latest" }));
+  assert.equal(code, 1, out);
+  assert.match(out, /fixtureRevision must look like/);
+});
 
 test("the real e2e/journeys/journey-manifest.yaml passes against the real repo", () => {
   const res = spawnSync("node", [VALIDATOR, "--quiet"], { cwd: REPO_ROOT, encoding: "utf8" });

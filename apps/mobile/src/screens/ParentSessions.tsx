@@ -54,7 +54,7 @@ export function ParentSessions() {
   };
 
   return (
-    <View>
+    <View testID="sessions-root">
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{learner ? t("subForLearner", { name: learner.firstName }) : t("sub")}</Text>
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />

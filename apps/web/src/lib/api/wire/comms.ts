@@ -11,6 +11,7 @@ import type {
   ConversationParticipantRole,
   Message,
   Notification,
+  NotificationDestination,
 } from "@/lib/contracts/types";
 
 const COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
@@ -190,15 +191,74 @@ export function adaptThread(w: MessagesWire): ThreadRead {
 }
 
 export interface NotificationsWire {
-  items: { id: string; title: string; body?: string | null; readAt: string | null; createdAt: string }[];
+  items: {
+    id: string;
+    title: string;
+    body?: string | null;
+    readAt: string | null;
+    createdAt: string;
+    learnerId?: string | null;
+    category?: string | null;
+    template?: string | null;
+    destination?: NotificationDestination | null;
+  }[];
   unreadCount: number;
 }
+
+/**
+ * `kind` drives the row's icon only, and is derived from the row's stored
+ * category/template — never from the title text. An unknown category is
+ * "system": an honest generic icon beats a confident wrong one.
+ */
+const NOTIFICATION_KIND_BY_CATEGORY: Record<string, Notification["kind"]> = {
+  messages: "message",
+  message: "message",
+  reports: "report",
+  report: "report",
+  digest: "report",
+  sessions: "session",
+  session: "session",
+  recommendations: "recommendation",
+  recommendation: "recommendation",
+};
+
+/** A destination the client can trust: the right version and a known shape. */
+function adaptDestination(d: NotificationDestination | null | undefined): NotificationDestination {
+  if (!d || d.v !== 1 || typeof d.kind !== "string") {
+    // An absent or future-versioned destination is informational, never a
+    // guess — an older client must not invent navigation from metadata it
+    // does not understand.
+    return { v: 1, kind: "none", path: null, learnerId: null, resourceId: null, reason: "unresolved" };
+  }
+  if (d.kind === "none" || typeof d.path !== "string" || !d.path.startsWith("/") || d.path.startsWith("//")) {
+    return {
+      v: 1,
+      kind: "none",
+      path: null,
+      learnerId: d.learnerId ?? null,
+      resourceId: null,
+      reason: d.reason ?? (d.kind === "none" ? "unresolved" : "foreign"),
+    };
+  }
+  return {
+    v: 1,
+    kind: d.kind,
+    path: d.path,
+    learnerId: d.learnerId ?? null,
+    resourceId: d.resourceId ?? null,
+  };
+}
+
 export function adaptNotifications(w: NotificationsWire): Notification[] {
   return (w.items ?? []).map((n) => ({
     id: n.id,
-    kind: "message",
+    kind: NOTIFICATION_KIND_BY_CATEGORY[n.category ?? ""] ?? "system",
     text: n.title ?? n.body ?? "",
     at: n.createdAt,
     read: n.readAt != null,
+    destination: adaptDestination(n.destination),
+    learnerId: n.learnerId ?? null,
+    category: n.category ?? null,
+    template: n.template ?? null,
   }));
 }

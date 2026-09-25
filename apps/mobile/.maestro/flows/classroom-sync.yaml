@@ -1,0 +1,27 @@
+appId: com.aivo.mobile
+name: classroom-sync
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: "Classroom"
+- extendedWaitUntil:
+    visible:
+      id: "weekly-root"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "class-sync-card"
+    timeout: 30000
+- assertVisible:
+    id: "class-sync-freshness-(fresh|stale|never)"
+- assertVisible:
+    id: "class-sync-open-web"

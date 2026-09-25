@@ -1,0 +1,32 @@
+# iOS custom-scheme twin: deep link → exact resource article by slug.
+#
+# Custom-scheme delivery of the route deeplink-resource-slug opens as a universal
+# link on Android — identical article-surface assertions, no domain verification
+# involved, so it runs on the iOS simulator.
+appId: com.aivo.mobile
+name: deeplink-resource-slug-scheme
+tags:
+  - parent
+  - deeplink
+  - custom-scheme
+  - release-critical
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink: "aivo://parent/resources/${MAESTRO_RESOURCE_SLUG}"
+- scrollUntilVisible:
+    element:
+      text: "Key takeaway"
+    direction: DOWN
+    timeout: 40000
+- scrollUntilVisible:
+    element:
+      text: "Share guide"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Share guide"

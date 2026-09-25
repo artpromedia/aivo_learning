@@ -206,6 +206,9 @@ export interface BrowserFocusSessionViewWire {
   state: "active" | "settled";
   outcome: "completed" | "released" | "expired" | null;
   releaseReason: string | null;
+  lockMode: "save_and_exit" | "strict";
+  releaseRequestedAt: string | null;
+  releasedBy: { actorId: string; role: string } | null;
   startedAt: string;
   localDeadline: string;
   lastSeenAt: string;

@@ -31,7 +31,7 @@ export function LearnerBaseline({ tablet }: { tablet?: boolean }) {
 
   if (!learnerId) {
     return (
-      <View>
+      <View testID="learner-baseline-root">
         <BackToHome />
         <View style={s.gate}>
           <Text style={s.gateTitle}>{t("states.inactiveTitle")}</Text>
@@ -47,7 +47,7 @@ export function LearnerBaseline({ tablet }: { tablet?: boolean }) {
   }
 
   return (
-    <View style={tablet ? s.padWrap : undefined}>
+    <View style={tablet ? s.padWrap : undefined} testID="learner-baseline-root">
       <BackToHome />
       {/* Finishing lands on the tutor shelf, matching web's /learner/stages. */}
       <Baseline learnerId={learnerId} name={who} onComplete={() => setScreen("tutors")} />

@@ -42,7 +42,7 @@ export function Assessment() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
+    <View style={{ flex: 1, backgroundColor: "#fff" }} testID="assessment-root">
       <View style={s.top}>
         <Text style={s.brand}>{t("assessing", { name })}</Text>
         <Pressable onPress={() => setScreen("home")}><Text style={s.later}>{t("saveExit")}</Text></Pressable>

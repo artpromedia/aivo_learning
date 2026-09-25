@@ -104,7 +104,7 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
     openOnWeb(`/teacher/classroom-sync?classId=${encodeURIComponent(classId)}`);
 
   return (
-    <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
+    <View testID="weekly-root" style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("lead")}</Text>
 
@@ -126,6 +126,7 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
               const isActive = active?.id === context.id;
               return (
                 <Pressable
+                  testID={`weekly-context-${context.id}`}
                   key={context.id}
                   onPress={() => setSelectedId(context.id)}
                   accessibilityRole="tab"
@@ -208,10 +209,10 @@ function ClassFocusCard({
           : `○ ${tcs("header.never")}`;
 
   return (
-    <View style={[s.card, shadow(2)]}>
+    <View testID="class-sync-card" style={[s.card, shadow(2)]}>
       <View style={s.cardTopRow}>
         <Text style={s.cardHead}>{tcs("focus.title")}</Text>
-        <Text style={s.freshness}>{freshness}</Text>
+        <Text testID={`class-sync-freshness-${provider === "none" ? "never" : provider.freshness}`} style={s.freshness}>{freshness}</Text>
       </View>
       {data.focus ? (
         <>
@@ -234,6 +235,7 @@ function ClassFocusCard({
 
       {/* WORKING handoff — carries the class context into the web surface. */}
       <Pressable
+        testID="class-sync-open-web"
         onPress={onOpenWeb}
         accessibilityRole="link"
         accessibilityLabel={tm("openOnWeb")}

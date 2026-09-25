@@ -13,7 +13,7 @@
  * only — so nothing read here can leak credentials into a report.
  */
 import { readFileSync } from "node:fs";
-import { FIXTURE_SCHEMA_VERSION } from "../fixtures/schema";
+import { FIXTURE_SCHEMA_VERSION } from "../fixtures/schema.ts";
 
 export interface FixtureManifestEntry {
   alias: string;

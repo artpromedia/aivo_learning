@@ -133,6 +133,67 @@ async function postInternal(app: any, body: any, key = INTERNAL_KEY) {
   });
 }
 
+async function postFixture(app: any, body: any, token = "fixture-test-token") {
+  return app.inject({
+    method: "POST",
+    url: "/api/__test__/in-app-notification",
+    headers: { "content-type": "application/json", "x-fixture-auth": token },
+    payload: body,
+  });
+}
+
+test(
+  "fixture in-app-notify: auth gate, insertion, and session destination resolution",
+  { skip: SKIP, concurrency: false },
+  async () => {
+    const previousMode = process.env.COMMS_TEST_MODE;
+    const previousToken = process.env.FIXTURE_AUTH_TOKEN;
+    process.env.COMMS_TEST_MODE = "1";
+    process.env.FIXTURE_AUTH_TOKEN = "fixture-test-token";
+    const { app, db } = await bootstrap();
+    const f = await seed(db);
+    try {
+      const unauthorized = await app.inject({
+        method: "POST",
+        url: "/api/__test__/in-app-notification",
+        headers: { "content-type": "application/json" },
+        payload: { parentId: f.parentA, title: "x", body: "y" },
+      });
+      assert.equal(unauthorized.statusCode, 404);
+
+      const sessionId = "00000000-0000-4000-8000-000000000001";
+      const created = await postFixture(app, {
+        parentId: f.parentA,
+        learnerId: f.learnerA1,
+        title: "fixture session destination",
+        body: "Open the completed session",
+        link: `/parent/learners/${f.learnerA1}/sessions/${sessionId}`,
+      });
+      assert.equal(created.statusCode, 200);
+      const rowId = created.json().id;
+      assert.match(rowId, /^[0-9a-f-]{36}$/);
+
+      const token = await tokenFor(f.parentA, "PARENT", f.tenantA);
+      const read = await app.inject({
+        method: "GET",
+        url: "/api/comms/in-app-notifications",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal(read.statusCode, 200);
+      const row = (read.json().items as any[]).find((item) => item.id === rowId);
+      assert.equal(row.destination.kind, "session");
+      assert.equal(row.destination.resourceId, sessionId);
+    } finally {
+      await cleanup(db, f);
+      await teardown(app, db);
+      if (previousMode === undefined) delete process.env.COMMS_TEST_MODE;
+      else process.env.COMMS_TEST_MODE = previousMode;
+      if (previousToken === undefined) delete process.env.FIXTURE_AUTH_TOKEN;
+      else process.env.FIXTURE_AUTH_TOKEN = previousToken;
+    }
+  },
+);
+
 test(
   "in-app-notify: internal endpoint creates a row when key is correct",
   { skip: SKIP },

@@ -3034,7 +3034,13 @@
         "body": "Vamos terminar ou pedir ajuda a um adulto antes de sair desta atividade.",
         "keepGoing": "Continuar",
         "askAdult": "Pedir ajuda a um adulto",
-        "askAdultHint": "Um adulto por perto pode ajudar você a terminar, ou encerrar o Focus no app AIVO dele."
+        "askAdultHint": "Um adulto por perto pode ajudar você a terminar, ou encerrar o Focus no app AIVO dele.",
+        "saveExit": "Salvar e sair",
+        "strictTitle": "Vamos concluir esta atividade",
+        "strictBody": "Esta aula permanece aberta nesta aba até você concluí-la ou um adulto desbloqueá-la. Seu trabalho é salvo enquanto você avança.",
+        "askUnlock": "Pedir a um adulto para desbloquear",
+        "unlockRequested": "Seu adulto foi avisado. Continue enquanto espera.",
+        "unlockFailed": "Não conseguimos falar com seu adulto. Tente novamente ou use a ajuda de emergência."
       },
       "degraded": "O foco está pausado, este dispositivo desligou a proteção. Seu trabalho está seguro.",
       "emergency": "Pedir ajuda agora",
@@ -3045,7 +3051,7 @@
         "appsShielded": "Foco ativado, alguns apps estão protegidos",
         "managedDevice": "Foco ligado, este dispositivo está preparado para o foco",
         "detail": {
-          "tab": "A AIVO mantém esta aba na sua atividade. Nada mais é mudado.",
+          "tab": "O Focus mantém esta aula em primeiro plano nesta aba. Ele não impede que você feche a aba ou saia do navegador.",
           "app": "O AIVO mantém sua atividade em primeiro plano dentro do app. Nada mais muda no aparelho.",
           "appPinned": "Este app está fixado na tela, então fica na frente. Nada mais é mudado.",
           "appsShielded": "Os apps que um adulto escolheu ficam protegidos enquanto você se concentra. O AIVO não está fixado e o aparelho não está bloqueado.",
@@ -3061,7 +3067,9 @@
         "quarantine": "Em espera",
         "offlineExpiry": "Foco terminando",
         "releaseRequested": "Um adulto pediu para encerrar o foco",
-        "adultRelease": "Encerrado por um adulto"
+        "adultRelease": "Encerrado por um adulto",
+        "reconnecting": "Verificando o Focus…",
+        "completed": "Aula concluída"
       },
       "card": {
         "break": {
@@ -3107,11 +3115,23 @@
         "adultCanRestart": "Um adulto pode ligar o foco de novo pelo app AIVO dele.",
         "backToLesson": "Voltar para minha aula",
         "goHome": "Ir para o início",
-        "close": "Fechar"
+        "close": "Fechar",
+        "reconnecting": {
+          "title": "Perdemos a conexão por um momento",
+          "body": "Sua aula continua e seu trabalho está salvo. Estamos reconectando."
+        },
+        "completed": {
+          "title": "Aula concluída. O Focus está desativado",
+          "body": "Muito bem. Tudo foi salvo."
+        },
+        "lessonUnavailable": {
+          "body": "Esta aula não está mais disponível. Seu trabalho foi salvo."
+        }
       },
       "reason": {
         "capability_not_verified": "Este dispositivo não confirmou que conseguia manter o foco.",
-        "capability_downgraded": "Este dispositivo desligou parte da proteção."
+        "capability_downgraded": "Este dispositivo desligou parte da proteção.",
+        "lesson_unavailable": "Esta aula não está mais disponível."
       },
       "by": {
         "parent": "um adulto da sua casa",
@@ -4396,7 +4416,10 @@
       "amendedLabelNoValue": "Ajustado e aprovado — aplicado ao plano de {learner}",
       "contextHint": "Enviar sua nota também aceita esta mudança — a AIVO a aplica ao plano de {learner} junto com o seu contexto.",
       "acceptWithNote": "Aceitar com nota",
-      "amendedToastNoValue": "Seu ajuste foi aprovado e aplicado ao plano de {learner}"
+      "amendedToastNoValue": "Seu ajuste foi aprovado e aplicado ao plano de {learner}",
+      "open": "Abrir: {text}",
+      "notice": "Aviso",
+      "markReadFailed": "Não foi possível marcar como lida"
     },
     "privacy": {
       "active": "ativo",
@@ -6063,7 +6086,14 @@
         "recoveryTitle": "Código de recuperação offline",
         "recoveryBody": "Digite ou escaneie no dispositivo para liberar a sessão sem internet. Funciona uma única vez e expira em {minutes} minutos (às {expires}).",
         "recoveryOnce": "Mostrado uma única vez — nunca armazenamos nem registramos o código em si.",
-        "recoveryFailed": "O código de recuperação não pôde ser criado. Tente novamente."
+        "recoveryFailed": "O código de recuperação não pôde ser criado. Tente novamente.",
+        "title": "Desbloquear a aula de {learner}?",
+        "body": "{learner} pode sair da aula agora. O trabalho foi salvo e isso será registrado como desbloqueado por você.",
+        "confirm": "Desbloquear agora",
+        "cancel": "Manter o Focus ativado",
+        "done": "Desbloqueado por você · {time} · registrado",
+        "roleNotAllowed": "Sua função não permite desbloquear esta sessão",
+        "failed": "Não foi possível desbloquear esta aula. Tente novamente."
       },
       "devices": {
         "title": "Dispositivos vinculados",
@@ -6218,7 +6248,12 @@
         "to": "Até",
         "save": "Salvar regras",
         "saving": "Salvando…",
-        "nextSessionNote": "Vale a partir da próxima sessão."
+        "nextSessionNote": "Vale a partir da próxima sessão.",
+        "browserLock": {
+          "label": "Bloqueio de aula no navegador dentro do app",
+          "saveExit": "Normal: salve e saia quando quiser",
+          "strict": "Rigoroso: termine ou peça a um adulto para desbloquear"
+        }
       },
       "history": {
         "title": "Atividade recente do Focus",
@@ -6314,6 +6349,22 @@
           "body": "O Foco está configurado. Durante as aulas, o AIVO mantém este dispositivo concentrado.",
           "done": "Concluído"
         }
+      },
+      "browser": {
+        "unavailableTitle": "O Focus não foi iniciado para esta aula",
+        "row": "{learner} · Navegador · somente esta aba · {mode} · {minutes} min restantes · desbloqueio solicitado há {ago}",
+        "mode": {
+          "save_and_exit": "ordinary",
+          "strict": "strict"
+        },
+        "unlock": "Desbloquear agora",
+        "loading": "Carregando sessões do Focus no navegador…",
+        "none": "Não há sessões de aula no navegador."
+      },
+      "reason": {
+        "rollout": "O Focus ainda não está disponível para sua escola.",
+        "entitlement": "O plano de {learner} não inclui o Focus para o navegador.",
+        "policy": "Suas configurações do Focus não protegem este tipo de aula."
       }
     },
     "classwork": {
@@ -14199,9 +14250,12 @@
       "usedBody": "Parece que este convite já foi aceito. Peça a {inviter} um novo link se precisar.",
       "usedTitle": "Este convite já foi utilizado",
       "willSee": "O que você poderá ver",
-      "wrongAccountBody": "Ele foi enviado para {invited}, mas você está conectado como {current}. Entre com o e-mail convidado para continuar.",
+      "wrongAccountBody": "Este convite é para outra conta. Foi enviado para {invited}. Você está conectado como {current}.",
       "wrongAccountCta": "Trocar de conta",
-      "wrongAccountTitle": "Este convite é para uma conta diferente"
+      "wrongAccountTitle": "Este convite é para uma conta diferente",
+      "revokedTitle": "Convite não disponível",
+      "revokedBody": "Este convite foi revogado ou não está mais ativo. Peça um novo link à pessoa que convidou você.",
+      "usedNote": "O convite já foi usado."
     },
     "hub": {
       "invalidEmail": "Insira um endereço de e-mail válido.",
@@ -19528,6 +19582,7 @@
         "retryMark": "Tentar marcar {text} como lida novamente",
         "retry": "Tentar novamente",
         "rowHint": "Abre a tela relacionada",
+        "noDestination": "Nenhum destino disponível",
         "saving": "Salvando…",
         "tryAgain": "Tentar novamente",
         "announceRespSaved": "Resposta salva"

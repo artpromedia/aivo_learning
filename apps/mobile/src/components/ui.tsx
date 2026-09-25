@@ -62,9 +62,9 @@ export function GradientButton({ label, onPress, icon, large, style, testID }: {
 }
 
 /** Soft secondary button (outline or tinted fill). */
-export function OutlineButton({ label, onPress, icon, tint = C.primary, bg = "#fff", style }: { label: string; onPress?: () => void; icon?: string; tint?: string; bg?: string; style?: ViewStyle }) {
+export function OutlineButton({ label, onPress, icon, tint = C.primary, bg = "#fff", style, testID }: { label: string; onPress?: () => void; icon?: string; tint?: string; bg?: string; style?: ViewStyle; testID?: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [s.outline, { backgroundColor: bg, borderColor: bg === "#fff" ? C.borderSoft : bg }, pressed && { opacity: 0.9 }, style]}>
+    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => [s.outline, { backgroundColor: bg, borderColor: bg === "#fff" ? C.borderSoft : bg }, pressed && { opacity: 0.9 }, style]}>
       {icon ? <Text style={{ fontSize: 15 }}>{icon}</Text> : null}
       <Text style={{ color: tint, fontWeight: "700", fontSize: 14 }}>{label}</Text>
     </Pressable>

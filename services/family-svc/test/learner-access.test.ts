@@ -338,6 +338,48 @@ test(
     const grantId = (acceptRes.json() as any).grantId;
     assert.ok(grantId);
 
+    // The invitation list remains a pending-only feed by default. The
+    // explicit all-status opt-in is reserved for lost-success resolution.
+    const declinedCreate = await app.inject({
+      method: "POST",
+      url: `/api/access/learner/${learner.id}/invite/caregiver`,
+      headers: { authorization: `Bearer ${parentToken}` },
+      payload: { email: inviteeEmail },
+    });
+    assert.equal(declinedCreate.statusCode, 201, declinedCreate.body);
+    const declinedId = (declinedCreate.json() as any).id;
+    const declineRes = await app.inject({
+      method: "POST",
+      url: `/api/access/invitations/${declinedId}/decline`,
+      headers: { authorization: `Bearer ${inviteeToken}` },
+      payload: {},
+    });
+    assert.equal(declineRes.statusCode, 200, declineRes.body);
+
+    const pendingOnlyRes = await app.inject({
+      method: "GET",
+      url: "/api/access/invitations/me",
+      headers: { authorization: `Bearer ${inviteeToken}` },
+    });
+    assert.equal(pendingOnlyRes.statusCode, 200, pendingOnlyRes.body);
+    const pendingOnly = (pendingOnlyRes.json() as any).invitations;
+    assert.ok(
+      pendingOnly.every((invitation: any) => invitation.status === "PENDING"),
+      "default invitation list must exclude accepted and declined rows",
+    );
+    assert.ok(!pendingOnly.some((invitation: any) => invitation.id === created.id));
+    assert.ok(!pendingOnly.some((invitation: any) => invitation.id === declinedId));
+
+    const allRes = await app.inject({
+      method: "GET",
+      url: "/api/access/invitations/me?status=all",
+      headers: { authorization: `Bearer ${inviteeToken}` },
+    });
+    assert.equal(allRes.statusCode, 200, allRes.body);
+    const allInvitations = (allRes.json() as any).invitations;
+    assert.equal(allInvitations.find((invitation: any) => invitation.id === created.id)?.status, "ACCEPTED");
+    assert.equal(allInvitations.find((invitation: any) => invitation.id === declinedId)?.status, "DECLINED");
+
     // Scope resolves: accessible learners + effective permissions + the
     // engagement read the caregiver home needs.
     const learnersRes = await app.inject({

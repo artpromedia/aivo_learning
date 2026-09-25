@@ -208,6 +208,8 @@ describe("FocusStatusChip: the eight states", () => {
       offline_expiry: "Focus expiring",
       release_requested: "A grown-up asked to end focus",
       adult_release: "Adult release",
+      completed: "Lesson finished",
+      reconnecting: "Checking Focus",
     };
     for (const state of LEARNER_FOCUS_STATES) {
       render(<FocusStatusChip session={null} focus={view(state)} />);

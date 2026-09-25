@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-09-23.1
+revision: r2026-09-25.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -87,7 +87,7 @@ canonical:
     # the parent.roster lease (the onboarding shard's preflight, the seeding
     # converge), and bounded by maxResident for every other lane.
     transientLearners:
-      pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+ E2E$"
+      pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+(?:-baseline-handoff)? E2E$"
       maxResident: 6
 
   # EXACT roster: these aliases, these names, these grade bands, this
@@ -258,10 +258,16 @@ mutableLeases:
     - parent.billing
     - tenant.entitlements
     - learner.alpha.progress
+    - learner.alpha.focus
     - lesson_run.beta
     - parent.school-affiliation
     - parent.roster
     - parent.language-preferences
+    - invite.collaboration
+    - learner.alpha.care-team
+    - learner.alpha.iep
+    - learner.baseline_handoff.baseline
+    - parent.notifications.read-state
   # Must outlast a full device shard window: a lease that expires mid-shard
   # would invite a stale takeover UNDER a live flow. Leases are not renewed,
   # so the shard planner (apps/mobile/scripts/e2e-plan.mjs LEASE_TTL_SECONDS,
@@ -410,6 +416,47 @@ aliases:
         fixture)
     verify:
       - baseline_completed_at reads non-null per ready learner
+
+  learner.baseline_handoff:
+    kind: learner
+    parent: parent.primary
+    converge:
+      - per-namespace transient learner associated with parent.primary
+      - no baseline row exists
+      - canonical learner PIN matches learner.alpha
+    verify:
+      - learner id belongs to parent.primary
+      - baseline is absent
+
+  notification.destination_rows:
+    kind: content
+    writes: [parent.notifications.read-state]
+    dependsOn: [session.completed_alpha]
+    converge:
+      - one session notification points to learner.alpha completed session
+      - one legacy notification has no destination link
+      - readAt is reset on every convergence
+    verify:
+      - both rows belong to parent.primary
+
+  session.completed_alpha:
+    kind: content
+    writes: [learner.alpha.progress]
+    converge:
+      - one completed lesson-shell session for learner.alpha
+    verify:
+      - completed summary route resolves for the bridged session id
+
+  focus.entitlement:
+    kind: entitlement
+    subject: learner.alpha
+    writes: [learner.alpha.focus]
+    dependsOn: [learner.alpha]
+    converge:
+      - active contract Focus projection is applied through the web billing lifecycle seam
+      - idempotent - repeated fixture calls reuse the unique learner/add-on projection
+    verify:
+      - ordinary parent Focus entitlement read reports granted=true
 
   invite.identity_new_account:
     kind: token

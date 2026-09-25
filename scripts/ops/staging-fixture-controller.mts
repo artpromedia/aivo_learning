@@ -478,6 +478,7 @@ export function buildFixturesApi(
     "family-svc": "family",
     "tutor-svc": "tutor",
     "learning-svc": "learning",
+    "comms-svc": "comms",
   };
   const routeUrl = (svc: FixtureService, route: string): string =>
     svc === "web"
@@ -607,6 +608,11 @@ export function buildFixturesApi(
       if (!j.sessionId) throw new Error("learning-svc /api/__test__/lesson-session answered without a sessionId");
       return { sessionId: j.sessionId, status: j.status as "CONTENT_READY" };
     },
+    async inAppNotification(input) {
+      const j = await testRoute<{ id?: string }>("comms-svc", "in-app-notification", input, [200, 201]);
+      if (!j.id) throw new Error("comms-svc /api/__test__/in-app-notification answered without a notification id");
+      return { id: j.id };
+    },
     async brainState(input) {
       const j = await testRoute<{ brainStateId?: string; approvalStatus?: string; reused?: boolean }>(
         "learning-svc",
@@ -657,6 +663,17 @@ export function buildFixturesApi(
       );
       if (!j.planId) throw new Error("web /api/__test__/pro-entitlement answered without a planId");
       return { planId: j.planId, status: j.status ?? null };
+    },
+    async focusEntitlement(input) {
+      const j = await testRoute<{
+        granted?: boolean;
+        decision?: string;
+        source?: string | null;
+      }>("web", "focus-entitlement", input, [200]);
+      if (typeof j.granted !== "boolean" || typeof j.decision !== "string") {
+        throw new Error("web /api/__test__/focus-entitlement answered without a derived entitlement resolution");
+      }
+      return { granted: j.granted, decision: j.decision, source: j.source ?? null };
     },
     async removeLearner(input) {
       // NAMESPACE-GUARDED removal. The route re-derives the learner's stored
@@ -709,6 +726,8 @@ const WRITE_REPLAY = {
   revokeGrant: "sequential-idempotent", // already REVOKED (409) / gone (404 "Grant not found") counts as done
   teamInvite: "sequential-idempotent", // learner-team invite: idempotent for an existing active link
   familyCreateOrConsume: "pre-handler-429", // caregiver invite, invitation accept, team/invite removal
+  lessonShellPrepare: "unsafe",
+  lessonShellComplete: "sequential-idempotent",
 } as const satisfies Record<string, ReplayClass>;
 
 export function buildLiveApi(
@@ -802,6 +821,20 @@ export function buildLiveApi(
         return env.data
           .filter((l): l is { id: string; firstName: string; lastName?: string; gradeBand?: string; status?: string } => Boolean(l?.id))
           .map((l) => ({ id: l.id, firstName: l.firstName ?? "", lastName: (l as { lastName?: string }).lastName ?? "", gradeBand: l.gradeBand, setupComplete: l.status !== "setup_needed" }));
+      },
+      async focusEntitlement(session, learnerId) {
+        const r = await req("GET", `/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement`, undefined, session);
+        const j = r.json as {
+          resolution?: { granted?: boolean; decision?: string; source?: string | null };
+        } | null;
+        if (r.status !== 200 || typeof j?.resolution?.granted !== "boolean" || typeof j.resolution.decision !== "string") {
+          throw new Error(`Focus entitlement read failed: HTTP ${r.status}`);
+        }
+        return {
+          granted: j.resolution.granted,
+          decision: j.resolution.decision,
+          source: j.resolution.source ?? null,
+        };
       },
       async canonicalLearnerIds(session) {
         const res = await transport.send(`${base}/api/bff/family/api/family/activity-feed/${encodeURIComponent(session.userId)}`, {
@@ -948,6 +981,37 @@ export function buildLiveApi(
         if (r.status !== 200 || j?.status !== "ok") {
           throw new Error(`language-preferences write failed: HTTP ${r.status} ${j?.code ?? ""}`.trim());
         }
+      },
+    },
+    lessonShell: {
+      async summaries(session, learnerId) {
+        const r = await req("GET", `/api/lesson-shell/summaries/${encodeURIComponent(learnerId)}`, undefined, session);
+        const env = r.json as Envelope<Array<{ sessionId?: string; tutorSlug?: string; summary?: { completed?: boolean } }>> | null;
+        if (r.status !== 200 || env?.status !== "success" || !Array.isArray(env.data)) {
+          throw new Error(`lesson-shell summaries read failed: HTTP ${r.status}`);
+        }
+        return env.data.filter((row): row is { sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } } => Boolean(row?.sessionId));
+      },
+      async prepare(session, input) {
+        const r = await req("POST", "/api/lesson-shell/prepare", {
+          learnerId: input.learnerId,
+          tutorSlug: input.tutorSlug,
+          mode: input.mode ?? "lesson",
+          startFresh: input.startFresh ?? true,
+        }, session, undefined, WRITE_REPLAY.lessonShellPrepare);
+        const env = r.json as Envelope<{ sessionId?: string }> | null;
+        if (r.status !== 200 || env?.status !== "success" || !env.data?.sessionId) {
+          throw new Error(`lesson-shell prepare failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
+        }
+        return { sessionId: env.data.sessionId };
+      },
+      async complete(session, sessionId) {
+        const r = await req("POST", `/api/lesson-shell/${encodeURIComponent(sessionId)}/complete`, {}, session, undefined, WRITE_REPLAY.lessonShellComplete);
+        const env = r.json as Envelope<{ sessionId?: string; status?: string }> | null;
+        if (r.status !== 200 || env?.status !== "success" || !env.data?.sessionId) {
+          throw new Error(`lesson-shell complete failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
+        }
+        return { sessionId: env.data.sessionId, status: env.data.status ?? "" };
       },
     },
     invites: {

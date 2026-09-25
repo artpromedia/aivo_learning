@@ -188,6 +188,11 @@ export const browserFocusSessions = pgTable(
     /** completed | released | expired once settled. */
     outcome: text("outcome"),
     releaseReason: text("release_reason"), // FocusReleaseReason
+    lockMode: text("lock_mode").notNull().default("save_and_exit"),
+    lessonLocal: boolean("lesson_local").notNull().default(false),
+    releaseRequestedAt: timestamp("release_requested_at", { withTimezone: true }),
+    releasedBy: text("released_by"),
+    releasedByRole: text("released_by_role"),
     /** Last reconcile heartbeat (freshness for observers; never authority). */
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
     settledAt: timestamp("settled_at", { withTimezone: true }),

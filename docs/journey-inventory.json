@@ -17,16 +17,16 @@
       "teacher": 23,
       "therapist": 12
     },
-    "controls": 661,
-    "serviceWired": 458,
-    "nextLocal": 203,
+    "controls": 665,
+    "serviceWired": 459,
+    "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
         "routes": 331,
-        "apis": 268,
-        "controls": 661
+        "apis": 272,
+        "controls": 665
       },
       "platform-admin": {
         "routes": 63,
@@ -46,9 +46,9 @@
     },
     "repo": {
       "routes": 408,
-      "apis": 292,
+      "apis": 296,
       "screens": 86,
-      "controls": 1568
+      "controls": 1572
     }
   },
   "routes": [
@@ -81,6 +81,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/collaboration/decline-invite",
+          "auditWired": null
+        },
+        {
+          "name": "getInvite",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}",
           "auditWired": null
         },
         {
@@ -2716,6 +2723,13 @@
           "auditWired": false
         },
         {
+          "name": "requestBrowserFocusRelease",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/learn/focus/browser-session/${encodeURIComponent(id)}/release-request",
+          "auditWired": false
+        },
+        {
           "name": "settleBrowserFocusSession",
           "wire": "next-local",
           "store": "web-bff",
@@ -3848,6 +3862,13 @@
           "auditWired": false
         },
         {
+          "name": "listBrowserFocusSessions",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/browser-sessions",
+          "auditWired": false
+        },
+        {
           "name": "listFocusDevices",
           "wire": "next-local",
           "store": "web-bff",
@@ -3887,6 +3908,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/pairing",
+          "auditWired": false
+        },
+        {
+          "name": "releaseBrowserFocusSession",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/browser-sessions/${encodeURIComponent(id)}/release",
           "auditWired": false
         },
         {

@@ -75,6 +75,7 @@ function runAdopt(manifest, extraArgs = []) {
 const refusalCases = [
   ["wrong schema vocabulary", { schemaVersion: 1 }, /different contract vocabulary/],
   ["stale required-state revision", { fixtureRevision: "r2020-01-01.1" }, /evidence against a stale contract is void/],
+  ["foreign never-existing revision", { fixtureRevision: "r2099-12-31.99" }, /evidence against a stale contract is void/],
   ["wrong release SHA", { releaseSha: "a".repeat(40) }, /wrong-release manifest is never adopted/],
   ["another run's owner", { owner: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/999/1" }, /another run's lease generation is never adopted/],
   ["missing generation", { generation: undefined }, /generation is absent/],

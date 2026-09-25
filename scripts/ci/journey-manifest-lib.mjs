@@ -233,6 +233,36 @@ export function validateManifest({ manifest, repoRoot, aliases, today }) {
   if (typeof manifest.revision !== "string" || !/^r\d{4}-\d{2}-\d{2}\.\d+$/.test(manifest.revision)) {
     errors.push({ code: "manifest-revision", message: `revision must look like r2026-08-20.1, got ${manifest.revision}` });
   }
+  // The fixture contract the manifest binds itself to must be the one this
+  // checkout actually declares. A manifest pinned to an older revision lets
+  // new evidence inherit a fixture identity nothing in the tree provides —
+  // the adoption gate (scripts/e2e/adopt-fixture-manifest.mts) and the
+  // closure aggregator both key on required-state.yaml, so this is the third
+  // place the same equality is enforced, at authoring time.
+  if (typeof manifest.fixtureRevision !== "string" || !/^r\d{4}-\d{2}-\d{2}\.\d+$/.test(manifest.fixtureRevision)) {
+    errors.push({
+      code: "manifest-fixture-revision",
+      message: `fixtureRevision must look like r2026-08-20.1, got ${manifest.fixtureRevision}`,
+    });
+  } else {
+    let requiredStateRevision;
+    try {
+      requiredStateRevision = readRequiredStateRevision(repoRoot);
+    } catch (err) {
+      errors.push({
+        code: "required-state-unreadable",
+        message: `cannot read e2e/fixtures/required-state.yaml revision: ${err.message}`,
+      });
+    }
+    if (requiredStateRevision && requiredStateRevision !== manifest.fixtureRevision) {
+      errors.push({
+        code: "fixture-revision-mismatch",
+        message:
+          `fixtureRevision ${manifest.fixtureRevision} ≠ e2e/fixtures/required-state.yaml revision ` +
+          `${requiredStateRevision} — required state is the authority; bump the manifest, never the contract`,
+      });
+    }
+  }
   const journeys = Array.isArray(manifest.journeys) ? manifest.journeys : [];
   if (journeys.length === 0) {
     errors.push({ code: "no-journeys", message: "manifest declares zero journeys" });

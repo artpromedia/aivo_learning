@@ -3034,7 +3034,13 @@
         "body": "このアクティビティを離れる前に、終わらせるか、大人に聞いてみよう。",
         "keepGoing": "つづける",
         "askAdult": "大人に聞く",
-        "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。"
+        "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。",
+        "saveExit": "保存して終了",
+        "strictTitle": "このアクティビティを終えましょう",
+        "strictBody": "このレッスンは、完了するか大人が解除するまでこのタブで開いたままになります。作業は進行中に保存されます。",
+        "askUnlock": "大人に解除を頼む",
+        "unlockRequested": "大人にお知らせしました。待っている間も続けて取り組みましょう。",
+        "unlockFailed": "大人に連絡できませんでした。もう一度試すか、緊急ヘルプを使ってください。"
       },
       "degraded": "フォーカスはおやすみ中だよ。この端末が保護をオフにしたよ。きみの学習はぶじだよ。",
       "emergency": "いますぐ助けをよぶ",
@@ -3045,7 +3051,7 @@
         "appsShielded": "フォーカス中、いくつかのアプリはシールドされています",
         "managedDevice": "フォーカス オン、この端末はフォーカス用に設定ずみ",
         "detail": {
-          "tab": "AIVO はこのタブをきみの学習に向けておくよ。ほかは何も変わらないよ。",
+          "tab": "Focus はこのタブでレッスンを前面に表示し続けます。タブを閉じたりブラウザを離れたりすることは防げません。",
           "app": "AIVOはアプリの中であなたのアクティビティを前面に保ちます。端末のほかの部分は変わりません。",
           "appPinned": "このアプリは画面に固定されていて、前に出たままだよ。ほかは何も変わらないよ。",
           "appsShielded": "フォーカス中は、おとなが選んだアプリがシールドされます。AIVOは固定されておらず、端末もロックされていません。",
@@ -3061,7 +3067,9 @@
         "quarantine": "この端末では使えないよ",
         "offlineExpiry": "フォーカスまもなく終了",
         "releaseRequested": "おとなの人がフォーカスの終了をリクエストしました",
-        "adultRelease": "おとなの人が終了したよ"
+        "adultRelease": "おとなの人が終了したよ",
+        "reconnecting": "Focus を確認中…",
+        "completed": "レッスン完了"
       },
       "card": {
         "break": {
@@ -3107,11 +3115,23 @@
         "adultCanRestart": "おとなの人は自分の AIVO アプリからフォーカスをまた始められるよ。",
         "backToLesson": "レッスンにもどる",
         "goHome": "ホームへ行く",
-        "close": "閉じる"
+        "close": "閉じる",
+        "reconnecting": {
+          "title": "一時的に接続が途切れました",
+          "body": "レッスンは続いており、作業は保存されています。再接続しています。"
+        },
+        "completed": {
+          "title": "レッスン完了。Focus はオフです",
+          "body": "よくできました。すべて保存されています。"
+        },
+        "lessonUnavailable": {
+          "body": "このレッスンは利用できなくなりました。作業は保存されています。"
+        }
       },
       "reason": {
         "capability_not_verified": "この端末はフォーカスを保てるかどうかを確認できなかったよ。",
-        "capability_downgraded": "この端末は保護の一部をオフにしたよ。"
+        "capability_downgraded": "この端末は保護の一部をオフにしたよ。",
+        "lesson_unavailable": "このレッスンは利用できなくなりました。"
       },
       "by": {
         "parent": "おうちのおとなの人",
@@ -4396,7 +4416,10 @@
       "amendedLabelNoValue": "修正して承認 — {learner}さんのプランに適用しました",
       "contextHint": "メモを送信すると、この変更も承認されます。AIVOはあなたの補足とともに{learner}さんのプランに適用します。",
       "acceptWithNote": "メモ付きで承認",
-      "amendedToastNoValue": "修正が承認され、{learner}さんのプランに適用されました"
+      "amendedToastNoValue": "修正が承認され、{learner}さんのプランに適用されました",
+      "open": "開く: {text}",
+      "notice": "お知らせ",
+      "markReadFailed": "既読にできませんでした"
     },
     "privacy": {
       "active": "有効",
@@ -6063,7 +6086,14 @@
         "recoveryTitle": "オフライン用リカバリーコード",
         "recoveryBody": "デバイスで入力またはスキャンすると、インターネットなしでセッションを解除できます。1 回のみ有効で、{minutes} 分後（{expires}）に失効します。",
         "recoveryOnce": "表示は 1 回だけです——コード自体を保存・記録することは決してありません。",
-        "recoveryFailed": "リカバリーコードを作成できませんでした。もう一度お試しください。"
+        "recoveryFailed": "リカバリーコードを作成できませんでした。もう一度お試しください。",
+        "title": "{learner} のレッスンのロックを解除しますか？",
+        "body": "{learner} は今すぐレッスンを終了できます。学習内容は保存され、あなたがロックを解除したことが記録されます。",
+        "confirm": "今すぐ解除",
+        "cancel": "Focus をオンのままにする",
+        "done": "あなたが解除 · {time} · 記録済み",
+        "roleNotAllowed": "このセッションを解除できる権限がありません",
+        "failed": "このレッスンを解除できませんでした。もう一度お試しください。"
       },
       "devices": {
         "title": "リンク済みデバイス",
@@ -6218,7 +6248,12 @@
         "to": "終了",
         "save": "ルールを保存",
         "saving": "保存中…",
-        "nextSessionNote": "次のセッションから適用されます。"
+        "nextSessionNote": "次のセッションから適用されます。",
+        "browserLock": {
+          "label": "ブラウザ内のアプリレッスンロック",
+          "saveExit": "通常: いつでも保存して終了",
+          "strict": "厳格: 終了するか、大人に解除してもらう"
+        }
       },
       "history": {
         "title": "最近の Focus アクティビティ",
@@ -6314,6 +6349,22 @@
           "body": "フォーカスが設定されました。授業中、AIVO がこのデバイスを課題に集中させます。",
           "done": "完了"
         }
+      },
+      "browser": {
+        "unavailableTitle": "このレッスンでは Focus が開始されませんでした",
+        "row": "{learner} · ブラウザ · このタブのみ · {mode} · 残り {minutes} 分 · {ago} 前に解除をリクエスト",
+        "mode": {
+          "save_and_exit": "ordinary",
+          "strict": "strict"
+        },
+        "unlock": "今すぐ解除",
+        "loading": "ブラウザの Focus セッションを読み込んでいます…",
+        "none": "ブラウザのレッスンセッションはありません。"
+      },
+      "reason": {
+        "rollout": "Focus はまだあなたの学校では利用できません。",
+        "entitlement": "{learner} のプランにはブラウザ版 Focus が含まれていません。",
+        "policy": "Focus の設定ではこの種類のレッスンを保護しません。"
       }
     },
     "classwork": {
@@ -14199,9 +14250,12 @@
       "usedBody": "この招待はすでに承認されているようです。必要な場合は{inviter}に新しいリンクを依頼してください。",
       "usedTitle": "この招待はすでに使用されています",
       "willSee": "あなたが確認できる内容",
-      "wrongAccountBody": "招待は{invited}宛てに送信されましたが、あなたは{current}でサインインしています。続行するには招待されたメールアドレスでサインインしてください。",
+      "wrongAccountBody": "この招待は別のアカウント宛てです。{invited} に送信されましたが、現在は {current} としてログインしています。",
       "wrongAccountCta": "アカウントを切り替え",
-      "wrongAccountTitle": "この招待は別のアカウント宛てです"
+      "wrongAccountTitle": "この招待は別のアカウント宛てです",
+      "revokedTitle": "招待を利用できません",
+      "revokedBody": "この招待は取り消されたか、もう有効ではありません。招待した人に新しいリンクを依頼してください。",
+      "usedNote": "この招待は使用済みです。"
     },
     "hub": {
       "invalidEmail": "有効なメールアドレスを入力してください。",
@@ -19528,6 +19582,7 @@
         "retryMark": "{text} を再度既読にする",
         "retry": "再試行",
         "rowHint": "関連画面を開きます",
+        "noDestination": "利用できる移動先がありません",
         "saving": "保存中…",
         "tryAgain": "再試行",
         "announceRespSaved": "回答を保存しました"
