@@ -222,7 +222,7 @@ env:
   # ADDON_CATALOG in @aivo/billing-entitlements; Focus checkout 503s until set).
   STRIPE_PRICE_FOCUS: ""
   # ── Staging fixture-control routes (docs/ops/staging-fixture-routes.md) ──
-  # Registers /api/__test__/* fixture routes in the four services the Mobile
+  # Registers /api/__test__/* fixture routes in the five services the Mobile
   # E2E fixture controller converges through. Triple-gated: these flags,
   # NODE_ENV !== "production" (hard refusal in code), and the x-fixture-auth
   # shared secret (FIXTURE_AUTH_TOKEN via externalSecrets below — routes stay
@@ -231,6 +231,7 @@ env:
   FAMILY_TEST_MODE: "1"
   TUTOR_TEST_MODE: "1"
   LEARNING_TEST_MODE: "1"
+  COMMS_TEST_MODE: "1"
 
 # External secrets for staging — ENABLED (Sprint: secrets-infra). The control
 # plane (ESO + Vault + k8s-secret-store ClusterSecretStore + Stakater
