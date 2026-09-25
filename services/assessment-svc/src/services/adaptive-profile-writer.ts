@@ -45,8 +45,10 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { learnerAdaptiveProfiles, selectGoverningRevision } from "@aivo/db";
 import type {
+  CommunicationProfile,
   DiscoveryBundleCoverage,
   MeasurementClaim,
+  SelProfile,
   SubjectMeasurement,
   SupportedEvidence,
 } from "@aivo/aivo-intelligence-contracts";
@@ -191,6 +193,15 @@ export interface ComposeProfileInput {
    * contracts' legacy inference rule.
    */
   discoveryCoverage?: DiscoveryBundleCoverage | null;
+  /**
+   * The governed MEASURED Speech / SEL sections (migration 0300), composed by
+   * the Speech/SEL producer from governed evidence and validated against the
+   * contracts zod schemas before this call. Absent / null ⇒ no governed section
+   * (the column stays NULL and the reader shows the typed pending state) —
+   * never a fabricated section (contract §1.6, §2.3).
+   */
+  speechProfile?: CommunicationProfile | null;
+  selProfile?: SelProfile | null;
 }
 
 export interface ComposedProfileRow {
@@ -214,6 +225,9 @@ export interface ComposedProfileRow {
   estimatorVersion: string | null;
   measurementLineage: Record<string, unknown> | null;
   discoveryCoverage: DiscoveryBundleCoverage | null;
+  /** Governed MEASURED Speech / SEL sections (migration 0300); null = none. */
+  speechProfile: CommunicationProfile | null;
+  selProfile: SelProfile | null;
 }
 
 function median(values: readonly number[]): number {
@@ -437,6 +451,8 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
     estimatorVersion: input.estimatorVersion ?? null,
     measurementLineage: input.measurementLineage ?? null,
     discoveryCoverage: input.discoveryCoverage ?? null,
+    speechProfile: input.speechProfile ?? null,
+    selProfile: input.selProfile ?? null,
   };
 }
 

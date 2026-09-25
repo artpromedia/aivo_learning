@@ -424,6 +424,11 @@ async function synthesizeInTransaction(
  * revision whose placements it carries — copied verbatim (null stays null:
  * a legacy baseline's unknown date is never replaced by this write's), plus
  * the link to that revision. No baseline ⇒ nothing measured ⇒ all absent.
+ *
+ * The governed Speech / SEL sections (migration 0300) are measurement facts of
+ * the baseline too: a synthesis re-reads adult evidence, it never re-measures
+ * Speech / SEL, so it carries the baseline's sections verbatim (P03-W2
+ * carry-forward) — never refreshed by a synthesis or an adult acknowledgement.
  */
 export function measurementFactsFrom(baseline: any | null): Record<string, unknown> {
   if (!baseline) return {};
@@ -435,6 +440,8 @@ export function measurementFactsFrom(baseline: any | null): Record<string, unkno
     discoveryCoverage: baseline.discoveryCoverage ?? null,
     estimatorVersion: baseline.estimatorVersion ?? null,
     measurementLineage: baseline.measurementLineage ?? null,
+    speechProfile: baseline.speechProfile ?? null,
+    selProfile: baseline.selProfile ?? null,
     measuredFromRevisionId: baseline.id,
   };
 }

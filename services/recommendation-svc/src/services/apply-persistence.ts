@@ -185,6 +185,10 @@ interface GovernedPatch {
  * is never replaced by this write's), plus the revision whose placements
  * were measured: the base's own link when it carries one (a synthesis /
  * earlier recommendation revision), else the base itself.
+ *
+ * The governed Speech / SEL sections (migration 0300) are measurement facts of
+ * the base too: a recommendation apply re-measures nothing, so it carries the
+ * base's sections verbatim (P03-W2 carry-forward) — never refreshed here.
  */
 export function inheritedMeasurementFacts(base: Record<string, unknown> | null): Record<string, unknown> {
   if (!base) return {};
@@ -196,6 +200,8 @@ export function inheritedMeasurementFacts(base: Record<string, unknown> | null):
     discoveryCoverage: base.discoveryCoverage ?? null,
     estimatorVersion: base.estimatorVersion ?? null,
     measurementLineage: base.measurementLineage ?? null,
+    speechProfile: base.speechProfile ?? null,
+    selProfile: base.selProfile ?? null,
     measuredFromRevisionId: (base.measuredFromRevisionId as string | null | undefined) ?? (base.id as string),
   };
 }
