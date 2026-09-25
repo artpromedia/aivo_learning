@@ -8,9 +8,10 @@
  *   • 2.0 sections parse by SHAPE: the measured Speech section is never read
  *     from a 1.0 server's adult-reported value, Speech/SEL sections with an
  *     academic key are refused, and Discovery coverage keeps only the four
- *     areas.
+ *     areas, keyed — a missing area stays absent (never typed as all four).
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
+import type { DiscoveryBundleCoverage } from "@aivo/aivo-intelligence-contracts";
 import {
   communicationProfileFixture,
   completeDiscoveryBundleCoverageFixture,
@@ -31,8 +32,24 @@ import {
   parseSelProfile,
   type FamilyAcademicPlacement,
   type FamilyLearningProfileView,
+  type ParsedDiscoveryCoverage,
 } from "./family-learning-profile";
 import type { Result } from "@/lib/contracts/types";
+
+/** A contract coverage value in the parser's keyed shape (areas by key, ELA
+ *  subdomains by key). */
+function keyed(coverage: DiscoveryBundleCoverage): ParsedDiscoveryCoverage {
+  const { areas, ...envelope } = coverage;
+  return {
+    ...envelope,
+    areas: Object.fromEntries(
+      areas.map(({ subdomains, ...area }) => [
+        area.key,
+        subdomains ? { ...area, subdomains: Object.fromEntries(subdomains.map((s) => [s.key, s])) } : area,
+      ]),
+    ),
+  };
+}
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -242,6 +259,7 @@ describe("parseCommunicationProfile — the MEASURED Speech section only", () =>
     expect(p?.dimensions.map((d) => d.key)).toEqual(["receptive"]);
     expect(p?.evidence.sources).toEqual(["slp"]);
   });
+
 });
 
 describe("parseReportedCommunication — the adult-reported synthesis", () => {
@@ -253,6 +271,7 @@ describe("parseReportedCommunication — the adult-reported synthesis", () => {
   it("never reads a measured Speech section as reported communication", () => {
     expect(parseReportedCommunication(communicationProfileFixture)).toBeNull();
   });
+
 });
 
 describe("parseSelProfile — described, never scored", () => {
@@ -295,25 +314,37 @@ describe("parseSelProfile — described, never scored", () => {
   });
 });
 
-describe("parseDiscoveryCoverage — exactly the four areas the server served", () => {
-  it("parses the contracts' coverage fixtures unchanged", () => {
+describe("parseDiscoveryCoverage — only the four areas the server served, keyed", () => {
+  it("parses the contracts' coverage fixtures into the keyed shape, values unchanged", () => {
     expect(parseDiscoveryCoverage(completeDiscoveryBundleCoverageFixture)).toEqual(
-      completeDiscoveryBundleCoverageFixture,
+      keyed(completeDiscoveryBundleCoverageFixture),
     );
-    expect(parseDiscoveryCoverage(discoveryBundleCoverageFixture)).toEqual(discoveryBundleCoverageFixture);
+    expect(parseDiscoveryCoverage(discoveryBundleCoverageFixture)).toEqual(keyed(discoveryBundleCoverageFixture));
   });
 
-  it("drops a non-Discovery area (science) and a duplicate with a warning; keeps display order", () => {
+  it("drops a non-Discovery area (science) and a duplicate with a warning; the first entry wins", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const [math, ela, speech, sel] = completeDiscoveryBundleCoverageFixture.areas;
     const parsed = parseDiscoveryCoverage({
       ...completeDiscoveryBundleCoverageFixture,
       areas: [sel, { ...math, key: "science" }, speech, math, ela, { ...math, state: "sufficient" }],
     });
-    expect(parsed?.areas.map((a) => a.key)).toEqual(["math", "ela", "speech", "sel"]);
-    expect(parsed?.areas[0].state).toBe("provisional");
+    expect(Object.keys(parsed?.areas ?? {}).sort()).toEqual(["ela", "math", "sel", "speech"]);
+    expect(parsed?.areas.math?.state).toBe("provisional");
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('non-Discovery area "science"'));
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('duplicate Discovery area "math"'));
+  });
+
+  it("a missing area stays absent — the parsed value is never typed as the four-area contract", () => {
+    const [math, , speech, sel] = completeDiscoveryBundleCoverageFixture.areas;
+    const parsed = parseDiscoveryCoverage({ ...completeDiscoveryBundleCoverageFixture, areas: [math, speech, sel] });
+    expect(parsed).not.toBeNull();
+    expect(parsed?.areas.ela).toBeUndefined();
+    expect(Object.keys(parsed?.areas ?? {})).toHaveLength(3);
+    // Only the model's `discoveryAreasFor` turns this into four rows.
+    // @ts-expect-error — a parsed value (areas may be missing) is not a DiscoveryBundleCoverage.
+    const asContract: DiscoveryBundleCoverage = parsed!;
+    expect(asContract).toBe(parsed);
   });
 
   it("keeps subdomains on ELA only, and leaves a malformed one out (never its sibling)", () => {
@@ -327,19 +358,33 @@ describe("parseDiscoveryCoverage — exactly the four areas the server served", 
         sel,
       ],
     });
-    expect(parsed?.areas[0].subdomains).toBeUndefined();
-    expect(parsed?.areas[1].subdomains?.map((s) => s.key)).toEqual(["reading"]);
+    expect(parsed?.areas.math?.subdomains).toBeUndefined();
+    expect(Object.keys(parsed?.areas.ela?.subdomains ?? {})).toEqual(["reading"]);
+    expect(parsed?.areas.ela?.subdomains?.writing).toBeUndefined();
   });
 
-  it("refuses a malformed envelope — no default status or basis is invented", () => {
+  it("ELA subdomains are keyed whatever the wire order; a duplicate subdomain keeps the first", () => {
+    const ela = completeDiscoveryBundleCoverageFixture.areas[1];
+    const [reading, writing] = ela.subdomains!;
+    const parsed = parseDiscoveryCoverage({
+      ...completeDiscoveryBundleCoverageFixture,
+      areas: [{ ...ela, subdomains: [writing, reading, { ...reading, state: "deferred" }] }],
+    });
+    expect(parsed?.areas.ela?.subdomains).toEqual({ reading, writing });
+  });
+
+  it("refuses a malformed envelope — no default status, basis, date or pause point is invented", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(parseDiscoveryCoverage({ ...completeDiscoveryBundleCoverageFixture, status: "done" })).toBeNull();
     expect(parseDiscoveryCoverage({ ...completeDiscoveryBundleCoverageFixture, basis: undefined })).toBeNull();
+    expect(parseDiscoveryCoverage({ ...completeDiscoveryBundleCoverageFixture, evaluatedAt: undefined })).toBeNull();
+    expect(parseDiscoveryCoverage({ ...discoveryBundleCoverageFixture, pausedAfterSection: -1 })).toBeNull();
+    expect(parseDiscoveryCoverage({ ...discoveryBundleCoverageFixture, pausedAfterSection: "2" })).toBeNull();
     // The handoff's `blueprintVersion` is not a second wire spelling: the
     // server emits `coverageBlueprintVersion` only.
     const { coverageBlueprintVersion, ...rest } = completeDiscoveryBundleCoverageFixture;
     expect(parseDiscoveryCoverage({ ...rest, blueprintVersion: coverageBlueprintVersion })).toBeNull();
-    expect(warn).toHaveBeenCalledTimes(3);
+    expect(warn).toHaveBeenCalledTimes(6);
     expect(parseDiscoveryCoverage(undefined)).toBeNull();
     expect(parseDiscoveryCoverage(null)).toBeNull();
   });
@@ -348,7 +393,7 @@ describe("parseDiscoveryCoverage — exactly the four areas the server served", 
 describe("familyViewSections — one reader for either wire version", () => {
   it("2.0: measured Speech on communicationProfile, adult-reported on reportedCommunication", () => {
     expect(familyViewSections(familyLearningProfileViewV2Fixture)).toEqual({
-      discovery: completeDiscoveryBundleCoverageFixture,
+      discovery: keyed(completeDiscoveryBundleCoverageFixture),
       communicationProfile: communicationProfileFixture,
       reportedCommunication: reportedCommunicationFixture,
       selProfile: selProfileFixture,

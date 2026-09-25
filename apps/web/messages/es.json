@@ -6381,6 +6381,7 @@
           }
         },
         "coverage": {
+          "notReported": "Estado no disponible",
           "notStarted": "Sin comenzar",
           "assessing": "En evaluación",
           "sufficient": "Evidencia suficiente",
@@ -6393,18 +6394,20 @@
           "sourcesDiffer": "Las fuentes difieren"
         },
         "coverageMeaning": {
+          "notReported": "El estado de esta parte del descubrimiento no se cargó, así que se muestra como desconocido en lugar de suponerlo.",
           "notStarted": "Esta parte del descubrimiento aún no ha comenzado, así que no hay nada medido.",
           "assessing": "El descubrimiento está recopilando evidencia de esta área ahora. No se muestra nada hasta que haya suficiente para ser justos.",
           "sufficient": "Hay suficiente evidencia independiente para describir esta área.",
           "provisional": "Hay evidencia utilizable, pero más evidencia todavía puede acotarla o cambiarla.",
-          "insufficient": "Hay algo de evidencia, pero aún no la suficiente para describir esta área.",
+          "insufficient": "Todavía no hay suficiente evidencia independiente para describir esta área.",
           "inaccessible": "Las tareas no se pudieron completar tal como se presentaron en el dispositivo usado. No se puntuó nada y nunca cuenta como una respuesta incorrecta.",
           "unsupported": "El descubrimiento aún no puede medir esta área en este entorno, así que no se muestra nada.",
           "deferred": "Aplazado por ahora. No se ha medido nada y el área sigue visiblemente pendiente hasta que exista evidencia real.",
           "stale": "Esta evidencia es anterior al período de validez de la evidencia. Se sugiere actualizar el descubrimiento antes de basarse en ella.",
           "sourcesDiffer": "Las personas que informaron sobre esto lo ven de forma distinta. Ambos informes se conservan uno al lado del otro, nunca se promedian."
         },
-        "coverageElaParts": "Lectura: {reading} · Escritura: {writing}"
+        "coverageElaParts": "Lectura: {reading} · Escritura: {writing}",
+        "coverageMeaningElaParts": "Lectura: {reading} Escritura: {writing}"
       },
       "banners": {
         "changesRequested": "Tu nota se envió al equipo de revisión. Los niveles medidos en esta página no cambiaron y no se pueden editar desde aquí.",

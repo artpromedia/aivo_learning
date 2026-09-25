@@ -22,12 +22,15 @@
  *      finite, ordered point claim backed by a calibration artifact
  *      (test-only → labelled "(test-only contract)"; production → approved).
  *      `exactGradeEquivalent` never decides precision, and nothing here
- *      re-implements the rule.
+ *      re-implements the rule. (The retained 1.0 `placementLevelDisplay` is
+ *      the one exception, deprecated — see its note.)
  *   6. A missing ELA subdomain is "not yet measured" — never its sibling's
  *      value; reading is never reused as writing.
  *   7. Exactly four Discovery areas, in DISCOVERY_AREA_KEYS order; anything
  *      else from the wire is dropped with a warning, never a fifth tile. A
  *      1.0 server's coverage comes from the contracts' single legacy rule.
+ *      An area or subdomain a 2.0 server did not report has NO state (null,
+ *      "Status unavailable") — never a default such as "not started".
  *   8. Coverage, staleness and conflicts are server facts; the chip only
  *      names them (derived chips qualify evidence that exists — they never
  *      replace a state that has none).
@@ -43,8 +46,8 @@ import {
   type CoverageBasis,
   type CoverageReason,
   type CoverageState,
-  type DiscoveryAreaCoverage,
   type DiscoveryAreaKey,
+  type DiscoverySubdomainCoverage,
   type ElaSubdomainKey,
   type LegacyCoverageContext,
   type PlacementPrecisionDisplay,
@@ -54,6 +57,7 @@ import {
   parseDiscoveryCoverage,
   type FamilyAcademicPlacement,
   type FamilyLearningProfileView,
+  type ParsedDiscoveryArea,
 } from "@/lib/api/family-learning-profile";
 
 // ---------------------------------------------------------------------------
@@ -72,6 +76,14 @@ export type PlacementLevelDisplay =
   /** Nothing displayable — the tile says "not yet measured", never a guess. */
   | { kind: "unknown" };
 
+/**
+ * @deprecated The 1.0 tile display only. Under `calibration === "point"` it
+ * reads `exactGradeEquivalent`, which the four-area point rule forbids
+ * (implementation contract §2.4, invariant 5). It is kept unchanged for the
+ * current FamilyLearningProfileView until that tile moves to
+ * `precisionLabelFor` / `PlacementPrecisionLabel` (D01 Session B); new
+ * callers use those.
+ */
 export function placementLevelDisplay(
   p: Pick<FamilyAcademicPlacement, "calibration" | "bandLabel" | "exactGradeEquivalent" | "currentIndependentLevel">,
 ): PlacementLevelDisplay {
@@ -236,30 +248,32 @@ export function subdomainRows(view: Pick<FamilyLearningProfileView, "academicPla
 /**
  * Where a row's state came from: the server's persisted coverage, the
  * contracts' legacy rule (1.0 server), or nothing — a 2.0 server that did not
- * report this area/subdomain (malformed or partial wire). A not-reported row
- * says "not started" and carries no reason: it is never presented as
- * measured.
+ * report this area/subdomain (malformed or partial wire).
  */
 export type DiscoveryRowBasis = CoverageBasis | "not_reported";
 
-export interface DiscoverySubdomainRow {
-  key: ElaSubdomainKey;
-  state: CoverageState;
-  reason: CoverageReason | null;
-  basis: DiscoveryRowBasis;
-  /** Persisted coverage only: legacy counts are never evidence volume. */
-  counts: { independent: number; needed: number } | null;
-}
+/**
+ * A row's coverage facts. A not-reported row has NO state, reason or counts
+ * (the chip says "Status unavailable"): it is never presented as a state the
+ * server did not send — not even "not started".
+ */
+export type DiscoveryRowFacts =
+  | {
+      state: CoverageState;
+      reason: CoverageReason;
+      basis: CoverageBasis;
+      /** Persisted coverage only: legacy counts are never evidence volume. */
+      counts: { independent: number; needed: number } | null;
+    }
+  | { state: null; reason: null; basis: "not_reported"; counts: null };
 
-export interface DiscoveryAreaRow {
+export type DiscoverySubdomainRow = { key: ElaSubdomainKey } & DiscoveryRowFacts;
+
+export type DiscoveryAreaRow = {
   key: DiscoveryAreaKey;
-  state: CoverageState;
-  reason: CoverageReason | null;
-  basis: DiscoveryRowBasis;
-  counts: { independent: number; needed: number } | null;
   /** ELA only: always [reading, writing]; null for the other areas. */
   subdomains: DiscoverySubdomainRow[] | null;
-}
+} & DiscoveryRowFacts;
 
 /**
  * A 1.0 server serves no bundle identity, blueprint or item minimums, so the
@@ -278,24 +292,26 @@ const LEGACY_CLIENT_CONTEXT: LegacyCoverageContext = {
   itemsNeeded: { math: 0, "ela.reading": 0, "ela.writing": 0, speech: 0, sel: 0 },
 };
 
-function notReported<K extends string>(key: K) {
-  return { key, state: "not_started" as const, reason: null, basis: "not_reported" as const, counts: null };
-}
+const NOT_REPORTED = { state: null, reason: null, basis: "not_reported", counts: null } as const;
 
 function notReportedArea(key: DiscoveryAreaKey): DiscoveryAreaRow {
-  return { ...notReported(key), subdomains: key === "ela" ? ELA_SUBDOMAIN_KEYS.map((k) => notReported(k)) : null };
+  return {
+    key,
+    ...NOT_REPORTED,
+    subdomains: key === "ela" ? ELA_SUBDOMAIN_KEYS.map((k) => ({ key: k, ...NOT_REPORTED })) : null,
+  };
 }
 
-function areaRow(area: DiscoveryAreaCoverage, basis: CoverageBasis): DiscoveryAreaRow {
+function areaRow(area: ParsedDiscoveryArea, basis: CoverageBasis): DiscoveryAreaRow {
   const counts = (c: { itemsIndependent: number; itemsNeeded: number }) =>
     basis === "persisted" ? { independent: c.itemsIndependent, needed: c.itemsNeeded } : null;
   let subdomains: DiscoverySubdomainRow[] | null = null;
   if (area.key === "ela") {
-    subdomains = ELA_SUBDOMAIN_KEYS.map((key) => {
-      const sub = area.subdomains?.find((s) => s.key === key);
+    subdomains = ELA_SUBDOMAIN_KEYS.map((key): DiscoverySubdomainRow => {
+      const sub = area.subdomains?.[key];
       if (!sub) {
         console.warn(`[learning-profile] Discovery ELA subdomain "${key}" not reported`);
-        return notReported(key);
+        return { key, ...NOT_REPORTED };
       }
       return { key, state: sub.state, reason: sub.reason, basis, counts: counts(sub) };
     });
@@ -306,8 +322,9 @@ function areaRow(area: DiscoveryAreaCoverage, basis: CoverageBasis): DiscoveryAr
 /**
  * Exactly four Discovery rows, in DISCOVERY_AREA_KEYS order.
  *   - Served coverage (2.0) is used as served; extras are dropped with a
- *     console warning by the parser, and an area the server did not report
- *     becomes a "not reported" row (warned), never a guessed state.
+ *     console warning by the parser, and an area (or ELA subdomain) the
+ *     server did not report becomes a not-reported row (warned) with no
+ *     state, never a guessed one.
  *   - A 1.0 server (no coverage on the wire) goes through the contracts'
  *     `legacyInferredCoverage` — the one rule the server projector uses too:
  *     academic placements count as provisional, Speech/SEL never do, and
@@ -319,7 +336,7 @@ export function discoveryAreasFor(
   const served = parseDiscoveryCoverage(view.discovery);
   if (served) {
     return DISCOVERY_AREA_KEYS.map((key) => {
-      const area = served.areas.find((a) => a.key === key);
+      const area = served.areas[key];
       if (area) return areaRow(area, served.basis);
       console.warn(`[learning-profile] Discovery area "${key}" not reported`);
       return notReportedArea(key);
@@ -335,12 +352,25 @@ export function discoveryAreasFor(
     view.academicPlacements.map((p) => p.subjectKey),
     LEGACY_CLIENT_CONTEXT,
   );
-  return legacy.areas.map((area) => areaRow(area, "legacy_inferred"));
+  return legacy.areas.map(({ subdomains, ...area }) =>
+    areaRow({ ...area, subdomains: subdomains && keyedSubdomains(subdomains) }, "legacy_inferred"),
+  );
 }
 
-/** "n of 4 areas": only counted states (sufficient / provisional) count. */
-export function discoveryCoverageCount(rows: readonly Pick<DiscoveryAreaRow, "state">[]): number {
-  return rows.filter((r) => isCountedCoverageState(r.state)).length;
+function keyedSubdomains(
+  subdomains: readonly DiscoverySubdomainCoverage[],
+): Partial<Record<ElaSubdomainKey, DiscoverySubdomainCoverage>> {
+  return Object.fromEntries(subdomains.map((s) => [s.key, s]));
+}
+
+/**
+ * "n of 4 areas": only counted states (sufficient / provisional) count. Null
+ * when any area was not reported — "n of 4" needs all four states, so an
+ * unknown area is never silently counted as uncounted.
+ */
+export function discoveryCoverageCount(rows: readonly Pick<DiscoveryAreaRow, "state">[]): number | null {
+  if (rows.some((r) => r.state === null)) return null;
+  return rows.filter((r) => r.state !== null && isCountedCoverageState(r.state)).length;
 }
 
 // ---------------------------------------------------------------------------
@@ -350,6 +380,7 @@ export function discoveryCoverageCount(rows: readonly Pick<DiscoveryAreaRow, "st
 /** i18n leaf under parent.learningProfile.fourAreas.coverage.* (and
  *  fourAreas.coverageMeaning.*). */
 export type CoverageChipLabelKey =
+  | "notReported"
   | "notStarted"
   | "assessing"
   | "sufficient"
@@ -369,15 +400,18 @@ export type CoverageChipLabelKey =
 export type CoverageTone = "neutral" | "active" | "good" | "caution" | "attention";
 
 export interface CoverageChipModel {
-  /** The chip shown: the served state, or a derived qualifier of it. */
-  kind: CoverageState | "stale" | "sources_differ";
-  /** The served state underneath — never replaced by a derived chip. */
-  state: CoverageState;
+  /** The chip shown: the served state, a derived qualifier of it, or
+   *  `not_reported` when the server sent no state. */
+  kind: CoverageState | "stale" | "sources_differ" | "not_reported";
+  /** The served state underneath — never replaced by a derived chip; null
+   *  when the server did not report one. */
+  state: CoverageState | null;
   labelKey: CoverageChipLabelKey;
   tone: CoverageTone;
   /** ELA: both subdomain states for the two-part label (never one averaged
-   *  word). Null for the other areas, and under a derived chip (which names
-   *  the qualifier instead). */
+   *  word); a subdomain with no served state is "notReported", never its
+   *  sibling's. Null for the other areas, under a derived chip (which names
+   *  the qualifier instead) and for an area with no served state. */
   parts: { reading: CoverageChipLabelKey; writing: CoverageChipLabelKey } | null;
 }
 
@@ -385,6 +419,7 @@ const COVERAGE_CHIP: Record<
   CoverageChipModel["kind"],
   { labelKey: CoverageChipLabelKey; tone: CoverageTone }
 > = {
+  not_reported: { labelKey: "notReported", tone: "neutral" },
   not_started: { labelKey: "notStarted", tone: "neutral" },
   assessing: { labelKey: "assessing", tone: "active" },
   sufficient: { labelKey: "sufficient", tone: "good" },
@@ -404,25 +439,38 @@ const COVERAGE_CHIP: Record<
  * exists: they replace only a counted state (sufficient / provisional). An
  * area with no usable evidence keeps its own state ("stale" evidence that
  * does not exist would be a false claim). When both apply, staleness wins:
- * it qualifies every report, the conflicting ones included.
+ * it qualifies every report, the conflicting ones included. A null state (not
+ * reported by the server) is named as such, never defaulted.
+ *
+ * ELA subdomains, when given, become the two-part label: each part is that
+ * subdomain's own served state, and a subdomain missing from the list (or
+ * with a null state) is "notReported" — reading never stands in for writing.
  */
 export function coverageChipFor(
-  area: { state: CoverageState; subdomains?: readonly { key: ElaSubdomainKey; state: CoverageState }[] | null },
+  area: {
+    state: CoverageState | null;
+    subdomains?: readonly { key: ElaSubdomainKey; state: CoverageState | null }[] | null;
+  },
   flags: { stale?: boolean; sourcesDiffer?: boolean } = {},
 ): CoverageChipModel {
-  const counted = isCountedCoverageState(area.state);
+  const counted = area.state !== null && isCountedCoverageState(area.state);
   const kind: CoverageChipModel["kind"] =
-    counted && flags.stale ? "stale" : counted && flags.sourcesDiffer ? "sources_differ" : area.state;
-  const subState = (key: ElaSubdomainKey) => area.subdomains?.find((s) => s.key === key)?.state;
-  const reading = subState("reading");
-  const writing = subState("writing");
+    area.state === null
+      ? "not_reported"
+      : counted && flags.stale
+        ? "stale"
+        : counted && flags.sourcesDiffer
+          ? "sources_differ"
+          : area.state;
+  const partLabel = (key: ElaSubdomainKey): CoverageChipLabelKey =>
+    COVERAGE_CHIP[area.subdomains?.find((s) => s.key === key)?.state ?? "not_reported"].labelKey;
   return {
     kind,
     state: area.state,
     ...COVERAGE_CHIP[kind],
     parts:
-      kind === area.state && reading && writing
-        ? { reading: COVERAGE_CHIP[reading].labelKey, writing: COVERAGE_CHIP[writing].labelKey }
+      kind === area.state && area.subdomains && area.subdomains.length > 0
+        ? { reading: partLabel("reading"), writing: partLabel("writing") }
         : null,
   };
 }

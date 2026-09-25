@@ -6381,6 +6381,7 @@
           }
         },
         "coverage": {
+          "notReported": "状态不可用",
           "notStarted": "未开始",
           "assessing": "评估中",
           "sufficient": "证据充足",
@@ -6393,18 +6394,20 @@
           "sourcesDiffer": "来源说法不一"
         },
         "coverageMeaning": {
+          "notReported": "探索这一部分的状态未能加载，因此显示为未知，而不是加以猜测。",
           "notStarted": "探索的这一部分尚未开始，因此还没有任何测量。",
           "assessing": "探索正在收集这一领域的证据。在证据足以做出公正判断之前，不显示任何内容。",
           "sufficient": "已有足够的独立证据来描述这一领域。",
           "provisional": "已有可用的证据，但更多证据仍可能缩小或改变结果。",
-          "insufficient": "已有一些证据，但还不足以描述这一领域。",
+          "insufficient": "独立证据尚不足以描述这一领域。",
           "inaccessible": "在所用设备上无法按呈现方式完成这些任务。没有进行任何评分，也绝不会算作答错。",
           "unsupported": "探索目前还无法在此环境中测量这一领域，因此不显示任何内容。",
           "deferred": "暂时搁置。尚未进行任何测量，在有真实证据之前，该领域会一直明确显示为待处理。",
           "stale": "这些证据早于证据有效期。建议在依赖它之前重新进行探索。",
           "sourcesDiffer": "报告此内容的人看法不同。两份报告并列保留，绝不取平均。"
         },
-        "coverageElaParts": "阅读：{reading} · 写作：{writing}"
+        "coverageElaParts": "阅读：{reading} · 写作：{writing}",
+        "coverageMeaningElaParts": "阅读：{reading} 写作：{writing}"
       },
       "banners": {
         "changesRequested": "您的备注已发送给审核团队。此页面上的测量水平没有改变，也无法在此处编辑。",

@@ -11,7 +11,8 @@
  *      valid point contract, never from exactGradeEquivalent;
  *   6. a missing ELA subdomain is never its sibling's value;
  *   7. exactly four Discovery areas; a 1.0 server goes through the
- *      contracts' single legacy rule;
+ *      contracts' single legacy rule; what a 2.0 server did not report has
+ *      no state (never a default);
  *   8. coverage chips name server facts; derived chips never invent evidence.
  */
 import { describe, it, expect, vi } from "vitest";
@@ -312,6 +313,12 @@ describe("subdomainRows — invariant 6 (never the sibling's value)", () => {
     const outOfBlueprint = { ...familyReadingPlacementFixture, baselineArea: null, subdomain: undefined };
     expect(subdomainRows({ academicPlacements: [outOfBlueprint] })[0].placement).toBeNull();
   });
+
+  it("a 2.0 ELA placement that names no subdomain fills neither row (never assumed to be reading)", () => {
+    const noSubdomain = { ...familyReadingPlacementFixture, baselineArea: "ela" as const, subdomain: undefined };
+    const rows = subdomainRows({ academicPlacements: [noSubdomain] });
+    expect(rows.map((r) => r.placement)).toEqual([null, null]);
+  });
 });
 
 describe("discoveryAreasFor — invariant 7 (exactly four areas)", () => {
@@ -343,17 +350,69 @@ describe("discoveryAreasFor — invariant 7 (exactly four areas)", () => {
     warn.mockRestore();
   });
 
-  it("an area the server did not report is 'not reported' (warned), never a guessed state", () => {
+  it("an area the server did not report has no state (warned) — never a guessed one, not even 'not started'", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const [math, , speech, sel] = completeDiscoveryBundleCoverageFixture.areas;
     const rows = discoveryAreasFor({
       ...familyLearningProfileViewV2Fixture,
       discovery: { ...completeDiscoveryBundleCoverageFixture, areas: [math, speech, sel] },
     });
-    expect(rows[1]).toMatchObject({ key: "ela", state: "not_started", reason: null, basis: "not_reported", counts: null });
-    expect(rows[1].subdomains?.map((s) => s.basis)).toEqual(["not_reported", "not_reported"]);
+    expect(rows.map((r) => r.key)).toEqual(["math", "ela", "speech", "sel"]);
+    expect(rows[1]).toMatchObject({ key: "ela", state: null, reason: null, basis: "not_reported", counts: null });
+    expect(rows[1].subdomains).toEqual([
+      { key: "reading", state: null, reason: null, basis: "not_reported", counts: null },
+      { key: "writing", state: null, reason: null, basis: "not_reported", counts: null },
+    ]);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('"ela" not reported'));
     warn.mockRestore();
+  });
+
+  it("a served ELA subdomain that is missing is not reported — never its sibling's state or counts", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [math, ela, speech, sel] = completeDiscoveryBundleCoverageFixture.areas;
+    const [reading] = ela.subdomains!;
+    const rows = discoveryAreasFor({
+      ...familyLearningProfileViewV2Fixture,
+      discovery: { ...completeDiscoveryBundleCoverageFixture, areas: [math, { ...ela, subdomains: [reading] }, speech, sel] },
+    });
+    // The served area state stays as served; only the subdomain is unknown.
+    expect(rows[1]).toMatchObject({ key: "ela", state: "insufficient", basis: "persisted" });
+    expect(rows[1].subdomains).toEqual([
+      { key: "reading", state: "sufficient", reason: "stopped_precise", basis: "persisted", counts: { independent: 5, needed: 4 } },
+      { key: "writing", state: null, reason: null, basis: "not_reported", counts: null },
+    ]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('subdomain "writing" not reported'));
+    warn.mockRestore();
+  });
+
+  it("ELA subdomain rows are [reading, writing] whatever order the server sent", () => {
+    const [math, ela, speech, sel] = completeDiscoveryBundleCoverageFixture.areas;
+    const [reading, writing] = ela.subdomains!;
+    const rows = discoveryAreasFor({
+      ...familyLearningProfileViewV2Fixture,
+      discovery: { ...completeDiscoveryBundleCoverageFixture, areas: [math, { ...ela, subdomains: [writing, reading] }, speech, sel] },
+    });
+    expect(rows[1].subdomains?.map((s) => [s.key, s.state])).toEqual([
+      ["reading", "sufficient"],
+      ["writing", "insufficient"],
+    ]);
+  });
+
+  it("a SERVED legacy-inferred bundle keeps its basis and carries no counts (legacy counts are not evidence volume)", () => {
+    const rows = discoveryAreasFor({
+      ...familyLearningProfileViewV2Fixture,
+      discovery: { ...completeDiscoveryBundleCoverageFixture, basis: "legacy_inferred" },
+    });
+    expect(rows.map((r) => [r.key, r.state, r.basis, r.counts])).toEqual([
+      ["math", "provisional", "legacy_inferred", null],
+      ["ela", "insufficient", "legacy_inferred", null],
+      ["speech", "provisional", "legacy_inferred", null],
+      ["sel", "sufficient", "legacy_inferred", null],
+    ]);
+    expect(rows[1].subdomains?.map((s) => [s.key, s.basis, s.counts])).toEqual([
+      ["reading", "legacy_inferred", null],
+      ["writing", "legacy_inferred", null],
+    ]);
   });
 
   it("1.0: the contracts' single legacy rule — academic placements provisional, Speech/SEL never", () => {
@@ -404,7 +463,7 @@ describe("discoveryAreasFor — invariant 7 (exactly four areas)", () => {
       discovery: { areas: "all good" } as never,
     });
     expect(rows.map((r) => r.basis)).toEqual(["not_reported", "not_reported", "not_reported", "not_reported"]);
-    expect(rows.map((r) => r.state)).toEqual(["not_started", "not_started", "not_started", "not_started"]);
+    expect(rows.map((r) => r.state)).toEqual([null, null, null, null]);
     warn.mockRestore();
   });
 
@@ -413,6 +472,19 @@ describe("discoveryAreasFor — invariant 7 (exactly four areas)", () => {
     expect(
       discoveryCoverageCount(discoveryAreasFor({ ...familyLearningProfileViewV2Fixture, discovery: discoveryBundleCoverageFixture })),
     ).toBe(1);
+  });
+
+  it("the header count is unknown (null) when any area was not reported — never a default 'n of 4'", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [math, ela, speech] = completeDiscoveryBundleCoverageFixture.areas;
+    const partial = discoveryAreasFor({
+      ...familyLearningProfileViewV2Fixture,
+      discovery: { ...completeDiscoveryBundleCoverageFixture, areas: [math, ela, speech] },
+    });
+    expect(discoveryCoverageCount(partial)).toBeNull();
+    const unusable = discoveryAreasFor({ ...familyLearningProfileViewV2Fixture, discovery: { areas: [] } as never });
+    expect(discoveryCoverageCount(unusable)).toBeNull();
+    warn.mockRestore();
   });
 });
 
@@ -458,6 +530,40 @@ describe("coverageChipFor — invariant 8 (server facts, named)", () => {
     expect(chip).toMatchObject({ kind: "insufficient", parts: { reading: "sufficient", writing: "insufficient" } });
     // Under a derived chip the qualifier is named instead.
     expect(coverageChipFor({ state: "provisional", subdomains: ela.subdomains }, { stale: true }).parts).toBeNull();
+  });
+
+  it("a subdomain with no served state is its own 'not reported' part — never the sibling's", () => {
+    const readingOnly = coverageChipFor({ state: "sufficient", subdomains: [{ key: "reading", state: "sufficient" }] });
+    expect(readingOnly).toMatchObject({ kind: "sufficient", parts: { reading: "sufficient", writing: "notReported" } });
+    const writingOnly = coverageChipFor({ state: "deferred", subdomains: [{ key: "writing", state: "deferred" }] });
+    expect(writingOnly.parts).toEqual({ reading: "notReported", writing: "deferred" });
+    const nullWriting = coverageChipFor({
+      state: "insufficient",
+      subdomains: [
+        { key: "reading", state: "sufficient" },
+        { key: "writing", state: null },
+      ],
+    });
+    expect(nullWriting.parts).toEqual({ reading: "sufficient", writing: "notReported" });
+    // Non-ELA areas (no subdomains) have no parts.
+    expect(coverageChipFor({ state: "sufficient", subdomains: [] }).parts).toBeNull();
+  });
+
+  it("an area with no served state is 'not reported' (neutral) — no derived chip, no parts, no default", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [math, , speech, sel] = completeDiscoveryBundleCoverageFixture.areas;
+    const ela = discoveryAreasFor({
+      ...familyLearningProfileViewV2Fixture,
+      discovery: { ...completeDiscoveryBundleCoverageFixture, areas: [math, speech, sel] },
+    })[1];
+    expect(coverageChipFor(ela, { stale: true, sourcesDiffer: true })).toEqual({
+      kind: "not_reported",
+      state: null,
+      labelKey: "notReported",
+      tone: "neutral",
+      parts: null,
+    });
+    warn.mockRestore();
   });
 
   it("staleness is the server's flag, never a date computation", () => {

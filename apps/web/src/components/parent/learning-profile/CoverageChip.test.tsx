@@ -4,7 +4,11 @@
  *   • each of the eight served states renders its own visible label and an
  *     aria-description with its meaning (text, never colour alone);
  *   • derived chips (stale, sources differ) qualify counted evidence only;
- *   • ELA renders the two-part label, never one averaged word;
+ *   • a state the server did not report says so ("Status unavailable"),
+ *     never a default such as "Not started";
+ *   • ELA renders the two-part label, never one averaged word, and its
+ *     aria-description carries each part's own meaning; the long label
+ *     wraps (reflow);
  *   • no coverage state is ever red (red is reserved for service failure);
  *   • every label and meaning resolves in every locale catalog.
  */
@@ -59,8 +63,22 @@ describe("CoverageChip — the eight served states", () => {
   });
 
   it("every state has a distinct label (no two states read alike)", () => {
-    const labels = COVERAGE_STATES.map((s) => EXPECTED[s].label);
+    const labels = [...COVERAGE_STATES.map((s) => EXPECTED[s].label), copy.coverage.notReported];
     expect(new Set(labels).size).toBe(labels.length);
+  });
+
+  it("'not enough evidence' never claims that evidence exists (a closed section can have none)", () => {
+    expect(copy.coverageMeaning.insufficient).not.toMatch(/\b(some|exists?)\b/i);
+  });
+});
+
+describe("CoverageChip — a state the server did not report", () => {
+  it("says 'Status unavailable', never 'Not started', and no derived chip replaces it", async () => {
+    const c = await chip({ state: null, stale: true, sourcesDiffer: true });
+    expect([c.kind, c.text, c.description]).toEqual(["not_reported", "Status unavailable", copy.coverageMeaning.notReported]);
+    expect(c.text).not.toBe(EXPECTED.not_started.label);
+    expect(c.el.className).toContain("bg-slate-100");
+    expect(c.errors).toEqual([]);
   });
 });
 
@@ -94,11 +112,15 @@ describe("CoverageChip — ELA two-part label", () => {
     });
     expect(c.text).toBe("Reading: Sufficient evidence · Writing: Provisional");
     expect(c.kind).toBe("provisional");
-    expect(c.description).toBe(copy.coverageMeaning.provisional);
+    expect(c.description).toBe(
+      `Reading: ${copy.coverageMeaning.sufficient} Writing: ${copy.coverageMeaning.provisional}`,
+    );
     expect(c.errors).toEqual([]);
   });
 
-  it("a writing subdomain that has not started stays visible as such", async () => {
+  it("a writing subdomain that has not started stays visible as such — and the description never says nothing was measured", async () => {
+    // The contracts' legacy rule rolls reading-provisional + writing-not-started
+    // up to ELA "not started"; reading still has evidence.
     const c = await chip({
       state: "not_started",
       subdomains: [
@@ -107,6 +129,46 @@ describe("CoverageChip — ELA two-part label", () => {
       ],
     });
     expect(c.text).toBe("Reading: Provisional · Writing: Not started");
+    expect(c.description).toBe(
+      `Reading: ${copy.coverageMeaning.provisional} Writing: ${copy.coverageMeaning.notStarted}`,
+    );
+    expect(c.description).not.toBe(copy.coverageMeaning.notStarted);
+  });
+
+  it("a deferred ELA with sufficient reading describes each part, not 'nothing has been measured'", async () => {
+    const c = await chip({
+      state: "deferred",
+      subdomains: [
+        { key: "reading", state: "sufficient" },
+        { key: "writing", state: "deferred" },
+      ],
+    });
+    expect(c.text).toBe("Reading: Sufficient evidence · Writing: Deferred");
+    expect(c.description).toBe(
+      `Reading: ${copy.coverageMeaning.sufficient} Writing: ${copy.coverageMeaning.deferred}`,
+    );
+  });
+
+  it("a subdomain the server did not report reads 'Status unavailable', never the sibling's state", async () => {
+    const c = await chip({ state: "sufficient", subdomains: [{ key: "reading", state: "sufficient" }] });
+    expect(c.text).toBe("Reading: Sufficient evidence · Writing: Status unavailable");
+    expect(c.description).toBe(
+      `Reading: ${copy.coverageMeaning.sufficient} Writing: ${copy.coverageMeaning.notReported}`,
+    );
+  });
+
+  it("the two-part label wraps (reflow); single labels stay on one line", async () => {
+    const parts = await chip({
+      state: "insufficient",
+      subdomains: [
+        { key: "reading", state: "sufficient" },
+        { key: "writing", state: "insufficient" },
+      ],
+    });
+    expect(parts.el.className).toContain("whitespace-normal");
+    expect(parts.el.className).not.toContain("whitespace-nowrap");
+    const single = await chip({ state: "insufficient" });
+    expect(single.el.className).toContain("whitespace-nowrap");
   });
 });
 
@@ -115,6 +177,7 @@ describe("CoverageChip — every locale carries every label and meaning", () => 
     const messages = await messagesFor(locale);
     const cases: Array<React.ComponentProps<typeof CoverageChip>> = [
       ...COVERAGE_STATES.map((state) => ({ state })),
+      { state: null },
       { state: "sufficient", stale: true },
       { state: "sufficient", sourcesDiffer: true },
       {
@@ -124,17 +187,22 @@ describe("CoverageChip — every locale carries every label and meaning", () => 
           { key: "writing", state: "insufficient" },
         ],
       },
+      { state: "sufficient", subdomains: [{ key: "reading", state: "sufficient" }] },
     ];
     const seen = new Set<string>();
+    const descriptions = new Set<string>();
     for (const props of cases) {
       r = await renderWithIntl(<CoverageChip {...props} />, { locale, messages });
       expect(r.intlErrors).toEqual([]);
       const el = r.container.querySelector("[data-coverage]") as HTMLElement;
       expect(el.getAttribute("aria-description")?.trim()).toBeTruthy();
       seen.add(el.textContent ?? "");
+      descriptions.add(el.getAttribute("aria-description") ?? "");
       r.unmount();
       r = null;
     }
     expect(seen.size).toBe(cases.length);
+    // The two-part chips carry their own per-part descriptions.
+    expect(descriptions.size).toBe(cases.length);
   });
 });

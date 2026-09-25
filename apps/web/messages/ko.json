@@ -6381,6 +6381,7 @@
           }
         },
         "coverage": {
+          "notReported": "상태 확인 불가",
           "notStarted": "시작 전",
           "assessing": "평가 중",
           "sufficient": "근거 충분",
@@ -6393,18 +6394,20 @@
           "sourcesDiffer": "출처마다 다름"
         },
         "coverageMeaning": {
+          "notReported": "탐색의 이 부분 상태를 불러오지 못해 추측하지 않고 알 수 없음으로 표시합니다.",
           "notStarted": "탐색의 이 부분은 아직 시작되지 않아 측정된 것이 없습니다.",
           "assessing": "탐색이 지금 이 영역의 근거를 모으고 있습니다. 공정하게 판단할 만큼 모일 때까지 아무것도 표시되지 않습니다.",
           "sufficient": "이 영역을 설명할 만큼 독립적으로 수행한 근거가 충분합니다.",
           "provisional": "활용할 수 있는 근거가 있지만, 근거가 더 쌓이면 범위가 좁혀지거나 바뀔 수 있습니다.",
-          "insufficient": "근거가 일부 있지만 이 영역을 설명하기에는 아직 부족합니다.",
+          "insufficient": "이 영역을 설명할 만큼 독립적으로 수행한 근거가 아직 충분하지 않습니다.",
           "inaccessible": "사용한 기기에서는 제시된 방식대로 과제를 완료할 수 없었습니다. 채점된 것은 없으며, 오답으로 계산되지 않습니다.",
           "unsupported": "탐색은 아직 이 환경에서 이 영역을 측정할 수 없어 아무것도 표시되지 않습니다.",
           "deferred": "지금은 보류되었습니다. 측정된 것이 없으며, 실제 근거가 생길 때까지 이 영역은 대기 중으로 계속 표시됩니다.",
           "stale": "이 근거는 근거 유효 기간보다 오래되었습니다. 이를 바탕으로 판단하기 전에 탐색을 새로 하시기를 권합니다.",
           "sourcesDiffer": "이 내용을 보고한 사람들의 시각이 서로 다릅니다. 두 보고는 나란히 보관되며 평균을 내지 않습니다."
         },
-        "coverageElaParts": "읽기: {reading} · 쓰기: {writing}"
+        "coverageElaParts": "읽기: {reading} · 쓰기: {writing}",
+        "coverageMeaningElaParts": "읽기: {reading} 쓰기: {writing}"
       },
       "banners": {
         "changesRequested": "메모가 검토 팀에 전달되었습니다. 이 페이지의 측정된 수준은 바뀌지 않았으며 여기에서 편집할 수 없습니다.",

@@ -40,8 +40,10 @@ import {
   type CommunicationDimension,
   type CommunicationProfile,
   type DiscoveryAreaCoverage,
+  type DiscoveryAreaKey,
   type DiscoveryBundleCoverage,
   type DiscoverySubdomainCoverage,
+  type ElaSubdomainKey,
   type FamilyAcademicPlacement as FamilyAcademicPlacementV1Wire,
   type FamilyAcademicPlacementV2 as FamilyAcademicPlacementV2Wire,
   type FamilyLearningProfileViewV2 as FamilyLearningProfileViewV2Wire,
@@ -257,11 +259,34 @@ function warnWire(message: string): void {
 }
 const wireKey = (v: unknown): string => (isStr(v) ? `"${v.slice(0, 40)}"` : typeof v);
 
+/**
+ * One Discovery area as PARSED from the wire: the contracts' area coverage,
+ * with ELA's subdomains keyed by subdomain. A subdomain the server did not
+ * report (or served malformed) is absent — never filled from its sibling.
+ */
+export type ParsedDiscoveryArea = Omit<DiscoveryAreaCoverage, "subdomains"> & {
+  /** ELA only (absent for the other areas). */
+  subdomains?: Partial<Record<ElaSubdomainKey, DiscoverySubdomainCoverage>>;
+};
+
+/**
+ * Discovery coverage as PARSED from the wire: the contracts'
+ * `DiscoveryBundleCoverage` envelope with its areas keyed by area. Unlike the
+ * contract type (always exactly four areas), an area the server did not
+ * report or served malformed is ABSENT here, so no caller can iterate a
+ * parsed value as if it held all four: the model's `discoveryAreasFor` is the
+ * one four-area reader, and it names what the server did not report.
+ */
+export type ParsedDiscoveryCoverage = Omit<DiscoveryBundleCoverage, "areas"> & {
+  areas: Partial<Record<DiscoveryAreaKey, ParsedDiscoveryArea>>;
+};
+
 /** The parsed 2.0 sections of one served view (1.0 or 2.0 server). */
 export interface FamilyViewSections {
-  /** Discovery coverage as served; null from a 1.0 server (the model's
-   *  `discoveryAreasFor` then applies the contracts' single legacy rule). */
-  discovery: DiscoveryBundleCoverage | null;
+  /** Discovery coverage as served (keyed; areas may be missing); null from a
+   *  1.0 server (the model's `discoveryAreasFor` then applies the contracts'
+   *  single legacy rule). */
+  discovery: ParsedDiscoveryCoverage | null;
   /** The MEASURED Speech section. A 1.0 server's adult-reported intake shape
    *  (no measure, no dimensions) is never read as one. */
   communicationProfile: CommunicationProfile | null;
@@ -313,7 +338,7 @@ function parseSubdomainCoverage(raw: unknown): DiscoverySubdomainCoverage | null
   };
 }
 
-function parseAreaCoverage(raw: Record<string, unknown>, key: DiscoveryAreaCoverage["key"]): DiscoveryAreaCoverage | null {
+function parseAreaCoverage(raw: Record<string, unknown>, key: DiscoveryAreaKey): ParsedDiscoveryArea | null {
   if (
     !isOneOf(COVERAGE_STATES, raw.state) ||
     !isOneOf(COVERAGE_REASONS, raw.reason) ||
@@ -322,37 +347,38 @@ function parseAreaCoverage(raw: Record<string, unknown>, key: DiscoveryAreaCover
   ) {
     return null;
   }
-  const area: DiscoveryAreaCoverage = {
+  const area: ParsedDiscoveryArea = {
     key,
     state: raw.state,
     reason: raw.reason,
     itemsIndependent: raw.itemsIndependent,
     itemsNeeded: raw.itemsNeeded,
   };
-  // Subdomains belong to ELA only, in [reading, writing] order. A malformed
-  // or missing subdomain is left out here and rendered as "not reported" by
-  // the model — never replaced by its sibling.
+  // Subdomains belong to ELA only, keyed (the first well-formed entry per
+  // key wins). A malformed or missing subdomain stays absent here and the
+  // model renders it as not reported ("Status unavailable") — never
+  // replaced by its sibling.
   if (key === "ela" && Array.isArray(raw.subdomains)) {
-    const byKey = new Map<string, DiscoverySubdomainCoverage>();
+    const subdomains: Partial<Record<ElaSubdomainKey, DiscoverySubdomainCoverage>> = {};
     for (const entry of raw.subdomains) {
       const sub = parseSubdomainCoverage(entry);
-      if (sub && !byKey.has(sub.key)) byKey.set(sub.key, sub);
+      if (sub && !subdomains[sub.key]) subdomains[sub.key] = sub;
     }
-    const subdomains = ELA_SUBDOMAIN_KEYS.flatMap((k) => byKey.get(k) ?? []);
-    if (subdomains.length > 0) area.subdomains = subdomains;
+    area.subdomains = subdomains;
   }
   return area;
 }
 
 /**
- * Discovery coverage (contracts `DiscoveryBundleCoverage`). The envelope must
- * be well formed or the whole value is refused. Areas are kept only for the
- * four Discovery keys, once each, in DISCOVERY_AREA_KEYS order; anything else
- * (science, social studies, a duplicate, a malformed entry) is dropped with a
- * console warning — never rendered as a fifth area. A missing area stays
- * missing here; the model renders it as "not reported".
+ * Discovery coverage (contracts `DiscoveryBundleCoverage`, parsed into the
+ * keyed `ParsedDiscoveryCoverage`). The envelope must be well formed or the
+ * whole value is refused. Areas are kept only for the four Discovery keys,
+ * once each (the first wins); anything else (science, social studies, a
+ * duplicate, a malformed entry) is dropped with a console warning — never
+ * rendered as a fifth area. A missing area stays absent here; the model
+ * renders it as not reported ("Status unavailable").
  */
-export function parseDiscoveryCoverage(input: unknown): DiscoveryBundleCoverage | null {
+export function parseDiscoveryCoverage(input: unknown): ParsedDiscoveryCoverage | null {
   if (input === undefined || input === null) return null;
   if (
     !isObj(input) ||
@@ -370,14 +396,14 @@ export function parseDiscoveryCoverage(input: unknown): DiscoveryBundleCoverage 
     warnWire("ignoring a malformed Discovery coverage envelope");
     return null;
   }
-  const byKey = new Map<string, DiscoveryAreaCoverage>();
+  const areas: Partial<Record<DiscoveryAreaKey, ParsedDiscoveryArea>> = {};
   for (const raw of input.areas) {
     const key = isObj(raw) ? raw.key : undefined;
     if (!isObj(raw) || !isOneOf(DISCOVERY_AREA_KEYS, key)) {
       warnWire(`ignoring non-Discovery area ${wireKey(key)}`);
       continue;
     }
-    if (byKey.has(key)) {
+    if (areas[key]) {
       warnWire(`ignoring duplicate Discovery area ${wireKey(key)}`);
       continue;
     }
@@ -386,9 +412,9 @@ export function parseDiscoveryCoverage(input: unknown): DiscoveryBundleCoverage 
       warnWire(`ignoring malformed Discovery area ${wireKey(key)}`);
       continue;
     }
-    byKey.set(key, area);
+    areas[key] = area;
   }
-  const coverage: DiscoveryBundleCoverage = {
+  const coverage: ParsedDiscoveryCoverage = {
     bundleId: input.bundleId,
     coverageBlueprintVersion: input.coverageBlueprintVersion,
     coverageBlueprintHash: input.coverageBlueprintHash,
@@ -396,7 +422,7 @@ export function parseDiscoveryCoverage(input: unknown): DiscoveryBundleCoverage 
     resumable: input.resumable,
     breaksTaken: input.breaksTaken,
     basis: input.basis,
-    areas: DISCOVERY_AREA_KEYS.flatMap((k) => byKey.get(k) ?? []),
+    areas,
     evaluatedAt: input.evaluatedAt,
   };
   if (isCount(input.pausedAfterSection)) coverage.pausedAfterSection = input.pausedAfterSection;

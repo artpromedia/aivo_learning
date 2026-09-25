@@ -6381,6 +6381,7 @@
           }
         },
         "coverage": {
+          "notReported": "Status indisponível",
           "notStarted": "Não iniciado",
           "assessing": "Em avaliação",
           "sufficient": "Evidência suficiente",
@@ -6393,18 +6394,20 @@
           "sourcesDiffer": "As fontes divergem"
         },
         "coverageMeaning": {
+          "notReported": "O status desta parte da descoberta não foi carregado, então ele aparece como desconhecido em vez de ser presumido.",
           "notStarted": "Esta parte da descoberta ainda não começou, então nada foi medido.",
           "assessing": "A descoberta está reunindo evidências desta área agora. Nada é mostrado até haver o suficiente para ser justo.",
           "sufficient": "Há evidência independente suficiente para descrever esta área.",
           "provisional": "Há evidência utilizável, mas mais evidência ainda pode refiná-la ou mudá-la.",
-          "insufficient": "Existe alguma evidência, mas ainda não o suficiente para descrever esta área.",
+          "insufficient": "Ainda não há evidência independente suficiente para descrever esta área.",
           "inaccessible": "As tarefas não puderam ser concluídas como apresentadas no dispositivo usado. Nada foi pontuado, e isso nunca conta como resposta errada.",
           "unsupported": "A descoberta ainda não consegue medir esta área neste contexto, então nada é mostrado.",
           "deferred": "Adiado por enquanto. Nada foi medido, e a área continua visivelmente pendente até que exista evidência real.",
           "stale": "Esta evidência é mais antiga que a janela de validade das evidências. Sugere-se atualizar a descoberta antes de confiar nela.",
           "sourcesDiffer": "As pessoas que relataram isto veem de formas diferentes. Os dois relatos são mantidos lado a lado, nunca com média."
         },
-        "coverageElaParts": "Leitura: {reading} · Escrita: {writing}"
+        "coverageElaParts": "Leitura: {reading} · Escrita: {writing}",
+        "coverageMeaningElaParts": "Leitura: {reading} Escrita: {writing}"
       },
       "banners": {
         "changesRequested": "Sua observação foi enviada à equipe de revisão. Os níveis medidos nesta página não mudaram e não podem ser editados aqui.",
