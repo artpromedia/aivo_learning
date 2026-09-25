@@ -1,5 +1,5 @@
 /**
- * Twin test: packages/item-bank/scripts/validate-bank.mjs (the CI bank gate,
+ * Twin test: packages/item-bank/scripts/validate-bank-lib.mjs (the CI bank gate's rules,
  * plain node, no build) mirrors the serving-side constants it must agree
  * with — the readiness floors, the coverage blueprint `discovery-coverage/1`
  * and the contracts' response-mode vocabulary — and judges the v2 bank
@@ -27,7 +27,7 @@ import { readBankJson } from "./helpers/bank-json-db.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const validator: any = await import(
-  pathToFileURL(path.resolve(here, "../../../packages/item-bank/scripts/validate-bank.mjs")).href
+  pathToFileURL(path.resolve(here, "../../../packages/item-bank/scripts/validate-bank-lib.mjs")).href
 );
 
 test("validate-bank mirrors the readiness floors, the blueprint and the response-mode vocabulary", () => {

@@ -1,5 +1,6 @@
 /**
- * scripts/validate-bank.mjs — the CI bank gate (`pnpm assessment:bank:validate`).
+ * scripts/validate-bank.mjs — the CI bank gate (`pnpm assessment:bank:validate`),
+ * with its rules in scripts/validate-bank-lib.mjs.
  *
  * Four-area Discovery additions (implementation contract §6):
  *   - reviewed Speech / SEL content can enter the pipeline (subject "speech",
@@ -11,16 +12,17 @@
  *   - the shipped v2 bank still validates OK.
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error — plain ESM script without type declarations
-import { blueprintCoverageReport, validateBank } from "../../scripts/validate-bank.mjs";
+import { blueprintCoverageReport, validateBank } from "../../scripts/validate-bank-lib.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SCRIPT = path.resolve(here, "../../scripts/validate-bank.mjs");
+const SCRIPTS_DIR = path.resolve(here, "../../scripts");
+const SCRIPT = path.join(SCRIPTS_DIR, "validate-bank.mjs");
 const V2_PATH = path.resolve(here, "../../data/assessment-bank-v2.json");
 const loadV2 = () => JSON.parse(readFileSync(V2_PATH, "utf8"));
 
@@ -144,5 +146,32 @@ describe("validate-bank.mjs", () => {
     const cli = spawnSync(process.execPath, [SCRIPT, file], { encoding: "utf8" });
     expect(cli.status).toBe(1);
     expect(cli.stderr).toMatch(/ela\.reading has only 0 item\(s\)/);
+  });
+
+  it("the CLI can never be skipped by how it is invoked (symlinked checkout or script, relative path)", () => {
+    const bank = loadV2();
+    bank.items = bank.items.filter((i: any) => i.subject !== "reading");
+    const dir = mkdtempSync(path.join(tmpdir(), "validate-bank-link-"));
+    const file = path.join(dir, "bank.json");
+    writeFileSync(file, JSON.stringify(bank));
+    // A symlinked scripts directory (a symlinked checkout) and a symlink to the script itself:
+    // Node resolves the main module's real path, argv[1] keeps the link — a main-module
+    // guard comparing the two would skip validation and exit 0.
+    symlinkSync(SCRIPTS_DIR, path.join(dir, "scripts-link"), "dir");
+    symlinkSync(SCRIPT, path.join(dir, "validate-link.mjs"));
+    const invocations: Array<{ args: string[]; cwd?: string }> = [
+      { args: [path.join(dir, "scripts-link", "validate-bank.mjs"), file] },
+      { args: [path.join(dir, "validate-link.mjs"), file] },
+      { args: [path.join("scripts-link", "validate-bank.mjs"), "bank.json"], cwd: dir },
+    ];
+    for (const { args, cwd } of invocations) {
+      const failing = spawnSync(process.execPath, args, { encoding: "utf8", cwd });
+      expect(failing.status, args.join(" ")).toBe(1);
+      expect(failing.stderr).toMatch(/^FAIL: \d+ problem\(s\)/);
+    }
+    // And the same entry still passes a good bank.
+    const ok = spawnSync(process.execPath, [path.join(dir, "scripts-link", "validate-bank.mjs"), V2_PATH], { encoding: "utf8" });
+    expect(ok.status).toBe(0);
+    expect(ok.stdout).toMatch(/^OK: 321 items/);
   });
 });
