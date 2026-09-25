@@ -19,73 +19,72 @@
  *
  * Deliberately NOT behind AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS: baseline
  * revisions exist and govern instruction with the synthesis feature off.
+ *
+ * Authorization (four-area Discovery contract §7): the family view is the
+ * GUARDIAN surface — the owner or a guardian seat (primary AND valid
+ * secondary guardians), decided by the canonical @aivo/db policy engine
+ * through lib/profile-read-authorization.ts, plus audited platform support.
+ * Care-team professionals read their own projection (care-team-view); a
+ * revoked or expired canonical grant beside a stale ACCEPTED legacy link, an
+ * unrelated same-tenant role and a learner session are denied with the
+ * uniform policy 403 (a missing learner answers exactly the same), and a
+ * policy lookup failure is a 503 `authorization_unavailable`. Every
+ * revision/acknowledgement query is scoped to the LEARNER's tenant, and every
+ * response is `cache-control: private, no-store`.
  */
 import { FastifyInstance } from "fastify";
 import { createHash } from "node:crypto";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   learnerAdaptiveProfiles,
   learnerProfileAcknowledgements,
-  learnerParents,
-  learners,
   PROFILE_ACKNOWLEDGEMENT_DECISIONS,
+  resolveGuardianSeat,
   selectGoverningRevision,
   selectNewestPendingRevision,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
-import { canAccessLearner } from "../lib/learner-access.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import {
+  PROFILE_READ_CACHE_CONTROL,
+  auditPlatformSupportRead,
+  authenticateProfileCaller,
+  authorizationUnavailable,
+  authorizeProfileRead,
+  guardianSeatId,
+  loadProfileLearner,
+  profileLearnerOf,
+  sendProfileReadDenial,
+  supportReasonFrom,
+  type ProfileReadDecision,
+} from "../lib/profile-read-authorization.js";
 
-async function authenticate(req: any, reply: any): Promise<any | null> {
-  const serviceToken = req.headers["x-service-token"];
-  const expected = process.env.INTERNAL_SERVICE_TOKEN;
-  if (serviceToken && expected && serviceToken === expected) {
-    return { sub: `service:${req.headers["x-internal-service"] || "unknown"}`, role: "SERVICE", tenantId: "*" };
-  }
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "Authentication required" });
-    return null;
-  }
-  try {
-    return await verifyJWT(auth.slice(7));
-  } catch {
-    reply.code(401).send({ error: "Invalid token" });
-    return null;
-  }
-}
+type AcknowledgingGuardian =
+  | { ok: true; actorRole: "parent" | "guardian"; relationshipId: string | null }
+  | { ok: false; code: string };
 
-async function loadLearner(db: any, learnerId: string): Promise<any | null> {
-  const [row] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
-  if (row) return row;
-  const [byUser] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
-  return byUser ?? null;
-}
-
-/** True when the caller holds a live parent/guardian seat for this learner. */
-async function isGuardianSeat(db: any, userId: string, learner: any): Promise<{ ok: boolean; relationshipId: string | null }> {
-  if (learner.parentId === userId) return { ok: true, relationshipId: null };
-  const [seat] = await db
-    .select({ id: learnerParents.id })
-    .from(learnerParents)
-    .where(
-      and(
-        eq(learnerParents.learnerId, learner.id),
-        eq(learnerParents.userId, userId),
-        inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
-      ),
-    )
-    .limit(1);
-  return { ok: !!seat, relationshipId: seat?.id ?? null };
-}
-
-/** LEARNER tokens never read this surface — adult data, absent by construction. */
-function refuseLearnerRole(claims: any, reply: any): boolean {
-  if (String(claims.role ?? "").toUpperCase() === "LEARNER") {
-    reply.status(403).send({ error: "Forbidden" });
-    return true;
+/**
+ * The acknowledging guardian: the owner (learners.parent_id, actorRole
+ * "parent") or a guardian seat decided by the canonical engine
+ * (`resolveGuardianSeat` — a primary or valid secondary guardian, tombstoned
+ * by an ended row in either store; actorRole "guardian", relationshipId = the
+ * live learner_parents seat when one exists). LEARNER sessions never
+ * acknowledge. Throws on a lookup failure.
+ */
+async function acknowledgingGuardian(
+  db: any,
+  claims: any,
+  learner: { id: string; parentId: string | null },
+): Promise<AcknowledgingGuardian> {
+  const role = String(claims.role ?? "").toUpperCase();
+  if (role === "LEARNER" || (typeof claims.learnerId === "string" && claims.learnerId.length > 0)) {
+    return { ok: false, code: "learner_token_refused" };
   }
-  return false;
+  if (typeof claims.sub === "string" && learner.parentId !== null && learner.parentId === claims.sub) {
+    return { ok: true, actorRole: "parent", relationshipId: null };
+  }
+  const seat = await resolveGuardianSeat(db, { sub: claims.sub, tenantId: claims.tenantId }, learner.id);
+  if (!seat.allow) return { ok: false, code: seat.reason };
+  return { ok: true, actorRole: "guardian", relationshipId: await guardianSeatId(db, claims.sub, learner.id) };
 }
 
 /**
@@ -165,17 +164,39 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
       },
     },
     async (req, reply) => {
-      const claims = await authenticate(req, reply);
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+      const claims = await authenticateProfileCaller(req, reply);
       if (!claims) return;
-      if (refuseLearnerRole(claims, reply)) return;
+      // The verified caller is the audit actor (emitAssessmentAudit reads req.auth).
+      (req as any).auth = claims;
       const db = (app as any).db;
       const { learnerId } = req.params as { learnerId: string };
-      const learner = await loadLearner(db, learnerId);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (String(claims.role).toUpperCase() !== "SERVICE") {
-        const allowed = await canAccessLearner(db, claims, learner);
-        if (!allowed) return reply.status(403).send({ error: "Forbidden" });
+
+      let row: any | null = null;
+      let decision: ProfileReadDecision;
+      try {
+        row = await loadProfileLearner(db, learnerId);
+        decision = await authorizeProfileRead(db, claims, profileLearnerOf(row), {
+          surface: "family_view",
+          supportReason: supportReasonFrom(req),
+        });
+      } catch {
+        decision = authorizationUnavailable();
       }
+      const profileLearner = profileLearnerOf(row);
+      if (!decision.allow) {
+        return sendProfileReadDenial(req, reply, db, {
+          decision,
+          surface: "family_view",
+          learner: profileLearner,
+          requestedLearnerId: learnerId,
+          claims,
+        });
+      }
+      // Only audited platform support reaches a missing learner.
+      if (!row || !profileLearner) return reply.status(404).send({ error: "Learner not found" });
+      await auditPlatformSupportRead(req, db, decision, profileLearner);
+      const learner = row;
 
       // The revision that GOVERNS instruction: newest approved, tenant-scoped
       // (the shared @aivo/db selector every governing reader uses). The newest
@@ -204,6 +225,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         .from(learnerProfileAcknowledgements)
         .where(
           and(
+            eq(learnerProfileAcknowledgements.tenantId, learner.tenantId),
             eq(learnerProfileAcknowledgements.learnerId, learner.id),
             eq(learnerProfileAcknowledgements.profileRevisionId, governing.id),
           ),
@@ -256,6 +278,8 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         newerPendingRevision: newestPending
           ? { revisionId: newestPending.id, profileVersion: newestPending.profileVersion }
           : null,
+        /** Additive (1.x): the proven audience + grant fingerprint — clients key caches on it. */
+        authorization: { audience: decision.audience, fingerprint: decision.fingerprint },
       });
     },
   );
@@ -283,22 +307,34 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
       },
     },
     async (req, reply) => {
-      const claims = await authenticate(req, reply);
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+      const claims = await authenticateProfileCaller(req, reply);
       if (!claims) return;
-      if (refuseLearnerRole(claims, reply)) return;
+      // The verified caller is the audit actor: the acknowledgement audit row
+      // records who decided (user_id was NULL while req.auth was never set).
+      (req as any).auth = claims;
       const db = (app as any).db;
       const { learnerId, revisionId } = req.params as { learnerId: string; revisionId: string };
       const { decision, note } = req.body as { decision: string; note?: string };
-      const userId = claims.sub ?? claims.userId ?? claims.id;
-
-      const learner = await loadLearner(db, learnerId);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      const userId = claims.sub;
 
       // GUARDIAN-ONLY: acknowledgement is a parent/guardian decision — a
-      // teacher/caregiver/therapist relationship that can READ the profile
-      // cannot acknowledge it.
-      const seat = await isGuardianSeat(db, userId, learner);
-      if (!seat.ok) return reply.status(403).send({ error: "guardian_seat_required" });
+      // teacher/caregiver/therapist relationship cannot acknowledge. A
+      // missing learner answers exactly like a learner the caller holds no
+      // seat for (no existence oracle).
+      let learner: any | null = null;
+      let seat: AcknowledgingGuardian;
+      try {
+        learner = await loadProfileLearner(db, learnerId);
+        seat = learner ? await acknowledgingGuardian(db, claims, learner) : { ok: false, code: "policy.denied_no_grant" };
+      } catch {
+        return reply
+          .status(503)
+          .send({ error: "authorization_unavailable", code: "authorization_unavailable", retryable: true });
+      }
+      if (!seat.ok || !learner) {
+        return reply.status(403).send({ error: "guardian_seat_required", code: seat.ok ? "policy.denied_no_grant" : seat.code });
+      }
 
       const [revision] = await db
         .select()
@@ -348,7 +384,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
           profileRevisionId: revision.id,
           profileVersion: revision.profileVersion,
           actorUserId: String(userId),
-          actorRole: seat.relationshipId ? "guardian" : "parent",
+          actorRole: seat.actorRole,
           relationshipId: seat.relationshipId,
           decision,
           note: note?.trim() || null,
@@ -375,7 +411,13 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
             guardianReviewedAt: new Date(),
             guardianReviewNote: note?.trim() || null,
           })
-          .where(eq(learnerAdaptiveProfiles.id, revision.id));
+          .where(
+            and(
+              eq(learnerAdaptiveProfiles.id, revision.id),
+              eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
+              eq(learnerAdaptiveProfiles.learnerId, learner.id),
+            ),
+          );
       }
 
       await emitAssessmentAudit({
@@ -389,7 +431,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
           profileVersion: revision.profileVersion,
           decision,
           replayed,
-          actorRole: seat.relationshipId ? "guardian" : "parent",
+          actorRole: seat.actorRole,
         },
       });
 

@@ -24,6 +24,13 @@ export type AssessmentAuditEventType =
   // Guardian acknowledgement of a canonical profile revision (WS5) — the
   // family-facing decision receipt, pinned to the exact revision uuid.
   | "PROFILE_GUARDIAN_ACKNOWLEDGED"
+  // Authorized profile reads (four-area Discovery contract §7): a care-team
+  // projection served, any denied adult/raw profile read, and every audited
+  // platform-support read. Rows name the surface, audience, tiers and codes —
+  // never profile content.
+  | "PROFILE_CARE_TEAM_VIEWED"
+  | "PROFILE_READ_DENIED"
+  | "PROFILE_SUPPORT_ACCESS_READ"
   // Care-team baseline readiness (ADR 0014): requirement-set replacement +
   // parent/admin waiver lifecycle — child-record mutations, always audited.
   | "BASELINE_REQUIREMENTS_REPLACED"
@@ -119,6 +126,8 @@ export type AssessmentAuditEventType =
   | "BASELINE_POLICY_EXCEPTION_APPROVED"
   | "BASELINE_POLICY_EXCEPTION_DENIED";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface EmitAssessmentAuditInput {
   db: any;
   request: FastifyRequest;
@@ -141,7 +150,9 @@ export async function emitAssessmentAudit(input: EmitAssessmentAuditInput): Prom
   try {
     await appendAudit(input.db, "audit_events", auditEvents, {
       tenantId: input.tenantId || null,
-      userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
+      // user_id is a uuid column: a service principal ("service:<name>") is
+      // not a user and must not fail the insert (the row keeps its callerRole).
+      userId: typeof auth.sub === "string" && UUID_RE.test(auth.sub) ? auth.sub : null,
       onBehalfOfId: null,
       eventType: input.eventType,
       resourceType: input.resourceType ?? "assessment",

@@ -41,6 +41,7 @@ import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
+import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
 import { resolveBaselineSnapshot } from "../services/baseline-bank-provider.js";
 import {
   makeSnapshot,
@@ -1341,7 +1342,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
   // GET /api/baseline/:learnerId/adaptive-profile
   // ===================================================================
   // Latest revision of the canonical multidimensional profile — the row
-  // the finalize step appends and the adaptive planner reads.
+  // the finalize step appends and the adaptive planner reads. A RAW revision
+  // (pending rows included, guardian notes and provenance on it), so it is a
+  // raw review surface (contract §7): guardian, school-scoped reviewer,
+  // audited platform support — never a learner session or a care-team
+  // professional (they read the care-team projection).
   app.get(
     "/api/baseline/:learnerId/adaptive-profile",
     {
@@ -1361,9 +1366,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
 
-      const learner = await loadLearner(db, learnerId);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+      const authorized = await authorizeRawProfileRead(req, reply, db, user, learnerId);
+      if (!authorized) return;
+      const learner = authorized.row;
 
       const row = await readLatestAdaptiveProfile(db, {
         learnerId: learner.id,
