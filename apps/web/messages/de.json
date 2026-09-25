@@ -6499,7 +6499,7 @@
         "accessMode": "Zugriffsmodus",
         "note": "Mit einem Kommunikationsmaß gemessen, nicht mit der schulischen Skala. Zugangsbedürfnisse senken nie {name}s schulische Einschätzungen.",
         "nextLabel": "Wie es weitergeht:",
-        "deferredNext": "Setzen Sie mit dem bildbasierten (UK-)Weg auf einem beliebigen Gerät fort, oder eine Logopädin kann eine Beobachtung ergänzen. So oder so bleibt der Bereich sichtbar ausstehend, bis echte Belege vorliegen.",
+        "deferredNext": "Setzen Sie mit dem bildbasierten (AAC-)Weg auf einem beliebigen Gerät fort, oder eine Logopädin kann eine Beobachtung ergänzen. So oder so bleibt der Bereich sichtbar ausstehend, bis echte Belege vorliegen.",
         "resumeAac": "Mit dem bildbasierten Weg fortsetzen",
         "evidenceLine": "{count} Aufgaben · {sources}",
         "dimensions": {

@@ -6499,7 +6499,7 @@
         "accessMode": "Mode d'accès",
         "note": "Mesuré avec une mesure de communication, pas avec l'échelle scolaire. Les besoins d'accès n'abaissent jamais les estimations scolaires de {name}.",
         "nextLabel": "Prochaines étapes :",
-        "deferredNext": "Reprenez avec la voie basée sur des images (CAA) sur n'importe quel appareil, ou un orthophoniste peut ajouter une observation. Dans tous les cas, le domaine reste visiblement en attente jusqu'à ce qu'une vraie preuve existe.",
+        "deferredNext": "Reprenez avec la voie basée sur des images (AAC) sur n'importe quel appareil, ou un orthophoniste peut ajouter une observation. Dans tous les cas, le domaine reste visiblement en attente jusqu'à ce qu'une vraie preuve existe.",
         "resumeAac": "Reprendre avec la voie basée sur des images",
         "evidenceLine": "{count} tâches · {sources}",
         "dimensions": {

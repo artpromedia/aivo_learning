@@ -6499,7 +6499,7 @@
         "accessMode": "Modo de acesso",
         "note": "Medido com uma medida de comunicação, não com a escala acadêmica. As necessidades de acesso nunca reduzem as estimativas acadêmicas de {name}.",
         "nextLabel": "O que acontece a seguir:",
-        "deferredNext": "Retome com o caminho baseado em imagens (CAA) em qualquer dispositivo, ou um fonoaudiólogo pode adicionar uma observação. De qualquer forma, a área permanece visivelmente pendente até que exista evidência real.",
+        "deferredNext": "Retome com o caminho baseado em imagens (AAC) em qualquer dispositivo, ou um fonoaudiólogo pode adicionar uma observação. De qualquer forma, a área permanece visivelmente pendente até que exista evidência real.",
         "resumeAac": "Retomar com o caminho baseado em imagens",
         "evidenceLine": "{count} tarefas · {sources}",
         "dimensions": {

@@ -6499,7 +6499,7 @@
         "accessMode": "Modo de acceso",
         "note": "Medido con una medida de comunicación, no con la escala académica. Las necesidades de acceso nunca reducen las estimaciones académicas de {name}.",
         "nextLabel": "Qué sigue:",
-        "deferredNext": "Reanuda con la vía basada en imágenes (CAA) en cualquier dispositivo, o un logopeda puede añadir una observación. En cualquier caso, el área permanece visiblemente pendiente hasta que exista evidencia real.",
+        "deferredNext": "Reanuda con la vía basada en imágenes (AAC) en cualquier dispositivo, o un logopeda puede añadir una observación. En cualquier caso, el área permanece visiblemente pendiente hasta que exista evidencia real.",
         "resumeAac": "Reanudar con la vía basada en imágenes",
         "evidenceLine": "{count} tareas · {sources}",
         "dimensions": {
