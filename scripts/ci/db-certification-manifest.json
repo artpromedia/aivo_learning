@@ -1083,6 +1083,9 @@
         ],
         "care-team-profile-authorization-and-role-projection": [
           "test/care-team-profile-authorization.test.ts"
+        ],
+        "p07-four-area-journey-certification": [
+          "test/p07-four-area-certification.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -1230,6 +1233,10 @@
         {
           "file": "test/onboarding-projection.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/p07-four-area-certification.test.ts",
+          "minCases": 8
         },
         {
           "file": "test/speech-sel-profile.test.ts",

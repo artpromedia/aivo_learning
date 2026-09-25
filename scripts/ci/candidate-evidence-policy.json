@@ -389,6 +389,7 @@
                 "test/iep-updates-timeline.test.ts": 15,
                 "test/official-evidence-materializer.test.ts": 5,
                 "test/onboarding-projection.test.ts": 5,
+                "test/p07-four-area-certification.test.ts": 8,
                 "test/speech-sel-profile.test.ts": 6
               }
             }
