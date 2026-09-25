@@ -91,7 +91,7 @@ import {
   type SerializedServerSession,
   type ServingEstimator,
 } from "../services/baseline-session.js";
-import { readLatestAdaptiveProfile } from "../services/adaptive-profile-writer.js";
+import { rawRevisionWire, readLatestAdaptiveProfile } from "../services/adaptive-profile-writer.js";
 import { isOneInProgressViolation } from "../services/baseline-one-in-progress.js";
 import {
   finalizeBaselineSession,
@@ -1471,7 +1471,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         tenantId: learner.tenantId,
       });
       if (!row) return reply.status(404).send({ error: "No adaptive profile yet" });
-      return reply.send({ profile: row });
+      return reply.send({ profile: rawRevisionWire(row) });
     },
   );
 

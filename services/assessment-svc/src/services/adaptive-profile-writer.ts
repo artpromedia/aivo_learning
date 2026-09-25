@@ -366,6 +366,19 @@ export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Pr
   return inserted;
 }
 
+/**
+ * A stored revision as the raw review surfaces send it
+ * (GET …/profile/revisions/latest, GET /api/baseline/:learnerId/adaptive-profile):
+ * the row as stored — notes and provenance included, those surfaces' purpose
+ * (contract §7) — minus the server-side-only `measurementLineage` (migration
+ * 0296: kernel, estimator, sufficiency and bank lineage of the measurement),
+ * so the Phase 3 writer's lineage never reaches a wire by default.
+ */
+export function rawRevisionWire<T extends Record<string, unknown>>(row: T): Omit<T, "measurementLineage"> {
+  const { measurementLineage: _serverSideOnly, ...wire } = row;
+  return wire;
+}
+
 /** Latest profile revision for a learner (tenant-scoped), or null. */
 export async function readLatestAdaptiveProfile(db: any, args: { learnerId: string; tenantId: string }) {
   const [row] = await db

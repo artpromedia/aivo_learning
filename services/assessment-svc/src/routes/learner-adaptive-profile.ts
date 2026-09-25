@@ -44,6 +44,7 @@ import {
   authorizeSchoolReview,
   loadProfileLearner,
 } from "../lib/profile-read-authorization.js";
+import { rawRevisionWire } from "../services/adaptive-profile-writer.js";
 import { runProfileSynthesis } from "../services/evidence-ledger.js";
 
 const REVIEWER_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"]);
@@ -312,7 +313,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           .limit(1);
         snapshot = snap ?? null;
       }
-      return reply.send({ revision: row, bundleSnapshot: snapshot });
+      return reply.send({ revision: rawRevisionWire(row), bundleSnapshot: snapshot });
     },
   );
 

@@ -26,7 +26,9 @@
 --   estimator_version           the measurement kernel / estimator that
 --                               produced the placements.
 --   measurement_lineage         kernel, estimator, sufficiency and bank lineage
---                               of the measurement (server-side only).
+--                               of the measurement (server-side only: the raw
+--                               review reads, which send the rest of the row,
+--                               drop it).
 --
 -- Indexes:
 --   uq_lap_baseline_session     one revision per baseline session, enforced by

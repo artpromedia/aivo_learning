@@ -118,7 +118,11 @@ export const learnerAdaptiveProfiles = pgTable(
     discoveryCoverage: jsonb("discovery_coverage"),
     /** Measurement kernel / estimator that produced the placements. */
     estimatorVersion: text("estimator_version"),
-    /** Kernel, estimator, sufficiency and bank lineage of the measurement (server-side only). */
+    /**
+     * Kernel, estimator, sufficiency and bank lineage of the measurement
+     * (server-side only: on no wire — the raw review surfaces, which send the
+     * rest of the row, drop it through assessment-svc `rawRevisionWire`).
+     */
     measurementLineage: jsonb("measurement_lineage"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
