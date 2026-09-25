@@ -60,6 +60,7 @@ import { EVENTS } from "../../events/types";
 import { loadLocalAssignment, toLearnerPlanInfo } from "../billing/learnerPlanReads";
 import { composeLocalExplainer, localExplainerDescriptor, localExplainersEnabled } from "./explainer";
 import { resolveAgenticForPrepare } from "./agentic";
+import { isTeachReadyBrain, newestBrainState } from "../brain/governing";
 
 // ---------------------------------------------------------------------------
 // Shell session payload (web_lesson_shell_sessions.session_data)
@@ -305,15 +306,13 @@ export async function usageSnapshotFor(
 // Gates 4–5 — learning brain + baseline (web-local stores)
 // ---------------------------------------------------------------------------
 
-/** Latest brain state (the Brain Clone) for a learner, newest version first. */
+/**
+ * Latest brain state (the Brain Clone) for a learner, newest version first —
+ * the shared governing selection (services/brain/governing.ts), so the teach
+ * gate and the care-team brain summary always decide on the same row.
+ */
 export async function latestBrainState(db: Db, tenantId: string, learnerId: string): Promise<s.BrainState | null> {
-  const [row] = await db
-    .select()
-    .from(s.brainStates)
-    .where(and(eq(s.brainStates.tenantId, tenantId), eq(s.brainStates.learnerId, learnerId)))
-    .orderBy(desc(s.brainStates.version), desc(s.brainStates.updatedAt))
-    .limit(1);
-  return row ?? null;
+  return newestBrainState(db, tenantId, learnerId);
 }
 
 /**
@@ -492,7 +491,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   if (!brainRow) {
     return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
   }
-  if (brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
+  if (!isTeachReadyBrain(brainRow)) {
     return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
   }
 

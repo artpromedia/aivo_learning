@@ -1,11 +1,14 @@
 /**
  * Four-area Discovery contract §7 / critic N-A — the care-team brain summary
  * (`GET /api/team/learners/:id/brain-summary`) serves the GOVERNING Brain
- * Clone: the newest teach-ready (approved | amended) row, chosen
- * deterministically. It used to select `brain_states` by tenant + learner
- * with `.limit(1)` and no ORDER BY / approval filter, so with several rows a
- * page could show a stale or in-review clone beside the governing care-team
- * placement summary.
+ * Clone, decided on the SAME row the lesson-shell teach gate decides on
+ * (services/brain/governing.ts): the newest clone, chosen deterministically,
+ * governing only when it is teach-ready (approved | amended). When the newest
+ * clone is back in review nothing governs, and the summary says so as a typed
+ * "review_required" state with none of the unapproved clone's content. It
+ * used to select `brain_states` by tenant + learner with `.limit(1)` and no
+ * ORDER BY / approval filter, so a page could show a stale or in-review clone
+ * beside the governing care-team placement summary.
  *
  * Driven through the real route handler with a signed teacher session on the
  * self-contained topology (FAMILY_SVC_URL unset → the local ACCEPTED teacher
@@ -29,6 +32,10 @@ import type { Actor } from "../core/rbac";
 const TEACHER = "ppl-na-governing-teacher";
 const LEARNER = "lrn-na-governing-l1";
 const IN_REVIEW_ONLY = "lrn-na-governing-l2";
+const REVIEWED = "lrn-na-governing-l3";
+const TIED = "lrn-na-governing-l4";
+const NO_CLONE = "lrn-na-governing-l5";
+const ALL = [LEARNER, IN_REVIEW_ONLY, REVIEWED, TIED, NO_CLONE];
 const originalFamily = process.env.FAMILY_SVC_URL;
 
 let T: string;
@@ -58,15 +65,14 @@ beforeAll(async () => {
   actor = { id: TEACHER, role: "teacher", tenantId: T };
 
   await db.insert(s.people).values({ id: TEACHER, tenantId: T, name: "Ms. Governing", email: "governing@example.com", role: "teacher" });
-  await db.insert(s.learners).values([
-    { id: LEARNER, tenantId: T, firstName: "Ada", lastName: "Governing", grade: "Grade 7" },
-    { id: IN_REVIEW_ONLY, tenantId: T, firstName: "Ben", lastName: "Governing", grade: "Grade 7" },
-  ]);
+  await db.insert(s.learners).values(
+    ALL.map((id, i) => ({ id, tenantId: T, firstName: ["Ada", "Ben", "Cy", "Di", "Ed"][i], lastName: "Governing", grade: "Grade 7" })),
+  );
   const sync = await import("../services/family/teacher-scope-sync");
   await sync.applyTeacherRoster(
     db,
     actor,
-    [LEARNER, IN_REVIEW_ONLY].map((learnerId) => ({
+    ALL.map((learnerId) => ({
       learnerId,
       learnerName: "Governing Learner",
       gradeLevel: "7",
@@ -79,9 +85,14 @@ beforeAll(async () => {
   const t0 = Date.parse("2026-09-01T00:00:00.000Z");
   await db.insert(s.brainStates).values([
     { tenantId: T, learnerId: LEARNER, version: 1, approvalStatus: "approved", accommodations: ["Stale v1 support"], updatedAt: new Date(t0) },
-    { tenantId: T, learnerId: LEARNER, version: 2, approvalStatus: "amended", accommodations: ["Governing v2 support"], updatedAt: new Date(t0 + 1_000) },
+    { tenantId: T, learnerId: LEARNER, version: 2, approvalStatus: "amended", accommodations: ["Older v2 support"], updatedAt: new Date(t0 + 1_000) },
     { tenantId: T, learnerId: LEARNER, version: 3, approvalStatus: "pending_parent_review", accommodations: ["In-review v3 support"], updatedAt: new Date(t0 + 2_000) },
     { tenantId: T, learnerId: IN_REVIEW_ONLY, version: 1, approvalStatus: "pending_parent_review", accommodations: ["Unapproved support"] },
+    { tenantId: T, learnerId: REVIEWED, version: 1, approvalStatus: "approved", accommodations: ["Stale v1 support"], updatedAt: new Date(t0) },
+    { tenantId: T, learnerId: REVIEWED, version: 2, approvalStatus: "amended", accommodations: ["Governing v2 support"], updatedAt: new Date(t0 + 1_000) },
+    // Two rows tied on version AND updatedAt: the id breaks the tie.
+    { id: "brain-na-tie-a", tenantId: T, learnerId: TIED, version: 1, approvalStatus: "approved", accommodations: ["Tie A support"], updatedAt: new Date(t0) },
+    { id: "brain-na-tie-b", tenantId: T, learnerId: TIED, version: 1, approvalStatus: "approved", accommodations: ["Tie B support"], updatedAt: new Date(t0) },
   ]);
 
   const { sealSession } = await import("../../lib/auth/cookie-crypto");
@@ -93,27 +104,63 @@ afterAll(() => {
   else process.env.FAMILY_SVC_URL = originalFamily;
 });
 
+/** The typed in-review state: no revision, no content from any clone. */
+function expectInReview(data: any, learnerId: string) {
+  expect(data).toMatchObject({ learnerId, role: "teacher", status: "review_required", strengths: [], supports: [], focus: [] });
+  expect(data.revision).toBeUndefined();
+  expect(data.approvedAt).toBeUndefined();
+  expect(data.stats).toBeUndefined();
+}
+
 describe("team brain summary serves the governing Brain Clone", () => {
-  it("picks the newest approved/amended row — never the stale v1 nor the in-review v3", async () => {
-    const { res, body } = await brainSummary(LEARNER);
+  it("serves the newest clone when it is teach-ready — never a stale older row", async () => {
+    const { res, body } = await brainSummary(REVIEWED);
     expect(res.status).toBe(200);
-    expect(body.data?.learnerId).toBe(LEARNER);
+    expect(body.data?.learnerId).toBe(REVIEWED);
     expect(body.data?.revision).toBe(2);
     expect(body.data?.status).toBe("amended");
     const supports = JSON.stringify(body.data?.supports ?? []);
     expect(supports).toContain("Governing v2 support");
     expect(supports).not.toContain("Stale v1 support");
-    expect(supports).not.toContain("In-review v3 support");
   });
 
-  it("is deterministic: repeated reads name the same revision", async () => {
-    const revisions = new Set<number>();
-    for (let i = 0; i < 5; i += 1) revisions.add((await brainSummary(LEARNER)).body.data?.revision);
-    expect([...revisions]).toEqual([2]);
+  it("agrees with the teach gate: a newer clone in review means nothing governs — no older approved clone in its place", async () => {
+    const { latestBrainState } = await import("../services/lesson-shell/store");
+    // The gate decides on v3 (pending) and refuses to teach…
+    const gateRow = await latestBrainState(db, T, LEARNER);
+    expect(gateRow?.version).toBe(3);
+    expect(gateRow?.approvalStatus).toBe("pending_parent_review");
+    // …so the summary shows no clone's content: not v3's, and not the v2 the
+    // gate would never teach from.
+    const { res, body } = await brainSummary(LEARNER);
+    expect(res.status).toBe(200);
+    expectInReview(body.data, LEARNER);
+    const wire = JSON.stringify(body.data);
+    for (const text of ["In-review v3 support", "Older v2 support", "Stale v1 support"]) expect(wire).not.toContain(text);
   });
 
-  it("a learner whose only clone is in review has no governing summary (honest empty, never the unapproved clone)", async () => {
+  it("a learner whose only clone is in review gets the typed in-review state, never the unapproved clone", async () => {
     const { res, body } = await brainSummary(IN_REVIEW_ONLY);
+    expect(res.status).toBe(200);
+    expectInReview(body.data, IN_REVIEW_ONLY);
+    expect(JSON.stringify(body.data)).not.toContain("Unapproved support");
+  });
+
+  it("is deterministic and matches the gate's row, ties included", async () => {
+    const { latestBrainState } = await import("../services/lesson-shell/store");
+    for (const learnerId of [REVIEWED, TIED]) {
+      const gateRow = await latestBrainState(db, T, learnerId);
+      const seen = new Set<string>();
+      for (let i = 0; i < 5; i += 1) seen.add(JSON.stringify((await brainSummary(learnerId)).body.data?.supports));
+      expect(seen.size).toBe(1);
+      expect([...seen][0]).toContain(String((gateRow?.accommodations as string[])[0]));
+    }
+    // Version and updatedAt tie: the id breaks it (descending) — the same row every time.
+    expect(JSON.stringify((await brainSummary(TIED)).body.data?.supports)).toContain("Tie B support");
+  });
+
+  it("no clone built yet stays the honest empty", async () => {
+    const { res, body } = await brainSummary(NO_CLONE);
     expect(res.status).toBe(200);
     expect(body).toEqual({ status: "success", data: null });
   });

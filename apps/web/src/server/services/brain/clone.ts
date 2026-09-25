@@ -14,7 +14,7 @@
  * Parent/caregiver are scoped to learners they guard (assertCanReadLearner); cross-guardian writes are
  * refused. Every read/write is audit-logged (FERPA).
  */
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -44,30 +44,6 @@ export interface BrainCloneState {
   version: number;
   /** true when the clone is back in review and may NOT teach (gate closed). */
   inReview: boolean;
-}
-
-/**
- * THE governing Brain Clone for a learner: the newest TEACH-READY
- * (approved | amended — the teach gate's own set) row, ordered by version,
- * then updatedAt, then id, so the answer is deterministic however many rows
- * a learner has. A clone back in review (pending_parent_review) or declined
- * never governs and is never served as if it did. Null when no teach-ready
- * clone exists. Tenant-scoped.
- */
-export async function governingBrainState(db: Db, tenantId: string, learnerId: string): Promise<s.BrainState | null> {
-  const [row] = await db
-    .select()
-    .from(s.brainStates)
-    .where(
-      and(
-        eq(s.brainStates.tenantId, tenantId),
-        eq(s.brainStates.learnerId, learnerId),
-        inArray(s.brainStates.approvalStatus, [...TEACH_READY]),
-      ),
-    )
-    .orderBy(desc(s.brainStates.version), desc(s.brainStates.updatedAt), desc(s.brainStates.id))
-    .limit(1);
-  return row ?? null;
 }
 
 function toState(learnerId: string, row: s.BrainState): BrainCloneState {

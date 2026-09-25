@@ -85,6 +85,13 @@ export function TeamBrainSection({
         </span>
       </div>
 
+      {s.status === "review_required" && (
+        <p className="mt-1.5 text-[12.5px] text-muted">
+          An updated profile is waiting for the family&apos;s review. Its classroom effects appear here
+          once it&apos;s approved — nothing from it is used before then.
+        </p>
+      )}
+
       {/* R2 stat cards */}
       {s.stats && (
         <div className="mt-2.5 grid grid-cols-2 gap-2 lg:grid-cols-4">

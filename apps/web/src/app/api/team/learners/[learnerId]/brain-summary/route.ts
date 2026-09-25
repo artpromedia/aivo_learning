@@ -5,7 +5,7 @@ import { getDb } from "@/server/db/client";
 import { learnerAssessments, learners, iepProfiles } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { appendAudit } from "@/server/core/audit";
-import { governingBrainState } from "@/server/services/brain/clone";
+import { isTeachReadyBrain, newestBrainState } from "@/server/services/brain/governing";
 import { deriveBrainProfile } from "@/server/services/brain/derive-profile";
 import {
   classifySupport,
@@ -86,12 +86,38 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
       .from(learners)
       .where(and(eq(learners.tenantId, auth.actor.tenantId), eq(learners.id, learnerId)))
       .limit(1);
-    // The GOVERNING clone (newest approved/amended, deterministic order) — the
-    // one the teach gate lets instruct. An arbitrary row (no ORDER BY, no
-    // approval filter) could put a stale or in-review clone beside the
-    // governing care-team placement summary on the same page.
-    const brain = await governingBrainState(db, auth.actor.tenantId, learnerId);
-    if (!learner || !brain) return ok(null); // no governing profile yet — honest empty
+    // THE row the lesson-shell teach gate decides on (the shared governing
+    // selection: newest version, deterministic order). An arbitrary row (no
+    // ORDER BY, no approval filter) could put a stale or in-review clone
+    // beside the governing care-team placement summary on the same page.
+    const brain = await newestBrainState(db, auth.actor.tenantId, learnerId);
+    if (!learner || !brain) return ok(null); // no clone built yet — honest empty
+    if (!isTeachReadyBrain(brain)) {
+      // The newest clone is back in review: nothing governs (the teach gate
+      // refuses it, and an older approved row is not what the gate teaches
+      // from). Say so as a typed state — "In review" — carrying NO content of
+      // the unapproved clone and no revision number (contract §7: one page
+      // never shows two revisions).
+      const inReview: TeamBrainSummary = {
+        learnerId,
+        role,
+        learnerLabel: learnerLabel(learner.firstName),
+        status: "review_required",
+        strengths: [],
+        supports: [],
+        focus: [],
+      };
+      await appendAudit(db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "view_team_brain_summary",
+        resource: `team/${learnerId}/brain-summary`,
+        subjectId: learnerId,
+        details: { role, status: inReview.status },
+      });
+      return ok(inReview);
+    }
 
     const [parentAssessment] = await db
       .select({ responses: learnerAssessments.responses })
