@@ -337,10 +337,11 @@ async function seed(db: any) {
   await legacyCaregiver(caregiverNarrowed);
   const strangerCaregiver = await cg("caregiver-stranger");
 
-  // One person, two relationships: a teacher link AND a caregiver grant.
+  // One person, two relationships: a teacher link AND a narrow (academic-only)
+  // caregiver grant — the two scopes must never mix.
   const dual = await mkUser(tA.id, "TEACHER", "teacher-and-caregiver");
   await legacyTeacher(dual);
-  await grantWith({ userId: dual.id, relationship: "caregiver", permissions: preset("caregiver.full_support") });
+  await grantWith({ userId: dual.id, relationship: "caregiver", permissions: preset("caregiver.academic_only") });
 
   // School-scoped reviewers.
   const assign = async (u: { id: string }, schoolId: string, role: string) =>
@@ -662,7 +663,14 @@ test("?role= selects among the caller's proven audiences and never widens", { sk
   assert.equal(asCaregiver.role, "caregiver");
   assert.equal(asCaregiver.authorization.audience, "caregiver");
   assert.equal(asCaregiver.areas[0].instructionalStart, null, "the caregiver audience's tiers, not the teacher's");
-  assert.ok(asCaregiver.omitted.includes("academic_levels"));
+  // Tiers come from the caregiver grant ALONE: the live teacher link must not
+  // lend it the profile / clinical tiers the academic-only grant lacks.
+  assert.deepEqual(asCaregiver.omitted, [
+    "academic_levels", "independent_vs_supported", "guardian_notes", "evidence_provenance",
+    "sel_skills", "communication_dimensions", "clinical_supports",
+  ]);
+  assert.equal(asCaregiver.areas[0].supports.includes(IEP_ACCOMMODATION), false);
+  assert.ok(asTeacher.areas[0].supports.includes(IEP_ACCOMMODATION));
   assert.notEqual(asCaregiver.authorization.fingerprint, asTeacher.authorization.fingerprint);
 
   assertDenied(await careTeam(F.t.caregiverFull, "teacher"), "policy.denied_not_in_scope", "caregiver asking for teacher");
@@ -744,11 +752,11 @@ test("raw routes keep parents, co-parents, reviewers and the service principal; 
     const adaptive = await inject("GET", `/api/baseline/${F.learnerId}/adaptive-profile`, token);
     assert.equal(adaptive.statusCode, 200, `${label} adaptive-profile: ${adaptive.body}`);
   }
-  // The guardian's raw row still carries the guardian note (the co-parent's
-  // changes_requested note, written earlier in this file) and the reviewer's
-  // note — the raw surface is theirs.
+  // The guardian's raw row still carries the guardian note (the seeded one,
+  // or the co-parent's changes_requested note when the first test ran) and
+  // the reviewer's note — the raw surface is theirs.
   const own = (await inject("GET", `${base()}/revisions/latest?status=any`, F.t.parent)).json() as any;
-  assert.equal(own.revision.guardianReviewNote, "Mornings are harder");
+  assert.ok(["GUARDIAN-PRIVATE-NOTE", "Mornings are harder"].includes(own.revision.guardianReviewNote));
   assert.equal(own.revision.reviewNote, "REVIEWER-PRIVATE-NOTE");
 
   for (const [label, token] of [
@@ -875,6 +883,15 @@ test("more than ten newer pending rows never hide the governing revision; foreig
   assert.equal(vb.revisionId, F.governingId, "the family view names the same governing revision");
   assert.equal(view.body.includes("FOREIGN-TENANT-ACK"), false, "acknowledgements are tenant-scoped");
   assert.notEqual(vb.guardianAcknowledgement?.decision, "approved");
+
+  // The raw revision reads are tenant-scoped too: the foreign v40 is not in
+  // the history, and the dual-read compares the learner's OWN baseline row.
+  const history = (await inject("GET", `${base()}/revisions?limit=50`, F.t.parent)).json() as any;
+  assert.equal(history.revisions.some((r: any) => r.profileVersion === 40), false, "foreign revision in history");
+  assert.equal(history.revisions.length, 12);
+  const dual = (await inject("GET", `${base()}/dual-read`, F.t.parent)).json() as any;
+  assert.equal(dual.comparable, true);
+  assert.equal(dual.baselineRevision.id, F.governingId, "dual-read compares the learner's own baseline");
 });
 
 test("a policy lookup failure is 503 authorization_unavailable, never an allow or a 500", { skip: SKIP }, async () => {
