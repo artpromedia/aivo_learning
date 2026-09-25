@@ -35,6 +35,7 @@ import {
   blueprintReportAsBankCoverage,
   BankInsufficientError,
   GRADE_WINDOW,
+  inBlueprintWindow,
   parseGrade,
   prerequisiteLadderGrades,
 } from "./baseline-bank-readiness.js";
@@ -469,24 +470,21 @@ export async function buildBaselineSnapshotFromDb(
 
 /**
  * The near pool of one section: the legacy per-subject rule applied to the
- * section's items — window filter (±GRADE_WINDOW, unknown grades in scope),
- * nearest grade first then itemKey, `take` items rotated by `seed` inside the
- * nearest `2 × take`. Seeded by the section's canonical subject id, so for a
- * bank whose raw subjects are the canonical ids (v2: math, reading, writing)
- * the academic near pools are item-for-item the ones legacy selection drew.
+ * section's items — window filter (± the blueprint's `gradeWindow`, which is
+ * the legacy GRADE_WINDOW in v1; unknown grades in scope), nearest grade
+ * first then itemKey, `take` items rotated by `seed` inside the nearest
+ * `2 × take`. Seeded by the section's canonical subject id, so for a bank
+ * whose raw subjects are the canonical ids (v2: math, reading, writing) the
+ * academic near pools are item-for-item the ones legacy selection drew.
  */
 function nearPoolForSection(
   list: readonly LoadedItem[],
   learnerGrade: number | null,
+  gradeWindow: number,
   seed: string,
   countPerSubject: number,
 ): LoadedItem[] {
-  const inWindow = list.filter((it) => {
-    if (learnerGrade === null) return true;
-    const g = parseGrade(it.gradeBand);
-    if (g === null) return true;
-    return Math.abs(g - learnerGrade) <= GRADE_WINDOW;
-  });
+  const inWindow = list.filter((it) => inBlueprintWindow(learnerGrade, it.gradeBand, gradeWindow));
   if (inWindow.length === 0) return [];
   const distance = (it: LoadedItem) => {
     const g = parseGrade(it.gradeBand);
@@ -595,7 +593,13 @@ function buildDiscoverySnapshot(
     if (!section.learnerTasks) continue;
     const list = bySection.get(section.key) ?? [];
     if (list.length === 0) continue;
-    const near = nearPoolForSection(list, learnerGrade, `${params.learnerId}:${section.subjects[0]}`, countPerSubject);
+    const near = nearPoolForSection(
+      list,
+      learnerGrade,
+      bp.gradeWindow,
+      `${params.learnerId}:${section.subjects[0]}`,
+      countPerSubject,
+    );
     const nearRole: SnapshotItemRole = section.measure === "sel_task" ? "sel_task" : "near";
     for (const it of near) items.push(tag(it, section.key, nearRole));
     if (section.measure === "academic_irt" && learnerGrade !== null && section.prerequisiteDepth > 0) {

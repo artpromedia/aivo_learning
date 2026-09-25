@@ -34,6 +34,8 @@ test("validate-bank mirrors the readiness floors, the blueprint and the response
   assert.equal(validator.MIN_ITEMS_IN_WINDOW, MIN_ITEMS_IN_WINDOW);
   assert.equal(validator.MIN_SUBJECTS_IN_WINDOW, MIN_SUBJECTS_IN_WINDOW);
   assert.equal(validator.GRADE_WINDOW, GRADE_WINDOW);
+  // The validator's blueprint report windows every section by the blueprint's own window.
+  assert.equal(validator.GRADE_WINDOW, DISCOVERY_COVERAGE_BLUEPRINT_V1.gradeWindow);
   assert.equal(validator.BLUEPRINT_VERSION, DISCOVERY_COVERAGE_BLUEPRINT_V1.version);
   assert.deepEqual(validator.MEASURES, [...COVERAGE_MEASURES]);
   assert.deepEqual(validator.RESPONSE_MODES, [...RESPONSE_MODES]);

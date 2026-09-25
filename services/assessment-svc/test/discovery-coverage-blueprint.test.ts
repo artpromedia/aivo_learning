@@ -20,6 +20,7 @@ import {
   legacyInferredCoverage,
 } from "@aivo/aivo-intelligence-contracts";
 import { discoveryBundleCoverageSchema } from "@aivo/aivo-intelligence-contracts/schema";
+import { GRADE_WINDOW } from "../src/services/baseline-bank-readiness.js";
 import {
   DISCOVERY_COVERAGE_BLUEPRINT_V1,
   DISCOVERY_COVERAGE_BLUEPRINT_V1_HASH,
@@ -41,13 +42,16 @@ function readBankJson(): { items: Array<{ subject: string }> } {
 }
 
 /** A mutable deep copy to break. */
-function copy(): { version: string; sections: any[] } {
+function copy(): { version: string; gradeWindow: number; sections: any[] } {
   return JSON.parse(JSON.stringify(bp));
 }
 
 test("v1 is exactly the contract §6 table", () => {
   assert.equal(bp.version, "discovery-coverage/1");
   assert.equal(DISCOVERY_COVERAGE_BLUEPRINT_VERSION, "discovery-coverage/1");
+  // The window is the existing readiness GRADE_WINDOW (±3), reused — not a new policy value.
+  assert.equal(bp.gradeWindow, 3);
+  assert.equal(bp.gradeWindow, GRADE_WINDOW);
   const table = bp.sections.map((s) => ({
     key: s.key,
     area: s.area,
@@ -150,6 +154,7 @@ test("coverageBlueprintHash: canonical sha256, key-order independent, moves with
   // Same content, keys in a different order → same hash.
   const reordered = {
     sections: bp.sections.map((s) => Object.fromEntries(Object.entries(s).reverse())),
+    gradeWindow: bp.gradeWindow,
     version: bp.version,
   } as unknown as DiscoveryCoverageBlueprint;
   assert.equal(coverageBlueprintHash(reordered), DISCOVERY_COVERAGE_BLUEPRINT_V1_HASH);
@@ -157,6 +162,11 @@ test("coverageBlueprintHash: canonical sha256, key-order independent, moves with
   const capped = copy();
   capped.sections[0].maxItems = 9;
   assert.notEqual(coverageBlueprintHash(capped as DiscoveryCoverageBlueprint), DISCOVERY_COVERAGE_BLUEPRINT_V1_HASH);
+  // So is a changed grade window: it moves in-window availability, the near
+  // pool and the SEL tasks, so the hash must commit to it.
+  const widened = copy();
+  widened.gradeWindow = 4;
+  assert.notEqual(coverageBlueprintHash(widened as DiscoveryCoverageBlueprint), DISCOVERY_COVERAGE_BLUEPRINT_V1_HASH);
 });
 
 test("coverageItemsNeeded feeds the contracts' legacy rule and yields a schema-valid record", () => {
@@ -193,7 +203,11 @@ test("the module-load invariants reject each malformed blueprint", () => {
       /ELA must hold exactly/,
     ],
     ["subdomain outside ELA", (b) => (b.sections[0].subdomain = "reading"), /only ELA sections carry a subdomain/],
-    ["a subject in two sections", (b) => b.sections[0].subjects.push("reading"), /is in two sections|does not resolve/],
+    // Only the duplicate-owner check can catch this one ("math" resolves to math).
+    ["a subject listed twice", (b) => b.sections[0].subjects.push("math"), /subject "math" is in two sections \(math, math\)/],
+    ["another area's subject in math", (b) => b.sections[0].subjects.push("reading"), /math: subject "reading" does not resolve/],
+    ["no grade window", (b) => delete (b as any).gradeWindow, /gradeWindow must be a non-negative integer/],
+    ["negative grade window", (b) => (b.gradeWindow = -1), /gradeWindow must be a non-negative integer/],
     ["social studies as SEL", (b) => (b.sections.find((s) => s.key === "sel").subjects = ["social-studies"]), /does not resolve/],
     ["science smuggled into math", (b) => b.sections[0].subjects.push("science"), /does not resolve/],
     ["SEL scored as academic IRT", (b) => (b.sections.find((s) => s.key === "sel").measure = "academic_irt"), /only math\/ELA sections/],

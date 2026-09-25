@@ -33,6 +33,7 @@ import type {
   ElaSubdomainKey,
 } from "@aivo/aivo-intelligence-contracts";
 import type { BankSnapshot, SnapshotItemRole } from "./baseline-bank.js";
+import { GRADE_WINDOW } from "./baseline-grade-window.js";
 import {
   coverageBlueprintHash,
   sectionForBankSubject,
@@ -76,11 +77,11 @@ export const MIN_SUBJECTS_IN_WINDOW = 2;
 
 /**
  * How far from the learner's enrolled grade an item may sit and still measure
- * them. A placement test legitimately probes below and above grade to find the
- * floor and ceiling, so this is deliberately generous — but it is not
- * unbounded, which is the actual defect: a K item does not measure a 9th grader.
+ * them (±3; defined in baseline-grade-window.ts so the coverage blueprint can
+ * commit to it without an import cycle, re-exported here for every existing
+ * caller).
  */
-export const GRADE_WINDOW = 3;
+export { GRADE_WINDOW };
 
 /**
  * Parse a grade band into a number. Accepts the shapes the platform stores:
@@ -196,7 +197,7 @@ export interface BlueprintSectionReport {
   minItems: number;
   /** Section items in the whole bank (any grade). */
   totalItems: number;
-  /** Section items within ±GRADE_WINDOW of the learner (the legacy window rule). */
+  /** Section items within ± the blueprint `gradeWindow` of the learner (the legacy window rule). */
   inWindow: number;
   /** Graded section items below / above the window. */
   belowWindow: number;
@@ -241,12 +242,19 @@ export function prerequisiteLadderGrades(grade: number, depth: number): number[]
   return out;
 }
 
-/** The legacy window rule, per item (mirrors `assessBankCoverage`). */
-function inWindowOf(learnerGrade: number | null, itemGradeBand: string | null | undefined): boolean {
+/**
+ * The legacy window rule, per item (mirrors `assessBankCoverage`), with the
+ * blueprint's own `gradeWindow` (the legacy GRADE_WINDOW in v1).
+ */
+export function inBlueprintWindow(
+  learnerGrade: number | null,
+  itemGradeBand: string | null | undefined,
+  gradeWindow: number,
+): boolean {
   if (learnerGrade === null) return true; // no learner grade → no window to apply
   const g = parseGrade(itemGradeBand);
   if (g === null) return true; // ungraded item → usable at any grade
-  return Math.abs(g - learnerGrade) <= GRADE_WINDOW;
+  return Math.abs(g - learnerGrade) <= gradeWindow;
 }
 
 function unavailableReason(section: CoverageBlueprintSection): CoverageReason {
@@ -311,8 +319,9 @@ function bumpCount(map: Record<string, number>, key: string): void {
 
 /**
  * Judge a bank against the coverage blueprint for one learner grade (BEFORE
- * selection). Same window rule as `assessBankCoverage` (±GRADE_WINDOW;
- * unknown learner grade and ungraded items stay in scope), but per blueprint
+ * selection). Same window rule as `assessBankCoverage` (± the blueprint's
+ * `gradeWindow` — the legacy GRADE_WINDOW in v1; unknown learner grade and
+ * ungraded items stay in scope), but per blueprint
  * section: out-of-blueprint subjects are excluded and reported; math + reading
  * need `minItems` in-window items AND an item at every prerequisite-ladder
  * grade (g-1 … max(0, g-depth)) to be adequate; every other section's gap is
@@ -330,7 +339,7 @@ export function assessCoverageBlueprint(
     const key = sectionForBankSubject(it.subject);
     if (key === null) {
       excluded.total += 1;
-      if (inWindowOf(grade, it.gradeBand)) excluded.inWindow += 1;
+      if (inBlueprintWindow(grade, it.gradeBand, bp.gradeWindow)) excluded.inWindow += 1;
       bumpCount(excluded.bySubject, it.subject);
       continue;
     }
@@ -341,7 +350,7 @@ export function assessCoverageBlueprint(
 
   const sections: BlueprintSectionReport[] = bp.sections.map((section) => {
     const all = bySection.get(section.key) ?? [];
-    const inWindow = all.filter((it) => inWindowOf(grade, it.gradeBand));
+    const inWindow = all.filter((it) => inBlueprintWindow(grade, it.gradeBand, bp.gradeWindow));
     let belowWindow = 0;
     let aboveWindow = 0;
     const gradesPresent = new Set<number>();
@@ -349,8 +358,8 @@ export function assessCoverageBlueprint(
       const g = parseGrade(it.gradeBand);
       if (g === null) continue;
       gradesPresent.add(g);
-      if (grade !== null && g < grade - GRADE_WINDOW) belowWindow += 1;
-      if (grade !== null && g > grade + GRADE_WINDOW) aboveWindow += 1;
+      if (grade !== null && g < grade - bp.gradeWindow) belowWindow += 1;
+      if (grade !== null && g > grade + bp.gradeWindow) aboveWindow += 1;
     }
     const spanned = [
       ...new Set(inWindow.map((it) => parseGrade(it.gradeBand)).filter((g): g is number => g !== null)),
@@ -363,7 +372,7 @@ export function assessCoverageBlueprint(
     const calibration: Record<string, number> = {};
     for (const it of inWindow) bumpCount(calibration, it.calibrationMethod ?? "unrecorded");
     const ladder = section.learnerTasks ? ladderReport(section, grade, gradesPresent) : null;
-    const where = `within ${GRADE_WINDOW} grade(s) of ${gradeBand ?? "the learner's grade"}`;
+    const where = `within ${bp.gradeWindow} grade(s) of ${gradeBand ?? "the learner's grade"}`;
     const judged = judgeSection(section, inWindow.length, ladder, where);
     return {
       section: section.key,
@@ -448,13 +457,22 @@ export interface SnapshotCoverageReport {
  * selection carries; a snapshot without it cannot prove its ladder). Any
  * out-of-blueprint item, or a learner task in a section that has none in this
  * blueprint, is a blocker: the Discovery selection must never produce either.
+ *
+ * `gradeBand` is REQUIRED (explicitly `null` for an unknown grade): the ladder
+ * floor is judged only against a grade, so an optional argument would let a
+ * caller drop the ladder check by leaving it out.
  */
 export function assessSnapshotCoverage(
   snapshot: BankSnapshot,
   bp: DiscoveryCoverageBlueprint,
-  opts: { gradeBand?: string | null } = {},
+  opts: { gradeBand: string | null },
 ): SnapshotCoverageReport {
-  const gradeBand = opts.gradeBand ?? null;
+  if (opts === null || typeof opts !== "object" || opts.gradeBand === undefined) {
+    throw new TypeError(
+      "assessSnapshotCoverage: opts.gradeBand is required (pass null for an unknown grade) — the prerequisite-ladder floor is judged against it",
+    );
+  }
+  const gradeBand = opts.gradeBand;
   const grade = parseGrade(gradeBand);
   const outOfBlueprint = { total: 0, bySubject: {} as Record<string, number> };
   const bySection = new Map<DiscoverySectionKey, BankSnapshot["items"]>();

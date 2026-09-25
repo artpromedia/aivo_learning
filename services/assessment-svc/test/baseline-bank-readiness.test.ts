@@ -275,6 +275,39 @@ test("the prerequisite ladder is part of the math + reading floor (a Grade-7-onl
   assert.equal(sectionOf(full, "math").aboveWindow, 2); // 11-12
 });
 
+test("the in-window rule is the BLUEPRINT's gradeWindow (the hash commits to it), not a free-standing constant", () => {
+  assert.equal(BP.gradeWindow, GRADE_WINDOW, "v1 reuses the legacy ±3 window");
+  const bank = academicLadder(0, 12, 1);
+  const narrow = { ...BP, gradeWindow: 1 };
+  const v1 = assessCoverageBlueprint(bank, "7", BP);
+  const r = assessCoverageBlueprint(bank, "7", narrow);
+  assert.equal(sectionOf(v1, "math").inWindow, 7); // grades 4-10
+  assert.equal(sectionOf(r, "math").inWindow, 3); // grades 6-8
+  assert.deepEqual(sectionOf(r, "math").gradesSpanned, ["6", "7", "8"]);
+  assert.equal(sectionOf(r, "math").belowWindow, 6); // K-5
+  assert.equal(sectionOf(r, "math").aboveWindow, 4); // 9-12
+  assert.match(r.blockers.join(" "), /math: only 3 item\(s\) within 1 grade\(s\) of 7/);
+  assert.notEqual(r.blueprintHash, v1.blueprintHash, "a different window is a different blueprint");
+});
+
+test("assessSnapshotCoverage requires the grade: leaving it out can never skip the ladder floor", () => {
+  // Near items only — no prerequisite probe below Grade 7.
+  const nearOnly: ScoredBankItem[] = [];
+  for (const subject of ["math", "reading"]) {
+    ["7", "7", "7", "6", "6", "6"].forEach((g, i) => nearOnly.push(snapItem(`${subject}-n${i}`, subject, g, { role: "near" })));
+  }
+  const snap = makeSnapshot({ bankId: "b", bankVersion: "v1.0.0", items: nearOnly });
+  assert.throws(() => (assessSnapshotCoverage as any)(snap, BP), /opts\.gradeBand is required/);
+  assert.throws(() => (assessSnapshotCoverage as any)(snap, BP, {}), /opts\.gradeBand is required/);
+  // Given the grade, the missing ladder is a blocker; an explicitly unknown grade has no ladder to judge.
+  const graded = assessSnapshotCoverage(snap, BP, { gradeBand: "7" });
+  assert.equal(graded.adequate, false);
+  assert.match(graded.blockers.join(" "), /math: no prerequisite probe at grade\(s\) 5, 4, 3/);
+  const ungraded = assessSnapshotCoverage(snap, BP, { gradeBand: null });
+  assert.equal(ungraded.adequate, true, ungraded.blockers.join("; "));
+  assert.equal(sectionOf(ungraded, "math").ladder, null);
+});
+
 test("an unknown learner grade applies no window and no ladder (the legacy rule), still per area", () => {
   const r = assessCoverageBlueprint([...items("math", "K", 5), ...items("reading", "11", 5)], null, BP);
   assert.equal(r.grade, null);

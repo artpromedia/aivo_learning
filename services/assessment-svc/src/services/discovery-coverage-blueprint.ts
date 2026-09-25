@@ -39,6 +39,7 @@ import {
   type SubjectId,
 } from "@aivo/aivo-intelligence-contracts";
 import type { BASELINE_EVIDENCE_TYPES } from "@aivo/db";
+import { GRADE_WINDOW } from "./baseline-grade-window.js";
 
 export const DISCOVERY_COVERAGE_BLUEPRINT_VERSION = "discovery-coverage/1";
 
@@ -121,6 +122,14 @@ export interface CoverageBlueprintSection {
 
 export interface DiscoveryCoverageBlueprint {
   version: string;
+  /**
+   * ± grades around the learner's grade that count as "in window": section
+   * availability, the academic near pool and the age-appropriate SEL tasks
+   * are all judged inside it. Carried here (not only read from the legacy
+   * `GRADE_WINDOW`) so the content hash commits to it — a different window
+   * changes coverage outcomes and must be a different blueprint.
+   */
+  gradeWindow: number;
   /** Administration order (contract §6 table order). */
   sections: readonly CoverageBlueprintSection[];
 }
@@ -139,10 +148,13 @@ function deepFreeze<T>(value: T): T {
  * THE v1 blueprint, exactly the contract §6 table. Subjects are copied from
  * `DISCOVERY_AREA_SUBJECTS` (never restated; copied so freezing this object
  * never freezes the contracts' own arrays), academic floors come from the
- * engine's `SUBJECT_THETA_MIN_ITEMS` (the subject-estimate minimum).
+ * engine's `SUBJECT_THETA_MIN_ITEMS` (the subject-estimate minimum), and the
+ * grade window is the existing readiness `GRADE_WINDOW` (±3) — reused, not a
+ * new policy value.
  */
 export const DISCOVERY_COVERAGE_BLUEPRINT_V1: DiscoveryCoverageBlueprint = deepFreeze<DiscoveryCoverageBlueprint>({
   version: DISCOVERY_COVERAGE_BLUEPRINT_VERSION,
+  gradeWindow: GRADE_WINDOW,
   sections: [
     {
       key: "math",
@@ -235,6 +247,7 @@ export function assertCoverageBlueprint(bp: DiscoveryCoverageBlueprint): void {
     throw new Error(`invalid coverage blueprint ${bp.version || "(unversioned)"}: ${m}`);
   };
   if (!bp.version) fail("version is required");
+  if (!Number.isInteger(bp.gradeWindow) || bp.gradeWindow < 0) fail("gradeWindow must be a non-negative integer");
 
   const keys = bp.sections.map((s) => s.key);
   if (new Set(keys).size !== keys.length) fail(`duplicate section keys (${keys.join(", ")})`);
