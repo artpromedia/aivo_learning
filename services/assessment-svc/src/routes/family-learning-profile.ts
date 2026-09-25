@@ -45,6 +45,7 @@ import {
 } from "@aivo/db";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
+  AUTHORIZATION_UNAVAILABLE_BODY,
   PROFILE_READ_CACHE_CONTROL,
   auditPlatformSupportRead,
   authenticateProfileCaller,
@@ -331,9 +332,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         learner = await loadProfileLearner(db, learnerId);
         seat = learner ? await acknowledgingGuardian(db, claims, learner) : { ok: false, code: "policy.denied_no_grant" };
       } catch {
-        return reply
-          .status(503)
-          .send({ error: "authorization_unavailable", code: "authorization_unavailable", retryable: true });
+        return reply.status(503).send(AUTHORIZATION_UNAVAILABLE_BODY);
       }
       if (!seat.ok || !learner) {
         return reply.status(403).send({ error: "guardian_seat_required", code: seat.ok ? "policy.denied_no_grant" : seat.code });

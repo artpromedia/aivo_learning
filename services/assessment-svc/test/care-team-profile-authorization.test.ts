@@ -1037,6 +1037,40 @@ test("a policy lookup failure is 503 authorization_unavailable, never an allow o
   }
 });
 
+test("baseline writes: a policy lookup failure is 503 authorization_unavailable, never a policy 403", { skip: SKIP }, async () => {
+  const { buildApp } = await import("../src/index.js");
+  // The learner row still loads; every policy read (a tenant-context
+  // transaction) fails — whether the engine throws (guardian seat, teacher
+  // link) or reports it as a reason (the progress read).
+  const broken = new Proxy(db, {
+    get(target, prop, receiver) {
+      if (prop === "transaction") return async () => { throw new Error("connection terminated"); };
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  const failing = await buildApp(broken);
+  await failing.ready();
+  try {
+    for (const [label, token] of [
+      ["teacher (resolver throws)", F.t.teacher],
+      ["co-parent seat (resolver throws)", F.t.coParentSeat],
+      ["caregiver (engine reports unavailable)", F.t.caregiverFull],
+      ["caseload therapist (engine reports unavailable)", F.t.caseloadTherapist],
+    ] as const) {
+      const res = await failing.inject({
+        method: "POST",
+        url: `/api/baseline/${F.learnerId}/start`,
+        headers: { authorization: `Bearer ${token}` },
+        payload: { gradeBand: "7" },
+      });
+      assert.equal(res.statusCode, 503, `${label}: ${res.body}`);
+      assert.deepEqual(res.json(), { error: "authorization_unavailable", code: "authorization_unavailable", retryable: true }, label);
+    }
+  } finally {
+    await failing.close();
+  }
+});
+
 test("baseline writes: a revoked professional cannot drive a baseline; the learner still runs their own", { skip: SKIP }, async () => {
   const start = (token: string) => inject("POST", `/api/baseline/${F.learnerId}/start`, token, { payload: { gradeBand: "7" } });
   for (const [label, token] of [

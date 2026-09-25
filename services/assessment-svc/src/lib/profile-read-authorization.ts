@@ -105,6 +105,32 @@ export type ProfileReadVia =
 /** Every response on these surfaces is per-caller and per-grant: never cached by a shared cache. */
 export const PROFILE_READ_CACHE_CONTROL = "private, no-store";
 
+/**
+ * The 503 body for a decision the policy engine could not make (contract §7:
+ * the designed "service unavailable + retry" state) — one shape on every
+ * learner-scoped surface of this service, reads and writes alike.
+ */
+export const AUTHORIZATION_UNAVAILABLE_BODY = Object.freeze({
+  error: "authorization_unavailable",
+  code: "authorization_unavailable",
+  retryable: true,
+} as const);
+
+/**
+ * Thrown where a boolean access seam (lib/learner-access.ts `canAccessLearner`)
+ * could not DECIDE: a policy lookup failed. Never an allow, and never a
+ * policy 403 a client would read as "access removed" — the service error
+ * handler answers it as a 503 `AUTHORIZATION_UNAVAILABLE_BODY`.
+ */
+export class AuthorizationUnavailableError extends Error {
+  readonly statusCode = 503;
+  readonly code = "authorization_unavailable";
+  constructor() {
+    super("authorization_unavailable");
+    this.name = "AuthorizationUnavailableError";
+  }
+}
+
 /** Roles whose only profile authority is school-scoped review (contract §7). */
 export const SCHOOL_REVIEWER_ROLES: readonly string[] = ["SCHOOL_ADMIN", "DISTRICT_ADMIN", "SPED_LEAD"];
 
@@ -707,7 +733,7 @@ export async function sendProfileReadDenial(
     },
   });
   if (args.decision.status === 503) {
-    return reply.status(503).send({ error: "authorization_unavailable", code: "authorization_unavailable", retryable: true });
+    return reply.status(503).send(AUTHORIZATION_UNAVAILABLE_BODY);
   }
   return reply.status(403).send({ error: "Access denied", code: args.decision.code });
 }
