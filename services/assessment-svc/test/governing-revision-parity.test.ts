@@ -15,13 +15,21 @@
  * the same learner id carries a newer approved + pending pair under a
  * foreign tenant. Every reader must still answer v1.
  *
- * DB-backed; skips cleanly without DATABASE_URL.
+ * Also pins the contract §9 Q12 default (a pending synthesis approved BELOW a
+ * newer approved head does not re-head) so the gap stays visible until the
+ * owner decides it.
+ *
+ * DB-backed; skips without DATABASE_URL, fails under
+ * AIVO_REQUIRE_DB_CERTIFICATION=1 (test/helpers/db-gate.ts).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+// Skips without DATABASE_URL on ordinary runs; FAILS under
+// AIVO_REQUIRE_DB_CERTIFICATION=1 instead of reporting a green skip.
+const SKIP = dbSuiteSkip();
 
 async function buildApp(db: any) {
   const Fastify = (await import("fastify")).default;
@@ -215,6 +223,92 @@ test("revisions/latest?status=approved is 404 only when no approved revision exi
     });
     assert.equal(family.statusCode, 404);
     assert.equal((family.json() as any).error, "no_profile_revision");
+  } finally {
+    await app.close();
+    await (db as any).$client?.end?.({ timeout: 2 });
+  }
+});
+
+// Contract §9 Q12: the DEFAULT kept until the owner decides. A pending
+// synthesis below a newer approved head (here a recommendation_effect row,
+// which is built on the governing base and never copies pending content)
+// is not reported as newer, and approving it records the review (200) but
+// does not re-head: the newer approved revision keeps governing. This test
+// makes that gap visible; when Q12 is decided (409 newer_approved_head, or a
+// re-head on approve) it must change with the decision.
+test("Q12 default: approving a pending synthesis below a newer approved head records the review but does not re-head", { skip: SKIP }, async () => {
+  const { createDb, tenants, users, learners, learnerAdaptiveProfiles } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { initKeys, signJWT } = await import("@aivo/security");
+  await initKeys();
+  const db = createDb(process.env.DATABASE_URL!);
+  const app = await buildApp(db);
+  try {
+    const tenantId = randomUUID();
+    await db.insert(tenants).values({ id: tenantId, name: `t-${tenantId.slice(0, 8)}` });
+    const parentId = randomUUID();
+    const learnerUserId = randomUUID();
+    const reviewerId = randomUUID();
+    await db.insert(users).values([
+      { id: parentId, tenantId, name: "Parent", email: `p-${parentId.slice(0, 8)}@x.test`, role: "PARENT" },
+      { id: learnerUserId, tenantId, name: "Kid", email: `k-${learnerUserId.slice(0, 8)}@x.test`, role: "LEARNER" },
+      { id: reviewerId, tenantId, name: "Reviewer", email: `r-${reviewerId.slice(0, 8)}@x.test`, role: "PLATFORM_ADMIN" },
+    ] as any);
+    const learnerId = randomUUID();
+    await db
+      .insert(learners)
+      .values({ id: learnerId, tenantId, userId: learnerUserId, parentId, name: "Q12 Learner", gradeLevel: "5" } as any);
+    const revision = (profileVersion: number, reviewStatus: string, revisionReason: string) => ({
+      tenantId,
+      learnerId,
+      profileVersion,
+      enrolledGrade: "5",
+      targetCurriculumGrade: "5",
+      revisionReason,
+      reviewStatus,
+    });
+    const inserted = await db
+      .insert(learnerAdaptiveProfiles)
+      .values([
+        revision(1, "approved", "baseline"),
+        revision(2, "pending_review", "evidence_synthesis"),
+        revision(3, "approved", "recommendation_effect"),
+      ])
+      .returning();
+    const [v1, v2, v3] = [1, 2, 3].map((v) => inserted.find((r: any) => r.profileVersion === v)!);
+
+    const parent = { authorization: `Bearer ${await signJWT({ sub: parentId, role: "PARENT", tenantId }, "5m")}` };
+    const reviewer = {
+      authorization: `Bearer ${await signJWT({ sub: reviewerId, role: "PLATFORM_ADMIN", tenantId }, "5m")}`,
+    };
+    const base = `/api/assessments/learner/${learnerId}/profile`;
+
+    // Before the review: v3 governs; v2 sits below it and is not "newer".
+    const before = (await app.inject({ method: "GET", url: `${base}/family-view`, headers: parent })).json() as any;
+    assert.equal(before.revisionId, v3.id);
+    assert.equal(before.newerPendingRevision, null);
+
+    const review = await app.inject({
+      method: "POST",
+      url: `${base}/revisions/${v2.id}/review`,
+      headers: reviewer,
+      payload: { action: "approve" },
+    });
+    assert.equal(review.statusCode, 200, review.body);
+
+    // The review is recorded on v2…
+    const statusOf = async (id: string) =>
+      (await db.select().from(learnerAdaptiveProfiles).where(eq(learnerAdaptiveProfiles.id, id)))[0].reviewStatus;
+    assert.equal(await statusOf(v2.id), "approved");
+    assert.equal(await statusOf(v1.id), "approved", "only approved evidence_synthesis rows are superseded");
+    assert.equal(await statusOf(v3.id), "approved");
+    // …but the newer approved head still governs everywhere.
+    const after = (await app.inject({ method: "GET", url: `${base}/family-view`, headers: parent })).json() as any;
+    assert.equal(after.revisionId, v3.id);
+    assert.equal(after.newerPendingRevision, null);
+    const latest = await app.inject({ method: "GET", url: `${base}/revisions/latest?status=approved`, headers: parent });
+    assert.equal(latest.statusCode, 200, latest.body);
+    assert.equal((latest.json() as any).revision.id, v3.id);
   } finally {
     await app.close();
     await (db as any).$client?.end?.({ timeout: 2 });

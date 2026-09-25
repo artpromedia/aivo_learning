@@ -16,8 +16,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+// Skips without DATABASE_URL on ordinary runs; FAILS under
+// AIVO_REQUIRE_DB_CERTIFICATION=1 instead of reporting a green skip.
+const SKIP = dbSuiteSkip();
 
 async function buildApp(db: any) {
   const Fastify = (await import("fastify")).default;
@@ -410,6 +413,45 @@ test("a newer pending revision never displaces the governing one and is reported
   }
 });
 
+test("family view reads the newest pending revision without an unused newer-revision COUNT", { skip: SKIP }, async () => {
+  const { createDb } = await import("@aivo/db");
+  const { drizzle } = await import("drizzle-orm/postgres-js");
+  const { initKeys, signJWT } = await import("@aivo/security");
+  await initKeys();
+  const db = createDb(process.env.DATABASE_URL!);
+  const s = await seed(db);
+  const [pending] = await insertRevisions(db, s, [
+    { profileVersion: 2, reviewStatus: "pending_review" },
+    { profileVersion: 3, reviewStatus: "superseded" },
+  ]);
+  // Same pool, plus a logger recording every statement the route issues.
+  const statements: string[] = [];
+  const logged = drizzle((db as any).$client, {
+    logger: { logQuery: (query: string) => void statements.push(query) },
+  });
+  const app = await buildApp(logged);
+  try {
+    const token = await signJWT({ sub: s.parentId, role: "PARENT", tenantId: s.tenantId }, "5m");
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/assessments/learner/${s.learnerId}/profile/family-view`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.equal(body.revisionId, s.rev1.id);
+    assert.deepEqual(body.newerPendingRevision, { revisionId: pending.id, profileVersion: 2 });
+    // Exactly two revision reads — the governing row and the newest pending
+    // one. The 1.0 wire has no newer-revision count, so none is computed.
+    const revisionReads = statements.filter((q) => /from "learner_adaptive_profiles"/i.test(q));
+    assert.equal(revisionReads.length, 2, revisionReads.join("\n"));
+    assert.equal(revisionReads.some((q) => /count\(/i.test(q)), false, revisionReads.join("\n"));
+  } finally {
+    await app.close();
+    await (db as any).$client?.end?.({ timeout: 2 });
+  }
+});
+
 test("tenant scoping: the same learner id under another tenant never leaks into view or acknowledge", { skip: SKIP }, async () => {
   const h = await openHarness();
   try {
@@ -484,9 +526,14 @@ test("legacy placement without calibration: no enrollment-centred band, stored l
     assert.equal(math.currentSupportedLevel, "4");
     assert.equal(math.currentInstructionalLevel, "4");
     assert.equal(math.targetGrade, "7");
-    // The enrollment-centred fallback produced "5-7" here; nothing in the
-    // payload may carry it.
-    assert.equal(res.body.includes("5-7"), false);
+    // The enrollment-centred fallback produced "5-7" here; no placement may
+    // carry it. Scoped to the placements, which hold no generated ids — a
+    // raw-body scan also reads the random learner/revision UUIDs, and a v4
+    // UUID contains "5-7" at a group boundary often enough to flake.
+    for (const p of body.academicPlacements) {
+      assert.equal(p.bandLabel, null, `${p.subjectKey}: legacy placements carry no band`);
+    }
+    assert.equal(JSON.stringify(body.academicPlacements).includes("5-7"), false);
   } finally {
     await h.close();
   }

@@ -30,7 +30,7 @@ import {
   learners,
   PROFILE_ACKNOWLEDGEMENT_DECISIONS,
   selectGoverningRevision,
-  selectNewerRevisionContext,
+  selectNewestPendingRevision,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { canAccessLearner } from "../lib/learner-access.js";
@@ -178,9 +178,10 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
       }
 
       // The revision that GOVERNS instruction: newest approved, tenant-scoped
-      // (the shared @aivo/db selector every governing reader uses). Newer
-      // pending/superseded revisions come from their own query and are
-      // reported beside it — never substituted, and never able to hide it.
+      // (the shared @aivo/db selector every governing reader uses). The newest
+      // pending revision above it comes from its own query and is reported
+      // beside it — never substituted, and never able to hide it. (The 1.0
+      // wire carries no newer-revision count, so none is queried.)
       const scope = { tenantId: learner.tenantId, learnerId: learner.id };
       const governing = await selectGoverningRevision(db, scope);
       if (!governing) {
@@ -189,7 +190,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
           message: "No canonical learning-profile revision exists yet for this learner.",
         });
       }
-      const { newestPending } = await selectNewerRevisionContext(db, {
+      const newestPending = await selectNewestPendingRevision(db, {
         ...scope,
         governingVersion: governing.profileVersion,
       });
