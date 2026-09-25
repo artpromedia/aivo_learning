@@ -1127,7 +1127,16 @@ export function projectFamilyLearningProfile(
       reportedCommunicationSchema,
       onInvalidSection,
     ),
-    selProfile: familySelProfile(revision, input.bundleContributors),
+    // The governed SEL section (sel_profile, migration 0300) when the revision
+    // carries one: validated, and — present but invalid — reported and withheld
+    // (never silently replaced). A revision with NO governed section (legacy, or
+    // none produced) falls back to the adult-synthesis SEL facts, exactly the
+    // pre-0300 family behaviour (P03-F5) — the 1.0 synthesis is never relabelled
+    // as a governed result, it is only the fallback source for the SEL section.
+    selProfile:
+      revision.selProfile !== undefined && revision.selProfile !== null
+        ? parsedSel(revision, onInvalidSection)
+        : familySelProfile(revision, input.bundleContributors),
     regulationSupports: Array.isArray(synthesis.regulationSupports) ? synthesis.regulationSupports : [],
     strengths: strings(synthesis.strengths),
     interestsAndMotivators: strings(synthesis.interestsAndMotivators),

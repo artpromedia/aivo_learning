@@ -3,36 +3,49 @@
  * for the sections that have no learner task in `discovery-coverage/1` — today
  * only Speech (contract §6, §9 Q6).
  *
- * The ONLY governed Speech source in the schema is a `baseline_requirements`
+ * The governed Speech source is the learner's own `therapist_assessments` row
+ * with `therapy_discipline='speech'` (the SLP source, migration 0300). Its OWN
+ * sufficiency is now read (via the Speech/SEL producer): a completed, renderable
+ * assessment is `sufficient`, a present-but-not-yet-renderable one `provisional`
+ * (contract §6, §9 P0300). Before the producer landed a satisfied requirement
+ * was reported conservatively as `provisional`; that requirement-set path stays
+ * as the fallback when no direct assessment is found — a `baseline_requirements`
  * row (evidence_type `therapist_assessment`, discipline `speech`) satisfied by a
- * non-invalidated `baseline_requirement_evidence_links` row. There is no landed
- * producer that reads the therapist assessment's OWN sufficiency (that arrives
- * with the `speech_profile` column, migration 0300), so a satisfied requirement
- * is reported CONSERVATIVELY as `provisional` — never `sufficient` from a link
- * alone. A required-but-unsatisfied Speech requirement is `pending_requirement`
- * (coverage `deferred`, `awaiting_external_evidence`); no Speech requirement at
- * all yields NO external evidence (coverage `unsupported`).
+ * non-invalidated `baseline_requirement_evidence_links` row → `provisional`; a
+ * required-but-unsatisfied Speech requirement → `pending_requirement` (coverage
+ * `deferred`, `awaiting_external_evidence`); nothing at all → NO external
+ * evidence (coverage `unsupported`).
  *
- * Reads only the learner's own governed requirement rows — no learner content,
- * no θ, tenant-scoped by the caller's learner lookup.
+ * Reads only the learner's own governed rows — no learner content, no θ,
+ * tenant-scoped by the caller's learner lookup.
  */
 import { and, eq, isNull } from "drizzle-orm";
 import { baselineRequirements, baselineRequirementEvidenceLinks } from "@aivo/db";
 import type { ExternalSpeechEvidence } from "./discovery-coverage-evaluator.js";
+import { loadGovernedSpeechAssessment, speechCoverageEvidence } from "./speech-sel-producer.js";
 
 const SPEECH_DISCIPLINE = "speech";
 const THERAPIST_ASSESSMENT = "therapist_assessment";
 
 /**
  * Resolve the learner's governed Speech evidence into the evaluator's typed
- * input. Returns `[]` when the learner has no Speech requirement (Speech is then
- * `unsupported`, its honest state until reviewed Speech content or a governed
- * SLP measure exists).
+ * input. The direct SLP assessment (its own sufficiency, migration 0300) wins;
+ * absent one, the requirement-set path decides `pending_requirement` / `[]`.
+ * Returns `[]` when the learner has no Speech evidence at all (Speech is then
+ * `unsupported`, its honest state until a governed SLP measure exists).
  */
 export async function loadSpeechExternalEvidence(
   db: any,
   learnerId: string,
 ): Promise<ExternalSpeechEvidence[]> {
+  // The governed SLP source: the learner's own speech therapist assessment,
+  // read for its own sufficiency (a completed, renderable assessment →
+  // sufficient; a present-but-not-renderable one → provisional).
+  const speech = await loadGovernedSpeechAssessment(db, learnerId);
+  if (speech) return speechCoverageEvidence(speech);
+
+  // No direct assessment: fall back to the requirement-set path (unchanged) —
+  // a satisfied requirement is provisional, a required-unsatisfied one defers.
   const reqs = await db
     .select({ id: baselineRequirements.id, required: baselineRequirements.required, waivedAt: baselineRequirements.waivedAt })
     .from(baselineRequirements)

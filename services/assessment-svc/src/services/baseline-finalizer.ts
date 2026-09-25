@@ -84,6 +84,14 @@ import {
   lockLearnerRevisionWriters,
 } from "./adaptive-profile-writer.js";
 import {
+  aggregateSelBySkill,
+  buildCommunicationProfile,
+  buildSelProfile,
+  loadGovernedSpeechAssessment,
+  loadSelAdultObservations,
+} from "./speech-sel-producer.js";
+import { communicationProfileSchema, selProfileSchema } from "@aivo/aivo-intelligence-contracts/schema";
+import {
   DELIVERY_POLICY_V2_SHADOW_VERSION,
   DELIVERY_POLICY_VERSION,
   EVIDENCE_SUFFICIENCY_VERSION,
@@ -122,6 +130,7 @@ export const FINALIZE_STAGES = [
   "readiness_recheck",
   "readiness_snapshot",
   "learner_profile",
+  "speech_sel_sections",
   "adaptive_profile",
   "curriculum_alignment",
   "profile_change",
@@ -148,6 +157,34 @@ class LockedStateBankIntegrityError extends Error {
     super("baseline_locked_state_bank_integrity");
     this.name = "LockedStateBankIntegrityError";
   }
+}
+
+/**
+ * Validate a composed governed Speech / SEL section against its contracts zod
+ * schema before it is persisted. A section that fails (drift, or — the schema's
+ * hard rule — any academic key anywhere) is a producer defect: fail closed to
+ * no section (never persist a malformed one) and log paths + codes only (never
+ * learner content). null in is null out (no governed section).
+ */
+function validateSection<T>(
+  section: "speech_profile" | "sel_profile",
+  value: T | null,
+  schema: { safeParse(v: unknown): { success: boolean; error?: { issues: Array<{ path: Array<string | number>; code: string }> } } },
+  log: any,
+  sessionId: string,
+): T | null {
+  if (value === null) return null;
+  const parsed = schema.safeParse(value);
+  if (parsed.success) return value;
+  log?.warn?.(
+    {
+      section,
+      session_id: sessionId,
+      issues: (parsed.error?.issues ?? []).map((i) => ({ path: i.path.join("."), code: i.code })),
+    },
+    "baseline_speech_sel_section_invalid",
+  );
+  return null;
 }
 
 /**
@@ -591,6 +628,42 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
           },
         });
 
+      // Governed Speech / SEL sections (migration 0300), composed by the
+      // Speech/SEL producer from governed evidence read under the finalize lock:
+      //   - Speech: the learner's latest completed governed speech assessment;
+      //   - SEL: structured adult observations (therapist behavioral) + the
+      //     Discovery SEL section's UNSCORED per-skill counts (never a score).
+      // null when no governed evidence exists — never a fabricated section, and
+      // never the 1.0 adult-reported synthesis (contract §2.3, §9 Q5/Q6/Q16).
+      stage = "speech_sel_sections";
+      const speechProfile = buildCommunicationProfile({
+        speech: await loadGovernedSpeechAssessment(tx, learner.id),
+      });
+      const selAdultObservations = await loadSelAdultObservations(tx, learner.id);
+      const selSection = discoveryBundle?.sections?.sel;
+      const selTasksResponded = selSection?.itemsAnswered ?? 0;
+      const selTaskEvidence =
+        selTasksResponded > 0
+          ? { tasksResponded: selTasksResponded, bySkill: aggregateSelBySkill(selSection?.selBySkill ?? {}) }
+          : null;
+      const selProfile = buildSelProfile({
+        adultObservations: selAdultObservations,
+        learnerTaskEvidence: selTaskEvidence,
+        taskObservedAt: selTaskEvidence ? completedAt.toISOString() : null,
+      });
+      // Validate the composed sections against the contracts zod schemas before
+      // they are persisted (the .strict() schemas reject any academic key and
+      // any drift). A section that fails to validate is a producer defect — fail
+      // closed to no section (never write a malformed one), loud in the log.
+      const validatedSpeechProfile = validateSection(
+        "speech_profile",
+        speechProfile,
+        communicationProfileSchema,
+        log,
+        row.id,
+      );
+      const validatedSelProfile = validateSection("sel_profile", selProfile, selProfileSchema, log, row.id);
+
       // 2) Canonical append-only adaptive-profile revision. An unresolvable
       // enrolled grade is a TYPED, RECOVERABLE refusal that aborts the whole
       // transaction — never a warn-and-continue: a 200 finalize without a
@@ -627,6 +700,10 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         // Four-area coverage persisted on the revision (migration 0296 column);
         // null for a non-Discovery finalize (the family view then infers legacy).
         discoveryCoverage,
+        // Governed Speech / SEL sections (migration 0300 columns); null when no
+        // governed evidence exists.
+        speechProfile: validatedSpeechProfile,
+        selProfile: validatedSelProfile,
       });
       if (!composed) {
         throw new BaselineGradeUnresolvableError(learner.gradeLevel ?? null);
