@@ -208,7 +208,13 @@ export async function registerCareTeamLearningProfileRoutes(app: FastifyInstance
         });
       }
 
-      const summary = projectCareTeamView(governing, { name: row.name ?? null }, decision, now);
+      const summary = projectCareTeamView(governing, { name: row.name ?? null }, decision, now, {
+        // A persisted coverage that fails the contracts schema is drift, not
+        // a legacy row: say so (paths and codes only) before the legacy rule
+        // decides the area states.
+        onInvalidPersistedCoverage: (issues) =>
+          req.log?.warn?.({ revisionId: governing.id, issues }, "care_team_view_persisted_coverage_invalid"),
+      });
       const parsed = roleScopedPlacementSummarySchema.safeParse(summary);
       if (!parsed.success) {
         // Paths and codes only — never the offending values (learner data).

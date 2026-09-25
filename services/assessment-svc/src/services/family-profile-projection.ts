@@ -20,7 +20,10 @@
  *     areas only through `discoveryAreaForSubject` (science / social studies
  *     map to none and never appear);
  *   - an area's evidence state is the persisted Discovery coverage when the
- *     revision carries it, else THE legacy rule (`legacyInferredCoverage`);
+ *     revision carries a valid one, else THE legacy rule's area states
+ *     (`legacyInferredCoverage`: a placement row → provisional, ELA rolled
+ *     up) — a persisted value that fails the schema is reported, never
+ *     silently replaced;
  *   - ELA is never "reading": its class target and instructional start come
  *     only from EVIDENCED subdomains — the reading AND writing rows, each its
  *     own placement, and only when the ELA roll-up counts (both subdomains
@@ -37,12 +40,10 @@ import {
   OPERATIONAL_GRADE_BANDS,
   discoveryAreaForSubject,
   isCountedCoverageState,
-  legacyInferredCoverage,
   type CareTeamRole,
   type CommunicationProfile,
   type CoverageState,
   type DiscoveryAreaKey,
-  type DiscoveryBundleCoverage,
   type RoleScopedAreaSummary,
   type RoleScopedPlacementSummary,
   type SelProfile,
@@ -82,6 +83,29 @@ export interface CareTeamProjectionDecision {
   fingerprint: string;
   tiers: Readonly<Record<string, boolean>>;
 }
+
+/** A schema issue, as paths and codes only — never the offending value (learner data). */
+export interface ProjectionIssue {
+  path: string;
+  code: string;
+}
+
+export interface CareTeamProjectionOptions {
+  /**
+   * Called when the revision carries a persisted Discovery coverage that
+   * fails the contracts schema. The area states then come from the legacy
+   * rule over the revision's placement keys — reported through this hook
+   * (the route logs it), never a silent fallback.
+   */
+  onInvalidPersistedCoverage?: (issues: ProjectionIssue[]) => void;
+}
+
+/**
+ * Neutral learner label when learners.name has no first token (the column is
+ * NOT NULL but may be blank) — the services' established fallback, so a
+ * legitimate reader never gets a 500 for a blank name.
+ */
+export const CARE_TEAM_LEARNER_LABEL_FALLBACK = "Learner";
 
 /* ------------------------------ Supports ------------------------------- */
 
@@ -172,27 +196,52 @@ function placementsBySection(academicPlacements: unknown): Map<SectionKey, Recor
   return new Map([...chosen].map(([section, c]) => [section, c.placement]));
 }
 
+type AreaStates = Readonly<Record<DiscoveryAreaKey, CoverageState>>;
+
 /**
- * The coverage the area states come from: the persisted bundle coverage when
- * the revision carries a valid one, else THE legacy rule over the revision's
- * placement keys. The legacy rule's states are a function of the keys alone;
- * the context fields below only satisfy its signature — this object never
- * leaves this module and none of its identity or count fields is read (the
- * 2.0 family projector owns emitting a full legacy `discovery` block).
+ * THE legacy rule's AREA STATES (contracts `legacyInferredCoverage`) — the
+ * only part of that rule this DTO carries — for a revision with no persisted
+ * coverage: a math / reading / writing section with a placement row is
+ * `provisional`, else `not_started`; ELA follows the contracts roll-up, which
+ * over those two states counts only when BOTH subdomains do; Speech and SEL
+ * are `not_started` (an academic `speech` / `social` placement is never their
+ * result). Derived from the same `discoveryAreaForSubject` section presence
+ * without building a DiscoveryBundleCoverage whose identity and count fields
+ * (bundle id, blueprint hash, status, itemsNeeded) this module cannot know.
+ * The pure tests pin parity with `legacyInferredCoverage` over every key set.
  */
-function coverageFor(revision: CareTeamProjectionRevision, now: Date): DiscoveryBundleCoverage {
-  const persisted = discoveryBundleCoverageSchema.safeParse(revision.discoveryCoverage);
-  if (persisted.success) return persisted.data as DiscoveryBundleCoverage;
-  return legacyInferredCoverage(Object.keys(record(revision.academicPlacements)), {
-    bundleId: revision.id,
-    coverageBlueprintVersion: "legacy_inferred",
-    coverageBlueprintHash: "",
-    status: "complete",
-    resumable: false,
-    breaksTaken: 0,
-    evaluatedAt: now.toISOString(),
-    itemsNeeded: { math: 0, "ela.reading": 0, "ela.writing": 0, speech: 0, sel: 0 },
-  });
+function legacyAreaStates(sections: ReadonlyMap<SectionKey, unknown>): AreaStates {
+  const measured = (section: SectionKey): CoverageState => (sections.has(section) ? "provisional" : "not_started");
+  const reading = measured("ela.reading");
+  const writing = measured("ela.writing");
+  return {
+    math: measured("math"),
+    ela: isCountedCoverageState(reading) && isCountedCoverageState(writing) ? "provisional" : "not_started",
+    speech: "not_started",
+    sel: "not_started",
+  };
+}
+
+/**
+ * Every area's evidence state: the persisted bundle coverage when the
+ * revision carries a valid one (the schema guarantees exactly the four areas
+ * in order), else the legacy rule. A persisted value that is present but
+ * fails the schema is reported through `onInvalid` before the legacy rule
+ * decides — never a silent substitute.
+ */
+function areaStatesFor(
+  revision: CareTeamProjectionRevision,
+  sections: ReadonlyMap<SectionKey, unknown>,
+  onInvalid: CareTeamProjectionOptions["onInvalidPersistedCoverage"],
+): AreaStates {
+  if (revision.discoveryCoverage !== undefined && revision.discoveryCoverage !== null) {
+    const persisted = discoveryBundleCoverageSchema.safeParse(revision.discoveryCoverage);
+    if (persisted.success) {
+      return Object.fromEntries(persisted.data.areas.map((a) => [a.key, a.state])) as unknown as AreaStates;
+    }
+    onInvalid?.(persisted.error.issues.map((i) => ({ path: i.path.join("."), code: i.code })));
+  }
+  return legacyAreaStates(sections);
 }
 
 /** Lowest of the instructional levels on the whole-grade ladder; null when they cannot be ordered. */
@@ -217,9 +266,25 @@ function parsedSel(revision: CareTeamProjectionRevision): SelProfile | null {
   return parsed.success ? (parsed.data as SelProfile) : null;
 }
 
-/** First whitespace token of the learner's name — a first name, never the full name. */
+/**
+ * First whitespace token of the learner's name — a first name, never the full
+ * name; the neutral fallback when there is none (a blank name).
+ */
 export function careTeamLearnerLabel(name: string | null | undefined): string {
-  return typeof name === "string" ? name.trim().split(/\s+/)[0] : "";
+  const first = typeof name === "string" ? name.trim().split(/\s+/)[0] : "";
+  return first && first.length > 0 ? first : CARE_TEAM_LEARNER_LABEL_FALLBACK;
+}
+
+/**
+ * The reading demand a care-team reader may see: the governed
+ * `accessProfile.readingAccessLevel` — the planner's reading-demand floor
+ * (@aivo/pedagogy access-plan) — only when it is a whole-grade operational
+ * band. A sentinel (the synthesizer's "not_assessed") or any other
+ * non-band value is `null`, never sent as if it were a level (contract §9 Q17).
+ */
+function readingDemandOf(accessProfile: unknown): string | null {
+  const value = nonEmpty(record(accessProfile).readingAccessLevel);
+  return value !== null && (OPERATIONAL_GRADE_BANDS as readonly string[]).includes(value) ? value : null;
 }
 
 /* ------------------------------ Projector ------------------------------ */
@@ -235,7 +300,11 @@ export function projectCareTeamView(
   revision: CareTeamProjectionRevision,
   learner: CareTeamProjectionLearner,
   decision: CareTeamProjectionDecision,
+  // The evaluation clock of the shared projector signature. The v1 care-team
+  // DTO carries no clock-derived field (staleness is the 2.0 family
+  // projector's), so nothing below reads it.
   now: Date,
+  options: CareTeamProjectionOptions = {},
 ): RoleScopedPlacementSummary {
   if (!(CARE_TEAM_ROLES as readonly string[]).includes(decision.audience)) {
     throw new TypeError(`care-team projection requires a care-team audience, got ${decision.audience}`);
@@ -244,14 +313,13 @@ export function projectCareTeamView(
   const granted = (group: string) => decision.tiers[group] === true;
   const academicLevels = granted("academic_levels");
 
-  const coverage = coverageFor(revision, now);
-  const areaCoverage = new Map(coverage.areas.map((a) => [a.key, a]));
   const sections = placementsBySection(revision.academicPlacements);
+  const states = areaStatesFor(revision, sections, options.onInvalidPersistedCoverage);
   const supports = instructionalSupports(revision, granted("clinical_supports"));
   const speech = parsedSpeech(revision);
   const sel = parsedSel(revision);
 
-  const stateOf = (key: DiscoveryAreaKey): CoverageState => areaCoverage.get(key)?.state ?? "not_started";
+  const stateOf = (key: DiscoveryAreaKey): CoverageState => states[key];
 
   const academicArea = (key: "math" | "ela"): RoleScopedAreaSummary => {
     // The area's levels exist only when the AREA is evidenced (a counted
@@ -325,7 +393,7 @@ export function projectCareTeamView(
     sel: sel
       ? { supports: unique(sel.supports), strengths: granted("sel_skills") ? unique(sel.strengths) : null }
       : null,
-    readingDemand: academicLevels ? nonEmpty(record(revision.accessProfile).readingAccessLevel) : null,
+    readingDemand: academicLevels ? readingDemandOf(revision.accessProfile) : null,
     omitted: OMITTED_GROUPS.filter((group) => !granted(group)),
     authorization: { audience: role, fingerprint: decision.fingerprint },
   };

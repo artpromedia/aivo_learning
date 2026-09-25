@@ -8,16 +8,22 @@
  * reading-as-ELA), tier-gated levels / clinical supports / measured Speech
  * dimensions / SEL strengths, `omitted` naming every withheld group, and
  * nothing adult-private (guardian notes, review notes, provenance,
- * parent-reported context) on the wire whatever the revision carries. Every
- * output is checked against the contracts Zod schema.
+ * parent-reported context) on the wire whatever the revision carries. The
+ * legacy area states match the contracts legacy rule for every key set, an
+ * invalid persisted coverage is reported (never silently replaced), reading
+ * demand is only ever a whole-grade band, and a blank name still projects.
+ * Every output is checked against the contracts Zod schema.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OMITTED_GROUPS, type OmittedGroup } from "@aivo/aivo-intelligence-contracts";
+import { OMITTED_GROUPS, legacyInferredCoverage, type OmittedGroup } from "@aivo/aivo-intelligence-contracts";
 import { roleScopedPlacementSummarySchema } from "@aivo/aivo-intelligence-contracts/schema";
 import {
+  CARE_TEAM_LEARNER_LABEL_FALLBACK,
+  careTeamLearnerLabel,
   projectCareTeamView,
   type CareTeamProjectionRevision,
+  type ProjectionIssue,
 } from "../src/services/family-profile-projection.js";
 
 const NOW = new Date("2026-09-25T12:00:00.000Z");
@@ -221,9 +227,83 @@ test("persisted coverage wins over the legacy rule: an insufficient math section
   assert.deepEqual([ela.evidence.state, ela.instructionalStart], ["sufficient", "4"]);
   assert.equal(speech.evidence.state, "unsupported");
   assert.equal(sel.evidence.state, "deferred");
-  // An invalid persisted value is not trusted: the legacy rule decides.
-  const invalid = project(revision({ discoveryCoverage: { areas: [] } }), "teacher", TEACHER_TIERS);
+  // An invalid persisted value is not trusted: the legacy rule decides —
+  // and the drift is REPORTED (paths and codes only), never silent.
+  const reported: ProjectionIssue[][] = [];
+  const bad = { ...coverage, areas: [{ ...coverage.areas[0], state: "BAD-STATE-VALUE" }, ...coverage.areas.slice(1)] };
+  const invalid = projectCareTeamView(
+    revision({ discoveryCoverage: bad }),
+    { name: "Ada" },
+    { audience: "teacher", fingerprint: "0123456789abcdef", tiers: TEACHER_TIERS },
+    NOW,
+    { onInvalidPersistedCoverage: (issues) => reported.push(issues) },
+  );
+  assert.equal(roleScopedPlacementSummarySchema.safeParse(invalid).success, true);
   assert.equal(invalid.areas[0].evidence.state, "provisional");
+  assert.equal(reported.length, 1, "invalid persisted coverage is reported once");
+  assert.ok(reported[0].some((i) => i.path === "areas.0.state"), JSON.stringify(reported[0]));
+  assert.equal(JSON.stringify(reported).includes("BAD-STATE-VALUE"), false, "issues carry no values");
+  // A legacy row (no persisted coverage at all) is not drift: nothing reported.
+  for (const legacy of [undefined, null]) {
+    projectCareTeamView(
+      revision({ discoveryCoverage: legacy }),
+      { name: "Ada" },
+      { audience: "teacher", fingerprint: "0123456789abcdef", tiers: TEACHER_TIERS },
+      NOW,
+      { onInvalidPersistedCoverage: (issues) => reported.push(issues) },
+    );
+  }
+  assert.equal(reported.length, 1);
+});
+
+test("legacy area states match THE contracts legacy rule for every placement key set", () => {
+  // Every subset of these spellings — canonical keys, the ELA umbrella, an
+  // alias, academic speech/social, and non-Discovery subjects.
+  const keys = ["math", "reading", "writing", "ela", "english", "speech", "social", "science", "social_studies"];
+  const ctx = {
+    bundleId: "legacy-parity",
+    coverageBlueprintVersion: "legacy_inferred",
+    coverageBlueprintHash: `sha256:${"0".repeat(64)}`,
+    status: "complete" as const,
+    resumable: false,
+    breaksTaken: 0,
+    evaluatedAt: NOW.toISOString(),
+    itemsNeeded: { math: 4, "ela.reading": 4, "ela.writing": 4, speech: 4, sel: 4 },
+  };
+  for (let mask = 0; mask < 1 << keys.length; mask += 1) {
+    const subset = keys.filter((_, i) => (mask & (1 << i)) !== 0);
+    const placements = Object.fromEntries(subset.map((k) => [k, placement("7", "5")]));
+    const s = project(revision({ academicPlacements: placements }), "teacher", TEACHER_TIERS);
+    const expected = legacyInferredCoverage(subset, ctx).areas.map((a) => a.state);
+    assert.deepEqual(s.areas.map((a) => a.evidence.state), expected, subset.join(","));
+  }
+});
+
+test("reading demand is sent only as a whole-grade band, never a sentinel", () => {
+  const withAccess = (readingAccessLevel: unknown) =>
+    project(revision({ accessProfile: { requiresReadAloud: true, readingAccessLevel } }), "teacher", TEACHER_TIERS).readingDemand;
+  assert.equal(withAccess("5"), "5");
+  assert.equal(withAccess("K"), "K");
+  assert.equal(withAccess("not_assessed"), null, "the synthesizer's sentinel is not a level");
+  assert.equal(withAccess("5.5"), null, "fractional values are never operational bands");
+  assert.equal(withAccess(""), null);
+  assert.equal(withAccess(undefined), null);
+});
+
+test("a blank learner name still projects a valid summary with the neutral label", () => {
+  for (const name of ["", "   ", null]) {
+    assert.equal(careTeamLearnerLabel(name), CARE_TEAM_LEARNER_LABEL_FALLBACK);
+    const summary = projectCareTeamView(
+      revision(),
+      { name },
+      { audience: "teacher", fingerprint: "0123456789abcdef", tiers: TEACHER_TIERS },
+      NOW,
+    );
+    const parsed = roleScopedPlacementSummarySchema.safeParse(summary);
+    assert.equal(parsed.success, true, parsed.success ? "" : JSON.stringify(parsed.error.issues));
+    assert.equal(summary.learnerLabel, CARE_TEAM_LEARNER_LABEL_FALLBACK);
+  }
+  assert.equal(careTeamLearnerLabel("  Ada  Lovelace "), "Ada");
 });
 
 test("governed Speech / SEL sections: dimensions and strengths only per tier, supports always", () => {
