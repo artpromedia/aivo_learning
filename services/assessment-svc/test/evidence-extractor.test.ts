@@ -173,6 +173,13 @@ test("a carried-forward placement is ledgered under this revision, flagged carri
           carriedFromRevisionId: "rev-1",
           assessedAt: "2026-02-01T09:00:00.000Z",
         },
+        geography: {
+          currentInstructionalLevel: "3",
+          source: "carried_forward",
+          carriedSource: "parent_approved_recommendation",
+          carriedFromRevisionId: "rev-rec",
+          assessedAt: "2026-02-01T09:00:00.000Z",
+        },
         all: { currentInstructionalLevel: "3" },
       },
       prerequisiteGaps: [],
@@ -180,8 +187,8 @@ test("a carried-forward placement is ledgered under this revision, flagged carri
     learnerProfileRow: null,
   });
   const placements = out.filter((e) => e.domain === "academic_placement");
-  assert.deepEqual(placements.map((e) => e.constructId), ["PLACEMENT-MATH", "PLACEMENT-READING"]);
-  const [math, reading] = placements;
+  assert.deepEqual(placements.map((e) => e.constructId), ["PLACEMENT-MATH", "PLACEMENT-READING", "PLACEMENT-GEOGRAPHY"]);
+  const [math, reading, geography] = placements;
   // A synthesis bundle reads only this revision's evidence: the carried
   // subject must be cited from here, never silently dropped.
   assert.equal(reading!.sourceAssessmentId, "rev-2");
@@ -189,6 +196,12 @@ test("a carried-forward placement is ledgered under this revision, flagged carri
   const value = reading!.value as Record<string, unknown>;
   assert.equal(value.carriedFromRevisionId, "rev-1");
   assert.equal(value.assessedAt, "2026-02-01T09:00:00.000Z");
+  assert.equal(value.carriedSource, undefined, "a carried measurement has no adult source");
+  // A carried adult override names the decision's revision and its own source.
+  const decided = geography!.value as Record<string, unknown>;
+  assert.deepEqual(geography!.validityFlags, ["carried_forward"]);
+  assert.equal(decided.carriedFromRevisionId, "rev-rec");
+  assert.equal(decided.carriedSource, "parent_approved_recommendation");
   assert.equal(math!.validityFlags, undefined, "a placement this revision measured is not flagged");
 });
 

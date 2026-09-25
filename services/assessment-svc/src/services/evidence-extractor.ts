@@ -382,7 +382,9 @@ export function extractBaselineEvidence(input: BaselineSourceInput): ExtractedEv
       // evidence, so skipping it would leave the carried subject's
       // placement (which the synthesizer copies verbatim) citing nothing.
       // It is flagged `carried_forward` and names the revision that
-      // measured it and when, so it never reads as fresh direct evidence.
+      // measured it and when, so it never reads as fresh direct evidence
+      // (a carried ADULT decision names the revision that recorded it, plus
+      // its own `carriedSource`).
       const carried = placement?.source === "carried_forward";
       out.push({
         sourceAssessmentId: ap.id,
@@ -403,6 +405,8 @@ export function extractBaselineEvidence(input: BaselineSourceInput): ExtractedEv
             ? {
                 carriedFromRevisionId: placement?.carriedFromRevisionId ?? null,
                 assessedAt: placement?.assessedAt ?? null,
+                // An adult decision carried forward (not a measurement) keeps its own source.
+                ...(typeof placement?.carriedSource === "string" ? { carriedSource: placement.carriedSource } : {}),
               }
             : {}),
         },

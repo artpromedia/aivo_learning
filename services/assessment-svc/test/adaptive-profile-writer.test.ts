@@ -290,6 +290,41 @@ test("carry-forward copies an unmeasured subject verbatim with its ORIGINAL asse
   assert.equal((viaSynthesis.writing as any).assessedAt, null); // unknown stays unknown
 });
 
+test("carry-forward credits an adult override to the revision that recorded it, never to the baseline it was measured from", () => {
+  // A recommendation_effect revision (measured from rev-base) holds a
+  // parent-approved override of geography's instructional level.
+  const override = {
+    currentIndependentLevel: "2",
+    currentInstructionalLevel: "3",
+    assessedAt: "2026-01-02T00:00:00.000Z",
+    source: "parent_approved_recommendation",
+  };
+  const measured = { currentIndependentLevel: "3", assessedAt: "2026-01-02T00:00:00.000Z", source: "baseline" };
+  const out = carryForwardPlacements(
+    {},
+    {
+      id: "rev-rec",
+      measuredFromRevisionId: "rev-base",
+      assessedAt: new Date("2026-01-02T00:00:00.000Z"),
+      academicPlacements: { geography: override, reading: measured },
+    },
+  );
+  assert.deepEqual(out.geography, {
+    ...override,
+    source: "carried_forward",
+    carriedSource: "parent_approved_recommendation",
+    carriedFromRevisionId: "rev-rec",
+    assessedAt: "2026-01-02T00:00:00.000Z",
+  });
+  // The measured subject beside it still names its baseline.
+  assert.equal((out.reading as any).carriedFromRevisionId, "rev-base");
+  assert.equal((out.reading as any).carriedSource, undefined);
+  // Carried again: the decision's revision and source are kept.
+  const again = carryForwardPlacements({}, { id: "rev-next", measuredFromRevisionId: "rev-base-2", assessedAt: null, academicPlacements: out });
+  assert.equal((again.geography as any).carriedFromRevisionId, "rev-rec");
+  assert.equal((again.geography as any).carriedSource, "parent_approved_recommendation");
+});
+
 test("no retest pass at all ⇒ evidence is baseline-only", () => {
   const row = composeAdaptiveProfileRow(inputWith())!;
   assert.deepEqual(row.academicPlacements["math"]!.evidenceSources, ["baseline_adaptive"]);

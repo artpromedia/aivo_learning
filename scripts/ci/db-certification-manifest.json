@@ -1121,7 +1121,7 @@
         },
         {
           "file": "test/baseline-measurement-persistence.test.ts",
-          "minCases": 12
+          "minCases": 15
         },
         {
           "file": "test/baseline-one-in-progress.test.ts",

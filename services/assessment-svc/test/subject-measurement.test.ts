@@ -42,7 +42,11 @@ import {
   retestEvidenceBySubject,
   type RunSession,
 } from "../src/services/adaptive-baseline-runner.js";
-import { parseScaleArtifactPins } from "../src/services/scale-artifacts.js";
+import {
+  loadPinnedScaleArtifacts,
+  parseScaleArtifactPins,
+  resetPinnedScaleArtifactsCache,
+} from "../src/services/scale-artifacts.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE = path.resolve(HERE, "../../../packages/scoring/src/__tests__/fixtures/math-grade-equivalent.test-only.json");
@@ -139,6 +143,48 @@ test("an artifact validated (and cached) earlier is re-checked against THIS fina
   assert.equal(out.math!.record.claim.kind, "policy_band");
   assert.equal(out.math!.record.claim.reason, "artifact_not_applicable");
   assert.equal(out.math!.record.claim.artifact, null);
+});
+
+test("a pin loaded before its artifact's validFrom is refused only until then: the next load at or after it activates the pin", async () => {
+  // The loader caches per process; a not_yet_valid refusal must not be
+  // cached past the instant the window opens (activation needs no restart).
+  const document = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  const row = { document, digest: document.digest, withdrawnAt: null, withdrawnReason: null };
+  let reads = 0;
+  const fakeDb = {
+    select: () => ({
+      from: () => ({
+        where: () => ({
+          limit: async () => {
+            reads++;
+            return [row];
+          },
+        }),
+      }),
+    }),
+  };
+  const env = { AIVO_SCALE_ARTIFACT_PINS: `${document.key}@${document.version}#${document.digest}`, NODE_ENV: "test" };
+  const validFrom = Date.parse(document.validFrom);
+  resetPinnedScaleArtifactsCache();
+  try {
+    const early = await loadPinnedScaleArtifacts(fakeDb, env, { now: new Date(validFrom - 60_000) });
+    assert.equal(early.bySubject.size, 0);
+    assert.ok(early.refused[0]?.reasons.includes("not_yet_valid"), JSON.stringify(early.refused));
+    // Still before the window: the cached refusal is served (no re-read).
+    const stillEarly = await loadPinnedScaleArtifacts(fakeDb, env, { now: new Date(validFrom - 1_000) });
+    assert.equal(stillEarly.bySubject.size, 0);
+    assert.equal(reads, 1);
+    // The window opened: re-read, re-validated, and the pin now backs claims.
+    const open = await loadPinnedScaleArtifacts(fakeDb, env, { now: new Date(validFrom) });
+    assert.deepEqual([...open.bySubject.keys()], ["math"]);
+    assert.deepEqual(open.refused, []);
+    assert.equal(reads, 2);
+    // A loaded pin stays cached.
+    await loadPinnedScaleArtifacts(fakeDb, env, { now: new Date(validFrom + 60_000) });
+    assert.equal(reads, 2);
+  } finally {
+    resetPinnedScaleArtifactsCache();
+  }
 });
 
 test("records: valid SubjectMeasurements; SEL / Speech dropped; policy/2 shadow only on the authored ladder; unestimated ⇒ no operational band", () => {

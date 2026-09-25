@@ -29,7 +29,13 @@
  *   - a synthesis revision inherits assessed_at from the baseline revision
  *     and neither its approval nor a guardian acknowledgement refreshes it;
  *   - finalize replay answers the session's OWN revision (0296 link) and
- *     writes no duplicate revision or outbox row.
+ *     writes no duplicate revision or outbox row;
+ *   - synthesis queues on the revision writers' advisory lock before its
+ *     first read, and is atomic (a failed revision insert leaves no snapshot
+ *     or evidence behind);
+ *   - a new baseline retires the prior subject-less instructional override,
+ *     citing it in provenance, and a carried subject override is credited to
+ *     the revision that recorded the adult decision.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -865,6 +871,141 @@ test("lock order: a recommendation apply (advisory lock, then learner rows) neve
   assert.ok(await revisionFor(sessionId), "the finalize committed its revision");
   const [profile] = await rows(sql`SELECT rebaseline_requested_at FROM learner_profiles WHERE learner_id = ${learnerId}`);
   assert.equal(profile.rebaseline_requested_at, null, "the finalize ran after the apply and satisfied its rebaseline request");
+});
+
+/** Poll pg_locks until a session is queued (not granted) on this advisory key. */
+async function waitForAdvisoryWaiter(lockKey: string): Promise<boolean> {
+  for (let i = 0; i < 200; i++) {
+    const [w] = await rows<{ n: number }>(sql`
+      SELECT count(*)::int AS n FROM pg_locks
+       WHERE locktype = 'advisory' AND NOT granted
+         AND objid::text::bigint = (hashtext(${lockKey})::bigint & 4294967295)
+    `);
+    if (w.n > 0) return true;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  return false;
+}
+
+test("synthesis takes the revision writers' lock before it reads: a concurrent writer's revision is never re-used as its version", { skip: SKIP }, async () => {
+  // Another revision writer (e.g. a recommendation apply) holds the
+  // per-learner advisory lock and appends a revision. The synthesis must
+  // queue on that lock BEFORE reading anything — so it allocates its
+  // version above the concurrent writer's and never races it.
+  const { runProfileSynthesis } = await import("../src/services/evidence-ledger.js");
+  const { learnerId } = await seedLearner();
+  const { sessionId } = await drive(learnerId, alternate);
+  assert.equal((await finalize(learnerId, sessionId)).statusCode, 200);
+  const baseline = await revisionFor(sessionId);
+  const lockKey = `adaptive_profile:${learnerId}`;
+  let holding!: () => void;
+  const held = new Promise<void>((resolve) => (holding = resolve));
+  let proceed!: () => void;
+  const go = new Promise<void>((resolve) => (proceed = resolve));
+  const writer = db.transaction(async (tx: any) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`);
+    holding();
+    await go;
+    await tx.execute(sql`
+      INSERT INTO learner_adaptive_profiles
+        (tenant_id, learner_id, profile_version, enrolled_grade, target_curriculum_grade, revision_reason, review_status)
+      VALUES (${tenantId}, ${learnerId}, ${baseline.profile_version + 1}, '3', '3', 'recommendation_effect', 'approved')
+    `);
+  });
+  await held;
+  const synthesizing = runProfileSynthesis(db, { tenantId, learnerId, requestedBy: null });
+  assert.ok(await waitForAdvisoryWaiter(lockKey), "the synthesis queued behind the writer's advisory lock");
+  // Queued before its first read: nothing of the synthesis exists yet.
+  const [early] = await rows<{ snapshots: number; pending: number }>(sql`
+    SELECT (SELECT count(*)::int FROM assessment_bundle_snapshots WHERE learner_id = ${learnerId}) AS snapshots,
+           (SELECT count(*)::int FROM learner_adaptive_profiles WHERE learner_id = ${learnerId} AND review_status = 'pending_review') AS pending
+  `);
+  assert.deepEqual(early, { snapshots: 0, pending: 0 });
+  proceed();
+  const [written, synthesized] = await Promise.allSettled([writer, synthesizing]);
+  assert.equal(written.status, "fulfilled", written.status === "rejected" ? String((written as PromiseRejectedResult).reason) : "");
+  assert.equal(synthesized.status, "fulfilled", synthesized.status === "rejected" ? String((synthesized as PromiseRejectedResult).reason) : "");
+  const out: any = (synthesized as PromiseFulfilledResult<any>).value;
+  assert.ok(!("error" in out), JSON.stringify(out));
+  assert.equal(out.revision.profileVersion, baseline.profile_version + 2, "allocated above the concurrent writer's revision");
+});
+
+test("synthesis is atomic: a failed revision insert leaves no bundle snapshot and no new evidence behind", { skip: SKIP }, async () => {
+  const { runProfileSynthesis } = await import("../src/services/evidence-ledger.js");
+  const { learnerId } = await seedLearner();
+  const { sessionId } = await drive(learnerId, alternate);
+  assert.equal((await finalize(learnerId, sessionId)).statusCode, 200);
+  // Fail THIS learner's pending revision insert — the synthesis's last write,
+  // after it has materialized evidence and written its bundle snapshot.
+  const fn = `aivo_test_fail_synth_${randomUUID().replace(/-/g, "")}`;
+  await db.execute(sql.raw(`
+    CREATE FUNCTION ${fn}() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NEW.learner_id = '${learnerId}'::uuid AND NEW.review_status = 'pending_review' THEN
+        RAISE EXCEPTION 'test: revision insert refused';
+      END IF;
+      RETURN NEW;
+    END $$
+  `));
+  await db.execute(sql.raw(`CREATE TRIGGER ${fn} BEFORE INSERT ON learner_adaptive_profiles FOR EACH ROW EXECUTE FUNCTION ${fn}()`));
+  const count = async () =>
+    (
+      await rows<{ snapshots: number; evidence: number; revisions: number }>(sql`
+        SELECT (SELECT count(*)::int FROM assessment_bundle_snapshots WHERE learner_id = ${learnerId}) AS snapshots,
+               (SELECT count(*)::int FROM assessment_evidence WHERE learner_id = ${learnerId}) AS evidence,
+               (SELECT count(*)::int FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}) AS revisions
+      `)
+    )[0];
+  try {
+    const before = await count();
+    await assert.rejects(runProfileSynthesis(db, { tenantId, learnerId, requestedBy: null }));
+    assert.deepEqual(await count(), before, "every write of the failed synthesis rolled back");
+  } finally {
+    await db.execute(sql.raw(`DROP TRIGGER IF EXISTS ${fn} ON learner_adaptive_profiles`));
+    await db.execute(sql.raw(`DROP FUNCTION IF EXISTS ${fn}()`));
+  }
+  // The same synthesis succeeds once nothing refuses it.
+  const out: any = await runProfileSynthesis(db, { tenantId, learnerId, requestedBy: null });
+  assert.ok(!("error" in out), JSON.stringify(out));
+});
+
+test("a new baseline retires the prior subject-less instructional override (cited in provenance) and credits a carried subject override to its own revision", { skip: SKIP }, async () => {
+  const { learnerId } = await seedLearner();
+  const recommendationId = randomUUID();
+  const [prior] = await rows(sql`
+    INSERT INTO learner_adaptive_profiles
+      (tenant_id, learner_id, profile_version, enrolled_grade, target_curriculum_grade,
+       academic_placements, access_profile, revision_reason, review_status, assessed_at)
+    VALUES (${tenantId}, ${learnerId}, 1, '3', '3',
+       ${JSON.stringify({
+         geography: {
+           targetGrade: "3",
+           currentIndependentLevel: "2",
+           currentInstructionalLevel: "3",
+           assessedAt: "2026-02-01T09:00:00.000Z",
+           source: "parent_approved_recommendation",
+         },
+       })}::jsonb,
+       ${JSON.stringify({ instructionalOverride: { instructionalLevel: "2", source: "parent_approved_recommendation", recommendationId } })}::jsonb,
+       'recommendation_effect', 'approved', '2026-02-01T09:00:00.000Z')
+    RETURNING id
+  `);
+  const { sessionId } = await drive(learnerId, alternate);
+  const res = await finalize(learnerId, sessionId);
+  assert.equal(res.statusCode, 200, res.body);
+  const rev = await revisionFor(sessionId);
+  assert.equal(rev.access_profile.instructionalOverride, undefined, "the global override does not survive a new baseline");
+  const retired = (rev.evidence_provenance as Array<{ source: string; detail: string }>).filter((e) =>
+    e.detail.startsWith("instructional override retired"),
+  );
+  assert.equal(retired.length, 1, JSON.stringify(rev.evidence_provenance));
+  assert.ok(retired[0]!.detail.includes(prior.id) && retired[0]!.detail.includes(recommendationId), retired[0]!.detail);
+  // The subject override was not re-measured (geography is not in the bank): carried, credited to the decision.
+  const geo = rev.academic_placements.geography;
+  assert.equal(geo.source, "carried_forward");
+  assert.equal(geo.carriedSource, "parent_approved_recommendation");
+  assert.equal(geo.carriedFromRevisionId, prior.id);
+  assert.equal(geo.currentInstructionalLevel, "3");
 });
 
 test("delivery bands record their own estimators: the global θ's serving estimator, the subjects' configured mode", { skip: SKIP }, async () => {

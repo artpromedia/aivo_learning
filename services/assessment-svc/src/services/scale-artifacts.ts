@@ -25,9 +25,14 @@
  * same lifecycle as the env pin itself). EXPIRY is not frozen by the cache:
  * every claim re-checks the artifact's validity window against the
  * finalize's own clock (@aivo/scoring `isArtifactApplicable`), so an artifact
- * that expires while the process runs stops backing claims at that instant. A load that could not read the
- * table is NOT cached, so a transient database error at boot does not
- * disable calibration for the life of the process.
+ * that expires while the process runs stops backing claims at that instant.
+ * ACTIVATION is not frozen either: a pin refused only because its artifact's
+ * `validFrom` is still ahead (`not_yet_valid`) is cached only until that
+ * instant — the first load at or after it re-reads and re-validates the pin,
+ * so a pin deployed ahead of its window starts backing claims when the window
+ * opens, without a restart. A load that could not read the table is NOT
+ * cached, so a transient database error at boot does not disable calibration
+ * for the life of the process.
  */
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
@@ -90,7 +95,16 @@ function iso(value: unknown): string | null {
   return Number.isFinite(d.getTime()) ? d.toISOString() : null;
 }
 
-const cache = new Map<string, Promise<PinnedScaleArtifacts>>();
+interface CacheEntry {
+  result: Promise<PinnedScaleArtifacts>;
+  /**
+   * The earliest `validFrom` of a pin refused as `not_yet_valid` — the cached
+   * refusal goes stale at that instant. Null: nothing activates later.
+   */
+  revalidateAt: number | null;
+}
+
+const cache = new Map<string, CacheEntry>();
 
 /** Drop the per-process cache (tests that change the pins or the table). */
 export function resetPinnedScaleArtifactsCache(): void {
@@ -110,15 +124,20 @@ export function loadPinnedScaleArtifacts(
   const raw = env[SCALE_ARTIFACT_PINS_ENV] ?? "";
   const production = isProductionEnv(env);
   const cacheKey = `${production ? "prod" : "nonprod"}|${raw}`;
+  const now = opts.now ?? new Date();
   const hit = cache.get(cacheKey);
-  if (hit) return hit;
-  const loading = loadUncached(db, raw, production, opts.now ?? new Date()).then((result) => {
+  if (hit && (hit.revalidateAt === null || now.getTime() < hit.revalidateAt)) return hit.result;
+  const entry = { revalidateAt: null } as CacheEntry;
+  entry.result = loadUncached(db, raw, production, now).then(({ result, activatesAt }) => {
     // A table that could not be read is retried on the next call.
-    if (result.refused.some((r) => r.reasons.includes("artifact_table_unreadable"))) cache.delete(cacheKey);
+    if (result.refused.some((r) => r.reasons.includes("artifact_table_unreadable"))) {
+      if (cache.get(cacheKey) === entry) cache.delete(cacheKey);
+    }
+    entry.revalidateAt = activatesAt;
     return result;
   });
-  cache.set(cacheKey, loading);
-  return loading;
+  cache.set(cacheKey, entry);
+  return entry.result;
 }
 
 async function loadUncached(
@@ -126,8 +145,9 @@ async function loadUncached(
   raw: string,
   production: boolean,
   now: Date,
-): Promise<PinnedScaleArtifacts> {
+): Promise<{ result: PinnedScaleArtifacts; activatesAt: number | null }> {
   const { pins, malformed } = parseScaleArtifactPins(raw);
+  let activatesAt: number | null = null;
   const refused: PinnedScaleArtifacts["refused"] = malformed.map((pin) => ({ pin, reasons: ["malformed_pin"] }));
   const accepted: Array<{ pin: ScaleArtifactPin; artifact: ValidatedScaleArtifact }> = [];
 
@@ -162,6 +182,10 @@ async function loadUncached(
     if (candidate.digest !== pin.digest) reasons.push("pin_digest_mismatch");
     const validation = validateScaleArtifact(candidate, { now, production, sha256Hex });
     if (!validation.ok) reasons.push(...validation.errors);
+    if (reasons.includes("not_yet_valid")) {
+      const from = Date.parse(String(document.validFrom ?? ""));
+      if (Number.isFinite(from)) activatesAt = activatesAt === null ? from : Math.min(activatesAt, from);
+    }
     if (reasons.length > 0) {
       refused.push({ pin: pin.raw, reasons });
       continue;
@@ -183,7 +207,7 @@ async function loadUncached(
     bySubject.set(artifact.subjectKey, artifact);
     loaded.push({ pin: pin.raw, subjectKey: artifact.subjectKey, scope: artifact.scope, artifactId: artifact.artifactId });
   }
-  return { bySubject, loaded, refused, production };
+  return { result: { bySubject, loaded, refused, production }, activatesAt };
 }
 
 /** One boot log line's payload: pins and reason codes only, never learner data. */

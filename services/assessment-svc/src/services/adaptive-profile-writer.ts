@@ -435,6 +435,7 @@ export interface PriorGoverningRevision {
   academicPlacements: unknown;
   assessedAt: Date | string | null;
   measuredFromRevisionId?: string | null;
+  accessProfile?: unknown;
 }
 
 function isoOrNull(value: Date | string | null | undefined): string | null {
@@ -450,7 +451,15 @@ function isoOrNull(value: Date | string | null | undefined): string | null {
  * revision it was first carried from, else the baseline revision a synthesis
  * / recommendation revision was measured from, else the prior revision
  * itself) and its ORIGINAL `assessedAt` (the placement's own, else the prior
- * revision's; null when unknown — never this run's date). Never carried:
+ * revision's; null when unknown — never this run's date).
+ *
+ * An ADULT decision is not a measurement: a placement whose own source is
+ * neither `baseline` nor `carried_forward` (e.g. a parent-approved
+ * recommendation's `parent_approved_recommendation`, which changed its
+ * instructional level) is credited to the revision that RECORDED that
+ * decision — `carriedFromRevisionId` is the prior revision itself, never the
+ * baseline it was measured from — and keeps its own source as
+ * `carriedSource`. Carried again later, both are kept as they are. Never carried:
  * SEL / Speech keys (no academic placement exists for them any more) and
  * non-subject keys (the legacy `all` pseudo-placement is an instructional
  * override, not a subject). Pure.
@@ -466,17 +475,69 @@ export function carryForwardPlacements(
     if (key in out || key === "all" || !isAcademicPlacementSubject(key)) continue;
     if (!placement || typeof placement !== "object") continue;
     const p = placement as Record<string, unknown>;
+    const ownSource = typeof p.source === "string" ? p.source : null;
+    const adultDecision = ownSource !== null && ownSource !== "baseline" && ownSource !== "carried_forward";
     out[key] = {
       ...p,
       source: "carried_forward",
-      carriedFromRevisionId:
-        (typeof p.carriedFromRevisionId === "string" && p.carriedFromRevisionId) ||
-        prior.measuredFromRevisionId ||
-        prior.id,
+      ...(adultDecision ? { carriedSource: ownSource } : {}),
+      carriedFromRevisionId: adultDecision
+        ? prior.id
+        : (typeof p.carriedFromRevisionId === "string" && p.carriedFromRevisionId) ||
+          prior.measuredFromRevisionId ||
+          prior.id,
       assessedAt: typeof p.assessedAt === "string" ? p.assessedAt : priorAssessedAt,
     };
   }
   return out;
+}
+
+/**
+ * A new baseline RETIRES the prior governing revision's subject-less
+ * instructional override (P03-W5): `accessProfile.instructionalOverride`
+ * (recommendation-svc's global delivery change), or a legacy base's `all`
+ * pseudo-placement. The override was a decision against the OLD measurement;
+ * the new revision's access profile is composed fresh, and the finalize's
+ * curriculum alignment likewise replaces the learner's global delivery level
+ * with the measured one — carrying the override on the revision alone would
+ * make the profile and lesson delivery disagree. Subject overrides follow
+ * the subject: kept (carried) when the subject was not re-measured, replaced
+ * when it was. The retirement is never silent: this returns the provenance
+ * entry that cites the revision (and recommendation) whose override ended,
+ * or null when the prior revision held none. Pure.
+ */
+export function retiredInstructionalOverrideProvenance(
+  prior: PriorGoverningRevision | null,
+  at: string,
+): { source: string; detail: string; at: string } | null {
+  if (!prior) return null;
+  const access = prior.accessProfile;
+  const current =
+    access && typeof access === "object" && !Array.isArray(access)
+      ? (access as Record<string, unknown>).instructionalOverride
+      : undefined;
+  const placements =
+    prior.academicPlacements && typeof prior.academicPlacements === "object"
+      ? (prior.academicPlacements as Record<string, unknown>)
+      : {};
+  const legacyAll = placements["all"];
+  let override: Record<string, unknown> | null = null;
+  if (current && typeof current === "object" && !Array.isArray(current)) {
+    override = current as Record<string, unknown>;
+  } else if (legacyAll && typeof legacyAll === "object" && !Array.isArray(legacyAll)) {
+    const all = legacyAll as Record<string, unknown>;
+    override = { instructionalLevel: all.currentInstructionalLevel ?? null, source: all.source ?? null, recommendationId: null };
+  }
+  if (!override) return null;
+  const recommendationId = typeof override.recommendationId === "string" ? override.recommendationId : null;
+  return {
+    source: "baseline",
+    detail:
+      `instructional override retired by this baseline: level ${String(override.instructionalLevel ?? "unknown")} ` +
+      `(${String(override.source ?? "unknown source")}) from revision ${prior.id}` +
+      (recommendationId ? `, recommendation ${recommendationId}` : ""),
+    at,
+  };
 }
 
 /**
@@ -513,6 +574,8 @@ export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Pr
   // concurrent revision writer can move it between this read and the insert.
   const prior = await selectGoverningRevision(db, { tenantId: row.tenantId, learnerId: row.learnerId });
   const academicPlacements = carryForwardPlacements(row.academicPlacements, prior);
+  const retired = retiredInstructionalOverrideProvenance(prior, row.effectiveAt.toISOString());
+  const evidenceProvenance = retired ? [...row.evidenceProvenance, retired] : row.evidenceProvenance;
   const [latest] = await db
     .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
     .from(learnerAdaptiveProfiles)
@@ -527,7 +590,7 @@ export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Pr
   const profileVersion = (latest?.profileVersion ?? 0) + 1;
   const [inserted] = await db
     .insert(learnerAdaptiveProfiles)
-    .values({ ...row, academicPlacements, profileVersion })
+    .values({ ...row, academicPlacements, evidenceProvenance, profileVersion })
     .returning({ id: learnerAdaptiveProfiles.id, profileVersion: learnerAdaptiveProfiles.profileVersion });
   return inserted;
 }

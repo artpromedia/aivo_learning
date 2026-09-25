@@ -2430,7 +2430,7 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
     // view's governing revision + guardian acknowledgement, and reviewed-bank
     // serving — both the every-band start and the typed bank_insufficient
     // refusal — at their full measured case counts.
-    for (const [f, n] of [["test/baseline-finalize-e2e.test.ts", 7], ["test/baseline-measurement-persistence.test.ts", 12], ["test/family-learning-profile.test.ts", 8], ["test/governing-revision-parity.test.ts", 4], ["test/baseline-grade-coverage.test.ts", 1], ["test/baseline-bank-insufficient.test.ts", 1], ["test/official-evidence-materializer.test.ts", 5], ["test/db-certification-gate.test.ts", 5]]) {
+    for (const [f, n] of [["test/baseline-finalize-e2e.test.ts", 7], ["test/baseline-measurement-persistence.test.ts", 15], ["test/family-learning-profile.test.ts", 8], ["test/governing-revision-parity.test.ts", 4], ["test/baseline-grade-coverage.test.ts", 1], ["test/baseline-bank-insufficient.test.ts", 1], ["test/official-evidence-materializer.test.ts", 5], ["test/db-certification-gate.test.ts", 5]]) {
       assert.equal(pinned["assessment-svc"][f], n, `assessment-svc ${f} is pinned at ${n}`);
     }
     for (const f of ["tests/lesson-shell-p04-durable-completion.test.ts", "tests/completion-reconciler.test.ts", "tests/lesson-shell-c04-probe-concurrent-writers.test.ts", "tests/lesson-shell-answer-receipts.test.ts", "tests/usage-ledger.test.ts", "tests/entitlement-runtime-tenant-rows.test.ts"]) {
