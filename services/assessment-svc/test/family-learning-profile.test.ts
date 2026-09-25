@@ -413,7 +413,7 @@ test("a newer pending revision never displaces the governing one and is reported
   }
 });
 
-test("family view reads the governing row, the newest pending one and ONE newer-revision count — no measured-from read for a baseline", { skip: SKIP }, async () => {
+test("family view reads the governing row and ONE newer-revision statement (newest pending + count) — no measured-from read for a baseline", { skip: SKIP }, async () => {
   const { createDb } = await import("@aivo/db");
   const { drizzle } = await import("drizzle-orm/postgres-js");
   const { initKeys, signJWT } = await import("@aivo/security");
@@ -445,10 +445,12 @@ test("family view reads the governing row, the newest pending one and ONE newer-
     // superseded v3) beside the newest pending one.
     assert.equal(body.newerRevisions.newerNonGoverningCount, 2);
     assert.equal(body.newerRevisions.newestPending.revisionId, pending.id);
-    // Exactly three revision reads — the governing row, the newest pending
-    // one and one count. A baseline governs, so no measured-from row is read.
+    // Exactly two revision reads — the governing row, and ONE statement for
+    // the newest pending row with the count (one snapshot, so an approval
+    // between two reads can never split them). A baseline governs, so no
+    // measured-from row is read.
     const revisionReads = statements.filter((q) => /from "learner_adaptive_profiles"/i.test(q));
-    assert.equal(revisionReads.length, 3, revisionReads.join("\n"));
+    assert.equal(revisionReads.length, 2, revisionReads.join("\n"));
     assert.equal(revisionReads.filter((q) => /count\(/i.test(q)).length, 1, revisionReads.join("\n"));
   } finally {
     await app.close();
