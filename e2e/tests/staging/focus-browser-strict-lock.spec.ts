@@ -155,9 +155,16 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     expect(second.status()).toBe(200);
     const secondBody = await second.json() as { data?: { throttled?: boolean }; throttled?: boolean };
     expect(secondBody.data?.throttled ?? secondBody.throttled).toBe(true);
-    await parentPage.goto("/parent/notifications");
-    await expect(parentPage.getByTestId("notif-root")).toBeVisible();
-    await expect(parentPage.getByText("Browser lesson unlock requested")).toBeVisible();
+    // Guardian release requests are delivered through the web in-app outbox
+    // (GET /api/iep/notifications), not the comms-svc parent inbox.
+    await expect.poll(async () => {
+      const list = await parentPage.request.get("/api/iep/notifications");
+      if (!list.ok()) return false;
+      const rows = (await responseData(list)) as Array<{ kind?: string; deepLink?: string | null }>;
+      return rows.some(
+        (row) => row.kind === "focus_release_requested" && (row.deepLink ?? "").includes(browserFocusSessionId),
+      );
+    }, { timeout: 15_000 }).toBe(true);
   });
 
   test("parent Focus Center lists and releases the active browser session", async () => {
