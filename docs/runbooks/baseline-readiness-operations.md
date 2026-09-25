@@ -277,7 +277,10 @@ in provenance columns and source events regardless of mode.
   lists each loaded pin and each refusal with its reason codes
   (configuration only — no learner data).
 - **Lifecycle:** loaded once per process. A pin change, an import or a
-  withdrawal takes effect on the next restart / deploy. Which artifact backed
+  withdrawal takes effect on the next restart / deploy. Expiry does not wait
+  for a restart: every claim re-checks the artifact's validity window at the
+  finalize's own clock, so an artifact past `validTo` backs no claim from that
+  instant (claims fall back to the policy band). Which artifact backed
   each claim is recorded on the revision (`measurement_lineage.scaleArtifacts`)
   and on each claim (`claim.artifact`).
 
