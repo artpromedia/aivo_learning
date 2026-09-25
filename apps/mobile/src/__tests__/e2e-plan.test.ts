@@ -475,7 +475,7 @@ test("every device-lane WRITE runs behind the gate, which takes exactly the doma
     for (const f of main) assert.deepEqual(writesOf(f), [], `${l.label}: main-phase ${f} would write unleased`);
     const written = [...new Set(gated.flatMap((f) => writesOf(f) as string[]))].sort();
     assert.deepEqual(list(l.exclusiveResources), written, `${l.label}: the gate must take every gated write`);
-    assert.deepEqual(written, ["learner.alpha.progress", "tenant.entitlements"]);
+    assert.deepEqual(written, ["learner.alpha.focus", "learner.alpha.progress", "tenant.entitlements"]);
     assert.deepEqual(list(l.flows).slice(-gated.length).map(stem), gated, `${l.label}: the gated segment is trailing`);
     assert.deepEqual(list(l.sharedLeaseResources), [LOCALE_DOMAIN], `${l.label}: readers hold the account language`);
     assert.ok(l.mainBudgetSeconds < l.budgetSeconds);
