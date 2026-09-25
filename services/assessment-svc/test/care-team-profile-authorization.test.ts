@@ -18,7 +18,10 @@
  *   - `?role=` selects among proven audiences and never widens;
  *   - unrelated same-tenant roles, a wrong-school admin, a foreign tenant and
  *     learner tokens are denied, with the uniform body a missing learner
- *     also gets; the raw sibling routes keep parents, co-parents, assigned
+ *     also gets — on EVERY adult/raw surface, for every role in any tenant
+ *     (no existence oracle; a reviewer role alone never earns a distinct
+ *     code); an owner or guardian seat decides before a staff role claim;
+ *     the raw sibling routes keep parents, co-parents, assigned
  *     reviewers and the SERVICE principal and refuse learner tokens and
  *     care-team professionals;
  *   - platform support needs x-support-reason and is audited;
@@ -354,6 +357,20 @@ async function seed(db: any) {
   const districtAdmin = await mkUser(tA.id, "DISTRICT_ADMIN", "district-admin");
   const platformAdmin = await mkUser(tA.id, "PLATFORM_ADMIN", "platform-admin");
 
+  // Another district entirely: reviewers fully scoped to THEIR campus, and
+  // family-side roles of another tenant — none holds any authority over the
+  // learner, so none may learn from a denial that the learner id exists.
+  const [tC] = await db.insert(tenants).values({ name: uniq("p05-c"), type: "B2B_DISTRICT" } as any).returning();
+  const [schoolC] = await db.insert(schools).values({ tenantId: tC.id, name: uniq("school-c") } as any).returning();
+  const foreignSchoolAdmin = await mkUser(tC.id, "SCHOOL_ADMIN", "school-admin-foreign");
+  await db.insert(schoolAdminAssignments).values({ tenantId: tC.id, userId: foreignSchoolAdmin.id, schoolId: schoolC.id, role: "SCHOOL_ADMIN" } as any);
+  const foreignSpedLead = await mkUser(tC.id, "SPED_LEAD", "sped-foreign");
+  await db.insert(schoolAdminAssignments).values({ tenantId: tC.id, userId: foreignSpedLead.id, schoolId: schoolC.id, role: "SPED_LEAD" } as any);
+  const foreignDistrictAdmin = await mkUser(tC.id, "DISTRICT_ADMIN", "district-admin-foreign");
+  const foreignParent = await mkUser(tB.id, "PARENT", "parent-foreign");
+  const foreignTherapist = await mkUser(tB.id, "THERAPIST", "therapist-foreign");
+  const foreignCaregiver = await mkUser(tB.id, "CAREGIVER", "caregiver-foreign");
+
   const tok = (u: { id: string; email?: string }, role: string, tenantId = tA.id, extra: Record<string, unknown> = {}) =>
     signJWT({ sub: u.id, tenantId, role, ...(u.email ? { email: u.email } : {}), ...extra }, "10m");
 
@@ -397,6 +414,16 @@ async function seed(db: any) {
       spedLead: await tok(spedLead, "SPED_LEAD"),
       districtAdmin: await tok(districtAdmin, "DISTRICT_ADMIN"),
       platformAdmin: await tok(platformAdmin, "PLATFORM_ADMIN"),
+      foreignSchoolAdmin: await tok(foreignSchoolAdmin, "SCHOOL_ADMIN", tC.id, { schoolId: schoolC.id }),
+      foreignSpedLead: await tok(foreignSpedLead, "SPED_LEAD", tC.id, { schoolId: schoolC.id }),
+      foreignDistrictAdmin: await tok(foreignDistrictAdmin, "DISTRICT_ADMIN", tC.id),
+      foreignParent: await tok(foreignParent, "PARENT", tB.id),
+      foreignTherapist: await tok(foreignTherapist, "THERAPIST", tB.id),
+      foreignCaregiver: await tok(foreignCaregiver, "CAREGIVER", tB.id),
+      // The learner's own guardians holding a staff role claim.
+      ownerAsSchoolAdmin: await tok(parent, "SCHOOL_ADMIN", tA.id, { schoolId: schoolB.id }),
+      ownerAsDistrictAdmin: await tok(parent, "DISTRICT_ADMIN"),
+      coParentSeatAsSpedLead: await tok(coParentSeat, "SPED_LEAD"),
     },
   };
 }
@@ -698,13 +725,22 @@ test("unrelated, wrong-school and foreign principals are denied with the same bo
   }
 
   // School / district admins and SPED leads hold no family or care-team view.
+  // A reviewer whose school scope covers the learner is pointed at its own
+  // (raw review) surface; one without that scope gets the uniform no-grant —
+  // the role claim alone never confirms the learner exists.
   for (const [label, token] of [
     ["school admin", F.t.schoolAdmin],
     ["district admin", F.t.districtAdmin],
-    ["sped lead", F.t.spedLead],
   ] as const) {
     assertDenied(await familyView(token), "policy.denied_not_in_scope", `${label} family view`);
     assertDenied(await careTeam(token), "policy.denied_not_in_scope", `${label} care-team view`);
+  }
+  for (const [label, token] of [
+    ["wrong-school admin", F.t.wrongSchoolAdmin],
+    ["unassigned sped lead", F.t.spedLead],
+  ] as const) {
+    assertDenied(await familyView(token), "policy.denied_no_grant", `${label} family view`);
+    assertDenied(await careTeam(token), "policy.denied_no_grant", `${label} care-team view`);
   }
   // Raw review surfaces only with an assignment to the learner's campus.
   const assigned = await inject("GET", `${base()}/revisions/latest?status=any`, F.t.schoolAdmin);
@@ -713,6 +749,70 @@ test("unrelated, wrong-school and foreign principals are denied with the same bo
   assert.equal(district.statusCode, 200, district.body);
   assertDenied(await inject("GET", `${base()}/revisions/latest?status=any`, F.t.wrongSchoolAdmin), "policy.denied_no_grant", "wrong-school admin");
   assertDenied(await inject("GET", `${base()}/revisions/latest?status=any`, F.t.spedLead), "policy.denied_no_grant", "unassigned sped lead");
+});
+
+test("no existence oracle: a real learner and an id that names nothing answer byte-identically on every adult/raw surface", { skip: SKIP }, async () => {
+  const missing = randomUUID();
+  const surfaces = (id: string): Array<[string, "GET" | "POST", string, unknown?]> => [
+    ["family view", "GET", `/api/assessments/learner/${id}/profile/family-view`],
+    ["care-team view", "GET", `/api/assessments/learner/${id}/profile/care-team-view`],
+    ["latest revision", "GET", `/api/assessments/learner/${id}/profile/revisions/latest?status=any`],
+    ["revision history", "GET", `/api/assessments/learner/${id}/profile/revisions`],
+    ["evidence", "GET", `/api/assessments/learner/${id}/profile/evidence`],
+    ["dual-read", "GET", `/api/assessments/learner/${id}/profile/dual-read`],
+    ["baseline adaptive profile", "GET", `/api/baseline/${id}/adaptive-profile`],
+    ["learning-profile record", "GET", `/api/assessments/learner-profile/${id}`],
+    ["acknowledge", "POST", `/api/assessments/learner/${id}/profile/revisions/${F.governingId}/acknowledge`, { decision: "approved" }],
+  ];
+  const principals: Array<[string, string]> = [
+    // Another district's fully scoped reviewers: the role must not confirm
+    // that a learner of any other tenant exists.
+    ["foreign school admin", F.t.foreignSchoolAdmin],
+    ["foreign sped lead", F.t.foreignSpedLead],
+    ["foreign district admin", F.t.foreignDistrictAdmin],
+    ["foreign parent", F.t.foreignParent],
+    ["foreign teacher", F.t.foreignTeacher],
+    ["foreign therapist", F.t.foreignTherapist],
+    ["foreign caregiver", F.t.foreignCaregiver],
+    // Same tenant, no scope over this learner.
+    ["wrong-school admin", F.t.wrongSchoolAdmin],
+    ["unassigned sped lead", F.t.spedLead],
+    ["unrelated teacher", F.t.unrelatedTeacher],
+    ["stranger caregiver", F.t.strangerCaregiver],
+    // Learner sessions: refused from the claims, before any lookup.
+    ["learner (learnerId claim)", F.t.learner],
+    ["learner (role only)", F.t.learnerNoClaim],
+  ];
+  const real = surfaces(F.learnerId);
+  const fake = surfaces(missing);
+  for (const [who, token] of principals) {
+    for (let i = 0; i < real.length; i += 1) {
+      const [surface, method, url, payload] = real[i];
+      const extra = payload !== undefined ? { payload } : {};
+      const a = await inject(method, url, token, extra);
+      const b = await inject(method, fake[i][2], token, extra);
+      assert.equal(a.statusCode, 403, `${who} ${surface}: ${a.body}`);
+      assert.equal(b.statusCode, a.statusCode, `${who} ${surface}: status differs for a missing learner`);
+      assert.equal(b.body, a.body, `${who} ${surface}: body differs for a missing learner`);
+      assertNoAdultPrivate(a.body, `${who} ${surface}`);
+    }
+  }
+});
+
+test("ownership and guardian seats decide before a staff role claim", { skip: SKIP }, async () => {
+  for (const [label, token] of [
+    ["owner as school admin (other campus)", F.t.ownerAsSchoolAdmin],
+    ["owner as district admin", F.t.ownerAsDistrictAdmin],
+    ["co-parent seat as sped lead", F.t.coParentSeatAsSpedLead],
+  ] as const) {
+    const res = await familyView(token);
+    assert.equal(res.statusCode, 200, `${label}: ${res.body}`);
+    const body = res.json() as any;
+    assert.equal(body.revisionId, F.governingId, label);
+    assert.equal(body.authorization.audience, "guardian", label);
+    // Their profile surface is the family view — the care-team view says so.
+    assertDenied(await careTeam(token), "policy.denied_not_in_scope", `${label} care-team view`);
+  }
 });
 
 test("learner tokens never read an adult or raw profile surface", { skip: SKIP }, async () => {

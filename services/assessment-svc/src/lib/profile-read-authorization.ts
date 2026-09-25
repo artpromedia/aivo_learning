@@ -40,11 +40,17 @@
  *      so a teacher who is also a caregiver never mixes grant scopes.
  *   6. SCHOOL_ADMIN / DISTRICT_ADMIN / SPED_LEAD hold no family or care-team
  *      view; they read raw review surfaces only through the canonical
- *      school-scope resolver (assignment to the learner's campus).
+ *      school-scope resolver (assignment to the learner's campus). Ownership
+ *      and guardian seats are personal relationships and decide FIRST,
+ *      whatever the role claim (a school admin who is the learner's parent
+ *      reads their child's family view).
  *   7. A lookup failure is `authorization_unavailable` (HTTP 503 — the
  *      designed "service unavailable + retry" state), never an allow and
  *      never a 500. Policy denials are 403 with a `policy.*` code, and a
- *      missing learner answers exactly like an unauthorized one.
+ *      missing learner answers exactly like an unauthorized one: a denial
+ *      names another surface (`policy.denied_not_in_scope`) only to a caller
+ *      whose live authority already proves the learner exists — never on the
+ *      strength of a role claim, in any tenant (no existence oracle).
  *
  * The allow carries the proven audience, the tiers (the contracts
  * OmittedGroup vocabulary) and an opaque fingerprint of the grant facts the
@@ -279,10 +285,19 @@ function allow(
   return { allow: true, ...args, fingerprint: profileAuthorizationFingerprint(args) };
 }
 
+/**
+ * True for a learner session decided from the claims ALONE — role LEARNER or
+ * a learner-row claim — so a route can refuse it before it looks any learner
+ * up (the refusal then never depends on whether the id names a learner).
+ */
+export function isLearnerSessionClaim(claims: any): boolean {
+  if (String(claims?.role ?? "").toUpperCase() === "LEARNER") return true;
+  return typeof claims?.learnerId === "string" && claims.learnerId.length > 0;
+}
+
 /** True for a learner's own session — role LEARNER, a learner-row claim, or the learner's own identity. */
 function isLearnerSession(claims: any, learner: ProfileLearner | null): boolean {
-  if (String(claims?.role ?? "").toUpperCase() === "LEARNER") return true;
-  if (typeof claims?.learnerId === "string" && claims.learnerId.length > 0) return true;
+  if (isLearnerSessionClaim(claims)) return true;
   if (!learner || typeof claims?.sub !== "string") return false;
   return claims.sub === learner.id || (learner.userId !== null && claims.sub === learner.userId);
 }
@@ -398,6 +413,37 @@ async function holdsCareTeamAuthority(db: any, claims: any, learner: ProfileLear
   return CARE_TEAM_ROLES.some((audience) => entriesFor(entries, audience).some((e) => e.status === "ACCEPTED"));
 }
 
+/**
+ * Why a caller with no authority on THIS surface is denied — never revealing
+ * more than they can already see. `policy.denied_not_in_scope` ("you hold a
+ * different profile surface") is answered ONLY when a live authority over
+ * this learner proves the caller already knows it: the learner's guardian
+ * (on the care-team view), a school-scoped reviewer assigned to the learner's
+ * campus, or a care-team member. Everyone else gets the guardian decision's
+ * own reason — the uniform `policy.denied_no_grant` for a stranger, whatever
+ * their role or tenant, exactly what a learner id that names nothing answers
+ * (a role claim alone must never confirm that a learner exists).
+ */
+async function otherSurfaceDenial(
+  db: any,
+  claims: any,
+  role: string,
+  learner: ProfileLearner,
+  guardian: GuardianOutcome,
+  now: Date,
+): Promise<ProfileReadDenyCode> {
+  if (guardian.allow) return "policy.denied_not_in_scope";
+  if (SCHOOL_REVIEWER_ROLES.includes(role) && (await hasReviewerSchoolScope(db, claims, learner))) {
+    return "policy.denied_not_in_scope";
+  }
+  // A care-team member holds a different surface (the care-team view): say so
+  // instead of "no grant", so the client can switch rather than dead-end.
+  if (guardian.reason === "policy.denied_no_grant" && (await holdsCareTeamAuthority(db, claims, learner, now))) {
+    return "policy.denied_not_in_scope";
+  }
+  return guardian.reason;
+}
+
 async function decideFamilyView(
   db: any,
   claims: any,
@@ -405,15 +451,13 @@ async function decideFamilyView(
   learner: ProfileLearner,
   now: Date,
 ): Promise<ProfileReadDecision> {
-  if (SCHOOL_REVIEWER_ROLES.includes(role)) return deny("policy.denied_not_in_scope");
+  // Ownership and guardian seats are personal relationships: they decide
+  // first, whatever the role claim — a school admin who is the learner's own
+  // parent reads their child's family view. The reviewer ROLE never grants
+  // this surface (contract §7).
   const guardian = await guardianAuthority(db, claims, learner, now);
   if (guardian.allow) return guardianAllow("family_view", guardian);
-  // A care-team member holds a different surface (the care-team view): say so
-  // instead of "no grant", so the client can switch rather than dead-end.
-  if (guardian.reason === "policy.denied_no_grant" && (await holdsCareTeamAuthority(db, claims, learner, now))) {
-    return deny("policy.denied_not_in_scope");
-  }
-  return deny(guardian.reason);
+  return deny(await otherSurfaceDenial(db, claims, role, learner, guardian, now));
 }
 
 /* ---------------------------- Care-team path --------------------------- */
@@ -458,7 +502,11 @@ async function decideCareTeamView(
   requestedRole: string | undefined,
   now: Date,
 ): Promise<ProfileReadDecision> {
-  if (SCHOOL_REVIEWER_ROLES.includes(role)) return deny("policy.denied_not_in_scope");
+  if (SCHOOL_REVIEWER_ROLES.includes(role)) {
+    // School / district reviewers hold no care-team audience (contract §7).
+    const guardian = await guardianAuthority(db, claims, learner, now);
+    return deny(await otherSurfaceDenial(db, claims, role, learner, guardian, now));
+  }
   if (requestedRole !== undefined && !(CARE_TEAM_ROLES as readonly string[]).includes(requestedRole)) {
     return deny("policy.denied_not_in_scope");
   }

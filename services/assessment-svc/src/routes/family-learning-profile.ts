@@ -51,6 +51,7 @@ import {
   authorizationUnavailable,
   authorizeProfileRead,
   guardianSeatId,
+  isLearnerSessionClaim,
   loadProfileLearner,
   profileLearnerOf,
   sendProfileReadDenial,
@@ -68,17 +69,14 @@ type AcknowledgingGuardian =
  * (`resolveGuardianSeat` — a primary or valid secondary guardian, tombstoned
  * by an ended row in either store; actorRole "guardian", relationshipId = the
  * live learner_parents seat when one exists). LEARNER sessions never
- * acknowledge. Throws on a lookup failure.
+ * acknowledge — the route refuses them before any learner lookup. Throws on a
+ * lookup failure.
  */
 async function acknowledgingGuardian(
   db: any,
   claims: any,
   learner: { id: string; parentId: string | null },
 ): Promise<AcknowledgingGuardian> {
-  const role = String(claims.role ?? "").toUpperCase();
-  if (role === "LEARNER" || (typeof claims.learnerId === "string" && claims.learnerId.length > 0)) {
-    return { ok: false, code: "learner_token_refused" };
-  }
   if (typeof claims.sub === "string" && learner.parentId !== null && learner.parentId === claims.sub) {
     return { ok: true, actorRole: "parent", relationshipId: null };
   }
@@ -321,7 +319,12 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
       // GUARDIAN-ONLY: acknowledgement is a parent/guardian decision — a
       // teacher/caregiver/therapist relationship cannot acknowledge. A
       // missing learner answers exactly like a learner the caller holds no
-      // seat for (no existence oracle).
+      // seat for (no existence oracle) — so a learner session is refused from
+      // its claims alone, BEFORE the id is looked up: refusing it only once a
+      // learner row was found would answer a missing id differently.
+      if (isLearnerSessionClaim(claims)) {
+        return reply.status(403).send({ error: "guardian_seat_required", code: "learner_token_refused" });
+      }
       let learner: any | null = null;
       let seat: AcknowledgingGuardian;
       try {
