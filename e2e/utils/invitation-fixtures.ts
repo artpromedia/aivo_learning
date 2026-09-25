@@ -17,6 +17,11 @@ const consumer = (title: string) => title.replace(/[^a-zA-Z0-9_-]/g, "-").slice(
 
 export const test = base.extend<InvitationFixtures>({
   identityInvite: async ({ redactedPage }, use, testInfo) => {
+    const missing = ["E2E_BASE_URL", "JOURNEY_FIXTURE_MANIFEST", "FIXTURE_AUTH_TOKEN", "E2E_STAGING_PARENT_EMAIL", "E2E_STAGING_PARENT_PASSWORD"]
+      .filter((name) => !process.env[name]);
+    if (missing.length && process.env.E2E_REQUIRE_STAGING_CREDS !== "1") {
+      testInfo.skip(true, `missing staging prerequisites: ${missing.join(", ")}`);
+    }
     const lease = await leaseInvitation("identity", {
       consumer: consumer(testInfo.title),
       attempt: testInfo.retry,
@@ -30,6 +35,11 @@ export const test = base.extend<InvitationFixtures>({
     }
   },
   collaborationInvite: async ({ redactedPage }, use, testInfo) => {
+    const missing = ["E2E_BASE_URL", "JOURNEY_FIXTURE_MANIFEST", "FIXTURE_AUTH_TOKEN", "E2E_STAGING_PARENT_EMAIL", "E2E_STAGING_PARENT_PASSWORD"]
+      .filter((name) => !process.env[name]);
+    if (missing.length && process.env.E2E_REQUIRE_STAGING_CREDS !== "1") {
+      testInfo.skip(true, `missing staging prerequisites: ${missing.join(", ")}`);
+    }
     const lease = await leaseInvitation("collaboration", {
       consumer: consumer(testInfo.title),
       attempt: testInfo.retry,

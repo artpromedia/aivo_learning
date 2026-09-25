@@ -231,6 +231,7 @@
               "invite.collaboration_existing_account",
               "notification.destination_rows",
               "session.completed_alpha",
+              "focus.entitlement",
               "resource.article",
               "caregiver.restricted",
               "billing.pro_upgrade_subject",

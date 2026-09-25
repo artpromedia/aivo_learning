@@ -886,6 +886,8 @@ export interface ControllerApi {
     usersMe(session: Session): Promise<{ ok: boolean; detail: string }>;
     /** GET /api/parent/learners — roster DTOs. */
     listLearners(session: Session): Promise<LearnerRecord[]>;
+    /** GET /api/parent/learners/:learnerId/focus/entitlement — ordinary Focus read. */
+    focusEntitlement(session: Session, learnerId: string): Promise<{ granted: boolean; decision: string; source: string | null }>;
     /** Family-svc canonical learner ids (activity feed) — screens web-local ghosts. */
     canonicalLearnerIds(session: Session): Promise<Set<string>>;
     /** POST /api/parent/learners — create canonical learner. */
@@ -1102,6 +1104,8 @@ export interface ControllerApi {
      * it). The controller converges BOTH stores.
      */
     proEntitlementLocal(input: { learnerId: string; planId?: "pro" | "premium" }): Promise<{ planId: string; status: string | null }>;
+    /** web POST /api/__test__/focus-entitlement — contract Focus projection fixture. */
+    focusEntitlement(input: { learnerId: string }): Promise<{ granted: boolean; decision: string; source: string | null }>;
     inAppNotification(input: {
       parentId: string;
       learnerId?: string;
@@ -3162,6 +3166,40 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── billing.catalog / billing.pro_upgrade_subject ──────────────────────────
+  // ── focus.entitlement — real contract projection + ordinary parent read ────
+  diagAlias("focus.entitlement");
+  if (!sel("focus.entitlement")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId) {
+    put("focus.entitlement", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
+  } else if (!api.fixtures?.focusEntitlement) {
+    put("focus.entitlement", "reused", failedV(api.fixtures ? "focus entitlement fixture op not wired" : fixturesAbsentDetail));
+  } else {
+    try {
+      let action: FixtureEntry["action"] = "reused";
+      let observed = await api.family.focusEntitlement(session, alphaId);
+      if (!observed.granted && convergesMutable && holdsResource("learner.alpha.focus")) {
+        await api.fixtures.focusEntitlement({ learnerId: alphaId });
+        observed = await api.family.focusEntitlement(session, alphaId);
+        action = "created";
+      }
+      if (!observed.granted) {
+        put("focus.entitlement", action, failedV(`ordinary parent Focus entitlement read is not granted (${observed.decision})`), { learnerId: alphaId }, observed);
+      } else {
+        put(
+          "focus.entitlement",
+          action,
+          verified("ordinary parent Focus entitlement read reports granted"),
+          { learnerId: alphaId },
+          observed,
+        );
+      }
+    } catch (err) {
+      put("focus.entitlement", "reused", failedV(`Focus entitlement convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+    }
+  }
+
+  // ── billing.catalog / billing.pro_upgrade_subject ──────────────────────────
   diagAlias("billing.pro_upgrade_subject");
   // Converged BEFORE the care-team relationships (final delta gaps B+C): the
   // learner-team therapist invitation is SEAT-GATED by learner.alpha's
@@ -4061,6 +4099,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   });
   putResolvedEnv("session.completed_alpha", {
     MAESTRO_SESSION_ID: rid("session.completed_alpha", "sessionId"),
+  });
+  putResolvedEnv("focus.entitlement", {
+    MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID: rid("focus.entitlement", "learnerId"),
   });
 
   // ── manifest assembly ──────────────────────────────────────────────────────

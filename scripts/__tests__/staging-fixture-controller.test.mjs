@@ -108,6 +108,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     // like the real subjects API, and nothing is selectable off-Pro.
     planCanonical: null, // canonical learner_plan_assignments planId (null = free ladder)
     planLocal: null, // web-local assignment planId
+    focusGranted: new Set(seed.state?.focusGranted ?? []),
     subjectCatalog: [
       { id: "science", name: "Science" },
       { id: "coding", name: "Coding" },
@@ -158,6 +159,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     learnerReadiness: [],
     proEntitlement: [],
     proEntitlementLocal: [],
+    focusEntitlement: [],
   };
 
   const account = (email) => state.accounts.get(email);
@@ -237,6 +239,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
             setupComplete: state.readiness.get(l.id) === true,
           };
         });
+      },
+      async focusEntitlement(session, learnerId) {
+        const granted = state.focusGranted.has(learnerId);
+        return { granted, decision: granted ? "enterprise_contract" : "none", source: granted ? "contract" : null };
       },
       async canonicalLearnerIds(session) {
         return new Set(bySession(session).learners.filter((l) => l.canonical !== false).map((l) => l.id));
@@ -549,6 +555,11 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         calls.proEntitlementLocal.push({ ...input });
         state.planLocal = input.planId ?? "pro";
         return { planId: state.planLocal, status: "active" };
+      },
+      async focusEntitlement(input) {
+        calls.focusEntitlement.push({ ...input });
+        state.focusGranted.add(input.learnerId);
+        return { granted: true, decision: "enterprise_contract", source: "contract" };
       },
     };
   }
@@ -1233,6 +1244,8 @@ test("provision with the fixtures capability converges every alias with the cont
   ]);
   assert.deepEqual(calls.proEntitlement, [{ learnerId: alphaId, planId: "pro" }]);
   assert.deepEqual(calls.proEntitlementLocal, [{ learnerId: alphaId, planId: "pro" }]);
+  assert.deepEqual(calls.focusEntitlement, [{ learnerId: alphaId }]);
+  assert.equal(entryOf(result.manifest, "focus.entitlement").verification.status, "verified");
   assert.equal(calls.mintInvite.length, 1);
   assert.match(calls.mintInvite[0].email, /^e2e-parent\+new-\d+@example\.com$/, "fresh derived recipient per mint");
   assert.equal(calls.mintInvite[0].ttlMinutes, 90, "ttl comes from required-state.yaml leases.inviteTtlMinutes");
@@ -1296,6 +1309,20 @@ test("provision with the fixtures capability converges every alias with the cont
   for (const raw of Object.values(result.leasedSecrets)) {
     assert.ok(!Object.values(renv).includes(raw), "no leased token value may appear in resolvedEnv");
   }
+});
+
+test("Focus entitlement verification fails when the ordinary parent read is denied", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  api.family.focusEntitlement = async () => {
+    throw new Error("Focus entitlement read failed: HTTP 403");
+  };
+  const result = await runController(
+    ...opts("provision", api, { env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN }) }),
+  );
+  const entry = entryOf(result.manifest, "focus.entitlement");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /Focus entitlement read failed: HTTP 403/);
+  assert.ok(result.blockingFailures.some((failure) => failure.alias === "focus.entitlement"));
 });
 
 test("resolvedEnv carries only VERIFIED aliases — a dark run resolves nothing content-bound", async () => {
@@ -2174,6 +2201,7 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
   assert.deepEqual(converge.audit.leasesReleased, [
     "invite.collaboration",
     "learner.alpha.care-team",
+    "learner.alpha.focus",
     "learner.alpha.iep",
     "learner.alpha.progress",
     "learner.baseline_handoff.baseline",

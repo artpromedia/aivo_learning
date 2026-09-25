@@ -805,7 +805,7 @@ journeys:
     mobileScreen: TutorStage
     entrySource: tab-navigation
     requiredPlatforms: [web, android, ios]
-    fixtureAliases: [parent.primary, learner.alpha, learner.pin]
+    fixtureAliases: [parent.primary, learner.alpha, learner.pin, focus.entitlement]
     backendReads:
       - /api/learn/focus/session
       - /api/parent/learners/[learnerId]/focus/browser-sessions

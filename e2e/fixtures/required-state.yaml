@@ -258,6 +258,7 @@ mutableLeases:
     - parent.billing
     - tenant.entitlements
     - learner.alpha.progress
+    - learner.alpha.focus
     - lesson_run.beta
     - parent.school-affiliation
     - parent.roster
@@ -445,6 +446,17 @@ aliases:
       - one completed lesson-shell session for learner.alpha
     verify:
       - completed summary route resolves for the bridged session id
+
+  focus.entitlement:
+    kind: entitlement
+    subject: learner.alpha
+    writes: [learner.alpha.focus]
+    dependsOn: [learner.alpha]
+    converge:
+      - active contract Focus projection is applied through the web billing lifecycle seam
+      - idempotent - repeated fixture calls reuse the unique learner/add-on projection
+    verify:
+      - ordinary parent Focus entitlement read reports granted=true
 
   invite.identity_new_account:
     kind: token

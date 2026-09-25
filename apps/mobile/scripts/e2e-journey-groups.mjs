@@ -166,7 +166,7 @@ export const JOURNEY_GROUPS = {
     // Learner alpha's lesson/homework/quiz progress — plus tenant.entitlements
     // (see the billing group note: the tutor cards these flows drive render
     // from the tenant-scoped entitlement projection billing flows mutate).
-    mutates: ["learner.alpha.progress", "tenant.entitlements"],
+    mutates: ["learner.alpha.progress", "learner.alpha.focus", "tenant.entitlements"],
     reads: [LOCALE_DOMAIN],
     flows: [
       "learner-lesson-complete",

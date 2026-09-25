@@ -55,6 +55,7 @@ export const FIXTURE_ALIASES = [
   "invite.collaboration_existing_account", // existing-account collaboration invitation token
   "notification.destination_rows", // namespace-scoped session destination and legacy notification rows
   "session.completed_alpha", // completed lesson-shell session for learner.alpha (writes learner.alpha.progress)
+  "focus.entitlement", // active contract Focus entitlement for learner.alpha
   // ── other required state ──────────────────────────────────────────────────
   "resource.article", // resource guide slug WITH a written article
   "caregiver.restricted", // caregiver account + a section its grant withholds
@@ -119,6 +120,7 @@ export const ALIAS_ENV_BRIDGE: Record<
     { env: "MAESTRO_NOTIF_LEGACY_ID", secret: false },
   ],
   "session.completed_alpha": [{ env: "MAESTRO_SESSION_ID", secret: false }],
+  "focus.entitlement": [{ env: "MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID", secret: false }],
   "resource.article": [{ env: "MAESTRO_RESOURCE_SLUG", secret: false }],
   "caregiver.restricted": [
     { env: "MAESTRO_CAREGIVER_UNGRANTED_SECTION", secret: false },

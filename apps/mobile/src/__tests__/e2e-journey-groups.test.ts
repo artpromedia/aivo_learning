@@ -327,6 +327,6 @@ test("a device lane's smoke splits into read-only main flows and GATED writers t
     const written = [...new Set(gated.flatMap((f: string) => writesOf(f)))].sort();
     assert.deepEqual(gatedDomains, written, `${platform}: the gate takes exactly what the gated flows write`);
     assert.ok(gated.includes("learner-lesson-complete"), `${platform}: the lesson walk is gated`);
-    assert.deepEqual(gatedDomains, ["learner.alpha.progress", "tenant.entitlements"]);
+    assert.deepEqual(gatedDomains, ["learner.alpha.focus", "learner.alpha.progress", "tenant.entitlements"]);
   }
 });

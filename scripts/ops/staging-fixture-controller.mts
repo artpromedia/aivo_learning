@@ -664,6 +664,17 @@ export function buildFixturesApi(
       if (!j.planId) throw new Error("web /api/__test__/pro-entitlement answered without a planId");
       return { planId: j.planId, status: j.status ?? null };
     },
+    async focusEntitlement(input) {
+      const j = await testRoute<{
+        granted?: boolean;
+        decision?: string;
+        source?: string | null;
+      }>("web", "focus-entitlement", input, [200]);
+      if (typeof j.granted !== "boolean" || typeof j.decision !== "string") {
+        throw new Error("web /api/__test__/focus-entitlement answered without a derived entitlement resolution");
+      }
+      return { granted: j.granted, decision: j.decision, source: j.source ?? null };
+    },
     async removeLearner(input) {
       // NAMESPACE-GUARDED removal. The route re-derives the learner's stored
       // name and refuses (409 not_in_e2e_namespace) anything whose last token
@@ -810,6 +821,20 @@ export function buildLiveApi(
         return env.data
           .filter((l): l is { id: string; firstName: string; lastName?: string; gradeBand?: string; status?: string } => Boolean(l?.id))
           .map((l) => ({ id: l.id, firstName: l.firstName ?? "", lastName: (l as { lastName?: string }).lastName ?? "", gradeBand: l.gradeBand, setupComplete: l.status !== "setup_needed" }));
+      },
+      async focusEntitlement(session, learnerId) {
+        const r = await req("GET", `/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement`, undefined, session);
+        const j = r.json as {
+          resolution?: { granted?: boolean; decision?: string; source?: string | null };
+        } | null;
+        if (r.status !== 200 || typeof j?.resolution?.granted !== "boolean" || typeof j.resolution.decision !== "string") {
+          throw new Error(`Focus entitlement read failed: HTTP ${r.status}`);
+        }
+        return {
+          granted: j.resolution.granted,
+          decision: j.resolution.decision,
+          source: j.resolution.source ?? null,
+        };
       },
       async canonicalLearnerIds(session) {
         const res = await transport.send(`${base}/api/bff/family/api/family/activity-feed/${encodeURIComponent(session.userId)}`, {
