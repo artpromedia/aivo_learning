@@ -1092,7 +1092,7 @@
         },
         {
           "file": "test/bank-inventory.test.ts",
-          "minCases": 9
+          "minCases": 11
         },
         {
           "file": "test/bank-version-pinning.test.ts",
@@ -1120,7 +1120,7 @@
         },
         {
           "file": "test/baseline-one-in-progress.test.ts",
-          "minCases": 9
+          "minCases": 10
         },
         {
           "file": "test/baseline-personalizer.test.ts",
