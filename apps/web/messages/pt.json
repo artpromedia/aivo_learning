@@ -3681,6 +3681,23 @@
       "footer": "As revisões são marcadas como “lembrou”, “quase lá” ou “vamos trazer de volta” — nunca como aprovado ou reprovado.",
       "unavailableTitle": "Esta revisão ainda não está pronta",
       "unavailableBody": "Escolha outra coisa em Hoje — a AIVO vai trazer isso de volta."
+    },
+    "discoveryProgress": {
+      "title": "Sua Aventura Discovery",
+      "progress": "{done} de 4 partes concluídas. Faça uma pausa quando quiser — seu progresso é salvo.",
+      "withTutor": "com {tutor}",
+      "stateDone": "Concluído",
+      "statePaused": "Em pausa — continue quando quiser",
+      "stateNotStarted": "Ainda não começou",
+      "keepGoing": "Continuar",
+      "takeBreak": "Fazer uma pausa",
+      "aacHint": "Você pode usar imagens ou seu comunicador na parte de falar.",
+      "areas": {
+        "numbers": "Números",
+        "readingWriting": "Leitura e escrita",
+        "talkingListening": "Falar e ouvir",
+        "feelingsFriends": "Sentimentos e amigos"
+      }
     }
   },
   "parent": {

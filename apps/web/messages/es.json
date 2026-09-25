@@ -3681,6 +3681,23 @@
       "footer": "Los repasos se marcan como «recordado», «casi lo tienes» o «lo traeremos de vuelta» — nunca aprobado/reprobado.",
       "unavailableTitle": "Este repaso no está listo",
       "unavailableBody": "Elige cualquier otra cosa de Hoy — AIVO lo traerá de vuelta."
+    },
+    "discoveryProgress": {
+      "title": "Tu Aventura Discovery",
+      "progress": "{done} de 4 partes hechas. Tómate un descanso cuando quieras: tu progreso se guarda.",
+      "withTutor": "con {tutor}",
+      "stateDone": "Hecho",
+      "statePaused": "En pausa: continúa cuando quieras",
+      "stateNotStarted": "Aún sin empezar",
+      "keepGoing": "Seguir",
+      "takeBreak": "Tomar un descanso",
+      "aacHint": "Puedes usar imágenes o tu comunicador para la parte de hablar.",
+      "areas": {
+        "numbers": "Números",
+        "readingWriting": "Lectura y escritura",
+        "talkingListening": "Hablar y escuchar",
+        "feelingsFriends": "Sentimientos y amigos"
+      }
     }
   },
   "parent": {

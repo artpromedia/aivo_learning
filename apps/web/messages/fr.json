@@ -3681,6 +3681,23 @@
       "footer": "Les révisions sont marquées « retenu », « presque », ou « on te le repropose » — jamais réussite/échec.",
       "unavailableTitle": "Cette révision n’est pas encore prête",
       "unavailableBody": "Choisis autre chose dans Aujourd’hui — AIVO te ramènera celle-ci plus tard."
+    },
+    "discoveryProgress": {
+      "title": "Ton Aventure Discovery",
+      "progress": "{done} parties sur 4 terminées. Fais une pause quand tu veux — ta progression est enregistrée.",
+      "withTutor": "avec {tutor}",
+      "stateDone": "Terminé",
+      "statePaused": "En pause — reprends quand tu veux",
+      "stateNotStarted": "Pas encore commencé",
+      "keepGoing": "Continuer",
+      "takeBreak": "Faire une pause",
+      "aacHint": "Tu peux utiliser des images ou ton appareil de communication pour la partie où l'on parle.",
+      "areas": {
+        "numbers": "Nombres",
+        "readingWriting": "Lecture et écriture",
+        "talkingListening": "Parler et écouter",
+        "feelingsFriends": "Émotions et amis"
+      }
     }
   },
   "parent": {

@@ -3681,6 +3681,23 @@
       "footer": "复习结果只会标记为“记住了”“就快到了”或“我们会再带回来”——从不评判通过或不通过。",
       "unavailableTitle": "这次复习还没准备好",
       "unavailableBody": "从今天的计划里选择其他内容吧——AIVO 会再带回这个复习。"
+    },
+    "discoveryProgress": {
+      "title": "你的 Discovery 探索",
+      "progress": "4 个部分已完成 {done} 个。想休息随时都可以——你的进度已保存。",
+      "withTutor": "由 {tutor} 陪伴",
+      "stateDone": "完成",
+      "statePaused": "已暂停——随时可以继续",
+      "stateNotStarted": "还没开始",
+      "keepGoing": "继续",
+      "takeBreak": "休息一下",
+      "aacHint": "说话的部分你可以用图片或你的沟通器。",
+      "areas": {
+        "numbers": "数字",
+        "readingWriting": "阅读与写作",
+        "talkingListening": "说与听",
+        "feelingsFriends": "情绪与朋友"
+      }
     }
   },
   "parent": {

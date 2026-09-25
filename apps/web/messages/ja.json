@@ -3681,6 +3681,23 @@
       "footer": "復習は「覚えていた」「もう少し」「また出すね」と記録されるだけ — 合格や不合格ではないよ。",
       "unavailableTitle": "この復習はまだ準備できていません",
       "unavailableBody": "今日の画面からほかのものを選んでね — これはまたAIVOが出してくれるよ。"
+    },
+    "discoveryProgress": {
+      "title": "きみのDiscoveryアドベンチャー",
+      "progress": "4つのパートのうち {done} つ完了。いつでも休けいしていいよ——進み具合は保存されます。",
+      "withTutor": "{tutor} といっしょに",
+      "stateDone": "完了",
+      "statePaused": "一時停止中——いつでも再開できます",
+      "stateNotStarted": "まだ始めていません",
+      "keepGoing": "つづける",
+      "takeBreak": "休けいする",
+      "aacHint": "話すパートでは、絵カードやトーカーを使ってもいいよ。",
+      "areas": {
+        "numbers": "かず",
+        "readingWriting": "読み書き",
+        "talkingListening": "話す・聞く",
+        "feelingsFriends": "気持ちと友だち"
+      }
     }
   },
   "parent": {

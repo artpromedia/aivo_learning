@@ -7045,6 +7045,23 @@
       "footer": "Reviews are marked “remembered,” “almost there,” or “we’ll bring it back,” never pass/fail.",
       "unavailableTitle": "This review isn't ready",
       "unavailableBody": "Choose anything else from Today. AIVO will bring this back."
+    },
+    "discoveryProgress": {
+      "title": "Your Discovery Adventure",
+      "progress": "{done} of 4 parts done. Take a break whenever you like — your progress is saved.",
+      "withTutor": "with {tutor}",
+      "stateDone": "Done",
+      "statePaused": "Paused — pick up anytime",
+      "stateNotStarted": "Not started yet",
+      "keepGoing": "Keep going",
+      "takeBreak": "Take a break",
+      "aacHint": "You can use pictures or your talker for the talking part.",
+      "areas": {
+        "numbers": "Numbers",
+        "readingWriting": "Reading & writing",
+        "talkingListening": "Talking & listening",
+        "feelingsFriends": "Feelings & friends"
+      }
     }
   },
   "lesson": {

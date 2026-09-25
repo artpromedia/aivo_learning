@@ -3681,6 +3681,23 @@
       "footer": "Wiederholungen werden als „erinnert“, „fast geschafft“ oder „wir bringen es zurück“ markiert — nie als bestanden oder durchgefallen.",
       "unavailableTitle": "Diese Wiederholung ist noch nicht bereit",
       "unavailableBody": "Wähle etwas anderes von Heute — AIVO bringt dies zurück."
+    },
+    "discoveryProgress": {
+      "title": "Dein Discovery-Abenteuer",
+      "progress": "{done} von 4 Teilen fertig. Mach eine Pause, wann du willst — dein Fortschritt wird gespeichert.",
+      "withTutor": "mit {tutor}",
+      "stateDone": "Fertig",
+      "statePaused": "Pausiert — mach weiter, wann du willst",
+      "stateNotStarted": "Noch nicht begonnen",
+      "keepGoing": "Weitermachen",
+      "takeBreak": "Pause machen",
+      "aacHint": "Für den Sprech-Teil kannst du Bilder oder deinen Talker benutzen.",
+      "areas": {
+        "numbers": "Zahlen",
+        "readingWriting": "Lesen und Schreiben",
+        "talkingListening": "Sprechen und Zuhören",
+        "feelingsFriends": "Gefühle und Freunde"
+      }
     }
   },
   "parent": {

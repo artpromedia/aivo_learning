@@ -3681,6 +3681,23 @@
       "footer": "تُصنَّف المراجعات كـ «تذكّرتها» أو «قريب جدًا» أو «سنعيدها لاحقًا» — لا نجاح أو رسوب أبدًا.",
       "unavailableTitle": "هذه المراجعة غير جاهزة بعد",
       "unavailableBody": "اختر أي شيء آخر من اليوم — سيعيد AIVO هذه لاحقًا."
+    },
+    "discoveryProgress": {
+      "title": "مغامرة Discovery الخاصة بك",
+      "progress": "أنجزت {done} من 4 أجزاء. خذ استراحة متى شئت — تقدّمك محفوظ.",
+      "withTutor": "مع {tutor}",
+      "stateDone": "تمّ",
+      "statePaused": "متوقّف مؤقتًا — تابع متى شئت",
+      "stateNotStarted": "لم يبدأ بعد",
+      "keepGoing": "متابعة",
+      "takeBreak": "خذ استراحة",
+      "aacHint": "يمكنك استخدام الصور أو جهاز التواصل الخاص بك في جزء الكلام.",
+      "areas": {
+        "numbers": "الأرقام",
+        "readingWriting": "القراءة والكتابة",
+        "talkingListening": "التحدّث والاستماع",
+        "feelingsFriends": "المشاعر والأصدقاء"
+      }
     }
   },
   "parent": {
