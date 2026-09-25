@@ -557,6 +557,41 @@ describe("tutor message — resolver-first per-message refresh", () => {
     assert.equal(focus.title, "Fractions and Decimals");
     assert.equal(focus.source, "district_curriculum");
   });
+
+  it("sends the resolved instructional_context alongside brain_context (four-area Discovery P04)", async () => {
+    let aiBody: any = null;
+    installFetchStub((url, init) => {
+      if (url.includes("/curriculum-context")) return jsonResponse(RESOLVED_CONTEXT);
+      if (url.includes("/api/ai/tutor/chat")) {
+        aiBody = JSON.parse(String(init?.body ?? "{}"));
+        return jsonResponse({ response: "Sure!", model: "test-model" });
+      }
+      // The brain fetch degrades to empty here; the resolver still produces a
+      // valid Math context (no governing revision → not_assessed).
+      return jsonResponse({});
+    });
+    const captured: Captured = { inserts: [] };
+    const app = await buildApp(registerChatRoutes, makeChatDb(captured, { sessions: [TUTOR_SESSION_ROW] }));
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: `/api/tutor/session/${SESSION_ID}/message`,
+        payload: { message: "Help me compare 2/3 and 3/4" },
+      });
+      assert.equal(res.statusCode, 200);
+    } finally {
+      await app.close();
+    }
+    const ic = aiBody?.instructional_context;
+    assert.ok(ic, "instructional_context sent to ai-svc");
+    assert.equal(ic.contractVersion, "instructional-context/1");
+    // ADDON_TUTOR_MATH → Math → the canonical subject and area agree.
+    assert.equal(ic.subjectCanonical, "math");
+    assert.equal(ic.area, "math");
+    // brain_context is still sent for compatibility.
+    assert.ok(aiBody.brain_context, "brain_context still sent");
+    assert.ok(String(ic.fingerprint).startsWith("sha256:"), "context carries a fingerprint");
+  });
 });
 
 describe("homework session start — provenance persisted at creation", () => {

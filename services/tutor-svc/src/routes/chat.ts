@@ -20,6 +20,8 @@ import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { safeChatFallback } from "../lib/safe-chat-fallback.js";
 import { fetchBrainContext as fetchBrainState, brainIdentityFrom } from "../lib/brain.js";
+import { resolveInstructionalContextForLearner } from "../lib/instructional-context.js";
+import type { SubjectInstructionalContext } from "@aivo/aivo-intelligence-contracts";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import {
@@ -544,6 +546,28 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // Four-area Discovery P04: re-resolve the per-subject instructional
+      // context on EVERY message (scoped to the LEARNER's tenant, never a caller
+      // claim) so a mid-session profile change applies and a context never
+      // crosses tenants. We keep sending brain_context for compatibility and
+      // ADD instructional_context; a resolver failure degrades to omitting it,
+      // never a guessed grade.
+      let instructionalContext: SubjectInstructionalContext | undefined;
+      if (liveSubject && session.tenantId) {
+        try {
+          instructionalContext = await resolveInstructionalContextForLearner(db, {
+            tenantId: session.tenantId as string,
+            learnerId: session.learnerId,
+            subject: liveSubject,
+          });
+        } catch (err) {
+          logger.error("instructional context resolve failed (non-blocking)", {
+            err: String(err),
+            learnerId: session.learnerId,
+          });
+        }
+      }
+
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/tutor/chat`, {
           method: "POST",
@@ -553,6 +577,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
             learner_id: session.learnerId,
             functioning_level: session.functioningLevel || "STANDARD",
             brain_context: liveBrainContext,
+            instructional_context: instructionalContext,
             messages: chatMessages,
             locale: typeof locale === "string" && locale ? locale : undefined,
           }),
