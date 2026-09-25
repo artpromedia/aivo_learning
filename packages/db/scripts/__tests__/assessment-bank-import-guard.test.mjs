@@ -25,6 +25,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  HASH_NEUTRAL_VALUES,
   IMPORTABLE_SUBJECTS,
   MEASURES,
   RESPONSE_MODES,
@@ -118,6 +119,30 @@ test("the shipped v1 and v2 banks import unchanged and still hash to their froze
     }
     assert.equal(importerContentHash(bank), frozenHash, `${name}: re-import must stay a no-op`);
   }
+});
+
+test("a bank frozen before 0297 that states the academic measure / served language (or measure null) still re-imports as a no-op", () => {
+  // The pre-0297 guard accepted `measure: "academic_irt"` and `content_language: "en"` as-is and
+  // left them out of the hash; an explicit `measure: null` is read as academic_irt. None of the
+  // three may move a frozen version's hash.
+  for (const [name, frozenHash] of Object.entries(SHIPPED_CONTENT_HASHES)) {
+    const bank = readBank(name);
+    for (const stated of [{ measure: "academic_irt", content_language: "en" }, { measure: null }, { content_language: "en" }]) {
+      const restated = { ...bank, items: bank.items.map((i) => ({ ...i, ...stated })) };
+      assert.deepEqual(unimportableItemProblems(restated), [], `${name} ${JSON.stringify(stated)}`);
+      for (const item of restated.items) assert.deepEqual(discoveryHashMaterial(item), {}, JSON.stringify(stated));
+      assert.equal(importerContentHash(restated), frozenHash, `${name} ${JSON.stringify(stated)}: re-import must stay a no-op`);
+    }
+  }
+  assert.deepEqual(HASH_NEUTRAL_VALUES, { measure: "academic_irt", content_language: "en" });
+  // A stated value is still stored as stated (only the hash treats it as the NULL it means); null stays NULL.
+  assert.deepEqual(discoveryColumns({ measure: "academic_irt", content_language: "en" }), {
+    measure: "academic_irt",
+    responseModes: null,
+    contentLanguage: "en",
+    rubric: null,
+  });
+  assert.equal(discoveryColumns({ measure: null }).measure, null);
 });
 
 test("reviewed Speech / SEL content the tables can hold imports with its measure, modes, language and rubric", () => {

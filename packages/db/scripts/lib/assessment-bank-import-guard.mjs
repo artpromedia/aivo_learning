@@ -32,7 +32,10 @@
  *
  * Every v1 / v2 item carries none of the four fields, so both import (and
  * re-import as a no-op: `discoveryHashMaterial` adds nothing to their content
- * hash) exactly as before.
+ * hash) exactly as before. So does any bank frozen before 0297 whose items
+ * stated `measure: "academic_irt"` / `content_language: "en"` (the pre-0297
+ * guard accepted those two as-is, outside the hash): they are hash-neutral
+ * (`HASH_NEUTRAL_VALUES`).
  *
  * Pure; no IO.
  */
@@ -152,16 +155,30 @@ export function discoveryColumns(item) {
 }
 
 /**
+ * Values the content hash never covers: exactly what an unrecorded field
+ * (NULL) already means — an academic_irt item in the served language — and
+ * what the pre-0297 guard accepted as-is outside the hash. A frozen version
+ * whose items state them (or leave them out, or set `measure: null`) hashes
+ * as before 0297, so its re-import stays a no-op.
+ */
+export const HASH_NEUTRAL_VALUES = Object.freeze({ measure: "academic_irt", content_language: SERVED_CONTENT_LANGUAGE });
+
+/**
  * The same four fields as content-hash material: only the ones the item
- * carries, in a fixed order after the base fields. An item carrying none of
- * them (every v1 / v2 item) hashes exactly as before migration 0297, so a
- * frozen v1 / v2 version re-imports as a no-op; a frozen version whose
- * measure, modes, language or rubric changed is a different hash — refused.
+ * records — present, not null, and not a hash-neutral value — in a fixed
+ * order after the base fields. An item recording none of them (every v1 / v2
+ * item) hashes exactly as before migration 0297, so a frozen v1 / v2 version
+ * re-imports as a no-op; a frozen version whose measure, modes, language or
+ * rubric changed is a different hash — refused. The bank inventory's
+ * `recomputeImportContentHash` (assessment-svc) applies the same rule to the
+ * stored columns.
  */
 export function discoveryHashMaterial(item) {
   const out = {};
   for (const key of ["measure", "response_modes", "content_language", "rubric"]) {
-    if (item[key] !== undefined) out[key] = item[key];
+    const value = item[key];
+    if (value === undefined || value === null || value === HASH_NEUTRAL_VALUES[key]) continue;
+    out[key] = value;
   }
   return out;
 }

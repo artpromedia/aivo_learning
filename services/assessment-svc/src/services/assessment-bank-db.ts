@@ -312,9 +312,13 @@ function servesInSnapshotLanguage(it: { contentLanguage: string | null }): boole
  * `discovery-v1` eligibility: in the served language, and either academic
  * (NULL / academic_irt) or carrying exactly its blueprint section's measure
  * (an SEL task in the SEL section). A Speech task's section has no learner
- * tasks, so it is never selected either way.
+ * tasks, so it is never selected either way. The bank inventory judges its
+ * per-grade blueprint coverage over the same items.
  */
-function servesInDiscoverySection(it: LoadedItem, bp: DiscoveryCoverageBlueprint): boolean {
+export function servesInDiscoverySection(
+  it: { subject: string; measure: string | null; contentLanguage: string | null },
+  bp: DiscoveryCoverageBlueprint,
+): boolean {
   if (!servesInSnapshotLanguage(it)) return false;
   if (it.measure === null || it.measure === "academic_irt") return true;
   const key = sectionForBankSubject(it.subject);

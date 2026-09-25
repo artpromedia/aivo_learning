@@ -139,6 +139,15 @@ test("items recorded (migration 0297) as non-academic or in another language are
     );
     for (const it of served) assert.deepEqual([it.section, it.role], ["sel", "sel_task"], it.baseline.id);
   }
+  // ...and a recorded SEL task IS served there: with the bank's own SEL items taken out, the SEL
+  // section selects the recorded sel_task items (never an empty section passing trivially above).
+  const selOnly = await build({ ...G7 }, [...V2_ROWS.filter((r) => r.subject !== "sel"), ...injected]);
+  const selSection = selOnly.items.filter((it) => it.section === "sel");
+  assert.ok(selSection.length > 0, "the SEL section selects the recorded SEL tasks");
+  for (const it of selSection) {
+    assert.match(it.baseline.id, /^sel-task-/);
+    assert.equal(it.role, "sel_task", it.baseline.id);
+  }
   // Recorded as academic AND English is today's item: eligible like any other.
   const academicEn = { ...V2_ROWS.find((r) => r.subject === "math" && r.gradeBand === "7")!, itemKey: "math-7-recorded-en", measure: "academic_irt", contentLanguage: "en" };
   const pool = await build({ learnerId: "legacy-pin-learner-a", gradeBand: "7", countPerSubject: 60 }, [...V2_ROWS, academicEn]);

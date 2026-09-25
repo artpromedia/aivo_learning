@@ -86,10 +86,14 @@ test("file mode: the v2 bank's recorded content facts", () => {
   assert.match(text, /serving clamp \|b\| <= 3: 74 item\(s\) outside/);
 });
 
+/** The guard's HASH_NEUTRAL_VALUES (packages/db/scripts/lib/assessment-bank-import-guard.mjs). */
+const HASH_NEUTRAL: Record<string, unknown> = { measure: "academic_irt", content_language: "en" };
+
 /**
  * packages/db/scripts/import-assessment-bank.ts `contentHashOf`, transcribed
  * over the raw bank JSON: the base fields, then the migration-0297 fields the
- * item carries (the guard's `discoveryHashMaterial`).
+ * item records — present, not null, not hash-neutral (the guard's
+ * `discoveryHashMaterial`).
  */
 function importerContentHash(bank: typeof V2): string {
   const items = [...bank.items]
@@ -103,7 +107,9 @@ function importerContentHash(bank: typeof V2): string {
       answerKey: i.answerKey,
       irt: i.irt,
       ...Object.fromEntries(
-        ["measure", "response_modes", "content_language", "rubric"].filter((k) => i[k] !== undefined).map((k) => [k, i[k]]),
+        ["measure", "response_modes", "content_language", "rubric"]
+          .filter((k) => i[k] !== undefined && i[k] !== null && i[k] !== HASH_NEUTRAL[k])
+          .map((k) => [k, i[k]]),
       ),
     }));
   return `sha256:${createHash("sha256").update(JSON.stringify({ bankId: bank.bankId, version: bank.version, items })).digest("hex")}`;
@@ -147,6 +153,45 @@ test("file mode survives a non-academic task with no IRT (which validate-bank ac
   assert.match(renderBankInventory(r), /items: 322 .*; 1 without IRT parameters \(non-academic\)/);
   // The v2 report is unchanged by the new field.
   assert.equal(bankInventoryFromFile(V2 as any, "v2.json").items.withoutIrt, 0);
+});
+
+test("grade coverage counts only what discovery-v1 may serve: items in another language never make a section look covered", () => {
+  const writing = V2.items.find((i) => i.subject === "writing")!;
+  const added = (extra: Record<string, unknown>) =>
+    Array.from({ length: 8 }, (_, n) =>
+      ["1", "2", "3", "4", "5"].map((gradeBand) => ({
+        ...writing,
+        itemKey: `writing-${gradeBand}-extra-${n}`,
+        skillId: `writing.extra-${n}`,
+        gradeBand,
+        ...extra,
+      })),
+    ).flat();
+  const baseline = bankInventoryFromFile(V2 as any, "v2.json").gradeCoverage;
+  // Control: the same items in the served language DO change writing's coverage at grades 1-5.
+  const english = bankInventoryFromFile({ ...V2, items: [...V2.items, ...added({ content_language: "en" })] } as any, "en.json");
+  assert.notDeepEqual(english.gradeCoverage, baseline, "the added items are enough to move writing coverage");
+  // Recorded in es-MX: stored and counted per subject, never counted as coverage.
+  const spanish = bankInventoryFromFile({ ...V2, items: [...V2.items, ...added({ content_language: "es-MX" })] } as any, "es.json");
+  assert.equal(spanish.items.bySectionGrade["ela.writing"]["3"], english.items.bySectionGrade["ela.writing"]["3"]);
+  assert.equal(spanish.contentColumns.notServedAsScoredAcademic, 40);
+  assert.deepEqual(spanish.gradeCoverage, baseline);
+  assert.match(spanish.gaps.join("\n"), /ela\.writing: thin at grade\(s\) 1-5/);
+});
+
+test("the academic measure / served language (and measure null) are hash-neutral, as in the importer: a restated bank still matches", () => {
+  for (const stated of [{ measure: "academic_irt", content_language: "en" }, { measure: null }]) {
+    const restated = { ...V2, items: V2.items.map((i) => ({ ...i, ...stated })) };
+    assert.equal(importerContentHash(restated as typeof V2), V2_IMPORTED_CONTENT_HASH, JSON.stringify(stated));
+    // File mode, and the columns a fresh import stores ('academic_irt' / 'en' as stated; null as NULL).
+    const r = bankInventoryFromFile(restated as any, "restated.json");
+    assert.equal(r.integrity?.recomputedContentHash, V2_IMPORTED_CONTENT_HASH, JSON.stringify(stated));
+    const stored = inventoryItemsFromBankJson(restated as any);
+    assert.equal(recomputeImportContentHash(V2.bankId, V2.version, stored), V2_IMPORTED_CONTENT_HASH, JSON.stringify(stated));
+  }
+  // Any other recorded value is content: it moves the hash.
+  const spanish = inventoryItemsFromBankJson(V2 as any).map((it, i) => (i === 0 ? { ...it, contentLanguage: "es-MX" } : it));
+  assert.notEqual(recomputeImportContentHash(V2.bankId, V2.version, spanish), V2_IMPORTED_CONTENT_HASH);
 });
 
 test("the recomputed content hash is the importer's and moves with any hashed content change", () => {

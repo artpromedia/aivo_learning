@@ -30,6 +30,7 @@ import {
   compareBankVersions,
   selectServingBankVersion,
   servesAsScoredAcademicItem,
+  servesInDiscoverySection,
   type BankVersionCandidate,
 } from "./assessment-bank-db.js";
 import { MAX_ABS_DIFFICULTY } from "./baseline-difficulty.js";
@@ -185,7 +186,12 @@ export interface BankInventoryReport {
     outside: number;
     bySubjectGrade: Record<string, Record<string, number>>;
   };
-  /** `assessCoverageBlueprint` for every grade K-12. */
+  /**
+   * `assessCoverageBlueprint` for every grade K-12, over the items the
+   * discovery-v1 selection may serve (`servesInDiscoverySection`: the served
+   * language, and the academic measure or the section's own) — an item
+   * recorded in another language never makes a section look covered.
+   */
   gradeCoverage: Array<{
     grade: string;
     adequate: boolean;
@@ -277,12 +283,20 @@ function inventoryItemFromRow(r: any): InventoryItem {
 /* ------------------------------- Digests -------------------------------- */
 
 /**
+ * The values the importer's hash never covers (the guard's
+ * `HASH_NEUTRAL_VALUES`): what an unrecorded column already means, so a bank
+ * that states them hashes like one that leaves them out.
+ */
+const HASH_NEUTRAL_MEASURE = "academic_irt";
+
+/**
  * The importer's `contentHashOf`, recomputed from item columns: items sorted
  * by itemKey, each `{itemKey, subject, skillId, prompt, choices, answerKey,
  * irt}` in that key order — then the migration-0297 fields the item records
  * (`measure`, `response_modes`, `content_language`, `rubric`, the importer's
- * `discoveryHashMaterial`, packages/db/scripts/lib/assessment-bank-import-guard.mjs)
- * — over `{bankId, version, items}`. `irt` is rebuilt
+ * `discoveryHashMaterial`, packages/db/scripts/lib/assessment-bank-import-guard.mjs:
+ * recorded, and not the hash-neutral measure "academic_irt" / language
+ * SERVED_CONTENT_LANGUAGE) — over `{bankId, version, items}`. `irt` is rebuilt
  * as `{a, b, c}` — a bank authored WITHOUT `irt.c` therefore recomputes to a
  * different value and is reported as a mismatch, never as silently equal. An
  * item with no IRT parameters has no `irt` key, as `JSON.stringify` drops the
@@ -299,9 +313,11 @@ export function recomputeImportContentHash(bankId: string, version: string, item
       choices: item.choices,
       answerKey: item.answerKey,
       ...(item.irtA === null ? {} : { irt: { a: item.irtA, b: item.irtB, c: item.irtC } }),
-      ...(item.measure !== undefined ? { measure: item.measure } : {}),
+      ...(item.measure !== undefined && item.measure !== HASH_NEUTRAL_MEASURE ? { measure: item.measure } : {}),
       ...(item.responseModes !== undefined ? { response_modes: item.responseModes } : {}),
-      ...(item.contentLanguage !== undefined ? { content_language: item.contentLanguage } : {}),
+      ...(item.contentLanguage !== undefined && item.contentLanguage !== SERVED_CONTENT_LANGUAGE
+        ? { content_language: item.contentLanguage }
+        : {}),
       ...(item.rubric !== undefined ? { rubric: item.rubric } : {}),
     }));
   return `sha256:${createHash("sha256").update(JSON.stringify({ bankId, version, items: material })).digest("hex")}`;
@@ -415,7 +431,15 @@ export function tabulateInventory(
     }
   }
 
-  const coverageItems = items.map((it) => ({
+  // Judged over what discovery-v1 would actually serve (its readiness gate
+  // filters the same way before `assessCoverageBlueprint`).
+  const servable = items.filter((it) =>
+    servesInDiscoverySection(
+      { subject: it.subject, measure: it.measure ?? null, contentLanguage: it.contentLanguage ?? null },
+      bp,
+    ),
+  );
+  const coverageItems = servable.map((it) => ({
     subject: it.subject,
     gradeBand: it.gradeBand,
     modalities: it.modalities,
