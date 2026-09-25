@@ -58,9 +58,15 @@ export interface InventoryItem {
   hints: unknown[];
   modalities: string[];
   lightReading: boolean;
-  irtA: number;
-  irtB: number;
-  irtC: number;
+  /**
+   * IRT parameters. Always numbers for a DB row (NOT NULL columns); null only
+   * for a bank-JSON item authored without `irt` — a non-academic (SEL /
+   * Speech) task, which validate-bank allows and which is never scored on
+   * the academic scale.
+   */
+  irtA: number | null;
+  irtB: number | null;
+  irtC: number | null;
   calibrationMethod: string;
   calibrationSampleSize: number;
   calibrationRunId: string | null;
@@ -119,6 +125,8 @@ export interface BankInventoryReport {
     bySectionGrade: Record<DiscoverySectionKey, Record<string, number>>;
     /** Out-of-blueprint subject → grade → items (never administered by Discovery, never counted). */
     excludedBySubjectGrade: Record<string, Record<string, number>>;
+    /** Items with no IRT parameters (non-academic tasks in a bank JSON; always 0 for DB rows). */
+    withoutIrt: number;
   };
   surfaces: Record<string, number>;
   /** Schema-level facts the bank cannot state yet (columns arrive with migration 0297). */
@@ -164,6 +172,8 @@ export interface BankInventoryReport {
  * (packages/db/scripts/import-assessment-bank.ts `insertItems`, column for
  * column: surface default "multiple_choice", per-item calibrationMethod over
  * the bank-level method, irt.c default 0, the bank-level calibration run id).
+ * A non-academic task authored without `irt` (validate-bank allows it) maps
+ * to null IRT parameters instead of crashing the offline inventory.
  */
 export function inventoryItemsFromBankJson(bank: BankJsonFile): InventoryItem[] {
   const calibration = bank.calibration ?? {};
@@ -180,9 +190,9 @@ export function inventoryItemsFromBankJson(bank: BankJsonFile): InventoryItem[] 
     hints: item.hints ?? [],
     modalities: item.modalities ?? [],
     lightReading: Boolean(item.lightReading),
-    irtA: item.irt.a,
-    irtB: item.irt.b,
-    irtC: item.irt.c ?? 0,
+    irtA: item.irt ? item.irt.a : null,
+    irtB: item.irt ? item.irt.b : null,
+    irtC: item.irt ? (item.irt.c ?? 0) : null,
     calibrationMethod: item.calibrationMethod ?? calibration.method ?? "authored",
     calibrationSampleSize: item.calibrationSampleSize ?? 0,
     calibrationRunId: calibration.runId ?? null,
@@ -219,7 +229,9 @@ function inventoryItemFromRow(r: any): InventoryItem {
  * by itemKey, each `{itemKey, subject, skillId, prompt, choices, answerKey,
  * irt}` in that key order, over `{bankId, version, items}`. `irt` is rebuilt
  * as `{a, b, c}` — a bank authored WITHOUT `irt.c` therefore recomputes to a
- * different value and is reported as a mismatch, never as silently equal.
+ * different value and is reported as a mismatch, never as silently equal. An
+ * item with no IRT parameters has no `irt` key, as `JSON.stringify` drops the
+ * importer's undefined `item.irt`.
  */
 export function recomputeImportContentHash(bankId: string, version: string, items: readonly InventoryItem[]): string {
   const material = [...items]
@@ -231,7 +243,7 @@ export function recomputeImportContentHash(bankId: string, version: string, item
       prompt: item.prompt,
       choices: item.choices,
       answerKey: item.answerKey,
-      irt: { a: item.irtA, b: item.irtB, c: item.irtC },
+      ...(item.irtA === null ? {} : { irt: { a: item.irtA, b: item.irtB, c: item.irtC } }),
     }));
   return `sha256:${createHash("sha256").update(JSON.stringify({ bankId, version, items: material })).digest("hex")}`;
 }
@@ -293,6 +305,7 @@ export function tabulateInventory(
   const clampBySubjectGrade: Record<string, Record<string, number>> = {};
   let lightReading = 0;
   let outside = 0;
+  let withoutIrt = 0;
 
   for (const it of items) {
     bump(bySubject, it.subject);
@@ -318,7 +331,10 @@ export function tabulateInventory(
     method.sampleSizeMax = Math.max(method.sampleSizeMax, it.calibrationSampleSize);
     if (it.calibrationSampleSize === 0) method.zeroSample += 1;
     if (it.calibrationRunId) runIds.add(it.calibrationRunId);
-    if (Math.abs(it.irtB) > MAX_ABS_DIFFICULTY) {
+    if (it.irtB === null) {
+      // No IRT: never scored on the academic scale, so outside the clamp question.
+      withoutIrt += 1;
+    } else if (Math.abs(it.irtB) > MAX_ABS_DIFFICULTY) {
       outside += 1;
       bump((clampBySubjectGrade[it.subject] ??= {}), grade);
     }
@@ -329,7 +345,7 @@ export function tabulateInventory(
     gradeBand: it.gradeBand,
     modalities: it.modalities,
     lightReading: it.lightReading,
-    irtB: it.irtB,
+    irtB: it.irtB ?? undefined,
     calibrationMethod: it.calibrationMethod,
   }));
   const gradeCoverage = INVENTORY_GRADES.map((grade) => {
@@ -384,6 +400,12 @@ export function tabulateInventory(
       gaps.push(`calibration: ${m.zeroSample} of ${items.length} item(s) are ${method} with sample size 0 (not field-calibrated)`);
     }
   }
+  if (withoutIrt > 0) {
+    gaps.push(
+      `no IRT: ${withoutIrt} item(s) carry no IRT parameters (non-academic tasks); the bank tables cannot store them ` +
+        `until migration 0297 and the importer refuses them`,
+    );
+  }
 
   return {
     blueprint: {
@@ -391,7 +413,7 @@ export function tabulateInventory(
       hash: coverageBlueprintHash(bp),
       provisionalPolicy: DISCOVERY_V1_PROVISIONAL_POLICY,
     },
-    items: { total: items.length, bySubject, bySectionGrade, excludedBySubjectGrade },
+    items: { total: items.length, bySubject, bySectionGrade, excludedBySubjectGrade, withoutIrt },
     surfaces,
     unrecorded: {
       measure:
@@ -561,7 +583,10 @@ export function renderBankInventory(r: BankInventoryReport): string {
     lines.push(`serving digest: ${r.integrity.servingDigest}`);
   }
   lines.push(`coverage blueprint: ${r.blueprint.version} ${r.blueprint.hash} (provisional: ${r.blueprint.provisionalPolicy.signOff})`);
-  lines.push(`items: ${r.items.total} (${kv(r.items.bySubject)})`);
+  lines.push(
+    `items: ${r.items.total} (${kv(r.items.bySubject)})` +
+      (r.items.withoutIrt > 0 ? `; ${r.items.withoutIrt} without IRT parameters (non-academic)` : ""),
+  );
   const header = ["section".padEnd(18), ...INVENTORY_GRADES.map((g) => g.padStart(3)), UNGRADED.padStart(9), "total".padStart(6)];
   lines.push("section x grade:");
   lines.push(`  ${header.join("")}`);

@@ -14,7 +14,7 @@
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { drizzle } from "drizzle-orm/postgres-js";
 import {
   bankInventoryFromFile,
@@ -74,6 +74,54 @@ test("file mode: the v2 bank's recorded content facts", () => {
   const text = renderBankInventory(r);
   assert.match(text, /items: 321 /);
   assert.match(text, /serving clamp \|b\| <= 3: 74 item\(s\) outside/);
+});
+
+/** packages/db/scripts/import-assessment-bank.ts `contentHashOf`, transcribed over the raw bank JSON. */
+function importerContentHash(bank: typeof V2): string {
+  const items = [...bank.items]
+    .sort((l, r) => l.itemKey.localeCompare(r.itemKey))
+    .map((i) => ({
+      itemKey: i.itemKey,
+      subject: i.subject,
+      skillId: i.skillId,
+      prompt: i.prompt,
+      choices: i.choices,
+      answerKey: i.answerKey,
+      irt: i.irt,
+    }));
+  return `sha256:${createHash("sha256").update(JSON.stringify({ bankId: bank.bankId, version: bank.version, items })).digest("hex")}`;
+}
+
+test("file mode survives a non-academic task with no IRT (which validate-bank accepts): reported, never crashed on", () => {
+  assert.equal(importerContentHash(V2), V2_IMPORTED_CONTENT_HASH, "the transcription is the importer's rule");
+  // The reviewed Speech task shape validate-bank accepts (packages/item-bank validate-bank.test.ts): no irt.
+  const speechTask = {
+    itemKey: "speech-3-describe-01",
+    subject: "speech",
+    skillId: "speech.expressive.3",
+    gradeBand: "3",
+    measure: "communication_measure",
+    surface: "voice_response",
+    response_modes: ["voice", "aac", "touch"],
+    content_language: "en",
+    prompt: "Tell me about the picture: what is happening?",
+    rubric: { criteria: [{ id: "expressive_content", description: "Describes the main event", weight: 1 }] },
+    review: { status: "approved", reviewedBy: "Test Reviewer" },
+  };
+  const bank = { ...V2, items: [...V2.items, speechTask] };
+  const r = bankInventoryFromFile(bank as any, "speech-bank.json");
+  assert.equal(r.items.total, 322);
+  assert.equal(r.items.withoutIrt, 1);
+  assert.equal(r.items.bySectionGrade.speech["3"], 1);
+  assert.equal(r.surfaces.voice_response, 1);
+  // Never scored on the academic scale, so never counted against the serving clamp.
+  assert.equal(r.servingClamp.outside, 74);
+  assert.match(r.gaps.join("\n"), /no IRT: 1 item\(s\) carry no IRT parameters/);
+  // The importer's hash drops an undefined irt; the recomputation does the same.
+  assert.equal(r.integrity?.recomputedContentHash, importerContentHash(bank as typeof V2));
+  assert.match(renderBankInventory(r), /items: 322 .*; 1 without IRT parameters \(non-academic\)/);
+  // The v2 report is unchanged by the new field.
+  assert.equal(bankInventoryFromFile(V2 as any, "v2.json").items.withoutIrt, 0);
 });
 
 test("the recomputed content hash is the importer's and moves with any hashed content change", () => {
