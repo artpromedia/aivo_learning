@@ -24,7 +24,15 @@
  *     the raw sibling routes keep parents, co-parents, assigned
  *     reviewers and the SERVICE principal and refuse learner tokens and
  *     care-team professionals;
- *   - platform support needs x-support-reason and is audited;
+ *   - the professional review POST is school assignment alone: a guardian
+ *     holding a reviewer role claim never approves their own child's
+ *     revision; the synthesis and baseline writes answer a missing learner
+ *     like an unauthorized one;
+ *   - no care-team relationship without a base read is pointed at the
+ *     care-team view (which would refuse it), and `readingDemand` never
+ *     carries the reading independent level;
+ *   - platform support needs x-support-reason (percent-encoded by browsers,
+ *     decoded before it is audited) and every family / raw read is audited;
  *   - the governing revision survives >10 newer pending rows, revision and
  *     acknowledgement reads are tenant-scoped, a lookup failure is a 503
  *     authorization_unavailable, every response is private/no-store, and
@@ -67,6 +75,8 @@ const PRIVATE_SENTINELS = [
   "Mornings are harder",
 ];
 const IEP_ACCOMMODATION = "IEP extended time on tests";
+/** The reading placement's independent level — withheld (independent_vs_supported) from every care-team role. */
+const READING_INDEPENDENT_LEVEL = "3";
 const BASE_ACCOMMODATION = "Directions read aloud";
 
 let app: any;
@@ -136,9 +146,9 @@ async function seed(db: any) {
     completedAt: new Date(),
   } as any);
 
-  const placement = (instructional: string) => ({
+  const placement = (instructional: string, independent = "INDEPENDENT-LEVEL") => ({
     targetGrade: "7",
-    currentIndependentLevel: "INDEPENDENT-LEVEL",
+    currentIndependentLevel: independent,
     currentSupportedLevel: "SUPPORTED-LEVEL",
     currentInstructionalLevel: instructional,
     confidence: 0.7,
@@ -159,11 +169,15 @@ async function seed(db: any) {
       targetCurriculumGrade: "7",
       academicPlacements: {
         math: placement("6"),
-        reading: placement("5"),
+        // The reading independent level is a real band here because the
+        // baseline writer copies it into accessProfile.readingAccessLevel
+        // (adaptive-profile-writer) — the one value a care-team reader must
+        // never receive through `readingDemand`.
+        reading: placement("5", READING_INDEPENDENT_LEVEL),
         writing: placement("4"),
         science: placement("9"),
       },
-      accessProfile: { requiresReadAloud: true, instructionChunkSize: "short", readingAccessLevel: "5" },
+      accessProfile: { requiresReadAloud: true, instructionChunkSize: "short", readingAccessLevel: READING_INDEPENDENT_LEVEL },
       accommodations: [
         { source: "baseline", accommodation: BASE_ACCOMMODATION, required: false, confidence: 0.8 },
         { source: "iep", accommodation: IEP_ACCOMMODATION, required: true, confidence: 1 },
@@ -383,7 +397,8 @@ async function seed(db: any) {
     governingId: governing.id as string,
     clinicalGrantId: clinicalGrant.id,
     fullGrantId: fullGrant.id,
-    ids: { parent: parent.id, coParentSeat: coParentSeat.id, coParentGrant: coParentGrant.id, teacher: teacher.id, platformAdmin: platformAdmin.id },
+    ids: { parent: parent.id, coParentSeat: coParentSeat.id, coParentGrant: coParentGrant.id, teacher: teacher.id, platformAdmin: platformAdmin.id, schoolAdmin: schoolAdmin.id },
+    emails: { coParentSeat: coParentSeat.email },
     t: {
       parent: await tok(parent, "PARENT"),
       learner: await tok(learnerUser, "LEARNER", tA.id, { learnerId: learner.id }),
@@ -550,7 +565,10 @@ test("care-team view: each audience gets only its permitted fields, never the pa
   assert.deepEqual(tb.areas.map((a: any) => a.key), ["math", "ela", "speech", "sel"]);
   assert.deepEqual([tb.areas[0].classTarget, tb.areas[0].instructionalStart], ["7", "6"]);
   assert.deepEqual([tb.areas[1].classTarget, tb.areas[1].instructionalStart], ["7", "4"]);
-  assert.equal(tb.readingDemand, "5");
+  // The only governed reading demand IS the reading independent level (the
+  // writer copies it), and independent_vs_supported is omitted: never sent.
+  assert.equal(tb.readingDemand, null);
+  assert.equal(teacher.body.includes(`"${READING_INDEPENDENT_LEVEL}"`), false, "the reading independent level reached a teacher");
   assert.ok(tb.areas[0].supports.includes("read_aloud"));
   assert.ok(tb.areas[0].supports.includes(IEP_ACCOMMODATION), "teachers keep the accommodations they implement");
   assert.deepEqual(tb.omitted, ["independent_vs_supported", "guardian_notes", "evidence_provenance"]);
@@ -578,8 +596,11 @@ test("care-team view: each audience gets only its permitted fields, never the pa
   assert.ok(therapist.areas[0].supports.includes(BASE_ACCOMMODATION));
 
   // An active district caseload holds every grant tier.
-  const caseload = (await careTeam(F.t.caseloadTherapist)).json() as any;
+  const caseloadRes = await careTeam(F.t.caseloadTherapist);
+  const caseload = caseloadRes.json() as any;
   assert.equal(caseload.areas[0].instructionalStart, "6");
+  assert.equal(caseload.readingDemand, null);
+  assert.equal(caseloadRes.body.includes(`"${READING_INDEPENDENT_LEVEL}"`), false, "the reading independent level reached a therapist");
   assert.ok(caseload.areas[0].supports.includes(IEP_ACCOMMODATION));
   assert.deepEqual(caseload.omitted, ["independent_vs_supported", "guardian_notes", "evidence_provenance"]);
 
@@ -607,8 +628,16 @@ test("care-team view: each audience gets only its permitted fields, never the pa
   ]);
   assert.equal(academic.areas[0].supports.includes(IEP_ACCOMMODATION), false);
 
-  // Schedule-and-transport only: no base read key at all.
+  // Schedule-and-transport only: no base read key at all — and so no profile
+  // surface anywhere: the family view and the raw surfaces must not point it
+  // at the care-team view (not_in_scope) that then refuses it (a dead end).
   assertDenied(await careTeam(F.t.caregiverSchedule), "policy.denied_no_grant", "schedule-only caregiver");
+  assertDenied(await familyView(F.t.caregiverSchedule), "policy.denied_no_grant", "schedule-only caregiver family view");
+  assertDenied(
+    await inject("GET", `${base()}/revisions/latest?status=any`, F.t.caregiverSchedule),
+    "policy.denied_no_grant",
+    "schedule-only caregiver raw revision",
+  );
 });
 
 test("canonical tombstones beat stale ACCEPTED legacy links on every profile surface", { skip: SKIP }, async () => {
@@ -629,6 +658,11 @@ test("canonical tombstones beat stale ACCEPTED legacy links on every profile sur
     const raw = await inject("GET", `${base()}/revisions/latest?status=any`, token);
     assert.equal(raw.statusCode, 403, `${label} raw revision`);
     assertNoAdultPrivate(raw.body, `${label} raw revision`);
+    // No tombstoned or narrowed relationship is told to use the care-team
+    // view (not_in_scope): that view just denied it — the pointer would
+    // dead-end the client.
+    assert.notEqual((view.json() as any).code, "policy.denied_not_in_scope", `${label} family view points at a denied surface`);
+    assert.notEqual((raw.json() as any).code, "policy.denied_not_in_scope", `${label} raw revision points at a denied surface`);
   }
 });
 
@@ -840,17 +874,31 @@ test("learner tokens never read an adult or raw profile surface", { skip: SKIP }
 });
 
 test("raw routes keep parents, co-parents, reviewers and the service principal; refuse care-team professionals", { skip: SKIP }, async () => {
+  // The learning-profile record behind GET /api/assessments/learner-profile/:id.
+  const { learnerProfiles } = await import("@aivo/db");
+  await db
+    .insert(learnerProfiles)
+    .values({ tenantId: F.tenantA, learnerId: F.learnerId, thetaPlacement: 0.42, itemsAdministered: 12 } as any)
+    .onConflictDoNothing();
   for (const [label, token] of [
     ["parent", F.t.parent],
     ["co-parent seat", F.t.coParentSeat],
   ] as const) {
-    for (const path of [`${base()}/revisions/latest?status=any`, `${base()}/revisions`, `${base()}/evidence`, `${base()}/dual-read`]) {
+    for (const path of [
+      `${base()}/revisions/latest?status=any`,
+      `${base()}/revisions`,
+      `${base()}/evidence`,
+      `${base()}/dual-read`,
+      `/api/baseline/${F.learnerId}/adaptive-profile`,
+      `/api/assessments/learner-profile/${F.learnerId}`,
+    ]) {
       const res = await inject("GET", path, token);
       assert.equal(res.statusCode, 200, `${label} ${path}: ${res.body}`);
-      assert.equal(res.headers["cache-control"], "private, no-store");
+      assert.equal(res.headers["cache-control"], "private, no-store", `${label} ${path}`);
     }
-    const adaptive = await inject("GET", `/api/baseline/${F.learnerId}/adaptive-profile`, token);
-    assert.equal(adaptive.statusCode, 200, `${label} adaptive-profile: ${adaptive.body}`);
+    const record = (await inject("GET", `/api/assessments/learner-profile/${F.learnerId}`, token)).json() as any;
+    assert.equal(record.learnerId, F.learnerId, label);
+    assert.equal(record.thetaPlacement, 0.42, label);
   }
   // The guardian's raw row still carries the guardian note (the seeded one,
   // or the co-parent's changes_requested note when the first test ran) and
@@ -913,6 +961,32 @@ test("platform support needs x-support-reason and every support read is audited"
     headers: { "x-support-reason": "ticket 4411" },
   });
   assertDenied(careTeamSupport, "policy.denied_not_in_scope", "support care-team view");
+
+  // Every RAW support read is audited too, naming the raw surface and the
+  // route. A browser sends the reason percent-encoded (header values are
+  // ByteStrings, and support staff write in every UI language); the audited
+  // reason is the decoded text. A reason that is not percent-encoding (a
+  // plain header from another client) is audited as sent.
+  const rawReads: Array<[string, string, string]> = [
+    [`${base()}/revisions/latest?status=any`, "/api/assessments/learner/:learnerId/profile/revisions/latest", "チケット 4411: 空のプロフィール"],
+    [`${base()}/evidence`, "/api/assessments/learner/:learnerId/profile/evidence", "تذكرة 4412"],
+    [`/api/baseline/${F.learnerId}/adaptive-profile`, "/api/baseline/:learnerId/adaptive-profile", "ticket 4413: 50% of the profile is blank"],
+    [`/api/assessments/learner-profile/${F.learnerId}`, "/api/assessments/learner-profile/:learnerId", "टिकट 4414"],
+  ];
+  for (const [path, route, reason] of rawReads) {
+    const plain = reason.startsWith("ticket 4413");
+    const res = await inject("GET", path, F.t.platformAdmin, {
+      headers: { "x-support-reason": plain ? reason : encodeURIComponent(reason) },
+    });
+    // 404 only when an earlier test has not seeded the learning-profile record.
+    assert.ok([200, 404].includes(res.statusCode), `${path}: ${res.body}`);
+    const audited = (await auditRows("PROFILE_SUPPORT_ACCESS_READ")).filter(
+      (r: any) => r.userId === F.ids.platformAdmin && r.details.route === route,
+    );
+    assert.equal(audited.length, 1, `${route} audited once`);
+    assert.equal(audited[0].details.surface, "raw_revision", route);
+    assert.equal(audited[0].details.supportReason, reason, route);
+  }
 });
 
 test("audit rows: care-team reads and denials carry the actor and never field content", { skip: SKIP }, async () => {
@@ -1068,6 +1142,146 @@ test("raw review surfaces never read or write another tenant's rows: evidence, b
   assert.equal(await statusOf(foreignPending.id), "pending_review", "foreign revision never reviewed");
   assert.equal(await statusOf(foreignApproved.id), "approved", "foreign approved head never superseded");
   assert.equal(await statusOf(ownPending.id), "approved");
+});
+
+test("the professional review POST is school assignment alone: a guardian holding a reviewer role never approves", { skip: SKIP }, async () => {
+  const { users, learners, learnerParents, learnerAdaptiveProfiles } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  // A learner of its own, owned by the fixture parent on the fixture campus
+  // (school A), with the fixture co-parent seated as a secondary guardian.
+  const [kidUser] = await db
+    .insert(users)
+    .values({ tenantId: F.tenantA, name: "kid-3", role: "LEARNER", email: `${uniq("kid-3")}@p05.test`, emailVerified: true } as any)
+    .returning();
+  const [kid] = await db
+    .insert(learners)
+    .values({ tenantId: F.tenantA, userId: kidUser.id, parentId: F.ids.parent, schoolId: F.schoolA, name: "Hedy Lamarr", gradeLevel: "6" } as any)
+    .returning();
+  await db.insert(learnerParents).values({
+    tenantId: F.tenantA,
+    learnerId: kid.id,
+    userId: F.ids.coParentSeat,
+    parentEmail: F.emails.coParentSeat,
+    isPrimary: false,
+    source: "family_invitation",
+    status: "ACCEPTED",
+    invitedBy: F.ids.parent,
+    acceptedAt: new Date(),
+  } as any);
+  const [pending] = await db
+    .insert(learnerAdaptiveProfiles)
+    .values({
+      tenantId: F.tenantA,
+      learnerId: kid.id,
+      profileVersion: 1,
+      enrolledGrade: "6",
+      targetCurriculumGrade: "6",
+      academicPlacements: { math: { targetGrade: "6", currentInstructionalLevel: "5" } },
+      revisionReason: "evidence_synthesis",
+      reviewStatus: "pending_review",
+    } as any)
+    .returning();
+  const review = (learnerId: string, token: string) =>
+    inject("POST", `/api/assessments/learner/${learnerId}/profile/revisions/${pending.id}/review`, token, {
+      payload: { action: "approve" },
+    });
+  const statusOf = async () =>
+    (await db.select().from(learnerAdaptiveProfiles).where(eq(learnerAdaptiveProfiles.id, pending.id)))[0];
+
+  // The owner and a co-parent read their child's family view with these very
+  // tokens (guardian-first READS, Q18) — but a guardian relationship never
+  // stands in for the campus assignment the professional review requires.
+  const missing = randomUUID();
+  for (const [label, token] of [
+    ["owner as school admin (other campus)", F.t.ownerAsSchoolAdmin],
+    ["co-parent seat as sped lead (unassigned)", F.t.coParentSeatAsSpedLead],
+    ["wrong-school admin", F.t.wrongSchoolAdmin],
+    ["unassigned sped lead", F.t.spedLead],
+    ["foreign school admin", F.t.foreignSchoolAdmin],
+  ] as const) {
+    const res = await review(kid.id, token);
+    assertDenied(res, "policy.denied_no_grant", `${label} review`);
+    // A learner id that names nothing answers byte-identically.
+    const none = await review(missing, token);
+    assert.equal(none.statusCode, res.statusCode, `${label}: status differs for a missing learner`);
+    assert.equal(none.body, res.body, `${label}: body differs for a missing learner`);
+    const row = await statusOf();
+    assert.equal(row.reviewStatus, "pending_review", `${label} changed the revision`);
+    assert.equal(row.reviewedBy, null, `${label} recorded as reviewer`);
+  }
+  // Each refusal is audited as a refused REVIEW, with the actor.
+  const denied = (await auditRows("PROFILE_READ_DENIED", kid.id)).filter((r: any) => r.details?.operation === "review");
+  assert.ok(denied.some((r: any) => r.userId === F.ids.parent), "the owner's refused review is audited");
+  assert.ok(denied.some((r: any) => r.userId === F.ids.coParentSeat), "the co-parent's refused review is audited");
+
+  // The reviewer assigned to the learner's campus still approves.
+  const assigned = await review(kid.id, F.t.schoolAdmin);
+  assert.equal(assigned.statusCode, 200, assigned.body);
+  const approved = await statusOf();
+  assert.equal(approved.reviewStatus, "approved");
+  assert.equal(approved.reviewedBy, F.ids.schoolAdmin);
+
+  // An unreadable learner store is the 503, never a policy 403 or a 500.
+  const Fastify = (await import("fastify")).default;
+  const { registerLearnerAdaptiveProfileRoutes } = await import("../src/routes/learner-adaptive-profile.js");
+  const unreadable = new Proxy(db, {
+    get(target, prop, receiver) {
+      if (prop === "select") return () => { throw new Error("connection terminated"); };
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  const failing = Fastify({ logger: false });
+  (failing as any).db = unreadable;
+  await registerLearnerAdaptiveProfileRoutes(failing);
+  await failing.ready();
+  try {
+    const res = await failing.inject({
+      method: "POST",
+      url: `/api/assessments/learner/${kid.id}/profile/revisions/${pending.id}/review`,
+      headers: { authorization: `Bearer ${F.t.schoolAdmin}` },
+      payload: { action: "reject" },
+    });
+    assert.equal(res.statusCode, 503, res.body);
+    assert.deepEqual(res.json(), { error: "authorization_unavailable", code: "authorization_unavailable", retryable: true });
+  } finally {
+    await failing.close();
+  }
+});
+
+test("writes answer a missing learner exactly like an unauthorized one: synthesis and baseline start / respond / finalize", { skip: SKIP }, async () => {
+  const missing = randomUUID();
+  const flagBefore = process.env.AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS;
+  process.env.AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS = "true";
+  try {
+    const writes = (id: string): Array<[string, string, unknown]> => [
+      ["synthesize", `/api/assessments/learner/${id}/profile/synthesize`, {}],
+      ["baseline start", `/api/baseline/${id}/start`, { gradeBand: "7" }],
+      ["baseline respond", `/api/baseline/${id}/respond`, { sessionId: randomUUID(), servedActivityId: "activity-1", response: "A" }],
+      ["baseline finalize", `/api/baseline/${id}/finalize`, { sessionId: randomUUID() }],
+    ];
+    const real = writes(F.learnerId);
+    const fake = writes(missing);
+    for (const [who, token] of [
+      ["unrelated teacher", F.t.unrelatedTeacher],
+      ["foreign parent", F.t.foreignParent],
+      ["wrong-school admin", F.t.wrongSchoolAdmin],
+    ] as const) {
+      for (let i = 0; i < real.length; i += 1) {
+        const [surface, url, payload] = real[i];
+        const a = await inject("POST", url, token, { payload });
+        const b = await inject("POST", fake[i][1], token, { payload: fake[i][2] });
+        assert.equal(a.statusCode, 403, `${who} ${surface}: ${a.body}`);
+        assert.equal(b.statusCode, a.statusCode, `${who} ${surface}: status differs for a missing learner (${b.body})`);
+        assert.equal(b.body, a.body, `${who} ${surface}: body differs for a missing learner`);
+      }
+    }
+    // Platform support may reach any learner, so it alone is told one is missing.
+    const support = await inject("POST", `/api/baseline/${missing}/start`, F.t.platformAdmin, { payload: { gradeBand: "7" } });
+    assert.equal(support.statusCode, 404, support.body);
+  } finally {
+    if (flagBefore === undefined) delete process.env.AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS;
+    else process.env.AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS = flagBefore;
+  }
 });
 
 test("a policy lookup failure is 503 authorization_unavailable, never an allow or a 500", { skip: SKIP }, async () => {

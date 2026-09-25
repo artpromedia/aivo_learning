@@ -11,7 +11,8 @@
  * parent-reported context) on the wire whatever the revision carries. The
  * legacy area states match the contracts legacy rule for every key set, an
  * invalid persisted coverage is reported (never silently replaced), reading
- * demand is only ever a whole-grade band, and a blank name still projects.
+ * demand is never sent in v1 (its only governed value is the withheld
+ * independent level), and a blank name still projects.
  * Every output is checked against the contracts Zod schema.
  */
 import { test } from "node:test";
@@ -130,7 +131,7 @@ test("teacher: four areas in contract order, levels from evidenced sections, no 
   assert.equal(speech.instructionalStart, null);
   assert.equal(JSON.stringify(s).includes('"9"'), false, "science placement never projected");
   assert.deepEqual(s.omitted, ["independent_vs_supported", "guardian_notes", "evidence_provenance"]);
-  assert.equal(s.readingDemand, "5");
+  assert.equal(s.readingDemand, null);
   assert.equal(s.approvedAt, "2026-09-02T00:00:00.000Z");
   assert.deepEqual(s.authorization, { audience: "teacher", fingerprint: "0123456789abcdef" });
   // Access supports as catalog keys + base and (clinical tier) clinical accommodations.
@@ -279,15 +280,31 @@ test("legacy area states match THE contracts legacy rule for every placement key
   }
 });
 
-test("reading demand is sent only as a whole-grade band, never a sentinel", () => {
-  const withAccess = (readingAccessLevel: unknown) =>
-    project(revision({ accessProfile: { requiresReadAloud: true, readingAccessLevel } }), "teacher", TEACHER_TIERS).readingDemand;
-  assert.equal(withAccess("5"), "5");
-  assert.equal(withAccess("K"), "K");
-  assert.equal(withAccess("not_assessed"), null, "the synthesizer's sentinel is not a level");
-  assert.equal(withAccess("5.5"), null, "fractional values are never operational bands");
-  assert.equal(withAccess(""), null);
-  assert.equal(withAccess(undefined), null);
+test("reading demand is never sent in v1: its only governed value is the withheld independent level", () => {
+  // Writer-faithful: the baseline writer (adaptive-profile-writer) sets
+  // accessProfile.readingAccessLevel to the reading placement's INDEPENDENT
+  // level — a group every care-team role has in `omitted` in v1.
+  const writerFaithful = (independent: string) =>
+    revision({
+      academicPlacements: {
+        math: placement("7", "6"),
+        reading: { ...placement("7", "5"), currentIndependentLevel: independent },
+        writing: placement("7", "4", WRITING_AT),
+      },
+      accessProfile: { requiresReadAloud: true, readingAccessLevel: independent },
+    });
+  for (const independent of ["3", "K", "not_assessed"]) {
+    for (const [audience, t] of [
+      ["teacher", TEACHER_TIERS],
+      ["therapist", TEACHER_TIERS],
+      ["caregiver", tiers(["communication_dimensions", "sel_skills", "clinical_supports"])],
+    ] as const) {
+      const s = project(writerFaithful(independent), audience, t);
+      assert.equal(s.readingDemand, null, `${audience} ${independent}`);
+      assert.ok(s.omitted.includes("independent_vs_supported"), audience);
+      assert.equal(JSON.stringify(s).includes(`"${independent}"`), false, `${audience} received the independent level ${independent}`);
+    }
+  }
 });
 
 test("a blank learner name still projects a valid summary with the neutral label", () => {

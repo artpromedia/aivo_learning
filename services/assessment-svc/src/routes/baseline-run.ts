@@ -107,6 +107,18 @@ async function authenticate(req: any, reply: any) {
   }
 }
 
+/**
+ * A learner id that names nothing answers the baseline WRITES exactly like an
+ * unauthorized caller (403 "Access denied") — no existence oracle. Platform
+ * support, which may reach any learner, is the one caller told it is missing.
+ */
+function learnerNotReachable(reply: any, user: any) {
+  if (String(user?.role ?? "").toUpperCase() === "PLATFORM_ADMIN") {
+    return reply.status(404).send({ error: "Learner not found" });
+  }
+  return reply.status(403).send({ error: "Access denied" });
+}
+
 async function loadLearner(db: any, learnerId: string) {
   let [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
   if (!learner) {
@@ -321,7 +333,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       };
 
       const learner = await loadLearner(db, learnerId);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!learner) return learnerNotReachable(reply, user);
       if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
 
       // RESUME (ADR 0009 §4): "Finish later" keeps every answer — when an
@@ -940,7 +952,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       }
 
       const learner = await loadLearner(db, learnerId);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!learner) return learnerNotReachable(reply, user);
       if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
 
       const [row] = await db
@@ -1268,7 +1280,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       };
 
       const learner = await loadLearner(db, learnerId);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!learner) return learnerNotReachable(reply, user);
       if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
 
       const [row] = await db

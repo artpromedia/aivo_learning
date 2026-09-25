@@ -275,18 +275,6 @@ export function careTeamLearnerLabel(name: string | null | undefined): string {
   return first && first.length > 0 ? first : CARE_TEAM_LEARNER_LABEL_FALLBACK;
 }
 
-/**
- * The reading demand a care-team reader may see: the governed
- * `accessProfile.readingAccessLevel` — the planner's reading-demand floor
- * (@aivo/pedagogy access-plan) — only when it is a whole-grade operational
- * band. A sentinel (the synthesizer's "not_assessed") or any other
- * non-band value is `null`, never sent as if it were a level (contract §9 Q17).
- */
-function readingDemandOf(accessProfile: unknown): string | null {
-  const value = nonEmpty(record(accessProfile).readingAccessLevel);
-  return value !== null && (OPERATIONAL_GRADE_BANDS as readonly string[]).includes(value) ? value : null;
-}
-
 /* ------------------------------ Projector ------------------------------ */
 
 /**
@@ -393,7 +381,13 @@ export function projectCareTeamView(
     sel: sel
       ? { supports: unique(sel.supports), strengths: granted("sel_skills") ? unique(sel.strengths) : null }
       : null,
-    readingDemand: academicLevels ? readingDemandOf(revision.accessProfile) : null,
+    // No v1 source may fill it: the only governed reading-demand value on a
+    // revision, `accessProfile.readingAccessLevel`, IS the reading
+    // placement's independent level (adaptive-profile-writer), which the
+    // `independent_vs_supported` group withholds from every care-team role
+    // in v1 — sending it would contradict `omitted`. P04's resolved
+    // reading-demand band fills this field (contract §9 Q17).
+    readingDemand: null,
     omitted: OMITTED_GROUPS.filter((group) => !granted(group)),
     authorization: { audience: role, fingerprint: decision.fingerprint },
   };

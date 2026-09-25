@@ -17,11 +17,13 @@
  * (owner / valid co-parent), a school-scoped reviewer, audited platform
  * support, and the SERVICE principal (the web brain build). LEARNER sessions
  * and care-team professionals are refused (they read the care-team
- * projection). Review is restricted to SPED_LEAD / SCHOOL_ADMIN /
- * DISTRICT_ADMIN (school-scoped) / PLATFORM_ADMIN — a synthesized revision
- * never becomes brain input without a human approval. The synthesis trigger
- * keeps the engine-based `canAccessLearner`. Every revision/evidence query is
- * scoped to the learner's tenant. Synthesis is feature-gated by
+ * projection). Review is restricted to PLATFORM_ADMIN and to SPED_LEAD /
+ * SCHOOL_ADMIN / DISTRICT_ADMIN assigned to the learner's campus
+ * (`authorizeSchoolReview` — being the learner's guardian never stands in
+ * for that assignment) — a synthesized revision never becomes brain input
+ * without a human approval. The synthesis trigger keeps the engine-based
+ * `canAccessLearner`. Every revision/evidence query is scoped to the
+ * learner's tenant. Synthesis is feature-gated by
  * AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS.
  */
 import { FastifyInstance } from "fastify";
@@ -39,6 +41,7 @@ import {
   PROFILE_READ_CACHE_CONTROL,
   authenticateProfileCaller,
   authorizeRawProfileRead,
+  authorizeSchoolReview,
   loadProfileLearner,
 } from "../lib/profile-read-authorization.js";
 import { runProfileSynthesis } from "../services/evidence-ledger.js";
@@ -59,14 +62,21 @@ async function authorizeRawRead(db: any, claims: any, learnerId: string, req: an
   return authorized?.row ?? null;
 }
 
-/** The synthesis trigger (a write that returns only a revision summary): SERVICE or `canAccessLearner`. */
+/**
+ * The synthesis trigger (a write that returns only a revision summary):
+ * SERVICE or `canAccessLearner`. A learner id that names nothing answers
+ * exactly like an unauthorized one (403) — only the SERVICE principal and
+ * platform support, who may reach any learner, are told it does not exist.
+ */
 async function authorizeSynthesis(db: any, claims: any, learnerId: string, reply: any): Promise<any | null> {
+  const role = String(claims.role).toUpperCase();
   const learner = await loadProfileLearner(db, learnerId);
   if (!learner) {
-    reply.status(404).send({ error: "Learner not found" });
+    if (role === "SERVICE" || role === "PLATFORM_ADMIN") reply.status(404).send({ error: "Learner not found" });
+    else reply.status(403).send({ error: "Forbidden" });
     return null;
   }
-  if (String(claims.role).toUpperCase() === "SERVICE") return learner;
+  if (role === "SERVICE") return learner;
   const allowed = await canAccessLearner(db, claims, learner);
   if (!allowed) {
     reply.status(403).send({ error: "Forbidden" });
@@ -344,13 +354,15 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       }
       // Platform review keeps its role gate (the review audit row carries the
       // reviewer); school/district reviewers must be scoped to the learner's
-      // campus — tenant membership alone reviews no one's child.
+      // campus — tenant membership alone reviews no one's child, and being
+      // the learner's parent or co-parent never stands in for that
+      // assignment (the read decision's guardian allow never reaches here).
       let learner: any | null;
       if (role === "PLATFORM_ADMIN") {
         learner = await loadProfileLearner(db, learnerId);
         if (!learner) return reply.status(404).send({ error: "Learner not found" });
       } else {
-        learner = await authorizeRawRead(db, claims, learnerId, req, reply);
+        learner = await authorizeSchoolReview(req, reply, db, claims, learnerId);
         if (!learner) return;
       }
 

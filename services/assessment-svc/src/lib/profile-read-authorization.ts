@@ -41,9 +41,11 @@
  *   6. SCHOOL_ADMIN / DISTRICT_ADMIN / SPED_LEAD hold no family or care-team
  *      view; they read raw review surfaces only through the canonical
  *      school-scope resolver (assignment to the learner's campus). Ownership
- *      and guardian seats are personal relationships and decide FIRST,
- *      whatever the role claim (a school admin who is the learner's parent
- *      reads their child's family view).
+ *      and guardian seats are personal relationships and decide FIRST on the
+ *      READ surfaces, whatever the role claim (a school admin who is the
+ *      learner's parent reads their child's family view) — but never the
+ *      professional REVIEW of a revision, which is school assignment alone
+ *      (`authorizeSchoolReview`).
  *   7. A lookup failure is `authorization_unavailable` (HTTP 503 — the
  *      designed "service unavailable + retry" state), never an allow and
  *      never a 500. Policy denials are 403 with a `policy.*` code, and a
@@ -178,8 +180,9 @@ export type CareTeamTierGroup = "academic_levels" | "communication_dimensions" |
 /**
  * Tier allowlists, decided per audience from that audience's own entries
  * (`decideFromGrants`):
- *   - academic_levels (class target, instructional start, reading demand):
- *     the catalogue's assessment-results keys. A caregiver never holds it in
+ *   - academic_levels (class target, instructional start; reading demand
+ *     once P04 resolves one that is not the independent level — Q17): the
+ *     catalogue's assessment-results keys. A caregiver never holds it in
  *     v1 whatever the grant (supports-only, design 1j — forced below).
  *   - communication_dimensions / sel_skills (measured Speech dimensions, SEL
  *     strengths): the learner-profile keys.
@@ -433,10 +436,18 @@ function entriesFor(entries: readonly AccessibleLearnerGrant[], audience: CareTe
   return entries.filter((e) => family.includes(e.relationship));
 }
 
-/** True when the caller holds a live, ACCEPTED care-team authority (so the denial can point at their surface). */
+/**
+ * True when the caller holds a care-team audience the care-team view would
+ * ADMIT — proven exactly as `decideCareTeamView` proves one (that audience's
+ * entries carry a base read) — so a denial pointing there never dead-ends. A
+ * live relationship with no base read (a schedule-and-transport caregiver, a
+ * grant narrowed to schedule-only) reads no profile surface at all.
+ */
 async function holdsCareTeamAuthority(db: any, claims: any, learner: ProfileLearner, now: Date): Promise<boolean> {
   const entries = await loadLearnerGrantEntries(db, { sub: claims?.sub, tenantId: claims?.tenantId }, learner.id, now);
-  return CARE_TEAM_ROLES.some((audience) => entriesFor(entries, audience).some((e) => e.status === "ACCEPTED"));
+  return CARE_TEAM_ROLES.some((audience) =>
+    decideFromGrants(entriesFor(entries, audience), CARE_TEAM_PROFILE_BASE_READ),
+  );
 }
 
 /**
@@ -649,11 +660,25 @@ export async function authenticateProfileCaller(req: FastifyRequest, reply: Fast
   }
 }
 
-/** The audited need-to-know reason for platform-support reads (same header iep/tutor/recommendation-svc read). */
+/**
+ * The audited need-to-know reason for platform-support reads (same header
+ * iep/tutor/recommendation-svc read). HTTP header values are ByteStrings, so
+ * a browser client sends the reason percent-encoded (UTF-8,
+ * `encodeURIComponent` — web ProfileReviewClient) and it is decoded here
+ * before it is audited. A value that is not valid percent-encoding (a plain
+ * reason from another client) is kept as sent.
+ */
 export function supportReasonFrom(req: FastifyRequest): string | undefined {
   const header = req.headers["x-support-reason"];
-  const value = Array.isArray(header) ? header[0] : header;
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
+  const raw = Array.isArray(header) ? header[0] : header;
+  if (typeof raw !== "string") return undefined;
+  let value = raw;
+  try {
+    value = decodeURIComponent(raw);
+  } catch {
+    // Not percent-encoded: the reason as sent.
+  }
+  return value.trim().length > 0 ? value.trim() : undefined;
 }
 
 /**
@@ -716,6 +741,8 @@ export async function sendProfileReadDenial(
     requestedLearnerId: string;
     claims: any;
     requestedRole?: string;
+    /** Set when the refused act is the professional review of a revision, not a read. */
+    operation?: "review";
   },
 ) {
   const tenantId = args.learner?.tenantId ?? (isUuid(args.claims?.tenantId) ? args.claims.tenantId : null);
@@ -730,6 +757,7 @@ export async function sendProfileReadDenial(
       surface: args.surface,
       code: args.decision.code,
       ...(args.requestedRole ? { requestedRole: args.requestedRole } : {}),
+      ...(args.operation ? { operation: args.operation } : {}),
     },
   });
   if (args.decision.status === 503) {
@@ -802,6 +830,56 @@ export async function authorizeRawProfileRead(
   }
   await auditPlatformSupportRead(req, db, decision, learner);
   return { row, decision };
+}
+
+/**
+ * The professional-review gate (POST …/revisions/:id/review) for the
+ * school-scoped reviewer roles (SCHOOL_ADMIN / DISTRICT_ADMIN / SPED_LEAD):
+ * school assignment ALONE decides (`hasReviewerSchoolScope`, contract §7 —
+ * "raw review surfaces only with school assignment"). Ownership and guardian
+ * seats, which decide first on the READ surfaces (§9 Q18), never satisfy it:
+ * a parent holding a reviewer role on another campus must not approve their
+ * own child's synthesized revision as the professional reviewer — the
+ * revision would then govern instruction. A learner session is refused; a
+ * missing learner and an unscoped reviewer answer the same uniform 403 (no
+ * existence oracle); a lookup failure is the 503. Denials are audited
+ * (`operation: "review"`). Returns the learners row, or null when a response
+ * was already sent.
+ */
+export async function authorizeSchoolReview(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  db: any,
+  claims: any,
+  learnerId: string,
+): Promise<any | null> {
+  let row: any | null = null;
+  let decision: ProfileReadDeny | null = null;
+  if (isLearnerSessionClaim(claims)) {
+    decision = deny("learner_token_refused");
+  } else {
+    try {
+      row = await loadProfileLearner(db, learnerId);
+      const learner = profileLearnerOf(row);
+      if (!learner) decision = deny("policy.denied_no_grant");
+      else if (isLearnerSession(claims, learner)) decision = deny("learner_token_refused");
+      else if (!(await hasReviewerSchoolScope(db, claims, learner))) decision = deny("policy.denied_no_grant");
+    } catch {
+      decision = deny("authorization_unavailable");
+    }
+  }
+  if (decision) {
+    await sendProfileReadDenial(req, reply, db, {
+      decision,
+      surface: "raw_revision",
+      learner: profileLearnerOf(row),
+      requestedLearnerId: learnerId,
+      claims,
+      operation: "review",
+    });
+    return null;
+  }
+  return row;
 }
 
 /** `authorization_unavailable` as a decision (for a failed learner lookup before the policy runs). */
