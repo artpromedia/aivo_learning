@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.5.0/AccessBarrierEvent.schema.json",
-  "contractVersion": "1.5.0",
+  "$id": "https://contracts.aivolearning.com/1.6.0/AccessBarrierEvent.schema.json",
+  "contractVersion": "1.6.0",
   "$ref": "#/definitions/AccessBarrierEvent",
   "definitions": {
     "AccessBarrierEvent": {

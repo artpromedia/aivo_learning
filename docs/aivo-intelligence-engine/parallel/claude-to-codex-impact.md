@@ -6,6 +6,58 @@ Machine-readable requests from Codex to Claude live in
 
 ---
 
+## 2026-09-25 — Contracts 1.6.0: four-area Discovery baseline vocabulary (additive)
+
+`@aivo/aivo-intelligence-contracts` is now **1.6.0** (one additive minor bump,
+implementation contract §2 in
+`docs/assessment/four-area-discovery/IMPLEMENTATION-CONTRACT.md`). Nothing
+existing changed shape; every artifact `$id` moved to `/1.6.0/`. No server
+emits the new wires yet — family-view stays `family-learning-profile/1.0`
+until the P03 projector ships, and `care-team-view` arrives with P05 — so
+this is the vocabulary to build against, not a live behaviour change.
+
+- **Zero-dependency types + helpers (RN-safe, `@aivo/aivo-intelligence-contracts`):**
+  - `discovery.ts` — `DISCOVERY_AREA_KEYS` (`math`, `ela`, `speech`, `sel`,
+    exactly four, in display order), `ELA_SUBDOMAIN_KEYS`, coverage states /
+    closed reasons, `DiscoveryBundleCoverage`, `discoveryAreaForSubject`
+    (SEL is the `social` subject; `social-studies`/`history`/`science` map to
+    no area; ELA umbrella spellings map to the area with no subdomain),
+    `rollUpElaCoverage` (never an average), `isCountedCoverageState` (the
+    "n of 4" count) and `legacyInferredCoverage` (the ONE legacy rule).
+  - `subject-measurement.ts` — `SubjectMeasurement` (server-side; θ/SE never
+    on family wires), `MeasurementClaim` (`point` | `range` | `policy_band` |
+    `legacy_uncalibrated` | `unmeasured`), `OPERATIONAL_GRADE_BANDS`.
+  - `learner-profile-sections.ts` — `CommunicationProfile` (the MEASURED
+    Speech section) and `SelProfile`, compile-time `AssertNoAcademicKeys`
+    guards, and `ReportedCommunication` (the 1.0 adult-reported shape, which
+    moves to the `reportedCommunication` wire key in 2.0).
+  - `family-profile.ts` — `FamilyLearningProfileViewV2` /
+    `FamilyAcademicPlacementV2` (`family-learning-profile/2.0`),
+    `RoleScopedPlacementSummary` + `OMITTED_GROUPS` (caregiver is
+    supports-only), and **`resolvePlacementPrecisionDisplay`** — the shared
+    point rule.
+  - `instructional-context.ts` — `SubjectInstructionalContext`, its
+    fingerprint and cross-field issue codes (the P04 resolver lands in
+    `@aivo/pedagogy`).
+- **Zod (`./schema`, in `CONTRACT_SCHEMAS`):** `DiscoveryBundleCoverage`,
+  `MeasurementClaim`, `SubjectMeasurement`, `CommunicationProfile`,
+  `SelProfile`, `FamilyLearningProfileView`, `RoleScopedPlacementSummary`,
+  `SubjectInstructionalContext` — with fixtures in `./fixtures` and generated
+  JSON Schema artifacts whose draft-07 refinements carry the four-area rules
+  (exactly four areas, no science area, caregiver withholds academic levels,
+  no academic keys on Speech/SEL).
+- **Python consumers:** `schemas/golden/instructional-context.cases.json` is
+  the parity corpus for the ai-svc/brain-svc pydantic twin (valid contexts
+  with fingerprints, reject cases naming the rule each must fail).
+- **Action for Codex (web + native, P06/D01):** import these types; the
+  handoff's local `family-learning-profile.v2.ts` / `team.v2.ts` types become
+  re-exports or adapters. Decide precision ONLY with
+  `resolvePlacementPrecisionDisplay` — never from `exactGradeEquivalent` or
+  `calibration` — so web and native cannot drift; count areas with
+  `isCountedCoverageState`; call `legacyInferredCoverage` only against a 1.0
+  server. Key profile caches on `learnerId + revisionId +
+  authorization.fingerprint`.
+
 ## 2026-08-10 — ADR 0012 consolidation levers live (core-lane half)
 
 - family-svc `POST /api/family/learners/:learnerId/brain-approval` now

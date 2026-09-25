@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.5.0/MisconceptionRemediationRecipe.schema.json",
-  "contractVersion": "1.5.0",
+  "$id": "https://contracts.aivolearning.com/1.6.0/MisconceptionRemediationRecipe.schema.json",
+  "contractVersion": "1.6.0",
   "$ref": "#/definitions/MisconceptionRemediationRecipe",
   "definitions": {
     "MisconceptionRemediationRecipe": {

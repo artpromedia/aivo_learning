@@ -1,0 +1,2220 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.6.0/FamilyLearningProfileView.schema.json",
+  "contractVersion": "1.6.0",
+  "$ref": "#/definitions/FamilyLearningProfileView",
+  "definitions": {
+    "FamilyLearningProfileView": {
+      "type": "object",
+      "properties": {
+        "familyViewVersion": {
+          "type": "string",
+          "const": "family-learning-profile/2.0"
+        },
+        "learnerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revisionId": {
+          "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+        },
+        "profileVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revisionReason": {
+          "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+        },
+        "exactEnrolledGrade": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "normalizedAssessmentBand": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetCurriculumGrade": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "curriculumFramework": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assessmentMethod": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "calibrationVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "academicPlacements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subjectKey": {
+                "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+              },
+              "targetGrade": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "currentIndependentLevel": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "currentSupportedLevel": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "currentInstructionalLevel": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "confidence": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidenceSources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "calibration": {
+                "type": "string",
+                "enum": [
+                  "point",
+                  "band"
+                ]
+              },
+              "bandLabel": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "exactGradeEquivalent": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "precisionReason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastUpdatedAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "precision": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "point",
+                      "range",
+                      "policy_band",
+                      "legacy_uncalibrated",
+                      "unmeasured"
+                    ]
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "lower": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "upper": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "resolution": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "grade_equivalent",
+                          "scale_score"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "bandLabel": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "storedPolicyLevel": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "artifact": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "artifactId": {
+                            "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                          },
+                          "key": {
+                            "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                          },
+                          "version": {
+                            "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                          },
+                          "digest": {
+                            "type": "string",
+                            "pattern": "^sha256:[0-9a-f]{64}$"
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": [
+                              "test_only",
+                              "production"
+                            ]
+                          },
+                          "approvedAt": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+                          }
+                        },
+                        "required": [
+                          "artifactId",
+                          "key",
+                          "version",
+                          "digest",
+                          "scope"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "value",
+                  "lower",
+                  "upper",
+                  "resolution",
+                  "unit",
+                  "bandLabel",
+                  "storedPolicyLevel",
+                  "reason",
+                  "artifact"
+                ],
+                "additionalProperties": false
+              },
+              "estimate": {
+                "type": "object",
+                "properties": {
+                  "independentCount": {
+                    "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                  },
+                  "supportedCount": {
+                    "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                  },
+                  "evidenceCount": {
+                    "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                  }
+                },
+                "required": [
+                  "independentCount",
+                  "supportedCount",
+                  "evidenceCount"
+                ],
+                "additionalProperties": false
+              },
+              "calibrationArtifact": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "artifactId": {
+                        "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                      },
+                      "scope": {
+                        "type": "string",
+                        "enum": [
+                          "test_only",
+                          "production"
+                        ]
+                      },
+                      "approvedAt": {
+                        "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                      }
+                    },
+                    "required": [
+                      "artifactId",
+                      "scope"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "assessedAt": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "stale": {
+                    "type": "boolean"
+                  },
+                  "staleSince": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sufficiency": {
+                    "type": "string",
+                    "enum": [
+                      "sufficient",
+                      "provisional",
+                      "insufficient",
+                      "not_assessed"
+                    ]
+                  }
+                },
+                "required": [
+                  "assessedAt",
+                  "stale",
+                  "staleSince",
+                  "sufficiency"
+                ],
+                "additionalProperties": false
+              },
+              "supportedEvidence": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "conditionKeys": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "conditionKeys"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "baselineArea": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "math",
+                      "ela"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "subdomain": {
+                "type": "string",
+                "enum": [
+                  "reading",
+                  "writing"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "baseline",
+                  "carried_forward",
+                  "recommendation",
+                  "legacy"
+                ]
+              },
+              "baselineScope": {
+                "type": "string",
+                "enum": [
+                  "in_blueprint",
+                  "out_of_blueprint"
+                ]
+              }
+            },
+            "required": [
+              "subjectKey",
+              "targetGrade",
+              "currentIndependentLevel",
+              "currentSupportedLevel",
+              "currentInstructionalLevel",
+              "confidence",
+              "evidenceSources",
+              "calibration",
+              "bandLabel",
+              "exactGradeEquivalent",
+              "precisionReason",
+              "lastUpdatedAt",
+              "precision",
+              "estimate",
+              "calibrationArtifact",
+              "evidence",
+              "supportedEvidence",
+              "baselineArea",
+              "source",
+              "baselineScope"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "accessProfile": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "accommodations": {
+          "type": "array",
+          "items": {}
+        },
+        "prerequisiteGaps": {
+          "type": "array",
+          "items": {}
+        },
+        "communicationProfile": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "measure": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                    },
+                    "version": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "criterion_referenced",
+                        "dynamic",
+                        "norm_referenced",
+                        "observation",
+                        "self_report",
+                        "external_assessment"
+                      ]
+                    },
+                    "yieldsGradeEquivalent": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "dimensions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "receptive",
+                          "expressive",
+                          "classroom_demands",
+                          "speech_sounds"
+                        ]
+                      },
+                      "level": {
+                        "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/supportedEvidence/anyOf/0/properties/conditionKeys/items"
+                      },
+                      "note": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "independent": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "level",
+                      "independent"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "accessMode": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                },
+                "supports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "evidence": {
+                  "type": "object",
+                  "properties": {
+                    "taskCount": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "learner",
+                          "slp",
+                          "teacher",
+                          "caregiver"
+                        ]
+                      }
+                    },
+                    "assessedAt": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                    }
+                  },
+                  "required": [
+                    "taskCount",
+                    "sources",
+                    "assessedAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "gradeEquivalent": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                    },
+                    "measureId": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "measureId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "measure",
+                "dimensions",
+                "accessMode",
+                "supports",
+                "evidence"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reportedCommunication": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "expressiveForms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "aacAvailable": {
+                  "type": "boolean"
+                },
+                "bySetting": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "setting": {
+                        "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                      },
+                      "forms": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "sourceRole": {
+                        "type": "string",
+                        "enum": [
+                          "learner",
+                          "parent",
+                          "caregiver",
+                          "teacher",
+                          "therapist",
+                          "official",
+                          "system"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "setting",
+                      "forms",
+                      "sourceRole"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "receptiveNotes": {
+                  "type": "string"
+                },
+                "languageOfInstruction": {
+                  "type": "string"
+                },
+                "homeLanguage": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "expressiveForms",
+                "aacAvailable",
+                "bySetting"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selProfile": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "strengths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "skills": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "emotional_awareness",
+                          "regulation",
+                          "social_interaction"
+                        ]
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "sources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "learner",
+                                "caregiver",
+                                "teacher",
+                                "therapist"
+                              ]
+                            },
+                            "setting": {
+                              "type": "string",
+                              "enum": [
+                                "discovery",
+                                "home",
+                                "class",
+                                "clinic"
+                              ]
+                            },
+                            "observedAt": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                            }
+                          },
+                          "required": [
+                            "role",
+                            "setting",
+                            "observedAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "conflict": {
+                        "type": "object",
+                        "properties": {
+                          "entries": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "role": {
+                                  "$ref": "#/definitions/FamilyLearningProfileView/properties/selProfile/anyOf/0/properties/skills/items/properties/sources/items/properties/role"
+                                },
+                                "setting": {
+                                  "$ref": "#/definitions/FamilyLearningProfileView/properties/selProfile/anyOf/0/properties/skills/items/properties/sources/items/properties/setting"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "role",
+                                "setting",
+                                "description"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 2
+                          }
+                        },
+                        "required": [
+                          "entries"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "description",
+                      "sources"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "supports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "observedAt": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                },
+                "learnerTaskEvidence": {
+                  "type": "object",
+                  "properties": {
+                    "tasksResponded": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    },
+                    "bySkill": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                      },
+                      "propertyNames": {
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [
+                    "tasksResponded",
+                    "bySkill"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "strengths",
+                "skills",
+                "supports",
+                "observedAt"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "regulationSupports": {
+          "type": "array",
+          "items": {}
+        },
+        "strengths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "interestsAndMotivators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidenceSufficiency": {},
+        "contradictions": {
+          "type": "array",
+          "items": {}
+        },
+        "missingEvidence": {
+          "type": "array",
+          "items": {}
+        },
+        "fieldProvenanceSummary": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "evidenceCount": {
+                "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+              },
+              "sourceRoles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "contradiction": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "evidenceCount",
+              "sourceRoles",
+              "contradiction"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "evidenceProvenance": {
+          "type": "array",
+          "items": {}
+        },
+        "createdAt": {
+          "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+        },
+        "effectiveAt": {
+          "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+        },
+        "guardianReviewStatus": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "acknowledged",
+            "changes_requested"
+          ]
+        },
+        "guardianAcknowledgement": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "decision": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                },
+                "actorUserId": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                },
+                "actorRole": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "at": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                }
+              },
+              "required": [
+                "decision",
+                "actorUserId",
+                "actorRole",
+                "note",
+                "at"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "professionalReviewStatus": {
+          "type": "string",
+          "enum": [
+            "not_required",
+            "pending",
+            "approved",
+            "rejected",
+            "superseded"
+          ]
+        },
+        "newerPendingRevision": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "revisionId": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                },
+                "profileVersion": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                }
+              },
+              "required": [
+                "revisionId",
+                "profileVersion"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assessment": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "assessedAt": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                },
+                "startedAt": {
+                  "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                }
+              },
+              "required": [
+                "assessedAt"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "discovery": {
+          "type": "object",
+          "properties": {
+            "bundleId": {
+              "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+            },
+            "coverageBlueprintVersion": {
+              "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+            },
+            "coverageBlueprintHash": {
+              "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/digest"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "not_started",
+                "in_progress",
+                "paused",
+                "complete"
+              ]
+            },
+            "resumable": {
+              "type": "boolean"
+            },
+            "breaksTaken": {
+              "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+            },
+            "pausedAfterSection": {
+              "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+            },
+            "basis": {
+              "type": "string",
+              "enum": [
+                "persisted",
+                "legacy_inferred"
+              ]
+            },
+            "areas": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "const": "math"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "assessing",
+                        "sufficient",
+                        "provisional",
+                        "insufficient",
+                        "inaccessible",
+                        "unsupported",
+                        "deferred"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "section_pending",
+                        "section_active",
+                        "paused_below_minimum",
+                        "stopped_precise",
+                        "stopped_stable",
+                        "stopped_item_cap",
+                        "bank_exhausted",
+                        "floor_bound",
+                        "ceiling_bound",
+                        "finalized_early",
+                        "skip_streak",
+                        "access_barrier",
+                        "no_items_for_grade",
+                        "no_items_for_access_path",
+                        "no_items_for_language",
+                        "no_reviewed_speech_tasks",
+                        "no_age_appropriate_sel_tasks",
+                        "learner_tasks_only",
+                        "adult_observation_only",
+                        "learner_and_adult_evidence",
+                        "external_evidence_governed",
+                        "awaiting_external_evidence",
+                        "deferred_by_adult",
+                        "legacy_placement_inferred",
+                        "legacy_academic_items_only"
+                      ]
+                    },
+                    "itemsIndependent": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    },
+                    "itemsNeeded": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "state",
+                    "reason",
+                    "itemsIndependent",
+                    "itemsNeeded"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "const": "ela"
+                    },
+                    "state": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/state"
+                    },
+                    "reason": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/reason"
+                    },
+                    "itemsIndependent": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    },
+                    "itemsNeeded": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    },
+                    "subdomains": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "const": "reading"
+                            },
+                            "state": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/state"
+                            },
+                            "reason": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/reason"
+                            },
+                            "itemsIndependent": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                            },
+                            "itemsNeeded": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "state",
+                            "reason",
+                            "itemsIndependent",
+                            "itemsNeeded"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "const": "writing"
+                            },
+                            "state": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/state"
+                            },
+                            "reason": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/reason"
+                            },
+                            "itemsIndependent": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                            },
+                            "itemsNeeded": {
+                              "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "state",
+                            "reason",
+                            "itemsIndependent",
+                            "itemsNeeded"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "state",
+                    "reason",
+                    "itemsIndependent",
+                    "itemsNeeded",
+                    "subdomains"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "const": "speech"
+                    },
+                    "state": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/state"
+                    },
+                    "reason": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/reason"
+                    },
+                    "itemsIndependent": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    },
+                    "itemsNeeded": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "state",
+                    "reason",
+                    "itemsIndependent",
+                    "itemsNeeded"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "const": "sel"
+                    },
+                    "state": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/state"
+                    },
+                    "reason": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/discovery/properties/areas/items/0/properties/reason"
+                    },
+                    "itemsIndependent": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    },
+                    "itemsNeeded": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "state",
+                    "reason",
+                    "itemsIndependent",
+                    "itemsNeeded"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evaluatedAt": {
+              "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+            }
+          },
+          "required": [
+            "bundleId",
+            "coverageBlueprintVersion",
+            "coverageBlueprintHash",
+            "status",
+            "resumable",
+            "breaksTaken",
+            "basis",
+            "areas",
+            "evaluatedAt"
+          ],
+          "additionalProperties": false
+        },
+        "newerRevisions": {
+          "type": "object",
+          "properties": {
+            "newestPending": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "revisionId": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/learnerId"
+                    },
+                    "profileVersion": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+                    },
+                    "createdAt": {
+                      "$ref": "#/definitions/FamilyLearningProfileView/properties/academicPlacements/items/properties/precision/properties/artifact/anyOf/0/properties/approvedAt"
+                    }
+                  },
+                  "required": [
+                    "revisionId",
+                    "profileVersion",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "newerNonGoverningCount": {
+              "$ref": "#/definitions/FamilyLearningProfileView/properties/profileVersion"
+            }
+          },
+          "required": [
+            "newestPending",
+            "newerNonGoverningCount"
+          ],
+          "additionalProperties": false
+        },
+        "authorization": {
+          "type": "object",
+          "properties": {
+            "audience": {
+              "type": "string",
+              "enum": [
+                "guardian",
+                "platform_support"
+              ]
+            },
+            "fingerprint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "audience",
+            "fingerprint"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "familyViewVersion",
+        "learnerId",
+        "revisionId",
+        "profileVersion",
+        "revisionReason",
+        "exactEnrolledGrade",
+        "normalizedAssessmentBand",
+        "targetCurriculumGrade",
+        "curriculumFramework",
+        "assessmentMethod",
+        "calibrationVersion",
+        "academicPlacements",
+        "accessProfile",
+        "accommodations",
+        "prerequisiteGaps",
+        "communicationProfile",
+        "reportedCommunication",
+        "selProfile",
+        "regulationSupports",
+        "strengths",
+        "interestsAndMotivators",
+        "contradictions",
+        "missingEvidence",
+        "fieldProvenanceSummary",
+        "evidenceProvenance",
+        "createdAt",
+        "effectiveAt",
+        "guardianReviewStatus",
+        "guardianAcknowledgement",
+        "professionalReviewStatus",
+        "newerPendingRevision",
+        "assessment",
+        "discovery",
+        "newerRevisions",
+        "authorization"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "academicPlacements": {
+              "items": {
+                "allOf": [
+                  {
+                    "$comment": "in_blueprint exactly when the placement belongs to a Discovery area.",
+                    "if": {
+                      "properties": {
+                        "baselineArea": {
+                          "type": "null"
+                        }
+                      },
+                      "required": [
+                        "baselineArea"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "baselineScope": {
+                          "const": "out_of_blueprint"
+                        }
+                      },
+                      "required": [
+                        "baselineScope"
+                      ]
+                    },
+                    "else": {
+                      "properties": {
+                        "baselineScope": {
+                          "const": "in_blueprint"
+                        }
+                      },
+                      "required": [
+                        "baselineScope"
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "An ELA placement names its subdomain; no other placement has one.",
+                    "if": {
+                      "properties": {
+                        "baselineArea": {
+                          "const": "ela"
+                        }
+                      },
+                      "required": [
+                        "baselineArea"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "subdomain"
+                      ]
+                    },
+                    "else": {
+                      "not": {
+                        "required": [
+                          "subdomain"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "$comment": "staleSince is present exactly when the evidence is stale.",
+                    "if": {
+                      "properties": {
+                        "evidence": {
+                          "properties": {
+                            "stale": {
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "stale"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "evidence"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "evidence": {
+                          "properties": {
+                            "staleSince": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "staleSince"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "evidence"
+                      ]
+                    },
+                    "else": {
+                      "properties": {
+                        "evidence": {
+                          "properties": {
+                            "staleSince": {
+                              "type": "null"
+                            }
+                          },
+                          "required": [
+                            "staleSince"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "evidence"
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "The point rule: a point claim has a calibration artifact (test-only, or production once approved).",
+                    "if": {
+                      "properties": {
+                        "precision": {
+                          "properties": {
+                            "kind": {
+                              "const": "point"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "precision"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "calibrationArtifact": {
+                          "type": "object",
+                          "anyOf": [
+                            {
+                              "properties": {
+                                "scope": {
+                                  "const": "test_only"
+                                }
+                              },
+                              "required": [
+                                "scope"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "approvedAt"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "calibrationArtifact"
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "calibration 'point' requires a point claim (1.0 consumers never show a point 2.0 would not).",
+                    "if": {
+                      "properties": {
+                        "calibration": {
+                          "const": "point"
+                        }
+                      },
+                      "required": [
+                        "calibration"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "precision": {
+                          "properties": {
+                            "kind": {
+                              "const": "point"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "precision"
+                      ]
+                    }
+                  },
+                  {
+                    "$comment": "exactGradeEquivalent is nulled for band placements.",
+                    "if": {
+                      "properties": {
+                        "exactGradeEquivalent": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "exactGradeEquivalent"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "calibration": {
+                          "const": "point"
+                        }
+                      },
+                      "required": [
+                        "calibration"
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "precision": {
+                        "allOf": [
+                          {
+                            "$comment": "value is only for point claims.",
+                            "if": {
+                              "properties": {
+                                "kind": {
+                                  "not": {
+                                    "const": "point"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "value": {
+                                  "type": "null"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ]
+                            }
+                          },
+                          {
+                            "$comment": "A point carries value/lower/upper, a unit and a calibration artifact — a production artifact only once approved.",
+                            "if": {
+                              "properties": {
+                                "kind": {
+                                  "const": "point"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            "then": {
+                              "allOf": [
+                                {
+                                  "properties": {
+                                    "value": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "value"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "lower": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "lower"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "upper": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "upper"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "unit": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "unit"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "artifact": {
+                                      "type": "object",
+                                      "anyOf": [
+                                        {
+                                          "properties": {
+                                            "scope": {
+                                              "const": "test_only"
+                                            }
+                                          },
+                                          "required": [
+                                            "scope"
+                                          ]
+                                        },
+                                        {
+                                          "required": [
+                                            "approvedAt"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "artifact"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "$comment": "A range carries lower/upper and a unit.",
+                            "if": {
+                              "properties": {
+                                "kind": {
+                                  "const": "range"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            "then": {
+                              "allOf": [
+                                {
+                                  "properties": {
+                                    "lower": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "lower"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "upper": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "upper"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "unit": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "unit"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "$comment": "Policy bands, legacy levels and unmeasured claims carry no reporting-scale numbers and no unit.",
+                            "if": {
+                              "properties": {
+                                "kind": {
+                                  "enum": [
+                                    "policy_band",
+                                    "legacy_uncalibrated",
+                                    "unmeasured"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            "then": {
+                              "allOf": [
+                                {
+                                  "properties": {
+                                    "lower": {
+                                      "type": "null"
+                                    }
+                                  },
+                                  "required": [
+                                    "lower"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "upper": {
+                                      "type": "null"
+                                    }
+                                  },
+                                  "required": [
+                                    "upper"
+                                  ]
+                                },
+                                {
+                                  "properties": {
+                                    "unit": {
+                                      "type": "null"
+                                    }
+                                  },
+                                  "required": [
+                                    "unit"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "$comment": "A policy band carries its label.",
+                            "if": {
+                              "properties": {
+                                "kind": {
+                                  "const": "policy_band"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "bandLabel": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "bandLabel"
+                              ]
+                            }
+                          },
+                          {
+                            "$comment": "storedPolicyLevel is present exactly for legacy_uncalibrated claims.",
+                            "if": {
+                              "properties": {
+                                "kind": {
+                                  "const": "legacy_uncalibrated"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "storedPolicyLevel": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "storedPolicyLevel"
+                              ]
+                            },
+                            "else": {
+                              "properties": {
+                                "storedPolicyLevel": {
+                                  "type": "null"
+                                }
+                              },
+                              "required": [
+                                "storedPolicyLevel"
+                              ]
+                            }
+                          },
+                          {
+                            "$comment": "Legacy and unmeasured claims carry no calibration artifact.",
+                            "if": {
+                              "properties": {
+                                "kind": {
+                                  "enum": [
+                                    "legacy_uncalibrated",
+                                    "unmeasured"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "artifact": {
+                                  "type": "null"
+                                }
+                              },
+                              "required": [
+                                "artifact"
+                              ]
+                            }
+                          },
+                          {
+                            "$comment": "Unmeasured claims carry no band label.",
+                            "if": {
+                              "properties": {
+                                "kind": {
+                                  "const": "unmeasured"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "bandLabel": {
+                                  "type": "null"
+                                }
+                              },
+                              "required": [
+                                "bandLabel"
+                              ]
+                            }
+                          },
+                          {
+                            "$comment": "A resolution comes from an artifact.",
+                            "if": {
+                              "properties": {
+                                "resolution": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "resolution"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "artifact": {
+                                  "type": "object"
+                                }
+                              },
+                              "required": [
+                                "artifact"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "discovery": {
+              "allOf": [
+                {
+                  "$comment": "A complete bundle is not resumable.",
+                  "if": {
+                    "properties": {
+                      "status": {
+                        "const": "complete"
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "resumable": {
+                        "const": false
+                      }
+                    },
+                    "required": [
+                      "resumable"
+                    ]
+                  }
+                },
+                {
+                  "$comment": "The single legacy rule only ever infers provisional or not_started.",
+                  "if": {
+                    "properties": {
+                      "basis": {
+                        "const": "legacy_inferred"
+                      }
+                    },
+                    "required": [
+                      "basis"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "areas": {
+                        "items": {
+                          "properties": {
+                            "state": {
+                              "enum": [
+                                "provisional",
+                                "not_started"
+                              ]
+                            },
+                            "subdomains": {
+                              "items": {
+                                "properties": {
+                                  "state": {
+                                    "enum": [
+                                      "provisional",
+                                      "not_started"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "communicationProfile": {
+              "allOf": [
+                {
+                  "$comment": "A grade equivalent only from a measure that yields one.",
+                  "if": {
+                    "required": [
+                      "gradeEquivalent"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "measure": {
+                        "properties": {
+                          "yieldsGradeEquivalent": {
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "yieldsGradeEquivalent"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "measure"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "selProfile": {
+              "allOf": [
+                {
+                  "$comment": "No academic key anywhere — including the open bySkill map (runtime twin of AssertNoAcademicKeys).",
+                  "properties": {
+                    "learnerTaskEvidence": {
+                      "properties": {
+                        "bySkill": {
+                          "propertyNames": {
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "exactGradeEquivalent",
+                                    "bandLabel",
+                                    "currentIndependentLevel",
+                                    "currentSupportedLevel",
+                                    "currentInstructionalLevel",
+                                    "targetGrade",
+                                    "gradeLevel",
+                                    "grade",
+                                    "score",
+                                    "percentile",
+                                    "theta",
+                                    "standardError",
+                                    "emotionalAge",
+                                    "iq",
+                                    "diagnosis"
+                                  ]
+                                },
+                                {
+                                  "pattern": "^current[A-Za-z]*Level$"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "$comment": "An SEL description is free text, never a bare number or percentage.",
+                  "properties": {
+                    "skills": {
+                      "items": {
+                        "properties": {
+                          "description": {
+                            "not": {
+                              "type": "string",
+                              "pattern": "^\\s*[-+]?\\d+(?:\\.\\d+)?\\s*%?\\s*$"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "A newer pending revision is counted among the newer non-governing revisions.",
+          "if": {
+            "properties": {
+              "newerRevisions": {
+                "properties": {
+                  "newestPending": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "newestPending"
+                ]
+              }
+            },
+            "required": [
+              "newerRevisions"
+            ]
+          },
+          "then": {
+            "properties": {
+              "newerRevisions": {
+                "properties": {
+                  "newerNonGoverningCount": {
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "newerNonGoverningCount"
+                ]
+              }
+            },
+            "required": [
+              "newerRevisions"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

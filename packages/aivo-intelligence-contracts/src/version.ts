@@ -16,6 +16,16 @@
 /**
  * Semantic version of the frozen contract set. Additive changes bump minor.
  *
+ * 1.6.0 (additive, four-area Discovery baseline — implementation contract
+ * §2, docs/assessment/four-area-discovery/IMPLEMENTATION-CONTRACT.md):
+ * DiscoveryBundleCoverage (exactly Math, ELA reading/writing, Speech, SEL)
+ * with the ELA roll-up and single legacy-inference rule, SubjectMeasurement
+ * + MeasurementClaim (honest precision), the typed Speech/SEL sections
+ * (CommunicationProfile, SelProfile — no academic keys by type and at
+ * runtime), family-learning-profile/2.0 + RoleScopedPlacementSummary with
+ * the shared point rule, and SubjectInstructionalContext + its golden
+ * corpus.
+ *
  * 1.5.0 (additive, Day-One Adaptive Intelligence Workstreams 1/3/4/8/9):
  * LearnerInteractionEventV2, LearnerSkillMemoryState,
  * LearnerMisconceptionHypothesis + MisconceptionRemediationRecipe,
@@ -23,7 +33,7 @@
  * additions (instructional targets, holiday plans, curriculum authority,
  * brain state commands) that shipped on main first.
  */
-export const CONTRACT_VERSION = "1.5.0" as const;
+export const CONTRACT_VERSION = "1.6.0" as const;
 
 /** Stable identifier used in manifests, receipts, and event envelopes. */
 export const CONTRACT_ID = "aivo-intelligence-contracts" as const;

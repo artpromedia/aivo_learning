@@ -42,3 +42,8 @@ export * from "./mastery-observation.js";
 export * from "./curriculum-authority.js";
 export * from "./curriculum-crosswalk.js";
 export * from "./aivo-tutor-training-example.js";
+export * from "./discovery.js";
+export * from "./subject-measurement.js";
+export * from "./learner-profile-sections.js";
+export * from "./family-profile.js";
+export * from "./instructional-context.js";

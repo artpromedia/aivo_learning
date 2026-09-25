@@ -1,0 +1,2214 @@
+{
+  "$comment": "P04 parity corpus for SubjectInstructionalContext (contract §2.5). Every `cases[].context` must be accepted by the Zod schema (src/instructional-context.test.ts), the generated schemas/SubjectInstructionalContext.schema.json (draft-07) and the Python pydantic twin; its `fingerprint` must recompute byte-for-byte (sha256 over the canonical JSON of the context without `fingerprint`: sorted keys, no whitespace, UTF-8, non-ASCII unescaped, integral numbers as ints). Every `rejectCases[].context` must be rejected by Zod and the Python twin with exactly `rule` (an INSTRUCTIONAL_CONTEXT_ISSUE_CODES value, or `structural` for a shape violation); `jsonSchemaRejects` says whether draft-07 can express the rule (false = Zod/Python only: fingerprint, ordering, cross-field equality). Consumers of the resolved context derive nothing numeric from it in Python — no grade computation outside the TypeScript resolver.",
+  "version": 1,
+  "contextVersion": "instructional-context/1",
+  "cases": [
+    {
+      "id": "g7-math-band5",
+      "description": "Grade-7 learner, Math: provisional policy band 5 delivered from the subject placement; class objective stays 7, reading demand 4 through access. Byte-equal to the TypeScript fixture.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:19ec879c3b90de8943e8084b054d95a5e1c0e0d58898af1f34b775db671bd61c",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "g7-ela-reading-band4",
+      "description": "Same learner, reading: measured policy band 4 (reading is a subdomain of ELA, never the whole of it).",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:05c50e40b227818efe13b558fede18d8aceaea2d54279043ac0b7b80de6443a2",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "reading",
+        "subjectCanonical": "reading",
+        "area": "ela",
+        "subdomain": "reading",
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "instructionalBand": "4",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "sufficient"
+        },
+        "operational": {
+          "deliveryBand": "4",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "g7-ela-writing-not-assessed",
+      "description": "Same learner, writing: not assessed — no band is borrowed from reading; delivery falls back to the labelled class objective and writing is named as missing.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:5022ba53b83f822fa148e6a5de453c373ba8127b0e1a50a01e8a5d2e1ea7a683",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "writing",
+        "subjectCanonical": "writing",
+        "area": "ela",
+        "subdomain": "writing",
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_assessed",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": "unmeasured",
+          "assessedAt": null,
+          "sufficiency": "not_assessed"
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "g7-ela-umbrella-evidenced-minimum",
+      "description": "Same learner, ELA umbrella ('English Language Arts'): no single canonical subject; the minimum of the evidenced subdomains (reading 4), labelled ela_evidenced_minimum.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:7564399b61e7730f8b76736cd492b3385b32200a51b7be67e06e57808608a3ba",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "English Language Arts",
+        "subjectCanonical": null,
+        "area": "ela",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "instructionalBand": "4",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "sufficient"
+        },
+        "operational": {
+          "deliveryBand": "4",
+          "deliveryBandSource": "ela_evidenced_minimum",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "g7-speech-not-assessed",
+      "description": "Same learner, Speech ('Speech & Language Therapy'): not an academic subject — no band, no grade; communication not assessed and listed as missing.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:b4d79859a4af261bb6c9dc04c02c413f661c9c94910815e0896c5f6b0da474d0",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "Speech & Language Therapy",
+        "subjectCanonical": "speech",
+        "area": "speech",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_applicable",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": null,
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "g7-sel-supports",
+      "description": "Same learner, SEL: observed supports and strengths, never a score or grade.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:b812165102a9154e531c717f407e74578b5167acb1d16fd227aa87f43766e297",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "sel",
+        "subjectCanonical": "social",
+        "area": "sel",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_applicable",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": null,
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "g7-science-not-applicable",
+      "description": "Same learner, science: outside the four Discovery areas — academic not_applicable, target kept at 7 with reading demand 4.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:2f88c607989913ea9e1336603e0cb19635d9cc6b7e8d74c9c31c26904e5c72db",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "science",
+        "subjectCanonical": "science",
+        "area": null,
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_applicable",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": null,
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "g7-social-studies-not-sel",
+      "description": "Same learner, social studies ('social_studies'): a different subject from SEL — no Discovery area.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:8135e23c821c9a6b6d2a1dac7b1759b938a3edb525086667d3a67f4b927fcdd6",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "social_studies",
+        "subjectCanonical": "social-studies",
+        "area": null,
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_applicable",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": null,
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "legacy-uncalibrated-math",
+      "description": "A learner governed by a pre-1.6 revision: stored Math levels labelled legacy_uncalibrated (no sufficiency record); Speech/SEL only adult-reported.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:602c4a2a2c88853fc0ebb84bd6a6c4ce5fd3750d8aedd2cd22f1aa815c36ac7b",
+        "governedProfileRevisionId": "2c4e6a8b-0d1f-4a3c-9e5b-7d9f1b3d5f70",
+        "profileVersion": 2,
+        "subjectRequested": "Mathematics",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "6",
+          "targetCurriculumGrade": "6",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "legacy_uncalibrated",
+          "independentBand": "4",
+          "supportedBand": "5",
+          "instructionalBand": "4",
+          "claimKind": "legacy_uncalibrated",
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "4",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "6",
+          "languageComplexity": "6",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [],
+          "responseModes": [
+            "typing"
+          ],
+          "audioSupport": false,
+          "accessPlan": null
+        },
+        "communication": {
+          "state": "reported",
+          "accessMode": "spoken",
+          "supports": []
+        },
+        "sel": {
+          "state": "reported",
+          "supports": [
+            "Quiet space for breaks"
+          ],
+          "strengths": []
+        },
+        "missingEvidence": [
+          "ela.reading",
+          "ela.writing",
+          "speech",
+          "sel"
+        ]
+      }
+    },
+    {
+      "id": "no-governed-profile",
+      "description": "No approved profile revision yet: nothing is measured or invented — the enrolled grade is the only anchor and every section is missing.",
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:20e5aff117a72b13ee81c4b6587c7f7c8b58d4a13c1a8dd7f912ea0e445ebd29",
+        "governedProfileRevisionId": null,
+        "profileVersion": null,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "3",
+          "targetCurriculumGrade": "3",
+          "curriculumFramework": null
+        },
+        "academic": {
+          "state": "not_assessed",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": "unmeasured",
+          "assessedAt": null,
+          "sufficiency": "not_assessed"
+        },
+        "operational": {
+          "deliveryBand": "3",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": null,
+          "languageComplexity": null,
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [],
+          "responseModes": [],
+          "audioSupport": false,
+          "accessPlan": null
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "not_assessed",
+          "supports": [],
+          "strengths": []
+        },
+        "missingEvidence": [
+          "math",
+          "ela.reading",
+          "ela.writing",
+          "speech",
+          "sel"
+        ]
+      }
+    }
+  ],
+  "rejectCases": [
+    {
+      "id": "reject-sel-with-academic-band",
+      "description": "An SEL context carrying a measured academic band (an SEL grade).",
+      "rule": "academic_on_non_academic_area",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:7c74ec1f864f0f9ce43a3056e811ebaec0e8959d526879d9410616dbb59363fc",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "sel",
+        "subjectCanonical": "social",
+        "area": "sel",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "instructionalBand": "4",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "sufficient"
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-science-measured",
+      "description": "Science presented as a measured Discovery subject.",
+      "rule": "academic_on_non_academic_area",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:d696afb9f4d2353767817f98a8435cd61f38b2fb785e8aee88bfab40978aa58a",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "science",
+        "subjectCanonical": "science",
+        "area": null,
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "instructionalBand": "4",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "sufficient"
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-social-studies-as-sel",
+      "description": "Social studies mapped to the SEL area.",
+      "rule": "subject_area_mismatch",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:7cdbe9c41c2771ea48b2e72ae02efcc6f83bed3d1dfbad10a7293ffb9b01bcbb",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "social_studies",
+        "subjectCanonical": "social-studies",
+        "area": "sel",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_applicable",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": null,
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-umbrella-as-reading",
+      "description": "An ELA umbrella request relabelled as reading.",
+      "rule": "subject_area_mismatch",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:d0a803d139a230125a34b460a10cd2dfd674daea4c5d375556a1e59a61b4c68a",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "English Language Arts",
+        "subjectCanonical": "reading",
+        "area": "ela",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "instructionalBand": "4",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "sufficient"
+        },
+        "operational": {
+          "deliveryBand": "4",
+          "deliveryBandSource": "ela_evidenced_minimum",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-math-not-applicable",
+      "description": "A Math context declared not_applicable.",
+      "rule": "academic_missing_on_academic_area",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:b59d60bb3c5747362b252dbaa007ebc5ddbfd01c83c9e3fe0116c7f7abe0140e",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_applicable",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": null,
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-provisional-point",
+      "description": "A point claim on provisional evidence.",
+      "rule": "academic_state_inconsistent",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:b999bb17e2b55c1fffc57025c10595a8b803b5a5d52c4593bd42c4b42f76ec87",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "point",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-not-assessed-with-band",
+      "description": "Writing not assessed but carrying a band borrowed from reading.",
+      "rule": "academic_state_inconsistent",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:3408899e0ad46e22d85bb5a2d359d5ee7b23c807843c723f363ec4f8ffed852e",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "writing",
+        "subjectCanonical": "writing",
+        "area": "ela",
+        "subdomain": "writing",
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_assessed",
+          "independentBand": "4",
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": "unmeasured",
+          "assessedAt": null,
+          "sufficiency": "not_assessed"
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-band-without-source",
+      "description": "A delivery band whose source says none.",
+      "rule": "delivery_band_source_mismatch",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:c04b586107d8d067584c2f38a5c1a21a5bf186de633cd2801b819e258336d920",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "none",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-umbrella-subject-placement",
+      "description": "An ELA umbrella claiming a single subject placement as its delivery source.",
+      "rule": "delivery_band_source_mismatch",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:60c5b3bcb605f8ba5cda2fa9f6774d0b31d64928296032d5c48aec28e23f8f7a",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "English Language Arts",
+        "subjectCanonical": null,
+        "area": "ela",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "instructionalBand": "4",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "sufficient"
+        },
+        "operational": {
+          "deliveryBand": "4",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-access-plan-disagrees",
+      "description": "The access plan's reading demand contradicts the operational reading demand.",
+      "rule": "access_plan_mismatch",
+      "jsonSchemaRejects": false,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:86efff9a9b782262bbb0cd8c23da7ae390bef35d2983a464ddb18f0e1bf2e752",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "5",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-fabricated-communication",
+      "description": "Communication supports invented for a not-assessed Speech section.",
+      "rule": "non_academic_section_fabricated",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:2b3a4d139b7f2eee871738dd62e80d0608b8908656541e11725390b7e4c57be0",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": [
+            "aac_device"
+          ]
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-missing-evidence-order",
+      "description": "Missing evidence out of DISCOVERY_SECTION_KEYS order (fingerprints would diverge).",
+      "rule": "missing_evidence_not_canonical",
+      "jsonSchemaRejects": false,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:8d07b65c225d2f11c02fadb2d900bb2ba429eebb831a0c0d5aa81d00c4c649f5",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "speech",
+          "ela.writing"
+        ]
+      }
+    },
+    {
+      "id": "reject-unlisted-missing-speech",
+      "description": "Speech not assessed yet not named as missing evidence.",
+      "rule": "missing_evidence_inconsistent",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:b9dbbdc86001f3c230f2eeed9d6b34ba88a9d7ef39ca925901bc9d8d5391b088",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing"
+        ]
+      }
+    },
+    {
+      "id": "reject-half-null-revision-pin",
+      "description": "A revision id without its profile version.",
+      "rule": "revision_pin_mismatch",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:e54ca76be117e179a13307855471e82ba7e9257319170c42d48e80660eba7132",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": null,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-stale-fingerprint",
+      "description": "The delivery band changed after the fingerprint was computed.",
+      "rule": "fingerprint_mismatch",
+      "jsonSchemaRejects": false,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:19ec879c3b90de8943e8084b054d95a5e1c0e0d58898af1f34b775db671bd61c",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "6",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-fractional-delivery-band",
+      "description": "A fractional operational band ('5.5' is never an operational band).",
+      "rule": "structural",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:f50abc4117bf4ee1842ff40158f547298f241ca5184301074a00055f4a004f7d",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "math",
+        "subjectCanonical": "math",
+        "area": "math",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "provisional",
+          "independentBand": "5",
+          "supportedBand": "5",
+          "instructionalBand": "5",
+          "claimKind": "policy_band",
+          "assessedAt": "2026-09-20T15:05:00Z",
+          "sufficiency": "provisional"
+        },
+        "operational": {
+          "deliveryBand": "5.5",
+          "deliveryBandSource": "subject_placement",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ]
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    },
+    {
+      "id": "reject-sel-grade-key",
+      "description": "An SEL section smuggling a grade key.",
+      "rule": "structural",
+      "jsonSchemaRejects": true,
+      "context": {
+        "contractVersion": "instructional-context/1",
+        "fingerprint": "sha256:6ef84aefb996f1f084275b88a82802832f4d7fbe44c269f89db15b72a947408a",
+        "governedProfileRevisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+        "profileVersion": 7,
+        "subjectRequested": "sel",
+        "subjectCanonical": "social",
+        "area": "sel",
+        "subdomain": null,
+        "classObjective": {
+          "enrolledGrade": "7",
+          "targetCurriculumGrade": "7",
+          "curriculumFramework": "AIVO"
+        },
+        "academic": {
+          "state": "not_applicable",
+          "independentBand": null,
+          "supportedBand": null,
+          "instructionalBand": null,
+          "claimKind": null,
+          "assessedAt": null,
+          "sufficiency": null
+        },
+        "operational": {
+          "deliveryBand": "7",
+          "deliveryBandSource": "enrolled_grade_policy",
+          "readingDemandBand": "4",
+          "languageComplexity": "5",
+          "policyVersion": "delivery-policy/1"
+        },
+        "access": {
+          "supports": [
+            "directions_read_aloud",
+            "visual_models"
+          ],
+          "responseModes": [
+            "touch"
+          ],
+          "audioSupport": true,
+          "accessPlan": {
+            "languageComplexity": "5",
+            "readingDemand": "4",
+            "visualSupport": "moderate",
+            "audioSupport": true,
+            "responseMode": "touch",
+            "choiceCount": 3,
+            "stepSize": "small",
+            "examplesRequired": 2,
+            "hintPolicy": "after_first_error",
+            "promptHierarchy": [
+              "visual_model",
+              "worked_example"
+            ],
+            "breakPolicy": "standard",
+            "estimatedSessionLengthMinutes": 15,
+            "scaffoldLevel": "moderate"
+          }
+        },
+        "communication": {
+          "state": "not_assessed",
+          "accessMode": null,
+          "supports": []
+        },
+        "sel": {
+          "state": "evidenced",
+          "supports": [
+            "Movement break every 15 minutes",
+            "Advance warning before transitions"
+          ],
+          "strengths": [
+            "Names feelings with a visual scale"
+          ],
+          "grade": "7"
+        },
+        "missingEvidence": [
+          "ela.writing",
+          "speech"
+        ]
+      }
+    }
+  ]
+}

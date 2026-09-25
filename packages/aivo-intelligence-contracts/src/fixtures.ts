@@ -1516,6 +1516,21 @@ export const aivoTutorTrainingExampleFixture: AivoTutorTrainingExample = {
   counterexample: null,
 };
 
+/* ------------------ Four-area Discovery baseline (V1.6) ------------------ */
+
+import {
+  communicationProfileFixture,
+  discoveryBundleCoverageFixture,
+  familyLearningProfileViewV2Fixture,
+  measurementClaimFixture,
+  roleScopedPlacementSummaryFixture,
+  selProfileFixture,
+  subjectInstructionalContextFixture,
+  subjectMeasurementFixture,
+} from "./four-area-fixtures.js";
+
+export * from "./four-area-fixtures.js";
+
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
   BrainIdentity: brainIdentityFixture,
@@ -1574,4 +1589,12 @@ export const CONTRACT_FIXTURES = {
   MisconceptionRemediationRecipe: misconceptionRemediationRecipeFixture,
   LanguageContext: languageContextFixture,
   GroundingReceipt: groundingReceiptFixture,
+  DiscoveryBundleCoverage: discoveryBundleCoverageFixture,
+  MeasurementClaim: measurementClaimFixture,
+  SubjectMeasurement: subjectMeasurementFixture,
+  CommunicationProfile: communicationProfileFixture,
+  SelProfile: selProfileFixture,
+  FamilyLearningProfileView: familyLearningProfileViewV2Fixture,
+  RoleScopedPlacementSummary: roleScopedPlacementSummaryFixture,
+  SubjectInstructionalContext: subjectInstructionalContextFixture,
 } as const;
