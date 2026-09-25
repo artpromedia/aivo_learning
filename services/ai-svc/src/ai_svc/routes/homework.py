@@ -19,17 +19,17 @@ from ..services.budget_caps import (
 )
 from ..services.chat_safety import injection_redirect, safe_chat_fallback
 from ..services.injection_guard import detect_prompt_injection
-from ..services.llm_gateway import generate_completion
-from ..services.prompt_builder import (
-    _build_language_directive,
-    _effective_locale,
-    build_tutor_system_prompt,
-)
 from ..services.instructional_context import (
     receipt_view,
     render_prompt_block,
     resolve_for_gate,
     strict_mode,
+)
+from ..services.llm_gateway import generate_completion
+from ..services.prompt_builder import (
+    _build_language_directive,
+    _effective_locale,
+    build_tutor_system_prompt,
 )
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai

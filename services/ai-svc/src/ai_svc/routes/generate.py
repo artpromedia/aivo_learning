@@ -32,15 +32,15 @@ from ..services.iep_drafter import (
     validate_iep_draft,
 )
 from ..services.injection_guard import detect_prompt_injection
-from ..services.llm_gateway import generate_chat_completion, generate_completion
-from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
-from ..services.quality_gate import run_quality_gate
-from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
 from ..services.instructional_context import (
     receipt_view,
     resolve_for_gate,
     strict_mode,
 )
+from ..services.llm_gateway import generate_chat_completion, generate_completion
+from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
+from ..services.quality_gate import run_quality_gate
+from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
 from ..services.routing_receipts import (
     attach_gate_outcome,
     attach_grounding_status,

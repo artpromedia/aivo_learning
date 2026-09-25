@@ -3720,10 +3720,10 @@
         "upcoming": "つぎ"
       },
       "title": "きみのDiscoveryアドベンチャー",
-      "progress": "4つのパートのうち {done} つ完了。いつでも休けいしていいよ——進み具合は保存されます。",
+      "progress": "4つのパートのうち {done} つ完了。いつでも休けいしていいよ。進み具合は保存されます。",
       "withTutor": "{tutor} といっしょに",
       "stateDone": "完了",
-      "statePaused": "一時停止中——いつでも再開できます",
+      "statePaused": "一時停止中。いつでも再開できます",
       "stateNotStarted": "まだ始めていません",
       "keepGoing": "つづける",
       "takeBreak": "休けいする",
@@ -6513,7 +6513,7 @@
         "howUsed": "Aivoでの活用方法",
         "howUsedBody": "レッスンは指導の出発点から始まり、{name} の学習に合わせて調整されます。範囲が固定の学年や上限として扱われることはありません。",
         "notCounted": "スキップした問題やアクセスできなかった問題は誤答として数えません。",
-        "pointRange": "{lower}–{upper}",
+        "pointRange": "{lower}〜{upper}",
         "staleNote": "この根拠は {since} のものです。レッスンでは慎重に使い続けます — 依拠する前にDiscoveryの更新をおすすめします。",
         "staleCta": "Discoveryで {subject} を更新",
         "conditions": {
@@ -6612,7 +6612,7 @@
         "conflictNote": "養育者と教師の報告が異なります — どちらも残し、平均化はしません",
         "pendingObservations": "養育者と教師の観察は保留中です。届くまでスキルは「まだ記述されていません」のままです。",
         "tasksResponded": "{count} 件のタスクに回答",
-        "sourceLine": "{role} · {setting} · {date}",
+        "sourceLine": "{role}・{setting}・{date}",
         "skillLabels": {
           "emotional_awareness": "情動の気づき",
           "regulation": "自己調整",
@@ -6625,7 +6625,7 @@
           "therapist": "セラピスト"
         },
         "settingLabels": {
-          "discovery": "Discovery",
+          "discovery": "ディスカバリー",
           "home": "家庭",
           "class": "授業",
           "clinic": "クリニック"

@@ -3720,10 +3720,10 @@
         "upcoming": "التالي"
       },
       "title": "مغامرة Discovery الخاصة بك",
-      "progress": "أنجزت {done} من 4 أجزاء. خذ استراحة متى شئت — تقدّمك محفوظ.",
+      "progress": "أنجزت {done} من 4 أجزاء. خذ استراحة متى شئت؛ تقدّمك محفوظ.",
       "withTutor": "مع {tutor}",
       "stateDone": "تمّ",
-      "statePaused": "متوقّف مؤقتًا — تابع متى شئت",
+      "statePaused": "متوقّف مؤقتًا؛ تابع متى شئت",
       "stateNotStarted": "لم يبدأ بعد",
       "keepGoing": "متابعة",
       "takeBreak": "خذ استراحة",
@@ -6513,7 +6513,7 @@
         "howUsed": "كيف تستخدم Aivo هذا",
         "howUsedBody": "تبدأ الدروس من نقطة انطلاق التعليم وتتكيّف أثناء عمل {name}. لا يُعامَل النطاق أبدًا كصف ثابت أو حدّ أقصى.",
         "notCounted": "العناصر المتخطّاة أو غير المتاحة لا تُحتسب كإجابات خاطئة.",
-        "pointRange": "{lower}–{upper}",
+        "pointRange": "{lower} إلى {upper}",
         "staleNote": "هذا الدليل من {since}. لا تزال الدروس تستخدمه بحذر — يُنصح بتحديث Discovery قبل الاعتماد عليه.",
         "staleCta": "تحديث {subject} في Discovery",
         "conditions": {
@@ -6612,7 +6612,7 @@
         "conflictNote": "تقارير مقدّم الرعاية والمعلّم مختلفة — يُحتفظ بكليهما ولا يُؤخذ متوسطهما",
         "pendingObservations": "ملاحظات مقدّم الرعاية والمعلّم قيد الانتظار. تبقى المهارات “لم توصف بعد” حتى وصولها.",
         "tasksResponded": "تمت الإجابة عن {count} مهام",
-        "sourceLine": "{role} · {setting} · {date}",
+        "sourceLine": "{role}، {setting}، {date}",
         "skillLabels": {
           "emotional_awareness": "الوعي العاطفي",
           "regulation": "التنظيم الذاتي",
@@ -6625,7 +6625,7 @@
           "therapist": "المعالج"
         },
         "settingLabels": {
-          "discovery": "Discovery",
+          "discovery": "الاستكشاف",
           "home": "المنزل",
           "class": "الصف",
           "clinic": "العيادة"

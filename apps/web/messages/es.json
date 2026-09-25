@@ -6513,7 +6513,7 @@
         "howUsed": "Cómo lo usa Aivo",
         "howUsedBody": "Las lecciones empiezan en el punto de partida instruccional y se ajustan a medida que {name} trabaja. Un rango nunca se trata como un grado fijo ni como un techo.",
         "notCounted": "Los ítems omitidos o inaccesibles no cuentan como errores.",
-        "pointRange": "{lower}–{upper}",
+        "pointRange": "{lower} a {upper}",
         "staleNote": "Esta evidencia es del {since}. Las lecciones aún la usan, con cautela; se sugiere actualizar Discovery antes de basarse en ella.",
         "staleCta": "Actualizar {subject} en Discovery",
         "conditions": {
@@ -6612,7 +6612,7 @@
         "conflictNote": "Los informes del cuidador y del docente difieren: ambos se conservan, nunca se promedian",
         "pendingObservations": "Las observaciones del cuidador y del docente están pendientes. Las habilidades permanecen “aún no descritas” hasta que lleguen.",
         "tasksResponded": "{count} tareas respondidas",
-        "sourceLine": "{role} · {setting} · {date}",
+        "sourceLine": "{role}, {setting}, {date}",
         "skillLabels": {
           "emotional_awareness": "Conciencia emocional",
           "regulation": "Autorregulación",
@@ -6625,7 +6625,7 @@
           "therapist": "Terapeuta"
         },
         "settingLabels": {
-          "discovery": "Discovery",
+          "discovery": "Exploración",
           "home": "Casa",
           "class": "Clase",
           "clinic": "Clínica"

@@ -12,8 +12,8 @@ this contract — drift means an unreviewed surface shipped.
 | apps/web | 331 | 272 | 665 |
 | apps/platform-admin | 63 | 14 | 524 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 86 (86 registered) | — | 313 |
-| **Repo** | **408 + 86 screens** | **296** | **1572** |
+| apps/mobile | 87 (87 registered) | — | 314 |
+| **Repo** | **408 + 87 screens** | **296** | **1573** |
 
 ## apps/web
 
@@ -511,6 +511,7 @@ this contract — drift means an unreviewed surface shipped.
 | LearnerSetup | yes | — |
 | LearnerSurfaces | yes | autosaveScratchPad (service → services/learning-svc)<br>captureSurface (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearnerSurfaces (service → services/learning-svc)<br>submitScratchPad (service → services/learning-svc) |
 | LearnerWork | yes | getScratchPadHistory (service → services/learning-svc) |
+| LearningProfile | yes | getLearner (service → services/family-svc) |
 | LinkRecovery | yes | — |
 | Login | yes | — |
 | Messages | yes | listConversations (service → services/comms-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |

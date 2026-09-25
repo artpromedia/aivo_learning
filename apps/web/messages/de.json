@@ -3720,10 +3720,10 @@
         "upcoming": "Als Nächstes"
       },
       "title": "Dein Discovery-Abenteuer",
-      "progress": "{done} von 4 Teilen fertig. Mach eine Pause, wann du willst — dein Fortschritt wird gespeichert.",
+      "progress": "{done} von 4 Teilen fertig. Mach eine Pause, wann du willst; dein Fortschritt wird gespeichert.",
       "withTutor": "mit {tutor}",
       "stateDone": "Fertig",
-      "statePaused": "Pausiert — mach weiter, wann du willst",
+      "statePaused": "Pausiert; mach weiter, wann du willst",
       "stateNotStarted": "Noch nicht begonnen",
       "keepGoing": "Weitermachen",
       "takeBreak": "Pause machen",
@@ -6513,7 +6513,7 @@
         "howUsed": "Wie Aivo dies nutzt",
         "howUsedBody": "Lektionen beginnen am instruktionalen Ausgangspunkt und passen sich an, während {name} arbeitet. Eine Spanne wird nie als feste Klassenstufe oder Obergrenze behandelt.",
         "notCounted": "Übersprungene oder nicht zugängliche Aufgaben zählen nicht als falsch.",
-        "pointRange": "{lower}–{upper}",
+        "pointRange": "{lower} bis {upper}",
         "staleNote": "Dieser Beleg stammt vom {since}. Lektionen nutzen ihn weiterhin, vorsichtig — eine Discovery-Aktualisierung wird empfohlen, bevor man sich darauf verlässt.",
         "staleCta": "{subject} in Discovery aktualisieren",
         "conditions": {
@@ -6612,7 +6612,7 @@
         "conflictNote": "Berichte von Betreuung und Lehrkraft weichen ab — beide werden behalten, nie gemittelt",
         "pendingObservations": "Beobachtungen von Betreuung und Lehrkraft stehen noch aus. Fähigkeiten bleiben „noch nicht beschrieben“, bis sie eintreffen.",
         "tasksResponded": "{count} Aufgaben beantwortet",
-        "sourceLine": "{role} · {setting} · {date}",
+        "sourceLine": "{role}, {setting}, {date}",
         "skillLabels": {
           "emotional_awareness": "Emotionales Bewusstsein",
           "regulation": "Selbstregulation",
@@ -6625,7 +6625,7 @@
           "therapist": "Therapeut:in"
         },
         "settingLabels": {
-          "discovery": "Discovery",
+          "discovery": "Entdeckung",
           "home": "Zuhause",
           "class": "Unterricht",
           "clinic": "Klinik"

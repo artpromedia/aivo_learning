@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 86,
-        "registered": 86,
-        "controls": 313
+        "screens": 87,
+        "registered": 87,
+        "controls": 314
       }
     },
     "repo": {
       "routes": 408,
       "apis": 296,
-      "screens": 86,
-      "controls": 1572
+      "screens": 87,
+      "controls": 1573
     }
   },
   "apps": {
@@ -14898,6 +14898,19 @@
               "wire": "service",
               "store": "services/learning-svc",
               "path": "/api/learning/scratch-pad/learners/${encodeURIComponent(learnerId)}/history?limit=${limit}"
+            }
+          ]
+        },
+        {
+          "screen": "LearningProfile",
+          "file": "apps/mobile/src/screens/LearningProfile.tsx",
+          "registered": true,
+          "controls": [
+            {
+              "name": "getLearner",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
             }
           ]
         },

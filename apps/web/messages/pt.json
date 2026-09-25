@@ -3720,10 +3720,10 @@
         "upcoming": "A seguir"
       },
       "title": "Sua Aventura Discovery",
-      "progress": "{done} de 4 partes concluídas. Faça uma pausa quando quiser — seu progresso é salvo.",
+      "progress": "{done} de 4 partes concluídas. Faça uma pausa quando quiser; seu progresso é salvo.",
       "withTutor": "com {tutor}",
       "stateDone": "Concluído",
-      "statePaused": "Em pausa — continue quando quiser",
+      "statePaused": "Em pausa; continue quando quiser",
       "stateNotStarted": "Ainda não começou",
       "keepGoing": "Continuar",
       "takeBreak": "Fazer uma pausa",
@@ -6513,7 +6513,7 @@
         "howUsed": "Como a Aivo usa isto",
         "howUsedBody": "As lições começam no ponto de partida instrucional e se ajustam à medida que {name} trabalha. Uma faixa nunca é tratada como uma série fixa nem como um teto.",
         "notCounted": "Itens ignorados ou inacessíveis não contam como erro.",
-        "pointRange": "{lower}–{upper}",
+        "pointRange": "{lower} a {upper}",
         "staleNote": "Esta evidência é de {since}. As lições ainda a usam, com cautela — recomenda-se atualizar o Discovery antes de confiar nela.",
         "staleCta": "Atualizar {subject} no Discovery",
         "conditions": {
@@ -6612,7 +6612,7 @@
         "conflictNote": "Os relatos do cuidador e do professor divergem — ambos mantidos, nunca calculados como média",
         "pendingObservations": "As observações do cuidador e do professor estão pendentes. As habilidades permanecem “ainda não descritas” até chegarem.",
         "tasksResponded": "{count} tarefas respondidas",
-        "sourceLine": "{role} · {setting} · {date}",
+        "sourceLine": "{role}, {setting}, {date}",
         "skillLabels": {
           "emotional_awareness": "Consciência emocional",
           "regulation": "Autorregulação",
@@ -6625,7 +6625,7 @@
           "therapist": "Terapeuta"
         },
         "settingLabels": {
-          "discovery": "Discovery",
+          "discovery": "Descoberta",
           "home": "Casa",
           "class": "Aula",
           "clinic": "Clínica"

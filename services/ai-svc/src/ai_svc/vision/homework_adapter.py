@@ -22,7 +22,7 @@ from ..services.llm_gateway import generate_completion
 logger = logging.getLogger(__name__)
 
 
-def _soft_reading_check(assignment: "AdaptedAssignment", reading_demand_band: str) -> None:
+def _soft_reading_check(assignment: AdaptedAssignment, reading_demand_band: str) -> None:
     """Four-area Discovery P04: a NON-blocking readability check of the adapted
     problem text against the reading-demand band. Logs when the estimated grade
     exceeds the band ceiling; never rewrites or drops the adaptation (the

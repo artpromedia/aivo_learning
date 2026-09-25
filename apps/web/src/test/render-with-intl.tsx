@@ -16,10 +16,11 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { NextIntlClientProvider, type AbstractIntlMessages, type IntlError } from "next-intl";
+import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import enMessages from "../../messages/en.json";
 
 /** Every locale catalog shipped by apps/web (packages/i18n-contract). */
-export const WEB_LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
+export const WEB_LOCALES = SUPPORTED_LOCALES;
 export type WebLocale = (typeof WEB_LOCALES)[number];
 
 /** Loads one locale's real catalog (lazily — each is ~1 MB). */

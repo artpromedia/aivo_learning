@@ -3720,10 +3720,10 @@
         "upcoming": "接下来"
       },
       "title": "你的 Discovery 探索",
-      "progress": "4 个部分已完成 {done} 个。想休息随时都可以——你的进度已保存。",
+      "progress": "4 个部分已完成 {done} 个。想休息随时都可以。你的进度已保存。",
       "withTutor": "由 {tutor} 陪伴",
       "stateDone": "完成",
-      "statePaused": "已暂停——随时可以继续",
+      "statePaused": "已暂停。随时可以继续",
       "stateNotStarted": "还没开始",
       "keepGoing": "继续",
       "takeBreak": "休息一下",
@@ -6513,7 +6513,7 @@
         "howUsed": "Aivo 如何使用此信息",
         "howUsedBody": "课程从教学起点开始，并随着 {name} 的学习而调整。区间从不被当作固定年级或上限。",
         "notCounted": "跳过或无法访问的题目不计为答错。",
-        "pointRange": "{lower}–{upper}",
+        "pointRange": "{lower}至{upper}",
         "staleNote": "该证据来自 {since}。课程仍会谨慎使用它——在依赖它之前，建议先进行一次 Discovery 更新。",
         "staleCta": "在 Discovery 中更新 {subject}",
         "conditions": {
@@ -6612,7 +6612,7 @@
         "conflictNote": "照护者与教师的报告不同——两者都保留，绝不取平均",
         "pendingObservations": "照护者和教师的观察尚待提交。在它们到达之前，技能将保持“尚未描述”。",
         "tasksResponded": "已回答 {count} 项任务",
-        "sourceLine": "{role} · {setting} · {date}",
+        "sourceLine": "{role}、{setting}、{date}",
         "skillLabels": {
           "emotional_awareness": "情绪觉察",
           "regulation": "自我调节",
@@ -6625,7 +6625,7 @@
           "therapist": "治疗师"
         },
         "settingLabels": {
-          "discovery": "Discovery",
+          "discovery": "探索",
           "home": "家庭",
           "class": "课堂",
           "clinic": "诊所"

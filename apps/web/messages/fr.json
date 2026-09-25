@@ -3720,10 +3720,10 @@
         "upcoming": "À suivre"
       },
       "title": "Ton Aventure Discovery",
-      "progress": "{done} parties sur 4 terminées. Fais une pause quand tu veux — ta progression est enregistrée.",
+      "progress": "{done} parties sur 4 terminées. Fais une pause quand tu veux; ta progression est enregistrée.",
       "withTutor": "avec {tutor}",
       "stateDone": "Terminé",
-      "statePaused": "En pause — reprends quand tu veux",
+      "statePaused": "En pause; reprends quand tu veux",
       "stateNotStarted": "Pas encore commencé",
       "keepGoing": "Continuer",
       "takeBreak": "Faire une pause",
@@ -6513,7 +6513,7 @@
         "howUsed": "Comment Aivo l'utilise",
         "howUsedBody": "Les leçons commencent au point de départ pédagogique et s'ajustent au fil du travail de {name}. Une fourchette n'est jamais traitée comme un niveau fixe ni comme un plafond.",
         "notCounted": "Les items ignorés ou inaccessibles ne comptent pas comme des erreurs.",
-        "pointRange": "{lower}–{upper}",
+        "pointRange": "{lower} à {upper}",
         "staleNote": "Cette preuve date du {since}. Les leçons l'utilisent encore, avec prudence — une actualisation Discovery est conseillée avant de s'y fier.",
         "staleCta": "Actualiser {subject} dans Discovery",
         "conditions": {
@@ -6612,7 +6612,7 @@
         "conflictNote": "Les rapports de l'aidant et de l'enseignant diffèrent — les deux sont conservés, jamais moyennés",
         "pendingObservations": "Les observations de l'aidant et de l'enseignant sont en attente. Les compétences restent « pas encore décrites » jusqu'à leur arrivée.",
         "tasksResponded": "{count} tâches réalisées",
-        "sourceLine": "{role} · {setting} · {date}",
+        "sourceLine": "{role}, {setting}, {date}",
         "skillLabels": {
           "emotional_awareness": "Conscience émotionnelle",
           "regulation": "Autorégulation",
@@ -6625,7 +6625,7 @@
           "therapist": "Thérapeute"
         },
         "settingLabels": {
-          "discovery": "Discovery",
+          "discovery": "Découverte",
           "home": "Maison",
           "class": "Classe",
           "clinic": "Clinique"

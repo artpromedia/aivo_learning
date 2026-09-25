@@ -7115,10 +7115,10 @@
         "upcoming": "Next up"
       },
       "title": "Your Discovery Adventure",
-      "progress": "{done} of 4 parts done. Take a break whenever you like — your progress is saved.",
+      "progress": "{done} of 4 parts done. Take a break whenever you like; your progress is saved.",
       "withTutor": "with {tutor}",
       "stateDone": "Done",
-      "statePaused": "Paused — pick up anytime",
+      "statePaused": "Paused; pick up anytime",
       "stateNotStarted": "Not started yet",
       "keepGoing": "Keep going",
       "takeBreak": "Take a break",

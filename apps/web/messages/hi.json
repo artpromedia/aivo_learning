@@ -3720,10 +3720,10 @@
         "upcoming": "आगे"
       },
       "title": "तुम्हारा Discovery एडवेंचर",
-      "progress": "4 में से {done} भाग पूरे। जब चाहो ब्रेक लो — तुम्हारी प्रगति सहेज ली जाती है।",
+      "progress": "4 में से {done} भाग पूरे। जब चाहो ब्रेक लो; तुम्हारी प्रगति सहेज ली जाती है।",
       "withTutor": "{tutor} के साथ",
       "stateDone": "पूरा हुआ",
-      "statePaused": "रुका हुआ — जब चाहो जारी रखो",
+      "statePaused": "रुका हुआ; जब चाहो जारी रखो",
       "stateNotStarted": "अभी शुरू नहीं हुआ",
       "keepGoing": "जारी रखो",
       "takeBreak": "ब्रेक लो",
@@ -6513,7 +6513,7 @@
         "howUsed": "Aivo इसका उपयोग कैसे करता है",
         "howUsedBody": "पाठ शिक्षण के आरंभ बिंदु से शुरू होते हैं और {name} के काम करते हुए समायोजित होते हैं। किसी सीमा को कभी भी निश्चित ग्रेड या अधिकतम सीमा नहीं माना जाता।",
         "notCounted": "छोड़े गए या पहुँच से बाहर आइटम गलत के रूप में नहीं गिने जाते।",
-        "pointRange": "{lower}–{upper}",
+        "pointRange": "{lower} से {upper} तक",
         "staleNote": "यह प्रमाण {since} का है। पाठ इसे सावधानी से उपयोग करते रहते हैं — इस पर निर्भर होने से पहले Discovery ताज़ा करने का सुझाव है।",
         "staleCta": "Discovery में {subject} ताज़ा करें",
         "conditions": {
@@ -6612,7 +6612,7 @@
         "conflictNote": "देखभालकर्ता और शिक्षक की रिपोर्टें भिन्न हैं — दोनों रखी जाती हैं, कभी औसत नहीं की जातीं",
         "pendingObservations": "देखभालकर्ता और शिक्षक के अवलोकन लंबित हैं। उनके आने तक कौशल “अभी वर्णित नहीं” बने रहते हैं।",
         "tasksResponded": "{count} कार्यों का उत्तर दिया",
-        "sourceLine": "{role} · {setting} · {date}",
+        "sourceLine": "{role}, {setting}, {date}",
         "skillLabels": {
           "emotional_awareness": "भावनात्मक जागरूकता",
           "regulation": "स्व-नियमन",
@@ -6625,7 +6625,7 @@
           "therapist": "चिकित्सक"
         },
         "settingLabels": {
-          "discovery": "Discovery",
+          "discovery": "खोज",
           "home": "घर",
           "class": "कक्षा",
           "clinic": "क्लिनिक"

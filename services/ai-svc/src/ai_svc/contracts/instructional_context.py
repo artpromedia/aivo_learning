@@ -308,7 +308,7 @@ def _academic_section_of(ctx: dict[str, Any]) -> str | None:
 
 
 def _band_index(band: str | None) -> int:
-    return OPERATIONAL_GRADE_BANDS.index(band) if band in OPERATIONAL_GRADE_BANDS else -1  # noqa: E501
+    return OPERATIONAL_GRADE_BANDS.index(band) if band in OPERATIONAL_GRADE_BANDS else -1
 
 
 def instructional_context_issues(ctx: dict[str, Any]) -> list[dict[str, str]]:
@@ -346,12 +346,17 @@ def instructional_context_issues(ctx: dict[str, Any]) -> list[dict[str, str]]:
             f"subject {canonical} belongs to a Discovery area")
 
     requested = resolve_discovery_subject(ctx["subjectRequested"])
-    if requested["recognized"]:
-        if (canonical != requested["canonical"] or area != requested["area"]
-                or subdomain != requested["subdomain"]):
-            add("subject_request_mismatch", "subjectRequested",
-                f"the request resolves to subject {requested['canonical'] or 'none (ELA umbrella)'}, "
-                f"area {requested['area'] or 'none'}, subdomain {requested['subdomain'] or 'none'}")
+    if requested["recognized"] and (
+        canonical != requested["canonical"]
+        or area != requested["area"]
+        or subdomain != requested["subdomain"]
+    ):
+        add(
+            "subject_request_mismatch",
+            "subjectRequested",
+            f"the request resolves to subject {requested['canonical'] or 'none (ELA umbrella)'}, "
+            f"area {requested['area'] or 'none'}, subdomain {requested['subdomain'] or 'none'}",
+        )
 
     a = ctx["academic"]
     bands = [a["independentBand"], a["supportedBand"], a["instructionalBand"]]
