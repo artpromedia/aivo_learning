@@ -21,9 +21,15 @@
 -- two concurrent starts from opening two bundles, and an older duplicate was
 -- resumed again once the newer one completed. The partial unique index makes
 -- the invariant the database's. Existing duplicates must go first: every
--- in-progress row except the learner's newest (started_at, then created_at,
--- then id — the resume order) is marked 'abandoned', exactly what the start
--- route itself does to a run it cannot resume (its answers stay in the row).
+-- in-progress row except the learner's MOST RECENTLY ACTIVE one is marked
+-- 'abandoned', exactly what the start route itself does to a run it cannot
+-- resume (its answers stay in the row). Most recently active = updated_at
+-- (every answer bumps it), then started_at, created_at, id: when a
+-- double-fired start opened two rows and the client kept answering the older
+-- one, that run — the one the learner is actually in — stays resumable,
+-- never the untouched newer row (whose loss would cost the learner every
+-- answer given since). Once one row is left, the start route resumes it
+-- whatever its started_at.
 -- That is a DATA MUTATION, so each affected row is recorded first in
 -- adaptive_baseline_session_dedupes (the session, the learner's kept session,
 -- the pre-update status and updated_at): the ledger is the audit trail and the
@@ -96,7 +102,7 @@ CREATE TABLE IF NOT EXISTS "adaptive_baseline_session_dedupes" (
   "session_id" uuid PRIMARY KEY NOT NULL,
   "tenant_id" uuid NOT NULL,
   "learner_id" uuid NOT NULL,
-  -- the learner's newest in-progress session, the one left resumable
+  -- the learner's most recently active in-progress session, the one left resumable
   "kept_session_id" uuid NOT NULL,
   -- the row's status and updated_at BEFORE 0297 marked it abandoned
   "previous_status" varchar(16) NOT NULL,
@@ -110,7 +116,10 @@ WITH ranked AS (
          row_number() OVER w AS rn
     FROM "adaptive_baseline_sessions" s
    WHERE s."status" = 'in_progress'
-  WINDOW w AS (PARTITION BY s."learner_id" ORDER BY s."started_at" DESC, s."created_at" DESC, s."id" DESC)
+  WINDOW w AS (
+    PARTITION BY s."learner_id"
+    ORDER BY s."updated_at" DESC, s."started_at" DESC, s."created_at" DESC, s."id" DESC
+  )
 ), recorded AS (
   INSERT INTO "adaptive_baseline_session_dedupes"
     ("session_id", "tenant_id", "learner_id", "kept_session_id", "previous_status", "previous_updated_at")

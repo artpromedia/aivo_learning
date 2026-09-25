@@ -327,8 +327,9 @@ export const adaptiveBaselineSessions = pgTable(
 
 /**
  * Audit ledger of migration 0297's one-time dedupe: every in-progress session
- * it marked `abandoned` (all but each learner's newest, the one the start
- * route resumes), with the learner's kept session and the row's pre-update
+ * it marked `abandoned` (all but each learner's most recently active one —
+ * newest updated_at, then started_at — which stays resumable), with the
+ * learner's kept session and the row's pre-update
  * status / updated_at. Written only by that migration; the down migration
  * exports it before dropping it (the dedupe's restore path).
  */

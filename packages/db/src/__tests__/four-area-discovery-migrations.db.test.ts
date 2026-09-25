@@ -13,8 +13,9 @@
  *         is declared in Drizzle.
  *   0297  one in-progress bundle per learner, enforced by the database;
  *         breaks_taken defaults to 0 and never goes negative; the forward
- *         dedupe keeps each learner's NEWEST in-progress session (the start
- *         route's resume order), marks the others abandoned and records every
+ *         dedupe keeps each learner's MOST RECENTLY ACTIVE in-progress session
+ *         (newest updated_at — the run being answered — then started_at),
+ *         marks the others abandoned and records every
  *         one of them — kept session, pre-update status and updated_at — in
  *         adaptive_baseline_session_dedupes; bank items refuse a measure that
  *         labels another subject and an empty response-mode list, and a
@@ -94,15 +95,17 @@ async function seedLearner(tx: TransactionSql): Promise<{ tenantId: string; lear
   return { tenantId: tenant.id, learnerId: learner.id };
 }
 
+/** A session row; `updatedAt` (its last answer) defaults to `startedAt` (never answered). */
 async function insertSession(
   tx: TransactionSql,
   who: { tenantId: string; learnerId: string },
   status: string,
   startedAt: string,
+  updatedAt: string = startedAt,
 ): Promise<string> {
   const [row] = await tx`
     INSERT INTO adaptive_baseline_sessions (tenant_id, learner_id, status, state, started_at, updated_at)
-    VALUES (${who.tenantId}, ${who.learnerId}, ${status}, '{}'::jsonb, ${startedAt}, ${startedAt})
+    VALUES (${who.tenantId}, ${who.learnerId}, ${status}, '{}'::jsonb, ${startedAt}, ${updatedAt})
     RETURNING id`;
   return row.id;
 }
@@ -331,18 +334,23 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
     });
   });
 
-  it("0297: the forward dedupe keeps each learner's newest in-progress session and records every abandoned one", async () => {
+  it("0297: the forward dedupe keeps each learner's most recently active in-progress session and records every abandoned one", async () => {
     const forward = splitSqlStatements(read("drizzle/0297_p01_discovery_bundle_sessions.sql"));
     await rolledBack(sql, async (tx) => {
       // The pre-0297 state: no uniqueness (dropped inside this transaction only).
       await tx`DROP INDEX adaptive_baseline_sessions_one_in_progress_uq`;
       const a = await seedLearner(tx);
       const b = await seedLearner(tx);
+      const c = await seedLearner(tx);
       const aOldest = await insertSession(tx, a, "in_progress", "2026-09-01T10:00:00Z");
       const aMiddle = await insertSession(tx, a, "in_progress", "2026-09-02T10:00:00Z");
       const aNewest = await insertSession(tx, a, "in_progress", "2026-09-03T10:00:00Z");
       const aCompleted = await insertSession(tx, a, "completed", "2026-09-04T10:00:00Z");
       const bOnly = await insertSession(tx, b, "in_progress", "2026-09-01T10:00:00Z");
+      // A double-fired start: the client kept answering the FIRST row (every
+      // answer bumps updated_at) while the second one stayed untouched.
+      const cAnswered = await insertSession(tx, c, "in_progress", "2026-09-01T10:00:00Z", "2026-09-01T10:20:00Z");
+      const cUntouched = await insertSession(tx, c, "in_progress", "2026-09-01T10:00:01Z");
 
       for (const statement of forward) await tx.unsafe(statement);
 
@@ -368,6 +376,21 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
         expect(entry.previous_status).toBe("in_progress");
       }
       expect(ledger[0].previous_updated_at.toISOString()).toBe("2026-09-01T10:00:00.000Z");
+
+      // The run being answered stays resumable, though another row started later.
+      const [answered, untouched] = await tx`
+        SELECT id, status FROM adaptive_baseline_sessions WHERE id IN (${cAnswered}, ${cUntouched})
+         ORDER BY started_at`;
+      expect([answered, untouched]).toEqual([
+        { id: cAnswered, status: "in_progress" },
+        { id: cUntouched, status: "abandoned" },
+      ]);
+      const cLedger = await tx`
+        SELECT session_id, kept_session_id, previous_updated_at
+          FROM adaptive_baseline_session_dedupes WHERE learner_id = ${c.learnerId}`;
+      expect(cLedger.map((r) => [r.session_id, r.kept_session_id, r.previous_updated_at.toISOString()])).toEqual([
+        [cUntouched, cAnswered, "2026-09-01T10:00:01.000Z"],
+      ]);
 
       // The index is back, so the dedupe left exactly one in-progress bundle per learner.
       const again = await pgError(tx, (sp) => insertSession(sp as TransactionSql, b, "in_progress", "2026-09-05T10:00:00Z"));
