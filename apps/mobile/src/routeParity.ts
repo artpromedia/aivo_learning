@@ -164,10 +164,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // parent classwork endpoint, and the surface carries no controls.
     "learners/[learnerId]/classwork": { mobileScreen: "parent-classwork", component: "ParentClasswork" },
     "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReview" },
-    // Station J family learning-profile view (assessment-svc family-view) is a
-    // web detail surface for now; the deep link lands on the learner profile,
-    // which carries the same learner's family-governed record.
-    "learners/[learnerId]/learning-profile": { mobileScreen: "learner-detail", component: "LearnerDetail" }, // parity-collapse-ok: no native learning-profile detail yet — the deep link lands on the learner profile; a dedicated screen replaces this row when it ships.
+    // Station J family learning-profile view (assessment-svc family-view; D01
+    // four-area Discovery). The dedicated native screen now renders the real
+    // record, so the deep link routes to it (no longer collapsed to the learner
+    // profile).
+    "learners/[learnerId]/learning-profile": { mobileScreen: "learning-profile", component: "LearningProfile" },
     // Tutor-memories review (Design: AIVO Parent Educator Review spec §1) is a
     // web detail surface for now; the deep link lands on the learner profile,
     // which carries the entry into the same family-governed data.

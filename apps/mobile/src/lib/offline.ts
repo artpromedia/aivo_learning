@@ -33,6 +33,8 @@ import { secureKeyValueStore } from "./secureStorage";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
 import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
 import { IepCanonicalCache } from "./iepCanonicalCache";
+import { LearningProfileCache } from "./learningProfileCache";
+import { LearningProfileAckOutbox } from "./learningProfileAckOutbox";
 import { boundFetch } from "./boundFetch";
 
 /**
@@ -76,6 +78,31 @@ export const brainCorrectionOutbox = new BrainCorrectionOutbox(secureKeyValueSto
 // Last-known-good canonical IEP read models (learner + family overview), for
 // the honest read-only offline state (see lib/iepCanonicalCache.ts).
 export const iepCanonicalCache = new IepCanonicalCache(secureKeyValueStore);
+// D01: last-synced family learning-profile projection (owner-scoped) for the
+// honest offline "last synced" state, plus the offline acknowledgement queue
+// pinned to a revision (dead-letters superseded/seat-denied on replay).
+export const learningProfileCache = new LearningProfileCache(secureKeyValueStore, undefined, {
+  accountScope: () => durableAccount,
+});
+export const learningProfileAckOutbox = new LearningProfileAckOutbox(secureKeyValueStore, undefined, undefined, {
+  accountScope: () => durableAccount,
+});
+
+/** Replay queued learning-profile acknowledgements with the CURRENT session's
+ *  bearer token — ONLY the current account's (P04). Safe to call any time. */
+export async function flushLearningProfileAcks(): Promise<void> {
+  try {
+    const auth = authHeaders() as Record<string, string>;
+    await learningProfileAckOutbox.flush({
+      fetchFn: boundFetch,
+      apiBase: apiUrl(""),
+      authHeader: auth.Authorization,
+      accountId: durableAccount,
+    });
+  } catch {
+    /* flush must never throw into UI code — entries stay queued */
+  }
+}
 
 /** Replay queued assessment submits with the CURRENT session's bearer token —
  *  ONLY the ones the current account queued (P04; nothing while signed out).
@@ -151,6 +178,12 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
       iepCanonicalCache.clear(),
       assessmentSubmitOutbox.purgeForSignOut(accountId),
       brainCorrectionOutbox.purgeForSignOut(accountId),
+      // The offline "last synced" projection is learner data — it must not
+      // outlive a sign-out. The acknowledgement queue is a promised write, so
+      // its undelivered entries are KEPT (owner-scoped; sent when the account
+      // returns), like the other outboxes.
+      learningProfileCache.clear(),
+      learningProfileAckOutbox.purgeForSignOut(accountId),
     ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
   );
 }
@@ -175,6 +208,7 @@ export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
         outbox.flush(deps).catch(() => undefined),
         assessmentSubmitOutbox.flush(deps).catch(() => undefined),
         brainCorrectionOutbox.flush(deps).catch(() => undefined),
+        learningProfileAckOutbox.flush(deps).catch(() => undefined),
       ]);
       await Promise.race([replay, new Promise((r) => setTimeout(r, timeoutMs))]);
     }
@@ -189,7 +223,7 @@ export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
  * is sent as soon as its account is back — not only when its screen mounts.
  */
 export async function flushAccountDurableQueues(): Promise<void> {
-  await Promise.all([flushOutbox(), flushAssessmentSubmits(), flushBrainCorrections()]);
+  await Promise.all([flushOutbox(), flushAssessmentSubmits(), flushBrainCorrections(), flushLearningProfileAcks()]);
 }
 
 let autoFlushArmed = false;
@@ -204,11 +238,13 @@ export function startOutboxAutoFlush(): void {
   void flushOutbox();
   void flushAssessmentSubmits();
   void flushBrainCorrections();
+  void flushLearningProfileAcks();
   AppState.addEventListener("change", (state) => {
     if (state === "active") {
       void flushOutbox();
       void flushAssessmentSubmits();
       void flushBrainCorrections();
+      void flushLearningProfileAcks();
     }
   });
 }

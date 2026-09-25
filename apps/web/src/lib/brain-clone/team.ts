@@ -9,6 +9,20 @@
 
 import type { CloneStatus, ConfidenceLevel, ProfileCategory, SourceType } from "./types";
 
+/**
+ * The care-team role-scoped placement summary DTO is owned by
+ * @aivo/aivo-intelligence-contracts (four-area contract §2.4). It is
+ * re-exported here (never redefined) so care-team surfaces can import the DTO
+ * and its role/omitted-group vocabularies alongside the other team shapes.
+ */
+export type {
+  CareTeamRole,
+  OmittedGroup,
+  RoleScopedAreaSummary,
+  RoleScopedPlacementSummary,
+} from "@aivo/aivo-intelligence-contracts";
+export { CARE_TEAM_ROLES, OMITTED_GROUPS } from "@aivo/aivo-intelligence-contracts";
+
 export type TeamRole = "teacher" | "therapist" | "caregiver";
 
 /** One projected insight row (already role-filtered server-side). */

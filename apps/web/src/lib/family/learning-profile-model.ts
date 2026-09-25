@@ -214,6 +214,37 @@ function elaSubdomainOf(p: FamilyAcademicPlacement): { key: ElaSubdomainKey; umb
     : { key: "reading", umbrella: true };
 }
 
+/**
+ * The academic placement that measures a single-subject Discovery area (math),
+ * or null. Uses the 2.0 `baselineArea` when present, otherwise the contracts'
+ * vocabulary over the subject key. ELA is measured through `subdomainRows`, not
+ * here — a Speech/SEL "area" never has an academic placement.
+ */
+export function academicPlacementForArea(
+  view: Pick<FamilyLearningProfileView, "academicPlacements">,
+  area: "math",
+): FamilyAcademicPlacement | null {
+  for (const p of view.academicPlacements) {
+    const resolved = p.baselineArea !== undefined ? p.baselineArea : discoveryAreaForSubject(p.subjectKey)?.area ?? null;
+    if (resolved === area) return p;
+  }
+  return null;
+}
+
+/**
+ * The condition keys (`hint_given` / `visual_model_shown` /
+ * `worked_example_shown`) a supported placement recorded, or null when the
+ * placement carries no `supportedEvidence` (2.0). A supported LEVEL is shown
+ * only when this is non-null — the 1.0 `currentSupportedLevel` (which equals
+ * independent on legacy rows) never stands in as supported evidence.
+ */
+export function supportedConditionKeys(
+  placement: Pick<FamilyAcademicPlacement, "supportedEvidence"> | null | undefined,
+): string[] | null {
+  const evidence = placement?.supportedEvidence;
+  return evidence ? evidence.conditionKeys : null;
+}
+
 export interface SubdomainRow {
   key: ElaSubdomainKey;
   /** Null ⇒ "not yet measured" — a sibling's placement is never used. */

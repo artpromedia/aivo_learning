@@ -150,6 +150,7 @@ import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 import { BrainInsights } from "@mobile/screens/BrainInsights";
 import { ParentBrain } from "@mobile/screens/ParentBrain";
 import { ParentBrainProfile } from "@mobile/screens/ParentBrainProfile";
+import { LearningProfile } from "@mobile/screens/LearningProfile";
 
 // First-party crash pipeline: wrap RN's global JS error handler at module
 // load, BEFORE any component renders · errors outside render (event handlers,
@@ -162,6 +163,7 @@ installGlobalErrorReporter();
 const WIDE_SCREENS = new Set([
   "home", "tutors", "stages", "rewards", "badges", "play", "learners", "students",
   "learner-detail", "care-team", "gradebook", "calm", "surfaces", "special-needs", // detail screens with 2-column tablet layouts
+  "learning-profile", // four-area profile: wide two-column card grid on tablet
   "setup", // My Learning Setup: four landmark sections breathe at grid width
 ]);
 const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760);
@@ -449,6 +451,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // route exists only under /parent, and corrections are the parent lens'
     // governed review-request write.
     role === "parent" && screen === "brain-profile" ? <ParentBrainProfile tablet={tablet} /> :
+    // Station J family learning-profile (assessment-svc family-view; D01):
+    // PARENT-ONLY, the web route lives only under /parent and the acknowledge
+    // is the guardian's governed write.
+    role === "parent" && screen === "learning-profile" ? <LearningProfile tablet={tablet} /> :
     (role === "teacher" || role === "therapist") && screen === "adaptive" ? <BrainInsights tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
     // Baseline Readiness Center (ADR 0014, board 1d): PARENT-ONLY · the

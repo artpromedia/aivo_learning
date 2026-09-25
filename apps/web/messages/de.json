@@ -3688,13 +3688,26 @@
         "math": "Zahlen",
         "ela": "Wörter",
         "speech": "Sprechen",
-        "sel": "Gefühle"
+        "sel": "Gefühle",
+        "numbers": "Zahlen",
+        "readingWriting": "Lesen und Schreiben",
+        "talkingListening": "Sprechen und Zuhören",
+        "feelingsFriends": "Gefühle und Freunde"
       },
       "status": {
         "done": "Fertig",
         "active": "Jetzt",
         "upcoming": "Als Nächstes"
-      }
+      },
+      "title": "Dein Discovery-Abenteuer",
+      "progress": "{done} von 4 Teilen fertig. Mach eine Pause, wann du willst — dein Fortschritt wird gespeichert.",
+      "withTutor": "mit {tutor}",
+      "stateDone": "Fertig",
+      "statePaused": "Pausiert — mach weiter, wann du willst",
+      "stateNotStarted": "Noch nicht begonnen",
+      "keepGoing": "Weitermachen",
+      "takeBreak": "Pause machen",
+      "aacHint": "Für den Sprech-Teil kannst du Bilder oder deinen Talker benutzen."
     }
   },
   "parent": {
@@ -6392,7 +6405,11 @@
           "short": {
             "point": "Punktwert",
             "pointTestOnly": "Punktwert (nur Test)"
-          }
+          },
+          "none": "Noch nicht gemessen",
+          "pointNote": "{value} ist ein Punkt auf Aivos kalibrierter {subject}-Skala. Es ist kein halbes Schuljahr und nicht die Beherrschung aller Standards der Klasse {grade}.",
+          "bandNote": "Eine Arbeitsspanne, keine exakte Klassenstufe. Mehr Belege können sie einengen; sie ist weder eine Obergrenze noch ein Konfidenzintervall.",
+          "elaNote": "Lesen und Schreiben werden getrennt gemessen — ELA ist nie nur Lesen."
         },
         "coverage": {
           "notReported": "Status nicht verfügbar",
@@ -6421,13 +6438,181 @@
           "sourcesDiffer": "Die Personen, die dies berichtet haben, sehen es unterschiedlich. Beide Berichte werden nebeneinander aufbewahrt und nie gemittelt."
         },
         "coverageElaParts": "Lesen: {reading} · Schreiben: {writing}",
-        "coverageMeaningElaParts": "Lesen: {reading} Schreiben: {writing}"
+        "coverageMeaningElaParts": "Lesen: {reading} Schreiben: {writing}",
+        "title": "Vier Bereiche, auf vier Arten gemessen",
+        "subtitle": "Mathe und ELA nutzen schulische Skalen · Sprache und SEL nutzen eigene Maße — keine Klassenäquivalente",
+        "coverageFact": "Discovery-Abdeckung",
+        "coverageValue": "{count} von 4 Bereichen",
+        "coverageValueUnknown": "Abdeckung wird ermittelt",
+        "coverageHint": "Bereiche mit derzeit nutzbaren Belegen",
+        "enrolledHint": "Wo {name} in der Schule angemeldet ist",
+        "targetHint": "Die Standards, auf die jede Lektion abzielt",
+        "assessedAt": "Discovery-Belege erhoben {range}",
+        "withTutor": "mit {tutor}",
+        "curriculumTarget": "Lehrplanziel",
+        "independent": "Selbstständige Leistung",
+        "supported": "Mit Unterstützung",
+        "supportedNone": "Noch nicht genug Belege mit Unterstützung",
+        "start": "Instruktionaler Ausgangspunkt",
+        "evidence": "Belege",
+        "evidenceCounts": "{independent} selbstständig · {supported} mit Unterstützung · {total} Aufgaben",
+        "assessed": "Erhoben am {date}",
+        "insideEla": "Innerhalb von ELA — getrennt gemessen",
+        "seeEvidence": "Belege und Präzision ansehen ›",
+        "howUsed": "Wie Aivo dies nutzt",
+        "howUsedBody": "Lektionen beginnen am instruktionalen Ausgangspunkt und passen sich an, während {name} arbeitet. Eine Spanne wird nie als feste Klassenstufe oder Obergrenze behandelt.",
+        "notCounted": "Übersprungene oder nicht zugängliche Aufgaben zählen nicht als falsch.",
+        "pointRange": "{lower}–{upper}",
+        "staleNote": "Dieser Beleg stammt vom {since}. Lektionen nutzen ihn weiterhin, vorsichtig — eine Discovery-Aktualisierung wird empfohlen, bevor man sich darauf verlässt.",
+        "staleCta": "{subject} in Discovery aktualisieren",
+        "conditions": {
+          "hint_given": "Hinweise gegeben",
+          "visual_model_shown": "Visuelles Modell gezeigt",
+          "worked_example_shown": "Musterlösung gezeigt"
+        },
+        "drawer": {
+          "title": "{area} — Belege und Präzision",
+          "close": "Schließen",
+          "measured": "Gemessene Werte",
+          "meaning": "Was diese Zahlen bedeuten",
+          "indVsSup": "Selbstständig vs. mit Unterstützung",
+          "evidenceList": "Belege",
+          "footer": "Nichts in diesem Bereich kann von einem Elternteil, einer Lehrkraft oder einer Therapeutin bearbeitet werden."
+        }
       },
       "banners": {
         "changesRequested": "Ihre Notiz wurde an das Prüfteam gesendet. Die gemessenen Stufen auf dieser Seite haben sich nicht geändert und können hier nicht bearbeitet werden.",
         "offline": "Sie sind offline. Dies ist Version {version}, wie sie zuletzt geladen wurde, {syncedAt}. Das Bestätigen erfordert eine Verbindung, daher wird nichts gesendet, bis Sie wieder online sind.",
         "offlineUndated": "Sie sind offline. Dies ist Version {version}, wie sie zuletzt geladen wurde. Das Bestätigen erfordert eine Verbindung, daher wird nichts gesendet, bis Sie wieder online sind.",
         "degraded": "Das Lernprofil ist gerade nicht erreichbar, daher wird nichts angezeigt statt etwas Veraltetem oder Geschätztem. Versuchen Sie es in ein paar Minuten erneut."
+      },
+      "discovery": {
+        "title": "Discovery-Abenteuer · ein Paket, vier Bereiche",
+        "body": "Kurze adaptive Abschnitte mit optionalen Pausen. {name} kann jederzeit pausieren und fortsetzen — abgeschlossene Abschnitte werden nie wiederholt und nichts wird doppelt bewertet.",
+        "resume": "Discovery fortsetzen",
+        "resumeOffline": "Discovery fortsetzen — online verfügbar",
+        "itemsDetail": "{independent} von {needed} Aufgaben",
+        "status": {
+          "complete": "Abgeschlossen · {count} von 4 Bereichen",
+          "paused": "Pausiert nach Abschnitt {n}",
+          "inProgress": "Läuft",
+          "notStarted": "Nicht begonnen"
+        },
+        "footer": {
+          "complete": "Abgeschlossene Abschnitte sind gespeichert · {breaks} Pausen gemacht · übersprungene Aufgaben wurden nicht bewertet",
+          "paused": "Pausiert nach Abschnitt {n} · abgeschlossene Abschnitte sind gespeichert · beim Fortsetzen wird nichts doppelt bewertet"
+        }
+      },
+      "speech": {
+        "title": "Sprache und Kommunikation",
+        "badge": "Kommunikationsprofil · kein Klassenäquivalent",
+        "accessMode": "Zugriffsmodus",
+        "note": "Mit einem Kommunikationsmaß gemessen, nicht mit der schulischen Skala. Zugangsbedürfnisse senken nie {name}s schulische Einschätzungen.",
+        "nextLabel": "Wie es weitergeht:",
+        "deferredNext": "Setzen Sie mit dem bildbasierten (AAC-)Weg auf einem beliebigen Gerät fort, oder eine Logopädin kann eine Beobachtung ergänzen. So oder so bleibt der Bereich sichtbar ausstehend, bis echte Belege vorliegen.",
+        "resumeAac": "Mit dem bildbasierten Weg fortsetzen",
+        "evidenceLine": "{count} Aufgaben · {sources}",
+        "dimensions": {
+          "receptive": "Sprachverständnis",
+          "expressive": "Sprachausdruck",
+          "classroom_demands": "Kommunikation im Unterricht",
+          "speech_sounds": "Sprachlaute"
+        },
+        "pending": {
+          "not_started": {
+            "title": "Noch nicht begonnen",
+            "body": "Dieser Bereich wurde nicht gemessen, daher wird nichts angezeigt. {name}s schulische Ergebnisse sind nicht betroffen."
+          },
+          "assessing": {
+            "title": "Wird erhoben",
+            "body": "Es werden noch Belege gesammelt. Es wird nichts angezeigt, bis genug vorliegt, um es ehrlich zu beschreiben."
+          },
+          "inaccessible": {
+            "title": "Auf diesem Gerät nicht zugänglich",
+            "body": "Es wurde nichts gemessen, daher wird nichts angezeigt. {name}s schulische Ergebnisse sind nicht betroffen, und dies zählt nie als falsche Antwort."
+          },
+          "unsupported": {
+            "title": "Noch keine geprüften Aufgaben",
+            "body": "Es gibt keine geprüften Sprachaufgaben, um diesen Bereich zu messen, daher wird nichts angezeigt. {name}s schulische Ergebnisse sind nicht betroffen."
+          },
+          "deferred": {
+            "title": "Zurückgestellt — Audio auf diesem Gerät nicht unterstützt",
+            "body": "Es wurde nichts gemessen, daher wird nichts angezeigt. {name}s schulische Ergebnisse sind nicht betroffen, und dies zählt nie als falsche Antwort."
+          }
+        },
+        "dimIndependent": "Selbstständig",
+        "dimSupported": "Mit Unterstützung",
+        "sourceLabels": {
+          "learner": "Lernende:r",
+          "slp": "Logopäd:in",
+          "teacher": "Lehrkraft",
+          "caregiver": "Betreuungsperson"
+        }
+      },
+      "sel": {
+        "title": "Soziales und emotionales Lernen",
+        "badge": "Stärken, Fähigkeiten und Hilfen · beschrieben, nicht bewertet",
+        "strengths": "Stärken",
+        "skills": "Fähigkeiten",
+        "sources": "Quellen und Kontext",
+        "supports": "Hilfen, die unterstützen",
+        "notDescribed": "Noch nicht beschrieben",
+        "note": "Beschrieben, nicht bewertet: daraus ergibt sich keine Note, kein emotionales Alter, kein IQ und keine Diagnose.",
+        "conflictNote": "Berichte von Betreuung und Lehrkraft weichen ab — beide werden behalten, nie gemittelt",
+        "pendingObservations": "Beobachtungen von Betreuung und Lehrkraft stehen noch aus. Fähigkeiten bleiben „noch nicht beschrieben“, bis sie eintreffen.",
+        "tasksResponded": "{count} Aufgaben beantwortet",
+        "sourceLine": "{role} · {setting} · {date}",
+        "skillLabels": {
+          "emotional_awareness": "Emotionales Bewusstsein",
+          "regulation": "Selbstregulation",
+          "social_interaction": "Soziale Interaktion"
+        },
+        "roleLabels": {
+          "learner": "Lernende:r",
+          "caregiver": "Betreuungsperson",
+          "teacher": "Lehrkraft",
+          "therapist": "Therapeut:in"
+        },
+        "settingLabels": {
+          "discovery": "Discovery",
+          "home": "Zuhause",
+          "class": "Unterricht",
+          "clinic": "Klinik"
+        },
+        "pending": {
+          "not_started": {
+            "title": "Noch nicht begonnen",
+            "body": "Dieser Bereich wurde nicht gemessen, daher wird nichts angezeigt."
+          },
+          "assessing": {
+            "title": "Wird erhoben",
+            "body": "Es werden noch Belege gesammelt. Fähigkeiten bleiben „noch nicht beschrieben“, bis genug vorliegt."
+          },
+          "unsupported": {
+            "title": "Noch keine altersgerechten Aufgaben",
+            "body": "Es gibt keine altersgerechten Aufgaben oder Beobachtungen, um diesen Bereich zu beschreiben, daher wird nichts angezeigt."
+          },
+          "provisional": {
+            "title": "Mehr Belege nötig",
+            "body": "Die Aufgaben der lernenden Person liegen vor — eine Beobachtung einer erwachsenen Person ist nötig, bevor diese Fähigkeiten beschrieben werden."
+          }
+        }
+      },
+      "ack": {
+        "bodyV2": "Das Bestätigen von Version {version} hält fest, dass Sie sie gesehen haben. Es ändert kein gemessenes Niveau — und Sie können hier nie ein neues eingeben.",
+        "noteFootnote": "Für eine Änderungsanfrage ist eine Notiz erforderlich. Anfragen gehen an das Prüfteam — es bearbeitet gemessene Niveaus nie direkt."
+      },
+      "states": {
+        "offline": "Offline. Es wird das zuletzt am {time} synchronisierte Profil angezeigt. Ihre Bestätigung wird gesendet, sobald Sie wieder online sind — sie bleibt an Revision {version} gebunden.",
+        "wrongLearnerTitle": "Dieser Link gehört zu einer lernenden Person, auf die Sie keinen Zugriff haben",
+        "wrongLearnerBody": "Das Lernprofil öffnet sich nur für lernende Personen, die mit Ihrem Konto verknüpft sind. Aus diesem Link wurde nichts geladen.",
+        "wrongLearnerCta": "Zu meinen lernenden Personen",
+        "revokedTitle": "Ihr Zugriff auf das Profil von {name} ist beendet",
+        "revokedBody": "Die Familie oder Schule hat diese Berechtigung geändert. Alles, was auf diesem Gerät aus dem Profil gespeichert war, wurde gelöscht.",
+        "revokedCta": "Bitten Sie die Familie, es erneut zu teilen",
+        "retry": "Erneut versuchen",
+        "startDiscovery": "Discovery-Abenteuer starten",
+        "emptyBodyV2": "Das Profil von {name} erscheint nach dem ersten Discovery-Abschnitt. Es ist im Kostenlos-Tarif enthalten."
       }
     },
     "holiday": {
@@ -26175,6 +26360,44 @@
       "notAvailableTitle": "Diese Anfrage ist nicht verfügbar",
       "notAvailableBody": "Sie wurde vielleicht zurückgezogen oder anderswo abgeschlossen, oder Ihr Zugang zu diesem Kind ist beendet. Wenn Sie das für einen Fehler halten, bitten Sie die Familie, Sie erneut einzuladen.",
       "backHome": "Zurück zu Ihren Aufgaben"
+    },
+    "placementSummary": {
+      "title": "Zusammenfassung der Fachniveaus",
+      "readOnly": "Schreibgeschützt",
+      "approved": "Genehmigt v{version} · {date}",
+      "pending": "Warten auf Genehmigung",
+      "columns": {
+        "area": "Bereich",
+        "classTarget": "Klassenziel",
+        "startAt": "Üben beginnen bei",
+        "supports": "Unterstützung im Unterricht",
+        "evidence": "Belege"
+      },
+      "noGrade": "— keine Note",
+      "communicationProfile": "— Kommunikationsprofil",
+      "skillsSupports": "— Fähigkeiten und Hilfen",
+      "accessMode": "Zugriffsmodus",
+      "communicationTitle": "Kommunikation",
+      "selTitle": "Sozial-emotionale Hilfen",
+      "strengths": "Stärken",
+      "supports": "Hilfen",
+      "lockedTitle": "Nicht in dieser Ansicht",
+      "notInGrant": "Nicht Teil Ihrer Berechtigung",
+      "caregiverLocked": "Wird mit Eltern und Lehrkräften geteilt, nicht mit Betreuungspersonen",
+      "addInput": "Ihren Beitrag hinzufügen →",
+      "addNotice": "Hinzufügen, was Ihnen auffällt →",
+      "teacherFooter": "Werte für selbstständig vs. mit Unterstützung, Notizen der Erziehungsberechtigten und die Belegherkunft sind nicht Teil der Lehrkraft-Projektion — der Server lässt sie weg, die Oberfläche verbirgt sie nie.",
+      "therapistFooter": "Ihre Beobachtungen werden mit Ihrer Rolle als Quelle an die Kommunikationsdaten angehängt. Sie überschreiben nie das gemessene schulische Niveau.",
+      "caregiverFooter": "Ihre Notizen sind als „Betreuung · Zuhause“ gekennzeichnet und ändern nie ein gemessenes Niveau.",
+      "omitted": {
+        "academic_levels": "Schulische Niveaus",
+        "independent_vs_supported": "Selbstständig vs. mit Unterstützung",
+        "guardian_notes": "Notizen der Erziehungsberechtigten",
+        "evidence_provenance": "Belegherkunft",
+        "sel_skills": "SEL-Fähigkeiten",
+        "communication_dimensions": "Kommunikationsdimensionen",
+        "clinical_supports": "Klinische Hilfen"
+      }
     }
   },
   "legalX": {

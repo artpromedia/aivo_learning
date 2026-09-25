@@ -3688,13 +3688,26 @@
         "math": "かず",
         "ela": "ことば",
         "speech": "はなす",
-        "sel": "きもち"
+        "sel": "きもち",
+        "numbers": "かず",
+        "readingWriting": "読み書き",
+        "talkingListening": "話す・聞く",
+        "feelingsFriends": "気持ちと友だち"
       },
       "status": {
         "done": "かんりょう",
         "active": "いま",
         "upcoming": "つぎ"
-      }
+      },
+      "title": "きみのDiscoveryアドベンチャー",
+      "progress": "4つのパートのうち {done} つ完了。いつでも休けいしていいよ——進み具合は保存されます。",
+      "withTutor": "{tutor} といっしょに",
+      "stateDone": "完了",
+      "statePaused": "一時停止中——いつでも再開できます",
+      "stateNotStarted": "まだ始めていません",
+      "keepGoing": "つづける",
+      "takeBreak": "休けいする",
+      "aacHint": "話すパートでは、絵カードやトーカーを使ってもいいよ。"
     }
   },
   "parent": {
@@ -6392,7 +6405,11 @@
           "short": {
             "point": "ポイント値",
             "pointTestOnly": "ポイント値（テスト専用）"
-          }
+          },
+          "none": "まだ測定していません",
+          "pointNote": "{value} はAivoの校正済み {subject} 尺度上の一点です。学年の半分でも、{grade} 学年のすべての基準の習得でもありません。",
+          "bandNote": "作業上の範囲であり、正確な学年ではありません。根拠が増えれば狭められます。上限でも信頼区間でもありません。",
+          "elaNote": "読みと書きは別々に測定します — ELAは読みだけではありません。"
         },
         "coverage": {
           "notReported": "状況を取得できません",
@@ -6421,13 +6438,181 @@
           "sourcesDiffer": "これを報告した人たちの見方が異なります。両方の報告を並べて保持し、平均することはありません。"
         },
         "coverageElaParts": "読み取り：{reading} · 書き取り：{writing}",
-        "coverageMeaningElaParts": "読み取り：{reading} 書き取り：{writing}"
+        "coverageMeaningElaParts": "読み取り：{reading} 書き取り：{writing}",
+        "title": "4つの領域を、4通りの方法で測定",
+        "subtitle": "算数とELAは学習用の尺度を使用 · スピーチとSELは独自の指標を使用（学年換算はありません）",
+        "coverageFact": "Discoveryのカバー状況",
+        "coverageValue": "4領域中 {count} 領域",
+        "coverageValueUnknown": "カバー状況を集計中",
+        "coverageHint": "現在、使用可能な根拠がある領域",
+        "enrolledHint": "{name} が学校で在籍している学年",
+        "targetHint": "各レッスンが目指す基準",
+        "assessedAt": "Discoveryの根拠は {range} に収集",
+        "withTutor": "担当：{tutor}",
+        "curriculumTarget": "カリキュラム目標",
+        "independent": "自力でのパフォーマンス",
+        "supported": "支援あり",
+        "supportedNone": "支援ありの根拠はまだ十分ではありません",
+        "start": "指導の出発点",
+        "evidence": "根拠",
+        "evidenceCounts": "自力 {independent} 件 · 支援あり {supported} 件 · 合計 {total} 件",
+        "assessed": "{date} に評価",
+        "insideEla": "ELA内 — 別々に測定",
+        "seeEvidence": "根拠と精度を見る ›",
+        "howUsed": "Aivoでの活用方法",
+        "howUsedBody": "レッスンは指導の出発点から始まり、{name} の学習に合わせて調整されます。範囲が固定の学年や上限として扱われることはありません。",
+        "notCounted": "スキップした問題やアクセスできなかった問題は誤答として数えません。",
+        "pointRange": "{lower}–{upper}",
+        "staleNote": "この根拠は {since} のものです。レッスンでは慎重に使い続けます — 依拠する前にDiscoveryの更新をおすすめします。",
+        "staleCta": "Discoveryで {subject} を更新",
+        "conditions": {
+          "hint_given": "ヒントあり",
+          "visual_model_shown": "視覚的なモデルを提示",
+          "worked_example_shown": "解答例を提示"
+        },
+        "drawer": {
+          "title": "{area} — 根拠と精度",
+          "close": "閉じる",
+          "measured": "測定値",
+          "meaning": "これらの数値の意味",
+          "indVsSup": "自力と支援ありの比較",
+          "evidenceList": "根拠",
+          "footer": "このパネルの内容は、保護者・教師・セラピストが編集することはできません。"
+        }
       },
       "banners": {
         "changesRequested": "メモはレビューチームに送信されました。このページの測定されたレベルは変わっておらず、ここから編集することはできません。",
         "offline": "オフラインです。これは最後に読み込まれた時点（{syncedAt}）のバージョン {version} です。確認には接続が必要なため、オンラインに戻るまで何も送信されません。",
         "offlineUndated": "オフラインです。これは最後に読み込まれたバージョン {version} です。確認には接続が必要なため、オンラインに戻るまで何も送信されません。",
         "degraded": "現在、学習プロフィールにアクセスできません。古い情報や推測による情報を表示する代わりに、何も表示していません。数分後にもう一度お試しください。"
+      },
+      "discovery": {
+        "title": "Discoveryアドベンチャー · 1つのまとまり、4つの領域",
+        "body": "短い適応型セクションと任意の休憩。{name} はいつでも中断・再開でき、完了したセクションはやり直さず、同じ内容が二重に採点されることもありません。",
+        "resume": "Discoveryを再開",
+        "resumeOffline": "Discoveryを再開 — オンラインで利用可能",
+        "itemsDetail": "{needed} 件中 {independent} 件",
+        "status": {
+          "complete": "完了 · 4領域中 {count} 領域",
+          "paused": "セクション {n} の後で一時停止",
+          "inProgress": "進行中",
+          "notStarted": "未開始"
+        },
+        "footer": {
+          "complete": "完了したセクションは保存済み · 休憩 {breaks} 回 · スキップした問題は採点していません",
+          "paused": "セクション {n} の後で一時停止 · 完了したセクションは保存済み · 再開時に二重採点はありません"
+        }
+      },
+      "speech": {
+        "title": "スピーチと言語",
+        "badge": "コミュニケーションのプロフィール · 学年換算なし",
+        "accessMode": "アクセス方法",
+        "note": "学習用の尺度ではなく、コミュニケーションの指標で測定します。アクセス上のニーズが {name} の学習面の推定を下げることはありません。",
+        "nextLabel": "次に起こること：",
+        "deferredNext": "どの端末でも絵カードベース（AAC）の方法で再開できます。または言語聴覚士が観察を追加できます。いずれの場合も、実際の根拠が得られるまで、この領域は保留として明示されます。",
+        "resumeAac": "絵カードベースの方法で再開",
+        "evidenceLine": "{count} 件のタスク · {sources}",
+        "dimensions": {
+          "receptive": "言語の理解",
+          "expressive": "言語の表出",
+          "classroom_demands": "教室でのコミュニケーション",
+          "speech_sounds": "発音"
+        },
+        "pending": {
+          "not_started": {
+            "title": "まだ開始していません",
+            "body": "この領域はまだ測定していないため、何も表示しません。{name} の学習面の結果には影響しません。"
+          },
+          "assessing": {
+            "title": "評価中",
+            "body": "まだ根拠を収集しています。誠実に説明できるだけの量がそろうまで、何も表示しません。"
+          },
+          "inaccessible": {
+            "title": "この端末ではアクセスできません",
+            "body": "何も測定していないため、何も表示しません。{name} の学習面の結果には影響せず、これが誤答として数えられることもありません。"
+          },
+          "unsupported": {
+            "title": "まだ確認済みのタスクがありません",
+            "body": "この領域を測定できる確認済みのスピーチ課題がないため、何も表示しません。{name} の学習面の結果には影響しません。"
+          },
+          "deferred": {
+            "title": "延期 — この端末は音声に対応していません",
+            "body": "何も測定していないため、何も表示しません。{name} の学習面の結果には影響せず、これが誤答として数えられることもありません。"
+          }
+        },
+        "dimIndependent": "自力",
+        "dimSupported": "支援あり",
+        "sourceLabels": {
+          "learner": "学習者",
+          "slp": "言語聴覚士",
+          "teacher": "教師",
+          "caregiver": "養育者"
+        }
+      },
+      "sel": {
+        "title": "社会性と情動の学び",
+        "badge": "強み・スキル・支援 · 記述のみ、採点しません",
+        "strengths": "強み",
+        "skills": "スキル",
+        "sources": "情報源と状況",
+        "supports": "役立つ支援",
+        "notDescribed": "まだ記述されていません",
+        "note": "記述のみで採点しません。ここから学年・情動年齢・IQ・診断が出ることはありません。",
+        "conflictNote": "養育者と教師の報告が異なります — どちらも残し、平均化はしません",
+        "pendingObservations": "養育者と教師の観察は保留中です。届くまでスキルは「まだ記述されていません」のままです。",
+        "tasksResponded": "{count} 件のタスクに回答",
+        "sourceLine": "{role} · {setting} · {date}",
+        "skillLabels": {
+          "emotional_awareness": "情動の気づき",
+          "regulation": "自己調整",
+          "social_interaction": "社会的な関わり"
+        },
+        "roleLabels": {
+          "learner": "学習者",
+          "caregiver": "養育者",
+          "teacher": "教師",
+          "therapist": "セラピスト"
+        },
+        "settingLabels": {
+          "discovery": "Discovery",
+          "home": "家庭",
+          "class": "授業",
+          "clinic": "クリニック"
+        },
+        "pending": {
+          "not_started": {
+            "title": "まだ開始していません",
+            "body": "この領域はまだ測定していないため、何も表示しません。"
+          },
+          "assessing": {
+            "title": "評価中",
+            "body": "まだ根拠を収集しています。十分な量がそろうまで、スキルは「まだ記述されていません」のままです。"
+          },
+          "unsupported": {
+            "title": "年齢に合ったタスクがまだありません",
+            "body": "この領域を記述できる年齢相応のタスクや観察がないため、何も表示しません。"
+          },
+          "provisional": {
+            "title": "さらに根拠が必要です",
+            "body": "学習者のタスクは届いています — これらのスキルを記述する前に、大人による観察が必要です。"
+          }
+        }
+      },
+      "ack": {
+        "bodyV2": "バージョン {version} を確認すると、あなたが見たことが記録されます。測定された水準は変わらず、ここで新しい水準を入力することもできません。",
+        "noteFootnote": "変更を依頼するにはメモが必要です。依頼はレビューチームに送られ、チームが測定された水準を直接編集することはありません。"
+      },
+      "states": {
+        "offline": "オフラインです。最後に {time} に同期したプロフィールを表示しています。承認はオンラインに戻ったときに送信され、リビジョン {version} に固定されたままになります。",
+        "wrongLearnerTitle": "このリンクはアクセス権のない学習者のものです",
+        "wrongLearnerBody": "学習プロフィールは、あなたのアカウントに紐づく学習者のみ開けます。このリンクからは何も読み込まれていません。",
+        "wrongLearnerCta": "自分の学習者へ",
+        "revokedTitle": "{name} のプロフィールへのアクセスは終了しました",
+        "revokedBody": "家庭または学校がこの許可を変更しました。この端末にプロフィールから保存されていたものはすべて消去されました。",
+        "revokedCta": "家庭に再共有を依頼する",
+        "retry": "再試行",
+        "startDiscovery": "Discoveryアドベンチャーを始める",
+        "emptyBodyV2": "{name} のプロフィールは、最初のDiscoveryセクションの後に表示されます。無料プランに含まれています。"
       }
     },
     "holiday": {
@@ -26175,6 +26360,44 @@
       "notAvailableTitle": "この依頼は利用できません",
       "notAvailableBody": "取り下げられたか、別の場所で完了したか、このお子さんへのアクセスが終了した可能性があります。誤りだと思う場合は、ご家族に再招待を頼んでください。",
       "backHome": "タスクに戻る"
+    },
+    "placementSummary": {
+      "title": "教科別の到達度サマリー",
+      "readOnly": "読み取り専用",
+      "approved": "承認済み v{version} · {date}",
+      "pending": "承認待ち",
+      "columns": {
+        "area": "領域",
+        "classTarget": "クラス目標",
+        "startAt": "練習の開始点",
+        "supports": "授業中の支援",
+        "evidence": "根拠"
+      },
+      "noGrade": "— 学年なし",
+      "communicationProfile": "— コミュニケーションのプロフィール",
+      "skillsSupports": "— スキルと支援",
+      "accessMode": "アクセス方法",
+      "communicationTitle": "コミュニケーション",
+      "selTitle": "社会情動の支援",
+      "strengths": "強み",
+      "supports": "支援",
+      "lockedTitle": "このビューにはありません",
+      "notInGrant": "あなたの権限の範囲外です",
+      "caregiverLocked": "保護者と教師には共有され、養育者には共有されません",
+      "addInput": "あなたの入力を追加 →",
+      "addNotice": "気づいたことを追加 →",
+      "teacherFooter": "自力と支援ありのスコア、保護者のメモ、根拠の出所は教師向けの表示には含まれません。サーバーが除外しており、UIが隠すことはありません。",
+      "therapistFooter": "あなたの観察は、あなたの役割を出所としてコミュニケーション情報に添付されます。測定された学習面の到達度を上書きすることはありません。",
+      "caregiverFooter": "あなたのメモは「養育者 · 家庭」と表示され、測定された水準を変更することはありません。",
+      "omitted": {
+        "academic_levels": "学習面の水準",
+        "independent_vs_supported": "自力と支援あり",
+        "guardian_notes": "保護者のメモ",
+        "evidence_provenance": "根拠の出所",
+        "sel_skills": "SELスキル",
+        "communication_dimensions": "コミュニケーションの側面",
+        "clinical_supports": "臨床的な支援"
+      }
     }
   },
   "legalX": {

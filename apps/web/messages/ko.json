@@ -3688,13 +3688,26 @@
         "math": "숫자",
         "ela": "낱말",
         "speech": "말하기",
-        "sel": "감정"
+        "sel": "감정",
+        "numbers": "숫자",
+        "readingWriting": "읽기와 쓰기",
+        "talkingListening": "말하기와 듣기",
+        "feelingsFriends": "감정과 친구"
       },
       "status": {
         "done": "완료",
         "active": "지금",
         "upcoming": "다음"
-      }
+      },
+      "title": "너의 Discovery 어드벤처",
+      "progress": "4개 파트 중 {done}개 완료. 언제든 쉬어도 돼요 — 진행 상황은 저장돼요.",
+      "withTutor": "{tutor} 와 함께",
+      "stateDone": "완료",
+      "statePaused": "일시 중지됨 — 언제든 이어서 하세요",
+      "stateNotStarted": "아직 시작 안 함",
+      "keepGoing": "계속하기",
+      "takeBreak": "잠깐 쉬기",
+      "aacHint": "말하기 파트에서는 그림이나 너의 토커를 사용해도 돼요."
     }
   },
   "parent": {
@@ -6392,7 +6405,11 @@
           "short": {
             "point": "점 추정값",
             "pointTestOnly": "점 추정값(테스트 전용)"
-          }
+          },
+          "none": "아직 측정되지 않음",
+          "pointNote": "{value}은(는) Aivo의 보정된 {subject} 척도상의 한 점입니다. 반 학년도 아니고 {grade}학년의 모든 기준을 숙달했다는 뜻도 아닙니다.",
+          "bandNote": "정확한 학년이 아니라 작업용 범위입니다. 근거가 늘면 좁힐 수 있으며, 상한도 신뢰구간도 아닙니다.",
+          "elaNote": "읽기와 쓰기는 별도로 측정합니다 — ELA는 결코 읽기만이 아닙니다."
         },
         "coverage": {
           "notReported": "상태 확인 불가",
@@ -6421,13 +6438,181 @@
           "sourcesDiffer": "이 내용을 보고한 사람들의 시각이 서로 다릅니다. 두 보고는 나란히 보관되며 평균을 내지 않습니다."
         },
         "coverageElaParts": "읽기: {reading} · 쓰기: {writing}",
-        "coverageMeaningElaParts": "읽기: {reading} 쓰기: {writing}"
+        "coverageMeaningElaParts": "읽기: {reading} 쓰기: {writing}",
+        "title": "네 가지 영역을 네 가지 방식으로 측정",
+        "subtitle": "수학과 ELA는 학업 척도를 사용 · 말하기와 SEL은 고유한 측정 방식을 사용하며 학년 환산은 없습니다",
+        "coverageFact": "Discovery 적용 범위",
+        "coverageValue": "4개 영역 중 {count}개",
+        "coverageValueUnknown": "적용 범위 집계 중",
+        "coverageHint": "현재 사용 가능한 근거가 있는 영역",
+        "enrolledHint": "{name} 님이 학교에 등록된 학년",
+        "targetHint": "모든 수업이 목표로 하는 기준",
+        "assessedAt": "Discovery 근거를 {range}에 수집",
+        "withTutor": "{tutor} 담당",
+        "curriculumTarget": "교육과정 목표",
+        "independent": "독립 수행",
+        "supported": "지원 있음",
+        "supportedNone": "지원 있는 근거가 아직 충분하지 않습니다",
+        "start": "학습 출발점",
+        "evidence": "근거",
+        "evidenceCounts": "독립 {independent}건 · 지원 있음 {supported}건 · 총 {total}건",
+        "assessed": "{date}에 평가",
+        "insideEla": "ELA 내부 — 별도로 측정",
+        "seeEvidence": "근거와 정밀도 보기 ›",
+        "howUsed": "Aivo가 이를 활용하는 방식",
+        "howUsedBody": "수업은 학습 출발점에서 시작하며 {name} 님이 학습하는 동안 조정됩니다. 범위가 고정 학년이나 상한으로 취급되는 일은 없습니다.",
+        "notCounted": "건너뛰었거나 접근할 수 없었던 문항은 오답으로 계산되지 않습니다.",
+        "pointRange": "{lower}–{upper}",
+        "staleNote": "이 근거는 {since}의 것입니다. 수업은 신중하게 계속 사용합니다 — 이에 의존하기 전에 Discovery 갱신을 권장합니다.",
+        "staleCta": "Discovery에서 {subject} 갱신",
+        "conditions": {
+          "hint_given": "힌트 제공됨",
+          "visual_model_shown": "시각적 모델 제시됨",
+          "worked_example_shown": "풀이 예시 제시됨"
+        },
+        "drawer": {
+          "title": "{area} — 근거와 정밀도",
+          "close": "닫기",
+          "measured": "측정값",
+          "meaning": "이 수치의 의미",
+          "indVsSup": "독립 대 지원 있음",
+          "evidenceList": "근거",
+          "footer": "이 패널의 어떤 내용도 학부모, 교사, 치료사가 편집할 수 없습니다."
+        }
       },
       "banners": {
         "changesRequested": "메모가 검토 팀에 전달되었습니다. 이 페이지의 측정된 수준은 바뀌지 않았으며 여기에서 편집할 수 없습니다.",
         "offline": "오프라인 상태입니다. 마지막으로 불러온 시점({syncedAt})의 버전 {version}입니다. 확인하려면 연결이 필요하므로 다시 온라인이 될 때까지 아무것도 전송되지 않습니다.",
         "offlineUndated": "오프라인 상태입니다. 마지막으로 불러온 버전 {version}입니다. 확인하려면 연결이 필요하므로 다시 온라인이 될 때까지 아무것도 전송되지 않습니다.",
         "degraded": "지금은 학습 프로필에 연결할 수 없어, 오래되었거나 추측한 정보 대신 아무것도 표시하지 않습니다. 몇 분 후에 다시 시도해 주세요."
+      },
+      "discovery": {
+        "title": "Discovery 어드벤처 · 하나의 묶음, 네 영역",
+        "body": "선택적 휴식이 있는 짧은 적응형 섹션입니다. {name} 님은 언제든 멈추고 다시 시작할 수 있으며, 완료한 섹션은 다시 하지 않고 어떤 것도 두 번 채점되지 않습니다.",
+        "resume": "Discovery 다시 시작",
+        "resumeOffline": "Discovery 다시 시작 — 온라인에서 이용 가능",
+        "itemsDetail": "{needed}건 중 {independent}건",
+        "status": {
+          "complete": "완료 · 4개 영역 중 {count}개",
+          "paused": "섹션 {n} 이후 일시 중지",
+          "inProgress": "진행 중",
+          "notStarted": "시작 안 함"
+        },
+        "footer": {
+          "complete": "완료한 섹션은 저장됨 · 휴식 {breaks}회 · 건너뛴 문항은 채점하지 않음",
+          "paused": "섹션 {n} 이후 일시 중지 · 완료한 섹션은 저장됨 · 다시 시작해도 두 번 채점하지 않음"
+        }
+      },
+      "speech": {
+        "title": "말하기와 언어",
+        "badge": "의사소통 프로필 · 학년 환산 없음",
+        "accessMode": "접근 방식",
+        "note": "학업 척도가 아니라 의사소통 측정 방식으로 측정합니다. 접근 요구가 {name} 님의 학업 추정치를 낮추는 일은 없습니다.",
+        "nextLabel": "다음 단계:",
+        "deferredNext": "어떤 기기에서든 그림 기반(AAC) 경로로 다시 시작하거나, 언어치료사가 관찰을 추가할 수 있습니다. 어느 경우든 실제 근거가 생길 때까지 이 영역은 보류 상태로 표시됩니다.",
+        "resumeAac": "그림 기반 경로로 다시 시작",
+        "evidenceLine": "{count}개 과제 · {sources}",
+        "dimensions": {
+          "receptive": "언어 이해",
+          "expressive": "언어 표현",
+          "classroom_demands": "교실 내 의사소통",
+          "speech_sounds": "말소리"
+        },
+        "pending": {
+          "not_started": {
+            "title": "아직 시작 안 함",
+            "body": "이 영역은 아직 측정하지 않아 아무것도 표시하지 않습니다. {name} 님의 학업 결과에는 영향이 없습니다."
+          },
+          "assessing": {
+            "title": "평가 중",
+            "body": "아직 근거를 수집 중입니다. 정직하게 설명할 만큼 충분해질 때까지 아무것도 표시하지 않습니다."
+          },
+          "inaccessible": {
+            "title": "이 기기에서 접근 불가",
+            "body": "아무것도 측정하지 않아 아무것도 표시하지 않습니다. {name} 님의 학업 결과에는 영향이 없으며, 이는 오답으로 계산되지 않습니다."
+          },
+          "unsupported": {
+            "title": "아직 검토된 과제가 없음",
+            "body": "이 영역을 측정할 검토된 말하기 과제가 없어 아무것도 표시하지 않습니다. {name} 님의 학업 결과에는 영향이 없습니다."
+          },
+          "deferred": {
+            "title": "연기됨 — 이 기기는 오디오를 지원하지 않음",
+            "body": "아무것도 측정하지 않아 아무것도 표시하지 않습니다. {name} 님의 학업 결과에는 영향이 없으며, 이는 오답으로 계산되지 않습니다."
+          }
+        },
+        "dimIndependent": "독립",
+        "dimSupported": "지원 있음",
+        "sourceLabels": {
+          "learner": "학습자",
+          "slp": "언어치료사",
+          "teacher": "교사",
+          "caregiver": "보호자"
+        }
+      },
+      "sel": {
+        "title": "사회정서 학습",
+        "badge": "강점, 기술, 지원 · 점수가 아니라 서술",
+        "strengths": "강점",
+        "skills": "기술",
+        "sources": "출처와 맥락",
+        "supports": "도움이 되는 지원",
+        "notDescribed": "아직 서술되지 않음",
+        "note": "점수가 아니라 서술입니다. 여기에서 학년, 정서 연령, IQ, 진단이 나오지 않습니다.",
+        "conflictNote": "보호자와 교사의 보고가 다릅니다 — 둘 다 유지하며 평균 내지 않습니다",
+        "pendingObservations": "보호자와 교사의 관찰이 대기 중입니다. 도착할 때까지 기술은 “아직 서술되지 않음”으로 유지됩니다.",
+        "tasksResponded": "{count}개 과제 응답",
+        "sourceLine": "{role} · {setting} · {date}",
+        "skillLabels": {
+          "emotional_awareness": "정서 인식",
+          "regulation": "자기 조절",
+          "social_interaction": "사회적 상호작용"
+        },
+        "roleLabels": {
+          "learner": "학습자",
+          "caregiver": "보호자",
+          "teacher": "교사",
+          "therapist": "치료사"
+        },
+        "settingLabels": {
+          "discovery": "Discovery",
+          "home": "가정",
+          "class": "수업",
+          "clinic": "클리닉"
+        },
+        "pending": {
+          "not_started": {
+            "title": "아직 시작 안 함",
+            "body": "이 영역은 아직 측정하지 않아 아무것도 표시하지 않습니다."
+          },
+          "assessing": {
+            "title": "평가 중",
+            "body": "아직 근거를 수집 중입니다. 충분해질 때까지 기술은 “아직 서술되지 않음”으로 유지됩니다."
+          },
+          "unsupported": {
+            "title": "아직 연령에 맞는 과제가 없음",
+            "body": "이 영역을 서술할 연령에 맞는 과제나 관찰이 없어 아무것도 표시하지 않습니다."
+          },
+          "provisional": {
+            "title": "근거가 더 필요함",
+            "body": "학습자 과제는 들어왔습니다 — 이 기술을 서술하기 전에 성인의 관찰이 필요합니다."
+          }
+        }
+      },
+      "ack": {
+        "bodyV2": "버전 {version}을(를) 확인하면 귀하가 보았다는 사실이 기록됩니다. 측정된 수준은 바뀌지 않으며, 여기에서 새 수준을 입력할 수도 없습니다.",
+        "noteFootnote": "변경을 요청하려면 메모가 필요합니다. 요청은 검토팀으로 전달되며, 검토팀이 측정된 수준을 직접 편집하지 않습니다."
+      },
+      "states": {
+        "offline": "오프라인입니다. {time}에 마지막으로 동기화된 프로필을 표시합니다. 확인은 다시 온라인이 되면 전송되며, 리비전 {version}에 고정된 상태로 유지됩니다.",
+        "wrongLearnerTitle": "이 링크는 접근 권한이 없는 학습자의 것입니다",
+        "wrongLearnerBody": "학습 프로필은 귀하의 계정에 연결된 학습자에게만 열립니다. 이 링크에서 아무것도 불러오지 않았습니다.",
+        "wrongLearnerCta": "내 학습자로 이동",
+        "revokedTitle": "{name} 님의 프로필에 대한 접근이 종료되었습니다",
+        "revokedBody": "가족 또는 학교가 이 권한을 변경했습니다. 이 기기에 프로필에서 저장된 모든 것이 삭제되었습니다.",
+        "revokedCta": "가족에게 다시 공유해 달라고 요청하세요",
+        "retry": "다시 시도",
+        "startDiscovery": "Discovery 어드벤처 시작",
+        "emptyBodyV2": "{name} 님의 프로필은 첫 Discovery 섹션 이후에 나타납니다. 무료 요금제에 포함되어 있습니다."
       }
     },
     "holiday": {
@@ -26175,6 +26360,44 @@
       "notAvailableTitle": "이 요청은 사용할 수 없습니다",
       "notAvailableBody": "철회되었거나, 다른 곳에서 완료되었거나, 이 아이에 대한 접근이 끝났을 수 있습니다. 오류라고 생각되면 가족에게 다시 초대해 달라고 요청하세요.",
       "backHome": "내 할 일로 돌아가기"
+    },
+    "placementSummary": {
+      "title": "과목별 배치 요약",
+      "readOnly": "읽기 전용",
+      "approved": "승인됨 v{version} · {date}",
+      "pending": "승인 대기 중",
+      "columns": {
+        "area": "영역",
+        "classTarget": "학급 목표",
+        "startAt": "연습 시작 지점",
+        "supports": "수업 중 지원",
+        "evidence": "근거"
+      },
+      "noGrade": "— 학년 없음",
+      "communicationProfile": "— 의사소통 프로필",
+      "skillsSupports": "— 기술과 지원",
+      "accessMode": "접근 방식",
+      "communicationTitle": "의사소통",
+      "selTitle": "사회정서적 지원",
+      "strengths": "강점",
+      "supports": "지원",
+      "lockedTitle": "이 보기에 없음",
+      "notInGrant": "귀하의 권한 범위가 아닙니다",
+      "caregiverLocked": "부모 및 교사와 공유되며 보호자와는 공유되지 않습니다",
+      "addInput": "의견 추가 →",
+      "addNotice": "관찰한 내용 추가 →",
+      "teacherFooter": "독립 대 지원 점수, 보호자 메모, 근거 출처는 교사 보기의 일부가 아닙니다 — 서버가 이를 생략하며, UI는 결코 숨기지 않습니다.",
+      "therapistFooter": "귀하의 관찰은 귀하의 역할을 출처로 하여 의사소통 정보에 첨부됩니다. 측정된 학업 배치를 결코 덮어쓰지 않습니다.",
+      "caregiverFooter": "귀하의 메모는 “보호자 · 가정”으로 표시되며 측정된 수준을 결코 바꾸지 않습니다.",
+      "omitted": {
+        "academic_levels": "학업 수준",
+        "independent_vs_supported": "독립 대 지원",
+        "guardian_notes": "보호자 메모",
+        "evidence_provenance": "근거 출처",
+        "sel_skills": "SEL 기술",
+        "communication_dimensions": "의사소통 차원",
+        "clinical_supports": "임상적 지원"
+      }
     }
   },
   "legalX": {

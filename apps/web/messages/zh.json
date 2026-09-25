@@ -3688,13 +3688,26 @@
         "math": "数字",
         "ela": "文字",
         "speech": "说话",
-        "sel": "情感"
+        "sel": "情感",
+        "numbers": "数字",
+        "readingWriting": "阅读与写作",
+        "talkingListening": "说与听",
+        "feelingsFriends": "情绪与朋友"
       },
       "status": {
         "done": "完成",
         "active": "进行中",
         "upcoming": "接下来"
-      }
+      },
+      "title": "你的 Discovery 探索",
+      "progress": "4 个部分已完成 {done} 个。想休息随时都可以——你的进度已保存。",
+      "withTutor": "由 {tutor} 陪伴",
+      "stateDone": "完成",
+      "statePaused": "已暂停——随时可以继续",
+      "stateNotStarted": "还没开始",
+      "keepGoing": "继续",
+      "takeBreak": "休息一下",
+      "aacHint": "说话的部分你可以用图片或你的沟通器。"
     }
   },
   "parent": {
@@ -6392,7 +6405,11 @@
           "short": {
             "point": "点值",
             "pointTestOnly": "点值（仅测试）"
-          }
+          },
+          "none": "尚未测量",
+          "pointNote": "{value} 是 Aivo 校准后的 {subject} 量表上的一个点。它不是半个学年，也不是掌握 {grade} 年级的所有标准。",
+          "bandNote": "这是一个工作区间，而非精确年级。更多证据可以将其收窄；它既不是上限，也不是置信区间。",
+          "elaNote": "阅读与写作分别测量——ELA 从来不只是阅读。"
         },
         "coverage": {
           "notReported": "状态不可用",
@@ -6421,13 +6438,181 @@
           "sourcesDiffer": "报告此内容的人看法不同。两份报告并列保留，绝不取平均。"
         },
         "coverageElaParts": "阅读：{reading} · 写作：{writing}",
-        "coverageMeaningElaParts": "阅读：{reading} 写作：{writing}"
+        "coverageMeaningElaParts": "阅读：{reading} 写作：{writing}",
+        "title": "四个领域，四种测量方式",
+        "subtitle": "数学和 ELA 使用学业量表 · 言语和 SEL 使用各自的测量方式——没有年级等值",
+        "coverageFact": "Discovery 覆盖情况",
+        "coverageValue": "4 个领域中的 {count} 个",
+        "coverageValueUnknown": "覆盖情况统计中",
+        "coverageHint": "目前具有可用证据的领域",
+        "enrolledHint": "{name} 在学校的注册年级",
+        "targetHint": "每节课所对标的标准",
+        "assessedAt": "Discovery 证据采集于 {range}",
+        "withTutor": "由 {tutor} 负责",
+        "curriculumTarget": "课程目标",
+        "independent": "独立表现",
+        "supported": "在支持下",
+        "supportedNone": "在支持下的证据尚不充分",
+        "start": "教学起点",
+        "evidence": "证据",
+        "evidenceCounts": "{independent} 项独立 · {supported} 项在支持下 · 共 {total} 项",
+        "assessed": "评估于 {date}",
+        "insideEla": "ELA 内部——分别测量",
+        "seeEvidence": "查看证据与精度 ›",
+        "howUsed": "Aivo 如何使用此信息",
+        "howUsedBody": "课程从教学起点开始，并随着 {name} 的学习而调整。区间从不被当作固定年级或上限。",
+        "notCounted": "跳过或无法访问的题目不计为答错。",
+        "pointRange": "{lower}–{upper}",
+        "staleNote": "该证据来自 {since}。课程仍会谨慎使用它——在依赖它之前，建议先进行一次 Discovery 更新。",
+        "staleCta": "在 Discovery 中更新 {subject}",
+        "conditions": {
+          "hint_given": "已给提示",
+          "visual_model_shown": "已展示可视化示范",
+          "worked_example_shown": "已展示解题示例"
+        },
+        "drawer": {
+          "title": "{area} — 证据与精度",
+          "close": "关闭",
+          "measured": "测量值",
+          "meaning": "这些数字的含义",
+          "indVsSup": "独立与在支持下的对比",
+          "evidenceList": "证据",
+          "footer": "此面板中的任何内容都无法由家长、教师或治疗师编辑。"
+        }
       },
       "banners": {
         "changesRequested": "您的备注已发送给审核团队。此页面上的测量水平没有改变，也无法在此处编辑。",
         "offline": "您已离线。这是上次加载时的版本 {version}（{syncedAt}）。确认需要网络连接，因此在您恢复在线之前不会发送任何内容。",
         "offlineUndated": "您已离线。这是上次加载时的版本 {version}。确认需要网络连接，因此在您恢复在线之前不会发送任何内容。",
         "degraded": "目前无法访问学习档案，因此不显示任何内容，而不是显示过时或猜测的信息。请几分钟后重试。"
+      },
+      "discovery": {
+        "title": "Discovery 探索 · 一个组合，四个领域",
+        "body": "简短的自适应小节，可选择休息。{name} 可随时暂停和继续——已完成的小节不会重做，任何内容都不会被评分两次。",
+        "resume": "继续 Discovery",
+        "resumeOffline": "继续 Discovery——需联网",
+        "itemsDetail": "{needed} 项中的 {independent} 项",
+        "status": {
+          "complete": "已完成 · 4 个领域中的 {count} 个",
+          "paused": "在第 {n} 节后暂停",
+          "inProgress": "进行中",
+          "notStarted": "未开始"
+        },
+        "footer": {
+          "complete": "已完成的小节已保存 · 已休息 {breaks} 次 · 跳过的题目未评分",
+          "paused": "在第 {n} 节后暂停 · 已完成的小节已保存 · 继续时不会重复评分"
+        }
+      },
+      "speech": {
+        "title": "言语与语言",
+        "badge": "沟通档案 · 无年级等值",
+        "accessMode": "访问方式",
+        "note": "使用沟通类测量方式测量，而非学业量表。访问需求绝不会降低 {name} 的学业估计。",
+        "nextLabel": "接下来会怎样：",
+        "deferredNext": "在任意设备上以基于图片的（AAC）方式继续，或由言语治疗师添加一次观察。无论哪种方式，在存在真实证据之前，该领域都会明显保持待定。",
+        "resumeAac": "以基于图片的方式继续",
+        "evidenceLine": "{count} 项任务 · {sources}",
+        "dimensions": {
+          "receptive": "语言理解",
+          "expressive": "语言表达",
+          "classroom_demands": "课堂沟通",
+          "speech_sounds": "语音"
+        },
+        "pending": {
+          "not_started": {
+            "title": "尚未开始",
+            "body": "此领域尚未测量，因此不显示任何内容。{name} 的学业结果不受影响。"
+          },
+          "assessing": {
+            "title": "评估中",
+            "body": "仍在收集证据。在足以如实描述之前，不会显示任何内容。"
+          },
+          "inaccessible": {
+            "title": "此设备上无法访问",
+            "body": "尚未测量任何内容，因此不显示任何内容。{name} 的学业结果不受影响，这也绝不计为答错。"
+          },
+          "unsupported": {
+            "title": "尚无经审核的任务",
+            "body": "尚无经审核的言语任务来测量此领域，因此不显示任何内容。{name} 的学业结果不受影响。"
+          },
+          "deferred": {
+            "title": "已延后——此设备不支持音频",
+            "body": "尚未测量任何内容，因此不显示任何内容。{name} 的学业结果不受影响，这也绝不计为答错。"
+          }
+        },
+        "dimIndependent": "独立",
+        "dimSupported": "在支持下",
+        "sourceLabels": {
+          "learner": "学习者",
+          "slp": "言语治疗师",
+          "teacher": "教师",
+          "caregiver": "照护者"
+        }
+      },
+      "sel": {
+        "title": "社会情感学习",
+        "badge": "优势、技能与支持 · 只描述，不评分",
+        "strengths": "优势",
+        "skills": "技能",
+        "sources": "来源与情境",
+        "supports": "有帮助的支持",
+        "notDescribed": "尚未描述",
+        "note": "只描述，不评分：不会由此得出任何年级、情绪年龄、智商或诊断。",
+        "conflictNote": "照护者与教师的报告不同——两者都保留，绝不取平均",
+        "pendingObservations": "照护者和教师的观察尚待提交。在它们到达之前，技能将保持“尚未描述”。",
+        "tasksResponded": "已回答 {count} 项任务",
+        "sourceLine": "{role} · {setting} · {date}",
+        "skillLabels": {
+          "emotional_awareness": "情绪觉察",
+          "regulation": "自我调节",
+          "social_interaction": "社交互动"
+        },
+        "roleLabels": {
+          "learner": "学习者",
+          "caregiver": "照护者",
+          "teacher": "教师",
+          "therapist": "治疗师"
+        },
+        "settingLabels": {
+          "discovery": "Discovery",
+          "home": "家庭",
+          "class": "课堂",
+          "clinic": "诊所"
+        },
+        "pending": {
+          "not_started": {
+            "title": "尚未开始",
+            "body": "此领域尚未测量，因此不显示任何内容。"
+          },
+          "assessing": {
+            "title": "评估中",
+            "body": "仍在收集证据。在足够之前，技能将保持“尚未描述”。"
+          },
+          "unsupported": {
+            "title": "尚无适龄任务",
+            "body": "尚无适龄任务或观察来描述此领域，因此不显示任何内容。"
+          },
+          "provisional": {
+            "title": "需要更多证据",
+            "body": "学习者任务已完成——在描述这些技能之前，需要一次成人观察。"
+          }
+        }
+      },
+      "ack": {
+        "bodyV2": "确认版本 {version} 表示您已查看。这不会更改任何已测量的水平——您也永远无法在此处输入新的水平。",
+        "noteFootnote": "请求更改需要填写备注。请求会发送给审核团队——他们绝不会直接编辑已测量的水平。"
+      },
+      "states": {
+        "offline": "离线。正在显示上次于 {time} 同步的档案。您的确认将在恢复联网后发送——它仍固定于修订版 {version}。",
+        "wrongLearnerTitle": "此链接对应的是您无权访问的学习者",
+        "wrongLearnerBody": "学习档案仅对与您账户关联的学习者开放。此链接未加载任何内容。",
+        "wrongLearnerCta": "前往我的学习者",
+        "revokedTitle": "您对 {name} 档案的访问权限已结束",
+        "revokedBody": "家庭或学校更改了此授权。此设备上从该档案保存的所有内容都已清除。",
+        "revokedCta": "请家庭重新共享",
+        "retry": "重试",
+        "startDiscovery": "开始 Discovery 探索",
+        "emptyBodyV2": "{name} 的档案将在第一个 Discovery 环节后出现。它包含在免费方案中。"
       }
     },
     "holiday": {
@@ -26175,6 +26360,44 @@
       "notAvailableTitle": "这条请求不可用",
       "notAvailableBody": "它可能已被撤回、在别处完成，或你对这个孩子的访问权限已结束。如果你认为有误，请让家长重新邀请你。",
       "backHome": "返回你的任务"
+    },
+    "placementSummary": {
+      "title": "各学科水平摘要",
+      "readOnly": "只读",
+      "approved": "已批准 v{version} · {date}",
+      "pending": "等待批准",
+      "columns": {
+        "area": "领域",
+        "classTarget": "课堂目标",
+        "startAt": "从此处开始练习",
+        "supports": "课堂支持",
+        "evidence": "证据"
+      },
+      "noGrade": "— 无年级",
+      "communicationProfile": "— 沟通档案",
+      "skillsSupports": "— 技能与支持",
+      "accessMode": "访问方式",
+      "communicationTitle": "沟通",
+      "selTitle": "社会情感支持",
+      "strengths": "优势",
+      "supports": "支持",
+      "lockedTitle": "不在此视图中",
+      "notInGrant": "不属于您的授权范围",
+      "caregiverLocked": "与家长和教师共享，不与照护者共享",
+      "addInput": "添加您的意见 →",
+      "addNotice": "添加您的观察 →",
+      "teacherFooter": "独立与在支持下的分数、监护人备注以及证据来源不属于教师视图——服务器将其略去，界面从不隐藏它们。",
+      "therapistFooter": "您的观察会以您的角色作为来源附加到沟通信息上。它们绝不会覆盖已测量的学业水平。",
+      "caregiverFooter": "您的备注被标记为“照护者 · 家庭”，绝不会更改已测量的水平。",
+      "omitted": {
+        "academic_levels": "学业水平",
+        "independent_vs_supported": "独立与在支持下",
+        "guardian_notes": "监护人备注",
+        "evidence_provenance": "证据来源",
+        "sel_skills": "SEL 技能",
+        "communication_dimensions": "沟通维度",
+        "clinical_supports": "临床支持"
+      }
     }
   },
   "legalX": {

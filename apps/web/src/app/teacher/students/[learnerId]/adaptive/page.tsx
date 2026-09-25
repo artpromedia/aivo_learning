@@ -22,6 +22,7 @@ import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { TeacherRecommendationDecisions } from "@/components/brain/TeacherRecommendationDecisions";
 import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
+import { RoleScopedPlacementSummary } from "@/components/care-team/RoleScopedPlacementSummary";
 
 export default function TeacherAdaptivePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -36,6 +37,14 @@ export default function TeacherAdaptivePage() {
           <p className="text-[12px] text-muted">{t("subtitle")}</p>
         </div>
       </header>
+      {/* Role-scoped subject placement summary (D01 1h; care-team-view). Fed by
+          the live server allowlist projection — omitted groups render as locked
+          rows, never client-filtered from a wider payload. */}
+      <RoleScopedPlacementSummary
+        learnerId={learnerId}
+        role="teacher"
+        inputHref={`/assessment/${encodeURIComponent(learnerId)}`}
+      />
       {/* R1 — role-scoped Learning Brain classroom summary (design doc 04 §1; wire BC-08).
           "Add your input" routes to the existing teacher assessment instrument
           (no teacher-authored recommendation composer exists yet — the label
