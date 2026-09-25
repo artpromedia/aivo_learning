@@ -417,7 +417,7 @@ export function tabulateInventory(
     surfaces,
     unrecorded: {
       measure:
-        "no measure column (migration 0297): legacy selection serves every item as a scored multiple-choice academic item; only the discovery-v1 selection serves SEL items as unscored sel_task candidates",
+        "no measure column (migration 0297): legacy selection serves every item as a scored multiple-choice academic item; the discovery-v1 selection tags SEL items as sel_task candidates, but nothing excludes them from scoring yet (Phase 3)",
       responseModes: "no response_modes column: the bank records no AAC / non-speaking response path",
       contentLanguage: 'no content_language column: every snapshot is served as contentLanguage "en"',
     },

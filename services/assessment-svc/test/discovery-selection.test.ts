@@ -12,7 +12,8 @@
  *      are science / social studies.
  *   3. `discovery-v1`: the same learner gets a Grade 3-6 prerequisite ladder
  *      in math and reading, zero science / social studies, SEL only as
- *      in-window unscored task candidates, no speech tasks — and the tags
+ *      in-window items tagged sel_task (tag only: scoring exclusion is
+ *      Phase 3's), no speech tasks — and the tags
  *      (section, role, gradeBand) never enter the snapshot hash.
  *
  * Runs the REAL loader + selection over the v2 JSON through a drizzle-shaped
@@ -241,7 +242,7 @@ test("discovery-v1 selection is frozen: pinned snapshot hashes still verify", as
   }
 });
 
-test("discovery-v1 SEL: in-window items only, as unscored sel_task candidates (no ladder)", async () => {
+test("discovery-v1 SEL: in-window items only, tagged as sel_task candidates (no ladder)", async () => {
   const snap = await build(G7);
   const sel = bySubject(snap, "sel");
   assert.ok(sel.length > 0);

@@ -20,8 +20,9 @@
  *   - "discovery-v1" → the four-area coverage-blueprint selection
  *                    (`buildDiscoverySnapshot`): out-of-blueprint subjects
  *                    dropped, a prerequisite ladder below the enrolled grade,
- *                    SEL as unscored task candidates, readiness judged before
- *                    AND after selection.
+ *                    SEL items tagged as `sel_task` candidates (a tag only —
+ *                    see step 4 of `buildDiscoverySnapshot`), readiness
+ *                    judged before AND after selection.
  */
 import { and, desc, eq } from "drizzle-orm";
 import { assessmentBankVersions, assessmentBankItems } from "@aivo/db";
@@ -546,9 +547,14 @@ function prerequisiteLadderForSection(
  *      they can be neither administered nor counted.
  *   3. Per academic section: the near pool (as legacy) PLUS the prerequisite
  *      ladder, tagged `near` / `prerequisite_probe`.
- *   4. SEL: in-window items only, as unscored `sel_task` candidates (no
- *      ladder). Speech: no learner tasks in this blueprint version — none
- *      selected (reading items are never relabelled as speech).
+ *   4. SEL: in-window items only, tagged `sel_task` (no ladder). The tag is
+ *      selection metadata and nothing reads it yet: `bankBaselineItems`
+ *      still hands these MCQs, answer keys and all, to the engine. SEL
+ *      responses must never move θ (§1.2, §9 Q5), so Phase 3 must keep
+ *      role `sel_task` items out of the academic θ and `subjectThetas` —
+ *      with a test — before any session persists `selectionVersion:
+ *      "discovery-v1"`. Speech: no learner tasks in this blueprint version —
+ *      none selected (reading items are never relabelled as speech).
  *   5. Every item carries its `gradeBand`, `section` and `role`; none of the
  *      three enters `computeSnapshotHash`.
  *   6. Blueprint readiness AFTER selection (`assessSnapshotCoverage`) over

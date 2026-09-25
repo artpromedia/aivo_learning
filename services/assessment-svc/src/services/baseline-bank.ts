@@ -78,8 +78,9 @@ export interface ScoredBankItem {
 
 /**
  * Why the Discovery selection chose an item: the near pool around the
- * learner's grade, one prerequisite probe per grade below it, or an
- * (unscored) SEL task candidate.
+ * learner's grade, one prerequisite probe per grade below it, or an SEL task
+ * candidate. Metadata only: `sel_task` does not by itself keep an item out of
+ * scoring (`bankBaselineItems` ignores roles) — the Phase 3 serving path must.
  */
 export type SnapshotItemRole = "near" | "prerequisite_probe" | "sel_task";
 
