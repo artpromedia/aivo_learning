@@ -29,6 +29,7 @@ import { FastifyInstance } from "fastify";
 import { CARE_TEAM_ROLES, OMITTED_GROUPS } from "@aivo/aivo-intelligence-contracts";
 import { roleScopedPlacementSummarySchema } from "@aivo/aivo-intelligence-contracts/schema";
 import { selectGoverningRevision } from "@aivo/db";
+import { createLogger } from "@aivo/observability";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   PROFILE_READ_CACHE_CONTROL,
@@ -41,6 +42,10 @@ import {
   type ProfileReadDecision,
 } from "../lib/profile-read-authorization.js";
 import { projectCareTeamView } from "../services/family-profile-projection.js";
+
+// The service logger: the app runs Fastify with `logger: false`, so a
+// request logger would drop these drift signals.
+const logger = createLogger("assessment-svc");
 
 const nullableString = { type: ["string", "null"] } as const;
 const stringArray = { type: "array", items: { type: "string" } } as const;
@@ -213,18 +218,15 @@ export async function registerCareTeamLearningProfileRoutes(app: FastifyInstance
         // a legacy row: say so (paths and codes only) before the legacy rule
         // decides the area states.
         onInvalidPersistedCoverage: (issues) =>
-          req.log?.warn?.({ revisionId: governing.id, issues }, "care_team_view_persisted_coverage_invalid"),
+          logger.warn("care_team_view_persisted_coverage_invalid", { revisionId: governing.id, issues }),
       });
       const parsed = roleScopedPlacementSummarySchema.safeParse(summary);
       if (!parsed.success) {
         // Paths and codes only — never the offending values (learner data).
-        req.log?.error?.(
-          {
-            revisionId: governing.id,
-            issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), code: i.code })),
-          },
-          "care_team_view_projection_invalid",
-        );
+        logger.error("care_team_view_projection_invalid", {
+          revisionId: governing.id,
+          issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), code: i.code })),
+        });
         return reply.status(500).send({ error: "care_team_view_unavailable" });
       }
 
