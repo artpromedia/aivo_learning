@@ -183,6 +183,21 @@ function pick(profile: ExplainerProfile, standard: string, simple?: string): str
   return profile.simplifiedCopy && simple ? simple : standard;
 }
 
+/**
+ * The on-screen vocabulary glossary shows short TERMS, not their definitions.
+ * A lesson's `teach.vocab` may carry either a bare term or a
+ * `term — definition` gloss (the full gloss belongs on `onScreenText`,
+ * which allows more room); the glossary chip takes the term before the first
+ * dash separator. This is the real vocabulary word, never a truncated or
+ * degraded caption. A bare term with no separator is returned unchanged, so a
+ * genuinely malformed >40-char term still fails the schema closed rather than
+ * being silently mangled.
+ */
+function glossaryTerm(entry: string): string {
+  const term = entry.split(/\s+[—–-]\s+/)[0]?.trim();
+  return term && term.length > 0 ? term : entry.trim();
+}
+
 // ---------------------------------------------------------------------------
 // Composition
 // ---------------------------------------------------------------------------
@@ -507,7 +522,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     totalDurationMs: total,
     scenes,
     keyIdeas,
-    vocabulary: conceptVocab,
+    vocabulary: conceptVocab.map(glossaryTerm),
     transcript,
   };
 
