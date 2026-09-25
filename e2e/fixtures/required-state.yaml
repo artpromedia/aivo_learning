@@ -87,7 +87,7 @@ canonical:
     # the parent.roster lease (the onboarding shard's preflight, the seeding
     # converge), and bounded by maxResident for every other lane.
     transientLearners:
-      pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+ E2E$"
+      pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+(?:-baseline-handoff)? E2E$"
       maxResident: 6
 
   # EXACT roster: these aliases, these names, these grade bands, this
@@ -429,6 +429,8 @@ aliases:
 
   notification.destination_rows:
     kind: content
+    writes: [parent.notifications.read-state]
+    dependsOn: [session.completed_alpha]
     converge:
       - one session notification points to learner.alpha completed session
       - one legacy notification has no destination link
@@ -438,6 +440,7 @@ aliases:
 
   session.completed_alpha:
     kind: content
+    writes: [learner.alpha.progress]
     converge:
       - one completed lesson-shell session for learner.alpha
     verify:

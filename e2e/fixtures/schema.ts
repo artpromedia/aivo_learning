@@ -53,8 +53,8 @@ export const FIXTURE_ALIASES = [
   // ── invitations (leased immediately before the consuming suite) ───────────
   "invite.identity_new_account", // new-account identity invitation token
   "invite.collaboration_existing_account", // existing-account collaboration invitation token
-  "notification.destination_rows", // session destination and legacy notification rows
-  "session.completed_alpha", // completed lesson-shell session for learner.alpha
+  "notification.destination_rows", // namespace-scoped session destination and legacy notification rows
+  "session.completed_alpha", // completed lesson-shell session for learner.alpha (writes learner.alpha.progress)
   // ── other required state ──────────────────────────────────────────────────
   "resource.article", // resource guide slug WITH a written article
   "caregiver.restricted", // caregiver account + a section its grant withholds

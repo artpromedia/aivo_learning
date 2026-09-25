@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import crypto from "node:crypto";
 import { verifyJWT, matchesInternalServiceToken } from "@aivo/security";
 import { sendEmail, sendBatchEmails, isConfigured as isPostmarkConfigured } from "../lib/postmark.js";
 // Route-level availability is provider-agnostic: any configured provider
@@ -138,6 +139,49 @@ function emailProviderUnconfigured(reply: any): any {
 }
 
 export function registerNotificationRoutes(app: FastifyInstance, db: any) {
+  const fixtureModeEnabled = () =>
+    process.env.COMMS_TEST_MODE === "1" &&
+    process.env.NODE_ENV !== "production" &&
+    Boolean(process.env.FIXTURE_AUTH_TOKEN);
+  const fixtureAuthOk = (request: any) => {
+    const expected = process.env.FIXTURE_AUTH_TOKEN;
+    const presented = request.headers["x-fixture-auth"];
+    if (!expected || typeof presented !== "string" || presented.length === 0) return false;
+    const presentedDigest = crypto.createHash("sha256").update(presented).digest();
+    const expectedDigest = crypto.createHash("sha256").update(expected).digest();
+    return crypto.timingSafeEqual(presentedDigest, expectedDigest);
+  };
+  const fixtureGuard = (request: any, reply: any) => {
+    if (!fixtureModeEnabled() || !fixtureAuthOk(request)) {
+      void reply.code(404).send({ error: "Not found" });
+      return false;
+    }
+    return true;
+  };
+  const insertNotificationRow = async (input: {
+    parentId: string;
+    learnerId?: string | null;
+    category: string;
+    template: string;
+    title: string;
+    body?: string | null;
+    link?: string | null;
+  }) => {
+    const { parentInAppNotifications } = await import("@aivo/db");
+    const [row] = await db
+      .insert(parentInAppNotifications)
+      .values({
+        parentId: input.parentId,
+        learnerId: input.learnerId || null,
+        category: input.category,
+        template: input.template,
+        title: String(input.title).slice(0, 255),
+        body: input.body ? String(input.body).slice(0, 4000) : null,
+        link: input.link ? String(input.link).slice(0, 1024) : null,
+      })
+      .returning();
+    return row;
+  };
   assertEmailConfiguredInProd();
 
   app.post(
@@ -653,19 +697,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           .send({ error: "parentId, category, template and title are required" });
       }
       try {
-        const { parentInAppNotifications } = await import("@aivo/db");
-        const [row] = await db
-          .insert(parentInAppNotifications)
-          .values({
-            parentId,
-            learnerId: learnerId || null,
-            category,
-            template,
-            title: String(title).slice(0, 255),
-            body: body ? String(body).slice(0, 4000) : null,
-            link: link ? String(link).slice(0, 1024) : null,
-          })
-          .returning();
+        const row = await insertNotificationRow({ parentId, learnerId, category, template, title, body, link });
         // Mirror the in-app notification to the user's mobile devices (best-effort,
         // no-op when none registered). This is the single chokepoint through which
         // the documented events (subscription, baseline, PIN ready, invitations,
@@ -698,6 +730,38 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       }
     },
   );
+
+  // Staging-only fixture insertion. Registration follows the other services:
+  // test mode controls route registration, while each request re-checks both
+  // the mode and fixture secret and answers anonymous 404 on failure.
+  if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.COMMS_TEST_MODE === "1" &&
+    Boolean(process.env.FIXTURE_AUTH_TOKEN)
+  ) {
+    app.post("/api/__test__/in-app-notification", async (request, reply) => {
+      if (!fixtureGuard(request, reply)) return;
+      const body = (request.body as any) || {};
+      if (!body.parentId || !body.title || !body.body) {
+        return reply.code(400).send({ error: "parentId, title and body are required" });
+      }
+      try {
+        const row = await insertNotificationRow({
+          parentId: String(body.parentId),
+          learnerId: body.learnerId ? String(body.learnerId) : null,
+          category: "fixture",
+          template: "e2e_fixture",
+          title: String(body.title),
+          body: String(body.body),
+          link: body.link ? String(body.link) : null,
+        });
+        return { status: "created", id: row.id };
+      } catch (err) {
+        logger.error({ err }, "Failed to create fixture in-app notification");
+        return reply.code(500).send({ error: "Failed to create in-app notification" });
+      }
+    });
+  }
 
   // ───────── RECOMMENDATION-PENDING NOTIFY (Sprint 5) ─────────
   // Internal endpoint called by recommendation-svc when new PENDING

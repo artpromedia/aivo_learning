@@ -150,6 +150,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     therapySession: [],
     homeworkAssignment: [],
     lessonSession: [],
+    lessonShellPrepare: [],
+    lessonShellComplete: [],
+    notification: [],
     brainState: [],
     baselineProfile: [],
     learnerReadiness: [],
@@ -469,6 +472,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         const token = `tok-mint-${id("secret")}`;
         return { token, publicRef: id("ref"), expiresAt: new Date(Date.now() + ttlMinutes * 60_000).toISOString(), kind: "identity" };
       },
+      async inAppNotification(input) {
+        calls.notification.push({ ...input });
+        return { id: id("notification") };
+      },
       async previewInvite(token) {
         calls.previewInvite.push(token);
         return { ok: true, detail: "HTTP 200" };
@@ -545,6 +552,29 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
     };
   }
+
+  api.lessonShell = {
+    async summaries(session, learnerId) {
+      return state.lessonShellSessions?.filter((row) => row.learnerId === learnerId).map((row) => ({
+        sessionId: row.sessionId,
+        tutorSlug: row.tutorSlug,
+        summary: { completed: row.completed },
+      })) ?? [];
+    },
+    async prepare(session, input) {
+      calls.lessonShellPrepare.push({ ...input });
+      const sessionId = id("shell");
+      (state.lessonShellSessions ??= []).push({ sessionId, learnerId: input.learnerId, tutorSlug: input.tutorSlug, completed: false });
+      return { sessionId };
+    },
+    async complete(session, sessionId) {
+      calls.lessonShellComplete.push(sessionId);
+      const row = state.lessonShellSessions?.find((item) => item.sessionId === sessionId);
+      if (!row) throw new Error("fake: unknown lesson-shell session");
+      row.completed = true;
+      return { sessionId, status: "completed" };
+    },
+  };
   if (capabilities.darkFixtures) {
     // The token was provided but every /api/__test__ route answers 404 —
     // exactly what a staging deployment without *_TEST_MODE flags looks like.
@@ -624,7 +654,7 @@ test("re-running provision against already-converged state creates no duplicates
   const invitesAfterFirst = calls.createCollab.length;
   const pinsAfterFirst = calls.pinSet.length;
   const readinessAfterFirst = calls.learnerReadiness.length;
-  assert.equal(createsAfterFirst, 4, "first run creates alpha + beta + setup-incomplete + foreign learners");
+  assert.equal(createsAfterFirst, 5, "first run creates canonical learners plus the baseline-handoff transient");
   assert.equal(entryOf(first.manifest, "learner.alpha").action, "created");
   assert.equal(entryOf(first.manifest, "learner.beta").action, "created");
   assert.equal(entryOf(first.manifest, "learner.setup_incomplete").action, "created");
@@ -643,7 +673,7 @@ test("re-running provision against already-converged state creates no duplicates
   // verified by a presence probe (200 vs 409 PIN_REQUIRED), never a comparison
   // — so every run rewrites it instead of trusting presence. Idempotent by end
   // state (the guardian route upserts), not by call count.
-  assert.equal(calls.pinSet.length, pinsAfterFirst + 1, "re-run rewrites the PIN to the configured secret");
+  assert.equal(calls.pinSet.length, pinsAfterFirst + 2, "re-run rewrites both learner PINs to the configured secret");
   assert.equal(calls.learnerReadiness.length, readinessAfterFirst, "re-run does not re-write readiness evidence (roster already reads complete)");
   assert.equal(entryOf(second.manifest, "learner.alpha").action, "reused");
   assert.equal(entryOf(second.manifest, "learner.beta").action, "reused");
@@ -790,7 +820,7 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   const result = await runController(...opts("converge", api, { env }));
 
   // Provision semantics: missing durable state is created (renew never could).
-  assert.equal(calls.createLearner.length, 4, "converge creates alpha + beta + setup-incomplete + foreign learners when absent");
+  assert.equal(calls.createLearner.length, 5, "converge creates canonical learners plus the baseline-handoff transient when absent");
   assert.equal(entryOf(result.manifest, "learner.alpha").action, "created");
   // Readiness (gap A): the fake's createLearner returns setupComplete=false —
   // exactly like production — so alpha/beta verify ONLY because the trusted
@@ -851,7 +881,7 @@ test("converge is idempotent over durable state and ALWAYS rotates the invite le
   // The PIN is the exception to "durable state is reused": its verification
   // reads PRESENCE, not the stored value, so reuse cannot establish that the
   // learner's PIN is still the configured secret. Every converge rewrites it.
-  assert.equal(calls.pinSet.length, pinsAfterFirst + 1, "second converge rewrites the PIN to the configured secret");
+  assert.equal(calls.pinSet.length, pinsAfterFirst + 2, "second converge rewrites both canonical learner PINs to the configured secret");
   // Durable relationship/entitlement/readiness state is REUSED, not re-written.
   assert.equal(calls.learnerReadiness.length, readinessAfterFirst, "second converge re-reads (not re-writes) readiness");
   assert.equal(calls.proEntitlement.length, entitlementAfterFirst, "second converge reuses the live Pro entitlement");
@@ -877,18 +907,18 @@ test("converge REPAIRS a learner PIN that has drifted from the configured secret
 
   const first = await runController(...opts("converge", api, { env }));
   assert.equal(entryOf(first.manifest, "learner.pin").action, "created");
-  assert.equal(calls.pinSet.length, 1, "first converge provisions the PIN");
+  assert.equal(calls.pinSet.length, 2, "first converge provisions canonical and baseline-handoff PINs");
 
   // Second converge: the PIN is already present (the fake api's `configured`
   // read answers true), which is exactly the state that used to skip the write.
   const second = await runController(...opts("converge", api, { env }));
-  assert.equal(calls.pinSet.length, 2, "a PIN already present is STILL rewritten — presence is not proof of value");
+  assert.equal(calls.pinSet.length, 4, "PINs already present are STILL rewritten — presence is not proof of value");
   assert.equal(entryOf(second.manifest, "learner.pin").action, "repaired");
   assert.equal(entryOf(second.manifest, "learner.pin").verification.status, "verified");
   // Both writes carry the same configured secret, for the same learner: the
   // rewrite converges the value, it does not rotate it.
-  assert.equal(calls.pinSet[1].pin, calls.pinSet[0].pin, "the rewrite uses the configured PIN, not a new one");
-  assert.equal(calls.pinSet[1].learnerId, calls.pinSet[0].learnerId, "the rewrite targets the same learner");
+  assert.equal(calls.pinSet[2].pin, calls.pinSet[0].pin, "the rewrite uses the configured PIN, not a new one");
+  assert.equal(calls.pinSet[2].learnerId, calls.pinSet[0].learnerId, "the rewrite targets the same learner");
 });
 
 test("converge from empty state FAILS honestly when the entitlement cannot converge (therapist seat cause named)", async () => {
@@ -1816,7 +1846,7 @@ test("an EXTRA E2E-managed learner is converged away (exactly, and only inside t
   const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
   // Drift: a previous buggy converge minted an orphan inside the E2E namespace.
   const orphan = await api.family.createLearner(session, { firstName: "Ghost E2E", gradeBand: "g35" });
-  assert.equal(parentLearners(state).length, 4, "staging now carries one learner too many");
+  assert.equal(parentLearners(state).length, 5, "staging now carries one learner too many");
   calls.removeLearner.length = 0;
 
   const result = await runController(...opts("converge", api, { env }));
@@ -1827,7 +1857,7 @@ test("an EXTRA E2E-managed learner is converged away (exactly, and only inside t
     ["Ghost E2E"],
     "ONLY the unexpected E2E-managed learner is removed",
   );
-  assert.equal(parentLearners(state).length, 3, "the roster is exact again");
+  assert.equal(parentLearners(state).length, 4, "the roster is exact again, with the baseline-handoff transient preserved");
   assert.equal(result.manifest.roster.actualCount, 3);
   assert.equal(result.manifest.roster.expectedCount, 3);
   assert.equal(result.manifest.roster.extraRemoved, 1);
@@ -1854,7 +1884,7 @@ test("an extra E2E-managed learner FAILS the preflight when it cannot be converg
   assert.match(pc.detail, /no roster-repair capability is wired/);
   assert.equal(result.manifest.roster.exact, false);
   assert.equal(entryOf(result.manifest, "parent.primary").verification.status, "failed");
-  assert.equal(parentLearners(state).length, 4, "nothing was deleted on the deployment that cannot repair");
+  assert.equal(parentLearners(state).length, 5, "nothing was deleted on the deployment that cannot repair");
 });
 
 test("a DUPLICATE canonical learner is repaired down to exactly one, deterministically", async () => {
@@ -2142,10 +2172,15 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
   // order every lane uses — sorted by name, across exclusive and shared
   // modes — so two lanes can never deadlock on an ordering inversion.
   assert.deepEqual(converge.audit.leasesReleased, [
+    "invite.collaboration",
+    "learner.alpha.care-team",
+    "learner.alpha.iep",
     "learner.alpha.progress",
+    "learner.baseline_handoff.baseline",
     "lesson_run.beta",
     "parent.billing",
     "parent.language-preferences",
+    "parent.notifications.read-state",
     "parent.roster",
     "parent.school-affiliation",
     "subjects:learner.alpha",
@@ -2889,7 +2924,7 @@ test("TRANSIENT onboarding learners never block another lane, and only the paren
   );
   assert.equal(holder.blockingFailures.length, 0);
   assert.deepEqual(calls.removeLearner.map((c) => c.expectedName).sort(), ["Ctl582s1 E2E", "Ext582s1 E2E"]);
-  assert.equal(parentLearners(state).length, 3, "the roster is back to the canonical three");
+  assert.equal(parentLearners(state).length, 4, "the roster is back to the canonical three plus baseline-handoff");
   assert.match(pcOf(holder, "roster.transient-bounded").detail, /reaped 2 transient learner\(s\); none remain/);
 });
 
@@ -3131,7 +3166,7 @@ test("the contract refuses a retired canon name that is not the old spelling of 
 });
 
 test("the contract refuses a transient pattern that could match a name OUTSIDE the namespace", () => {
-  const unanchored = REQUIRED_STATE.replace('pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+ E2E$"', 'pattern: "^(Ext|Ctl)[0-9]+.*$"');
+  const unanchored = REQUIRED_STATE.replace('pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+(?:-baseline-handoff)? E2E$"', 'pattern: "^(Ext|Ctl)[0-9]+.*$"');
   assert.notEqual(unanchored, REQUIRED_STATE, "the fixture edit applied");
   assert.throws(() => parseRequiredState(unanchored), /must be anchored .* and end with " E2E\$"/);
 });
