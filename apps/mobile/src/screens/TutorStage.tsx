@@ -607,8 +607,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // sets the durable intent ASIDE (it keeps replaying in the background;
     // the server's unclaimed-completion sweeper finishes it otherwise), so
     // a completion that cannot land never locks the learner out.
-    // The phase, the failure code, the server stage and the correlation id
-    // are stamped as ids on layout-neutral wrappers of the body copy (same
+    // The phase, the failure code, the server stage, its SQLSTATE and the
+    // correlation id are stamped as ids on layout-neutral wrappers of the body copy (same
     // bounds, so they are in every view-hierarchy dump — a zero-size marker
     // is not), so device evidence names the FIRST actual failure (nightly
     // 35815707186 carried no code at all). Codes, operation names and
@@ -618,6 +618,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     const code = completionDiagnosticToken(sync?.code);
     const ref = completionDiagnosticToken(sync?.correlationId);
     const stage = completionDiagnosticToken(sync?.stage);
+    // The stage names the effect; the SQLSTATE names what the database
+    // refused (23505 duplicate, 42501 privilege, 25P02 poisoned tx …). The
+    // server already sends it and completionSync parses it; without this id
+    // the post-deploy run 36071122609 stopped one hop short of the cause.
+    const sqlstate = completionDiagnosticToken(sync?.sqlstate);
     const leaveForNow = () => {
       session.setAsideCompletion();
       setScreen("home");
@@ -629,15 +634,17 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           <View testID={code ? `lesson-complete-error-code-${code}` : undefined} collapsable={false}>
             <View testID={ref ? `lesson-complete-error-ref-${ref}` : undefined} collapsable={false}>
               <View testID={stage ? `lesson-complete-error-stage-${stage}` : undefined} collapsable={false}>
-                <Text style={s.gateBody} accessibilityLiveRegion="polite">
-                  {phase === "queued"
-                    ? t("completeQueuedBody")
-                    : phase === "refused"
-                      ? t("completeRefusedBody")
-                      : phase === "deferred"
-                        ? t("completeDeferredBody")
-                        : t("completeRetryingBody")}
-                </Text>
+                <View testID={sqlstate ? `lesson-complete-error-sqlstate-${sqlstate}` : undefined} collapsable={false}>
+                  <Text style={s.gateBody} accessibilityLiveRegion="polite">
+                    {phase === "queued"
+                      ? t("completeQueuedBody")
+                      : phase === "refused"
+                        ? t("completeRefusedBody")
+                        : phase === "deferred"
+                          ? t("completeDeferredBody")
+                          : t("completeRetryingBody")}
+                  </Text>
+                </View>
               </View>
             </View>
           </View>

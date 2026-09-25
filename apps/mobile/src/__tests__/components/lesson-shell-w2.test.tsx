@@ -874,6 +874,7 @@ test("P04 completion retrying: the learner can leave — the intent is set aside
   render(<TutorStage />);
   await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-retrying", Q)).toBeTruthy(), WAIT);
   expect(screen.getByTestId("lesson-complete-error-stage-policy_outcome", Q)).toBeTruthy();
+  expect(screen.getByTestId("lesson-complete-error-sqlstate-40001", Q)).toBeTruthy();
   expect(screen.getByTestId("lesson-complete-retry", Q)).toBeTruthy();
   fireEvent.press(screen.getByTestId("lesson-complete-leave", Q));
   expect(view.setAsideCompletion).toHaveBeenCalledTimes(1);
@@ -895,6 +896,7 @@ test("P04 completion deferred (server said resending cannot heal it): honest cop
   expect(screen.queryByText(msg("learner.lesson.completeRefusedBody"), Q)).toBeNull();
   expect(screen.getByTestId("lesson-complete-error-stage-engagement", Q)).toBeTruthy();
   expect(screen.getByTestId("lesson-complete-error-code-SVC_500", Q)).toBeTruthy();
+  expect(screen.getByTestId("lesson-complete-error-sqlstate-23505", Q)).toBeTruthy();
   fireEvent.press(screen.getByTestId("lesson-complete-leave", Q));
   expect(view.setAsideCompletion).toHaveBeenCalledTimes(1);
   expect(mockSetScreen).toHaveBeenCalledWith("home");
