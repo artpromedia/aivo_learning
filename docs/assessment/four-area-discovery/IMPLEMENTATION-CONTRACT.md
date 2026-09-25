@@ -461,6 +461,7 @@ entry with `when` > previous + `down/destructive-exports.json` +
 | Q9 | Staleness window = existing `REBASELINE_MAX_AGE_DAYS` (90) moved to `@aivo/scoring` | product |
 | Q10 | ELA umbrella for chat/homework = requested subdomain when evidenced, else minimum of evidenced subdomains (labelled) | education owner |
 | Q11 | Educationally reviewed end-to-end generated-content evaluation set — not produced (needs educators) | education owner |
+| Q12 | A pending synthesis **below** a newer approved head (a later baseline or recommendation_effect row — the latter now built on the governing base, never on the pending content, critic S11) stays below it: the review route still approves it (200) but does not re-head, so it never governs, and the family view (which reports only pending rows *above* the head) stops listing it. Behaviour kept as shipped. Options for the owner: approve → 409 `newer_approved_head` or re-head (new approved revision on top); or recommendation apply refuses with a typed reason while a synthesis is pending | product + SPED/assessment owner |
 
 ## 10. What can NOT be claimed from this repo alone
 

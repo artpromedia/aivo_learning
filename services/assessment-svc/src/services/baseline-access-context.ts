@@ -9,8 +9,9 @@
  *
  * This loader reads the authoritative ACCESS sources available at start:
  *
- *   1. the latest APPROVED learner_adaptive_profiles revision (its
- *      accessProfile is the synthesized, human-approved access record);
+ *   1. the GOVERNING learner_adaptive_profiles revision — newest approved,
+ *      tenant-scoped, via the shared @aivo/db selector (its accessProfile is
+ *      the synthesized, human-approved access record);
  *   2. the official-record plane via the shared evidence-bundle loader:
  *      finalised iep_profiles accommodations PLUS human-reviewed official
  *      assessment_evidence rows (verified/reviewer-amended only, superseded
@@ -24,8 +25,7 @@
  * value. Missing evidence stays absent (`sources` records exactly which rows
  * informed the answer); it is never guessed.
  */
-import { and, desc, eq } from "drizzle-orm";
-import { learnerAdaptiveProfiles } from "@aivo/db";
+import { selectGoverningRevision } from "@aivo/db";
 import { loadOfficialEvidenceBundle } from "./evidence-bundle-loader.js";
 
 export interface BaselineAccessContext {
@@ -111,22 +111,11 @@ export function deriveAccessFromProfileRevision(accessProfile: Record<string, un
 export async function loadBaselineAccessContext(
   db: any,
   learnerId: string,
+  tenantId: string,
 ): Promise<BaselineAccessContext> {
-  const [revision] = await db
-    .select({
-      id: learnerAdaptiveProfiles.id,
-      profileVersion: learnerAdaptiveProfiles.profileVersion,
-      accessProfile: learnerAdaptiveProfiles.accessProfile,
-    })
-    .from(learnerAdaptiveProfiles)
-    .where(
-      and(
-        eq(learnerAdaptiveProfiles.learnerId, learnerId),
-        eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
-      ),
-    )
-    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-    .limit(1);
+  // The governing revision (shared tenant-scoped selector): a newer pending
+  // synthesis never feeds the baseline an access record no human approved.
+  const revision = await selectGoverningRevision(db, { tenantId, learnerId });
 
   // Official plane via the shared bundle loader: finalised iep_profiles plus
   // reviewed official evidence rows (verified/amended heads only).

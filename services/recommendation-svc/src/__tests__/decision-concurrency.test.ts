@@ -329,6 +329,65 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     expect(row?.declineReason).toBeUndefined();
   });
 
+  it("stale checks compare against the GOVERNING revision, never a newer pending synthesis", async () => {
+    const [governing] = await db
+      .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
+      .from(learnerAdaptiveProfiles)
+      .where(
+        and(
+          eq(learnerAdaptiveProfiles.learnerId, learnerId),
+          eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+        ),
+      )
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(1);
+    // A synthesis above the governing head, still awaiting SPED review.
+    const pendingVersion = governing.profileVersion + 1;
+    await db.insert(learnerAdaptiveProfiles).values({
+      tenantId,
+      learnerId,
+      profileVersion: pendingVersion,
+      enrolledGrade: "4",
+      targetCurriculumGrade: "4",
+      revisionReason: "evidence_synthesis",
+      reviewStatus: "pending_review",
+    });
+
+    // Computed against the pending version: stale, and the 409 reports the
+    // governing version as current — not the pending one.
+    const againstPending = await store.create(
+      baseRec("accommodation_add", "visual_schedule", { baseProfileVersion: pendingVersion }),
+    );
+    const stale = await app.inject({
+      method: "POST",
+      url: `/api/recommendations/${againstPending.id}/accept`,
+      headers: actorHeaders("parent", parentId, tenantId),
+      payload: {},
+    });
+    expect(stale.statusCode).toBe(409);
+    expect(stale.json()).toEqual({
+      error: "stale_recommendation",
+      baseProfileVersion: pendingVersion,
+      currentProfileVersion: governing.profileVersion,
+    });
+
+    // Computed against the governing version: current, despite the newer
+    // pending row — it applies, landing ABOVE the pending version.
+    const againstGoverning = await store.create(
+      baseRec("accommodation_add", "visual_timer", { baseProfileVersion: governing.profileVersion }),
+    );
+    const applied = await app.inject({
+      method: "POST",
+      url: `/api/recommendations/${againstGoverning.id}/accept`,
+      headers: actorHeaders("parent", parentId, tenantId),
+      payload: {},
+    });
+    expect(applied.statusCode).toBe(200);
+    expect((await store.get(againstGoverning.id))?.appliedReceipt?.profileVersionCreated).toBe(
+      pendingVersion + 1,
+    );
+  });
+
   it("a not_now decline stamps cooldownUntil ≈ +14d on the row", async () => {
     const rec = await store.create(baseRec("tutor_strategy_change", { strategy: "gentler" }));
     const before = Date.now();

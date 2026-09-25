@@ -29,9 +29,10 @@ import {
   learnerParents,
   learners,
   PROFILE_ACKNOWLEDGEMENT_DECISIONS,
+  selectGoverningRevision,
+  selectNewestPendingRevision,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { resolveGradePrecision, normalizeGradeBand, type GradeBand } from "@aivo/scoring";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 
@@ -108,20 +109,15 @@ export function professionalReviewStatusFor(row: {
 }
 
 /** Per-subject family projection from a persisted DomainPlacement. */
-function familyPlacement(subjectKey: string, placement: any, enrolledBand: GradeBand | null) {
-  // New revisions persist calibration fields; legacy rows fall back to an
-  // honest band derived from the persisted level (never a fabricated point).
+function familyPlacement(subjectKey: string, placement: any) {
+  // Legacy placements (written before the calibration fields existed) have
+  // no precision record at all, and say exactly that: no band, no point,
+  // reason "legacy_revision", stored levels passed through verbatim. A band
+  // is never invented for them — the old fallback centred one on the
+  // ENROLLED grade ("5-7" beside a stored independent level of 3 in grade
+  // 7), contradicting the learner's own measured placement.
+  const legacy = !placement.calibration;
   const calibration = placement.calibration === "point" ? "point" : "band";
-  let bandLabel = typeof placement.bandLabel === "string" ? placement.bandLabel : null;
-  if (!bandLabel && enrolledBand) {
-    const precision = resolveGradePrecision({
-      subjectKey,
-      theta: null,
-      independentItemCount: 0,
-      enrolledBand,
-    });
-    bandLabel = precision.bandLabel;
-  }
   return {
     subjectKey,
     targetGrade: placement.targetGrade ?? null,
@@ -131,9 +127,10 @@ function familyPlacement(subjectKey: string, placement: any, enrolledBand: Grade
     confidence: typeof placement.confidence === "number" ? placement.confidence : null,
     evidenceSources: Array.isArray(placement.evidenceSources) ? placement.evidenceSources : [],
     calibration,
-    bandLabel,
-    exactGradeEquivalent: calibration === "point" ? (placement.exactGradeEquivalent ?? null) : null,
-    precisionReason: placement.precisionReason ?? (placement.calibration ? null : "legacy_revision"),
+    bandLabel: !legacy && typeof placement.bandLabel === "string" ? placement.bandLabel : null,
+    exactGradeEquivalent:
+      !legacy && calibration === "point" ? (placement.exactGradeEquivalent ?? null) : null,
+    precisionReason: legacy ? "legacy_revision" : (placement.precisionReason ?? null),
     lastUpdatedAt: placement.lastUpdatedAt ?? null,
   };
 }
@@ -180,29 +177,26 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         if (!allowed) return reply.status(403).send({ error: "Forbidden" });
       }
 
-      // The revision that GOVERNS instruction: newest approved (the same
-      // selector lesson prepare uses). A newer pending revision is reported
-      // beside it, never silently substituted.
-      const revisions = await db
-        .select()
-        .from(learnerAdaptiveProfiles)
-        .where(eq(learnerAdaptiveProfiles.learnerId, learner.id))
-        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-        .limit(10);
-      const governing = revisions.find((r: any) => r.reviewStatus === "approved") ?? null;
+      // The revision that GOVERNS instruction: newest approved, tenant-scoped
+      // (the shared @aivo/db selector every governing reader uses). The newest
+      // pending revision above it comes from its own query and is reported
+      // beside it — never substituted, and never able to hide it. (The 1.0
+      // wire carries no newer-revision count, so none is queried.)
+      const scope = { tenantId: learner.tenantId, learnerId: learner.id };
+      const governing = await selectGoverningRevision(db, scope);
       if (!governing) {
         return reply.status(404).send({
           error: "no_profile_revision",
           message: "No canonical learning-profile revision exists yet for this learner.",
         });
       }
-      const newerPending = revisions.find(
-        (r: any) => r.profileVersion > governing.profileVersion && r.reviewStatus === "pending_review",
-      );
+      const newestPending = await selectNewestPendingRevision(db, {
+        ...scope,
+        governingVersion: governing.profileVersion,
+      });
 
-      const enrolledBand = normalizeGradeBand(governing.enrolledGrade) ?? null;
       const placements = Object.entries((governing.academicPlacements ?? {}) as Record<string, any>).map(
-        ([subjectKey, placement]) => familyPlacement(subjectKey, placement, enrolledBand),
+        ([subjectKey, placement]) => familyPlacement(subjectKey, placement),
       );
 
       const [latestAck] = await db
@@ -242,7 +236,9 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         evidenceSufficiency: synthesis.evidenceSufficiency ?? null,
         contradictions: synthesis.contradictions ?? [],
         missingEvidence: synthesis.missingEvidence ?? [],
-        fieldProvenanceSummary: summarizeFieldProvenance(governing.fieldProvenance),
+        fieldProvenanceSummary: summarizeFieldProvenance(
+          governing.fieldProvenance as Record<string, any> | null,
+        ),
         evidenceProvenance: governing.evidenceProvenance ?? [],
         createdAt: governing.createdAt,
         effectiveAt: governing.effectiveAt ?? governing.createdAt,
@@ -257,8 +253,8 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
             }
           : null,
         professionalReviewStatus: professionalReviewStatusFor(governing),
-        newerPendingRevision: newerPending
-          ? { revisionId: newerPending.id, profileVersion: newerPending.profileVersion }
+        newerPendingRevision: newestPending
+          ? { revisionId: newestPending.id, profileVersion: newestPending.profileVersion }
           : null,
       });
     },
@@ -310,6 +306,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         .where(
           and(
             eq(learnerAdaptiveProfiles.id, revisionId),
+            eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
             eq(learnerAdaptiveProfiles.learnerId, learner.id),
           ),
         )
@@ -317,24 +314,19 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
       if (!revision) return reply.status(404).send({ error: "revision_not_found" });
 
       // The guardian must be acknowledging the revision that GOVERNS
-      // instruction — a stale acknowledgement of a superseded revision is a
-      // typed conflict carrying the current one, never a silent re-target.
-      const [newestApproved] = await db
-        .select({ id: learnerAdaptiveProfiles.id, profileVersion: learnerAdaptiveProfiles.profileVersion })
-        .from(learnerAdaptiveProfiles)
-        .where(
-          and(
-            eq(learnerAdaptiveProfiles.learnerId, learner.id),
-            eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
-          ),
-        )
-        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-        .limit(1);
-      if (!newestApproved || newestApproved.id !== revision.id) {
+      // instruction — resolved by the same shared selector the family view
+      // serves, so the two can never disagree. A stale acknowledgement of a
+      // superseded revision is a typed conflict carrying the current one,
+      // never a silent re-target.
+      const governing = await selectGoverningRevision(db, {
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+      });
+      if (!governing || governing.id !== revision.id) {
         return reply.status(409).send({
           error: "revision_superseded",
-          currentRevisionId: newestApproved?.id ?? null,
-          currentProfileVersion: newestApproved?.profileVersion ?? null,
+          currentRevisionId: governing?.id ?? null,
+          currentProfileVersion: governing?.profileVersion ?? null,
         });
       }
 

@@ -395,7 +395,7 @@ test("re-review with a changed decision appends a superseding row; bundle loader
     // Access context consumes the reviewed accommodation (text-to-speech →
     // read-aloud) with row-level provenance.
     const { loadBaselineAccessContext } = await import("../src/services/baseline-access-context.js");
-    const ctx = await loadBaselineAccessContext(db, fx.learnerId);
+    const ctx = await loadBaselineAccessContext(db, fx.learnerId, fx.tenantId);
     assert.equal(ctx.requiresReadAloud, true, "reviewed official accommodation feeds access");
     assert.deepEqual(ctx.sources.officialEvidenceIds, [newRow.id]);
     assert.deepEqual(ctx.sources.iepProfileIds, []);
