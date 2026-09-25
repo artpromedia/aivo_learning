@@ -5,7 +5,9 @@
  *   POST /api/assessments/learner/:learnerId/profile/revisions/:revisionId/acknowledge
  *
  * Wire twin of services/assessment-svc/src/routes/family-learning-profile.ts
- * (familyViewVersion "family-learning-profile/1.0"), reached through the BFF
+ * (served as "family-learning-profile/2.0"; a 1.0 server still parses — see
+ * family-learning-profile.server-wire.test.ts, which reads the projector's
+ * own golden payload), reached through the BFF
  * assessment proxy with the caller's own identity. Three separations the
  * server enforces and this client never blurs:
  *   - the MEASURED placement is immutable here — no write on this wire can

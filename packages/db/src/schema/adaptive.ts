@@ -98,6 +98,32 @@ export const learnerAdaptiveProfiles = pgTable(
     calibrationVersion: text("calibration_version"),
     /** When this revision began governing instruction (created_at for legacy rows). */
     effectiveAt: timestamp("effective_at"),
+    // ---- Measurement provenance (migration 0296, four-area Discovery P03).
+    // All nullable: NULL = unknown (legacy row) — never inferred from
+    // created_at or the placements (the contracts' legacy rule decides).
+    /** When the measured evidence was collected; never refreshed by a synthesis, recommendation or acknowledgement. */
+    assessedAt: timestamp("assessed_at"),
+    /** When the measuring baseline run started. */
+    assessmentStartedAt: timestamp("assessment_started_at"),
+    /** Baseline revisions: the adaptive_baseline_sessions row this revision was finalized from (unique). */
+    sourceBaselineSessionId: uuid("source_baseline_session_id"),
+    /** Synthesis / recommendation revisions: the baseline revision whose placements they carry. */
+    measuredFromRevisionId: uuid("measured_from_revision_id"),
+    /**
+     * Four-area coverage the baseline measured — `DiscoveryBundleCoverage`
+     * (@aivo/aivo-intelligence-contracts; area keys = exactly math, ela, speech,
+     * sel in order, CHECKed by migration 0296).
+     * NULL = legacy row, never `{}`.
+     */
+    discoveryCoverage: jsonb("discovery_coverage"),
+    /** Measurement kernel / estimator that produced the placements. */
+    estimatorVersion: text("estimator_version"),
+    /**
+     * Kernel, estimator, sufficiency and bank lineage of the measurement
+     * (server-side only: on no wire — the raw review surfaces, which send the
+     * rest of the row, drop it through assessment-svc `rawRevisionWire`).
+     */
+    measurementLineage: jsonb("measurement_lineage"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
@@ -106,6 +132,19 @@ export const learnerAdaptiveProfiles = pgTable(
       t.profileVersion,
     ),
     tenantIdx: index("learner_adaptive_profiles_tenant_idx").on(t.tenantId, t.createdAt),
+    /** Created by migration 0176, declared here since 0296: one row per (learner, version). */
+    uqLearnerVersion: uniqueIndex("uq_learner_adaptive_profiles_version").on(
+      t.learnerId,
+      t.profileVersion,
+    ),
+    /** One revision per baseline session (replay idempotency, migration 0296). */
+    uqBaselineSession: uniqueIndex("uq_lap_baseline_session")
+      .on(t.sourceBaselineSessionId)
+      .where(sql`"source_baseline_session_id" IS NOT NULL`),
+    /** The governing-revision read: newest APPROVED revision per learner (migration 0296). */
+    governingIdx: index("learner_adaptive_profiles_governing_idx")
+      .on(t.learnerId, t.profileVersion.desc())
+      .where(sql`"review_status" = 'approved'`),
   }),
 );
 

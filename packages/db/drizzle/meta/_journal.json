@@ -2073,6 +2073,27 @@
       "when": 1788000200061,
       "tag": "0295_campaign_job_kind_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 296,
+      "version": "7",
+      "when": 1788000200062,
+      "tag": "0296_p03_profile_measurement_provenance",
+      "breakpoints": true
+    },
+    {
+      "idx": 297,
+      "version": "7",
+      "when": 1788000200063,
+      "tag": "0297_p01_discovery_bundle_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 298,
+      "version": "7",
+      "when": 1788000200064,
+      "tag": "0298_p02_measurement_scale_artifacts",
+      "breakpoints": true
     }
   ]
 }

@@ -85,6 +85,13 @@ export interface DerivedProfile {
 const SUBJECT_THETA_MIN_ITEMS = 4;
 
 /**
+ * Label of the estimator below (bounded accuracy logit over client-reported
+ * chapter counts) — stamped on the delivery levels the legacy Discovery
+ * chapter route writes, so they are never mistaken for the IRT kernel's.
+ */
+export const DISCOVERY_ACCURACY_LOGIT_ESTIMATOR = "discovery-accuracy-logit/1";
+
+/**
  * Per-subject θ from Discovery chapter results (Wave C, G1).
  *
  * Each chapter is a subject domain (math, ela, science, …); its accuracy

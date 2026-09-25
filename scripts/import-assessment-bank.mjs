@@ -3,10 +3,11 @@
  * Import a curriculum-reviewed assessment bank into the DB and FREEZE the
  * version (immutable). Re-running against an already-frozen version is a no-op
  * unless the content hash matches (idempotent); a hash mismatch on a frozen
- * version is a hard error — frozen bank versions never change. A bank
- * carrying Speech / non-academic fields the tables cannot store yet
- * (migration 0297) is refused before any write
- * (packages/db/scripts/lib/assessment-bank-import-guard.mjs).
+ * version is a hard error — frozen bank versions never change. Reviewed
+ * Speech / SEL content is imported with its `measure`, `response_modes`,
+ * `content_language` and `rubric` (migration 0297); an item the tables cannot
+ * hold faithfully — or an academic item relabelled as Speech — is refused
+ * before any write (packages/db/scripts/lib/assessment-bank-import-guard.mjs).
  *
  * Usage:
  *   DATABASE_URL=... node scripts/import-assessment-bank.mjs \
@@ -17,7 +18,11 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertImportableBank } from "../packages/db/scripts/lib/assessment-bank-import-guard.mjs";
+import {
+  assertImportableBank,
+  discoveryColumns,
+  discoveryHashMaterial,
+} from "../packages/db/scripts/lib/assessment-bank-import-guard.mjs";
 
 // Resolve @aivo/db (its compiled ESM entry) and the drizzle-orm operators
 // through the packages/db workspace rather than a workspace-root dependency.
@@ -52,6 +57,8 @@ function contentHashOf(bank) {
       choices: i.choices,
       answerKey: i.answerKey,
       irt: i.irt,
+      // Only the 0297 fields the item carries: v1 / v2 hash exactly as before.
+      ...discoveryHashMaterial(i),
     }));
   const material = JSON.stringify({ bankId: bank.bankId, version: bank.version, items });
   return "sha256:" + createHash("sha256").update(material).digest("hex");
@@ -144,6 +151,7 @@ async function insertItems(db, bankVersionId, bank) {
       calibrationSampleSize: it.calibrationSampleSize ?? 0,
       calibrationRunId: calib.runId ?? null,
       calibratedAt: calib.calibratedAt ? new Date(calib.calibratedAt) : null,
+      ...discoveryColumns(it),
     });
   }
 }

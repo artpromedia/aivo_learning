@@ -36,6 +36,7 @@
     "postgres": "^3.4.5"
   },
   "devDependencies": {
+    "@aivo/scoring": "workspace:*",
     "@types/node": "^22.0.0",
     "drizzle-kit": "^0.30.5",
     "tsx": "^4.19.4",

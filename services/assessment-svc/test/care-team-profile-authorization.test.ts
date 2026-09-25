@@ -900,6 +900,54 @@ test("raw routes keep parents, co-parents, reviewers and the service principal; 
     assert.equal(record.learnerId, F.learnerId, label);
     assert.equal(record.thetaPlacement, 0.42, label);
   }
+  // The full-row raw reads send the revision as stored — minus the
+  // server-side-only measurement lineage (migration 0296) and each
+  // placement's measurement record (θ / SE), whatever the measuring writer
+  // records there.
+  {
+    const { learnerAdaptiveProfiles } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const lineage = (value: Record<string, unknown> | null) =>
+      db.update(learnerAdaptiveProfiles).set({ measurementLineage: value } as any).where(eq(learnerAdaptiveProfiles.learnerId, F.learnerId));
+    await lineage({ kernelVersion: "LINEAGE-SERVER-ONLY", bankContentHash: "LINEAGE-SERVER-ONLY" });
+    const stored = await db
+      .select({ id: learnerAdaptiveProfiles.id, academicPlacements: learnerAdaptiveProfiles.academicPlacements })
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, F.learnerId));
+    for (const r of stored) {
+      const withMeasurement: Record<string, unknown> = {};
+      for (const [k, p] of Object.entries((r.academicPlacements ?? {}) as Record<string, any>)) {
+        withMeasurement[k] = { ...p, measurement: { theta: "THETA-SERVER-ONLY", standardError: "THETA-SERVER-ONLY" } };
+      }
+      await db.update(learnerAdaptiveProfiles).set({ academicPlacements: withMeasurement } as any).where(eq(learnerAdaptiveProfiles.id, r.id));
+    }
+    try {
+      const reads = [
+        [await inject("GET", `${base()}/revisions/latest?status=any`, F.t.parent), "revision"],
+        [await inject("GET", `/api/baseline/${F.learnerId}/adaptive-profile`, F.t.parent), "profile"],
+        [
+          await inject("GET", `${base()}/revisions/latest?status=approved`, undefined, {
+            headers: { "x-service-token": SERVICE_TOKEN, "x-internal-service": "web-bff" },
+          }),
+          "revision",
+        ],
+      ] as const;
+      for (const [res, key] of reads) {
+        assert.equal(res.statusCode, 200, res.body);
+        const row = (res.json() as any)[key];
+        assert.ok(row.id && "guardianReviewNote" in row && "academicPlacements" in row, `${key}: the stored row`);
+        assert.equal("measurementLineage" in row, false, `${key}: no lineage key`);
+        assert.doesNotMatch(res.body, /LINEAGE-SERVER-ONLY/, key);
+        assert.doesNotMatch(res.body, /THETA-SERVER-ONLY/, `${key}: no placement measurement (θ / SE)`);
+        assert.ok(Object.keys(row.academicPlacements).length > 0, `${key}: the placements themselves are sent`);
+      }
+    } finally {
+      await lineage(null);
+      for (const r of stored) {
+        await db.update(learnerAdaptiveProfiles).set({ academicPlacements: r.academicPlacements } as any).where(eq(learnerAdaptiveProfiles.id, r.id));
+      }
+    }
+  }
   // The guardian's raw row still carries the guardian note (the seeded one,
   // or the co-parent's changes_requested note when the first test ran) and
   // the reviewer's note — the raw surface is theirs.

@@ -155,3 +155,109 @@ test("empty/absent subjectThetas leave the alignment free of per-subject keys", 
   if (!r.ok) return;
   assert.equal("delivery_levels" in r.patch.alignment, false);
 });
+
+// ── Four-area Discovery (contract §1.2, critic N-C): SEL / Speech ──────────
+
+test("an SEL or Speech θ never becomes a delivery band; academic bands are stamped with the policy", () => {
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: {},
+    gradeLevel: "5",
+    theta: -0.2,
+    subjectThetas: { math: -0.5, sel: 0.9, social: 0.9, "Speech & Language Therapy": 0.9 },
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.deepEqual(r.patch.alignment.delivery_levels, { math: "3" });
+  assert.deepEqual(r.patch.alignment.delivery_levels_theta, { math: -0.5 });
+  assert.equal(r.patch.alignment.delivery_levels_policy, "delivery-policy/1");
+});
+
+test("a LEGACY delivery_levels.social / .speech band is ignored and dropped on the next write (N-C)", () => {
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: {
+      grade_band: "5",
+      delivery_levels: { social: "2", speech: "3", science: "4" },
+      delivery_levels_theta: { social: -1.2, speech: -0.5, science: 0.1 },
+    },
+    gradeLevel: "5",
+    theta: -0.2,
+    subjectThetas: { math: -0.5 },
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.deepEqual(r.patch.alignment.delivery_levels, { science: "4", math: "3" });
+  assert.deepEqual(r.patch.alignment.delivery_levels_theta, { science: 0.1, math: -0.5 });
+  // Even a write that measures no subject stops carrying the ignored keys.
+  const globalOnly = buildBaselineAlignmentPatch({
+    currentAlignment: { grade_band: "5", delivery_levels: { social: "2", reading: "4" } },
+    gradeLevel: "5",
+    theta: 0.5,
+  });
+  assert.equal(globalOnly.ok, true);
+  if (!globalOnly.ok) return;
+  assert.deepEqual(globalOnly.patch.alignment.delivery_levels, { reading: "4" });
+});
+
+test("the legacy Discovery chapter producer is labelled, never mistaken for kernel output", () => {
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: {},
+    gradeLevel: "5",
+    theta: -0.2,
+    subjectThetas: { math: -0.5 },
+    source: "discovery_accuracy_logit",
+    estimator: "discovery-accuracy-logit/1",
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  // The GLOBAL source stays `baseline_theta`: identity-svc's grade-change
+  // re-projection keeps a measured placement only for that value, so a
+  // producer label here would reset a Discovery placement to the enrolled
+  // grade. The estimator key names the producer instead.
+  assert.equal(r.patch.alignment.delivery_level_source, "baseline_theta");
+  assert.equal(r.patch.alignment.delivery_levels_source, "discovery_accuracy_logit");
+  assert.equal(r.patch.alignment.delivery_level_estimator, "discovery-accuracy-logit/1");
+  assert.equal(r.patch.alignment.delivery_levels_estimator, "discovery-accuracy-logit/1");
+  // The default stays the server-scored baseline's label.
+  const kernel = buildBaselineAlignmentPatch({ currentAlignment: {}, gradeLevel: "5", theta: 0, subjectThetas: { math: 0 } });
+  assert.equal(kernel.ok && kernel.patch.alignment.delivery_levels_source, "baseline_theta");
+});
+
+test("the global θ and the per-subject θs carry their OWN estimator labels", () => {
+  // The adaptive finalizer serves the global θ with one estimator (which can
+  // fall back from the posterior to SGD) and measures subjects with the
+  // configured per-subject mode — each band records the estimator behind it.
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: {},
+    gradeLevel: "5",
+    theta: 0.2,
+    subjectThetas: { math: -0.5 },
+    estimator: "elo-sgd-3pl/1.0.0",
+    subjectEstimator: "aivo-posterior/1.0.0",
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.patch.alignment.delivery_level_estimator, "elo-sgd-3pl/1.0.0");
+  assert.equal(r.patch.alignment.delivery_levels_estimator, "aivo-posterior/1.0.0");
+});
+
+test("a write that names no estimator never inherits the previous writer's label", () => {
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: {
+      grade_band: "5",
+      delivery_level_source: "discovery_accuracy_logit",
+      delivery_level_estimator: "discovery-accuracy-logit/1",
+      delivery_levels: { math: "4" },
+      delivery_levels_source: "discovery_accuracy_logit",
+      delivery_levels_estimator: "discovery-accuracy-logit/1",
+    },
+    gradeLevel: "5",
+    theta: 0.2,
+    subjectThetas: { reading: 0.1 },
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.equal(r.patch.alignment.delivery_level_source, "baseline_theta");
+  assert.equal(r.patch.alignment.delivery_level_estimator, null);
+  assert.equal(r.patch.alignment.delivery_levels_source, "baseline_theta");
+  assert.equal(r.patch.alignment.delivery_levels_estimator, null);
+});

@@ -373,6 +373,19 @@ export function extractBaselineEvidence(input: BaselineSourceInput): ExtractedEv
   if (ap) {
     const placements = (ap.academicPlacements ?? {}) as Record<string, any>;
     for (const [subject, placement] of Object.entries(placements)) {
+      // The legacy `all` pseudo-placement is an instructional override, not
+      // a subject.
+      if (subject === "all") continue;
+      // A carried-forward placement was measured by an EARLIER revision,
+      // not by this one. It is still ledgered under THIS revision — a
+      // synthesis bundle reads only the latest baseline revision's
+      // evidence, so skipping it would leave the carried subject's
+      // placement (which the synthesizer copies verbatim) citing nothing.
+      // It is flagged `carried_forward` and names the revision that
+      // measured it and when, so it never reads as fresh direct evidence
+      // (a carried ADULT decision names the revision that recorded it, plus
+      // its own `carriedSource`).
+      const carried = placement?.source === "carried_forward";
       out.push({
         sourceAssessmentId: ap.id,
         sourceKind: "adaptive_profile_baseline",
@@ -388,10 +401,19 @@ export function extractBaselineEvidence(input: BaselineSourceInput): ExtractedEv
           supportedLevel: placement?.currentSupportedLevel,
           targetGrade: placement?.targetGrade,
           confidence: placement?.confidence,
+          ...(carried
+            ? {
+                carriedFromRevisionId: placement?.carriedFromRevisionId ?? null,
+                assessedAt: placement?.assessedAt ?? null,
+                // An adult decision carried forward (not a measurement) keeps its own source.
+                ...(typeof placement?.carriedSource === "string" ? { carriedSource: placement.carriedSource } : {}),
+              }
+            : {}),
         },
         itemId: `academicPlacements.${subject}`,
         instrumentName: "adaptive-baseline",
         instrumentVersion: `profile-v${ap.profileVersion}`,
+        ...(carried ? { validityFlags: ["carried_forward"] } : {}),
       });
     }
     const gaps = Array.isArray(ap.prerequisiteGaps) ? ap.prerequisiteGaps : [];

@@ -96,6 +96,7 @@ export * from "./lesson-shell.js";
 export * from "./adaptive.js";
 export * from "./main-brain.js";
 export * from "./assessment-bank.js";
+export * from "./measurement-scale-artifacts.js";
 export * from "./identity-links.js";
 export * from "./clerk-auth.js";
 export * from "./rate-limits.js";

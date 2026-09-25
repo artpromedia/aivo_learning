@@ -93,6 +93,15 @@ export interface BankSnapshotRef {
 export interface BankSnapshot extends BankSnapshotRef {
   contentLanguage: string;
   items: ScoredBankItem[];
+  /**
+   * The frozen bank version's sha256 content hash (`sha256:…`) when the
+   * snapshot was drawn from a frozen DB bank — measurement lineage and the
+   * calibration-artifact applicability check read it. Absent for the dev
+   * seed and an LLM-generated pool (no frozen bank behind them). Metadata
+   * only: it never enters `computeSnapshotHash` or the session's pinned ref,
+   * so every pinned session verifies exactly as before.
+   */
+  bankContentHash?: string;
 }
 
 /** Support prompt served with a retest item (render-safe: text only). */
@@ -181,6 +190,8 @@ export interface MakeSnapshotInput {
   bankVersion: string;
   contentLanguage?: string;
   items: ScoredBankItem[];
+  /** Frozen DB bank content hash (lineage only — see `BankSnapshot`). */
+  bankContentHash?: string;
 }
 
 export function makeSnapshot(input: MakeSnapshotInput): BankSnapshot {
@@ -190,6 +201,7 @@ export function makeSnapshot(input: MakeSnapshotInput): BankSnapshot {
     contentLanguage: input.contentLanguage ?? "en",
     itemPoolSnapshotHash: computeSnapshotHash(input.items),
     items: input.items,
+    ...(input.bankContentHash ? { bankContentHash: input.bankContentHash } : {}),
   };
 }
 

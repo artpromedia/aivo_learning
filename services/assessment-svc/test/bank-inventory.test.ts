@@ -6,17 +6,29 @@
  *     321 items, speech 0, SEL K-6 only, 74 items outside the |b| ≤ 3
  *     serving clamp, science / social studies out of blueprint, the
  *     importer's content hash reproduced exactly.
+ *   - The importer's hash rule is the import guard's own
+ *     (packages/db/scripts/lib/assessment-bank-import-guard.mjs, imported
+ *     here, never transcribed): hash-neutral values, served language, and a
+ *     rubric hashed by content whatever its key order.
  *   - DB mode runs on a real database (unique bank id, cleaned up) and proves
  *     the report reads ONLY assessment_bank_versions / assessment_bank_items
  *     — every statement it issues is captured and its tables checked — that
- *     the winner is the loader's semver rule, and that the DB-imported rows
- *     digest identically to the file.
+ *     the winner is the loader's semver rule, that the DB-imported rows
+ *     digest identically to the file, and that a bank the REAL importer
+ *     froze verifies after its rubric went through jsonb.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
+import { stableStringify } from "@aivo/aivo-intelligence-contracts";
 import {
+  HASH_NEUTRAL_VALUES,
   bankInventoryFromFile,
   bankInventoryReport,
   compressGrades,
@@ -25,9 +37,14 @@ import {
   recomputeImportContentHash,
   renderBankInventory,
 } from "../src/services/bank-inventory.js";
-import { selectServingBankVersion } from "../src/services/assessment-bank-db.js";
+import { SERVED_CONTENT_LANGUAGE, selectServingBankVersion } from "../src/services/assessment-bank-db.js";
 import { readBankJson } from "./helpers/bank-json-db.js";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DB_ROOT = path.resolve(here, "../../../packages/db");
+/** The import guard both bank importers hash with (plain node, no build). */
+const guard: any = await import(pathToFileURL(path.join(DB_ROOT, "scripts/lib/assessment-bank-import-guard.mjs")).href);
 
 const V2 = readBankJson();
 /** The content hash `pnpm assessment:bank:import:v2` stores for the v2 JSON. */
@@ -50,6 +67,14 @@ test("file mode: the v2 bank's recorded content facts", () => {
   assert.equal(r.servingClamp.maxAbsDifficulty, 3);
   assert.equal(r.servingClamp.outside, 74);
   assert.deepEqual(r.surfaces, { multiple_choice: 321 });
+  // No v2 item records a migration-0297 content column: every one is served as today's item.
+  assert.deepEqual(r.contentColumns, {
+    measure: { unrecorded: 321 },
+    contentLanguage: { unrecorded: 321 },
+    responseModes: { unrecorded: 321 },
+    withRubric: 0,
+    notServedAsScoredAcademic: 0,
+  });
   assert.equal(r.calibration.byMethod.authored_provisional.items, 309);
   assert.equal(r.calibration.byMethod.authored_provisional.sampleSizeMax, 0);
   assert.equal(r.calibration.byMethod.field_calibrated_2pl.items, 12);
@@ -78,7 +103,11 @@ test("file mode: the v2 bank's recorded content facts", () => {
   assert.match(text, /serving clamp \|b\| <= 3: 74 item\(s\) outside/);
 });
 
-/** packages/db/scripts/import-assessment-bank.ts `contentHashOf`, transcribed over the raw bank JSON. */
+/**
+ * packages/db/scripts/import-assessment-bank.ts `contentHashOf` over the raw
+ * bank JSON: the base fields (transcribed), then the migration-0297 fields
+ * exactly as the guard's own `discoveryHashMaterial` hashes them.
+ */
 function importerContentHash(bank: typeof V2): string {
   const items = [...bank.items]
     .sort((l, r) => l.itemKey.localeCompare(r.itemKey))
@@ -90,9 +119,79 @@ function importerContentHash(bank: typeof V2): string {
       choices: i.choices,
       answerKey: i.answerKey,
       irt: i.irt,
+      ...guard.discoveryHashMaterial(i),
     }));
   return `sha256:${createHash("sha256").update(JSON.stringify({ bankId: bank.bankId, version: bank.version, items })).digest("hex")}`;
 }
+
+/**
+ * A reviewed multiple-choice Speech task the tables can hold. Its rubric is
+ * validate-bank's `{criteria: [{id, description, weight}]}`, keys in authored
+ * order — which jsonb does not keep (it stores shorter keys first:
+ * `{id, weight, description}`).
+ */
+const speechChoiceTask = () => ({
+  itemKey: "speech-3-listen-01",
+  subject: "speech",
+  skillId: "speech.receptive.3",
+  gradeBand: "3",
+  measure: "communication_measure",
+  response_modes: ["touch", "aac"],
+  content_language: "es-MX",
+  prompt: "Escucha y elige el dibujo que muestra la palabra.",
+  choices: [
+    { id: "a", label: "perro" },
+    { id: "b", label: "gato" },
+  ],
+  answerKey: "b",
+  rubric: {
+    criteria: [
+      { id: "receptive_match", description: "Selects the named picture", weight: 1 },
+      { id: "response_latency", description: "Responds without a repeated prompt", weight: 0.5 },
+    ],
+  },
+  irt: { a: 1, b: 0, c: 0.25 },
+  review: { status: "approved", reviewedBy: "Test Reviewer" },
+});
+
+/** `value` with every object's keys reversed, at every depth: the same JSON content in another key order. */
+function reversedKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(reversedKeys);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .reverse()
+      .map((k) => [k, reversedKeys((value as Record<string, unknown>)[k])]),
+  );
+}
+
+test("the inventory's hash rule is the import guard's: neutral values, served language, a rubric hashed by content", () => {
+  // Twins: the values the importer never hashes, and the language serving reads NULL as.
+  assert.deepEqual({ ...HASH_NEUTRAL_VALUES }, { ...guard.HASH_NEUTRAL_VALUES });
+  assert.equal(SERVED_CONTENT_LANGUAGE, guard.SERVED_CONTENT_LANGUAGE);
+  // The guard's canonical text is the contracts' stableStringify.
+  for (const value of [
+    speechChoiceTask().rubric,
+    reversedKeys(speechChoiceTask().rubric),
+    { b: [3, { z: null, a: "x" }], a: { "10": 1, "2": 2 }, skipped: undefined },
+    ["a", 1, true, null],
+  ]) {
+    assert.equal(guard.canonicalJson(value), stableStringify(value), JSON.stringify(value));
+  }
+  // The importer hashes the file; the inventory recomputes from the stored
+  // columns, whose rubric can come back in another key order (jsonb keeps none).
+  const bank = { ...V2, items: [...V2.items.slice(0, 5), speechChoiceTask()] };
+  const stored = inventoryItemsFromBankJson(bank as any).map((it) =>
+    it.rubric ? { ...it, rubric: reversedKeys(it.rubric) as Record<string, unknown> } : it,
+  );
+  assert.notEqual(JSON.stringify(stored[5].rubric), JSON.stringify(speechChoiceTask().rubric), "the stored key order differs");
+  assert.equal(recomputeImportContentHash(bank.bankId, bank.version, stored), importerContentHash(bank as typeof V2));
+  // Reordering never changes the importer's hash either; changing the content does.
+  const reordered = { ...bank, items: bank.items.map((i) => (i.rubric ? { ...i, rubric: reversedKeys(i.rubric) } : i)) };
+  assert.equal(importerContentHash(reordered as typeof V2), importerContentHash(bank as typeof V2));
+  const edited = { ...bank, items: bank.items.map((i) => (i.rubric ? { ...i, rubric: { criteria: i.rubric.criteria.slice(0, 1) } } : i)) };
+  assert.notEqual(importerContentHash(edited as typeof V2), importerContentHash(bank as typeof V2));
+});
 
 test("file mode survives a non-academic task with no IRT (which validate-bank accepts): reported, never crashed on", () => {
   assert.equal(importerContentHash(V2), V2_IMPORTED_CONTENT_HASH, "the transcription is the importer's rule");
@@ -116,6 +215,14 @@ test("file mode survives a non-academic task with no IRT (which validate-bank ac
   assert.equal(r.items.withoutIrt, 1);
   assert.equal(r.items.bySectionGrade.speech["3"], 1);
   assert.equal(r.surfaces.voice_response, 1);
+  assert.deepEqual(r.contentColumns, {
+    measure: { unrecorded: 321, communication_measure: 1 },
+    contentLanguage: { unrecorded: 321, en: 1 },
+    responseModes: { unrecorded: 321, voice: 1, aac: 1, touch: 1 },
+    withRubric: 1,
+    notServedAsScoredAcademic: 1,
+  });
+  assert.match(r.gaps.join("\n"), /not served as scored academic items: 1 item\(s\) record a non-academic measure/);
   // Never scored on the academic scale, so never counted against the serving clamp.
   assert.equal(r.servingClamp.outside, 74);
   assert.match(r.gaps.join("\n"), /no IRT: 1 item\(s\) carry no IRT parameters/);
@@ -124,6 +231,45 @@ test("file mode survives a non-academic task with no IRT (which validate-bank ac
   assert.match(renderBankInventory(r), /items: 322 .*; 1 without IRT parameters \(non-academic\)/);
   // The v2 report is unchanged by the new field.
   assert.equal(bankInventoryFromFile(V2 as any, "v2.json").items.withoutIrt, 0);
+});
+
+test("grade coverage counts only what discovery-v1 may serve: items in another language never make a section look covered", () => {
+  const writing = V2.items.find((i) => i.subject === "writing")!;
+  const added = (extra: Record<string, unknown>) =>
+    Array.from({ length: 8 }, (_, n) =>
+      ["1", "2", "3", "4", "5"].map((gradeBand) => ({
+        ...writing,
+        itemKey: `writing-${gradeBand}-extra-${n}`,
+        skillId: `writing.extra-${n}`,
+        gradeBand,
+        ...extra,
+      })),
+    ).flat();
+  const baseline = bankInventoryFromFile(V2 as any, "v2.json").gradeCoverage;
+  // Control: the same items in the served language DO change writing's coverage at grades 1-5.
+  const english = bankInventoryFromFile({ ...V2, items: [...V2.items, ...added({ content_language: "en" })] } as any, "en.json");
+  assert.notDeepEqual(english.gradeCoverage, baseline, "the added items are enough to move writing coverage");
+  // Recorded in es-MX: stored and counted per subject, never counted as coverage.
+  const spanish = bankInventoryFromFile({ ...V2, items: [...V2.items, ...added({ content_language: "es-MX" })] } as any, "es.json");
+  assert.equal(spanish.items.bySectionGrade["ela.writing"]["3"], english.items.bySectionGrade["ela.writing"]["3"]);
+  assert.equal(spanish.contentColumns.notServedAsScoredAcademic, 40);
+  assert.deepEqual(spanish.gradeCoverage, baseline);
+  assert.match(spanish.gaps.join("\n"), /ela\.writing: thin at grade\(s\) 1-5/);
+});
+
+test("the academic measure / served language (and measure null) are hash-neutral, as in the importer: a restated bank still matches", () => {
+  for (const stated of [{ measure: "academic_irt", content_language: "en" }, { measure: null }]) {
+    const restated = { ...V2, items: V2.items.map((i) => ({ ...i, ...stated })) };
+    assert.equal(importerContentHash(restated as typeof V2), V2_IMPORTED_CONTENT_HASH, JSON.stringify(stated));
+    // File mode, and the columns a fresh import stores ('academic_irt' / 'en' as stated; null as NULL).
+    const r = bankInventoryFromFile(restated as any, "restated.json");
+    assert.equal(r.integrity?.recomputedContentHash, V2_IMPORTED_CONTENT_HASH, JSON.stringify(stated));
+    const stored = inventoryItemsFromBankJson(restated as any);
+    assert.equal(recomputeImportContentHash(V2.bankId, V2.version, stored), V2_IMPORTED_CONTENT_HASH, JSON.stringify(stated));
+  }
+  // Any other recorded value is content: it moves the hash.
+  const spanish = inventoryItemsFromBankJson(V2 as any).map((it, i) => (i === 0 ? { ...it, contentLanguage: "es-MX" } : it));
+  assert.notEqual(recomputeImportContentHash(V2.bankId, V2.version, spanish), V2_IMPORTED_CONTENT_HASH);
 });
 
 test("the recomputed content hash is the importer's and moves with any hashed content change", () => {
@@ -164,6 +310,8 @@ let teardown: (() => Promise<void>) | null = null;
 const BANK_ID = `inventory-test-${randomUUID().slice(0, 8)}`;
 /** A second bank whose labels (the checked-in v1.0.0 / v2.0.0 pair) order the same under both rules. */
 const SAME_ORDER_BANK_ID = `${BANK_ID}-same-order`;
+/** A bank the REAL importer writes (its non-academic item would make the 0297 rollback refuse: always deleted). */
+const IMPORTED_BANK_ID = `${BANK_ID}-imported`;
 const versionIds: string[] = [];
 
 before(async () => {
@@ -208,6 +356,11 @@ after(async () => {
     await db.execute(sql`DELETE FROM assessment_bank_items WHERE bank_version_id = ${id}`);
     await db.execute(sql`DELETE FROM assessment_bank_versions WHERE id = ${id}`);
   }
+  // Whatever the importer wrote, even when a case failed half-way.
+  await db.execute(sql`
+    DELETE FROM assessment_bank_items
+     WHERE bank_version_id IN (SELECT id FROM assessment_bank_versions WHERE bank_id = ${IMPORTED_BANK_ID})`);
+  await db.execute(sql`DELETE FROM assessment_bank_versions WHERE bank_id = ${IMPORTED_BANK_ID}`);
   await teardown?.();
 });
 
@@ -297,4 +450,46 @@ test("DB mode flags a winner the semver rule moves (pre-semver lexical winner, f
   assert.match(renderBankInventory(same), /winning before the semver rule \(lexical order\): v2\.0\.0; \(dev\/test rule\): v2\.0\.0 — same/);
   // File mode has no versions to order.
   assert.equal(bankInventoryFromFile(V2 as any, "v2.json").versionOrdering, null);
+});
+
+test("DB mode: a bank the real importer froze verifies, its rubric re-keyed by jsonb (never a false integrity alarm)", { skip: SKIP }, async () => {
+  const { sql } = await import("drizzle-orm");
+  const bank = {
+    bankId: IMPORTED_BANK_ID,
+    version: "v1.0.0",
+    reviewedBy: (V2 as any).reviewedBy,
+    reviewedAt: (V2 as any).reviewedAt,
+    calibration: V2.calibration,
+    items: [...V2.items.slice(0, 5), speechChoiceTask()],
+  };
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "bank-inventory-import-")), `${IMPORTED_BANK_ID}.json`);
+  fs.writeFileSync(file, JSON.stringify(bank));
+  // packages/db/scripts/import-assessment-bank.ts, exactly as `pnpm assessment:bank:import:v2` runs it
+  // (a 1 s pool idle timeout lets the process exit promptly).
+  const run = spawnSync(path.join(DB_ROOT, "node_modules/.bin/tsx"), ["scripts/import-assessment-bank.ts", file], {
+    cwd: DB_ROOT,
+    env: { ...process.env, DATABASE_URL: URL, PG_POOL_IDLE_TIMEOUT_SEC: "1" },
+    encoding: "utf8",
+    timeout: 120_000,
+  });
+  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  assert.match(run.stdout, /Imported and froze .*-imported@v1\.0\.0: 6 authored items/);
+
+  // The case under test: jsonb stored the rubric in its own key order, not the file's.
+  const stored = await db.execute(sql`
+    SELECT i.rubric::text AS rubric
+      FROM assessment_bank_items i JOIN assessment_bank_versions v ON v.id = i.bank_version_id
+     WHERE v.bank_id = ${IMPORTED_BANK_ID} AND i.item_key = 'speech-3-listen-01'`);
+  const storedRubric = ((stored.rows ?? stored) as Array<{ rubric: string }>)[0].rubric;
+  assert.match(storedRubric, /"id": "receptive_match", "weight": 1, "description"/);
+
+  const r = await bankInventoryReport(db, { bankId: IMPORTED_BANK_ID, version: "v1.0.0" });
+  assert.equal(r.integrity?.contentHashMatches, true, r.gaps.join("\n"));
+  assert.equal(r.integrity?.storedContentHash, importerContentHash(bank as typeof V2));
+  assert.equal(r.gaps.filter((g) => g.startsWith("integrity")).length, 0);
+  // The offline inventory over the same file agrees with the database, digest included.
+  const offline = bankInventoryFromFile(bank as any, file);
+  assert.equal(offline.integrity?.recomputedContentHash, r.integrity?.storedContentHash);
+  assert.equal(offline.integrity?.servingDigest, r.integrity?.servingDigest);
+  assert.deepEqual(r.contentColumns, offline.contentColumns);
 });

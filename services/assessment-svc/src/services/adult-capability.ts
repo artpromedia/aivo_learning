@@ -15,8 +15,12 @@
  *   * An item qualifies as adult instrument content ONLY when it is
  *     authored with grade_band ADULT inside a FROZEN, human-APPROVED bank
  *     version (assessment_bank_versions.review_state = 'approved',
- *     frozen = true) — the same review workflow every bank version walks.
- *     Nothing in the child bank ever counts toward adult coverage.
+ *     frozen = true) — the same review workflow every bank version walks —
+ *     AND the baseline can serve it as a scored academic item
+ *     (`servesAsScoredAcademicItem`: a reviewed Speech / SEL task or content
+ *     in another language is stored since migration 0297 but never served
+ *     by that selection, so it never counts either). Nothing in the child
+ *     bank ever counts toward adult coverage.
  *   * A subject is supported only when its adult item count reaches the
  *     SAME defensibility floor the K-12 readiness gate uses
  *     (MIN_ITEMS_IN_WINDOW), and the run floor additionally requires
@@ -34,6 +38,7 @@ import {
   MIN_ITEMS_IN_WINDOW,
   MIN_SUBJECTS_IN_WINDOW,
 } from "./baseline-bank-readiness.js";
+import { servesAsScoredAcademicItem } from "./assessment-bank-db.js";
 
 /**
  * Grade-band spellings that denote an adult / post-secondary learner.
@@ -104,10 +109,17 @@ export async function adultCapabilityReport(db: unknown): Promise<AdultCapabilit
     return { stage: "ADULT", supported: false, reason: "no_qualified_adult_instrument", subjects: [], requirements };
   }
 
-  const adultItems: Array<{ subject: string; gradeBand: string | null }> = await anyDb
+  const adultItems: Array<{
+    subject: string;
+    gradeBand: string | null;
+    measure: string | null;
+    contentLanguage: string | null;
+  }> = await anyDb
     .select({
       subject: assessmentBankItems.subject,
       gradeBand: assessmentBankItems.gradeBand,
+      measure: assessmentBankItems.measure,
+      contentLanguage: assessmentBankItems.contentLanguage,
     })
     .from(assessmentBankItems)
     .where(
@@ -119,7 +131,7 @@ export async function adultCapabilityReport(db: unknown): Promise<AdultCapabilit
 
   const countsBySubject = new Map<string, number>();
   for (const item of adultItems) {
-    if (!isAdultGradeBand(item.gradeBand)) continue;
+    if (!isAdultGradeBand(item.gradeBand) || !servesAsScoredAcademicItem(item)) continue;
     countsBySubject.set(item.subject, (countsBySubject.get(item.subject) ?? 0) + 1);
   }
 

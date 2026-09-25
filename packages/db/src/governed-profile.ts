@@ -19,16 +19,19 @@
  *   - every query is tenant-scoped: a row carrying the same learner_id under
  *     another tenant is invisible here (contract §7).
  *
- * Queries are parameterised drizzle builders only (no string SQL).
+ * Queries are parameterised drizzle builders only (no string SQL); the two
+ * `sql` fragments in selectNewerRevisionContext (a window count and an
+ * ordering over a builder condition) interpolate only builder expressions,
+ * whose values stay bound parameters.
  *
- * `selectRevisionForBaselineSession` (the revision a given baseline session
- * wrote) is deliberately NOT here yet: no column links a revision to its
- * baseline session today. Migration 0296 adds
- * learner_adaptive_profiles.source_baseline_session_id; the session selector
- * lands with it (Phase 3) rather than guessing from created_at or provenance
- * text.
+ * `selectRevisionForBaselineSession` answers "which revision did THIS
+ * baseline session write?" through learner_adaptive_profiles
+ * .source_baseline_session_id (migration 0296, unique when set). A session
+ * finalized before 0296 has no linked row and answers `null` — the caller
+ * decides its legacy fallback; nothing here guesses from created_at or
+ * provenance text.
  */
-import { and, count, desc, eq, gt, ne } from "drizzle-orm";
+import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
 import { learnerAdaptiveProfiles } from "./schema/adaptive.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -118,20 +121,66 @@ export async function selectNewestPendingRevision(
 }
 
 /**
- * What exists ABOVE the governing version, read by its own queries (never a
+ * What exists ABOVE the governing version, read by its own query (never a
  * bounded window shared with the governing selection): the newest pending
  * revision awaiting review and the count of non-approved newer revisions.
  * Pass `governingVersion: 0` when there is no governing revision to report
  * every non-approved revision.
+ *
+ * ONE statement, so both answers come from one snapshot: read as two
+ * queries, a professional approving the pending revision between them made
+ * the pair report a pending revision while counting none (the family view's
+ * contract schema refuses that pair). The count is a window over every newer
+ * non-approved row, taken before the LIMIT keeps only the newest pending one.
  */
 export async function selectNewerRevisionContext(
   db: DbLike,
   args: NewerScope,
 ): Promise<NewerRevisionContext> {
-  const newestPending = await selectNewestPendingRevision(db, args);
-  const [tally] = await db
-    .select({ n: count() })
+  const isPending = eq(learnerAdaptiveProfiles.reviewStatus, "pending_review");
+  const [row] = await db
+    .select({
+      id: learnerAdaptiveProfiles.id,
+      profileVersion: learnerAdaptiveProfiles.profileVersion,
+      createdAt: learnerAdaptiveProfiles.createdAt,
+      reviewStatus: learnerAdaptiveProfiles.reviewStatus,
+      newerNonGoverningCount: sql<number>`count(*) over ()`.mapWith(Number),
+    })
     .from(learnerAdaptiveProfiles)
-    .where(and(newerThanGoverning(args), ne(learnerAdaptiveProfiles.reviewStatus, GOVERNING_REVIEW_STATUS)));
-  return { newestPending, newerNonGoverningCount: Number(tally?.n ?? 0) };
+    .where(and(newerThanGoverning(args), ne(learnerAdaptiveProfiles.reviewStatus, GOVERNING_REVIEW_STATUS)))
+    // Pending rows first, newest first: the kept row is the newest pending one when any exists.
+    .orderBy(sql`(${isPending}) desc`, desc(learnerAdaptiveProfiles.profileVersion))
+    .limit(1);
+  if (!row) return { newestPending: null, newerNonGoverningCount: 0 };
+  return {
+    newestPending:
+      row.reviewStatus === "pending_review"
+        ? { id: String(row.id), profileVersion: Number(row.profileVersion), createdAt: row.createdAt as Date }
+        : null,
+    newerNonGoverningCount: Number(row.newerNonGoverningCount),
+  };
+}
+
+/**
+ * The revision a baseline session finalized into (source_baseline_session_id,
+ * tenant-scoped like every read here). `null` for a session finalized before
+ * migration 0296 linked revisions to sessions, or one not finalized yet — the
+ * caller applies its own legacy rule, never this module.
+ */
+export async function selectRevisionForBaselineSession(
+  db: DbLike,
+  args: GovernedProfileScope & { sessionId: string },
+): Promise<LearnerAdaptiveProfileRevision | null> {
+  const [row] = await db
+    .select()
+    .from(learnerAdaptiveProfiles)
+    .where(
+      and(
+        eq(learnerAdaptiveProfiles.tenantId, args.tenantId),
+        eq(learnerAdaptiveProfiles.learnerId, args.learnerId),
+        eq(learnerAdaptiveProfiles.sourceBaselineSessionId, args.sessionId),
+      ),
+    )
+    .limit(1);
+  return (row as LearnerAdaptiveProfileRevision | undefined) ?? null;
 }

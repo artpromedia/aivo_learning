@@ -649,6 +649,9 @@ importers:
         specifier: ^3.4.5
         version: 3.4.9
     devDependencies:
+      '@aivo/scoring':
+        specifier: workspace:*
+        version: link:../scoring
       '@testcontainers/postgresql':
         specifier: ^10.13.0
         version: 10.28.0

@@ -14,9 +14,19 @@
  *   4. SYNTHESIZE + WRITE — run the deterministic synthesizer over the bundle
  *      and append the next learner_adaptive_profiles revision
  *      (reviewStatus pending_review; approval is a human act).
+ *
+ * The run is ONE transaction holding the learner's revision-writer lock
+ * (`pg_advisory_xact_lock(hashtext('adaptive_profile:'||learnerId))`, the key
+ * the baseline writer and recommendation apply take), so its version
+ * allocation cannot race another revision writer. The synthesized revision
+ * carries its placements' MEASUREMENT facts verbatim from the baseline
+ * revision it was built on (assessed_at, assessment_started_at, method,
+ * calibration, coverage, estimator, lineage) and names that revision in
+ * measured_from_revision_id: a synthesis re-reads adult evidence, it never
+ * re-measures, so it never refreshes when the learner was assessed.
  */
 import { createHash } from "node:crypto";
-import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import {
   adaptiveBaselineSessions,
   assessmentBundleSnapshots,
@@ -272,6 +282,34 @@ export async function runProfileSynthesis(
   db: any,
   args: { tenantId: string; learnerId: string; requestedBy: string | null; now?: Date },
 ): Promise<SynthesisRunResult | { error: "no_evidence" }> {
+  const outcome: (SynthesisRunResult & { revisionReason: string }) | { error: "no_evidence" } =
+    await db.transaction((tx: any) => synthesizeInTransaction(tx, args));
+  if ("error" in outcome) return outcome;
+  const { revisionReason, ...result } = outcome;
+
+  // Doc-04 rung 2: the pending revision IS the parent's review task — write
+  // the durable brain_review notification so the home ladder can fire.
+  // Best-effort by contract; never fails the synthesis — and so it runs
+  // after the revision committed, outside the revision transaction.
+  const { notifyProfileReviewPending } = await import("./brain-review-notifier.js");
+  await notifyProfileReviewPending(db, {
+    tenantId: args.tenantId,
+    learnerId: args.learnerId,
+    revisionId: result.revision.id,
+    profileVersion: result.revision.profileVersion,
+    revisionReason,
+  });
+
+  return result;
+}
+
+async function synthesizeInTransaction(
+  db: any,
+  args: { tenantId: string; learnerId: string; requestedBy: string | null; now?: Date },
+): Promise<(SynthesisRunResult & { revisionReason: string }) | { error: "no_evidence" }> {
+  // The revision writers' shared per-learner lock, taken FIRST: every read
+  // below (the baseline revision, the latest version) happens under it.
+  await db.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${args.learnerId}`}))`);
   const now = args.now ?? new Date();
   const sources = await selectBundleSources(db, args);
   const evidence = await materializeEvidence(db, { ...args, sources });
@@ -368,20 +406,35 @@ export async function runProfileSynthesis(
       fieldProvenance: synthesis.fieldProvenance,
       synthesisProfile: synthesis.synthesisProfile,
       reviewStatus: "pending_review",
+      ...measurementFactsFrom(sources.baselineRevision),
     })
     .returning();
 
-  // Doc-04 rung 2: the pending revision IS the parent's review task — write
-  // the durable brain_review notification so the home ladder can fire.
-  // Best-effort by contract; never fails the synthesis.
-  const { notifyProfileReviewPending } = await import("./brain-review-notifier.js");
-  await notifyProfileReviewPending(db, {
-    tenantId: args.tenantId,
-    learnerId: args.learnerId,
-    revisionId: revision.id,
-    profileVersion: revision.profileVersion,
+  return {
+    revision,
+    snapshot,
+    evidenceCount: evidence.length,
+    contributorSummary,
     revisionReason: synthesis.revisionReason,
-  });
+  };
+}
 
-  return { revision, snapshot, evidenceCount: evidence.length, contributorSummary };
+/**
+ * The measurement facts a non-measuring revision inherits from the baseline
+ * revision whose placements it carries — copied verbatim (null stays null:
+ * a legacy baseline's unknown date is never replaced by this write's), plus
+ * the link to that revision. No baseline ⇒ nothing measured ⇒ all absent.
+ */
+export function measurementFactsFrom(baseline: any | null): Record<string, unknown> {
+  if (!baseline) return {};
+  return {
+    assessedAt: baseline.assessedAt ?? null,
+    assessmentStartedAt: baseline.assessmentStartedAt ?? null,
+    assessmentMethod: baseline.assessmentMethod ?? null,
+    calibrationVersion: baseline.calibrationVersion ?? null,
+    discoveryCoverage: baseline.discoveryCoverage ?? null,
+    estimatorVersion: baseline.estimatorVersion ?? null,
+    measurementLineage: baseline.measurementLineage ?? null,
+    measuredFromRevisionId: baseline.id,
+  };
 }

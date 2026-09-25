@@ -24,8 +24,13 @@ import {
   type LearnerInterestProfile,
   type LearnerInterestSignal,
 } from "@aivo/special-interest-engine";
-import { deriveLearningProfile, deriveSubjectThetas } from "../services/learning-profile.js";
+import {
+  DISCOVERY_ACCURACY_LOGIT_ESTIMATOR,
+  deriveLearningProfile,
+  deriveSubjectThetas,
+} from "../services/learning-profile.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
+import { withoutNonAcademicSubjectThetas } from "../services/subject-measurement.js";
 import { partitionChapterActivitiesPayload } from "../services/discovery-activity-validator.js";
 import { normalizeBaselineItems } from "../services/baselineSurfaceNormalizer.js";
 import {
@@ -1252,7 +1257,9 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           // Per-subject θ (Wave C, G1): each Discovery chapter is a subject
           // domain — split the placement so math and reading land at their
           // own delivery bands. Empty when chapters are too small to split.
-          subjectThetas = deriveSubjectThetas(body.chapterResults || []);
+          // SEL / Speech chapters never carry an academic θ (contract §1.2,
+          // P03-W1) — the rule every subject_thetas writer applies.
+          subjectThetas = withoutNonAcademicSubjectThetas(deriveSubjectThetas(body.chapterResults || []));
           const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
           await db
             .insert(learnerProfiles)
@@ -1268,6 +1275,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
               attentionRunLength: learningProfile.attentionRunLength,
               frustrationTolerance: learningProfile.frustrationTolerance,
               itemsAdministered: learningProfile.itemsAdministered,
+              subjectEstimates: null,
               baselineCompletedAt: new Date(),
               updatedAt: new Date(),
             })
@@ -1277,6 +1285,10 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
                 attemptId: attempt.id,
                 thetaPlacement: learningProfile.thetaPlacement,
                 ...(hasSubjectThetas ? { subjectThetas } : {}),
+                // subject_estimates describes the kernel run behind the row's
+                // placement; this accuracy-logit run replaced that placement,
+                // so an earlier kernel record must not sit beside it.
+                subjectEstimates: null,
                 modalityFit: learningProfile.modalityFit,
                 processingSpeedMs: learningProfile.processingSpeedMs,
                 frustrationRate: learningProfile.frustrationRate,
@@ -1302,11 +1314,20 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         // curriculum_alignment BEFORE the brain clone below, so the cloned
         // brain state (which learning-svc reads at lesson-generation time)
         // carries the placement. Non-fatal by contract — logs on failure.
+        //
+        // This is the LEGACY client-counted Discovery chapter producer
+        // (contract §5.10, §9 Q8): its θ is an accuracy logit over
+        // client-reported chapter counts, not the server-scored IRT kernel.
+        // The bands are stamped with that source + estimator label so no
+        // reader mistakes them for kernel output, and it never contributes
+        // Discovery coverage (it writes no profile revision and no coverage).
         if (learningProfile) {
           await applyBaselineDeliveryLevel(db, app.log, {
             learnerId: learner.id,
             theta: learningProfile.thetaPlacement,
             subjectThetas: Object.keys(subjectThetas).length > 0 ? subjectThetas : null,
+            source: "discovery_accuracy_logit",
+            estimator: DISCOVERY_ACCURACY_LOGIT_ESTIMATOR,
           });
           // A completed discovery run satisfies any outstanding rebaseline
           // request (the profile upsert above refreshed the placement).

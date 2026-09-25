@@ -12,7 +12,13 @@
  *   3. snapshots the before state;
  *   4. appends a NEW learner_adaptive_profiles revision for governed
  *      changes (revisionReason "recommendation_effect"), built on the
- *      governing revision's content;
+ *      governing revision's content — under the revision writers' shared
+ *      per-learner advisory lock, carrying the base's MEASUREMENT facts
+ *      verbatim (assessed_at never refreshed by an adult decision) and
+ *      naming the measured revision in measured_from_revision_id. A
+ *      subject-less instructional patch is an OVERRIDE, not a subject: it
+ *      lands in accessProfile.instructionalOverride, never as a pseudo
+ *      placement `academicPlacements.all`;
  *   5. updates the operational projections THIS service owns
  *      (learners.curriculum_alignment) and — CC-08 — sends the brain_states
  *      effect (active_accommodations / sensory_profile /
@@ -42,7 +48,7 @@
  * both in the receipt — the governed profile and observed state stay
  * distinct axes (Phase 0 rule).
  */
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import {
   OWNER_COMMAND_TARGETS,
   brainStates,
@@ -173,6 +179,30 @@ interface GovernedPatch {
   academicPlacementPatch?: { subjectKey: string | null; instructionalLevel: string };
 }
 
+/**
+ * The base revision's measurement facts, copied verbatim onto a revision
+ * that re-measures nothing (null stays null — a legacy base's unknown date
+ * is never replaced by this write's), plus the revision whose placements
+ * were measured: the base's own link when it carries one (a synthesis /
+ * earlier recommendation revision), else the base itself.
+ */
+export function inheritedMeasurementFacts(base: Record<string, unknown> | null): Record<string, unknown> {
+  if (!base) return {};
+  return {
+    assessedAt: base.assessedAt ?? null,
+    assessmentStartedAt: base.assessmentStartedAt ?? null,
+    assessmentMethod: base.assessmentMethod ?? null,
+    calibrationVersion: base.calibrationVersion ?? null,
+    discoveryCoverage: base.discoveryCoverage ?? null,
+    estimatorVersion: base.estimatorVersion ?? null,
+    measurementLineage: base.measurementLineage ?? null,
+    measuredFromRevisionId: (base.measuredFromRevisionId as string | null | undefined) ?? (base.id as string),
+  };
+}
+
+/** The legacy pseudo-subject key a subject-less patch used to be stored under. */
+const LEGACY_ALL_PLACEMENT_KEY = "all";
+
 function appendUnique(list: unknown, value: string): string[] {
   const arr = Array.isArray(list) ? list.map(String) : [];
   return arr.includes(value) ? arr : [...arr, value];
@@ -219,6 +249,14 @@ export async function persistAppliedRecommendation(
 
   try {
     return await db.transaction(async (tx: any): Promise<PersistOutcome> => {
+      // 0. The revision writers' shared per-learner lock (the baseline
+      //    finalizer and the evidence synthesis take the same key), FIRST —
+      //    the governing read, the stale check and the version allocation
+      //    below all happen under it, so no concurrent revision can land in
+      //    between.
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${recommendation.learnerId}`}))`,
+      );
       // 1. Authoritative learner row — tenant revalidation.
       const [learner] = await tx
         .select({
@@ -618,13 +656,37 @@ export async function persistAppliedRecommendation(
           base?.academicPlacements && typeof base.academicPlacements === "object"
             ? { ...(base.academicPlacements as Record<string, Record<string, unknown>>) }
             : {};
+        const accessProfile: Record<string, unknown> = { ...baseAccess, ...(governed.accessProfile ?? {}) };
+        // A legacy base may still hold the old pseudo-placement: it moves to
+        // the override slot on this new revision (history is not rewritten).
+        const legacyAll = basePlacements[LEGACY_ALL_PLACEMENT_KEY];
+        if (legacyAll !== undefined) {
+          delete basePlacements[LEGACY_ALL_PLACEMENT_KEY];
+          if (accessProfile.instructionalOverride === undefined && legacyAll && typeof legacyAll === "object") {
+            accessProfile.instructionalOverride = {
+              instructionalLevel: legacyAll.currentInstructionalLevel ?? null,
+              source: legacyAll.source ?? "parent_approved_recommendation",
+              recommendationId: null,
+            };
+          }
+        }
         if (governed.academicPlacementPatch) {
-          const key = governed.academicPlacementPatch.subjectKey ?? "all";
-          basePlacements[key] = {
-            ...(basePlacements[key] ?? {}),
-            currentInstructionalLevel: governed.academicPlacementPatch.instructionalLevel,
-            source: "parent_approved_recommendation",
-          };
+          const { subjectKey, instructionalLevel } = governed.academicPlacementPatch;
+          if (subjectKey) {
+            basePlacements[subjectKey] = {
+              ...(basePlacements[subjectKey] ?? {}),
+              currentInstructionalLevel: instructionalLevel,
+              source: "parent_approved_recommendation",
+            };
+          } else {
+            // Subject-less (global) delivery change: an instructional
+            // override for every subject, not a subject of its own.
+            accessProfile.instructionalOverride = {
+              instructionalLevel,
+              source: "parent_approved_recommendation",
+              recommendationId: recommendation.id,
+            };
+          }
         }
         const [revision] = await tx
           .insert(learnerAdaptiveProfiles)
@@ -638,7 +700,7 @@ export async function persistAppliedRecommendation(
             curriculumFramework: base?.curriculumFramework ?? learner.curriculumFramework ?? "AIVO",
             schoolingMode: base?.schoolingMode ?? learner.schoolingMode ?? "in_school",
             academicPlacements: basePlacements,
-            accessProfile: { ...baseAccess, ...(governed.accessProfile ?? {}) },
+            accessProfile,
             cognitiveProfile: { ...baseCognitive, ...(governed.cognitiveProfile ?? {}) },
             accommodations,
             prerequisiteGaps: base?.prerequisiteGaps ?? [],
@@ -657,6 +719,10 @@ export async function persistAppliedRecommendation(
             reviewedBy: actor.actorId,
             reviewedAt: new Date(),
             reviewNote: `Applied recommendation ${recommendation.id} (${recommendation.type})`,
+            // Governs from now; the measurement facts are the base's, never
+            // this adult decision's date.
+            effectiveAt: new Date(),
+            ...inheritedMeasurementFacts(base as Record<string, unknown> | null),
           })
           .returning({ profileVersion: learnerAdaptiveProfiles.profileVersion });
         profileVersionCreated = revision.profileVersion;

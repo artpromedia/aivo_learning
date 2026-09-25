@@ -26,8 +26,11 @@ import { assessmentBankItems, assessmentBankVersions } from "@aivo/db";
 import { stableStringify, type CoverageReason, type DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
 import {
   BASELINE_BANK_ID,
+  SERVED_CONTENT_LANGUAGE,
   compareBankVersions,
   selectServingBankVersion,
+  servesAsScoredAcademicItem,
+  servesInDiscoverySection,
   type BankVersionCandidate,
 } from "./assessment-bank-db.js";
 import { MAX_ABS_DIFFICULTY } from "./baseline-difficulty.js";
@@ -77,6 +80,15 @@ export interface InventoryItem {
   calibrationMethod: string;
   calibrationSampleSize: number;
   calibrationRunId: string | null;
+  /**
+   * Migration 0297 content columns — present ONLY when recorded (a NULL
+   * column / an absent bank-JSON field leaves the key out), so a bank that
+   * records none of them (v1 / v2) maps, hashes and digests exactly as before.
+   */
+  measure?: string;
+  responseModes?: string[];
+  contentLanguage?: string;
+  rubric?: Record<string, unknown>;
 }
 
 export interface InventoryVersionRow {
@@ -145,11 +157,18 @@ export interface BankInventoryReport {
     withoutIrt: number;
   };
   surfaces: Record<string, number>;
-  /** Schema-level facts the bank cannot state yet (columns arrive with migration 0297). */
-  unrecorded: {
-    measure: string;
-    responseModes: string;
-    contentLanguage: string;
+  /**
+   * Migration 0297 content columns, items per recorded value; `unrecorded`
+   * counts NULL (read by serving as academic_irt / "en").
+   */
+  contentColumns: {
+    measure: Record<string, number>;
+    contentLanguage: Record<string, number>;
+    /** Response mode → items declaring it, plus `unrecorded`. */
+    responseModes: Record<string, number>;
+    withRubric: number;
+    /** Recorded as a non-academic measure or a language other than "en": never served as a scored academic item. */
+    notServedAsScoredAcademic: number;
   };
   accessPaths: {
     lightReading: number;
@@ -167,7 +186,12 @@ export interface BankInventoryReport {
     outside: number;
     bySubjectGrade: Record<string, Record<string, number>>;
   };
-  /** `assessCoverageBlueprint` for every grade K-12. */
+  /**
+   * `assessCoverageBlueprint` for every grade K-12, over the items the
+   * discovery-v1 selection may serve (`servesInDiscoverySection`: the served
+   * language, and the academic measure or the section's own) — an item
+   * recorded in another language never makes a section look covered.
+   */
   gradeCoverage: Array<{
     grade: string;
     adequate: boolean;
@@ -187,7 +211,8 @@ export interface BankInventoryReport {
  * A bank JSON's items as the importer writes them
  * (packages/db/scripts/import-assessment-bank.ts `insertItems`, column for
  * column: surface default "multiple_choice", per-item calibrationMethod over
- * the bank-level method, irt.c default 0, the bank-level calibration run id).
+ * the bank-level method, irt.c default 0, the bank-level calibration run id,
+ * and the migration-0297 content fields the item carries).
  * A non-academic task authored without `irt` (validate-bank allows it) maps
  * to null IRT parameters instead of crashing the offline inventory.
  */
@@ -212,7 +237,23 @@ export function inventoryItemsFromBankJson(bank: BankJsonFile): InventoryItem[] 
     calibrationMethod: item.calibrationMethod ?? calibration.method ?? "authored",
     calibrationSampleSize: item.calibrationSampleSize ?? 0,
     calibrationRunId: calibration.runId ?? null,
+    ...recordedContentColumns(item.measure, item.response_modes, item.content_language, item.rubric),
   }));
+}
+
+/** The 0297 columns that are recorded (non-null), keyed as InventoryItem — absent otherwise. */
+function recordedContentColumns(
+  measure: unknown,
+  responseModes: unknown,
+  contentLanguage: unknown,
+  rubric: unknown,
+): Pick<InventoryItem, "measure" | "responseModes" | "contentLanguage" | "rubric"> {
+  return {
+    ...(measure != null ? { measure: measure as string } : {}),
+    ...(responseModes != null ? { responseModes: responseModes as string[] } : {}),
+    ...(contentLanguage != null ? { contentLanguage: contentLanguage as string } : {}),
+    ...(rubric != null ? { rubric: rubric as Record<string, unknown> } : {}),
+  };
 }
 
 function inventoryItemFromRow(r: any): InventoryItem {
@@ -235,19 +276,59 @@ function inventoryItemFromRow(r: any): InventoryItem {
     calibrationMethod: r.calibrationMethod,
     calibrationSampleSize: Number(r.calibrationSampleSize ?? 0),
     calibrationRunId: r.calibrationRunId ?? null,
+    ...recordedContentColumns(r.measure, r.responseModes, r.contentLanguage, r.rubric),
   };
 }
 
 /* ------------------------------- Digests -------------------------------- */
 
 /**
+ * The values the importer's hash never covers — the import guard's
+ * `HASH_NEUTRAL_VALUES` (packages/db/scripts/lib/assessment-bank-import-guard.mjs;
+ * twin-tested): what an unrecorded column already means, so a bank that
+ * states them hashes like one that leaves them out.
+ */
+export const HASH_NEUTRAL_VALUES: Readonly<Record<string, string>> = Object.freeze({
+  measure: "academic_irt",
+  content_language: SERVED_CONTENT_LANGUAGE,
+});
+
+/**
+ * The guard's `discoveryHashMaterial` over the stored columns: the
+ * migration-0297 fields the item records — present, not a hash-neutral value
+ * — in the importer's key order, an object value (the rubric) as its
+ * canonical JSON text (`stableStringify`, keys sorted at every depth). The
+ * rubric column is jsonb, which does not keep the authored key order, so only
+ * the canonical text recomputes to what the importer hashed from the file.
+ */
+function contentHashMaterial(item: InventoryItem): Record<string, unknown> {
+  const recorded: Record<string, unknown> = {
+    measure: item.measure,
+    response_modes: item.responseModes,
+    content_language: item.contentLanguage,
+    rubric: item.rubric,
+  };
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(recorded)) {
+    if (value === undefined || value === null || value === HASH_NEUTRAL_VALUES[key]) continue;
+    out[key] = typeof value === "object" && !Array.isArray(value) ? stableStringify(value) : value;
+  }
+  return out;
+}
+
+/**
  * The importer's `contentHashOf`, recomputed from item columns: items sorted
  * by itemKey, each `{itemKey, subject, skillId, prompt, choices, answerKey,
- * irt}` in that key order, over `{bankId, version, items}`. `irt` is rebuilt
- * as `{a, b, c}` — a bank authored WITHOUT `irt.c` therefore recomputes to a
- * different value and is reported as a mismatch, never as silently equal. An
- * item with no IRT parameters has no `irt` key, as `JSON.stringify` drops the
- * importer's undefined `item.irt`.
+ * irt}` in that key order — then the migration-0297 fields the item records
+ * (`contentHashMaterial`, the guard's `discoveryHashMaterial`) — over
+ * `{bankId, version, items}`. `irt` is rebuilt as `{a, b, c}` — a bank
+ * authored WITHOUT `irt.c` therefore recomputes to a different value and is
+ * reported as a mismatch, never as silently equal. An item with no IRT
+ * parameters has no `irt` key, as `JSON.stringify` drops the importer's
+ * undefined `item.irt`. `choices` are hashed as stored: a bank whose choice
+ * objects were authored in another key order than jsonb keeps (shorter keys
+ * first — v1 / v2's `id`, `label`, `correct` already are) recomputes to a
+ * different value from the database and is reported as a mismatch.
  */
 export function recomputeImportContentHash(bankId: string, version: string, items: readonly InventoryItem[]): string {
   const material = [...items]
@@ -260,11 +341,12 @@ export function recomputeImportContentHash(bankId: string, version: string, item
       choices: item.choices,
       answerKey: item.answerKey,
       ...(item.irtA === null ? {} : { irt: { a: item.irtA, b: item.irtB, c: item.irtC } }),
+      ...contentHashMaterial(item),
     }));
   return `sha256:${createHash("sha256").update(JSON.stringify({ bankId, version, items: material })).digest("hex")}`;
 }
 
-/** sha256 over every column the serving path reads (canonical JSON, items by itemKey). */
+/** sha256 over every stored content column (canonical JSON, items by itemKey) — the serving path's inputs and the 0297 content columns. */
 export function servingDigest(bankId: string, version: string, items: readonly InventoryItem[]): string {
   const material = [...items].sort((a, b) => a.itemKey.localeCompare(b.itemKey));
   return `sha256:${createHash("sha256").update(stableStringify({ bankId, version, items: material })).digest("hex")}`;
@@ -325,9 +407,22 @@ export function tabulateInventory(
   let lightReading = 0;
   let outside = 0;
   let withoutIrt = 0;
+  const measures: Record<string, number> = {};
+  const contentLanguages: Record<string, number> = {};
+  const responseModes: Record<string, number> = {};
+  let withRubric = 0;
+  let notServedAsScoredAcademic = 0;
 
   for (const it of items) {
     bump(bySubject, it.subject);
+    bump(measures, it.measure ?? "unrecorded");
+    bump(contentLanguages, it.contentLanguage ?? "unrecorded");
+    if (it.responseModes) for (const m of it.responseModes) bump(responseModes, m);
+    else bump(responseModes, "unrecorded");
+    if (it.rubric) withRubric += 1;
+    if (!servesAsScoredAcademicItem({ measure: it.measure ?? null, contentLanguage: it.contentLanguage ?? null })) {
+      notServedAsScoredAcademic += 1;
+    }
     const grade = gradeKey(it.gradeBand);
     const section = sectionForBankSubject(it.subject);
     if (section) {
@@ -359,7 +454,15 @@ export function tabulateInventory(
     }
   }
 
-  const coverageItems = items.map((it) => ({
+  // Judged over what discovery-v1 would actually serve (its readiness gate
+  // filters the same way before `assessCoverageBlueprint`).
+  const servable = items.filter((it) =>
+    servesInDiscoverySection(
+      { subject: it.subject, measure: it.measure ?? null, contentLanguage: it.contentLanguage ?? null },
+      bp,
+    ),
+  );
+  const coverageItems = servable.map((it) => ({
     subject: it.subject,
     gradeBand: it.gradeBand,
     modalities: it.modalities,
@@ -422,7 +525,14 @@ export function tabulateInventory(
   if (withoutIrt > 0) {
     gaps.push(
       `no IRT: ${withoutIrt} item(s) carry no IRT parameters (non-academic tasks); the bank tables cannot store them ` +
-        `until migration 0297 and the importer refuses them`,
+        `(irt_a / irt_b are NOT NULL) and the importer refuses them`,
+    );
+  }
+  if (notServedAsScoredAcademic > 0) {
+    gaps.push(
+      `not served as scored academic items: ${notServedAsScoredAcademic} item(s) record a non-academic measure or a ` +
+        `content language other than "${SERVED_CONTENT_LANGUAGE}" — legacy selection never serves them; discovery-v1 serves an ` +
+        `SEL task only in the SEL section (no Speech learner tasks in ${bp.version}) and nothing outside "${SERVED_CONTENT_LANGUAGE}"`,
     );
   }
 
@@ -434,11 +544,12 @@ export function tabulateInventory(
     },
     items: { total: items.length, bySubject, bySectionGrade, excludedBySubjectGrade, withoutIrt },
     surfaces,
-    unrecorded: {
-      measure:
-        "no measure column (migration 0297): legacy selection serves every item as a scored multiple-choice academic item; the discovery-v1 selection tags SEL items as sel_task candidates, but nothing excludes them from scoring yet (Phase 3)",
-      responseModes: "no response_modes column: the bank records no AAC / non-speaking response path",
-      contentLanguage: 'no content_language column: every snapshot is served as contentLanguage "en"',
+    contentColumns: {
+      measure: measures,
+      contentLanguage: contentLanguages,
+      responseModes,
+      withRubric,
+      notServedAsScoredAcademic,
     },
     accessPaths: { lightReading, modalities, auditoryBySection },
     calibration: { byMethod, runIds: [...runIds].sort() },
@@ -671,9 +782,12 @@ export function renderBankInventory(r: BankInventoryReport): string {
   for (const [subject, cells] of Object.entries(r.items.excludedBySubjectGrade)) lines.push(row(`(${subject})`, cells));
   lines.push(`  (parenthesised rows are out of the Discovery blueprint: never administered, never counted)`);
   lines.push(`surfaces: ${kv(r.surfaces)}`);
-  lines.push(`measure: ${r.unrecorded.measure}`);
-  lines.push(`response modes: ${r.unrecorded.responseModes}`);
-  lines.push(`language: ${r.unrecorded.contentLanguage}`);
+  lines.push(`measure: ${kv(r.contentColumns.measure)} (unrecorded = academic_irt)`);
+  lines.push(`response modes: ${kv(r.contentColumns.responseModes)}`);
+  lines.push(`language: ${kv(r.contentColumns.contentLanguage)} (unrecorded = served as "${SERVED_CONTENT_LANGUAGE}")`);
+  lines.push(
+    `rubric: ${r.contentColumns.withRubric} item(s); not served as scored academic items: ${r.contentColumns.notServedAsScoredAcademic}`,
+  );
   lines.push(`access paths: lightReading ${r.accessPaths.lightReading}; modalities ${kv(r.accessPaths.modalities)}`);
   lines.push(
     `calibration: ${

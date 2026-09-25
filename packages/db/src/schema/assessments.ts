@@ -9,7 +9,9 @@ import {
   real,
   boolean,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { assessmentModeEnum, assessmentStatusEnum } from "./enums.js";
 import { learners } from "./learners.js";
 import { tenants } from "./tenants.js";
@@ -225,6 +227,14 @@ export const learnerProfiles = pgTable("learner_profiles", {
    */
   subjectThetas: jsonb("subject_thetas"),
   /**
+   * Per-subject measurement records (migration 0298): contracts
+   * `SubjectMeasurement` keyed by canonical subject key — θ / SE, evidence
+   * sufficiency, claim and lineage (server-side; never on a family wire).
+   * NULL for profiles finalized before it existed; `subjectThetas` keeps its
+   * raw-keyed compatibility shape.
+   */
+  subjectEstimates: jsonb("subject_estimates"),
+  /**
    * Ordered modality fit, e.g.
    *   [{ modality: "visual",   accuracy: 0.92, n: 6 },
    *    { modality: "auditory", accuracy: 0.71, n: 5 }, ...]
@@ -256,38 +266,87 @@ export const learnerProfiles = pgTable("learner_profiles", {
 /**
  * In-flight adaptive baseline session state. One row per session; the
  * row is updated after every item until the session finalises into a
- * `learner_profiles` write.
+ * `learner_profiles` write. One session = one Discovery bundle; at most ONE
+ * in-progress session per learner (migration 0297, enforced by the database).
  */
-export const adaptiveBaselineSessions = pgTable("adaptive_baseline_sessions", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  tenantId: uuid("tenant_id")
-    .references(() => tenants.id)
-    .notNull(),
-  learnerId: uuid("learner_id")
-    .references(() => learners.id)
-    .notNull(),
-  /** "in_progress" | "completed" | "abandoned". Note: "completed" means the
-   *  adaptive RUN finished (set by /respond); it does NOT mean the downstream
-   *  writes ran. Finalization is tracked separately by `finalizedAt`. */
-  status: varchar("status", { length: 16 }).notNull().default("in_progress"),
-  /** Serialized BaselineState (theta, infoSum, administered[], coveredSkills[]). */
-  state: jsonb("state").notNull(),
-  startedAt: timestamp("started_at").defaultNow().notNull(),
-  completedAt: timestamp("completed_at"),
-  /** Set only when /finalize has atomically committed every downstream write
-   *  (learner profile, adaptive profile, mastery placement, delivery level,
-   *  provenance, audit). A null value means the baseline is NOT finalized even
-   *  if status="completed", so a crashed/never-called finalize is retryable. */
-  finalizedAt: timestamp("finalized_at"),
-  // ---- Care-team readiness policy pin (ADR 0014, migration 0186). Start
-  // stamps the ACTIVE requirement set; finalize re-evaluates the PINNED set
-  // (never whatever is active by then). Null on legacy pre-0186 sessions.
-  requirementSetId: uuid("requirement_set_id"),
-  requirementSetVersion: integer("requirement_set_version"),
-  policyHash: varchar("policy_hash", { length: 80 }),
-  readinessSnapshotId: uuid("readiness_snapshot_id"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+export const adaptiveBaselineSessions = pgTable(
+  "adaptive_baseline_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    /** "in_progress" | "completed" | "abandoned". Note: "completed" means the
+     *  adaptive RUN finished (set by /respond); it does NOT mean the downstream
+     *  writes ran. Finalization is tracked separately by `finalizedAt`. */
+    status: varchar("status", { length: 16 }).notNull().default("in_progress"),
+    /** Serialized BaselineState (theta, infoSum, administered[], coveredSkills[]). */
+    state: jsonb("state").notNull(),
+    startedAt: timestamp("started_at").defaultNow().notNull(),
+    completedAt: timestamp("completed_at"),
+    /** Set only when /finalize has atomically committed every downstream write
+     *  (learner profile, adaptive profile, mastery placement, delivery level,
+     *  provenance, audit). A null value means the baseline is NOT finalized even
+     *  if status="completed", so a crashed/never-called finalize is retryable. */
+    finalizedAt: timestamp("finalized_at"),
+    // ---- Care-team readiness policy pin (ADR 0014, migration 0186). Start
+    // stamps the ACTIVE requirement set; finalize re-evaluates the PINNED set
+    // (never whatever is active by then). Null on legacy pre-0186 sessions.
+    requirementSetId: uuid("requirement_set_id"),
+    requirementSetVersion: integer("requirement_set_version"),
+    policyHash: varchar("policy_hash", { length: 80 }),
+    readinessSnapshotId: uuid("readiness_snapshot_id"),
+    // ---- Discovery bundle (migration 0297, four-area Discovery P01). NULL /
+    // 0 (not tracked) on every session written before them — never inferred.
+    /**
+     * The bundle's four-area coverage — `DiscoveryBundleCoverage`
+     * (@aivo/aivo-intelligence-contracts; area keys = exactly math, ela,
+     * speech, sel in order, CHECKed by migration 0297). NULL = legacy session,
+     * never `{}`.
+     */
+    coverage: jsonb("coverage"),
+    /** The coverage blueprint the bundle is evaluated against (e.g. "discovery-coverage/1"). */
+    coverageBlueprintVersion: text("coverage_blueprint_version"),
+    /** The last pause (break / finish later). */
+    pausedAt: timestamp("paused_at"),
+    /**
+     * Breaks the bundle's coverage writer counted (≥ 0). On a session written
+     * before migration 0297 (`coverageBlueprintVersion` NULL) the DEFAULT 0
+     * means "not tracked in this column", never "no break": /finalize kept
+     * the learner's exit-ticket count in `state.exitTicket.breaksTaken`. Never
+     * present a legacy row's 0 as a measured count (contract §1.6).
+     */
+    breaksTaken: integer("breaks_taken").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => ({
+    /** At most one in-progress bundle per learner (migration 0297). */
+    oneInProgress: uniqueIndex("adaptive_baseline_sessions_one_in_progress_uq")
+      .on(t.learnerId)
+      .where(sql`"status" = 'in_progress'`),
+  }),
+);
+
+/**
+ * Audit ledger of migration 0297's one-time dedupe: every in-progress session
+ * it marked `abandoned` (all but each learner's most recently active one —
+ * newest updated_at, then started_at — which stays resumable), with the
+ * learner's kept session and the row's pre-update
+ * status / updated_at. Written only by that migration; the down migration
+ * exports it before dropping it (the dedupe's restore path).
+ */
+export const adaptiveBaselineSessionDedupes = pgTable("adaptive_baseline_session_dedupes", {
+  sessionId: uuid("session_id").primaryKey(),
+  tenantId: uuid("tenant_id").notNull(),
+  learnerId: uuid("learner_id").notNull(),
+  keptSessionId: uuid("kept_session_id").notNull(),
+  previousStatus: varchar("previous_status", { length: 16 }).notNull(),
+  previousUpdatedAt: timestamp("previous_updated_at").notNull(),
+  dedupedAt: timestamp("deduped_at").defaultNow().notNull(),
 });
 
 /**

@@ -10,10 +10,30 @@
  *                                AIMS. Nothing in this file can lower it.
  *   currentIndependentLevel    — the θ→band placement from the INDEPENDENT
  *                                run (supported answers never touched θ).
- *   currentSupportedLevel      — one band above independent when the
- *                                teach-prompt-retest pass showed the support
- *                                prompt unlocked the missed items
- *                                (supportBoost), clamped to the target band.
+ *   currentSupportedLevel      — EQUAL to independent unless the
+ *                                supported-retest pass recorded at least
+ *                                SUPPORTED_LEVEL_MIN_HELPED helped successes
+ *                                whose median difficulty projects (delivery-
+ *                                policy/1) to a HIGHER band — then that band,
+ *                                capped at the target. No automatic one-band
+ *                                boost (contract §5.6): a supported success
+ *                                never becomes a whole-grade gain by rule.
+ *
+ * Every measured placement also carries its server-side measurement record
+ * (`measurement`: the contracts `SubjectMeasurement`, θ/SE included — never a
+ * family wire), the honest claim, the operational projection, the evidence
+ * sufficiency (which replaces the retired item-count `confidence`, now null),
+ * the supported evidence, and WHEN it was measured (`assessedAt` — the
+ * baseline run's own completion, never refreshed by an adult action).
+ * SEL (`social`) and Speech never get an academic placement; science /
+ * social-studies placements stay for lesson delivery, tagged
+ * `baselineScope: "out_of_blueprint"`.
+ *
+ * Carry-forward (P03): a subject the prior GOVERNING revision placed but this
+ * run did not measure is copied verbatim into the new revision, marked
+ * `source: "carried_forward"` with the revision it came from and its ORIGINAL
+ * assessedAt — so lessons (which keep that subject's prior delivery band) and
+ * the profile agree, and old evidence is never presented as new.
  *
  * The writer is append-only: every revision inserts profileVersion + 1 and
  * the previous row keeps its evidence forever. It records ONLY what the
@@ -23,23 +43,37 @@
  * from a placement score.
  */
 import { and, desc, eq, sql } from "drizzle-orm";
-import { learnerAdaptiveProfiles } from "@aivo/db";
+import { learnerAdaptiveProfiles, selectGoverningRevision } from "@aivo/db";
+import type {
+  MeasurementClaim,
+  SubjectMeasurement,
+  SupportedEvidence,
+} from "@aivo/aivo-intelligence-contracts";
 import {
-  canonicalSubjectKey,
   deliveryLevelFromTheta,
   gradeBandIndex,
   normalizeGradeBand,
-  resolveGradePrecision,
+  projectOperationalBand,
   GRADE_BANDS,
   type GradeBand,
 } from "@aivo/scoring";
+import type { BaselineResult, SupportedRetestSummary } from "@aivo/adaptive-baseline";
 import {
-  SUBJECT_THETA_MIN_ITEMS,
-  type BaselineResult,
-  type SupportedRetestSummary,
-} from "@aivo/adaptive-baseline";
+  isAcademicPlacementSubject,
+  type BaselineScope,
+  type MeasuredSubject,
+} from "./subject-measurement.js";
 
-export const PROFILE_WRITER_VERSION = "adaptive-profile-writer/1";
+/** 2: measurement records on placements, no automatic boost, confidence null, carry-forward. */
+export const PROFILE_WRITER_VERSION = "adaptive-profile-writer/2";
+
+/**
+ * The supported-level rule (contract §5.6, §9 Q3 — provisional pending the
+ * assessment owner's sign-off): supported rises above independent only on at
+ * least this many helped successes whose median difficulty projects higher.
+ */
+export const SUPPORTED_LEVEL_MIN_HELPED = 2;
+export const SUPPORTED_LEVEL_POLICY_VERSION = "supported-level/1";
 
 /** DomainPlacement (@aivo/pedagogy shape — kept structural to avoid a dep). */
 export interface ComposedDomainPlacement {
@@ -47,7 +81,11 @@ export interface ComposedDomainPlacement {
   currentInstructionalLevel: string;
   currentIndependentLevel: string;
   currentSupportedLevel: string;
-  confidence: number;
+  /**
+   * @deprecated The item-count ramp is not an uncertainty (review B5); null
+   * on every new row — `evidenceSufficiency` replaces it (contract §5.7).
+   */
+  confidence: null;
   evidenceSources: string[];
   lastUpdatedAt: string;
   /**
@@ -65,6 +103,20 @@ export interface ComposedDomainPlacement {
   precisionReason: string;
   precisionMethod: string;
   cutScoreVersion: string | null;
+  /** SERVER-SIDE measurement record (θ / SE included); family wires never carry it. */
+  measurement: SubjectMeasurement;
+  /** What the measurement may honestly claim (contract §2.2). */
+  claim: MeasurementClaim;
+  /** The delivery-policy/1 projection (+ policy/2 shadow) the independent level came from. */
+  operational: SubjectMeasurement["operational"];
+  evidenceSufficiency: SubjectMeasurement["sufficiency"];
+  supportedEvidence: SupportedEvidence;
+  /** Independent (θ-evidence) items behind the placement. */
+  independentItemCount: number;
+  /** When the evidence was collected: the baseline run's completion (ISO), or null when unknown. */
+  assessedAt: string | null;
+  source: "baseline";
+  baselineScope: BaselineScope;
 }
 
 export interface ComposeProfileInput {
@@ -73,9 +125,13 @@ export interface ComposeProfileInput {
   /** Raw enrolled grade as stored on the learner row (normalized inside). */
   enrolledGradeRaw: string | null;
   result: BaselineResult;
-  subjectThetas: Record<string, number>;
+  /**
+   * Per-canonical-subject measurement records (baseline-session
+   * `subjectMeasurements`). Only subjects with an estimated θ are placed;
+   * SEL / Speech are never placed even if a caller passes them.
+   */
+  subjectMeasurements: Record<string, MeasuredSubject>;
   retestSummaries: Record<string, SupportedRetestSummary>;
-  subjectItemCounts: Record<string, number>;
   /** Independent-run reading-difficulty flag carried on the session state. */
   readingDifficulty: boolean;
   /**
@@ -116,6 +172,16 @@ export interface ComposeProfileInput {
    */
   assessmentMethod?: string | null;
   calibrationVersion?: string | null;
+  /**
+   * Measurement provenance (migration 0296). `assessedAt` is the session's
+   * completion — every measured placement is stamped with it; absent ⇒ null
+   * (truthfully unknown), never the write time.
+   */
+  assessedAt?: string | null;
+  assessmentStartedAt?: string | null;
+  sourceBaselineSessionId?: string | null;
+  estimatorVersion?: string | null;
+  measurementLineage?: Record<string, unknown> | null;
 }
 
 export interface ComposedProfileRow {
@@ -133,66 +199,90 @@ export interface ComposedProfileRow {
   assessmentMethod: string | null;
   calibrationVersion: string | null;
   effectiveAt: Date;
+  assessedAt: Date | null;
+  assessmentStartedAt: Date | null;
+  sourceBaselineSessionId: string | null;
+  estimatorVersion: string | null;
+  measurementLineage: Record<string, unknown> | null;
+}
+
+function median(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
 /**
- * Evidence-volume → confidence. `SUBJECT_THETA_MIN_ITEMS` (4) independent
- * items is the floor for a trustworthy subject θ, so confidence ramps
- * linearly from 0.25 there to 1.0 at twice that volume.
+ * The supported level (contract §5.6): independent, unless at least
+ * SUPPORTED_LEVEL_MIN_HELPED items were answered correctly WITH support and
+ * the median of their difficulties projects — through the same operational
+ * policy as the independent level — to a higher band. Capped at the target
+ * (the enrolled band). Exported for testing.
  */
-export function placementConfidence(itemCount: number): number {
-  if (itemCount < SUBJECT_THETA_MIN_ITEMS) return 0.25;
-  const span = SUBJECT_THETA_MIN_ITEMS; // 4 → 8 items maps 0.25 → 1.0
-  const t = Math.min(1, (itemCount - SUBJECT_THETA_MIN_ITEMS) / span);
-  return Math.round((0.25 + t * 0.75) * 100) / 100;
+export function supportedLevelFor(input: {
+  independent: GradeBand;
+  enrolledBand: GradeBand;
+  helpedDifficulties: readonly number[];
+}): GradeBand {
+  const finite = input.helpedDifficulties.filter((b) => Number.isFinite(b));
+  if (finite.length < SUPPORTED_LEVEL_MIN_HELPED) return input.independent;
+  const projected = projectOperationalBand(median(finite), input.enrolledBand).band;
+  const capped = Math.min(gradeBandIndex(projected), gradeBandIndex(input.enrolledBand));
+  return capped > gradeBandIndex(input.independent) ? (GRADE_BANDS[capped] as GradeBand) : input.independent;
 }
 
-/** One band above `band`, clamped to `ceiling` (the target band). */
-function bandAbove(band: GradeBand, ceiling: GradeBand): GradeBand {
-  const idx = Math.min(gradeBandIndex(ceiling), gradeBandIndex(band) + 1);
-  return GRADE_BANDS[idx] as GradeBand;
-}
-
-/** Compose one subject's DomainPlacement. Exported for direct testing. */
+/**
+ * Compose one subject's DomainPlacement from its measurement record.
+ * Returns null when the subject has no estimated θ (nothing to place — its
+ * record still reports it) or is not an academic placement subject (SEL /
+ * Speech). Exported for direct testing.
+ */
 export function composeDomainPlacement(input: {
-  subjectKey: string;
-  theta: number;
+  measured: MeasuredSubject;
   enrolledBand: GradeBand;
   retest: SupportedRetestSummary | undefined;
-  itemCount: number;
   now: string;
-}): ComposedDomainPlacement {
-  const independent = deliveryLevelFromTheta(input.theta, input.enrolledBand);
-  const boost = input.retest?.supportBoost === true;
-  // Dynamic-assessment reading: the support prompt unlocking the ZPD-frontier
-  // misses means the NEXT band up is reachable with scaffolds in place.
-  const supported = boost ? bandAbove(independent, input.enrolledBand) : independent;
+  assessedAt: string | null;
+}): ComposedDomainPlacement | null {
+  const { record, gradePrecision } = input.measured;
+  if (!isAcademicPlacementSubject(record.subjectKey)) return null;
+  if (record.basis !== "estimated" || record.operational === null || gradePrecision === null) return null;
+  const measurement = record as SubjectMeasurement;
+  const independent = measurement.operational.band as GradeBand;
+  const supported = supportedLevelFor({
+    independent,
+    enrolledBand: input.enrolledBand,
+    helpedDifficulties: input.measured.helpedDifficulties,
+  });
   const evidenceSources = ["baseline_adaptive"];
   if (input.retest && input.retest.attempted > 0) evidenceSources.push("supported_retest");
-  // What the measurement may CLAIM about the independent level (WS5): a
-  // point only under validated cut scores + evidence floor; else a band.
-  const precision = resolveGradePrecision({
-    subjectKey: input.subjectKey,
-    theta: input.theta,
-    independentItemCount: input.itemCount,
-    enrolledBand: input.enrolledBand,
-  });
   return {
     targetGrade: input.enrolledBand,
-    // Instruction happens at the frontier: with a demonstrated boost that is
-    // the supported band; without one it is the independent band.
+    // Instruction happens at the frontier: the supported band when the
+    // evidence earned one, else the independent band.
     currentInstructionalLevel: supported,
     currentIndependentLevel: independent,
     currentSupportedLevel: supported,
-    confidence: placementConfidence(input.itemCount),
+    confidence: null,
     evidenceSources,
     lastUpdatedAt: input.now,
-    calibration: precision.calibration,
-    bandLabel: precision.bandLabel,
-    exactGradeEquivalent: precision.exactGrade,
-    precisionReason: precision.reason,
-    precisionMethod: precision.method,
-    cutScoreVersion: precision.cutScoreVersion,
+    // 1.0 fields through the grade-precision 2.0 adapter (same estimate,
+    // same artifact as `claim`), in the 1.0 vocabulary 1.0 readers expect.
+    calibration: gradePrecision.calibration,
+    bandLabel: gradePrecision.bandLabel,
+    exactGradeEquivalent: gradePrecision.exactGrade,
+    precisionReason: gradePrecision.reason,
+    precisionMethod: gradePrecision.method,
+    cutScoreVersion: gradePrecision.cutScoreVersion,
+    measurement,
+    claim: measurement.claim,
+    operational: measurement.operational,
+    evidenceSufficiency: measurement.sufficiency,
+    supportedEvidence: measurement.supportedEvidence,
+    independentItemCount: measurement.independentCount,
+    assessedAt: input.assessedAt,
+    source: "baseline",
+    baselineScope: input.measured.baselineScope,
   };
 }
 
@@ -206,17 +296,17 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
   const enrolledBand = normalizeGradeBand(input.enrolledGradeRaw);
   if (!enrolledBand) return null;
 
+  const assessedAt = input.assessedAt ?? null;
   const academicPlacements: Record<string, ComposedDomainPlacement> = {};
-  for (const [rawKey, theta] of Object.entries(input.subjectThetas)) {
-    const key = canonicalSubjectKey(rawKey) ?? rawKey;
-    academicPlacements[key] = composeDomainPlacement({
-      subjectKey: key,
-      theta,
+  for (const [key, measured] of Object.entries(input.subjectMeasurements)) {
+    const placement = composeDomainPlacement({
+      measured,
       enrolledBand,
       retest: input.retestSummaries[key],
-      itemCount: input.subjectItemCounts[key] ?? 0,
       now: input.now,
+      assessedAt,
     });
+    if (placement) academicPlacements[key] = placement;
   }
 
   const profile = input.result.profile;
@@ -331,7 +421,141 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
     assessmentMethod: input.assessmentMethod ?? null,
     calibrationVersion: input.calibrationVersion ?? null,
     effectiveAt: new Date(input.now),
+    assessedAt: assessedAt ? new Date(assessedAt) : null,
+    assessmentStartedAt: input.assessmentStartedAt ? new Date(input.assessmentStartedAt) : null,
+    sourceBaselineSessionId: input.sourceBaselineSessionId ?? null,
+    estimatorVersion: input.estimatorVersion ?? null,
+    measurementLineage: input.measurementLineage ?? null,
   };
+}
+
+/** A prior revision's placements, as the carry-forward reads them. */
+export interface PriorGoverningRevision {
+  id: string;
+  academicPlacements: unknown;
+  assessedAt: Date | string | null;
+  measuredFromRevisionId?: string | null;
+  accessProfile?: unknown;
+}
+
+function isoOrNull(value: Date | string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+}
+
+/**
+ * Carry forward what this run did not re-measure (P03): every subject the
+ * prior governing revision placed that `placements` lacks is copied VERBATIM,
+ * marked `source: "carried_forward"`, with `carriedFromRevisionId` (the
+ * revision it was first carried from, else the baseline revision a synthesis
+ * / recommendation revision was measured from, else the prior revision
+ * itself) and its ORIGINAL `assessedAt` (the placement's own, else the prior
+ * revision's; null when unknown — never this run's date).
+ *
+ * An ADULT decision is not a measurement: a placement whose own source is
+ * neither `baseline` nor `carried_forward` (e.g. a parent-approved
+ * recommendation's `parent_approved_recommendation`, which changed its
+ * instructional level) is credited to the revision that RECORDED that
+ * decision — `carriedFromRevisionId` is the prior revision itself, never the
+ * baseline it was measured from — and keeps its own source as
+ * `carriedSource`. Carried again later, both are kept as they are. Never carried:
+ * SEL / Speech keys (no academic placement exists for them any more) and
+ * non-subject keys (the legacy `all` pseudo-placement is an instructional
+ * override, not a subject). Pure.
+ */
+export function carryForwardPlacements(
+  placements: Readonly<Record<string, unknown>>,
+  prior: PriorGoverningRevision | null,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...placements };
+  if (!prior || !prior.academicPlacements || typeof prior.academicPlacements !== "object") return out;
+  const priorAssessedAt = isoOrNull(prior.assessedAt);
+  for (const [key, placement] of Object.entries(prior.academicPlacements as Record<string, unknown>)) {
+    if (key in out || key === "all" || !isAcademicPlacementSubject(key)) continue;
+    if (!placement || typeof placement !== "object") continue;
+    const p = placement as Record<string, unknown>;
+    const ownSource = typeof p.source === "string" ? p.source : null;
+    const adultDecision = ownSource !== null && ownSource !== "baseline" && ownSource !== "carried_forward";
+    out[key] = {
+      ...p,
+      source: "carried_forward",
+      ...(adultDecision ? { carriedSource: ownSource } : {}),
+      carriedFromRevisionId: adultDecision
+        ? prior.id
+        : (typeof p.carriedFromRevisionId === "string" && p.carriedFromRevisionId) ||
+          prior.measuredFromRevisionId ||
+          prior.id,
+      assessedAt: typeof p.assessedAt === "string" ? p.assessedAt : priorAssessedAt,
+    };
+  }
+  return out;
+}
+
+/**
+ * A new baseline RETIRES the prior governing revision's subject-less
+ * instructional override (P03-W5): `accessProfile.instructionalOverride`
+ * (recommendation-svc's global delivery change), or a legacy base's `all`
+ * pseudo-placement. The override was a decision against the OLD measurement;
+ * the new revision's access profile is composed fresh, and the finalize's
+ * curriculum alignment likewise replaces the learner's global delivery level
+ * with the measured one — carrying the override on the revision alone would
+ * make the profile and lesson delivery disagree. Subject overrides follow
+ * the subject: kept (carried) when the subject was not re-measured, replaced
+ * when it was. The retirement is never silent: this returns the provenance
+ * entry that cites the revision (and recommendation) whose override ended,
+ * or null when the prior revision held none. Pure.
+ */
+export function retiredInstructionalOverrideProvenance(
+  prior: PriorGoverningRevision | null,
+  at: string,
+): { source: string; detail: string; at: string } | null {
+  if (!prior) return null;
+  const access = prior.accessProfile;
+  const current =
+    access && typeof access === "object" && !Array.isArray(access)
+      ? (access as Record<string, unknown>).instructionalOverride
+      : undefined;
+  const placements =
+    prior.academicPlacements && typeof prior.academicPlacements === "object"
+      ? (prior.academicPlacements as Record<string, unknown>)
+      : {};
+  const legacyAll = placements["all"];
+  let override: Record<string, unknown> | null = null;
+  if (current && typeof current === "object" && !Array.isArray(current)) {
+    override = current as Record<string, unknown>;
+  } else if (legacyAll && typeof legacyAll === "object" && !Array.isArray(legacyAll)) {
+    const all = legacyAll as Record<string, unknown>;
+    override = { instructionalLevel: all.currentInstructionalLevel ?? null, source: all.source ?? null, recommendationId: null };
+  }
+  if (!override) return null;
+  const recommendationId = typeof override.recommendationId === "string" ? override.recommendationId : null;
+  return {
+    source: "baseline",
+    detail:
+      `instructional override retired by this baseline: level ${String(override.instructionalLevel ?? "unknown")} ` +
+      `(${String(override.source ?? "unknown source")}) from revision ${prior.id}` +
+      (recommendationId ? `, recommendation ${recommendationId}` : ""),
+    at,
+  };
+}
+
+/**
+ * Take the revision writers' shared per-learner lock
+ * (`pg_advisory_xact_lock(hashtext('adaptive_profile:'||learnerId))` — the
+ * evidence synthesis and recommendation-svc's apply take the same key).
+ * Transaction-scoped and re-entrant, so a caller that already holds it may
+ * take it again.
+ *
+ * LOCK ORDER: every revision writer takes this lock BEFORE any learner-scoped
+ * row lock (learner_profiles, learners). recommendation-svc's apply takes it
+ * first and then updates learner_profiles / learners; a writer that locked one
+ * of those rows first and only then waited here would close a deadlock cycle
+ * with it. The baseline finalizer therefore takes it right after its session
+ * row lock, before its first learner-scoped write.
+ */
+export async function lockLearnerRevisionWriters(db: any, learnerId: string): Promise<void> {
+  await db.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${learnerId}`}))`);
 }
 
 /**
@@ -343,10 +567,15 @@ export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Pr
   // allocated read-modify-write, so without the advisory lock two writers in
   // separate transactions could both read v(N) and both insert v(N+1). The
   // xact-scoped lock releases with the caller's transaction (the finalizer
-  // runs this inside its atomic finalize tx).
-  await db.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${row.learnerId}`}))`,
-  );
+  // runs this inside its atomic finalize tx, where it already holds it —
+  // re-taking it is a no-op).
+  await lockLearnerRevisionWriters(db, row.learnerId);
+  // Carry-forward reads the GOVERNING revision under the lock, so no
+  // concurrent revision writer can move it between this read and the insert.
+  const prior = await selectGoverningRevision(db, { tenantId: row.tenantId, learnerId: row.learnerId });
+  const academicPlacements = carryForwardPlacements(row.academicPlacements, prior);
+  const retired = retiredInstructionalOverrideProvenance(prior, row.effectiveAt.toISOString());
+  const evidenceProvenance = retired ? [...row.evidenceProvenance, retired] : row.evidenceProvenance;
   const [latest] = await db
     .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
     .from(learnerAdaptiveProfiles)
@@ -361,9 +590,36 @@ export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Pr
   const profileVersion = (latest?.profileVersion ?? 0) + 1;
   const [inserted] = await db
     .insert(learnerAdaptiveProfiles)
-    .values({ ...row, profileVersion })
+    .values({ ...row, academicPlacements, evidenceProvenance, profileVersion })
     .returning({ id: learnerAdaptiveProfiles.id, profileVersion: learnerAdaptiveProfiles.profileVersion });
   return inserted;
+}
+
+/**
+ * A stored revision as the raw review surfaces send it
+ * (GET …/profile/revisions/latest, GET /api/baseline/:learnerId/adaptive-profile):
+ * the row as stored — notes and provenance included, those surfaces' purpose
+ * (contract §7) — minus what is server-side only: the revision's
+ * `measurementLineage` (migration 0296: kernel, estimator, sufficiency and
+ * bank lineage) and each placement's `measurement` record (the contracts
+ * SubjectMeasurement, θ / SE included — contract §2.2). Everything a reader
+ * needs from the measurement travels beside it on the placement (claim,
+ * operational band, sufficiency, supported evidence, counts, assessedAt).
+ */
+export function rawRevisionWire<T extends Record<string, unknown>>(row: T): Omit<T, "measurementLineage"> {
+  const { measurementLineage: _serverSideOnly, ...wire } = row;
+  const placements = (wire as Record<string, unknown>).academicPlacements;
+  if (!placements || typeof placements !== "object" || Array.isArray(placements)) return wire;
+  const stripped: Record<string, unknown> = {};
+  for (const [key, placement] of Object.entries(placements as Record<string, unknown>)) {
+    if (placement && typeof placement === "object" && !Array.isArray(placement) && "measurement" in placement) {
+      const { measurement: _serverSideMeasurement, ...rest } = placement as Record<string, unknown>;
+      stripped[key] = rest;
+    } else {
+      stripped[key] = placement;
+    }
+  }
+  return { ...wire, academicPlacements: stripped } as Omit<T, "measurementLineage">;
 }
 
 /** Latest profile revision for a learner (tenant-scoped), or null. */

@@ -9,7 +9,10 @@
  *   - child (K-12) items NEVER count toward adult coverage, and items in
  *     unapproved/unfrozen bank versions never qualify;
  *   - the state flips subject-by-subject only when adult-authored items in
- *     frozen+approved versions reach the SAME floors K-12 runs require.
+ *     frozen+approved versions reach the SAME floors K-12 runs require;
+ *   - a reviewed Speech / SEL task (non-academic measure) or content in
+ *     another language (migration 0297 columns) never counts: the baseline
+ *     never serves it as a scored academic item.
  *
  * DB-backed tests use the shared test database and clean up after
  * themselves; they skip without one (same pattern as assessment-bank-db).
@@ -72,17 +75,23 @@ async function insertVersion(opts: { reviewState: string; frozen: boolean }): Pr
   return id;
 }
 
-async function insertItems(versionId: string, subject: string, gradeBand: string, count: number) {
+async function insertItems(
+  versionId: string,
+  subject: string,
+  gradeBand: string,
+  count: number,
+  recorded: { measure?: string; contentLanguage?: string } = {},
+) {
   for (let i = 0; i < count; i += 1) {
     await db.execute(sqlTag`
       INSERT INTO assessment_bank_items
         (id, bank_version_id, item_key, subject, skill_id, grade_band, prompt, choices,
-         answer_key, irt_a, irt_b, irt_c, calibration_method)
+         answer_key, irt_a, irt_b, irt_c, calibration_method, measure, content_language)
       VALUES
         (${randomUUID()}, ${versionId}, ${subject + "-" + gradeBand + "-" + i}, ${subject},
          ${subject + ".adult." + i}, ${gradeBand}, 'test prompt',
          ${JSON.stringify([{ id: "a", label: "A", correct: true }, { id: "b", label: "B" }])},
-         'a', 1.0, 0.0, 0.0, 'test')
+         'a', 1.0, 0.0, 0.0, 'test', ${recorded.measure ?? null}, ${recorded.contentLanguage ?? null})
     `);
   }
 }
@@ -96,6 +105,30 @@ test("zero qualified adult content reports UNSUPPORTED with a typed reason", { s
   );
   assert.equal(report.requirements.gradeBand, "ADULT");
   assert.equal(report.requirements.review, "frozen_and_approved_bank_version");
+});
+
+test("adult Speech / SEL tasks and other-language items never count toward adult coverage (migration 0297)", { skip: SKIP }, async () => {
+  // Enough adult items in FOUR subjects of one approved+frozen version — but
+  // only writing is servable as a scored English academic item.
+  const version = await insertVersion({ reviewState: "approved", frozen: true });
+  try {
+    await insertItems(version, "writing", "ADULT", 8, { measure: "academic_irt", contentLanguage: "en" });
+    await insertItems(version, "speech", "ADULT", 8, { measure: "communication_measure" });
+    await insertItems(version, "sel", "ADULT", 8, { measure: "sel_task" });
+    await insertItems(version, "reading", "ADULT", 8, { contentLanguage: "es-MX" });
+    const report = await adultCapabilityReport(db);
+    assert.deepEqual(
+      report.subjects.filter((s: any) => s.qualifiedItems > 0).map((s: any) => s.subject),
+      ["writing"],
+      "only the academic, English items qualify",
+    );
+    assert.equal(report.supported, false);
+    assert.equal(report.reason, "insufficient_adult_coverage");
+  } finally {
+    // This version's rows would otherwise count in the next test's report.
+    await db.execute(sqlTag`DELETE FROM assessment_bank_items WHERE bank_version_id = ${version}`);
+    await db.execute(sqlTag`DELETE FROM assessment_bank_versions WHERE id = ${version}`);
+  }
 });
 
 test("child items and unapproved adult items never count; qualified adult items flip the state", { skip: SKIP }, async () => {

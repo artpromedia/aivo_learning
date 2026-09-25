@@ -22,7 +22,7 @@
 import { FastifyInstance } from "fastify";
 import { learners, learnerProfiles, adaptiveBaselineSessions } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import {
   estimateSubjectThetas,
   shouldStop,
@@ -38,6 +38,8 @@ import {
   type SerializedRunSession,
 } from "../services/adaptive-baseline-runner.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
+import { withoutNonAcademicSubjectThetas } from "../services/subject-measurement.js";
+import { isOneInProgressViolation } from "../services/baseline-one-in-progress.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
@@ -208,15 +210,43 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
         priorTheta,
       });
 
-      const [row] = await db
-        .insert(adaptiveBaselineSessions)
-        .values({
-          tenantId: learner.tenantId,
-          learnerId: learner.id,
-          status: "in_progress",
-          state: serializeSession(session),
-        })
-        .returning();
+      // A start here always opens a NEW run (the client holds the bank), and
+      // at most one run per learner is in progress (migration 0297's unique
+      // index): the learner's previous in-progress run — which this route
+      // could never resume — is abandoned first (answers stay in the row), in
+      // the same transaction as the insert. A concurrent start that commits
+      // first makes this one a typed 409, never a 500.
+      let row: any;
+      try {
+        row = await db.transaction(async (tx: any) => {
+          await tx
+            .update(adaptiveBaselineSessions)
+            .set({ status: "abandoned", updatedAt: new Date() })
+            .where(
+              and(
+                eq(adaptiveBaselineSessions.learnerId, learner.id),
+                eq(adaptiveBaselineSessions.status, "in_progress"),
+              ),
+            );
+          const [inserted] = await tx
+            .insert(adaptiveBaselineSessions)
+            .values({
+              tenantId: learner.tenantId,
+              learnerId: learner.id,
+              status: "in_progress",
+              state: serializeSession(session),
+            })
+            .returning();
+          return inserted;
+        });
+      } catch (err) {
+        if (!isOneInProgressViolation(err)) throw err;
+        return reply.status(409).send({
+          error: "baseline_session_in_progress",
+          code: "baseline_session_in_progress",
+          retryable: true,
+        });
+      }
 
       await emitAssessmentAudit({
         db,
@@ -397,7 +427,11 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
       // Per-subject θ (Wave C, G1): replay the run grouped by the bank's
       // subjectId tags. Empty when the bank is untagged or no subject
       // reached the minimum item count — consumers fall back to overall θ.
-      const subjectThetas = estimateSubjectThetas(session.state, body.bank ?? []);
+      // SEL / Speech never carry an academic θ (contract §1.2, P03-W1) —
+      // the same rule the server-scored finalizer applies.
+      const subjectThetas = withoutNonAcademicSubjectThetas(
+        estimateSubjectThetas(session.state, body.bank ?? []),
+      );
       const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
 
       await db
@@ -405,7 +439,8 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
         .set({
           state: serializeSession(session),
           status: "completed",
-          completedAt: new Date(),
+          // The run's own completion is never overwritten (P03-W1).
+          completedAt: row.completedAt ?? new Date(),
           updatedAt: new Date(),
         })
         .where(eq(adaptiveBaselineSessions.id, row.id));
@@ -425,6 +460,7 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
           attentionRunLength: result.profile.attentionRunLength,
           frustrationTolerance: result.profile.frustrationTolerance,
           itemsAdministered: result.itemsAdministered,
+          subjectEstimates: null,
           baselineCompletedAt: new Date(),
           updatedAt: new Date(),
         })
@@ -433,6 +469,10 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
           set: {
             thetaPlacement: result.profile.thetaPlacement,
             ...(hasSubjectThetas ? { subjectThetas } : {}),
+            // subject_estimates describes the kernel run behind the row's
+            // placement; this legacy run replaced that placement, so a kernel
+            // record from an earlier run must not sit beside it.
+            subjectEstimates: null,
             modalityFit: result.profile.modalityFit,
             processingSpeedMs: result.profile.processingSpeedMs,
             frustrationRate: result.profile.frustrationRate,

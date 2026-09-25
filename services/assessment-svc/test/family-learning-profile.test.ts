@@ -413,7 +413,7 @@ test("a newer pending revision never displaces the governing one and is reported
   }
 });
 
-test("family view reads the newest pending revision without an unused newer-revision COUNT", { skip: SKIP }, async () => {
+test("family view reads the governing row and ONE newer-revision statement (newest pending + count) — no measured-from read for a baseline", { skip: SKIP }, async () => {
   const { createDb } = await import("@aivo/db");
   const { drizzle } = await import("drizzle-orm/postgres-js");
   const { initKeys, signJWT } = await import("@aivo/security");
@@ -441,11 +441,17 @@ test("family view reads the newest pending revision without an unused newer-revi
     const body = res.json() as any;
     assert.equal(body.revisionId, s.rev1.id);
     assert.deepEqual(body.newerPendingRevision, { revisionId: pending.id, profileVersion: 2 });
-    // Exactly two revision reads — the governing row and the newest pending
-    // one. The 1.0 wire has no newer-revision count, so none is computed.
+    // 2.0 reports the count of newer non-governing revisions (pending v2 and
+    // superseded v3) beside the newest pending one.
+    assert.equal(body.newerRevisions.newerNonGoverningCount, 2);
+    assert.equal(body.newerRevisions.newestPending.revisionId, pending.id);
+    // Exactly two revision reads — the governing row, and ONE statement for
+    // the newest pending row with the count (one snapshot, so an approval
+    // between two reads can never split them). A baseline governs, so no
+    // measured-from row is read.
     const revisionReads = statements.filter((q) => /from "learner_adaptive_profiles"/i.test(q));
     assert.equal(revisionReads.length, 2, revisionReads.join("\n"));
-    assert.equal(revisionReads.some((q) => /count\(/i.test(q)), false, revisionReads.join("\n"));
+    assert.equal(revisionReads.filter((q) => /count\(/i.test(q)).length, 1, revisionReads.join("\n"));
   } finally {
     await app.close();
     await (db as any).$client?.end?.({ timeout: 2 });
@@ -536,5 +542,50 @@ test("legacy placement without calibration: no enrollment-centred band, stored l
     assert.equal(JSON.stringify(body.academicPlacements).includes("5-7"), false);
   } finally {
     await h.close();
+  }
+});
+
+test("a legacy `all` pseudo-placement is an instructional override, never a family placement row", { skip: SKIP }, async () => {
+  const { createDb, learnerAdaptiveProfiles } = await import("@aivo/db");
+  const { initKeys, signJWT } = await import("@aivo/security");
+  await initKeys();
+  const db = createDb(process.env.DATABASE_URL!);
+  const s = await seed(db);
+  const app = await buildApp(db);
+  try {
+    // A pre-Phase-3 recommendation_effect revision stored a subject-less
+    // delivery change under academicPlacements.all.
+    const [legacy] = await db
+      .insert(learnerAdaptiveProfiles)
+      .values({
+        tenantId: s.tenantId,
+        learnerId: s.learnerId,
+        profileVersion: 2,
+        enrolledGrade: "6",
+        targetCurriculumGrade: "6",
+        academicPlacements: {
+          ...(s.rev1.academicPlacements as Record<string, unknown>),
+          all: { currentInstructionalLevel: "5", source: "parent_approved_recommendation" },
+        },
+        revisionReason: "recommendation_effect",
+        reviewStatus: "approved",
+      })
+      .returning();
+    const token = await signJWT({ sub: s.parentId, role: "PARENT", tenantId: s.tenantId }, "5m");
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/assessments/learner/${s.learnerId}/profile/family-view`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.equal(body.revisionId, legacy.id);
+    assert.deepEqual(
+      body.academicPlacements.map((p: any) => p.subjectKey),
+      ["reading"],
+    );
+  } finally {
+    await app.close();
+    await (db as any).$client?.end?.({ timeout: 2 });
   }
 });

@@ -44,6 +44,7 @@ import {
   authorizeSchoolReview,
   loadProfileLearner,
 } from "../lib/profile-read-authorization.js";
+import { rawRevisionWire } from "../services/adaptive-profile-writer.js";
 import { runProfileSynthesis } from "../services/evidence-ledger.js";
 
 const REVIEWER_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"]);
@@ -312,7 +313,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           .limit(1);
         snapshot = snap ?? null;
       }
-      return reply.send({ revision: row, bundleSnapshot: snapshot });
+      return reply.send({ revision: rawRevisionWire(row), bundleSnapshot: snapshot });
     },
   );
 
@@ -402,6 +403,11 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           reviewedBy: claims.sub ?? null,
           reviewedAt: now,
           reviewNote: body.note ?? null,
+          // An approved revision begins governing NOW (effective_at); a
+          // rejected one never governs, so its effective_at is left alone.
+          // The review is an adult act: assessed_at (when the learner was
+          // measured) is never touched here.
+          ...(body.action === "approve" ? { effectiveAt: now } : {}),
         })
         .where(and(eq(learnerAdaptiveProfiles.id, revisionId), ownRows))
         .returning();

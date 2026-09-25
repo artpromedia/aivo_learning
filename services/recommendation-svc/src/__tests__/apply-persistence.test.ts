@@ -20,10 +20,15 @@
  *   - EVERY type either applies durably or returns FAILED — the historic
  *     default-success arm is gone (unsupported payloads fail);
  *   - a failure mid-saga leaves NO partial writes (transaction rollback);
- *   - teacher_review_request's durable effect is the notification task.
+ *   - teacher_review_request's durable effect is the notification task;
+ *   - a recommendation revision carries the base's measurement facts
+ *     (assessed_at, lineage) verbatim and names the measured revision; a
+ *     subject-less delivery change is accessProfile.instructionalOverride,
+ *     never academicPlacements.all; the apply holds the revision writers'
+ *     per-learner advisory lock.
  */
 import { randomUUID } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   brainStates,
@@ -727,6 +732,178 @@ describeDb("persistAppliedRecommendation — governing base (Postgres)", () => {
         .where(eq(learnerAdaptiveProfiles.learnerId, soloLearner));
       await db.delete(brainStates).where(eq(brainStates.learnerId, soloLearner));
       await db.delete(learners).where(eq(learners.id, soloLearner));
+    }
+  });
+});
+
+describeDb("persistAppliedRecommendation — measurement facts, overrides and the writer lock (Postgres)", () => {
+  // A recommendation revision re-measures nothing: it carries the base's
+  // measurement facts verbatim (assessed_at is never an adult decision's
+  // date) and names the measured revision. A subject-less delivery change is
+  // an instructional OVERRIDE, never a pseudo-subject `academicPlacements.all`.
+  let db: Database;
+  let tenantId: string;
+  let parentId: string;
+  let learnerId: string;
+  let baseId: string;
+  const assessedAt = new Date("2026-03-01T10:00:00.000Z");
+  const startedAt = new Date("2026-03-01T09:40:00.000Z");
+  const lineage = { kernelVersion: "aivo-irt-kernel/1.0.0", seedSource: "none" };
+
+  async function newest() {
+    const [row] = await db
+      .select()
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(1);
+    return row;
+  }
+
+  beforeAll(async () => {
+    db = createDb(DATABASE_URL!);
+    tenantId = randomUUID();
+    parentId = randomUUID();
+    learnerId = randomUUID();
+    await db.insert(tenants).values({ id: tenantId, name: "apply-facts-test", type: "B2C_FAMILY" });
+    await db.insert(users).values({
+      id: parentId,
+      tenantId,
+      name: "Facts Parent",
+      role: "PARENT",
+      email: `apply-facts-${tenantId}@test.local`,
+    });
+    await db.insert(learners).values({
+      id: learnerId,
+      tenantId,
+      userId: parentId,
+      parentId,
+      name: "Facts Learner",
+      gradeLevel: "4",
+      curriculumAlignment: { grade_band: "4", delivery_level: "2" },
+    });
+    await db.insert(brainStates).values({
+      tenantId,
+      learnerId,
+      activeAccommodations: [],
+      functioningLevelProfile: { deliveryLevel: "2" },
+      curriculumAlignment: { grade_band: "4", delivery_level: "2" },
+      masteryLevels: {},
+    });
+    const [base] = await db
+      .insert(learnerAdaptiveProfiles)
+      .values({
+        tenantId,
+        learnerId,
+        profileVersion: 1,
+        enrolledGrade: "4",
+        targetCurriculumGrade: "4",
+        academicPlacements: {
+          math: { targetGrade: "4", currentIndependentLevel: "2", currentInstructionalLevel: "2" },
+          // A legacy pseudo-placement written by the pre-override apply.
+          all: { currentInstructionalLevel: "3", source: "parent_approved_recommendation" },
+        },
+        accessProfile: { responseMode: "touch" },
+        revisionReason: "baseline",
+        reviewStatus: "approved",
+        assessmentMethod: "adaptive-baseline-3pl/aivo-irt-kernel/1.0.0/elo-sgd-3pl/1.0.0",
+        calibrationVersion: "baseline-core@v2.0.0",
+        assessedAt,
+        assessmentStartedAt: startedAt,
+        estimatorVersion: "elo-sgd-3pl/1.0.0",
+        measurementLineage: lineage,
+      })
+      .returning();
+    baseId = base.id;
+  });
+
+  afterAll(async () => {
+    await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.learnerId, learnerId));
+    await db
+      .delete(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
+    await db.delete(brainStates).where(eq(brainStates.learnerId, learnerId));
+    await db.delete(learners).where(eq(learners.id, learnerId));
+    await db.delete(users).where(eq(users.id, parentId));
+    await db.delete(tenants).where(eq(tenants.id, tenantId));
+  });
+
+  it("a subject-less delivery change is an instructional override, never academicPlacements.all; measurement facts are the base's", async () => {
+    const r = rec(learnerId, tenantId, "delivery_level_change", { to: "3" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome.ok).toBe(true);
+    const created = await newest();
+    expect(created.revisionReason).toBe("recommendation_effect");
+    expect(Object.keys(created.academicPlacements as object)).toEqual(["math"]);
+    expect((created.accessProfile as Record<string, unknown>).instructionalOverride).toEqual({
+      instructionalLevel: "3",
+      source: "parent_approved_recommendation",
+      recommendationId: r.id,
+    });
+    expect((created.accessProfile as Record<string, unknown>).responseMode).toBe("touch");
+    // Measurement facts: verbatim from the measured base, never this decision's date.
+    expect(created.assessedAt?.toISOString()).toBe(assessedAt.toISOString());
+    expect(created.assessmentStartedAt?.toISOString()).toBe(startedAt.toISOString());
+    expect(created.assessmentMethod).toBe("adaptive-baseline-3pl/aivo-irt-kernel/1.0.0/elo-sgd-3pl/1.0.0");
+    expect(created.calibrationVersion).toBe("baseline-core@v2.0.0");
+    expect(created.estimatorVersion).toBe("elo-sgd-3pl/1.0.0");
+    expect(created.measurementLineage).toEqual(lineage);
+    expect(created.measuredFromRevisionId).toBe(baseId);
+    expect(created.effectiveAt).toBeInstanceOf(Date);
+  });
+
+  it("a per-subject change patches that subject; the measured revision stays the original baseline across revisions", async () => {
+    const r = rec(learnerId, tenantId, "delivery_level_change", { to: "3", subjectKey: "math" });
+    const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
+    expect(outcome.ok).toBe(true);
+    const created = await newest();
+    const placements = created.academicPlacements as Record<string, Record<string, unknown>>;
+    expect(Object.keys(placements)).toEqual(["math"]);
+    expect(placements.math.currentInstructionalLevel).toBe("3");
+    // Built on the previous recommendation revision, still measured by the baseline.
+    expect(created.measuredFromRevisionId).toBe(baseId);
+    expect(created.assessedAt?.toISOString()).toBe(assessedAt.toISOString());
+    // The earlier override survives on the access profile.
+    expect((created.accessProfile as Record<string, any>).instructionalOverride.instructionalLevel).toBe("3");
+  });
+
+  it("takes the revision writers' per-learner advisory lock before touching anything", async () => {
+    // A second connection holds the learner's revision-writer lock in an open
+    // transaction; the apply must wait for it.
+    const holderDb = createDb(DATABASE_URL!, { max: 1 });
+    const before = await newest();
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let locked!: () => void;
+    const lockTaken = new Promise<void>((resolve) => (locked = resolve));
+    let settled = false;
+    try {
+      const holding = holderDb.transaction(async (tx: any) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${learnerId}`}))`);
+        locked();
+        await released;
+      });
+      await lockTaken;
+      const pending = persistAppliedRecommendation(
+        db,
+        log,
+        rec(learnerId, tenantId, "accommodation_add", "quiet_corner"),
+        ACTOR,
+      ).then((o) => {
+        settled = true;
+        return o;
+      });
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(settled).toBe(false);
+      expect((await newest()).profileVersion).toBe(before.profileVersion);
+      release();
+      await holding;
+      const outcome = await pending;
+      expect(outcome.ok).toBe(true);
+      expect((await newest()).profileVersion).toBe(before.profileVersion + 1);
+    } finally {
+      release?.();
+      await (holderDb as any).$client?.end?.({ timeout: 2 });
     }
   });
 });

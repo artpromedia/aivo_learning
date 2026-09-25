@@ -41,6 +41,7 @@ import { registerFamilyLearningProfileRoutes } from "./routes/family-learning-pr
 import { registerCareTeamLearningProfileRoutes } from "./routes/care-team-learning-profile.js";
 import { AUTHORIZATION_UNAVAILABLE_BODY, AuthorizationUnavailableError } from "./lib/profile-read-authorization.js";
 import { registerBaselineRunRoutes, configuredServingEstimator } from "./routes/baseline-run.js";
+import { loadPinnedScaleArtifacts, scaleArtifactBootSummary } from "./services/scale-artifacts.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
 import { registerOnboardingProjectionRoutes } from "./routes/onboarding-projection.js";
 import { registerBaselinePolicyTemplateRoutes } from "./routes/baseline-policy-templates.js";
@@ -89,6 +90,11 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
       return reply.status(503).send(AUTHORIZATION_UNAVAILABLE_BODY);
     }
     const status = err?.statusCode && err.statusCode >= 400 ? err.statusCode : 500;
+    // A server error never echoes its message to the caller: a database
+    // driver error's message is the failed query WITH its parameters (for a
+    // baseline write, the learner's serialized run state). Client errors
+    // (validation, typed refusals thrown with a 4xx statusCode) keep theirs.
+    if (status >= 500) return reply.status(status).send({ error: "Internal Server Error" });
     reply.status(status).send({ error: err?.message ?? "Internal Server Error" });
   });
 
@@ -191,6 +197,15 @@ async function start() {
 
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);
+
+  // Calibration-artifact pins (AIVO_SCALE_ARTIFACT_PINS, contract §5.8):
+  // loaded, digest-verified and validated once per process; the boot line
+  // names each pin and the reason codes of any refusal (configuration only,
+  // no learner data). A refused / absent pin means band output, never a
+  // failed boot or a failed baseline.
+  logger.info(
+    `baseline scale artifacts: ${JSON.stringify(scaleArtifactBootSummary(await loadPinnedScaleArtifacts(db)))}`,
+  );
 
   await bootstrapOpsAlerts({ service: "assessment-svc", app, beforeExit: () => app.close() });
 
