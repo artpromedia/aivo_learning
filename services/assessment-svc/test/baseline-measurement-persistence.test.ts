@@ -666,6 +666,11 @@ test("S2: an answer committed between the caller's read and the finalize lock is
   assert.equal(profile.items_administered, replay.result.itemsAdministered, "placement computed from the persisted state");
 });
 
+// SMOKE test, not the S2 regression guard: whether the respond commits
+// between the finalize's pre-lock read and its lock depends on scheduling, so
+// reverting the S2 fix can still pass here. The deterministic interleaving
+// test above is the guard; this one checks the invariant holds under a real
+// race (a 200 answer is never lost, the placement matches persisted state).
 test("S2: a concurrent respond + finalize never persists a placement computed from other state", { skip: SKIP }, async () => {
   const { hydrateServerSession, finalizeServerSession } = await import("../src/services/baseline-session.js");
   const { resolveBaselineSnapshot } = await import("../src/services/baseline-bank-provider.js");

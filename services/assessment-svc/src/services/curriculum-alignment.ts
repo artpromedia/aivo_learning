@@ -43,12 +43,23 @@ import {
 export const IGNORED_DELIVERY_LEVEL_KEYS: ReadonlySet<string> = new Set(["social", "speech"]);
 
 /**
- * What produced a delivery level. `baseline_theta` is the server-scored
- * adaptive baseline; `discovery_accuracy_logit` is the legacy
- * client-counted Discovery chapter route (contract §5.10), labelled so its
- * output is never mistaken for kernel output.
+ * What produced the PER-SUBJECT delivery levels (`delivery_levels_source`).
+ * `baseline_theta` is the server-scored adaptive baseline;
+ * `discovery_accuracy_logit` is the legacy client-counted Discovery chapter
+ * route (contract §5.10), labelled so its output is never mistaken for
+ * kernel output.
+ *
+ * The GLOBAL `delivery_level_source` is NOT this label: it stays
+ * `GLOBAL_DELIVERY_LEVEL_SOURCE` for every θ-derived writer, because
+ * identity-svc `alignmentAfterGradeChange` reads exactly that value as "a
+ * measured θ is recorded — re-project it against the new grade" and resets
+ * anything else to the enrolled grade. The producer of the global θ is told
+ * apart by `delivery_level_estimator` instead.
  */
 export type DeliveryLevelSource = "baseline_theta" | "discovery_accuracy_logit";
+
+/** The global `delivery_level_source` every θ-derived placement writes (see above). */
+export const GLOBAL_DELIVERY_LEVEL_SOURCE = "baseline_theta" as const;
 
 /** `delivery_levels` / `delivery_levels_theta` without the ignored SEL / Speech keys. */
 function withoutIgnoredKeys(value: unknown): Record<string, unknown> {
@@ -94,7 +105,11 @@ export function buildBaselineAlignmentPatch(opts: {
    */
   subjectThetas?: Record<string, number> | null;
   now?: Date;
-  /** Who produced θ (default `baseline_theta`, the server-scored baseline). */
+  /**
+   * Who produced the per-subject θs (`delivery_levels_source`; default
+   * `baseline_theta`, the server-scored baseline). The global
+   * `delivery_level_source` is always `GLOBAL_DELIVERY_LEVEL_SOURCE`.
+   */
   source?: DeliveryLevelSource;
   /**
    * The estimator behind the GLOBAL `theta` (`delivery_level_estimator`).
@@ -142,7 +157,9 @@ export function buildBaselineAlignmentPatch(opts: {
     ...base,
     grade_band: gradeBand,
     delivery_level: deliveryLevel,
-    delivery_level_source: source,
+    // Never `source`: identity-svc keeps a measured placement across a grade
+    // change only for this value (the estimator key names the producer).
+    delivery_level_source: GLOBAL_DELIVERY_LEVEL_SOURCE,
     delivery_level_theta: opts.theta,
     delivery_level_updated_at: now,
     delivery_level_estimator: opts.estimator ?? null,

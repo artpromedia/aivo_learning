@@ -363,7 +363,9 @@ test("the legacy chapter route stamps its delivery levels as discovery_accuracy_
     .map((u) => (u.values as Record<string, any>).curriculumAlignment)
     .find((a) => a && a.delivery_level_source);
   assert.ok(alignment, "the placement was written onto the learner's alignment");
-  assert.equal(alignment.delivery_level_source, "discovery_accuracy_logit");
+  // Global source stays the θ-recorded marker identity-svc re-projects on a
+  // grade change; the producer is named by the estimator key.
+  assert.equal(alignment.delivery_level_source, "baseline_theta");
   assert.equal(alignment.delivery_level_estimator, "discovery-accuracy-logit/1");
   assert.equal(alignment.delivery_levels_source, "discovery_accuracy_logit");
   assert.equal(alignment.delivery_levels_estimator, "discovery-accuracy-logit/1");

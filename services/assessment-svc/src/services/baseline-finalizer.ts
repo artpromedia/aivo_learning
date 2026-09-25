@@ -606,6 +606,11 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       stage = "curriculum_alignment";
       // Academic subjects only (SEL / Speech never get a delivery band), from
       // the same θ the placements' operational bands were projected from.
+      // The GRADE BAND can differ: the bands are projected against the
+      // alignment's stored grade_band (it wins when set), the placements
+      // against learners.grade_level. identity-svc writes both together on a
+      // grade change, so they agree unless an alignment's grade_band was
+      // left stale by some other writer.
       const applied = await applyBaselineDeliveryLevel(tx, log, {
         learnerId: learner.id,
         theta: result.finalTheta,

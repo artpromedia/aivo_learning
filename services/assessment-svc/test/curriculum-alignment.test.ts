@@ -209,7 +209,11 @@ test("the legacy Discovery chapter producer is labelled, never mistaken for kern
   });
   assert.equal(r.ok, true);
   if (!r.ok) return;
-  assert.equal(r.patch.alignment.delivery_level_source, "discovery_accuracy_logit");
+  // The GLOBAL source stays `baseline_theta`: identity-svc's grade-change
+  // re-projection keeps a measured placement only for that value, so a
+  // producer label here would reset a Discovery placement to the enrolled
+  // grade. The estimator key names the producer instead.
+  assert.equal(r.patch.alignment.delivery_level_source, "baseline_theta");
   assert.equal(r.patch.alignment.delivery_levels_source, "discovery_accuracy_logit");
   assert.equal(r.patch.alignment.delivery_level_estimator, "discovery-accuracy-logit/1");
   assert.equal(r.patch.alignment.delivery_levels_estimator, "discovery-accuracy-logit/1");
