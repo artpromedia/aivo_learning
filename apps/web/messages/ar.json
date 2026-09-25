@@ -26315,6 +26315,44 @@
       "notAvailableTitle": "هذا الطلب غير متاح",
       "notAvailableBody": "ربما سُحب، أو اكتمل في مكان آخر، أو انتهى وصولك إلى هذا الطفل. إن ظننت أن ذلك خطأ، فاطلب من العائلة دعوتك من جديد.",
       "backHome": "العودة إلى مهامك"
+    },
+    "placementSummary": {
+      "title": "ملخّص المستوى حسب المادة",
+      "readOnly": "للقراءة فقط",
+      "approved": "معتمَد v{version} · {date}",
+      "pending": "بانتظار الاعتماد",
+      "columns": {
+        "area": "المجال",
+        "classTarget": "هدف الصف",
+        "startAt": "ابدأ التدرّب عند",
+        "supports": "الدعم في الصف",
+        "evidence": "الأدلة"
+      },
+      "noGrade": "— بلا صف",
+      "communicationProfile": "— ملف التواصل",
+      "skillsSupports": "— المهارات والدعم",
+      "accessMode": "طريقة الوصول",
+      "communicationTitle": "التواصل",
+      "selTitle": "الدعم الاجتماعي العاطفي",
+      "strengths": "نقاط القوة",
+      "supports": "الدعم",
+      "lockedTitle": "غير متاح في هذا العرض",
+      "notInGrant": "ليس ضمن صلاحيتك",
+      "caregiverLocked": "يُشارَك مع الآباء والمعلّمين، لا مع مقدّمي الرعاية",
+      "addInput": "أضف مساهمتك →",
+      "addNotice": "أضف ما تلاحظه →",
+      "teacherFooter": "درجات المستقل مقابل مع الدعم وملاحظات وليّ الأمر ومصدر الأدلة ليست جزءًا من عرض المعلّم — يحذفها الخادم، والواجهة لا تخفيها أبدًا.",
+      "therapistFooter": "تُرفَق ملاحظاتك ببيانات التواصل مع دورك كمصدر. ولا تستبدل أبدًا المستوى الأكاديمي المقيس.",
+      "caregiverFooter": "تُوسَم ملاحظاتك بـ “مقدّم الرعاية · المنزل” ولا تغيّر أبدًا مستوى مقيسًا.",
+      "omitted": {
+        "academic_levels": "المستويات الأكاديمية",
+        "independent_vs_supported": "المستقل مقابل مع الدعم",
+        "guardian_notes": "ملاحظات وليّ الأمر",
+        "evidence_provenance": "مصدر الأدلة",
+        "sel_skills": "مهارات SEL",
+        "communication_dimensions": "أبعاد التواصل",
+        "clinical_supports": "الدعم السريري"
+      }
     }
   },
   "legalX": {

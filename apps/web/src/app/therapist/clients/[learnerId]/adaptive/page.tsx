@@ -19,6 +19,7 @@ import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
+import { RoleScopedPlacementSummary } from "@/components/care-team/RoleScopedPlacementSummary";
 
 export default function TherapistAdaptivePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -33,6 +34,14 @@ export default function TherapistAdaptivePage() {
           <p className="text-[12px] text-muted">{t("subtitle")}</p>
         </div>
       </header>
+      {/* Role-scoped subject placement summary (D01 1i; care-team-view). The
+          therapist projection leads with communication/SEL and shows academic
+          ACCESS context; omitted groups render as locked rows. */}
+      <RoleScopedPlacementSummary
+        learnerId={learnerId}
+        role="therapist"
+        inputHref={`/assessment/${encodeURIComponent(learnerId)}`}
+      />
       {/* R2 — discipline-relevant Learning Brain summary (design doc 04 §2; wire BC-08).
           "Add your input" routes to the existing therapist assessment instrument. */}
       <TeamBrainSection

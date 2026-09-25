@@ -26315,6 +26315,44 @@
       "notAvailableTitle": "この依頼は利用できません",
       "notAvailableBody": "取り下げられたか、別の場所で完了したか、このお子さんへのアクセスが終了した可能性があります。誤りだと思う場合は、ご家族に再招待を頼んでください。",
       "backHome": "タスクに戻る"
+    },
+    "placementSummary": {
+      "title": "教科別の到達度サマリー",
+      "readOnly": "読み取り専用",
+      "approved": "承認済み v{version} · {date}",
+      "pending": "承認待ち",
+      "columns": {
+        "area": "領域",
+        "classTarget": "クラス目標",
+        "startAt": "練習の開始点",
+        "supports": "授業中の支援",
+        "evidence": "根拠"
+      },
+      "noGrade": "— 学年なし",
+      "communicationProfile": "— コミュニケーションのプロフィール",
+      "skillsSupports": "— スキルと支援",
+      "accessMode": "アクセス方法",
+      "communicationTitle": "コミュニケーション",
+      "selTitle": "社会情動の支援",
+      "strengths": "強み",
+      "supports": "支援",
+      "lockedTitle": "このビューにはありません",
+      "notInGrant": "あなたの権限の範囲外です",
+      "caregiverLocked": "保護者と教師には共有され、養育者には共有されません",
+      "addInput": "あなたの入力を追加 →",
+      "addNotice": "気づいたことを追加 →",
+      "teacherFooter": "自力と支援ありのスコア、保護者のメモ、根拠の出所は教師向けの表示には含まれません。サーバーが除外しており、UIが隠すことはありません。",
+      "therapistFooter": "あなたの観察は、あなたの役割を出所としてコミュニケーション情報に添付されます。測定された学習面の到達度を上書きすることはありません。",
+      "caregiverFooter": "あなたのメモは「養育者 · 家庭」と表示され、測定された水準を変更することはありません。",
+      "omitted": {
+        "academic_levels": "学習面の水準",
+        "independent_vs_supported": "自力と支援あり",
+        "guardian_notes": "保護者のメモ",
+        "evidence_provenance": "根拠の出所",
+        "sel_skills": "SELスキル",
+        "communication_dimensions": "コミュニケーションの側面",
+        "clinical_supports": "臨床的な支援"
+      }
     }
   },
   "legalX": {

@@ -15,6 +15,7 @@ import { Sparkles } from "lucide-react";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
 import { CareAdaptiveOverviewCard } from "@/components/care-adaptive/CareAdaptiveOverviewCard";
 import { ContributeEvidenceForm } from "@/components/care-adaptive/ContributeEvidenceForm";
+import { RoleScopedPlacementSummary } from "@/components/care-team/RoleScopedPlacementSummary";
 
 export default function CaregiverAdaptivePage() {
   const t = useTranslations("careAdaptive.page");
@@ -36,6 +37,12 @@ export default function CaregiverAdaptivePage() {
         <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-hidden />
       ) : learnerId && !scope.suspended && !scope.revoked ? (
         <>
+          {/* Role-scoped subject placement summary (D01 1j; care-team-view).
+              Caregiver is supports-only in v1: the server omits academic levels
+              (a locked row), and this page never mounts it inside the shared
+              CareAdaptiveOverviewCard (which the therapist adaptive-care page
+              also renders). */}
+          <RoleScopedPlacementSummary learnerId={learnerId} role="caregiver" />
           <CareAdaptiveOverviewCard learnerId={learnerId} />
           <ContributeEvidenceForm learnerId={learnerId} />
         </>

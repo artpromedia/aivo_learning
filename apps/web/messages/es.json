@@ -26315,6 +26315,44 @@
       "notAvailableTitle": "Esta solicitud no está disponible",
       "notAvailableBody": "Puede haber sido retirada, completada en otro lugar, o tu acceso a este niño puede haber terminado. Si crees que es un error, pide a la familia que te invite de nuevo.",
       "backHome": "Volver a tus tareas"
+    },
+    "placementSummary": {
+      "title": "Resumen de nivel por materia",
+      "readOnly": "Solo lectura",
+      "approved": "Aprobado v{version} · {date}",
+      "pending": "Pendiente de aprobación",
+      "columns": {
+        "area": "Área",
+        "classTarget": "Objetivo de clase",
+        "startAt": "Empezar a practicar en",
+        "supports": "Apoyos en clase",
+        "evidence": "Evidencia"
+      },
+      "noGrade": "— sin grado",
+      "communicationProfile": "— perfil de comunicación",
+      "skillsSupports": "— habilidades y apoyos",
+      "accessMode": "Modo de acceso",
+      "communicationTitle": "Comunicación",
+      "selTitle": "Apoyos socioemocionales",
+      "strengths": "Fortalezas",
+      "supports": "Apoyos",
+      "lockedTitle": "No en esta vista",
+      "notInGrant": "No forma parte de tu permiso",
+      "caregiverLocked": "Se comparte con padres y docentes, no con cuidadores",
+      "addInput": "Añadir tu aporte →",
+      "addNotice": "Añadir lo que observas →",
+      "teacherFooter": "Las puntuaciones independiente frente a con apoyos, las notas del tutor y la procedencia de la evidencia no forman parte de la proyección del docente: el servidor las omite, la interfaz nunca las oculta.",
+      "therapistFooter": "Tus observaciones se adjuntan a los datos de comunicación con tu rol como fuente. Nunca sobrescriben el nivel académico medido.",
+      "caregiverFooter": "Tus notas se etiquetan como “cuidador · casa” y nunca cambian un nivel medido.",
+      "omitted": {
+        "academic_levels": "Niveles académicos",
+        "independent_vs_supported": "Independiente frente a con apoyos",
+        "guardian_notes": "Notas del tutor",
+        "evidence_provenance": "Procedencia de la evidencia",
+        "sel_skills": "Habilidades SEL",
+        "communication_dimensions": "Dimensiones de comunicación",
+        "clinical_supports": "Apoyos clínicos"
+      }
     }
   },
   "legalX": {

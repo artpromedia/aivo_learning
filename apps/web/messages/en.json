@@ -26313,6 +26313,44 @@
       "notAvailableTitle": "This request isn't available",
       "notAvailableBody": "It may have been withdrawn, completed elsewhere, or your access to this learner may have ended. If you think this is a mistake, ask the family to re-invite you.",
       "backHome": "Back to your tasks"
+    },
+    "placementSummary": {
+      "title": "Subject placement summary",
+      "readOnly": "Read-only",
+      "approved": "Approved v{version} · {date}",
+      "pending": "Awaiting approval",
+      "columns": {
+        "area": "Area",
+        "classTarget": "Class target",
+        "startAt": "Start practice at",
+        "supports": "Supports in class",
+        "evidence": "Evidence"
+      },
+      "noGrade": "— no grade",
+      "communicationProfile": "— communication profile",
+      "skillsSupports": "— skills & supports",
+      "accessMode": "Access mode",
+      "communicationTitle": "Communication",
+      "selTitle": "Social-emotional supports",
+      "strengths": "Strengths",
+      "supports": "Supports",
+      "lockedTitle": "Not in this view",
+      "notInGrant": "Not part of your grant",
+      "caregiverLocked": "Shared with parents and teachers, not caregivers",
+      "addInput": "Add your input →",
+      "addNotice": "Add what you notice →",
+      "teacherFooter": "Independent vs. supported scores, guardian notes and evidence provenance are not part of the teacher projection — the server omits them, the UI never hides them.",
+      "therapistFooter": "Your observations attach to communication facts with your role as source. They never overwrite measured academic placement.",
+      "caregiverFooter": "Your notes are labeled “caregiver · home” and never change a measured level.",
+      "omitted": {
+        "academic_levels": "Academic levels",
+        "independent_vs_supported": "Independent vs. supported",
+        "guardian_notes": "Guardian notes",
+        "evidence_provenance": "Evidence provenance",
+        "sel_skills": "SEL skills",
+        "communication_dimensions": "Communication dimensions",
+        "clinical_supports": "Clinical supports"
+      }
     }
   },
   "legalX": {

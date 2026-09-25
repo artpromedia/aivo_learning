@@ -26315,6 +26315,44 @@
       "notAvailableTitle": "Cette demande n'est pas disponible",
       "notAvailableBody": "Elle a peut-être été retirée, clôturée ailleurs, ou votre accès à cet enfant a peut-être pris fin. Si vous pensez qu'il s'agit d'une erreur, demandez à la famille de vous réinviter.",
       "backHome": "Retour à vos tâches"
+    },
+    "placementSummary": {
+      "title": "Résumé du niveau par matière",
+      "readOnly": "Lecture seule",
+      "approved": "Approuvé v{version} · {date}",
+      "pending": "En attente d'approbation",
+      "columns": {
+        "area": "Domaine",
+        "classTarget": "Objectif de classe",
+        "startAt": "Commencer à pratiquer à",
+        "supports": "Aides en classe",
+        "evidence": "Preuves"
+      },
+      "noGrade": "— sans niveau",
+      "communicationProfile": "— profil de communication",
+      "skillsSupports": "— compétences et aides",
+      "accessMode": "Mode d'accès",
+      "communicationTitle": "Communication",
+      "selTitle": "Aides socio-émotionnelles",
+      "strengths": "Forces",
+      "supports": "Aides",
+      "lockedTitle": "Absent de cette vue",
+      "notInGrant": "Ne fait pas partie de votre autorisation",
+      "caregiverLocked": "Partagé avec les parents et les enseignants, pas les aidants",
+      "addInput": "Ajouter votre contribution →",
+      "addNotice": "Ajouter ce que vous observez →",
+      "teacherFooter": "Les scores en autonomie ou avec aides, les notes du responsable et la provenance des preuves ne font pas partie de la projection enseignant — le serveur les omet, l'interface ne les masque jamais.",
+      "therapistFooter": "Vos observations se rattachent aux données de communication avec votre rôle comme source. Elles n'écrasent jamais le niveau scolaire mesuré.",
+      "caregiverFooter": "Vos notes sont étiquetées « aidant · maison » et ne changent jamais un niveau mesuré.",
+      "omitted": {
+        "academic_levels": "Niveaux scolaires",
+        "independent_vs_supported": "En autonomie ou avec aides",
+        "guardian_notes": "Notes du responsable",
+        "evidence_provenance": "Provenance des preuves",
+        "sel_skills": "Compétences SEL",
+        "communication_dimensions": "Dimensions de communication",
+        "clinical_supports": "Aides cliniques"
+      }
     }
   },
   "legalX": {

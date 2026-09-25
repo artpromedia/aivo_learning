@@ -26315,6 +26315,44 @@
       "notAvailableTitle": "Diese Anfrage ist nicht verfügbar",
       "notAvailableBody": "Sie wurde vielleicht zurückgezogen oder anderswo abgeschlossen, oder Ihr Zugang zu diesem Kind ist beendet. Wenn Sie das für einen Fehler halten, bitten Sie die Familie, Sie erneut einzuladen.",
       "backHome": "Zurück zu Ihren Aufgaben"
+    },
+    "placementSummary": {
+      "title": "Zusammenfassung der Fachniveaus",
+      "readOnly": "Schreibgeschützt",
+      "approved": "Genehmigt v{version} · {date}",
+      "pending": "Warten auf Genehmigung",
+      "columns": {
+        "area": "Bereich",
+        "classTarget": "Klassenziel",
+        "startAt": "Üben beginnen bei",
+        "supports": "Unterstützung im Unterricht",
+        "evidence": "Belege"
+      },
+      "noGrade": "— keine Note",
+      "communicationProfile": "— Kommunikationsprofil",
+      "skillsSupports": "— Fähigkeiten und Hilfen",
+      "accessMode": "Zugriffsmodus",
+      "communicationTitle": "Kommunikation",
+      "selTitle": "Sozial-emotionale Hilfen",
+      "strengths": "Stärken",
+      "supports": "Hilfen",
+      "lockedTitle": "Nicht in dieser Ansicht",
+      "notInGrant": "Nicht Teil Ihrer Berechtigung",
+      "caregiverLocked": "Wird mit Eltern und Lehrkräften geteilt, nicht mit Betreuungspersonen",
+      "addInput": "Ihren Beitrag hinzufügen →",
+      "addNotice": "Hinzufügen, was Ihnen auffällt →",
+      "teacherFooter": "Werte für selbstständig vs. mit Unterstützung, Notizen der Erziehungsberechtigten und die Belegherkunft sind nicht Teil der Lehrkraft-Projektion — der Server lässt sie weg, die Oberfläche verbirgt sie nie.",
+      "therapistFooter": "Ihre Beobachtungen werden mit Ihrer Rolle als Quelle an die Kommunikationsdaten angehängt. Sie überschreiben nie das gemessene schulische Niveau.",
+      "caregiverFooter": "Ihre Notizen sind als „Betreuung · Zuhause“ gekennzeichnet und ändern nie ein gemessenes Niveau.",
+      "omitted": {
+        "academic_levels": "Schulische Niveaus",
+        "independent_vs_supported": "Selbstständig vs. mit Unterstützung",
+        "guardian_notes": "Notizen der Erziehungsberechtigten",
+        "evidence_provenance": "Belegherkunft",
+        "sel_skills": "SEL-Fähigkeiten",
+        "communication_dimensions": "Kommunikationsdimensionen",
+        "clinical_supports": "Klinische Hilfen"
+      }
     }
   },
   "legalX": {

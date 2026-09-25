@@ -26315,6 +26315,44 @@
       "notAvailableTitle": "Esta solicitação não está disponível",
       "notAvailableBody": "Ela pode ter sido retirada, concluída em outro lugar, ou seu acesso a esta criança pode ter terminado. Se você acha que é um engano, peça à família para convidá-lo de novo.",
       "backHome": "Voltar às suas tarefas"
+    },
+    "placementSummary": {
+      "title": "Resumo de nível por disciplina",
+      "readOnly": "Somente leitura",
+      "approved": "Aprovado v{version} · {date}",
+      "pending": "Aguardando aprovação",
+      "columns": {
+        "area": "Área",
+        "classTarget": "Meta da turma",
+        "startAt": "Começar a praticar em",
+        "supports": "Apoios em sala",
+        "evidence": "Evidência"
+      },
+      "noGrade": "— sem série",
+      "communicationProfile": "— perfil de comunicação",
+      "skillsSupports": "— habilidades e apoios",
+      "accessMode": "Modo de acesso",
+      "communicationTitle": "Comunicação",
+      "selTitle": "Apoios socioemocionais",
+      "strengths": "Pontos fortes",
+      "supports": "Apoios",
+      "lockedTitle": "Não nesta visão",
+      "notInGrant": "Não faz parte da sua concessão",
+      "caregiverLocked": "Compartilhado com pais e professores, não com cuidadores",
+      "addInput": "Adicionar sua contribuição →",
+      "addNotice": "Adicionar o que você observa →",
+      "teacherFooter": "As pontuações independente vs. com apoios, as notas do responsável e a procedência da evidência não fazem parte da projeção do professor — o servidor as omite, a interface nunca as oculta.",
+      "therapistFooter": "Suas observações se anexam aos dados de comunicação com seu papel como fonte. Elas nunca sobrescrevem o nível acadêmico medido.",
+      "caregiverFooter": "Suas notas são rotuladas como “cuidador · casa” e nunca mudam um nível medido.",
+      "omitted": {
+        "academic_levels": "Níveis acadêmicos",
+        "independent_vs_supported": "Independente vs. com apoios",
+        "guardian_notes": "Notas do responsável",
+        "evidence_provenance": "Procedência da evidência",
+        "sel_skills": "Habilidades SEL",
+        "communication_dimensions": "Dimensões de comunicação",
+        "clinical_supports": "Apoios clínicos"
+      }
     }
   },
   "legalX": {
