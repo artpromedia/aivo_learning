@@ -23,6 +23,13 @@
  *                    SEL items tagged as `sel_task` candidates (a tag only —
  *                    see step 4 of `buildDiscoverySnapshot`), readiness
  *                    judged before AND after selection.
+ *
+ * Both consider only items the snapshot can honestly serve: an item whose
+ * recorded `measure` (migration 0297) is not academic is never handed to the
+ * legacy selection, which scores everything it serves, and an item recorded
+ * in another content language is never put in an "en" snapshot. Items
+ * imported before 0297 record neither (NULL) and are all eligible, so every
+ * existing bank selects byte-identically (`servesAsScoredAcademicItem`).
  */
 import { and, desc, eq } from "drizzle-orm";
 import { assessmentBankVersions, assessmentBankItems } from "@aivo/db";
@@ -85,6 +92,13 @@ interface LoadedItem {
    */
   calibrationMethod: string;
   calibrationRunId: string | null;
+  /**
+   * Four-area Discovery content columns (migration 0297). NULL = not
+   * recorded — every item imported before 0297 (all of v1 / v2), which is
+   * served exactly as before: an academic_irt item in "en".
+   */
+  measure: string | null;
+  contentLanguage: string | null;
 }
 
 interface LoadedBank {
@@ -262,10 +276,49 @@ export async function loadFrozenBank(
     irtC: Number(r.irtC ?? 0),
     calibrationMethod: typeof r.calibrationMethod === "string" && r.calibrationMethod ? r.calibrationMethod : "authored",
     calibrationRunId: r.calibrationRunId ?? null,
+    measure: typeof r.measure === "string" ? r.measure : null,
+    contentLanguage: typeof r.contentLanguage === "string" ? r.contentLanguage : null,
   }));
   const bank: LoadedBank = { version: selected.version, contentHash: selected.contentHash, items };
   cache.set(cacheKey, bank);
   return bank;
+}
+
+/* ------------------------ Serving eligibility ---------------------------- */
+
+/** The language every snapshot is served in (`makeSnapshot({ contentLanguage })` below). */
+export const SERVED_CONTENT_LANGUAGE = "en";
+
+/**
+ * Whether an item may be served as a SCORED ACADEMIC item in a snapshot
+ * (legacy selection scores every item it serves; the adult capability counts
+ * what legacy selection could serve): its measure is the academic one and its
+ * content is in the served language. NULL = not recorded = an item imported
+ * before migration 0297 — eligible, so every existing bank (v1 / v2 and any
+ * deployed one) selects byte-identically and in-flight snapshot hashes keep
+ * verifying. Only an item whose recorded measure / language says otherwise —
+ * a reviewed Speech or SEL task, content in another language — is excluded:
+ * contract §1.2 forbids an academic Speech / SEL score.
+ */
+export function servesAsScoredAcademicItem(it: { measure: string | null; contentLanguage: string | null }): boolean {
+  return (it.measure === null || it.measure === "academic_irt") && servesInSnapshotLanguage(it);
+}
+
+function servesInSnapshotLanguage(it: { contentLanguage: string | null }): boolean {
+  return it.contentLanguage === null || it.contentLanguage === SERVED_CONTENT_LANGUAGE;
+}
+
+/**
+ * `discovery-v1` eligibility: in the served language, and either academic
+ * (NULL / academic_irt) or carrying exactly its blueprint section's measure
+ * (an SEL task in the SEL section). A Speech task's section has no learner
+ * tasks, so it is never selected either way.
+ */
+function servesInDiscoverySection(it: LoadedItem, bp: DiscoveryCoverageBlueprint): boolean {
+  if (!servesInSnapshotLanguage(it)) return false;
+  if (it.measure === null || it.measure === "academic_irt") return true;
+  const key = sectionForBankSubject(it.subject);
+  return key !== null && bp.sections.some((s) => s.key === key && s.measure === it.measure);
 }
 
 /** Deterministic 32-bit hash for stable per-learner item selection. */
@@ -399,14 +452,17 @@ export async function buildBaselineSnapshotFromDb(
   //
   // Fails closed in production/staging (mirroring the missing-bank branch); in
   // dev/test it warns and proceeds so the 12-item demo bank stays usable.
-  const coverage = assessBankCoverage(bank.items, gradeBand);
+  // Only items legacy selection may score (see servesAsScoredAcademicItem):
+  // for every bank imported before migration 0297 this is every item.
+  const legacyItems = bank.items.filter(servesAsScoredAcademicItem);
+  const coverage = assessBankCoverage(legacyItems, gradeBand);
   if (!coverage.adequate) {
     // The refusal also names each four-area section's gap (additive report
     // field); the legacy decision itself stays `assessBankCoverage`'s.
     if (isProdLike()) {
       throw new BankInsufficientError(
         coverage,
-        assessCoverageBlueprint(bank.items, gradeBand, DISCOVERY_COVERAGE_BLUEPRINT_V1),
+        assessCoverageBlueprint(legacyItems, gradeBand, DISCOVERY_COVERAGE_BLUEPRINT_V1),
       );
     }
     console.warn(
@@ -423,7 +479,7 @@ export async function buildBaselineSnapshotFromDb(
   // mirrored exactly. Within the window, nearest-grade items are preferred so
   // the pool centres on the learner before the CAT walks outward via theta.
   const learnerGrade = parseGrade(gradeBand);
-  const inWindow = bank.items.filter((it) => {
+  const inWindow = legacyItems.filter((it) => {
     if (learnerGrade === null) return true;
     const g = parseGrade(it.gradeBand);
     if (g === null) return true;
@@ -538,6 +594,8 @@ function prerequisiteLadderForSection(
  * `discovery-v1` selection (contract §6), for sessions whose persisted
  * `bankParams.selectionVersion` names it — never for a legacy session.
  *
+ *   0. Only items in the served language whose measure fits their section
+ *      (`servesInDiscoverySection`) are judged and selected.
  *   1. Blueprint readiness BEFORE selection (`assessCoverageBlueprint`):
  *      math + reading floors incl. their prerequisite ladders; fails closed
  *      in production/staging exactly like the legacy gate, warns in dev/test.
@@ -567,8 +625,9 @@ function buildDiscoverySnapshot(
 ): BankSnapshot {
   const gradeBand = params.gradeBand ?? null;
   const countPerSubject = params.countPerSubject ?? 6;
+  const servable = bank.items.filter((it) => servesInDiscoverySection(it, bp));
 
-  const readiness = assessCoverageBlueprint(bank.items, gradeBand, bp);
+  const readiness = assessCoverageBlueprint(servable, gradeBand, bp);
   if (!readiness.adequate) {
     if (isProdLike()) throw new BankInsufficientError(blueprintReportAsBankCoverage(readiness), readiness);
     console.warn(
@@ -579,7 +638,7 @@ function buildDiscoverySnapshot(
 
   const learnerGrade = parseGrade(gradeBand);
   const bySection = new Map<DiscoverySectionKey, LoadedItem[]>();
-  for (const it of bank.items) {
+  for (const it of servable) {
     const key = sectionForBankSubject(it.subject);
     if (key === null) continue;
     const list = bySection.get(key) ?? [];

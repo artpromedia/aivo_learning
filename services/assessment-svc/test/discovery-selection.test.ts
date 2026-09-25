@@ -98,6 +98,53 @@ test("legacy selection (no selectionVersion) replays byte-identically: pinned pr
   }
 });
 
+/**
+ * Content only migration 0297 can store: reviewed Speech / SEL tasks (a
+ * recorded non-academic measure) and items recorded in another language,
+ * at every grade the pinned learners are built at (and ungraded).
+ */
+function post0297Rows(): any[] {
+  const template = V2_ROWS.find((r) => r.subject === "reading")!;
+  const rows: any[] = [];
+  for (const gradeBand of ["K", "3", "7", "10", "12", null]) {
+    const g = gradeBand ?? "ungraded";
+    rows.push(
+      { ...template, itemKey: `speech-task-${g}`, subject: "speech", skillId: `speech.receptive.${g}`, gradeBand, measure: "communication_measure", contentLanguage: "en" },
+      { ...template, itemKey: `sel-task-${g}`, subject: "sel", skillId: `sel.regulation.${g}`, gradeBand, measure: "sel_task", contentLanguage: null },
+      { ...template, itemKey: `reading-es-${g}`, gradeBand, measure: null, contentLanguage: "es-MX" },
+      { ...template, itemKey: `math-es-${g}`, subject: "math", skillId: `math.count.${g}`, gradeBand, measure: "academic_irt", contentLanguage: "es-MX" },
+    );
+  }
+  return rows;
+}
+
+test("items recorded (migration 0297) as non-academic or in another language are never selected; legacy hashes do not move", async () => {
+  const injected = post0297Rows();
+  const injectedKeys = new Set(injected.map((r) => r.itemKey));
+  for (const [key, pinned] of Object.entries(LEGACY_PINNED_HASHES)) {
+    const [learnerId, band] = key.split("|");
+    const snap = await build({ learnerId, gradeBand: band === "null" ? null : band, countPerSubject: 6 }, [...V2_ROWS, ...injected]);
+    assert.equal(snap.itemPoolSnapshotHash, pinned, `legacy snapshot moved for ${key}`);
+    assert.equal(snap.items.filter((it) => injectedKeys.has(it.baseline.id)).length, 0, key);
+  }
+  // discovery-v1: the Speech section has no learner tasks and the "en" snapshot takes no other language;
+  // the SEL task is SEL-section content (tag sel_task), never an academic item.
+  for (const gradeBand of ["3", "7", "12"]) {
+    const snap = await build({ ...G7, gradeBand }, [...V2_ROWS, ...injected]);
+    const served = snap.items.filter((it) => injectedKeys.has(it.baseline.id));
+    assert.deepEqual(
+      served.map((it) => it.baseline.id).filter((id) => !id.startsWith("sel-task-")),
+      [],
+      `grade ${gradeBand}: only the SEL tasks may be selected`,
+    );
+    for (const it of served) assert.deepEqual([it.section, it.role], ["sel", "sel_task"], it.baseline.id);
+  }
+  // Recorded as academic AND English is today's item: eligible like any other.
+  const academicEn = { ...V2_ROWS.find((r) => r.subject === "math" && r.gradeBand === "7")!, itemKey: "math-7-recorded-en", measure: "academic_irt", contentLanguage: "en" };
+  const pool = await build({ learnerId: "legacy-pin-learner-a", gradeBand: "7", countPerSubject: 60 }, [...V2_ROWS, academicEn]);
+  assert.ok(pool.items.some((it) => it.baseline.id === "math-7-recorded-en"));
+});
+
 test("a legacy refusal keeps its decision and blockers, and additively names each area's gap", async () => {
   process.env.NODE_ENV = "staging";
   const kTo3 = V2_ROWS.filter((r) => ["K", "1", "2", "3"].includes(r.gradeBand));

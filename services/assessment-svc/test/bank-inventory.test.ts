@@ -50,6 +50,14 @@ test("file mode: the v2 bank's recorded content facts", () => {
   assert.equal(r.servingClamp.maxAbsDifficulty, 3);
   assert.equal(r.servingClamp.outside, 74);
   assert.deepEqual(r.surfaces, { multiple_choice: 321 });
+  // No v2 item records a migration-0297 content column: every one is served as today's item.
+  assert.deepEqual(r.contentColumns, {
+    measure: { unrecorded: 321 },
+    contentLanguage: { unrecorded: 321 },
+    responseModes: { unrecorded: 321 },
+    withRubric: 0,
+    notServedAsScoredAcademic: 0,
+  });
   assert.equal(r.calibration.byMethod.authored_provisional.items, 309);
   assert.equal(r.calibration.byMethod.authored_provisional.sampleSizeMax, 0);
   assert.equal(r.calibration.byMethod.field_calibrated_2pl.items, 12);
@@ -78,7 +86,11 @@ test("file mode: the v2 bank's recorded content facts", () => {
   assert.match(text, /serving clamp \|b\| <= 3: 74 item\(s\) outside/);
 });
 
-/** packages/db/scripts/import-assessment-bank.ts `contentHashOf`, transcribed over the raw bank JSON. */
+/**
+ * packages/db/scripts/import-assessment-bank.ts `contentHashOf`, transcribed
+ * over the raw bank JSON: the base fields, then the migration-0297 fields the
+ * item carries (the guard's `discoveryHashMaterial`).
+ */
 function importerContentHash(bank: typeof V2): string {
   const items = [...bank.items]
     .sort((l, r) => l.itemKey.localeCompare(r.itemKey))
@@ -90,6 +102,9 @@ function importerContentHash(bank: typeof V2): string {
       choices: i.choices,
       answerKey: i.answerKey,
       irt: i.irt,
+      ...Object.fromEntries(
+        ["measure", "response_modes", "content_language", "rubric"].filter((k) => i[k] !== undefined).map((k) => [k, i[k]]),
+      ),
     }));
   return `sha256:${createHash("sha256").update(JSON.stringify({ bankId: bank.bankId, version: bank.version, items })).digest("hex")}`;
 }
@@ -116,6 +131,14 @@ test("file mode survives a non-academic task with no IRT (which validate-bank ac
   assert.equal(r.items.withoutIrt, 1);
   assert.equal(r.items.bySectionGrade.speech["3"], 1);
   assert.equal(r.surfaces.voice_response, 1);
+  assert.deepEqual(r.contentColumns, {
+    measure: { unrecorded: 321, communication_measure: 1 },
+    contentLanguage: { unrecorded: 321, en: 1 },
+    responseModes: { unrecorded: 321, voice: 1, aac: 1, touch: 1 },
+    withRubric: 1,
+    notServedAsScoredAcademic: 1,
+  });
+  assert.match(r.gaps.join("\n"), /not served as scored academic items: 1 item\(s\) record a non-academic measure/);
   // Never scored on the academic scale, so never counted against the serving clamp.
   assert.equal(r.servingClamp.outside, 74);
   assert.match(r.gaps.join("\n"), /no IRT: 1 item\(s\) carry no IRT parameters/);
