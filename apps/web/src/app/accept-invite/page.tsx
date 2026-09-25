@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { previewIdentityInvite } from "@/lib/auth/identity";
@@ -54,6 +55,7 @@ export default async function AcceptInvitePage({
 }) {
   const { token, email } = await searchParams;
   const user = await getCurrentUser();
+  const teamAccept = await getTranslations("team.accept");
 
   // Case (1): password-based identity invite (staff or guardian). No prior auth.
   const baseUrl = process.env.IDENTITY_SVC_URL;
@@ -64,12 +66,15 @@ export default async function AcceptInvitePage({
         return (
           <InviteGate>
             <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-[24px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
-              <h1 className="font-heading text-[24px] font-bold text-ink">This invitation is for a different account</h1>
+              <h1 className="font-heading text-[24px] font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
               <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
-                It was sent to <strong>{preview.invite.email}</strong>. You&apos;re signed in as <strong>{user.email}</strong>.
+                {teamAccept("wrongAccountBody", {
+                  invited: preview.invite.email,
+                  current: user.email,
+                })}
               </p>
               <a href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?token=${token}`)}`} className="mt-5 inline-flex h-12 items-center justify-center rounded-[14px] bg-primary px-5 font-extrabold text-white">
-                Switch account
+                {teamAccept("wrongAccountCta")}
               </a>
             </div>
           </InviteGate>

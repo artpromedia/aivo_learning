@@ -84,6 +84,7 @@ export function AcceptInviteClient({
 }) {
   const t = useTranslations("mobile.pages.inviteGate");
   const ta = useTranslations("mobile.pages.acceptInvite");
+  const teamAccept = useTranslations("team.accept");
   const [phase, setPhase] = React.useState<Phase>("confirm");
   const [busy, setBusy] = React.useState(false);
   const [errMsg, setErrMsg] = React.useState<string | null>(null);
@@ -95,6 +96,7 @@ export function AcceptInviteClient({
   // guardian ones — never guessed from a mixed set.
   const [pendingGuardian, setPendingGuardian] = React.useState(false);
   const [canonicalInvitationId, setCanonicalInvitationId] = React.useState<string | null>(null);
+  const [canonicalLearnerId, setCanonicalLearnerId] = React.useState<string | null>(null);
   // Set from the accept RESPONSE (server truth): the learner whose PARENT
   // assessment the new guardian is routed to.
   const [guardianLearnerId, setGuardianLearnerId] = React.useState<string | null>(null);
@@ -106,17 +108,31 @@ export function AcceptInviteClient({
 
   React.useEffect(() => {
     let cancelled = false;
-    void listMyInvitations()
-      .then(({ invitations }) => {
+    void Promise.all([
+      listMyInvitations({ status: "all" }),
+      token ? api.getInvite(token) : Promise.resolve({ status: "error" as const }),
+    ])
+      .then(([{ invitations }, previewResult]) => {
         if (cancelled) return;
-        const matching = invitations.filter(
+        const preview = previewResult.status === "success" ? previewResult.data : undefined;
+        const learnerId = preview?.learnerId || null;
+        const invitationId = preview?.id || null;
+        const recipientEmail = inviteEmail || preview?.inviteeEmail || null;
+        const byRecipientAndLearner = invitations.filter(
           (invitation) =>
-            !inviteEmail ||
-            invitation.recipientEmail?.toLowerCase() === inviteEmail.toLowerCase(),
+            !!recipientEmail &&
+            invitation.recipientEmail?.toLowerCase() === recipientEmail.toLowerCase() &&
+            !!learnerId &&
+            invitation.learnerId === learnerId,
         );
+        const exact = invitationId
+          ? byRecipientAndLearner.filter((invitation) => invitation.id === invitationId)
+          : [];
+        const matching = exact.length > 0 ? exact : byRecipientAndLearner;
         const pending = matching.find((invitation) => invitation.status === "PENDING");
         if (pending) {
           setCanonicalInvitationId(pending.id);
+          setCanonicalLearnerId(pending.learnerId);
           return;
         }
         const accepted = matching.find((invitation) => invitation.status === "ACCEPTED");
@@ -125,7 +141,12 @@ export function AcceptInviteClient({
           setPhase("accepted");
           return;
         }
-        if (matching.some((invitation) => invitation.status === "CANCELLED" || invitation.status === "DECLINED")) {
+        if (
+          matching.some(
+            (invitation) =>
+              invitation.status === "CANCELLED",
+          )
+        ) {
           setPhase("revoked");
         }
       })
@@ -135,7 +156,7 @@ export function AcceptInviteClient({
     return () => {
       cancelled = true;
     };
-  }, [inviteEmail]);
+  }, [inviteEmail, token]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -161,7 +182,7 @@ export function AcceptInviteClient({
           .then((accepted) => ({
             status: "success" as const,
             data: {
-              accepted: [{ role: "caregiver", learnerId: accepted.grantId }],
+              accepted: [{ role: "caregiver", learnerId: canonicalLearnerId ?? "" }],
             },
           }))
           .catch((error: unknown) => ({
@@ -298,9 +319,9 @@ export function AcceptInviteClient({
 
           {phase === "decline-confirm" && (
             <>
-              <h1 className="font-heading text-[25px] font-bold text-ink">Decline this invitation?</h1>
+              <h1 className="font-heading text-[25px] font-bold text-ink">{teamAccept("declineTitle")}</h1>
               <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
-                You can go back and accept it later while it remains valid.
+                {teamAccept("declineBody")}
               </p>
               <button
                 data-testid="invite-decline"
@@ -309,7 +330,7 @@ export function AcceptInviteClient({
                 disabled={busy}
                 className="mt-5 h-[54px] w-full rounded-[16px] bg-red-600 font-heading text-[18px] font-semibold text-white disabled:opacity-60"
               >
-                {busy ? "Working…" : "Decline"}
+                {busy ? ta("declining") : teamAccept("decline")}
               </button>
               <button
                 type="button"
@@ -317,7 +338,7 @@ export function AcceptInviteClient({
                 disabled={busy}
                 className="mt-2.5 h-12 w-full text-[14.5px] font-extrabold text-muted"
               >
-                Go back
+                {teamAccept("goBack")}
               </button>
             </>
           )}
@@ -377,9 +398,9 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-[23px] font-bold text-ink">Invitation no longer available</h1>
+              <h1 className="font-heading text-[23px] font-bold text-ink">{teamAccept("revokedTitle")}</h1>
               <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
-                This invitation was revoked or is no longer active. Ask the person who invited you for a new link.
+                {teamAccept("revokedBody")}
               </p>
             </div>
           )}

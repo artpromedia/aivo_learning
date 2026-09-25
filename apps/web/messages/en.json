@@ -8857,6 +8857,8 @@
         "platform_admin": "{inviter} invited you to an AIVO platform administration role for {learner}’s organization."
       },
       "actionError": "We couldn't complete that. Please try again.",
+      "revokedTitle": "Invitation no longer available",
+      "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
       "usedNote": "The invitation is now used."
     }
   },

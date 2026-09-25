@@ -14007,6 +14007,8 @@
       "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "Changer de compte",
       "wrongAccountTitle": "Cette invitation concerne un autre compte",
+      "revokedTitle": "Invitation no longer available",
+      "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
       "usedNote": "The invitation is now used."
     },
     "hub": {
