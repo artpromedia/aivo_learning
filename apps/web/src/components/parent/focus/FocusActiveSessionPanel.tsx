@@ -27,6 +27,7 @@ import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { formatTime } from "@/lib/time";
 import { FocusReleaseRail } from "./FocusReleaseRail";
+import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 
 const RELEASE_POLL_MS = 5_000;
 
@@ -56,16 +57,15 @@ export function FocusActiveSessionPanel({
   onChanged: () => void;
 }) {
   const t = useTranslations("parent.focus.session");
-  if (sessions.length === 0) {
-    return (
+  return (
+    <>
+      {sessions.length === 0 ? (
       <Card padding="lg">
         <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
         <p className="mt-2 text-[13.5px] text-muted">{t("noneActive", { learner: learnerName })}</p>
       </Card>
-    );
-  }
-  return (
-    <Card padding="lg">
+      ) : (
+      <Card padding="lg">
       <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
       <div className="mt-3 flex flex-col gap-4">
         {sessions.map((session) => (
@@ -78,7 +78,79 @@ export function FocusActiveSessionPanel({
           />
         ))}
       </div>
-    </Card>
+      </Card>
+      )}
+      <BrowserSessionsCard learnerId={learnerId} learnerName={learnerName} />
+    </>
+  );
+}
+
+function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
+  const t = useTranslations("parent.focus.browser");
+  const tr = useTranslations("parent.focus.release");
+  const errorText = useErrorText();
+  const [data, setData] = React.useState<{ active: import("@/lib/api/wire/focus").BrowserFocusSessionViewWire[]; history: import("@/lib/api/wire/focus").BrowserFocusSessionViewWire[] } | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [confirm, setConfirm] = React.useState<import("@/lib/api/wire/focus").BrowserFocusSessionViewWire | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [releaseError, setReleaseError] = React.useState<string | null>(null);
+  const [releaseDone, setReleaseDone] = React.useState(false);
+  const load = React.useCallback(async () => {
+    const res = await api.listBrowserFocusSessions(learnerId);
+    if (res.status === "success" && res.data) {
+      setData(res.data);
+      setError(null);
+    } else setError(errorText(res.error, t("unavailableTitle")));
+  }, [learnerId, errorText, t]);
+  React.useEffect(() => { void load(); }, [load]);
+  const release = async () => {
+    if (!confirm) return;
+    setBusy(true);
+    setReleaseError(null);
+    setReleaseDone(false);
+    const res = await api.releaseBrowserFocusSession(learnerId, confirm.id);
+    setBusy(false);
+    if (res.status === "success") {
+      setConfirm(null);
+      setReleaseDone(true);
+      await load();
+    } else if (res.error?.code === "ROLE_NOT_ALLOWED") setReleaseError(tr("roleNotAllowed"));
+    else setReleaseError(errorText(res.error, tr("failed")));
+  };
+  const rows = data?.active ?? [];
+  return (
+    <>
+      <Card padding="lg">
+        <h2 className="font-heading text-lg font-bold text-ink">Browser lessons</h2>
+        <p className="mt-1 text-[13px] text-muted">{learnerName}</p>
+        {error ? <p role="alert" data-testid="focus-browser-unavailable" data-reason="read_failed" className="mt-3 text-[13px] font-semibold text-error">{error}</p> : null}
+        {rows.length === 0 && !error ? <p className="mt-3 text-[13px] text-muted">{t("none")}</p> : null}
+        <div className="mt-3 grid gap-3">
+          {rows.map((row) => {
+            const minutes = Math.max(0, Math.ceil((new Date(row.localDeadline).getTime() - Date.now()) / 60_000));
+            const asked = row.releaseRequestedAt ? Math.max(0, Math.floor((Date.now() - new Date(row.releaseRequestedAt).getTime()) / 60_000)) : 0;
+            return (
+              <div key={row.id} data-testid="focus-browser-session-row" data-session-id={row.id} data-mode={row.lockMode} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-default p-3">
+                <span className="text-[13px] font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes, ago: asked })}</span>
+                <Button data-testid="focus-release-browser" variant="secondary" size="sm" className="min-h-[44px]" onClick={() => setConfirm(row)}>{t("unlock")}</Button>
+              </div>
+            );
+          })}
+        </div>
+        {releaseError ? <p role="alert" className="mt-2 text-[13px] font-semibold text-error">{releaseError}</p> : null}
+        {releaseDone ? <p role="status" data-testid="focus-release-done" className="mt-2 text-[13px] font-semibold text-success">{tr("done", { time: new Date().toLocaleTimeString() })}</p> : null}
+      </Card>
+      <ConfirmDialog
+        open={confirm !== null}
+        onClose={() => setConfirm(null)}
+        onConfirm={() => void release()}
+        title={tr("title", { learner: learnerName })}
+        body={tr("body", { learner: learnerName })}
+        confirmLabel={tr("confirm")}
+        cancelLabel={tr("cancel")}
+        loading={busy}
+      />
+    </>
   );
 }
 

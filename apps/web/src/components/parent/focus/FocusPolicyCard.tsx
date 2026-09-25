@@ -271,6 +271,24 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
         </Button>
         <span className="text-[12.5px] text-muted-faint">{t("nextSessionNote")}</span>
       </div>
+      <fieldset className="mt-5" data-testid="focus-policy-browser-lock">
+        <legend className="text-[13px] font-extrabold text-ink">{t("browserLock.label")}</legend>
+        <div className="mt-2 grid gap-2">
+          {(["save_and_exit", "strict"] as const).map((mode) => (
+            <label key={mode} className="flex min-h-[48px] items-start gap-2.5 rounded-xl border border-default p-3 text-[13px] font-semibold">
+              <input
+                type="radio"
+                name="browserLessonLock"
+                value={mode}
+                checked={draft.browserLessonLock === mode}
+                onChange={() => set("browserLessonLock", mode)}
+                className="mt-1 size-4 accent-[#7C5CD6]"
+              />
+              <span>{t(`browserLock.${mode === "save_and_exit" ? "saveExit" : "strict"}`)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {savedNote && <p className="mt-2 text-[13px] font-bold text-emerald-700">{savedNote}</p>}
       {saveError && (
         <p role="alert" className="mt-2 text-[13px] font-semibold text-error">

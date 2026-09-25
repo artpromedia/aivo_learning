@@ -3034,7 +3034,13 @@
         "body": "先完成，或者请大人帮忙，再离开这个活动吧。",
         "keepGoing": "继续加油",
         "askAdult": "请大人帮忙",
-        "askAdultHint": "身边的大人可以帮你完成，或在他们自己的 AIVO 应用里结束专注模式。"
+        "askAdultHint": "身边的大人可以帮你完成，或在他们自己的 AIVO 应用里结束专注模式。",
+        "saveExit": "Save and exit",
+        "strictTitle": "Let's finish this activity",
+        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
+        "askUnlock": "Ask a grown-up to unlock",
+        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
+        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
       },
       "degraded": "专注暂停了，这台设备关掉了保护。你的作品是安全的。",
       "emergency": "马上找人帮忙",
@@ -3043,7 +3049,7 @@
         "appPinned": "专注已开，这个应用已固定",
         "managedDevice": "专注已开，这台设备已设置好专注",
         "detail": {
-          "tab": "AIVO 让这个标签页停在你的活动上。其他什么都没变。",
+          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
           "appPinned": "这个应用被固定在屏幕上，所以它会一直在前面。其他什么都没变。",
           "managedDevice": "大人把这台设备设置成了专注模式，所以它会停在你的活动上。",
           "app": "AIVO 会在应用内让你的活动保持在前台。设备上的其他内容不会改变。",
@@ -3061,7 +3067,9 @@
         "quarantine": "暂时停用",
         "offlineExpiry": "专注快到时间了",
         "adultRelease": "大人已结束",
-        "releaseRequested": "有大人请求结束专注"
+        "releaseRequested": "有大人请求结束专注",
+        "reconnecting": "Checking Focus…",
+        "completed": "Lesson finished"
       },
       "card": {
         "break": {
@@ -3107,11 +3115,23 @@
         "releaseRequested": {
           "body": "专注模式正在安全结束。你的作业正在保存。你可以继续，直到完成。",
           "title": "有大人请求结束专注"
+        },
+        "reconnecting": {
+          "title": "We lost touch for a moment",
+          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+        },
+        "completed": {
+          "title": "Lesson finished — Focus is off",
+          "body": "Nice work. Everything's saved."
+        },
+        "lessonUnavailable": {
+          "body": "This lesson isn't available anymore. Your work is saved."
         }
       },
       "reason": {
         "capability_not_verified": "这台设备没能确认它可以保持专注。",
-        "capability_downgraded": "这台设备关掉了一部分保护。"
+        "capability_downgraded": "这台设备关掉了一部分保护。",
+        "lesson_unavailable": "This lesson isn't available anymore."
       },
       "by": {
         "parent": "家里的大人",
@@ -6039,7 +6059,14 @@
         "recoveryTitle": "离线恢复码",
         "recoveryBody": "在设备上输入或扫描它即可在无网络时解除该时段。仅可使用一次，{minutes} 分钟后（{expires}）过期。",
         "recoveryOnce": "仅显示一次——我们绝不存储或记录恢复码本身。",
-        "recoveryFailed": "恢复码生成失败。请重试。"
+        "recoveryFailed": "恢复码生成失败。请重试。",
+        "title": "Unlock {learner}'s lesson?",
+        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
+        "confirm": "Unlock now",
+        "cancel": "Keep Focus on",
+        "done": "Released by you · {time} · recorded",
+        "roleNotAllowed": "Your role is not permitted to release this session",
+        "failed": "We couldn't unlock this lesson. Try again."
       },
       "devices": {
         "title": "已关联设备",
@@ -6194,7 +6221,12 @@
         "to": "到",
         "save": "保存规则",
         "saving": "正在保存…",
-        "nextSessionNote": "自下一时段起生效。"
+        "nextSessionNote": "自下一时段起生效。",
+        "browserLock": {
+          "label": "In-app lesson lock in the browser",
+          "saveExit": "Ordinary — save and exit any time",
+          "strict": "Strict — finish, or a grown-up unlocks"
+        }
       },
       "history": {
         "title": "最近的 Focus 活动",
@@ -6290,6 +6322,22 @@
           "body": "专注已设置完成。课程期间，AIVO 会让此设备保持专注。",
           "done": "完成"
         }
+      },
+      "browser": {
+        "unavailableTitle": "Focus didn't start for this lesson",
+        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "mode": {
+          "save_and_exit": "ordinary",
+          "strict": "strict"
+        },
+        "unlock": "Unlock now",
+        "loading": "Loading browser sessions…",
+        "none": "No browser lesson sessions."
+      },
+      "reason": {
+        "rollout": "Focus isn't available for your school yet.",
+        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
+        "policy": "Your Focus settings don't protect this kind of lesson."
       }
     },
     "classwork": {

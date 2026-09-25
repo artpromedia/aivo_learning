@@ -71,6 +71,8 @@ export const FOCUS_STATE_TONE: Readonly<Record<LearnerFocusState, Tone>> = Objec
   // adult states, but the copy never says "ended" (audit F11).
   release_requested: { bg: "var(--brand-wash)", border: "var(--session-resumed-border)", fg: "var(--brand-800)" },
   adult_release: { bg: "var(--brand-wash)", border: "var(--session-resumed-border)", fg: "var(--brand-800)" },
+  completed: { bg: "var(--slate-100)", border: "var(--slate-200)", fg: "var(--slate-600)" },
+  reconnecting: { bg: "var(--slate-100)", border: "var(--slate-200)", fg: "var(--slate-600)" },
 });
 
 /** Board 3g chip glyphs. Decorative: every one sits beside a real word. */
@@ -84,6 +86,8 @@ export const FOCUS_STATE_EMOJI: Readonly<Record<LearnerFocusState, string>> = Ob
   offline_expiry: "📡",
   release_requested: "🔑",
   adult_release: "🔑",
+  completed: "✓",
+  reconnecting: "◌",
 });
 
 /**
@@ -101,6 +105,8 @@ const TITLE_KEYS: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
   offline_expiry: "card.offlineExpiry.title",
   release_requested: "card.releaseRequested.title",
   adult_release: "card.adultRelease.title",
+  completed: "state.completed",
+  reconnecting: "card.reconnecting.title",
 });
 
 /** Card body key per state. Engaged explains its scope; degraded uses the shared line. */
@@ -114,6 +120,8 @@ const BODY_KEYS: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
   offline_expiry: "card.offlineExpiry.body",
   release_requested: "card.releaseRequested.body",
   adult_release: "card.adultRelease.body",
+  completed: "card.completed.body",
+  reconnecting: "card.reconnecting.body",
 });
 
 /** Roles an adult can hold when they end a session (focus-contract vocabulary). */
@@ -158,7 +166,11 @@ export function FocusStateCard({ focus, lessonHref, homeHref, headingId, classNa
 
   const title = t(TITLE_KEYS[focus.state]);
   const body =
-    focus.state === "engaged" ? t(FOCUS_SCOPE_DETAIL_KEYS[focus.scope]) : t(BODY_KEYS[focus.state]);
+    focus.state === "engaged"
+      ? t(FOCUS_SCOPE_DETAIL_KEYS[focus.scope])
+      : focus.degradedReason === "lesson_unavailable"
+        ? t("card.lessonUnavailable.body")
+        : t(BODY_KEYS[focus.state]);
 
   const endedAt = clock(focus.settledAt);
   const who = focus.releasedBy ? t(ROLE_KEYS[focus.releasedBy]) : null;

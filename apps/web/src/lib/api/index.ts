@@ -2301,6 +2301,31 @@ export const settleBrowserFocusSession = (
     { method: "POST", body: JSON.stringify({ learnerId, outcome }) },
   );
 
+export const requestBrowserFocusRelease = (
+  id: string,
+  learnerId: ID,
+): Promise<Result<{ session: BrowserFocusSessionViewWire; notified: boolean; throttled: boolean }>> =>
+  call<{ session: BrowserFocusSessionViewWire; notified: boolean; throttled: boolean }>(
+    `/api/learn/focus/browser-session/${encodeURIComponent(id)}/release-request`,
+    { method: "POST", body: JSON.stringify({ learnerId }) },
+  );
+
+export const listBrowserFocusSessions = (
+  learnerId: ID,
+): Promise<Result<{ active: BrowserFocusSessionViewWire[]; history: BrowserFocusSessionViewWire[] }>> =>
+  call<{ active: BrowserFocusSessionViewWire[]; history: BrowserFocusSessionViewWire[] }>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/focus/browser-sessions`,
+  );
+
+export const releaseBrowserFocusSession = (
+  learnerId: ID,
+  id: string,
+): Promise<Result<{ session: BrowserFocusSessionViewWire; replayed: boolean }>> =>
+  call<{ session: BrowserFocusSessionViewWire; replayed: boolean }>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/focus/browser-sessions/${encodeURIComponent(id)}/release`,
+    { method: "POST" },
+  );
+
 // ---------- coupons (pilot access + promotions) ----------
 // billing-svc owns the coupon engine. Validation is a public endpoint (the BFF
 // still routes it) and returns HTTP 200 with { valid:false, reason } for bad

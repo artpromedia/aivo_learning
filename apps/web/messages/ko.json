@@ -3034,7 +3034,13 @@
         "body": "이 활동을 떠나기 전에 먼저 끝내거나 어른에게 물어보자.",
         "keepGoing": "계속하기",
         "askAdult": "어른에게 물어보기",
-        "askAdultHint": "가까이 있는 어른이 끝내는 걸 도와주거나, 어른의 AIVO 앱에서 포커스를 끝낼 수 있어요."
+        "askAdultHint": "가까이 있는 어른이 끝내는 걸 도와주거나, 어른의 AIVO 앱에서 포커스를 끝낼 수 있어요.",
+        "saveExit": "Save and exit",
+        "strictTitle": "Let's finish this activity",
+        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
+        "askUnlock": "Ask a grown-up to unlock",
+        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
+        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
       },
       "degraded": "집중이 잠시 멈췄어요, 이 기기가 보호 기능을 껐어요. 한 일은 안전해요.",
       "emergency": "지금 도움 받기",
@@ -3043,7 +3049,7 @@
         "appPinned": "집중 켜짐, 이 앱이 고정됨",
         "managedDevice": "집중 켜짐, 이 기기는 집중용으로 설정됨",
         "detail": {
-          "tab": "AIVO가 이 탭을 내 활동에 붙잡아 둬요. 다른 것은 바뀌지 않아요.",
+          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
           "appPinned": "이 앱이 화면에 고정되어 계속 앞에 있어요. 다른 것은 바뀌지 않아요.",
           "managedDevice": "어른이 이 기기를 집중용으로 설정해서, 내 활동에 머물러요.",
           "app": "AIVO가 앱 안에서 활동을 앞에 유지해요. 기기의 다른 것은 바뀌지 않아요.",
@@ -3061,7 +3067,9 @@
         "quarantine": "잠시 쓸 수 없음",
         "offlineExpiry": "집중 곧 끝남",
         "adultRelease": "어른이 끝냄",
-        "releaseRequested": "어른이 집중 종료를 요청했어요"
+        "releaseRequested": "어른이 집중 종료를 요청했어요",
+        "reconnecting": "Checking Focus…",
+        "completed": "Lesson finished"
       },
       "card": {
         "break": {
@@ -3107,11 +3115,23 @@
         "releaseRequested": {
           "body": "집중이 안전하게 마무리되고 있어요. 작업은 저장 중이에요. 끝날 때까지 계속할 수 있어요.",
           "title": "어른이 집중 종료를 요청했어요"
+        },
+        "reconnecting": {
+          "title": "We lost touch for a moment",
+          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+        },
+        "completed": {
+          "title": "Lesson finished — Focus is off",
+          "body": "Nice work. Everything's saved."
+        },
+        "lessonUnavailable": {
+          "body": "This lesson isn't available anymore. Your work is saved."
         }
       },
       "reason": {
         "capability_not_verified": "이 기기가 집중을 유지할 수 있다고 확인해 주지 않았어요.",
-        "capability_downgraded": "이 기기가 보호 기능의 일부를 껐어요."
+        "capability_downgraded": "이 기기가 보호 기능의 일부를 껐어요.",
+        "lesson_unavailable": "This lesson isn't available anymore."
       },
       "by": {
         "parent": "집에 있는 어른",
@@ -6039,7 +6059,14 @@
         "recoveryTitle": "오프라인 복구 코드",
         "recoveryBody": "기기에서 입력하거나 스캔하면 인터넷 없이 세션을 해제할 수 있습니다. 한 번만 사용할 수 있으며 {minutes}분 후({expires})에 만료됩니다.",
         "recoveryOnce": "한 번만 표시됩니다 — 코드 자체를 저장하거나 기록하지 않습니다.",
-        "recoveryFailed": "복구 코드를 생성하지 못했습니다. 다시 시도해 주세요."
+        "recoveryFailed": "복구 코드를 생성하지 못했습니다. 다시 시도해 주세요.",
+        "title": "Unlock {learner}'s lesson?",
+        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
+        "confirm": "Unlock now",
+        "cancel": "Keep Focus on",
+        "done": "Released by you · {time} · recorded",
+        "roleNotAllowed": "Your role is not permitted to release this session",
+        "failed": "We couldn't unlock this lesson. Try again."
       },
       "devices": {
         "title": "연결된 기기",
@@ -6194,7 +6221,12 @@
         "to": "종료",
         "save": "규칙 저장",
         "saving": "저장 중…",
-        "nextSessionNote": "다음 세션부터 적용됩니다."
+        "nextSessionNote": "다음 세션부터 적용됩니다.",
+        "browserLock": {
+          "label": "In-app lesson lock in the browser",
+          "saveExit": "Ordinary — save and exit any time",
+          "strict": "Strict — finish, or a grown-up unlocks"
+        }
       },
       "history": {
         "title": "최근 Focus 활동",
@@ -6290,6 +6322,22 @@
           "body": "집중이 설정되었어요. 수업 중에 AIVO가 이 기기를 과제에 집중하게 할 거예요.",
           "done": "완료"
         }
+      },
+      "browser": {
+        "unavailableTitle": "Focus didn't start for this lesson",
+        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "mode": {
+          "save_and_exit": "ordinary",
+          "strict": "strict"
+        },
+        "unlock": "Unlock now",
+        "loading": "Loading browser sessions…",
+        "none": "No browser lesson sessions."
+      },
+      "reason": {
+        "rollout": "Focus isn't available for your school yet.",
+        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
+        "policy": "Your Focus settings don't protect this kind of lesson."
       }
     },
     "classwork": {

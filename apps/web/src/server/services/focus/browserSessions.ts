@@ -31,6 +31,7 @@ import { resolveLearnerFocusEntitlement } from "./entitlement";
 import { getParentFocusPolicy } from "./policy";
 import { focusStartRolloutDisabled } from "./sessions";
 import { queueNotifications } from "../iep/notify";
+import type { FocusReleaseRole } from "@aivo/focus-contract";
 
 /** Same grace past maxSessionMinutes as the device engine (sessions.ts). */
 const DEADLINE_TOLERANCE_MS = 5 * 60_000;
@@ -514,7 +515,10 @@ export async function releaseBrowserFocusSessionAsGuardian(
   const current = await expireIfOverdue(db, row);
   if (current.state !== "active") return { session: toView(current), replayed: true };
   const policy = await getParentFocusPolicy(db, actor.tenantId, args.learnerId);
-  if (!policy.config.releaseRoles.includes(actor.role as never)) {
+  const releaseRole = (policy.config.releaseRoles as readonly string[]).includes(actor.role)
+    ? (actor.role as FocusReleaseRole)
+    : null;
+  if (!releaseRole) {
     await appendAudit(db, {
       tenantId: actor.tenantId,
       actorId: actor.id,

@@ -88,6 +88,29 @@ describe("GuardInterceptCard", () => {
     expect(live.textContent).toContain(guardCopy.askAdultHint);
   });
 
+  it("strict mode offers unlock but no save-and-exit control", async () => {
+    render(
+      <GuardInterceptCard
+        open
+        mode="strict"
+        onKeepGoing={() => {}}
+        onAskUnlock={async () => ({ notified: true, throttled: false })}
+      />,
+    );
+    expect(document.querySelector('[data-testid="focus-guard-save-exit"]')).toBeNull();
+    click(document.querySelector('[data-testid="focus-guard-ask-unlock"]')!);
+    await act(async () => {});
+    expect(document.body.textContent).toContain("We let your grown-up know");
+  });
+
+  it("ordinary mode saves and exits through the callback", async () => {
+    const onSaveExit = vi.fn();
+    render(<GuardInterceptCard open onKeepGoing={() => {}} onSaveExit={onSaveExit} />);
+    click(document.querySelector('[data-testid="focus-guard-save-exit"]')!);
+    await act(async () => {});
+    expect(onSaveExit).toHaveBeenCalledOnce();
+  });
+
   it("moves focus to the heading on open (focus order: heading → Keep going)", () => {
     render(<GuardInterceptCard open onKeepGoing={() => {}} />);
     act(() => {

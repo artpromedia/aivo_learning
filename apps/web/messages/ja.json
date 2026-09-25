@@ -3034,7 +3034,13 @@
         "body": "このアクティビティを離れる前に、終わらせるか、大人に聞いてみよう。",
         "keepGoing": "つづける",
         "askAdult": "大人に聞く",
-        "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。"
+        "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。",
+        "saveExit": "Save and exit",
+        "strictTitle": "Let's finish this activity",
+        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
+        "askUnlock": "Ask a grown-up to unlock",
+        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
+        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
       },
       "degraded": "フォーカスはおやすみ中だよ。この端末が保護をオフにしたよ。きみの学習はぶじだよ。",
       "emergency": "いますぐ助けをよぶ",
@@ -3045,7 +3051,7 @@
         "appsShielded": "フォーカス中、いくつかのアプリはシールドされています",
         "managedDevice": "フォーカス オン、この端末はフォーカス用に設定ずみ",
         "detail": {
-          "tab": "AIVO はこのタブをきみの学習に向けておくよ。ほかは何も変わらないよ。",
+          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
           "app": "AIVOはアプリの中であなたのアクティビティを前面に保ちます。端末のほかの部分は変わりません。",
           "appPinned": "このアプリは画面に固定されていて、前に出たままだよ。ほかは何も変わらないよ。",
           "appsShielded": "フォーカス中は、おとなが選んだアプリがシールドされます。AIVOは固定されておらず、端末もロックされていません。",
@@ -3061,7 +3067,9 @@
         "quarantine": "この端末では使えないよ",
         "offlineExpiry": "フォーカスまもなく終了",
         "releaseRequested": "おとなの人がフォーカスの終了をリクエストしました",
-        "adultRelease": "おとなの人が終了したよ"
+        "adultRelease": "おとなの人が終了したよ",
+        "reconnecting": "Checking Focus…",
+        "completed": "Lesson finished"
       },
       "card": {
         "break": {
@@ -3107,11 +3115,23 @@
         "adultCanRestart": "おとなの人は自分の AIVO アプリからフォーカスをまた始められるよ。",
         "backToLesson": "レッスンにもどる",
         "goHome": "ホームへ行く",
-        "close": "閉じる"
+        "close": "閉じる",
+        "reconnecting": {
+          "title": "We lost touch for a moment",
+          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+        },
+        "completed": {
+          "title": "Lesson finished — Focus is off",
+          "body": "Nice work. Everything's saved."
+        },
+        "lessonUnavailable": {
+          "body": "This lesson isn't available anymore. Your work is saved."
+        }
       },
       "reason": {
         "capability_not_verified": "この端末はフォーカスを保てるかどうかを確認できなかったよ。",
-        "capability_downgraded": "この端末は保護の一部をオフにしたよ。"
+        "capability_downgraded": "この端末は保護の一部をオフにしたよ。",
+        "lesson_unavailable": "This lesson isn't available anymore."
       },
       "by": {
         "parent": "おうちのおとなの人",
@@ -6039,7 +6059,14 @@
         "recoveryTitle": "オフライン用リカバリーコード",
         "recoveryBody": "デバイスで入力またはスキャンすると、インターネットなしでセッションを解除できます。1 回のみ有効で、{minutes} 分後（{expires}）に失効します。",
         "recoveryOnce": "表示は 1 回だけです——コード自体を保存・記録することは決してありません。",
-        "recoveryFailed": "リカバリーコードを作成できませんでした。もう一度お試しください。"
+        "recoveryFailed": "リカバリーコードを作成できませんでした。もう一度お試しください。",
+        "title": "Unlock {learner}'s lesson?",
+        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
+        "confirm": "Unlock now",
+        "cancel": "Keep Focus on",
+        "done": "Released by you · {time} · recorded",
+        "roleNotAllowed": "Your role is not permitted to release this session",
+        "failed": "We couldn't unlock this lesson. Try again."
       },
       "devices": {
         "title": "リンク済みデバイス",
@@ -6194,7 +6221,12 @@
         "to": "終了",
         "save": "ルールを保存",
         "saving": "保存中…",
-        "nextSessionNote": "次のセッションから適用されます。"
+        "nextSessionNote": "次のセッションから適用されます。",
+        "browserLock": {
+          "label": "In-app lesson lock in the browser",
+          "saveExit": "Ordinary — save and exit any time",
+          "strict": "Strict — finish, or a grown-up unlocks"
+        }
       },
       "history": {
         "title": "最近の Focus アクティビティ",
@@ -6290,6 +6322,22 @@
           "body": "フォーカスが設定されました。授業中、AIVO がこのデバイスを課題に集中させます。",
           "done": "完了"
         }
+      },
+      "browser": {
+        "unavailableTitle": "Focus didn't start for this lesson",
+        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "mode": {
+          "save_and_exit": "ordinary",
+          "strict": "strict"
+        },
+        "unlock": "Unlock now",
+        "loading": "Loading browser sessions…",
+        "none": "No browser lesson sessions."
+      },
+      "reason": {
+        "rollout": "Focus isn't available for your school yet.",
+        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
+        "policy": "Your Focus settings don't protect this kind of lesson."
       }
     },
     "classwork": {

@@ -3034,7 +3034,13 @@
         "body": "इस गतिविधि को छोड़ने से पहले चलो इसे पूरा करें या किसी बड़े से पूछें।",
         "keepGoing": "जारी रखें",
         "askAdult": "किसी बड़े से पूछें",
-        "askAdultHint": "पास का कोई बड़ा तुम्हें पूरा करने में मदद कर सकता है, या अपने AIVO ऐप से फ़ोकस बंद कर सकता है।"
+        "askAdultHint": "पास का कोई बड़ा तुम्हें पूरा करने में मदद कर सकता है, या अपने AIVO ऐप से फ़ोकस बंद कर सकता है।",
+        "saveExit": "Save and exit",
+        "strictTitle": "Let's finish this activity",
+        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
+        "askUnlock": "Ask a grown-up to unlock",
+        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
+        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
       },
       "degraded": "फ़ोकस रुका है, इस डिवाइस ने सुरक्षा बंद कर दी। तुम्हारा काम सुरक्षित है।",
       "emergency": "अभी मदद पाओ",
@@ -3043,7 +3049,7 @@
         "appPinned": "फ़ोकस चालू, यह ऐप पिन है",
         "managedDevice": "फ़ोकस चालू, यह डिवाइस फ़ोकस के लिए सेट है",
         "detail": {
-          "tab": "AIVO यह टैब तुम्हारी गतिविधि पर रखता है। और कुछ नहीं बदला जाता।",
+          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
           "appPinned": "यह ऐप स्क्रीन पर पिन है, इसलिए यह सामने रहता है। और कुछ नहीं बदला जाता।",
           "managedDevice": "एक बड़े ने यह डिवाइस फ़ोकस के लिए सेट किया है, इसलिए यह तुम्हारी गतिविधि पर रहता है।",
           "app": "AIVO ऐप के अंदर आपकी गतिविधि को सामने रखता है। डिवाइस पर और कुछ नहीं बदलता।",
@@ -3061,7 +3067,9 @@
         "quarantine": "रोका गया",
         "offlineExpiry": "फ़ोकस खत्म हो रहा है",
         "adultRelease": "बड़े ने खत्म किया",
-        "releaseRequested": "एक बड़े ने फ़ोकस समाप्त करने के लिए कहा"
+        "releaseRequested": "एक बड़े ने फ़ोकस समाप्त करने के लिए कहा",
+        "reconnecting": "Checking Focus…",
+        "completed": "Lesson finished"
       },
       "card": {
         "break": {
@@ -3107,11 +3115,23 @@
         "releaseRequested": {
           "body": "फ़ोकस सुरक्षित रूप से समाप्त हो रहा है। आपका काम सहेजा जा रहा है। पूरा होने तक आप जारी रख सकते हैं।",
           "title": "एक बड़े ने फ़ोकस समाप्त करने के लिए कहा"
+        },
+        "reconnecting": {
+          "title": "We lost touch for a moment",
+          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+        },
+        "completed": {
+          "title": "Lesson finished — Focus is off",
+          "body": "Nice work. Everything's saved."
+        },
+        "lessonUnavailable": {
+          "body": "This lesson isn't available anymore. Your work is saved."
         }
       },
       "reason": {
         "capability_not_verified": "इस डिवाइस ने पक्का नहीं किया कि यह फ़ोकस रख सकता है।",
-        "capability_downgraded": "इस डिवाइस ने सुरक्षा का एक हिस्सा बंद कर दिया।"
+        "capability_downgraded": "इस डिवाइस ने सुरक्षा का एक हिस्सा बंद कर दिया।",
+        "lesson_unavailable": "This lesson isn't available anymore."
       },
       "by": {
         "parent": "घर के एक बड़े",
@@ -6039,7 +6059,14 @@
         "recoveryTitle": "ऑफ़लाइन रिकवरी कोड",
         "recoveryBody": "इंटरनेट के बिना सत्र रिलीज़ करने के लिए इसे डिवाइस पर दर्ज करें या स्कैन करें। यह एक बार चलता है और {minutes} मिनट में ({expires} पर) समाप्त हो जाता है।",
         "recoveryOnce": "केवल एक बार दिखाया जाता है — हम कोड को कभी संग्रहीत या लॉग नहीं करते।",
-        "recoveryFailed": "रिकवरी कोड नहीं बन सका। फिर कोशिश करें।"
+        "recoveryFailed": "रिकवरी कोड नहीं बन सका। फिर कोशिश करें।",
+        "title": "Unlock {learner}'s lesson?",
+        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
+        "confirm": "Unlock now",
+        "cancel": "Keep Focus on",
+        "done": "Released by you · {time} · recorded",
+        "roleNotAllowed": "Your role is not permitted to release this session",
+        "failed": "We couldn't unlock this lesson. Try again."
       },
       "devices": {
         "title": "जुड़े हुए डिवाइस",
@@ -6194,7 +6221,12 @@
         "to": "तक",
         "save": "नियम सहेजें",
         "saving": "सहेजा जा रहा है…",
-        "nextSessionNote": "अगले सत्र से लागू।"
+        "nextSessionNote": "अगले सत्र से लागू।",
+        "browserLock": {
+          "label": "In-app lesson lock in the browser",
+          "saveExit": "Ordinary — save and exit any time",
+          "strict": "Strict — finish, or a grown-up unlocks"
+        }
       },
       "history": {
         "title": "हाल की Focus गतिविधि",
@@ -6290,6 +6322,22 @@
           "body": "फ़ोकस सेट हो गया है। पाठ के दौरान AIVO इस डिवाइस को काम पर रखेगा।",
           "done": "हो गया"
         }
+      },
+      "browser": {
+        "unavailableTitle": "Focus didn't start for this lesson",
+        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "mode": {
+          "save_and_exit": "ordinary",
+          "strict": "strict"
+        },
+        "unlock": "Unlock now",
+        "loading": "Loading browser sessions…",
+        "none": "No browser lesson sessions."
+      },
+      "reason": {
+        "rollout": "Focus isn't available for your school yet.",
+        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
+        "policy": "Your Focus settings don't protect this kind of lesson."
       }
     },
     "classwork": {

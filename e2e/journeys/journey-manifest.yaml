@@ -773,9 +773,15 @@ journeys:
     fixtureAliases: [parent.primary, learner.alpha, learner.pin]
     backendReads:
       - /api/learn/focus/session
-      - /api/devices/lock-sessions
+      - /api/parent/learners/[learnerId]/focus/browser-sessions
     backendWrites:
-      - /api/learn/focus/session
+      - /api/learn/focus/browser-session
+      - /api/learn/focus/browser-session/[id]/reconcile
+      - /api/learn/focus/browser-session/[id]/terminal
+      - /api/learn/focus/browser-session/[id]/release-request
+      - /api/parent/learners/[learnerId]/focus/browser-sessions/[id]/release
+      - /api/lesson-shell/[sessionId]/complete
+      - /api/devices/lock-sessions
     expectedStates:
       success: with lesson lock armed the learner stays inside the lesson until completion or guardian release
       empty: no active focus policy renders the stage without lock affordances
@@ -786,8 +792,9 @@ journeys:
     backCancelBehavior: hardware back and home gestures inside an armed lock return to the lesson, not the launcher
     requiredAuditEvent: device.lock_session.changed
     requiredTestIds:
-      - lesson-start
-      - lesson-complete-done
+      - focus-guard-card
+      - focus-guard-ask-unlock
+      - focus-release-browser
     evidence:
       webPlaywrightSpec:
         debt: "no executable web Playwright spec drives focus-mode or lesson-lock in a real browser (devices.spec.ts covers the fleet API only)"

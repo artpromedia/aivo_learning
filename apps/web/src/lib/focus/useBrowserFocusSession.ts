@@ -27,7 +27,7 @@
  *    a normal answer: learning continues unprotected, nothing blocks.
  */
 import * as React from "react";
-import type { FocusCapability as ContractFocusCapability } from "@aivo/focus-contract";
+import { isFocusReleaseRole, type FocusCapability as ContractFocusCapability } from "@aivo/focus-contract";
 import * as api from "@/lib/api";
 import type { BrowserFocusSessionViewWire } from "@/lib/api/wire/focus";
 import type { LearnerFocusView, WebFocusSessionSnapshot } from "./guard";
@@ -87,15 +87,35 @@ export function browserGuardSnapshot(
 }
 
 /** The learner-facing view of a browser session (pure, tested). */
-export function browserLearnerView(session: BrowserFocusSessionViewWire | null): LearnerFocusView | null {
+export function browserLearnerView(session: BrowserFocusSessionViewWire | null, reconnecting = false): LearnerFocusView | null {
   if (!session) return null;
+  const releasedBy =
+    session.releaseReason === "adult_release" && session.releasedBy?.role
+      && isFocusReleaseRole(session.releasedBy.role)
+      ? session.releasedBy.role
+      : null;
+  const degradedReason = session.releaseReason === "lesson_unavailable" ? "lesson_unavailable" : null;
+  const state =
+    session.state === "active"
+      ? session.releaseRequestedAt
+        ? "release_requested"
+        : reconnecting
+          ? "reconnecting"
+          : "engaged"
+      : session.outcome === "completed"
+        ? "completed"
+        : session.outcome === "expired"
+          ? "offline_expiry"
+          : releasedBy
+            ? "adult_release"
+            : "released";
   return {
-    state: session.state === "active" ? "engaged" : "released",
+    state,
     scope: "tab",
     engagedAt: session.startedAt,
     expiresAt: session.localDeadline,
-    releasedBy: null,
-    degradedReason: null,
+    releasedBy,
+    degradedReason,
     settledAt: session.settledAt,
   };
 }
@@ -109,10 +129,14 @@ export interface BrowserFocusHandle {
   view: LearnerFocusView | null;
   /** Another tab took ownership of this activity; this one stood down. */
   conflicted: boolean;
+  /** Reconcile could not reach the server while the deadline remains ahead. */
+  reconnecting: boolean;
   /** Verified completion → settle completed. */
   complete(): Promise<void>;
   /** Exit-and-save → settle released. */
   exit(): Promise<void>;
+  /** Ask a guardian to unlock the current browser session. */
+  requestRelease(): Promise<{ notified: boolean; throttled: boolean } | null>;
 }
 
 export function useBrowserFocusSession(input: {
@@ -125,6 +149,7 @@ export function useBrowserFocusSession(input: {
   const { learnerId, sessionType, sessionRef, active } = input;
   const [session, setSession] = React.useState<BrowserFocusSessionViewWire | null>(null);
   const [conflicted, setConflicted] = React.useState(false);
+  const [reconnecting, setReconnecting] = React.useState(false);
   const sessionRef_ = React.useRef(session);
   sessionRef_.current = session;
 
@@ -133,6 +158,21 @@ export function useBrowserFocusSession(input: {
     setSession(next);
   }, []);
 
+  const reconcile = React.useCallback(async () => {
+    if (!learnerId || !sessionRef_.current) return;
+    const current = sessionRef_.current;
+    const res = await api.reconcileBrowserFocusSession(current.id, learnerId);
+    if (res.status === "success" && res.data) {
+      setReconnecting(false);
+      const before = sessionRef_.current?.state;
+      adopt(res.data.session);
+      if (before !== res.data.session.state) requestLearnerFocusRefresh();
+      return;
+    }
+    const deadline = new Date(current.localDeadline).getTime();
+    if (Number.isFinite(deadline) && deadline > Date.now()) setReconnecting(true);
+  }, [learnerId, adopt]);
+
   React.useEffect(() => {
     if (!active || !learnerId || !sessionRef) return;
     let alive = true;
@@ -140,17 +180,6 @@ export function useBrowserFocusSession(input: {
     const opKey = `${OP_PREFIX}${sessionRef}`;
     const operationId = durable(opKey);
     setConflicted(false);
-
-    const reconcile = async () => {
-      const current = sessionRef_.current;
-      if (!current || !alive) return;
-      const res = await api.reconcileBrowserFocusSession(current.id, learnerId);
-      if (alive && res.status === "success" && res.data) {
-        const before = sessionRef_.current?.state;
-        adopt(res.data.session);
-        if (before !== res.data.session.state) requestLearnerFocusRefresh();
-      }
-    };
 
     const start = async () => {
       const res = await api.startBrowserFocusSession({
@@ -183,8 +212,13 @@ export function useBrowserFocusSession(input: {
         const mine = sessionRef_.current;
         if (mine && mine.state === "active") {
           void api.settleBrowserFocusSession(mine.id, learnerId, "released").then((res) => {
-            if (alive && res.status === "success" && res.data) adopt(res.data.session);
-            requestLearnerFocusRefresh();
+            if (!alive) return;
+            if (res.status === "success" && res.data) {
+              adopt(res.data.session);
+              requestLearnerFocusRefresh();
+            } else if (res.status === "error" && res.error?.code === "STRICT_LOCKED") {
+              void reconcile();
+            }
           });
         }
       };
@@ -223,7 +257,7 @@ export function useBrowserFocusSession(input: {
       window.removeEventListener("online", onWake);
       channel?.close();
     };
-  }, [active, learnerId, sessionRef, sessionType, adopt]);
+  }, [active, learnerId, sessionRef, sessionType, adopt, reconcile]);
 
   const settle = React.useCallback(
     async (outcome: "released") => {
@@ -231,6 +265,10 @@ export function useBrowserFocusSession(input: {
       if (!current || !learnerId) return;
       const res = await api.settleBrowserFocusSession(current.id, learnerId, outcome);
       if (res.status === "success" && res.data) adopt(res.data.session);
+      if (res.status === "error" && res.error?.code === "STRICT_LOCKED") {
+        await reconcile();
+        return;
+      }
       if (sessionRef) {
         try {
           sessionStorage.removeItem(`${OP_PREFIX}${sessionRef}`);
@@ -240,17 +278,39 @@ export function useBrowserFocusSession(input: {
       }
       requestLearnerFocusRefresh();
     },
-    [learnerId, sessionRef, adopt],
+    [learnerId, sessionRef, adopt, reconcile],
   );
+
+  const complete = React.useCallback(async () => {
+    await reconcile();
+    requestLearnerFocusRefresh();
+    if (sessionRef) {
+      try {
+        sessionStorage.removeItem(`${OP_PREFIX}${sessionRef}`);
+      } catch {
+        /* identity cleanup is a courtesy, not a requirement */
+      }
+    }
+  }, [reconcile, sessionRef]);
+
+  const requestRelease = React.useCallback(async () => {
+    const current = sessionRef_.current;
+    if (!current || !learnerId) return null;
+    const res = await api.requestBrowserFocusRelease(current.id, learnerId);
+    if (res.status !== "success" || !res.data) return null;
+    adopt(res.data.session);
+    requestLearnerFocusRefresh();
+    return { notified: res.data.notified, throttled: res.data.throttled };
+  }, [learnerId, adopt]);
 
   return {
     session,
     snapshot: browserGuardSnapshot(session),
-    view: browserLearnerView(session),
+    view: browserLearnerView(session, reconnecting),
     conflicted,
-    complete: React.useCallback(async () => {
-      requestLearnerFocusRefresh();
-    }, []),
+    reconnecting,
+    complete,
     exit: React.useCallback(() => settle("released"), [settle]),
+    requestRelease,
   };
 }

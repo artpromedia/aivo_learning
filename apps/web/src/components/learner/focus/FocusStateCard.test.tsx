@@ -47,6 +47,8 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.state.offlineExpiry": "Focus expiring",
   "learner.focus.state.releaseRequested": "A grown-up asked to end focus",
   "learner.focus.state.adultRelease": "Adult release",
+  "learner.focus.state.completed": "Lesson finished",
+  "learner.focus.state.reconnecting": "Checking Focus…",
   "learner.focus.degraded": "Focus is paused, this device turned protection off. Your work is safe.",
   "learner.focus.card.break.title": "You are on a break",
   "learner.focus.card.break.body": "Focus stays on while you take a break. Your spot in the lesson is saved.",
@@ -68,6 +70,11 @@ const MESSAGES: Record<string, string> = {
     "Focus is finishing up safely. Your work is being saved.",
   "learner.focus.card.adultRelease.title": "An adult ended this focus session",
   "learner.focus.card.adultRelease.body": "You can move around AIVO again.",
+  "learner.focus.card.completed.title": "Lesson finished — Focus is off",
+  "learner.focus.card.completed.body": "Nice work. Everything's saved.",
+  "learner.focus.card.lessonUnavailable.body": "This lesson isn't available anymore. Your work is saved.",
+  "learner.focus.card.reconnecting.title": "We lost touch for a moment",
+  "learner.focus.card.reconnecting.body": "Your lesson keeps going and your work is saved. We're reconnecting.",
   "learner.focus.card.unknown.title": "We could not check focus",
   "learner.focus.card.unknown.body": "You can keep going, and help is always here.",
   "learner.focus.card.startedAt": "Started at {time}.",
@@ -79,6 +86,7 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.card.goHome": "Go to home",
   "learner.focus.reason.capability_not_verified": "This device did not confirm it could hold focus.",
   "learner.focus.reason.capability_downgraded": "This device turned part of the protection off.",
+  "learner.focus.reason.lesson_unavailable": "This lesson isn't available anymore.",
   "learner.focus.by.parent": "a grown-up at home",
   "learner.focus.by.caregiver": "a grown-up who helps you",
   "learner.focus.by.teacher": "your teacher",
@@ -183,6 +191,8 @@ describe("FocusStateCard: one card per state", () => {
       offline_expiry: "This device could not check in",
       release_requested: "Focus is finishing up safely.",
       adult_release: "You can move around AIVO again.",
+      completed: "Nice work. Everything",
+      reconnecting: "We're reconnecting.",
     };
     for (const state of LEARNER_FOCUS_STATES) {
       render(<FocusStateCard focus={view(state)} />);
@@ -218,6 +228,12 @@ describe("FocusStateCard: one card per state", () => {
         if (otherLabel !== chipLabel) expect(text(), scope).not.toContain(otherLabel);
       }
     }
+  });
+
+  it("renders the lesson-unavailable reason without claiming an adult release", () => {
+    render(<FocusStateCard focus={view("released", { degradedReason: "lesson_unavailable" })} />);
+    expect(text()).toContain("Your work is saved.");
+    expect(document.querySelector('[data-testid="focus-degraded-reason"]')?.textContent).toContain("lesson isn't available");
   });
 
   it("describes the scope only while protection is running", () => {

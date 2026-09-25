@@ -3034,7 +3034,13 @@
         "body": "Lass uns erst fertig werden oder einen Erwachsenen fragen, bevor wir diese Aktivität verlassen.",
         "keepGoing": "Weitermachen",
         "askAdult": "Erwachsenen fragen",
-        "askAdultHint": "Ein Erwachsener in der Nähe kann dir beim Fertigwerden helfen oder Focus in seiner eigenen AIVO-App beenden."
+        "askAdultHint": "Ein Erwachsener in der Nähe kann dir beim Fertigwerden helfen oder Focus in seiner eigenen AIVO-App beenden.",
+        "saveExit": "Save and exit",
+        "strictTitle": "Let's finish this activity",
+        "strictBody": "This lesson stays open in this tab until you finish it or a grown-up unlocks it. Your work saves as you go.",
+        "askUnlock": "Ask a grown-up to unlock",
+        "unlockRequested": "We let your grown-up know. Keep going while you wait.",
+        "unlockFailed": "We couldn't reach your grown-up. Try again, or use emergency help."
       },
       "degraded": "Der Fokus ist pausiert, dieses Gerät hat den Schutz ausgeschaltet. Deine Arbeit ist sicher.",
       "emergency": "Hol jetzt Hilfe",
@@ -3045,7 +3051,7 @@
         "appsShielded": "Fokus an, einige Apps sind abgeschirmt",
         "managedDevice": "Fokus an, dieses Gerät ist für Fokus eingerichtet",
         "detail": {
-          "tab": "AIVO hält diesen Tab bei deiner Aktivität. Sonst ändert sich nichts.",
+          "tab": "Focus keeps this lesson in front in this tab. It can't stop the tab from closing or the browser from being left.",
           "app": "AIVO hält deine Aktivität in der App im Vordergrund. Sonst ändert sich nichts am Gerät.",
           "appPinned": "Diese App ist am Bildschirm angeheftet und bleibt darum vorne. Sonst ändert sich nichts.",
           "appsShielded": "Apps, die ein Erwachsener ausgewählt hat, sind abgeschirmt, während du dich konzentrierst. AIVO ist nicht angeheftet und das Gerät ist nicht gesperrt.",
@@ -3061,7 +3067,9 @@
         "quarantine": "Gesperrt",
         "offlineExpiry": "Fokus läuft aus",
         "releaseRequested": "Ein Erwachsener möchte den Fokus beenden",
-        "adultRelease": "Von einem Erwachsenen beendet"
+        "adultRelease": "Von einem Erwachsenen beendet",
+        "reconnecting": "Checking Focus…",
+        "completed": "Lesson finished"
       },
       "card": {
         "break": {
@@ -3107,11 +3115,23 @@
         "adultCanRestart": "Ein Erwachsener kann den Fokus in seiner AIVO-App neu starten.",
         "backToLesson": "Zurück zu meiner Lektion",
         "goHome": "Zur Startseite",
-        "close": "Schließen"
+        "close": "Schließen",
+        "reconnecting": {
+          "title": "We lost touch for a moment",
+          "body": "Your lesson keeps going and your work is saved. We're reconnecting."
+        },
+        "completed": {
+          "title": "Lesson finished — Focus is off",
+          "body": "Nice work. Everything's saved."
+        },
+        "lessonUnavailable": {
+          "body": "This lesson isn't available anymore. Your work is saved."
+        }
       },
       "reason": {
         "capability_not_verified": "Dieses Gerät hat nicht bestätigt, dass es den Fokus halten kann.",
-        "capability_downgraded": "Dieses Gerät hat einen Teil des Schutzes ausgeschaltet."
+        "capability_downgraded": "Dieses Gerät hat einen Teil des Schutzes ausgeschaltet.",
+        "lesson_unavailable": "This lesson isn't available anymore."
       },
       "by": {
         "parent": "einem Erwachsenen zu Hause",
@@ -6039,7 +6059,14 @@
         "recoveryTitle": "Offline-Wiederherstellungscode",
         "recoveryBody": "Geben Sie ihn am Gerät ein oder scannen Sie ihn, um die Sitzung ohne Internet freizugeben. Er funktioniert einmal und läuft in {minutes} Minuten ab (um {expires}).",
         "recoveryOnce": "Wird nur einmal angezeigt — den Code selbst speichern oder protokollieren wir nie.",
-        "recoveryFailed": "Der Wiederherstellungscode konnte nicht erstellt werden. Bitte erneut versuchen."
+        "recoveryFailed": "Der Wiederherstellungscode konnte nicht erstellt werden. Bitte erneut versuchen.",
+        "title": "Unlock {learner}'s lesson?",
+        "body": "{learner} can leave the lesson right away. Work is saved, and this is recorded as released by you.",
+        "confirm": "Unlock now",
+        "cancel": "Keep Focus on",
+        "done": "Released by you · {time} · recorded",
+        "roleNotAllowed": "Your role is not permitted to release this session",
+        "failed": "We couldn't unlock this lesson. Try again."
       },
       "devices": {
         "title": "Verknüpfte Geräte",
@@ -6194,7 +6221,12 @@
         "to": "Bis",
         "save": "Regeln speichern",
         "saving": "Wird gespeichert…",
-        "nextSessionNote": "Gilt ab der nächsten Sitzung."
+        "nextSessionNote": "Gilt ab der nächsten Sitzung.",
+        "browserLock": {
+          "label": "In-app lesson lock in the browser",
+          "saveExit": "Ordinary — save and exit any time",
+          "strict": "Strict — finish, or a grown-up unlocks"
+        }
       },
       "history": {
         "title": "Letzte Focus-Aktivität",
@@ -6290,6 +6322,22 @@
           "body": "Fokus ist eingerichtet. Während der Lektionen hält AIVO dieses Gerät bei der Sache.",
           "done": "Fertig"
         }
+      },
+      "browser": {
+        "unavailableTitle": "Focus didn't start for this lesson",
+        "row": "{learner} · Browser · this tab only · {mode} · {minutes} min left · asked to unlock {ago} ago",
+        "mode": {
+          "save_and_exit": "ordinary",
+          "strict": "strict"
+        },
+        "unlock": "Unlock now",
+        "loading": "Loading browser sessions…",
+        "none": "No browser lesson sessions."
+      },
+      "reason": {
+        "rollout": "Focus isn't available for your school yet.",
+        "entitlement": "Focus isn't included in {learner}'s plan for the browser.",
+        "policy": "Your Focus settings don't protect this kind of lesson."
       }
     },
     "classwork": {
