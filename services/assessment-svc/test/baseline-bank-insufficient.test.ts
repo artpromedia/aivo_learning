@@ -11,28 +11,34 @@
  *   503 { error: "bank_insufficient", code: "bank_insufficient",
  *         retryable: false, gradeBand, blockers: [...] }
  *
- * DB-backed (shared test database, cleans up after itself; skips without
- * AIVO_TEST_DATABASE_URL/DATABASE_URL — same pattern as assessment-bank-db).
- * A low-sorting frozen+approved baseline-core version is inserted so the
- * refusal triggers even on a DB with no imported bank; when the real
- * imported v1 bank is present it outranks this fixture (desc(version)) and
- * refuses "Grade 10" identically, so the assertion holds in both topologies.
- * On a DB whose winning approved bank CAN measure Grade 10 (the K-12 v2
- * bank, review-approved 2026-08-14), the refusal is honestly unreachable at
- * this grade — the test detects that and skips itself rather than assert a
- * state the serving layer no longer produces.
+ * DB-backed (skips without AIVO_TEST_DATABASE_URL/DATABASE_URL on ordinary
+ * runs; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1). The suite
+ * provisions its OWN database on the same server, migrated to the same
+ * journal, holding nothing but a frozen+approved baseline-core fixture with
+ * K-3 items only. The refusal is therefore reachable whatever bank the
+ * shared database carries: it used to skip itself whenever the winning bank
+ * could measure Grade 10 (the K-12 v2 bank, review-approved 2026-08-14) —
+ * exactly the database the assessment-svc certification leg runs on, where
+ * the envelope would only ever have been a green skip. No serving code is
+ * changed or bypassed: the real app serves from the database it is given.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import { dbSuiteDatabaseUrl } from "./helpers/db-gate.js";
 
-const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+const URL = dbSuiteDatabaseUrl() ?? "";
 const SKIP = !URL;
+
+/** The fixture bank version — the ONLY bank in this suite's own database. */
+const FIXTURE_BANK_VERSION = "v0.0.1-bank-insufficient-test";
 
 let app: FastifyInstance;
 let db: any;
 let teardown: (() => Promise<void>) | null = null;
+let admin: any = null;
+let isolatedDbName = "";
 let sqlTag: any;
 let clearBankCache: (() => void) | null = null;
 let flagBefore: string | undefined;
@@ -40,16 +46,12 @@ const tenantId = randomUUID();
 let learnerId = "";
 let parentToken = "";
 let fixtureVersionId = "";
-// False when the DB's winning approved bank can measure Grade 10 (approved
-// v2 present) — the refusal is then unreachable at this grade and the route
-// test skips itself.
-let refusalReachable = true;
 
 before(async () => {
   if (SKIP) return;
   flagBefore = process.env.AIVO_FEATURE_ADAPTIVE_BASELINE_V2;
   process.env.AIVO_FEATURE_ADAPTIVE_BASELINE_V2 = "true";
-  const { provisionTestDatabase, tenants, users, learners, parentAssessments } =
+  const { createDb, provisionTestDatabase, tenants, users, learners, parentAssessments } =
     await import("@aivo/db");
   const { sql } = await import("drizzle-orm");
   const { signJWT } = await import("@aivo/security");
@@ -57,21 +59,30 @@ before(async () => {
   const { clearBankCacheForTest } = await import("../src/services/assessment-bank-db.js");
   sqlTag = sql;
   clearBankCache = clearBankCacheForTest;
-  const provisioned = await provisionTestDatabase(URL);
+
+  // Dedicated database on the same server (the family-svc schema-drift
+  // suite's technique): the shared database's bank decides nothing here.
+  // CREATE DATABASE cannot run inside a transaction; execute() does not
+  // open one.
+  isolatedDbName = `assessment_bank_gap_${process.pid}_${Date.now()}`;
+  admin = createDb(URL);
+  await admin.execute(sql.raw(`CREATE DATABASE "${isolatedDbName}"`));
+  const isolatedUrl = new globalThis.URL(URL);
+  isolatedUrl.pathname = `/${isolatedDbName}`;
+  const provisioned = await provisionTestDatabase(isolatedUrl.toString());
   db = provisioned.db;
   teardown = provisioned.teardown;
   app = await buildApp(db);
   await app.ready();
 
   // Frozen + APPROVED narrow bank: plenty of K-3 coverage, nothing near
-  // grade 10. The version sorts BELOW any imported real bank (v0.…), so on a
-  // provisioned DB the real bank serves — and refuses "Grade 10" the same way.
+  // grade 10 — and the only baseline-core version in this database.
   fixtureVersionId = randomUUID();
   await db.execute(sqlTag`
     INSERT INTO assessment_bank_versions
       (id, bank_id, version, content_hash, reviewed_by, reviewed_at, review_state, frozen, frozen_at)
     VALUES
-      (${fixtureVersionId}, 'baseline-core', 'v0.0.1-bank-insufficient-test',
+      (${fixtureVersionId}, 'baseline-core', ${FIXTURE_BANK_VERSION},
        ${"sha256:" + fixtureVersionId.replaceAll("-", "")},
        'bank-insufficient-envelope-test', NOW(), 'approved', true, NOW())
   `);
@@ -89,18 +100,6 @@ before(async () => {
          'a', 1, 0, 0, 'authored_provisional')
     `);
   }
-
-  // Which approved bank actually wins for this DB, and can it measure
-  // Grade 10? With the review-approved K-12 v2 bank imported, the refusal
-  // this test pins is (correctly) no longer reachable at this grade.
-  const { loadFrozenBank } = await import("../src/services/assessment-bank-db.js");
-  const { assessBankCoverage } = await import("../src/services/baseline-bank-readiness.js");
-  clearBankCacheForTest();
-  const winning = await loadFrozenBank(db);
-  if (winning) {
-    refusalReachable = !assessBankCoverage(winning.items, "Grade 10").adequate;
-  }
-  clearBankCacheForTest();
 
   await db.insert(tenants).values({ id: tenantId, name: "BankGap Tenant", type: "B2C_FAMILY" } as any);
   const [parent] = await db
@@ -136,22 +135,29 @@ before(async () => {
 after(async () => {
   if (SKIP) return;
   process.env.AIVO_FEATURE_ADAPTIVE_BASELINE_V2 = flagBefore;
-  if (fixtureVersionId) {
-    await db.execute(sqlTag`DELETE FROM assessment_bank_items WHERE bank_version_id = ${fixtureVersionId}`);
-    await db.execute(sqlTag`DELETE FROM assessment_bank_versions WHERE id = ${fixtureVersionId}`);
-  }
   clearBankCache?.();
   await app?.close();
   await teardown?.();
+  if (admin) {
+    try {
+      if (isolatedDbName) await admin.execute(sqlTag.raw(`DROP DATABASE IF EXISTS "${isolatedDbName}" WITH (FORCE)`));
+    } finally {
+      await (admin as any).$client?.end?.({ timeout: 2 });
+    }
+  }
 });
 
-test("start for a grade the bank cannot measure answers the TYPED, non-retryable 503", { skip: SKIP }, async (t) => {
-  if (!refusalReachable) {
-    t.skip(
-      "the winning approved bank measures Grade 10 (K-12 v2 imported) — the refusal is not reachable at this grade here; it stays covered on fresh/v1-only databases",
-    );
-    return;
-  }
+test("start for a grade the bank cannot measure answers the TYPED, non-retryable 503", { skip: SKIP }, async () => {
+  // The topology is asserted, never assumed: the fixture is the winning
+  // approved bank of this database and it cannot measure Grade 10.
+  const { loadFrozenBank } = await import("../src/services/assessment-bank-db.js");
+  const { assessBankCoverage } = await import("../src/services/baseline-bank-readiness.js");
+  clearBankCache?.();
+  const winning = await loadFrozenBank(db);
+  clearBankCache?.();
+  assert.equal(winning?.version, FIXTURE_BANK_VERSION);
+  assert.equal(assessBankCoverage(winning!.items, "Grade 10").adequate, false);
+
   const envBefore = process.env.NODE_ENV;
   clearBankCache?.();
   process.env.NODE_ENV = "staging"; // prod-like: the adequacy gate fails closed

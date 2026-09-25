@@ -24,8 +24,9 @@ import {
   type GeneratedQuestion,
 } from "../src/services/baseline-personalizer.js";
 import { buildBaselineSnapshot } from "../src/services/baseline-bank-provider.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP_DB = !process.env.DATABASE_URL;
+const SKIP_DB = dbSuiteSkip();
 
 const q = (over: Partial<GeneratedQuestion> = {}): GeneratedQuestion => ({
   id: "m1",
