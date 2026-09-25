@@ -35,6 +35,7 @@ import {
   selectGoverningRevision,
   selectNewerRevisionContext,
   selectNewestPendingRevision,
+  selectRevisionForBaselineSession,
 } from "../governed-profile.js";
 
 const url = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL;
@@ -215,5 +216,27 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
     } finally {
       await client.end({ timeout: 2 });
     }
+  });
+
+  it("selectRevisionForBaselineSession finds the session's own revision, tenant-scoped; null when unlinked", async () => {
+    const { tenantId, learnerId } = newLearner();
+    const sessionId = randomUUID();
+    const [own] = await db
+      .insert(learnerAdaptiveProfiles)
+      .values({ ...revision(tenantId, learnerId, 1, "approved", "baseline"), sourceBaselineSessionId: sessionId })
+      .returning();
+    // Newer rows of every kind: the session's revision is still the answer —
+    // never "the latest of any status".
+    await db.insert(learnerAdaptiveProfiles).values([
+      revision(tenantId, learnerId, 2, "pending_review"),
+      revision(tenantId, learnerId, 3, "approved", "recommendation_effect"),
+    ]);
+
+    expect((await selectRevisionForBaselineSession(db, { tenantId, learnerId, sessionId }))?.id).toBe(own.id);
+    // Another tenant's scope never sees it, and an unlinked session is null.
+    expect(await selectRevisionForBaselineSession(db, { tenantId: randomUUID(), learnerId, sessionId })).toBeNull();
+    expect(
+      await selectRevisionForBaselineSession(db, { tenantId, learnerId, sessionId: randomUUID() }),
+    ).toBeNull();
   });
 });

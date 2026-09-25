@@ -21,12 +21,12 @@
  *
  * Queries are parameterised drizzle builders only (no string SQL).
  *
- * `selectRevisionForBaselineSession` (the revision a given baseline session
- * wrote) is deliberately NOT here yet: no column links a revision to its
- * baseline session today. Migration 0296 adds
- * learner_adaptive_profiles.source_baseline_session_id; the session selector
- * lands with it (Phase 3) rather than guessing from created_at or provenance
- * text.
+ * `selectRevisionForBaselineSession` answers "which revision did THIS
+ * baseline session write?" through learner_adaptive_profiles
+ * .source_baseline_session_id (migration 0296, unique when set). A session
+ * finalized before 0296 has no linked row and answers `null` — the caller
+ * decides its legacy fallback; nothing here guesses from created_at or
+ * provenance text.
  */
 import { and, count, desc, eq, gt, ne } from "drizzle-orm";
 import { learnerAdaptiveProfiles } from "./schema/adaptive.js";
@@ -134,4 +134,28 @@ export async function selectNewerRevisionContext(
     .from(learnerAdaptiveProfiles)
     .where(and(newerThanGoverning(args), ne(learnerAdaptiveProfiles.reviewStatus, GOVERNING_REVIEW_STATUS)));
   return { newestPending, newerNonGoverningCount: Number(tally?.n ?? 0) };
+}
+
+/**
+ * The revision a baseline session finalized into (source_baseline_session_id,
+ * tenant-scoped like every read here). `null` for a session finalized before
+ * migration 0296 linked revisions to sessions, or one not finalized yet — the
+ * caller applies its own legacy rule, never this module.
+ */
+export async function selectRevisionForBaselineSession(
+  db: DbLike,
+  args: GovernedProfileScope & { sessionId: string },
+): Promise<LearnerAdaptiveProfileRevision | null> {
+  const [row] = await db
+    .select()
+    .from(learnerAdaptiveProfiles)
+    .where(
+      and(
+        eq(learnerAdaptiveProfiles.tenantId, args.tenantId),
+        eq(learnerAdaptiveProfiles.learnerId, args.learnerId),
+        eq(learnerAdaptiveProfiles.sourceBaselineSessionId, args.sessionId),
+      ),
+    )
+    .limit(1);
+  return (row as LearnerAdaptiveProfileRevision | undefined) ?? null;
 }
