@@ -33,8 +33,8 @@ const journalPath = path.resolve(here, "..", "drizzle", "meta", "_journal.json")
 /** Every table the finalize transaction writes (or reads FOR UPDATE), with
  *  the columns the transaction's statements actually reference — including
  *  the four-area Discovery columns the finalizer writes (migrations 0296,
- *  0297, 0298): a database missing one of them fails finalize the same way a
- *  missing table does, so it is refused here first. */
+ *  0297, 0298, 0300): a database missing one of them fails finalize the same
+ *  way a missing table does, so it is refused here first. */
 const FINALIZE_TABLES = {
   adaptive_baseline_sessions: [
     "id",
@@ -104,6 +104,9 @@ const FINALIZE_TABLES = {
     "discovery_coverage",
     "estimator_version",
     "measurement_lineage",
+    // 0300: the governed Speech / SEL sections the finalizer composes and writes.
+    "speech_profile",
+    "sel_profile",
   ],
   brain_profile_changes: ["id", "tenant_id", "learner_id", "kind", "fields", "created_at"],
   learner_skill_mastery: [

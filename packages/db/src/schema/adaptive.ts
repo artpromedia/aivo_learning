@@ -124,6 +124,28 @@ export const learnerAdaptiveProfiles = pgTable(
      * rest of the row, drop it through assessment-svc `rawRevisionWire`).
      */
     measurementLineage: jsonb("measurement_lineage"),
+    // ---- Governed Speech / SEL sections (migration 0300, four-area Discovery
+    // Speech/SEL producer). Both nullable: NULL = no governed section produced
+    // (no completed speech assessment / no SEL evidence) — never a fabricated
+    // strength, skill, level, score, grade or diagnosis (contract §1.6, §2.3).
+    // The 1.0 adult-reported synthesis stays on `synthesisProfile` and is never
+    // relabelled as a Speech/SEL result (contract §9 Q16).
+    /**
+     * Governed MEASURED Speech section — the contracts `CommunicationProfile`
+     * (measure kind external_assessment; descriptive dimension levels; NO
+     * academic key). Built from the learner's latest completed governed speech
+     * therapist_assessment. Object shape CHECKed by migration 0300; the full
+     * shape is the writer's contracts zod schema.
+     */
+    speechProfile: jsonb("speech_profile"),
+    /**
+     * Governed SEL section — the contracts `SelProfile`: strengths / skills
+     * from STRUCTURED adult observations (therapist behavioral), supports from
+     * regulation strategies / recommended accommodations, and the UNSCORED
+     * per-skill learner task counts (never a score). Object shape CHECKed by
+     * migration 0300; the full shape is the writer's contracts zod schema.
+     */
+    selProfile: jsonb("sel_profile"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
