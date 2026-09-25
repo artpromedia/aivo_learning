@@ -14004,9 +14004,10 @@
       "usedBody": "Parece que esta invitación ya fue aceptada. Pídele a {inviter} un nuevo enlace si lo necesitas.",
       "usedTitle": "Esta invitación ya fue utilizada",
       "willSee": "Lo que podrás ver",
-      "wrongAccountBody": "Se envió a {invited}, pero has iniciado sesión como {current}. Inicia sesión con el correo invitado para continuar.",
+      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "Cambiar de cuenta",
-      "wrongAccountTitle": "Esta invitación es para otra cuenta"
+      "wrongAccountTitle": "Esta invitación es para otra cuenta",
+      "usedNote": "The invitation is now used."
     },
     "hub": {
       "invalidEmail": "Ingresa una dirección de correo electrónico válida.",

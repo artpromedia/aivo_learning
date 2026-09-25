@@ -14004,9 +14004,10 @@
       "usedBody": "يبدو أن هذه الدعوة قد قُبِلت بالفعل. اطلب من {inviter} رابطًا جديدًا إذا احتجت إلى واحد.",
       "usedTitle": "تم استخدام هذه الدعوة بالفعل",
       "willSee": "ما ستتمكن من رؤيته",
-      "wrongAccountBody": "تم إرسالها إلى {invited}، لكنك مسجّل الدخول باسم {current}. سجّل الدخول بالبريد الإلكتروني المدعوّ للمتابعة.",
+      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "تبديل الحساب",
-      "wrongAccountTitle": "هذه الدعوة لحساب مختلف"
+      "wrongAccountTitle": "هذه الدعوة لحساب مختلف",
+      "usedNote": "The invitation is now used."
     },
     "hub": {
       "invalidEmail": "يرجى إدخال عنوان بريد إلكتروني صالح.",

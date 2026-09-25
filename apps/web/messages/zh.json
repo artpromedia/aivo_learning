@@ -14004,9 +14004,10 @@
       "usedBody": "此邀请似乎已被接受。如有需要，请向 {inviter} 索取新链接。",
       "usedTitle": "此邀请已被使用",
       "willSee": "您将能够看到的内容",
-      "wrongAccountBody": "它发送至 {invited}，但您当前以 {current} 登录。请使用受邀邮箱登录以继续。",
+      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "切换账户",
-      "wrongAccountTitle": "此邀请面向另一个账户"
+      "wrongAccountTitle": "此邀请面向另一个账户",
+      "usedNote": "The invitation is now used."
     },
     "hub": {
       "invalidEmail": "请输入有效的电子邮箱地址。",

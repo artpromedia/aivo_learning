@@ -14004,9 +14004,10 @@
       "usedBody": "ऐसा लगता है कि यह आमंत्रण पहले ही स्वीकार किया जा चुका है। यदि आपको आवश्यकता हो तो {inviter} से एक नए लिंक के लिए कहें।",
       "usedTitle": "यह आमंत्रण पहले ही उपयोग किया जा चुका है",
       "willSee": "आप क्या देख सकेंगे",
-      "wrongAccountBody": "यह {invited} को भेजा गया था, लेकिन आप {current} के रूप में साइन इन हैं। जारी रखने के लिए आमंत्रित ईमेल से साइन इन करें।",
+      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "खाता बदलें",
-      "wrongAccountTitle": "यह आमंत्रण एक भिन्न खाते के लिए है"
+      "wrongAccountTitle": "यह आमंत्रण एक भिन्न खाते के लिए है",
+      "usedNote": "The invitation is now used."
     },
     "hub": {
       "invalidEmail": "कृपया एक मान्य ईमेल पता दर्ज करें।",

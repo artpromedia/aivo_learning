@@ -8835,7 +8835,7 @@
       "usedBody": "It looks like this invite has already been accepted. Ask {inviter} for a new link if you need one.",
       "errorTitle": "We couldn’t open this invitation",
       "wrongAccountTitle": "This invite is for a different account",
-      "wrongAccountBody": "It was sent to {invited}, but you’re signed in as {current}. Sign in with the invited email to continue.",
+      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "Switch account",
       "sentToday": "today",
       "demoLabel": "Preview scenario",
@@ -8856,7 +8856,8 @@
         "sped_lead": "{inviter} invited you to lead special education support for {learner} on AIVO.",
         "platform_admin": "{inviter} invited you to an AIVO platform administration role for {learner}’s organization."
       },
-      "actionError": "We couldn't complete that. Please try again."
+      "actionError": "We couldn't complete that. Please try again.",
+      "usedNote": "The invitation is now used."
     }
   },
   "admin": {

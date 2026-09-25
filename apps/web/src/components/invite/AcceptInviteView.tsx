@@ -140,7 +140,7 @@ function InviteBody({
   // edge: signed in as the wrong account
   if (currentEmail && currentEmail.toLowerCase() !== invite.inviteeEmail.toLowerCase()) {
     return (
-      <div className="w-full max-w-md">
+      <div data-testid="invite-wrong-account" className="w-full max-w-md">
         <PermissionDenied
           title={t("wrongAccountTitle")}
           body={t("wrongAccountBody", { invited: invite.inviteeEmail, current: currentEmail })}
@@ -189,7 +189,7 @@ function InviteBody({
 
   if (screen === "decline") {
     return (
-      <div className="w-full max-w-[460px] animate-pop-in rounded-[24px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+      <div data-testid="invite-decline" className="w-full max-w-[460px] animate-pop-in rounded-[24px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
           <X className="size-[30px] text-error" aria-hidden />
         </div>
@@ -233,7 +233,7 @@ function InviteBody({
         : roleHome(shownRole);
     const primaryLabel = canAssess ? t("provideAssessmentCta") : needsAccount ? t("setupCta") : t("dashboardCta");
     return (
-      <div className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+      <div data-testid="invite-accepted" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
         <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
           <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
         </div>
@@ -244,6 +244,7 @@ function InviteBody({
         <p className="mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed text-muted-faint">
           {canAssess ? t("assessNote", { learner: invite.learnerName }) : needsAccount ? t("needsAccountNote") : t("hasAccountNote")}
         </p>
+        <p className="mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed text-muted">{t("usedNote")}</p>
         <Link
           href={primaryHref}
           className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -261,7 +262,7 @@ function InviteBody({
 
   // landing
   return (
-    <div className="w-full max-w-[540px] animate-pop-in rounded-[26px] bg-white p-8 shadow-[0_30px_70px_-28px_rgba(124,58,237,0.34)] sm:p-9">
+    <div data-testid="invite-preview" className="w-full max-w-[540px] animate-pop-in rounded-[26px] bg-white p-8 shadow-[0_30px_70px_-28px_rgba(124,58,237,0.34)] sm:p-9">
       <div className="mb-2 flex justify-center">
         <img src="/assets/cloud-coach.png" alt="" className="h-[120px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
       </div>
@@ -302,6 +303,7 @@ function InviteBody({
         <p role="alert" className="mt-4 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{actionErr}</p>
       )}
       <button
+        data-testid="invite-accept-cta"
         type="button"
         onClick={accept}
         disabled={busy}
@@ -310,6 +312,7 @@ function InviteBody({
         {t("acceptCta")}
       </button>
       <button
+        data-testid="invite-decline"
         type="button"
         onClick={() => setScreen("decline")}
         disabled={busy}

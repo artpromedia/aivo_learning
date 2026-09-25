@@ -14004,9 +14004,10 @@
       "usedBody": "この招待はすでに承認されているようです。必要な場合は{inviter}に新しいリンクを依頼してください。",
       "usedTitle": "この招待はすでに使用されています",
       "willSee": "あなたが確認できる内容",
-      "wrongAccountBody": "招待は{invited}宛てに送信されましたが、あなたは{current}でサインインしています。続行するには招待されたメールアドレスでサインインしてください。",
+      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "アカウントを切り替え",
-      "wrongAccountTitle": "この招待は別のアカウント宛てです"
+      "wrongAccountTitle": "この招待は別のアカウント宛てです",
+      "usedNote": "The invitation is now used."
     },
     "hub": {
       "invalidEmail": "有効なメールアドレスを入力してください。",

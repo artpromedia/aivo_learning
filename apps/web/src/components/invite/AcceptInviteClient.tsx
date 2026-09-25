@@ -174,7 +174,7 @@ export function AcceptInviteClient({
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-2">
-        <div className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
           {phase === "confirm" && (
             <>
               <h1 className="font-heading text-[25px] font-bold text-ink">Accept your invitation</h1>
@@ -192,7 +192,7 @@ export function AcceptInviteClient({
 
               {wrongAccount && (
                 <div
-                  data-testid="invite-mismatch"
+                  data-testid="invite-wrong-account"
                   className="mt-4 flex items-start gap-2.5 rounded-[14px] bg-amber-50 px-3.5 py-3 text-left"
                 >
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
@@ -208,14 +208,16 @@ export function AcceptInviteClient({
               )}
 
               <button
+                data-testid="invite-accept-cta"
                 type="button"
                 onClick={onAccept}
-                disabled={busy}
+                disabled={busy || wrongAccount}
                 className="mt-5 h-[54px] w-full rounded-[16px] bg-gradient-primary font-heading text-[18px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {busy ? "Working…" : "Accept invitation"}
               </button>
               <button
+                data-testid="invite-decline"
                 type="button"
                 onClick={onDecline}
                 disabled={busy}
@@ -231,7 +233,7 @@ export function AcceptInviteClient({
           )}
 
           {phase === "accepted" && (
-            <>
+            <div data-testid="invite-accepted">
               <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
                 <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
               </div>
@@ -265,7 +267,7 @@ export function AcceptInviteClient({
                   </Link>
                 </>
               )}
-            </>
+            </div>
           )}
 
           {phase === "declined" && (

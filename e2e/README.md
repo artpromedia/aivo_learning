@@ -92,6 +92,24 @@ build Playwright wants may not be the one on disk and every browser project dies
 E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --project=ui-chromium
 ```
 
+### Staging invitation fixtures
+
+The collaboration invitation fixture is leased through the staging fixture controller; no
+separate helper is required. With a ready `JOURNEY_FIXTURE_MANIFEST` and staging credentials,
+the web lane uses:
+
+```bash
+node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+  --base "$E2E_BASE_URL" \
+  --only invite.collaboration_existing_account \
+  --platform web \
+  --namespace "<manifest-namespace>-web-<consumer>-a<attempt>" \
+  --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+```
+
+The lease utility reads and removes the mode-0600 secrets file, and cleanup uses the same
+alias and namespace. Raw invitation tokens are never written to the fixture manifest.
+
 The server auto-migrates + seeds the demo tenant (`tenant-demo`) on first request, so the seeded
 roster (`liam`, `maya`, …) is queryable. Auth cookies are minted in `utils/session.ts` to match the
 BFF's `aivo_session` format exactly.

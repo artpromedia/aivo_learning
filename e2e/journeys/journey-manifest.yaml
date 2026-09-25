@@ -243,8 +243,8 @@ journeys:
     feature: invitations
     criticality: P1
     requiredEntitlement: null
-    webRoute: /invite/[token]
-    mobileScreen: AcceptInvite
+    webRoute: /accept-invite
+    mobileScreen: WelcomeAccept
     entrySource: invitation-link
     requiredPlatforms: [web, android, ios]
     fixtureAliases: [invite.identity_new_account]
@@ -264,11 +264,13 @@ journeys:
     requiredTestIds:
       - invite-gate
       - auth-invite-accept
+      - invite-preview
+      - invite-accept-cta
+      - invite-unavailable-invalid
+      - invite-unavailable-unknown
+      - invite-unavailable-consumed
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives /invite/[token] acceptance (tokens are leased per-suite; the web lane has no lease consumer yet)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      webPlaywrightSpec: e2e/tests/staging/invitation-identity-acceptance.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/push-deeplink-open.yaml
       # custom-scheme + push-routing tagged — executes on the iOS simulator lane.
       iosMaestroFlow: apps/mobile/.maestro/flows/push-deeplink-open.yaml
@@ -279,7 +281,7 @@ journeys:
     criticality: P1
     requiredEntitlement: null
     webRoute: /accept-invite
-    mobileScreen: WelcomeAccept
+    mobileScreen: AcceptInvite
     entrySource: invitation-link
     requiredPlatforms: [web, android]
     fixtureAliases: [parent.primary, invite.collaboration_existing_account]
@@ -296,12 +298,17 @@ journeys:
       offlineOrServerError: sign-in-then-accept failure is retryable without consuming the token
     backCancelBehavior: abandoning at the sign-in step leaves the token unconsumed for a later attempt inside TTL
     requiredAuditEvent: invitation.accepted
-    requiredTestIds: []
+    requiredTestIds:
+      - invite-preview
+      - invite-accept-cta
+      - invite-decline
+      - invite-wrong-account
+      - invite-accepted
+      - invite-unavailable-invalid
+      - invite-unavailable-unknown
+      - invite-unavailable-consumed
     evidence:
-      webPlaywrightSpec:
-        debt: "no executable web Playwright spec drives collaboration-token sign-in + acceptance (per-suite token lease consumer not built for the web lane)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      webPlaywrightSpec: e2e/tests/staging/invitation-collaboration-acceptance.spec.ts
       androidMaestroFlow:
         debt: "no Maestro flow consumes a collaboration (existing-account) invitation; push-deeplink-open covers the identity-token path only"
         expires: "2026-09-30"

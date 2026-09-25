@@ -14004,9 +14004,10 @@
       "usedBody": "이 초대는 이미 수락된 것 같습니다. 필요하면 {inviter}님에게 새 링크를 요청하세요.",
       "usedTitle": "이 초대는 이미 사용되었습니다",
       "willSee": "볼 수 있는 내용",
-      "wrongAccountBody": "이 초대는 {invited}(으)로 발송되었으나 현재 {current}(으)로 로그인되어 있습니다. 초대받은 이메일로 로그인하여 계속하세요.",
+      "wrongAccountBody": "This invitation is for a different account. It was sent to {invited}. You're signed in as {current}.",
       "wrongAccountCta": "계정 전환",
-      "wrongAccountTitle": "이 초대는 다른 계정용입니다"
+      "wrongAccountTitle": "이 초대는 다른 계정용입니다",
+      "usedNote": "The invitation is now used."
     },
     "hub": {
       "invalidEmail": "유효한 이메일 주소를 입력하세요.",
