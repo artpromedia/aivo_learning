@@ -4,13 +4,33 @@
  *     yet) to success(null), an honest empty state;
  *   • acknowledge posts ONLY { decision, note? } — no levels can travel;
  *   • the typed failures: 409 revision_superseded (carrying the current
- *     revision facts) and 403 guardian-seat denial.
+ *     revision facts) and 403 guardian-seat denial;
+ *   • 2.0 sections parse by SHAPE: the measured Speech section is never read
+ *     from a 1.0 server's adult-reported value, Speech/SEL sections with an
+ *     academic key are refused, and Discovery coverage keeps only the four
+ *     areas.
  */
 import { describe, expect, it, vi, afterEach } from "vitest";
 import {
+  communicationProfileFixture,
+  completeDiscoveryBundleCoverageFixture,
+  discoveryBundleCoverageFixture,
+  familyLearningProfileViewV2Fixture,
+  reportedCommunicationFixture,
+  selProfileFixture,
+} from "@aivo/aivo-intelligence-contracts/fixtures";
+import {
   acknowledgeFailure,
   acknowledgeProfileRevision,
+  familyViewSections,
   getFamilyLearningProfile,
+  parseAssessment,
+  parseCommunicationProfile,
+  parseDiscoveryCoverage,
+  parseReportedCommunication,
+  parseSelProfile,
+  type FamilyAcademicPlacement,
+  type FamilyLearningProfileView,
 } from "./family-learning-profile";
 import type { Result } from "@/lib/contracts/types";
 
@@ -131,5 +151,238 @@ describe("acknowledgeFailure", () => {
     stubFetch(() => ({ status: 500, body: {} }));
     const r = await acknowledgeProfileRevision("l1", "r1", "approved");
     expect(acknowledgeFailure(r)).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// family-learning-profile/2.0 sections — structural parsers
+// ---------------------------------------------------------------------------
+
+/** The synthesizer's 1.0 adult-reported shape, as a 1.0 server serves it on
+ *  `communicationProfile` (services/assessment-svc profile-synthesizer). */
+const INTAKE_COMMUNICATION = {
+  expressiveForms: ["spoken", "aac"],
+  aacAvailable: true,
+  bySetting: [{ setting: "home", forms: ["spoken"], sourceRole: "parent" }],
+  languageOfInstruction: "en",
+};
+
+/** A 1.0 server's view: the contracts' 2.0 fixture minus every 2.0 key. */
+function v1View(overrides: Partial<FamilyLearningProfileView> = {}): FamilyLearningProfileView {
+  const {
+    discovery: _discovery,
+    reportedCommunication: _reported,
+    selProfile: _sel,
+    assessment: _assessment,
+    newerRevisions: _newer,
+    authorization: _auth,
+    ...v1
+  } = familyLearningProfileViewV2Fixture;
+  return {
+    ...v1,
+    familyViewVersion: "family-learning-profile/1.0",
+    academicPlacements: [],
+    communicationProfile: INTAKE_COMMUNICATION,
+    ...overrides,
+  };
+}
+
+describe("parseCommunicationProfile — the MEASURED Speech section only", () => {
+  it("parses the contracts' measured shape unchanged", () => {
+    expect(parseCommunicationProfile(communicationProfileFixture)).toEqual(communicationProfileFixture);
+  });
+
+  it("a 1.0 server's adult-reported value (no measure / dimensions) parses to null", () => {
+    expect(parseCommunicationProfile(INTAKE_COMMUNICATION)).toBeNull();
+    expect(parseCommunicationProfile(null)).toBeNull();
+    expect(parseCommunicationProfile({ ...communicationProfileFixture, dimensions: undefined })).toBeNull();
+    expect(parseCommunicationProfile({ ...communicationProfileFixture, measure: undefined })).toBeNull();
+  });
+
+  it("refuses a section carrying an academic key anywhere — no grade is ever rendered for Speech", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const withGrade = {
+      ...communicationProfileFixture,
+      dimensions: [{ key: "receptive", level: "follows_directions", independent: true, gradeLevel: "3" }],
+    };
+    expect(parseCommunicationProfile(withGrade)).toBeNull();
+    expect(parseCommunicationProfile({ ...communicationProfileFixture, score: 87 })).toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("academic fields"));
+  });
+
+  it("keeps a grade equivalent ONLY when the measure declares it yields one, for that same measure", () => {
+    const ge = { value: "3.1", measureId: communicationProfileFixture.measure.id };
+    expect(
+      parseCommunicationProfile({ ...communicationProfileFixture, gradeEquivalent: ge })?.gradeEquivalent,
+    ).toBeUndefined();
+    const yields = { ...communicationProfileFixture.measure, yieldsGradeEquivalent: true };
+    expect(
+      parseCommunicationProfile({ ...communicationProfileFixture, measure: yields, gradeEquivalent: ge })
+        ?.gradeEquivalent,
+    ).toEqual(ge);
+    expect(
+      parseCommunicationProfile({
+        ...communicationProfileFixture,
+        measure: yields,
+        gradeEquivalent: { value: "3.1", measureId: "some-other-measure" },
+      })?.gradeEquivalent,
+    ).toBeUndefined();
+  });
+
+  it("drops malformed dimensions and unknown evidence sources rather than guessing", () => {
+    const p = parseCommunicationProfile({
+      ...communicationProfileFixture,
+      dimensions: [
+        { key: "receptive", level: "follows_directions", independent: true },
+        { key: "reading_fluency", level: "x", independent: true },
+        { key: "expressive", level: 3, independent: true },
+      ],
+      evidence: { ...communicationProfileFixture.evidence, sources: ["slp", "robot"] },
+    });
+    expect(p?.dimensions.map((d) => d.key)).toEqual(["receptive"]);
+    expect(p?.evidence.sources).toEqual(["slp"]);
+  });
+});
+
+describe("parseReportedCommunication — the adult-reported synthesis", () => {
+  it("parses the 1.0 intake shape and the contracts' reported fixture", () => {
+    expect(parseReportedCommunication(INTAKE_COMMUNICATION)).toEqual(INTAKE_COMMUNICATION);
+    expect(parseReportedCommunication(reportedCommunicationFixture)).toEqual(reportedCommunicationFixture);
+  });
+
+  it("never reads a measured Speech section as reported communication", () => {
+    expect(parseReportedCommunication(communicationProfileFixture)).toBeNull();
+  });
+});
+
+describe("parseSelProfile — described, never scored", () => {
+  it("parses the contracts' SEL fixture unchanged (conflicts kept side by side)", () => {
+    expect(parseSelProfile(selProfileFixture)).toEqual(selProfileFixture);
+  });
+
+  it("a numeric or blank description is 'not yet described', never shown", () => {
+    const p = parseSelProfile({
+      ...selProfileFixture,
+      skills: [
+        { key: "regulation", description: 4, sources: [] },
+        { key: "emotional_awareness", description: "   ", sources: [] },
+      ],
+    });
+    expect(p?.skills.map((s) => s.description)).toEqual([null, null]);
+  });
+
+  it("a one-sided 'conflict' is not a conflict", () => {
+    const p = parseSelProfile({
+      ...selProfileFixture,
+      skills: [
+        {
+          key: "regulation",
+          description: "Uses a break",
+          sources: [],
+          conflict: { entries: [{ role: "teacher", setting: "class", description: "Needs a prompt" }] },
+        },
+      ],
+    });
+    expect(p?.skills[0].conflict).toBeUndefined();
+  });
+
+  it("refuses academic keys and malformed sections", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(parseSelProfile({ ...selProfileFixture, emotionalAge: 6 })).toBeNull();
+    expect(parseSelProfile({ ...selProfileFixture, observedAt: undefined })).toBeNull();
+    expect(parseSelProfile({ ...selProfileFixture, supports: "breaks" })).toBeNull();
+    expect(parseSelProfile(null)).toBeNull();
+  });
+});
+
+describe("parseDiscoveryCoverage — exactly the four areas the server served", () => {
+  it("parses the contracts' coverage fixtures unchanged", () => {
+    expect(parseDiscoveryCoverage(completeDiscoveryBundleCoverageFixture)).toEqual(
+      completeDiscoveryBundleCoverageFixture,
+    );
+    expect(parseDiscoveryCoverage(discoveryBundleCoverageFixture)).toEqual(discoveryBundleCoverageFixture);
+  });
+
+  it("drops a non-Discovery area (science) and a duplicate with a warning; keeps display order", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [math, ela, speech, sel] = completeDiscoveryBundleCoverageFixture.areas;
+    const parsed = parseDiscoveryCoverage({
+      ...completeDiscoveryBundleCoverageFixture,
+      areas: [sel, { ...math, key: "science" }, speech, math, ela, { ...math, state: "sufficient" }],
+    });
+    expect(parsed?.areas.map((a) => a.key)).toEqual(["math", "ela", "speech", "sel"]);
+    expect(parsed?.areas[0].state).toBe("provisional");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('non-Discovery area "science"'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('duplicate Discovery area "math"'));
+  });
+
+  it("keeps subdomains on ELA only, and leaves a malformed one out (never its sibling)", () => {
+    const [math, ela, speech, sel] = completeDiscoveryBundleCoverageFixture.areas;
+    const parsed = parseDiscoveryCoverage({
+      ...completeDiscoveryBundleCoverageFixture,
+      areas: [
+        { ...math, subdomains: ela.subdomains },
+        { ...ela, subdomains: [ela.subdomains![0], { ...ela.subdomains![1], state: "averaged" }] },
+        speech,
+        sel,
+      ],
+    });
+    expect(parsed?.areas[0].subdomains).toBeUndefined();
+    expect(parsed?.areas[1].subdomains?.map((s) => s.key)).toEqual(["reading"]);
+  });
+
+  it("refuses a malformed envelope — no default status or basis is invented", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(parseDiscoveryCoverage({ ...completeDiscoveryBundleCoverageFixture, status: "done" })).toBeNull();
+    expect(parseDiscoveryCoverage({ ...completeDiscoveryBundleCoverageFixture, basis: undefined })).toBeNull();
+    // The handoff's `blueprintVersion` is not a second wire spelling: the
+    // server emits `coverageBlueprintVersion` only.
+    const { coverageBlueprintVersion, ...rest } = completeDiscoveryBundleCoverageFixture;
+    expect(parseDiscoveryCoverage({ ...rest, blueprintVersion: coverageBlueprintVersion })).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(3);
+    expect(parseDiscoveryCoverage(undefined)).toBeNull();
+    expect(parseDiscoveryCoverage(null)).toBeNull();
+  });
+});
+
+describe("familyViewSections — one reader for either wire version", () => {
+  it("2.0: measured Speech on communicationProfile, adult-reported on reportedCommunication", () => {
+    expect(familyViewSections(familyLearningProfileViewV2Fixture)).toEqual({
+      discovery: completeDiscoveryBundleCoverageFixture,
+      communicationProfile: communicationProfileFixture,
+      reportedCommunication: reportedCommunicationFixture,
+      selProfile: selProfileFixture,
+      assessment: familyLearningProfileViewV2Fixture.assessment,
+    });
+  });
+
+  it("1.0: the intake value is reported communication, never a measured Speech section", () => {
+    const sections = familyViewSections(v1View());
+    expect(sections.communicationProfile).toBeNull();
+    expect(sections.reportedCommunication).toEqual(INTAKE_COMMUNICATION);
+    expect(sections.discovery).toBeNull();
+    expect(sections.selProfile).toBeNull();
+    expect(sections.assessment).toBeNull();
+  });
+
+  it("2.0 with no reported communication does not fall back to the measured section", () => {
+    const sections = familyViewSections({ ...familyLearningProfileViewV2Fixture, reportedCommunication: null });
+    expect(sections.reportedCommunication).toBeNull();
+    expect(sections.communicationProfile).toEqual(communicationProfileFixture);
+  });
+
+  it("the 2.0 contract view is assignable to the web wire type (additive, nothing renamed)", () => {
+    const wire: FamilyLearningProfileView = familyLearningProfileViewV2Fixture;
+    const placement: FamilyAcademicPlacement = familyLearningProfileViewV2Fixture.academicPlacements[0];
+    expect(wire.academicPlacements[0]).toBe(placement);
+  });
+});
+
+describe("parseAssessment", () => {
+  it("keeps the evidence dates as served, or null", () => {
+    expect(parseAssessment({ assessedAt: "2026-09-20T15:05:00Z" })).toEqual({ assessedAt: "2026-09-20T15:05:00Z" });
+    expect(parseAssessment({ assessedAt: "a", startedAt: "b" })).toEqual({ assessedAt: "a", startedAt: "b" });
+    expect(parseAssessment({ startedAt: "b" })).toBeNull();
+    expect(parseAssessment(undefined)).toBeNull();
   });
 });
