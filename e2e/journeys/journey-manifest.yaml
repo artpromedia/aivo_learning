@@ -67,7 +67,7 @@ revision: r2026-09-24.1
 # binding follows it; the validator now enforces the equality
 # (scripts/ci/journey-manifest-lib.mjs, code fixture-revision-mismatch) so no
 # new evidence can inherit a stale fixture identity again.
-fixtureRevision: r2026-09-23.1
+fixtureRevision: r2026-09-25.1
 requiredRoles: [parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
 
 journeys:
@@ -309,10 +309,7 @@ journeys:
       - invite-unavailable-consumed
     evidence:
       webPlaywrightSpec: e2e/tests/staging/invitation-collaboration-acceptance.spec.ts
-      androidMaestroFlow:
-        debt: "no Maestro flow consumes a collaboration (existing-account) invitation; push-deeplink-open covers the identity-token path only"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/collaboration-invitation-acceptance.yaml
 
   # ── authorization boundaries ───────────────────────────────────────────────
   - id: wrong-role-route-recovery
@@ -468,13 +465,16 @@ journeys:
       offlineOrServerError: a failed invite send is retryable and never reports a seat as granted
     backCancelBehavior: cancel on the invite form sends nothing and leaves the roster unchanged
     requiredAuditEvent: care_team.grant.changed
-    requiredTestIds: []
+    requiredTestIds:
+      - care-team-root
+      - care-team-invite-form
+      - care-team-invite-email
+      - care-team-invite-send
+      - care-team-seat
+      - care-team-seat-status-invited
     evidence:
       webPlaywrightSpec: e2e/tests/team-seats.spec.ts
-      androidMaestroFlow:
-        debt: "no Maestro flow exercises the CareTeam screen (invite + scoped access); caregiver-journey covers the seat-holder side only"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/care-team-invitation-access.yaml
 
   # ── professional roles ─────────────────────────────────────────────────────
   - id: teacher-assignments-quizzes
@@ -500,7 +500,15 @@ journeys:
       offlineOrServerError: an unreachable family service renders the honest error state and create never fakes success
     backCancelBehavior: back from a quiz detail returns to the list preserving filters
     requiredAuditEvent: null
-    requiredTestIds: []
+    requiredTestIds:
+      - iep-root
+      - iep-create
+      - iep-draft-saved
+      - iep-submit-review
+      - iep-living-root
+      - iep-review-root
+      - iep-review-sign
+      - iep-review-signed
     evidence:
       webPlaywrightSpec: e2e/tests/ui/teacher-parity.ui.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/teacher-journey.yaml
@@ -595,10 +603,7 @@ journeys:
     requiredTestIds: []
     evidence:
       webPlaywrightSpec: e2e/tests/iep-lifecycle.spec.ts
-      androidMaestroFlow:
-        debt: "no Maestro flow exercises the mobile IEP vertical (IepLiving/ParentIepReview screens are jest-covered only)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/iep-lifecycle.yaml
 
   - id: baseline-handoff
     role: parent
@@ -609,7 +614,7 @@ journeys:
     mobileScreen: Baseline
     entrySource: in-app-cta
     requiredPlatforms: [web, android]
-    fixtureAliases: [parent.primary, learner.alpha]
+    fixtureAliases: [parent.primary, learner.baseline_handoff]
     backendReads:
       - /api/learners/[learnerId]/baseline
     backendWrites:
@@ -623,13 +628,17 @@ journeys:
       offlineOrServerError: a mid-baseline outage resumes the same run on reconnect, never restarting from zero
     backCancelBehavior: leaving mid-baseline persists the session so a fresh start resumes the same run
     requiredAuditEvent: null
-    requiredTestIds: []
+    requiredTestIds:
+      - readiness-root
+      - readiness-handoff-cta
+      - baseline-root
+      - baseline-submit
+      - learner-baseline-root
+      - learner-baseline-resume
+      - learner-baseline-progress
     evidence:
       webPlaywrightSpec: e2e/tests/baseline-readiness.e2e.spec.ts
-      androidMaestroFlow:
-        debt: "no Maestro flow exercises the mobile baseline handoff (Baseline/LearnerBaseline screens are jest-covered only)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/baseline-handoff.yaml
 
   # The messaging authority cutoff itself (a revoked member's open SSE stream
   # and new sends, across two real comms-svc replicas on one Postgres and one
@@ -645,7 +654,7 @@ journeys:
     mobileScreen: Messages
     entrySource: push-notification
     requiredPlatforms: [web, android]
-    fixtureAliases: [parent.primary]
+    fixtureAliases: [parent.primary, notification.destination_rows, session.completed_alpha]
     # The parent inbox reads comms-svc, not the IEP service: the rows, their
     # server-resolved `destination` and the read flag all live in
     # parent_in_app_notifications (services/comms-svc/src/routes/notifications.ts).
@@ -666,16 +675,18 @@ journeys:
       offlineOrServerError: the inbox renders cached threads read-only with a stale indicator
     backCancelBehavior: back from a thread returns to the inbox preserving scroll position
     requiredAuditEvent: null
-    requiredTestIds: []
+    requiredTestIds:
+      - notif-root
+      - notif-row
+      - notif-row-open
+      - notif-row-notice
+      - session-review-root
     evidence:
       webPlaywrightSpec:
         debt: "no executable web Playwright spec drives messages/notification destinations end-to-end"
         expires: "2026-09-30"
         owner: e2e-platform
-      androidMaestroFlow:
-        debt: "no Maestro flow drives a notification tap through to its destination (push-deeplink-open covers the invite deeplink only)"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/messages-notification-destinations.yaml
 
   - id: resource-detail
     role: parent
@@ -716,7 +727,7 @@ journeys:
     mobileScreen: SessionReview
     entrySource: tab-navigation
     requiredPlatforms: [web, android]
-    fixtureAliases: [parent.primary, learner.alpha]
+    fixtureAliases: [parent.primary, learner.alpha, session.completed_alpha]
     backendReads:
       - /api/lesson-shell/summaries/[learnerId]
     backendWrites: []
@@ -729,13 +740,16 @@ journeys:
       offlineOrServerError: summary fetch failure renders per-card errors with retry, list stays usable
     backCancelBehavior: back from a session summary returns to the session list
     requiredAuditEvent: null
-    requiredTestIds: []
+    requiredTestIds:
+      - sessions-root
+      - sessions-row
+      - session-review-root
+      - session-review-completed
+      - session-review-not-found
+      - session-review-back
     evidence:
       webPlaywrightSpec: e2e/tests/ui/parent-session-review.ui.spec.ts
-      androidMaestroFlow:
-        debt: "no Maestro flow exercises the SessionReview screen"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/session-review.yaml
 
   - id: classroom-sync
     role: teacher
@@ -743,14 +757,13 @@ journeys:
     criticality: P1
     requiredEntitlement: null
     webRoute: /teacher/classroom-sync
-    mobileScreen: TeacherClassroomSync
+    mobileScreen: TeacherWeekly
     entrySource: in-app-cta
     requiredPlatforms: [web, android]
     fixtureAliases: [teacher.primary]
     backendReads:
-      - /api/integrations/[id]
-    backendWrites:
-      - /api/integrations/[id]/sync
+      - /api/classroom-sync/connections/[connectionId]
+    backendWrites: []
     expectedStates:
       success: a connected classroom provider syncs roster and classwork with a per-item result report
       empty: no connected provider renders the connect CTA with the provider list
@@ -760,13 +773,15 @@ journeys:
       offlineOrServerError: a failed sync is reported per-item and is safely re-runnable (idempotent)
     backCancelBehavior: leaving mid-sync never leaves partial roster writes uncommitted server-side
     requiredAuditEvent: integration.sync.completed
-    requiredTestIds: []
+    requiredTestIds:
+      - weekly-root
+      - weekly-context-{id}
+      - class-sync-card
+      - class-sync-freshness-{fresh|stale|never}
+      - class-sync-open-web
     evidence:
       webPlaywrightSpec: e2e/tests/classroom-sync.spec.ts
-      androidMaestroFlow:
-        debt: "no Maestro flow exercises the TeacherClassroomSync screen"
-        expires: "2026-09-30"
-        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/classroom-sync.yaml
 
   - id: focus-mode-lesson-lock
     role: learner

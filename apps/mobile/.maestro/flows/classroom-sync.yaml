@@ -1,0 +1,22 @@
+appId: com.aivo.mobile
+name: classroom-sync
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- tapOn:
+    id: "nav-tab-weekly"
+- assertVisible:
+    id: "weekly-root"
+- assertVisible:
+    id: "class-sync-card"
+- assertVisible:
+    id: "class-sync-freshness-never"
+- assertVisible:
+    id: "class-sync-open-web"

@@ -1,0 +1,61 @@
+# Acceptance of this exact invite requires email interception, unavailable in
+# this lane. This flow stops at the real invited/revoked states.
+appId: com.aivo.mobile
+name: care-team-invitation-access
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: "Care team"
+- extendedWaitUntil:
+    visible:
+      id: "care-team-root"
+    timeout: 30000
+- assertVisible:
+    id: "care-team-invite-form"
+- tapOn:
+    id: "care-team-invite-email"
+- inputText: "cancelled-caregiver@example.invalid"
+- assertNotVisible:
+    id: "care-team-seat-cancelled-caregiver@example.invalid"
+- tapOn:
+    id: "care-team-invite-email"
+- eraseText: 64
+- inputText: ${MAESTRO_CARE_TEAM_INVITE_EMAIL}
+- tapOn:
+    id: "care-team-invite-send"
+- extendedWaitUntil:
+    visible:
+      id: "care-team-seat-status-invited"
+    timeout: 30000
+- assertNotVisible:
+    id: "care-team-seat-status-accepted"
+- tapOn:
+    id: "care-team-seat-remove"
+- assertNotVisible:
+    id: "care-team-seat-status-invited"
+- runFlow:
+    file: ../helpers/nav-back.yaml
+- tapOn:
+    id: "auth-sign-out"
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Caregiver"
+      ROLE_ID: "auth-role-caregiver"
+      EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
+      PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
+- tapOn: "More"
+- tapOn: ${MAESTRO_CAREGIVER_GRANTED_SECTION}
+- assertVisible: ${MAESTRO_CAREGIVER_GRANTED_SECTION}
+- tapOn: "More"
+- tapOn: ${MAESTRO_CAREGIVER_UNGRANTED_SECTION}
+- assertVisible: "Not shared"

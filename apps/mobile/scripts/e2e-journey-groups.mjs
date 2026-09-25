@@ -96,7 +96,7 @@ export const JOURNEY_GROUPS = {
     // the device-local active learner (AppContext setActiveLearnerId) and
     // reads each child's data. Neither opens learner two's lesson run — only
     // deeplink-multichild-pin-handoff consumes lesson_run.beta.
-    readOnlyFlows: ["android-back-navigation", "parent-learner-switch"],
+    readOnlyFlows: ["android-back-navigation", "parent-learner-switch", "session-review"],
     reads: [LOCALE_DOMAIN],
     flows: [
       "android-back-navigation",
@@ -111,7 +111,33 @@ export const JOURNEY_GROUPS = {
       "deeplink-resource-slug",
       "deeplink-resource-slug-scheme",
       "push-deeplink-open",
+      "session-review",
     ],
+  },
+  invitations: {
+    mutates: ["invite.collaboration"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["collaboration-invitation-acceptance"],
+  },
+  "care-team": {
+    mutates: ["learner.alpha.care-team"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["care-team-invitation-access"],
+  },
+  iep: {
+    mutates: ["learner.alpha.iep"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["iep-lifecycle"],
+  },
+  "baseline-handoff": {
+    mutates: ["learner.baseline_handoff.baseline"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["baseline-handoff"],
+  },
+  notifications: {
+    mutates: ["parent.notifications.read-state"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["messages-notification-destinations"],
   },
   billing: {
     // Plan/billing surfaces of the canonical parent — store sheets, plan
@@ -173,7 +199,9 @@ export const JOURNEY_GROUPS = {
       "rbac-learner-denied-parent-billing",
       "deeplink-wrong-role-recovery",
       "deeplink-wrong-role-recovery-scheme",
+      "classroom-sync",
     ],
+    readOnlyFlows: ["classroom-sync"],
   },
   onboarding: {
     // Adds a learner to the canonical parent's roster (per-run TRANSIENT

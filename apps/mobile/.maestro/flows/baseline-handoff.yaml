@@ -1,0 +1,41 @@
+appId: com.aivo.mobile
+name: baseline-handoff
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: "Baseline readiness"
+- assertVisible:
+    id: "readiness-root"
+- assertVisible:
+    id: "readiness-handoff-cta"
+- tapOn:
+    id: "readiness-handoff-cta"
+- assertVisible:
+    id: "baseline-submit"
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_BASELINE_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- assertVisible:
+    id: "learner-baseline-root"
+- tapOn:
+    id: "learner-baseline-choice"
+- stopApp
+- launchApp
+- assertVisible:
+    id: "learner-baseline-resume"
+- assertVisible:
+    id: "learner-baseline-progress"

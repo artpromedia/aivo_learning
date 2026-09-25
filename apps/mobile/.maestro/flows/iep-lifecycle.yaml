@@ -1,0 +1,50 @@
+appId: com.aivo.mobile
+name: iep-lifecycle
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- tapOn:
+    id: "nav-tab-iep"
+- assertVisible:
+    id: "iep-root"
+- tapOn:
+    id: "iep-create"
+- assertVisible:
+    id: "iep-create"
+- tapOn: ${MAESTRO_LEARNER_NAME}
+- tapOn:
+    id: "iep-draft-saved"
+- back
+- assertVisible:
+    id: "iep-root"
+- tapOn: ${MAESTRO_LEARNER_NAME}
+- assertVisible:
+    id: "iep-submit-review"
+- tapOn:
+    id: "iep-submit-review"
+- assertVisible:
+    id: "iep-living-root"
+- tapOn:
+    id: "auth-sign-out"
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "nav-tab-iep"
+- assertVisible:
+    id: "iep-review-root"
+- assertVisible:
+    id: "iep-review-sign"
+- assertVisible:
+    id: "iep-review-signed"

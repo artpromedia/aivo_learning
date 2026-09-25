@@ -1,0 +1,33 @@
+appId: com.aivo.mobile
+name: messages-notification-destinations
+tags:
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "nav-tab-messages"
+- assertVisible:
+    id: "notif-root"
+- assertVisible:
+    id: "notif-row-${MAESTRO_NOTIF_SESSION_ID}"
+- tapOn:
+    id: "notif-row-open"
+- assertVisible:
+    id: "session-review-root"
+- back
+- assertVisible:
+    id: "notif-root"
+- assertNotVisible:
+    id: "notif-row-unread"
+- assertVisible:
+    id: "notif-row-${MAESTRO_NOTIF_LEGACY_ID}"
+- assertVisible:
+    id: "notif-row-notice"
+- assertNotVisible:
+    id: "notif-row-open"
