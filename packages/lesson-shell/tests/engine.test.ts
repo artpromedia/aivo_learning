@@ -79,41 +79,26 @@ describe("adaptation derivation", () => {
     expect(profile.difficultyBand).toBe("below_grade");
   });
 
-  // Four-area Discovery P04, N-B: the band is relative to the ENROLLED grade,
-  // and the ELA θ is looked up under the CANONICAL subdomain keys (not "ela").
-  it("bands baseline theta relative to the enrolled grade, not the absolute ladder", () => {
-    // An on-level Grade-7 learner sits at θ ≈ (7-4)*0.55 = 1.65 on the ladder.
-    const onLevel = deriveAdaptationProfile({
-      learnerTenantId: "t1", tutorSlug: "nova", gradeLevel: "7",
-      brain: { mastery_levels: { math: 0.7 } },
-      baseline: { subjectThetas: { math: 1.65 } },
-    });
-    // Previously θ=1.65 was called "above_grade" (absolute threshold 1); it is
-    // exactly on grade for a Grade-7 learner.
-    expect(onLevel.difficultyBand).toBe("on_grade");
-
-    // A Grade-4-level ability (θ ≈ 0) for a Grade-7 learner is below grade —
-    // previously θ=0 was called "on_grade".
-    const belowLevel = deriveAdaptationProfile({
-      learnerTenantId: "t1", tutorSlug: "nova", gradeLevel: "7",
-      brain: { mastery_levels: { math: 0.7 } },
-      baseline: { subjectThetas: { math: 0 } },
-    });
-    expect(belowLevel.difficultyBand).toBe("below_grade");
-  });
-
+  // Four-area Discovery P04, N-B (part 1): the ELA θ is looked up under the
+  // CANONICAL subdomain keys, not the display family key "ela". (Part 2 — an
+  // enrollment-relative band — is DEFERRED: this band feeds lesson-template
+  // selection, which must stay clamped to the enrolled curriculum target, so
+  // the relative refinement belongs on the operational-band path. See
+  // bandFromMastery.)
   it("reads the ELA theta under the reading/writing keys, not 'ela'", () => {
     // Sage teaches Reading & Writing; the θ is stored under the canonical
     // subdomain key. The old lookup used the family key 'ela' and never found
-    // it, so the ELA θ was silently ignored.
+    // it, so the ELA θ was silently ignored and the coarse mastery number
+    // (0.9 → above_grade) drove the band.
     const profile = deriveAdaptationProfile({
       learnerTenantId: "t1", tutorSlug: "sage", gradeLevel: "7",
       brain: { mastery_levels: { reading: 0.9 } }, // high mastery would say above-grade
-      baseline: { subjectThetas: { reading: 0.0, writing: 1.65 } }, // reading θ is grade-4 level
+      baseline: { subjectThetas: { reading: 0.0, writing: 1.65 } },
     });
-    // The lowest evidenced subdomain (reading, θ=0 → grade-4 ability) drives the
-    // band, overriding the coarse mastery number.
-    expect(profile.difficultyBand).toBe("below_grade");
+    // The lowest evidenced subdomain (reading, θ=0) is now READ and drives the
+    // band on the absolute scale (θ=0 → on_grade), overriding the coarse
+    // mastery number that the old "ela"-key lookup fell back to (above_grade).
+    expect(profile.difficultyBand).toBe("on_grade");
   });
 
   it("never leaks clinical labels into learner-safe strings", () => {

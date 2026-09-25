@@ -217,28 +217,20 @@ def test_band_from_mastery_thresholds():
     assert band_from_mastery(90, theta=True) == "above_grade"
 
 
-def test_band_relative_to_enrolled_grade():
-    # Four-area Discovery P04, N-B: with the enrolled grade known, θ is banded
-    # relative to that grade, not the absolute ladder. An on-level Grade-7
-    # learner sits at θ ≈ (7-4)*0.55 = 1.65.
-    assert band_from_mastery(None, theta=1.65, enrolled_grade="7") == "on_grade"
-    # A Grade-4-level ability (θ ≈ 0) for a Grade-7 learner is below grade.
-    assert band_from_mastery(None, theta=0.0, enrolled_grade="7") == "below_grade"
-    # Legacy raw reading is preserved when the enrolled grade is unknown.
-    assert band_from_mastery(None, theta=1.65) == "above_grade"
-
-
-def test_ela_theta_read_under_canonical_keys_relative_to_grade():
-    # Sage teaches Reading & ELA; the θ is stored per subdomain. The old lookup
-    # used the family key "ela" and never found it. The lowest evidenced
-    # subdomain drives the band, overriding the coarse mastery number.
+def test_ela_theta_read_under_canonical_keys():
+    # Four-area Discovery P04, N-B (part 1): Sage teaches Reading & ELA; the θ is
+    # stored per subdomain. The old lookup used the family key "ela" and never
+    # found it, so the coarse mastery number (0.9 -> above_grade) drove the band.
+    # The lowest evidenced subdomain (reading, θ=0) is now READ and drives the
+    # band on the absolute scale (θ=0 -> on_grade). (The enrollment-relative
+    # refinement, part 2, is deferred for review.)
     profile = derive(
         brain={"mastery_levels": {"reading": 0.9}},
         baseline={"subject_thetas": {"reading": 0.0, "writing": 1.65}},
         tutor_slug="sage",
         grade_level="7",
     )
-    assert profile["difficultyBand"] == "below_grade"
+    assert profile["difficultyBand"] == "on_grade"
 
     # subject_theta_keys resolves the ELA umbrella to both subdomains.
     from brain_svc.services.adaptation_profile import subject_theta_keys

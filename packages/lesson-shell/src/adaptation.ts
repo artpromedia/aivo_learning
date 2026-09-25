@@ -13,13 +13,7 @@
  * runs a leak audit over every derivable output.
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
-import {
-  BASELINE_CORE_V2_GRADE_LADDER,
-  DELIVERY_THETA_BOUNDARIES,
-  gradeBandIndex,
-  normalizeGradeBand,
-  umbrellaSubjectKeys,
-} from "@aivo/scoring";
+import { umbrellaSubjectKeys } from "@aivo/scoring";
 import { TUTOR_SHELLS } from "./registry.js";
 import type { DifficultyBand, RenderProfile, TutorAdaptationProfile } from "./types.js";
 
@@ -145,41 +139,19 @@ export function subjectFamilyKey(subject: string): string {
   return s.replace(/[^a-z]+/g, "_");
 }
 
-/**
- * Difficulty band relative to the ENROLLED grade (four-area Discovery P04, N-B).
- *
- * A baseline θ sits on the authored ability ladder (b ≈ (grade − anchor) ·
- * step, `BASELINE_CORE_V2_GRADE_LADDER`), so it must be made enrollment-relative
- * before it can say whether a learner is below / on / above their own grade —
- * the previous absolute thresholds (−1 / −0.25 / 1) called an on-level Grade-7
- * learner (θ ≈ 1.65) "above grade" and a Grade-4-level learner "on grade". The
- * boundaries reuse the served delivery policy's `DELIVERY_THETA_BOUNDARIES`
- * (no invented thresholds). When the enrolled grade is unknown the θ cannot be
- * anchored, so we fall back to the mastery band rather than the buggy absolute
- * reading. Mirrored in brain-svc adaptation_profile.py.
- */
-export function bandFromMastery(
-  mastery: number | null,
-  theta?: number | null,
-  enrolledGrade?: string | null,
-): DifficultyBand {
+export function bandFromMastery(mastery: number | null, theta?: number | null): DifficultyBand {
+  // NOTE (four-area Discovery P04, N-B — enrollment-relative band DEFERRED for
+  // review): this band feeds lesson-shell TEMPLATE selection (the generated
+  // cell keys on difficultyBand), and the review's delivery-policy principle
+  // requires instructional/served content to stay clamped to the enrolled
+  // curriculum target — measured ability may be above/below, but that adjusts
+  // support, not the served topic. An enrollment-relative, UNCLAMPED band here
+  // escalates the served template (e.g. algebra for a Grade-3 learner whose θ
+  // sits above Grade-3 difficulty), which violates that clamp. So the band
+  // keeps its absolute thresholds; making the ADAPTATION band enrollment-
+  // relative belongs on the operational (clamped) band path and is left for
+  // the reviewer to place there. The N-B canonical-key θ lookup below is kept.
   if (typeof theta === "number") {
-    const enrolledBand = normalizeGradeBand(enrolledGrade ?? undefined);
-    if (enrolledBand) {
-      // Enrolled grade known: anchor θ to the learner's own grade on the
-      // ability ladder so the band means "below / on / above MY grade", using
-      // the served delivery policy's named boundaries (no invented thresholds).
-      const relative =
-        theta -
-        (gradeBandIndex(enrolledBand) - BASELINE_CORE_V2_GRADE_LADDER.anchorGrade) *
-          BASELINE_CORE_V2_GRADE_LADDER.logitsPerGrade;
-      const [above, on, approaching] = DELIVERY_THETA_BOUNDARIES;
-      if (relative >= above) return "above_grade";
-      if (relative >= on) return "on_grade";
-      if (relative >= approaching) return "approaching_grade";
-      return "below_grade";
-    }
-    // No enrolled grade to anchor to: preserve the legacy raw-θ reading.
     if (theta <= -1) return "below_grade";
     if (theta < -0.25) return "approaching_grade";
     if (theta < 1) return "on_grade";
@@ -254,7 +226,7 @@ export function deriveAdaptationProfile(input: DeriveAdaptationInput): TutorAdap
       if (typeof t === "number") theta = theta === null ? t : Math.min(theta, t);
     }
   }
-  const band = bandFromMastery(mastery, theta, input.gradeLevel);
+  const band = bandFromMastery(mastery, theta);
 
   const supports = (Object.keys(SUPPORT_CHIP) as Array<keyof RenderProfile>)
     .filter((k) => (flags as Record<string, boolean>)[k as string])
