@@ -1327,9 +1327,32 @@ export interface Challenge { id: ID; title: string; challengeType: string; subje
 export interface LeaderboardEntry { learnerId: ID; name?: string; totalXp: number; rank?: number }
 
 // ---------- notifications ----------
+/**
+ * Where an update points, decided by comms-svc
+ * (services/comms-svc/src/lib/notification-destination.ts) and validated
+ * there — the client never parses `link` and never infers a destination from
+ * a title, a kind, or the first learner in the roster. `kind: "none"` carries
+ * a reason and renders as an informational row.
+ *
+ * Possession of a notification authorizes nothing: the destination's own read
+ * decides whether the parent may see it.
+ */
+export interface NotificationDestination {
+  v: 1;
+  kind: "thread" | "recommendation" | "session" | "iep" | "report" | "billing" | "team" | "learner" | "none";
+  path: string | null;
+  learnerId: ID | null;
+  resourceId: string | null;
+  reason?: "no_link" | "unresolved" | "foreign" | "learner_mismatch";
+}
 export interface Notification {
   id: ID; kind: "message" | "report" | "session" | "system" | "recommendation";
   text: string; at: ISODate; read: boolean;
+  destination: NotificationDestination;
+  /** The row's learner, verbatim from storage (null for account-level updates). */
+  learnerId: ID | null;
+  category: string | null;
+  template: string | null;
 }
 
 // ---------- live feed (net-new; poll→SSE) ----------

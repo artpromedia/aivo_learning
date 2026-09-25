@@ -4369,7 +4369,10 @@
       "amendedLabelNoValue": "修正して承認 — {learner}さんのプランに適用しました",
       "contextHint": "メモを送信すると、この変更も承認されます。AIVOはあなたの補足とともに{learner}さんのプランに適用します。",
       "acceptWithNote": "メモ付きで承認",
-      "amendedToastNoValue": "修正が承認され、{learner}さんのプランに適用されました"
+      "amendedToastNoValue": "修正が承認され、{learner}さんのプランに適用されました",
+      "open": "開く: {text}",
+      "notice": "お知らせ",
+      "markReadFailed": "既読にできませんでした"
     },
     "privacy": {
       "active": "有効",

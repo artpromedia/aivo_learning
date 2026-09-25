@@ -4,6 +4,8 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { resolveNotificationRouting } from "@mobile/notificationDestination";
+import { routeIntentKey } from "@mobile/routeParity";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData, present } from "@mobile/useData";
@@ -24,18 +26,8 @@ const relative = (iso: string) => {
   return `${Math.round(hours / 24)}d ago`;
 };
 
-// F25: typed notification rows navigate to their native destination — the
-// same class of type→screen mapping the task list uses. `system` rows have no
-// resource behind them, so their press is the read toggle alone.
-const NOTIF_SCREEN: Partial<Record<Notification["kind"], string>> = {
-  message: "messages",
-  report: "reports",
-  session: "sessions",
-  recommendation: "notifications",
-};
-
 export function ParentNotifications() {
-  const { navigate } = useApp();
+  const { navigate, role } = useApp();
   const t = useTranslations("mobile.pages.parentNotifications");
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
@@ -79,6 +71,33 @@ export function ParentNotifications() {
   // immediately and a failed write keeps the unread tag with an inline retry.
   const [rowBusy, setRowBusy] = React.useState<string | null>(null);
   const [rowFailed, setRowFailed] = React.useState<Set<string>>(new Set());
+  // Last route intent this screen dispatched. A double tap on the same row —
+  // or a second tap while the first navigation is still settling — must open
+  // the destination ONCE, so the identical intent is dropped (same key the
+  // nav stack uses to collapse duplicate deep links).
+  const lastIntentKey = React.useRef<string | null>(null);
+
+  const openDestination = React.useCallback(
+    (n: Notification) => {
+      const routing = resolveNotificationRouting(role, n.destination, "internal_link");
+      if (routing.status === "informational" || routing.status === "malformed") return;
+      const { intent } = routing;
+      const key = routeIntentKey(intent);
+      if (lastIntentKey.current === key) return;
+      lastIntentKey.current = key;
+      // wrong_role / unsupported carry a link-recovery intent: the shell says
+      // so explicitly rather than dropping the tap or opening someone else's
+      // surface. A match navigates to the EXACT resource the row names, with
+      // the row's own learner as context — never the active picker learner.
+      navigate(intent.screen, {
+        intent,
+        detail: intent.learnerContext
+          ? { kind: "learner", id: intent.learnerContext, title: "" }
+          : undefined,
+      });
+    },
+    [navigate, role],
+  );
 
   const markRowRead = React.useCallback(
     async (n: Notification) => {
@@ -169,24 +188,25 @@ export function ParentNotifications() {
         {(list) => (
           <View style={{ gap: 10 }}>
             {list.map((n) => {
-              const destination = NOTIF_SCREEN[n.kind];
+              const navigable = n.destination?.kind !== "none" && !!n.destination?.path;
               const busy = rowBusy === n.id;
               const failed = rowFailed.has(n.id);
               return (
                 <Pressable
                   key={n.id}
                   onPress={() => {
-                    // Row press NAVIGATES to the typed destination (F25); the
-                    // read mark rides along (server write first — the tag
-                    // never clears on a failed write, F24).
+                    // Navigation and mark-read are INDEPENDENT: the row opens
+                    // its exact destination whether or not the read write
+                    // succeeds, and a failed write leaves a retry behind
+                    // instead of swallowing the tap (F24/F25).
                     if (!n.read) void markRowRead(n);
-                    if (destination && destination !== "notifications") navigate(destination);
+                    openDestination(n);
                   }}
                   disabled={busy}
                   accessibilityRole="button"
                   accessibilityState={{ busy }}
                   accessibilityLabel={n.read ? n.text : t("unreadLabel", { text: n.text })}
-                  accessibilityHint={destination && destination !== "notifications" ? t("rowHint") : undefined}
+                  accessibilityHint={navigable ? t("rowHint") : undefined}
                 >
                   <Card>
                     <View style={s.notifRow}>

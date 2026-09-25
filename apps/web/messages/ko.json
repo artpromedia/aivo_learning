@@ -4369,7 +4369,10 @@
       "amendedLabelNoValue": "수정 후 승인됨 — {learner}의 계획에 적용되었습니다",
       "contextHint": "메모를 보내면 이 변경도 수락됩니다. AIVO가 회원님이 적은 맥락과 함께 {learner}님의 계획에 적용합니다.",
       "acceptWithNote": "메모와 함께 수락",
-      "amendedToastNoValue": "수정 사항이 승인되어 {learner}님의 계획에 적용되었습니다"
+      "amendedToastNoValue": "수정 사항이 승인되어 {learner}님의 계획에 적용되었습니다",
+      "open": "열기: {text}",
+      "notice": "알림",
+      "markReadFailed": "읽음으로 표시하지 못했습니다"
     },
     "privacy": {
       "active": "활성",

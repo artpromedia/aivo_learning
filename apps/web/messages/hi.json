@@ -4369,7 +4369,10 @@
       "amendedLabelNoValue": "संशोधित और स्वीकृत — {learner} की योजना में लागू किया गया",
       "contextHint": "टिप्पणी भेजने से यह बदलाव भी स्वीकार हो जाता है — AIVO इसे आपके संदर्भ के साथ {learner} की योजना पर लागू करेगा।",
       "acceptWithNote": "टिप्पणी के साथ स्वीकार करें",
-      "amendedToastNoValue": "आपका संशोधन स्वीकृत होकर {learner} की योजना पर लागू किया गया"
+      "amendedToastNoValue": "आपका संशोधन स्वीकृत होकर {learner} की योजना पर लागू किया गया",
+      "open": "खोलें: {text}",
+      "notice": "सूचना",
+      "markReadFailed": "पढ़ा हुआ चिह्नित नहीं कर सके"
     },
     "privacy": {
       "active": "सक्रिय",

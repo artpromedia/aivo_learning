@@ -4369,7 +4369,10 @@
       "amendedLabelNoValue": "Ajustado e aprovado — aplicado ao plano de {learner}",
       "contextHint": "Enviar sua nota também aceita esta mudança — a AIVO a aplica ao plano de {learner} junto com o seu contexto.",
       "acceptWithNote": "Aceitar com nota",
-      "amendedToastNoValue": "Seu ajuste foi aprovado e aplicado ao plano de {learner}"
+      "amendedToastNoValue": "Seu ajuste foi aprovado e aplicado ao plano de {learner}",
+      "open": "Abrir: {text}",
+      "notice": "Aviso",
+      "markReadFailed": "Não foi possível marcar como lida"
     },
     "privacy": {
       "active": "ativo",

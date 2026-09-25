@@ -4369,7 +4369,10 @@
       "amendedLabelNoValue": "已修改并批准——已应用到 {learner} 的计划",
       "contextHint": "发送备注即表示接受此更改——AIVO 会将其连同你的说明一起应用到 {learner} 的计划。",
       "acceptWithNote": "附备注接受",
-      "amendedToastNoValue": "你的修改已获批准并应用到 {learner} 的计划"
+      "amendedToastNoValue": "你的修改已获批准并应用到 {learner} 的计划",
+      "open": "打开：{text}",
+      "notice": "通知",
+      "markReadFailed": "无法标记为已读"
     },
     "privacy": {
       "active": "已生效",

@@ -83,11 +83,21 @@ export function NotificationsView() {
   // and this keeps the dot cleared immediately without a full refetch. On reload
   // the row comes back with read:true, so the two stay consistent.
   const [readIds, setReadIds] = React.useState<Set<string>>(new Set());
+  // Rows whose mark-read write failed. Navigation is never blocked or
+  // reverted by the write, so the failure surfaces here as a retryable
+  // status the parent finds when they come back.
+  const [failedIds, setFailedIds] = React.useState<Set<string>>(new Set());
   const markRead = React.useCallback(async (nid: string) => {
     setReadIds((prev) => {
       if (prev.has(nid)) return prev;
       const next = new Set(prev);
       next.add(nid);
+      return next;
+    });
+    setFailedIds((prev) => {
+      if (!prev.has(nid)) return prev;
+      const next = new Set(prev);
+      next.delete(nid);
       return next;
     });
     // Real persistence — awaited write to comms-svc. Roll back the local clear if it fails.
@@ -98,6 +108,7 @@ export function NotificationsView() {
         next.delete(nid);
         return next;
       });
+      setFailedIds((prev) => new Set(prev).add(nid));
     }
   }, []);
 
@@ -165,36 +176,110 @@ export function NotificationsView() {
         )}
         {notifs.status === "success" && (notifs.data?.length ?? 0) > 0 && (
           <ul className="flex flex-col gap-2.5">
-            {notifs.data!.map((n) => {
-              const { icon: Icon, tint } = NOTIF_ICON[n.kind];
-              const unread = !n.read && !readIds.has(n.id);
-              return (
-                <li key={n.id}>
-                  <button
-                    type="button"
-                    onClick={() => { if (unread) void markRead(n.id); }}
-                    aria-label={unread ? t("markRead", { text: n.text }) : n.text}
-                    className={cn(
-                      "flex w-full items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      unread ? "hover:bg-surface" : "cursor-default",
-                    )}
-                  >
-                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", tint)}>
-                      <Icon className="size-[17px]" aria-hidden />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[13.5px] font-bold text-ink">{n.text}</div>
-                      <div className="text-xs text-muted-faint">{relativeTime(n.at)}</div>
-                    </div>
-                    {unread && <span className="size-2 shrink-0 rounded-full bg-pink-500" aria-label={t("unread")} />}
-                  </button>
-                </li>
-              );
-            })}
+            {notifs.data!.map((n) => (
+              <NotificationRow
+                key={n.id}
+                n={n}
+                unread={!n.read && !readIds.has(n.id)}
+                failed={failedIds.has(n.id)}
+                onMarkRead={() => void markRead(n.id)}
+              />
+            ))}
           </ul>
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * One row of "Other updates".
+ *
+ * The open control is a real `<a>` (so middle-click, copy-link and direct
+ * navigation all work) pointing at the SERVER-resolved destination; the
+ * mark-read button is its grid SIBLING, never nested inside it. A row whose
+ * destination is `none` (legacy row with no link, an unrecognized or foreign
+ * link, or metadata that contradicts itself) is informational: it renders
+ * the same content with no link affordance and stays mark-readable. The
+ * destination page authorizes — arriving there is not permission to read it.
+ */
+function NotificationRow({
+  n,
+  unread,
+  failed,
+  onMarkRead,
+}: {
+  n: Notification;
+  unread: boolean;
+  failed: boolean;
+  onMarkRead: () => void;
+}) {
+  const t = useTranslations("parent.notifications");
+  const tc = useTranslations("common");
+  const { icon: Icon, tint } = NOTIF_ICON[n.kind];
+  const navigable = n.destination.kind !== "none" && n.destination.path !== null;
+
+  const body = (
+    <>
+      <span className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", tint)}>
+        <Icon className="size-[17px]" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13.5px] font-bold text-ink">{n.text}</span>
+        <span className="block text-xs text-muted-faint">
+          {relativeTime(n.at)}
+          {!navigable && <> · {t("notice")}</>}
+        </span>
+      </span>
+    </>
+  );
+
+  return (
+    <li
+      data-testid="notif-row"
+      data-notification-id={n.id}
+      data-destination-kind={n.destination.kind}
+      data-read={unread ? "false" : "true"}
+      className="flex items-center gap-2 rounded-[14px] border border-default bg-card px-4 py-3.5"
+    >
+      {navigable ? (
+        <Link
+          href={n.destination.path!}
+          data-testid="notif-row-open"
+          aria-label={t("open", { text: n.text })}
+          // Mark-read rides along with the navigation; it is fire-and-forget
+          // with result capture, so a failed write never blocks the open.
+          onClick={() => { if (unread) onMarkRead(); }}
+          className="flex min-w-0 flex-1 items-center gap-3.5 text-left transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {body}
+        </Link>
+      ) : (
+        <div data-testid="notif-row-notice" className="flex min-w-0 flex-1 items-center gap-3.5">
+          {body}
+        </div>
+      )}
+      {unread && <span className="size-2 shrink-0 rounded-full bg-pink-500" aria-label={t("unread")} />}
+      {unread && (
+        <button
+          type="button"
+          data-testid="notif-row-mark-read"
+          onClick={onMarkRead}
+          aria-label={t("markRead", { text: n.text })}
+          className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-subtle text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Check className="size-[15px]" strokeWidth={3} aria-hidden />
+        </button>
+      )}
+      {failed && (
+        <div role="status" data-testid="notif-row-retry" className="shrink-0 text-xs text-orange-600">
+          {t("markReadFailed")}{" "}
+          <button type="button" onClick={onMarkRead} className="font-extrabold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            {tc("actions.tryAgain")}
+          </button>
+        </div>
+      )}
+    </li>
   );
 }
 

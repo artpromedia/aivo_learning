@@ -4369,7 +4369,10 @@
       "amendedLabelNoValue": "تم التعديل والموافقة — طُبّق على خطة {learner}",
       "contextHint": "إرسال ملاحظتك يعني أيضًا قبول هذا التغيير — سيطبّقه AIVO على خطة {learner} مع السياق الذي أضفته.",
       "acceptWithNote": "قبول مع ملاحظة",
-      "amendedToastNoValue": "تمت الموافقة على تعديلك وطُبّق على خطة {learner}"
+      "amendedToastNoValue": "تمت الموافقة على تعديلك وطُبّق على خطة {learner}",
+      "open": "فتح: {text}",
+      "notice": "إشعار",
+      "markReadFailed": "تعذّر وضع علامة مقروء"
     },
     "privacy": {
       "active": "نشط",

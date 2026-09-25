@@ -3548,7 +3548,10 @@
       "amendedLabelNoValue": "Amended & approved — applied to {learner}’s plan",
       "contextHint": "Sending your note also accepts this change — AIVO applies it to {learner}’s plan along with your context.",
       "acceptWithNote": "Accept with note",
-      "amendedToastNoValue": "Your amendment was approved and applied to {learner}’s plan"
+      "amendedToastNoValue": "Your amendment was approved and applied to {learner}’s plan",
+      "open": "Open: {text}",
+      "notice": "Notice",
+      "markReadFailed": "Couldn’t mark as read"
     },
     "sessions": {
       "title": "Sessions",

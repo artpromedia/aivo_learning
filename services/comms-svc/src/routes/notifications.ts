@@ -14,6 +14,7 @@ import { renderTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
 import { createLogger } from "@aivo/observability";
 import { emitCommsAudit } from "../lib/audit.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
+import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { sendSms, isSmsConfigured } from "../providers/sms-router.js";
 import {
   CHANNELS,
@@ -817,7 +818,14 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             ...(learnerFilter ? [eq(parentInAppNotifications.learnerId, learnerFilter)] : []),
           ),
         );
-      return { items, unreadCount: count };
+      // Every row carries its resolved destination: clients navigate to an
+      // exact resource instead of parsing `link` or guessing a screen from the
+      // title. An unresolvable link yields kind "none" + a reason, which the
+      // clients render as an honest informational row.
+      return {
+        items: items.map((r: any) => ({ ...r, destination: resolveNotificationDestination(r) })),
+        unreadCount: count,
+      };
     },
   );
 
@@ -887,6 +895,10 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         readAt: r.readAt instanceof Date ? r.readAt.toISOString() : r.readAt,
         createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : r.createdAt,
         link: r.link ?? null,
+        learnerId: r.learnerId ?? null,
+        category: r.category ?? null,
+        template: r.template ?? null,
+        destination: resolveNotificationDestination(r),
       }));
     },
   );

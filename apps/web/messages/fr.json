@@ -4369,7 +4369,10 @@
       "amendedLabelNoValue": "Modifié et approuvé — appliqué au plan de {learner}",
       "contextHint": "Envoyer votre note accepte aussi ce changement : AIVO l’applique au plan de {learner} avec votre contexte.",
       "acceptWithNote": "Accepter avec une note",
-      "amendedToastNoValue": "Votre modification a été approuvée et appliquée au plan de {learner}"
+      "amendedToastNoValue": "Votre modification a été approuvée et appliquée au plan de {learner}",
+      "open": "Ouvrir : {text}",
+      "notice": "Information",
+      "markReadFailed": "Impossible de marquer comme lu"
     },
     "privacy": {
       "active": "actif",

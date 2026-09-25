@@ -4369,7 +4369,10 @@
       "amendedLabelNoValue": "Angepasst und genehmigt — auf den Plan von {learner} angewendet",
       "contextHint": "Mit dem Senden Ihrer Notiz nehmen Sie diese Änderung auch an – AIVO wendet sie zusammen mit Ihrem Kontext auf den Plan von {learner} an.",
       "acceptWithNote": "Mit Notiz annehmen",
-      "amendedToastNoValue": "Ihre Anpassung wurde genehmigt und auf den Plan von {learner} angewendet"
+      "amendedToastNoValue": "Ihre Anpassung wurde genehmigt und auf den Plan von {learner} angewendet",
+      "open": "Öffnen: {text}",
+      "notice": "Hinweis",
+      "markReadFailed": "Konnte nicht als gelesen markiert werden"
     },
     "privacy": {
       "active": "aktiv",
