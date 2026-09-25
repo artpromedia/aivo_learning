@@ -994,6 +994,82 @@ test("more than ten newer pending rows never hide the governing revision; foreig
   assert.equal(dual.baselineRevision.id, F.governingId, "dual-read compares the learner's own baseline");
 });
 
+test("raw review surfaces never read or write another tenant's rows: evidence, bundle snapshots, the review POST", { skip: SKIP }, async () => {
+  const { users, learners, learnerAdaptiveProfiles, assessmentEvidence, assessmentBundleSnapshots } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  // A learner of its own (the review below re-heads its revisions), owned by
+  // the fixture parent on the fixture campus.
+  const [kidUser] = await db
+    .insert(users)
+    .values({ tenantId: F.tenantA, name: "kid-2", role: "LEARNER", email: `${uniq("kid-2")}@p05.test`, emailVerified: true } as any)
+    .returning();
+  const [kid] = await db
+    .insert(learners)
+    .values({ tenantId: F.tenantA, userId: kidUser.id, parentId: F.ids.parent, schoolId: F.schoolA, name: "Grace Hopper", gradeLevel: "5" } as any)
+    .returning();
+  const foreignTenant = randomUUID();
+  const revisionRow = (tenantId: string, profileVersion: number, extra: Record<string, unknown>) => ({
+    tenantId,
+    learnerId: kid.id,
+    profileVersion,
+    enrolledGrade: "5",
+    targetCurriculumGrade: "5",
+    academicPlacements: { math: { targetGrade: "5", currentInstructionalLevel: "4" } },
+    revisionReason: "evidence_synthesis",
+    ...extra,
+  });
+  // Another tenant's rows under the SAME learner id.
+  const [foreignSnapshot] = await db
+    .insert(assessmentBundleSnapshots)
+    .values({ tenantId: foreignTenant, learnerId: kid.id, contentHash: `sha256:${"f".repeat(64)}` } as any)
+    .returning();
+  const [foreignApproved] = await db
+    .insert(learnerAdaptiveProfiles)
+    .values(revisionRow(foreignTenant, 1, { reviewStatus: "approved" }) as any)
+    .returning();
+  const [foreignPending] = await db
+    .insert(learnerAdaptiveProfiles)
+    .values(revisionRow(foreignTenant, 2, { reviewStatus: "pending_review" }) as any)
+    .returning();
+  await db.insert(assessmentEvidence).values([
+    { tenantId: F.tenantA, learnerId: kid.id, contributorRole: "parent", constructId: "reading.fluency", domain: "reading", evidenceKind: "observation", setting: "OWN-EVIDENCE" },
+    { tenantId: foreignTenant, learnerId: kid.id, contributorRole: "parent", constructId: "reading.fluency", domain: "reading", evidenceKind: "observation", setting: "FOREIGN-EVIDENCE" },
+  ] as any);
+  // The learner's own pending revision points at the foreign snapshot id.
+  const [ownPending] = await db
+    .insert(learnerAdaptiveProfiles)
+    .values(revisionRow(F.tenantA, 3, { reviewStatus: "pending_review", bundleSnapshotId: foreignSnapshot.id }) as any)
+    .returning();
+  const kidBase = `/api/assessments/learner/${kid.id}/profile`;
+
+  const evidence = await inject("GET", `${kidBase}/evidence`, F.t.parent);
+  assert.equal(evidence.statusCode, 200, evidence.body);
+  assert.deepEqual((evidence.json() as any).evidence.map((r: any) => r.setting), ["OWN-EVIDENCE"], "foreign evidence rows never read");
+
+  const latest = await inject("GET", `${kidBase}/revisions/latest?status=any`, F.t.parent);
+  assert.equal(latest.statusCode, 200, latest.body);
+  assert.equal((latest.json() as any).revision.id, ownPending.id);
+  assert.equal((latest.json() as any).bundleSnapshot, null, "another tenant's snapshot is never attached");
+
+  // The assigned school admin cannot review another tenant's revision filed
+  // under the same learner id…
+  const foreignReview = await inject("POST", `${kidBase}/revisions/${foreignPending.id}/review`, F.t.schoolAdmin, {
+    payload: { action: "approve" },
+  });
+  assert.equal(foreignReview.statusCode, 404, foreignReview.body);
+  // …and approving the learner's own revision supersedes only ITS tenant's
+  // approved synthesis head.
+  const ownReview = await inject("POST", `${kidBase}/revisions/${ownPending.id}/review`, F.t.schoolAdmin, {
+    payload: { action: "approve" },
+  });
+  assert.equal(ownReview.statusCode, 200, ownReview.body);
+  const statusOf = async (id: string) =>
+    (await db.select().from(learnerAdaptiveProfiles).where(eq(learnerAdaptiveProfiles.id, id)))[0].reviewStatus;
+  assert.equal(await statusOf(foreignPending.id), "pending_review", "foreign revision never reviewed");
+  assert.equal(await statusOf(foreignApproved.id), "approved", "foreign approved head never superseded");
+  assert.equal(await statusOf(ownPending.id), "approved");
+});
+
 test("a policy lookup failure is 503 authorization_unavailable, never an allow or a 500", { skip: SKIP }, async () => {
   const Fastify = (await import("fastify")).default;
   const { registerFamilyLearningProfileRoutes } = await import("../src/routes/family-learning-profile.js");
