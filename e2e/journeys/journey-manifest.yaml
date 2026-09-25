@@ -61,7 +61,13 @@ revision: r2026-09-24.1
 # — plus `mutableLeases:`. Convergence is now an equality over the E2E-managed
 # namespace instead of a subset check, so manifests produced before this
 # revision cannot stand as evidence for it.
-fixtureRevision: r2026-08-28.1
+# r2026-09-23.1: the required-state contract moved on (isolated baseline
+# learner, sandbox integration and per-run notification aliases) while this
+# binding stayed at r2026-08-28.1. Required state is the authority, so the
+# binding follows it; the validator now enforces the equality
+# (scripts/ci/journey-manifest-lib.mjs, code fixture-revision-mismatch) so no
+# new evidence can inherit a stale fixture identity again.
+fixtureRevision: r2026-09-23.1
 requiredRoles: [parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
 
 journeys:
@@ -633,10 +639,17 @@ journeys:
     entrySource: push-notification
     requiredPlatforms: [web, android]
     fixtureAliases: [parent.primary]
+    # The parent inbox reads comms-svc, not the IEP service: the rows, their
+    # server-resolved `destination` and the read flag all live in
+    # parent_in_app_notifications (services/comms-svc/src/routes/notifications.ts).
+    # Web and Android read different shapes of the same rows, so both lanes
+    # are inventoried here.
     backendReads:
-      - /api/iep/notifications
+      - /api/comms/in-app-notifications
+      - /api/comms/notifications/[userId]
     backendWrites:
-      - /api/iep/notifications/[notificationId]
+      - /api/comms/in-app-notifications/mark-read
+      - /api/comms/notifications/[notificationId]/read
     expectedStates:
       success: a notification tap lands on the exact referenced thread or destination, marked read server-side
       empty: no messages renders the empty inbox state, and no notifications renders a quiet bell
