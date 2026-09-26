@@ -114,7 +114,13 @@ const receipt = (id: string, kind: string) => ({
   at: "2026-08-27T12:00:01.000Z",
 });
 
+// Cold-compile allowance: /learner, its data routes and /learner/review/[id]
+// each pay a first-hit Next dev-server compile (measured 12–16s on a cold CI
+// runner), so the two first paints get a wider budget than the 15s default.
+const COLD_COMPILE_MS = 60_000;
+
 test("today → why-this → review → server-scored remembered", async ({ browser, baseURL }) => {
+  test.setTimeout(180_000);
   const context = await learnerContext(browser, baseURL!);
   const page = await context.newPage();
   await page.route("**/api/learn/plan/today", (r) => r.fulfill({ json: plan }));
@@ -135,15 +141,15 @@ test("today → why-this → review → server-scored remembered", async ({ brow
   );
 
   await page.goto("/learner");
-  await expect(page.locator('[data-plan-item-id="review:rc1"]')).toBeVisible();
+  await expect(page.locator('[data-plan-item-id="review:rc1"]')).toBeVisible({ timeout: COLD_COMPILE_MS });
   await page.getByRole("button", { name: "Why this next?" }).click();
   await expect(page.getByRole("dialog", { name: "Why this next" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Why this next" })).toBeHidden();
   // Navigation CTAs are real links (a11y: the mission CTA is an anchor).
   await page.getByRole("link", { name: "Start", exact: true }).click();
-  await expect(page).toHaveURL(/learner\/review\/rc1/);
-  await page.getByTestId("review-choice-0").click();
+  await expect(page).toHaveURL(/learner\/review\/rc1/, { timeout: COLD_COMPILE_MS });
+  await page.getByTestId("review-choice-0").click({ timeout: COLD_COMPILE_MS });
   await expect(page.getByTestId("review-result-remembered")).toBeVisible();
   await expect(page.locator('[data-receipt-id="OP-2"]')).toBeVisible();
   await context.close();

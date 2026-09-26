@@ -52,19 +52,28 @@ test.beforeEach(() => {
   test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
 });
 
+// Cold-compile allowance: /parent/sessions, /api/lesson-shell/summaries/[id]
+// and the per-session review page each pay a first-hit Next dev-server
+// compile (measured 12–17s on a cold CI runner), so the first paints get a
+// wider budget than the 15s default.
+const COLD_COMPILE_MS = 60_000;
+
 const reviewPath = () => `/parent/learners/${LEARNER_ID}/sessions/${encodeURIComponent(sessionId)}`;
 
 test("the completed lesson is listed on the parent sessions surface and opens its review; back returns to the list", async ({ browser, baseURL }) => {
+  test.setTimeout(180_000);
   const context = await roleContext(browser, baseURL!, "parent");
   const page = await context.newPage();
   await page.goto("/parent/sessions");
   const summaries = page.getByRole("region", { name: "Lesson summaries" });
   const link = summaries.locator(`a[href="${reviewPath()}"]`);
-  await expect(link).toHaveText(/Review this session/);
+  await expect(link).toHaveText(/Review this session/, { timeout: COLD_COMPILE_MS });
   await link.click();
 
-  await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}$`));
-  await expect(page.getByRole("heading", { level: 1, name: "Session review" })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/sessions/${sessionId}$`), { timeout: COLD_COMPILE_MS });
+  await expect(page.getByRole("heading", { level: 1, name: "Session review" })).toBeVisible({
+    timeout: COLD_COMPILE_MS,
+  });
   await expect(page.getByText("We couldn't load this session")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Back to sessions" }).click();
