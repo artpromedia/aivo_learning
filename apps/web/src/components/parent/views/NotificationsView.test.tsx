@@ -295,3 +295,90 @@ describe("NotificationsView — recommendations render only what the row stores"
     expect(toast).toHaveBeenCalledWith(enMessages.common.states.errorToast, { tone: "error" });
   });
 });
+
+describe("NotificationsView — inbox return context (back preserves scroll)", () => {
+  const notif = (id: string) => ({
+    id,
+    kind: "session" as const,
+    text: `Session review ${id}`,
+    at: "2026-09-20T10:00:00.000Z",
+    read: false,
+    destination: { v: 1 as const, kind: "session" as const, path: `/parent/learners/${MIA.id}/sessions/${id}`, learnerId: MIA.id, resourceId: id },
+  });
+
+  it("REGRESSION (Deploy — Staging #926): a remount after back re-applies the departure scroll once the lists have settled", async () => {
+    // Departure: the parent activates a row two screens down.
+    const rows = Array.from({ length: 12 }, (_, i) => notif(`n-${i}`));
+    listNotifications.mockResolvedValue({ status: "success", data: rows });
+    await render([]);
+    const { rememberInboxReturnContext, peekInboxReturnContext } = await import("./NotificationsView");
+    const anchor = document.querySelector('[data-testid="notif-row"][data-notification-id="n-7"]')!;
+    expect(anchor).not.toBeNull();
+    // jsdom has no layout: model the row 300px below the viewport top at a
+    // 240px scroll offset, exactly the shape the staging journey produces.
+    Object.defineProperty(window, "scrollY", { value: 240, configurable: true, writable: true });
+    anchor.getBoundingClientRect = () => ({ top: 300, bottom: 340, left: 0, right: 0, width: 0, height: 40, x: 0, y: 300, toJSON: () => ({}) });
+    const lengthBefore = window.history.length;
+    rememberInboxReturnContext("n-7", anchor);
+    expect(peekInboxReturnContext()).toMatchObject({ anchorId: "n-7", scrollY: 240, anchorTop: 300, historyLength: lengthBefore });
+
+    // The destination pushed one entry; the browser restored the short
+    // skeleton's clamped offset (68) before the rows existed.
+    window.history.pushState({}, "", window.location.href);
+    Object.defineProperty(window, "scrollY", { value: 68, configurable: true, writable: true });
+    const scrollTo = vi.fn((_x: number, y: number) => {
+      Object.defineProperty(window, "scrollY", { value: y, configurable: true, writable: true });
+    });
+    window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      cb(0);
+      return 0;
+    });
+    // After the remount the anchor row is laid out 360px below the (clamped)
+    // viewport top. Modelled on the prototype BEFORE the remount, because the
+    // restore runs as soon as the list settles.
+    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const top = this.getAttribute?.("data-notification-id") === "n-7" ? 360 : 0;
+      return { top, bottom: top + 40, left: 0, right: 0, width: 0, height: 40, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
+
+    // Remount (what the App Router does on back) — the lists load again.
+    act(() => root!.unmount());
+    container?.remove();
+    await render([]);
+    await settle();
+
+    // Restoring must put the anchor back at its departure viewport top (300):
+    // target = 360 + 68 − 300 = 128 — the anchor-relative position, not a raw
+    // replay of 240 (the sections above the list may have changed height).
+    expect(scrollTo).toHaveBeenCalled();
+    const [, y] = scrollTo.mock.calls[0];
+    expect(y).toBe(360 + 68 - 300);
+    // Consumed: nothing left to restore, and a second settle never re-scrolls.
+    expect(peekInboxReturnContext()).toBeNull();
+    const calls = scrollTo.mock.calls.length;
+    await settle();
+    expect(scrollTo.mock.calls.length).toBe(calls);
+    rect.mockRestore();
+    raf.mockRestore();
+  });
+
+  it("a fresh forward visit to the inbox (new history entry) never restores a stale context", async () => {
+    listNotifications.mockResolvedValue({ status: "success", data: [notif("n-1")] });
+    await render([]);
+    const { rememberInboxReturnContext, peekInboxReturnContext } = await import("./NotificationsView");
+    const anchor = document.querySelector('[data-testid="notif-row"][data-notification-id="n-1"]')!;
+    rememberInboxReturnContext("n-1", anchor);
+    // Two pushes: destination, then a NEW visit to the inbox (not a back).
+    window.history.pushState({}, "", window.location.href);
+    window.history.pushState({}, "", window.location.href);
+    const scrollTo = vi.fn();
+    window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+    act(() => root!.unmount());
+    container?.remove();
+    await render([]);
+    await settle();
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(peekInboxReturnContext()).toBeNull();
+  });
+});

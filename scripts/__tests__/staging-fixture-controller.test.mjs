@@ -127,6 +127,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     // store while the web store answered "no stored row".
     uiLocaleNative: null,
     uiLocaleWeb: null,
+    // The parent's in-app inbox as comms-svc would list it: every row the
+    // in-app-notification fixture creates lands here, so the inbox-depth
+    // top-up can be proven to run once, not on every converge.
+    notifications: [], // { id, title, learnerId, link, readAt }
     ...seed.state,
   };
   const calls = {
@@ -296,6 +300,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
           userId: session.userId,
         };
         state.grants.push(grant);
+        // Live sanitizeInvitation exposes the grant an ACCEPTED invitation
+        // produced; the lease hygiene binds revocation to exactly that id.
+        invite.grantId = grant.id;
         return { grantId: grant.id, status: grant.status };
       },
       // REAL parent learner-team therapist invite — auto-accepts for an
@@ -382,6 +389,18 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         state.invites = state.invites.filter((i) => i.id !== inviteId);
       },
     },
+    notifications: {
+      // The parent's ordinary inbox read (comms-svc via the BFF). A fixture
+      // may plant `state.inboxListError` to model a relayed 5xx once.
+      async list() {
+        if (state.inboxListError) {
+          const message = state.inboxListError;
+          state.inboxListError = null;
+          throw new Error(message);
+        }
+        return state.notifications.map((n) => ({ ...n }));
+      },
+    },
     grants: {
       async list() {
         return state.grants.map((g) => ({ ...g }));
@@ -393,7 +412,18 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
       async revoke(session, grantId) {
         calls.revokeGrant.push(grantId);
-        state.grants = state.grants.filter((g) => g.id !== grantId);
+        // ROUTE semantics, deliberately STRICTER than the live adapter: revoke
+        // is a status transition and the grants list keeps returning the row
+        // (status REVOKED). A second revoke throws the route's 409 text and an
+        // unknown id its 404 — the live adapter swallows both, so only a
+        // stricter fake can prove the controller never re-revokes. A grant the
+        // fixture marks `revokeError` refuses (e.g. the 403 a co-guardian's
+        // grant gets) so the hygiene's failure posture can be proven.
+        const g = state.grants.find((x) => x.id === grantId);
+        if (!g) throw new Error("grant revoke failed: HTTP 404 Grant not found");
+        if (g.revokeError) throw new Error(`grant revoke failed: HTTP ${g.revokeError}`);
+        if (g.status === "REVOKED") throw new Error("grant revoke failed: HTTP 409 Cannot revoke a grant in state REVOKED");
+        g.status = "REVOKED";
       },
     },
     billing: {
@@ -480,7 +510,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
       async inAppNotification(input) {
         calls.notification.push({ ...input });
-        return { id: id("notification") };
+        const row = { id: id("notification"), title: input.title, learnerId: input.learnerId ?? null, link: input.link ?? null, readAt: null };
+        state.notifications.push(row);
+        return { id: row.id };
       },
       async previewInvite(token) {
         calls.previewInvite.push(token);
@@ -528,6 +560,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         const had = state.brains?.has(input.learnerId) === true;
         (state.brains ??= new Set()).add(input.learnerId);
         return { brainStateId: id("brain"), approvalStatus: "approved", reused: had };
+      },
+      async brainStateLocal(input) {
+        (calls.brainStateLocal ??= []).push({ ...input });
+        // The web mirror's own store — idempotent like the live route.
+        const had = state.webBrains?.has(input.learnerId) === true;
+        (state.webBrains ??= new Set()).add(input.learnerId);
+        return { brainStateId: id("web-brain"), approvalStatus: "approved", reused: had, teachReady: true };
       },
       async baselineProfile(input) {
         calls.baselineProfile.push({ ...input });
@@ -597,6 +636,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       homeworkAssignment: async () => { throw new FixtureRouteDarkError("tutor-svc"); },
       lessonSession: async () => { throw new FixtureRouteDarkError("learning-svc"); },
       brainState: async () => { throw new FixtureRouteDarkError("learning-svc"); },
+      brainStateLocal: async () => { throw new FixtureRouteDarkError("web"); },
       baselineProfile: async () => { throw new FixtureRouteDarkError("learning-svc"); },
       learnerReadiness: async () => { throw new FixtureRouteDarkError("web"); },
       proEntitlement: async () => { throw new FixtureRouteDarkError("family-svc"); },
@@ -3452,4 +3492,348 @@ test("duplicate-grant repair calls the REAL revoke route; only the route's own '
     assert.equal(t.sent[0].method, "POST");
     assert.ok(t.sent[0].url.endsWith(`/api/bff/family/api/access/grants/${grantId}/revoke`), t.sent[0].url);
   }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Collaboration-lease hygiene + deterministic inbox depth
+// (Deploy — Staging journey evidence follow-up)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const staleLease = (suffix, recipientEmail = COLLAB_EMAIL) => ({
+  invite: {
+    id: `inv-${suffix}`,
+    publicRef: `ref-${suffix}`,
+    status: "ACCEPTED", // an earlier lease was accepted by its recipient
+    relationship: "caregiver",
+    recipientEmail,
+    grantId: `grant-${suffix}`,
+    expiresAt: new Date(Date.now() - 60_000).toISOString(),
+  },
+  grant: { id: `grant-${suffix}`, relationship: "caregiver", permissions: [], status: "ACCEPTED", userId: `user-${suffix}` },
+});
+
+test("lease hygiene: renew revokes the caregiver grant an earlier lease's acceptance left — and only that grant", async () => {
+  const { api, calls, state } = makeFakeApi();
+  await runController(...opts("provision", api));
+  // Drift after provisioning: an earlier lease to the collaboration address
+  // was accepted (its grant is still ACCEPTED, which would make the next
+  // acceptance a 409 duplicate grant), and a DIFFERENT holder's accepted
+  // invitation + grant exists on the same learner.
+  const mine = staleLease("earlier-lease");
+  const other = staleLease("other-holder", "someone-else@example.com");
+  state.invites.push(mine.invite, other.invite);
+  state.grants.push(mine.grant, other.grant);
+  calls.revokeGrant.length = 0;
+  calls.createCollab.length = 0;
+
+  const result = await runController(...opts("renew", api));
+
+  assert.deepEqual(calls.revokeGrant, ["grant-earlier-lease"], "exactly the earlier lease's grant is revoked");
+  assert.equal(state.grants.find((g) => g.id === "grant-earlier-lease").status, "REVOKED", "live semantics: the row stays, status REVOKED");
+  assert.equal(state.grants.find((g) => g.id === "grant-other-holder").status, "ACCEPTED", "another address's grant is untouched");
+  assert.equal(calls.createCollab.length, 1, "a fresh lease is still minted");
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified");
+  assert.equal(entry.action, "renewed");
+  assert.match(entry.verification.detail, /1 caregiver grant\(s\) left by earlier leases released/);
+});
+
+test("lease hygiene: provision cleans the holder even when it REUSES a pending lease, and re-runs are no-ops against the REVOKED row", async () => {
+  const mine = staleLease("before-provision");
+  const pendingLease = {
+    id: "inv-pending-reusable",
+    publicRef: "ref-pending",
+    status: "PENDING",
+    relationship: "caregiver",
+    recipientEmail: COLLAB_EMAIL,
+    rawToken: "tok-pending-reusable",
+    expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+  };
+  const { api, calls, state } = makeFakeApi({ seed: { invites: [pendingLease, mine.invite], state: { grants: [mine.grant] } } });
+
+  const result = await runController(...opts("provision", api));
+
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.action, "reused", "the in-TTL pending lease is reused, not re-minted");
+  assert.equal(calls.createCollab.length, 0);
+  assert.deepEqual(calls.revokeGrant, ["grant-before-provision"], "…but the earlier lease's grant is still released");
+  assert.equal(state.grants.find((g) => g.id === "grant-before-provision").status, "REVOKED");
+  assert.equal(entry.verification.status, "verified");
+  assert.match(entry.verification.detail, /1 caregiver grant\(s\) left by earlier leases released/);
+
+  // Second provision: the REVOKED row is still listed (live semantics) and
+  // must be skipped by the active predicate — a second revoke would throw 409.
+  calls.revokeGrant.length = 0;
+  const again = await runController(...opts("provision", api));
+  assert.deepEqual(calls.revokeGrant, [], "hygiene is idempotent against a still-listed REVOKED row");
+  assert.equal(entryOf(again.manifest, "invite.collaboration_existing_account").verification.status, "verified");
+});
+
+test("lease hygiene: a grant that cannot be released fails the lease-offering verb loudly and leaves the previous pending lease intact", async () => {
+  const { api, calls, state } = makeFakeApi();
+  await runController(...opts("provision", api));
+  const pendingBefore = state.invites.filter((i) => i.status === "PENDING" && i.recipientEmail === COLLAB_EMAIL);
+  assert.equal(pendingBefore.length, 1);
+  // Drift: an earlier lease's grant the parent's revoke route refuses (e.g. a
+  // co-guardian issued it → 403 "Only the issuing parent may change status").
+  const locked = staleLease("locked");
+  locked.grant.revokeError = "403 Only the issuing parent may change status";
+  state.invites.push(locked.invite);
+  state.grants.push(locked.grant);
+  calls.removeInvite.length = 0;
+  calls.createCollab.length = 0;
+
+  const result = await runController(...opts("renew", api));
+
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /could not be released \(grant-locked\)/);
+  assert.match(entry.verification.detail, /409 policy\.denied_duplicate_grant/);
+  assert.deepEqual(calls.removeInvite, [], "hygiene runs BEFORE the pending lease is cancelled");
+  assert.equal(calls.createCollab.length, 0, "nothing is minted on top of a blocked holder");
+  assert.equal(state.invites.filter((i) => i.status === "PENDING" && i.recipientEmail === COLLAB_EMAIL).length, 1, "the previous lease is intact");
+
+  // cleanup REPORTS the same failure instead of blocking the release.
+  const cleanup = await runController(...opts("cleanup", api, { only: ["invite.collaboration_existing_account"] }));
+  const released = entryOf(cleanup.manifest, "invite.collaboration_existing_account");
+  assert.equal(released.verification.status, "verified");
+  assert.match(released.verification.detail, /1 could NOT be released \(grant-locked\)/);
+});
+
+test("lease hygiene: a collaboration address that aliases another fixture identity fails the alias and revokes nothing", async () => {
+  const mine = staleLease("aliased", derive(PARENT_EMAIL, "e2e-caregiver"));
+  const { api, calls } = makeFakeApi({ seed: { invites: [mine.invite], state: { grants: [mine.grant] } } });
+  const env = plantedEnv({ E2E_STAGING_COLLAB_EMAIL: derive(PARENT_EMAIL, "e2e-caregiver") });
+  const result = await runController(...opts("provision", api, { env }));
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /aliases another fixture identity/);
+  assert.deepEqual(calls.revokeGrant, []);
+  assert.equal(calls.createCollab.length, 0);
+});
+
+test("lease hygiene: a mixed-case configured address still matches family-svc's lowercased recipientEmail", async () => {
+  const { api, calls, state } = makeFakeApi();
+  await runController(...opts("provision", api));
+  const mine = staleLease("mixed-case");
+  state.invites.push(mine.invite); // recipientEmail stored lowercased, as family-svc does
+  state.grants.push(mine.grant);
+  calls.revokeGrant.length = 0;
+  const env = plantedEnv({ E2E_STAGING_COLLAB_EMAIL: ` ${COLLAB_EMAIL.toUpperCase()} ` });
+  await runController(...opts("renew", api, { env }));
+  assert.deepEqual(calls.revokeGrant, ["grant-mixed-case"], "address comparison is case- and whitespace-insensitive");
+});
+
+test("lease hygiene: cleanup releases the grant this lease's acceptance produced", async () => {
+  const { api, calls, state } = makeFakeApi();
+  await runController(...opts("provision", api));
+  const pending = state.invites.find((i) => i.status === "PENDING" && i.recipientEmail === COLLAB_EMAIL);
+  assert.ok(pending, "provision left a pending lease");
+  // The journey accepted it (as the invitee) — the fake mirrors the live
+  // acceptance: invitation ACCEPTED, grant row created, grantId recorded.
+  pending.status = "ACCEPTED";
+  pending.grantId = "grant-this-lease";
+  state.grants.push({ id: "grant-this-lease", relationship: "caregiver", permissions: [], status: "ACCEPTED", userId: "user-collab" });
+  calls.revokeGrant.length = 0;
+
+  const result = await runController(...opts("cleanup", api, { only: ["invite.collaboration_existing_account"] }));
+
+  assert.deepEqual(calls.revokeGrant, ["grant-this-lease"], "the lease's own grant is released on cleanup");
+  assert.equal(state.grants.find((g) => g.id === "grant-this-lease").status, "REVOKED", "live semantics: revoked, still listed");
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified");
+  assert.match(entry.verification.detail, /lease released.*1 caregiver grant\(s\) this lease produced released/);
+});
+
+test("lease hygiene: read-only verbs (verify, preflight, reset) never revoke, even with drift present", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  await runController(...opts("provision", api, { env }));
+  // Drift seeded AFTER provisioning, so each read-only verb genuinely has
+  // something it could revoke — and must not.
+  const mine = staleLease("verify-untouched");
+  state.invites.push(mine.invite);
+  state.grants.push(mine.grant);
+  for (const verb of ["verify", "preflight", "reset"]) {
+    calls.revokeGrant.length = 0;
+    await runController(...opts(verb, api, { env }));
+    assert.deepEqual(calls.revokeGrant, [], `${verb} must not revoke`);
+    assert.equal(state.grants.find((g) => g.id === "grant-verify-untouched").status, "ACCEPTED", `${verb} leaves the grant as it found it`);
+  }
+});
+
+test("caregiver.primary is HOLDER-bound: a coexisting collaboration-holder grant that sorts first is never claimed, revoked as a duplicate, or restricted", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const own = state.grants.filter((g) => g.relationship === "caregiver" && g.status === "ACCEPTED");
+  assert.equal(own.length, 1);
+  const ownId = own[0].id;
+  const withheldKey = entryOf(first.manifest, "caregiver.restricted").resolvedIds.withheldKey;
+  assert.ok(withheldKey, "converge recorded the withheld permission key");
+  // The collaboration lease's recipient accepted an earlier lease: a second
+  // ACCEPTED caregiver grant on learner.alpha for a DIFFERENT holder, with an
+  // id that sorts BEFORE the caregiver's own — the survivor a holder-agnostic
+  // pick would keep, revoking the caregiver's real grant as "the duplicate"
+  // and PATCHing the restriction onto the wrong holder.
+  const collabPermissions = ["caregiver.dashboard.view", withheldKey];
+  const collab = { id: "0000-collab-holder", relationship: "caregiver", permissions: [...collabPermissions], status: "ACCEPTED", userId: "user-collab-holder" };
+  assert.ok(collab.id < ownId, "the coexisting grant sorts first");
+  state.grants.push(collab);
+  state.invites.push({
+    id: "inv-collab-holder",
+    publicRef: "ref-collab-holder",
+    status: "ACCEPTED",
+    relationship: "caregiver",
+    recipientEmail: COLLAB_EMAIL,
+    grantId: collab.id,
+    expiresAt: new Date(Date.now() - 60_000).toISOString(),
+  });
+
+  // preflight (a lane's exclusive lease is what lets it repair) and reset (the
+  // serialized seeding lane) are the two NON-mutating verbs that still repair
+  // duplicates and/or the restriction — the ones a holder-agnostic pick hurt,
+  // because seedAccount never runs on them to hand over the holder id.
+  const lanes = {
+    preflight: { env, leaseStore: new InMemoryLeaseStore(), lane: "web-shard1" },
+    reset: { env },
+  };
+  for (const verb of ["preflight", "reset"]) {
+    // Re-grant the withheld section on the caregiver's OWN grant so the
+    // restriction has work to do — a wrong target would be visible.
+    own[0].permissions = [...new Set([...own[0].permissions, withheldKey])];
+    calls.revokeGrant.length = 0;
+    calls.patchPermissions.length = 0;
+
+    const result = await runController(...opts(verb, api, lanes[verb]));
+
+    assert.deepEqual(calls.revokeGrant, [], `${verb}: the coexisting holder's grant is not a duplicate of the caregiver's`);
+    assert.equal(entryOf(result.manifest, "caregiver.primary").resolvedIds.grantId, ownId, `${verb}: caregiver.primary resolves its holder's own grant`);
+    assert.equal(entryOf(result.manifest, "caregiver.restricted").resolvedIds.grantId, ownId, `${verb}: the restriction targets the holder's own grant`);
+    assert.equal(pcOf(result, "lease.exclusive").status, "pass", `${verb}: holds the mutation lease, so the restriction may be repaired`);
+    assert.deepEqual(
+      calls.patchPermissions.map((p) => p.grantId),
+      [ownId],
+      `${verb}: exactly one restriction PATCH, on the caregiver's own grant`,
+    );
+    assert.ok(!own[0].permissions.includes(withheldKey), `${verb}: the caregiver's own grant is restricted`);
+    assert.deepEqual(collab.permissions, collabPermissions, `${verb}: the coexisting grant's permissions are untouched`);
+    assert.equal(collab.status, "ACCEPTED", `${verb}: the coexisting grant stays ACCEPTED`);
+    assert.equal(result.manifest.grants.actualCount, 1, `${verb}: grant accounting counts the holder's grants only`);
+    assert.equal(pcOf(result, "grants.exact").status, "pass", `${verb}: grants.exact`);
+  }
+
+  // converge: the ADDRESS-bound lease hygiene releases the earlier lease's
+  // grant; the HOLDER-bound duplicate repair still had nothing to repair.
+  calls.revokeGrant.length = 0;
+  const converged = await runController(...opts("converge", api, { env }));
+  assert.deepEqual(calls.revokeGrant, [collab.id], "released by lease hygiene…");
+  assert.equal(converged.manifest.grants.duplicatesRepaired, 0, "…never as a caregiver.primary duplicate");
+  assert.equal(state.grants.find((g) => g.id === ownId).status, "ACCEPTED", "the caregiver's own grant survives");
+  assert.match(entryOf(converged.manifest, "invite.collaboration_existing_account").verification.detail, /1 caregiver grant\(s\) left by earlier leases released/);
+  assert.equal(pcOf(converged, "grants.exact").status, "pass");
+});
+
+test("caregiver.primary holder binding falls back to the ACCEPTED invitation, and fails CLOSED when neither key resolves", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const own = state.grants.find((g) => g.relationship === "caregiver" && g.status === "ACCEPTED");
+  const caregiverEmail = derive(PARENT_EMAIL, "e2e-caregiver");
+  // Another holder's ACCEPTED caregiver grant, sorting first (see above).
+  state.grants.push({ id: "0000-other-holder", relationship: "caregiver", permissions: ["caregiver.dashboard.view"], status: "ACCEPTED", userId: "user-other-holder" });
+  // Non-mutating verbs learn the holder id from the caregiver's own session;
+  // model that read failing (a 5xx) while the sign-in itself succeeds.
+  const realTokenSession = api.family.tokenSession.bind(api.family);
+  api.family.tokenSession = async (email, password) => {
+    if (email === caregiverEmail) throw new Error("native token sign-in failed: HTTP 503");
+    return realTokenSession(email, password);
+  };
+
+  // A leased preflight: the verb that WOULD repair duplicates and the
+  // restriction, so "nothing touched" below is a real refusal, not a lease gate.
+  const lane = { env, leaseStore: new InMemoryLeaseStore(), lane: "web-shard1" };
+
+  // 1. Secondary key: the caregiver's own ACCEPTED invitation binds the grant.
+  calls.revokeGrant.length = 0;
+  calls.patchPermissions.length = 0;
+  const viaInvitation = await runController(...opts("preflight", api, lane));
+  assert.equal(pcOf(viaInvitation, "lease.exclusive").status, "pass");
+  assert.equal(entryOf(viaInvitation.manifest, "caregiver.primary").verification.status, "verified");
+  assert.equal(entryOf(viaInvitation.manifest, "caregiver.primary").resolvedIds.grantId, own.id, "bound through the ACCEPTED invitation's grantId");
+  assert.deepEqual(calls.revokeGrant, []);
+  assert.equal(viaInvitation.manifest.grants.actualCount, 1);
+  assert.equal(pcOf(viaInvitation, "grants.exact").status, "pass");
+
+  // 2. Neither key: no holder id and no invitation addressed to the caregiver.
+  state.invites = state.invites.filter((i) => i.recipientEmail !== caregiverEmail);
+  calls.revokeGrant.length = 0;
+  calls.patchPermissions.length = 0;
+  const unresolved = await runController(...opts("preflight", api, lane));
+  const primary = entryOf(unresolved.manifest, "caregiver.primary");
+  assert.equal(primary.verification.status, "failed");
+  assert.match(primary.verification.detail, /caregiver holder unresolvable/);
+  assert.equal(primary.resolvedIds.grantId, undefined, "no grant is claimed as the caregiver's");
+  assert.match(entryOf(unresolved.manifest, "caregiver.restricted").verification.detail, /caregiver holder unresolvable|blocked by caregiver.primary/);
+  assert.deepEqual(calls.revokeGrant, [], "nothing is revoked as a duplicate");
+  assert.deepEqual(calls.patchPermissions, [], "nothing is restricted");
+  const exact = pcOf(unresolved, "grants.exact");
+  assert.equal(exact.status, "fail");
+  assert.match(exact.detail, /caregiver holder unresolvable/);
+  assert.ok(unresolved.blockingFailures.length > 0, "an unresolvable holder blocks the run instead of passing on another holder's grant");
+});
+
+test("notification.destination_rows: the depth top-up runs only on mutating verbs", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  await runController(...opts("provision", api, { env }));
+  assert.equal(state.notifications.length, 12);
+  // Shrink the inbox below the minimum so a regressed guard WOULD emit fillers.
+  state.notifications.length = 3;
+  calls.notification.length = 0;
+  const result = await runController(...opts("verify", api, { env }));
+  assert.equal(calls.notification.filter((n) => / filler \d+$/.test(n.title)).length, 0, "verify adds no filler rows even when the inbox is short");
+  assert.match(
+    entryOf(result.manifest, "notification.destination_rows").verification.detail,
+    /inbox depth not converged \(verb=verify is not a mutating verb\)/,
+  );
+});
+
+test("notification.destination_rows: an unmeasurable inbox is reported and the two fresh rows are kept", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  state.inboxListError = "in-app notification list failed: HTTP 503";
+  const result = await runController(...opts("provision", api, { env }));
+  const entry = entryOf(result.manifest, "notification.destination_rows");
+  assert.equal(entry.verification.status, "verified", "the rows this run created are still evidence");
+  assert.match(entry.verification.detail, /inbox depth not measured: in-app notification list failed: HTTP 503/);
+  assert.equal(calls.notification.filter((n) => / filler \d+$/.test(n.title)).length, 0);
+  assert.ok(entry.resolvedIds.sessionId && entry.resolvedIds.legacyId);
+});
+
+test("notification.destination_rows: without a notifications read capability the depth is reported as not measured", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  delete api.notifications;
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const result = await runController(...opts("provision", api, { env }));
+  const entry = entryOf(result.manifest, "notification.destination_rows");
+  assert.equal(entry.verification.status, "verified");
+  assert.match(entry.verification.detail, /inbox depth not measured \(no notifications read capability\)/);
+  assert.equal(calls.notification.length, 2);
+});
+
+test("notification.destination_rows tops a fresh inbox up to the minimum depth once, then adds only the two fresh rows", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+
+  const first = await runController(...opts("provision", api, { env }));
+  const entry = entryOf(first.manifest, "notification.destination_rows");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail ?? entry.verification.reason);
+  assert.equal(state.notifications.length, 12, "a fresh inbox is filled to the minimum depth");
+  const fillers = calls.notification.filter((n) => / filler \d+$/.test(n.title));
+  assert.equal(fillers.length, 10, "linked + legacy + 10 fillers");
+  assert.ok(fillers.every((n) => !n.link), "filler rows are informational — no destination to mistake for the linked row");
+  assert.match(entry.verification.detail, /inbox depth 12 \(minimum 12, 10 filler row\(s\) added\)/);
+
+  calls.notification.length = 0;
+  const second = await runController(...opts("provision", api, { env }));
+  assert.equal(calls.notification.length, 2, "a mature inbox gets only the linked + legacy rows");
+  assert.equal(state.notifications.length, 14);
+  assert.match(entryOf(second.manifest, "notification.destination_rows").verification.detail, /0 filler row\(s\) added/);
 });

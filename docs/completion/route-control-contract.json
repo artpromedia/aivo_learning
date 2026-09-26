@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 331,
-        "apis": 273,
+        "apis": 274,
         "controls": 665
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 408,
-      "apis": 297,
+      "apis": 298,
       "screens": 87,
       "controls": 1573
     }
@@ -7366,6 +7366,12 @@
         },
         {
           "route": "/api/devices/sync",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/e2e-fixtures/brain-state",
           "methods": [
             "POST"
           ]

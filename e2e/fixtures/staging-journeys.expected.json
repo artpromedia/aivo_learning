@@ -1,0 +1,52 @@
+{
+  "$comment": "Enumerated REQUIRED staging journeys per lane (Deploy — Staging journey-evidence). scripts/ci/assert-journeys-ran.mjs --expect <this file> --lane <name> fails the lane when any listed journey is missing from the Playwright JSON report (a deleted or renamed spec cannot hide behind unrelated additions), skipped, or not passed. Ids are `<spec basename>::<test title>`. `minimum` is the historical coverage floor and may only move UP. Keep in sync with e2e/tests/staging (guarded by scripts/ci/__tests__/staging-journeys-expected.test.mjs).",
+  "lanes": {
+    "core": {
+      "project": "staging-chromium",
+      "minimum": 10,
+      "journeys": [
+        "app-links.spec.ts::AASA + assetlinks are live, redirect-free and store-verifiable",
+        "exact-sha-journeys.spec.ts::health reports ok AND the exact deployed commit",
+        "exact-sha-journeys.spec.ts::signed-out protection: /learner redirects to sign-in",
+        "exact-sha-journeys.spec.ts::adult sign-in surface serves the real form",
+        "exact-sha-journeys.spec.ts::learner sign-in surface serves the chooser + PIN pad",
+        "exact-sha-journeys.spec.ts::public marketing home renders",
+        "exact-sha-journeys.spec.ts::adult UI-login journey with staging credentials (env-gated)",
+        "marketing-collector.spec.ts::receipt: a catalogued synthetic event is accepted by the running build",
+        "marketing-collector.spec.ts::aggregation: /api/health counts the accepted event on the exact deployed commit",
+        "marketing-collector.spec.ts::rejection: an invalid enum is refused with a constant reason and no echo of the value",
+        "parent-write-journeys.spec.ts::adaptive baseline start persists a session and serves a render-safe item",
+        "parent-write-journeys.spec.ts::respond writes server-side and a FRESH start resumes the same run",
+        "parent-write-journeys.spec.ts::cross-tenant learner access fails closed for an authenticated parent",
+        "parent-write-journeys.spec.ts::a second-tenant parent is refused the first tenant's learner (read and write)",
+        "store-listings.spec.ts::homepage, footer and sign-in expose only verified live listings, fail closed otherwise"
+      ]
+    },
+    "fixture": {
+      "project": "staging-fixture-chromium",
+      "minimum": 20,
+      "journeys": [
+        "focus-browser-strict-lock.spec.ts::strict mode shows an unlock request and no learner save-and-exit",
+        "focus-browser-strict-lock.spec.ts::strict terminal release is rejected and the browser session remains active",
+        "focus-browser-strict-lock.spec.ts::learner release request is notified and repeated requests are throttled",
+        "focus-browser-strict-lock.spec.ts::parent Focus Center lists and releases the active browser session",
+        "focus-browser-strict-lock.spec.ts::ordinary save-and-exit mode permits terminal release",
+        "invitation-collaboration-acceptance.spec.ts::accepts once, reads the learner grant, and rejects an ID-based replay",
+        "invitation-collaboration-acceptance.spec.ts::a lost success response resolves to the accepted state",
+        "invitation-collaboration-acceptance.spec.ts::wrong recipient cannot accept the collaboration invitation",
+        "invitation-collaboration-acceptance.spec.ts::interrupted sign-in does not consume the invitation",
+        "invitation-collaboration-acceptance.spec.ts::revoked invitations cannot be accepted",
+        "invitation-collaboration-acceptance.spec.ts::malformed collaboration tokens fail closed",
+        "invitation-identity-acceptance.spec.ts::previews twice, accepts once, reads the account, and rejects replay",
+        "invitation-identity-acceptance.spec.ts::wrong signed-in account cannot accept or merge the identity invite",
+        "invitation-identity-acceptance.spec.ts::cancel/back leaves the identity invitation previewable",
+        "invitation-identity-acceptance.spec.ts::concurrent identity acceptance creates exactly one account",
+        "invitation-identity-acceptance.spec.ts::malformed identity tokens fail closed without consumption",
+        "notification-destinations.spec.ts::linked destination opens the exact review, persists read state, and back preserves inbox context",
+        "notification-destinations.spec.ts::legacy destination is informational and mark-read is idempotent",
+        "notification-destinations.spec.ts::unknown session destinations render an honest not-found surface",
+        "notification-destinations.spec.ts::duplicate activation has one effective destination and leaves the row read"
+      ]
+    }
+  }
+}

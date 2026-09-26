@@ -47,6 +47,70 @@ const CAT: Record<Recommendation["category"], { icon: LucideIcon; tint: string }
   pacing: { icon: Gauge, tint: "bg-sky-50 text-sky-600" },
 };
 
+/**
+ * Inbox return context (Deploy — Staging journey evidence, notification
+ * destinations: "back preserves inbox context").
+ *
+ * This inbox scrolls the WINDOW and its three lists load asynchronously. When
+ * the parent opens a destination and comes back, the App Router remounts this
+ * segment, the browser restores the history entry's scroll against the SHORT
+ * loading skeleton (clamped to a few dozen pixels), and nothing re-applies it
+ * once the rows arrive — the parent lands at the top of a list they were half
+ * way down. There is no router-level hook for this, and changing global scroll
+ * restoration would fight every other route; so the view remembers its own
+ * return context at the moment a row is activated and re-applies it ONCE,
+ * after its lists have settled, against the row that was activated (a stable
+ * anchor) rather than a raw offset that the sections above may have shifted.
+ *
+ * Scope rules (deliberately narrow — no competing restoration):
+ *   - keyed by this page's URL (pathname + search: the tab / learner context
+ *     the history entry carries), in process memory: it survives a client-side
+ *     back-navigation and nothing else (a reload starts clean, as it should);
+ *   - consumed only when the history stack shows we came BACK to the entry we
+ *     left from (a fresh forward visit to the same URL never restores);
+ *   - applied once, after the notification list has rendered and the sections
+ *     above it have settled — bounded by a short cap so a section that never
+ *     settles cannot hold the restore hostage.
+ */
+interface InboxReturnContext {
+  scrollY: number;
+  anchorId: string;
+  /** The activated row's viewport top at departure — restore re-places it there. */
+  anchorTop: number;
+  historyLength: number;
+  savedAt: number;
+}
+const RETURN_CONTEXT = new Map<string, InboxReturnContext>();
+const RETURN_CONTEXT_TTL_MS = 10 * 60_000;
+/** Upper bound on waiting for the sections above the list before restoring anyway. */
+const RETURN_SETTLE_CAP_MS = 1_500;
+
+function inboxKey(): string {
+  if (typeof window === "undefined") return "";
+  return `${window.location.pathname}${window.location.search}`;
+}
+
+/** Remember where the parent left this inbox from, just before a row navigates away. */
+export function rememberInboxReturnContext(anchorId: string, anchorEl: Element | null): void {
+  if (typeof window === "undefined") return;
+  RETURN_CONTEXT.set(inboxKey(), {
+    scrollY: window.scrollY,
+    anchorId,
+    anchorTop: anchorEl ? anchorEl.getBoundingClientRect().top : 0,
+    historyLength: window.history.length,
+    savedAt: Date.now(),
+  });
+}
+
+/** Test seam: the pending return context for the current inbox URL, if any. */
+export function peekInboxReturnContext(): InboxReturnContext | null {
+  return RETURN_CONTEXT.get(inboxKey()) ?? null;
+}
+
+function cssEscape(value: string): string {
+  return typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(value) : value.replace(/["\\]/g, "\\$&");
+}
+
 const NOTIF_ICON: Record<Notification["kind"], { icon: LucideIcon; tint: string }> = {
   message: { icon: MessageSquare, tint: "bg-primary/10 text-primary" },
   report: { icon: FileText, tint: "bg-teal-50 text-teal-600" },
@@ -111,6 +175,56 @@ export function NotificationsView() {
       setFailedIds((prev) => new Set(prev).add(nid));
     }
   }, []);
+
+  // Restore the return context (see RETURN_CONTEXT above) once: after the
+  // notification list has rendered (the anchor row exists) and the sections
+  // above it have settled — or the settle cap elapses — re-place the activated
+  // row where it was at departure. Bounded frames, no polling, no sleeps.
+  const restoredRef = React.useRef(false);
+  const listSettled = notifs.status === "success";
+  const asideSettled = !recs.isFetching && !aggregate.isFetching;
+  React.useEffect(() => {
+    if (restoredRef.current || !listSettled || typeof window === "undefined") return;
+    const key = inboxKey();
+    const saved = RETURN_CONTEXT.get(key);
+    if (!saved) return;
+    const consume = () => {
+      RETURN_CONTEXT.delete(key);
+      restoredRef.current = true;
+    };
+    // A back-navigation lands on the entry we left with the same stack depth
+    // the forward push produced (+1); a fresh visit pushed a new entry.
+    const cameBack = window.history.length === saved.historyLength + 1;
+    if (!cameBack || Date.now() - saved.savedAt > RETURN_CONTEXT_TTL_MS) {
+      consume();
+      return;
+    }
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const apply = () => {
+      consume();
+      frame = window.requestAnimationFrame(() => {
+        const row = document.querySelector(
+          `[data-testid="notif-row"][data-notification-id="${cssEscape(saved.anchorId)}"]`,
+        );
+        const target = row ? row.getBoundingClientRect().top + window.scrollY - saved.anchorTop : saved.scrollY;
+        window.scrollTo(0, Math.max(0, Math.round(target)));
+        // One bounded correction: a late layout shift above the anchor (fonts,
+        // images) can move it after the first paint. Re-apply once, never loop.
+        frame = window.requestAnimationFrame(() => {
+          if (!row) return;
+          const drift = row.getBoundingClientRect().top - saved.anchorTop;
+          if (Math.abs(drift) > 2) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + drift)));
+        });
+      });
+    };
+    if (asideSettled) apply();
+    else timer = setTimeout(apply, RETURN_SETTLE_CAP_MS);
+    return () => {
+      if (timer) clearTimeout(timer);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [listSettled, asideSettled]);
 
   const [modes, setModes] = React.useState<Record<string, Mode>>({});
   const setMode = (rid: string, m: Mode) => setModes((s) => ({ ...s, [rid]: m }));
@@ -183,6 +297,7 @@ export function NotificationsView() {
                 unread={!n.read && !readIds.has(n.id)}
                 failed={failedIds.has(n.id)}
                 onMarkRead={() => void markRead(n.id)}
+                onOpen={(rowEl) => rememberInboxReturnContext(n.id, rowEl)}
               />
             ))}
           </ul>
@@ -208,11 +323,14 @@ function NotificationRow({
   unread,
   failed,
   onMarkRead,
+  onOpen,
 }: {
   n: Notification;
   unread: boolean;
   failed: boolean;
   onMarkRead: () => void;
+  /** Called with the row element just before the open link navigates (return-context capture). */
+  onOpen?: (rowEl: Element | null) => void;
 }) {
   const t = useTranslations("parent.notifications");
   const tc = useTranslations("common");
@@ -248,8 +366,12 @@ function NotificationRow({
           data-testid="notif-row-open"
           aria-label={t("open", { text: n.text })}
           // Mark-read rides along with the navigation; it is fire-and-forget
-          // with result capture, so a failed write never blocks the open.
-          onClick={() => { if (unread) onMarkRead(); }}
+          // with result capture, so a failed write never blocks the open. The
+          // return context is captured here too — before the router pushes.
+          onClick={(event) => {
+            onOpen?.(event.currentTarget.closest('[data-testid="notif-row"]'));
+            if (unread) onMarkRead();
+          }}
           className="flex min-w-0 flex-1 items-center gap-3.5 text-left transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {body}

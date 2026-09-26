@@ -23,7 +23,7 @@
  */
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
-import { reassignCaseloadSchema } from "./schemas.js";
+import { reassignCaseloadSchema, resolveAccessInvitationSchema } from "./schemas.js";
 import { and, eq, inArray, notInArray, or } from "drizzle-orm";
 import {
   learnerAccessGrants,
@@ -281,7 +281,42 @@ function sanitizeInvitation(row: AccessInvitation) {
     publicRef: row.publicRef ?? null,
     invitedBy: row.invitedBy,
     createdAt: row.createdAt,
+    // The grant an ACCEPTED invitation produced (null otherwise). Lets the
+    // inviting parent — and the staging fixture controller acting as one —
+    // bind an invitation to the exact grant it created, so lease hygiene can
+    // revoke precisely that grant and never a neighbour's.
+    grantId: row.grantId ?? null,
   };
+}
+
+/**
+ * Why `acceptAccessInvitation` did NOT materialize a grant. Every variant is
+ * a caller-renderable decision (409/410/404) — never a thrown 500.
+ *
+ *  - `not_pending`: the invitation was consumed (accepted / declined /
+ *    cancelled / expired) between the caller's unlocked read and the locked
+ *    claim — a replay, or a concurrent accept that lost the row lock.
+ *  - `expired`: still PENDING but past `expiresAt` at claim time.
+ *  - `not_found`: the row vanished.
+ *  - `duplicate_grant`: `uniq_lag_active_relationship` already holds an active
+ *    grant for (user, learner, relationship, source) — a second invitation for
+ *    a relationship this user already has.
+ */
+export type AcceptAccessInvitationConflict =
+  | { ok: false; reason: "not_pending"; status: string }
+  | { ok: false; reason: "expired" }
+  | { ok: false; reason: "not_found" }
+  | { ok: false; reason: "duplicate_grant" };
+
+export type AcceptAccessInvitationResult =
+  | { ok: true; grant: { id: string; status: string }; invitation: AccessInvitation }
+  | AcceptAccessInvitationConflict;
+
+/** Postgres `unique_violation`, whether postgres-js raises it directly or drizzle wraps it as `cause`. */
+function isUniqueViolation(err: unknown): boolean {
+  const direct = (err as { code?: unknown } | null)?.code;
+  const nested = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
+  return String(direct) === "23505" || String(nested) === "23505";
 }
 
 /**
@@ -293,65 +328,105 @@ function sanitizeInvitation(row: AccessInvitation) {
  * match) BEFORE calling. Shared by the /api/access accept endpoint and the
  * collaboration accept-invite flow so both acceptance paths converge on the
  * same grant materialization.
+ *
+ * Atomicity: both callers check `status === "PENDING"` on an UNLOCKED read
+ * before calling. Two concurrent accepts of one invitation (or an accept
+ * racing a cancel / expiry sweep) each pass that check; without a claim
+ * inside the transaction the second grant insert trips
+ * `uniq_lag_active_relationship` and surfaces as an unhandled 23505 — a 500
+ * for a request whose invitation was, in truth, already accepted. So the
+ * invitation is re-read `FOR UPDATE` here and re-validated under the lock:
+ * the loser blocks until the winner commits, then sees the consumed row and
+ * returns a typed conflict its caller renders as 409/410. Exactly one
+ * authorized PENDING invitation ⇒ exactly one grant.
  */
 export async function acceptAccessInvitation(
   db: ReturnType<typeof import("@aivo/db").createDb>,
   invite: AccessInvitation,
   acceptingUserId: string,
-): Promise<{ id: string; status: string }> {
-  const relationship = invite.relationship as RelationshipKind;
-  const permissionKeys = Array.isArray(invite.permissions) ? (invite.permissions as string[]) : [];
+): Promise<AcceptAccessInvitationResult> {
   const tenantId = invite.tenantId;
 
-  return withTenantContext(db, tenantId, async (tx) => {
-    const [g] = await tx
-      .insert(learnerAccessGrants)
-      .values({
+  try {
+    return await withTenantContext(db, tenantId, async (tx) => {
+      // Claim: lock the invitation row so concurrent accepts serialize on it,
+      // and decide from THIS (locked) copy, never the caller's stale snapshot.
+      const [locked] = await tx
+        .select()
+        .from(accessInvitations)
+        .where(eq(accessInvitations.id, invite.id))
+        .for("update");
+      if (!locked) return { ok: false as const, reason: "not_found" as const };
+      if (locked.status !== "PENDING") {
+        return { ok: false as const, reason: "not_pending" as const, status: locked.status };
+      }
+      const now = new Date();
+      if (locked.expiresAt && locked.expiresAt < now) {
+        return { ok: false as const, reason: "expired" as const };
+      }
+
+      const relationship = locked.relationship as RelationshipKind;
+      const permissionKeys = Array.isArray(locked.permissions) ? (locked.permissions as string[]) : [];
+
+      const [g] = await tx
+        .insert(learnerAccessGrants)
+        .values({
+          tenantId,
+          learnerId: locked.learnerId,
+          grantedBy: locked.invitedBy,
+          userId: acceptingUserId,
+          relationship,
+          invitationSource: locked.invitationSource,
+          status: "ACCEPTED",
+          preset: locked.preset ?? null,
+          organizationId: null,
+          schoolId: null,
+          effectiveAt: now,
+          expiresAt: null,
+        })
+        .returning();
+
+      await setPermissionsOnGrant(tx, g.id, permissionKeys, locked.invitedBy);
+      await recordStatusChange(tx, tenantId, g.id, "PENDING", "ACCEPTED", acceptingUserId, null);
+
+      await tx
+        .update(accessInvitations)
+        .set({
+          status: "ACCEPTED",
+          acceptedAt: now,
+          recipientUserId: acceptingUserId,
+          // Single-use token: clear the hash so it cannot be replayed. Keep
+          // the fingerprint of the token it was consumed with so the recipient
+          // can still resolve THIS invitation's outcome from their link
+          // (never consulted by acceptance — status is the gate).
+          tokenHash: null,
+          consumedTokenHash: locked.tokenHash ?? locked.consumedTokenHash ?? null,
+          grantId: g.id,
+          updatedAt: now,
+        })
+        .where(eq(accessInvitations.id, locked.id));
+
+      // Durable readiness mirror (ADR 0014 D4): same tx as the grant + status
+      // writes, so assessment-svc re-derives readiness for BOTH acceptance
+      // paths (the /api/access endpoint and the collaboration accept flow).
+      await mirrorRelationshipLifecycle(tx, {
         tenantId,
-        learnerId: invite.learnerId,
-        grantedBy: invite.invitedBy,
+        learnerId: locked.learnerId,
+        relationshipId: g.id,
+        role: toLifecycleRole(relationship),
         userId: acceptingUserId,
-        relationship,
-        invitationSource: invite.invitationSource,
-        status: "ACCEPTED",
-        preset: invite.preset ?? null,
-        organizationId: null,
-        schoolId: null,
-        effectiveAt: new Date(),
-        expiresAt: null,
-      })
-      .returning();
+        kind: "accepted",
+      });
 
-    await setPermissionsOnGrant(tx, g.id, permissionKeys, invite.invitedBy);
-    await recordStatusChange(tx, tenantId, g.id, "PENDING", "ACCEPTED", acceptingUserId, null);
-
-    await tx
-      .update(accessInvitations)
-      .set({
-        status: "ACCEPTED",
-        acceptedAt: new Date(),
-        recipientUserId: acceptingUserId,
-        // Single-use token: clear the hash so it cannot be replayed.
-        tokenHash: null,
-        grantId: g.id,
-        updatedAt: new Date(),
-      })
-      .where(eq(accessInvitations.id, invite.id));
-
-    // Durable readiness mirror (ADR 0014 D4): same tx as the grant + status
-    // writes, so assessment-svc re-derives readiness for BOTH acceptance
-    // paths (the /api/access endpoint and the collaboration accept flow).
-    await mirrorRelationshipLifecycle(tx, {
-      tenantId,
-      learnerId: invite.learnerId,
-      relationshipId: g.id,
-      role: toLifecycleRole(relationship),
-      userId: acceptingUserId,
-      kind: "accepted",
+      return { ok: true as const, grant: g, invitation: locked };
     });
-
-    return g;
-  });
+  } catch (err) {
+    // The transaction has rolled back (no grant, invitation untouched). An
+    // active grant for this relationship already exists from another
+    // invitation — a conflict for the caller to render, not a 500.
+    if (isUniqueViolation(err)) return { ok: false, reason: "duplicate_grant" };
+    throw err;
+  }
 }
 
 export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<void> {
@@ -597,6 +672,70 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
   });
 
   // ──────────────────────────────────────────────────────────────────────
+  // Resolve the EXACT invitation an emailed link names — recipient-scoped
+  // ──────────────────────────────────────────────────────────────────────
+  //
+  // The accept-invite page needs to know WHICH invitation a token addresses
+  // and what state it is in, including after consumption: a recipient whose
+  // 201 was lost must see "you're on the team" without accepting again, and
+  // a recipient of a revoked link must see the revoked state. The live token
+  // resolves by `token_hash`; a consumed one by `consumed_token_hash`
+  // (recorded when the hash was cleared — never a raw token, never an
+  // acceptance path). Authorization is the invitation's recipient ONLY: a
+  // pre-bound or accepting account by id, else the signed-in email must be
+  // the invited address. Anyone else gets the same 404 an unknown token gets,
+  // so no status leaks to strangers or other recipients. The token travels in
+  // the body (like /accept), never in a URL that proxies would log.
+  app.post("/api/access/invitations/resolve", { schema: resolveAccessInvitationSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const body = (request.body ?? {}) as { token?: unknown };
+    const rawToken = typeof body.token === "string" ? body.token.trim() : "";
+    if (!rawToken || rawToken.length > 512) {
+      return reply.code(400).send({ error: "token required", code: "policy.denied_invalid_token" });
+    }
+    const tokenHash = hashToken(rawToken);
+    const [row] = await db
+      .select()
+      .from(accessInvitations)
+      .where(or(eq(accessInvitations.tokenHash, tokenHash), eq(accessInvitations.consumedTokenHash, tokenHash)))
+      .limit(1);
+    const notFound = () => reply.code(404).send({ error: "Invitation not found" });
+    if (!row) return notFound();
+
+    const email = claims.email ? normalizeEmail(claims.email) : null;
+    const boundToCaller = !!row.recipientUserId && row.recipientUserId === claims.sub;
+    const boundToOther = !!row.recipientUserId && row.recipientUserId !== claims.sub;
+    const emailMatches = !!email && !!row.recipientEmail && normalizeEmail(row.recipientEmail) === email;
+    if (!boundToCaller && (boundToOther || !emailMatches)) return notFound();
+
+    let grant: { id: string; status: string; relationship: string; learnerId: string } | null = null;
+    if (row.grantId) {
+      const [g] = await db
+        .select({
+          id: learnerAccessGrants.id,
+          status: learnerAccessGrants.status,
+          relationship: learnerAccessGrants.relationship,
+          learnerId: learnerAccessGrants.learnerId,
+        })
+        .from(learnerAccessGrants)
+        .where(eq(learnerAccessGrants.id, row.grantId))
+        .limit(1);
+      grant = g ?? null;
+    }
+    return reply.send({
+      invitation: {
+        ...sanitizeInvitation(row),
+        acceptedAt: row.acceptedAt ?? null,
+        // Which credential matched: the live hash (still PENDING / claimable)
+        // or the consumed fingerprint (terminal). Never the hash itself.
+        matchedBy: row.tokenHash === tokenHash ? "token" : "consumed_token",
+      },
+      grant,
+    });
+  });
+
+  // ──────────────────────────────────────────────────────────────────────
   // Accept / decline an invitation
   // ──────────────────────────────────────────────────────────────────────
   app.post("/api/access/invitations/:id/accept", async (request, reply) => {
@@ -614,7 +753,13 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       .limit(1);
     if (!invite) return reply.code(404).send({ error: "Invitation not found" });
     if (invite.status !== "PENDING") {
-      return reply.code(409).send({ error: `Invitation already ${invite.status.toLowerCase()}` });
+      // Fast path for a replay of an already-consumed invitation. This read is
+      // UNLOCKED, so it is a courtesy only: the authoritative decision is the
+      // locked re-validation inside acceptAccessInvitation below.
+      return reply.code(409).send({
+        error: `Invitation already ${invite.status.toLowerCase()}`,
+        code: "policy.denied_already_consumed",
+      });
     }
     if (invite.expiresAt && invite.expiresAt < new Date()) {
       // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
@@ -681,37 +826,73 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       }
     }
 
-    const relationship = invite.relationship as RelationshipKind;
-    const permissionKeys = Array.isArray(invite.permissions)
-      ? (invite.permissions as string[])
-      : [];
-
     const tenantId = invite.tenantId;
 
-    const grant = await acceptAccessInvitation(db, invite, claims.sub);
+    const result = await acceptAccessInvitation(db, invite, claims.sub);
+    if (!result.ok) {
+      // The locked claim inside the transaction disagreed with the unlocked
+      // read above: a replay, a concurrent accept, or a cancel/expiry that
+      // landed in between. Documented outcomes — 409 on a consumed
+      // invitation, 410 on expiry — never a uniqueness 500.
+      switch (result.reason) {
+        case "expired":
+          return reply
+            .code(410)
+            .send({ error: "Invitation expired", code: "policy.denied_status_expired" });
+        case "not_found":
+          return reply.code(404).send({ error: "Invitation not found" });
+        case "duplicate_grant":
+          return reply.code(409).send({
+            error: "An active grant for this relationship already exists",
+            code: "policy.denied_duplicate_grant",
+          });
+        case "not_pending":
+        default:
+          return reply.code(409).send({
+            error: `Invitation already ${result.status.toLowerCase()}`,
+            code: "policy.denied_already_consumed",
+          });
+      }
+    }
+    // Decide from the row the transaction actually consumed, not the snapshot.
+    const { grant, invitation: consumed } = result;
+    const relationship = consumed.relationship as RelationshipKind;
+    const permissionKeys = Array.isArray(consumed.permissions) ? (consumed.permissions as string[]) : [];
 
-    await emitFamilyAudit({
-      db,
-      request,
-      eventType: "ACCESS_INVITATION_ACCEPTED",
-      tenantId,
-      learnerId: invite.learnerId,
-      resourceId: invite.id,
-      actor: { userId: claims.sub, role: claims.role },
-      details: { grantId: grant.id, relationship },
-    });
-    await emitFamilyAudit({
-      db,
-      request,
-      eventType: "ACCESS_GRANT_CREATED",
-      tenantId,
-      learnerId: invite.learnerId,
-      resourceId: grant.id,
-      actor: { userId: claims.sub, role: claims.role },
-      details: { relationship, invitationSource: invite.invitationSource, permissionCount: permissionKeys.length },
-    });
+    // The grant is COMMITTED from here on. Audit emission is best-effort by
+    // contract (emitFamilyAudit never throws), but nothing after the commit
+    // may turn a durable acceptance into an error response: the client would
+    // retry and read 409, and the parent UI would show a grant the accepter
+    // was told failed. Log with the grant id so a missed audit is recoverable.
+    try {
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "ACCESS_INVITATION_ACCEPTED",
+        tenantId,
+        learnerId: consumed.learnerId,
+        resourceId: consumed.id,
+        actor: { userId: claims.sub, role: claims.role },
+        details: { grantId: grant.id, relationship },
+      });
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "ACCESS_GRANT_CREATED",
+        tenantId,
+        learnerId: consumed.learnerId,
+        resourceId: grant.id,
+        actor: { userId: claims.sub, role: claims.role },
+        details: { relationship, invitationSource: consumed.invitationSource, permissionCount: permissionKeys.length },
+      });
+    } catch (err) {
+      request.log.error(
+        { err, grantId: grant.id, invitationId: consumed.id },
+        "access invitation accepted and committed, but post-commit audit emission failed",
+      );
+    }
 
-    return reply.code(201).send({ grantId: grant.id, status: grant.status });
+    return reply.code(201).send({ grantId: grant.id, status: grant.status, invitationId: consumed.id });
   });
 
   app.post("/api/access/invitations/:id/decline", async (request, reply) => {
@@ -743,7 +924,13 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     await db.transaction(async (tx) => {
       await tx
         .update(accessInvitations)
-        .set({ status: "DECLINED", declinedAt: new Date(), tokenHash: null, updatedAt: new Date() })
+        .set({
+          status: "DECLINED",
+          declinedAt: new Date(),
+          tokenHash: null,
+          consumedTokenHash: invite.tokenHash ?? invite.consumedTokenHash ?? null,
+          updatedAt: new Date(),
+        })
         .where(eq(accessInvitations.id, id));
       await mirrorRelationshipLifecycle(tx, {
         tenantId: invite.tenantId,
@@ -847,6 +1034,9 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         status: "CANCELLED",
         cancelledAt: new Date(),
         tokenHash: null,
+        // The revoked link stays recognisable to its recipient (revoked
+        // state, no acceptance) — see consumedTokenHash on the schema.
+        consumedTokenHash: invite.tokenHash ?? invite.consumedTokenHash ?? null,
         updatedAt: new Date(),
       })
       .where(eq(accessInvitations.id, id));

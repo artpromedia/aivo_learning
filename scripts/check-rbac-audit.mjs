@@ -124,6 +124,9 @@ const ALLOW_PATH_SUFFIXES = [
   "apps/web/src/app/api/e2e-fixtures/pro-entitlement/route.ts",
   "apps/web/src/app/api/e2e-fixtures/focus-entitlement/route.ts",
   "apps/web/src/app/api/e2e-fixtures/learner-remove/route.ts",
+  // Web-LOCAL teach-ready brain fixture (Deploy — Staging journey evidence,
+  // Focus lane): same fixtureRequestAllowed() gate and audit trail as above.
+  "apps/web/src/app/api/e2e-fixtures/brain-state/route.ts",
 ];
 
 // Per-line evidence substrings to skip — for tightly-scoped false positives.

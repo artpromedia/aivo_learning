@@ -517,11 +517,18 @@ jobs:
     permissions:
       contents: read
     outputs:
-      # "true" when the Clerk matrix did NOT run and certification proceeds
-      # only under the recorded operator waiver — certify mints the DISTINCT
+      # "true" when the Clerk matrix did NOT run (or ran partially) and
+      # certification proceeds under a recorded waiver — the staging policy
+      # default for absent Clerk-only prerequisites, or an operator's reason
+      # in STAGING_CLERK_MATRIX_WAIVER. certify mints the DISTINCT
       # staging-certified-with-clerk-waiver-<sha> marker from it (red-team
       # round 3: a waived run must never look identical to a proven one).
       clerk_waived: ${{ steps.clerk_matrix.outputs.clerk_waived }}
+      # The recorded reason, its source (policy default | operator) and the
+      # scope of what did NOT run — carried into the evidence record.
+      clerk_waiver_reason: ${{ steps.clerk_matrix.outputs.clerk_waiver_reason }}
+      clerk_waiver_source: ${{ steps.clerk_matrix.outputs.clerk_waiver_source }}
+      clerk_waiver_scope: ${{ steps.clerk_matrix.outputs.clerk_waiver_scope }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -559,18 +566,31 @@ jobs:
           # negative cross-tenant journey. Cert mode fails closed without them.
           E2E_STAGING_LEARNER_ID: ${{ secrets.E2E_STAGING_LEARNER_ID }}
           E2E_STAGING_FOREIGN_LEARNER_ID: ${{ secrets.E2E_STAGING_FOREIGN_LEARNER_ID }}
+          # Every lane writes its OWN evidence files (playwright.config.ts reads
+          # these): a later lane or an early failure can no longer overwrite
+          # an earlier lane's report.
+          JOURNEY_RESULTS_FILE: journey-results.core.json
+          PLAYWRIGHT_HTML_REPORT: playwright-report/core
+          PLAYWRIGHT_OUTPUT_DIR: test-results/core
         run: npx playwright test --project=staging-chromium
 
       # A skipped Playwright test is not a failure, so the step above exits 0
       # even if every journey self-skipped. This asserts the run produced real
-      # evidence: nothing skipped, nothing failed, and at least MIN_JOURNEYS
-      # tests actually executed (so a spec dropped from the project matcher is
-      # red rather than invisible). Raise MIN_JOURNEYS when adding specs.
-      - name: Assert every staging journey actually ran (fail closed)
+      # evidence: nothing skipped, nothing failed, at least MIN_JOURNEYS tests
+      # executed, and EVERY enumerated required journey id is present and
+      # passed (e2e/fixtures/staging-journeys.expected.json) — a deleted or
+      # renamed spec cannot hide behind unrelated additions. Enrol new specs
+      # there; the floor only moves up. Runs even after a failed lane so the
+      # lane summary (evidence) is always written.
+      - name: Assert every core staging journey actually ran (fail closed)
+        if: ${{ !cancelled() }}
         working-directory: e2e
         env:
           MIN_JOURNEYS: "10"
-        run: node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+        run: |
+          node ../scripts/ci/assert-journeys-ran.mjs journey-results.core.json \
+            --expect fixtures/staging-journeys.expected.json --lane core \
+            --summary-out journey-summary.core.json
 
       # Fixture-manifest journeys (notification destinations, strict browser
       # Focus, identity + collaboration invitations). They act as the FIXTURE
@@ -595,7 +615,7 @@ jobs:
             --base "$FIXTURE_BASE" \
             --namespace "web-${{ github.run_id }}-${{ github.run_attempt }}" \
             --platform web \
-            --only parent.primary,learner.alpha,session.completed_alpha,notification.destination_rows,focus.entitlement,invite.identity_new_account,invite.collaboration_existing_account \
+            --only parent.primary,learner.alpha,brain.approved,session.completed_alpha,notification.destination_rows,focus.entitlement,invite.identity_new_account,invite.collaboration_existing_account \
             --release-sha "$RELEASE_SHA" \
             --lease-wait-seconds 1200 \
             --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
@@ -615,33 +635,82 @@ jobs:
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
+          JOURNEY_RESULTS_FILE: journey-results.fixture.json
+          PLAYWRIGHT_HTML_REPORT: playwright-report/fixture
+          PLAYWRIGHT_OUTPUT_DIR: test-results/fixture
+        run: npx playwright test --project=staging-fixture-chromium
+
+      # Same contract as the core assert: zero skips (a serial group whose
+      # beforeAll failed reports its remaining journeys as skipped — those are
+      # journeys that did NOT run, never acceptable optional skips), every
+      # enumerated fixture journey present and passed, floor 20.
+      - name: Assert every fixture-manifest journey actually ran (fail closed)
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        env:
           MIN_JOURNEYS: "20"
         run: |
+          node ../scripts/ci/assert-journeys-ran.mjs journey-results.fixture.json \
+            --expect fixtures/staging-journeys.expected.json --lane fixture \
+            --summary-out journey-summary.fixture.json
+
+      # Provider-independent contract lane: canonical-host apex 308 discipline
+      # (canonical-host.spec.ts) needs no Clerk credential, so it runs in EVERY
+      # mode — including a waived Clerk matrix — instead of riding inside the
+      # Clerk step where a waiver used to drop it. Gated on apex DNS
+      # (E2E_APEX_URL): unset, the spec self-reports PENDING rows, which
+      # Playwright records as skipped, so this lane enumerates skips and gates
+      # on failures; it is NOT counted toward the required native floors.
+      - name: Contract lane — canonical host (provider-independent)
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_EXPECT_SHA: ${{ needs.resolve.outputs.sha }}
+          E2E_APEX_URL: ${{ vars.STAGING_APEX_URL }}
+          E2E_APEX_WWW_URL: ${{ vars.STAGING_APEX_WWW_URL }}
+          JOURNEY_RESULTS_FILE: journey-results.contract.json
+          PLAYWRIGHT_HTML_REPORT: playwright-report/contract
+          PLAYWRIGHT_OUTPUT_DIR: test-results/contract
+        run: |
           set -euo pipefail
-          # Keep the core lane's report as journey-results.json for the Clerk step below.
-          cp journey-results.json journey-results.core.json
-          status=0
-          npx playwright test --project=staging-fixture-chromium || status=$?
-          cp journey-results.json journey-results.fixture.json
-          cp journey-results.core.json journey-results.json
-          [ "$status" -eq 0 ] || exit "$status"
-          node ../scripts/ci/assert-journeys-ran.mjs journey-results.fixture.json
+          npx playwright test --project=staging-contract-chromium
+          ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.contract.json \
+            --summary-out journey-summary.contract.json
 
       # WS-6 Clerk adult journey matrix (21 journeys, per-flow identity
-      # invariants — e2e/tests/staging/clerk-adult-journeys.spec.ts). With the
-      # prerequisites provisioned (closure artifact gate 3, owner
-      # e2e-platform: the staging fixture token and Clerk test mode) the
-      # matrix runs with E2E_REQUIRE_STAGING_CREDS=1 (partial provisioning
-      # fails loud) plus its own all-21 ran-count assert. WITHOUT them this
-      # step FAILS — blocking the staging-certified marker — unless an
-      # operator records an explicit waiver reason in the
-      # STAGING_CLERK_MATRIX_WAIVER repository variable, which is published
-      # in the job summary (red-team P1-4: the old silent PENDING/exit-0 let
-      # a release certify with zero Clerk journeys executed).
-      - name: Clerk adult journey matrix (certification-hard when provisioned)
+      # invariants — e2e/tests/staging/clerk-adult-journeys.spec.ts) plus the
+      # Clerk-dependent exchange-contract rows (exchange-contract-live.spec.ts).
+      # Applicability is decided HERE, before any Clerk sign-in driver or
+      # testing-token acquisition runs (those live inside the Clerk specs):
+      #
+      #   A. Clerk-only prerequisites ABSENT (STAGING_FIXTURE_AUTH_TOKEN and/or
+      #      STAGING_CLERK_TEST_MODE=1) → SKIPPED_NOT_CONFIGURED. Under the
+      #      owner-approved STAGING policy (Clerk staging test credentials are
+      #      intentionally unused) this is an explicit, recorded waiver — not a
+      #      failure and not a pass: clerk_waived=true, the reason and scope
+      #      are published, certify mints the DISTINCT with-clerk-waiver marker,
+      #      and production refuses that marker unless dispatched to accept it
+      #      with a ticket and an unexpired expiry. STAGING_CLERK_MATRIX_WAIVER,
+      #      when set, supplies the operator's reason instead of the policy one.
+      #      The native core + fixture lanes above remain REQUIRED regardless.
+      #   B. Provisioned, no waiver variable → full certification: both suites
+      #      run with E2E_REQUIRE_STAGING_CREDS=1 and the all-21 assert.
+      #   C. Provisioned AND a waiver variable → PARTIAL: everything runs,
+      #      failures still fail, only credential-gated journeys self-skip and
+      #      are enumerated.
+      #
+      # This policy lives ONLY in this staging workflow (red-team P1-4: a
+      # release can still never certify CLEAN with zero Clerk journeys run).
+      - name: Clerk adult journey matrix (waived by staging policy unless provisioned)
         id: clerk_matrix
         working-directory: e2e
         env:
+          # Owner-approved STAGING-ONLY default reason for case A. Recorded
+          # verbatim in the step output, job summary and evidence record.
+          CLERK_STAGING_POLICY_WAIVER: "Clerk staging test credentials intentionally unused; native AIVO staging journeys remain required."
+          JOURNEY_RESULTS_FILE: journey-results.clerk.json
+          PLAYWRIGHT_HTML_REPORT: playwright-report/clerk
+          PLAYWRIGHT_OUTPUT_DIR: test-results/clerk
           E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
           E2E_EXPECT_SHA: ${{ needs.resolve.outputs.sha }}
           E2E_FIXTURE_AUTH_TOKEN: ${{ secrets.STAGING_FIXTURE_AUTH_TOKEN }}
@@ -687,54 +756,70 @@ jobs:
           CLERK_MATRIX_WAIVER: ${{ vars.STAGING_CLERK_MATRIX_WAIVER }}
         run: |
           set -euo pipefail
-          # Preserve the core lane's report before this run overwrites it.
-          cp journey-results.json journey-results.core.json || true
-          if [ -z "${E2E_FIXTURE_AUTH_TOKEN}" ] || [ "${E2E_CLERK_TEST_MODE}" != "1" ]; then
+          # ── Applicability (case A) — decided before any provider-specific setup.
+          # Names the missing prerequisite IDENTIFIERS only, never values.
+          missing=()
+          [ -n "${E2E_FIXTURE_AUTH_TOKEN}" ] || missing+=("STAGING_FIXTURE_AUTH_TOKEN")
+          [ "${E2E_CLERK_TEST_MODE}" = "1" ] || missing+=("STAGING_CLERK_TEST_MODE")
+          if [ "${#missing[@]}" -gt 0 ]; then
             if [ -n "${CLERK_MATRIX_WAIVER}" ]; then
-              echo "::warning title=Clerk journey matrix WAIVED::STAGING_FIXTURE_AUTH_TOKEN/STAGING_CLERK_TEST_MODE are not provisioned; certification proceeds ONLY under the recorded operator waiver (STAGING_CLERK_MATRIX_WAIVER). The 21-journey Clerk matrix did NOT run against this SHA."
-              {
-                echo "### Clerk journey matrix: WAIVED — NOT executed"
-                echo ""
-                echo "> ${CLERK_MATRIX_WAIVER}"
-                echo ""
-                echo "This staging certification does NOT prove the Clerk browser journeys."
-                echo "Certify will mint the DISTINCT staging-certified-with-clerk-waiver marker,"
-                echo "which production refuses unless dispatched with accept_clerk_waiver=true,"
-                echo "a recorded clerk_waiver_ticket, and an unexpired clerk_waiver_expiry."
-                echo "Provision STAGING_FIXTURE_AUTH_TOKEN + STAGING_CLERK_TEST_MODE=1"
-                echo "(plus E2E_CLERK_MIGRATED_EMAIL/_PASSWORD; STAGING_CLERK_SMS_JOURNEY for J12)"
-                echo "and delete the STAGING_CLERK_MATRIX_WAIVER variable."
-              } >> "$GITHUB_STEP_SUMMARY"
-              echo "clerk_waived=true" >> "$GITHUB_OUTPUT"
-              exit 0
+              reason="${CLERK_MATRIX_WAIVER}"
+              source="operator (STAGING_CLERK_MATRIX_WAIVER)"
+            else
+              reason="${CLERK_STAGING_POLICY_WAIVER}"
+              source="staging policy default"
             fi
-            echo "::error title=Clerk journey matrix prerequisites missing::STAGING_FIXTURE_AUTH_TOKEN (secret) and STAGING_CLERK_TEST_MODE=1 (variable) are not configured. The 21-journey Clerk matrix cannot run, so this release cannot be staging-certified. Provision them (docs/auth/clerk-adult-auth-closure.md gate 3, owner e2e-platform), or record an explicit operator waiver in the STAGING_CLERK_MATRIX_WAIVER repository variable (its value is the reason and is published in the job summary)."
-            exit 1
+            scope="staging-clerk-chromium (21 journeys) + staging-clerk-exchange-chromium: NOT executed (missing ${missing[*]})"
+            echo "::warning title=Clerk journey matrix SKIPPED_NOT_CONFIGURED (waived)::${reason} Source: ${source}. Missing: ${missing[*]}. The Clerk browser journeys did NOT run against this SHA; native core + fixture lanes were asserted above."
+            {
+              echo "### Clerk journey matrix: SKIPPED_NOT_CONFIGURED — waived, NOT executed"
+              echo ""
+              echo "> ${reason}"
+              echo ""
+              echo "- waiver source: ${source}"
+              echo "- missing Clerk-only prerequisites: ${missing[*]}"
+              echo "- scope: ${scope}"
+              echo "- native lanes (core, fixture) remain REQUIRED and were asserted above"
+              echo ""
+              echo "This staging certification does NOT prove the Clerk browser journeys."
+              echo "Certify mints the DISTINCT staging-certified-with-clerk-waiver marker,"
+              echo "which production refuses unless dispatched with accept_clerk_waiver=true,"
+              echo "a recorded clerk_waiver_ticket, and an unexpired clerk_waiver_expiry."
+            } >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "clerk_waiver_reason=${reason}"
+              echo "clerk_waiver_source=${source}"
+              echo "clerk_waiver_scope=${scope}"
+              echo "clerk_waived=true"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           if [ -n "${CLERK_MATRIX_WAIVER}" ]; then
-            # PARTIAL-MATRIX waiver (fixtures ARE provisioned, some per-journey
-            # credentials are not): run everything that can run — real failures
-            # still fail this step — and let ONLY the credential-gated journeys
-            # self-skip with their named reasons (the specs' requireOrSkip skip
-            # branch). Same honesty contract as the full waiver above: the skip
-            # set is enumerated in the log and summary, the waived flag makes
-            # certify mint the DISTINCT with-waiver marker, and production
-            # refuses that marker unless explicitly dispatched to accept it.
+            # ── Case C: PARTIAL-MATRIX waiver (fixtures ARE provisioned, some
+            # per-journey credentials are not): run everything that can run —
+            # real failures still fail this step — and let ONLY the
+            # credential-gated journeys self-skip with their named reasons (the
+            # specs' requireOrSkip skip branch). Executed assertion failures
+            # are never converted into skips. The skip set is enumerated in the
+            # log, the lane summary and the job summary; the waived flag makes
+            # certify mint the DISTINCT with-waiver marker.
             echo "::warning title=Clerk journey matrix PARTIAL under waiver::credential-gated journeys (history-scrub password fixture, J1, J12, J3 social posture) self-skip under the recorded operator waiver (STAGING_CLERK_MATRIX_WAIVER). Every journey that can run still runs and still blocks on failure."
             export E2E_REQUIRE_STAGING_CREDS=0
-            npx playwright test --project=staging-contract-chromium
+            JOURNEY_RESULTS_FILE=journey-results.clerk-exchange.json PLAYWRIGHT_HTML_REPORT=playwright-report/clerk-exchange PLAYWRIGHT_OUTPUT_DIR=test-results/clerk-exchange \
+              npx playwright test --project=staging-clerk-exchange-chromium
+            ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk-exchange.json --summary-out journey-summary.clerk-exchange.json
             npx playwright test --project=staging-clerk-chromium
             # Floor of 15 RAN journeys: catches an everything-self-skipped run
             # while tolerating the credential-gated subset (at most a handful).
-            MIN_JOURNEYS=15 ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+            MIN_JOURNEYS=15 ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk.json --summary-out journey-summary.clerk.json
             {
               echo "### Clerk journey matrix: PARTIAL — executed under operator waiver"
               echo ""
               echo "> ${CLERK_MATRIX_WAIVER}"
               echo ""
-              echo "Credential-gated journeys were SKIPPED (see the assert step log for the"
-              echo "exact list); every other journey ran and passed. This certification does"
-              echo "NOT prove the full matrix: certify mints the DISTINCT"
+              echo "Credential-gated journeys were SKIPPED (enumerated in journey-summary.clerk.json"
+              echo "and the assert log); every other journey ran and passed. This certification"
+              echo "does NOT prove the full matrix: certify mints the DISTINCT"
               echo "staging-certified-with-clerk-waiver marker, which production refuses"
               echo "unless dispatched with accept_clerk_waiver=true, a recorded"
               echo "clerk_waiver_ticket, and an unexpired clerk_waiver_expiry."
@@ -743,26 +828,70 @@ jobs:
               echo "and delete the STAGING_CLERK_MATRIX_WAIVER variable to restore the"
               echo "full-matrix gate."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "clerk_waived=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "clerk_waiver_reason=${CLERK_MATRIX_WAIVER}"
+              echo "clerk_waiver_source=operator (STAGING_CLERK_MATRIX_WAIVER)"
+              echo "clerk_waiver_scope=partial: credential-gated Clerk journeys skipped (see journey-summary.clerk.json)"
+              echo "clerk_waived=true"
+            } >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # ── Case B: full certification. Real failures block the marker.
           export E2E_REQUIRE_STAGING_CREDS=1
           if [ -z "${CLERK_SECRET_KEY:-}" ]; then
             echo "::notice title=Clerk testing token unarmed::CLERK_SECRET_KEY is not visible to this job — Clerk bot protection (Turnstile) can challenge the runner and wedge the sign-in journeys. It lives in the 'staging' GitHub environment (seed-clerk-e2e-user.yml uses the same secret); verify this job's environment binding."
           fi
-          # Exchange-contract acceptance lane (staging-contract-chromium):
-          # canonical-host apex 308 discipline + the adopted design-handoff
-          # acceptance rows (exchange-contract-live.spec.ts). Runs FIRST so
-          # journey-results.json below stays the Clerk matrix the ran-count
-          # gate asserts. Deliberately NOT wired into assert-journeys-ran:
-          # the adopted spec keeps server-fault rows as certification-honest
-          # test.fixme (which Playwright reports as skipped) naming the
-          # hermetic suite proving each; real failures still fail this step
-          # via the exit code.
-          npx playwright test --project=staging-contract-chromium
+          # Clerk-dependent exchange-contract rows first, in their own report
+          # (the adopted spec keeps server-fault rows as certification-honest
+          # test.fixme, which Playwright reports as skipped; failures still
+          # fail via the exit code), then the 21-journey matrix with its
+          # zero-skip all-21 assert on ITS report.
+          JOURNEY_RESULTS_FILE=journey-results.clerk-exchange.json PLAYWRIGHT_HTML_REPORT=playwright-report/clerk-exchange PLAYWRIGHT_OUTPUT_DIR=test-results/clerk-exchange \
+            npx playwright test --project=staging-clerk-exchange-chromium
+          ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk-exchange.json --summary-out journey-summary.clerk-exchange.json
           npx playwright test --project=staging-clerk-chromium
-          MIN_JOURNEYS=21 node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+          MIN_JOURNEYS=21 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk.json --summary-out journey-summary.clerk.json
+          echo "clerk_waiver_scope=none: full Clerk matrix executed" >> "$GITHUB_OUTPUT"
           echo "clerk_waived=false" >> "$GITHUB_OUTPUT"
+
+      # One record for the whole job: per-lane expected / passed / failed /
+      # skipped / not-run / missing journey ids, the candidate identity
+      # (workflow SHA, candidate SHA, test checkout SHA, deployed /api/health
+      # SHA, release image digests) and the Clerk decision with its reason and
+      # scope. Written even when a lane failed — a red run must still leave a
+      # complete, honest record; a lane that never asserted reads as not-run.
+      - name: Journey evidence summary (all lanes, one record)
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          WORKFLOW_SHA: ${{ github.sha }}
+          CANDIDATE_SHA: ${{ needs.resolve.outputs.sha }}
+          RELEASE_IMAGE_WEB: ${{ needs.resolve.outputs.web }}
+          RELEASE_IMAGE_HELP: ${{ needs.resolve.outputs.help }}
+          RELEASE_IMAGE_ADMIN: ${{ needs.resolve.outputs.admin }}
+          CLERK_WAIVED: ${{ steps.clerk_matrix.outputs.clerk_waived }}
+          CLERK_WAIVER_REASON: ${{ steps.clerk_matrix.outputs.clerk_waiver_reason }}
+          CLERK_WAIVER_SCOPE: ${{ steps.clerk_matrix.outputs.clerk_waiver_scope }}
+          CLERK_WAIVER_SOURCE: ${{ steps.clerk_matrix.outputs.clerk_waiver_source }}
+        run: |
+          set -uo pipefail
+          TEST_CHECKOUT_SHA="$(git -C .. rev-parse HEAD)"; export TEST_CHECKOUT_SHA
+          # The deployed build's own identity, read from the SAME endpoint the
+          # core lane asserts equals the candidate SHA.
+          DEPLOYED_HEALTH_SHA="$(curl -fsS --max-time 20 "${E2E_BASE_URL%/}/api/health" 2>/dev/null \
+            | node -e 'let s="";process.stdin.on("data",d=>{s+=d}).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).data?.sha??""))}catch{process.stdout.write("")}})')" || DEPLOYED_HEALTH_SHA=""
+          export DEPLOYED_HEALTH_SHA
+          node ../scripts/ci/journey-evidence-summary.mjs \
+            --lane core=journey-summary.core.json \
+            --lane fixture=journey-summary.fixture.json \
+            --lane contract=journey-summary.contract.json \
+            --lane clerk-exchange=journey-summary.clerk-exchange.json \
+            --lane clerk=journey-summary.clerk.json \
+            --expect fixtures/staging-journeys.expected.json \
+            --out journey-evidence-summary.json \
+            --markdown-out journey-evidence-summary.md
+          cat journey-evidence-summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload journey report
         if: ${{ !cancelled() }}
@@ -771,9 +900,10 @@ jobs:
           name: staging-journey-report
           path: |
             e2e/playwright-report
-            e2e/journey-results.json
-            e2e/journey-results.core.json
-            e2e/journey-results.fixture.json
+            e2e/journey-results.*.json
+            e2e/journey-summary.*.json
+            e2e/journey-evidence-summary.json
+            e2e/journey-evidence-summary.md
           retention-days: 14
           if-no-files-found: ignore
 

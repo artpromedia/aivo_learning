@@ -831,6 +831,16 @@ export interface InviteRecord {
   relationship?: string;
   recipientEmail?: string;
   expiresAt?: string;
+  /** The learner_access_grants row an ACCEPTED invitation produced (null/absent otherwise). */
+  grantId?: string | null;
+}
+
+/** One row of the parent's in-app inbox as GET /api/comms/in-app-notifications serves it. */
+export interface InboxRow {
+  id: string;
+  title?: string | null;
+  learnerId?: string | null;
+  readAt?: string | null;
 }
 
 export interface GrantRecord {
@@ -978,6 +988,10 @@ export interface ControllerApi {
     /** DELETE /api/access/invitations/:id — revoke a pending invitation. */
     remove(session: Session, inviteId: string): Promise<void>;
   };
+  notifications?: {
+    /** GET /api/comms/in-app-notifications (comms-svc via the BFF) — the parent's ordinary inbox read. */
+    list(session: Session): Promise<InboxRow[]>;
+  };
   grants?: {
     list(session: Session, learnerId: string): Promise<GrantRecord[]>;
     patchPermissions(session: Session, grantId: string, permissions: string[]): Promise<void>;
@@ -1081,6 +1095,8 @@ export interface ControllerApi {
     lessonSession(input: { learnerId: string; subject?: string; tutorSku?: string; tenantId?: string }): Promise<{ sessionId: string; status: "CONTENT_READY" }>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
     brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
+    /** WEB-LOCAL twin of brainState: the web app's own /api/lesson-shell/prepare gates on brain_states in ITS database, not learning-svc's. */
+    brainStateLocal(input: { learnerId: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean; teachReady: boolean }>;
     /** learning-svc POST /api/__test__/baseline-profile → 200 reused / 201 minimal learner_profiles row (lesson-shell baseline gate — the canonical store, NOT the web mirror). */
     baselineProfile(input: { learnerId: string; tenantId?: string }): Promise<{ profileId: string; baselineCompletedAt: string | null; reused: boolean }>;
     /**
@@ -1426,6 +1442,16 @@ function failedV(detail: string): FixtureVerification {
   return { status: "failed", detail };
 }
 
+/**
+ * Address equality the way family-svc stores recipientEmail (trimmed,
+ * lowercased) — every controller comparison of a configured address against a
+ * wire value goes through this, so a mixed-case operator value can never turn
+ * a lease selection or a grant binding into a silent no-op.
+ */
+export function sameAddress(a: string | null | undefined, b: string | null | undefined): boolean {
+  return !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
 function deriveEmail(parentEmail: string, tag: string): string {
   const at = parentEmail.indexOf("@");
   if (at < 0) return `${parentEmail}+${tag}`;
@@ -1632,7 +1658,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const parentPassword = env.E2E_STAGING_PARENT_PASSWORD ?? env.MAESTRO_PARENT_PASSWORD ?? "";
   const foreignEmail = env.E2E_STAGING_FOREIGN_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-foreign") : "");
   const foreignPassword = env.E2E_STAGING_FOREIGN_PASSWORD ?? (parentPassword ? `${parentPassword}Fx9!` : "");
-  const collabEmail = env.E2E_STAGING_COLLAB_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "");
+  // Canonical form (trimmed, lowercased) — family-svc stores recipientEmail
+  // that way, and the lease selection + grant hygiene compare against it.
+  const collabEmail = (env.E2E_STAGING_COLLAB_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
   const collabPassword = env.E2E_STAGING_COLLAB_PASSWORD ?? (parentPassword ? `${parentPassword}Cb7!` : "");
   const teacherEmail = env.MAESTRO_TEACHER_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
   const teacherPassword = env.MAESTRO_TEACHER_PASSWORD ?? (parentPassword ? `${parentPassword}Tc3!` : "");
@@ -2812,29 +2840,50 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // brain.approved — learning-svc POST /api/__test__/brain-state for BOTH
-  // ready learners: the lesson-shell prepare gate refuses missing_brain, and
-  // run 237 proved every fixture learner had zero brain_states rows.
+  // brain.approved — a teach-ready brain in BOTH stores the two lesson-shell
+  // prepare implementations read: learning-svc POST /api/__test__/brain-state
+  // (the backend brain_states the BFF prepare gates on; run 237 proved every
+  // fixture learner had zero rows there) AND the web app's own
+  // POST /api/__test__/brain-state (the WEB-LOCAL brain_states that the web
+  // /api/lesson-shell/prepare gates on — Deploy — Staging #926: the web Focus
+  // lane had a backend brain and no web-local one, so prepare answered a
+  // non-ready state with no sessionId and four lock journeys never ran).
+  // Converges every resolved ready learner: alpha is required, beta when the
+  // lane selected it (the web lane converges alpha alone).
   if (!api.fixtures) {
     fixturesDark("brain.approved");
   } else if (!sel("brain.approved")) {
     /* excluded by --only */
-  } else if (!session || !alphaId || !betaId) {
-    put("brain.approved", "reused", failedV("blocked: learner.alpha/learner.beta unresolved"));
+  } else if (!session || !alphaId) {
+    put("brain.approved", "reused", failedV("blocked: learner.alpha unresolved"));
   } else if (!contentConvergeVerb) {
     put("brain.approved", "reused", failedV(`fixture route POST /api/__test__/brain-state is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
   } else {
     try {
-      const results = [] as Array<{ learnerId: string; approvalStatus: string; reused: boolean }>;
-      for (const learnerId of [alphaId, betaId]) {
-        const r = await api.fixtures.brainState({ learnerId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
-        results.push({ learnerId, approvalStatus: r.approvalStatus, reused: r.reused });
+      const targets = [alphaId, ...(betaId ? [betaId] : [])];
+      const teachReady = (status: string) => status === "approved" || status === "amended";
+      const results = [] as Array<{ learnerId: string; backend: string; web: string; actions: string }>;
+      for (const learnerId of targets) {
+        const backend = await api.fixtures.brainState({ learnerId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
+        const web = await api.fixtures.brainStateLocal({ learnerId });
+        results.push({
+          learnerId,
+          backend: backend.approvalStatus,
+          web: web.approvalStatus,
+          actions: `${backend.reused ? "reused" : "appended"}/${web.reused ? "reused" : "appended"}`,
+        });
       }
-      const bad = results.filter((r) => r.approvalStatus !== "approved" && r.approvalStatus !== "amended");
+      const bad = results.filter((r) => !teachReady(r.backend) || !teachReady(r.web));
       if (bad.length === 0) {
-        put("brain.approved", contentAction, verified(`approved brain_states for alpha+beta (${results.map((r) => (r.reused ? "reused" : "appended")).join("/")})`), { alphaLearnerId: alphaId, betaLearnerId: betaId }, { approvalStatus: "approved" });
+        put(
+          "brain.approved",
+          contentAction,
+          verified(`approved brain_states in learning-svc AND the web mirror for ${results.map((r) => `${r.learnerId.slice(0, 8)} (${r.actions})`).join(", ")}`),
+          { alphaLearnerId: alphaId, ...(betaId ? { betaLearnerId: betaId } : {}) },
+          { approvalStatus: "approved" },
+        );
       } else {
-        put("brain.approved", "reused", failedV(`brain-state fixture answered but did not converge (${bad.map((b) => `${b.learnerId.slice(0, 8)}=${b.approvalStatus}`).join(", ")})`));
+        put("brain.approved", "reused", failedV(`brain-state fixtures answered but did not converge (${bad.map((b) => `${b.learnerId.slice(0, 8)} backend=${b.backend} web=${b.web}`).join(", ")})`));
       }
     } catch (err) {
       put("brain.approved", "reused", failedV(darkOr(err, "brain-state fixture convergence errored")));
@@ -2977,6 +3026,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── notification.destination_rows — fresh rows are the reset mechanism ────
+  // Minimum inbox depth the web notification-destinations journey needs for a
+  // meaningful departure scroll (≥ 200px at the default 1280×720 viewport
+  // with the tasks + recommendations sections above the list).
+  const INBOX_MIN_ROWS = 12;
   diagAlias("notification.destination_rows");
   if (!sel("notification.destination_rows")) {
     /* excluded by --only */
@@ -3007,10 +3060,55 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         title: `E2E ${opts.namespace} legacy`,
         body: "This notification has no destination.",
       });
+      // Deterministic inbox depth. The notification-destinations journey
+      // proves "back preserves inbox context" from a REAL non-zero departure
+      // scroll (it scrolls 240px and refuses to certify a page too short to
+      // scroll), so the inbox must have enough rows to be scrollable on a
+      // fresh environment, not only on one grown by months of runs. Top up
+      // once to INBOX_MIN_ROWS informational rows (no destination — they can
+      // never be mistaken for the linked or legacy row the journey selects by
+      // id); a mature inbox adds nothing.
+      // The top-up is a converge-class write: only the mutating verbs
+      // (provision / converge) perform it, so verify / preflight / renew /
+      // cleanup add nothing. The depth read itself is guarded — an inbox that
+      // cannot be measured (BFF 503, relayed 5xx) is REPORTED, never a reason
+      // to discard the two rows this run already created.
+      let inboxDepth: number | null = null;
+      let inboxDepthNote: string | null = null;
+      let fillerRows = 0;
+      if (api.notifications && mutating) {
+        let rows: InboxRow[] | null = null;
+        try {
+          rows = await api.notifications.list(session);
+        } catch (err) {
+          inboxDepthNote = `inbox depth not measured: ${err instanceof Error ? err.message : String(err)}`;
+        }
+        if (rows) {
+          inboxDepth = rows.length;
+          for (; inboxDepth < INBOX_MIN_ROWS; inboxDepth += 1) {
+            fillerRows += 1;
+            await api.fixtures.inAppNotification({
+              parentId: session.userId,
+              learnerId: alphaId,
+              title: `E2E ${opts.namespace} filler ${fillerRows}`,
+              body: "Historical update kept so the inbox has enough depth to scroll.",
+            });
+          }
+        }
+      } else if (!api.notifications) {
+        inboxDepthNote = "inbox depth not measured (no notifications read capability)";
+      }
       put(
         "notification.destination_rows",
         "created",
-        verified("linked and legacy notification rows created; fresh rows are unread and destination resolution is delegated to authenticated read"),
+        verified(
+          "linked and legacy notification rows created; fresh rows are unread and destination resolution is delegated to authenticated read" +
+            (inboxDepth !== null
+              ? `; inbox depth ${inboxDepth} (minimum ${INBOX_MIN_ROWS}, ${fillerRows} filler row(s) added)`
+              : inboxDepthNote
+                ? `; ${inboxDepthNote}`
+                : `; inbox depth not converged (verb=${verb} is not a mutating verb)`),
+        ),
         { sessionId: linked.id, legacyId: legacy.id },
         { linkedDestination: "session", legacyDestination: "none", readAtReset: true },
       );
@@ -3031,6 +3129,34 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     /* excluded by --only */
   } else if (!session || !alphaId) {
     put("invite.collaboration_existing_account", "reused", failedV("blocked: learner.alpha unresolved"));
+  } else if (
+    collabEmail &&
+    [
+      // Every CONFIGURED value, not only the resolved one: both parent secrets
+      // can be set in the same job with different addresses.
+      env.E2E_STAGING_PARENT_EMAIL,
+      env.MAESTRO_PARENT_EMAIL,
+      parentEmail,
+      env.E2E_STAGING_FOREIGN_EMAIL,
+      foreignEmail,
+      env.MAESTRO_TEACHER_EMAIL,
+      teacherEmail,
+      env.MAESTRO_CAREGIVER_EMAIL,
+      parentEmail ? deriveEmail(parentEmail, "e2e-caregiver") : "",
+      env.MAESTRO_THERAPIST_EMAIL,
+      parentEmail ? deriveEmail(parentEmail, "e2e-therapist") : "",
+    ].some((other) => sameAddress(other, collabEmail))
+  ) {
+    // The collaboration recipient must be its OWN identity: the lease rotates
+    // this address's invitations and releases the grants those invitations
+    // produced, so aliasing it onto the parent / caregiver / therapist /
+    // teacher / foreign fixture would let that hygiene act on another
+    // alias's state (mirrors the learner.alpha/learner.beta distinctness guard).
+    put(
+      "invite.collaboration_existing_account",
+      "reused",
+      failedV("E2E_STAGING_COLLAB_EMAIL aliases another fixture identity (parent/foreign/teacher/caregiver/therapist); the collaboration recipient must be a distinct address"),
+    );
   } else {
     try {
       // The collaboration invitee must be an EXISTING account: converge a durable
@@ -3038,8 +3164,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (mutating && collabEmail && collabPassword) {
         await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
       }
+      // The rotation is bound to CAREGIVER invitations for the collaboration
+      // address only (sameAddress: family-svc's trimmed/lowercased form) — an
+      // open invitation of another relationship is never cancelled here.
       const existing = (await api.invites.list(session, alphaId)).filter(
-        (inv) => inv.status === "PENDING" && (!inv.recipientEmail || inv.recipientEmail === collabEmail),
+        (inv) =>
+          inv.status === "PENDING" &&
+          (inv.relationship ?? "caregiver") === "caregiver" &&
+          (!inv.recipientEmail || sameAddress(inv.recipientEmail, collabEmail)),
       );
       const inTtl = (inv: InviteRecord): boolean =>
         !inv.expiresAt || Date.parse(inv.expiresAt) > now.getTime();
@@ -3047,8 +3179,65 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       let action: FixtureEntry["action"] = "reused";
       let inviteRef: { id: string; publicRef?: string; expiresAt?: string } | null = usable[0] ?? null;
       let mintedTokenFp: string | null = null;
+      let releasedGrants = 0;
+      const unreleasedGrants: string[] = [];
+
+      // Lease hygiene — the grant an EARLIER lease's acceptance produced for
+      // the collaboration recipient blocks the next acceptance: family-svc
+      // allows one active caregiver grant per holder and learner
+      // (uniq_lag_active_relationship), so the journey's very first click
+      // would read 409 policy.denied_duplicate_grant. Bound to E2E-issued
+      // invitations addressed to the configured collaboration address, through
+      // the grant each one records (`grantId`) — never a grant produced by
+      // another address's invitation, never a grant no E2E invitation
+      // produced. "Active" mirrors the index (PENDING/ACCEPTED/SUSPENDED); a
+      // grant in any terminal state is skipped, never re-revoked. The parent's
+      // own revoke route is the mechanism (idempotent on already-revoked /
+      // gone). Per-grant failures are counted, not thrown: the caller decides
+      // whether an unreleased grant blocks (a lease about to be offered would
+      // 409 on acceptance) or is merely reported (cleanup). Runs only on the
+      // verbs that prepare or release a lease; read-only verbs never mutate.
+      const ACTIVE_GRANT_STATUSES = ["PENDING", "ACCEPTED", "SUSPENDED"];
+      const releaseLeasedGrants = async (): Promise<void> => {
+        if (!api.grants?.revoke || !collabEmail) return;
+        const accepted = (await api.invites!.list(session!, alphaId)).filter(
+          (inv) => inv.status === "ACCEPTED" && sameAddress(inv.recipientEmail, collabEmail) && !!inv.grantId,
+        );
+        if (accepted.length === 0) return;
+        const active = new Set(
+          (await api.grants.list(session!, alphaId))
+            .filter((g) => g.relationship === "caregiver" && ACTIVE_GRANT_STATUSES.includes(g.status ?? "ACCEPTED"))
+            .map((g) => g.id),
+        );
+        for (const inv of accepted) {
+          if (!active.has(inv.grantId!)) continue;
+          try {
+            await api.grants.revoke(session!, inv.grantId!);
+            releasedGrants += 1;
+            log(`[invite.collaboration_existing_account] revoked caregiver grant ${inv.grantId} left by an earlier lease (invitation ${inv.id})`);
+          } catch (err) {
+            unreleasedGrants.push(inv.grantId!);
+            log(`[invite.collaboration_existing_account] caregiver grant ${inv.grantId} (invitation ${inv.id}) could not be released: ${err instanceof Error ? err.message : String(err)}`);
+          }
+        }
+      };
+      const hygieneDetail = (label = "left by earlier leases"): string =>
+        (releasedGrants > 0 ? `; ${releasedGrants} caregiver grant(s) ${label} released` : "") +
+        (unreleasedGrants.length > 0 ? `; ${unreleasedGrants.length} could NOT be released (${unreleasedGrants.join(", ")})` : "");
+      /** Machine-readable hygiene outcome for the manifest entry (the summary and the next lane read it). */
+      const hygieneIds = (): Record<string, string> => ({
+        ...(releasedGrants > 0 ? { releasedGrants: String(releasedGrants) } : {}),
+        ...(unreleasedGrants.length > 0 ? { unreleasedGrantIds: unreleasedGrants.join(",") } : {}),
+      });
 
       const rotate = async () => {
+        // Hygiene FIRST: if a grant cannot be released the acceptance would
+        // 409 anyway, and failing here leaves the previous pending lease
+        // intact instead of cancelling it and then minting nothing.
+        await releaseLeasedGrants();
+        if (unreleasedGrants.length > 0) {
+          throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
+        }
         for (const inv of existing) {
           try {
             await api.invites!.remove(session!, inv.id);
@@ -3067,23 +3256,42 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // Renew/converge ALWAYS re-lease: consumed/expired/held tokens are
         // replaced with a fresh one (deterministic invitation reset).
         await rotate();
-      } else if (!inviteRef && (verb === "provision")) {
-        const fresh = await api.family.createCaregiverInvite(session, alphaId, collabEmail);
-        mintedTokenFp = fingerprint(fresh.token);
-        leaseSecret("invite.collaboration_existing_account", fresh.token);
-        inviteRef = fresh;
-        action = "created";
+      } else if (verb === "provision") {
+        // A reused pending lease still needs a clean holder: an earlier
+        // lease's grant would block ITS acceptance just the same.
+        await releaseLeasedGrants();
+        if (unreleasedGrants.length > 0) {
+          throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
+        }
+        if (!inviteRef) {
+          const fresh = await api.family.createCaregiverInvite(session, alphaId, collabEmail);
+          mintedTokenFp = fingerprint(fresh.token);
+          leaseSecret("invite.collaboration_existing_account", fresh.token);
+          inviteRef = fresh;
+          action = "created";
+        }
       } else if (verb === "cleanup") {
-        // Per-run artifact removal: pending invitations this controller created.
+        // Per-run artifact removal: pending invitations this controller
+        // created, and the grant this lease's acceptance produced (so the next
+        // lease — this lane's retry or another lane's — starts clean). A grant
+        // that cannot be released is REPORTED here, not fatal: the next
+        // lease-offering verb retries it and fails loudly if it still blocks.
         for (const inv of usable) {
           await api.invites.remove(session, inv.id);
         }
+        await releaseLeasedGrants();
         inviteRef = null;
         action = "reset";
       }
 
       if (verb === "cleanup") {
-        put("invite.collaboration_existing_account", action, verified("pending per-run invitations revoked (lease released)"), {}, { pendingInvitations: 0 });
+        put(
+          "invite.collaboration_existing_account",
+          action,
+          verified(`pending per-run invitations revoked (lease released)${hygieneDetail("this lease produced")}`),
+          hygieneIds(),
+          { pendingInvitations: 0 },
+        );
       } else if (inviteRef) {
         const entry: FixtureEntry = {
           alias: "invite.collaboration_existing_account",
@@ -3091,10 +3299,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             invitationId: inviteRef.id,
             ...(collabEmail ? { recipientEmail: collabEmail } : {}),
             ...(inviteRef.publicRef ? { publicRef: inviteRef.publicRef } : {}),
+            ...hygieneIds(),
           },
           expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true },
           fingerprints: mintedTokenFp ? { MAESTRO_COLLAB_INVITE_TOKEN: mintedTokenFp } : {},
-          verification: verified("collaboration invitation PENDING, addressed to an existing account, inside TTL"),
+          verification: verified(`collaboration invitation PENDING, addressed to an existing account, inside TTL${hygieneDetail()}`),
           action,
         };
         entries.set("invite.collaboration_existing_account", entry);
@@ -3594,6 +3803,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
 
   let caregiverUserId = "";
   let caregiverGrant: GrantRecord | null = null;
+  /**
+   * Holder binding for the caregiver grant, resolved on EVERY verb (null when
+   * the holder could not be resolved — then no grant is ever claimed,
+   * repaired or restricted as "the caregiver's"). Shared with the
+   * caregiver.restricted block below.
+   */
+  let caregiverHolderMatches: ((g: GrantRecord) => boolean) | null = null;
   for (const which of [
     { alias: "caregiver.primary" as FixtureAlias, role: "CAREGIVER" as const, tag: "e2e-caregiver", name: "E2E Caregiver", emailEnv: "MAESTRO_CAREGIVER_EMAIL", passwordEnv: "MAESTRO_CAREGIVER_PASSWORD", suffix: "Cg5!" },
     { alias: "therapist.primary" as FixtureAlias, role: "THERAPIST" as const, tag: "e2e-therapist", name: "E2E Therapist", emailEnv: "MAESTRO_THERAPIST_EMAIL", passwordEnv: "MAESTRO_THERAPIST_PASSWORD", suffix: "Th5!" },
@@ -3630,9 +3846,49 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // invitation + acceptance routes. Idempotent: an existing ACCEPTED
         // grant for THIS account is reused, never duplicated (the live table
         // enforces one active grant per user/learner/relationship/source).
+        // Bind to the HOLDER on every verb — never "whichever ACCEPTED
+        // caregiver grant sorts first": the collaboration lease's recipient
+        // can legitimately hold a coexisting caregiver grant on learner.alpha,
+        // and a holder-agnostic pick on reset/preflight would revoke one of
+        // the two as a "duplicate" or PATCH the wrong one. Mutating verbs
+        // learn the id from seedAccount; the others from the caregiver's own
+        // session (an adult sign-in, like tokenSignIn above). When the grants
+        // wire carries no userId, the ACCEPTED invitation(s) addressed to this
+        // account bind it through their grantId instead. An unresolvable
+        // holder claims, repairs and restricts NOTHING.
         caregiverUserId = res.userId;
+        if (!caregiverUserId) {
+          try {
+            caregiverUserId = (await api.family.tokenSession(email, password)).userId ?? "";
+          } catch {
+            caregiverUserId = "";
+          }
+        }
+        const boundGrantIds = new Set<string>();
+        if (api.invites) {
+          try {
+            for (const inv of await api.invites.list(session, alphaId)) {
+              if (inv.status === "ACCEPTED" && sameAddress(inv.recipientEmail, email) && inv.grantId) boundGrantIds.add(inv.grantId);
+            }
+          } catch {
+            /* invitation binding is the secondary key; the holder id is primary */
+          }
+        }
+        const holderMatches = (g: GrantRecord): boolean =>
+          caregiverUserId && g.userId ? g.userId === caregiverUserId : boundGrantIds.has(g.id);
+        caregiverHolderMatches = caregiverUserId || boundGrantIds.size > 0 ? holderMatches : null;
         if (!api.grants) {
           put(which.alias, action, failedV("unimplemented-api: grants capability not wired — cannot read or converge the caregiver grant"), res.userId ? { userId: res.userId } : {}, { role: which.role });
+          continue;
+        }
+        if (!caregiverHolderMatches) {
+          put(
+            which.alias,
+            action,
+            failedV("caregiver holder unresolvable (no account id from sign-in and no ACCEPTED invitation bound to this address) — refusing to claim, repair or restrict any caregiver grant"),
+            {},
+            { role: which.role },
+          );
           continue;
         }
         const canonicalGrants = (list: GrantRecord[]): GrantRecord[] =>
@@ -3640,7 +3896,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             (g) =>
               g.relationship === canonical.grants.relationship &&
               (g.status ?? "") === canonical.grants.status &&
-              (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
+              holderMatches(g),
           );
         const findGrant = (list: GrantRecord[]): GrantRecord | undefined => {
           const matches = canonicalGrants(list);
@@ -3876,14 +4132,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("caregiver.restricted", "reused", failedV("blocked: learner.alpha unresolved"));
   } else {
     try {
+      // Holder-bound, never "any accepted caregiver grant": the restriction
+      // PATCH must land on caregiver.primary's own grant, not on a coexisting
+      // collaboration-holder grant.
+      const holderMatches = caregiverHolderMatches;
       const grant =
         caregiverGrant ??
-        (await api.grants.list(session, alphaId)).find(
-          (g) => g.relationship === "caregiver" && (g.status ?? "") === "ACCEPTED" && (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
-        ) ??
+        (holderMatches
+          ? (await api.grants.list(session, alphaId)).find(
+              (g) => g.relationship === "caregiver" && (g.status ?? "") === "ACCEPTED" && holderMatches(g),
+            )
+          : undefined) ??
         null;
       if (!grant) {
-        put("caregiver.restricted", "reused", failedV("no ACCEPTED caregiver grant on learner.alpha to restrict (caregiver.primary converges it on provision/converge)"));
+        put("caregiver.restricted", "reused", failedV(holderMatches ? "no ACCEPTED caregiver grant for the caregiver.primary holder on learner.alpha to restrict (caregiver.primary converges it on provision/converge)" : "caregiver holder unresolvable — refusing to restrict a grant that may belong to another holder"));
       } else if (grant.permissions.includes(withheldKey)) {
         if (convergesMutable && sel("caregiver.restricted") && mayMutateLeased) {
           await api.grants.patchPermissions(session, grant.id, grant.permissions.filter((p) => p !== withheldKey));
@@ -3910,13 +4172,26 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   diagAlias("postconditions");
   // Both are EQUALITIES against the contract, evaluated after every relationship
   // has had its chance to converge.
-  if (api.grants && session && alphaId && sel("caregiver.primary")) {
+  // The contract counts caregiver.primary's OWN grants. Without a holder
+  // binding, a holder-agnostic count would pass on another holder's grant
+  // (1 = 1, wrong holder) or fail on a legitimate coexisting one (2 ≠ 1) —
+  // so the equality is reported as not establishable instead.
+  const grantHolderMatches = caregiverHolderMatches;
+  if (api.grants && session && alphaId && sel("caregiver.primary") && !grantHolderMatches) {
+    evaluatedReports.grants = true;
+    grantReport.exact = false;
+    postcondition(
+      "grants.exact",
+      false,
+      "caregiver holder unresolvable — the ACCEPTED caregiver grant count cannot be bound to caregiver.primary (see caregiver.primary)",
+    );
+  } else if (api.grants && session && alphaId && sel("caregiver.primary") && grantHolderMatches) {
     try {
       const live = (await api.grants.list(session, alphaId)).filter(
         (g) =>
           g.relationship === canonical.grants.relationship &&
           (g.status ?? "") === canonical.grants.status &&
-          (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
+          grantHolderMatches(g),
       );
       evaluatedReports.grants = true;
       grantReport.actualCount = live.length;

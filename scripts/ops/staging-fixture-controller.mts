@@ -91,6 +91,7 @@ import {
   type Session,
   type InviteRecord,
   type GrantRecord,
+  type InboxRow,
   type FixtureService,
 } from "./staging-fixture-controller-core.mts";
 import { FIXTURE_ALIASES, type FixtureAlias } from "../../e2e/fixtures/schema.ts";
@@ -624,6 +625,24 @@ export function buildFixturesApi(
       if (!j.brainStateId) throw new Error("learning-svc /api/__test__/brain-state answered without a brainStateId");
       return { brainStateId: j.brainStateId, approvalStatus: j.approvalStatus ?? "", reused: j.reused === true };
     },
+    async brainStateLocal(input) {
+      // The web app's OWN brain_states (its lesson-shell prepare reads the
+      // web-local store, not learning-svc's) — see the route header at
+      // apps/web/src/app/api/e2e-fixtures/brain-state/route.ts.
+      const j = await testRoute<{ brainStateId?: string; approvalStatus?: string; reused?: boolean; teachReady?: boolean }>(
+        "web",
+        "brain-state",
+        input,
+        [200, 201],
+      );
+      if (!j.brainStateId) throw new Error("web /api/__test__/brain-state answered without a brainStateId");
+      return {
+        brainStateId: j.brainStateId,
+        approvalStatus: j.approvalStatus ?? "",
+        reused: j.reused === true,
+        teachReady: j.teachReady === true,
+      };
+    },
     async baselineProfile(input) {
       const j = await testRoute<{ profileId?: string; baselineCompletedAt?: string | null; reused?: boolean }>(
         "learning-svc",
@@ -1041,6 +1060,17 @@ export function buildLiveApi(
       async remove(session, inviteId) {
         const r = await req("DELETE", `/api/bff/family/api/access/invitations/${encodeURIComponent(inviteId)}`, undefined, session, undefined, WRITE_REPLAY.familyCreateOrConsume);
         if (r.status >= 300) throw new Error(`invitation revoke failed: HTTP ${r.status}`);
+      },
+    },
+    notifications: {
+      async list(session) {
+        // The parent's ordinary inbox read (comms-svc via the BFF): used to
+        // measure inbox depth before topping it up, so filler rows are added
+        // once per fresh environment, never on every converge.
+        const r = await req("GET", "/api/bff/comms/api/comms/in-app-notifications", undefined, session);
+        const j = r.json as { items?: InboxRow[] } | null;
+        if (r.status !== 200) throw new Error(`in-app notification list failed: HTTP ${r.status}`);
+        return Array.isArray(j?.items) ? j!.items! : [];
       },
     },
     grants: {

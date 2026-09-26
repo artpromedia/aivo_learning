@@ -27,6 +27,10 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 test.describe("identity invitation acceptance", () => {
+  // Token-bearing URLs would land verbatim in a Playwright trace (which cannot
+  // be redacted after capture); tracing is off for this flow and the
+  // redactedPage fixture keeps token-scrubbed page/console diagnostics.
+  test.use({ trace: "off" });
   requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
   requireOrSkip(!MANIFEST, "the journey fixture manifest", "JOURNEY_FIXTURE_MANIFEST");
   requireOrSkip(!FIXTURE_AUTH, "fixture controller credentials", "FIXTURE_AUTH_TOKEN");

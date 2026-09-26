@@ -10,77 +10,209 @@
  * a release could be promoted having proved nothing.
  *
  * This asserts, from the JSON reporter output, that:
- *   1. no test was skipped;
- *   2. at least MIN_JOURNEYS tests actually ran (so a spec silently dropped
+ *   1. the report exists and parses (an absent or malformed report is a red
+ *      gate — the run produced no evidence);
+ *   2. no test was skipped (a serial group whose beforeAll failed reports its
+ *      remaining tests as skipped — those are journeys that did NOT run, never
+ *      acceptable optional skips);
+ *   3. at least MIN_JOURNEYS tests actually ran (so a spec silently dropped
  *      from the matcher is red, not invisible);
- *   3. nothing failed or timed out.
+ *   4. nothing failed or timed out;
+ *   5. with --expect <manifest> --lane <name>: EVERY enumerated journey id
+ *      (`<spec basename>::<title>`) is present in the report and passed —
+ *      deleting or renaming a required spec cannot be hidden by adding
+ *      unrelated tests, and the manifest's `minimum` floor is enforced too.
  *
  * Usage:
  *   node scripts/ci/assert-journeys-ran.mjs <results.json> [--min N]
+ *        [--expect e2e/fixtures/staging-journeys.expected.json --lane core]
+ *        [--summary-out <file.json>] [--allow-skips]
+ *
+ * --summary-out always writes the lane summary (expected / passed / failed /
+ * skipped / not-run / missing ids, plus the raw status histogram) BEFORE the
+ * verdict is decided, so a failing lane still leaves machine-readable evidence.
  */
 import fs from "node:fs";
 import path from "node:path";
 
 const args = process.argv.slice(2);
-const file = args.find((a) => !a.startsWith("--"));
-const minIdx = args.indexOf("--min");
-const MIN = minIdx !== -1 ? Number(args[minIdx + 1]) : Number(process.env.MIN_JOURNEYS ?? 0);
+const positional = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
+const file = positional[0];
+const flag = (name) => {
+  const i = args.indexOf(name);
+  return i !== -1 ? args[i + 1] : undefined;
+};
+const MIN_ARG = flag("--min");
+let MIN = MIN_ARG !== undefined ? Number(MIN_ARG) : Number(process.env.MIN_JOURNEYS ?? 0);
+const EXPECT_FILE = flag("--expect") ?? process.env.JOURNEY_EXPECT_FILE;
+const LANE = flag("--lane") ?? process.env.JOURNEY_LANE;
+const SUMMARY_OUT = flag("--summary-out") ?? process.env.JOURNEY_SUMMARY_OUT;
 // PARTIAL-MATRIX WAIVER MODE (--allow-skips / ALLOW_SKIPS=1): credential-gated
 // journeys may self-skip, but ONLY under the recorded operator waiver lane in
 // deploy-staging.yml — the caller that sets this also reports clerk_waived=true,
 // so certify mints the DISTINCT with-waiver marker production refuses by
 // default. Skips are still enumerated loudly, failures are still fatal, and
 // the minimum now counts journeys that actually RAN (a fully self-skipped run
-// stays red). Never set this on the full-certification path.
+// stays red). Never set this on the full-certification path, and never
+// combine it with --expect (required lanes have no optional journeys).
 const ALLOW_SKIPS = args.includes("--allow-skips") || process.env.ALLOW_SKIPS === "1";
 
-if (!file) {
-  console.error("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N]");
+function fail(message) {
+  console.error(message);
   process.exit(1);
 }
+
+if (!file) {
+  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>]");
+}
+if (EXPECT_FILE && ALLOW_SKIPS) {
+  fail("FAIL: --expect enumerates REQUIRED journeys; it cannot be combined with --allow-skips.");
+}
+
+/** Load the expected-journey manifest for one lane (or null when not requested). */
+function loadExpectations() {
+  if (!EXPECT_FILE) return null;
+  if (!LANE) fail("FAIL: --expect requires --lane <name> (which lane of the manifest to enforce).");
+  if (!fs.existsSync(EXPECT_FILE)) fail(`FAIL: expected-journey manifest not found at ${path.resolve(EXPECT_FILE)}.`);
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(EXPECT_FILE, "utf8"));
+  } catch (err) {
+    fail(`FAIL: could not parse expected-journey manifest ${EXPECT_FILE}: ${err.message}`);
+  }
+  const lane = manifest?.lanes?.[LANE];
+  if (!lane || !Array.isArray(lane.journeys) || lane.journeys.length === 0) {
+    fail(`FAIL: expected-journey manifest has no non-empty lane "${LANE}".`);
+  }
+  const ids = lane.journeys.map(String);
+  if (new Set(ids).size !== ids.length) fail(`FAIL: lane "${LANE}" lists duplicate journey ids.`);
+  const minimum = Number(lane.minimum ?? 0);
+  if (minimum > 0 && ids.length < minimum) {
+    fail(`FAIL: lane "${LANE}" enumerates ${ids.length} journeys but declares minimum ${minimum} — the floor may only move up.`);
+  }
+  return { ids, minimum, project: lane.project ?? null };
+}
+const expectations = loadExpectations();
+if (expectations && expectations.minimum > MIN) MIN = expectations.minimum;
+
+/** Summary skeleton — written even when the verdict is a failure. */
+const summary = {
+  lane: LANE ?? null,
+  report: path.resolve(file),
+  project: expectations?.project ?? null,
+  expected: expectations?.ids.length ?? null,
+  minimum: MIN,
+  total: 0,
+  passed: 0,
+  failed: 0,
+  skipped: 0,
+  notRun: 0,
+  missing: 0,
+  passedIds: [],
+  failedIds: [],
+  skippedIds: [],
+  missingIds: [],
+  unexpectedIds: [],
+  statusHistogram: {},
+  verdict: "unknown",
+  problems: [],
+};
+
+function writeSummary() {
+  if (!SUMMARY_OUT) return;
+  try {
+    fs.mkdirSync(path.dirname(path.resolve(SUMMARY_OUT)), { recursive: true });
+    fs.writeFileSync(SUMMARY_OUT, `${JSON.stringify(summary, null, 2)}\n`, "utf8");
+  } catch (err) {
+    console.error(`WARN: could not write lane summary to ${SUMMARY_OUT}: ${err.message}`);
+  }
+}
+
 if (!fs.existsSync(file)) {
   // A missing report is itself a failure: the run did not produce evidence.
-  console.error(
+  summary.verdict = "no-report";
+  summary.problems.push("no Playwright JSON report was produced");
+  if (expectations) summary.missingIds = [...expectations.ids];
+  summary.missing = summary.missingIds.length;
+  writeSummary();
+  fail(
     `FAIL: no Playwright JSON report at ${path.resolve(file)} — the journey run produced no evidence.\n` +
       `      A certification lane must not pass on an absent report.`,
   );
-  process.exit(1);
 }
 
 let report;
 try {
   report = JSON.parse(fs.readFileSync(file, "utf8"));
 } catch (err) {
-  console.error(`FAIL: could not parse ${file}: ${err.message}`);
-  process.exit(1);
+  summary.verdict = "malformed-report";
+  summary.problems.push(`malformed report: ${err.message}`);
+  if (expectations) summary.missingIds = [...expectations.ids];
+  summary.missing = summary.missingIds.length;
+  writeSummary();
+  fail(`FAIL: could not parse ${file}: ${err.message}`);
+}
+if (!report || typeof report !== "object" || !Array.isArray(report.suites)) {
+  summary.verdict = "malformed-report";
+  summary.problems.push("report has no suites array");
+  writeSummary();
+  fail(`FAIL: ${file} is not a Playwright JSON report (no suites array).`);
 }
 
 /** Walk suites recursively; Playwright nests suite → spec → test → results. */
 const byStatus = new Map();
 const skipped = [];
 const failed = [];
+const passedIds = new Set();
+const seenIds = new Map(); // id → status
 let total = 0;
+
+function journeyId(spec) {
+  const specFile = typeof spec.file === "string" ? path.basename(spec.file) : "unknown";
+  return `${specFile}::${spec.title}`;
+}
 
 function visitSuite(suite, trail = []) {
   const here = suite.title ? [...trail, suite.title] : trail;
   for (const spec of suite.specs ?? []) {
+    const id = journeyId(spec);
     for (const t of spec.tests ?? []) {
       total += 1;
       // `status` is the test's expected-vs-actual outcome across retries.
       const status = t.status ?? t.results?.[t.results.length - 1]?.status ?? "unknown";
       byStatus.set(status, (byStatus.get(status) ?? 0) + 1);
       const name = [...here, spec.title].join(" › ");
-      if (status === "skipped") skipped.push(name);
-      else if (status !== "expected" && status !== "passed" && status !== "flaky") {
+      const ok = status === "expected" || status === "passed" || status === "flaky";
+      if (status === "skipped") {
+        skipped.push(name);
+        seenIds.set(id, "skipped");
+      } else if (!ok) {
         failed.push(`${name} [${status}]`);
+        seenIds.set(id, "failed");
+      } else {
+        passedIds.add(id);
+        if (!seenIds.has(id) || seenIds.get(id) === "passed") seenIds.set(id, "passed");
       }
     }
   }
   for (const child of suite.suites ?? []) visitSuite(child, here);
 }
-for (const suite of report.suites ?? []) visitSuite(suite);
+for (const suite of report.suites) visitSuite(suite);
+
+// A test-runner failure (a spec that could not even load, a global-setup
+// error) leaves `errors` at the top level with zero tests underneath.
+const runnerErrors = Array.isArray(report.errors) ? report.errors : [];
 
 const problems = [];
+if (total === 0) {
+  problems.push("the report contains ZERO tests — an empty suite proves nothing");
+}
+if (runnerErrors.length > 0) {
+  problems.push(
+    `${runnerErrors.length} test-runner error(s) were reported (a spec failed to load or global setup failed):\n` +
+      runnerErrors.map((e) => `        · ${String(e?.message ?? e).split("\n")[0]}`).join("\n"),
+  );
+}
 if (skipped.length > 0 && !ALLOW_SKIPS) {
   problems.push(
     `${skipped.length} journey(s) were SKIPPED — a missing prerequisite is a red gate, not a pass:\n` +
@@ -94,9 +226,49 @@ const ran = total - skipped.length;
 if (MIN > 0 && (ALLOW_SKIPS ? ran : total) < MIN) {
   problems.push(
     `only ${ALLOW_SKIPS ? ran : total} journey(s) ran, expected at least ${MIN}. A spec dropped from the ` +
-      `project matcher disappears silently otherwise — raise MIN_JOURNEYS when adding specs.`,
+      `project matcher disappears silently otherwise — raise the floor when adding specs, never lower it.`,
   );
 }
+
+if (expectations) {
+  const missing = expectations.ids.filter((id) => !seenIds.has(id));
+  const notPassed = expectations.ids.filter((id) => seenIds.has(id) && seenIds.get(id) !== "passed");
+  const unexpected = [...seenIds.keys()].filter((id) => !expectations.ids.includes(id));
+  summary.missingIds = missing;
+  summary.missing = missing.length;
+  summary.unexpectedIds = unexpected;
+  if (missing.length > 0) {
+    problems.push(
+      `${missing.length} REQUIRED journey id(s) are MISSING from the report (deleted, renamed, or never collected):\n` +
+        missing.map((s) => `        · ${s}`).join("\n"),
+    );
+  }
+  if (notPassed.length > 0) {
+    problems.push(
+      `${notPassed.length} REQUIRED journey id(s) ran but did not pass:\n` +
+        notPassed.map((s) => `        · ${s} [${seenIds.get(s)}]`).join("\n"),
+    );
+  }
+  if (unexpected.length > 0) {
+    // Not fatal: an added spec is welcome — but it must be enrolled so the
+    // floor moves up with it. Surfaced loudly so it is never silent.
+    console.log(`NOTE: ${unexpected.length} journey id(s) in the report are not enumerated in lane "${LANE}" — enrol them:\n` +
+      unexpected.map((s) => `        · ${s}`).join("\n"));
+  }
+}
+
+summary.total = total;
+summary.passed = passedIds.size;
+summary.failed = failed.length;
+summary.skipped = skipped.length;
+summary.notRun = skipped.length;
+summary.passedIds = [...passedIds].sort();
+summary.failedIds = [...seenIds].filter(([, s]) => s === "failed").map(([id]) => id).sort();
+summary.skippedIds = [...seenIds].filter(([, s]) => s === "skipped").map(([id]) => id).sort();
+summary.statusHistogram = Object.fromEntries([...byStatus].sort());
+summary.problems = problems.map((p) => p.split("\n")[0]);
+summary.verdict = problems.length > 0 ? "fail" : ALLOW_SKIPS && skipped.length > 0 ? "partial" : "pass";
+writeSummary();
 
 if (problems.length > 0) {
   console.error("FAIL: staging journey evidence is incomplete\n");
@@ -119,7 +291,8 @@ if (ALLOW_SKIPS && skipped.length > 0) {
 } else {
   console.log(
     `OK: ${total} staging journey(s) ran, 0 skipped, 0 failed` +
-      (MIN > 0 ? ` (minimum ${MIN}).` : "."),
+      (MIN > 0 ? ` (minimum ${MIN}).` : ".") +
+      (expectations ? ` All ${expectations.ids.length} required "${LANE}" journeys present and passed.` : ""),
   );
 }
 for (const [status, n] of [...byStatus].sort()) console.log(`  - ${status}: ${n}`);
