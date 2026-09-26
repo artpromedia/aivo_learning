@@ -235,7 +235,9 @@ function exportedStringUnion(file: string, typeName: string): string[] {
   });
 }
 
-describe("SUPPORT_PROMPT_TYPES twin", () => {
+// The probe builds a full TypeScript program over @aivo/adaptive-baseline; on a
+// loaded CI runner that takes several seconds, so the default 5s budget is too tight.
+describe("SUPPORT_PROMPT_TYPES twin", { timeout: 60_000 }, () => {
   it("mirrors @aivo/adaptive-baseline SupportPromptType exactly (a new producer prompt type fails here, not in Zod)", () => {
     const producer = join(__dirname, "..", "..", "adaptive-baseline", "src", "index.ts");
     const members = exportedStringUnion(producer, "SupportPromptType");

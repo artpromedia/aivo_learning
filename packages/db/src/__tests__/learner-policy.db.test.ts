@@ -478,7 +478,9 @@ describe("loadLearnerGrantEntries (single-learner grant listing)", () => {
     expect(await loadLearnerGrantEntries(db, principalOnly(fx.caregiverGrant), "not-a-uuid")).toEqual([]);
   });
 
-  it("decides tiers exactly like authorizeLearnerRead for every care-team principal", async (ctx) => {
+  // principals × policies round-trips against the shared Postgres; measured
+  // past 5s on a loaded CI runner.
+  it("decides tiers exactly like authorizeLearnerRead for every care-team principal", { timeout: 30_000 }, async (ctx) => {
     if (!db) return ctx.skip(skipReason);
     const policies: Array<[string, LearnerReadPolicy]> = [
       ["PROGRESS_READ", PROGRESS_READ],
