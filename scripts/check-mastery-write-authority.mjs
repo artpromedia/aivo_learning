@@ -90,6 +90,14 @@ export const ALLOWED_WRITERS = [
   { path: "services/brain-svc/", rule: "any", classification: "canonical_owner", reason: "brain-svc owns brain_states" },
   { path: "services/mastery-svc/src/mastery_svc/services/aggregate.py", rule: "sql_brain", classification: "read_projection", reason: "mastery-svc (the mastery owner) refreshes the brain_states.mastery_levels projection from its canonical rows; statement must touch mastery_levels only (verified below)", mustOnlySet: ["mastery_levels", "updated_at"] },
   { path: "services/learning-svc/src/routes/test-helpers.ts", rule: "ts_brain", classification: "test_fixture", reason: "E2E fixture insert, registered only under LEARNING_TEST_MODE + FIXTURE_AUTH_TOKEN" },
+  // The web-LOCAL twin of the learning-svc fixture above (Deploy — Staging
+  // journey evidence, Focus lane): the web app's own lesson-shell prepare gates
+  // on brain_states in ITS database, which no backend writer can populate.
+  // Same class, same posture — triple-gated by fixtureRequestAllowed()
+  // (WEB_TEST_MODE=1 + AIVO_DEPLOY_ENV != production + x-fixture-auth), 404 on
+  // any gate failure, audited, appends ONE approved row and never mutates
+  // history. Not a product writer: no request from a person reaches it.
+  { path: "apps/web/src/app/api/e2e-fixtures/brain-state/route.ts", rule: "ts_brain", classification: "test_fixture", reason: "E2E fixture insert into the web-local mirror, served only under WEB_TEST_MODE + AIVO_DEPLOY_ENV != production + FIXTURE_AUTH_TOKEN (fixtureRequestAllowed)" },
   { path: "packages/db/src/seed-demo.ts", rule: "ts_brain", classification: "migration_backfill", reason: "demo seed (never production)" },
   { path: "apps/web/src/server/db/seed.ts", rule: "ts_brain", classification: "migration_backfill", reason: "web dev seed (never production)" },
   { path: "packages/db/src/adaptive-outbox.ts", rule: "any", classification: "canonical_owner", reason: "outbox helper (writes adaptive_event_outbox only)" },

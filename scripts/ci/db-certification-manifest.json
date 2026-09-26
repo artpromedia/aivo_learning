@@ -78,6 +78,10 @@
           "minCases": 2
         },
         {
+          "file": "test/access-invitation-accept-atomicity.test.ts",
+          "minCases": 12
+        },
+        {
           "file": "test/accommodation-requests.test.ts",
           "minCases": 7
         },
