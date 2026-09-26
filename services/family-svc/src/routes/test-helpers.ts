@@ -34,6 +34,7 @@ import {
   quizSubmissions,
   quizResponses,
   e2eFixtureLeases,
+  withTenantContext,
 } from "@aivo/db";
 import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -62,6 +63,78 @@ function fixtureAuthOk(presented: unknown, token: string): boolean {
   const a = createHash("sha256").update(presented).digest();
   const b = createHash("sha256").update(token).digest();
   return timingSafeEqual(a, b);
+}
+
+type SqlRunner = { execute(query: ReturnType<typeof sql>): Promise<unknown> };
+type FkEdge = {
+  childSchema: string;
+  childTable: string;
+  childColumn: string;
+  parentSchema: string;
+  parentTable: string;
+  parentColumn: string;
+};
+
+/** Single-column foreign keys whose ON DELETE would block (or cascade from) a parent delete. */
+async function loadFkEdges(tx: SqlRunner): Promise<FkEdge[]> {
+  const rows = (await tx.execute(sql`
+    select cn.nspname as "childSchema", cc.relname as "childTable", ca.attname as "childColumn",
+           pn.nspname as "parentSchema", pc.relname as "parentTable", pa.attname as "parentColumn"
+      from pg_constraint c
+      join pg_class cc on cc.oid = c.conrelid
+      join pg_namespace cn on cn.oid = cc.relnamespace
+      join pg_class pc on pc.oid = c.confrelid
+      join pg_namespace pn on pn.oid = pc.relnamespace
+      join pg_attribute ca on ca.attrelid = c.conrelid and ca.attnum = c.conkey[1]
+      join pg_attribute pa on pa.attrelid = c.confrelid and pa.attnum = c.confkey[1]
+     where c.contype = 'f' and cardinality(c.conkey) = 1 and c.confdeltype in ('a', 'r', 'c')`)) as FkEdge[];
+  return [...rows];
+}
+
+const inList = (keys: unknown[]) => sql.join(keys.map((k) => sql`${k}`), sql`, `);
+// A row here is another principal, never a dependent: it blocks the removal instead.
+const NEVER_SWEPT = new Set(["learners", "users", "tenants"]);
+
+/**
+ * Delete every row that references `schema.table.column IN keys`, children
+ * before parents, and return the per-table counts. Cycles and depth are
+ * bounded; a row this cannot reach still fails the caller's final delete.
+ */
+async function sweepDependents(
+  tx: SqlRunner,
+  schema: string,
+  table: string,
+  column: string,
+  keys: unknown[],
+  edges?: FkEdge[],
+  path: ReadonlySet<string> = new Set(),
+  counts: Record<string, number> = {},
+): Promise<Record<string, number>> {
+  const all = edges ?? (await loadFkEdges(tx));
+  const here = `${schema}.${table}`;
+  if (keys.length === 0 || path.has(here) || path.size >= 8) return counts;
+  const nextPath = new Set(path).add(here);
+  for (const e of all.filter(
+    (x) => x.parentSchema === schema && x.parentTable === table && x.parentColumn === column && !NEVER_SWEPT.has(x.childTable),
+  )) {
+    const child = sql`${sql.identifier(e.childSchema)}.${sql.identifier(e.childTable)}`;
+    const refCol = sql.identifier(e.childColumn);
+    for (let i = 0; i < keys.length; i += 500) {
+      const chunk = keys.slice(i, i + 500);
+      const referencedCols = [
+        ...new Set(all.filter((x) => x.parentSchema === e.childSchema && x.parentTable === e.childTable).map((x) => x.parentColumn)),
+      ];
+      for (const col of referencedCols) {
+        const rows = (await tx.execute(
+          sql`select distinct ${sql.identifier(col)} as k from ${child} where ${refCol} in (${inList(chunk)}) and ${sql.identifier(col)} is not null`,
+        )) as Array<{ k: unknown }>;
+        await sweepDependents(tx, e.childSchema, e.childTable, col, rows.map((r) => r.k), all, nextPath, counts);
+      }
+      const res = (await tx.execute(sql`delete from ${child} where ${refCol} in (${inList(chunk)})`)) as { count?: number };
+      if (res.count) counts[e.childTable] = (counts[e.childTable] ?? 0) + res.count;
+    }
+  }
+  return counts;
 }
 
 export function registerTestHelperRoutes(app: FastifyInstance): void {
@@ -546,12 +619,12 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
   // sharing the fixture parent is outside the namespace and is refused with
   // 409 `not_in_e2e_namespace`.
   //
-  // Removal is a bounded transaction: the dependent rows THIS service's own
-  // fixture routes create (plan assignment, teacher link, quiz submissions and
-  // their responses) then the learner row. Anything else still referencing the
-  // learner makes the delete fail, and the route reports that honestly
-  // (`removed: false` + the constraint) rather than cascading into data it does
-  // not own.
+  // Removal is ONE tenant-scoped transaction: every row that references the
+  // learner (found from the foreign-key catalog, children before parents, so
+  // tables later migrations add are covered), then the learner row. Only a
+  // learner the stored-name guard below admits is ever swept, and any refusal
+  // (composite key, trigger) rolls the whole removal back and is reported with
+  // its constraint and table.
   // The namespace marker is pinned SERVER-SIDE. Taking it from the request body
   // alone would have made this guard only as good as the caller that trips it:
   // a caller passing "Smith" would make every "John Smith" under the fixture
@@ -616,17 +689,10 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         });
       }
 
-      await db.transaction(async (tx) => {
-        const submissionIds = (
-          await tx.select({ id: quizSubmissions.id }).from(quizSubmissions).where(eq(quizSubmissions.learnerId, learnerId))
-        ).map((r) => r.id);
-        if (submissionIds.length > 0) {
-          await tx.delete(quizResponses).where(inArray(quizResponses.submissionId, submissionIds));
-          await tx.delete(quizSubmissions).where(inArray(quizSubmissions.id, submissionIds));
-        }
-        await tx.delete(learnerTeachers).where(eq(learnerTeachers.learnerId, learnerId));
-        await tx.delete(learnerPlanAssignments).where(eq(learnerPlanAssignments.learnerId, learnerId));
+      const swept = await withTenantContext(db, learner.tenantId, async (tx) => {
+        const counts = await sweepDependents(tx, "public", "learners", "id", [learnerId]);
         await tx.delete(learners).where(eq(learners.id, learnerId));
+        return counts;
       });
 
       await emitFamilyAudit({
@@ -637,12 +703,16 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         learnerId,
         resourceId: learnerId,
         actor: { userId: learner.parentId ?? null, role: "system" },
-        details: { storedName, marker, reason: "e2e_namespace_convergence" },
+        details: { storedName, marker, reason: "e2e_namespace_convergence", swept },
       });
+      const sweptNote = Object.keys(swept).length
+        ? ` with ${Object.entries(swept).map(([t, n]) => `${n} ${t}`).join(", ")}`
+        : "";
       return reply.code(200).send({
         removed: true,
         reason: "removed",
-        detail: `E2E-managed learner "${storedName}" removed from the canonical roster`,
+        detail: `E2E-managed learner "${storedName}" removed from the canonical roster${sweptNote}`,
+        swept,
       });
     } catch (err: any) {
       // A foreign key still pointing at this learner is a legitimate outcome:
@@ -650,7 +720,11 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       // of this route cascading into rows it does not own.
       // drizzle wraps the driver error; its message is only "Failed query: <sql>".
       const pg = err?.cause ?? err;
-      const blocker = [pg?.code, pg?.constraint_name && `constraint ${pg.constraint_name}`, pg?.table_name && `on ${pg.table_name}`]
+      const blocker = [
+        pg?.code,
+        pg?.constraint_name && `constraint ${pg.constraint_name}`,
+        pg?.table_name ? `on ${pg.table_name}` : pg?.message,
+      ]
         .filter(Boolean)
         .join(" ");
       app.log.error({ err: err?.message, code: pg?.code, constraint: pg?.constraint_name, table: pg?.table_name }, "e2e-learner-remove failed");

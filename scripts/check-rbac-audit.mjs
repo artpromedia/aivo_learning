@@ -123,6 +123,7 @@ const ALLOW_PATH_SUFFIXES = [
   "apps/web/src/app/api/e2e-fixtures/learner-readiness/route.ts",
   "apps/web/src/app/api/e2e-fixtures/pro-entitlement/route.ts",
   "apps/web/src/app/api/e2e-fixtures/focus-entitlement/route.ts",
+  "apps/web/src/app/api/e2e-fixtures/learner-remove/route.ts",
 ];
 
 // Per-line evidence substrings to skip — for tightly-scoped false positives.

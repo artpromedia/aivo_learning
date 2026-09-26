@@ -460,6 +460,7 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "learner-readiness": "sequential-idempotent", // records readiness evidence when missing
   "pro-entitlement": "sequential-idempotent", // converges the plan (unique active assignment)
   "e2e-learner-remove": "idempotent", // namespace-guarded removal: "already absent" is done
+  "learner-remove": "idempotent", // same guard on the web roster mirror
   "fixture-lease": "idempotent", // ONE compare-and-set keyed on the read version
 });
 
@@ -686,7 +687,18 @@ export function buildFixturesApi(
         input,
         [200, 409],
       );
-      return { removed: j.removed === true, detail: j.detail ?? j.reason ?? "" };
+      if (j.removed !== true) return { removed: false, detail: j.detail ?? j.reason ?? "" };
+      // The parent roster reads the web mirror: the learner is gone only when both stores agree.
+      const w = await testRoute<{ removed?: boolean; reason?: string; detail?: string }>(
+        "web",
+        "learner-remove",
+        input,
+        [200, 409],
+      );
+      return {
+        removed: w.removed === true,
+        detail: w.removed === true ? `${j.detail ?? ""} · ${w.detail ?? ""}` : `web mirror: ${w.detail ?? w.reason ?? ""}`,
+      };
     },
     async lease(op, body) {
       // Replay-safe: the route is ONE database compare-and-set keyed on the
