@@ -135,6 +135,8 @@ jobs:
 
       - name: Typecheck (incl. the frozen contract schemas)
         run: pnpm turbo typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
       - name: Lint
         run: pnpm turbo lint
