@@ -58,6 +58,25 @@ function caregiverGrants(rows: Array<Record<string, unknown>>) {
   return rows.filter((row) => row.status === "ACCEPTED" && String(row.relationship).toLowerCase() === "caregiver");
 }
 
+/**
+ * The ONE grant this lease's acceptance produced, resolved through the
+ * invitation's own `grantId` — never "any accepted caregiver grant on the
+ * learner", which another fixture identity (caregiver.primary, converged by
+ * the mobile lane as the same parent) may legitimately hold.
+ */
+function grantOfInvitation(state: { invitations: Array<Record<string, unknown>>; grants: Array<Record<string, unknown>> }, invitationId: string) {
+  const invitation = state.invitations.find((row) => row.id === invitationId);
+  expect(invitation?.status, "the leased invitation must read ACCEPTED").toBe("ACCEPTED");
+  expect(invitation?.grantId, "an accepted invitation must record the grant it produced").toBeTruthy();
+  const grant = state.grants.find((row) => row.id === invitation!.grantId);
+  expect(grant, "the invitation's grant must be readable by the parent").toBeTruthy();
+  expect(grant!.status).toBe("ACCEPTED");
+  expect(String(grant!.relationship).toLowerCase()).toBe("caregiver");
+  // Exactly one active caregiver grant for THIS holder on the learner.
+  expect(caregiverGrants(state.grants).filter((row) => row.userId === grant!.userId)).toHaveLength(1);
+  return grant!;
+}
+
 async function parentAccessState(browser: Browser, learnerId: string) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -106,13 +125,13 @@ test.describe("collaboration invitation acceptance", () => {
     await page.getByTestId("invite-accept-cta").click();
     await expect(page.getByTestId("invite-accepted")).toBeVisible();
     const after = await parentAccessState(browser, learnerId);
-    // Scoped to THIS lease's invitation, not to every historical row for the address.
-    expect(after.invitations.find((row) => row.id === invitation!.id)?.status).toBe("ACCEPTED");
-    expect(caregiverGrants(after.grants)).toHaveLength(1);
+    // Scoped to THIS lease's invitation and the grant it produced, not to
+    // every accepted caregiver grant on the learner.
+    const grant = grantOfInvitation(after, String(invitation!.id));
     const replay = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
     expect(replay.status()).toBe(409);
     const final = await parentAccessState(browser, learnerId);
-    expect(caregiverGrants(final.grants)).toHaveLength(1);
+    expect(caregiverGrants(final.grants).filter((row) => row.userId === grant.userId)).toHaveLength(1);
   });
 
   test("a lost success response resolves to the accepted state", async ({ collaborationInvite, redactedPage: page, browser }) => {
@@ -136,8 +155,8 @@ test.describe("collaboration invitation acceptance", () => {
     await expect(page.getByTestId("invite-accepted")).toBeVisible();
     await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
     const after = await parentAccessState(browser, learnerId);
-    expect(after.invitations.find((row) => row.id === invitation!.id)?.status).toBe("ACCEPTED");
-    expect(caregiverGrants(after.grants)).toHaveLength(1);
+    const grant = grantOfInvitation(after, String(invitation!.id));
+    expect(grant.id, "the recovered screen must describe the grant the lost 201 created").toBe(acceptedBody.grantId);
     const replay = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
     expect(replay.status()).toBe(409);
   });
@@ -200,7 +219,9 @@ test.describe("collaboration invitation acceptance", () => {
     expect(attempt.status()).toBe(409);
     // No new grant, no unauthorized status side effect.
     const after = await parentAccessState(browser, learnerId);
-    expect(after.invitations.find((row) => row.id === invitation!.id)?.status).toBe("CANCELLED");
+    const revoked = after.invitations.find((row) => row.id === invitation!.id);
+    expect(revoked?.status).toBe("CANCELLED");
+    expect(revoked?.grantId ?? null, "a revoked invitation must never record a grant").toBeNull();
     expect(caregiverGrants(after.grants)).toHaveLength(caregiverGrants(before.grants).length);
   });
 

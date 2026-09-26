@@ -64,6 +64,8 @@ export interface AccessInvitationSummary {
   permissions: string[];
   expiresAt: string | null;
   publicRef: string | null;
+  /** The grant an ACCEPTED invitation produced; null until accepted. */
+  grantId?: string | null;
 }
 
 export interface EffectivePermissionResult {

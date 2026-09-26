@@ -2648,6 +2648,8 @@ export const resolveAccessInvitationSchema = {
             invitedBy: { type: "string" },
             createdAt: { type: "string" },
             acceptedAt: { type: ["string", "null"] },
+            /** The grant an ACCEPTED invitation produced (null otherwise) — load-bearing for lease hygiene. */
+            grantId: { type: ["string", "null"] },
             matchedBy: { type: "string", enum: ["token", "consumed_token"] },
           },
         },

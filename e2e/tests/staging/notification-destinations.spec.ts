@@ -81,7 +81,7 @@ test.describe("notification destinations (real staging browser)", () => {
     const beforeScroll = await settledScrollY(page);
     expect(
       beforeScroll,
-      `the inbox must scroll to a meaningful non-zero departure position (fixture notification.destination_rows must supply enough rows); got ${beforeScroll}`,
+      `the inbox must scroll to a meaningful non-zero departure position (fixture notification.destination_rows tops the parent inbox up to 12 rows on a mutating converge); got ${beforeScroll}`,
     ).toBeGreaterThanOrEqual(200);
     await open.click();
     await expect(page).toHaveURL(new RegExp(`${sessionId}$`));

@@ -543,3 +543,38 @@ test("10. a cancelled (revoked) link resolves to CANCELLED for its recipient, wi
   assert.equal((await accept(app, created.id, inviteeJwt, created.token)).statusCode, 409);
   assert.equal((await grantsFor(db, learner.id, invitee.id)).length, 0);
 });
+
+test("11. grantId is on the WIRE of the parent's invitation list: null before acceptance, the grant id after", { skip: SKIP }, async () => {
+  // Load-bearing for the staging fixture controller's lease hygiene, which
+  // binds each accepted E2E invitation to the grant it produced through this
+  // exact response. A sanitizer or response-schema change that drops the key
+  // must fail here, not silently turn hygiene into a no-op.
+  const { app, db } = await bootstrap();
+  const { tenantId, parentJwt, learner, mkUser } = await setupFamily(db);
+  const inviteeEmail = `${uniq("cg-wire")}@test.local`;
+  const created = await issueCaregiverInvite(app, parentJwt, learner.id, inviteeEmail);
+  const invitee = await mkUser("CAREGIVER", "atom-cg-wire", true, inviteeEmail);
+  const inviteeJwt = await tokenFor({ sub: invitee.id, tenantId, role: "CAREGIVER", email: invitee.email });
+  const listForLearner = async () => {
+    const res = await app.inject({ method: "GET", url: `/api/access/learner/${learner.id}/invitations`, headers: { authorization: `Bearer ${parentJwt}` } });
+    assert.equal(res.statusCode, 200, res.body);
+    return (res.json() as any).invitations.find((i: any) => i.id === created.id);
+  };
+  const before = await listForLearner();
+  assert.ok(before, "the parent lists the invitation");
+  assert.ok("grantId" in before, "grantId must be present on the wire even before acceptance");
+  assert.equal(before.grantId, null);
+  assert.equal(before.tokenHash, undefined);
+
+  const accepted = await accept(app, created.id, inviteeJwt, created.token);
+  assert.equal(accepted.statusCode, 201, accepted.body);
+  const after = await listForLearner();
+  assert.equal(after.status, "ACCEPTED");
+  assert.equal(after.grantId, (accepted.json() as any).grantId, "the listed grantId is the grant the acceptance created");
+  // Same key on the recipient's own feed and on the resolve receipt.
+  const mine = await app.inject({ method: "GET", url: "/api/access/invitations/me?status=all", headers: { authorization: `Bearer ${inviteeJwt}` } });
+  assert.equal((mine.json() as any).invitations.find((i: any) => i.id === created.id)?.grantId, after.grantId);
+  const resolved = await app.inject({ method: "POST", url: "/api/access/invitations/resolve", headers: { authorization: `Bearer ${inviteeJwt}` }, payload: { token: created.token } });
+  assert.equal(resolved.statusCode, 200, resolved.body);
+  assert.equal((resolved.json() as any).invitation.grantId, after.grantId, "the resolve receipt declares grantId (schema-listed, not just tolerated)");
+});

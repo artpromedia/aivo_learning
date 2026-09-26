@@ -1648,7 +1648,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const parentPassword = env.E2E_STAGING_PARENT_PASSWORD ?? env.MAESTRO_PARENT_PASSWORD ?? "";
   const foreignEmail = env.E2E_STAGING_FOREIGN_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-foreign") : "");
   const foreignPassword = env.E2E_STAGING_FOREIGN_PASSWORD ?? (parentPassword ? `${parentPassword}Fx9!` : "");
-  const collabEmail = env.E2E_STAGING_COLLAB_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "");
+  // Canonical form (trimmed, lowercased) — family-svc stores recipientEmail
+  // that way, and the lease selection + grant hygiene compare against it.
+  const collabEmail = (env.E2E_STAGING_COLLAB_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
   const collabPassword = env.E2E_STAGING_COLLAB_PASSWORD ?? (parentPassword ? `${parentPassword}Cb7!` : "");
   const teacherEmail = env.MAESTRO_TEACHER_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
   const teacherPassword = env.MAESTRO_TEACHER_PASSWORD ?? (parentPassword ? `${parentPassword}Tc3!` : "");
@@ -3056,30 +3058,46 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // once to INBOX_MIN_ROWS informational rows (no destination — they can
       // never be mistaken for the linked or legacy row the journey selects by
       // id); a mature inbox adds nothing.
+      // The top-up is a converge-class write: only the mutating verbs
+      // (provision / converge) perform it, so verify / preflight / renew /
+      // cleanup add nothing. The depth read itself is guarded — an inbox that
+      // cannot be measured (BFF 503, relayed 5xx) is REPORTED, never a reason
+      // to discard the two rows this run already created.
       let inboxDepth: number | null = null;
+      let inboxDepthNote: string | null = null;
       let fillerRows = 0;
-      if (api.notifications) {
-        const rows = await api.notifications.list(session);
-        inboxDepth = rows.length;
-        for (let i = rows.length; i < INBOX_MIN_ROWS; i += 1) {
-          await api.fixtures.inAppNotification({
-            parentId: session.userId,
-            learnerId: alphaId,
-            title: `E2E ${opts.namespace} filler ${i + 1}`,
-            body: "Historical update kept so the inbox has enough depth to scroll.",
-          });
-          fillerRows += 1;
+      if (api.notifications && mutating) {
+        let rows: InboxRow[] | null = null;
+        try {
+          rows = await api.notifications.list(session);
+        } catch (err) {
+          inboxDepthNote = `inbox depth not measured: ${err instanceof Error ? err.message : String(err)}`;
         }
-        inboxDepth += fillerRows;
+        if (rows) {
+          inboxDepth = rows.length;
+          for (; inboxDepth < INBOX_MIN_ROWS; inboxDepth += 1) {
+            fillerRows += 1;
+            await api.fixtures.inAppNotification({
+              parentId: session.userId,
+              learnerId: alphaId,
+              title: `E2E ${opts.namespace} filler ${fillerRows}`,
+              body: "Historical update kept so the inbox has enough depth to scroll.",
+            });
+          }
+        }
+      } else if (!api.notifications) {
+        inboxDepthNote = "inbox depth not measured (no notifications read capability)";
       }
       put(
         "notification.destination_rows",
         "created",
         verified(
           "linked and legacy notification rows created; fresh rows are unread and destination resolution is delegated to authenticated read" +
-            (inboxDepth === null
-              ? "; inbox depth not measured (no notifications read capability)"
-              : `; inbox depth ${inboxDepth} (minimum ${INBOX_MIN_ROWS}, ${fillerRows} filler row(s) added)`),
+            (inboxDepth !== null
+              ? `; inbox depth ${inboxDepth} (minimum ${INBOX_MIN_ROWS}, ${fillerRows} filler row(s) added)`
+              : inboxDepthNote
+                ? `; ${inboxDepthNote}`
+                : `; inbox depth not converged (verb=${verb} is not a mutating verb)`),
         ),
         { sessionId: linked.id, legacyId: legacy.id },
         { linkedDestination: "session", legacyDestination: "none", readAtReset: true },
@@ -3101,6 +3119,26 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     /* excluded by --only */
   } else if (!session || !alphaId) {
     put("invite.collaboration_existing_account", "reused", failedV("blocked: learner.alpha unresolved"));
+  } else if (
+    collabEmail &&
+    [
+      ["parent", parentEmail],
+      ["foreign", foreignEmail],
+      ["teacher", teacherEmail],
+      ["caregiver", env.MAESTRO_CAREGIVER_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-caregiver") : "")],
+      ["therapist", env.MAESTRO_THERAPIST_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-therapist") : "")],
+    ].some(([, other]) => other && other.trim().toLowerCase() === collabEmail)
+  ) {
+    // The collaboration recipient must be its OWN identity: the lease rotates
+    // this address's invitations and releases the grants those invitations
+    // produced, so aliasing it onto the parent / caregiver / therapist /
+    // teacher / foreign fixture would let that hygiene act on another
+    // alias's state (mirrors the learner.alpha/learner.beta distinctness guard).
+    put(
+      "invite.collaboration_existing_account",
+      "reused",
+      failedV("E2E_STAGING_COLLAB_EMAIL aliases another fixture identity (parent/foreign/teacher/caregiver/therapist); the collaboration recipient must be a distinct address"),
+    );
   } else {
     try {
       // The collaboration invitee must be an EXISTING account: converge a durable
@@ -3108,8 +3146,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (mutating && collabEmail && collabPassword) {
         await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
       }
+      // family-svc stores recipientEmail trimmed + lowercased; compare
+      // addresses the same way so a mixed-case operator value can never turn
+      // the lease selection or the grant hygiene into a silent no-op.
+      const sameAddress = (a: string | null | undefined, b: string | null | undefined): boolean =>
+        !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
       const existing = (await api.invites.list(session, alphaId)).filter(
-        (inv) => inv.status === "PENDING" && (!inv.recipientEmail || inv.recipientEmail === collabEmail),
+        (inv) => inv.status === "PENDING" && (!inv.recipientEmail || sameAddress(inv.recipientEmail, collabEmail)),
       );
       const inTtl = (inv: InviteRecord): boolean =>
         !inv.expiresAt || Date.parse(inv.expiresAt) > now.getTime();
@@ -3118,40 +3161,59 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       let inviteRef: { id: string; publicRef?: string; expiresAt?: string } | null = usable[0] ?? null;
       let mintedTokenFp: string | null = null;
       let releasedGrants = 0;
+      const unreleasedGrants: string[] = [];
 
       // Lease hygiene — the grant an EARLIER lease's acceptance produced for
       // the collaboration recipient blocks the next acceptance: family-svc
       // allows one active caregiver grant per holder and learner
       // (uniq_lag_active_relationship), so the journey's very first click
-      // would read 409 policy.denied_duplicate_grant. Bound strictly to
-      // E2E-issued invitations addressed to the collaboration address, through
-      // the grant each one records (`grantId`) — never another holder's grant,
-      // never a grant no E2E invitation produced. The parent's own revoke
-      // route is the mechanism (idempotent on already-revoked / gone). Runs on
-      // every verb that prepares or releases a lease; read-only verbs never
-      // mutate.
-      const releaseLeasedGrants = async (): Promise<number> => {
-        if (!api.grants?.revoke || !collabEmail) return 0;
+      // would read 409 policy.denied_duplicate_grant. Bound to E2E-issued
+      // invitations addressed to the configured collaboration address, through
+      // the grant each one records (`grantId`) — never a grant produced by
+      // another address's invitation, never a grant no E2E invitation
+      // produced. "Active" mirrors the index (PENDING/ACCEPTED/SUSPENDED); a
+      // grant in any terminal state is skipped, never re-revoked. The parent's
+      // own revoke route is the mechanism (idempotent on already-revoked /
+      // gone). Per-grant failures are counted, not thrown: the caller decides
+      // whether an unreleased grant blocks (a lease about to be offered would
+      // 409 on acceptance) or is merely reported (cleanup). Runs only on the
+      // verbs that prepare or release a lease; read-only verbs never mutate.
+      const ACTIVE_GRANT_STATUSES = ["PENDING", "ACCEPTED", "SUSPENDED"];
+      const releaseLeasedGrants = async (): Promise<void> => {
+        if (!api.grants?.revoke || !collabEmail) return;
         const accepted = (await api.invites!.list(session!, alphaId)).filter(
-          (inv) => inv.status === "ACCEPTED" && inv.recipientEmail === collabEmail && !!inv.grantId,
+          (inv) => inv.status === "ACCEPTED" && sameAddress(inv.recipientEmail, collabEmail) && !!inv.grantId,
         );
-        if (accepted.length === 0) return 0;
+        if (accepted.length === 0) return;
         const active = new Set(
           (await api.grants.list(session!, alphaId))
-            .filter((g) => g.relationship === "caregiver" && (g.status ?? "ACCEPTED") !== "REVOKED")
+            .filter((g) => g.relationship === "caregiver" && ACTIVE_GRANT_STATUSES.includes(g.status ?? "ACCEPTED"))
             .map((g) => g.id),
         );
-        let released = 0;
         for (const inv of accepted) {
           if (!active.has(inv.grantId!)) continue;
-          await api.grants.revoke(session!, inv.grantId!);
-          released += 1;
-          log(`[invite.collaboration_existing_account] revoked caregiver grant ${inv.grantId} left by an earlier lease (invitation ${inv.id})`);
+          try {
+            await api.grants.revoke(session!, inv.grantId!);
+            releasedGrants += 1;
+            log(`[invite.collaboration_existing_account] revoked caregiver grant ${inv.grantId} left by an earlier lease (invitation ${inv.id})`);
+          } catch (err) {
+            unreleasedGrants.push(inv.grantId!);
+            log(`[invite.collaboration_existing_account] caregiver grant ${inv.grantId} (invitation ${inv.id}) could not be released: ${err instanceof Error ? err.message : String(err)}`);
+          }
         }
-        return released;
       };
+      const hygieneDetail = (): string =>
+        (releasedGrants > 0 ? `; ${releasedGrants} caregiver grant(s) left by earlier leases released` : "") +
+        (unreleasedGrants.length > 0 ? `; ${unreleasedGrants.length} could NOT be released (${unreleasedGrants.join(", ")})` : "");
 
       const rotate = async () => {
+        // Hygiene FIRST: if a grant cannot be released the acceptance would
+        // 409 anyway, and failing here leaves the previous pending lease
+        // intact instead of cancelling it and then minting nothing.
+        await releaseLeasedGrants();
+        if (unreleasedGrants.length > 0) {
+          throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
+        }
         for (const inv of existing) {
           try {
             await api.invites!.remove(session!, inv.id);
@@ -3159,7 +3221,6 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             /* stale-invite removal is best-effort */
           }
         }
-        releasedGrants += await releaseLeasedGrants();
         const fresh = await api.family.createCaregiverInvite(session!, alphaId, collabEmail);
         mintedTokenFp = fingerprint(fresh.token);
         leaseSecret("invite.collaboration_existing_account", fresh.token);
@@ -3174,7 +3235,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       } else if (verb === "provision") {
         // A reused pending lease still needs a clean holder: an earlier
         // lease's grant would block ITS acceptance just the same.
-        releasedGrants += await releaseLeasedGrants();
+        await releaseLeasedGrants();
+        if (unreleasedGrants.length > 0) {
+          throw new Error(`an active caregiver grant from an earlier lease could not be released (${unreleasedGrants.join(", ")}); the next acceptance would answer 409 policy.denied_duplicate_grant`);
+        }
         if (!inviteRef) {
           const fresh = await api.family.createCaregiverInvite(session, alphaId, collabEmail);
           mintedTokenFp = fingerprint(fresh.token);
@@ -3185,11 +3249,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       } else if (verb === "cleanup") {
         // Per-run artifact removal: pending invitations this controller
         // created, and the grant this lease's acceptance produced (so the next
-        // lease — this lane's retry or another lane's — starts clean).
+        // lease — this lane's retry or another lane's — starts clean). A grant
+        // that cannot be released is REPORTED here, not fatal: the next
+        // lease-offering verb retries it and fails loudly if it still blocks.
         for (const inv of usable) {
           await api.invites.remove(session, inv.id);
         }
-        releasedGrants += await releaseLeasedGrants();
+        await releaseLeasedGrants();
         inviteRef = null;
         action = "reset";
       }
@@ -3198,7 +3264,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         put(
           "invite.collaboration_existing_account",
           action,
-          verified(`pending per-run invitations revoked and ${releasedGrants} leased caregiver grant(s) released (lease released)`),
+          verified(`pending per-run invitations revoked (lease released)${hygieneDetail()}`),
           {},
           { pendingInvitations: 0 },
         );
@@ -3212,10 +3278,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           },
           expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true },
           fingerprints: mintedTokenFp ? { MAESTRO_COLLAB_INVITE_TOKEN: mintedTokenFp } : {},
-          verification: verified(
-            `collaboration invitation PENDING, addressed to an existing account, inside TTL` +
-              (releasedGrants > 0 ? `; ${releasedGrants} caregiver grant(s) left by earlier leases released` : ""),
-          ),
+          verification: verified(`collaboration invitation PENDING, addressed to an existing account, inside TTL${hygieneDetail()}`),
           action,
         };
         entries.set("invite.collaboration_existing_account", entry);
