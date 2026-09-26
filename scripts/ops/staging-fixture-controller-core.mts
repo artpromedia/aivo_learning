@@ -1483,9 +1483,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
 
   // ── Exact-convergence accounting (manifest + audit) ───────────────────────
   const postconditions: FixturePostcondition[] = [];
-  const postcondition = (name: string, ok: boolean, detail: string): boolean => {
-    postconditions.push({ name, status: ok ? "pass" : "fail", detail });
-    return ok;
+  const postcondition = (name: string, ok: boolean | "warn", detail: string): boolean => {
+    postconditions.push({ name, status: ok === "warn" ? "warn" : ok ? "pass" : "fail", detail });
+    return ok === true;
   };
   const observedBefore = emptyProjection();
   const observedAfter = emptyProjection();
@@ -2546,15 +2546,26 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         } catch {
           legacyCount = 0;
         }
-        const ownerMustReap = repairNamespace;
-        const ok = ownerMustReap ? finalTransients.length === 0 : finalTransients.length <= bound;
         const failedReaps = removals.filter((r) => r.reason === "transient" && !r.removed);
+        const refused = finalTransients.filter((l) => failedReaps.some((r) => r.name === displayOf(l)));
+        const ownerMustReap = repairNamespace;
+        const ok: boolean | "warn" = ownerMustReap
+          ? finalTransients.length === 0
+            ? true
+            : refused.length === finalTransients.length && finalTransients.length <= bound
+              ? "warn"
+              : false
+          : finalTransients.length <= bound;
         postcondition(
           "roster.transient-bounded",
           ok,
           (ownerMustReap
-            ? ok
+            ? ok === true
               ? `roster-lease holder reaped ${reaped} transient learner(s); none remain`
+              : ok === "warn"
+                ? `${finalTransients.length} transient learner(s) survived reaping because the server REFUSED removal ` +
+                  `(${failedReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")}) — inside the bound ${bound}; ` +
+                  "needs a one-time authorized cleanup"
               : `transient learner(s) survived the roster-lease holder's reaping: ${finalTransients.map(displayOf).join(", ")}` +
                 (failedReaps.length > 0
                   ? ` (removal refused: ${failedReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")})`

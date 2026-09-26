@@ -451,6 +451,12 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
           if (!inNamespace) {
             return { removed: false, detail: `not_in_e2e_namespace: "${learner.firstName}"` };
           }
+          if (learner.undeletable === true) {
+            return {
+              removed: false,
+              detail: `delete_failed: learner ${learner.id} could not be removed: Failed query: delete from "learners"`,
+            };
+          }
           acc.learners = acc.learners.filter((l) => l.id !== input.learnerId);
           return { removed: true, detail: `removed "${learner.firstName}"` };
         }
@@ -2497,7 +2503,7 @@ test("the manifest reports lease owner, exact counts and postconditions — and 
   assert.equal(m.roster.actualCount, 3);
   assert.equal(typeof m.subjectSelection.targetUnselected, "boolean");
   assert.ok(m.postconditions.length > 0);
-  assert.ok(m.postconditions.every((pc) => pc.name && pc.detail && ["pass", "fail"].includes(pc.status)));
+  assert.ok(m.postconditions.every((pc) => pc.name && pc.detail && ["pass", "warn", "fail"].includes(pc.status)));
   assert.match(m.stateHashes.canonical, /^sha256:[0-9a-f]{16}$/);
 
   // Sanitized aliases, never credentials: no SECRET-named planted value and no
@@ -2954,6 +2960,56 @@ test("TRANSIENT onboarding learners never block another lane, and only the paren
   assert.deepEqual(calls.removeLearner.map((c) => c.expectedName).sort(), ["Ctl582s1 E2E", "Ext582s1 E2E"]);
   assert.equal(parentLearners(state).length, 4, "the roster is back to the canonical three plus baseline-handoff");
   assert.match(pcOf(holder, "roster.transient-bounded").detail, /reaped 2 transient learner\(s\); none remain/);
+});
+
+test("a server-refused transient reap within the bound warns without blocking the holder", async () => {
+  const { api, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const refused = await api.family.createLearner(session, { firstName: "Ctl598s1 E2E", gradeBand: "g35" });
+  parentLearners(state).find((learner) => learner.id === refused.id).undeletable = true;
+
+  const holder = await runController(
+    ...opts("preflight", api, {
+      env,
+      leaseStore: new InMemoryLeaseStore(),
+      lane: "android-shard1",
+      platform: "android",
+      only: PREFLIGHT_ALIASES,
+      leaseResources: ["parent.roster", "tenant.entitlements"],
+    }),
+  );
+
+  const pc = pcOf(holder, "roster.transient-bounded");
+  assert.equal(pc.status, "warn");
+  assert.equal(holder.blockingFailures.length, 0);
+  assert.equal(holder.manifest.readiness.status, "ready");
+  assert.match(pc.detail, /REFUSED removal/);
+  assert.match(pc.detail, /Ctl598s1 E2E/);
+});
+
+test("server-refused transients above the contract bound still fail the holder", async () => {
+  const { api, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  for (let run = 598; run < 605; run++) {
+    const refused = await api.family.createLearner(session, { firstName: `Ctl${run}s1 E2E`, gradeBand: "g35" });
+    parentLearners(state).find((learner) => learner.id === refused.id).undeletable = true;
+  }
+
+  const holder = await runController(
+    ...opts("preflight", api, {
+      env,
+      leaseStore: new InMemoryLeaseStore(),
+      lane: "android-shard1",
+      platform: "android",
+      only: PREFLIGHT_ALIASES,
+      leaseResources: ["parent.roster", "tenant.entitlements"],
+    }),
+  );
+
+  const pc = pcOf(holder, "roster.transient-bounded");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /survived the roster-lease holder's reaping/);
+  assert.ok(holder.blockingFailures.length > 0);
 });
 
 test("transients above the contract bound FAIL a non-holder loudly (a reaper that stopped working)", async () => {

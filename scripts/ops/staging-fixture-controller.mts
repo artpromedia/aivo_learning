@@ -1305,7 +1305,7 @@ async function main(): Promise<void> {
     );
   }
   for (const pc of result.postconditions) {
-    log(`${pc.status === "pass" ? "✓" : "✗"} postcondition ${pc.name} — ${pc.detail}`);
+    log(`${pc.status === "pass" ? "✓" : pc.status === "warn" ? "!" : "✗"} postcondition ${pc.name} — ${pc.detail}`);
   }
   for (const line of formatRequestLedger(transport.ledger)) log(line);
   const r = m.readiness;

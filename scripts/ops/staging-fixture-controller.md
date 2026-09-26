@@ -181,7 +181,9 @@ per-run learners the onboarding journeys add (`Ext<run>s<shard> E2E`): inside
 the namespace, never counted against the exact roster, reaped by the
 `parent.roster` holder, and bounded (`maxResident`) for every other lane
 (`roster.transient-bounded`). Pre-namespace leftovers (no marker) are reported,
-never touched.
+never touched. If the server refuses removal of an in-namespace transient and
+the remaining count stays within the bound, the postcondition is reported as a
+non-blocking warning until an authorized cleanup can remove it.
 
 **Bounded therapist caseload** (P06 review). `canonical.therapistCaseload`
 bounds the E2E therapist's client list (nightly 35815707186: 14 "E2E Alpha"
