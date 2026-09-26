@@ -145,6 +145,78 @@
       "placeholder": 0,
       "seeded": 0
     },
+    "apps/platform-admin:es": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/platform-admin:fr": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/platform-admin:de": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/platform-admin:pt": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/platform-admin:zh": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/platform-admin:ja": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/platform-admin:ko": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/platform-admin:ar": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/platform-admin:hi": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 0,
+      "placeholder": 0,
+      "seeded": 0
+    },
     "services/i18n-svc:es": {
       "present": true,
       "missing": 0,
