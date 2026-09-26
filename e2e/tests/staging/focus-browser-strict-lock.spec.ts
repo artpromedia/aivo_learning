@@ -67,7 +67,8 @@ async function signInLearner(page: Page, learnerName: string, pin: string) {
   await tile.click();
   for (const digit of pin) await page.getByRole("button", { name: digit, exact: true }).click();
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/learner", { timeout: 60_000 });
+  // "**/learner" would also match /signin/learner and return before the session cookie is set.
+  await page.waitForURL((url) => url.pathname === "/learner" || url.pathname.startsWith("/learner/"), { timeout: 60_000 });
 }
 
 async function responseData(response: import("@playwright/test").APIResponse) {

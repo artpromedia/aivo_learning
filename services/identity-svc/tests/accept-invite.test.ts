@@ -270,6 +270,28 @@ test(
 );
 
 test(
+  "accept-invite: concurrent acceptances create one account and the loser gets 409",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const seed = await seedInvite(db, { role: "DISTRICT_ADMIN" });
+    try {
+      const accept = () =>
+        app.inject({
+          method: "POST",
+          url: "/api/auth/accept-invite",
+          payload: { token: seed.rawToken, password: "Str0ng-Passw0rd!42xz" },
+        });
+      const statuses = (await Promise.all([accept(), accept()])).map((r) => r.statusCode).sort();
+      assert.deepEqual(statuses, [200, 409]);
+    } finally {
+      await cleanup(db, seed);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
   "accept-invite: an address held by a platform account answers the typed contract, never 'sign in instead' (red-team round 3)",
   { skip: SKIP },
   async () => {
@@ -499,6 +521,42 @@ test(
       assertNoOrgFields(collab);
       assertNoOrgFields(garbage);
     } finally {
+      await cleanupTpSeed(db, tp);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "invite preview: a parent-issued access_invitations token → 404 NOT_IDENTITY_INVITE",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const tp = await seedTeacherParentInvite(db);
+    const { accessInvitations } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const rawToken = crypto.randomBytes(32).toString("base64url");
+    const [invite] = await db
+      .insert(accessInvitations)
+      .values({
+        tenantId: tp.tenantId,
+        learnerId: tp.learnerId,
+        relationship: "caregiver",
+        invitationSource: "parent",
+        invitedBy: tp.teacherId,
+        recipientEmail: `caregiver+${crypto.randomBytes(4).toString("hex")}@example.com`,
+        tokenHash: hashToken(rawToken),
+        expiresAt: new Date(Date.now() + 72 * 3600 * 1000),
+      } as any)
+      .returning();
+    try {
+      await resetRateLimits(db);
+      const res = await app.inject({ method: "GET", url: `/api/auth/invite/${rawToken}` });
+      assert.equal(res.statusCode, 404);
+      assert.equal((res.json() as any).code, "NOT_IDENTITY_INVITE");
+      assertNoOrgFields(res);
+    } finally {
+      await db.delete(accessInvitations).where(eq(accessInvitations.id, invite.id));
       await cleanupTpSeed(db, tp);
       await teardown(app, db);
     }

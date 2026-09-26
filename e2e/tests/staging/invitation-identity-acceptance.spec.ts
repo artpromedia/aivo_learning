@@ -95,6 +95,4 @@ test.describe("identity invitation acceptance", () => {
     await page.goto("/accept-invite?token=malformed-e2e-token");
     await expect(page.getByTestId(/invite-unavailable-(invalid|unknown)/)).toBeVisible();
   });
-
-  test.fixme("expired identity token is rejected", async () => {});
 });

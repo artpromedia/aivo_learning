@@ -30,6 +30,12 @@ async function signIn(page: Page, email: string, password: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/signin"), { timeout: 30_000 });
 }
 
+// signIn() opens /signin/legacy directly, so the invite's returnTo is not honored; reopen the link.
+async function signInAndReturn(page: Page, url: string) {
+  await signIn(page, COLLAB_EMAIL!, COLLAB_PASSWORD!);
+  await page.goto(url);
+}
+
 async function parentAccessState(browser: Browser, learnerId: string) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -67,7 +73,7 @@ test.describe("collaboration invitation acceptance", () => {
     const url = `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
     await page.goto(url);
     await expect(page).toHaveURL(/\/signin\?returnTo=/);
-    await signIn(page, COLLAB_EMAIL!, COLLAB_PASSWORD!);
+    await signInAndReturn(page, url);
     await expect(page.getByTestId("invite-preview")).toBeVisible();
     await page.getByTestId("invite-accept-cta").click();
     await expect(page.getByTestId("invite-accepted")).toBeVisible();
@@ -106,7 +112,7 @@ test.describe("collaboration invitation acceptance", () => {
     const parentId = parentMe.id ?? parentMe.userId;
     await page.goto(`/accept-invite?token=${encodeURIComponent(collaborationInvite.token())}&email=${encodeURIComponent(COLLAB_EMAIL!)}`);
     await expect(page.getByTestId("invite-wrong-account")).toBeVisible();
-    await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
+    await expect(page.getByTestId("invite-accept-cta")).toBeDisabled();
     const after = await parentAccessState(browser, learnerId);
     expect(after.grants.filter((row) => row.status === "ACCEPTED" && row.userId === parentId)).toHaveLength(
       before.grants.filter((row) => row.status === "ACCEPTED" && row.userId === parentId).length,
@@ -123,7 +129,7 @@ test.describe("collaboration invitation acceptance", () => {
     await interrupted.close();
     await page.goto(url);
     await expect(page).toHaveURL(/\/signin\?returnTo=/);
-    await signIn(page, COLLAB_EMAIL!, COLLAB_PASSWORD!);
+    await signInAndReturn(page, url);
     await expect(page.getByTestId("invite-preview")).toBeVisible();
   });
 
@@ -133,7 +139,7 @@ test.describe("collaboration invitation acceptance", () => {
     await collaborationInvite.revoke();
     await page.goto(url);
     await expect(page).toHaveURL(/\/signin\?returnTo=/);
-    await signIn(page, COLLAB_EMAIL!, COLLAB_PASSWORD!);
+    await signInAndReturn(page, url);
     await expect(page.getByTestId(/invite-unavailable-(revoked|consumed)/)).toBeVisible();
   });
 

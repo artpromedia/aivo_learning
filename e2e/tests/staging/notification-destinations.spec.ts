@@ -25,9 +25,7 @@ async function signIn(page: Page, email: string, password: string) {
 }
 
 function notificationRow(page: Page, notificationId: string) {
-  return page
-    .getByTestId("notif-row")
-    .filter({ has: page.locator(`[data-notification-id="${notificationId}"]`) });
+  return page.locator(`[data-testid="notif-row"][data-notification-id="${notificationId}"]`);
 }
 
 test.describe("notification destinations (real staging browser)", () => {

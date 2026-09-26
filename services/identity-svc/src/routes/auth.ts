@@ -2570,7 +2570,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
    * Does this raw token belong to a NON-identity (collaboration) invite
    * store? identity-svc's DB handle is the shared Postgres, so every
    * family-svc token table is reachable: teacher_parent_invites (the primary
-   * teacher→parent flow) plus the care-team seat tables and the legacy
+   * teacher→parent flow) plus the care-team seat tables, the parent-issued
+   * access_invitations (caregiver/therapist), and the legacy
    * collaboration_invites (which stores the raw token, not a hash). All the
    * hashed stores share the same sha256-hex scheme as districtAdminInvites.
    * Existence only — deliberately returns no row data.
@@ -2584,6 +2585,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         OR EXISTS (SELECT 1 FROM learner_caregivers WHERE token_hash = ${tokenHash})
         OR EXISTS (SELECT 1 FROM learner_therapists WHERE token_hash = ${tokenHash})
         OR EXISTS (SELECT 1 FROM learner_parents WHERE token_hash = ${tokenHash})
+        OR EXISTS (SELECT 1 FROM access_invitations WHERE token_hash = ${tokenHash})
         OR EXISTS (SELECT 1 FROM collaboration_invites WHERE token = ${token})
       ) AS is_collab
     `);
@@ -2818,36 +2820,56 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       }
 
       const passwordHash = await hashPassword(password);
-      let user: any;
-      if (isPendingGuardianActivation) {
-        [user] = await db
-          .update(users)
-          .set({
-            passwordHash,
-            name: invite.name || existing!.name,
-            passwordChangedAt: new Date(),
-            mustChangePassword: false,
-            emailVerified: true,
-            schoolId: invite.schoolId ?? null,
-          } as any)
-          .where(eq(users.id, existing!.id))
-          .returning();
-      } else {
-        [user] = await db
-          .insert(users)
-          .values({
-            tenantId: invite.tenantId,
-            email,
-            passwordHash,
-            name: invite.name,
-            role,
-            schoolId: invite.schoolId ?? null,
-            passwordChangedAt: new Date(),
-            mustChangePassword: false,
-          } as any)
-          .returning();
+      // Claim the invite and create the account in one transaction: a concurrent
+      // accept blocks on the claim row lock, then finds it taken and gets 409.
+      const user: any = await db.transaction(async (tx: any) => {
+        const [claimed] = await tx
+          .update(districtAdminInvites)
+          .set({ acceptedAt: new Date() })
+          .where(and(eq(districtAdminInvites.id, invite.id), isNull(districtAdminInvites.acceptedAt)))
+          .returning({ id: districtAdminInvites.id });
+        if (!claimed) return null;
+        let created: any;
+        if (isPendingGuardianActivation) {
+          [created] = await tx
+            .update(users)
+            .set({
+              passwordHash,
+              name: invite.name || existing!.name,
+              passwordChangedAt: new Date(),
+              mustChangePassword: false,
+              emailVerified: true,
+              schoolId: invite.schoolId ?? null,
+            } as any)
+            .where(eq(users.id, existing!.id))
+            .returning();
+        } else {
+          [created] = await tx
+            .insert(users)
+            .values({
+              tenantId: invite.tenantId,
+              email,
+              passwordHash,
+              name: invite.name,
+              role,
+              schoolId: invite.schoolId ?? null,
+              passwordChangedAt: new Date(),
+              mustChangePassword: false,
+            } as any)
+            .returning();
+        }
+        await tx.insert(passwordHistory).values({ userId: created.id, passwordHash });
+        await tx
+          .update(districtAdminInvites)
+          .set({ acceptedUserId: created.id })
+          .where(eq(districtAdminInvites.id, invite.id));
+        return created;
+      });
+      if (!user) {
+        return reply
+          .status(409)
+          .send({ error: "This invitation has already been accepted. Sign in instead." });
       }
-      await db.insert(passwordHistory).values({ userId: user.id, passwordHash });
 
       // Bind the provisioned learner to the accepting guardian (idempotent — it
       // was already created with this user as parent when pending).
@@ -2862,10 +2884,6 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }
       }
 
-      await db
-        .update(districtAdminInvites)
-        .set({ acceptedAt: new Date(), acceptedUserId: user.id })
-        .where(eq(districtAdminInvites.id, invite.id));
       recordDistrictInviteAccepted({
         inviteId: invite.id,
         tenantId: invite.tenantId,
