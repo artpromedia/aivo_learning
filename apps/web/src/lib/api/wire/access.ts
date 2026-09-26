@@ -118,6 +118,32 @@ export async function listInvitationsForLearner(
   return asJson(res);
 }
 
+export interface ResolvedInvitation {
+  invitation: AccessInvitationSummary & {
+    acceptedAt: string | null;
+    /** Which credential matched: the live single-use hash, or the fingerprint recorded at consumption. */
+    matchedBy: "token" | "consumed_token";
+  };
+  /** The grant this invitation produced (null until accepted, or when it never did). */
+  grant: { id: string; status: string; relationship: string; learnerId: string } | null;
+}
+
+/**
+ * Resolve the EXACT invitation an emailed link names — including after it was
+ * consumed (accepted / declined / cancelled), when the single-use hash is
+ * gone. family-svc scopes this to the invitation's recipient: anyone else gets
+ * the same 404 an unknown token gets, so a null here means "not mine or
+ * unknown", never "revoked". The token travels in the body, not the URL.
+ */
+export async function resolveInvitationByToken(token: string): Promise<ResolvedInvitation | null> {
+  const res = await fetch(
+    apiUrl(`${BASE}/invitations/resolve`),
+    fetchOpts({ method: "POST", body: JSON.stringify({ token }) }),
+  );
+  if (res.status === 404) return null;
+  return asJson<ResolvedInvitation>(res);
+}
+
 /**
  * Accept an invitation. The token (from the email deep link) is optional: a
  * signed-in invitee whose verified email matches the invitation may accept

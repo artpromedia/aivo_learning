@@ -28,6 +28,32 @@ function notificationRow(page: Page, notificationId: string) {
   return page.locator(`[data-testid="notif-row"][data-notification-id="${notificationId}"]`);
 }
 
+/**
+ * window.scrollY once layout has stopped moving: two consecutive animation
+ * frames agree (bounded to a handful of frames). Used for the departure
+ * baseline — a value read while the page is still settling is not a position
+ * anyone could be returned to.
+ */
+async function settledScrollY(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let last = window.scrollY;
+        let stable = 0;
+        let frames = 0;
+        const tick = () => {
+          frames += 1;
+          const now = window.scrollY;
+          stable = now === last ? stable + 1 : 0;
+          last = now;
+          if (stable >= 2 || frames >= 12) resolve(now);
+          else window.requestAnimationFrame(tick);
+        };
+        window.requestAnimationFrame(tick);
+      }),
+  );
+}
+
 test.describe("notification destinations (real staging browser)", () => {
   requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
   requireOrSkip(!MANIFEST, "the journey fixture manifest", "JOURNEY_FIXTURE_MANIFEST");
@@ -47,7 +73,16 @@ test.describe("notification destinations (real staging browser)", () => {
     const open = row.getByTestId("notif-row-open");
     await expect(open).toHaveAttribute("href", destination);
     await page.evaluate(() => window.scrollTo(0, 240));
-    const beforeScroll = await page.evaluate(() => window.scrollY);
+    // The departure baseline is taken AFTER the target is in view and layout
+    // has settled, immediately before activation: Playwright scrolls a
+    // partially hidden control into view before clicking, which would silently
+    // move the real departure position away from the value recorded here.
+    await open.scrollIntoViewIfNeeded();
+    const beforeScroll = await settledScrollY(page);
+    expect(
+      beforeScroll,
+      `the inbox must scroll to a meaningful non-zero departure position (fixture notification.destination_rows must supply enough rows); got ${beforeScroll}`,
+    ).toBeGreaterThanOrEqual(200);
     await open.click();
     await expect(page).toHaveURL(new RegExp(`${sessionId}$`));
     await expect(page.getByTestId("session-review-root")).toBeVisible({ timeout: 30_000 });
@@ -58,7 +93,15 @@ test.describe("notification destinations (real staging browser)", () => {
     await expect(page.getByTestId("notif-root")).toBeVisible({ timeout: 30_000 });
     const returned = notificationRow(page, notificationId);
     await expect(returned).toHaveAttribute("data-read", "true");
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(Math.max(0, beforeScroll - 40));
+    // The inbox re-applies its return context once its lists have settled —
+    // observed through a bounded poll, never a sleep and never a test-side scroll.
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), {
+        timeout: 10_000,
+        message: `inbox return context was not restored (departure scrollY ${beforeScroll})`,
+      })
+      .toBeGreaterThanOrEqual(Math.max(0, beforeScroll - 40));
+    await expect(returned).toBeInViewport();
 
     await page.reload();
     await expect(page.getByTestId("notif-root")).toBeVisible({ timeout: 30_000 });

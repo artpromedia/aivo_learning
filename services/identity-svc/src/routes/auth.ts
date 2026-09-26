@@ -2575,6 +2575,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
    * collaboration_invites (which stores the raw token, not a hash). All the
    * hashed stores share the same sha256-hex scheme as districtAdminInvites.
    * Existence only — deliberately returns no row data.
+   *
+   * access_invitations is matched on `consumed_token_hash` too: acceptance /
+   * decline / cancel clear `token_hash`, and without the consumed fingerprint
+   * a recipient reopening their link (a lost 201, a revoked invite) fell to
+   * the generic "unknown" dead end instead of the signed-in collaboration
+   * surface that can show them the exact outcome. Recognition only — the
+   * consumed token cannot accept anything (family-svc gates on status).
    */
   async function collaborationTokenExists(db: any, token: string): Promise<boolean> {
     const tokenHash = hashInviteToken(token);
@@ -2585,7 +2592,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         OR EXISTS (SELECT 1 FROM learner_caregivers WHERE token_hash = ${tokenHash})
         OR EXISTS (SELECT 1 FROM learner_therapists WHERE token_hash = ${tokenHash})
         OR EXISTS (SELECT 1 FROM learner_parents WHERE token_hash = ${tokenHash})
-        OR EXISTS (SELECT 1 FROM access_invitations WHERE token_hash = ${tokenHash})
+        OR EXISTS (SELECT 1 FROM access_invitations WHERE token_hash = ${tokenHash} OR consumed_token_hash = ${tokenHash})
         OR EXISTS (SELECT 1 FROM collaboration_invites WHERE token = ${token})
       ) AS is_collab
     `);

@@ -529,6 +529,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         (state.brains ??= new Set()).add(input.learnerId);
         return { brainStateId: id("brain"), approvalStatus: "approved", reused: had };
       },
+      async brainStateLocal(input) {
+        (calls.brainStateLocal ??= []).push({ ...input });
+        // The web mirror's own store — idempotent like the live route.
+        const had = state.webBrains?.has(input.learnerId) === true;
+        (state.webBrains ??= new Set()).add(input.learnerId);
+        return { brainStateId: id("web-brain"), approvalStatus: "approved", reused: had, teachReady: true };
+      },
       async baselineProfile(input) {
         calls.baselineProfile.push({ ...input });
         // Idempotent like the live route: first call creates, repeats reuse.
@@ -597,6 +604,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       homeworkAssignment: async () => { throw new FixtureRouteDarkError("tutor-svc"); },
       lessonSession: async () => { throw new FixtureRouteDarkError("learning-svc"); },
       brainState: async () => { throw new FixtureRouteDarkError("learning-svc"); },
+      brainStateLocal: async () => { throw new FixtureRouteDarkError("web"); },
       baselineProfile: async () => { throw new FixtureRouteDarkError("learning-svc"); },
       learnerReadiness: async () => { throw new FixtureRouteDarkError("web"); },
       proEntitlement: async () => { throw new FixtureRouteDarkError("family-svc"); },

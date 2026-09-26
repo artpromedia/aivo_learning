@@ -9,7 +9,9 @@ import {
   acceptInvitation,
   declineInvitation,
   listMyInvitations,
+  resolveInvitationByToken,
 } from "@/lib/api/wire/access";
+import type { AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
 import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason";
 import { trackInviteEvent } from "@/lib/invites/analytics";
 
@@ -111,13 +113,53 @@ export function AcceptInviteClient({
   React.useEffect(() => {
     let cancelled = false;
     void Promise.all([
-      listMyInvitations({ status: "all" }),
+      listMyInvitations({ status: "all" }).catch(() => ({ invitations: [] as AccessInvitationSummary[] })),
       token ? api.getInvite(token) : Promise.resolve({ status: "error" as const }),
+      // Exact, recipient-scoped resolution of the access invitation THIS token
+      // names — it survives consumption, which the two reads above do not:
+      // the hash-keyed preview goes dark once the invitation is accepted or
+      // revoked, and the all-status list cannot say which row the link meant.
+      token ? resolveInvitationByToken(token).catch(() => null) : Promise.resolve(null),
     ])
-      .then(([{ invitations }, previewResult]) => {
+      .then(([{ invitations }, previewResult, resolved]) => {
         if (cancelled) return;
         const preview = previewResult.status === "success" ? previewResult.data : undefined;
         setInviterName(preview?.inviterName || null);
+
+        if (resolved) {
+          // Server truth for the exact invitation + its grant. A recovered
+          // "accepted" screen needs BOTH the accepted invitation and a usable
+          // grant; a URL, a matching email or optimistic state is never enough.
+          const inv = resolved.invitation;
+          const grantUsable =
+            !!resolved.grant && ["ACCEPTED", "ACTIVE", "SUSPENDED"].includes(resolved.grant.status);
+          if (inv.status === "PENDING") {
+            setCanonicalInvitationId(inv.id);
+            setCanonicalLearnerId(inv.learnerId);
+            return;
+          }
+          if (inv.status === "ACCEPTED" && grantUsable) {
+            setGuardianLearnerId(inv.relationship === "guardian" ? inv.learnerId : null);
+            setPhase("accepted");
+            return;
+          }
+          if (inv.status === "ACCEPTED" || inv.status === "CANCELLED") {
+            // Cancelled before acceptance, or accepted and since revoked: the
+            // link grants nothing now, and says so specifically to its recipient.
+            setPhase("revoked");
+            return;
+          }
+          if (inv.status === "DECLINED") {
+            setPhase("declined");
+            return;
+          }
+          if (inv.status === "EXPIRED") {
+            setErrReason("expired");
+            setPhase("error");
+            return;
+          }
+        }
+
         const learnerId = preview?.learnerId || null;
         const invitationId = preview?.id || null;
         const recipientEmail = inviteEmail || preview?.inviteeEmail || null;

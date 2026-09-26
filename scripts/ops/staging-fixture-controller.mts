@@ -624,6 +624,24 @@ export function buildFixturesApi(
       if (!j.brainStateId) throw new Error("learning-svc /api/__test__/brain-state answered without a brainStateId");
       return { brainStateId: j.brainStateId, approvalStatus: j.approvalStatus ?? "", reused: j.reused === true };
     },
+    async brainStateLocal(input) {
+      // The web app's OWN brain_states (its lesson-shell prepare reads the
+      // web-local store, not learning-svc's) — see the route header at
+      // apps/web/src/app/api/e2e-fixtures/brain-state/route.ts.
+      const j = await testRoute<{ brainStateId?: string; approvalStatus?: string; reused?: boolean; teachReady?: boolean }>(
+        "web",
+        "brain-state",
+        input,
+        [200, 201],
+      );
+      if (!j.brainStateId) throw new Error("web /api/__test__/brain-state answered without a brainStateId");
+      return {
+        brainStateId: j.brainStateId,
+        approvalStatus: j.approvalStatus ?? "",
+        reused: j.reused === true,
+        teachReady: j.teachReady === true,
+      };
+    },
     async baselineProfile(input) {
       const j = await testRoute<{ profileId?: string; baselineCompletedAt?: string | null; reused?: boolean }>(
         "learning-svc",

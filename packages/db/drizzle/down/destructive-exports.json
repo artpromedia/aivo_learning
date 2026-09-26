@@ -1,5 +1,5 @@
 {
-  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails — so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
   "0300_speech_sel_profile_sections": [
     {
       "table": "learner_adaptive_profiles",
@@ -28,17 +28,26 @@
     },
     {
       "table": "tutor_sessions",
-      "columns": ["id", "instructional_context_fingerprint"],
+      "columns": [
+        "id",
+        "instructional_context_fingerprint"
+      ],
       "where": "instructional_context_fingerprint IS NOT NULL"
     },
     {
       "table": "homework_sessions",
-      "columns": ["id", "instructional_context_fingerprint"],
+      "columns": [
+        "id",
+        "instructional_context_fingerprint"
+      ],
       "where": "instructional_context_fingerprint IS NOT NULL"
     },
     {
       "table": "generated_lesson_scripts",
-      "columns": ["id", "reading_demand"],
+      "columns": [
+        "id",
+        "reading_demand"
+      ],
       "where": "reading_demand IS NOT NULL"
     }
   ],
@@ -48,7 +57,12 @@
     },
     {
       "table": "learner_profiles",
-      "columns": ["id", "tenant_id", "learner_id", "subject_estimates"],
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "subject_estimates"
+      ],
       "where": "subject_estimates IS NOT NULL"
     }
   ],
@@ -58,66 +72,143 @@
     },
     {
       "table": "adaptive_baseline_sessions",
-      "columns": ["id", "tenant_id", "learner_id", "status", "coverage", "coverage_blueprint_version", "paused_at", "breaks_taken"],
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "status",
+        "coverage",
+        "coverage_blueprint_version",
+        "paused_at",
+        "breaks_taken"
+      ],
       "where": "coverage IS NOT NULL OR coverage_blueprint_version IS NOT NULL OR paused_at IS NOT NULL OR breaks_taken <> 0"
     },
     {
       "table": "assessment_bank_items",
-      "columns": ["id", "bank_version_id", "item_key", "subject", "measure", "response_modes", "content_language", "rubric"],
+      "columns": [
+        "id",
+        "bank_version_id",
+        "item_key",
+        "subject",
+        "measure",
+        "response_modes",
+        "content_language",
+        "rubric"
+      ],
       "where": "measure IS NOT NULL OR response_modes IS NOT NULL OR content_language IS NOT NULL OR rubric IS NOT NULL"
     }
   ],
   "0296_p03_profile_measurement_provenance": [
     {
       "table": "learner_adaptive_profiles",
-      "columns": ["id", "tenant_id", "learner_id", "profile_version", "assessed_at", "assessment_started_at", "source_baseline_session_id", "measured_from_revision_id", "discovery_coverage", "estimator_version", "measurement_lineage"],
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "profile_version",
+        "assessed_at",
+        "assessment_started_at",
+        "source_baseline_session_id",
+        "measured_from_revision_id",
+        "discovery_coverage",
+        "estimator_version",
+        "measurement_lineage"
+      ],
       "where": "assessed_at IS NOT NULL OR assessment_started_at IS NOT NULL OR source_baseline_session_id IS NOT NULL OR measured_from_revision_id IS NOT NULL OR discovery_coverage IS NOT NULL OR estimator_version IS NOT NULL OR measurement_lineage IS NOT NULL"
     }
   ],
   "0295_campaign_job_kind_progress": [
     {
       "table": "training_campaigns",
-      "columns": ["id", "campaign_name", "job_kind", "progress", "candidate"],
+      "columns": [
+        "id",
+        "campaign_name",
+        "job_kind",
+        "progress",
+        "candidate"
+      ],
       "where": "job_kind <> 'track-b-pretrain' OR progress IS NOT NULL OR candidate IS NOT NULL"
     }
   ],
   "0289_c07_sped_consent_version_content_hash": [
     {
       "table": "sped_consents",
-      "columns": ["id", "tenant_id", "learner_id", "plan_id", "version_id", "version_content_hash"],
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "plan_id",
+        "version_id",
+        "version_content_hash"
+      ],
       "where": "version_content_hash IS NOT NULL"
     }
   ],
   "0292_c06_observation_fingerprint_plan": [
     {
       "table": "sped_goal_observations",
-      "columns": ["id", "tenant_id", "plan_id", "input_fingerprint", "input_fingerprint_plan_id"],
+      "columns": [
+        "id",
+        "tenant_id",
+        "plan_id",
+        "input_fingerprint",
+        "input_fingerprint_plan_id"
+      ],
       "where": "input_fingerprint_plan_id IS NOT NULL"
     }
   ],
   "0283_c06_observation_event_binding": [
     {
       "table": "sped_goal_observations",
-      "columns": ["id", "tenant_id", "recorded_event_id", "input_fingerprint"],
+      "columns": [
+        "id",
+        "tenant_id",
+        "recorded_event_id",
+        "input_fingerprint"
+      ],
       "where": "recorded_event_id IS NOT NULL OR input_fingerprint IS NOT NULL"
     }
   ],
   "0286_c12_lead_intake_handoff": [
     {
       "table": "lead_submissions",
-      "columns": ["id", "contact_submission_id", "reference", "request_fingerprint", "owner_id", "owner_email", "assigned_at", "handoff_status", "handoff_attempts", "handoff_last_error", "handoff_last_attempt_at", "handoff_delivered_at"],
+      "columns": [
+        "id",
+        "contact_submission_id",
+        "reference",
+        "request_fingerprint",
+        "owner_id",
+        "owner_email",
+        "assigned_at",
+        "handoff_status",
+        "handoff_attempts",
+        "handoff_last_error",
+        "handoff_last_attempt_at",
+        "handoff_delivered_at"
+      ],
       "where": "contact_submission_id IS NOT NULL OR owner_id IS NOT NULL OR handoff_status <> 'not_requested'"
     },
     {
       "table": "contact_submissions",
-      "columns": ["id", "request_fingerprint"],
+      "columns": [
+        "id",
+        "request_fingerprint"
+      ],
       "where": "request_fingerprint IS NOT NULL"
     }
   ],
   "0284_c02_message_participant_access_cutoff": [
     {
       "table": "message_thread_participants",
-      "columns": ["id", "thread_id", "user_id", "access_ended_at", "access_ended_reason", "visibility_cutoff_at"],
+      "columns": [
+        "id",
+        "thread_id",
+        "user_id",
+        "access_ended_at",
+        "access_ended_reason",
+        "visibility_cutoff_at"
+      ],
       "where": "access_ended_at IS NOT NULL"
     }
   ],
@@ -256,6 +347,16 @@
         "completion_evidence_id"
       ],
       "where": "completion_evidence_kind IS NOT NULL OR completion_evidence_id IS NOT NULL"
+    }
+  ],
+  "0301_access_invitations_consumed_token_hash": [
+    {
+      "table": "access_invitations",
+      "columns": [
+        "id",
+        "consumed_token_hash"
+      ],
+      "where": "consumed_token_hash IS NOT NULL"
     }
   ]
 }

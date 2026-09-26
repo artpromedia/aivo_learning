@@ -36,6 +36,28 @@ async function signInAndReturn(page: Page, url: string) {
   await page.goto(url);
 }
 
+/**
+ * A recognised collaboration link visited signed-out is gated behind sign-in
+ * (`/signin?returnTo=…`). Asserted WITHOUT `toHaveURL`: its failure message
+ * prints the actual URL, and here that URL carries the invitation token. The
+ * comparison happens in the test process and the message names only the path.
+ */
+async function expectSignInRedirect(page: Page) {
+  await expect
+    .poll(
+      () => {
+        const url = new URL(page.url());
+        return url.pathname === "/signin" && url.searchParams.has("returnTo");
+      },
+      { message: "expected a redirect to /signin with a returnTo (token-bearing URL withheld)" },
+    )
+    .toBe(true);
+}
+
+function caregiverGrants(rows: Array<Record<string, unknown>>) {
+  return rows.filter((row) => row.status === "ACCEPTED" && String(row.relationship).toLowerCase() === "caregiver");
+}
+
 async function parentAccessState(browser: Browser, learnerId: string) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -57,6 +79,11 @@ async function parentAccessState(browser: Browser, learnerId: string) {
 }
 
 test.describe("collaboration invitation acceptance", () => {
+  // Every journey here navigates to token-bearing URLs. A Playwright trace
+  // records those URLs (and request bodies) verbatim and cannot be redacted
+  // after the fact, so tracing is off for this flow; the redactedPage fixture
+  // keeps targeted, token-scrubbed page/console diagnostics on every step.
+  test.use({ trace: "off" });
   requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
   requireOrSkip(!MANIFEST, "the journey fixture manifest", "JOURNEY_FIXTURE_MANIFEST");
   requireOrSkip(!FIXTURE_AUTH, "fixture controller credentials", "FIXTURE_AUTH_TOKEN");
@@ -72,18 +99,20 @@ test.describe("collaboration invitation acceptance", () => {
     const token = collaborationInvite.token();
     const url = `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
     await page.goto(url);
-    await expect(page).toHaveURL(/\/signin\?returnTo=/);
+    await expectSignInRedirect(page);
     await signInAndReturn(page, url);
     await expect(page.getByTestId("invite-preview")).toBeVisible();
+    await expect(page.getByTestId("invite-accept-cta")).toBeEnabled();
     await page.getByTestId("invite-accept-cta").click();
     await expect(page.getByTestId("invite-accepted")).toBeVisible();
     const after = await parentAccessState(browser, learnerId);
-    expect(after.invitations.filter((row) => row.status === "ACCEPTED" && row.recipientEmail === COLLAB_EMAIL)).toHaveLength(1);
-    expect(after.grants.filter((row) => row.status === "ACCEPTED" && String(row.relationship).toLowerCase() === "caregiver")).toHaveLength(1);
+    // Scoped to THIS lease's invitation, not to every historical row for the address.
+    expect(after.invitations.find((row) => row.id === invitation!.id)?.status).toBe("ACCEPTED");
+    expect(caregiverGrants(after.grants)).toHaveLength(1);
     const replay = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
     expect(replay.status()).toBe(409);
     const final = await parentAccessState(browser, learnerId);
-    expect(final.grants.filter((row) => row.status === "ACCEPTED" && String(row.relationship).toLowerCase() === "caregiver")).toHaveLength(1);
+    expect(caregiverGrants(final.grants)).toHaveLength(1);
   });
 
   test("a lost success response resolves to the accepted state", async ({ collaborationInvite, redactedPage: page, browser }) => {
@@ -95,12 +124,22 @@ test.describe("collaboration invitation acceptance", () => {
     const token = collaborationInvite.token();
     const url = `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
     await page.goto(url);
-    await expect(page).toHaveURL(/\/signin\?returnTo=/);
+    await expectSignInRedirect(page);
     await signIn(page, COLLAB_EMAIL!, COLLAB_PASSWORD!);
     const accepted = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
     expect(accepted.status()).toBe(201);
+    const acceptedBody = (await accepted.json()) as { grantId?: string; invitationId?: string };
+    expect(acceptedBody.invitationId).toBe(String(invitation!.id));
+    // The 201 is "lost": reopening the link must resolve THIS invitation's
+    // accepted state from the server — no second acceptance, no replay.
     await page.goto(url);
     await expect(page.getByTestId("invite-accepted")).toBeVisible();
+    await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
+    const after = await parentAccessState(browser, learnerId);
+    expect(after.invitations.find((row) => row.id === invitation!.id)?.status).toBe("ACCEPTED");
+    expect(caregiverGrants(after.grants)).toHaveLength(1);
+    const replay = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
+    expect(replay.status()).toBe(409);
   });
 
   test("wrong recipient cannot accept the collaboration invitation", async ({ collaborationInvite, redactedPage: page, browser }) => {
@@ -125,22 +164,44 @@ test.describe("collaboration invitation acceptance", () => {
     const interrupted = await browser.newContext();
     const first = await interrupted.newPage();
     await first.goto(url);
-    await expect(first).toHaveURL(/\/signin\?returnTo=/);
+    await expectSignInRedirect(first);
     await interrupted.close();
     await page.goto(url);
-    await expect(page).toHaveURL(/\/signin\?returnTo=/);
+    await expectSignInRedirect(page);
     await signInAndReturn(page, url);
     await expect(page.getByTestId("invite-preview")).toBeVisible();
+    await expect(page.getByTestId("invite-accept-cta")).toBeEnabled();
   });
 
-  test("revoked invitations cannot be accepted", async ({ collaborationInvite, redactedPage: page }) => {
+  test("revoked invitations cannot be accepted", async ({ collaborationInvite, redactedPage: page, browser }) => {
     test.info().annotations.push({ type: "fixture", description: collaborationInvite.masked });
-    const url = `/accept-invite?token=${encodeURIComponent(collaborationInvite.token())}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
+    const learnerId = resolvedId("learner.alpha", "learnerId")!;
+    const token = collaborationInvite.token();
+    const url = `/accept-invite?token=${encodeURIComponent(token)}&email=${encodeURIComponent(COLLAB_EMAIL!)}`;
+    const before = await parentAccessState(browser, learnerId);
+    const invitation = before.invitations.find((row) => row.status === "PENDING" && row.recipientEmail === COLLAB_EMAIL);
+    expect(invitation?.id, "the leased invitation must be PENDING before it is revoked").toBeTruthy();
+
     await collaborationInvite.revoke();
+
+    // Invariant under test: a revoked invitation cannot be accepted and creates
+    // no permission. Two deterministic surfaces, asserted separately:
+    // (1) signed out, a recognised collaboration link reveals NOTHING about its
+    //     state — it is gated behind sign-in exactly like a live one;
     await page.goto(url);
-    await expect(page).toHaveURL(/\/signin\?returnTo=/);
+    await expectSignInRedirect(page);
+    // (2) the authenticated intended recipient sees the specific revoked state
+    //     and no acceptance affordance at all.
     await signInAndReturn(page, url);
-    await expect(page.getByTestId(/invite-unavailable-(revoked|consumed)/)).toBeVisible();
+    await expect(page.getByTestId("invite-unavailable-revoked")).toBeVisible();
+    await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
+    // The real acceptance endpoint refuses it too — the UI is not the only gate.
+    const attempt = await page.request.post(`/api/bff/family/api/access/invitations/${encodeURIComponent(String(invitation!.id))}/accept`, { data: { token } });
+    expect(attempt.status()).toBe(409);
+    // No new grant, no unauthorized status side effect.
+    const after = await parentAccessState(browser, learnerId);
+    expect(after.invitations.find((row) => row.id === invitation!.id)?.status).toBe("CANCELLED");
+    expect(caregiverGrants(after.grants)).toHaveLength(caregiverGrants(before.grants).length);
   });
 
   test("malformed collaboration tokens fail closed", async ({ redactedPage: page }) => {

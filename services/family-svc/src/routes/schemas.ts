@@ -2606,3 +2606,65 @@ export const postTherapistSessionNoteSchema = {
     500: errorResponse,
   },
 } as const;
+
+/**
+ * POST /api/access/invitations/resolve — recipient-scoped resolution of the
+ * exact invitation an emailed link names, live or consumed (Deploy — Staging
+ * journey evidence: lost-success recovery + revoked-link state). The token
+ * travels in the body, never in the URL. Anyone but the recipient receives the
+ * same 404 an unknown token gets.
+ */
+export const resolveAccessInvitationSchema = {
+  tags: ["Access"],
+  operationId: "resolveAccessInvitation",
+  summary: "POST /api/access/invitations/resolve",
+  body: {
+    type: "object",
+    required: ["token"],
+    additionalProperties: true,
+    properties: { token: { type: "string", minLength: 1, maxLength: 512 } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["invitation", "grant"],
+      additionalProperties: true,
+      properties: {
+        invitation: {
+          type: "object",
+          required: ["id", "learnerId", "relationship", "status", "matchedBy"],
+          additionalProperties: true,
+          properties: {
+            id: { type: "string" },
+            learnerId: { type: "string" },
+            relationship: { type: "string" },
+            invitationSource: { type: "string" },
+            recipientEmail: { type: ["string", "null"] },
+            status: { type: "string" },
+            preset: { type: ["string", "null"] },
+            permissions: { type: "array", items: { type: "string" } },
+            expiresAt: { type: ["string", "null"] },
+            publicRef: { type: ["string", "null"] },
+            invitedBy: { type: "string" },
+            createdAt: { type: "string" },
+            acceptedAt: { type: ["string", "null"] },
+            matchedBy: { type: "string", enum: ["token", "consumed_token"] },
+          },
+        },
+        grant: {
+          type: ["object", "null"],
+          additionalProperties: true,
+          properties: {
+            id: { type: "string" },
+            status: { type: "string" },
+            relationship: { type: "string" },
+            learnerId: { type: "string" },
+          },
+        },
+      },
+    },
+    400: { type: "object", additionalProperties: true, properties: { error: { type: "string" }, code: { type: "string" } } },
+    401: { type: "object", additionalProperties: true, properties: { error: { type: "string" } } },
+    404: { type: "object", additionalProperties: true, properties: { error: { type: "string" } } },
+  },
+} as const;

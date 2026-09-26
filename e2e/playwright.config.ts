@@ -61,9 +61,20 @@ export default defineConfig({
   // The JSON reporter is what makes "did every journey actually run?" checkable
   // in CI. Without it the staging lane could only report a process exit code,
   // and a fully-skipped run exits 0 — see scripts/ci/assert-journeys-ran.mjs.
+  //
+  // Every lane of one workflow job used to write the SAME journey-results.json
+  // / playwright-report, so a later lane (or an early failure) overwrote the
+  // evidence of an earlier one. The paths are env-driven so deploy-staging.yml
+  // gives core, fixture, contract and Clerk lanes their own files; local runs
+  // keep the historical names.
   reporter: process.env.CI
-    ? [["list"], ["html", { open: "never" }], ["json", { outputFile: "journey-results.json" }]]
+    ? [
+        ["list"],
+        ["html", { open: "never", outputFolder: process.env.PLAYWRIGHT_HTML_REPORT || "playwright-report" }],
+        ["json", { outputFile: process.env.JOURNEY_RESULTS_FILE || "journey-results.json" }],
+      ]
     : "list",
+  outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR || "test-results",
   timeout: 60_000,
   expect: { timeout: 15_000 },
   use: {
@@ -184,18 +195,36 @@ export default defineConfig({
       },
     },
     // Exchange-contract acceptance rows the LIVE lane can assert (design
-    // handoff 10-acceptance-criteria): canonical-host apex 308 discipline
-    // (gated on E2E_APEX_URL until apex DNS exists — it self-reports PENDING,
-    // never a silent pass) and the adopted acceptance stubs
-    // (exchange-contract-live.spec.ts). Deliberately OUTSIDE both zero-skip
-    // ran-count gates: the adopted file keeps genuinely server-fault rows as
-    // test.fixme naming the hermetic suite that proves each one, and
-    // Playwright reports fixme as skipped. deploy-staging.yml runs this
-    // project in the staging-clerk lane step and gates on failures via the
-    // exit code.
+    // handoff 10-acceptance-criteria), split by their ACTUAL dependency so a
+    // waived Clerk matrix never silently drops provider-independent checks:
+    //
+    //   staging-contract-chromium — canonical-host apex 308 discipline. Needs
+    //   no Clerk credential (gated only on E2E_APEX_URL until apex DNS
+    //   exists — it self-reports PENDING, never a silent pass), so
+    //   deploy-staging.yml runs it in EVERY mode, Clerk waived or not.
+    //
+    //   staging-clerk-exchange-chromium — the adopted acceptance stubs
+    //   (exchange-contract-live.spec.ts) sign in through a password-backed
+    //   Clerk fixture, so they belong to the Clerk lane and share its
+    //   applicability decision.
+    //
+    // Both stay OUTSIDE the zero-skip ran-count gates: the adopted file keeps
+    // genuinely server-fault rows as test.fixme naming the hermetic suite
+    // that proves each one, and Playwright reports fixme as skipped. The
+    // workflow enumerates their skips (ALLOW_SKIPS) and gates on failures.
     {
       name: "staging-contract-chromium",
-      testMatch: /tests[\\/]staging[\\/](canonical-host|exchange-contract-live)\.spec\.ts/,
+      testMatch: /tests[\\/]staging[\\/]canonical-host\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    {
+      name: "staging-clerk-exchange-chromium",
+      testMatch: /tests[\\/]staging[\\/]exchange-contract-live\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},

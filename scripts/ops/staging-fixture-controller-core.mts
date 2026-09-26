@@ -1081,6 +1081,8 @@ export interface ControllerApi {
     lessonSession(input: { learnerId: string; subject?: string; tutorSku?: string; tenantId?: string }): Promise<{ sessionId: string; status: "CONTENT_READY" }>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
     brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
+    /** WEB-LOCAL twin of brainState: the web app's own /api/lesson-shell/prepare gates on brain_states in ITS database, not learning-svc's. */
+    brainStateLocal(input: { learnerId: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean; teachReady: boolean }>;
     /** learning-svc POST /api/__test__/baseline-profile → 200 reused / 201 minimal learner_profiles row (lesson-shell baseline gate — the canonical store, NOT the web mirror). */
     baselineProfile(input: { learnerId: string; tenantId?: string }): Promise<{ profileId: string; baselineCompletedAt: string | null; reused: boolean }>;
     /**
@@ -2812,29 +2814,50 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // brain.approved — learning-svc POST /api/__test__/brain-state for BOTH
-  // ready learners: the lesson-shell prepare gate refuses missing_brain, and
-  // run 237 proved every fixture learner had zero brain_states rows.
+  // brain.approved — a teach-ready brain in BOTH stores the two lesson-shell
+  // prepare implementations read: learning-svc POST /api/__test__/brain-state
+  // (the backend brain_states the BFF prepare gates on; run 237 proved every
+  // fixture learner had zero rows there) AND the web app's own
+  // POST /api/__test__/brain-state (the WEB-LOCAL brain_states that the web
+  // /api/lesson-shell/prepare gates on — Deploy — Staging #926: the web Focus
+  // lane had a backend brain and no web-local one, so prepare answered a
+  // non-ready state with no sessionId and four lock journeys never ran).
+  // Converges every resolved ready learner: alpha is required, beta when the
+  // lane selected it (the web lane converges alpha alone).
   if (!api.fixtures) {
     fixturesDark("brain.approved");
   } else if (!sel("brain.approved")) {
     /* excluded by --only */
-  } else if (!session || !alphaId || !betaId) {
-    put("brain.approved", "reused", failedV("blocked: learner.alpha/learner.beta unresolved"));
+  } else if (!session || !alphaId) {
+    put("brain.approved", "reused", failedV("blocked: learner.alpha unresolved"));
   } else if (!contentConvergeVerb) {
     put("brain.approved", "reused", failedV(`fixture route POST /api/__test__/brain-state is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
   } else {
     try {
-      const results = [] as Array<{ learnerId: string; approvalStatus: string; reused: boolean }>;
-      for (const learnerId of [alphaId, betaId]) {
-        const r = await api.fixtures.brainState({ learnerId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
-        results.push({ learnerId, approvalStatus: r.approvalStatus, reused: r.reused });
+      const targets = [alphaId, ...(betaId ? [betaId] : [])];
+      const teachReady = (status: string) => status === "approved" || status === "amended";
+      const results = [] as Array<{ learnerId: string; backend: string; web: string; actions: string }>;
+      for (const learnerId of targets) {
+        const backend = await api.fixtures.brainState({ learnerId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
+        const web = await api.fixtures.brainStateLocal({ learnerId });
+        results.push({
+          learnerId,
+          backend: backend.approvalStatus,
+          web: web.approvalStatus,
+          actions: `${backend.reused ? "reused" : "appended"}/${web.reused ? "reused" : "appended"}`,
+        });
       }
-      const bad = results.filter((r) => r.approvalStatus !== "approved" && r.approvalStatus !== "amended");
+      const bad = results.filter((r) => !teachReady(r.backend) || !teachReady(r.web));
       if (bad.length === 0) {
-        put("brain.approved", contentAction, verified(`approved brain_states for alpha+beta (${results.map((r) => (r.reused ? "reused" : "appended")).join("/")})`), { alphaLearnerId: alphaId, betaLearnerId: betaId }, { approvalStatus: "approved" });
+        put(
+          "brain.approved",
+          contentAction,
+          verified(`approved brain_states in learning-svc AND the web mirror for ${results.map((r) => `${r.learnerId.slice(0, 8)} (${r.actions})`).join(", ")}`),
+          { alphaLearnerId: alphaId, ...(betaId ? { betaLearnerId: betaId } : {}) },
+          { approvalStatus: "approved" },
+        );
       } else {
-        put("brain.approved", "reused", failedV(`brain-state fixture answered but did not converge (${bad.map((b) => `${b.learnerId.slice(0, 8)}=${b.approvalStatus}`).join(", ")})`));
+        put("brain.approved", "reused", failedV(`brain-state fixtures answered but did not converge (${bad.map((b) => `${b.learnerId.slice(0, 8)} backend=${b.backend} web=${b.web}`).join(", ")})`));
       }
     } catch (err) {
       put("brain.approved", "reused", failedV(darkOr(err, "brain-state fixture convergence errored")));

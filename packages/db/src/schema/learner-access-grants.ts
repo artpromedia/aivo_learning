@@ -166,6 +166,16 @@ export const accessInvitations = pgTable(
     status: varchar("status", { length: 16 }).default("PENDING").notNull(),
     /** SHA-256 hex of the single-use invitation token. */
     tokenHash: varchar("token_hash", { length: 128 }),
+    /**
+     * SHA-256 hex of the token this invitation was CONSUMED with (accepted /
+     * declined / cancelled). `token_hash` is cleared at consumption so the
+     * token can never accept again; this column keeps the link recognisable
+     * afterwards so the intended recipient can resolve the exact invitation's
+     * terminal state (a lost 201, a revoked link) without re-accepting. It is
+     * never consulted by any acceptance path — status is the single-use gate —
+     * and it holds a hash, never a raw token.
+     */
+    consumedTokenHash: varchar("consumed_token_hash", { length: 128 }),
     /** Public-facing short reference id (used in audit/UX). */
     publicRef: varchar("public_ref", { length: 16 }),
     expiresAt: timestamp("expires_at"),
@@ -182,6 +192,7 @@ export const accessInvitations = pgTable(
     index("idx_inv_recipient_email").on(table.recipientEmail),
     index("idx_inv_learner").on(table.learnerId),
     uniqueIndex("uniq_inv_token_hash").on(table.tokenHash),
+    index("idx_inv_consumed_token_hash").on(table.consumedTokenHash),
   ],
 );
 

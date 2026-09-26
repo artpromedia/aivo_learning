@@ -1886,8 +1886,23 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           continue;
         }
         // acceptAccessInvitation mirrors the "accepted" transition inside its
-        // own transaction (shared with the /api/access accept endpoint).
-        const grant = await acceptAccessInvitation(db, row, claims.sub);
+        // own transaction (shared with the /api/access accept endpoint) and
+        // re-validates the invitation under a row lock there: the PENDING
+        // read above is unlocked, so a replay or a concurrent accept (e.g. the
+        // /api/access endpoint racing this handler on the same token) is
+        // reported as a typed conflict instead of a uniqueness 500.
+        const result = await acceptAccessInvitation(db, row, claims.sub);
+        if (!result.ok) {
+          // Consumed, expired, or already granted between the read and the
+          // claim — not this caller's success, and not a failure of the
+          // request either: leave it and keep claiming the rest.
+          request.log.info(
+            { invitationId: row.id, reason: result.reason },
+            "collaboration accept-invite: access invitation no longer claimable",
+          );
+          continue;
+        }
+        const { grant } = result;
         accepted.push({ role: row.relationship, learnerId: row.learnerId });
         await emitFamilyAudit({
           db,
