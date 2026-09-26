@@ -1293,6 +1293,8 @@ test("provision with the fixtures capability converges every alias with the cont
   assert.equal(renv.MAESTRO_LEARNER_NAME, "Alpha");
   assert.equal(renv.MAESTRO_LEARNER_A_NAME, "Alpha");
   assert.equal(renv.MAESTRO_LEARNER_B_NAME, "Beta");
+  // The web strict-Focus journey picks its sign-in tile from this id.
+  assert.equal(entryOf(result.manifest, "learner.alpha").resolvedIds.learnerName, "Alpha");
   assert.equal(renv.MAESTRO_SETUP_LEARNER_ID, entryOf(result.manifest, "learner.setup_incomplete").resolvedIds.learnerId);
   assert.equal(renv.MAESTRO_SETUP_LEARNER_NAME, "Setup");
   assert.equal(renv.MAESTRO_FOREIGN_LEARNER_ID, entryOf(result.manifest, "learner.foreign").resolvedIds.learnerId);

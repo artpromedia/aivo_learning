@@ -2388,7 +2388,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                 ? `canonical learner under parent.primary; grade band ${expected.gradeBand}; setup complete (roster re-read)`
                 : `canonical learner under parent.primary; DELIBERATELY pre-Setup (roster re-read reports setup_needed)`,
             ),
-            { learnerId: learner.id },
+            { learnerId: learner.id, learnerName: tileFirstName(name) },
             expected,
           );
         } else if (wantReady) {

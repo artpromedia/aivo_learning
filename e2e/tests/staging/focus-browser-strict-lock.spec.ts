@@ -1,6 +1,5 @@
 import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { fixtureManifest, resolvedId } from "../../utils/fixture-manifest";
-import { provisionLearnerForUiLogin, UI_LEARNER } from "../../utils/ui-login";
 import { test } from "../../utils/invitation-fixtures";
 
 const BASE = process.env.E2E_BASE_URL;
@@ -8,6 +7,8 @@ const MANIFEST = process.env.JOURNEY_FIXTURE_MANIFEST;
 const FIXTURE_AUTH = process.env.FIXTURE_AUTH_TOKEN;
 const PARENT_EMAIL = process.env.E2E_STAGING_PARENT_EMAIL;
 const PARENT_PASSWORD = process.env.E2E_STAGING_PARENT_PASSWORD;
+// The canonical learner.alpha PIN the controller converges; writing any other value would break Mobile E2E sign-in.
+const LEARNER_PIN = process.env.MAESTRO_LEARNER_PIN;
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
 const FOCUS_ENTITLEMENT_ALIAS = "focus.entitlement";
 const missingPrerequisites = [
@@ -16,6 +17,7 @@ const missingPrerequisites = [
   ["FIXTURE_AUTH_TOKEN", FIXTURE_AUTH],
   ["E2E_STAGING_PARENT_EMAIL", PARENT_EMAIL],
   ["E2E_STAGING_PARENT_PASSWORD", PARENT_PASSWORD],
+  ["MAESTRO_LEARNER_PIN", LEARNER_PIN],
 ] as const;
 
 function requireOrSkip() {
@@ -40,6 +42,21 @@ async function signInParent(page: Page) {
   await page.locator('input[name="password"]').fill(PARENT_PASSWORD!);
   await page.getByRole("button", { name: /sign in/i }).first().click();
   await page.waitForURL((url) => !url.pathname.startsWith("/signin"), { timeout: 30_000 });
+}
+
+// Staging rejects harness-minted cookies, so the device profile is registered under a real parent sign-in.
+async function provisionLearnerDevice(context: BrowserContext, learnerId: string, pin: string) {
+  const page = await context.newPage();
+  await signInParent(page);
+  const pinRes = await context.request.post(`/api/parent/learners/${learnerId}/pin`, { data: { pin } });
+  expect(pinRes.status(), "guardian PIN write must succeed").toBe(200);
+  const profileRes = await context.request.post("/api/auth/learner-profiles", { data: { learnerId } });
+  expect(profileRes.status(), "device profile registration must succeed").toBe(200);
+  const device = (await context.cookies()).filter((c) => c.name === "aivo_learner_profiles");
+  expect(device.length, "device profile cookie must exist after registration").toBeGreaterThan(0);
+  await page.close();
+  await context.clearCookies();
+  await context.addCookies(device);
 }
 
 async function signInLearner(page: Page, learnerName: string, pin: string) {
@@ -70,8 +87,7 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   let lessonSessionId: string;
   let browserFocusSessionId: string;
   let originalPolicy: Record<string, unknown>;
-  const learnerName = resolvedId("learner.alpha", "learnerName") ?? UI_LEARNER.name;
-  const learnerPin = process.env.MAESTRO_LEARNER_PIN ?? UI_LEARNER.pin;
+  let learnerName: string;
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
     test.skip(
@@ -79,6 +95,7 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
       `fixture alias "${FOCUS_ENTITLEMENT_ALIAS}" is not present and verified; refusing to fabricate Focus entitlement`,
     );
     learnerId = resolvedId("learner.alpha", "learnerId")!;
+    learnerName = resolvedId("learner.alpha", "learnerName")!;
     parentContext = await browser.newContext({ baseURL: BASE });
     parentPage = await parentContext.newPage();
     await signInParent(parentPage);
@@ -92,9 +109,9 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     expect(saved.ok()).toBeTruthy();
 
     learnerContext = await browser.newContext({ baseURL: BASE });
-    await provisionLearnerForUiLogin(learnerContext, BASE!, { id: learnerId, name: learnerName, pin: learnerPin });
+    await provisionLearnerDevice(learnerContext, learnerId, LEARNER_PIN!);
     learnerPage = await learnerContext.newPage();
-    await signInLearner(learnerPage, learnerName, learnerPin);
+    await signInLearner(learnerPage, learnerName, LEARNER_PIN!);
     const prepared = await learnerPage.request.post("/api/lesson-shell/prepare", {
       data: { learnerId, tutorSlug: "nova", mode: "lesson", startFresh: true },
     });
