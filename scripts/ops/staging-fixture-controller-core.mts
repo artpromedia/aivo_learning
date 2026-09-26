@@ -2548,13 +2548,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
         const ownerMustReap = repairNamespace;
         const ok = ownerMustReap ? finalTransients.length === 0 : finalTransients.length <= bound;
+        const failedReaps = removals.filter((r) => r.reason === "transient" && !r.removed);
         postcondition(
           "roster.transient-bounded",
           ok,
           (ownerMustReap
             ? ok
               ? `roster-lease holder reaped ${reaped} transient learner(s); none remain`
-              : `transient learner(s) survived the roster-lease holder's reaping: ${finalTransients.map(displayOf).join(", ")}`
+              : `transient learner(s) survived the roster-lease holder's reaping: ${finalTransients.map(displayOf).join(", ")}` +
+                (failedReaps.length > 0
+                  ? ` (removal refused: ${failedReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")})`
+                  : " (removal reported success; the roster re-read still lists them)")
             : ok
               ? `${finalTransients.length} transient learner(s) resident (bound ${bound}; reaped by the parent.roster lease holder)`
               : `${finalTransients.length} transient learner(s) resident, above the contract bound ${bound} — the reaper ` +

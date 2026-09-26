@@ -3134,6 +3134,43 @@ test("Mobile E2E #596: a 403 is NOT trusted when learner.alpha's team read fails
   assert.match(pc.detail, /control read of learner\.alpha's team failed/);
 });
 
+test("Deploy-Staging #917: Focus entitlement reads the web envelope; lesson-shell convergence goes through learning-svc and names gate states", async () => {
+  const seen = [];
+  const realFetch = globalThis.fetch;
+  let prepareBody = { status: "ready", sessionId: "s-1" };
+  globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    seen.push(`${init?.method ?? "GET"} ${u.slice(BASE.length)}`);
+    const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+    if (u.endsWith("/api/parent/learners/l-1/focus/entitlement")) {
+      return json({ status: "success", data: { resolution: { granted: true, decision: "granted", source: "contract" } } });
+    }
+    if (u.endsWith("/api/bff/learning/api/learning/lesson-shell/prepare")) return json(prepareBody);
+    if (u.endsWith("/api/bff/learning/api/learning/lesson-shell/s-1/complete")) return json({ sessionId: "s-1", status: "COMPLETED", summary: {} });
+    if (u.endsWith("/api/bff/learning/api/learning/lesson-shell/s-2/complete")) {
+      return json({ error: "completion_not_saved", stage: "brain_fold", sqlstate: "23505", correlationId: "c-9" }, 500);
+    }
+    if (u.endsWith("/api/bff/learning/api/learning/lesson-shell/summaries/l-1")) {
+      return json([{ sessionId: "s-1", tutorSlug: "nova", summary: { completed: true } }]);
+    }
+    return json({ error: "unexpected" }, 500);
+  };
+  try {
+    const live = buildLiveApi(BASE, {});
+    const parent = { userId: "p", tenantId: "t", cookie: "aivo_session=abc" };
+    assert.deepEqual(await live.family.focusEntitlement(parent, "l-1"), { granted: true, decision: "granted", source: "contract" });
+    assert.deepEqual(await live.lessonShell.prepare(parent, { learnerId: "l-1", tutorSlug: "nova" }), { sessionId: "s-1" });
+    assert.deepEqual(await live.lessonShell.complete(parent, "s-1"), { sessionId: "s-1", status: "COMPLETED" });
+    assert.equal((await live.lessonShell.summaries(parent, "l-1"))[0].sessionId, "s-1");
+    prepareBody = { status: "baseline_required" };
+    await assert.rejects(() => live.lessonShell.prepare(parent, { learnerId: "l-1", tutorSlug: "nova" }), /prepare failed: HTTP 200 baseline_required/);
+    await assert.rejects(() => live.lessonShell.complete(parent, "s-2"), /HTTP 500 completion_not_saved stage=brain_fold sqlstate=23505 correlationId=c-9/);
+    assert.ok(seen.filter((s) => s.includes("lesson-shell")).every((s) => s.includes("/api/bff/learning/api/learning/lesson-shell/")));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test("live wiring: the caseload keeps each client's NAME, and team reads/removals hit the parent's own learner-team routes", async () => {
   const seen = [];
   const realFetch = globalThis.fetch;

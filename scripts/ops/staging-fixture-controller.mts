@@ -824,16 +824,16 @@ export function buildLiveApi(
       },
       async focusEntitlement(session, learnerId) {
         const r = await req("GET", `/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement`, undefined, session);
-        const j = r.json as {
-          resolution?: { granted?: boolean; decision?: string; source?: string | null };
-        } | null;
-        if (r.status !== 200 || typeof j?.resolution?.granted !== "boolean" || typeof j.resolution.decision !== "string") {
-          throw new Error(`Focus entitlement read failed: HTTP ${r.status}`);
+        type Resolution = { granted?: boolean; decision?: string; source?: string | null };
+        const env = r.json as Envelope<{ resolution?: Resolution }> | null;
+        const resolution = env?.status === "success" ? env.data?.resolution : undefined;
+        if (r.status !== 200 || typeof resolution?.granted !== "boolean" || typeof resolution.decision !== "string") {
+          throw new Error(`Focus entitlement read failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
         }
         return {
-          granted: j.resolution.granted,
-          decision: j.resolution.decision,
-          source: j.resolution.source ?? null,
+          granted: resolution.granted,
+          decision: resolution.decision,
+          source: resolution.source ?? null,
         };
       },
       async canonicalLearnerIds(session) {
@@ -983,35 +983,39 @@ export function buildLiveApi(
         }
       },
     },
+    // learning-svc through the BFF: the store the parent sessions / session-review
+    // surfaces read on staging (the web-local mirror only answers on setup-degrade).
     lessonShell: {
       async summaries(session, learnerId) {
-        const r = await req("GET", `/api/lesson-shell/summaries/${encodeURIComponent(learnerId)}`, undefined, session);
-        const env = r.json as Envelope<Array<{ sessionId?: string; tutorSlug?: string; summary?: { completed?: boolean } }>> | null;
-        if (r.status !== 200 || env?.status !== "success" || !Array.isArray(env.data)) {
+        const r = await req("GET", `/api/bff/learning/api/learning/lesson-shell/summaries/${encodeURIComponent(learnerId)}`, undefined, session);
+        const rows = r.json as Array<{ sessionId?: string; tutorSlug?: string; summary?: { completed?: boolean } }> | null;
+        if (r.status !== 200 || !Array.isArray(rows)) {
           throw new Error(`lesson-shell summaries read failed: HTTP ${r.status}`);
         }
-        return env.data.filter((row): row is { sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } } => Boolean(row?.sessionId));
+        return rows.filter((row): row is { sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } } => Boolean(row?.sessionId));
       },
       async prepare(session, input) {
-        const r = await req("POST", "/api/lesson-shell/prepare", {
+        const r = await req("POST", "/api/bff/learning/api/learning/lesson-shell/prepare", {
           learnerId: input.learnerId,
           tutorSlug: input.tutorSlug,
           mode: input.mode ?? "lesson",
           startFresh: input.startFresh ?? true,
         }, session, undefined, WRITE_REPLAY.lessonShellPrepare);
-        const env = r.json as Envelope<{ sessionId?: string }> | null;
-        if (r.status !== 200 || env?.status !== "success" || !env.data?.sessionId) {
-          throw new Error(`lesson-shell prepare failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
+        const j = r.json as { status?: string; sessionId?: string; error?: string } | null;
+        if (r.status !== 200 || !j?.sessionId) {
+          // A 200 without a session is a gate state (baseline_required, missing_brain, …).
+          throw new Error(`lesson-shell prepare failed: HTTP ${r.status} ${j?.status ?? j?.error ?? ""}`.trim());
         }
-        return { sessionId: env.data.sessionId };
+        return { sessionId: j.sessionId };
       },
       async complete(session, sessionId) {
-        const r = await req("POST", `/api/lesson-shell/${encodeURIComponent(sessionId)}/complete`, {}, session, undefined, WRITE_REPLAY.lessonShellComplete);
-        const env = r.json as Envelope<{ sessionId?: string; status?: string }> | null;
-        if (r.status !== 200 || env?.status !== "success" || !env.data?.sessionId) {
-          throw new Error(`lesson-shell complete failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
+        const r = await req("POST", `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`, {}, session, undefined, WRITE_REPLAY.lessonShellComplete);
+        const j = r.json as { sessionId?: string; status?: string; error?: string; stage?: string; sqlstate?: string; correlationId?: string } | null;
+        if (r.status !== 200 || !j?.sessionId || j.status !== "COMPLETED") {
+          const why = [j?.error, j?.stage && `stage=${j.stage}`, j?.sqlstate && `sqlstate=${j.sqlstate}`, j?.correlationId && `correlationId=${j.correlationId}`].filter(Boolean).join(" ");
+          throw new Error(`lesson-shell complete failed: HTTP ${r.status} ${why}`.trim());
         }
-        return { sessionId: env.data.sessionId, status: env.data.status ?? "" };
+        return { sessionId: j.sessionId, status: j.status };
       },
     },
     invites: {
