@@ -7,11 +7,14 @@ const MANIFEST = process.env.JOURNEY_FIXTURE_MANIFEST;
 const FIXTURE_AUTH = process.env.FIXTURE_AUTH_TOKEN;
 const PARENT_EMAIL = process.env.E2E_STAGING_PARENT_EMAIL;
 const PARENT_PASSWORD = process.env.E2E_STAGING_PARENT_PASSWORD;
-const COLLAB_EMAIL = process.env.E2E_STAGING_COLLAB_EMAIL ?? (() => {
+// Canonical (trimmed, lowercased) — family-svc stores recipientEmail that way
+// and the fixture controller mints the invitation with the same form, so the
+// rows this spec selects by address compare exactly.
+const COLLAB_EMAIL = (process.env.E2E_STAGING_COLLAB_EMAIL ?? (() => {
   const parent = PARENT_EMAIL ?? "";
   const at = parent.indexOf("@");
   return at < 0 ? `${parent}+e2e-collab` : `${parent.slice(0, at)}+e2e-collab@${parent.slice(at + 1)}`;
-})();
+})()).trim().toLowerCase();
 const COLLAB_PASSWORD = process.env.E2E_STAGING_COLLAB_PASSWORD ?? (PARENT_PASSWORD ? `${PARENT_PASSWORD}Cb7!` : undefined);
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
 
@@ -221,7 +224,7 @@ test.describe("collaboration invitation acceptance", () => {
     const after = await parentAccessState(browser, learnerId);
     const revoked = after.invitations.find((row) => row.id === invitation!.id);
     expect(revoked?.status).toBe("CANCELLED");
-    expect(revoked?.grantId ?? null, "a revoked invitation must never record a grant").toBeNull();
+    expect(revoked, "a revoked invitation must never record a grant").toHaveProperty("grantId", null);
     expect(caregiverGrants(after.grants)).toHaveLength(caregiverGrants(before.grants).length);
   });
 

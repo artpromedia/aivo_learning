@@ -91,6 +91,7 @@ import {
   type Session,
   type InviteRecord,
   type GrantRecord,
+  type InboxRow,
   type FixtureService,
 } from "./staging-fixture-controller-core.mts";
 import { FIXTURE_ALIASES, type FixtureAlias } from "../../e2e/fixtures/schema.ts";

@@ -576,5 +576,5 @@ test("11. grantId is on the WIRE of the parent's invitation list: null before ac
   assert.equal((mine.json() as any).invitations.find((i: any) => i.id === created.id)?.grantId, after.grantId);
   const resolved = await app.inject({ method: "POST", url: "/api/access/invitations/resolve", headers: { authorization: `Bearer ${inviteeJwt}` }, payload: { token: created.token } });
   assert.equal(resolved.statusCode, 200, resolved.body);
-  assert.equal((resolved.json() as any).invitation.grantId, after.grantId, "the resolve receipt declares grantId (schema-listed, not just tolerated)");
+  assert.equal((resolved.json() as any).invitation.grantId, after.grantId, "the resolve receipt carries the same grantId on the wire");
 });

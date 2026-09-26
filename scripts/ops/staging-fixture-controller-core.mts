@@ -1442,6 +1442,16 @@ function failedV(detail: string): FixtureVerification {
   return { status: "failed", detail };
 }
 
+/**
+ * Address equality the way family-svc stores recipientEmail (trimmed,
+ * lowercased) — every controller comparison of a configured address against a
+ * wire value goes through this, so a mixed-case operator value can never turn
+ * a lease selection or a grant binding into a silent no-op.
+ */
+export function sameAddress(a: string | null | undefined, b: string | null | undefined): boolean {
+  return !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
 function deriveEmail(parentEmail: string, tag: string): string {
   const at = parentEmail.indexOf("@");
   if (at < 0) return `${parentEmail}+${tag}`;
@@ -3122,12 +3132,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else if (
     collabEmail &&
     [
-      ["parent", parentEmail],
-      ["foreign", foreignEmail],
-      ["teacher", teacherEmail],
-      ["caregiver", env.MAESTRO_CAREGIVER_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-caregiver") : "")],
-      ["therapist", env.MAESTRO_THERAPIST_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-therapist") : "")],
-    ].some(([, other]) => other && other.trim().toLowerCase() === collabEmail)
+      // Every CONFIGURED value, not only the resolved one: both parent secrets
+      // can be set in the same job with different addresses.
+      env.E2E_STAGING_PARENT_EMAIL,
+      env.MAESTRO_PARENT_EMAIL,
+      parentEmail,
+      env.E2E_STAGING_FOREIGN_EMAIL,
+      foreignEmail,
+      env.MAESTRO_TEACHER_EMAIL,
+      teacherEmail,
+      env.MAESTRO_CAREGIVER_EMAIL,
+      parentEmail ? deriveEmail(parentEmail, "e2e-caregiver") : "",
+      env.MAESTRO_THERAPIST_EMAIL,
+      parentEmail ? deriveEmail(parentEmail, "e2e-therapist") : "",
+    ].some((other) => sameAddress(other, collabEmail))
   ) {
     // The collaboration recipient must be its OWN identity: the lease rotates
     // this address's invitations and releases the grants those invitations
@@ -3146,13 +3164,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (mutating && collabEmail && collabPassword) {
         await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
       }
-      // family-svc stores recipientEmail trimmed + lowercased; compare
-      // addresses the same way so a mixed-case operator value can never turn
-      // the lease selection or the grant hygiene into a silent no-op.
-      const sameAddress = (a: string | null | undefined, b: string | null | undefined): boolean =>
-        !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+      // The rotation is bound to CAREGIVER invitations for the collaboration
+      // address only (sameAddress: family-svc's trimmed/lowercased form) — an
+      // open invitation of another relationship is never cancelled here.
       const existing = (await api.invites.list(session, alphaId)).filter(
-        (inv) => inv.status === "PENDING" && (!inv.recipientEmail || sameAddress(inv.recipientEmail, collabEmail)),
+        (inv) =>
+          inv.status === "PENDING" &&
+          (inv.relationship ?? "caregiver") === "caregiver" &&
+          (!inv.recipientEmail || sameAddress(inv.recipientEmail, collabEmail)),
       );
       const inTtl = (inv: InviteRecord): boolean =>
         !inv.expiresAt || Date.parse(inv.expiresAt) > now.getTime();
@@ -3202,9 +3221,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           }
         }
       };
-      const hygieneDetail = (): string =>
-        (releasedGrants > 0 ? `; ${releasedGrants} caregiver grant(s) left by earlier leases released` : "") +
+      const hygieneDetail = (label = "left by earlier leases"): string =>
+        (releasedGrants > 0 ? `; ${releasedGrants} caregiver grant(s) ${label} released` : "") +
         (unreleasedGrants.length > 0 ? `; ${unreleasedGrants.length} could NOT be released (${unreleasedGrants.join(", ")})` : "");
+      /** Machine-readable hygiene outcome for the manifest entry (the summary and the next lane read it). */
+      const hygieneIds = (): Record<string, string> => ({
+        ...(releasedGrants > 0 ? { releasedGrants: String(releasedGrants) } : {}),
+        ...(unreleasedGrants.length > 0 ? { unreleasedGrantIds: unreleasedGrants.join(",") } : {}),
+      });
 
       const rotate = async () => {
         // Hygiene FIRST: if a grant cannot be released the acceptance would
@@ -3264,8 +3288,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         put(
           "invite.collaboration_existing_account",
           action,
-          verified(`pending per-run invitations revoked (lease released)${hygieneDetail()}`),
-          {},
+          verified(`pending per-run invitations revoked (lease released)${hygieneDetail("this lease produced")}`),
+          hygieneIds(),
           { pendingInvitations: 0 },
         );
       } else if (inviteRef) {
@@ -3275,6 +3299,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             invitationId: inviteRef.id,
             ...(collabEmail ? { recipientEmail: collabEmail } : {}),
             ...(inviteRef.publicRef ? { publicRef: inviteRef.publicRef } : {}),
+            ...hygieneIds(),
           },
           expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true },
           fingerprints: mintedTokenFp ? { MAESTRO_COLLAB_INVITE_TOKEN: mintedTokenFp } : {},
@@ -3778,6 +3803,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
 
   let caregiverUserId = "";
   let caregiverGrant: GrantRecord | null = null;
+  /**
+   * Holder binding for the caregiver grant, resolved on EVERY verb (null when
+   * the holder could not be resolved — then no grant is ever claimed,
+   * repaired or restricted as "the caregiver's"). Shared with the
+   * caregiver.restricted block below.
+   */
+  let caregiverHolderMatches: ((g: GrantRecord) => boolean) | null = null;
   for (const which of [
     { alias: "caregiver.primary" as FixtureAlias, role: "CAREGIVER" as const, tag: "e2e-caregiver", name: "E2E Caregiver", emailEnv: "MAESTRO_CAREGIVER_EMAIL", passwordEnv: "MAESTRO_CAREGIVER_PASSWORD", suffix: "Cg5!" },
     { alias: "therapist.primary" as FixtureAlias, role: "THERAPIST" as const, tag: "e2e-therapist", name: "E2E Therapist", emailEnv: "MAESTRO_THERAPIST_EMAIL", passwordEnv: "MAESTRO_THERAPIST_PASSWORD", suffix: "Th5!" },
@@ -3814,9 +3846,49 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // invitation + acceptance routes. Idempotent: an existing ACCEPTED
         // grant for THIS account is reused, never duplicated (the live table
         // enforces one active grant per user/learner/relationship/source).
+        // Bind to the HOLDER on every verb — never "whichever ACCEPTED
+        // caregiver grant sorts first": the collaboration lease's recipient
+        // can legitimately hold a coexisting caregiver grant on learner.alpha,
+        // and a holder-agnostic pick on reset/preflight would revoke one of
+        // the two as a "duplicate" or PATCH the wrong one. Mutating verbs
+        // learn the id from seedAccount; the others from the caregiver's own
+        // session (an adult sign-in, like tokenSignIn above). When the grants
+        // wire carries no userId, the ACCEPTED invitation(s) addressed to this
+        // account bind it through their grantId instead. An unresolvable
+        // holder claims, repairs and restricts NOTHING.
         caregiverUserId = res.userId;
+        if (!caregiverUserId) {
+          try {
+            caregiverUserId = (await api.family.tokenSession(email, password)).userId ?? "";
+          } catch {
+            caregiverUserId = "";
+          }
+        }
+        const boundGrantIds = new Set<string>();
+        if (api.invites) {
+          try {
+            for (const inv of await api.invites.list(session, alphaId)) {
+              if (inv.status === "ACCEPTED" && sameAddress(inv.recipientEmail, email) && inv.grantId) boundGrantIds.add(inv.grantId);
+            }
+          } catch {
+            /* invitation binding is the secondary key; the holder id is primary */
+          }
+        }
+        const holderMatches = (g: GrantRecord): boolean =>
+          caregiverUserId && g.userId ? g.userId === caregiverUserId : boundGrantIds.has(g.id);
+        caregiverHolderMatches = caregiverUserId || boundGrantIds.size > 0 ? holderMatches : null;
         if (!api.grants) {
           put(which.alias, action, failedV("unimplemented-api: grants capability not wired — cannot read or converge the caregiver grant"), res.userId ? { userId: res.userId } : {}, { role: which.role });
+          continue;
+        }
+        if (!caregiverHolderMatches) {
+          put(
+            which.alias,
+            action,
+            failedV("caregiver holder unresolvable (no account id from sign-in and no ACCEPTED invitation bound to this address) — refusing to claim, repair or restrict any caregiver grant"),
+            {},
+            { role: which.role },
+          );
           continue;
         }
         const canonicalGrants = (list: GrantRecord[]): GrantRecord[] =>
@@ -3824,7 +3896,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             (g) =>
               g.relationship === canonical.grants.relationship &&
               (g.status ?? "") === canonical.grants.status &&
-              (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
+              holderMatches(g),
           );
         const findGrant = (list: GrantRecord[]): GrantRecord | undefined => {
           const matches = canonicalGrants(list);
@@ -4060,14 +4132,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("caregiver.restricted", "reused", failedV("blocked: learner.alpha unresolved"));
   } else {
     try {
+      // Holder-bound, never "any accepted caregiver grant": the restriction
+      // PATCH must land on caregiver.primary's own grant, not on a coexisting
+      // collaboration-holder grant.
+      const holderMatches = caregiverHolderMatches;
       const grant =
         caregiverGrant ??
-        (await api.grants.list(session, alphaId)).find(
-          (g) => g.relationship === "caregiver" && (g.status ?? "") === "ACCEPTED" && (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
-        ) ??
+        (holderMatches
+          ? (await api.grants.list(session, alphaId)).find(
+              (g) => g.relationship === "caregiver" && (g.status ?? "") === "ACCEPTED" && holderMatches(g),
+            )
+          : undefined) ??
         null;
       if (!grant) {
-        put("caregiver.restricted", "reused", failedV("no ACCEPTED caregiver grant on learner.alpha to restrict (caregiver.primary converges it on provision/converge)"));
+        put("caregiver.restricted", "reused", failedV(holderMatches ? "no ACCEPTED caregiver grant for the caregiver.primary holder on learner.alpha to restrict (caregiver.primary converges it on provision/converge)" : "caregiver holder unresolvable — refusing to restrict a grant that may belong to another holder"));
       } else if (grant.permissions.includes(withheldKey)) {
         if (convergesMutable && sel("caregiver.restricted") && mayMutateLeased) {
           await api.grants.patchPermissions(session, grant.id, grant.permissions.filter((p) => p !== withheldKey));
@@ -4094,13 +4172,26 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   diagAlias("postconditions");
   // Both are EQUALITIES against the contract, evaluated after every relationship
   // has had its chance to converge.
-  if (api.grants && session && alphaId && sel("caregiver.primary")) {
+  // The contract counts caregiver.primary's OWN grants. Without a holder
+  // binding, a holder-agnostic count would pass on another holder's grant
+  // (1 = 1, wrong holder) or fail on a legitimate coexisting one (2 ≠ 1) —
+  // so the equality is reported as not establishable instead.
+  const grantHolderMatches = caregiverHolderMatches;
+  if (api.grants && session && alphaId && sel("caregiver.primary") && !grantHolderMatches) {
+    evaluatedReports.grants = true;
+    grantReport.exact = false;
+    postcondition(
+      "grants.exact",
+      false,
+      "caregiver holder unresolvable — the ACCEPTED caregiver grant count cannot be bound to caregiver.primary (see caregiver.primary)",
+    );
+  } else if (api.grants && session && alphaId && sel("caregiver.primary") && grantHolderMatches) {
     try {
       const live = (await api.grants.list(session, alphaId)).filter(
         (g) =>
           g.relationship === canonical.grants.relationship &&
           (g.status ?? "") === canonical.grants.status &&
-          (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
+          grantHolderMatches(g),
       );
       evaluatedReports.grants = true;
       grantReport.actualCount = live.length;

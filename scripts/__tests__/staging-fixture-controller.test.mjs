@@ -412,9 +412,11 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
       async revoke(session, grantId) {
         calls.revokeGrant.push(grantId);
-        // LIVE semantics: revoke is a status transition, and the grants list
-        // keeps returning the row afterwards (status REVOKED). A second revoke
-        // answers the route's 409 text; an unknown id its 404. A grant the
+        // ROUTE semantics, deliberately STRICTER than the live adapter: revoke
+        // is a status transition and the grants list keeps returning the row
+        // (status REVOKED). A second revoke throws the route's 409 text and an
+        // unknown id its 404 — the live adapter swallows both, so only a
+        // stricter fake can prove the controller never re-revokes. A grant the
         // fixture marks `revokeError` refuses (e.g. the 403 a co-guardian's
         // grant gets) so the hygiene's failure posture can be proven.
         const g = state.grants.find((x) => x.id === grantId);
@@ -3640,7 +3642,7 @@ test("lease hygiene: cleanup releases the grant this lease's acceptance produced
   assert.equal(state.grants.find((g) => g.id === "grant-this-lease").status, "REVOKED", "live semantics: revoked, still listed");
   const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
   assert.equal(entry.verification.status, "verified");
-  assert.match(entry.verification.detail, /lease released.*1 caregiver grant\(s\) left by earlier leases released/);
+  assert.match(entry.verification.detail, /lease released.*1 caregiver grant\(s\) this lease produced released/);
 });
 
 test("lease hygiene: read-only verbs (verify, preflight, reset) never revoke, even with drift present", async () => {
@@ -3660,14 +3662,133 @@ test("lease hygiene: read-only verbs (verify, preflight, reset) never revoke, ev
   }
 });
 
+test("caregiver.primary is HOLDER-bound: a coexisting collaboration-holder grant that sorts first is never claimed, revoked as a duplicate, or restricted", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const own = state.grants.filter((g) => g.relationship === "caregiver" && g.status === "ACCEPTED");
+  assert.equal(own.length, 1);
+  const ownId = own[0].id;
+  const withheldKey = entryOf(first.manifest, "caregiver.restricted").resolvedIds.withheldKey;
+  assert.ok(withheldKey, "converge recorded the withheld permission key");
+  // The collaboration lease's recipient accepted an earlier lease: a second
+  // ACCEPTED caregiver grant on learner.alpha for a DIFFERENT holder, with an
+  // id that sorts BEFORE the caregiver's own — the survivor a holder-agnostic
+  // pick would keep, revoking the caregiver's real grant as "the duplicate"
+  // and PATCHing the restriction onto the wrong holder.
+  const collabPermissions = ["caregiver.dashboard.view", withheldKey];
+  const collab = { id: "0000-collab-holder", relationship: "caregiver", permissions: [...collabPermissions], status: "ACCEPTED", userId: "user-collab-holder" };
+  assert.ok(collab.id < ownId, "the coexisting grant sorts first");
+  state.grants.push(collab);
+  state.invites.push({
+    id: "inv-collab-holder",
+    publicRef: "ref-collab-holder",
+    status: "ACCEPTED",
+    relationship: "caregiver",
+    recipientEmail: COLLAB_EMAIL,
+    grantId: collab.id,
+    expiresAt: new Date(Date.now() - 60_000).toISOString(),
+  });
+
+  // preflight (a lane's exclusive lease is what lets it repair) and reset (the
+  // serialized seeding lane) are the two NON-mutating verbs that still repair
+  // duplicates and/or the restriction — the ones a holder-agnostic pick hurt,
+  // because seedAccount never runs on them to hand over the holder id.
+  const lanes = {
+    preflight: { env, leaseStore: new InMemoryLeaseStore(), lane: "web-shard1" },
+    reset: { env },
+  };
+  for (const verb of ["preflight", "reset"]) {
+    // Re-grant the withheld section on the caregiver's OWN grant so the
+    // restriction has work to do — a wrong target would be visible.
+    own[0].permissions = [...new Set([...own[0].permissions, withheldKey])];
+    calls.revokeGrant.length = 0;
+    calls.patchPermissions.length = 0;
+
+    const result = await runController(...opts(verb, api, lanes[verb]));
+
+    assert.deepEqual(calls.revokeGrant, [], `${verb}: the coexisting holder's grant is not a duplicate of the caregiver's`);
+    assert.equal(entryOf(result.manifest, "caregiver.primary").resolvedIds.grantId, ownId, `${verb}: caregiver.primary resolves its holder's own grant`);
+    assert.equal(entryOf(result.manifest, "caregiver.restricted").resolvedIds.grantId, ownId, `${verb}: the restriction targets the holder's own grant`);
+    assert.equal(pcOf(result, "lease.exclusive").status, "pass", `${verb}: holds the mutation lease, so the restriction may be repaired`);
+    assert.deepEqual(
+      calls.patchPermissions.map((p) => p.grantId),
+      [ownId],
+      `${verb}: exactly one restriction PATCH, on the caregiver's own grant`,
+    );
+    assert.ok(!own[0].permissions.includes(withheldKey), `${verb}: the caregiver's own grant is restricted`);
+    assert.deepEqual(collab.permissions, collabPermissions, `${verb}: the coexisting grant's permissions are untouched`);
+    assert.equal(collab.status, "ACCEPTED", `${verb}: the coexisting grant stays ACCEPTED`);
+    assert.equal(result.manifest.grants.actualCount, 1, `${verb}: grant accounting counts the holder's grants only`);
+    assert.equal(pcOf(result, "grants.exact").status, "pass", `${verb}: grants.exact`);
+  }
+
+  // converge: the ADDRESS-bound lease hygiene releases the earlier lease's
+  // grant; the HOLDER-bound duplicate repair still had nothing to repair.
+  calls.revokeGrant.length = 0;
+  const converged = await runController(...opts("converge", api, { env }));
+  assert.deepEqual(calls.revokeGrant, [collab.id], "released by lease hygiene…");
+  assert.equal(converged.manifest.grants.duplicatesRepaired, 0, "…never as a caregiver.primary duplicate");
+  assert.equal(state.grants.find((g) => g.id === ownId).status, "ACCEPTED", "the caregiver's own grant survives");
+  assert.match(entryOf(converged.manifest, "invite.collaboration_existing_account").verification.detail, /1 caregiver grant\(s\) left by earlier leases released/);
+  assert.equal(pcOf(converged, "grants.exact").status, "pass");
+});
+
+test("caregiver.primary holder binding falls back to the ACCEPTED invitation, and fails CLOSED when neither key resolves", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const own = state.grants.find((g) => g.relationship === "caregiver" && g.status === "ACCEPTED");
+  const caregiverEmail = derive(PARENT_EMAIL, "e2e-caregiver");
+  // Another holder's ACCEPTED caregiver grant, sorting first (see above).
+  state.grants.push({ id: "0000-other-holder", relationship: "caregiver", permissions: ["caregiver.dashboard.view"], status: "ACCEPTED", userId: "user-other-holder" });
+  // Non-mutating verbs learn the holder id from the caregiver's own session;
+  // model that read failing (a 5xx) while the sign-in itself succeeds.
+  const realTokenSession = api.family.tokenSession.bind(api.family);
+  api.family.tokenSession = async (email, password) => {
+    if (email === caregiverEmail) throw new Error("native token sign-in failed: HTTP 503");
+    return realTokenSession(email, password);
+  };
+
+  // A leased preflight: the verb that WOULD repair duplicates and the
+  // restriction, so "nothing touched" below is a real refusal, not a lease gate.
+  const lane = { env, leaseStore: new InMemoryLeaseStore(), lane: "web-shard1" };
+
+  // 1. Secondary key: the caregiver's own ACCEPTED invitation binds the grant.
+  calls.revokeGrant.length = 0;
+  calls.patchPermissions.length = 0;
+  const viaInvitation = await runController(...opts("preflight", api, lane));
+  assert.equal(pcOf(viaInvitation, "lease.exclusive").status, "pass");
+  assert.equal(entryOf(viaInvitation.manifest, "caregiver.primary").verification.status, "verified");
+  assert.equal(entryOf(viaInvitation.manifest, "caregiver.primary").resolvedIds.grantId, own.id, "bound through the ACCEPTED invitation's grantId");
+  assert.deepEqual(calls.revokeGrant, []);
+  assert.equal(viaInvitation.manifest.grants.actualCount, 1);
+  assert.equal(pcOf(viaInvitation, "grants.exact").status, "pass");
+
+  // 2. Neither key: no holder id and no invitation addressed to the caregiver.
+  state.invites = state.invites.filter((i) => i.recipientEmail !== caregiverEmail);
+  calls.revokeGrant.length = 0;
+  calls.patchPermissions.length = 0;
+  const unresolved = await runController(...opts("preflight", api, lane));
+  const primary = entryOf(unresolved.manifest, "caregiver.primary");
+  assert.equal(primary.verification.status, "failed");
+  assert.match(primary.verification.detail, /caregiver holder unresolvable/);
+  assert.equal(primary.resolvedIds.grantId, undefined, "no grant is claimed as the caregiver's");
+  assert.match(entryOf(unresolved.manifest, "caregiver.restricted").verification.detail, /caregiver holder unresolvable|blocked by caregiver.primary/);
+  assert.deepEqual(calls.revokeGrant, [], "nothing is revoked as a duplicate");
+  assert.deepEqual(calls.patchPermissions, [], "nothing is restricted");
+  const exact = pcOf(unresolved, "grants.exact");
+  assert.equal(exact.status, "fail");
+  assert.match(exact.detail, /caregiver holder unresolvable/);
+  assert.ok(unresolved.blockingFailures.length > 0, "an unresolvable holder blocks the run instead of passing on another holder's grant");
+});
+
 test("notification.destination_rows: the depth top-up runs only on mutating verbs", async () => {
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
   await runController(...opts("provision", api, { env }));
   assert.equal(state.notifications.length, 12);
+  // Shrink the inbox below the minimum so a regressed guard WOULD emit fillers.
+  state.notifications.length = 3;
   calls.notification.length = 0;
   const result = await runController(...opts("verify", api, { env }));
-  assert.equal(calls.notification.filter((n) => / filler \d+$/.test(n.title)).length, 0, "verify adds no filler rows");
+  assert.equal(calls.notification.filter((n) => / filler \d+$/.test(n.title)).length, 0, "verify adds no filler rows even when the inbox is short");
   assert.match(
     entryOf(result.manifest, "notification.destination_rows").verification.detail,
     /inbox depth not converged \(verb=verify is not a mutating verb\)/,
