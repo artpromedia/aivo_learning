@@ -648,11 +648,16 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       // A foreign key still pointing at this learner is a legitimate outcome:
       // report it verbatim so the preflight fails with the real cause instead
       // of this route cascading into rows it does not own.
-      app.log.error({ err: err?.message }, "e2e-learner-remove failed");
+      // drizzle wraps the driver error; its message is only "Failed query: <sql>".
+      const pg = err?.cause ?? err;
+      const blocker = [pg?.code, pg?.constraint_name && `constraint ${pg.constraint_name}`, pg?.table_name && `on ${pg.table_name}`]
+        .filter(Boolean)
+        .join(" ");
+      app.log.error({ err: err?.message, code: pg?.code, constraint: pg?.constraint_name, table: pg?.table_name }, "e2e-learner-remove failed");
       return reply.code(200).send({
         removed: false,
         reason: "delete_failed",
-        detail: `learner ${learnerId} could not be removed: ${err?.message ?? "unknown error"}`,
+        detail: `learner ${learnerId} could not be removed: ${blocker || pg?.message || "unknown error"}`,
       });
     }
   });
