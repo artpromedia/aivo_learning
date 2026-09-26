@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 331,
-        "apis": 272,
+        "apis": 273,
         "controls": 665
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 408,
-      "apis": 296,
+      "apis": 297,
       "screens": 87,
       "controls": 1573
     }
@@ -7378,6 +7378,12 @@
         },
         {
           "route": "/api/e2e-fixtures/learner-readiness",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/e2e-fixtures/learner-remove",
           "methods": [
             "POST"
           ]

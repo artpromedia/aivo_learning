@@ -170,6 +170,10 @@
           "minCases": 5
         },
         {
+          "file": "test/e2e-learner-remove.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/education-context.test.ts",
           "minCases": 7
         },
