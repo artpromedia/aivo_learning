@@ -1061,6 +1061,17 @@ export function buildLiveApi(
         if (r.status >= 300) throw new Error(`invitation revoke failed: HTTP ${r.status}`);
       },
     },
+    notifications: {
+      async list(session) {
+        // The parent's ordinary inbox read (comms-svc via the BFF): used to
+        // measure inbox depth before topping it up, so filler rows are added
+        // once per fresh environment, never on every converge.
+        const r = await req("GET", "/api/bff/comms/api/comms/in-app-notifications", undefined, session);
+        const j = r.json as { items?: InboxRow[] } | null;
+        if (r.status !== 200) throw new Error(`in-app notification list failed: HTTP ${r.status}`);
+        return Array.isArray(j?.items) ? j!.items! : [];
+      },
+    },
     grants: {
       async list(session, learnerId) {
         const r = await req("GET", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/grants`, undefined, session);

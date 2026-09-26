@@ -831,6 +831,16 @@ export interface InviteRecord {
   relationship?: string;
   recipientEmail?: string;
   expiresAt?: string;
+  /** The learner_access_grants row an ACCEPTED invitation produced (null/absent otherwise). */
+  grantId?: string | null;
+}
+
+/** One row of the parent's in-app inbox as GET /api/comms/in-app-notifications serves it. */
+export interface InboxRow {
+  id: string;
+  title?: string | null;
+  learnerId?: string | null;
+  readAt?: string | null;
 }
 
 export interface GrantRecord {
@@ -977,6 +987,10 @@ export interface ControllerApi {
     list(session: Session, learnerId: string): Promise<InviteRecord[]>;
     /** DELETE /api/access/invitations/:id — revoke a pending invitation. */
     remove(session: Session, inviteId: string): Promise<void>;
+  };
+  notifications?: {
+    /** GET /api/comms/in-app-notifications (comms-svc via the BFF) — the parent's ordinary inbox read. */
+    list(session: Session): Promise<InboxRow[]>;
   };
   grants?: {
     list(session: Session, learnerId: string): Promise<GrantRecord[]>;
@@ -3000,6 +3014,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── notification.destination_rows — fresh rows are the reset mechanism ────
+  // Minimum inbox depth the web notification-destinations journey needs for a
+  // meaningful departure scroll (≥ 200px at the default 1280×720 viewport
+  // with the tasks + recommendations sections above the list).
+  const INBOX_MIN_ROWS = 12;
   diagAlias("notification.destination_rows");
   if (!sel("notification.destination_rows")) {
     /* excluded by --only */
@@ -3030,10 +3048,39 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         title: `E2E ${opts.namespace} legacy`,
         body: "This notification has no destination.",
       });
+      // Deterministic inbox depth. The notification-destinations journey
+      // proves "back preserves inbox context" from a REAL non-zero departure
+      // scroll (it scrolls 240px and refuses to certify a page too short to
+      // scroll), so the inbox must have enough rows to be scrollable on a
+      // fresh environment, not only on one grown by months of runs. Top up
+      // once to INBOX_MIN_ROWS informational rows (no destination — they can
+      // never be mistaken for the linked or legacy row the journey selects by
+      // id); a mature inbox adds nothing.
+      let inboxDepth: number | null = null;
+      let fillerRows = 0;
+      if (api.notifications) {
+        const rows = await api.notifications.list(session);
+        inboxDepth = rows.length;
+        for (let i = rows.length; i < INBOX_MIN_ROWS; i += 1) {
+          await api.fixtures.inAppNotification({
+            parentId: session.userId,
+            learnerId: alphaId,
+            title: `E2E ${opts.namespace} filler ${i + 1}`,
+            body: "Historical update kept so the inbox has enough depth to scroll.",
+          });
+          fillerRows += 1;
+        }
+        inboxDepth += fillerRows;
+      }
       put(
         "notification.destination_rows",
         "created",
-        verified("linked and legacy notification rows created; fresh rows are unread and destination resolution is delegated to authenticated read"),
+        verified(
+          "linked and legacy notification rows created; fresh rows are unread and destination resolution is delegated to authenticated read" +
+            (inboxDepth === null
+              ? "; inbox depth not measured (no notifications read capability)"
+              : `; inbox depth ${inboxDepth} (minimum ${INBOX_MIN_ROWS}, ${fillerRows} filler row(s) added)`),
+        ),
         { sessionId: linked.id, legacyId: legacy.id },
         { linkedDestination: "session", legacyDestination: "none", readAtReset: true },
       );
@@ -3070,6 +3117,39 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       let action: FixtureEntry["action"] = "reused";
       let inviteRef: { id: string; publicRef?: string; expiresAt?: string } | null = usable[0] ?? null;
       let mintedTokenFp: string | null = null;
+      let releasedGrants = 0;
+
+      // Lease hygiene — the grant an EARLIER lease's acceptance produced for
+      // the collaboration recipient blocks the next acceptance: family-svc
+      // allows one active caregiver grant per holder and learner
+      // (uniq_lag_active_relationship), so the journey's very first click
+      // would read 409 policy.denied_duplicate_grant. Bound strictly to
+      // E2E-issued invitations addressed to the collaboration address, through
+      // the grant each one records (`grantId`) — never another holder's grant,
+      // never a grant no E2E invitation produced. The parent's own revoke
+      // route is the mechanism (idempotent on already-revoked / gone). Runs on
+      // every verb that prepares or releases a lease; read-only verbs never
+      // mutate.
+      const releaseLeasedGrants = async (): Promise<number> => {
+        if (!api.grants?.revoke || !collabEmail) return 0;
+        const accepted = (await api.invites!.list(session!, alphaId)).filter(
+          (inv) => inv.status === "ACCEPTED" && inv.recipientEmail === collabEmail && !!inv.grantId,
+        );
+        if (accepted.length === 0) return 0;
+        const active = new Set(
+          (await api.grants.list(session!, alphaId))
+            .filter((g) => g.relationship === "caregiver" && (g.status ?? "ACCEPTED") !== "REVOKED")
+            .map((g) => g.id),
+        );
+        let released = 0;
+        for (const inv of accepted) {
+          if (!active.has(inv.grantId!)) continue;
+          await api.grants.revoke(session!, inv.grantId!);
+          released += 1;
+          log(`[invite.collaboration_existing_account] revoked caregiver grant ${inv.grantId} left by an earlier lease (invitation ${inv.id})`);
+        }
+        return released;
+      };
 
       const rotate = async () => {
         for (const inv of existing) {
@@ -3079,6 +3159,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             /* stale-invite removal is best-effort */
           }
         }
+        releasedGrants += await releaseLeasedGrants();
         const fresh = await api.family.createCaregiverInvite(session!, alphaId, collabEmail);
         mintedTokenFp = fingerprint(fresh.token);
         leaseSecret("invite.collaboration_existing_account", fresh.token);
@@ -3090,23 +3171,37 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // Renew/converge ALWAYS re-lease: consumed/expired/held tokens are
         // replaced with a fresh one (deterministic invitation reset).
         await rotate();
-      } else if (!inviteRef && (verb === "provision")) {
-        const fresh = await api.family.createCaregiverInvite(session, alphaId, collabEmail);
-        mintedTokenFp = fingerprint(fresh.token);
-        leaseSecret("invite.collaboration_existing_account", fresh.token);
-        inviteRef = fresh;
-        action = "created";
+      } else if (verb === "provision") {
+        // A reused pending lease still needs a clean holder: an earlier
+        // lease's grant would block ITS acceptance just the same.
+        releasedGrants += await releaseLeasedGrants();
+        if (!inviteRef) {
+          const fresh = await api.family.createCaregiverInvite(session, alphaId, collabEmail);
+          mintedTokenFp = fingerprint(fresh.token);
+          leaseSecret("invite.collaboration_existing_account", fresh.token);
+          inviteRef = fresh;
+          action = "created";
+        }
       } else if (verb === "cleanup") {
-        // Per-run artifact removal: pending invitations this controller created.
+        // Per-run artifact removal: pending invitations this controller
+        // created, and the grant this lease's acceptance produced (so the next
+        // lease — this lane's retry or another lane's — starts clean).
         for (const inv of usable) {
           await api.invites.remove(session, inv.id);
         }
+        releasedGrants += await releaseLeasedGrants();
         inviteRef = null;
         action = "reset";
       }
 
       if (verb === "cleanup") {
-        put("invite.collaboration_existing_account", action, verified("pending per-run invitations revoked (lease released)"), {}, { pendingInvitations: 0 });
+        put(
+          "invite.collaboration_existing_account",
+          action,
+          verified(`pending per-run invitations revoked and ${releasedGrants} leased caregiver grant(s) released (lease released)`),
+          {},
+          { pendingInvitations: 0 },
+        );
       } else if (inviteRef) {
         const entry: FixtureEntry = {
           alias: "invite.collaboration_existing_account",
@@ -3117,7 +3212,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           },
           expectedState: { relationship: "caregiver", lifecycle: "unconsumed", withinTtl: true },
           fingerprints: mintedTokenFp ? { MAESTRO_COLLAB_INVITE_TOKEN: mintedTokenFp } : {},
-          verification: verified("collaboration invitation PENDING, addressed to an existing account, inside TTL"),
+          verification: verified(
+            `collaboration invitation PENDING, addressed to an existing account, inside TTL` +
+              (releasedGrants > 0 ? `; ${releasedGrants} caregiver grant(s) left by earlier leases released` : ""),
+          ),
           action,
         };
         entries.set("invite.collaboration_existing_account", entry);

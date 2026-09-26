@@ -281,6 +281,11 @@ function sanitizeInvitation(row: AccessInvitation) {
     publicRef: row.publicRef ?? null,
     invitedBy: row.invitedBy,
     createdAt: row.createdAt,
+    // The grant an ACCEPTED invitation produced (null otherwise). Lets the
+    // inviting parent — and the staging fixture controller acting as one —
+    // bind an invitation to the exact grant it created, so lease hygiene can
+    // revoke precisely that grant and never a neighbour's.
+    grantId: row.grantId ?? null,
   };
 }
 
