@@ -56,7 +56,9 @@ type Probe = ${typeExpression};
 export const guard: AssertNoAcademicKeys<Probe> = true;
 `);
 
-describe("AssertNoAcademicKeys — compile-time guard", () => {
+// Each probe builds a full TypeScript program; on a loaded CI runner one takes
+// several seconds, so the default 5s per-test budget is too tight.
+describe("AssertNoAcademicKeys — compile-time guard", { timeout: 60_000 }, () => {
   it("the shipped guards hold for CommunicationProfile and SelProfile", () => {
     expect(COMMUNICATION_PROFILE_HAS_NO_ACADEMIC_KEYS).toBe(true);
     expect(SEL_PROFILE_HAS_NO_ACADEMIC_KEYS).toBe(true);
