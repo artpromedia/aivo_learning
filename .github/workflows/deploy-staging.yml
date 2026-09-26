@@ -504,7 +504,8 @@ jobs:
   journey-evidence:
     needs: [resolve, deploy, smoke-backend]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 50 not 20: the fixture converge below may wait on a mobile lane's lease.
+    timeout-minutes: 50
     # The staging GitHub environment carries CLERK_SECRET_KEY (sk_test_ —
     # the same secret seed-clerk-e2e-user.yml and the Vault seeding use).
     # The Clerk-matrix step mints a Clerk TESTING TOKEN from it so bot
@@ -570,6 +571,60 @@ jobs:
         env:
           MIN_JOURNEYS: "10"
         run: node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+
+      # Fixture-manifest journeys (notification destinations, strict browser
+      # Focus, identity + collaboration invitations). They act as the FIXTURE
+      # parent (MAESTRO_PARENT_* first, the same account Mobile E2E converges)
+      # and read learner/session/notification/Focus ids from a manifest this
+      # step converges through the staging fixture controller. Invitation
+      # tokens are leased per test by the specs themselves (never here).
+      - name: Converge the journey fixture manifest (web lane)
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          FIXTURE_BASE: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::the fixture-manifest journeys converge their fixtures through the staging fixture routes (docs/ops/staging-fixture-routes.md)."
+            exit 1
+          fi
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts converge \
+            --base "$FIXTURE_BASE" \
+            --namespace "web-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --platform web \
+            --only parent.primary,learner.alpha,session.completed_alpha,notification.destination_rows,focus.entitlement,invite.identity_new_account,invite.collaboration_existing_account \
+            --release-sha "$RELEASE_SHA" \
+            --lease-wait-seconds 1200 \
+            --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
+            --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/journey-fixture-secrets.env"
+          # The specs lease their own invitation tokens; nothing here consumes these.
+          rm -f "$RUNNER_TEMP/journey-fixture-secrets.env"
+
+      - name: Run the fixture-manifest journeys against staging
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_EXPECT_SHA: ${{ needs.resolve.outputs.sha }}
+          E2E_REQUIRE_STAGING_CREDS: "1"
+          JOURNEY_FIXTURE_MANIFEST: ${{ runner.temp }}/journey-fixture-manifest.json
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MIN_JOURNEYS: "21"
+        run: |
+          set -euo pipefail
+          # Keep the core lane's report as journey-results.json for the Clerk step below.
+          cp journey-results.json journey-results.core.json
+          status=0
+          npx playwright test --project=staging-fixture-chromium || status=$?
+          cp journey-results.json journey-results.fixture.json
+          cp journey-results.core.json journey-results.json
+          [ "$status" -eq 0 ] || exit "$status"
+          node ../scripts/ci/assert-journeys-ran.mjs journey-results.fixture.json
 
       # WS-6 Clerk adult journey matrix (21 journeys, per-flow identity
       # invariants — e2e/tests/staging/clerk-adult-journeys.spec.ts). With the
@@ -717,6 +772,7 @@ jobs:
             e2e/playwright-report
             e2e/journey-results.json
             e2e/journey-results.core.json
+            e2e/journey-results.fixture.json
           retention-days: 14
           if-no-files-found: ignore
 

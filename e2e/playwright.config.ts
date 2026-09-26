@@ -31,6 +31,9 @@ const EXTERNAL_BASE = process.env.E2E_BASE_URL; // deployed target — no local 
 const baseURL = EXTERNAL_BASE ?? `http://127.0.0.1:${PORT}`;
 const repoRoot = path.join(__dirname, "..");
 
+const STAGING_FIXTURE_SPECS =
+  /tests[\\/]staging[\\/](focus-browser-strict-lock|notification-destinations|invitation-identity-acceptance|invitation-collaboration-acceptance)\.spec\.ts/;
+
 /**
  * Browser-provisioning escape hatch. CI runs `npx playwright install chromium`,
  * which downloads exactly the build the resolved @playwright/test expects. But
@@ -137,7 +140,21 @@ export default defineConfig({
         /clerk-adult-journeys\.spec\.ts/,
         /canonical-host\.spec\.ts/,
         /exchange-contract-live\.spec\.ts/,
+        STAGING_FIXTURE_SPECS,
       ],
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    // Fixture-manifest journeys: they sign in as the FIXTURE parent and read
+    // aliases from a converged JOURNEY_FIXTURE_MANIFEST, which deploy-staging
+    // journey-evidence converges in its own step before running this project.
+    {
+      name: "staging-fixture-chromium",
+      testMatch: STAGING_FIXTURE_SPECS,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},
