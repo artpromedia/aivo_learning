@@ -886,7 +886,15 @@ test("P04 completion deferred (server said resending cannot heal it): honest cop
   const view = viewAt({
     status: "completeError",
     errorCode: "save",
-    completionSync: { ...COMPLETION_SYNC, phase: "deferred", retryable: false, sqlstate: "23505", stage: "engagement", savedOnDevice: true },
+    completionSync: {
+      ...COMPLETION_SYNC,
+      phase: "deferred",
+      retryable: false,
+      sqlstate: "23505",
+      stage: "engagement",
+      column: "shared",
+      savedOnDevice: true,
+    },
   });
   mockView = view;
   render(<TutorStage />);
@@ -897,6 +905,9 @@ test("P04 completion deferred (server said resending cannot heal it): honest cop
   expect(screen.getByTestId("lesson-complete-error-stage-engagement", Q)).toBeTruthy();
   expect(screen.getByTestId("lesson-complete-error-code-SVC_500", Q)).toBeTruthy();
   expect(screen.getByTestId("lesson-complete-error-sqlstate-23505", Q)).toBeTruthy();
+  // 23502 names no constraint: the column is what says WHICH write the
+  // database refused, so it is in the hierarchy dump too.
+  expect(screen.getByTestId("lesson-complete-error-column-shared", Q)).toBeTruthy();
   fireEvent.press(screen.getByTestId("lesson-complete-leave", Q));
   expect(view.setAsideCompletion).toHaveBeenCalledTimes(1);
   expect(mockSetScreen).toHaveBeenCalledWith("home");

@@ -458,14 +458,20 @@ export async function recordLessonEngagement(
       .set({ ...streak, updatedAt: now })
       .where(eq(learnerStreaks.id, prev.id));
   } else {
-    await db.insert(learnerStreaks).values({ learnerId: input.learnerId, ...streak });
+    await db.insert(learnerStreaks).values({ learnerId: input.learnerId, ...streak, updatedAt: now });
   }
 
+  // Every column this row owns is written explicitly rather than left to a
+  // server-side DEFAULT: a deployment whose column carries NOT NULL without
+  // the default the schema declares turns an omitted column into a 23502
+  // that aborts the whole completion claim.
   await db.insert(learnerMilestones).values({
     learnerId: input.learnerId,
     type: "lesson_completed",
     title: `Completed a ${input.subject} lesson`,
     metadata: { sessionId: input.sessionId, subject: input.subject },
+    shared: false,
+    createdAt: now,
   });
 
   const [countRow] = await db
@@ -484,7 +490,7 @@ export async function recordLessonEngagement(
   const have = new Set(existingBadges.map((b: { badgeKey: string }) => b.badgeKey));
   const newBadges = earned.filter((key) => !have.has(key));
   for (const badgeKey of newBadges) {
-    await db.insert(learnerBadges).values({ learnerId: input.learnerId, badgeKey });
+    await db.insert(learnerBadges).values({ learnerId: input.learnerId, badgeKey, earnedAt: now });
   }
 
   log.info(
