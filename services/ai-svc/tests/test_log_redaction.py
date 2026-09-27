@@ -812,3 +812,23 @@ def test_epoch_timestamps_survive_and_only_real_cards_are_masked():
     # Luhn-invalid or unknown issuer: not a card, kept.
     assert lr.mask_free_text("ref 4111111111111112") == "ref 4111111111111112"
     assert lr.mask_free_text("ref 9999999999999995") == "ref 9999999999999995"
+
+
+def test_a_later_mask_never_fires_inside_an_earlier_marker():
+    """Regression (CI python-validate ai-svc, 2026-09-27): the sha256 of this
+    exact query starts with 4665549702930 — thirteen digits that pass the
+    card mask's Visa IIN + Luhn check. ``[CARD]`` inside the digest broke
+    the ``redacted:sha256:`` marker, ``_MARKER_RE`` no longer recognised it,
+    and the uvicorn access path collapsed to a whole-token digest (about 1
+    in 5,000 query strings — the flaky failure of the access-log test above,
+    whose learner id is random per run)."""
+    query = f"concept={quote(TRANSCRIPT)}&learner_id=edf29c28-39d8-4b56-af28-fc6d868a6ca0"
+    digest = lr.content_digest(query)
+    assert digest.startswith("redacted:sha256:4665549702930"), digest  # the shape that tripped it
+    path = f"/api/ai/baseline-image?{query}"
+    assert lr.mask_free_text(path) == f"/api/ai/baseline-image?{digest}"
+    assert lr._redact_arg(path) == f"/api/ai/baseline-image?{digest}"
+    # A marker already in the input is opaque too (an upstream-redacted line
+    # re-logged must stay byte-identical).
+    upstream = "redacted:sha256:4111111111111111:9b uuid:411111111111 [CARD]"
+    assert lr.mask_free_text(upstream) == upstream
