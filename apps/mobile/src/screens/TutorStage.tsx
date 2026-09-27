@@ -623,10 +623,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // server already sends it and completionSync parses it; without this id
     // the post-deploy run 36071122609 stopped one hop short of the cause.
     const sqlstate = completionDiagnosticToken(sync?.sqlstate);
-    // The SQLSTATE says WHAT the database refused; only the relation and the
-    // column say WHICH write — 23502 (NOT NULL) carries no constraint name at
-    // all, so without these the device evidence names an effect and stops.
-    const relation = completionDiagnosticToken(sync?.relation);
+    // The SQLSTATE says WHAT the database refused; the column says WHICH
+    // write — 23502 (NOT NULL) carries no constraint name at all, so without
+    // it the device evidence names an effect and stops. (The relation stays
+    // server-side: the wire body names no table.)
     const column = completionDiagnosticToken(sync?.column);
     const leaveForNow = () => {
       session.setAsideCompletion();
@@ -640,18 +640,16 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
             <View testID={ref ? `lesson-complete-error-ref-${ref}` : undefined} collapsable={false}>
               <View testID={stage ? `lesson-complete-error-stage-${stage}` : undefined} collapsable={false}>
                 <View testID={sqlstate ? `lesson-complete-error-sqlstate-${sqlstate}` : undefined} collapsable={false}>
-                  <View testID={relation ? `lesson-complete-error-relation-${relation}` : undefined} collapsable={false}>
-                    <View testID={column ? `lesson-complete-error-column-${column}` : undefined} collapsable={false}>
-                      <Text style={s.gateBody} accessibilityLiveRegion="polite">
-                        {phase === "queued"
-                          ? t("completeQueuedBody")
-                          : phase === "refused"
-                            ? t("completeRefusedBody")
-                            : phase === "deferred"
-                              ? t("completeDeferredBody")
-                              : t("completeRetryingBody")}
-                      </Text>
-                    </View>
+                  <View testID={column ? `lesson-complete-error-column-${column}` : undefined} collapsable={false}>
+                    <Text style={s.gateBody} accessibilityLiveRegion="polite">
+                      {phase === "queued"
+                        ? t("completeQueuedBody")
+                        : phase === "refused"
+                          ? t("completeRefusedBody")
+                          : phase === "deferred"
+                            ? t("completeDeferredBody")
+                            : t("completeRetryingBody")}
+                    </Text>
                   </View>
                 </View>
               </View>

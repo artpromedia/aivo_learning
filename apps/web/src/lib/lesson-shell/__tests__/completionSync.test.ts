@@ -115,7 +115,6 @@ describe("completionSyncFromFailure", () => {
       correlationId: "abc-123",
       sqlstate: "40001",
       stage: "policy_outcome",
-      relation: null,
       column: null,
       retryable: true,
       attempts: 1,
@@ -128,7 +127,7 @@ describe("completionSyncFromFailure", () => {
     expect(completionSyncFromFailure({ code: "SVC_500", message: "Request failed (500)" }, ctx).reason).toBeNull();
   });
 
-  it("keeps the schema identity of a NOT NULL violation (relation + column), and only as identifiers", () => {
+  it("keeps the column of a NOT NULL violation, and only as an identifier", () => {
     const s = completionSyncFromFailure(
       {
         code: "SVC_500",
@@ -137,19 +136,13 @@ describe("completionSyncFromFailure", () => {
           retryable: false,
           stage: "engagement",
           sqlstate: "23502",
-          relation: "learner_milestones",
           column: "shared",
         },
       },
       ctx,
     );
-    expect(s).toMatchObject({ phase: "deferred", sqlstate: "23502", relation: "learner_milestones", column: "shared" });
-    const injected = completionSyncFromFailure(
-      { code: "SVC_500", details: { relation: "learners; drop table learners", column: "Ada Lovelace" } },
-      ctx,
-    );
-    expect(injected.relation).toBeNull();
-    expect(injected.column).toBeNull();
+    expect(s).toMatchObject({ phase: "deferred", sqlstate: "23502", column: "shared" });
+    expect(completionSyncFromFailure({ code: "SVC_500", details: { column: "Ada Lovelace" } }, ctx).column).toBeNull();
   });
 });
 

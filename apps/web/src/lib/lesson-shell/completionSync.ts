@@ -52,8 +52,7 @@ export interface CompletionSyncState {
   sqlstate: string | null;
   /** The server-side operation that failed (closed vocabulary: claim, engagement, …), when reported. */
   stage: string | null;
-  /** Schema identity of what the database refused — relation / column NAMES only, never values. */
-  relation: string | null;
+  /** The column the database refused, when it named one (a NAME, never a value). */
   column: string | null;
   retryable: boolean;
   /** Completion requests sent for this session so far. */
@@ -153,7 +152,6 @@ export function completionSyncFromFailure(
     correlationId: str(d.correlationId),
     sqlstate: typeof d.sqlstate === "string" && /^[0-9A-Z]{5}$/.test(d.sqlstate) ? d.sqlstate : null,
     stage: typeof d.stage === "string" && /^[a-z_]{1,40}$/.test(d.stage) ? d.stage : null,
-    relation: identifier(d.relation),
     column: identifier(d.column),
     retryable,
     attempts: ctx.attempts,

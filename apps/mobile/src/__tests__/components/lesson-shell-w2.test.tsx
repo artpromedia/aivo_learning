@@ -892,7 +892,6 @@ test("P04 completion deferred (server said resending cannot heal it): honest cop
       retryable: false,
       sqlstate: "23505",
       stage: "engagement",
-      relation: "learner_milestones",
       column: "shared",
       savedOnDevice: true,
     },
@@ -906,9 +905,8 @@ test("P04 completion deferred (server said resending cannot heal it): honest cop
   expect(screen.getByTestId("lesson-complete-error-stage-engagement", Q)).toBeTruthy();
   expect(screen.getByTestId("lesson-complete-error-code-SVC_500", Q)).toBeTruthy();
   expect(screen.getByTestId("lesson-complete-error-sqlstate-23505", Q)).toBeTruthy();
-  // 23502 names no constraint: only the relation and the column say WHICH
-  // write the database refused, so both are in the hierarchy dump.
-  expect(screen.getByTestId("lesson-complete-error-relation-learner_milestones", Q)).toBeTruthy();
+  // 23502 names no constraint: the column is what says WHICH write the
+  // database refused, so it is in the hierarchy dump too.
   expect(screen.getByTestId("lesson-complete-error-column-shared", Q)).toBeTruthy();
   fireEvent.press(screen.getByTestId("lesson-complete-leave", Q));
   expect(view.setAsideCompletion).toHaveBeenCalledTimes(1);

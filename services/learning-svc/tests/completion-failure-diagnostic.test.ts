@@ -5,7 +5,9 @@
  * added (`stage-engagement`, `sqlstate-23502`) and stopped there: a NOT NULL
  * violation names no constraint, so "which relation, which column" was the
  * one hop still missing. The diagnostic now carries the relation and the
- * column — schema identity only: names, never values, never the driver
+ * column; the log line gets both, while the wire body names the column only
+ * — the P04 contract (lesson-shell-p04-durable-completion.test.ts) keeps
+ * table names off the wire. Names, never values, and never the driver
  * message (it embeds the SQL parameters).
  */
 import { test } from "node:test";
@@ -57,7 +59,7 @@ test("sanitizeDbFailure refuses anything that is not a bare SQL identifier", () 
   assert.equal(d.sqlstate, "23502");
 });
 
-test("the completion body carries the schema identity and never a value or a message", () => {
+test("the completion body names the refused column, no table, and never a value or a message", () => {
   const body = completionNotSavedBody({
     sessionId: "11111111-1111-4111-8111-111111111111",
     correlationId: "corr-1",
@@ -72,11 +74,11 @@ test("the completion body carries the schema identity and never a value or a mes
     sessionId: "11111111-1111-4111-8111-111111111111",
     correlationId: "corr-1",
     sqlstate: "23502",
-    relation: "learner_milestones",
     column: "shared",
     constraint: null,
   });
   const wire = JSON.stringify(body);
+  assert.ok(!wire.includes("learner_milestones"), "no relation on the wire");
   assert.ok(!wire.includes("Ada"), "no parameter value on the wire");
   assert.ok(!wire.includes("Failed query"), "no driver message on the wire");
 });

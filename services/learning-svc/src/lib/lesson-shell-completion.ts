@@ -28,10 +28,11 @@
  *   36346918541 carried lesson-complete-error-stage-engagement with
  *   lesson-complete-error-sqlstate-23502 — the engagement rollup
  *   (learner_streaks / learner_milestones / learner_badges) was refused a
- *   NOT NULL column. 23502 names no CONSTRAINT, only a column, so the
- *   relation and the column now travel with the failure too (below) and the
- *   rollup writes every column it owns instead of trusting the deployed
- *   DEFAULT. What this module makes true is that a failure names itself:
+ *   NOT NULL column. 23502 names no CONSTRAINT, only a column, so the column
+ *   now travels with the failure too (the relation stays in the log — the
+ *   wire body names no table) and the rollup writes every column it owns
+ *   instead of trusting the deployed DEFAULT. What this module makes true is
+ *   that a failure names itself:
  *
  * 1. STAGE. The route records which effect it is running (`CompletionStage`,
  *    a closed vocabulary of operation names) when the claim aborts or the
@@ -310,7 +311,6 @@ export function completionNotSavedBody(input: {
   sessionId: string;
   correlationId: string;
   sqlstate: string | null;
-  relation: string | null;
   column: string | null;
   constraint: string | null;
 } {
@@ -326,10 +326,10 @@ export function completionNotSavedBody(input: {
     sessionId: input.sessionId,
     correlationId: input.correlationId,
     sqlstate: input.diagnostic.sqlstate,
-    // Schema identity, never values: the SQLSTATE alone left the nightly one
-    // hop short of the cause (which relation and which column the database
-    // refused), and these names travel to the device's error ids.
-    relation: input.diagnostic.relation,
+    // A column NAME, never a value: 23502 names no constraint, so the
+    // sqlstate alone leaves the device evidence one hop short of the cause.
+    // The RELATION stays server-side (log only) — the wire body names no
+    // table, and `stage` already scopes the failure to a known effect.
     column: input.diagnostic.column,
     constraint: input.diagnostic.constraint,
   };
