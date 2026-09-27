@@ -48,6 +48,10 @@ patches:
       # already reaches the pod via aivo-common-env (aivo-staging/internal-auth).
       - { op: replace, path: /data/WEB_TEST_MODE, value: "1" }
       - { op: replace, path: /data/AIVO_DEPLOY_ENV, value: "staging" }
+      # Focus master rollout gate ON for staging only: the journey-evidence
+      # strict-lock lane must start real browser Focus sessions (base stays
+      # "false"; production rollout follows docs/focus/rollout.md).
+      - { op: replace, path: /data/AIVO_FEATURE_FOCUS_SESSIONS, value: "true" }
 
 configMapGenerator:
   - name: web-env
