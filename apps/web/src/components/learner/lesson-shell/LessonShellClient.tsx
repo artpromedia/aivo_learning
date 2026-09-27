@@ -246,7 +246,33 @@ export function LessonShellClient({
     sessionRef: view.sessionId ?? null,
     active: Boolean(view.sessionId),
   });
-  const [guardOpen, setGuardOpen] = React.useState(false);
+  /**
+   * The blocked-navigation card is not a free-standing boolean: it belongs to
+   * the activity whose Focus session blocked the exit. What is remembered is
+   * WHICH activity was intercepted; whether the card shows is re-derived from
+   * the canonical guard decision for the session the shell holds NOW. So a
+   * session that becomes legitimately unprotected — an adult release the tab
+   * has reconciled, or a passed deadline — takes its own dialog, backdrop,
+   * focus trap, inert background and scroll lock down through the normal
+   * overlay lifecycle, and a new lesson can never inherit the previous one's
+   * open card. Release removes the restriction only: the learner's next
+   * explicit exit still performs the ordinary save-and-exit.
+   */
+  const [interceptedActivity, setInterceptedActivity] = React.useState<string | null>(null);
+  // THIS browser's authoritative snapshot first, the published learner view
+  // only when this tab has no session of its own (F10): a stale fallback may
+  // never override a settled browser session.
+  const guardBlocks = guardDecision(browserFocus.snapshot ?? focusSession).block;
+  const guardMode = browserFocus.session?.lockMode ?? "save_and_exit";
+  // Identity of the thing being guarded: the lesson session plus the browser
+  // Focus session bound to it. A reload that mints a new session changes it.
+  const guardedActivity = `${view.sessionId ?? ""}:${browserFocus.session?.id ?? ""}`;
+  const guardOpen = guardBlocks && interceptedActivity === guardedActivity;
+  // A flag left behind by a previous activity is dropped rather than kept
+  // around where a later render could match it again.
+  React.useEffect(() => {
+    setInterceptedActivity((current) => (current === null || current === guardedActivity ? current : null));
+  }, [guardedActivity]);
 
   // D0 presentation contract: the shared LearnerPresentationResolution drives
   // the shell's composition, prompt length, stage UI and support-tray
@@ -377,12 +403,12 @@ export function LessonShellClient({
   const handleExit = React.useCallback(async () => {
     // The guard reads THIS browser's session — the local handle first (it is
     // fresher than the 60s poll), the published store as fallback (F10).
-    if (guardDecision(browserFocus.snapshot ?? focusSession).block) {
-      setGuardOpen(true);
+    if (guardBlocks) {
+      setInterceptedActivity(guardedActivity);
       return;
     }
     await performExit();
-  }, [browserFocus.snapshot, focusSession, performExit]);
+  }, [guardBlocks, guardedActivity, performExit]);
 
   /**
    * "Get help now" (board 2a/3g). Never gated: it does NOT run the focus
@@ -645,8 +671,8 @@ export function LessonShellClient({
             explain it. */}
         <GuardInterceptCard
           open={guardOpen}
-          mode={browserFocus.session?.lockMode ?? "save_and_exit"}
-          onKeepGoing={() => setGuardOpen(false)}
+          mode={guardMode}
+          onKeepGoing={() => setInterceptedActivity(null)}
           onSaveExit={performExit}
           onAskUnlock={browserFocus.requestRelease}
         />
@@ -1191,8 +1217,8 @@ export function LessonShellClient({
           through handleExit, so this is the ONE card for all blocked targets. */}
       <GuardInterceptCard
         open={guardOpen}
-        mode={browserFocus.session?.lockMode ?? "save_and_exit"}
-        onKeepGoing={() => setGuardOpen(false)}
+        mode={guardMode}
+        onKeepGoing={() => setInterceptedActivity(null)}
         onSaveExit={performExit}
         onAskUnlock={browserFocus.requestRelease}
       />
