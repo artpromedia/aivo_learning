@@ -24,10 +24,14 @@
  *   an agent session with decision traces, scaffold history, several
  *   same-day lanes — completes with 200 every time
  *   (tests/lesson-shell-p04-durable-completion.test.ts, "staging-shaped").
- *   The root cause therefore stays OPEN until a candidate deploy's
- *   `lesson_shell.complete_failed` log — or the device hierarchy's
- *   lesson-complete-error-stage-* / -code-* / -ref-* ids — names it. What
- *   this module makes true is that the next occurrence names itself:
+ *   The device ids then DID name the effect: android shard 1 of run
+ *   36346918541 carried lesson-complete-error-stage-engagement with
+ *   lesson-complete-error-sqlstate-23502 — the engagement rollup
+ *   (learner_streaks / learner_milestones / learner_badges) was refused a
+ *   NOT NULL column. 23502 names no CONSTRAINT, only a column, so the
+ *   relation and the column now travel with the failure too (below) and the
+ *   rollup writes every column it owns instead of trusting the deployed
+ *   DEFAULT. What this module makes true is that a failure names itself:
  *
  * 1. STAGE. The route records which effect it is running (`CompletionStage`,
  *    a closed vocabulary of operation names) when the claim aborts or the
@@ -199,8 +203,9 @@ export interface DbFailureDiagnostic {
   sqlstate: string | null;
   /** SQLSTATE class (first two characters: 23 integrity, 25 tx state, 40 rollback, 08 connection …). */
   sqlstateClass: string | null;
-  /** Schema identity only — relation / constraint NAMES, never values. */
+  /** Schema identity only — relation / column / constraint NAMES, never values. */
   relation: string | null;
+  column: string | null;
   constraint: string | null;
   /** Driver / socket failure code from a closed allowlist (CONNECTION_CLOSED, ECONNRESET …), else null. */
   driverCode: string | null;
@@ -236,6 +241,7 @@ export const TRANSIENT_DRIVER_CODES: ReadonlySet<string> = new Set([
 export function sanitizeDbFailure(err: unknown): DbFailureDiagnostic {
   let sqlstate: string | null = null;
   let relation: string | null = null;
+  let column: string | null = null;
   let constraint: string | null = null;
   let driverCode: string | null = null;
   let errorName: string | null = null;
@@ -245,6 +251,9 @@ export function sanitizeDbFailure(err: unknown): DbFailureDiagnostic {
     if (!sqlstate && typeof e.code === "string" && SQLSTATE_RE.test(e.code)) sqlstate = e.code;
     if (!driverCode && typeof e.code === "string" && TRANSIENT_DRIVER_CODES.has(e.code)) driverCode = e.code;
     if (!relation && typeof e.table_name === "string" && IDENT_RE.test(e.table_name)) relation = e.table_name;
+    // 23502 (NOT NULL) names no constraint — only its column does, and
+    // without it a failed completion says which effect but not which write.
+    if (!column && typeof e.column_name === "string" && IDENT_RE.test(e.column_name)) column = e.column_name;
     if (!constraint && typeof e.constraint_name === "string" && IDENT_RE.test(e.constraint_name)) {
       constraint = e.constraint_name;
     }
@@ -254,7 +263,15 @@ export function sanitizeDbFailure(err: unknown): DbFailureDiagnostic {
     if (typeof name === "string" && ERROR_NAME_RE.test(name) && name !== "Object") errorName = name;
     cur = e.cause;
   }
-  return { sqlstate, sqlstateClass: sqlstate ? sqlstate.slice(0, 2) : null, relation, constraint, driverCode, errorName };
+  return {
+    sqlstate,
+    sqlstateClass: sqlstate ? sqlstate.slice(0, 2) : null,
+    relation,
+    column,
+    constraint,
+    driverCode,
+    errorName,
+  };
 }
 
 /** transient — a resend can succeed; integrity — the database refused data/schema; internal — not a database error. */
@@ -293,6 +310,9 @@ export function completionNotSavedBody(input: {
   sessionId: string;
   correlationId: string;
   sqlstate: string | null;
+  relation: string | null;
+  column: string | null;
+  constraint: string | null;
 } {
   const { failureClass, retryable } = classifyCompletionFailure(input.diagnostic);
   return {
@@ -306,5 +326,11 @@ export function completionNotSavedBody(input: {
     sessionId: input.sessionId,
     correlationId: input.correlationId,
     sqlstate: input.diagnostic.sqlstate,
+    // Schema identity, never values: the SQLSTATE alone left the nightly one
+    // hop short of the cause (which relation and which column the database
+    // refused), and these names travel to the device's error ids.
+    relation: input.diagnostic.relation,
+    column: input.diagnostic.column,
+    constraint: input.diagnostic.constraint,
   };
 }

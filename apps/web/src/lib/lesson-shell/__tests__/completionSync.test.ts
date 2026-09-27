@@ -115,6 +115,8 @@ describe("completionSyncFromFailure", () => {
       correlationId: "abc-123",
       sqlstate: "40001",
       stage: "policy_outcome",
+      relation: null,
+      column: null,
       retryable: true,
       attempts: 1,
       savedOnDevice: false,
@@ -124,6 +126,30 @@ describe("completionSyncFromFailure", () => {
     expect(completionSyncFromFailure({ code: "SVC_500", details: { stage: "Drop Table x;" } }, ctx).stage).toBeNull();
     // A transport prose message is not a reason code.
     expect(completionSyncFromFailure({ code: "SVC_500", message: "Request failed (500)" }, ctx).reason).toBeNull();
+  });
+
+  it("keeps the schema identity of a NOT NULL violation (relation + column), and only as identifiers", () => {
+    const s = completionSyncFromFailure(
+      {
+        code: "SVC_500",
+        details: {
+          error: "completion_not_saved",
+          retryable: false,
+          stage: "engagement",
+          sqlstate: "23502",
+          relation: "learner_milestones",
+          column: "shared",
+        },
+      },
+      ctx,
+    );
+    expect(s).toMatchObject({ phase: "deferred", sqlstate: "23502", relation: "learner_milestones", column: "shared" });
+    const injected = completionSyncFromFailure(
+      { code: "SVC_500", details: { relation: "learners; drop table learners", column: "Ada Lovelace" } },
+      ctx,
+    );
+    expect(injected.relation).toBeNull();
+    expect(injected.column).toBeNull();
   });
 });
 

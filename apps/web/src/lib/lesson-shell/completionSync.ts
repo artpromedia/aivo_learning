@@ -52,6 +52,9 @@ export interface CompletionSyncState {
   sqlstate: string | null;
   /** The server-side operation that failed (closed vocabulary: claim, engagement, …), when reported. */
   stage: string | null;
+  /** Schema identity of what the database refused — relation / column NAMES only, never values. */
+  relation: string | null;
+  column: string | null;
   retryable: boolean;
   /** Completion requests sent for this session so far. */
   attempts: number;
@@ -84,6 +87,10 @@ function details(error: CompletionErrorLike | null | undefined): Record<string, 
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 && v.length <= 128 ? v : null);
+
+/** A SQL identifier the server sent as schema identity (table / column name), or null. */
+const identifier = (v: unknown): string | null =>
+  typeof v === "string" && /^[a-z_][a-z0-9_$]{0,62}$/i.test(v) ? v : null;
 
 /** The server's typed reason (bare-body `error` string), if any. */
 export function completionFailureReason(error: CompletionErrorLike | null | undefined): string | null {
@@ -146,6 +153,8 @@ export function completionSyncFromFailure(
     correlationId: str(d.correlationId),
     sqlstate: typeof d.sqlstate === "string" && /^[0-9A-Z]{5}$/.test(d.sqlstate) ? d.sqlstate : null,
     stage: typeof d.stage === "string" && /^[a-z_]{1,40}$/.test(d.stage) ? d.stage : null,
+    relation: identifier(d.relation),
+    column: identifier(d.column),
     retryable,
     attempts: ctx.attempts,
     savedOnDevice: ctx.savedOnDevice,

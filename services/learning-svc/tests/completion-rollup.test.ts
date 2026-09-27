@@ -355,3 +355,45 @@ test("recordLessonEngagement extends an existing streak and never re-awards badg
   assert.equal(streakUpdate.values.longestStreak, 4);
   assert.equal(fake.inserted.filter((i) => i.table === learnerBadges).length, 0);
 });
+
+test("recordLessonEngagement writes every column it owns instead of leaning on a server-side DEFAULT", async () => {
+  // Android shard 1 of run 36346918541 ended `learner-lesson-complete` on the
+  // recoverable-error screen with stage `engagement` and SQLSTATE 23502: a
+  // column the migration declares DEFAULT + nullable refused a row that
+  // omitted it. An omitted column is only as safe as the deployed default,
+  // and the whole completion claim aborts with it.
+  const now = new Date("2026-07-02T15:00:00.000Z");
+  const fake = fakeDb({ brainRows: [], streakRows: [], badgeRows: [], completedCount: 1 });
+  await recordLessonEngagement(fake.db as never, log, {
+    learnerId: "lrn-1",
+    subject: "Mathematics",
+    sessionId: "sess-1",
+    now,
+  });
+
+  const streakInsert = fake.inserted.find((i) => i.table === learnerStreaks)!;
+  assert.deepEqual(Object.keys(streakInsert.values).sort(), [
+    "currentStreak",
+    "lastActiveDate",
+    "learnerId",
+    "longestStreak",
+    "updatedAt",
+  ]);
+  assert.equal(streakInsert.values.updatedAt, now);
+
+  const milestoneInsert = fake.inserted.find((i) => i.table === learnerMilestones)!;
+  assert.deepEqual(Object.keys(milestoneInsert.values).sort(), [
+    "createdAt",
+    "learnerId",
+    "metadata",
+    "shared",
+    "title",
+    "type",
+  ]);
+  assert.equal(milestoneInsert.values.shared, false);
+  assert.equal(milestoneInsert.values.createdAt, now);
+
+  const badgeInsert = fake.inserted.find((i) => i.table === learnerBadges)!;
+  assert.deepEqual(Object.keys(badgeInsert.values).sort(), ["badgeKey", "earnedAt", "learnerId"]);
+  assert.equal(badgeInsert.values.earnedAt, now);
+});
