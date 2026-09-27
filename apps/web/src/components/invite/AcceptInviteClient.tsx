@@ -41,6 +41,17 @@ function reasonFromResultError(err?: { code: string; ref?: string }): InviteReas
   return status == null ? "server_error" : inviteReasonFromPreview(status);
 }
 
+/**
+ * Reason for a FAILED exact-invitation resolution (`resolveInvitationByToken`
+ * threw — anything but its clean "unknown / not mine" null). Offline-aware,
+ * status-mapped when the wire error carries one, server_error otherwise.
+ */
+function resolveFailureReason(error: unknown): InviteReason {
+  if (typeof navigator !== "undefined" && !navigator.onLine) return "offline";
+  const status = (error as { status?: unknown } | null)?.status;
+  return typeof status === "number" ? inviteReasonFromPreview(status) : "server_error";
+}
+
 /** Reason-mapped copy for the error phase (mobile.pages.inviteGate.*). */
 const ERROR_TITLE_KEY: Record<InviteReason, string> = {
   identity_valid: "unavailableTitle",
@@ -100,6 +111,14 @@ export function AcceptInviteClient({
   const [pendingGuardian, setPendingGuardian] = React.useState(false);
   const [canonicalInvitationId, setCanonicalInvitationId] = React.useState<string | null>(null);
   const [canonicalLearnerId, setCanonicalLearnerId] = React.useState<string | null>(null);
+  // The exact-invitation resolution is in flight: accept/decline WAIT for it.
+  // Acting before the resolver answered used to fall through to the legacy
+  // composite accept, which cannot claim an access invitation — on staging
+  // it answered 403 (its verified-email gate) and a perfectly live
+  // invitation rendered as "no longer available for your account"
+  // (Deploy — Staging #928). Bumping `resolveAttempt` re-runs the resolution.
+  const [resolving, setResolving] = React.useState(Boolean(token));
+  const [resolveAttempt, setResolveAttempt] = React.useState(0);
   const [inviterName, setInviterName] = React.useState<string | null>(null);
   // Set from the accept RESPONSE (server truth): the learner whose PARENT
   // assessment the new guardian is routed to.
@@ -112,6 +131,10 @@ export function AcceptInviteClient({
 
   React.useEffect(() => {
     let cancelled = false;
+    if (token) setResolving(true);
+    // A resolver FAILURE (transport, 5xx, 401/429) is not "no such invitation":
+    // remembered separately so the composite fallback below never runs on it.
+    let resolveFailure: unknown = null;
     void Promise.all([
       listMyInvitations({ status: "all" }).catch(() => ({ invitations: [] as AccessInvitationSummary[] })),
       token ? api.getInvite(token) : Promise.resolve({ status: "error" as const }),
@@ -119,7 +142,12 @@ export function AcceptInviteClient({
       // names — it survives consumption, which the two reads above do not:
       // the hash-keyed preview goes dark once the invitation is accepted or
       // revoked, and the all-status list cannot say which row the link meant.
-      token ? resolveInvitationByToken(token).catch(() => null) : Promise.resolve(null),
+      token
+        ? resolveInvitationByToken(token).catch((error: unknown) => {
+            resolveFailure = error ?? new Error("invitation resolution failed");
+            return null;
+          })
+        : Promise.resolve(null),
     ])
       .then(([{ invitations }, previewResult, resolved]) => {
         if (cancelled) return;
@@ -160,6 +188,17 @@ export function AcceptInviteClient({
           }
         }
 
+        if (resolveFailure) {
+          // The exact resolver could not answer. Falling through to the
+          // composite path here would claim the wrong thing or, for an access
+          // invitation, answer a misleading 403/empty — so name the failure
+          // and let the recipient retry the RESOLUTION ("Try again" below).
+          setErrMsg(null);
+          setErrReason(resolveFailureReason(resolveFailure));
+          setPhase("error");
+          return;
+        }
+
         const learnerId = preview?.learnerId || null;
         const invitationId = preview?.id || null;
         const recipientEmail = inviteEmail || preview?.inviteeEmail || null;
@@ -197,11 +236,14 @@ export function AcceptInviteClient({
       })
       .catch(() => {
         // Legacy collaboration rows continue through the composite API below.
+      })
+      .finally(() => {
+        if (!cancelled) setResolving(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [inviteEmail, token]);
+  }, [inviteEmail, token, resolveAttempt]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -339,18 +381,19 @@ export function AcceptInviteClient({
 
               <button
                 data-testid="invite-accept-cta"
+                aria-busy={busy || resolving || undefined}
                 type="button"
                 onClick={onAccept}
-                disabled={busy || wrongAccount}
+                disabled={busy || wrongAccount || resolving}
                 className="mt-5 h-[54px] w-full rounded-[16px] bg-gradient-primary font-heading text-[18px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
-                {busy ? "Working…" : "Accept invitation"}
+                {busy ? "Working…" : resolving ? t("probing") : "Accept invitation"}
               </button>
               <button
                 data-testid="invite-decline"
                 type="button"
                 onClick={() => setPhase("decline-confirm")}
-                disabled={busy}
+                disabled={busy || resolving}
                 className="mt-2.5 h-12 w-full text-[14.5px] font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Decline
@@ -485,7 +528,16 @@ export function AcceptInviteClient({
               </p>
               <button
                 type="button"
-                onClick={() => setPhase("confirm")}
+                data-testid="invite-try-again"
+                onClick={() => {
+                  // Back to the confirm step AND re-run the exact resolution:
+                  // a failure here may have been the resolver's own, and the
+                  // accept action waits for a fresh answer either way.
+                  setErrMsg(null);
+                  setErrReason(null);
+                  setPhase("confirm");
+                  setResolveAttempt((attempt) => attempt + 1);
+                }}
                 className="mt-5 h-[50px] w-full rounded-[14px] bg-primary/10 text-[15px] font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {t("tryAgain")}
