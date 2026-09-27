@@ -29,6 +29,7 @@
  * they unit-test without a database (same pattern as beat-progress.ts /
  * web-mastery-writer.ts).
  */
+import { randomUUID } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import {
   brainStates,
@@ -458,7 +459,7 @@ export async function recordLessonEngagement(
       .set({ ...streak, updatedAt: now })
       .where(eq(learnerStreaks.id, prev.id));
   } else {
-    await db.insert(learnerStreaks).values({ learnerId: input.learnerId, ...streak, updatedAt: now });
+    await db.insert(learnerStreaks).values({ id: randomUUID(), learnerId: input.learnerId, ...streak, updatedAt: now });
   }
 
   // Every column this row owns is written explicitly rather than left to a
@@ -466,6 +467,7 @@ export async function recordLessonEngagement(
   // the default the schema declares turns an omitted column into a 23502
   // that aborts the whole completion claim.
   await db.insert(learnerMilestones).values({
+    id: randomUUID(),
     learnerId: input.learnerId,
     type: "lesson_completed",
     title: `Completed a ${input.subject} lesson`,
@@ -490,7 +492,7 @@ export async function recordLessonEngagement(
   const have = new Set(existingBadges.map((b: { badgeKey: string }) => b.badgeKey));
   const newBadges = earned.filter((key) => !have.has(key));
   for (const badgeKey of newBadges) {
-    await db.insert(learnerBadges).values({ learnerId: input.learnerId, badgeKey, earnedAt: now });
+    await db.insert(learnerBadges).values({ id: randomUUID(), learnerId: input.learnerId, badgeKey, earnedAt: now });
   }
 
   log.info(

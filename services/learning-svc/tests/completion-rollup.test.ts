@@ -374,6 +374,7 @@ test("recordLessonEngagement writes every column it owns instead of leaning on a
   const streakInsert = fake.inserted.find((i) => i.table === learnerStreaks)!;
   assert.deepEqual(Object.keys(streakInsert.values).sort(), [
     "currentStreak",
+    "id",
     "lastActiveDate",
     "learnerId",
     "longestStreak",
@@ -384,6 +385,7 @@ test("recordLessonEngagement writes every column it owns instead of leaning on a
   const milestoneInsert = fake.inserted.find((i) => i.table === learnerMilestones)!;
   assert.deepEqual(Object.keys(milestoneInsert.values).sort(), [
     "createdAt",
+    "id",
     "learnerId",
     "metadata",
     "shared",
@@ -394,6 +396,6 @@ test("recordLessonEngagement writes every column it owns instead of leaning on a
   assert.equal(milestoneInsert.values.createdAt, now);
 
   const badgeInsert = fake.inserted.find((i) => i.table === learnerBadges)!;
-  assert.deepEqual(Object.keys(badgeInsert.values).sort(), ["badgeKey", "earnedAt", "learnerId"]);
+  assert.deepEqual(Object.keys(badgeInsert.values).sort(), ["badgeKey", "earnedAt", "id", "learnerId"]);
   assert.equal(badgeInsert.values.earnedAt, now);
 });
