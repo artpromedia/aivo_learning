@@ -100,12 +100,16 @@ async function parentAccessState(browser: Browser, learnerId: string) {
   }
 }
 
+// Every journey in this file navigates to token-bearing URLs. A Playwright
+// trace records those URLs (and request bodies) verbatim and cannot be
+// redacted after the fact, so tracing is off for this flow; the redactedPage
+// fixture keeps targeted, token-scrubbed page/console diagnostics on every
+// step. File-level on purpose: `trace` forces a new worker, and Playwright
+// refuses to load a spec that sets it inside a describe group (Deploy —
+// Staging #927: the whole fixture project collected ZERO tests).
+test.use({ trace: "off" });
+
 test.describe("collaboration invitation acceptance", () => {
-  // Every journey here navigates to token-bearing URLs. A Playwright trace
-  // records those URLs (and request bodies) verbatim and cannot be redacted
-  // after the fact, so tracing is off for this flow; the redactedPage fixture
-  // keeps targeted, token-scrubbed page/console diagnostics on every step.
-  test.use({ trace: "off" });
   requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
   requireOrSkip(!MANIFEST, "the journey fixture manifest", "JOURNEY_FIXTURE_MANIFEST");
   requireOrSkip(!FIXTURE_AUTH, "fixture controller credentials", "FIXTURE_AUTH_TOKEN");

@@ -98,6 +98,32 @@ jobs:
         working-directory: e2e
         run: npm run typecheck
 
+      # Load-time guard for the STAGING lanes, which no hermetic job here runs.
+      # Deploy — Staging #927's fixture project collected ZERO tests: a
+      # `test.use({ trace })` inside a describe group is a Playwright load
+      # error, not a type error, and nothing before the release gate itself
+      # could see it. `--list` performs the same spec load Playwright does
+      # before a run — no target, no credentials — and writes the report shape,
+      # so the required-lane gate judges it in --collected mode: zero runner
+      # errors, every enumerated journey present, floor met. A load error also
+      # exits non-zero; that exit is recorded and the gate below decides, with
+      # the errors enumerated (never a bare `|| true`).
+      - name: Collect the staging journey lanes (load-time guard, fail closed)
+        working-directory: e2e
+        run: |
+          set -uo pipefail
+          status=0
+          for lane in core fixture; do
+            project="$(node -e 'const m=JSON.parse(require("node:fs").readFileSync("fixtures/staging-journeys.expected.json","utf8"));process.stdout.write(m.lanes[process.argv[1]].project)' "$lane")"
+            if ! npx playwright test --list --reporter=json --project="$project" > "collected.${lane}.json"; then
+              echo "::warning title=staging ${lane} lane::playwright --list exited non-zero for ${project}; the runner errors are asserted below"
+            fi
+            node ../scripts/ci/assert-journeys-ran.mjs "collected.${lane}.json" --collected \
+              --expect fixtures/staging-journeys.expected.json --lane "$lane" \
+              --summary-out "collected-summary.${lane}.json" || status=1
+          done
+          exit "$status"
+
       # The deterministic fixture manifest (journey-fixture.schema.json) is
       # consumable by Playwright: staging-lane specs read it through
       # e2e/utils/fixture-manifest.ts when JOURNEY_FIXTURE_MANIFEST points at a

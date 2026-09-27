@@ -26,11 +26,21 @@
  * Usage:
  *   node scripts/ci/assert-journeys-ran.mjs <results.json> [--min N]
  *        [--expect e2e/fixtures/staging-journeys.expected.json --lane core]
- *        [--summary-out <file.json>] [--allow-skips]
+ *        [--summary-out <file.json>] [--allow-skips] [--collected]
  *
  * --summary-out always writes the lane summary (expected / passed / failed /
  * skipped / not-run / missing ids, plus the raw status histogram) BEFORE the
  * verdict is decided, so a failing lane still leaves machine-readable evidence.
+ *
+ * --collected (LOAD-TIME guard, no target needed): the report is the output of
+ * `playwright test --list --reporter=json` — the same spec load Playwright
+ * performs before a run, in the same JSON shape, with no results. Deploy —
+ * Staging #927's fixture project collected ZERO tests because a
+ * `test.use({ trace })` sat inside a describe group: a load error, not a type
+ * error, invisible to every gate before the staging run itself. In this mode
+ * statuses are not judged (nothing ran); the verdict is: no runner errors,
+ * every enumerated journey id present, the floor met. Wired into e2e.yml so a
+ * spec that cannot load fails the PR, never the release gate.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -56,6 +66,10 @@ const SUMMARY_OUT = flag("--summary-out") ?? process.env.JOURNEY_SUMMARY_OUT;
 // stays red). Never set this on the full-certification path, and never
 // combine it with --expect (required lanes have no optional journeys).
 const ALLOW_SKIPS = args.includes("--allow-skips") || process.env.ALLOW_SKIPS === "1";
+// LOAD-TIME MODE (--collected): the report comes from `--list`, so every test
+// is unrun by construction and its status carries no verdict. Presence,
+// runner errors and the floor are judged; pass/skip/fail are not.
+const COLLECTED = args.includes("--collected");
 
 function fail(message) {
   console.error(message);
@@ -63,10 +77,13 @@ function fail(message) {
 }
 
 if (!file) {
-  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>]");
+  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>] [--collected]");
 }
 if (EXPECT_FILE && ALLOW_SKIPS) {
   fail("FAIL: --expect enumerates REQUIRED journeys; it cannot be combined with --allow-skips.");
+}
+if (COLLECTED && ALLOW_SKIPS) {
+  fail("FAIL: --collected judges what LOADS, not what ran; it cannot be combined with --allow-skips.");
 }
 
 /** Load the expected-journey manifest for one lane (or null when not requested). */
@@ -100,6 +117,7 @@ const summary = {
   lane: LANE ?? null,
   report: path.resolve(file),
   project: expectations?.project ?? null,
+  mode: COLLECTED ? "collected" : "ran",
   expected: expectations?.ids.length ?? null,
   minimum: MIN,
   total: 0,
@@ -178,6 +196,13 @@ function visitSuite(suite, trail = []) {
     const id = journeyId(spec);
     for (const t of spec.tests ?? []) {
       total += 1;
+      if (COLLECTED) {
+        // `--list` output: the test exists and loaded; its status is a
+        // placeholder ("skipped"), not an outcome. Presence is the evidence.
+        byStatus.set("collected", (byStatus.get("collected") ?? 0) + 1);
+        seenIds.set(id, "collected");
+        continue;
+      }
       // `status` is the test's expected-vs-actual outcome across retries.
       const status = t.status ?? t.results?.[t.results.length - 1]?.status ?? "unknown";
       byStatus.set(status, (byStatus.get(status) ?? 0) + 1);
@@ -232,7 +257,9 @@ if (MIN > 0 && (ALLOW_SKIPS ? ran : total) < MIN) {
 
 if (expectations) {
   const missing = expectations.ids.filter((id) => !seenIds.has(id));
-  const notPassed = expectations.ids.filter((id) => seenIds.has(id) && seenIds.get(id) !== "passed");
+  const notPassed = COLLECTED
+    ? [] // nothing ran; presence is the whole verdict in this mode
+    : expectations.ids.filter((id) => seenIds.has(id) && seenIds.get(id) !== "passed");
   const unexpected = [...seenIds.keys()].filter((id) => !expectations.ids.includes(id));
   summary.missingIds = missing;
   summary.missing = missing.length;
@@ -267,20 +294,30 @@ summary.failedIds = [...seenIds].filter(([, s]) => s === "failed").map(([id]) =>
 summary.skippedIds = [...seenIds].filter(([, s]) => s === "skipped").map(([id]) => id).sort();
 summary.statusHistogram = Object.fromEntries([...byStatus].sort());
 summary.problems = problems.map((p) => p.split("\n")[0]);
-summary.verdict = problems.length > 0 ? "fail" : ALLOW_SKIPS && skipped.length > 0 ? "partial" : "pass";
+summary.verdict = problems.length > 0 ? "fail" : COLLECTED ? "collected" : ALLOW_SKIPS && skipped.length > 0 ? "partial" : "pass";
 writeSummary();
 
 if (problems.length > 0) {
-  console.error("FAIL: staging journey evidence is incomplete\n");
+  console.error(COLLECTED ? "FAIL: staging journey lane does not LOAD completely\n" : "FAIL: staging journey evidence is incomplete\n");
   for (const p of problems) console.error(`  - ${p}`);
   console.error(
-    "\n  This release is NOT certified. Provision the missing prerequisite and re-run;\n" +
-      "  do not relax this gate to get green.",
+    COLLECTED
+      ? "\n  A spec that cannot load collects ZERO journeys on the release gate. Fix the spec;\n" +
+          "  do not relax this gate to get green."
+      : "\n  This release is NOT certified. Provision the missing prerequisite and re-run;\n" +
+          "  do not relax this gate to get green.",
   );
   process.exit(1);
 }
 
-if (ALLOW_SKIPS && skipped.length > 0) {
+if (COLLECTED) {
+  console.log(
+    `OK (collected): ${total} staging journey(s) load` +
+      (MIN > 0 ? ` (minimum ${MIN})` : "") +
+      (expectations ? `; all ${expectations.ids.length} required "${LANE}" journeys present` : "") +
+      " — nothing ran, nothing is proven beyond loading.",
+  );
+} else if (ALLOW_SKIPS && skipped.length > 0) {
   console.log(
     `OK (PARTIAL — operator waiver): ${ran} staging journey(s) ran, ` +
       `${skipped.length} skipped on missing credentials, 0 failed` +

@@ -153,6 +153,60 @@ test("partial-waiver mode (no --expect): skips tolerated and enumerated, failure
   assert.equal(failing.code, 1);
 });
 
+/** A `playwright test --list --reporter=json` report: same shape, no results, placeholder statuses. */
+function listedReportFor(ids, errors = []) {
+  const report = reportFor(Object.fromEntries(ids.map((id) => [id, "skipped"])));
+  for (const suite of report.suites) for (const spec of suite.specs) spec.tests = [{ status: "skipped", results: [] }];
+  report.errors = errors;
+  return report;
+}
+
+test("--collected: every required id loads → exit 0, verdict collected, placeholder statuses are not judged", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "list.json"), JSON.stringify(listedReportFor(fixtureIds)));
+  const r = run(dir, "list.json", ["--collected", "--expect", EXPECT, "--lane", "fixture"]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.summary.verdict, "collected");
+  assert.equal(r.summary.mode, "collected");
+  assert.equal(r.summary.total, fixtureIds.length);
+  assert.equal(r.summary.missing, 0);
+  assert.equal(r.summary.skipped, 0, "a --list placeholder status is not a skip");
+  assert.deepEqual(r.summary.statusHistogram, { collected: fixtureIds.length });
+  assert.match(r.out, /OK \(collected\).*nothing ran, nothing is proven beyond loading/);
+});
+
+test("--collected: the Deploy — Staging #927 shape (load error, zero tests) → exit 1 with the runner error and every id missing", () => {
+  const dir = tmp();
+  const message = "Cannot use({ trace }) in a describe group, because it forces a new worker.\nMake it top-level in the test file or put in the configuration file.";
+  fs.writeFileSync(path.join(dir, "list.json"), JSON.stringify(listedReportFor([], [{ message }, { message }])));
+  const r = run(dir, "list.json", ["--collected", "--expect", EXPECT, "--lane", "fixture"]);
+  assert.equal(r.code, 1);
+  assert.equal(r.summary.verdict, "fail");
+  assert.equal(r.summary.missing, fixtureIds.length);
+  assert.match(r.out, /does not LOAD completely/);
+  assert.match(r.out, /2 test-runner error\(s\)/);
+  assert.match(r.out, /Cannot use\(\{ trace \}\) in a describe group/);
+  assert.match(r.out, /ZERO tests/);
+});
+
+test("--collected: one required journey renamed away → exit 1 even though the rest load", () => {
+  const dir = tmp();
+  const [dropped, ...rest] = fixtureIds;
+  fs.writeFileSync(path.join(dir, "list.json"), JSON.stringify(listedReportFor([...rest, "focus-browser-strict-lock.spec.ts::a renamed title"])));
+  const r = run(dir, "list.json", ["--collected", "--expect", EXPECT, "--lane", "fixture"]);
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.summary.missingIds, [dropped]);
+  assert.deepEqual(r.summary.unexpectedIds, ["focus-browser-strict-lock.spec.ts::a renamed title"]);
+});
+
+test("--collected refuses --allow-skips (it judges what loads, not what ran)", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "list.json"), JSON.stringify(listedReportFor(fixtureIds)));
+  const r = run(dir, "list.json", ["--collected", "--allow-skips"]);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /cannot be combined with --allow-skips/);
+});
+
 test("the manifest floors match the historical lane minimums and may only rise", () => {
   assert.ok(manifest.lanes.core.minimum >= 10);
   assert.ok(manifest.lanes.fixture.minimum >= 20);
