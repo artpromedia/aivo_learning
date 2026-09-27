@@ -662,6 +662,9 @@ jobs:
       # Playwright records as skipped, so this lane enumerates skips and gates
       # on failures; it is NOT counted toward the required native floors.
       - name: Contract lane — canonical host (provider-independent)
+        # Independent evidence: recorded even when an earlier lane failed
+        # (the job still fails on that lane; certify needs this job green).
+        if: ${{ !cancelled() }}
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
@@ -703,6 +706,11 @@ jobs:
       # release can still never certify CLEAN with zero Clerk journeys run).
       - name: Clerk adult journey matrix (waived by staging policy unless provisioned)
         id: clerk_matrix
+        # Independent evidence: the waiver decision (or the matrix result) is
+        # recorded even when an earlier lane failed — Deploy — Staging #927
+        # otherwise reads "Clerk coverage: decision not recorded". The job
+        # still fails on the earlier lane; certify needs this job green.
+        if: ${{ !cancelled() }}
         working-directory: e2e
         env:
           # Owner-approved STAGING-ONLY default reason for case A. Recorded

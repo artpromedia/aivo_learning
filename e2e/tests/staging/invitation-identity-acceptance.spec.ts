@@ -26,11 +26,15 @@ async function signIn(page: Page, email: string, password: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/signin"), { timeout: 30_000 });
 }
 
+// Token-bearing URLs would land verbatim in a Playwright trace (which cannot
+// be redacted after capture); tracing is off for this flow and the
+// redactedPage fixture keeps token-scrubbed page/console diagnostics.
+// File-level on purpose: `trace` forces a new worker, and Playwright refuses
+// to load a spec that sets it inside a describe group (Deploy — Staging #927
+// collected ZERO fixture-lane tests because of exactly that).
+test.use({ trace: "off" });
+
 test.describe("identity invitation acceptance", () => {
-  // Token-bearing URLs would land verbatim in a Playwright trace (which cannot
-  // be redacted after capture); tracing is off for this flow and the
-  // redactedPage fixture keeps token-scrubbed page/console diagnostics.
-  test.use({ trace: "off" });
   requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
   requireOrSkip(!MANIFEST, "the journey fixture manifest", "JOURNEY_FIXTURE_MANIFEST");
   requireOrSkip(!FIXTURE_AUTH, "fixture controller credentials", "FIXTURE_AUTH_TOKEN");
