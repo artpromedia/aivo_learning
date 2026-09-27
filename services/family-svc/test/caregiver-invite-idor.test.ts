@@ -162,3 +162,49 @@ test(
     }
   },
 );
+
+test(
+  "invite-by-token routes answer 404 (never 500) for a token that is not a caregiver-invite id — e.g. an access-invitation single-use token",
+  { skip: SKIP },
+  async () => {
+    const { app, db, teardown } = await bootstrap();
+    const { tenants, users } = await import("@aivo/db");
+    const stamp = Date.now();
+    try {
+      const [tenant] = await db
+        .insert(tenants)
+        .values({ name: `idor-shape-${stamp}`, type: "B2C_FAMILY" } as any)
+        .returning();
+      const [caller] = await db
+        .insert(users)
+        .values({ tenantId: tenant.id, name: "shape-caller", role: "CAREGIVER", email: `shape-${stamp}@test.local`, emailVerified: true } as any)
+        .returning();
+      const jwt = await tokenFor({ sub: caller.id, tenantId: tenant.id, role: "CAREGIVER", email: `shape-${stamp}@test.local` });
+      // The /accept-invite page previews EVERY emailed link through this route.
+      // An access-invitation token (43-char base64url) is not a uuid: before the
+      // guard the uuid comparison reached the driver (22P02) and every
+      // collaboration accept page paid a 500 on load (Deploy — Staging #931
+      // network summary). Unknown-but-uuid-shaped ids keep their 404 too.
+      const notAnId = crypto.randomBytes(32).toString("base64url");
+      const unknownUuid = crypto.randomUUID();
+      for (const token of [notAnId, "malformed-collaboration-token", unknownUuid]) {
+        const preview = await app.inject({
+          method: "GET",
+          url: `/api/family/collaboration/invite/${encodeURIComponent(token)}`,
+          headers: { authorization: `Bearer ${jwt}` },
+        });
+        assert.equal(preview.statusCode, 404, `GET preview for ${token.slice(0, 8)}… must be 404, got ${preview.statusCode}`);
+        const respond = await app.inject({
+          method: "POST",
+          url: `/api/family/collaboration/invite/${encodeURIComponent(token)}/respond`,
+          headers: { authorization: `Bearer ${jwt}` },
+          payload: { accept: true, token },
+        });
+        assert.equal(respond.statusCode, 404, `POST respond for ${token.slice(0, 8)}… must be 404, got ${respond.statusCode}`);
+      }
+    } finally {
+      await app.close();
+      await teardown();
+    }
+  },
+);
