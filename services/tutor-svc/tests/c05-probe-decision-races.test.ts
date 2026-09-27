@@ -53,6 +53,20 @@ function deferred(): { promise: Promise<void>; release: () => void } {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * Waits until exactly `n` turns are parked at the model and stays there: the
+ * count is polled until it reaches `n` (a loaded runner can need far longer
+ * than any fixed pause to get the first caller across the claim), then held
+ * for a settle window so a competitor that should have been refused still
+ * gets its chance to show up and break the assertion.
+ */
+async function settledAiCalls(hz: Harness, n: number, why: string): Promise<void> {
+  const deadline = Date.now() + 30_000;
+  while (hz.aiCalls.length < n && Date.now() < deadline) await sleep(10);
+  await sleep(200);
+  assert.equal(hz.aiCalls.length, n, why);
+}
+
 async function bootstrap(): Promise<Harness> {
   const tables = await import("@aivo/db");
   const { provisionTestDatabase } = tables;
@@ -256,8 +270,7 @@ describe("C05 probes — close-during-turn, true simultaneity, live loser, simul
     hz.aiCalls = [];
     hz.gate = deferred();
     const pending = postTurn(hz, sessionId, observation(lessonRunId, "p1"));
-    await sleep(150);
-    assert.equal(hz.aiCalls.length, 1, "the turn is at the model");
+    await settledAiCalls(hz, 1, "the turn is at the model");
     // The session closes underneath the in-flight turn (learner left; the
     // close route's F05 claim commits completed_at).
     await hz.db.update(tutorSessions).set({ completedAt: new Date() }).where(eq(tutorSessions.id, sessionId));
@@ -284,8 +297,7 @@ describe("C05 probes — close-during-turn, true simultaneity, live loser, simul
     hz.gate = deferred();
     const obs = observation(lessonRunId, "p2");
     const both = Promise.all([postTurn(hz, sessionId, obs), postTurn(hz, sessionId, obs)]);
-    await sleep(200);
-    assert.equal(hz.aiCalls.length, 1, "only ONE delivery reached the model");
+    await settledAiCalls(hz, 1, "only ONE delivery reached the model");
     hz.gate.release();
     hz.gate = null;
     const [a, b] = await both;
@@ -316,8 +328,7 @@ describe("C05 probes — close-during-turn, true simultaneity, live loser, simul
     hz.gate = deferred();
     const originalGate = hz.gate;
     const original = postTurn(hz, sessionId, obs);
-    await sleep(150);
-    assert.equal(hz.aiCalls.length, 1, "the original is at the model");
+    await settledAiCalls(hz, 1, "the original is at the model");
     const [rec] = await decisions(hz, sessionId);
     assert.equal(rec.status, "in_progress");
     // Its lease elapses while it is still waiting on the model.
@@ -377,8 +388,7 @@ describe("C05 probes — close-during-turn, true simultaneity, live loser, simul
     hz.gate = deferred();
     const obs = observation(lessonRunId, "p4");
     const both = Promise.all([postTurn(hz, sessionId, obs), postTurn(hz, sessionId, obs)]);
-    await sleep(200);
-    assert.equal(hz.aiCalls.length, 1, "only ONE recoverer reached the model");
+    await settledAiCalls(hz, 1, "only ONE recoverer reached the model");
     hz.gate.release();
     hz.gate = null;
     const [a, b] = await both;
