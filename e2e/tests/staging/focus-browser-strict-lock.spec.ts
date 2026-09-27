@@ -1,4 +1,4 @@
-import { expect, type APIResponse, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, type APIResponse, type Browser, type BrowserContext, type Page, type Response, type TestInfo } from "@playwright/test";
 import { fixtureManifest, resolvedId } from "../../utils/fixture-manifest";
 import { test } from "../../utils/invitation-fixtures";
 
@@ -90,52 +90,203 @@ interface PrepareEnvelope {
   sessionId?: string;
   stateContext?: { reason?: string; planId?: string; subject?: string } | null;
   resume?: { sessionId?: string } | null;
+  /** The BFF's setup-degrade envelope (`{ status: "error", error: { code } }`). */
+  error?: { code?: string; message?: string } | null;
 }
 
 const CORRELATION_HEADERS = ["x-request-id", "x-correlation-id", "x-aivo-request-id", "cf-ray"] as const;
 
 /**
- * Prepare a FRESH lesson for the learner and require the contract's `ready`
- * state plus a real persisted session id before any lock assertion runs. A
- * non-ready state is reported with safe diagnostics only — HTTP status,
- * preparation status, stateContext reason, correlation id, fixture alias —
- * never the payload, so the failure names the unmet prerequisite instead of
- * "expected sessionId to be truthy". Denials are terminal for this fixture
- * revision (the controller converges the prerequisites, the test does not
- * retry them into existence), so there is no polling here.
+ * The two prepare authorities the shell's `dual()` client knows: learning-svc
+ * through the BFF first; the web-local mirror ONLY when the BFF answers a
+ * setup-degrade (unconfigured / unreachable / 502 / 503). The lesson session
+ * id the shell binds its browser Focus session to (`sessionRef`) is whatever
+ * the authority that answered `ready` persisted — so this spec observes the
+ * stage's OWN prepare instead of preparing through a store the stage may
+ * never read (Deploy — Staging #928: a web-local pre-prepare produced an id
+ * the stage's learning-svc prepare never saw; the lock poll waited on it).
  */
-async function prepareReadyLesson(learnerPage: Page, learnerId: string, testInfo: TestInfo, label: string): Promise<string> {
-  const prepared = await learnerPage.request.post("/api/lesson-shell/prepare", {
-    data: { learnerId, tutorSlug: TUTOR_SLUG, mode: "lesson", startFresh: true },
-  });
-  const headers = prepared.headers();
-  const correlationId = CORRELATION_HEADERS.map((h) => headers[h]).find(Boolean) ?? null;
-  const envelope = (await responseData(prepared)) as PrepareEnvelope | null;
-  const diagnostics = {
-    label,
-    fixtureAlias: LEARNER_ALIAS,
-    tutorSlug: TUTOR_SLUG,
-    httpStatus: prepared.status(),
-    preparationStatus: envelope?.status ?? null,
-    stateContextReason: envelope?.stateContext?.reason ?? null,
-    stateContextPlanId: envelope?.stateContext?.planId ?? null,
-    hasSessionId: Boolean(envelope?.sessionId),
-    correlationId,
+const PREPARE_PATHS: Record<string, "learning-svc" | "web-local"> = {
+  "/api/bff/learning/api/learning/lesson-shell/prepare": "learning-svc",
+  "/api/lesson-shell/prepare": "web-local",
+};
+const SETUP_DEGRADE_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
+const BROWSER_FOCUS_START_PATH = "/api/learn/focus/browser-session";
+
+function pathnameOf(url: string): string {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return "";
+  }
+}
+const isPrepareResponse = (response: Response) =>
+  response.request().method() === "POST" && pathnameOf(response.url()) in PREPARE_PATHS;
+const isFocusStartResponse = (response: Response) =>
+  response.request().method() === "POST" && pathnameOf(response.url()) === BROWSER_FOCUS_START_PATH;
+
+interface PrepareObservation {
+  authority: "learning-svc" | "web-local";
+  httpStatus: number;
+  envelope: PrepareEnvelope | null;
+  correlationId: string | null;
+}
+
+async function observePrepare(response: Response): Promise<PrepareObservation> {
+  const headers = response.headers();
+  const json = (await response.json().catch(() => null)) as { data?: unknown } | null;
+  return {
+    authority: PREPARE_PATHS[pathnameOf(response.url())] ?? "web-local",
+    httpStatus: response.status(),
+    envelope: ((json && typeof json === "object" && "data" in json ? json.data : json) ?? null) as PrepareEnvelope | null,
+    correlationId: CORRELATION_HEADERS.map((h) => headers[h]).find(Boolean) ?? null,
   };
+}
+
+/** True when the BFF answered a setup-degrade: `dual()` will now ask the web-local mirror. */
+function isSetupDegrade(observed: PrepareObservation): boolean {
+  return (
+    observed.authority === "learning-svc" &&
+    (observed.httpStatus === 502 || observed.httpStatus === 503 || SETUP_DEGRADE_CODES.has(observed.envelope?.error?.code ?? ""))
+  );
+}
+
+/**
+ * The shell's own start of THIS tab's browser Focus session (audit F10):
+ * `useBrowserFocusSession` posts it the moment the shell holds a live
+ * session id. Its answer is the ONE place the refusal reason is visible — the
+ * shell treats a typed denial as "learn unprotected" and shows nothing.
+ */
+interface FocusStartObservation {
+  httpStatus: number;
+  code: string | null;
+  browserFocusSessionId: string | null;
+  sessionRef: string | null;
+  replayed: boolean | null;
+}
+
+async function observeFocusStart(response: Response): Promise<FocusStartObservation> {
+  const json = (await response.json().catch(() => null)) as {
+    data?: { session?: { id?: string; sessionRef?: string }; replayed?: boolean };
+    error?: { code?: string };
+  } | null;
+  return {
+    httpStatus: response.status(),
+    code: json?.error?.code ?? null,
+    browserFocusSessionId: json?.data?.session?.id ?? null,
+    sessionRef: json?.data?.session?.sessionRef ?? null,
+    replayed: json?.data?.replayed ?? null,
+  };
+}
+
+/** What each typed start refusal means for THIS fixture — named so the failure is a prerequisite, not a mystery timeout. */
+const FOCUS_START_REFUSALS: Record<string, string> = {
+  FOCUS_UNAVAILABLE:
+    "this deployment refuses NEW browser Focus starts: the web pods' AIVO_FEATURE_FOCUS_SESSIONS rollout gate is off " +
+    "(or AIVO_KILL_FOCUS is set). Staging must enable it (infra/k8s/web/overlays/staging, aivo-web-flags) — " +
+    "a deployment configuration gap, not a lock defect",
+  ENTITLEMENT_DENIED:
+    `the learner's Focus entitlement is not granted on this deployment — the "${FOCUS_ENTITLEMENT_ALIAS}" fixture did not take effect`,
+  POLICY_DISABLED: "the parent Focus policy does not protect tutor_lesson — the strict policy write in beforeAll did not take",
+  SESSION_REF_MISMATCH: "the lesson session id belongs to another learner or tenant",
+};
+
+/**
+ * Open a FRESH lesson the way a learner does — through the stage — and
+ * require: the stage's own prepare answered `ready` with a persisted
+ * sessionId (safe diagnostics only: authority, HTTP status, preparation
+ * status, stateContext reason, correlation id — never the payload), and the
+ * shell's browser Focus start was ACCEPTED for that session. A saved lesson
+ * from an earlier run is offered for resume; this journey needs a session it
+ * owns, so it chooses "Start fresh". Denials are terminal for this fixture
+ * revision (the controller converges prerequisites; the test never retries
+ * them into existence).
+ */
+async function openFreshLesson(
+  learnerPage: Page,
+  testInfo: TestInfo,
+  label: string,
+): Promise<{ lessonSessionId: string; browserFocusSessionId: string }> {
+  // Armed BEFORE navigation: the start fires as soon as the shell holds a session id.
+  const focusStartPromise = learnerPage
+    .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
+    .then(observeFocusStart, () => null);
+  let prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
+  await learnerPage.goto(`/learner/stage/${TUTOR_SLUG}`);
+  let observed = await observePrepare(await prepared);
+  if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+  let resumeOffered = false;
+  if (observed.envelope?.status === "resume") {
+    resumeOffered = true;
+    prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
+    await learnerPage.getByTestId("lesson-resume-start-fresh").click();
+    observed = await observePrepare(await prepared);
+    if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+  }
+  const envelope = observed.envelope;
   await testInfo.attach(`lesson-shell-prepare-${label}`, {
-    body: JSON.stringify(diagnostics, null, 2),
+    body: JSON.stringify(
+      {
+        label,
+        fixtureAlias: LEARNER_ALIAS,
+        tutorSlug: TUTOR_SLUG,
+        authority: observed.authority,
+        resumeOffered,
+        httpStatus: observed.httpStatus,
+        preparationStatus: envelope?.status ?? null,
+        errorCode: envelope?.error?.code ?? null,
+        stateContextReason: envelope?.stateContext?.reason ?? null,
+        stateContextPlanId: envelope?.stateContext?.planId ?? null,
+        hasSessionId: Boolean(envelope?.sessionId),
+        correlationId: observed.correlationId,
+      },
+      null,
+      2,
+    ),
     contentType: "application/json",
   });
-  expect(prepared.ok(), `POST /api/lesson-shell/prepare answered HTTP ${prepared.status()} (correlation ${correlationId ?? "n/a"})`).toBeTruthy();
+  expect(
+    observed.httpStatus,
+    `the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
+      `code=${envelope?.error?.code ?? "n/a"} (correlation ${observed.correlationId ?? "n/a"})`,
+  ).toBeLessThan(400);
   expect(
     envelope?.status,
-    `lesson-shell prepare for ${LEARNER_ALIAS}/${TUTOR_SLUG} is not ready: status=${envelope?.status ?? "missing"} ` +
-      `reason=${envelope?.stateContext?.reason ?? "n/a"} (correlation ${correlationId ?? "n/a"}). ` +
-      `The fixture controller must converge this prerequisite in the WEB-LOCAL store the web prepare reads; ` +
-      `a non-ready state is a fixture gap, not a lock defect.`,
+    `lesson-shell prepare for ${LEARNER_ALIAS}/${TUTOR_SLUG} via ${observed.authority} is not ready: ` +
+      `status=${envelope?.status ?? "missing"} reason=${envelope?.stateContext?.reason ?? "n/a"} ` +
+      `(correlation ${observed.correlationId ?? "n/a"}). The fixture controller must converge this prerequisite ` +
+      `in the store the stage's prepare authority reads; a non-ready state is a fixture gap, not a lock defect.`,
   ).toBe("ready");
   expect(envelope?.sessionId, "a ready prepare must carry a persisted sessionId").toBeTruthy();
-  return envelope!.sessionId!;
+  const lessonSessionId = envelope!.sessionId!;
+  await expect(learnerPage.getByTestId("lesson-shell-root")).toBeVisible({ timeout: 60_000 });
+  await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
+
+  const focusStart = await focusStartPromise;
+  await testInfo.attach(`browser-focus-start-${label}`, {
+    body: JSON.stringify(
+      focusStart
+        ? { ...focusStart, boundToLessonSession: focusStart.sessionRef === null ? null : focusStart.sessionRef === lessonSessionId }
+        : { httpStatus: null, code: "NO_START_OBSERVED" },
+      null,
+      2,
+    ),
+    contentType: "application/json",
+  });
+  expect(
+    focusStart,
+    "the shell never asked to start a browser Focus session for the prepared lesson (useBrowserFocusSession did not fire)",
+  ).toBeTruthy();
+  expect(
+    focusStart!.httpStatus,
+    `POST ${BROWSER_FOCUS_START_PATH} answered HTTP ${focusStart!.httpStatus} ${focusStart!.code ?? ""}: ` +
+      (FOCUS_START_REFUSALS[focusStart!.code ?? ""] ?? "an unexpected refusal — see the browser-focus-start attachment"),
+  ).toBeLessThan(400);
+  expect(focusStart!.browserFocusSessionId, "an accepted start must carry the browser Focus session id").toBeTruthy();
+  if (focusStart!.sessionRef !== null) {
+    expect(focusStart!.sessionRef, "the browser Focus session must be bound to the lesson session the stage prepared").toBe(lessonSessionId);
+  }
+  return { lessonSessionId, browserFocusSessionId: focusStart!.browserFocusSessionId! };
 }
 
 /** The parent-visible browser Focus session bound to EXACTLY this lesson session. */
@@ -187,7 +338,17 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     expect(current.ok(), "the parent must be able to read the Focus policy").toBeTruthy();
     const currentData = await responseData(current) as { config?: Record<string, unknown> } | Record<string, unknown>;
     originalPolicy = ("config" in currentData && currentData.config ? currentData.config : currentData) as Record<string, unknown>;
-    const strictPolicy = { ...originalPolicy, enabled: true, browserLessonLock: "strict" };
+    // The lock only exists for a protected session type: tutor_lesson is in
+    // the default set, but a stored policy is written back verbatim, so pin it.
+    const protectedTypes = Array.isArray(originalPolicy.protectedSessionTypes)
+      ? (originalPolicy.protectedSessionTypes as string[])
+      : [];
+    const strictPolicy = {
+      ...originalPolicy,
+      enabled: true,
+      browserLessonLock: "strict",
+      protectedSessionTypes: protectedTypes.includes("tutor_lesson") ? protectedTypes : [...protectedTypes, "tutor_lesson"],
+    };
     const saved = await parentPage.request.put(`/api/parent/learners/${learnerId}/focus/policy`, { data: { config: strictPolicy } });
     expect(saved.ok(), "the strict Focus policy write must succeed").toBeTruthy();
 
@@ -196,13 +357,14 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     learnerPage = await learnerContext.newPage();
     await signInLearner(learnerPage, learnerName, LEARNER_PIN!);
 
-    lessonSessionId = await prepareReadyLesson(learnerPage, learnerId, testInfo, "strict");
-    // The stage resumes the session prepared above (resumeSessionId) — it must
-    // not prepare a second, unrelated session during navigation.
-    await learnerPage.goto("/learner/stage/nova");
-    await expect(learnerPage.getByTestId("lesson-shell-root")).toBeVisible({ timeout: 60_000 });
+    const opened = await openFreshLesson(learnerPage, testInfo, "strict");
+    lessonSessionId = opened.lessonSessionId;
+    // Owned from the moment the start was accepted, so afterAll releases it
+    // even if the parent-side binding check below fails.
+    ownedFocusSessions.add(opened.browserFocusSessionId);
+    // Parent-visible truth: the SAME session, bound to exactly this lesson.
     browserFocusSessionId = await focusSessionFor(parentPage, learnerId, lessonSessionId);
-    ownedFocusSessions.add(browserFocusSessionId);
+    expect(browserFocusSessionId, "the parent's list must show the session the shell started").toBe(opened.browserFocusSessionId);
   });
 
   test.afterAll(async () => {
@@ -289,13 +451,13 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     expect(policy.ok()).toBeTruthy();
     // A NEW ordinary-mode session, bound to its own browser Focus session —
     // never the strict session released above.
-    const ordinarySessionId = await prepareReadyLesson(learnerPage!, learnerId, testInfo, "save-and-exit");
+    const ordinary = await openFreshLesson(learnerPage!, testInfo, "save-and-exit");
+    const ordinarySessionId = ordinary.lessonSessionId;
     expect(ordinarySessionId).not.toBe(lessonSessionId);
-    await learnerPage!.goto("/learner/stage/nova");
-    await expect(learnerPage!.getByTestId("lesson-shell-root")).toBeVisible({ timeout: 60_000 });
+    ownedFocusSessions.add(ordinary.browserFocusSessionId);
     const ordinaryFocusSessionId = await focusSessionFor(parentPage!, learnerId, ordinarySessionId);
+    expect(ordinaryFocusSessionId).toBe(ordinary.browserFocusSessionId);
     expect(ordinaryFocusSessionId).not.toBe(browserFocusSessionId);
-    ownedFocusSessions.add(ordinaryFocusSessionId);
     await learnerPage!.getByTestId("lesson-exit").click();
     await expect(learnerPage!.getByTestId("focus-guard-save-exit")).toBeVisible();
     await learnerPage!.getByTestId("focus-guard-save-exit").click();

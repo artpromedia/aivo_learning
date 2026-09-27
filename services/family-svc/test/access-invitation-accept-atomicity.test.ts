@@ -544,6 +544,31 @@ test("10. a cancelled (revoked) link resolves to CANCELLED for its recipient, wi
   assert.equal((await grantsFor(db, learner.id, invitee.id)).length, 0);
 });
 
+test("12. a PENDING invitation resolves for its recipient BEFORE acceptance: 200, matchedBy token, grant null", { skip: SKIP }, async () => {
+  // Deploy — Staging #928: the accept page's first read of a fresh link is
+  // exactly this call (the identity preview answers 403 for collaboration
+  // tokens by design, so /resolve is the ONLY source of the invitation id
+  // the accept CTA needs). A 500 here strands the recipient on the legacy
+  // accept path. Tests 9–11 resolve consumed rows; this one resolves the
+  // live, unconsumed row through the response schema.
+  const { app, db } = await bootstrap();
+  const { tenantId, parentJwt, learner, mkUser } = await setupFamily(db);
+  const inviteeEmail = `${uniq("cg-pending")}@test.local`;
+  const created = await issueCaregiverInvite(app, parentJwt, learner.id, inviteeEmail);
+  const invitee = await mkUser("CAREGIVER", "atom-cg-pending", true, inviteeEmail);
+  const inviteeJwt = await tokenFor({ sub: invitee.id, tenantId, role: "CAREGIVER", email: invitee.email });
+  const resolved = await app.inject({ method: "POST", url: "/api/access/invitations/resolve", headers: { authorization: `Bearer ${inviteeJwt}` }, payload: { token: created.token } });
+  assert.equal(resolved.statusCode, 200, resolved.body);
+  const body = resolved.json() as any;
+  assert.equal(body.invitation.id, created.id);
+  assert.equal(body.invitation.status, "PENDING");
+  assert.equal(body.invitation.matchedBy, "token");
+  assert.equal(body.invitation.grantId, null);
+  assert.equal(body.invitation.acceptedAt, null);
+  assert.equal(body.grant, null);
+  assert.equal(body.invitation.tokenHash, undefined, "the live hash never leaves the service");
+});
+
 test("11. grantId is on the WIRE of the parent's invitation list: null before acceptance, the grant id after", { skip: SKIP }, async () => {
   // Load-bearing for the staging fixture controller's lease hygiene, which
   // binds each accepted E2E invitation to the grant it produced through this

@@ -31,6 +31,31 @@ export function redactTokens(text: string, tokens: readonly string[]): string {
   return tokens.reduce((value, token) => (token ? value.split(token).join("[REDACTED]") : value), text);
 }
 
+const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Path segments longer than this that are not UUIDs are treated as secrets (tokens, hashes). */
+const OPAQUE_SEGMENT_LENGTH = 24;
+
+/**
+ * A request URL reduced to what a diagnostic may carry: the API pathname only.
+ * The query string is dropped whole (invitation tokens travel there), every
+ * registered token is redacted, and any long non-UUID segment is collapsed to
+ * `[opaque]` so a token embedded in a path never reaches an attachment either.
+ * Returns null for anything that is not an `/api/` request on any origin.
+ */
+export function safeApiPathname(rawUrl: string, tokens: readonly string[]): string | null {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+  if (!url.pathname.startsWith("/api/")) return null;
+  return redactTokens(url.pathname, tokens)
+    .split("/")
+    .map((segment) => (segment.length > OPAQUE_SEGMENT_LENGTH && !UUID_SEGMENT.test(segment) ? "[opaque]" : segment))
+    .join("/");
+}
+
 function tokenFingerprint(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex").slice(0, 16);
 }

@@ -1,7 +1,8 @@
-import { test as base, type Page } from "@playwright/test";
+import { test as base, type Page, type Request, type Response } from "@playwright/test";
 import {
   leaseInvitation,
   redactTokens,
+  safeApiPathname,
   type LeasedInvitation,
 } from "./invitation-lease";
 
@@ -79,7 +80,34 @@ export const test = base.extend<InvitationFixtures>({
         contentType: "text/plain",
       });
     });
-    await use(page);
+    // Token-safe network summary: `<status> <method> <api pathname>` per API
+    // response, in completion order. Tracing is off for these journeys (it
+    // would record token-bearing URLs and bodies verbatim), so this is the
+    // only record of WHICH request answered 4xx/5xx — a bare "Failed to load
+    // resource: 500" console line cannot say (Deploy — Staging #928).
+    const network: string[] = [];
+    const onResponse = (response: Response) => {
+      const pathname = safeApiPathname(response.url(), tokens);
+      if (pathname) network.push(`${response.status()} ${response.request().method()} ${pathname}`);
+    };
+    const onRequestFailed = (request: Request) => {
+      const pathname = safeApiPathname(request.url(), tokens);
+      if (pathname) network.push(`ERR ${request.method()} ${pathname} (${request.failure()?.errorText ?? "request failed"})`);
+    };
+    page.on("response", onResponse);
+    page.on("requestfailed", onRequestFailed);
+    try {
+      await use(page);
+    } finally {
+      page.off("response", onResponse);
+      page.off("requestfailed", onRequestFailed);
+      if (network.length) {
+        await testInfo.attach("network-summary", {
+          body: redactTokens(network.join("\n"), tokens),
+          contentType: "text/plain",
+        });
+      }
+    }
   },
 });
 
