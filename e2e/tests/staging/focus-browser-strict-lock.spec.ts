@@ -384,6 +384,20 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   // partial setup never leaves the fixture learner locked for the next lane.
   const ownedFocusSessions = new Set<string>();
 
+  interface ParentSessionRow {
+    id: string;
+    state: string;
+    outcome: string | null;
+    releaseReason: string | null;
+  }
+  /** The parent's own listing: live sessions plus the most recently settled ones. */
+  async function parentSessions(): Promise<{ active: ParentSessionRow[]; history: ParentSessionRow[] }> {
+    const response = await parentPage!.request.get(`/api/parent/learners/${learnerId}/focus/browser-sessions`);
+    expect(response.ok(), "the parent must be able to list browser Focus sessions").toBeTruthy();
+    const data = (await responseData(response)) as { active?: ParentSessionRow[]; history?: ParentSessionRow[] };
+    return { active: data.active ?? [], history: data.history ?? [] };
+  }
+
   test.beforeAll(async ({ browser }: { browser: Browser }, testInfo) => {
     test.skip(
       !hasVerifiedFocusEntitlement(),
@@ -461,16 +475,35 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     expect(response.status()).toBe(409);
     // The web route envelope (`fail()`): { status: "error", error: { code, message, ref } }.
     expect(await response.json()).toMatchObject({ status: "error", error: { code: "STRICT_LOCKED" } });
+    // The refusal leaves the session live — asserted BEFORE the reload below,
+    // which may legitimately retire it.
+    expect(
+      (await parentSessions()).active.map((row) => row.id),
+      "the strict session must still be active after the refused terminal",
+    ).toContain(browserFocusSessionId);
     // A refresh must not free the learner: the shell re-binds to a browser
-    // Focus session under the still-strict policy (same session replayed, or
-    // a new one for a fresh lesson — see reloadShell). The refused session
-    // itself stays active on the parent's side either way.
+    // Focus session under the still-strict policy — the same session replayed,
+    // or a NEW one for a fresh lesson (reloadShell records which). A fresh
+    // start in the SAME tab context supersedes its predecessor
+    // (browserSessions.ts: one active session per tab; the old row settles as
+    // released/session_end), so a reload never leaves an orphaned strict lock
+    // behind. Deploy — Staging #934 failed here by expecting the superseded
+    // session to stay active.
     const rebound = await reloadShell(learnerPage!, testInfo, "after-terminal-refusal");
-    const sessions = await parentPage!.request.get(`/api/parent/learners/${learnerId}/focus/browser-sessions`);
-    const active = (await responseData(sessions) as { active?: Array<{ id: string }> }).active ?? [];
-    expect(active.map((row) => row.id), "the strict session must still be active").toContain(browserFocusSessionId);
-    // The journeys below act on the session the shell holds NOW.
+    const afterReload = await parentSessions();
+    expect(
+      afterReload.active.map((row) => row.id),
+      "the session the shell holds after the reload must be active on the parent's side",
+    ).toContain(rebound.browserFocusSessionId!);
     if (rebound.browserFocusSessionId !== browserFocusSessionId) {
+      const predecessor = [...afterReload.active, ...afterReload.history].find((row) => row.id === browserFocusSessionId);
+      expect(predecessor, "the superseded strict session must remain visible to the parent (history)").toBeTruthy();
+      expect(predecessor, "a fresh start in the same tab supersedes its predecessor").toMatchObject({
+        state: "settled",
+        outcome: "released",
+        releaseReason: "session_end",
+      });
+      // The journeys below act on the session the shell holds NOW.
       ownedFocusSessions.add(rebound.browserFocusSessionId!);
       browserFocusSessionId = rebound.browserFocusSessionId!;
       if (rebound.sessionRef) lessonSessionId = rebound.sessionRef;

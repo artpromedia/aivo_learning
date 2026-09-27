@@ -532,11 +532,37 @@ def content_digest(value: Any) -> str:
     return f"redacted:sha256:{hashlib.sha256(raw).hexdigest()[:16]}:{len(raw)}b"
 
 
+def _sub_outside_markers(
+    pattern: re.Pattern[str],
+    replacement: str | Callable[[re.Match[str]], str],
+    text: str,
+) -> str:
+    """Apply one mask to the stretches BETWEEN the markers already present.
+
+    A marker an earlier mask produced (a digest, a pseudonym, a ``[TAG]``)
+    is opaque: its hex can spell a Luhn-valid card number (about 1 in
+    5,000 digests), and a ``[CARD]`` inside ``redacted:sha256:…`` would
+    break the marker, defeat :data:`_MARKER_RE`, and downgrade a keepable
+    ``path?digest`` token to a whole-token digest. The same holds for a
+    marker that arrives in the input (an upstream-redacted line re-logged).
+    """
+    pieces: list[str] = []
+    last = 0
+    for marker in _MARKER_RE.finditer(text):
+        pieces.append(pattern.sub(replacement, text[last : marker.start()]))
+        pieces.append(marker.group(0))
+        last = marker.end()
+    if not pieces:
+        return pattern.sub(replacement, text)
+    pieces.append(pattern.sub(replacement, text[last:]))
+    return "".join(pieces)
+
+
 def mask_free_text(text: str) -> str:
     """Mask credentials, PII and stable identifiers inside free text."""
     out = text
     for pattern, replacement in _FREE_TEXT_MASKS:
-        out = pattern.sub(replacement, out)
+        out = _sub_outside_markers(pattern, replacement, out)
     return out
 
 
