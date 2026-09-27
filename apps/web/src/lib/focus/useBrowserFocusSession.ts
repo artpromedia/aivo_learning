@@ -158,11 +158,20 @@ export function useBrowserFocusSession(input: {
     setSession(next);
   }, []);
 
+  /**
+   * A reply only ever speaks for the session it was asked about. While a
+   * read was in flight the tab may have moved on to another session (a fresh
+   * lesson, a superseding start); adopting the answer then would put the
+   * PREVIOUS session's state — including an active one — back on screen.
+   */
+  const isCurrent = React.useCallback((id: string) => sessionRef_.current?.id === id, []);
+
   const reconcile = React.useCallback(async () => {
     if (!learnerId || !sessionRef_.current) return;
     const current = sessionRef_.current;
     const res = await api.reconcileBrowserFocusSession(current.id, learnerId);
-    if (res.status === "success" && res.data) {
+    if (!isCurrent(current.id)) return;
+    if (res.status === "success" && res.data && res.data.session.id === current.id) {
       setReconnecting(false);
       const before = sessionRef_.current?.state;
       adopt(res.data.session);
@@ -171,7 +180,7 @@ export function useBrowserFocusSession(input: {
     }
     const deadline = new Date(current.localDeadline).getTime();
     if (Number.isFinite(deadline) && deadline > Date.now()) setReconnecting(true);
-  }, [learnerId, adopt]);
+  }, [learnerId, adopt, isCurrent]);
 
   React.useEffect(() => {
     if (!active || !learnerId || !sessionRef) return;
@@ -180,6 +189,10 @@ export function useBrowserFocusSession(input: {
     const opKey = `${OP_PREFIX}${sessionRef}`;
     const operationId = durable(opKey);
     setConflicted(false);
+    // A new activity holds no session until the server answers for it: the
+    // previous activity's row describes the previous activity only, and
+    // carrying it over would protect (or badge) this one on its behalf.
+    if (sessionRef_.current && sessionRef_.current.sessionRef !== sessionRef) adopt(null);
 
     const start = async () => {
       const res = await api.startBrowserFocusSession({
@@ -213,7 +226,7 @@ export function useBrowserFocusSession(input: {
         if (mine && mine.state === "active") {
           void api.settleBrowserFocusSession(mine.id, learnerId, "released").then((res) => {
             if (!alive) return;
-            if (res.status === "success" && res.data) {
+            if (res.status === "success" && res.data && isCurrent(mine.id)) {
               adopt(res.data.session);
               requestLearnerFocusRefresh();
             } else if (res.status === "error" && res.error?.code === "STRICT_LOCKED") {
@@ -257,14 +270,16 @@ export function useBrowserFocusSession(input: {
       window.removeEventListener("online", onWake);
       channel?.close();
     };
-  }, [active, learnerId, sessionRef, sessionType, adopt, reconcile]);
+  }, [active, learnerId, sessionRef, sessionType, adopt, reconcile, isCurrent]);
 
   const settle = React.useCallback(
     async (outcome: "released") => {
       const current = sessionRef_.current;
       if (!current || !learnerId) return;
       const res = await api.settleBrowserFocusSession(current.id, learnerId, outcome);
-      if (res.status === "success" && res.data) adopt(res.data.session);
+      if (res.status === "success" && res.data && isCurrent(current.id) && res.data.session.id === current.id) {
+        adopt(res.data.session);
+      }
       if (res.status === "error" && res.error?.code === "STRICT_LOCKED") {
         await reconcile();
         return;
@@ -278,7 +293,7 @@ export function useBrowserFocusSession(input: {
       }
       requestLearnerFocusRefresh();
     },
-    [learnerId, sessionRef, adopt, reconcile],
+    [learnerId, sessionRef, adopt, reconcile, isCurrent],
   );
 
   const complete = React.useCallback(async () => {
@@ -298,10 +313,15 @@ export function useBrowserFocusSession(input: {
     if (!current || !learnerId) return null;
     const res = await api.requestBrowserFocusRelease(current.id, learnerId);
     if (res.status !== "success" || !res.data) return null;
+    // Asking is not being granted: the row comes back still active, only
+    // marked as requested. Adopt it only while it is still this tab's session.
+    if (!isCurrent(current.id) || res.data.session.id !== current.id) {
+      return { notified: res.data.notified, throttled: res.data.throttled };
+    }
     adopt(res.data.session);
     requestLearnerFocusRefresh();
     return { notified: res.data.notified, throttled: res.data.throttled };
-  }, [learnerId, adopt]);
+  }, [learnerId, adopt, isCurrent]);
 
   return {
     session,

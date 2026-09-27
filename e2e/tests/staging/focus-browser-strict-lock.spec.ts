@@ -73,7 +73,8 @@ async function signInLearner(page: Page, learnerName: string, pin: string) {
   await page.waitForURL((url) => url.pathname === "/learner" || url.pathname.startsWith("/learner/"), { timeout: 60_000 });
 }
 
-async function responseData(response: APIResponse) {
+/** The `{ status, data }` envelope both the request client and a page response carry. */
+async function responseData(response: APIResponse | Response) {
   const json = await response.json().catch(() => null) as { data?: unknown } | null;
   return json?.data ?? json;
 }
@@ -548,13 +549,23 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   });
 
   test("parent Focus Center lists and releases the active browser session", async () => {
+    // Every assertion below is bound to the ONE session this journey releases.
+    const releasedSessionId = browserFocusSessionId;
+    // The learner is left exactly where the previous journey put them: the
+    // strict unlock-request dialog OPEN over the lesson, waiting on a
+    // grown-up. That is the state the release has to clean up, so the
+    // journey keeps it rather than dismissing it first.
+    await expect(
+      learnerPage!.getByTestId("focus-guard-card"),
+      "the learner's unlock request must still be open when the grown-up releases the session",
+    ).toBeVisible();
     // The product's own deep link (the release-request notification carries
     // it): `?learner=` selects THIS learner instead of the parent's default.
     await parentPage!.goto(`/parent/focus?learner=${encodeURIComponent(learnerId)}`);
-    await expect(parentPage!.locator(`[data-testid="focus-browser-session-row"][data-session-id="${browserFocusSessionId}"]`)).toBeVisible();
-    const released = await parentPage!.request.post(`/api/parent/learners/${learnerId}/focus/browser-sessions/${browserFocusSessionId}/release`);
+    await expect(parentPage!.locator(`[data-testid="focus-browser-session-row"][data-session-id="${releasedSessionId}"]`)).toBeVisible();
+    const released = await parentPage!.request.post(`/api/parent/learners/${learnerId}/focus/browser-sessions/${releasedSessionId}/release`);
     expect(released.ok()).toBeTruthy();
-    ownedFocusSessions.delete(browserFocusSessionId);
+    ownedFocusSessions.delete(releasedSessionId);
     // Parent-visible truth first: the released session leaves the active list.
     await expect
       .poll(async () => {
@@ -562,7 +573,7 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
         if (!list.ok()) return null;
         return ((await responseData(list)) as { active?: Array<{ id: string }> }).active?.map((row) => row.id) ?? [];
       }, { timeout: 15_000, message: "the released session must leave the parent's active list" })
-      .not.toContain(browserFocusSessionId);
+      .not.toContain(releasedSessionId);
     // The learner's tab learns of the release on its next reconcile (a
     // visibility wake — the same path a real tab takes), NOT through a reload,
     // which under the still-strict policy would simply start a NEW locked
@@ -571,20 +582,79 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     const reconciled = learnerPage!.waitForResponse(
       (response) =>
         response.request().method() === "POST" &&
-        pathnameOf(response.url()) === `${BROWSER_FOCUS_START_PATH}/${browserFocusSessionId}/reconcile`,
+        pathnameOf(response.url()) === `${BROWSER_FOCUS_START_PATH}/${releasedSessionId}/reconcile`,
       { timeout: 30_000 },
     );
     await learnerPage!.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-    expect((await reconciled).status(), "the tab's reconcile after the release must succeed").toBe(200);
-    await learnerPage!.getByTestId("lesson-exit").click();
+    const reconcileResponse = await reconciled;
+    expect(reconcileResponse.status(), "the tab's reconcile after the release must succeed").toBe(200);
+    // HTTP 200 is not the settlement: the reconcile has to come back FOR this
+    // session, settled, released BY an adult. Anything else and the tab has
+    // no business dropping the lock.
+    const reconciledSession = (
+      (await responseData(reconcileResponse)) as { session?: ParentSessionRow & { releasedBy?: { role?: string } | null } }
+    ).session;
+    expect(reconciledSession?.id, "the reconcile must speak for the session the grown-up released").toBe(releasedSessionId);
+    expect(reconciledSession, "the reconciled session must carry the adult release").toMatchObject({
+      state: "settled",
+      outcome: "released",
+      releaseReason: "adult_release",
+    });
+    // Now the product's own job: the dialog that was opened for THIS session
+    // — with its backdrop — is gone, because the session it spoke for is no
+    // longer protecting anything. No reload, no Escape, no forced click: if
+    // the card is still there, the learner is still stuck, which is exactly
+    // the defect this journey exists to catch.
+    await expect(
+      learnerPage!.getByTestId("focus-guard-card"),
+      "the settled session's guard dialog must be taken down by the product, not worked around",
+    ).toHaveCount(0, { timeout: 30_000 });
+    const exit = learnerPage!.getByTestId("lesson-exit");
+    await expect(exit).toBeEnabled();
+    await exit.click();
     await expect(learnerPage!).toHaveURL(/\/learner\/stages/, { timeout: 30_000 });
+    // The release ended the lock, and the ordinary exit ended the lesson: the
+    // session stays settled as an adult release (exit-and-save does not
+    // rewrite a session that was already released).
+    const after = await parentSessions();
+    expect(after.active.map((row) => row.id), "the released session must not come back").not.toContain(releasedSessionId);
+    expect(
+      [...after.history].find((row) => row.id === releasedSessionId),
+      "the parent's history must still show the adult release",
+    ).toMatchObject({ state: "settled", outcome: "released", releaseReason: "adult_release" });
   });
 
   test("ordinary save-and-exit mode permits terminal release", async ({}, testInfo) => {
+    // This journey owns its own policy write, its own lesson and its own
+    // browser Focus session: it must not inherit the strict setup above, and
+    // it must hand the fixture back the way it found it.
+    const protectedTypes = Array.isArray(originalPolicy?.protectedSessionTypes)
+      ? (originalPolicy!.protectedSessionTypes as string[])
+      : [];
+    const ordinaryPolicy = {
+      ...originalPolicy,
+      enabled: true,
+      browserLessonLock: "save_and_exit",
+      protectedSessionTypes: protectedTypes.includes("tutor_lesson") ? protectedTypes : [...protectedTypes, "tutor_lesson"],
+    };
     const policy = await parentPage!.request.put(`/api/parent/learners/${learnerId}/focus/policy`, {
-      data: { config: { ...originalPolicy, enabled: true, browserLessonLock: "save_and_exit" } },
+      data: { config: ordinaryPolicy },
     });
     expect(policy.ok()).toBeTruthy();
+    // Ordinary mode is only a weaker lock on a still-PROTECTED session type.
+    // Read the stored policy back: an unprotected tutor_lesson would make the
+    // save-and-exit card below pass for the wrong reason (nothing to guard).
+    const storedRead = await parentPage!.request.get(`/api/parent/learners/${learnerId}/focus/policy`);
+    expect(storedRead.ok(), "the parent must be able to read back the ordinary Focus policy").toBeTruthy();
+    const storedData = (await responseData(storedRead)) as { config?: Record<string, unknown> } | Record<string, unknown>;
+    const stored = ("config" in storedData && storedData.config ? storedData.config : storedData) as Record<string, unknown>;
+    expect(stored.enabled, "Focus must be enabled for the ordinary-mode journey").toBe(true);
+    expect(stored.browserLessonLock, "the stored policy must be in ordinary save-and-exit mode").toBe("save_and_exit");
+    expect(
+      stored.protectedSessionTypes as string[],
+      "tutor_lesson must still be a protected session type, or this journey guards nothing",
+    ).toContain("tutor_lesson");
+
     // A NEW ordinary-mode session, bound to its own browser Focus session —
     // never the strict session released above.
     const ordinary = await openFreshLesson(learnerPage!, testInfo, "save-and-exit");
@@ -594,14 +664,41 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     const ordinaryFocusSessionId = await focusSessionFor(parentPage!, learnerId, ordinarySessionId);
     expect(ordinaryFocusSessionId).toBe(ordinary.browserFocusSessionId);
     expect(ordinaryFocusSessionId).not.toBe(browserFocusSessionId);
-    await learnerPage!.getByTestId("lesson-exit").click();
-    await expect(learnerPage!.getByTestId("focus-guard-save-exit")).toBeVisible();
-    await learnerPage!.getByTestId("focus-guard-save-exit").click();
-    await expect(learnerPage!).toHaveURL(/\/learner\/stages/, { timeout: 30_000 });
-    const terminal = await learnerPage!.request.post(`/api/learn/focus/browser-session/${ordinaryFocusSessionId}/terminal`, {
-      data: { learnerId, outcome: "released" },
-    });
-    expect(terminal.status()).toBe(200);
-    ownedFocusSessions.delete(ordinaryFocusSessionId);
+    try {
+      await learnerPage!.getByTestId("lesson-exit").click();
+      await expect(learnerPage!.getByTestId("focus-guard-save-exit")).toBeVisible();
+      await learnerPage!.getByTestId("focus-guard-save-exit").click();
+      await expect(learnerPage!).toHaveURL(/\/learner\/stages/, { timeout: 30_000 });
+      // Leaving through the card settles the session, so the learner's own
+      // terminal is now a no-op replay rather than a second release.
+      const terminal = await learnerPage!.request.post(`/api/learn/focus/browser-session/${ordinaryFocusSessionId}/terminal`, {
+        data: { learnerId, outcome: "released" },
+      });
+      expect(terminal.status()).toBe(200);
+      ownedFocusSessions.delete(ordinaryFocusSessionId);
+      expect(
+        (await parentSessions()).active.map((row) => row.id),
+        "the ordinary-mode session must not be left active",
+      ).not.toContain(ordinaryFocusSessionId);
+    } finally {
+      // Hand the policy back to the state this journey found it in. A
+      // cleanup failure is reported, never swallowed and never allowed to
+      // replace the assertion failure that brought us here.
+      if (originalPolicy) {
+        let restored: APIResponse | null = null;
+        let failure: string | null = null;
+        try {
+          restored = await parentPage!.request.put(`/api/parent/learners/${learnerId}/focus/policy`, {
+            data: { config: originalPolicy },
+          });
+        } catch (error) {
+          failure = error instanceof Error ? error.message : String(error);
+        }
+        await testInfo.attach("ordinary-mode-policy-restore", {
+          body: JSON.stringify({ ok: restored?.ok() ?? false, httpStatus: restored?.status() ?? null, failure }, null, 2),
+          contentType: "application/json",
+        });
+      }
+    }
   });
 });
