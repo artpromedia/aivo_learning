@@ -398,7 +398,8 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
       data: { learnerId, outcome: "released" },
     });
     expect(response.status()).toBe(409);
-    expect(await response.json()).toMatchObject({ error: "STRICT_LOCKED" });
+    // The web route envelope (`fail()`): { status: "error", error: { code, message, ref } }.
+    expect(await response.json()).toMatchObject({ status: "error", error: { code: "STRICT_LOCKED" } });
     await learnerPage!.reload();
     await expect(learnerPage!.getByTestId("lesson-shell-root")).toBeVisible();
     const sessions = await parentPage!.request.get(`/api/parent/learners/${learnerId}/focus/browser-sessions`);
@@ -407,6 +408,10 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   });
 
   test("learner release request is notified and repeated requests are throttled", async () => {
+    // The guard card is an EXIT intercept: the previous journey reloaded the
+    // shell, so it is closed until the learner tries to leave again.
+    await learnerPage!.getByTestId("lesson-exit").click();
+    await expect(learnerPage!.getByTestId("focus-guard-card")).toBeVisible();
     const firstResponsePromise = learnerPage!.waitForResponse(
       (response) =>
         response.url().includes(`/api/learn/focus/browser-session/${browserFocusSessionId}/release-request`) &&
@@ -415,8 +420,14 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     await learnerPage!.getByTestId("focus-guard-ask-unlock").click();
     const first = await firstResponsePromise;
     expect(first.status()).toBe(200);
-    const firstBody = await first.json() as { data?: { throttled?: boolean }; throttled?: boolean };
+    const firstBody = await first.json() as { data?: { throttled?: boolean; notified?: boolean }; throttled?: boolean; notified?: boolean };
     expect(firstBody.data?.throttled ?? firstBody.throttled).toBe(false);
+    // `notified` is false only when the learner row carries no guardian ids —
+    // then no in-app row can ever appear below, so name that fixture gap now.
+    expect(
+      firstBody.data?.notified ?? firstBody.notified,
+      `the release request queued no guardian notification: ${LEARNER_ALIAS} has no guardianIds on this deployment (fixture gap, not a lock defect)`,
+    ).toBe(true);
     const second = await learnerPage!.request.post(`/api/learn/focus/browser-session/${browserFocusSessionId}/release-request`, { data: { learnerId } });
     expect(second.status()).toBe(200);
     const secondBody = await second.json() as { data?: { throttled?: boolean }; throttled?: boolean };
@@ -434,7 +445,9 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   });
 
   test("parent Focus Center lists and releases the active browser session", async () => {
-    await parentPage!.goto("/parent/focus");
+    // The product's own deep link (the release-request notification carries
+    // it): `?learner=` selects THIS learner instead of the parent's default.
+    await parentPage!.goto(`/parent/focus?learner=${encodeURIComponent(learnerId)}`);
     await expect(parentPage!.locator(`[data-testid="focus-browser-session-row"][data-session-id="${browserFocusSessionId}"]`)).toBeVisible();
     const released = await parentPage!.request.post(`/api/parent/learners/${learnerId}/focus/browser-sessions/${browserFocusSessionId}/release`);
     expect(released.ok()).toBeTruthy();

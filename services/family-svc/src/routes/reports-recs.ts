@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { eq, and, desc, gte } from "drizzle-orm";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
-import { authenticateRequest, runScoped, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, isUuid, runScoped, verifyParentOwnership } from "../auth.js";
 import {
   ACTIVITY_READ,
   CLINICAL_PROFILE_READ,
@@ -387,10 +387,15 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Invite by token (getInvite) — the invite link's token is the caregiver-invite id.
+  // Any other token shape (an access-invitation single-use token, an identity
+  // invite, garbage) is "not one of these": answer 404 like an unknown id. The
+  // `id` column is a uuid, so comparing a non-uuid string used to reach the
+  // driver as 22P02 and surface as a 500 on every /accept-invite page load.
   app.get("/api/family/collaboration/invite/:token", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { token } = request.params as { token: string };
+    if (!isUuid(token)) return reply.code(404).send({ error: "Invite not found" });
     const [inv] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, token)).limit(1);
     if (!inv) return reply.code(404).send({ error: "Invite not found" });
     const [lr] = await db.select({ name: learners.name }).from(learners).where(eq(learners.id, inv.learnerId)).limit(1);
@@ -420,6 +425,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const body = (request.body ?? {}) as { accept?: boolean; token?: string };
     const accept = body.accept ?? false;
 
+    if (!isUuid(token)) return reply.code(404).send({ error: "Invite not found" });
     const [inv] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, token)).limit(1);
     if (!inv) return reply.code(404).send({ error: "Invite not found" });
 
