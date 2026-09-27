@@ -192,6 +192,90 @@ const FOCUS_START_REFUSALS: Record<string, string> = {
 };
 
 /**
+ * Await the shell's browser Focus start for the lesson it holds, attach the
+ * safe diagnostics, and fail with the refusal's meaning. Shared by the fresh
+ * open and the reload paths so both bind the journeys to the session the
+ * shell ACTUALLY started.
+ */
+async function settleFocusStart(
+  testInfo: TestInfo,
+  label: string,
+  lessonSessionId: string | null,
+  focusStartPromise: Promise<FocusStartObservation | null>,
+  extra: Record<string, unknown> = {},
+): Promise<FocusStartObservation> {
+  const focusStart = await focusStartPromise;
+  await testInfo.attach(`browser-focus-start-${label}`, {
+    body: JSON.stringify(
+      focusStart
+        ? {
+            ...focusStart,
+            boundToLessonSession:
+              focusStart.sessionRef === null || lessonSessionId === null ? null : focusStart.sessionRef === lessonSessionId,
+            ...extra,
+          }
+        : { httpStatus: null, code: "NO_START_OBSERVED", ...extra },
+      null,
+      2,
+    ),
+    contentType: "application/json",
+  });
+  expect(
+    focusStart,
+    "the shell never asked to start a browser Focus session for the lesson it holds (useBrowserFocusSession did not fire)",
+  ).toBeTruthy();
+  expect(
+    focusStart!.httpStatus,
+    `POST ${BROWSER_FOCUS_START_PATH} answered HTTP ${focusStart!.httpStatus} ${focusStart!.code ?? ""}: ` +
+      (FOCUS_START_REFUSALS[focusStart!.code ?? ""] ?? "an unexpected refusal — see the browser-focus-start attachment"),
+  ).toBeLessThan(400);
+  expect(focusStart!.browserFocusSessionId, "an accepted start must carry the browser Focus session id").toBeTruthy();
+  if (focusStart!.sessionRef !== null && lessonSessionId !== null) {
+    expect(focusStart!.sessionRef, "the browser Focus session must be bound to the lesson session the shell holds").toBe(lessonSessionId);
+  }
+  return focusStart!;
+}
+
+/**
+ * Reload the stage and re-bind to whatever the shell holds AFTERWARDS. A
+ * refresh re-runs the shell's own prepare: a started lesson comes back as a
+ * resume offer (answered with "Keep going", which replays the same browser
+ * Focus operation), while a lesson still on its welcome step is not in
+ * flight and comes back as a FRESH session with a NEW browser Focus session
+ * under the same policy (Deploy — Staging #933: the journey after the reload
+ * waited on the pre-reload id while the shell had already moved on). Which
+ * of the two happened is recorded in the attachment, never assumed.
+ */
+async function reloadShell(learnerPage: Page, testInfo: TestInfo, label: string): Promise<FocusStartObservation> {
+  const focusStartPromise = learnerPage
+    .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
+    .then(observeFocusStart, () => null);
+  let prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
+  await learnerPage.reload();
+  let observed = await observePrepare(await prepared);
+  if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+  let resumeOffered = false;
+  if (observed.envelope?.status === "resume") {
+    resumeOffered = true;
+    prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
+    await learnerPage.getByTestId("lesson-resume-keep-going").click();
+    observed = await observePrepare(await prepared);
+    if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+  }
+  expect(
+    observed.envelope?.status,
+    `after the reload the stage's prepare (${observed.authority}) is not ready: status=${observed.envelope?.status ?? "missing"} ` +
+      `reason=${observed.envelope?.stateContext?.reason ?? "n/a"} (correlation ${observed.correlationId ?? "n/a"})`,
+  ).toBe("ready");
+  await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
+  return settleFocusStart(testInfo, label, observed.envelope?.sessionId ?? null, focusStartPromise, {
+    reload: true,
+    resumeOffered,
+    lessonSessionId: observed.envelope?.sessionId ?? null,
+  });
+}
+
+/**
  * Open a FRESH lesson the way a learner does — through the stage — and
  * require: the stage's own prepare answered `ready` with a persisted
  * sessionId (safe diagnostics only: authority, HTTP status, preparation
@@ -262,31 +346,8 @@ async function openFreshLesson(
   await expect(learnerPage.getByTestId("lesson-shell-root")).toBeVisible({ timeout: 60_000 });
   await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
 
-  const focusStart = await focusStartPromise;
-  await testInfo.attach(`browser-focus-start-${label}`, {
-    body: JSON.stringify(
-      focusStart
-        ? { ...focusStart, boundToLessonSession: focusStart.sessionRef === null ? null : focusStart.sessionRef === lessonSessionId }
-        : { httpStatus: null, code: "NO_START_OBSERVED" },
-      null,
-      2,
-    ),
-    contentType: "application/json",
-  });
-  expect(
-    focusStart,
-    "the shell never asked to start a browser Focus session for the prepared lesson (useBrowserFocusSession did not fire)",
-  ).toBeTruthy();
-  expect(
-    focusStart!.httpStatus,
-    `POST ${BROWSER_FOCUS_START_PATH} answered HTTP ${focusStart!.httpStatus} ${focusStart!.code ?? ""}: ` +
-      (FOCUS_START_REFUSALS[focusStart!.code ?? ""] ?? "an unexpected refusal — see the browser-focus-start attachment"),
-  ).toBeLessThan(400);
-  expect(focusStart!.browserFocusSessionId, "an accepted start must carry the browser Focus session id").toBeTruthy();
-  if (focusStart!.sessionRef !== null) {
-    expect(focusStart!.sessionRef, "the browser Focus session must be bound to the lesson session the stage prepared").toBe(lessonSessionId);
-  }
-  return { lessonSessionId, browserFocusSessionId: focusStart!.browserFocusSessionId! };
+  const focusStart = await settleFocusStart(testInfo, label, lessonSessionId, focusStartPromise);
+  return { lessonSessionId, browserFocusSessionId: focusStart.browserFocusSessionId! };
 }
 
 /** The parent-visible browser Focus session bound to EXACTLY this lesson session. */
@@ -393,18 +454,27 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     await expect(learnerPage!.getByTestId("focus-guard-save-exit")).toHaveCount(0);
   });
 
-  test("strict terminal release is rejected and the browser session remains active", async () => {
+  test("strict terminal release is rejected and the browser session remains active", async ({}, testInfo) => {
     const response = await learnerPage!.request.post(`/api/learn/focus/browser-session/${browserFocusSessionId}/terminal`, {
       data: { learnerId, outcome: "released" },
     });
     expect(response.status()).toBe(409);
     // The web route envelope (`fail()`): { status: "error", error: { code, message, ref } }.
     expect(await response.json()).toMatchObject({ status: "error", error: { code: "STRICT_LOCKED" } });
-    await learnerPage!.reload();
-    await expect(learnerPage!.getByTestId("lesson-shell-root")).toBeVisible();
+    // A refresh must not free the learner: the shell re-binds to a browser
+    // Focus session under the still-strict policy (same session replayed, or
+    // a new one for a fresh lesson — see reloadShell). The refused session
+    // itself stays active on the parent's side either way.
+    const rebound = await reloadShell(learnerPage!, testInfo, "after-terminal-refusal");
     const sessions = await parentPage!.request.get(`/api/parent/learners/${learnerId}/focus/browser-sessions`);
     const active = (await responseData(sessions) as { active?: Array<{ id: string }> }).active ?? [];
     expect(active.map((row) => row.id), "the strict session must still be active").toContain(browserFocusSessionId);
+    // The journeys below act on the session the shell holds NOW.
+    if (rebound.browserFocusSessionId !== browserFocusSessionId) {
+      ownedFocusSessions.add(rebound.browserFocusSessionId!);
+      browserFocusSessionId = rebound.browserFocusSessionId!;
+      if (rebound.sessionRef) lessonSessionId = rebound.sessionRef;
+    }
   });
 
   test("learner release request is notified and repeated requests are throttled", async () => {
@@ -452,9 +522,29 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
     const released = await parentPage!.request.post(`/api/parent/learners/${learnerId}/focus/browser-sessions/${browserFocusSessionId}/release`);
     expect(released.ok()).toBeTruthy();
     ownedFocusSessions.delete(browserFocusSessionId);
-    await learnerPage!.reload();
-    await expect(learnerPage!.getByTestId("lesson-shell-root")).toBeVisible();
-    await expect(learnerPage!.getByTestId("lesson-exit")).toBeVisible();
+    // Parent-visible truth first: the released session leaves the active list.
+    await expect
+      .poll(async () => {
+        const list = await parentPage!.request.get(`/api/parent/learners/${learnerId}/focus/browser-sessions`);
+        if (!list.ok()) return null;
+        return ((await responseData(list)) as { active?: Array<{ id: string }> }).active?.map((row) => row.id) ?? [];
+      }, { timeout: 15_000, message: "the released session must leave the parent's active list" })
+      .not.toContain(browserFocusSessionId);
+    // The learner's tab learns of the release on its next reconcile (a
+    // visibility wake — the same path a real tab takes), NOT through a reload,
+    // which under the still-strict policy would simply start a NEW locked
+    // session. Once reconciled, exit is no longer intercepted: the learner
+    // leaves the lesson.
+    const reconciled = learnerPage!.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        pathnameOf(response.url()) === `${BROWSER_FOCUS_START_PATH}/${browserFocusSessionId}/reconcile`,
+      { timeout: 30_000 },
+    );
+    await learnerPage!.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect((await reconciled).status(), "the tab's reconcile after the release must succeed").toBe(200);
+    await learnerPage!.getByTestId("lesson-exit").click();
+    await expect(learnerPage!).toHaveURL(/\/learner\/stages/, { timeout: 30_000 });
   });
 
   test("ordinary save-and-exit mode permits terminal release", async ({}, testInfo) => {
