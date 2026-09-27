@@ -28,6 +28,20 @@ function isoDay(offset: number): string {
   return new Date(Date.now() + offset * 24 * 3600_000).toISOString().slice(0, 10);
 }
 
+/**
+ * A DIFFERENT calendar day inside the SAME Mon–Sun week as today (UTC), so an
+ * overlap probe proves the collision is detected by week, not by day, on every
+ * weekday. `isoDay(1)` did that six days out of seven: on a Sunday it is next
+ * week's Monday, nothing collides, and the plan lands READY (CI #2871 on a
+ * Sunday, blocking the staging certification of a green candidate).
+ */
+function sameWeekOtherDay(): string {
+  const today = new Date(`${isoDay(0)}T00:00:00Z`);
+  const dow = (today.getUTCDay() + 6) % 7; // Monday = 0, like weekWindow()
+  const monday = new Date(today.getTime() - dow * 24 * 3600_000);
+  return new Date(monday.getTime() + ((dow + 1) % 7) * 24 * 3600_000).toISOString().slice(0, 10);
+}
+
 async function bootstrap() {
   if (_shared) return _shared;
   const Fastify = (await import("fastify")).default;
@@ -197,7 +211,8 @@ test("missing week → NEEDS_CORRECTION naming ONLY weekOf; correcting it activa
 
 test("overlap lands CONFLICT and resolves ONLY by an explicit pick", { skip: SKIP }, async () => {
   const { app, ids } = await bootstrap();
-  // Overlaps the math plan created above for the same learner + week.
+  // Overlaps the math plan created above for the same learner + week — on a
+  // different day of that week, so the week normalisation is what collides.
   const res = await app.inject({
     method: "POST",
     url: "/api/teacher/weekly-plans",
@@ -206,7 +221,7 @@ test("overlap lands CONFLICT and resolves ONLY by an explicit pick", { skip: SKI
       contextType: "LEARNER",
       contextId: ids.learnerId,
       subject: "math",
-      weekOf: isoDay(1),
+      weekOf: sameWeekOtherDay(),
       objectives: ["Replacement: number lines"],
     },
   });
