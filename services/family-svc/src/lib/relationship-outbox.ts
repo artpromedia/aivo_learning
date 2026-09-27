@@ -73,6 +73,13 @@ export interface MirrorRelationshipArgs {
   userId?: string | null;
   kind: RelationshipLifecycleKind;
   reason?: string;
+  /**
+   * Clock for the per-minute idempotency bucket (defaults to now). Callers
+   * that write a transition and its mirror in one unit of work may pass the
+   * write's own timestamp; tests pin it so two "same-minute" calls can never
+   * straddle a wall-clock minute boundary.
+   */
+  at?: Date | number;
 }
 
 /**
@@ -96,7 +103,8 @@ export async function mirrorRelationshipLifecycle(
     reason: args.reason,
     kind: args.kind,
   };
-  const timestampBucket = Math.floor(Date.now() / 60_000);
+  const atMs = args.at instanceof Date ? args.at.getTime() : (args.at ?? Date.now());
+  const timestampBucket = Math.floor(atMs / 60_000);
   const result = await enqueueAdaptiveEvent(dbLike, {
     tenantId: isUuid(args.tenantId) ? args.tenantId : null,
     learnerId: isUuid(args.learnerId) ? args.learnerId : null,

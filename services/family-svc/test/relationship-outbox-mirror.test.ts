@@ -348,6 +348,10 @@ test("duplicate transitions dedupe on the idempotency key", { skip: SKIP }, asyn
   const relationshipId = randomUUID();
   const learnerId = randomUUID();
 
+  // The bucket is per wall-clock minute: pin the clock so the two calls can
+  // never straddle a minute boundary (CI run 36328271917 did, and the
+  // "same-minute" duplicate enqueued a second row).
+  const at = Date.UTC(2026, 0, 15, 12, 30, 15);
   const args = {
     learnerId,
     relationshipId,
@@ -355,6 +359,7 @@ test("duplicate transitions dedupe on the idempotency key", { skip: SKIP }, asyn
     userId: randomUUID(),
     kind: "suspended" as const,
     reason: "parent_suspended",
+    at,
   };
   const first = await mirrorRelationshipLifecycle(db, args);
   const second = await mirrorRelationshipLifecycle(db, args);
