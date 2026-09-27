@@ -341,6 +341,7 @@ jobs:
             scripts/e2e/__tests__/verify-lesson-completion-ledger.test.mjs \
             scripts/__tests__/staging-fixture-controller.test.mjs \
             scripts/__tests__/fixture-lease.test.mjs \
+            scripts/__tests__/mobile-collab-fixture-path.test.mjs \
             scripts/__tests__/http-retry-policy.test.mjs \
             scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
           # PIN-exposure regression gate (security response P0 #4): the
@@ -523,6 +524,31 @@ jobs:
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          # Collaboration recipient SOURCES — never checked one name at a
+          # time. The device lanes resolve this identity through
+          # scripts/ci/collab-credentials.mjs (platform-specific → shared →
+          # E2E_STAGING_* → derived from the parent fixture), and this step
+          # asks that same resolver whether a COMPLETE pair exists. Run #642
+          # failed here on `MAESTRO_COLLAB_EMAIL(android)` while the Android
+          # Maestro step carried a three-source fallback this step never
+          # bound: the preflight was validating a namespace the runtime does
+          # not use.
+          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
+          MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD }}
+          MAESTRO_IOS_COLLAB_EMAIL: ${{ secrets.MAESTRO_IOS_COLLAB_EMAIL }}
+          MAESTRO_IOS_COLLAB_PASSWORD: ${{ secrets.MAESTRO_IOS_COLLAB_PASSWORD }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          # The parent pair the derived collaboration identity comes from —
+          # same sourcing (MAESTRO_* first) as every other protected lane.
+          MAESTRO_ANDROID_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
+          MAESTRO_ANDROID_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD }}
+          MAESTRO_IOS_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL }}
+          MAESTRO_IOS_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
           # The ONE protected PIN variable (security response, P0). The four
           # MAESTRO_LEARNER_PIN_D1..D4 names the flows read are satisfied by
           # THIS secret: digits are derived in process memory by
@@ -560,10 +586,13 @@ jobs:
           MAESTRO_CLERK_OTP: "424242"
         working-directory: apps/mobile
         run: |
+          # Fail closed: a manifest generation or parse error must never
+          # degrade into an empty required list and a false green.
+          set -euo pipefail
           missing=""
           platforms=""
-          [ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"
-          [ "$RUN_IOS" = "true" ] && platforms="$platforms ios"
+          if [ "$RUN_ANDROID" = "true" ]; then platforms="$platforms android"; fi
+          if [ "$RUN_IOS" = "true" ]; then platforms="$platforms ios"; fi
           # Shape-validate the single PIN secret up front (value never logged).
           if [ -n "${MAESTRO_LEARNER_PIN:-}" ]; then
             case "$MAESTRO_LEARNER_PIN" in
@@ -599,7 +628,25 @@ jobs:
               if [ "$GITHUB_EVENT_NAME" != "pull_request" ] || [ -n "${FIXTURE_AUTH_TOKEN:-}" ]; then
                 case "$v" in MAESTRO_INVITE_TOKEN|MAESTRO_COLLAB_INVITE_TOKEN) continue ;; esac
               fi
-              [ -n "$(eval "echo \$$v")" ] || missing="${missing} ${v}(${platform})"
+              case "$v" in
+                MAESTRO_COLLAB_EMAIL|MAESTRO_COLLAB_PASSWORD)
+                  # ONE resolution per platform, by the same module the device
+                  # lanes use — a complete pair from a single source, or a
+                  # named failure. Checked once per platform; no value is read
+                  # or printed here.
+                  if [ "${collab_checked:-}" != "$platform" ]; then
+                    collab_checked="$platform"
+                    collab_ok=true
+                    node "$GITHUB_WORKSPACE/scripts/ci/collab-credentials.mjs" --platform "$platform" --mode check || collab_ok=false
+                  fi
+                  if [ "${collab_ok}" != "true" ]; then
+                    missing="${missing} MAESTRO_COLLAB_EMAIL+MAESTRO_COLLAB_PASSWORD(${platform})"
+                  fi
+                  continue ;;
+              esac
+              # printenv, not eval: the names come from parsed YAML, and a
+              # discovered name must never be executed as shell.
+              printenv "$v" | grep -q . || missing="${missing} ${v}(${platform})"
             done
           done
           missing=$(echo "$missing" | tr ' ' '\n' | sort -u | tr '\n' ' ')
@@ -724,6 +771,55 @@ jobs:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
         run: node scripts/e2e/fixture-route-diagnose.mjs
 
+      # ── The collaboration recipient, resolved ONCE for this run ───────────
+      # Everything downstream — this job's converge and semantic health, and
+      # (independently, from the same module) each device shard — addresses
+      # the SAME account. Before this step the controller derived the address
+      # from the parent while the Android Maestro step read it from a
+      # different secret chain, so a run could provision account A and sign
+      # in as account B. The pair is masked before it reaches GITHUB_ENV and
+      # is never printed; only the SOURCE name is logged.
+      - name: Resolve the collaboration recipient (masked)
+        id: collab
+        working-directory: ${{ github.workspace }}
+        if: >-
+          github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          RUN_ANDROID: ${{ needs.plan.outputs.run_android }}
+          SUITE: ${{ needs.plan.outputs.suite }}
+          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
+          MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD }}
+          MAESTRO_IOS_COLLAB_EMAIL: ${{ secrets.MAESTRO_IOS_COLLAB_EMAIL }}
+          MAESTRO_IOS_COLLAB_PASSWORD: ${{ secrets.MAESTRO_IOS_COLLAB_PASSWORD }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+        # Masked values from THIS run's secret store, never fork data.
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          # The collaboration flows are android-tagged; the shared converge
+          # must seed the identity the ANDROID lane will authenticate as.
+          PLATFORM=android
+          if [ "$RUN_ANDROID" != "true" ]; then PLATFORM=ios; fi
+          # A suite/platform whose selected flows never read the collaboration
+          # credentials needs no recipient — resolving one would impose an
+          # Android-only requirement on an iOS-only run.
+          if ! node apps/mobile/scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$PLATFORM" --json \
+            | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{process.exit(JSON.parse(d).required.includes('MAESTRO_COLLAB_EMAIL')?0:1)})"; then
+            echo "suite=$SUITE platform=$PLATFORM reads no collaboration credential — nothing to resolve."
+            exit 0
+          fi
+          node scripts/ci/collab-credentials.mjs --platform "$PLATFORM" --mode export
+
       # ── FULL fixture convergence (delta gap C — replaces renew-only) ──────
       # One controller `converge` = provision semantics (create missing
       # canonical accounts/learners/PIN — the exact gap renew could never
@@ -777,6 +873,11 @@ jobs:
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          # The collaboration invitation this converge mints is addressed to
+          # the EXACT account the device lane signs in as (resolved above),
+          # instead of an address the controller derives on its own.
+          E2E_STAGING_COLLAB_EMAIL: ${{ env.RESOLVED_MAESTRO_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ env.RESOLVED_MAESTRO_COLLAB_PASSWORD }}
           # The ONE protected PIN variable — the controller writes it through
           # the guardian PIN route (never via shell-derived digits; P0).
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
@@ -906,6 +1007,12 @@ jobs:
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          # The collaboration recipient this run converged — proven to
+          # AUTHENTICATE here, before a device spends 25 minutes discovering
+          # it cannot. Same resolved pair the converge addressed the
+          # invitation to and the Android shard signs in with.
+          MAESTRO_COLLAB_EMAIL: ${{ env.RESOLVED_MAESTRO_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ env.RESOLVED_MAESTRO_COLLAB_PASSWORD }}
           # The ONE protected PIN variable (P0) — used exactly once, to mint
           # the learner session the quiz/homework/tutor semantic reads need.
           # Never split, never written to GITHUB_ENV.
@@ -1337,76 +1444,6 @@ jobs:
           name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/app
 
-      # Lease THIS shard's invite tokens right before the flows run (the
-      # 30-min invite TTL must not be spent on setup). Tokens never cross job
-      # boundaries: each SHARD mints its own, masked, job-local lease via
-      # `renew` — which remains invitation-lease-ONLY (gap C) — under a
-      # shard-scoped namespace, so parallel shards can never consume each
-      # other's invitations (Prompt 4 WS4: lease fixtures per run AND shard).
-      # The PR lane leases too (identity-svc caps minted invitations at 60
-      # minutes, so the static secret cannot stay valid) — but IDENTITY
-      # invite only: mint-invite is additive, while the collab lease ROTATES
-      # (revokes pending invitations), which must stay exclusive to ONE
-      # shard: the plan packs every invite-consuming flow into the shard that
-      # carries its journey group, and the rotation happens in that shard's
-      # lease alone (parent-navigation group ⊇ push-deeplink-open).
-      - name: Lease run-scoped invite tokens (masked, shard-local)
-        working-directory: ${{ github.workspace }}
-        env:
-          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
-          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          # The collaboration-invite lease rotates through the REAL parent
-          # product route, which needs the parent session — same credential
-          # sourcing as the seed-preflight converge step (MAESTRO_* first).
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          SHARD_ID: ${{ matrix.shard.id }}
-          SHARD_FLOWS: ${{ matrix.shard.flows }}
-        # Values written to GITHUB_ENV come from THIS job's controller lease
-        # file (mode 600), masked first — never fork data (see the `on:` note).
-        run: | # zizmor: ignore[github-env]
-          set -euo pipefail
-          # Only the shard that actually carries an invite-consuming flow
-          # leases (and only IT may rotate the collaboration invite).
-          case " $SHARD_FLOWS " in
-            *" push-deeplink-open.yaml "*) ;;
-            *) echo "No invite-consuming flow in this shard — no lease needed."; exit 0 ;;
-          esac
-          ONLY="invite.identity_new_account,invite.collaboration_existing_account"
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            ONLY="invite.identity_new_account"
-            if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
-              echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — flows use the static MAESTRO_INVITE_TOKEN secret (bootstrap; it rots within 60 minutes of minting by design)."
-              exit 0
-            fi
-          elif [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
-            echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
-            exit 1
-          fi
-          set +e
-          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
-            --base "$FIXTURE_BASE" \
-            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
-            --platform android \
-            --only "$ONLY" \
-            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
-            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
-            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
-          rc=$?
-          set -e
-          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
-          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
-            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
-            exit 1
-          fi
-          while IFS='=' read -r k v; do
-            { [ -n "$k" ] && [ -n "$v" ]; } || continue
-            echo "::add-mask::$v"
-            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
-          done < "$SEC"
-
       # ── MUTABLE-FIXTURE PREFLIGHT (blocking, runs BEFORE Maestro) ────────
       # Serializing android→ios stopped concurrent WRITES but never reconverged
       # state between consumers, and job ordering does nothing for parallel
@@ -1488,6 +1525,133 @@ jobs:
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
 
+      # The collaboration recipient for THIS shard — same module, same
+      # sources, same answer as the seed job's converge (which addressed the
+      # invitation) and as the Maestro step below (which signs in). Resolved
+      # only for a shard whose flows actually read the pair.
+      - name: Resolve the collaboration recipient (masked, shard-local)
+        working-directory: ${{ github.workspace }}
+        env:
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+          MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
+          MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          MAESTRO_ANDROID_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL }}
+          MAESTRO_ANDROID_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+        # Masked before the write; values come from this run's secret store.
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          if [ "$(node apps/mobile/scripts/e2e-shard-fixtures.mjs --flows "$SHARD_FLOWS" --needs collab-credentials)" != "true" ]; then
+            echo "No flow in this shard signs in as the collaboration recipient."
+            exit 0
+          fi
+          node scripts/ci/collab-credentials.mjs --platform android --mode export
+
+      # Lease THIS shard's invite tokens right before the flows run (the
+      # 30-min invite TTL must not be spent on setup), and AFTER the mutable
+      # preflight above has taken this shard's exclusive lease scopes — the
+      # collaboration lease ROTATES (revokes pending invitations), so it must
+      # happen while this shard owns `invite.collaboration`, not before any
+      # arbitration has occurred. Tokens never cross job boundaries: each
+      # SHARD mints its own, masked, job-local lease via `renew` — which
+      # remains invitation-lease-ONLY (gap C) — under a shard-scoped
+      # namespace, so parallel shards can never consume each other's
+      # invitations (Prompt 4 WS4: lease fixtures per run AND shard).
+      #
+      # WHICH tokens is derived from the FLOW YAML this shard carries
+      # (apps/mobile/scripts/e2e-shard-fixtures.mjs → the MAESTRO_*_TOKEN
+      # variables its flows read), never from a flow filename. Keying on
+      # `push-deeplink-open.yaml` meant the shard carrying
+      # `collaboration-invitation-acceptance.yaml` reached Maestro with an
+      # empty MAESTRO_COLLAB_INVITE_TOKEN unless the packer happened to put
+      # both in one shard, while a shard that consumes only the identity
+      # invitation rotated the collaboration one on every run.
+      - name: Lease run-scoped invite tokens (masked, shard-local)
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          # The collaboration-invite lease rotates through the REAL parent
+          # product route, which needs the parent session — same credential
+          # sourcing as the seed-preflight converge step (MAESTRO_* first).
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          # The re-minted invitation is addressed to the account this shard's
+          # Maestro step signs in as — the resolver's answer, not a second
+          # derivation inside the controller.
+          E2E_STAGING_COLLAB_EMAIL: ${{ env.RESOLVED_MAESTRO_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ env.RESOLVED_MAESTRO_COLLAB_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        # Values written to GITHUB_ENV come from THIS job's controller lease
+        # file (mode 600), masked first — never fork data (see the `on:` note).
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          # Exactly the invitations this shard's flows consume (flow-YAML
+          # derived). No consumer → no lease, and no rotation.
+          ONLY="$(node apps/mobile/scripts/e2e-shard-fixtures.mjs --flows "$SHARD_FLOWS" --invite-aliases)"
+          if [ -z "$ONLY" ]; then
+            echo "No invite-consuming flow in this shard — no lease needed."
+            exit 0
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # PR lane: mint-invite is additive and safe, the collaboration
+            # rotation is not run here.
+            ONLY="$(printf '%s' "$ONLY" | tr ',' '\n' | grep -v '^invite\.collaboration' | paste -sd, -)"
+            if [ -z "$ONLY" ]; then
+              echo "::notice title=PR collaboration lease skipped::the collaboration invitation is rotated only on protected lanes; this shard consumes no other invitation."
+              exit 0
+            fi
+            if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+              echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — flows use the static MAESTRO_INVITE_TOKEN secret (bootstrap; it rots within 60 minutes of minting by design)."
+              exit 0
+            fi
+          elif [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
+            exit 1
+          fi
+          case ",$ONLY," in
+            *,invite.collaboration_existing_account,*)
+              if [ -z "${E2E_STAGING_COLLAB_EMAIL:-}" ]; then
+                echo "::error title=Collaboration recipient unresolved::this shard consumes the collaboration invitation but no recipient was resolved — the invitation would be addressed to a derived account the device never signs in as."
+                exit 1
+              fi ;;
+          esac
+          echo "Leasing invitations for this shard: $ONLY"
+          set +e
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
+            --platform android \
+            --only "$ONLY" \
+            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+          rc=$?
+          set -e
+          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
+          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
+            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
+            exit 1
+          fi
+          while IFS='=' read -r k v; do
+            { [ -n "$k" ] && [ -n "$v" ]; } || continue
+            echo "::add-mask::$v"
+            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
+          done < "$SEC"
+
       - name: Android emulator — install APK and run this shard's flows (per-flow runner)
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -1538,8 +1702,12 @@ jobs:
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_ANDROID_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
           MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
           MAESTRO_COLLAB_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_COLLAB_INVITE_TOKEN }}
-          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL || secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
-          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD || secrets.MAESTRO_COLLAB_PASSWORD || secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          # The account the invitation above is addressed to — resolved by
+          # scripts/ci/collab-credentials.mjs for this shard, not a second
+          # inline `||` chain that the preflight and the controller could
+          # each answer differently.
+          MAESTRO_COLLAB_EMAIL: ${{ env.RESOLVED_MAESTRO_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ env.RESOLVED_MAESTRO_COLLAB_PASSWORD }}
           MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
           MAESTRO_BASELINE_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_BASELINE_LEARNER_ID }}
           MAESTRO_NOTIF_LEGACY_ID: ${{ env.RESOLVED_MAESTRO_NOTIF_LEGACY_ID }}
@@ -1769,8 +1937,8 @@ jobs:
             ${{ secrets.MAESTRO_LEARNER_PIN }}
             ${{ env.LEASED_MAESTRO_INVITE_TOKEN }}
             ${{ env.LEASED_MAESTRO_COLLAB_INVITE_TOKEN }}
-            ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL || secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
-            ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD || secrets.MAESTRO_COLLAB_PASSWORD || secrets.E2E_STAGING_COLLAB_PASSWORD }}
+            ${{ env.RESOLVED_MAESTRO_COLLAB_EMAIL }}
+            ${{ env.RESOLVED_MAESTRO_COLLAB_PASSWORD }}
             ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
             ${{ secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
@@ -2852,58 +3020,6 @@ jobs:
           echo "::error title=iOS driver warm-up::XCUITest driver failed to start after 4 attempts — runner infrastructure failure (no flow evidence consumed)."
           exit 1
 
-      # Same shard-local invite-token lease as the android shards (30-min TTL
-      # minted right before the flows; tokens never cross jobs). `renew`
-      # remains invitation-lease-ONLY (gap C); no static-token fallback on
-      # this lane. Only the shard carrying an invite-consuming flow leases.
-      - name: Lease run-scoped invite tokens (masked, shard-local)
-        working-directory: ${{ github.workspace }}
-        env:
-          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
-          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          # The collaboration-invite lease rotates through the REAL parent
-          # product route, which needs the parent session — same credential
-          # sourcing as the seed-preflight converge step (MAESTRO_* first).
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          SHARD_ID: ${{ matrix.shard.id }}
-          SHARD_FLOWS: ${{ matrix.shard.flows }}
-        # Values written to GITHUB_ENV come from THIS job's controller lease
-        # file (mode 600), masked first — never fork data (see the `on:` note).
-        run: | # zizmor: ignore[github-env]
-          set -euo pipefail
-          case " $SHARD_FLOWS " in
-            *" push-deeplink-open.yaml "*) ;;
-            *) echo "No invite-consuming flow in this shard — no lease needed."; exit 0 ;;
-          esac
-          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
-            echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
-            exit 1
-          fi
-          set +e
-          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
-            --base "$FIXTURE_BASE" \
-            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
-            --platform ios \
-            --only invite.identity_new_account,invite.collaboration_existing_account \
-            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
-            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
-            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
-          rc=$?
-          set -e
-          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
-          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
-            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
-            exit 1
-          fi
-          while IFS='=' read -r k v; do
-            { [ -n "$k" ] && [ -n "$v" ]; } || continue
-            echo "::add-mask::$v"
-            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
-          done < "$SEC"
-
       # ── MUTABLE-FIXTURE PREFLIGHT (blocking, runs BEFORE Maestro) ────────
       # Serializing android→ios stopped concurrent WRITES but never reconverged
       # state between consumers: an Android run that saved a Pro subject (or
@@ -2978,6 +3094,106 @@ jobs:
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
 
+      # The collaboration recipient for THIS shard — the same module and the
+      # same sources the android lane and the seed converge use, so a flow
+      # that reaches iOS later signs in as the account the invitation was
+      # addressed to. Today's iOS flow set reads no collaboration credential,
+      # so this resolves nothing (the guard exits first) rather than imposing
+      # an android-only requirement on an iOS-only selection.
+      - name: Resolve the collaboration recipient (masked, shard-local)
+        working-directory: ${{ github.workspace }}
+        env:
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+          MAESTRO_IOS_COLLAB_EMAIL: ${{ secrets.MAESTRO_IOS_COLLAB_EMAIL }}
+          MAESTRO_IOS_COLLAB_PASSWORD: ${{ secrets.MAESTRO_IOS_COLLAB_PASSWORD }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD }}
+          E2E_STAGING_COLLAB_EMAIL: ${{ secrets.E2E_STAGING_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ secrets.E2E_STAGING_COLLAB_PASSWORD }}
+          MAESTRO_IOS_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL }}
+          MAESTRO_IOS_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_IOS_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_IOS_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_IOS_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+        # Masked before the write; values come from this run's secret store.
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          if [ "$(node apps/mobile/scripts/e2e-shard-fixtures.mjs --flows "$SHARD_FLOWS" --needs collab-credentials)" != "true" ]; then
+            echo "No flow in this shard signs in as the collaboration recipient."
+            exit 0
+          fi
+          node scripts/ci/collab-credentials.mjs --platform ios --mode export
+
+      # Same shard-local invite-token lease as the android shards (30-min TTL
+      # minted right before the flows, after this shard's lease scopes are
+      # held; tokens never cross jobs). `renew` remains invitation-lease-ONLY
+      # (gap C); no static-token fallback on this lane.
+      #
+      # The aliases come from the flow YAML this shard carries. iOS excludes
+      # the android-tagged collaboration acceptance, so this lane must not
+      # rotate `invite.collaboration_existing_account` — it was doing exactly
+      # that unconditionally, revoking (and re-minting under an iOS-scoped
+      # namespace) the very invitation the Android shard had leased for a
+      # flow iOS never runs.
+      - name: Lease run-scoped invite tokens (masked, shard-local)
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          # The collaboration-invite lease rotates through the REAL parent
+          # product route, which needs the parent session — same credential
+          # sourcing as the seed-preflight converge step (MAESTRO_* first).
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          # The re-minted invitation is addressed to the account this shard's
+          # Maestro step signs in as — the resolver's answer, not a second
+          # derivation inside the controller.
+          E2E_STAGING_COLLAB_EMAIL: ${{ env.RESOLVED_MAESTRO_COLLAB_EMAIL }}
+          E2E_STAGING_COLLAB_PASSWORD: ${{ env.RESOLVED_MAESTRO_COLLAB_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        # Values written to GITHUB_ENV come from THIS job's controller lease
+        # file (mode 600), masked first — never fork data (see the `on:` note).
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          ONLY="$(node apps/mobile/scripts/e2e-shard-fixtures.mjs --flows "$SHARD_FLOWS" --invite-aliases)"
+          if [ -z "$ONLY" ]; then
+            echo "No invite-consuming flow in this shard — no lease needed."
+            exit 0
+          fi
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
+            exit 1
+          fi
+          echo "Leasing invitations for this shard: $ONLY"
+          set +e
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
+            --platform ios \
+            --only "$ONLY" \
+            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+          rc=$?
+          set -e
+          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
+          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
+            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
+            exit 1
+          fi
+          while IFS='=' read -r k v; do
+            { [ -n "$k" ] && [ -n "$v" ]; } || continue
+            echo "::add-mask::$v"
+            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
+          done < "$SEC"
+
       - name: Run this shard's flows (per-flow runner, iOS-safe subset)
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
@@ -3023,6 +3239,13 @@ jobs:
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_IOS_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_IOS_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
           MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_COLLAB_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_COLLAB_INVITE_TOKEN }}
+          # The account the invitation above is addressed to — resolved by
+          # scripts/ci/collab-credentials.mjs for this shard, not a second
+          # inline `||` chain that the preflight and the controller could
+          # each answer differently.
+          MAESTRO_COLLAB_EMAIL: ${{ env.RESOLVED_MAESTRO_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ env.RESOLVED_MAESTRO_COLLAB_PASSWORD }}
           # ONLY credentials are declared here. The PIN digits and every
           # fixture identifier are AMBIENT job env from the derive / manifest-
           # adoption steps above: a step-level env key — even an empty one —
@@ -3200,6 +3423,8 @@ jobs:
             ${{ secrets.MAESTRO_LEARNER_PIN }}
             ${{ env.LEASED_MAESTRO_INVITE_TOKEN }}
             ${{ env.LEASED_MAESTRO_COLLAB_INVITE_TOKEN }}
+            ${{ env.RESOLVED_MAESTRO_COLLAB_EMAIL }}
+            ${{ env.RESOLVED_MAESTRO_COLLAB_PASSWORD }}
             ${{ secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
           python3 - <<'EOF'

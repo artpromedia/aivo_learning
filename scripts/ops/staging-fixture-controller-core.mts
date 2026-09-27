@@ -57,6 +57,7 @@ import {
   sanitizeLane,
   type LeaseStore,
 } from "./fixture-lease.mts";
+import { canonicalEmail, deriveCollabEmail, deriveCollabPassword } from "../ci/collab-credentials.mjs";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // required-state.yaml (canonical contract) — targeted subset parser
@@ -1452,6 +1453,11 @@ export function sameAddress(a: string | null | undefined, b: string | null | und
   return !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
+/** An optional env input counts as supplied only when it is non-empty. */
+function configured(value: string | undefined): boolean {
+  return typeof value === "string" && value.trim() !== "";
+}
+
 function deriveEmail(parentEmail: string, tag: string): string {
   const at = parentEmail.indexOf("@");
   if (at < 0) return `${parentEmail}+${tag}`;
@@ -1654,16 +1660,27 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     isRouteDark(err) ? err.message : `${fallback}: ${err instanceof Error ? err.message : String(err)}`;
 
   // ── Credentials (env only — never argv, never printed) ─────────────────────
-  const parentEmail = env.E2E_STAGING_PARENT_EMAIL ?? env.MAESTRO_PARENT_EMAIL ?? "";
-  const parentPassword = env.E2E_STAGING_PARENT_PASSWORD ?? env.MAESTRO_PARENT_PASSWORD ?? "";
-  const foreignEmail = env.E2E_STAGING_FOREIGN_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-foreign") : "");
-  const foreignPassword = env.E2E_STAGING_FOREIGN_PASSWORD ?? (parentPassword ? `${parentPassword}Fx9!` : "");
+  // Empty is ABSENT everywhere below: an unset GitHub secret interpolates as
+  // "", and nullish coalescing accepted that as "configured", so one empty
+  // optional secret silently disabled the derived fallback behind it.
+  const parentEmail = configured(env.E2E_STAGING_PARENT_EMAIL) ? (env.E2E_STAGING_PARENT_EMAIL as string) : (env.MAESTRO_PARENT_EMAIL ?? "");
+  const parentPassword = configured(env.E2E_STAGING_PARENT_PASSWORD) ? (env.E2E_STAGING_PARENT_PASSWORD as string) : (env.MAESTRO_PARENT_PASSWORD ?? "");
+  const foreignEmail = configured(env.E2E_STAGING_FOREIGN_EMAIL) ? (env.E2E_STAGING_FOREIGN_EMAIL as string) : (parentEmail ? deriveEmail(parentEmail, "e2e-foreign") : "");
+  const foreignPassword = configured(env.E2E_STAGING_FOREIGN_PASSWORD) ? (env.E2E_STAGING_FOREIGN_PASSWORD as string) : (parentPassword ? `${parentPassword}Fx9!` : "");
   // Canonical form (trimmed, lowercased) — family-svc stores recipientEmail
   // that way, and the lease selection + grant hygiene compare against it.
-  const collabEmail = (env.E2E_STAGING_COLLAB_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
-  const collabPassword = env.E2E_STAGING_COLLAB_PASSWORD ?? (parentPassword ? `${parentPassword}Cb7!` : "");
-  const teacherEmail = env.MAESTRO_TEACHER_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
-  const teacherPassword = env.MAESTRO_TEACHER_PASSWORD ?? (parentPassword ? `${parentPassword}Tc3!` : "");
+  // scripts/ci/collab-credentials.mjs owns this identity for the whole
+  // pipeline (preflight, converge, invite lease, Maestro). Empty is ABSENT,
+  // not configured: an unset GitHub secret interpolates as "", and nullish
+  // coalescing would have accepted it and skipped the derived fallback.
+  const collabEmail = configured(env.E2E_STAGING_COLLAB_EMAIL)
+    ? canonicalEmail(env.E2E_STAGING_COLLAB_EMAIL)
+    : deriveCollabEmail(parentEmail);
+  const collabPassword = configured(env.E2E_STAGING_COLLAB_PASSWORD)
+    ? (env.E2E_STAGING_COLLAB_PASSWORD as string)
+    : deriveCollabPassword(parentPassword);
+  const teacherEmail = configured(env.MAESTRO_TEACHER_EMAIL) ? (env.MAESTRO_TEACHER_EMAIL as string) : (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
+  const teacherPassword = configured(env.MAESTRO_TEACHER_PASSWORD) ? (env.MAESTRO_TEACHER_PASSWORD as string) : (parentPassword ? `${parentPassword}Tc3!` : "");
   const pinDigits = [1, 2, 3, 4].map((d) => env[`MAESTRO_LEARNER_PIN_D${d}`] ?? "").join("");
   const pin = /^\d{4}$/.test(pinDigits) ? pinDigits : (env.MAESTRO_LEARNER_PIN && /^\d{4}$/.test(env.MAESTRO_LEARNER_PIN) ? env.MAESTRO_LEARNER_PIN : "");
 

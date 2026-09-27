@@ -133,6 +133,22 @@ const parentToken = parentSession?.token ?? null;
 await signIn("caregiver", process.env.MAESTRO_CAREGIVER_EMAIL, process.env.MAESTRO_CAREGIVER_PASSWORD, "MAESTRO_CAREGIVER_EMAIL");
 await signIn("teacher", process.env.MAESTRO_TEACHER_EMAIL, process.env.MAESTRO_TEACHER_PASSWORD, "MAESTRO_TEACHER_EMAIL");
 await signIn("therapist", process.env.MAESTRO_THERAPIST_EMAIL, process.env.MAESTRO_THERAPIST_PASSWORD, "MAESTRO_THERAPIST_EMAIL");
+// The collaboration recipient is an adult seed like any other: the account
+// collaboration-invitation-acceptance.yaml signs in as after opening the
+// invitation. Nothing upstream of the device used to prove it EXISTS — the
+// preflight checked a variable name the runtime did not read, and the
+// controller provisioned an address it derived on its own — so a run could
+// mint an invitation for one account and authenticate as another. The pair
+// here is the resolver's single answer (scripts/ci/collab-credentials.mjs);
+// the recorded `role=` is the server's, the flow's role chip being cosmetic.
+if (isRequired("MAESTRO_COLLAB_EMAIL")) {
+  await signIn(
+    "collaboration recipient",
+    process.env.MAESTRO_COLLAB_EMAIL,
+    process.env.MAESTRO_COLLAB_PASSWORD,
+    "MAESTRO_COLLAB_EMAIL",
+  );
+}
 
 // ── 3. Parent session actually works (the app's own session probe) ──────────
 if (parentToken) {
