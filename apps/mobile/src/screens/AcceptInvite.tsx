@@ -13,6 +13,15 @@ import { displayName } from "@mobile/presentation";
 import { maskEmail } from "@mobile/screens/InviteGate";
 import { statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
+import {
+  acceptInvitation,
+  declineInvitation,
+  resolveInvitationByToken,
+} from "@/lib/api/wire/access";
+import {
+  classifyResolvedInvitation,
+  pendingInviteFromResolved,
+} from "@mobile/inviteResolution";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -44,8 +53,21 @@ const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
 export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; onAccept: (role: PendingInvite["role"], learner: { id: string; name: string }) => void; onCancel: () => void }) {
   const t = useTranslations("mobile.pages.acceptInvite");
   const { currentUser, logout, setPendingInviteToken } = useApp();
-  const r = useData<PendingInvite[]>(() => api.listPendingInvites(), [], []);
-  const invites = r.data ?? [];
+  const [resolutionState, setResolutionState] = React.useState<"loading" | "pending" | "consumed" | "fallback" | "error">(token ? "loading" : "fallback");
+  const [canonicalInvite, setCanonicalInvite] = React.useState<{ invite: PendingInvite; canonicalId: string } | null>(null);
+  const legacy = useData<PendingInvite[]>(
+    () => (token && resolutionState !== "fallback" ? Promise.resolve({ status: "success" as const, data: [] }) : api.listPendingInvites()),
+    [resolutionState, token],
+    [],
+  );
+  const invites =
+    resolutionState === "pending" && canonicalInvite
+      ? [canonicalInvite.invite]
+      : resolutionState === "fallback"
+        ? legacy.data ?? []
+        : [];
+  const loading = resolutionState === "loading" || (!token && legacy.status === "loading");
+  const error = resolutionState === "error" || (resolutionState === "fallback" && legacy.status === "error");
   // The learner's real name for the hand-off into the next surface. The invite
   // row carries only an id, and "Learner a1b2c3" is not a child's name — when
   // the profile read has not resolved we hand over a localized stand-in.
@@ -78,10 +100,58 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
   // action, so acceptance is a fact the learner sees — never a silent
   // navigation. The token/hold is consumed server-side by the accept.
   const [accepted, setAccepted] = React.useState<{ role: PendingInvite["role"]; learner: { id: string; name: string } } | null>(null);
+  React.useEffect(() => {
+    let cancelled = false;
+    setCanonicalInvite(null);
+    setConsumed(false);
+    if (!token) {
+      setResolutionState("fallback");
+      return () => {
+        cancelled = true;
+      };
+    }
+    setResolutionState("loading");
+    void resolveInvitationByToken(token)
+      .then((resolved) => {
+        if (cancelled) return;
+        const state = classifyResolvedInvitation(resolved);
+        if (state === "pending" && resolved) {
+          setCanonicalInvite({
+            invite: pendingInviteFromResolved(resolved),
+            canonicalId: resolved.invitation.id,
+          });
+        } else if (state === "consumed") {
+          setConsumed(true);
+        }
+        setResolutionState(state);
+      })
+      .catch(() => {
+        if (!cancelled) setResolutionState("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
   const onAcceptPress = async () => {
     if (!v || busy) return;
     setBusy("accept");
     setAcceptErr(null);
+    if (canonicalInvite) {
+      try {
+        await acceptInvitation(canonicalInvite.canonicalId, token);
+        setBusy(null);
+        setAccepted({ role: v.role, learner: { id: v.learnerId, name: displayName({ firstName: nameFor(v.learnerId) }, t("learnerFallback")) } });
+      } catch (error) {
+        setBusy(null);
+        if ((error as { status?: number }).status === 409) {
+          setConsumed(true);
+          return;
+        }
+        setAcceptErr(t("acceptFailed"));
+      }
+      return;
+    }
     // Inspect the Result — a failed accept (expired invite, family-svc error)
     // must NOT hand the user into the learner flow as if they joined the team.
     const res = await api.acceptInvite(token, { role: v.role, learnerId: v.learnerId });
@@ -105,6 +175,17 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
     if (!v || busy) return;
     setBusy("decline");
     setAcceptErr(null);
+    if (canonicalInvite) {
+      try {
+        await declineInvitation(canonicalInvite.canonicalId);
+        setBusy(null);
+        onCancel();
+      } catch {
+        setBusy(null);
+        setAcceptErr(t("declineFailed"));
+      }
+      return;
+    }
     const res = await api.declineInvite(token, { role: v.role, learnerId: v.learnerId });
     setBusy(null);
     if (res.status !== "success") {
@@ -138,12 +219,12 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
               </LinearGradient>
             </Pressable>
           </View>
-        ) : r.status === "loading" ? (
+        ) : loading ? (
           <View style={{ paddingVertical: 24 }}>
             <ActivityIndicator color={C.primary} />
             <Text style={[s.sub, { marginTop: 10 }]}>{t("loading")}</Text>
           </View>
-        ) : r.status === "error" ? (
+        ) : error ? (
           <>
             <Text style={s.title}>{t("errorTitle")}</Text>
             <Text style={s.sub}>{t("errorSub")}</Text>
