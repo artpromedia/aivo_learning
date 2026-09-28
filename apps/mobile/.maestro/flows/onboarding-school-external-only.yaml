@@ -74,6 +74,12 @@ tags:
       id: "parent-add-learner"
     timeout: 20000
 - assertVisible: ".*Add a learner.*"
+- scrollUntilVisible:
+    element:
+      id: "parent-add-learner"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
 - tapOn:
     id: "parent-add-learner"
 - extendedWaitUntil:
@@ -235,6 +241,12 @@ tags:
     visible:
       id: "parent-add-learner"
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "parent-add-learner"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
 - tapOn:
     id: "parent-add-learner"
 # The resumed wizard never re-reads the learner's name (Onboarding.tsx keeps

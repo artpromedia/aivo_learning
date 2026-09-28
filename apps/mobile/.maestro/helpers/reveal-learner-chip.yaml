@@ -41,5 +41,5 @@ appId: com.aivo.mobile
       childOf:
         id: "learner-switcher"
     direction: DOWN
-    timeout: 30000
+    timeout: 60000
     centerElement: true

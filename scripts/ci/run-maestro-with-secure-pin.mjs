@@ -36,6 +36,10 @@
  *   8. redacts every PIN-derived variable if the diagnostic child-env listing
  *      (--print-child-env) is requested.
  *
+ * The wrapper also mirrors the fixture controller's collab-account derivation
+ * in process memory, so Maestro signs into the account the controller
+ * registered when explicit collab credentials are not provisioned.
+ *
  * Usage:
  *   MAESTRO_LEARNER_PIN=**** node scripts/ci/run-maestro-with-secure-pin.mjs \
  *     [--require-pin] [--print-child-env] -- <command> [args...]
@@ -54,6 +58,38 @@ export const PIN_ENV_NAMES = [
   "MAESTRO_LEARNER_PIN_D3",
   "MAESTRO_LEARNER_PIN_D4",
 ];
+
+export const COLLAB_PASSWORD_SUFFIX = "Cb7!";
+export const COLLAB_EMAIL_TAG = "e2e-collab";
+
+/**
+ * Derive the collaboration account exactly as the staging fixture controller
+ * does. Explicit non-empty collab credentials always win.
+ */
+export function deriveCollabCredentials(env) {
+  const derived = {};
+  const parentEmail = env.MAESTRO_PARENT_EMAIL;
+  const parentPassword = env.MAESTRO_PARENT_PASSWORD;
+  if (
+    (env.MAESTRO_COLLAB_EMAIL === undefined || env.MAESTRO_COLLAB_EMAIL === "") &&
+    typeof parentEmail === "string" &&
+    parentEmail !== ""
+  ) {
+    const at = parentEmail.indexOf("@");
+    const email = at < 0
+      ? `${parentEmail}+${COLLAB_EMAIL_TAG}`
+      : `${parentEmail.slice(0, at)}+${COLLAB_EMAIL_TAG}@${parentEmail.slice(at + 1)}`;
+    derived.MAESTRO_COLLAB_EMAIL = email.trim().toLowerCase();
+  }
+  if (
+    (env.MAESTRO_COLLAB_PASSWORD === undefined || env.MAESTRO_COLLAB_PASSWORD === "") &&
+    typeof parentPassword === "string" &&
+    parentPassword !== ""
+  ) {
+    derived.MAESTRO_COLLAB_PASSWORD = `${parentPassword}${COLLAB_PASSWORD_SUFFIX}`;
+  }
+  return derived;
+}
 
 /** True for env names whose VALUE must never be printed by this wrapper. */
 export function isRedactedEnvName(name) {
@@ -120,6 +156,7 @@ export function buildChildEnv(parentEnv, pin) {
     if (PIN_ENV_NAMES.includes(k)) continue; // never inherit a stale copy
     if (v !== undefined) child[k] = v;
   }
+  Object.assign(child, deriveCollabCredentials(child));
   if (pin !== null) {
     child.MAESTRO_LEARNER_PIN_D1 = pin[0];
     child.MAESTRO_LEARNER_PIN_D2 = pin[1];

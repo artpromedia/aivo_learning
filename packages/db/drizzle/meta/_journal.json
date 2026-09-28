@@ -2115,6 +2115,13 @@
       "when": 1788000200067,
       "tag": "0301_access_invitations_consumed_token_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 302,
+      "version": "7",
+      "when": 1788000200068,
+      "tag": "0302_engagement_rollup_schema_drift",
+      "breakpoints": true
     }
   ]
 }

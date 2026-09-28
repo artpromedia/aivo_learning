@@ -1,5 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Modal } from "react-native";
 
 /**
  * The actionable RTL restart prompt (unified-i18n Wave 8):
@@ -31,7 +32,13 @@ import { RESTART_PENDING_KEY, RESTART_RESUME_KEY } from "@mobile/restartMachine"
 const arCatalog = require("../../../../web/messages/ar.json");
 const enCatalog = require("../../../../web/messages/en.json");
 
-const flush = () => act(async () => {});
+const flush = () =>
+  act(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
 const devFlag = global as unknown as { __DEV__?: boolean };
 let devBefore: boolean | undefined;
 
@@ -75,6 +82,9 @@ test("RTL→LTR: an LTR target on this LTR layout needs no prompt copy mix-up (b
 
 test("restart-now (release path) writes the resume flag then reloads", async () => {
   devFlag.__DEV__ = false;
+  mockReloadAsync.mockImplementationOnce(async () => {
+    expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(false);
+  });
   renderPrompt("ar");
   fireEvent.press(screen.getByTestId("restart-now"));
   await flush();
@@ -92,6 +102,7 @@ test("reloadAsync throwing shows the honest dev instruction in the new language"
   await flush();
   const notice = screen.getByTestId("restart-dev-instruction");
   expect(notice.props.children).toBe(String(arCatalog.language.restart.dev));
+  expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(true);
   // The pending reminder stays alive for the manual relaunch.
   expect(SecureStore.setItemAsync).toHaveBeenCalledWith(RESTART_PENDING_KEY, "rtl");
 });

@@ -22,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   buildChildEnv,
+  deriveCollabCredentials,
   envDumpRefusal,
   isRedactedEnvName,
   pinShapeValid,
@@ -75,6 +76,41 @@ test("a stale digit variable in the parent env is never inherited", () => {
   assert.equal(childEnv.MAESTRO_LEARNER_PIN, undefined);
   assert.equal(childEnv.MAESTRO_LEARNER_PIN_D1, "2");
   assert.equal(childEnv.KEEP, "yes");
+});
+
+test("collab credentials derive from the parent identity when absent or empty", () => {
+  assert.deepEqual(
+    deriveCollabCredentials({
+      MAESTRO_PARENT_EMAIL: "Local@DOMAIN.example",
+      MAESTRO_PARENT_PASSWORD: "parent-password",
+      MAESTRO_COLLAB_EMAIL: "",
+      MAESTRO_COLLAB_PASSWORD: undefined,
+    }),
+    {
+      MAESTRO_COLLAB_EMAIL: "local+e2e-collab@domain.example",
+      MAESTRO_COLLAB_PASSWORD: "parent-passwordCb7!",
+    },
+  );
+});
+
+test("explicit non-empty collab credentials are never overridden", () => {
+  assert.deepEqual(
+    deriveCollabCredentials({
+      MAESTRO_PARENT_EMAIL: "parent@domain.example",
+      MAESTRO_PARENT_PASSWORD: "parent-password",
+      MAESTRO_COLLAB_EMAIL: "explicit@domain.example",
+      MAESTRO_COLLAB_PASSWORD: "explicit-password",
+    }),
+    {},
+  );
+});
+
+test("without parent credentials, collab credentials are not derived", () => {
+  assert.deepEqual(deriveCollabCredentials({}), {});
+  assert.deepEqual(
+    deriveCollabCredentials({ MAESTRO_COLLAB_EMAIL: "", MAESTRO_COLLAB_PASSWORD: "" }),
+    {},
+  );
 });
 
 test("absent PIN: child runs WITHOUT digit variables (honest missing-fixture symptom)", () => {
@@ -147,6 +183,20 @@ test("--print-child-env redacts every PIN-derived and secret-shaped name", () =>
   assert.ok(!r.stderr.includes("hunter22"), "diagnostic leaked a password value");
   assert.match(r.stderr, /MAESTRO_LEARNER_PIN_D1=\[redacted\]/);
   assert.match(r.stderr, /MAESTRO_PARENT_PASSWORD=\[redacted\]/);
+});
+
+test("--print-child-env redacts derived collab password and never prints its value", () => {
+  const derivedPassword = "parent-passwordCb7!";
+  const r = runWrapper(
+    ["--print-child-env", "--", process.execPath, "-e", "process.exit(0)"],
+    {
+      MAESTRO_PARENT_EMAIL: "Parent@Example.com",
+      MAESTRO_PARENT_PASSWORD: "parent-password",
+    },
+  );
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /MAESTRO_COLLAB_PASSWORD=\[redacted\]/);
+  assert.ok(!r.stderr.includes(derivedPassword), "diagnostic leaked the derived collab password");
 });
 
 test("pure helpers: shape validation and redaction policy", () => {
