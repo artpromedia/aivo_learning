@@ -525,6 +525,7 @@ jobs:
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
           # The ONE protected PIN variable (security response, P0). The four
           # MAESTRO_LEARNER_PIN_D1..D4 names the flows read are satisfied by
           # THIS secret: digits are derived in process memory by
