@@ -9,6 +9,19 @@ tags:
 ---
 - launchApp:
     clearState: true
+# Let the JS runtime come up before the link is delivered. After clearState the
+# release build needs several seconds to start Hermes; a VIEW intent that lands
+# in that window reaches MainActivity.onNewIntent while the React context does
+# not exist yet, and React Native drops it — no `url` event fires and
+# getInitialURL still answers the MAIN launch intent — so the app boots to the
+# plain start screen and the gate never opens (post-deploy lane run
+# 36425013217, shard 2: intent at +3.2s, "Running main" at +4.5s). The
+# signed-out root is the first JS-rendered surface after clearState; the link
+# is then a foreground delivery, exactly as deeplink-held-through-signin does.
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
 - openLink: "aivo://accept-invite?token=${MAESTRO_COLLAB_INVITE_TOKEN}"
 - extendedWaitUntil:
     visible:
