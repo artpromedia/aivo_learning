@@ -102,6 +102,7 @@ export function RestartPrompt({
   const { locale, nativeName } = useLocale();
   const [devNotice, setDevNotice] = React.useState(false);
   const [working, setWorking] = React.useState(false);
+  const [restarting, setRestarting] = React.useState(false);
 
   const plan = planRestart(locale, nativeIsRTL());
   const localeLabel = nativeName(locale);
@@ -109,6 +110,10 @@ export function RestartPrompt({
   const onRestartNow = React.useCallback(async () => {
     if (working) return;
     setWorking(true);
+    setRestarting(true);
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
     const outcome = await performRestart({
       reload: reloadViaUpdates,
       updatesEnabled: updatesAvailable(),
@@ -127,6 +132,7 @@ export function RestartPrompt({
       } catch {
         /* announcement is best-effort */
       }
+      setRestarting(false);
     }
     setWorking(false);
   }, [plan, t, working]);
@@ -138,7 +144,7 @@ export function RestartPrompt({
 
   if (!visible) return null;
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={() => void onLater()}>
+    <Modal visible={!restarting} transparent animationType="fade" onRequestClose={() => void onLater()}>
       <View style={s.backdrop}>
         <View style={s.card} testID="restart-prompt">
           <Text style={s.title} accessibilityRole="header" accessibilityLanguage={locale}>
