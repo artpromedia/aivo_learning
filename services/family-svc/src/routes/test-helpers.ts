@@ -631,6 +631,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
   // parent deletable, and this route would comply. The caller must now AGREE
   // with the deployment's marker, which is the whole point of a second guard.
   const E2E_NAME_MARKER = (process.env.E2E_LEARNER_NAME_MARKER || "E2E").trim();
+  const E2E_LEGACY_PER_RUN_RE = /^(Ext|Ctl)[0-9]+[a-z][0-9]+$/;
   app.post("/api/__test__/e2e-learner-remove", async (request, reply) => {
     if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
       return reply.code(404).send({ error: "Not found" });
@@ -669,13 +670,16 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       const tokens = storedName.split(/\s+/).filter(Boolean);
       const inNamespace =
         tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === E2E_NAME_MARKER.toLowerCase();
-      if (!inNamespace) {
+      const isLegacyDebris =
+        E2E_LEGACY_PER_RUN_RE.test(storedName) ||
+        (tokens.length === 2 && tokens[0].toLowerCase() === E2E_NAME_MARKER.toLowerCase());
+      if (!inNamespace && !isLegacyDebris) {
         return reply.code(409).send({
           removed: false,
           reason: "not_in_e2e_namespace",
           detail:
-            `refusing to remove learner ${learnerId}: its stored name does not end in the E2E marker "${E2E_NAME_MARKER}" — ` +
-            "this route only ever touches E2E-managed records",
+            `refusing to remove learner ${learnerId}: its stored name is neither in the E2E namespace nor declared legacy debris — ` +
+            "this route only ever touches E2E-managed records and explicitly declared legacy cleanup names",
         });
       }
       // Second guard: the caller's expectation must match what is stored, so a
@@ -703,7 +707,12 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         learnerId,
         resourceId: learnerId,
         actor: { userId: learner.parentId ?? null, role: "system" },
-        details: { storedName, marker, reason: "e2e_namespace_convergence", swept },
+        details: {
+          storedName,
+          marker,
+          reason: isLegacyDebris ? "e2e_legacy_debris_cleanup" : "e2e_namespace_convergence",
+          swept,
+        },
       });
       const sweptNote = Object.keys(swept).length
         ? ` with ${Object.entries(swept).map(([t, n]) => `${n} ${t}`).join(", ")}`

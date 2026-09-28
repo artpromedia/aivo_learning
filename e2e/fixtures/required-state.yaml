@@ -62,14 +62,16 @@ leases:
 # The `aliases:` prose below says what each identity MEANS; this block says
 # exactly WHAT MUST BE TRUE, in machine-readable form, so convergence can be an
 # EXACT equality check instead of a subset check. Everything the controller
-# treats as E2E-managed lives inside `namespace:`; everything else is
+# treats as E2E-managed lives inside `namespace:`; the narrow legacy-debris
+# exception is declared explicitly below, and everything else is
 # `allowedToVary` and is NEVER deleted, repaired, or counted.
 canonical:
   # The E2E-managed namespace. A learner is E2E-managed iff its stored display
   # name ends with the marker token (roster wires split the stored name, so the
   # marker reads back as lastName). Nothing outside this namespace is ever
-  # mutated or removed — a human's real learner on the fixture parent is
-  # untouchable by construction (see `allowedToVary`).
+  # mutated or removed except for the explicitly declared legacy-debris class
+  # below — a human's real learner on the fixture parent is untouchable by
+  # construction (see `allowedToVary`).
   namespace:
     learnerNameMarker: E2E
     # Derived-account local-part tags (parent+<tag>@domain). Accounts are never
@@ -89,6 +91,15 @@ canonical:
     transientLearners:
       pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+(?:-baseline-handoff)? E2E$"
       maxResident: 6
+
+  legacyDebris:
+    # Pre-namespace per-run learners: the old onboarding names had no marker.
+    perRunPattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+$"
+    # Retired canon spelling: marker FIRST, exactly two tokens.
+    markerFirstNames:
+      - E2E Alpha
+      - E2E Beta
+      - E2E Setup
 
   # EXACT roster: these aliases, these names, these grade bands, this
   # onboarding state — no more, no fewer, each exactly once, under the

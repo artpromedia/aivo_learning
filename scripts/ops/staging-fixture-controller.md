@@ -180,8 +180,10 @@ account canonical **before** releasing it (restore on release).
 per-run learners the onboarding journeys add (`Ext<run>s<shard> E2E`): inside
 the namespace, never counted against the exact roster, reaped by the
 `parent.roster` holder, and bounded (`maxResident`) for every other lane
-(`roster.transient-bounded`). Pre-namespace leftovers (no marker) are reported,
-never touched.
+(`roster.transient-bounded`). `canonical.legacyDebris` separately declares
+pre-namespace per-run names and retired marker-first canon names such as
+`E2E Alpha`; only those explicitly declared legacy names are reaped by the
+roster holder, while every other non-E2E learner remains preserved.
 
 **Bounded therapist caseload** (P06 review). `canonical.therapistCaseload`
 bounds the E2E therapist's client list (nightly 35815707186: 14 "E2E Alpha"

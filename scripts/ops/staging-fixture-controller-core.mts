@@ -184,6 +184,8 @@ export interface CanonicalContract {
    * outside the namespace, never removable) now fails loudly instead.
    */
   transientLearners: { pattern: RegExp; source: string; maxResident: number } | null;
+  /** Pre-namespace onboarding learners and retired marker-first canon names. */
+  legacyDebris: { perRunPattern: RegExp; markerFirstNames: string[] } | null;
   /**
    * BOUNDED therapist caseload (`canonical.therapistCaseload`, mobile E2E P06
    * review), or null when the contract declares none. A caseload link from
@@ -399,6 +401,33 @@ function parseCanonical(node: { [k: string]: YamlNode } | undefined): CanonicalC
     return { pattern, source, maxResident };
   })();
 
+  const legacyDebris = (() => {
+    const d = map(node.legacyDebris);
+    const source = str(d.perRunPattern);
+    const markerFirstNames = list(d.markerFirstNames).map((n) => n.trim());
+    if (!source && markerFirstNames.length === 0) return null;
+    if (!source || !source.startsWith("^") || !source.endsWith("$") || source.endsWith(` ${marker}$`)) {
+      throw new Error(
+        `required-state.yaml canonical.legacyDebris.perRunPattern "${source}" must be anchored (^...$) and must not end with " ${marker}$"`,
+      );
+    }
+    let perRunPattern: RegExp;
+    try {
+      perRunPattern = new RegExp(source);
+    } catch (err) {
+      throw new Error(`required-state.yaml canonical.legacyDebris.perRunPattern is not a valid RegExp: ${String(err)}`);
+    }
+    for (const n of markerFirstNames) {
+      const tokens = n.split(/\s+/);
+      if (tokens.length !== 2 || tokens[0] !== marker) {
+        throw new Error(
+          `required-state.yaml canonical.legacyDebris.markerFirstNames entry "${n}" must be exactly "${marker} <Token>"`,
+        );
+      }
+    }
+    return { perRunPattern, markerFirstNames };
+  })();
+
   const therapistCaseload = (() => {
     const c = map(node.therapistCaseload);
     if (Object.keys(c).length === 0) return null;
@@ -434,6 +463,7 @@ function parseCanonical(node: { [k: string]: YamlNode } | undefined): CanonicalC
     learnerNameMarker: marker,
     accountTags: list(ns.accountTags),
     transientLearners,
+    legacyDebris,
     therapistCaseload,
     roster,
     foreignRoster: {
@@ -599,6 +629,20 @@ export function isE2EManagedName(displayName: string, marker: string): boolean {
   const tokens = String(displayName ?? "").trim().split(/\s+/).filter(Boolean);
   if (tokens.length < 2 || !marker) return false;
   return tokens[tokens.length - 1].toLowerCase() === marker.trim().toLowerCase();
+}
+
+/** Names from before the E2E namespace was introduced, declared by contract. */
+export function isLegacyDebrisName(
+  displayName: string,
+  marker: string,
+  legacy: { perRunPattern: RegExp; markerFirstNames: string[] } | null,
+): boolean {
+  const trimmed = String(displayName ?? "").trim();
+  if (!legacy || !trimmed || isE2EManagedName(trimmed, marker)) return false;
+  return (
+    legacy.perRunPattern.test(trimmed) ||
+    legacy.markerFirstNames.some((name) => name.toLowerCase() === trimmed.toLowerCase())
+  );
 }
 
 /**
@@ -2176,6 +2220,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         !!transientRe && isE2EManagedName(displayOf(l), marker) && transientRe.test(displayOf(l));
       const isBaselineHandoff = (l: LearnerRecord): boolean =>
         isTransient(l) && displayOf(l).toLowerCase().includes("baseline-handoff");
+      const isLegacyDebris = (l: LearnerRecord): boolean =>
+        isLegacyDebrisName(displayOf(l), marker, canonical.legacyDebris);
+      const isLegacyDebrisDisplay = (name: string): boolean =>
+        isLegacyDebrisName(name, marker, canonical.legacyDebris);
       const transientIn = (list: LearnerRecord[]): LearnerRecord[] =>
         list.filter((l) => isTransient(l) && !isBaselineHandoff(l));
       const e2eManagedIn = (list: LearnerRecord[]): LearnerRecord[] =>
@@ -2217,7 +2265,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       rosterReport.nonE2ePreserved =
         roster.length -
         e2eManagedIn(roster).length -
-        roster.filter(isBaselineHandoff).length;
+        roster.filter(isBaselineHandoff).length -
+        roster.filter(isLegacyDebris).length;
       // What was found BEFORE any repair. The counts below are derived by
       // comparing this against the final roster re-read — never by trusting a
       // removal call's own "removed: true". The route answers that for an
@@ -2239,7 +2288,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const removals: Array<{ name: string; reason: string; removed: boolean; detail: string }> = [];
       const removeE2EManaged = async (learner: LearnerRecord, reason: string): Promise<boolean> => {
         const name = displayOf(learner);
-        if (!isE2EManagedName(name, marker)) {
+        if (!isE2EManagedName(name, marker) && !isLegacyDebrisDisplay(name)) {
           // Unreachable by construction — kept as the last line of defence.
           removals.push({ name, reason, removed: false, detail: `REFUSED: "${name}" is outside the E2E namespace` });
           return false;
@@ -2302,6 +2351,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         //    reaped by the roster-lease holder, so the roster stays BOUNDED.
         for (const transient of transientIn(roster)) {
           await removeE2EManaged(transient, "transient");
+        }
+        // Legacy debris predates the namespace marker. It is declared
+        // narrowly in required-state.yaml and reaped only by the roster lease
+        // holder, using the same guarded removal path as transient learners.
+        for (const legacy of roster.filter(isLegacyDebris)) {
+          await removeE2EManaged(legacy, "legacy");
         }
         if (removals.length > 0) roster = await api.family.listLearners(session);
       }
@@ -2480,7 +2535,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         finalRoster.length -
         finalE2E.length -
         finalTransients.length -
-        finalRoster.filter(isBaselineHandoff).length;
+        finalRoster.filter(isBaselineHandoff).length -
+        finalRoster.filter(isLegacyDebris).length;
       rosterReport.aliasesResolved = canonical.roster.learners
         .filter((spec) => finalE2E.some((l) => displayOf(l).toLowerCase() === spec.name.toLowerCase()))
         .map((spec) => spec.alias);
@@ -2547,7 +2603,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       );
       // The safety boundary, asserted rather than assumed: nothing outside the
       // namespace was ever handed to the removal capability.
-      const outsideNamespaceTouched = removals.filter((r) => !isE2EManagedName(r.name, marker));
+      const outsideNamespaceTouched = removals.filter(
+        (r) => !isE2EManagedName(r.name, marker) && !isLegacyDebrisName(r.name, marker, canonical.legacyDebris),
+      );
       postcondition(
         "roster.non-e2e-preserved",
         outsideNamespaceTouched.length === 0,
@@ -2563,38 +2621,37 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (canonical.transientLearners) {
         const bound = canonical.transientLearners.maxResident;
         const reaped = removals.filter((r) => r.reason === "transient" && r.removed).length;
-        // Pre-namespace leftovers of the same journeys (the old per-run names
-        // had no marker): reported so the debt stays visible, never touched —
-        // outside the namespace they are indistinguishable from real data.
-        const legacySource = canonical.transientLearners.source.slice(0, -(` ${marker}$`.length)) + "$";
-        let legacyCount = 0;
-        try {
-          const legacyRe = new RegExp(legacySource);
-          legacyCount = finalRoster.filter((l) => !isE2EManagedName(displayOf(l), marker) && legacyRe.test(displayOf(l))).length;
-        } catch {
-          legacyCount = 0;
-        }
+        const legacyCount = finalRoster.filter(isLegacyDebris).length;
+        const legacyReaped = removals.filter((r) => r.reason === "legacy" && r.removed).length;
         const ownerMustReap = repairNamespace;
-        const ok = ownerMustReap ? finalTransients.length === 0 : finalTransients.length <= bound;
+        const ok = ownerMustReap
+          ? finalTransients.length === 0 && legacyCount === 0
+          : finalTransients.length <= bound;
         const failedReaps = removals.filter((r) => r.reason === "transient" && !r.removed);
+        const failedLegacyReaps = removals.filter((r) => r.reason === "legacy" && !r.removed);
+        const transientDetail = ownerMustReap
+          ? ok
+            ? `roster-lease holder reaped ${reaped} transient learner(s); none remain`
+            : `transient learner(s) survived the roster-lease holder's reaping: ${finalTransients.map(displayOf).join(", ")}` +
+              (failedReaps.length > 0
+                ? ` (removal refused: ${failedReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")})`
+                : " (removal reported success; the roster re-read still lists them)")
+          : ok
+            ? `${finalTransients.length} transient learner(s) resident (bound ${bound}; reaped by the parent.roster lease holder)`
+            : `${finalTransients.length} transient learner(s) resident, above the contract bound ${bound} — the reaper ` +
+              `(the parent.roster lease holder's convergence) is not keeping the roster bounded: ${finalTransients.map(displayOf).join(", ")}`;
+        const legacyDetail = ownerMustReap
+          ? ` · reaped ${legacyReaped} legacy pre-namespace learner(s)` +
+            (failedLegacyReaps.length > 0
+              ? ` (removal refused: ${failedLegacyReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")})`
+              : legacyCount > 0
+                ? ` (${legacyCount} remain)`
+                : "")
+          : ` · ${legacyCount} legacy pre-namespace learner(s) resident (reaped by the parent.roster lease holder)`;
         postcondition(
           "roster.transient-bounded",
           ok,
-          (ownerMustReap
-            ? ok
-              ? `roster-lease holder reaped ${reaped} transient learner(s); none remain`
-              : `transient learner(s) survived the roster-lease holder's reaping: ${finalTransients.map(displayOf).join(", ")}` +
-                (failedReaps.length > 0
-                  ? ` (removal refused: ${failedReaps.map((r) => `${r.name}: ${r.detail ?? "no detail"}`).join("; ")})`
-                  : " (removal reported success; the roster re-read still lists them)")
-            : ok
-              ? `${finalTransients.length} transient learner(s) resident (bound ${bound}; reaped by the parent.roster lease holder)`
-              : `${finalTransients.length} transient learner(s) resident, above the contract bound ${bound} — the reaper ` +
-                `(the parent.roster lease holder's convergence) is not keeping the roster bounded: ${finalTransients.map(displayOf).join(", ")}`) +
-            (legacyCount > 0
-              ? ` · ${legacyCount} pre-namespace per-run learner(s) remain OUTSIDE the namespace (never touched here; ` +
-                "they need a one-time authorized cleanup)"
-              : ""),
+          transientDetail + legacyDetail,
         );
       }
 

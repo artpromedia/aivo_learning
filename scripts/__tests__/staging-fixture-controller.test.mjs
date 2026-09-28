@@ -39,6 +39,7 @@ import {
   FIXTURE_AUTH_MISSING_DETAIL,
   stagingTestModeDetail,
   parseRequiredState,
+  isLegacyDebrisName,
   fingerprint,
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
@@ -478,7 +479,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
           const tokens = String(learner.firstName ?? "").trim().split(/\s+/).filter(Boolean);
           const inNamespace =
             tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === input.nameMarker.toLowerCase();
-          if (!inNamespace) {
+          const legacy =
+            /^(Ext|Ctl)[0-9]+[a-z][0-9]+$/.test(String(learner.firstName ?? "").trim()) ||
+            ["E2E Alpha", "E2E Beta", "E2E Setup"].includes(String(learner.firstName ?? "").trim());
+          if (!inNamespace && !legacy) {
             return { removed: false, detail: `not_in_e2e_namespace: "${learner.firstName}"` };
           }
           acc.learners = acc.learners.filter((l) => l.id !== input.learnerId);
@@ -3017,21 +3021,58 @@ test("transients above the contract bound FAIL a non-holder loudly (a reaper tha
   assert.ok(other.blockingFailures.length > 0, "unbounded growth stops the lane instead of accreting chips");
 });
 
-test("a pre-namespace per-run learner (no marker) is NEVER touched — only reported as debt", async () => {
+test("legacy debris names are narrowly classified outside the E2E namespace", () => {
+  const legacy = parseRequiredState(REQUIRED_STATE).canonical.legacyDebris;
+  for (const name of ["Ext472i2", "Ctl489s3", "E2E Alpha"]) {
+    assert.equal(isLegacyDebrisName(name, "E2E", legacy), true, name);
+  }
+  for (const name of ["Alpha E2E", "Mia", "E2E Notes Kid", "my-e2e-kid", "Ext472i2 E2E"]) {
+    assert.equal(isLegacyDebrisName(name, "E2E", legacy), false, name);
+  }
+});
+
+test("the roster lease holder removes declared legacy debris but preserves non-E2E names", async () => {
   const { api, calls, state, env } = await convergedFixture();
   const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
   await api.family.createLearner(session, { firstName: "Ext451s1", gradeBand: "g35" });
+  await api.family.createLearner(session, { firstName: "E2E Alpha", gradeBand: "g35" });
+  await api.family.createLearner(session, { firstName: "Mia", gradeBand: "g35" });
   calls.removeLearner.length = 0;
   const leaseStore = new InMemoryLeaseStore();
   const holder = await runController(
     ...opts("preflight", api, {
       env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
-      leaseResources: ["parent.roster"],
+      leaseResources: ["parent.roster", "tenant.entitlements"],
     }),
   );
-  assert.deepEqual(calls.removeLearner, [], "outside the namespace nothing is ever offered to the removal route");
+  assert.deepEqual(
+    calls.removeLearner.map((c) => c.expectedName).sort(),
+    ["E2E Alpha", "Ext451s1"],
+    "only declared legacy debris is offered to the removal route",
+  );
+  assert.ok(parentLearners(state).some((l) => l.firstName === "Mia"));
+  assert.match(pcOf(holder, "roster.transient-bounded").detail, /reaped 2 legacy pre-namespace learner\(s\)/);
+  assert.equal(holder.manifest.roster.nonE2ePreserved, 1, "legacy debris is excluded from preserved count");
+});
+
+test("a non-holder leaves legacy debris resident and reports the holder responsibility", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  await api.family.createLearner(session, { firstName: "Ext451s1", gradeBand: "g35" });
+  calls.removeLearner.length = 0;
+  const leaseStore = new InMemoryLeaseStore();
+  const other = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.deepEqual(calls.removeLearner, [], "a non-holder never removes legacy debris");
   assert.ok(parentLearners(state).some((l) => l.firstName === "Ext451s1"));
-  assert.match(pcOf(holder, "roster.transient-bounded").detail, /1 pre-namespace per-run learner\(s\) remain OUTSIDE the namespace/);
+  assert.match(
+    pcOf(other, "roster.transient-bounded").detail,
+    /1 legacy pre-namespace learner\(s\) resident \(reaped by the parent\.roster lease holder\)/,
+  );
 });
 
 test("a preflight that does NOT hold subjects:learner.alpha never re-arms the selection another shard is toggling", async () => {
@@ -3072,10 +3113,10 @@ async function accretedCaseload() {
   const therapistUserId = state.accounts.get(THERAPIST_EMAIL).userId;
   const link = (learnerId, email = THERAPIST_EMAIL, userId = therapistUserId) =>
     state.therapistLinks.push({ id: `link-${state.therapistLinks.length}-${learnerId}`, learnerId, email, userId, status: "ACCEPTED" });
-  // Three pre-#182 "E2E Alpha" learners on THIS parent, linked to the E2E therapist.
+  // Three pre-#182 retired-canon learners on THIS parent, linked to the E2E therapist.
   const retired = [];
   for (let i = 0; i < 3; i++) {
-    const l = await api.family.createLearner(session, { firstName: "E2E Alpha", gradeBand: "g35" });
+    const l = await api.family.createLearner(session, { firstName: "E2E Foreign", gradeBand: "g35" });
     retired.push(l.id);
     link(l.id);
   }
@@ -3115,7 +3156,7 @@ test("THERAPIST CASELOAD: the roster-lease holder soft-revokes stale links on TH
     "the real therapist on the same learner is untouched",
   );
   assert.ok(state.therapistLinks.filter((l) => retired.includes(l.learnerId) && l.email === THERAPIST_EMAIL).every((l) => l.status === "REVOKED"), "soft revoke: the rows (history) remain");
-  assert.equal(parentLearners(state).filter((l) => l.firstName === "E2E Alpha").length, 3, "no learner is deleted");
+  assert.equal(parentLearners(state).filter((l) => l.firstName === "E2E Foreign").length, 3, "no learner is deleted");
 
   const after = (await api.family.therapistCaseload({ userId: therapistUserId })).map((c) => c.id).sort();
   assert.deepEqual(after, [alphaId, mia.id, foreign.id].sort(), "canonical alpha, the real child and the other parent's learner remain");
@@ -3260,7 +3301,10 @@ test("live wiring: the caseload keeps each client's NAME, and team reads/removal
 
 test("the contract refuses a retired canon name that is not the old spelling of a canonical row", () => {
   for (const bad of ["E2E Mia", "Alpha", "E2E Alpha Beta", "e2e Alpha"]) {
-    const edited = REQUIRED_STATE.replace("      - E2E Beta\n", `      - ${bad}\n`);
+    const edited = REQUIRED_STATE.replace(
+      "    retiredCanonNames:\n      - E2E Alpha\n      - E2E Beta\n",
+      `    retiredCanonNames:\n      - E2E Alpha\n      - ${bad}\n`,
+    );
     assert.notEqual(edited, REQUIRED_STATE, "the fixture edit applied");
     assert.throws(() => parseRequiredState(edited), /retiredCanonNames entry .* must be exactly "E2E <Token>"/, bad);
   }
@@ -3276,6 +3320,27 @@ test("the contract refuses a transient pattern that could match a name OUTSIDE t
   const unanchored = REQUIRED_STATE.replace('pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+(?:-baseline-handoff)? E2E$"', 'pattern: "^(Ext|Ctl)[0-9]+.*$"');
   assert.notEqual(unanchored, REQUIRED_STATE, "the fixture edit applied");
   assert.throws(() => parseRequiredState(unanchored), /must be anchored .* and end with " E2E\$"/);
+});
+
+test("the contract refuses an unanchored or namespace-shaped legacy debris pattern", () => {
+  const unanchored = REQUIRED_STATE.replace(
+    'perRunPattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+$"',
+    'perRunPattern: "(Ext|Ctl)[0-9]+[a-z][0-9]+$"',
+  );
+  assert.throws(() => parseRequiredState(unanchored), /canonical\.legacyDebris\.perRunPattern/);
+  const namespaceShaped = REQUIRED_STATE.replace(
+    'perRunPattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+$"',
+    'perRunPattern: "^(Ext|Ctl)[0-9]+[a-z]+ E2E$"',
+  );
+  assert.throws(() => parseRequiredState(namespaceShaped), /must be anchored .* must not end/);
+});
+
+test("the contract refuses malformed marker-first legacy debris names", () => {
+  for (const bad of ["E2E", "E2E Alpha Beta", "e2e Alpha", "Mia Alpha"]) {
+    const edited = REQUIRED_STATE.replace("      - E2E Beta\n", `      - ${bad}\n`);
+    assert.notEqual(edited, REQUIRED_STATE, "the fixture edit applied");
+    assert.throws(() => parseRequiredState(edited), /legacyDebris\.markerFirstNames entry/, bad);
+  }
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

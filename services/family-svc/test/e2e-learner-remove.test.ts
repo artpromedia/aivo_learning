@@ -67,7 +67,11 @@ test("an E2E learner is removed with every row that references it; a real learne
       .values({ tenantId: t.id, name: "Remove Parent", role: "PARENT", email: `rm-parent-${stamp}@test.local` } as any)
       .returning();
     const transient = await seedLearner(db, t.id, parent.id, "Ctl1a1 E2E");
-    const real = await seedLearner(db, t.id, parent.id, "Mia Rivera");
+    const legacyPerRun = await seedLearner(db, t.id, parent.id, "Ext472i2");
+    const legacyCanon = await seedLearner(db, t.id, parent.id, "E2E Alpha");
+    const real = await seedLearner(db, t.id, parent.id, "Mia");
+    const nearLegacy = await seedLearner(db, t.id, parent.id, "Ext472i2 Smith");
+    const retiredNonCanon = await seedLearner(db, t.id, parent.id, "E2E Notes Kid");
 
     const res = await remove(app, transient.id, "Ctl1a1 E2E");
     assert.equal(res.statusCode, 200);
@@ -80,15 +84,28 @@ test("an E2E learner is removed with every row that references it; a real learne
     );
     assert.equal((await db.select().from(learners).where(eq(learners.id, transient.id))).length, 0);
 
+    for (const [learner, name] of [[legacyPerRun, "Ext472i2"], [legacyCanon, "E2E Alpha"]] as const) {
+      const legacyRes = await remove(app, learner.id, name);
+      assert.equal(legacyRes.statusCode, 200);
+      assert.equal((legacyRes.json() as { removed: boolean }).removed, true);
+      assert.equal((await db.select().from(learners).where(eq(learners.id, learner.id))).length, 0);
+    }
+
     const left = (await db.execute(
       sql`select (select count(*) from sensory_profiles where learner_id = ${real.id})::int as sensory,
                  (select count(*) from brain_state_snapshots where learner_id = ${real.id})::int as snapshots`,
     )) as Array<{ sensory: number; snapshots: number }>;
     assert.deepEqual({ ...left[0] }, { sensory: 1, snapshots: 1 });
 
-    const refused = await remove(app, real.id, "Mia Rivera");
-    assert.equal(refused.statusCode, 409);
-    assert.equal((refused.json() as { reason: string }).reason, "not_in_e2e_namespace");
+    for (const [learner, name] of [
+      [real, "Mia"],
+      [nearLegacy, "Ext472i2 Smith"],
+      [retiredNonCanon, "E2E Notes Kid"],
+    ] as const) {
+      const refused = await remove(app, learner.id, name);
+      assert.equal(refused.statusCode, 409);
+      assert.equal((refused.json() as { reason: string }).reason, "not_in_e2e_namespace");
+    }
   } finally {
     await db.execute(sql`delete from brain_state_snapshots where learner_id in (select id from learners where tenant_id = ${t.id})`);
     await db.execute(sql`delete from brain_states where tenant_id = ${t.id}`);
