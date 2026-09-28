@@ -43,6 +43,22 @@ appId: com.aivo.mobile
 # teacher|therapist); ROLE_LABEL survives purely for the copy canaries.
 - tapOn:
     id: ${ROLE_ID}
+# Synthetic-tap guard (iOS): post-deploy lane run 36425013217, ios shard 2,
+# login-teacher — Maestro reported the tap on auth-role-teacher as delivered
+# at the tile's exact bounds, yet the tile stayed unselected and the CTA kept
+# reading "Sign in as Parent"; login-therapist, -parent and -caregiver passed
+# the same helper minutes apart. The role is a plain useState behind a
+# Pressable, so a delivered press cannot leave the default selected — the
+# XCTest tap was swallowed. Same shape as the typing-race guard below: if the
+# CTA copy does not reflect the requested role, press the tile once more.
+# A genuinely broken selector still fails on the canary right after this.
+- runFlow:
+    when:
+      notVisible: "Sign in as ${ROLE_LABEL}"
+    commands:
+      - evalScript: '${console.log("adult-sign-in: role tile press did not take (CTA does not read Sign in as " + ROLE_LABEL + ") — pressing " + ROLE_ID + " once more")}'
+      - tapOn:
+          id: ${ROLE_ID}
 # Copy canary BEFORE any keyboard comes up: the CTA label interpolates the
 # selected role, and asserting it here keeps the canary independent of the
 # soft keyboard occluding the button later. The card is a ScrollView
