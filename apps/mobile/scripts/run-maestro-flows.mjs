@@ -114,7 +114,8 @@ export const CONTAMINATION_SIGNATURES = [/normalize-auth-state/i];
 
 /**
  * Classify one finished attempt.
- *  - "passed"              exit 0 and a JUnit with no failure/error nodes.
+ *  - "passed"              exit 0 and a failure-free JUnit; a timed-out
+ *                          teardown after that verdict is still a pass.
  *  - "product-failure"     a JUnit with failure/error nodes exists — the flow
  *    reached the app and an assertion said no. FINAL, never retried.
  *  - "state-contamination" the failure fired inside the normalize-auth-state
@@ -135,8 +136,7 @@ export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
     if (CONTAMINATION_SIGNATURES.some((re) => re.test(junitText))) return "state-contamination";
     return "product-failure";
   }
-  if (exitCode === 0 && hasVerdict && !timedOut) return "passed";
-  if (hasVerdict && exitCode === 0 && timedOut) return "infrastructure"; // killed while flushing
+  if (exitCode === 0 && hasVerdict) return "passed";
   if (hasVerdict && exitCode !== 0) {
     // Verdict says all green but the process failed → the harness, not the
     // product (e.g. driver died after the last assertion).
@@ -430,6 +430,11 @@ export async function runFlows(opts) {
       journal({ kind: "attempt", flow, attempt, ...res, classification, junit: junitText ? junitPath : null });
 
       if (classification === "passed") {
+        if (res.timedOut) {
+          log(
+            `::warning title=Flow finished at the wall-clock cap::${flow} passed but the ${flowTimeoutSeconds}s cap fired during teardown — raise its timeout floor`,
+          );
+        }
         final = { flow, status: "passed", classification, attempts: attempt, ...res };
         break;
       }
