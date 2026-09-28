@@ -1,15 +1,28 @@
 import type { PendingInvite } from "@mobile/shared";
 import type { ResolvedInvitation } from "@/lib/api/wire/access";
 
-export type ResolvedInvitationState = "pending" | "consumed" | "fallback";
+export type ResolvedInvitationState = "pending" | "consumed" | "expired" | "fallback";
 
 export function classifyResolvedInvitation(
   resolved: ResolvedInvitation | null,
+  now: Date = new Date(),
 ): ResolvedInvitationState {
   if (!resolved) return "fallback";
-  return resolved.invitation.status === "PENDING" && resolved.invitation.matchedBy === "token"
-    ? "pending"
-    : "consumed";
+  if (resolved.invitation.status === "EXPIRED") return "expired";
+  if (resolved.invitation.matchedBy === "consumed_token") return "consumed";
+  if (resolved.invitation.status !== "PENDING") return "consumed";
+  return resolved.invitation.expiresAt && new Date(resolved.invitation.expiresAt) <= now
+    ? "expired"
+    : "pending";
+}
+
+export type AcceptFailureState = "consumed" | "expired" | "failed";
+
+export function acceptFailureState(error: unknown): AcceptFailureState {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === "policy.denied_already_consumed") return "consumed";
+  if (code === "policy.denied_status_expired") return "expired";
+  return "failed";
 }
 
 export function pendingInviteFromResolved(resolved: ResolvedInvitation): PendingInvite {

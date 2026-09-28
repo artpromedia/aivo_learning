@@ -19,6 +19,7 @@ import {
   resolveInvitationByToken,
 } from "@/lib/api/wire/access";
 import {
+  acceptFailureState,
   classifyResolvedInvitation,
   pendingInviteFromResolved,
 } from "@mobile/inviteResolution";
@@ -52,8 +53,9 @@ const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
  */
 export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; onAccept: (role: PendingInvite["role"], learner: { id: string; name: string }) => void; onCancel: () => void }) {
   const t = useTranslations("mobile.pages.acceptInvite");
+  const inviteT = useTranslations("mobile.pages.inviteGate");
   const { currentUser, logout, setPendingInviteToken } = useApp();
-  const [resolutionState, setResolutionState] = React.useState<"loading" | "pending" | "consumed" | "fallback" | "error">(token ? "loading" : "fallback");
+  const [resolutionState, setResolutionState] = React.useState<"loading" | "pending" | "consumed" | "expired" | "fallback" | "error">(token ? "loading" : "fallback");
   const [canonicalInvite, setCanonicalInvite] = React.useState<{ invite: PendingInvite; canonicalId: string } | null>(null);
   const legacy = useData<PendingInvite[]>(
     () => (token && resolutionState !== "fallback" ? Promise.resolve({ status: "success" as const, data: [] }) : api.listPendingInvites()),
@@ -95,6 +97,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
   const [busy, setBusy] = React.useState<"accept" | "decline" | null>(null);
   const [acceptErr, setAcceptErr] = React.useState<string | null>(null);
   const [consumed, setConsumed] = React.useState(false);
+  const [expired, setExpired] = React.useState(false);
   // Invitation-accepted confirmation (doc 04): the server confirmed the join;
   // the moment gets its own state (auth-invite-accepted) with ONE forward
   // action, so acceptance is a fact the learner sees — never a silent
@@ -104,6 +107,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
     let cancelled = false;
     setCanonicalInvite(null);
     setConsumed(false);
+    setExpired(false);
     if (!token) {
       setResolutionState("fallback");
       return () => {
@@ -122,6 +126,8 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
           });
         } else if (state === "consumed") {
           setConsumed(true);
+        } else if (state === "expired") {
+          setExpired(true);
         }
         setResolutionState(state);
       })
@@ -144,11 +150,14 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
         setAccepted({ role: v.role, learner: { id: v.learnerId, name: displayName({ firstName: nameFor(v.learnerId) }, t("learnerFallback")) } });
       } catch (error) {
         setBusy(null);
-        if ((error as { status?: number }).status === 409) {
+        const failure = acceptFailureState(error);
+        if (failure === "consumed") {
           setConsumed(true);
-          return;
+        } else if (failure === "expired") {
+          setExpired(true);
+        } else {
+          setAcceptErr(t("acceptFailed"));
         }
-        setAcceptErr(t("acceptFailed"));
       }
       return;
     }
@@ -230,6 +239,12 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
             <Text style={s.sub}>{t("errorSub")}</Text>
             <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
           </>
+        ) : expired ? (
+          <View style={{ alignSelf: "stretch", alignItems: "center" }} testID="auth-invite-unavailable-expired">
+            <Text style={s.title}>{inviteT("expiredTitle")}</Text>
+            <Text style={s.sub}>{inviteT("expiredBody")}</Text>
+            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
+          </View>
         ) : consumed || !v ? (
           // Consumed single-use token and "nothing pending" share the same
           // honest empty presentation; the id names WHICH it is so a device
