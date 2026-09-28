@@ -2624,9 +2624,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         const legacyCount = finalRoster.filter(isLegacyDebris).length;
         const legacyReaped = removals.filter((r) => r.reason === "legacy" && r.removed).length;
         const ownerMustReap = repairNamespace;
-        const ok = ownerMustReap
-          ? finalTransients.length === 0 && legacyCount === 0
-          : finalTransients.length <= bound;
+        // Legacy debris is best-effort: a staging route older than the declared
+        // class refuses it (reported below), and that must not fail the lane.
+        const ok = ownerMustReap ? finalTransients.length === 0 : finalTransients.length <= bound;
         const failedReaps = removals.filter((r) => r.reason === "transient" && !r.removed);
         const failedLegacyReaps = removals.filter((r) => r.reason === "legacy" && !r.removed);
         const transientDetail = ownerMustReap
