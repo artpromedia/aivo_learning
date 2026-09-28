@@ -512,6 +512,8 @@ jobs:
           RUN_IOS: ${{ needs.plan.outputs.run_ios }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
+          MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_COLLAB_PASSWORD || secrets.E2E_STAGING_COLLAB_PASSWORD }}
           # Activation-v2 lane (flag-gated flows): a FRESH parent with NO
           # learners — reusing the seeded family would route past the quick
           # start via the roster duplicate guard and assert the wrong journey.
@@ -581,6 +583,14 @@ jobs:
               case "$v" in
                 MAESTRO_LEARNER_PIN_D[1-4])
                   [ -n "${MAESTRO_LEARNER_PIN:-}" ] || missing="${missing} MAESTRO_LEARNER_PIN(${platform})"
+                  continue ;;
+                MAESTRO_COLLAB_EMAIL|MAESTRO_COLLAB_PASSWORD)
+                  # The secure wrapper derives these from the parent identity
+                  # when explicit collab credentials are not provisioned.
+                  parent_var=MAESTRO_PARENT_EMAIL
+                  [ "$v" = "MAESTRO_COLLAB_PASSWORD" ] && parent_var=MAESTRO_PARENT_PASSWORD
+                  [ -n "$(eval "echo \$$v")" ] || [ -n "$(eval "echo \$$parent_var")" ] ||
+                    missing="${missing} ${v}(${platform})"
                   continue ;;
                 MAESTRO_LESSON_TUTOR_SLUG|MAESTRO_LESSON_RUN_ID|MAESTRO_BASELINE_LEARNER_ID|MAESTRO_NOTIF_LEGACY_ID|MAESTRO_NOTIF_SESSION_ID|MAESTRO_SESSION_ID|MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID)
                   # Controller-resolved from THIS run's leased manifest (the
@@ -1757,6 +1767,8 @@ jobs:
         env:
           # For the post-scrub literal check (check-pin-exposure --artifacts).
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
+          SCRUB_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          SCRUB_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
             ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
@@ -1777,6 +1789,14 @@ jobs:
           python3 - <<'EOF'
           import os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          parent_email = os.environ.get("SCRUB_PARENT_EMAIL") or ""
+          if "@" in parent_email:
+              local, domain = parent_email.split("@", 1)
+              values.append(f"{local}+e2e-collab@{domain}".strip().lower())
+          parent_password = os.environ.get("SCRUB_PARENT_PASSWORD") or ""
+          if parent_password:
+              values.append(parent_password + "Cb7!")
+          values = sorted(set(values), key=len, reverse=True)
           # KEY-AWARE PIN redaction (security response P0): Maestro embeds the
           # child env verbatim in commands-*.json, and the one-character digit
           # VALUES can never be safely text-replaced (they would corrupt
@@ -2384,6 +2404,8 @@ jobs:
         env:
           # For the post-scrub literal check (check-pin-exposure --artifacts).
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
+          SCRUB_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          SCRUB_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
             ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
@@ -2392,6 +2414,14 @@ jobs:
           python3 - <<'EOF'
           import os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          parent_email = os.environ.get("SCRUB_PARENT_EMAIL") or ""
+          if "@" in parent_email:
+              local, domain = parent_email.split("@", 1)
+              values.append(f"{local}+e2e-collab@{domain}".strip().lower())
+          parent_password = os.environ.get("SCRUB_PARENT_PASSWORD") or ""
+          if parent_password:
+              values.append(parent_password + "Cb7!")
+          values = sorted(set(values), key=len, reverse=True)
           # KEY-AWARE PIN redaction (security response P0): Maestro embeds the
           # child env verbatim in commands-*.json, and the one-character digit
           # VALUES can never be safely text-replaced (they would corrupt
