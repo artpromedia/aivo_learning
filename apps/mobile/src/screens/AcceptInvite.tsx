@@ -66,7 +66,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
       : resolutionState === "fallback"
         ? legacy.data ?? []
         : [];
-  const loading = resolutionState === "loading" || (!token && legacy.status === "loading");
+  const loading = resolutionState === "loading" || (resolutionState === "fallback" && legacy.status === "loading");
   const error = resolutionState === "error" || (resolutionState === "fallback" && legacy.status === "error");
   // The learner's real name for the hand-off into the next surface. The invite
   // row carries only an id, and "Learner a1b2c3" is not a child's name — when
