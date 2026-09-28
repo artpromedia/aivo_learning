@@ -9,6 +9,14 @@ tags:
 ---
 - launchApp:
     clearState: true
+# The VIEW intent must wait until the signed-out root is mounted, otherwise
+# Android can deliver it before Login.tsx subscribes to Linking. Open the
+# legacy door first as in deeplink-held-through-signin.yaml, so the gate's
+# in-place sign-in CTA lands on the legacy helper instead of Clerk.
+- runFlow:
+    file: ../helpers/legacy-door.yaml
+- assertVisible:
+    id: "auth-signed-out-root"
 - openLink: "aivo://accept-invite?token=${MAESTRO_COLLAB_INVITE_TOKEN}"
 - extendedWaitUntil:
     visible:

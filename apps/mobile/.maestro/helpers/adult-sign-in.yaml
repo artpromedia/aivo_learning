@@ -43,6 +43,22 @@ appId: com.aivo.mobile
 # teacher|therapist); ROLE_LABEL survives purely for the copy canaries.
 - tapOn:
     id: ${ROLE_ID}
+# iOS shard 2 run 36425013217 completed the role tap but kept the Parent CTA;
+# bounded re-taps wait for the Pressable radio state to settle before scrolling.
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: ${ROLE_ID}
+        selected: true
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          id: ${ROLE_ID}
+- assertVisible:
+    id: ${ROLE_ID}
+    selected: true
 # Copy canary BEFORE any keyboard comes up: the CTA label interpolates the
 # selected role, and asserting it here keeps the canary independent of the
 # soft keyboard occluding the button later. The card is a ScrollView
