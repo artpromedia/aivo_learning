@@ -201,6 +201,21 @@ appId: com.aivo.mobile
                   id: "auth-signed-in-shell"
                 timeout: 10000
                 optional: true
+      # ipad-1 evidence showed the signed-in shell rendered behind a hosted
+      # SafariViewService scene while XCUITest exposed only the app frame.
+      - runFlow:
+          when:
+            notVisible:
+              id: "auth-signed-in-shell"
+          commands:
+            - evalScript: '${console.log("adult-sign-in: accessibility tree still without the app shell after dismiss attempts — relaunching WITHOUT clearing state so the restored session re-attaches a fresh AX tree")}'
+            - stopApp
+            - launchApp:
+                clearState: false
+            - extendedWaitUntil:
+                visible:
+                  id: "auth-signed-in-root"
+                timeout: 30000
       - extendedWaitUntil:
           visible:
             id: "auth-signed-in-shell"
