@@ -50,12 +50,44 @@ describe("web roster-mirror learner removal fixture route", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ removed: true, reason: "removed" });
     expect(mocks.deleted).toHaveLength(1);
-    expect(mocks.audit).toHaveBeenCalledWith(mocks.db, expect.objectContaining({ action: "e2e_fixture_learner_removed", subjectId: "l-1" }));
+    expect(mocks.audit).toHaveBeenCalledWith(
+      mocks.db,
+      expect.objectContaining({
+        action: "e2e_fixture_learner_removed",
+        subjectId: "l-1",
+        details: expect.objectContaining({ reason: "e2e_namespace_convergence" }),
+      }),
+    );
+  });
+
+  it("removes marker-first and per-run legacy debris", async () => {
+    for (const [id, firstName, lastName] of [
+      ["l-legacy-canon", "E2E", "Beta"],
+      ["l-legacy-per-run", "Ext123a45", ""],
+    ] as const) {
+      mocks.rows = [{ id, tenantId: "t-1", firstName, lastName }];
+      const storedName = `${firstName} ${lastName}`.trim();
+      const res = await post({ learnerId: id, expectedName: storedName, nameMarker: "E2E" });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ removed: true, reason: "removed" });
+    }
+    expect(mocks.audit).toHaveBeenCalledWith(
+      mocks.db,
+      expect.objectContaining({
+        details: expect.objectContaining({ reason: "e2e_legacy_debris_cleanup" }),
+      }),
+    );
+    expect(mocks.deleted).toHaveLength(2);
   });
 
   it("refuses a learner outside the namespace, a marker mismatch and a stale name", async () => {
     mocks.rows = [{ id: "l-2", tenantId: "t-1", firstName: "Mia", lastName: "Rivera" }];
-    expect((await post({ learnerId: "l-2", nameMarker: "E2E" })).status).toBe(409);
+    const refused = await post({ learnerId: "l-2", nameMarker: "E2E" });
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toMatchObject({
+      reason: "not_in_e2e_namespace",
+      detail: expect.stringContaining("neither in the E2E namespace nor declared legacy debris"),
+    });
     expect((await post({ learnerId: "l-2", nameMarker: "Rivera" })).status).toBe(409);
     mocks.rows = [{ id: "l-1", tenantId: "t-1", firstName: "Ctl598s1", lastName: "E2E" }];
     expect((await post({ learnerId: "l-1", expectedName: "Ctl599s1 E2E", nameMarker: "E2E" })).status).toBe(409);

@@ -6,8 +6,9 @@
  * family-svc's e2e-learner-remove deleted canonically still rendered as a
  * roster chip and failed roster.transient-bounded (Deploy-Staging #919,
  * "Ctl598s1 E2E"). Same guards as the family-svc route: the STORED name must
- * end in the server-pinned marker, the caller's marker must agree, and a
- * stale expectedName refuses. Absent is success (idempotent).
+ * be in the server-pinned namespace or declared legacy debris, the caller's
+ * marker must agree, and a stale expectedName refuses. Absent is success
+ * (idempotent).
  *
  * Triple-gated (WEB_TEST_MODE=1 + NODE_ENV!=production + x-fixture-auth) —
  * 404 on any gate failure, indistinguishable from an absent route.
@@ -21,6 +22,8 @@ import { fixtureRequestAllowed } from "@/server/core/fixture-gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const E2E_LEGACY_PER_RUN_RE = /^(Ext|Ctl)[0-9]+[a-z][0-9]+$/;
 
 export async function POST(req: Request) {
   if (!fixtureRequestAllowed(req)) {
@@ -49,12 +52,20 @@ export async function POST(req: Request) {
   }
   const storedName = `${learner.firstName ?? ""} ${learner.lastName ?? ""}`.trim();
   const tokens = storedName.split(/\s+/).filter(Boolean);
-  if (tokens.length < 2 || tokens[tokens.length - 1].toLowerCase() !== marker.toLowerCase()) {
+  const inNamespace =
+    tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === marker.toLowerCase();
+  // Keep this pinned to required-state.yaml legacyDebris.perRunPattern and
+  // family-svc's server-side guard; these names predate the marker namespace.
+  const isLegacyDebris =
+    E2E_LEGACY_PER_RUN_RE.test(storedName) ||
+    (tokens.length === 2 && tokens[0].toLowerCase() === marker.toLowerCase());
+  if (!inNamespace && !isLegacyDebris) {
     return NextResponse.json(
       {
         removed: false,
         reason: "not_in_e2e_namespace",
-        detail: `refusing to remove learner ${learnerId}: its stored name does not end in the E2E marker "${marker}"`,
+        detail:
+          `refusing to remove learner ${learnerId}: its stored name is neither in the E2E namespace nor declared legacy debris`,
       },
       { status: 409 },
     );
@@ -74,7 +85,12 @@ export async function POST(req: Request) {
     action: "e2e_fixture_learner_removed",
     resource: `learner/${learnerId}`,
     subjectId: learnerId,
-    details: { storedName, marker, store: "web_mirror" },
+    details: {
+      storedName,
+      marker,
+      store: "web_mirror",
+      reason: isLegacyDebris ? "e2e_legacy_debris_cleanup" : "e2e_namespace_convergence",
+    },
   });
   return NextResponse.json({
     removed: true,
