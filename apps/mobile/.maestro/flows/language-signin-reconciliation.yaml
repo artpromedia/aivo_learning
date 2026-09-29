@@ -52,6 +52,10 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "language-row-uiLocale"
+- extendedWaitUntil:
+    visible:
+      id: "language-sheet-uiLocale"
+    timeout: 15000
 - tapOn:
     id: "language-option-en"
 - extendedWaitUntil:
@@ -68,6 +72,10 @@ onFlowComplete:
     file: ../helpers/legacy-door.yaml
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 - tapOn:
     id: "language-option-es"
 # The trigger's native name: on iOS the pill is one collapsed element whose
@@ -101,6 +109,10 @@ onFlowComplete:
     timeout: 30000
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 - tapOn:
     id: "language-option-en"
 - assertVisible: ".*English.*"

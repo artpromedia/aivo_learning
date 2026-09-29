@@ -57,6 +57,10 @@ onFlowComplete:
       commands:
         - tapOn:
             id: "language-row-uiLocale"
+        - extendedWaitUntil:
+            visible:
+              id: "language-sheet-uiLocale"
+            timeout: 15000
         - tapOn:
             id: "language-option-en"
         - extendedWaitUntil:
@@ -81,6 +85,10 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "language-row-uiLocale"
+- extendedWaitUntil:
+    visible:
+      id: "language-sheet-uiLocale"
+    timeout: 15000
 # The sheet names the scope it edits (English, before the switch).
 - assertVisible: "My interface language"
 - tapOn:
@@ -96,6 +104,10 @@ onFlowComplete:
 # --- Restore: same row, back to English (also restores the account record). ---
 - tapOn:
     id: "language-row-uiLocale"
+- extendedWaitUntil:
+    visible:
+      id: "language-sheet-uiLocale"
+    timeout: 15000
 - tapOn:
     id: "language-option-en"
 - extendedWaitUntil:

@@ -44,6 +44,10 @@ onFlowComplete:
 - setAirplaneMode: enabled
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 # Rows exist without any network round-trip (bundled registry).
 - assertVisible:
     id: "language-option-es"
@@ -65,6 +69,10 @@ onFlowComplete:
 - setAirplaneMode: disabled
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 - tapOn:
     id: "language-option-en"
 - assertVisible: ".*English.*"

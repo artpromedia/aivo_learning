@@ -58,6 +58,7 @@ export function TherapistNotes() {
         : (learnerSessions[0]?.id ?? null),
     );
     setBanner(null);
+    setBannerTestId(null);
   }, [learnerId, learnerSessions]);
 
   // The history is the SELECTED context's: this session's notes, or — when
@@ -84,6 +85,7 @@ export function TherapistNotes() {
   const text = key ? (drafts[key] ?? "") : "";
   const [busy, setBusy] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
+  const [bannerTestId, setBannerTestId] = React.useState<string | null>(null);
   // The sanitized support reference of a FAILED save (outside production
   // builds): the transport status plus the service's request id, so a CI
   // hierarchy dump or a support ticket correlates to the family-svc log line
@@ -107,10 +109,14 @@ export function TherapistNotes() {
     const body = text.trim();
     setBannerRef(null);
     if (busy || !body || !learnerId) {
-      if (!body) setBanner(t("writeNoteFirst"));
+      if (!body) {
+        setBannerTestId("therapist-note-error");
+        setBanner(t("writeNoteFirst"));
+      }
       return;
     }
     if (!sessionId) {
+      setBannerTestId("therapist-note-error");
       setBanner(t("selectSessionFirst"));
       return;
     }
@@ -139,8 +145,10 @@ export function TherapistNotes() {
           delete next[submittedKey];
           return next;
         });
+        setBannerTestId("therapist-note-saved");
         setBanner(r.data.clearedNotesDue ? t("filedAndCleared") : t("noteSaved"));
       } else {
+        setBannerTestId("therapist-note-draft-saved");
         setBanner(t("draftSaved"));
       }
       notes.reload();
@@ -158,6 +166,7 @@ export function TherapistNotes() {
       // attempt goes out under a fresh key.
       requestRef.current = null;
     }
+    setBannerTestId("therapist-note-error");
     setBanner(
       code === "learner_mismatch"
         ? t("learnerMismatch")
@@ -207,7 +216,7 @@ export function TherapistNotes() {
       ) : null}
 
       {banner ? (
-        <View style={s.banner} accessibilityLiveRegion="polite">
+        <View style={s.banner} testID={bannerTestId ?? undefined} accessibilityLiveRegion="polite">
           <Text style={s.bannerText}>{banner}</Text>
           {bannerRef ? (
             <Text style={s.bannerRef} testID="therapist-note-error-ref">
@@ -237,6 +246,7 @@ export function TherapistNotes() {
                   onPress={() => {
                     setSessionId(sess.id);
                     setBanner(null);
+                    setBannerTestId(null);
                     requestRef.current = null;
                   }}
                   style={[s.chip, active && s.chipActive]}
@@ -259,6 +269,7 @@ export function TherapistNotes() {
               if (!key) return;
               setDrafts((d) => ({ ...d, [key]: next }));
               setBanner(null);
+              setBannerTestId(null);
             }}
             editable={!busy && !!learnerId && !!sessionId}
             placeholder={t("placeholder")}

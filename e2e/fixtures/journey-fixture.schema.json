@@ -237,6 +237,7 @@
               "billing.pro_upgrade_subject",
               "billing.catalog",
               "teacher.primary",
+              "classroom.teacher_primary",
               "therapist.primary",
               "caregiver.primary",
               "learner.pin"

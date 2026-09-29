@@ -167,8 +167,10 @@ tags:
       text: "Find school districts"
     direction: DOWN
 - tapOn: "Find school districts"
-- extendedWaitUntil:
-    visible: "Districts near .*"
+- scrollUntilVisible:
+    element:
+      text: "Districts near .*"
+    direction: DOWN
     timeout: 30000
 - tapOn: ${MAESTRO_SCHOOL_DISTRICT}
 # The EXPLICIT selection control (red-team AIVO P0 §B): the picked card now
@@ -193,9 +195,11 @@ tags:
 # EDU-CONFIRM checkbox (the old "Confirm school" CTA left with the station).
 - scrollUntilVisible:
     element:
-      text: "I confirm this reflects our current arrangement."
+      id: "edu-confirm-checkbox"
     direction: DOWN
-- tapOn: "I confirm this reflects our current arrangement."
+- tapOn:
+    id: "edu-confirm-checkbox"
+    retryTapIfNoChange: false
 # Server-confirmed write: Continue PATCHes /api/assessments/:id/educationContext
 # (AssessmentForm.advanceEdu) and advances to step 2 ONLY on the success
 # envelope — the "focus" section's title is the proof, and the save-error
@@ -210,8 +214,8 @@ tags:
     timeout: 30000
 - assertNotVisible: "Couldn.t save.*"
 # ---- leave, come back, prove the draft persisted server-side ----------------
-# Save & exit lands on the home dashboard. Re-entering through the roster CTA
-# resumes this learner's station from the durable cursor, and AssessmentForm
+# Save & exit lands on the home dashboard. Re-entering through the roster may
+# auto-resume this learner's station from the durable cursor, and AssessmentForm
 # rehydrates every answer from GET /api/assessments/:learnerId — so what the
 # education step shows now came back from the server, not from local state.
 - tapOn:
@@ -221,9 +225,15 @@ tags:
 - extendedWaitUntil:
     visible:
       id: "parent-add-learner"
-    timeout: 30000
-- tapOn:
-    id: "parent-add-learner"
+    timeout: 15000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "parent-add-learner"
+    commands:
+      - tapOn:
+          id: "parent-add-learner"
 # The resumed wizard never re-reads the learner's name (Onboarding.tsx keeps
 # it in add-learner state only), so the title renders the generic "your
 # learner" — that copy, not the name, is the resume proof. Written as a

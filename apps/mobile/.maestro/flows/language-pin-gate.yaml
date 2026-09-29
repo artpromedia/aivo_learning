@@ -42,6 +42,10 @@ onFlowComplete:
 # --- Switch the signed-out surface to Spanish, by ids only. ---
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 - tapOn:
     id: "language-option-es"
 # The trigger's native name: on iOS the pill is one collapsed element whose
@@ -74,6 +78,10 @@ onFlowComplete:
     id: "auth-pin-exit"
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 - tapOn:
     id: "language-option-en"
 - assertVisible: ".*English.*"
