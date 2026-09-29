@@ -24,6 +24,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const E2E_LEGACY_PER_RUN_RE = /^(Ext|Ctl)[0-9]+[a-z][0-9]+$/;
+const E2E_LEGACY_MARKER_FIRST_NAMES = ["E2E Alpha", "E2E Beta", "E2E Setup"];
 
 export async function POST(req: Request) {
   if (!fixtureRequestAllowed(req)) {
@@ -54,11 +55,14 @@ export async function POST(req: Request) {
   const tokens = storedName.split(/\s+/).filter(Boolean);
   const inNamespace =
     tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === marker.toLowerCase();
-  // Keep this pinned to required-state.yaml legacyDebris.perRunPattern and
-  // family-svc's server-side guard; these names predate the marker namespace.
+  // Keep this pinned to required-state.yaml legacyDebris markerFirstNames and
+  // perRunPattern; these names predate the marker namespace.
   const isLegacyDebris =
     E2E_LEGACY_PER_RUN_RE.test(storedName) ||
-    (tokens.length === 2 && tokens[0].toLowerCase() === marker.toLowerCase());
+    E2E_LEGACY_MARKER_FIRST_NAMES.some((name) => {
+      const first = name.slice("E2E ".length);
+      return storedName.toLowerCase() === `${marker} ${first}`.toLowerCase();
+    });
   if (!inNamespace && !isLegacyDebris) {
     return NextResponse.json(
       {

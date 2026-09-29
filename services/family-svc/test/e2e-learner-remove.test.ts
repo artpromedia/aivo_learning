@@ -71,6 +71,7 @@ test("an E2E learner is removed with every row that references it; a real learne
     const legacyCanon = await seedLearner(db, t.id, parent.id, "E2E Alpha");
     const real = await seedLearner(db, t.id, parent.id, "Mia");
     const nearLegacy = await seedLearner(db, t.id, parent.id, "Ext472i2 Smith");
+    const undeclaredMarkerFirst = await seedLearner(db, t.id, parent.id, "E2E Rose");
     const retiredNonCanon = await seedLearner(db, t.id, parent.id, "E2E Notes Kid");
 
     const res = await remove(app, transient.id, "Ctl1a1 E2E");
@@ -100,6 +101,7 @@ test("an E2E learner is removed with every row that references it; a real learne
     for (const [learner, name] of [
       [real, "Mia"],
       [nearLegacy, "Ext472i2 Smith"],
+      [undeclaredMarkerFirst, "E2E Rose"],
       [retiredNonCanon, "E2E Notes Kid"],
     ] as const) {
       const refused = await remove(app, learner.id, name);
