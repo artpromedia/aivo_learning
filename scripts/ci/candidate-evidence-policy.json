@@ -342,6 +342,7 @@
                 "__tests__/alignment-machine-states.test.ts": 7,
                 "__tests__/classroom-sync-convergence.test.ts": 8,
                 "__tests__/classroom-sync-readiness-routes.test.ts": 16,
+                "__tests__/classroom-sync-tenant-flags.test.ts": 4,
                 "__tests__/lti-persistence.test.ts": 7,
                 "__tests__/provider-registry.test.ts": 4,
                 "__tests__/sis-idempotency.test.ts": 7,
@@ -350,7 +351,8 @@
                 "src/__tests__/classroom-sync-notification-inbox.test.ts": 5,
                 "src/__tests__/connection-credential-refresh-retry.test.ts": 6,
                 "src/__tests__/connection-disconnect-data-delete.test.ts": 6,
-                "src/__tests__/db-certification-gate.test.ts": 6
+                "src/__tests__/db-certification-gate.test.ts": 6,
+                "src/__tests__/lms-oauth-connect-routes.test.ts": 5
               },
               "assessment-svc": {
                 "test/adult-capability.test.ts": 4,
