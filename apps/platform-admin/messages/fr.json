@@ -36,7 +36,8 @@
       "submit": "Se connecter",
       "submitting": "Connexion…",
       "legal": "L'accès est réservé au personnel autorisé de la plateforme AIVO et fait l'objet d'une surveillance. Ce système est destiné à un usage interne uniquement. Tout accès non autorisé est interdit et peut donner lieu à des poursuites.",
-      "notAuthorized": "Votre compte n'est pas autorisé pour le plan de contrôle."
+      "notAuthorized": "Votre compte n'est pas autorisé pour le plan de contrôle.",
+      "ssoNotConfigured": "AIVO SSO n'est pas activé dans cet environnement. Utilisez votre e-mail professionnel et votre mot de passe."
     },
     "brand": {
       "name": "Plateforme AIVO",
@@ -298,7 +299,19 @@
     "notFound": "Introuvable",
     "deniedTitle": "Accès refusé",
     "deniedSubtitle": "Vous n'avez pas l'autorisation pour cette zone.",
-    "deniedBody": "Votre rôle plateforme n'inclut pas l'autorisation requise pour cette ressource. Si vous pensez qu'il s'agit d'une erreur, contactez la sécurité de la plateforme en indiquant la ressource et votre rôle."
+    "deniedBody": "Votre rôle plateforme n'inclut pas l'autorisation requise pour cette ressource. Si vous pensez qu'il s'agit d'une erreur, contactez la sécurité de la plateforme en indiquant la ressource et votre rôle.",
+    "rateLimited": "Trop de tentatives de connexion. Patientez quelques minutes, puis réessayez.",
+    "mfaDeliveryFailed": "Impossible d'envoyer votre code de vérification. Réessayez dans quelques minutes.",
+    "network": "Impossible de joindre AIVO. Vérifiez votre connexion et réessayez.",
+    "blocked": "Votre demande de connexion a été bloquée avant d'atteindre AIVO. Contactez le support de la plateforme.",
+    "unexpected": "La connexion a renvoyé une réponse inattendue. Réessayez ou contactez le support de la plateforme.",
+    "reference": "Référence support : {requestId}",
+    "ssoUnavailable": "AIVO SSO n'est pas disponible pour le moment. Connectez-vous avec votre e-mail professionnel.",
+    "ssoDenied": "La connexion SSO a été annulée ou refusée.",
+    "ssoInvalid": "La connexion SSO n'a pas pu être vérifiée. Réessayez.",
+    "ssoExpired": "Votre connexion SSO a expiré. Réessayez.",
+    "ssoNotAuthorized": "Votre identité SSO n'est pas autorisée sur le plan de contrôle de la plateforme.",
+    "ssoUnreachable": "Impossible de joindre le fournisseur SSO. Réessayez dans quelques minutes."
   },
   "intel": {
     "search": {

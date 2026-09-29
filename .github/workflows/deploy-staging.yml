@@ -1161,6 +1161,61 @@ jobs:
           node scripts/smoke/district-staging-probe.mjs
 
   # ---------------------------------------------------------------------------
+  # platform-login-gate (admin sign-in outage, 2026-09): an operator can
+  # actually SIGN IN on the deployed web-platform-admin image — password →
+  # MFA (TOTP) → a platform session that renders /platform — for BOTH a
+  # PLATFORM_ADMIN and a SUPPORT fixture, and a DISTRICT_ADMIN fixture is
+  # refused with 403 ROLE_NOT_AUTHORIZED. /api/health 200 never counts.
+  # Reach: kubectl port-forward to deploy/web-platform-admin (in-cluster BFF
+  # → identity-svc path; no public staging host).
+  #
+  # No silent waiver: missing fixtures fail the job UNLESS the repo variable
+  # PLATFORM_LOGIN_GATE_WAIVER is the literal 'pending-fixture-provisioning',
+  # shouted into the job summary on every run.
+  # ---------------------------------------------------------------------------
+  platform-login-gate:
+    needs: smoke-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+      PROBE_NAMESPACE: aivo-staging
+      PLATFORM_LOGIN_GATE_LABEL: staging
+      PLATFORM_GATE_ADMIN_EMAIL: ${{ vars.STAGING_PLATFORM_GATE_ADMIN_EMAIL }}
+      PLATFORM_GATE_ADMIN_PASSWORD: ${{ secrets.STAGING_PLATFORM_GATE_ADMIN_PASSWORD }}
+      PLATFORM_GATE_ADMIN_TOTP_SECRET: ${{ secrets.STAGING_PLATFORM_GATE_ADMIN_TOTP_SECRET }}
+      PLATFORM_GATE_SUPPORT_EMAIL: ${{ vars.STAGING_PLATFORM_GATE_SUPPORT_EMAIL }}
+      PLATFORM_GATE_SUPPORT_PASSWORD: ${{ secrets.STAGING_PLATFORM_GATE_SUPPORT_PASSWORD }}
+      PLATFORM_GATE_SUPPORT_TOTP_SECRET: ${{ secrets.STAGING_PLATFORM_GATE_SUPPORT_TOTP_SECRET }}
+      PLATFORM_GATE_DISTRICT_EMAIL: ${{ vars.STAGING_PLATFORM_GATE_DISTRICT_EMAIL }}
+      PLATFORM_GATE_DISTRICT_PASSWORD: ${{ secrets.STAGING_PLATFORM_GATE_DISTRICT_PASSWORD }}
+      GATE_WAIVER: ${{ vars.PLATFORM_LOGIN_GATE_WAIVER }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Write kubeconfig
+        run: bash scripts/ci/write-kubeconfig.sh
+      - name: Operator password + MFA + session gate (deployed image)
+        run: |
+          if [ -z "${PLATFORM_GATE_ADMIN_PASSWORD}" ] || [ -z "${PLATFORM_GATE_SUPPORT_PASSWORD}" ] || [ -z "${PLATFORM_GATE_DISTRICT_PASSWORD}" ]; then
+            if [ "${GATE_WAIVER}" = "pending-fixture-provisioning" ]; then
+              echo "::warning title=Platform login gate WAIVED::staging operator fixtures are not provisioned; password/MFA/session sign-in was NOT verified. Provision them and delete the PLATFORM_LOGIN_GATE_WAIVER variable."
+              {
+                echo "## Platform login gate (staging): WAIVED (loud)"
+                echo "Operator sign-in was NOT verified — fixtures missing. A health 200 is not a login."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "::error title=Platform login gate unprovisioned::staging operator fixtures are missing and no explicit waiver variable is set."
+            exit 1
+          fi
+          node scripts/smoke/platform-login-gate.mjs
+
+  # ---------------------------------------------------------------------------
   # dispatch-mobile-e2e (mobile E2E final delta, gap D): after a MANUAL
   # staging deployment fully lands (web certified + backend smoked), hand the
   # EXACT resolved deployment SHA to Mobile E2E via its release_sha

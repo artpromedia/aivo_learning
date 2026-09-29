@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import { createLogger } from "@aivo/observability";
 import {
   users,
   sessions,
@@ -162,6 +163,55 @@ function districtLoginUrl(req: { headers: Record<string, string | string[] | und
     "https://district.aivolearning.com/login",
     "/login",
   );
+}
+
+type AdminLoginStage = "lookup" | "password" | "role_gate" | "mfa" | "session";
+type AdminLoginCause =
+  | "user_not_found"
+  | "no_password_hash"
+  | "password_hash_unverifiable"
+  | "password_mismatch"
+  | "wrong_surface_district"
+  | "role_not_platform"
+  | "deactivated"
+  | "mfa_pending"
+  | "mfa_delivery_failed"
+  | "session_issued"
+  | "exception";
+
+const adminLoginLog = createLogger("identity-svc.admin-login");
+
+/**
+ * One line per /api/auth/admin-login attempt under the request id (adopted
+ * from the platform BFF's x-request-id). Distinct internal causes; the
+ * caller still sees only the generic 401. Never the email, password, or
+ * any token — userId is the internal UUID, present only once a row matched.
+ */
+function logAdminLogin(fields: {
+  requestId: string;
+  stage: AdminLoginStage;
+  cause: AdminLoginCause;
+  status: number;
+  userId?: string;
+  durationMs: number;
+  [k: string]: unknown;
+}): void {
+  const data = { event: "admin_login", ...fields };
+  if (fields.status >= 500) adminLoginLog.error("admin-login", data);
+  else adminLoginLog.info("admin-login", data);
+}
+
+function errorName(err: unknown): string {
+  return err instanceof Error ? err.name : typeof err;
+}
+
+/** Postgres SQLSTATE from a pg error or a Drizzle wrapper's cause. */
+function pgCode(err: unknown): string | undefined {
+  const pick = (e: unknown): unknown =>
+    e && typeof e === "object" && "code" in e ? (e as { code: unknown }).code : undefined;
+  const cause = err && typeof err === "object" && "cause" in err ? (err as { cause: unknown }).cause : undefined;
+  const code = pick(err) ?? pick(cause);
+  return typeof code === "string" && /^[0-9A-Z]{5}$/.test(code) ? code : undefined;
 }
 
 async function verifyPassword(hash: string, password: string): Promise<boolean> {
@@ -1111,113 +1161,153 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const db = (app as any).db;
 
       const genericError = "Invalid credentials";
+      const started = Date.now();
+      let stage: AdminLoginStage = "lookup";
+      let userId: string | undefined;
+      reply.header("x-request-id", req.id);
+      const outcome = (cause: AdminLoginCause, status: number, extra: Record<string, unknown> = {}) =>
+        logAdminLogin({ requestId: req.id, stage, cause, status, userId, durationMs: Date.now() - started, ...extra });
 
-      const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
-      if (!user || !user.passwordHash) {
-        return reply.status(401).send({ error: genericError });
-      }
-
-      const validPw = await verifyPassword(user.passwordHash, password);
-      if (!validPw) {
-        return reply.status(401).send({ error: genericError });
-      }
-
-      if (user.role === "DISTRICT_ADMIN") {
-        // Wrong surface — bounce them to district sign-in with a clear hint.
-        return reply.status(403).send({
-          error: "District administrators must sign in at district.aivolearning.com.",
-          redirectTo: districtLoginUrl(req),
-          wrongSurface: "district",
-        });
-      }
-
-      if (!ADMIN_ROLES.includes(user.role)) {
-        return reply.status(401).send({ error: genericError });
-      }
-
-      if (user.deactivatedAt) {
-        return reply.status(401).send({ error: genericError });
-      }
-
-      if (await mfaRequiredFor(db, user)) {
-        if (!user.mfaEnabled) {
-          await db
-            .update(users)
-            .set({ mfaEnabled: true, mfaMethod: "email" })
-            .where(eq(users.id, user.id));
+      try {
+        const [user] = await db.select().from(users).where(emailMatches(email)).limit(1);
+        if (!user || !user.passwordHash) {
+          userId = user?.id;
+          outcome(user ? "no_password_hash" : "user_not_found", 401);
+          return reply.status(401).send({ error: genericError });
         }
+        userId = user.id;
+
+        stage = "password";
+        let validPw: boolean;
         try {
-          const challenge = await startMfaForLogin(db, {
-            id: user.id,
-            email: user.email!,
-            name: user.name,
-            mfaMethod: user.mfaMethod,
-          }, "platform");
-          return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
+          validPw = await verifyPassword(user.passwordHash, password);
         } catch (err) {
-          req.log.error({ err }, "mfa: failed to start login challenge");
-          return reply
-            .status(502)
-            .send({ error: "Failed to send verification code. Please try again." });
+          // argon2 throws on a hash it cannot parse (e.g. an imported
+          // non-argon2 hash). Account-specific: refuse generically, name it
+          // internally.
+          outcome("password_hash_unverifiable", 401, { errName: errorName(err) });
+          return reply.status(401).send({ error: genericError });
         }
+        if (!validPw) {
+          outcome("password_mismatch", 401);
+          return reply.status(401).send({ error: genericError });
+        }
+
+        stage = "role_gate";
+        if (user.role === "DISTRICT_ADMIN") {
+          outcome("wrong_surface_district", 403);
+          // Wrong surface — bounce them to district sign-in with a clear hint.
+          return reply.status(403).send({
+            error: "District administrators must sign in at district.aivolearning.com.",
+            redirectTo: districtLoginUrl(req),
+            wrongSurface: "district",
+          });
+        }
+
+        if (!ADMIN_ROLES.includes(user.role)) {
+          outcome("role_not_platform", 401);
+          return reply.status(401).send({ error: genericError });
+        }
+
+        if (user.deactivatedAt) {
+          outcome("deactivated", 401);
+          return reply.status(401).send({ error: genericError });
+        }
+
+        stage = "mfa";
+        if (await mfaRequiredFor(db, user)) {
+          if (!user.mfaEnabled) {
+            await db
+              .update(users)
+              .set({ mfaEnabled: true, mfaMethod: "email" })
+              .where(eq(users.id, user.id));
+          }
+          try {
+            const challenge = await startMfaForLogin(db, {
+              id: user.id,
+              email: user.email!,
+              name: user.name,
+              mfaMethod: user.mfaMethod,
+            }, "platform");
+            outcome("mfa_pending", 200, { mfaMethod: challenge.mfaMethod });
+            return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
+          } catch (err) {
+            outcome("mfa_delivery_failed", 503, { errName: errorName(err), dbCode: pgCode(err) });
+            return reply
+              .status(503)
+              .send({ error: "Failed to send verification code. Please try again.", code: "MFA_DELIVERY_FAILED" });
+          }
+        }
+
+        stage = "session";
+
+        const clientIp =
+          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+        await db
+          .update(users)
+          .set({
+            lastLoginAt: new Date(),
+            lastLoginIp: clientIp,
+          })
+          .where(eq(users.id, user.id));
+
+        // Stable session id + auth context (round 9).
+        const sessionId = crypto.randomUUID();
+        const authTime = new Date();
+        const accessToken = await mintAccessToken(db, user, "15m", {
+          sid: sessionId,
+          amr: ["pwd"],
+          acr: "aal1",
+          authTime,
+        });
+
+        const rawRefreshToken = crypto.randomUUID();
+        const ttlMs = refreshTtlMs(user.role);
+        const hashedRT = hashRefreshToken(rawRefreshToken);
+        await db.insert(sessions).values({
+          id: sessionId,
+          userId: user.id,
+          refreshToken: hashedRT,
+          expiresAt: new Date(Date.now() + ttlMs),
+          provider: "password",
+          amr: JSON.stringify(["pwd"]),
+          acr: "aal1",
+          authenticatedAt: authTime,
+        });
+        if (isInternalRole(user.role)) {
+          await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
+        }
+
+        reply.setCookie("refreshToken", rawRefreshToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+          maxAge: Math.floor(ttlMs / 1000),
+        });
+        await setSurfaceCookie(reply, user.role);
+
+        outcome("session_issued", 200);
+        return {
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            tenantId: user.tenantId,
+          },
+          accessToken,
+        };
+      } catch (err) {
+        // Anything above that threw (DB outage, missing column/table after a
+        // bad migration, token-mint failure): generic 503 to the caller, the
+        // failing stage + Postgres SQLSTATE in the log. Never err.message —
+        // Drizzle embeds the query and its bound params (the email) there.
+        outcome("exception", 503, { errName: errorName(err), dbCode: pgCode(err) });
+        return reply
+          .status(503)
+          .send({ error: "Sign-in is temporarily unavailable.", code: "ADMIN_LOGIN_UNAVAILABLE" });
       }
-
-      const clientIp =
-        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
-      await db
-        .update(users)
-        .set({
-          lastLoginAt: new Date(),
-          lastLoginIp: clientIp,
-        })
-        .where(eq(users.id, user.id));
-
-      // Stable session id + auth context (round 9).
-      const sessionId = crypto.randomUUID();
-      const authTime = new Date();
-      const accessToken = await mintAccessToken(db, user, "15m", {
-        sid: sessionId,
-        amr: ["pwd"],
-        acr: "aal1",
-        authTime,
-      });
-
-      const rawRefreshToken = crypto.randomUUID();
-      const ttlMs = refreshTtlMs(user.role);
-      const hashedRT = hashRefreshToken(rawRefreshToken);
-      await db.insert(sessions).values({
-        id: sessionId,
-        userId: user.id,
-        refreshToken: hashedRT,
-        expiresAt: new Date(Date.now() + ttlMs),
-        provider: "password",
-        amr: JSON.stringify(["pwd"]),
-        acr: "aal1",
-        authenticatedAt: authTime,
-      });
-      if (isInternalRole(user.role)) {
-        await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
-      }
-
-      reply.setCookie("refreshToken", rawRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: Math.floor(ttlMs / 1000),
-      });
-      await setSurfaceCookie(reply, user.role);
-
-      return {
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          tenantId: user.tenantId,
-        },
-        accessToken,
-      };
     },
   );
 

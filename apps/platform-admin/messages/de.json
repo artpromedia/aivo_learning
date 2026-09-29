@@ -36,7 +36,8 @@
       "submit": "Anmelden",
       "submitting": "Anmeldung läuft…",
       "legal": "Der Zugriff ist auf autorisiertes AIVO-Plattformpersonal beschränkt und wird überwacht. Dieses System ist nur für den internen Gebrauch bestimmt. Unbefugter Zugriff ist untersagt und kann strafrechtlich verfolgt werden.",
-      "notAuthorized": "Ihr Konto ist für die Steuerungsebene nicht autorisiert."
+      "notAuthorized": "Ihr Konto ist für die Steuerungsebene nicht autorisiert.",
+      "ssoNotConfigured": "AIVO SSO ist in dieser Umgebung nicht aktiviert. Verwenden Sie Ihre geschäftliche E-Mail und Ihr Passwort."
     },
     "brand": {
       "name": "AIVO-Plattform",
@@ -298,7 +299,19 @@
     "notFound": "Nicht gefunden",
     "deniedTitle": "Zugriff verweigert",
     "deniedSubtitle": "Sie haben keine Berechtigung für diesen Bereich.",
-    "deniedBody": "Ihre Plattformrolle enthält nicht die für diese Ressource erforderliche Berechtigung. Wenn Sie dies für einen Fehler halten, wenden Sie sich mit der Ressource und Ihrer Rolle an die Plattformsicherheit."
+    "deniedBody": "Ihre Plattformrolle enthält nicht die für diese Ressource erforderliche Berechtigung. Wenn Sie dies für einen Fehler halten, wenden Sie sich mit der Ressource und Ihrer Rolle an die Plattformsicherheit.",
+    "rateLimited": "Zu viele Anmeldeversuche. Warten Sie einige Minuten und versuchen Sie es dann erneut.",
+    "mfaDeliveryFailed": "Ihr Bestätigungscode konnte nicht gesendet werden. Versuchen Sie es in einigen Minuten erneut.",
+    "network": "AIVO ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "blocked": "Ihre Anmeldeanfrage wurde blockiert, bevor sie AIVO erreichte. Wenden Sie sich an den Plattform-Support.",
+    "unexpected": "Die Anmeldung hat eine unerwartete Antwort geliefert. Versuchen Sie es erneut oder wenden Sie sich an den Plattform-Support.",
+    "reference": "Support-Referenz: {requestId}",
+    "ssoUnavailable": "AIVO SSO ist derzeit nicht verfügbar. Melden Sie sich stattdessen mit Ihrer geschäftlichen E-Mail an.",
+    "ssoDenied": "Die SSO-Anmeldung wurde abgebrochen oder abgelehnt.",
+    "ssoInvalid": "Die SSO-Anmeldung konnte nicht überprüft werden. Versuchen Sie es erneut.",
+    "ssoExpired": "Ihre SSO-Anmeldung ist abgelaufen. Versuchen Sie es erneut.",
+    "ssoNotAuthorized": "Ihre SSO-Identität ist für die Plattform-Steuerungsebene nicht berechtigt.",
+    "ssoUnreachable": "Der SSO-Anbieter ist nicht erreichbar. Versuchen Sie es in einigen Minuten erneut."
   },
   "intel": {
     "search": {
