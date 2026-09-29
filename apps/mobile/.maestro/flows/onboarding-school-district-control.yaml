@@ -222,6 +222,11 @@ tags:
     id: "onboarding-save-exit"
 - tapOn: "More"
 - tapOn: "Learners"
+- extendedWaitUntil:
+    visible:
+      id: "parent-add-learner"
+    timeout: 15000
+    optional: true
 - runFlow:
     when:
       visible:
