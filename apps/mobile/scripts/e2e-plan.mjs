@@ -234,8 +234,13 @@ export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
  * (e2e-timing-baseline.mjs COMPOSED_FLOW_BOUNDS) already caps it above the same walk plus its explicit
  * loss / relaunch / reconciliation waits (30 + 30 + 60 + 120 + 10 s).
  * push-deeplink-open measured 7m01s on iOS shard 3 in run 36488263781; its floor covers that flow.
+ * rbac-learner-denied-parent-billing measured 7m43s on iOS shard 4 in run 36508590924 and was killed at the 480 s cap in run 36613820290 during its final deep link.
  */
-export const FLOW_TIMEOUT_FLOORS = { "learner-lesson-complete": 1200, "push-deeplink-open": 720 };
+export const FLOW_TIMEOUT_FLOORS = {
+  "learner-lesson-complete": 1200,
+  "push-deeplink-open": 720,
+  "rbac-learner-denied-parent-billing": 640,
+};
 /** A flow's hang guard is at least this factor over its planned (worst-measured) duration. */
 export const PER_FLOW_TIMEOUT_FACTOR = 1.25;
 /** Bounded wait of a lane preflight for another run's lease (mobile-e2e.yml --lease-wait-seconds). */
