@@ -21,9 +21,14 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 logger = logging.getLogger("ai-svc.speech_buddy.tracing")
 
+if TYPE_CHECKING:
+    from opentelemetry.trace import Tracer
+
+_tracer: Tracer | None
 try:  # pragma: no cover - optional otel sdk
     from opentelemetry import trace as _otel_trace
     _tracer = _otel_trace.get_tracer("speech-buddy")
