@@ -39,6 +39,9 @@
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"
       ],
+      "@aivo/scoring": [
+        "../../packages/scoring/src/index"
+      ],
       "@aivo/lesson-media": [
         "../../packages/lesson-media/src/index"
       ],

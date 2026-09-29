@@ -37,6 +37,8 @@ module.exports = function babelConfig(api) {
             "@aivo/content-pack": "../../packages/content-pack/src",
             "@aivo/stage-engine": "../../packages/stage-engine/src",
             "@aivo/lesson-shell": "../../packages/lesson-shell/src/index",
+            // Pure scoring functions; its only runtime dependency is the already-aliased intelligence contract.
+            "@aivo/scoring": "../../packages/scoring/src/index",
             "@aivo/lesson-media": "../../packages/lesson-media/src/index",
             "@aivo/scratch-pad": "../../packages/scratch-pad/src/index",
             "@aivo/aac-bridge": "../../packages/aac-bridge/src/index",
