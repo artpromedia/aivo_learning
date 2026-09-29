@@ -19,7 +19,8 @@ export type EmailOutboxStatus =
   | "failed"
   | "dead_letter"
   | "bounced"
-  | "complained";
+  | "complained"
+  | "superseded";
 
 export interface EnqueueRawEmailInput {
   kind: "raw";
@@ -93,6 +94,13 @@ export function computeNextRetryDelayMs(attempt: number, rand: () => number = Ma
   const upper = base * Math.pow(factor, capped - 1);
   // Full jitter: [upper/2, upper)
   return Math.floor(upper / 2 + rand() * (upper / 2));
+}
+
+const VERIFY_EMAIL_DEDUPE_KEY = /^verify-email\|[0-9a-f-]{36}\|[0-9a-f]{16}$/i;
+
+/** Shape identity-svc mints per verification token: verify-email|<userId>|<tokenHash[0:16]>. */
+export function isVerifyEmailDedupeKey(value: unknown): value is string {
+  return typeof value === "string" && VERIFY_EMAIL_DEDUPE_KEY.test(value);
 }
 
 export async function enqueueEmail(
@@ -287,6 +295,7 @@ export async function getOutboxCounts(
     dead_letter: 0,
     bounced: 0,
     complained: 0,
+    superseded: 0,
   };
   for (const r of rows) counts[r.status] = r.n;
   return counts;

@@ -10,12 +10,13 @@ import { resendEmail } from "@/lib/platform-api";
 import type { EmailEventRow } from "@/lib/platform-api/types";
 
 const FAILED = ["failed", "dead_letter", "bounced", "complained"];
-const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "dead_letter", "bounced", "complained"];
+const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "dead_letter", "bounced", "complained", "superseded"];
 
-function statusTone(s: EmailEventRow["status"]): "ok" | "warn" | "danger" {
+function statusTone(s: EmailEventRow["status"]): "ok" | "warn" | "danger" | "neutral" {
   if (s === "sent") return "ok";
   if (FAILED.includes(s)) return "danger";
-  return "warn"; // pending / sending
+  if (s === "superseded") return "neutral";
+  return "warn"; // pending / sending — accepted for delivery, not delivered
 }
 
 const fmt = (iso: string) => (iso ? iso.slice(0, 19).replace("T", " ") : "—");
@@ -91,6 +92,18 @@ export function EmailsClient({
       cell: (r) => <Badge tone={statusTone(r.status)}>{r.status.replace("_", " ")}</Badge>,
     },
     {
+      key: "providerMessageId",
+      label: "Provider ID",
+      cell: (r) =>
+        r.providerMessageId ? (
+          <code className="text-[12px] text-slate-500" title={r.providerMessageId}>
+            {r.providerMessageId.length > 24 ? `${r.providerMessageId.slice(0, 24)}…` : r.providerMessageId}
+          </code>
+        ) : (
+          <span className="text-slate-300">—</span>
+        ),
+    },
+    {
       key: "attempt",
       label: "Attempts",
       align: "right",
@@ -161,6 +174,8 @@ export function EmailsClient({
           { key: "Sent", label: "Sent" },
           { key: "Failed", label: "Failed" },
           { key: "Pending", label: "Pending" },
+          { key: "Dead letter", label: "Dead letter" },
+          { key: "Superseded", label: "Superseded" },
         ]}
         emptyTitle="No email events"
         emptyBody="Transactional sends appear here as the comms-svc outbox processes them."

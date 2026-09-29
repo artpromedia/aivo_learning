@@ -10,7 +10,7 @@ import {
   configuredEmailProviders,
 } from "../lib/email-dispatch.js";
 import { isSendgridConfigured } from "../providers/sendgrid.js";
-import { getOutboxCounts } from "../lib/email-outbox.js";
+import { enqueueEmail, getOutboxCounts, isVerifyEmailDedupeKey } from "../lib/email-outbox.js";
 import { renderTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
 import { createLogger } from "@aivo/observability";
 import { emitCommsAudit } from "../lib/audit.js";
@@ -1230,9 +1230,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, verifyUrl, name } = request.body as any;
+      const { to, verifyUrl, name, dedupeKey } = request.body as any;
       if (!to || !verifyUrl) {
         return reply.code(400).send({ error: "to and verifyUrl required" });
+      }
+      if (dedupeKey !== undefined && !isVerifyEmailDedupeKey(dedupeKey)) {
+        return reply.code(400).send({ error: "invalid_dedupe_key" });
       }
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
@@ -1242,6 +1245,34 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           "Email verification requested but email not configured, link logged for dev",
         );
         return { status: "dev_mode", verifyUrl };
+      }
+      if (dedupeKey) {
+        // Canonical path: identity-svc already wrote the template row under
+        // this key, so the enqueue collapses onto it ("duplicate") and the
+        // worker stays the only writer of `sent`. The response is
+        // accepted-for-delivery, never a delivery receipt.
+        try {
+          const { id, status } = await enqueueEmail(db, {
+            kind: "template",
+            to,
+            templateAlias: "verify_email",
+            templateModel: { verifyUrl, name: name || "there" },
+            tag: "verify_email",
+            dedupeKey,
+          });
+          await emitCommsAudit({
+            db,
+            request,
+            eventType: "NOTIFICATION_QUEUED",
+            tenantId: null,
+            resourceId: id,
+            details: { channel: "email", template: "verify_email", to, status },
+          });
+          return { status, outboxId: id };
+        } catch (err: any) {
+          logger.error({ err: err?.message }, "Failed to enqueue verification email");
+          return reply.code(500).send({ error: "Failed to send verification email" });
+        }
       }
       const rendered = renderTemplate("verify_email", { verifyUrl, name: name || "there" });
       try {

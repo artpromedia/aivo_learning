@@ -58,6 +58,8 @@ export const contactSubmissions = pgTable(
  *   dead_letter - exceeded max_attempts; requires manual intervention
  *   bounced     - reconciled via Postmark webhook
  *   complained  - reconciled via Postmark webhook (spam complaint)
+ *   superseded  - cancelled before delivery (e.g. its verification link was
+ *                 retired by a newer one); never sent, never retried
  */
 export const emailOutbox = pgTable(
   "email_outbox",

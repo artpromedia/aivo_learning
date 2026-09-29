@@ -738,7 +738,7 @@ export const getAuditEvents = (): Promise<AuditRow[]> =>
 
 // --- Email delivery (comms-svc outbox via admin-svc) ------------------------
 
-const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "dead_letter", "bounced", "complained"];
+const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "dead_letter", "bounced", "complained", "superseded"];
 
 const adaptEmailRows = (w: any): EmailEventRow[] =>
   A(w, "emails", "items").map((r: any) => ({

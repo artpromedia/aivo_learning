@@ -302,7 +302,7 @@ export interface EmailEventRow {
   toEmail: string;
   subject: string;
   template: string;
-  status: "pending" | "sending" | "sent" | "failed" | "dead_letter" | "bounced" | "complained";
+  status: "pending" | "sending" | "sent" | "failed" | "dead_letter" | "bounced" | "complained" | "superseded";
   attempt: number;
   maxAttempts: number;
   lastError: string;

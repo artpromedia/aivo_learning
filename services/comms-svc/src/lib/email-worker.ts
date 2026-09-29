@@ -134,7 +134,7 @@ export async function deliverOne(
 
 export async function runEmailOutboxDrainOnce(
   db: DbLike,
-  opts: { batchSize?: number; stuckSendingThresholdMs?: number } = {},
+  opts: { batchSize?: number; stuckSendingThresholdMs?: number; senders?: DeliverSenders } = {},
 ): Promise<DrainOutcome> {
   const out: DrainOutcome = {
     reserved: 0,
@@ -157,7 +157,7 @@ export async function runEmailOutboxDrainOnce(
 
   for (const row of batch) {
     try {
-      const { messageId } = await deliverOne(row);
+      const { messageId } = await deliverOne(row, opts.senders);
       await markSent(db, row.id, messageId);
       out.sent++;
     } catch (err) {

@@ -6,7 +6,7 @@
  * placeholders the legacy web-v2 admin used. Secrets and message bodies are
  * never returned — only delivery metadata.
  *
- *   GET   /api/admin-svc/settings/emails?status=    — counts + recent
+ *   GET   /api/admin-svc/settings/emails?status=|tab=&cursor= — counts + one grid page
  *   POST  /api/admin-svc/settings/emails/:id/retry   — requeue a failed email
  *   GET   /api/admin-svc/settings/webhooks           — endpoints + recent deliveries
  *   PATCH /api/admin-svc/settings/webhooks/:id        — toggle active
@@ -15,11 +15,39 @@
  */
 import { randomBytes } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { emailOutbox, webhooks, webhookDeliveries, adminAuditLog, appendAudit } from "@aivo/db";
 import { requireCapability } from "../lib/auth.js";
+import { keysetEnvelope } from "./platform.js";
 
-const EMAIL_STATUSES = new Set(["pending", "sent", "failed"]);
+const EMAIL_STATUSES = new Set([
+  "pending",
+  "sending",
+  "sent",
+  "failed",
+  "dead_letter",
+  "bounced",
+  "complained",
+  "superseded",
+]);
+
+/** Email grid tab label → outbox statuses (exported for tests). */
+export function emailTabStatuses(tab: unknown): string[] | null {
+  switch (tab) {
+    case "Sent":
+      return ["sent"];
+    case "Pending":
+      return ["pending", "sending"];
+    case "Failed":
+      return ["failed", "dead_letter", "bounced", "complained"];
+    case "Dead letter":
+      return ["dead_letter"];
+    case "Superseded":
+      return ["superseded"];
+    default:
+      return null;
+  }
+}
 
 
 const num = (v: unknown): number => {
@@ -96,27 +124,40 @@ async function audit(db: any, action: string, actor: any, resource: any, details
 
 export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
   // ── Emails ─────────────────────────────────────────────────────────────
-  app.get<{ Querystring: { status?: string } }>(
+  app.get<{ Querystring: Record<string, string | undefined> }>(
     "/api/admin-svc/settings/emails",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "platform.read"))) return;
-      const status = req.query.status;
-      const where = status && EMAIL_STATUSES.has(status) ? eq(emailOutbox.status, status) : undefined;
+      const q = req.query ?? {};
+      const statuses = q.status && EMAIL_STATUSES.has(q.status) ? [q.status] : emailTabStatuses(q.tab);
+      const where = statuses ? inArray(emailOutbox.status, statuses) : undefined;
 
       const countRows = await db
         .select({ key: emailOutbox.status, n: sql<number>`count(*)` })
         .from(emailOutbox)
         .groupBy(emailOutbox.status);
 
-      const rows = await db
-        .select()
-        .from(emailOutbox)
-        .where(where)
-        .orderBy(desc(emailOutbox.createdAt))
-        .limit(100);
-
-      return { counts: countsFrom(countRows), emails: rows.map(mapEmail) };
+      // AdminDataGrid cursor envelope, newest first unless the grid asks for
+      // another sort. `emails` stays for the pre-envelope stat-strip reader.
+      const env = await keysetEnvelope(
+        db,
+        emailOutbox,
+        where,
+        {
+          sortable: {
+            createdAt: emailOutbox.createdAt,
+            toEmail: emailOutbox.toEmail,
+            status: emailOutbox.status,
+            attempt: emailOutbox.attempt,
+          },
+          idColumn: emailOutbox.id,
+          searchColumn: emailOutbox.toEmail,
+        },
+        { ...q, sort: q.sort || "createdAt:desc" },
+      );
+      const rows = (env.rows as any[]).map(mapEmail);
+      return { ...env, rows, emails: rows, counts: countsFrom(countRows) };
     },
   );
 
