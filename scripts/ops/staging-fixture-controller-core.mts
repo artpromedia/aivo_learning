@@ -1350,6 +1350,7 @@ export interface ControllerOptions {
 export interface ControllerDeps {
   api: ControllerApi;
   log?: (line: string) => void;
+  sleep?: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
   /**
    * Atomic store behind the exclusive mutable-identity leases. The CLI wires
    * the staging fixture-lease route (one authority every runner shares); the
@@ -2017,46 +2018,26 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       } else {
         // Bounded wait for a HELD lease: another live run (a concurrent PR,
         // the nightly) may legitimately hold a resource for its device
-        // window. Waiting here — instead of failing on first refusal — is
-        // the serialization the lease pool exists to provide; the deadline
-        // keeps a wedged holder from consuming this run's whole budget
-        // (its lease then expires and the next attempt takes over).
+        // window. Each pass acquires the whole set without retaining a
+        // partial pass, so a later resource never leaves earlier identities
+        // held while this lane waits.
         //
         // An EXCLUSIVE acquisition also waits while other lanes still READ
         // the resource (`readers`): its intent record already bars new
         // readers, so the wait is bounded by the readers in flight.
-        const waitDeadline = Date.now() + Math.max(0, opts.leaseWaitSeconds ?? 0) * 1000;
-        const acquireWithWait = async (resource: string, mode: "exclusive" | "shared") => {
-          const attempt = () => (mode === "exclusive" ? leaseManager!.acquire(resource) : leaseManager!.acquireShared(resource));
-          let outcome = await attempt();
-          while (
-            !outcome.acquired &&
-            (outcome.reason === "held" || outcome.reason === "readers") &&
-            Date.now() < waitDeadline &&
-            !deps.signal?.aborted
-          ) {
-            log(
-              `[lease] ${resource} (${mode}) ${outcome.reason === "readers" ? "still read by" : "held by"} ${outcome.heldBy.owner} — waiting (until ${new Date(waitDeadline).toISOString()})`,
-            );
-            // The poll sleep ends early on cancellation: a cancelled run never
-            // keeps waiting for (and then takes) a lease.
-            await new Promise<void>((resolve) => {
-              const t = setTimeout(done, 15_000);
-              function done() {
-                clearTimeout(t);
-                deps.signal?.removeEventListener("abort", done);
-                resolve();
-              }
-              deps.signal?.addEventListener("abort", done, { once: true });
-            });
-            if (deps.signal?.aborted) break;
-            outcome = await attempt();
-          }
-          if (!outcome.acquired && deps.signal?.aborted) {
-            return { ...outcome, detail: `${outcome.detail} — cancelled while waiting (SIGINT/SIGTERM)` };
-          }
-          return outcome;
-        };
+        const leaseClock = opts.now ?? (() => new Date());
+        const waitDeadline = leaseClock().getTime() + Math.max(0, opts.leaseWaitSeconds ?? 0) * 1000;
+        const wait = deps.sleep ?? ((milliseconds: number, signal?: AbortSignal) =>
+          new Promise<void>((resolve) => {
+            const t = setTimeout(done, milliseconds);
+            function done() {
+              clearTimeout(t);
+              signal?.removeEventListener("abort", done);
+              resolve();
+            }
+            signal?.addEventListener("abort", done, { once: true });
+          }));
+        let totalLeaseWaitMs = 0;
         // ONE global acquisition order across both modes (sorted by
         // resource name): two lanes can never each hold what the other waits
         // for through an ordering inversion.
@@ -2064,43 +2045,104 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           ...leaseScope.map((resource) => ({ resource, mode: "exclusive" as const })),
           ...sharedScope.map((resource) => ({ resource, mode: "shared" as const })),
         ].sort((a, b) => a.resource.localeCompare(b.resource));
-        for (const { resource, mode } of plan) {
-          if (leaseBlocked !== null) break;
-          if (deps.signal?.aborted) {
-            leaseBlocked = "lease-cancelled: the run was cancelled before every lease was acquired";
-            leaseEntries.push({ resource, mode, status: "refused", detail: "not acquired: the run was cancelled (SIGINT/SIGTERM)" });
+        let passEntries: FixtureMutableLease[] = [];
+        while (leaseBlocked === null) {
+          passEntries = [];
+          let retry = false;
+          let waitingOn: { resource: string; mode: "exclusive" | "shared"; detail: string } | null = null;
+          let passFailure: { resource: string; mode: "exclusive" | "shared"; detail: string } | null = null;
+          for (const { resource, mode } of plan) {
+            if (deps.signal?.aborted) {
+              passFailure = { resource, mode, detail: "not acquired: the run was cancelled (SIGINT/SIGTERM)" };
+              leaseBlocked = "lease-cancelled: the run was cancelled before every lease was acquired";
+              break;
+            }
+            let outcome: Awaited<ReturnType<FixtureLeaseManager["acquire"]>>;
+            try {
+              outcome = mode === "exclusive"
+                ? await leaseManager.acquire(resource)
+                : await leaseManager.acquireShared(resource);
+            } catch (err) {
+              const detail = `store-error: ${err instanceof Error ? err.message : String(err)}`;
+              passFailure = { resource, mode, detail };
+              leaseBlocked = `lease-store-error: ${resource} (${mode}) — ${detail}`;
+              log(`[lease] ${resource} (${mode}) → STORE ERROR: ${detail}`);
+              break;
+            }
+            if (outcome.acquired) {
+              (mode === "exclusive" ? heldExclusive : heldShared).add(resource);
+              passEntries.push({
+                resource,
+                mode,
+                status: "held",
+                acquisition: outcome.reason,
+                leaseId: outcome.lease.leaseId,
+                expiresAt: outcome.lease.expiresAt,
+                detail: `held ${mode === "shared" ? "SHARED (reader)" : "exclusively"} by lane ${lane} until ${outcome.lease.expiresAt} (${outcome.reason})`,
+              });
+              log(`[lease] ${resource} → held ${mode} (${outcome.reason}) by ${leaseOwnerId}`);
+              continue;
+            }
+            if (
+              (outcome.reason === "held" || outcome.reason === "readers") &&
+              leaseClock().getTime() < waitDeadline &&
+              !deps.signal?.aborted
+            ) {
+              log(
+                `[lease] ${resource} (${mode}) ${outcome.reason === "readers" ? "still read by" : "held by"} ${outcome.heldBy.owner} — waiting (until ${new Date(waitDeadline).toISOString()})`,
+              );
+              waitingOn = { resource, mode, detail: outcome.detail };
+              retry = true;
+              break;
+            }
+            passFailure = { resource, mode, detail: outcome.detail };
+            leaseBlocked = deps.signal?.aborted
+              ? `lease-cancelled: the run was cancelled before every lease was acquired`
+              : `lease-held: ${outcome.detail}`;
+            log(`[lease] ${resource} (${mode}) → REFUSED: ${outcome.detail}`);
             break;
           }
-          // A store failure (rate-limit budget exhausted, network, 5xx) is a
-          // REFUSAL with its cause: the partial acquisition below is released
-          // and the manifest + audit line are still written. It used to escape
-          // runController, so the run left no record of what it held.
-          let outcome: Awaited<ReturnType<typeof acquireWithWait>>;
-          try {
-            outcome = await acquireWithWait(resource, mode);
-          } catch (err) {
-            const detail = `store-error: ${err instanceof Error ? err.message : String(err)}`;
-            leaseEntries.push({ resource, mode, status: "refused", detail });
-            leaseBlocked = `lease-store-error: ${resource} (${mode}) — ${detail}`;
-            log(`[lease] ${resource} (${mode}) → STORE ERROR: ${detail}`);
-            continue;
+          if (!retry) {
+            if (leaseBlocked === null) {
+              leaseEntries.push(...passEntries);
+              if (totalLeaseWaitMs > 120_000 && parentEmail && parentPassword) {
+                try {
+                  session = await api.family.login(parentEmail, parentPassword);
+                  log(`[parent.primary] session refreshed after ${Math.round(totalLeaseWaitMs / 1000)}s lease wait`);
+                } catch (err) {
+                  log(`[parent.primary] session refresh after lease wait failed: ${err instanceof Error ? err.message : String(err)}`);
+                }
+              }
+            } else if (passFailure) {
+              leaseEntries.push(...passEntries);
+              leaseEntries.push({ resource: passFailure.resource, mode: passFailure.mode, status: "refused", detail: passFailure.detail });
+            }
+            break;
           }
-          if (outcome.acquired) {
-            (mode === "exclusive" ? heldExclusive : heldShared).add(resource);
-            leaseEntries.push({
-              resource,
-              mode,
-              status: "held",
-              acquisition: outcome.reason,
-              leaseId: outcome.lease.leaseId,
-              expiresAt: outcome.lease.expiresAt,
-              detail: `held ${mode === "shared" ? "SHARED (reader)" : "exclusively"} by lane ${lane} until ${outcome.lease.expiresAt} (${outcome.reason})`,
-            });
-            log(`[lease] ${resource} → held ${mode} (${outcome.reason}) by ${leaseOwnerId}`);
-          } else {
-            leaseEntries.push({ resource, mode, status: "refused", detail: outcome.detail });
-            leaseBlocked = `lease-held: ${outcome.detail}`;
-            log(`[lease] ${resource} (${mode}) → REFUSED: ${outcome.detail}`);
+          heldExclusive.clear();
+          heldShared.clear();
+          await leaseManager.releaseAll();
+          passEntries = [];
+          heldExclusive.clear();
+          heldShared.clear();
+          if (deps.signal?.aborted) {
+            leaseBlocked = "lease-cancelled: the run was cancelled before every lease was acquired";
+            break;
+          }
+          const waitStartedAt = leaseClock().getTime();
+          await wait(15_000, deps.signal);
+          totalLeaseWaitMs += Math.max(0, leaseClock().getTime() - waitStartedAt);
+          if (deps.signal?.aborted) {
+            leaseBlocked = "lease-cancelled: the run was cancelled before every lease was acquired";
+            if (waitingOn) {
+              leaseEntries.push({
+                resource: waitingOn.resource,
+                mode: waitingOn.mode,
+                status: "refused",
+                detail: `${waitingOn.detail} — cancelled while waiting (SIGINT/SIGTERM)`,
+              });
+            }
+            break;
           }
         }
         if (leaseBlocked !== null) {
