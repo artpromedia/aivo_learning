@@ -2725,6 +2725,98 @@ test("two concurrent runs cannot both hold a scoped resource; the loser is told 
   assert.ok(losers[0].blockingFailures.length > 0, "the loser fails before Maestro instead of consuming the winner's state");
 });
 
+test("lease backoff releases an earlier resource before retrying a later held resource", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const earlier = "learner.alpha.progress";
+  const later = "parent.billing";
+  const holder = await runController(...opts("preflight", api, {
+    env,
+    leaseStore,
+    lane: "android-holder",
+    platform: "android",
+    only: ["parent.primary"],
+    leaseResources: [later],
+  }));
+  assert.equal(holder.blockingFailures.length, 0);
+
+  let polls = 0;
+  const [candidateOpts, candidateDeps] = opts("preflight", api, {
+    env,
+    leaseStore,
+    lane: "android-waiter",
+    platform: "android",
+    only: ["parent.primary"],
+    leaseResources: [earlier, later],
+    leaseWaitSeconds: 10,
+  });
+  const candidate = await runController(candidateOpts, {
+    ...candidateDeps,
+    sleep: async () => {
+      polls++;
+      assert.equal((await leaseStore.read(earlier)).record, null, "a retry never leaves the earlier resource held");
+      if (polls === 2) {
+        const released = await runController(...opts("cleanup", api, {
+          env,
+          leaseStore,
+          lane: "android-holder",
+          platform: "android",
+          only: ["parent.primary"],
+          leaseResources: [later],
+        }));
+        assert.equal(released.blockingFailures.length, 0);
+      }
+    },
+  });
+
+  assert.equal(candidate.blockingFailures.length, 0);
+  assert.equal(polls, 2);
+  assert.equal((await leaseStore.read(earlier)).record.owner.endsWith("#android-waiter"), true);
+  assert.equal((await leaseStore.read(later)).record.owner.endsWith("#android-waiter"), true);
+  assert.equal(pcOf(candidate, "lease.exclusive").status, "pass");
+});
+
+test("lease backoff releases every acquired resource when its deadline is reached", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const earlier = "learner.alpha.progress";
+  const later = "parent.billing";
+  const holder = await runController(...opts("preflight", api, {
+    env,
+    leaseStore,
+    lane: "android-deadline-holder",
+    platform: "android",
+    only: ["parent.primary"],
+    leaseResources: [later],
+  }));
+  assert.equal(holder.blockingFailures.length, 0);
+
+  let nowMs = Date.parse("2026-09-29T05:00:00Z");
+  const [candidateOpts, candidateDeps] = opts("preflight", api, {
+    env,
+    leaseStore,
+    lane: "android-deadline-waiter",
+    platform: "android",
+    only: ["parent.primary"],
+    leaseResources: [earlier, later],
+    leaseWaitSeconds: 30,
+    now: () => new Date(nowMs),
+  });
+  const candidate = await runController(candidateOpts, {
+    ...candidateDeps,
+    sleep: async () => {
+      nowMs += 15_000;
+    },
+  });
+
+  assert.ok(candidate.blockingFailures.length > 0);
+  assert.equal(pcOf(candidate, "lease.exclusive").status, "fail");
+  assert.equal(candidate.leases.find((l) => l.resource === earlier).status, "released");
+  assert.equal(candidate.leases.find((l) => l.resource === later).status, "refused");
+  assert.equal((await leaseStore.read(earlier)).record, null, "the deadline loser owns no earlier resource");
+  assert.equal((await leaseStore.read(later)).record.owner.endsWith("#android-deadline-holder"), true);
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // READERS participate in the lock; the locale is restored on release; the
 // roster stays bounded (mobile E2E P06 · nightly 35815707186)
