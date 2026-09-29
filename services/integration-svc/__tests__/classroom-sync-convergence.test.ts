@@ -476,4 +476,59 @@ describeIf("convergeCourseCurriculum (real Postgres)", () => {
     expect(result.counts.units).toBe(0);
     expect(result.counts.objectives).toBe(0);
   });
+  it("carries the provider course syllabus as a reviewable context unit (never an objective)", async () => {
+    const [course] = await db
+      .insert(externalCourses)
+      .values({
+        tenantId,
+        connectionId,
+        provider: "google_classroom",
+        externalId: "gc-course-syllabus",
+        name: "Reading 4",
+        metadata: { syllabusText: "Week 1 covers main idea. Week 2 covers inference and evidence." },
+      })
+      .returning();
+    await db.insert(externalCourseMappings).values({
+      tenantId,
+      externalCourseId: course.id,
+      schoolId,
+      mappingStatus: "CONFIRMED",
+      mappedBy: adminId,
+      mappedAt: new Date(),
+    });
+
+    const first = await convergeCourseCurriculum(db, { connectionId, externalCourseId: course.id, tenantId, actorId: adminId });
+    expect(first.noop).toBe(false);
+    expect(first.counts).toMatchObject({ units: 1, objectives: 0 });
+    const units = await db
+      .select()
+      .from(curriculumVersionUnits)
+      .where(eq(curriculumVersionUnits.versionId, first.draftVersionId));
+    expect(units).toHaveLength(1);
+    expect(units[0].title).toBe("Course syllabus");
+    expect(units[0].topics).toEqual(["Week 1 covers main idea. Week 2 covers inference and evidence."]);
+    const objectives = await db
+      .select()
+      .from(curriculumUnitObjectives)
+      .where(eq(curriculumUnitObjectives.unitId, units[0].id));
+    expect(objectives).toHaveLength(0);
+    const [version] = await db.select().from(curriculumVersions).where(eq(curriculumVersions.id, first.draftVersionId));
+    expect(version.status).toBe("NEEDS_REVIEW");
+    const assignments = await db
+      .select()
+      .from(curriculumAssignments)
+      .where(eq(curriculumAssignments.curriculumVersionId, first.draftVersionId));
+    expect(assignments).toHaveLength(0);
+
+    const again = await convergeCourseCurriculum(db, { connectionId, externalCourseId: course.id, tenantId, actorId: adminId });
+    expect(again.noop).toBe(true);
+
+    await db
+      .update(externalCourses)
+      .set({ metadata: { syllabusText: "Week 1 covers main idea. Week 2 now covers theme." } })
+      .where(eq(externalCourses.id, course.id));
+    const changed = await convergeCourseCurriculum(db, { connectionId, externalCourseId: course.id, tenantId, actorId: adminId });
+    expect(changed.noop).toBe(false);
+    expect(changed.draftVersionId).toBe(first.draftVersionId);
+  });
 });

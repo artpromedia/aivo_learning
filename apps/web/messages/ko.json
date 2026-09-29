@@ -15519,7 +15519,29 @@
         "impactUnlinked": "이 연결 해제됩니다",
         "notConnectable": "이 교육구에서는 연결할 수 없습니다",
         "statusAuthorized": "승인됨 — 설정 계속하기",
-        "continueSetup": "설정 계속하기"
+        "continueSetup": "설정 계속하기",
+        "canvasConnect": {
+          "title": "Canvas 연결",
+          "description": "Canvas는 학군 전용 인스턴스에서 실행됩니다. 해당 주소와 Canvas 관리자가 AIVO용으로 발급한 자격 증명을 입력하세요.",
+          "modeLabel": "AIVO가 Canvas에 어떻게 로그인해야 하나요?",
+          "modeOauth": "개발자 키(권장)",
+          "modeOauthBody": "Canvas 관리자가 AIVO용 API 개발자 키를 만듭니다. 다음 단계에서 Canvas에서 액세스를 승인합니다.",
+          "modeApiKey": "관리자 API 토큰(파일럿)",
+          "modeApiKeyBody": "Canvas 관리자 계정으로 생성한 토큰입니다. 파일럿에만 사용하세요. 자동으로 만료되거나 갱신되지 않습니다.",
+          "urlLabel": "Canvas 주소",
+          "clientIdLabel": "개발자 키 클라이언트 ID",
+          "clientSecretLabel": "개발자 키 시크릿",
+          "apiTokenLabel": "관리자 API 토큰",
+          "secretNotice": "자격 증명은 저장 시 암호화되며 다시 표시되지 않습니다.",
+          "errorUrl": "https://로 시작하는 Canvas 주소를 입력하세요",
+          "errorClientId": "개발자 키 클라이언트 ID를 입력하세요",
+          "errorSecret": "너무 짧은 것 같습니다. 전체 값을 붙여 넣으세요",
+          "errorService": "Canvas를 연결할 수 없습니다. 정보를 확인한 후 다시 시도하세요.",
+          "submitOauth": "Canvas로 계속",
+          "submitApiKey": "Canvas 연결",
+          "submitting": "연결 중…",
+          "cancel": "취소"
+        }
       }
     },
     "schoolIntegrations": {

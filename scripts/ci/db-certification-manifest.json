@@ -966,6 +966,10 @@
         ],
         "strict-gate-self-test": [
           "src/__tests__/db-certification-gate.test.ts"
+        ],
+        "lms-district-connect-oauth-and-tenant-pilot-flags": [
+          "src/__tests__/lms-oauth-connect-routes.test.ts",
+          "__tests__/classroom-sync-tenant-flags.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -977,7 +981,17 @@
         {
           "file": "src/__tests__/google-classroom-live.gated.test.ts",
           "gate": "GC_SANDBOX_ACCESS_TOKEN + GC_SANDBOX_COURSE_ID (live Google Classroom sandbox)",
-          "reason": "Live provider sandbox, not Postgres; the P11 requirement lms-connector-live declares that no producer runs it yet. The Google Classroom adapter contract runs everywhere against recorded provider shapes (instructional-google-classroom.test.ts, google-classroom-connector.test.ts)."
+          "reason": "Live provider sandbox, not Postgres; run only by the manually dispatched lms-connector-live workflow with operator-supplied credentials. The Google Classroom adapter contract runs everywhere against recorded provider shapes (instructional-google-classroom.test.ts, google-classroom-connector.test.ts)."
+        },
+        {
+          "file": "src/__tests__/canvas-live.gated.test.ts",
+          "gate": "CANVAS_SANDBOX_URL + CANVAS_SANDBOX_TOKEN (+ optional CANVAS_SANDBOX_COURSE_ID) (live Canvas sandbox)",
+          "reason": "Live provider sandbox, not Postgres; run only by the manually dispatched lms-connector-live workflow with operator-supplied credentials. The Canvas adapter contract runs everywhere against recorded provider shapes (canvas-http-safety.test.ts, provider-oauth.test.ts)."
+        },
+        {
+          "file": "src/__tests__/clever-live.gated.test.ts",
+          "gate": "CLEVER_SANDBOX_DISTRICT_TOKEN (live Clever sandbox district)",
+          "reason": "Live provider sandbox, not Postgres; run only by the manually dispatched lms-connector-live workflow with operator-supplied credentials. The Clever connector contract runs everywhere against recorded provider shapes (connectors-rest.test.ts, sync-canonical-import.test.ts, provider-oauth.test.ts)."
         }
       ],
       "suites": [
@@ -987,11 +1001,15 @@
         },
         {
           "file": "__tests__/classroom-sync-convergence.test.ts",
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "__tests__/classroom-sync-readiness-routes.test.ts",
           "minCases": 16
+        },
+        {
+          "file": "__tests__/classroom-sync-tenant-flags.test.ts",
+          "minCases": 4
         },
         {
           "file": "__tests__/lti-persistence.test.ts",
@@ -1028,6 +1046,10 @@
         {
           "file": "src/__tests__/db-certification-gate.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "src/__tests__/lms-oauth-connect-routes.test.ts",
+          "minCases": 5
         }
       ]
     },

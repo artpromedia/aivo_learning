@@ -15519,7 +15519,29 @@
         "impactUnlinked": "の関連付けが解除されます",
         "notConnectable": "この学区では接続できません",
         "statusAuthorized": "認可済み — セットアップを続ける",
-        "continueSetup": "セットアップを続ける"
+        "continueSetup": "セットアップを続ける",
+        "canvasConnect": {
+          "title": "Canvas を接続",
+          "description": "Canvas は学区独自のインスタンスで動作します。そのアドレスと、Canvas 管理者が AIVO 用に発行した認証情報を入力してください。",
+          "modeLabel": "AIVO はどの方法で Canvas にサインインしますか？",
+          "modeOauth": "開発者キー（推奨）",
+          "modeOauthBody": "Canvas 管理者が AIVO 用の API 開発者キーを作成します。次に Canvas でアクセスを承認します。",
+          "modeApiKey": "管理者 API トークン（パイロット）",
+          "modeApiKeyBody": "Canvas 管理者アカウントで生成したトークンです。パイロット専用で、自動で失効・更新されません。",
+          "urlLabel": "Canvas のアドレス",
+          "clientIdLabel": "開発者キーのクライアント ID",
+          "clientSecretLabel": "開発者キーのシークレット",
+          "apiTokenLabel": "管理者 API トークン",
+          "secretNotice": "認証情報は保存時に暗号化され、再表示されることはありません。",
+          "errorUrl": "https:// で始まる Canvas のアドレスを入力してください",
+          "errorClientId": "開発者キーのクライアント ID を入力してください",
+          "errorSecret": "短すぎるようです。値全体を貼り付けてください",
+          "errorService": "Canvas に接続できませんでした。内容を確認してもう一度お試しください。",
+          "submitOauth": "Canvas に進む",
+          "submitApiKey": "Canvas を接続",
+          "submitting": "接続中…",
+          "cancel": "キャンセル"
+        }
       }
     },
     "schoolIntegrations": {

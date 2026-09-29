@@ -1449,13 +1449,17 @@ describe("the committed certification (real repository)", () => {
           "src/__tests__/connection-disconnect-data-delete.test.ts",
           "src/__tests__/connection-credential-refresh-retry.test.ts",
         ],
+        "lms-district-connect-oauth-and-tenant-pilot-flags": [
+          "src/__tests__/lms-oauth-connect-routes.test.ts",
+          "__tests__/classroom-sync-tenant-flags.test.ts",
+        ],
       },
     };
     for (const svc of [learning, integration]) {
       for (const [group, files] of Object.entries(need[svc.id])) for (const f of files) assert.ok(svc.acceptance[group]?.includes(f), `${svc.id} acceptance ${group} must include ${f}`);
     }
     // The live-provider suites are named non-DB gates, never silently required or ignored.
-    assert.deepEqual(integration.nonDbSkipGates.map((g) => g.file).sort(), ["__tests__/sis-connectors.live.test.ts", "src/__tests__/google-classroom-live.gated.test.ts"]);
+    assert.deepEqual(integration.nonDbSkipGates.map((g) => g.file).sort(), ["__tests__/sis-connectors.live.test.ts", "src/__tests__/canvas-live.gated.test.ts", "src/__tests__/clever-live.gated.test.ts", "src/__tests__/google-classroom-live.gated.test.ts"]);
   });
 
   test("assessment-svc is certified as its own leg: packages/db journal, DATABASE_URL, no runtime role, the reviewed v2 bank imported before the run", () => {

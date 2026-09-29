@@ -182,6 +182,7 @@ async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Pro
         ) as Record<string, unknown>;
         const refresh = await refreshOAuthCredsIfNeeded(connection.connectorId, credentials, {
           fetchImpl,
+          connectionConfig: connection.config,
         });
         if (refresh.refreshed) {
           credentials = refresh.creds as Record<string, unknown>;

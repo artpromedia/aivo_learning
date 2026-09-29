@@ -1,5 +1,9 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { resolveEnterpriseFlags, ENTERPRISE_FLAG_ENV_VARS } from "@aivo/feature-flags";
+import {
+  resolveEnterpriseFlags,
+  ENTERPRISE_FLAG_ENV_VARS,
+  type EnterpriseFeatureFlags,
+} from "@aivo/feature-flags";
 
 /**
  * Enterprise feature gating for integration-svc.
@@ -35,7 +39,10 @@ export type GatedFeature =
   | "edfiSedm61";
 
 export function isFeatureEnabled(feature: GatedFeature): boolean {
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  return gatedFlagValue(resolveEnterpriseFlags(process.env as Record<string, string | undefined>), feature);
+}
+
+export function gatedFlagValue(flags: EnterpriseFeatureFlags, feature: GatedFeature): boolean {
   // Explicit property reads (not flags[feature]) so the feature-flag audit
   // can statically see every flag's consumer.
   switch (feature) {

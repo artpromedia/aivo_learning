@@ -15519,7 +15519,29 @@
         "impactUnlinked": "将被取消关联",
         "notConnectable": "此学区暂不可连接",
         "statusAuthorized": "已授权 — 继续设置",
-        "continueSetup": "继续设置"
+        "continueSetup": "继续设置",
+        "canvasConnect": {
+          "title": "连接 Canvas",
+          "description": "Canvas 运行在您学区自己的实例上。请输入其地址以及 Canvas 管理员为 AIVO 签发的凭据。",
+          "modeLabel": "AIVO 应如何登录 Canvas？",
+          "modeOauth": "开发者密钥（推荐）",
+          "modeOauthBody": "Canvas 管理员为 AIVO 创建 API 开发者密钥。接下来您将在 Canvas 中批准访问。",
+          "modeApiKey": "管理员 API 令牌（试点）",
+          "modeApiKeyBody": "由 Canvas 管理员账户生成的令牌。仅用于试点；它不会自动过期或刷新。",
+          "urlLabel": "Canvas 地址",
+          "clientIdLabel": "开发者密钥客户端 ID",
+          "clientSecretLabel": "开发者密钥密文",
+          "apiTokenLabel": "管理员 API 令牌",
+          "secretNotice": "凭据在保存时加密，之后不会再显示。",
+          "errorUrl": "请输入以 https:// 开头的 Canvas 地址",
+          "errorClientId": "请输入开发者密钥客户端 ID",
+          "errorSecret": "内容似乎太短——请粘贴完整的值",
+          "errorService": "无法连接 Canvas。请检查信息后重试。",
+          "submitOauth": "继续前往 Canvas",
+          "submitApiKey": "连接 Canvas",
+          "submitting": "正在连接…",
+          "cancel": "取消"
+        }
       }
     },
     "schoolIntegrations": {

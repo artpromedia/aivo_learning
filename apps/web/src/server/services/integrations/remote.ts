@@ -145,13 +145,22 @@ export function remoteConnect(args: {
   connectorId: string;
   credentials?: Record<string, unknown>;
   config?: Record<string, unknown>;
-}): Promise<RemoteResult<{ connection: { id: string; status: string; connectorId: string } }>> {
+  clientConnectionId?: string;
+}): Promise<
+  RemoteResult<{
+    connection: { id: string; status: string; connectorId: string };
+    /** Present when the connector needs a provider consent round (Canvas OAuth2). */
+    authorizationUrl?: string;
+    expiresAt?: string;
+  }>
+> {
   return callIntegrationSvc("/api/integrations/connect", {
     body: {
       tenantId: args.tenantId,
       connectorId: args.connectorId,
       credentials: args.credentials,
       config: args.config,
+      clientConnectionId: args.clientConnectionId,
     },
   });
 }

@@ -44,7 +44,7 @@ import {
   schools,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { requireFeature } from "../lib/feature-gate.js";
+import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
 import { upsertAlignmentSuggestions } from "../instructional/alignment.js";
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
 
@@ -97,7 +97,7 @@ function matchOf(alignment: { machineState?: string | null; alignmentSource?: st
 }
 
 export function registerTeacherClassSyncRoutes(app: FastifyInstance, db: any): void {
-  const gate = requireFeature("classroomSync");
+  const gate = createTenantFeatureGate(db).require("classroomSync");
 
   app.get(
     "/api/classroom-sync/teacher/class-sync/:classId/overview",

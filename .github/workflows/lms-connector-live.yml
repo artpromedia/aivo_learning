@@ -1,0 +1,132 @@
+# Live LMS connector verification — MANUALLY DISPATCHED, never part of PR CI.
+# Runs the read-only gated live suites against operator-supplied provider
+# sandboxes at the exact dispatched commit, and uploads the vitest JSON
+# report, its sha256 and a normalized aivo.journey-execution/v1 record.
+#
+# Missing credentials make the suite SKIP; a skipped or failed suite fails
+# this workflow, so a green run always means real provider calls passed.
+# Nothing here writes to a provider.
+name: LMS connector live
+
+run-name: "LMS connector live ${{ inputs.provider }} — ${{ github.sha }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "Provider sandbox to verify"
+        required: true
+        default: google-classroom
+        type: choice
+        options:
+          - google-classroom
+          - canvas
+          - clever
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lms-connector-live-${{ inputs.provider }}
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROVIDER: ${{ inputs.provider }}
+      HEAD_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build integration-svc dependencies
+        run: pnpm turbo run build --filter=@aivo/integration-svc^...
+
+      - name: Select suite
+        id: suite
+        run: |
+          case "$PROVIDER" in
+            google-classroom) file=google-classroom-live.gated.test.ts ;;
+            canvas) file=canvas-live.gated.test.ts ;;
+            clever) file=clever-live.gated.test.ts ;;
+            *) echo "unknown provider $PROVIDER"; exit 1 ;;
+          esac
+          echo "file=src/__tests__/${file}" >> "$GITHUB_OUTPUT"
+          mkdir -p "${RUNNER_TEMP}/lms-live"
+
+      - name: Run live suite (read-only)
+        working-directory: services/integration-svc
+        env:
+          GC_SANDBOX_ACCESS_TOKEN: ${{ inputs.provider == 'google-classroom' && secrets.GC_SANDBOX_ACCESS_TOKEN || '' }}
+          GC_SANDBOX_COURSE_ID: ${{ inputs.provider == 'google-classroom' && secrets.GC_SANDBOX_COURSE_ID || '' }}
+          CANVAS_SANDBOX_URL: ${{ inputs.provider == 'canvas' && secrets.CANVAS_SANDBOX_URL || '' }}
+          CANVAS_SANDBOX_TOKEN: ${{ inputs.provider == 'canvas' && secrets.CANVAS_SANDBOX_TOKEN || '' }}
+          CANVAS_SANDBOX_COURSE_ID: ${{ inputs.provider == 'canvas' && secrets.CANVAS_SANDBOX_COURSE_ID || '' }}
+          CLEVER_SANDBOX_DISTRICT_TOKEN: ${{ inputs.provider == 'clever' && secrets.CLEVER_SANDBOX_DISTRICT_TOKEN || '' }}
+        run: >-
+          pnpm exec vitest run "${{ steps.suite.outputs.file }}"
+          --maxWorkers=1 --minWorkers=1 --reporter=verbose --reporter=json
+          --outputFile.json="${RUNNER_TEMP}/lms-live/vitest.json"
+
+      - name: Execution record + digest
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          out="${RUNNER_TEMP}/lms-live"
+          test -s "${out}/vitest.json" || { echo "::error::no vitest report was produced"; exit 1; }
+          (cd "${out}" && sha256sum vitest.json > vitest.json.sha256)
+          node scripts/release/production-certificate.mjs journeys \
+            --report "${out}/vitest.json" --format vitest \
+            --source "live-provider:${PROVIDER}" --sha "${HEAD_SHA}" \
+            --run-id "${RUN_ID}" --workflow-path .github/workflows/lms-connector-live.yml \
+            --out "${out}/lms-live-execution.json"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lms-live-${{ inputs.provider }}-${{ github.sha }}
+          path: ${{ runner.temp }}/lms-live/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Require real execution (no skip, no failure)
+        run: |
+          set -euo pipefail
+          node - "${RUNNER_TEMP}/lms-live/vitest.json" <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const counts = { passed: 0, failed: 0, skipped: 0 };
+          for (const file of report.testResults ?? []) {
+            for (const a of file.assertionResults ?? []) {
+              if (a.status === "passed") counts.passed++;
+              else if (a.status === "failed") counts.failed++;
+              else counts.skipped++;
+            }
+          }
+          const line = `passed=${counts.passed} failed=${counts.failed} skipped=${counts.skipped}`;
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### LMS live (${process.env.PROVIDER}) @ ${process.env.HEAD_SHA}\n\n${line}\n`);
+          if (counts.skipped > 0 || counts.failed > 0 || counts.passed === 0) {
+            console.log(`::error::${line} — not live-provider evidence (skipped means the sandbox secrets are missing)`);
+            process.exit(1);
+          }
+          console.log(line);
+          NODE

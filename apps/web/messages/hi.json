@@ -15519,7 +15519,29 @@
         "impactUnlinked": "अनलिंक होंगे",
         "notConnectable": "इस ज़िले के लिए कनेक्शन उपलब्ध नहीं है",
         "statusAuthorized": "अधिकृत — सेटअप जारी रखें",
-        "continueSetup": "सेटअप जारी रखें"
+        "continueSetup": "सेटअप जारी रखें",
+        "canvasConnect": {
+          "title": "Canvas कनेक्ट करें",
+          "description": "Canvas आपके ज़िले के अपने इंस्टेंस पर चलता है। उसका पता और वे क्रेडेंशियल दर्ज करें जो आपके Canvas एडमिन ने AIVO के लिए जारी किए हैं।",
+          "modeLabel": "AIVO को Canvas में कैसे साइन इन करना चाहिए?",
+          "modeOauth": "डेवलपर कुंजी (अनुशंसित)",
+          "modeOauthBody": "Canvas एडमिन AIVO के लिए एक API डेवलपर कुंजी बनाता है। इसके बाद आप Canvas में एक्सेस स्वीकृत करेंगे।",
+          "modeApiKey": "एडमिन API टोकन (पायलट)",
+          "modeApiKeyBody": "Canvas एडमिन खाते से बनाया गया टोकन। केवल पायलट के लिए उपयोग करें; यह अपने आप समाप्त या रीफ़्रेश नहीं होता।",
+          "urlLabel": "Canvas पता",
+          "clientIdLabel": "डेवलपर कुंजी क्लाइंट ID",
+          "clientSecretLabel": "डेवलपर कुंजी सीक्रेट",
+          "apiTokenLabel": "एडमिन API टोकन",
+          "secretNotice": "क्रेडेंशियल सहेजते समय एन्क्रिप्ट किए जाते हैं और फिर कभी नहीं दिखाए जाते।",
+          "errorUrl": "https:// से शुरू होने वाला Canvas पता दर्ज करें",
+          "errorClientId": "डेवलपर कुंजी क्लाइंट ID दर्ज करें",
+          "errorSecret": "यह बहुत छोटा लगता है — पूरा मान चिपकाएँ",
+          "errorService": "Canvas कनेक्ट नहीं हो सका। विवरण जाँचें और फिर से प्रयास करें।",
+          "submitOauth": "Canvas पर जारी रखें",
+          "submitApiKey": "Canvas कनेक्ट करें",
+          "submitting": "कनेक्ट हो रहा है…",
+          "cancel": "रद्द करें"
+        }
       }
     },
     "schoolIntegrations": {

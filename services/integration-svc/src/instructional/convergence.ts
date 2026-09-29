@@ -46,6 +46,40 @@ import {
 const UNGROUPED_KEY = "__ungrouped__";
 const UNGROUPED_TITLE = "Ungrouped classwork";
 
+/**
+ * Synthetic unit carrying the provider's course syllabus / description text
+ * (Canvas `syllabus_body`, Classroom `description`). Reviewable context for
+ * the teacher — it never becomes an objective, standard, or assignment.
+ */
+const SYLLABUS_KEY = "__syllabus__";
+const SYLLABUS_TITLE = "Course syllabus";
+const SYLLABUS_SEGMENT_MAX = 500;
+const SYLLABUS_SEGMENT_CAP = 40;
+
+/**
+ * Split sanitized syllabus text into bounded, deterministic segments on
+ * sentence boundaries (hard-wrapping any single over-long sentence).
+ */
+export function syllabusSegments(text: string): string[] {
+  const sentences = text.split(/(?<=[.!?])\s+/).map((t) => t.trim()).filter(Boolean);
+  const out: string[] = [];
+  let current = "";
+  const flush = () => {
+    if (current) out.push(current);
+    current = "";
+  };
+  for (const sentence of sentences) {
+    for (let i = 0; i < sentence.length; i += SYLLABUS_SEGMENT_MAX) {
+      const piece = sentence.slice(i, i + SYLLABUS_SEGMENT_MAX);
+      if (current && current.length + 1 + piece.length > SYLLABUS_SEGMENT_MAX) flush();
+      current = current ? `${current} ${piece}` : piece;
+    }
+    if (out.length >= SYLLABUS_SEGMENT_CAP) break;
+  }
+  flush();
+  return out.slice(0, SYLLABUS_SEGMENT_CAP);
+}
+
 /** Item kinds that become draft objectives (materials/questions/announcements stay listed in the unit's topics only). */
 const OBJECTIVE_ITEM_KINDS = new Set(["ASSIGNMENT", "QUIZ"]);
 
@@ -159,6 +193,7 @@ function normalizeTitle(title: string): string {
 function buildSnapshot(
   topics: Array<typeof externalTopics.$inferSelect>,
   items: Array<typeof externalClassworkItems.$inferSelect>,
+  syllabusText?: string,
 ): {
   units: SnapshotUnit[];
   contentFingerprints: Record<string, string | null>;
@@ -210,6 +245,10 @@ function buildSnapshot(
 
   const units: SnapshotUnit[] = [];
   let orderIndex = 0;
+  const syllabus = syllabusText ? syllabusSegments(syllabusText) : [];
+  if (syllabus.length > 0) {
+    units.push({ key: SYLLABUS_KEY, title: SYLLABUS_TITLE, orderIndex: orderIndex++, itemTitles: syllabus, objectives: [] });
+  }
   for (const topic of liveTopics) {
     const unitItems = itemsByUnitKey.get(topic.externalId) ?? [];
     units.push({
@@ -452,7 +491,8 @@ export async function convergeCourseCurriculum(db: any, input: ConvergeInput): P
     .from(externalClassworkItems)
     .where(eq(externalClassworkItems.externalCourseId, course.id));
 
-  const snapshot = buildSnapshot(topics, items);
+  const syllabusText = (course.metadata as { syllabusText?: unknown } | null)?.syllabusText;
+  const snapshot = buildSnapshot(topics, items, typeof syllabusText === "string" ? syllabusText : undefined);
   const contentHash = sha256(
     JSON.stringify({ units: snapshot.units, fingerprints: snapshot.contentFingerprints }),
   );
@@ -578,7 +618,8 @@ export async function convergeCourseCurriculum(db: any, input: ConvergeInput): P
           .where(eq(curriculumUnitObjectives.unitId, unit.id));
         withCounts.push({ title: unit.title, orderIndex: unit.orderIndex, objectiveCount: Number(objCount?.n ?? 0) });
       }
-      diff.push(...diffAgainstPublished(withCounts, snapshot.units));
+      // The syllabus context unit has no published counterpart by design.
+      diff.push(...diffAgainstPublished(withCounts, snapshot.units.filter((u) => u.key !== SYLLABUS_KEY)));
     }
   }
 

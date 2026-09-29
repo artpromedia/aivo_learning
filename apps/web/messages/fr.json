@@ -15519,7 +15519,29 @@
         "impactUnlinked": "seront dissociées",
         "notConnectable": "Connexion non disponible pour ce district",
         "statusAuthorized": "Autorisé — poursuivre la configuration",
-        "continueSetup": "Poursuivre la configuration"
+        "continueSetup": "Poursuivre la configuration",
+        "canvasConnect": {
+          "title": "Connecter Canvas",
+          "description": "Canvas fonctionne sur l’instance propre à votre district. Saisissez son adresse et les identifiants que votre administrateur Canvas a émis pour AIVO.",
+          "modeLabel": "Comment AIVO doit-il se connecter à Canvas ?",
+          "modeOauth": "Clé de développeur (recommandé)",
+          "modeOauthBody": "Un administrateur Canvas crée une clé de développeur API pour AIVO. Vous approuverez ensuite l’accès dans Canvas.",
+          "modeApiKey": "Jeton d’API administrateur (pilote)",
+          "modeApiKeyBody": "Un jeton généré par un compte administrateur Canvas. À utiliser uniquement pour les pilotes ; il n’expire pas et ne se renouvelle pas seul.",
+          "urlLabel": "Adresse Canvas",
+          "clientIdLabel": "ID client de la clé de développeur",
+          "clientSecretLabel": "Secret de la clé de développeur",
+          "apiTokenLabel": "Jeton d’API administrateur",
+          "secretNotice": "Les identifiants sont chiffrés à l’enregistrement et ne sont plus jamais affichés.",
+          "errorUrl": "Saisissez l’adresse Canvas, commençant par https://",
+          "errorClientId": "Saisissez l’ID client de la clé de développeur",
+          "errorSecret": "Cela semble trop court — collez la valeur complète",
+          "errorService": "Impossible de connecter Canvas. Vérifiez les informations et réessayez.",
+          "submitOauth": "Continuer vers Canvas",
+          "submitApiKey": "Connecter Canvas",
+          "submitting": "Connexion…",
+          "cancel": "Annuler"
+        }
       }
     },
     "schoolIntegrations": {
