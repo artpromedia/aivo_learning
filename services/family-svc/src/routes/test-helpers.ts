@@ -632,6 +632,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
   // with the deployment's marker, which is the whole point of a second guard.
   const E2E_NAME_MARKER = (process.env.E2E_LEARNER_NAME_MARKER || "E2E").trim();
   const E2E_LEGACY_PER_RUN_RE = /^(Ext|Ctl)[0-9]+[a-z][0-9]+$/;
+  const E2E_LEGACY_MARKER_FIRST_NAMES = ["E2E Alpha", "E2E Beta", "E2E Setup"];
   app.post("/api/__test__/e2e-learner-remove", async (request, reply) => {
     if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
       return reply.code(404).send({ error: "Not found" });
@@ -670,9 +671,14 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       const tokens = storedName.split(/\s+/).filter(Boolean);
       const inNamespace =
         tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === E2E_NAME_MARKER.toLowerCase();
+      // Keep this pinned to required-state.yaml legacyDebris.markerFirstNames
+      // and substitute the deployment marker for the declared E2E prefix.
       const isLegacyDebris =
         E2E_LEGACY_PER_RUN_RE.test(storedName) ||
-        (tokens.length === 2 && tokens[0].toLowerCase() === E2E_NAME_MARKER.toLowerCase());
+        E2E_LEGACY_MARKER_FIRST_NAMES.some((name) => {
+          const first = name.slice("E2E ".length);
+          return storedName.toLowerCase() === `${E2E_NAME_MARKER} ${first}`.toLowerCase();
+        });
       if (!inNamespace && !isLegacyDebris) {
         return reply.code(409).send({
           removed: false,

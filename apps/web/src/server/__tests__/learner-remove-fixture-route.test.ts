@@ -62,6 +62,7 @@ describe("web roster-mirror learner removal fixture route", () => {
 
   it("removes marker-first and per-run legacy debris", async () => {
     for (const [id, firstName, lastName] of [
+      ["l-legacy-alpha", "E2E", "Alpha"],
       ["l-legacy-canon", "E2E", "Beta"],
       ["l-legacy-per-run", "Ext123a45", ""],
     ] as const) {
@@ -77,10 +78,14 @@ describe("web roster-mirror learner removal fixture route", () => {
         details: expect.objectContaining({ reason: "e2e_legacy_debris_cleanup" }),
       }),
     );
-    expect(mocks.deleted).toHaveLength(2);
+    expect(mocks.deleted).toHaveLength(3);
   });
 
   it("refuses a learner outside the namespace, a marker mismatch and a stale name", async () => {
+    mocks.rows = [{ id: "l-rose", tenantId: "t-1", firstName: "E2E", lastName: "Rose" }];
+    const rose = await post({ learnerId: "l-rose", expectedName: "E2E Rose", nameMarker: "E2E" });
+    expect(rose.status).toBe(409);
+    expect(await rose.json()).toMatchObject({ reason: "not_in_e2e_namespace" });
     mocks.rows = [{ id: "l-2", tenantId: "t-1", firstName: "Mia", lastName: "Rivera" }];
     const refused = await post({ learnerId: "l-2", nameMarker: "E2E" });
     expect(refused.status).toBe(409);
