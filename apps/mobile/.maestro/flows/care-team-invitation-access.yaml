@@ -23,7 +23,7 @@ tags:
 - tapOn:
     id: "nav-tab-more"
 - tapOn:
-    id: "nav-tab-team"
+    id: "more-item-care-team"
 - extendedWaitUntil:
     visible:
       id: "care-team-root"

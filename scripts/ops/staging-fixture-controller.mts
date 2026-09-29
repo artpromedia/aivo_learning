@@ -455,6 +455,7 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "lesson-session": "pre-handler-429", // creates a NEW lesson session per call
   "seed-account": "sequential-idempotent", // upsert by email ({created}); unique email
   "quiz-fixture": "sequential-idempotent", // converges one quiz (select-then-insert, no unique key)
+  "teacher-classroom": "sequential-idempotent", // converges one teacher-owned classroom
   "therapy-session": "sequential-idempotent", // reuses today's session row ({reused})
   "brain-state": "sequential-idempotent", // converge ({reused})
   "baseline-profile": "sequential-idempotent", // converge ({reused})
@@ -579,6 +580,16 @@ export function buildFixturesApi(
         // nothing to clear — still a converged, unsubmitted state).
         submissionsCleared: j.submissionsCleared === true || typeof j.submissionsCleared === "number",
       };
+    },
+    async teacherClassroom(input) {
+      const j = await testRoute<{ classroomId?: string; schoolId?: string; reused?: boolean; enrolled?: boolean }>(
+        "family-svc",
+        "teacher-classroom",
+        input,
+        [200],
+      );
+      if (!j.classroomId || !j.schoolId) throw new Error("family-svc teacher-classroom fixture answered without classroomId/schoolId");
+      return { classroomId: j.classroomId, schoolId: j.schoolId, reused: j.reused === true, enrolled: j.enrolled === true };
     },
     async therapySession(input) {
       const j = await testRoute<{ sessionId?: string; learnerId?: string; discipline?: string; reused?: boolean }>(
@@ -943,6 +954,16 @@ export function buildLiveApi(
         return j
           .filter((c): c is { id: string; name?: string } => Boolean(c?.id))
           .map((c) => ({ id: c.id, ...(typeof c.name === "string" ? { name: c.name } : {}) }));
+      },
+      async teacherLearningContexts(session) {
+        const r = await req("GET", "/api/bff/family/api/teacher/learning-contexts", undefined, session);
+        const j = r.json as { contexts?: Array<{ id?: string; kind?: string; name?: string }> } | null;
+        if (r.status !== 200 || !Array.isArray(j?.contexts)) {
+          throw new Error(`teacher learning-contexts read failed: HTTP ${r.status}`);
+        }
+        return j.contexts
+          .filter((c): c is { id: string; kind: string; name?: string } => Boolean(c?.id && c.kind))
+          .map((c) => ({ id: c.id, kind: c.kind, ...(typeof c.name === "string" ? { name: c.name } : {}) }));
       },
     },
     team: {

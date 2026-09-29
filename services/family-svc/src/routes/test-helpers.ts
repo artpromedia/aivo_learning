@@ -33,6 +33,9 @@ import {
   quizQuestions,
   quizSubmissions,
   quizResponses,
+  schools,
+  classrooms,
+  classroomEnrollments,
   e2eFixtureLeases,
   withTenantContext,
 } from "@aivo/db";
@@ -419,6 +422,75 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       return reply.code(500).send({ error: err?.message ?? "quiz fixture failed" });
     }
   });
+
+  const teacherClassroomFixture = async (request: any, reply: any) => {
+    if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
+      return reply.code(404).send({ error: "Not found" });
+    }
+    const body = (request.body ?? {}) as { teacherEmail?: string; learnerId?: string };
+    const teacherEmail = (body.teacherEmail ?? "").trim().toLowerCase();
+    const learnerId = (body.learnerId ?? "").trim();
+    if (!teacherEmail) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_email_required" });
+    }
+    if (learnerId && !UUID_RE.test(learnerId)) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_id_must_be_uuid" });
+    }
+    try {
+      const [teacher] = await db.select().from(users).where(eq(users.email, teacherEmail)).limit(1);
+      if (!teacher) return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_not_found" });
+      if (!teacher.tenantId) return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_has_no_tenant" });
+      let learner = null;
+      if (learnerId) {
+        [learner] = await db.select().from(learners).where(and(eq(learners.id, learnerId), eq(learners.tenantId, teacher.tenantId))).limit(1);
+        if (!learner) return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_not_found" });
+      }
+      let [school] = await db
+        .select()
+        .from(schools)
+        .where(and(eq(schools.tenantId, teacher.tenantId), eq(schools.name, "E2E Fixture School")))
+        .limit(1);
+      if (!school) {
+        [school] = await db.insert(schools).values({ tenantId: teacher.tenantId, name: "E2E Fixture School" }).returning();
+      }
+      let [classroom] = await db
+        .select()
+        .from(classrooms)
+        .where(and(eq(classrooms.teacherId, teacher.id), eq(classrooms.schoolId, school.id), eq(classrooms.name, "E2E Fixture Classroom")))
+        .limit(1);
+      const reused = Boolean(classroom);
+      if (!classroom) {
+        [classroom] = await db
+          .insert(classrooms)
+          .values({ teacherId: teacher.id, schoolId: school.id, name: "E2E Fixture Classroom" })
+          .returning();
+      }
+      let enrolled = false;
+      if (learner) {
+        const [existing] = await db
+          .select()
+          .from(classroomEnrollments)
+          .where(and(eq(classroomEnrollments.classroomId, classroom.id), eq(classroomEnrollments.learnerId, learner.id)))
+          .limit(1);
+        if (!existing) {
+          await db.insert(classroomEnrollments).values({ classroomId: classroom.id, learnerId: learner.id });
+          enrolled = true;
+        } else if (existing.removedAt) {
+          await db
+            .update(classroomEnrollments)
+            .set({ removedAt: null })
+            .where(eq(classroomEnrollments.id, existing.id));
+          enrolled = true;
+        }
+      }
+      return reply.code(200).send({ classroomId: classroom.id, schoolId: school.id, reused, enrolled });
+    } catch (err: any) {
+      app.log.error({ err: err?.message }, "teacher-classroom fixture failed");
+      return reply.code(500).send({ error: err?.message ?? "teacher classroom fixture failed" });
+    }
+  };
+  app.post("/api/__test__/teacher-classroom", teacherClassroomFixture);
+  app.post("/api/fixtures/teacher-classroom", teacherClassroomFixture);
 
   // ── Therapy-session converge (mobile E2E: therapist-journey) ─────────────
   // A therapist SESSION NOTE belongs to a therapy_sessions row (TherapistNotes

@@ -41,6 +41,10 @@ onFlowComplete:
     timeout: 30000
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 # The sheet renders in the CURRENT language (English) before the switch.
 - assertVisible: "Choose a language"
 - tapOn:
@@ -62,6 +66,10 @@ onFlowComplete:
 # sign-in helpers assert.
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 - tapOn:
     id: "language-option-en"
 - assertVisible: ".*English.*"

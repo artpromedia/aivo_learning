@@ -389,7 +389,13 @@ export function preflightAliasesForFlows(flowNames) {
   const { exclusive } = leaseDomainsForFlows(flowNames);
   const aliases = ["parent.primary", "learner.alpha", "learner.beta", "learner.setup_incomplete"];
   if (exclusive.includes("subjects:learner.alpha")) aliases.push("billing.pro_upgrade_subject");
-  return aliases;
+  const names = flowNames.map(stem);
+  if (names.includes("iep-lifecycle")) aliases.push("teacher.primary", "quiz.assigned_unsubmitted");
+  if (["classroom-sync", "teacher-journey", "language-family-nonparent", "login-teacher"].some((name) => names.includes(name))) {
+    aliases.push("teacher.primary");
+  }
+  if (names.includes("classroom-sync") || names.includes("teacher-journey")) aliases.push("classroom.teacher_primary");
+  return [...new Set(aliases)];
 }
 
 /**

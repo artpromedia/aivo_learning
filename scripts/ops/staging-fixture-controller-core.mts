@@ -996,6 +996,7 @@ export interface ControllerApi {
      * list renders (the caseload bound classifies stale links by it).
      */
     therapistCaseload(session: Session): Promise<Array<{ id: string; name?: string }>>;
+    teacherLearningContexts(session: Session): Promise<Array<{ id: string; kind: string; name?: string }>>;
   };
   /**
    * The parent's OWN learner-team routes (family-svc via the BFF), used only
@@ -1131,6 +1132,7 @@ export interface ControllerApi {
     seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string }): Promise<{ userId: string; created: boolean }>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     quizFixture(input: { teacherEmail: string; learnerId: string; title?: string }): Promise<{ quizId: string; linked: boolean; published: boolean; questionCount: number; submissionsCleared: boolean }>;
+    teacherClassroom(input: { teacherEmail: string; learnerId?: string }): Promise<{ classroomId: string; schoolId: string; reused: boolean; enrolled: boolean }>;
     /** family-svc POST /api/__test__/therapy-session → one TODAY therapy_sessions row for (learner, accepted therapist link) so the note-write path has a session. */
     therapySession(input: { therapistEmail: string; learnerId: string; discipline?: string }): Promise<{ sessionId: string; learnerId: string; discipline: string; reused: boolean }>;
     /** tutor-svc POST /api/__test__/homework-assignment → 201 READY assignment with adapted problems. */
@@ -4205,6 +4207,39 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  // ── classroom.teacher_primary (teacher-owned classroom context) ───────────
+  diagAlias("classroom.teacher_primary");
+  if (!teacherEmail) {
+    put("classroom.teacher_primary", "reused", failedV("blocked: teacher credentials unavailable"));
+  } else if (!alphaId) {
+    put("classroom.teacher_primary", "reused", failedV("blocked: learner.alpha unresolved"));
+  } else if (!api.fixtures) {
+    fixturesDark("classroom.teacher_primary");
+  } else if (!mutating || !sel("classroom.teacher_primary")) {
+    put("classroom.teacher_primary", "reused", failedV(`fixture route POST /api/__test__/teacher-classroom is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else {
+    try {
+      const c = await api.fixtures.teacherClassroom({ teacherEmail, learnerId: alphaId });
+      const teacherSession = await api.family.tokenSession(teacherEmail, teacherPassword);
+      const contexts = await api.family.teacherLearningContexts(teacherSession);
+      const context = contexts.find((item) => item.id === c.classroomId && item.kind === "classroom");
+      if (!context) {
+        put("classroom.teacher_primary", "reused", failedV(`teacher learning-contexts did not include classroom ${c.classroomId}`), {
+          classroomId: c.classroomId,
+          schoolId: c.schoolId,
+        });
+      } else {
+        put("classroom.teacher_primary", c.reused ? "reused" : "created", verified(`teacher classroom context verified (${c.classroomId})`), {
+          classroomId: c.classroomId,
+          schoolId: c.schoolId,
+          enrolled: c.enrolled,
+        });
+      }
+    } catch (err) {
+      put("classroom.teacher_primary", "reused", failedV(darkOr(err, "teacher classroom convergence errored")));
+    }
+  }
+
   // ── caregiver.restricted (policy — the grant withholds ONE section) ────────
   diagAlias("caregiver.restricted");
   // The grant is the one caregiver.primary just converged. The section label
@@ -4457,6 +4492,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     MAESTRO_FOREIGN_LEARNER_NAME: tileFirstName(ALIAS_NAMES.foreign),
   });
   putResolvedEnv("quiz.assigned_unsubmitted", { MAESTRO_QUIZ_ID: rid("quiz.assigned_unsubmitted", "quizId") });
+  putResolvedEnv("classroom.teacher_primary", { MAESTRO_CLASSROOM_ID: rid("classroom.teacher_primary", "classroomId") });
   putResolvedEnv("homework.ready", { MAESTRO_ASSIGNMENT_ID: rid("homework.ready", "assignmentId") });
   // The EXACT not-started lesson run this generation provisioned: the health
   // gate re-reads THIS session id (never "any ready run"), and a consumed run

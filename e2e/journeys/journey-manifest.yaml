@@ -67,7 +67,7 @@ revision: r2026-09-24.1
 # binding follows it; the validator now enforces the equality
 # (scripts/ci/journey-manifest-lib.mjs, code fixture-revision-mismatch) so no
 # new evidence can inherit a stale fixture identity again.
-fixtureRevision: r2026-09-25.1
+fixtureRevision: r2026-09-25.2
 requiredRoles: [parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
 
 journeys:

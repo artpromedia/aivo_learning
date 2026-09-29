@@ -110,6 +110,28 @@ test("disabled rows stay visible with a worded, translated reason", () => {
   expect(ko.props.accessibilityLabel).toContain("Not available for your school yet");
 });
 
+test("backdrop closes only for a stationary press", () => {
+  const onClose = jest.fn();
+  render(
+    <LocaleProvider>
+      <LanguageSheet
+        visible
+        onClose={onClose}
+        currentLocale="en"
+        options={publicLocaleOptions("en")}
+        onSelect={() => {}}
+      />
+    </LocaleProvider>,
+  );
+  const backdrop = screen.getByTestId("language-sheet-backdrop");
+  fireEvent(backdrop, "pressIn", { nativeEvent: { pageX: 10, pageY: 20 } });
+  fireEvent(backdrop, "press", { nativeEvent: { pageX: 23, pageY: 20 } });
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent(backdrop, "pressIn", { nativeEvent: { pageX: 10, pageY: 20 } });
+  fireEvent(backdrop, "press", { nativeEvent: { pageX: 10, pageY: 20 } });
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
 test("every disabledReason maps to a worded status", () => {
   const [en] = publicLocaleOptions("en");
   const t = ((key: string) => key) as never;

@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-09-25.1
+revision: r2026-09-25.2
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -524,6 +524,15 @@ aliases:
     role: TEACHER
     converge: [authenticated teacher exists with the required role relationships]
     verify: [sign-in succeeds]
+
+  classroom.teacher_primary:
+    kind: classroom
+    subject: teacher.primary
+    converge:
+      - teacher-owned E2E Fixture Classroom exists in E2E Fixture School
+      - learner.alpha is enrolled
+    verify:
+      - teacher learning contexts include the classroom
 
   therapist.primary:
     kind: account

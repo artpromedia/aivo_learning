@@ -45,6 +45,10 @@ onFlowComplete:
 # --- Commit Arabic: direction flips → the restart prompt appears. ---
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 # العربية is the 9th of 10 contract locales: on a phone the pre-auth sheet
 # (title + "keep" subtitle, list capped at 80 % of the screen) ends above it.
 # Nightly 35815707186 (android shard 2) died here with "Element not found:
@@ -82,6 +86,10 @@ onFlowComplete:
 # Prove the picker is live post-restart and NOT in English any more.
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 # English is the FIRST row, so it is on screen whatever the list's scroll.
 - assertVisible:
     id: "language-option-en"
@@ -102,6 +110,10 @@ onFlowComplete:
 # English + LTR restored: the sheet title reads in English again.
 - tapOn:
     id: "preauth-language-trigger"
+- extendedWaitUntil:
+    visible:
+      id: "preauth-language-sheet"
+    timeout: 15000
 - assertVisible: "Choose a language"
 - tapOn:
     id: "language-sheet-close"

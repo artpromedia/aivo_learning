@@ -62,6 +62,7 @@ export const FIXTURE_ALIASES = [
   "billing.pro_upgrade_subject", // eligible, currently unselected Pro subject
   "billing.catalog", // plan catalog present (tolerates the staging "AIVO " prefix)
   "teacher.primary", // seeded teacher with the required role relationships
+  "classroom.teacher_primary", // teacher-owned classroom context for classroom sync
   "therapist.primary", // seeded therapist with authorized learner access
   "caregiver.primary", // seeded caregiver with the granted scope
   "learner.pin", // server-verified learner PIN, provisioned in the same trusted transaction
@@ -138,6 +139,9 @@ export const ALIAS_ENV_BRIDGE: Record<
   "teacher.primary": [
     { env: "MAESTRO_TEACHER_EMAIL", secret: true },
     { env: "MAESTRO_TEACHER_PASSWORD", secret: true },
+  ],
+  "classroom.teacher_primary": [
+    { env: "MAESTRO_CLASSROOM_ID", secret: false },
   ],
   "therapist.primary": [
     { env: "MAESTRO_THERAPIST_EMAIL", secret: true },

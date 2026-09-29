@@ -28,6 +28,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type GestureResponderEvent,
 } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useLocale, useTranslations, type TFn } from "@mobile/i18n";
@@ -103,15 +104,30 @@ export function LanguageSheet({
 }: LanguageSheetProps) {
   const t = useTranslations("language");
   const ta = useTranslations("mobile.actions");
+  const pressStart = React.useRef<{ pageX: number; pageY: number } | null>(null);
+  const onBackdropPressIn = (event: GestureResponderEvent) => {
+    const { pageX, pageY } = event.nativeEvent;
+    pressStart.current = { pageX, pageY };
+  };
+  const onBackdropPress = (event: GestureResponderEvent) => {
+    const start = pressStart.current;
+    pressStart.current = null;
+    if (!start) return;
+    const { pageX, pageY } = event.nativeEvent;
+    if (Math.hypot(pageX - start.pageX, pageY - start.pageY) > 12) return;
+    onClose();
+  };
   if (!visible) return null;
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={s.backdrop}>
         <Pressable
           style={s.backdropTouch}
-          onPress={onClose}
+          onPressIn={onBackdropPressIn}
+          onPress={onBackdropPress}
           accessibilityRole="button"
           accessibilityLabel={ta("close")}
+          testID={`${testIdPrefix}-backdrop`}
         />
         <View style={s.sheet} testID={testIdPrefix}>
           <Text style={s.title} accessibilityRole="header">
