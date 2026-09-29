@@ -153,6 +153,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     previewInvite: [],
     seedAccount: [],
     quizFixture: [],
+    teacherClassroom: [],
     therapySession: [],
     homeworkAssignment: [],
     lessonSession: [],
@@ -174,7 +175,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   };
   const ensureAccount = (email, password, role) => {
     if (!state.accounts.has(email)) {
-      state.accounts.set(email, { userId: uuidish("u"), tenantId: uuidish("t"), password, role, learners: [] });
+      state.accounts.set(email, { email, userId: uuidish("u"), tenantId: uuidish("t"), password, role, learners: [] });
       return "created";
     }
     return "exists";
@@ -335,6 +336,12 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         return state.therapistLinks
           .filter((l) => l.userId === session.userId && l.status === "ACCEPTED")
           .map((l) => ({ id: l.learnerId, name: nameOf(l.learnerId) }));
+      },
+      async teacherLearningContexts(session) {
+        const teacher = [...state.accounts.values()].find((acc) => acc.userId === session.userId);
+        return (state.classrooms ?? [])
+          .filter((c) => c.teacherEmail === teacher?.email)
+          .map((c) => ({ id: c.id, kind: "classroom", name: c.name }));
       },
     },
     // The parent's OWN learner-team routes: requireParentOwner, soft revoke.
@@ -532,6 +539,14 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         state.quiz = { id: id("quiz"), published: true, assigned: true, submitted: false };
         return { quizId: state.quiz.id, linked: true, published: true, questionCount: 3, submissionsCleared: true };
       },
+      async teacherClassroom(input) {
+        calls.teacherClassroom.push({ ...input });
+        const existing = (state.classrooms ?? []).find((c) => c.teacherEmail === input.teacherEmail);
+        if (existing) return { classroomId: existing.id, schoolId: existing.schoolId, reused: true, enrolled: false };
+        const classroom = { id: id("classroom"), schoolId: id("school"), teacherEmail: input.teacherEmail, name: "E2E Fixture Classroom" };
+        (state.classrooms ??= []).push(classroom);
+        return { classroomId: classroom.id, schoolId: classroom.schoolId, reused: false, enrolled: Boolean(input.learnerId) };
+      },
       async therapySession(input) {
         calls.therapySession.push({ ...input });
         // Idempotent like the live route: one session per (learner, therapist).
@@ -637,6 +652,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       previewInvite: async () => ({ ok: false, detail: "unreachable" }),
       seedAccount: async () => { throw new FixtureRouteDarkError("identity-svc"); },
       quizFixture: async () => { throw new FixtureRouteDarkError("family-svc"); },
+      teacherClassroom: async () => { throw new FixtureRouteDarkError("family-svc"); },
       homeworkAssignment: async () => { throw new FixtureRouteDarkError("tutor-svc"); },
       lessonSession: async () => { throw new FixtureRouteDarkError("learning-svc"); },
       brainState: async () => { throw new FixtureRouteDarkError("learning-svc"); },

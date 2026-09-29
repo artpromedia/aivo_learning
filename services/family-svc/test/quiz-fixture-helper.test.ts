@@ -276,3 +276,52 @@ test("quiz fixture: FIXTURE_AUTH_TOKEN unset → route absent, one warn, seed ro
     await app.close();
   }
 });
+
+test("teacher classroom fixture: idempotent classroom and learner enrollment", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap({ fixtureToken: FIXTURE_TOKEN });
+  const { eq, and } = await import("drizzle-orm");
+  const { classrooms, classroomEnrollments, schools } = await import("@aivo/db");
+  const stamp = Date.now();
+  const { t, teacher, learner } = await seedActors(db, stamp);
+  try {
+    const call = (payload: Record<string, unknown>) =>
+      app.inject({
+        method: "POST",
+        url: "/api/__test__/teacher-classroom",
+        headers: { "x-fixture-auth": FIXTURE_TOKEN },
+        payload,
+      });
+    const first = await call({ teacherEmail: teacher.email, learnerId: learner.id });
+    assert.equal(first.statusCode, 200, first.body);
+    const f = first.json() as any;
+    assert.equal(f.reused, false);
+    assert.equal(f.enrolled, true);
+    assert.ok(f.classroomId);
+    assert.ok(f.schoolId);
+    const second = await call({ teacherEmail: teacher.email, learnerId: learner.id });
+    assert.equal(second.statusCode, 200, second.body);
+    const s = second.json() as any;
+    assert.equal(s.classroomId, f.classroomId);
+    assert.equal(s.schoolId, f.schoolId);
+    assert.equal(s.reused, true);
+    assert.equal(s.enrolled, false);
+    assert.equal(
+      (await db.select().from(classrooms).where(eq(classrooms.teacherId, teacher.id))).length,
+      1,
+    );
+    assert.equal(
+      (await db.select().from(classroomEnrollments).where(eq(classroomEnrollments.learnerId, learner.id))).length,
+      1,
+    );
+    assert.equal(
+      (await db.select().from(schools).where(and(eq(schools.tenantId, t.id), eq(schools.name, "E2E Fixture School")))).length,
+      1,
+    );
+  } finally {
+    await db.delete(classroomEnrollments).where(eq(classroomEnrollments.classroomId, (await db.select({ id: classrooms.id }).from(classrooms).where(eq(classrooms.teacherId, teacher.id)).limit(1))[0]?.id));
+    await db.delete(classrooms).where(eq(classrooms.teacherId, teacher.id));
+    await db.delete(schools).where(eq(schools.tenantId, t.id));
+    await cleanup(db, t.id);
+    await app.close();
+  }
+});
