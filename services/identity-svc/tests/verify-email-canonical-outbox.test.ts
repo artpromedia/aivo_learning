@@ -262,3 +262,19 @@ test("a row already reserved by the worker is not superseded by a resend", async
   const byId = new Map(rows.map((r: any) => [r.id, r]));
   assert.equal((byId.get(first.id) as any).status, "sending", "worker-owned rows are left to the worker");
 });
+
+test("redeeming a link before its email drains supersedes that queued email", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app } = await setup();
+  mode = "ok";
+  const email = `canon-redeemed-${stamp()}@example.test`;
+  await register(email);
+  const [queued] = await rowsFor(email);
+  assert.equal(queued.status, "pending");
+  const token = new URL((queued.templateModel as { verifyUrl: string }).verifyUrl).searchParams.get("token");
+  const res = await app.inject({ method: "POST", url: "/api/auth/verify-email", payload: { token } });
+  assert.equal(res.statusCode, 200, res.body);
+  const [after] = await rowsFor(email);
+  assert.equal(after.status, "superseded", "a used link must not be emailed");
+  assert.equal(after.providerMessageId, null);
+});

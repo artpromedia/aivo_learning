@@ -488,9 +488,11 @@ async function issueAndSendEmailVerification(
           // NULL), so the ON CONFLICT arbiter must carry the same predicate.
           where: sql`${emailOutbox.dedupeKey} is not null`,
         } as any);
-    });
 
-    await supersedeRetiredVerificationEmails(db, user.id);
+      // Same transaction as the retirement, so a worker cannot reserve the
+      // retired link's row in between.
+      await supersedeRetiredVerificationEmails(tx, user.id);
+    });
 
     const commsRes = await fetch(`${COMMS_URL}/api/comms/internal/verify-email`, {
       method: "POST",
@@ -2475,10 +2477,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .set({ emailVerified: true, updatedAt: new Date() } as any)
           .where(eq(users.id, user.id));
       }
-      await db
-        .update(emailVerificationTokens)
-        .set({ usedAt: new Date() })
-        .where(eq(emailVerificationTokens.id, record.id));
+      await db.transaction(async (tx: any) => {
+        await tx
+          .update(emailVerificationTokens)
+          .set({ usedAt: new Date() })
+          .where(eq(emailVerificationTokens.id, record.id));
+        // A redeemed link is dead too: never deliver its still-queued email.
+        await supersedeRetiredVerificationEmails(tx, user.id);
+      });
 
       if (!wasAlreadyVerified) {
         await appendAudit(db, "audit_events", auditEvents, {
