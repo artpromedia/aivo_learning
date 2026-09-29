@@ -179,6 +179,9 @@ test("classifyAttempt: verdict-bearing JUnit beats exit codes; no verdict = infr
   // A timeout AFTER a failing assertion was recorded is still a product failure.
   assert.equal(classifyAttempt({ exitCode: null, timedOut: true, junitText: red, logText: "" }), "product-failure");
   assert.equal(classifyAttempt({ exitCode: 0, timedOut: false, junitText: green, logText: "" }), "passed");
+  assert.equal(classifyAttempt({ exitCode: 0, timedOut: true, junitText: green, logText: "" }), "passed");
+  assert.equal(classifyAttempt({ exitCode: 143, timedOut: true, junitText: green, logText: "" }), "infrastructure");
+  assert.equal(classifyAttempt({ exitCode: 0, timedOut: true, junitText: null, logText: "" }), "infrastructure");
   assert.equal(classifyAttempt({ exitCode: 1, timedOut: false, junitText: null, logText: "IOSDriverTimeoutException" }), "infrastructure");
   assert.equal(classifyAttempt({ exitCode: 137, timedOut: true, junitText: null, logText: "" }), "infrastructure");
   // Green JUnit but nonzero exit: harness died after the verdict — infra.

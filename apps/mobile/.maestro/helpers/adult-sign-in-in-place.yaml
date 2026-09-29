@@ -71,18 +71,15 @@ appId: com.aivo.mobile
       - eraseText: 64
       - inputText: ${PASSWORD}
       - pressKey: Enter
-# Adult shell header — present for every signed-in adult role, whatever screen
-# the held link lands on ("AIVO Learning" text was a tautology: the sign-in
-# card's logo carries the same accessibility text).
-# Platform-split for the same reason as adult-sign-in.yaml: run #100 proved a
-# successful iOS sign-in can cross this line just after a 30s deadline.
+# AppContext's authenticated root is the stable sign-in completion anchor;
+# the destination may replace the adult shell chrome after authentication.
 - runFlow:
     when:
       platform: Android
     commands:
       - extendedWaitUntil:
           visible:
-            id: "auth-signed-in-shell"
+            id: "auth-signed-in-root"
           timeout: 30000
 - runFlow:
     when:
@@ -90,5 +87,5 @@ appId: com.aivo.mobile
     commands:
       - extendedWaitUntil:
           visible:
-            id: "auth-signed-in-shell"
+            id: "auth-signed-in-root"
           timeout: 60000
