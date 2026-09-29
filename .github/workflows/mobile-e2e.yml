@@ -1552,10 +1552,6 @@ jobs:
           MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL || secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
           MAESTRO_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD || secrets.MAESTRO_COLLAB_PASSWORD || secrets.E2E_STAGING_COLLAB_PASSWORD }}
           MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
-          MAESTRO_BASELINE_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_BASELINE_LEARNER_ID }}
-          MAESTRO_NOTIF_LEGACY_ID: ${{ env.RESOLVED_MAESTRO_NOTIF_LEGACY_ID }}
-          MAESTRO_NOTIF_SESSION_ID: ${{ env.RESOLVED_MAESTRO_NOTIF_SESSION_ID }}
-          MAESTRO_SESSION_ID: ${{ env.RESOLVED_MAESTRO_SESSION_ID }}
         with:
           # API 36 = Android 16, matching the app's compileSdk/targetSdk 36
           # (app.json expo-build-properties) so the flows exercise the
