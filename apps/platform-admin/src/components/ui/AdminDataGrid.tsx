@@ -7,8 +7,9 @@ import {
   ChevronUp, ChevronDown, ChevronsUpDown, MoreVertical, ChevronLeft, ChevronRight,
   Lock, RotateCw, AlertTriangle, X,
 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import {
-  EMPTY_QUERY, PAGE_SIZES, parseQuery, serializeQuery, withQueryChange,
+  PAGE_SIZES, parseQuery, serializeQuery, withQueryChange,
   type BulkAction, type GridDensity, type GridFetcher, type GridFilter, type GridPage,
   type GridQueryState, type SavedView,
 } from "@aivo/admin-contracts/grid";
@@ -97,11 +98,18 @@ export function AdminDataGrid<Row extends { id: string }>({
   reloadKey?: unknown;
 }) {
   // ── query state ⇄ URL ──────────────────────────────────────────────────────
+  // Client-side navigation renders the new page before window.location
+  // updates, so the router's search params are the source of truth.
+  const urlSearch = useSearchParams()?.toString() ?? "";
   const [query, setQueryRaw] = useState<GridQueryState>(() =>
-    typeof window === "undefined"
-      ? EMPTY_QUERY
-      : parseQuery(new URLSearchParams(window.location.search)),
+    parseQuery(new URLSearchParams(urlSearch)),
   );
+  useEffect(() => {
+    const fromUrl = parseQuery(new URLSearchParams(urlSearch));
+    setQueryRaw((cur) =>
+      serializeQuery(cur).toString() === serializeQuery(fromUrl).toString() ? cur : fromUrl,
+    );
+  }, [urlSearch]);
   const setQuery = useCallback((next: GridQueryState) => {
     setQueryRaw(next);
     if (typeof window !== "undefined") {
