@@ -1295,11 +1295,7 @@ export const readEmailsSource = (): Promise<OverviewSourceResult<EmailOutboxSumm
     path: "/api/admin-svc/settings/emails?size=1",
     source: "admin-svc · email outbox",
     adapt: adaptEmailSummary,
-    fixture: async () => {
-      const counts: Record<string, number> = {};
-      for (const r of await getEmailEvents()) counts[r.status] = (counts[r.status] ?? 0) + 1;
-      return summarizeEmailCounts(counts);
-    },
+    fixture: () => summarizeEmailCounts({ sent: 1, failed: 1, pending: 1 }),
     isEmpty: (s) => s.total === 0,
   });
 
