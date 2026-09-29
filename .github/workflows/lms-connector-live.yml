@@ -79,8 +79,9 @@ jobs:
           CANVAS_SANDBOX_TOKEN: ${{ inputs.provider == 'canvas' && secrets.CANVAS_SANDBOX_TOKEN || '' }}
           CANVAS_SANDBOX_COURSE_ID: ${{ inputs.provider == 'canvas' && secrets.CANVAS_SANDBOX_COURSE_ID || '' }}
           CLEVER_SANDBOX_DISTRICT_TOKEN: ${{ inputs.provider == 'clever' && secrets.CLEVER_SANDBOX_DISTRICT_TOKEN || '' }}
+          SUITE_FILE: ${{ steps.suite.outputs.file }}
         run: >-
-          pnpm exec vitest run "${{ steps.suite.outputs.file }}"
+          pnpm exec vitest run "${SUITE_FILE}"
           --maxWorkers=1 --minWorkers=1 --reporter=verbose --reporter=json
           --outputFile.json="${RUNNER_TEMP}/lms-live/vitest.json"
 
