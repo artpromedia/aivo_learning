@@ -132,6 +132,10 @@ appId: com.aivo.mobile
     commands:
       - tapOn:
           id: "preauth-language-trigger"
+      - extendedWaitUntil:
+          visible:
+            id: "preauth-language-sheet"
+          timeout: 15000
       - tapOn:
           id: "language-option-en"
       - extendedWaitUntil:

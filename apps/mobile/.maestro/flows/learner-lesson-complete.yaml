@@ -386,6 +386,9 @@ tags:
       id: "lesson-complete-done"
     direction: DOWN
     timeout: 10000
+# Done is the last control; a full extra scroll clears the system navigation
+# bar overlap because PhoneLessonFrame supplies end padding.
+- scroll
 # The summary is the durable one: mastery movement is rendered on the card.
 - assertVisible: "Skill mastery.*"
 - tapOn:

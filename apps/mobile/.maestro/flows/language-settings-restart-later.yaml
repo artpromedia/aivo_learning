@@ -48,6 +48,10 @@ onFlowComplete:
       commands:
         - tapOn:
             id: "language-row-uiLocale"
+        - extendedWaitUntil:
+            visible:
+              id: "language-sheet-uiLocale"
+            timeout: 15000
         - tapOn:
             id: "language-option-en"
         - runFlow:
@@ -95,6 +99,10 @@ onFlowComplete:
             centerElement: true
         - tapOn:
             id: "language-row-uiLocale"
+        - extendedWaitUntil:
+            visible:
+              id: "language-sheet-uiLocale"
+            timeout: 15000
         - tapOn:
             id: "language-option-en"
         # No restart prompt to expect here: I18nManager.isRTL is a launch-time
@@ -131,6 +139,10 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "language-row-uiLocale"
+- extendedWaitUntil:
+    visible:
+      id: "language-sheet-uiLocale"
+    timeout: 15000
 # العربية is the 9th of 10 rows: reveal it inside the sheet's list first (the
 # pre-auth twin, language-rtl-restart-now, died on exactly this in nightly
 # 35815707186). NO centerElement — an end-of-list row can never be centred,
@@ -190,6 +202,10 @@ onFlowComplete:
     centerElement: true
 - tapOn:
     id: "language-row-uiLocale"
+- extendedWaitUntil:
+    visible:
+      id: "language-sheet-uiLocale"
+    timeout: 15000
 - tapOn:
     id: "language-option-en"
 # Proof by the saved line the component renders OUTSIDE the row: on iOS the

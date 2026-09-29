@@ -326,6 +326,7 @@ export function EducationContextStep({
         "EDU-CONFIRM",
         <View>
           <Pressable
+            testID="edu-confirm-checkbox"
             onPress={() => set("EDU-CONFIRM", confirmed ? "" : "confirm_accurate")}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: confirmed }}

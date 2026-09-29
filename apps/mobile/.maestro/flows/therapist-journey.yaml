@@ -115,7 +115,8 @@ tags:
 # session no longer needs one."); a session that didn't shows "Note saved."
 # — accept either server-confirmed success banner.
 - extendedWaitUntil:
-    visible: "Note (saved|filed).*"
+    visible:
+      id: "therapist-note-saved"
     timeout: 30000
 
 # ── More menu: Goals ─────────────────────────────────────────────────────────

@@ -188,7 +188,11 @@ for (const dir of FLOW_DIRS) {
   for (const expr of [...srcText.matchAll(/testID\s*=\s*\{([^}]*(?:\{[^}]*\}[^}]*)*)\}/g)].map((m) => m[1])) {
     for (const lit of [...expr.matchAll(/["']([A-Za-z0-9_.:-]+)["']/g)].map((m) => m[1])) staticIds.add(lit);
   }
-  const dynamicPrefixes = [...srcText.matchAll(/testID\s*=\s*\{[^}]*?`([^`$]*)\$\{/g)].map((m) => m[1]).filter(Boolean);
+  for (const m of srcText.matchAll(/testIdPrefix\s*=\s*["']([A-Za-z0-9_.:-]+)["']/g)) staticIds.add(m[1]);
+  for (const m of srcText.matchAll(/setBannerTestId\(\s*["']([A-Za-z0-9_.:-]+)["']\s*\)/g)) staticIds.add(m[1]);
+  const dynamicPrefixes = [
+    ...srcText.matchAll(/(?:testID|testIdPrefix)\s*=\s*\{[^}]*?`([^`$]*)\$\{/g),
+  ].map((m) => m[1]).filter(Boolean);
   const idExists = (sel) => {
     // Selectors may interpolate seed vars (billing-learner-${MAESTRO_LEARNER_ID}):
     // compare on the static prefix before the first placeholder.
