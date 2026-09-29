@@ -37,7 +37,7 @@ tags:
 - assertNotVisible:
     id: "auth-invite-mismatch"
 - tapOn:
-    id: "auth-invite-accept"
+    id: "auth-invite-accept-cta"
 - extendedWaitUntil:
     visible:
       id: "auth-invite-accepted"

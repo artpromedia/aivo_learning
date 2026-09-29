@@ -298,12 +298,12 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
             </View>
 
             {acceptErr && <Text style={s.acceptErr} accessibilityLiveRegion="polite">{acceptErr}</Text>}
-            <Pressable onPress={onAcceptPress} disabled={busy !== null} accessibilityRole="button" accessibilityState={{ busy: busy === "accept" }} style={[s.cta, shadowPurple(10), busy && { opacity: 0.7 }]}>
+            <Pressable onPress={onAcceptPress} disabled={busy !== null} testID="auth-invite-accept-cta" accessibilityRole="button" accessibilityState={{ busy: busy === "accept" }} style={[s.cta, shadowPurple(10), busy && { opacity: 0.7 }]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
                 <Text style={s.ctaText}>{busy === "accept" ? t("accepting") : t("acceptCta")}</Text>
               </LinearGradient>
             </Pressable>
-            <Pressable onPress={onDeclinePress} disabled={busy !== null} accessibilityRole="button" accessibilityState={{ busy: busy === "decline" }} style={s.decline}>
+            <Pressable onPress={onDeclinePress} disabled={busy !== null} testID="auth-invite-decline-cta" accessibilityRole="button" accessibilityState={{ busy: busy === "decline" }} style={s.decline}>
               <Text style={s.declineText}>{busy === "decline" ? t("declining") : t("declineCta")}</Text>
             </Pressable>
 
