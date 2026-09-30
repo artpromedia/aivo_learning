@@ -130,7 +130,9 @@
       "jump": "Jump to console or action",
       "jumpTitle": "Jump to console or action (⌘K)",
       "stepUpChip": "Step-up · {minutes}m",
-      "stepUpValid": "Step-up authentication is valid"
+      "stepUpValid": "Step-up authentication is valid",
+      "workflows": "Workflow areas",
+      "consoles": "{group} consoles"
     },
     "operator": {
       "menuLabel": "Operator menu — {name}",
@@ -223,6 +225,15 @@
         "access": "Access & roles",
         "support": "Support",
         "settings": "Settings & integrations"
+      },
+      "pills": {
+        "commandCenter": "Command",
+        "intelligence": "Intelligence",
+        "customers": "Customers",
+        "learning": "Learning",
+        "operations": "Operations",
+        "trust": "Trust",
+        "administration": "Admin"
       }
     },
     "notifications": {
@@ -263,7 +274,8 @@
       "announceAllReadFailed": "Couldn't mark all read — reverted",
       "announceLoadMoreFailed": "Couldn't load more notifications",
       "rowFailed": "Couldn't update — reverted."
-    }
+    },
+    "skipToContent": "Skip to content"
   },
   "settings": {
     "pageTitle": "Settings & integrations",

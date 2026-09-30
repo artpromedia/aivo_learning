@@ -86,7 +86,7 @@ export function EntityCell({ name, mono, color, sub }: { name: string; mono: str
 /** Read-only banner shown when the operator has `read` (not `manage`) on a console. */
 export function ReadOnlyPill() {
   return (
-    <span className="inline-flex h-10 items-center gap-[7px] whitespace-nowrap rounded-xl border border-plane-200 bg-plane-100 px-4 text-[13px] font-bold text-slate-500">
+    <span className="inline-flex h-10 items-center gap-[7px] whitespace-nowrap rounded-full border border-ws-border bg-ws-surface px-4 text-[13px] font-bold text-slate-600">
       Read-only access
     </span>
   );
@@ -95,10 +95,10 @@ export function ReadOnlyPill() {
 /** Scoped-workspace banner shown to non-super roles. */
 export function ScopedBanner({ roleLabel, color }: { roleLabel: string; color: string }) {
   return (
-    <div className="mb-[18px] flex items-center gap-2.5 rounded-xl px-4 py-[9px]" style={{ background: `${color}12`, border: `1px solid ${color}33` }}>
+    <div className="mb-[18px] flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-card px-4 py-[9px]" style={{ background: `${color}12`, border: `1px solid ${color}33` }}>
       <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
       <span className="text-[13px] font-bold text-slate-700">Scoped workspace · {roleLabel}</span>
-      <span className="text-[12px] font-semibold text-slate-400">— navigation and actions are limited to this role&apos;s granted permissions.</span>
+      <span className="text-[12px] font-semibold text-slate-600">— navigation and actions are limited to this role&apos;s granted permissions.</span>
     </div>
   );
 }

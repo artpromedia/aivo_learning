@@ -272,6 +272,17 @@
   --admin-nav-customer-sidebar-w: 256px;
   --admin-nav-customer-rail-w: 72px;
   --admin-nav-customer-tablet-rail-w: 88px;
+  --admin-workspace-canvas: #FFFFFF;
+  --admin-workspace-surface: #F6F5FB;
+  --admin-workspace-surface-strong: #EEECF6;
+  --admin-workspace-surface-border: #E8E6F1;
+  --admin-workspace-pill-active: #1B1A22;
+  --admin-workspace-pill-hover: #F0EFF6;
+  --admin-workspace-series-primary: var(--brand-500);
+  --admin-workspace-series-secondary: #EC4899;
+  --admin-workspace-radius-panel: 28px;
+  --admin-workspace-radius-card: 22px;
+  --admin-workspace-topbar-h: 72px;
   --font-display: var(--font-fredoka), 'Fredoka', ui-rounded, system-ui, -apple-system, sans-serif;
   --font-body-adult: var(--font-nunito), 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-body-learner: var(--font-quicksand), 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif;

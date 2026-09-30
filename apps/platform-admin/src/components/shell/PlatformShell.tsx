@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ShieldAlert } from "lucide-react";
-import { PlatformSidebar, PlatformRail } from "./PlatformSidebar";
 import { PlatformNavDrawer } from "./PlatformNavDrawer";
 import { PlatformTopbar } from "./PlatformTopbar";
+import { ContextNav } from "./WorkflowNav";
 import { navForRole } from "@/lib/rbac/nav";
 import { canManage } from "@/lib/rbac/roles";
 import {
@@ -17,8 +17,11 @@ import type { LanguageAnnouncements } from "@/i18n/announcements";
 import { AdminLanguagePicker } from "@/components/language/AdminLanguagePicker";
 
 /**
- * The control-plane chrome: mandatory red internal-use banner, role-filtered
- * sidebar, sticky topbar, scrollable main. Rendered by app/platform/layout.tsx
+ * The control-plane chrome: a sticky header holding the mandatory red
+ * internal-use banner and the workspace topbar (identity, role-filtered
+ * workflow pills, tools), the contextual second nav level beneath it, then a
+ * centred white workspace. The document scrolls — not an inner pane — so
+ * zoom, find-in-page and scroll restoration behave natively. Rendered by app/platform/layout.tsx
  * with the verified server session so nav is filtered BEFORE it reaches the
  * client (no "hide after render"). Icons can't cross the RSC boundary, so the
  * sidebar/palette receive serialisable groups and resolve icons client-side.
@@ -62,66 +65,63 @@ export function PlatformShell({
   const env = process.env.PLATFORM_ENV_LABEL === "Staging" || process.env.NODE_ENV !== "production" ? "staging" : "production";
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-plane-100">
-      {/* The band's claim is one the system can keep: actions are RECORDED, and
-          each action's receipt carries the true delivery status (pending /
-          confirmed / delayed / failed). The old "Every action is audited" was
-          written when emission was fire-and-forget — an overclaim (D3). */}
-      <div className="flex shrink-0 items-center gap-2 bg-internal px-[18px] py-1.5 text-[12px] font-bold tracking-[0.02em] text-white">
-        <ShieldAlert className="h-3.5 w-3.5" />
-        <span className="opacity-95">
-          {t("banner.label")} — {t("banner.body")}
-        </span>
-        <span className="ms-auto font-semibold tracking-[0.04em] opacity-85" dir="ltr">{t("banner.frameworks")}</span>
-      </div>
-
-      <div className="flex min-h-0 flex-1">
-        {/* Three nav modes (doc 11): full sidebar ≥1280, icon rail 1024–1279,
-            drawer below — the operator card + sign-out live in the sidebar and
-            the drawer, the rail links only. The banner above and the env chip
-            in the topbar never collapse at any width. */}
-        <PlatformSidebar
-          groups={groups}
-          role={session.role}
+    <div className="min-h-screen bg-ws-canvas">
+      <a
+        href="#platform-main"
+        className="sr-only z-[200] rounded-full bg-ws-pill px-4 py-2 text-[13px] font-bold text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+      >
+        {t("skipToContent")}
+      </a>
+      <header className="sticky top-0 z-30">
+        {/* The band's claim is one the system can keep: actions are RECORDED, and
+            each action's receipt carries the true delivery status (pending /
+            confirmed / delayed / failed). The old "Every action is audited" was
+            written when emission was fire-and-forget — an overclaim (D3). */}
+        <div className="flex items-center gap-2 bg-internal px-4 py-1.5 text-[12px] font-bold tracking-[0.02em] text-white sm:px-6">
+          <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 opacity-95">
+            {t("banner.label")} — {t("banner.body")}
+          </span>
+          <span className="ms-auto hidden shrink-0 font-semibold tracking-[0.04em] opacity-85 md:inline" dir="ltr">
+            {t("banner.frameworks")}
+          </span>
+        </div>
+        <PlatformTopbar
+          env={env}
+          envLabel={t(`env.${env}`)}
+          region={process.env.PLATFORM_REGION_LABEL}
+          stepUpMinutes={stepUpMinutes}
+          notifications={notifications}
+          navGroups={groups}
+          actions={actions}
           operator={{ name: session.name, email: session.email, initials }}
+          role={session.role}
+          languageSlot={
+            // key silences a React list warning: an element passed through a
+            // server→client prop slot is treated as an array position.
+            <AdminLanguagePicker
+              key="language-picker"
+              announcements={announcements}
+              variant="light"
+              align="end"
+              compact="belowSm"
+              testIdPrefix="pa-lang-topbar"
+            />
+          }
+          menuSlot={
+            <PlatformNavDrawer
+              key="nav-drawer"
+              groups={groups}
+              role={session.role}
+              operator={{ name: session.name, email: session.email, initials }}
+            />
+          }
         />
-        <PlatformRail groups={groups} />
-        <main className="min-w-0 flex-1 overflow-y-auto bg-plane-100">
-          <PlatformTopbar
-            title={title}
-            env={env}
-            envLabel={t(`env.${env}`)}
-            region={process.env.PLATFORM_REGION_LABEL}
-            stepUpMinutes={stepUpMinutes}
-            notifications={notifications}
-            navGroups={groups}
-            actions={actions}
-            operator={{ name: session.name, email: session.email, initials }}
-            role={session.role}
-            languageSlot={
-              // key silences a React list warning: an element passed through a
-              // server→client prop slot is treated as an array position.
-              <AdminLanguagePicker
-                key="language-picker"
-                announcements={announcements}
-                variant="light"
-                align="end"
-                compact="belowSm"
-                testIdPrefix="pa-lang-topbar"
-              />
-            }
-            menuSlot={
-              <PlatformNavDrawer
-                key="nav-drawer"
-                groups={groups}
-                role={session.role}
-                operator={{ name: session.name, email: session.email, initials }}
-              />
-            }
-          />
-          <div className="px-4 pb-12 pt-[22px] sm:px-7">{children}</div>
-        </main>
-      </div>
+      </header>
+      <ContextNav groups={groups} title={title} />
+      <main id="platform-main" tabIndex={-1} className="mx-auto w-full max-w-[1680px] px-4 pb-16 pt-8 outline-none sm:px-6 plane-wide:px-8">
+        {children}
+      </main>
     </div>
   );
 }

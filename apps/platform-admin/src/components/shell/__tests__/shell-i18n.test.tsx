@@ -1,7 +1,7 @@
 /**
  * Shell chrome i18n contract (node env, static markup — the same convention as
  * every PA component suite):
- *   · the sidebar/rail and topbar render TRANSLATED labels for a non-English
+ *   · the drawer sidebar, workflow pills, contextual nav and topbar render TRANSLATED labels for a non-English
  *     locale, resolved from ids via localizeNavGroups — never the raw ids;
  *   · the topbar environment badge renders the translated label while the
  *     compared value stays the "production"/"staging" id;
@@ -21,8 +21,9 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { PLATFORM_NAV, localizeNavGroups } from "@/components/nav/platform-admin-nav";
-import { PlatformSidebar, PlatformRail } from "@/components/shell/PlatformSidebar";
+import { PlatformSidebar } from "@/components/shell/PlatformSidebar";
 import { PlatformTopbar } from "@/components/shell/PlatformTopbar";
+import { ContextNav, WorkflowPills } from "@/components/shell/WorkflowNav";
 import type { PlatformNotificationFeed } from "@/components/shell/NotificationsMenu";
 import { htmlAttrsFor } from "@/i18n/config";
 import { loadMessages } from "@/i18n/messages";
@@ -45,14 +46,9 @@ async function frSetup() {
 }
 
 describe("shell chrome renders translated labels (fr)", () => {
-  it("sidebar + rail: translated group and item labels, no raw ids", async () => {
+  it("drawer sidebar: translated group and item labels, no raw ids", async () => {
     const { groups, render } = await frSetup();
-    const html = render(
-      <>
-        <PlatformSidebar groups={groups} role="engineering" operator={OPERATOR} />
-        <PlatformRail groups={groups} />
-      </>,
-    );
+    const html = render(<PlatformSidebar groups={groups} role="engineering" operator={OPERATOR} />);
     expect(html).toContain("Confiance et gouvernance"); // Trust & Governance
     expect(html).toContain("État du système"); // System health
     expect(html).toContain("Plan de contrôle interne"); // sidebar tagline
@@ -63,11 +59,27 @@ describe("shell chrome renders translated labels (fr)", () => {
     expect(html).not.toContain("Trust &amp; Governance"); // no English leakage
   });
 
-  it("topbar: translated breadcrumb, palette trigger, env badge label — env id only compared", async () => {
+  it("workflow pills + contextual nav: translated labels, most specific console current", async () => {
+    const { t, groups, render } = await frSetup();
+    const html = render(
+      <>
+        <WorkflowPills groups={groups} />
+        <ContextNav groups={groups} title={t("nav.items.overview")} />
+      </>,
+    );
+    expect(html).toContain(`aria-label="${t("topbar.workflows")}"`);
+    expect(html).toContain(t("nav.pills.trust"));
+    expect(html).not.toContain(">trust<");
+    expect(html).toContain("Plan de contrôle"); // breadcrumb root
+    expect(html).toContain("État du système"); // active console (pathname mock)
+    expect(html).toMatch(/aria-current="page"[^>]*>État du système</);
+    expect(html).toContain(`aria-label="${t("topbar.consoles", { group: t("nav.groups.commandCenter") })}"`);
+  });
+
+  it("topbar: translated palette trigger, env badge label — env id only compared", async () => {
     const { t, groups, render } = await frSetup();
     const html = render(
       <PlatformTopbar
-        title={t("nav.items.overview")}
         env="production"
         envLabel={t("env.production")}
         stepUpMinutes={4}
@@ -78,8 +90,7 @@ describe("shell chrome renders translated labels (fr)", () => {
         role="engineering"
       />,
     );
-    expect(html).toContain("Plan de contrôle"); // breadcrumb root
-    expect(html).toContain("État du système"); // active-console breadcrumb (pathname mock)
+    expect(html).toContain("Plan de contrôle interne"); // brand tagline
     expect(html).toContain("Aller à une console ou une action"); // palette trigger
     expect(html).toContain("Environnement de production"); // translated env label…
     expect(html).not.toContain(">production<"); // …never the raw id

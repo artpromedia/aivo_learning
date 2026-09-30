@@ -1,30 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Search, ShieldCheck, Settings2 } from "lucide-react";
 import { CommandPalette } from "./CommandPalette";
 import { NotificationsMenu, type PlatformNotificationFeed } from "./NotificationsMenu";
+import { WorkflowPills } from "./WorkflowNav";
 import { OPERATOR_MENU_ITEM, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
-import { isNavItemActive } from "@/lib/nav-active";
 import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
 
 /** Environment IDs — compared for badge tone; the DISPLAY string is `envLabel`. */
 export type PlatformEnv = "production" | "staging" | "sandbox";
 
 /**
- * Topbar v2 (command-center spec §7.9): breadcrumb, ONE palette trigger
- * labeled for what it does ("Jump to console or action" — it does not search
- * records, so it does not say search), notifications, environment chip,
- * region, live step-up status, the language picker, and the operator menu
- * (profile, account Settings, sign-out — account scope lives here, not in the
- * operational nav). The palette is fed the SAME role-filtered nav + actions
- * the server computed, labels already translated.
+ * Workspace topbar: AIVO identity, the role's workflow pills (≥1280; the
+ * drawer carries them below), ONE palette trigger labeled for what it does
+ * ("Jump to console or action" — it does not search records), notifications,
+ * environment chip, region, live step-up status, the language picker, and the
+ * operator menu (profile, account Settings, sign-out — account scope lives
+ * here, not in the operational nav). The location crumb and the second nav
+ * level live in `ContextNav`, directly beneath. The palette is fed the SAME
+ * role-filtered nav + actions the server computed, labels already translated.
  */
 export function PlatformTopbar({
-  title,
   env = "production",
   envLabel,
   region,
@@ -37,7 +37,6 @@ export function PlatformTopbar({
   languageSlot,
   menuSlot,
 }: {
-  title: string;
   /** Environment ID (compared for the dot colour) — never rendered directly. */
   env?: PlatformEnv;
   /** Translated environment label (rendered). */
@@ -52,22 +51,11 @@ export function PlatformTopbar({
   role: PlatformRole;
   /** Language picker, rendered before the operator menu (server-composed slot). */
   languageSlot?: ReactNode;
-  /** Drawer menu button, rendered only below the rail breakpoint (doc 11). */
+  /** Drawer menu button, rendered only below the workflow-pill breakpoint. */
   menuSlot?: ReactNode;
 }) {
   const t = useTranslations("shell");
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const pathname = usePathname();
-
-  // Derive the breadcrumb from the active console (exact match, then prefix).
-  const flat = navGroups.flatMap((g) => g.items);
-  const active =
-    flat.find((it) => it.href === pathname) ??
-    flat.filter((it) => it.href !== "/platform").find((it) => isNavItemActive(pathname, it.href)) ??
-    (isNavItemActive(pathname, OPERATOR_MENU_ITEM.href)
-      ? { navKey: OPERATOR_MENU_ITEM.navKey, href: OPERATOR_MENU_ITEM.href, label: t("nav.items.settings") }
-      : undefined);
-  const crumb = active?.label ?? title;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -84,56 +72,65 @@ export function PlatformTopbar({
 
   return (
     <>
-      <div className="sticky top-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-plane-200 bg-plane-100/80 px-4 py-3 backdrop-blur sm:px-7">
-        {menuSlot}
-        <div className="flex items-center gap-2 text-[12.5px] font-semibold text-slate-400">
-          <span>{t("breadcrumbRoot")}</span>
-          <span>/</span>
-          <span className="font-bold text-slate-600">{crumb}</span>
-        </div>
-
-        <div className="ms-auto flex items-center gap-2.5">
-          {/* ONE palette trigger. ≥1280 it reads as a full field; below, a
-              compact chip. Same control, same outcome, honest label. */}
-          <button
-            onClick={() => setPaletteOpen(true)}
-            className="hidden h-9 w-[248px] items-center gap-2 rounded-xl border border-plane-200 bg-white ps-[11px] pe-2 text-slate-500 transition hover:border-plane-300 plane-wide:flex"
-            aria-label={t("topbar.jump")}
+      <div className="border-b border-ws-border bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-ws-topbar w-full max-w-[1680px] items-center gap-2 px-3 sm:gap-3 sm:px-6 plane-wide:gap-5 plane-wide:px-8">
+          {menuSlot}
+          <Link
+            href="/platform"
+            className="hidden shrink-0 items-center gap-2.5 rounded-xl min-[480px]:flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
           >
-            <Search className="h-[15px] w-[15px]" aria-hidden />
-            <span className="flex-1 text-start text-[13px]">{t("topbar.jump")}</span>
-            <span className="rounded-md border border-plane-100 bg-plane-100 px-1.5 text-[11px] font-extrabold text-slate-400">⌘K</span>
-          </button>
-          <button
-            onClick={() => setPaletteOpen(true)}
-            aria-label={t("topbar.jump")}
-            title={t("topbar.jumpTitle")}
-            className="flex h-9 items-center gap-1.5 rounded-xl border border-plane-200 bg-white px-2.5 text-slate-500 transition hover:border-plane-300 hover:text-slate-600 plane-wide:hidden"
-          >
-            <Search className="h-[15px] w-[15px]" aria-hidden />
-            <span className="rounded-md border border-plane-100 bg-plane-100 px-1.5 text-[11px] font-extrabold text-slate-400">⌘K</span>
-          </button>
+            <Image src="/brand/aivo-icon.png" alt="AIVO" width={36} height={36} className="h-9 w-9 object-contain" />
+            <span className="hidden leading-none md:block">
+              <span className="block font-heading text-[17px] font-semibold text-ink">{t("sidebar.brand")}</span>
+              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.13em] text-slate-500">
+                {t("sidebar.tagline")}
+              </span>
+            </span>
+          </Link>
 
-          <NotificationsMenu feed={notifications} />
+          <WorkflowPills groups={navGroups} className="mx-auto hidden plane-wide:block" />
 
-          <div className="flex h-9 items-center gap-[7px] rounded-xl border border-plane-200 bg-white px-3">
-            <span className={`inline-block h-2 w-2 rounded-full ${envDot}`} />
-            <span className="text-[12px] font-extrabold tracking-[0.02em] text-slate-700">{envLabel}</span>
-            {region ? (
-              <span className="border-s border-plane-100 ps-[7px] text-[11px] font-semibold text-slate-400">{region}</span>
-            ) : null}
-          </div>
+          <div className="ms-auto flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* ONE palette trigger: a full field on very wide screens, a
+                compact chip otherwise. Same control, same outcome. */}
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label={t("topbar.jump")}
+              title={t("topbar.jumpTitle")}
+              className="flex h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-ws-border bg-white px-2.5 text-slate-600 sm:ps-3 sm:pe-2 transition hover:border-plane-300 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary 2xl:w-[232px]"
+            >
+              <Search className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="hidden flex-1 truncate text-start text-[13px] 2xl:block">{t("topbar.jump")}</span>
+              <kbd className="hidden rounded-md bg-ws-surface px-1.5 font-sans sm:inline text-[11px] font-extrabold text-slate-500">⌘K</kbd>
+            </button>
 
-          {typeof stepUpMinutes === "number" ? (
-            <div className="flex h-9 items-center gap-[7px] rounded-xl border border-emerald-200 bg-emerald-50 px-3" title={t("topbar.stepUpValid")}>
-              <ShieldCheck className="h-[15px] w-[15px] text-emerald-700" />
-              <span className="text-[12px] font-extrabold text-emerald-700">{t("topbar.stepUpChip", { minutes: stepUpMinutes })}</span>
+            <NotificationsMenu feed={notifications} />
+
+            <div className="flex h-10 items-center gap-[7px] rounded-full border border-ws-border bg-white px-2.5 sm:px-3">
+              <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${envDot}`} />
+              <span className="whitespace-nowrap text-[12px] font-extrabold tracking-[0.02em] text-slate-700">{envLabel}</span>
+              {region ? (
+                <span className="hidden border-s border-ws-border ps-[7px] text-[11px] font-semibold text-slate-500 2xl:inline">{region}</span>
+              ) : null}
             </div>
-          ) : null}
 
-          {languageSlot}
+            {typeof stepUpMinutes === "number" ? (
+              <div
+                className="hidden h-10 items-center gap-[7px] rounded-full border border-emerald-200 bg-emerald-50 px-3 sm:flex"
+                title={t("topbar.stepUpValid")}
+              >
+                <ShieldCheck className="h-[15px] w-[15px] text-emerald-700" aria-hidden />
+                <span className="whitespace-nowrap text-[12px] font-extrabold text-emerald-700">
+                  {t("topbar.stepUpChip", { minutes: stepUpMinutes })}
+                </span>
+              </div>
+            ) : null}
 
-          <OperatorMenu operator={operator} role={role} />
+            {languageSlot}
+
+            <OperatorMenu operator={operator} role={role} />
+          </div>
         </div>
       </div>
 
@@ -183,7 +180,7 @@ function OperatorMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t("operator.menuLabel", { name: operator.name })}
-        className="flex h-9 w-9 items-center justify-center rounded-full text-[12px] font-extrabold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+        className="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-extrabold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
         style={{ background: `linear-gradient(150deg, ${meta.color}cc, ${meta.color})` }}
       >
         {operator.initials}
@@ -192,7 +189,7 @@ function OperatorMenu({
         <div
           role="menu"
           aria-label={t("operator.menuAria")}
-          className="absolute end-0 top-11 z-30 w-64 overflow-hidden rounded-2xl border border-plane-200 bg-white shadow-lg"
+          className="absolute end-0 top-12 z-40 w-64 overflow-hidden rounded-card border border-ws-border bg-white shadow-lg"
         >
           <div className="border-b border-plane-100 px-4 py-3">
             <div className="truncate text-[13.5px] font-bold text-ink">{operator.name}</div>

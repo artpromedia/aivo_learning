@@ -130,7 +130,9 @@
       "jump": "跳转到控制台或操作",
       "jumpTitle": "跳转到控制台或操作（⌘K）",
       "stepUpChip": "升级验证 · {minutes} 分钟",
-      "stepUpValid": "升级验证仍然有效"
+      "stepUpValid": "升级验证仍然有效",
+      "workflows": "工作区域",
+      "consoles": "{group}控制台"
     },
     "operator": {
       "menuLabel": "操作员菜单 — {name}",
@@ -223,6 +225,15 @@
         "access": "访问与角色",
         "support": "支持",
         "settings": "设置与集成"
+      },
+      "pills": {
+        "commandCenter": "指挥",
+        "intelligence": "智能",
+        "customers": "客户",
+        "learning": "学习",
+        "operations": "运维",
+        "trust": "信任",
+        "administration": "管理"
       }
     },
     "notifications": {
@@ -263,7 +274,8 @@
       "announceAllReadFailed": "无法全部标为已读——已还原",
       "announceLoadMoreFailed": "无法加载更多通知",
       "rowFailed": "无法更新——已还原。"
-    }
+    },
+    "skipToContent": "跳到主要内容"
   },
   "settings": {
     "pageTitle": "设置与集成",

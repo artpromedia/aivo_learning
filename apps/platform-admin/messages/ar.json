@@ -130,7 +130,9 @@
       "jump": "الانتقال إلى وحدة تحكم أو إجراء",
       "jumpTitle": "الانتقال إلى وحدة تحكم أو إجراء (⌘K)",
       "stepUpChip": "تحقّق إضافي · {minutes} د",
-      "stepUpValid": "التحقق الإضافي ساري المفعول"
+      "stepUpValid": "التحقق الإضافي ساري المفعول",
+      "workflows": "مجالات العمل",
+      "consoles": "وحدات تحكم {group}"
     },
     "operator": {
       "menuLabel": "قائمة المشغّل — {name}",
@@ -223,6 +225,15 @@
         "access": "الوصول والأدوار",
         "support": "الدعم",
         "settings": "الإعدادات والتكاملات"
+      },
+      "pills": {
+        "commandCenter": "القيادة",
+        "intelligence": "الذكاء",
+        "customers": "العملاء",
+        "learning": "التعلّم",
+        "operations": "التشغيل",
+        "trust": "الثقة",
+        "administration": "الإدارة"
       }
     },
     "notifications": {
@@ -263,7 +274,8 @@
       "announceAllReadFailed": "تعذّر وضع علامة مقروء على الكل — أُعيد كما كان",
       "announceLoadMoreFailed": "تعذّر تحميل مزيد من الإشعارات",
       "rowFailed": "تعذّر التحديث — أُعيد كما كان."
-    }
+    },
+    "skipToContent": "انتقل إلى المحتوى"
   },
   "settings": {
     "pageTitle": "الإعدادات والتكاملات",

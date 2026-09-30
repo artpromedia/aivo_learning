@@ -270,13 +270,13 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
         aria-label={t("bell", { count: unreadCount })}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-plane-200 bg-white text-slate-600 transition hover:border-plane-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-ws-border bg-white text-slate-600 transition hover:border-plane-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
       >
         <Bell className="h-4 w-4" aria-hidden />
         {unreadCount > 0 ? (
           <span
             aria-hidden
-            className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-plane-100 bg-red-500 px-1 text-[9.5px] font-extrabold text-white"
+            className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[9.5px] font-extrabold text-white"
           >
             {badge}
           </span>

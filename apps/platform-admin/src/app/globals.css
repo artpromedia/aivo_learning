@@ -12,7 +12,7 @@
 html,
 body {
   color-scheme: light;
-  background: var(--admin-plane-100);
+  background: var(--admin-workspace-canvas);
   color: var(--admin-ink);
 }
 

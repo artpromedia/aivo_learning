@@ -5,7 +5,7 @@ import { ReadOnlyPill, ScopedBanner } from "@/components/ui/StatStrip";
 import { buildDashboard } from "@/lib/dashboard/build-dashboard";
 import { parsePeriod } from "@/lib/dashboard/types";
 import { AttentionCenter } from "@/components/dashboard/AttentionCenter";
-import { DashboardToolbar } from "@/components/dashboard/DashboardToolbar";
+import { DashboardToolbar, QuickActions } from "@/components/dashboard/DashboardToolbar";
 import { DashboardSection } from "@/components/dashboard/DashboardSection";
 import { InsightPanel } from "@/components/dashboard/InsightPanel";
 import { PrimaryKpiGrid } from "@/components/dashboard/PrimaryKpiGrid";
@@ -43,6 +43,7 @@ export default async function PlatformOverviewPage({
         <PageHeader
           title="Platform overview"
           subtitle="Cross-tenant operational command center across the AIVO control plane."
+          actions={<QuickActions vm={vm} />}
         />
       ) : (
         <>
@@ -50,12 +51,17 @@ export default async function PlatformOverviewPage({
           <PageHeader
             title={`${meta.team} overview`}
             subtitle="Your team's slice of the platform, scoped to your permissions."
-            actions={vm.readOnly ? <ReadOnlyPill /> : undefined}
+            actions={
+              <>
+                {vm.readOnly ? <ReadOnlyPill /> : null}
+                <QuickActions vm={vm} />
+              </>
+            }
           />
         </>
       )}
 
-      <div className="space-y-5">
+      <div className="space-y-10">
         <DashboardToolbar vm={vm} team={meta.team} />
 
         <AttentionCenter items={vm.attention} allClear={vm.allClear} snapshot={vm.snapshot} />
@@ -71,8 +77,8 @@ export default async function PlatformOverviewPage({
             <div
               className={
                 vm.panels.length >= 3
-                  ? "grid grid-cols-1 gap-4 min-[900px]:grid-cols-2 plane-wide:grid-cols-3"
-                  : "grid grid-cols-1 gap-4 min-[900px]:grid-cols-2"
+                  ? "grid grid-cols-1 gap-5 min-[900px]:grid-cols-2 plane-wide:grid-cols-3"
+                  : "grid grid-cols-1 gap-5 min-[900px]:grid-cols-2"
               }
             >
               {vm.panels.map((panel) => (
@@ -86,8 +92,8 @@ export default async function PlatformOverviewPage({
           <div
             className={
               vm.queue && vm.activity
-                ? "grid grid-cols-1 items-start gap-4 min-[1100px]:grid-cols-[3fr_2fr]"
-                : "grid grid-cols-1 gap-4"
+                ? "grid grid-cols-1 items-start gap-5 min-[1100px]:grid-cols-[3fr_2fr]"
+                : "grid grid-cols-1 gap-5"
             }
           >
             {vm.queue ? <RoleWorkQueue queue={vm.queue} /> : null}

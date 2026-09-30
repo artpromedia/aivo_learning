@@ -130,7 +130,9 @@
       "jump": "Zu Konsole oder Aktion springen",
       "jumpTitle": "Zu Konsole oder Aktion springen (⌘K)",
       "stepUpChip": "Step-up · {minutes} Min.",
-      "stepUpValid": "Step-up-Authentifizierung ist gültig"
+      "stepUpValid": "Step-up-Authentifizierung ist gültig",
+      "workflows": "Arbeitsbereiche",
+      "consoles": "Konsolen: {group}"
     },
     "operator": {
       "menuLabel": "Operator-Menü — {name}",
@@ -223,6 +225,15 @@
         "access": "Zugriff & Rollen",
         "support": "Hilfe & Support",
         "settings": "Einstellungen & Integrationen"
+      },
+      "pills": {
+        "commandCenter": "Steuerung",
+        "intelligence": "Intelligenz",
+        "customers": "Kunden",
+        "learning": "Lernen",
+        "operations": "Betrieb",
+        "trust": "Vertrauen",
+        "administration": "Verwaltung"
       }
     },
     "notifications": {
@@ -263,7 +274,8 @@
       "announceAllReadFailed": "Konnte nicht alle als gelesen markieren – zurückgesetzt",
       "announceLoadMoreFailed": "Weitere Benachrichtigungen konnten nicht geladen werden",
       "rowFailed": "Aktualisierung fehlgeschlagen – zurückgesetzt."
-    }
+    },
+    "skipToContent": "Zum Inhalt springen"
   },
   "settings": {
     "pageTitle": "Einstellungen & Integrationen",

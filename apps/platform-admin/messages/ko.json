@@ -130,7 +130,9 @@
       "jump": "콘솔 또는 작업으로 이동",
       "jumpTitle": "콘솔 또는 작업으로 이동 (⌘K)",
       "stepUpChip": "추가 인증 · {minutes}분",
-      "stepUpValid": "추가 인증이 유효합니다"
+      "stepUpValid": "추가 인증이 유효합니다",
+      "workflows": "워크플로 영역",
+      "consoles": "{group} 콘솔"
     },
     "operator": {
       "menuLabel": "운영자 메뉴 — {name}",
@@ -223,6 +225,15 @@
         "access": "액세스 및 역할",
         "support": "지원",
         "settings": "설정 및 연동"
+      },
+      "pills": {
+        "commandCenter": "커맨드",
+        "intelligence": "인텔리전스",
+        "customers": "고객",
+        "learning": "학습",
+        "operations": "운영",
+        "trust": "신뢰",
+        "administration": "관리"
       }
     },
     "notifications": {
@@ -263,7 +274,8 @@
       "announceAllReadFailed": "모두 읽음으로 표시하지 못했습니다 — 되돌렸습니다",
       "announceLoadMoreFailed": "알림을 더 불러오지 못했습니다",
       "rowFailed": "업데이트하지 못했습니다 — 되돌렸습니다."
-    }
+    },
+    "skipToContent": "본문으로 건너뛰기"
   },
   "settings": {
     "pageTitle": "설정 및 연동",
