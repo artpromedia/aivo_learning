@@ -11779,7 +11779,17 @@
         "offerDetails": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free auf dem Tarif-Bildschirm. Keine Kreditkarte.",
         "scopeLine": "Pädagogische Orientierung, keine Autismus- oder medizinische Diagnose.",
         "forSchools": "Für Schulen",
-        "forPartners": "Für Partner"
+        "forPartners": "Für Partner",
+        "coach": {
+          "alt": "Aivos Wolken-Begleiter, lächelnd",
+          "bubble": "Hängst du fest? Wir können langsamer machen und es anders versuchen."
+        },
+        "stage": {
+          "questionLabel": "Einstufungsfrage",
+          "question": "Welcher Balken zeigt drei Viertel?",
+          "planLabel": "Plan für heute",
+          "caption": "Illustrative Ansichten mit einem synthetischen Lernenden — keine Produktaufnahmen."
+        }
       },
       "audience": {
         "eyebrow": "Wen unterstützen Sie?",
@@ -12039,7 +12049,33 @@
             "start": "Starten",
             "body": "Dasselbe Fach passt sich für ein anderes Kind anders an — Tempo, Modalität und Hilfen ergeben sich aus den eigenen Belegen jedes Lernenden."
           },
-          "walkthrough": "Das vollständige Beispiel durchgehen"
+          "walkthrough": "Das vollständige Beispiel durchgehen",
+          "journey": {
+            "label": "Das Beispiel, Schritt für Schritt",
+            "question": "Einstufungsfrage",
+            "profile": "Erkenntnis im Profil",
+            "reason": "Warum es sich anpasst",
+            "help": "Hilfe in der Lektion",
+            "adults": "Was Erwachsene sehen"
+          },
+          "frames": {
+            "assessment": "Kostenlose Einstufung",
+            "lesson": "Angepasste Lektion"
+          },
+          "question": {
+            "label": "Eine Einstufungsfrage",
+            "prompt": "Welcher Balken zeigt drei Viertel?",
+            "answer": "Maya wählte den richtigen Balken und schrieb dann 4/3."
+          },
+          "help": {
+            "label": "Ein Hilfemoment",
+            "bubble": "Die ist knifflig. Sollen wir uns die Balken zusammen ansehen oder kurz Pause machen?",
+            "note": "Der Wolken-Begleiter ermutigt und bietet Pausen an. Die Brüche unterrichtet weiterhin Nova."
+          },
+          "adults": {
+            "title": "Was Erwachsene sehen",
+            "body": "Dieselbe Evidenz in klarer Sprache: was Maya gezeigt hat, was ihre Familie berichtet hat, was noch nicht eingeschätzt wurde und warum jede nächste Aktivität gewählt wurde."
+          }
         },
         "faq": {
           "eyebrow": "Familien-FAQ",
@@ -12799,7 +12835,48 @@
             "title": "Was in Ihren Händen bleibt",
             "body": "Aivo schreibt niemals den IEP, empfiehlt niemals Einstufungen und spricht niemals ohne Sie mit der Schule. Sie steuern das Profil, das Team und die Freigaben. Der Plan gehört Ihnen; die Belege sind endlich geordnet."
           }
-        ]
+        ],
+        "editorial": {
+          "aside": {
+            "label": "Nach der kostenlosen Einstufung",
+            "title": "Was das Lernendenprofil zeigt",
+            "items": [
+              "Was Ihr Kind gezeigt hat",
+              "Was Sie darüber erzählt haben, wie es lernt",
+              "Was noch nicht eingeschätzt wurde — gekennzeichnet, nicht geraten",
+              "Ein vorgeschlagener nächster Schritt, den Sie annehmen oder ändern können"
+            ],
+            "coachAlt": "Aivos Wolken-Begleiter",
+            "bubble": "Lass dir Zeit. Wir können jederzeit eine Pause machen.",
+            "caption": "Konzeptuelle Übersicht — keine Produktaufnahme."
+          },
+          "answers": {
+            "eyebrow": "Klare Antworten",
+            "title": "Was Eltern vor dem Start fragen",
+            "items": [
+              {
+                "q": "Für wen ist Aivo?",
+                "a": "Für Lernende, denen herkömmlicher Unterricht schwerfällt — mit oder ohne IEP oder Diagnose — und für die Eltern, Betreuungspersonen und Lehrkräfte, die sie begleiten. Für den Start brauchen Sie weder Diagnose noch IEP."
+              },
+              {
+                "q": "Was umfasst der kostenlose Start?",
+                "a": "Ein Elternkonto, Aivo Free, ausgewählt auf dem Tarifbildschirm, eine kostenlose Einstufung und das daraus entstehende Lernendenprofil. Keine Kreditkarte."
+              },
+              {
+                "q": "Was sehe ich als Erwachsener?",
+                "a": "Was Ihr Kind gezeigt hat, was Sie berichtet haben, was noch nicht eingeschätzt wurde, und den Grund für jede vorgeschlagene nächste Aktivität — in klarer Sprache."
+              },
+              {
+                "q": "Was Aivo nicht tut",
+                "a": "Aivo stellt keine Diagnosen und ersetzt weder das IEP-Team Ihres Kindes noch Therapeutinnen, Lehrkräfte oder Förderleistungen. Entscheidungen über Ziele, Leistungen und Platzierung bleiben bei Ihnen und Ihrem Team."
+              },
+              {
+                "q": "Was passiert nach der Einstufung?",
+                "a": "Lernen Sie mit Aivo Free weiter oder wählen Sie einen kostenpflichtigen Tarif, wenn Sie mehr möchten — Sie entscheiden. Das Profil aktualisiert sich, während Ihr Kind lernt, und Sie bestimmen, wer es noch sehen darf."
+              }
+            ]
+          }
+        }
       },
       "homeschool": {
         "meta": {
@@ -13158,7 +13235,53 @@
             "title": "Der Pilotweg",
             "body": "Schulbezirke beginnen mit einem Bereitschaftspilot (Umsetzungstauglichkeit) oder einem Ergebnispilot (vereinbarte Erfolgskriterien über einen festgelegten Zeitraum). Die Erfolgskriterien stehen vor der Umsetzung, und Pilotergebnisse werden als Pilotergebnisse gekennzeichnet – niemals zu Kausalaussagen aufgebauscht."
           }
-        ]
+        ],
+        "editorial": {
+          "aside": {
+            "label": "Wer an einem Pilotprojekt beteiligt ist",
+            "roles": [
+              {
+                "title": "Schulbezirks- & Förderschul-Leitungen",
+                "body": "Legen die Lernendengruppe, die Erfolgskriterien und den Berichtsrhythmus fest."
+              },
+              {
+                "title": "Lehrkräfte & Fachkräfte",
+                "body": "Sehen Profil und Fortschritt jedes Lernenden in rollengerechten Ansichten."
+              },
+              {
+                "title": "IT- & Datenschutzteams",
+                "body": "Prüfen Datenverarbeitung, Rostering und das Trust Center vor dem Start."
+              }
+            ],
+            "caption": "Typische Rollen — für Ihren Bezirk in der Discovery-Phase bestätigt."
+          },
+          "path": {
+            "eyebrow": "So läuft eine Zusammenarbeit ab",
+            "title": "Vom ersten Gespräch zu einer Entscheidung, die Sie vertreten können",
+            "steps": [
+              {
+                "title": "Discovery-Gespräch",
+                "body": "Eine Arbeitssitzung zu Ihrer Lernendengruppe, Ihrer Herausforderung und Ihren Rahmenbedingungen."
+              },
+              {
+                "title": "Umfang & Erfolgskriterien",
+                "body": "Wir vereinbaren, was Erfolg bedeutet und wie er gemessen wird, bevor irgendetwas umgesetzt wird."
+              },
+              {
+                "title": "Pilot",
+                "body": "Ein 4-wöchiger Readiness-Pilot zur Umsetzungstauglichkeit oder ein Outcomes-Pilot über ein Semester anhand der vereinbarten Kriterien."
+              },
+              {
+                "title": "Evidenz prüfen",
+                "body": "Ergebnisse werden mit Ihrer Projektleitung geprüft und als Pilotbefunde gekennzeichnet — nie als kausale Ergebnisse."
+              },
+              {
+                "title": "Nächste Schritte entscheiden",
+                "body": "Ausweiten, anpassen oder beenden. Es gibt keinen Self-Service-Kauf für Bezirke; jeder Rollout wird mit Ihnen abgestimmt."
+              }
+            ]
+          }
+        }
       },
       "specialEducation": {
         "meta": {

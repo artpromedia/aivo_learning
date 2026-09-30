@@ -1,5 +1,6 @@
 import * as React from "react";
 import { getTranslations } from "next-intl/server";
+import { Eyebrow } from "../primitives/Editorial";
 
 /**
  * Band 2 of 7 — the free assessment, explained (D01 §1 "Homepage").
@@ -40,8 +41,8 @@ export async function FreeAssessmentExplained() {
   return (
     <section data-testid="home-band-free-assessment" className="@container bg-card">
       <div className="mx-auto max-w-marketing-home px-6 py-section-y">
-        <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">{t("includes.eyebrow")}</p>
-        <h2 className="mt-3 max-w-[24ch] font-heading text-section-h2 font-bold text-ink">{t("includes.title")}</h2>
+        <Eyebrow>{t("includes.eyebrow")}</Eyebrow>
+        <h2 className="mt-4 max-w-[24ch] font-heading text-section-h2 font-bold text-ink">{t("includes.title")}</h2>
         <p className="mt-3 max-w-[62ch] font-body text-base leading-relaxed text-muted">{t("includes.sub")}</p>
         {/* M09: the family route has no prerequisites — folded in from the retired contexts band. */}
         <p className="mt-2 max-w-[62ch] font-body text-[14.5px] font-bold leading-relaxed text-ink-2">
@@ -62,7 +63,7 @@ export async function FreeAssessmentExplained() {
 
         {/* How it works — the journey, as the second block of the SAME band */}
         <div className="mt-14 border-t border-subtle pt-10">
-          <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">{t("steps.eyebrow")}</p>
+          <Eyebrow>{t("steps.eyebrow")}</Eyebrow>
           <h3 className="mt-3 font-heading text-[clamp(22px,2.4cqw,28px)] font-bold text-ink">{t("steps.title")}</h3>
 
           <ol className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4">

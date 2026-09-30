@@ -2,6 +2,7 @@ import * as React from "react";
 import { getTranslations } from "next-intl/server";
 import { AssessmentCta } from "../AssessmentCta";
 import { appHostUrl } from "@/lib/marketing-links";
+import { Eyebrow } from "../primitives/Editorial";
 
 /**
  * Band 7 (FAQ / trust entry points), first block — family FAQ + a repeated,
@@ -21,8 +22,8 @@ export async function AssessmentFAQ() {
 
   return (
     <div className="mx-auto max-w-marketing-narrow px-6 py-section-y">
-      <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">{t("eyebrow")}</p>
-      <h2 className="mt-3 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
+      <Eyebrow>{t("eyebrow")}</Eyebrow>
+      <h2 className="mt-4 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
 
       <div className="mt-8">
         {QUESTIONS.map((q) => (

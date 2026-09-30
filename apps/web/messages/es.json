@@ -11779,7 +11779,17 @@
         "offerDetails": "Crea tu cuenta de madre/padre y elige Aivo Free en la pantalla de planes. Sin tarjeta de crédito.",
         "scopeLine": "Orientación educativa, no un diagnóstico de autismo ni médico.",
         "forSchools": "Para escuelas",
-        "forPartners": "Para aliados"
+        "forPartners": "Para aliados",
+        "coach": {
+          "alt": "La compañera nube de Aivo, sonriendo",
+          "bubble": "¿Te atascaste? Podemos ir más despacio e intentarlo de otra forma."
+        },
+        "stage": {
+          "questionLabel": "Pregunta de evaluación",
+          "question": "¿Qué barra muestra tres cuartos?",
+          "planLabel": "Plan de hoy",
+          "caption": "Pantallas ilustrativas con un estudiante sintético — no son capturas del producto."
+        }
       },
       "audience": {
         "eyebrow": "¿A quién estás apoyando?",
@@ -12039,7 +12049,33 @@
             "start": "Empezar",
             "body": "La misma materia se adapta de forma distinta para otro niño/a: el ritmo, la modalidad y los apoyos provienen de la propia evidencia de cada estudiante."
           },
-          "walkthrough": "Recorrer el ejemplo completo"
+          "walkthrough": "Recorrer el ejemplo completo",
+          "journey": {
+            "label": "El ejemplo, paso a paso",
+            "question": "Pregunta de evaluación",
+            "profile": "Lo que revela el perfil",
+            "reason": "Por qué se adapta",
+            "help": "Ayuda en la lección",
+            "adults": "Lo que ven los adultos"
+          },
+          "frames": {
+            "assessment": "Evaluación gratuita",
+            "lesson": "Lección adaptada"
+          },
+          "question": {
+            "label": "Una pregunta de evaluación",
+            "prompt": "¿Qué barra muestra tres cuartos?",
+            "answer": "Maya eligió la barra correcta y luego escribió 4/3."
+          },
+          "help": {
+            "label": "Un momento de ayuda",
+            "bubble": "Esta es difícil. ¿Miramos juntos las barras o tomamos un breve descanso?",
+            "note": "La compañera nube anima y ofrece descansos. Nova sigue enseñando las fracciones."
+          },
+          "adults": {
+            "title": "Lo que ven los adultos",
+            "body": "La misma evidencia, en lenguaje claro: lo que Maya demostró, lo que informó su familia, lo que aún no se ha evaluado y por qué se eligió cada siguiente actividad."
+          }
         },
         "faq": {
           "eyebrow": "Preguntas frecuentes de familias",
@@ -12799,7 +12835,48 @@
             "title": "Lo que sigue en tus manos",
             "body": "Aivo nunca escribe el IEP, nunca recomienda ubicaciones y nunca habla con la escuela sin ti. Tú controlas el perfil, el equipo y lo que se comparte. El plan es tuyo; la evidencia por fin está organizada."
           }
-        ]
+        ],
+        "editorial": {
+          "aside": {
+            "label": "Después de la evaluación gratuita",
+            "title": "Lo que muestra el perfil de tu estudiante",
+            "items": [
+              "Lo que tu estudiante demostró",
+              "Lo que compartiste sobre cómo aprende",
+              "Lo que aún no se ha evaluado — señalado, no supuesto",
+              "Un siguiente paso sugerido que puedes aceptar o cambiar"
+            ],
+            "coachAlt": "La compañera nube de Aivo",
+            "bubble": "Tómate tu tiempo. Podemos hacer una pausa cuando lo necesites.",
+            "caption": "Resumen conceptual — no es una captura del producto."
+          },
+          "answers": {
+            "eyebrow": "Respuestas claras",
+            "title": "Lo que preguntan las familias antes de empezar",
+            "items": [
+              {
+                "q": "¿Para quién es Aivo?",
+                "a": "Para estudiantes a quienes la enseñanza convencional les resulta difícil — con o sin IEP o diagnóstico — y para las familias, cuidadores y educadores que los apoyan. No necesitas un diagnóstico ni un IEP para empezar."
+              },
+              {
+                "q": "¿Qué incluye el inicio gratuito?",
+                "a": "Una cuenta de madre, padre o tutor, Aivo Free elegido en la pantalla de planes, una evaluación gratuita y el perfil del estudiante que genera. Sin tarjeta de crédito."
+              },
+              {
+                "q": "¿Qué veré como adulto?",
+                "a": "Lo que tu estudiante demostró, lo que tú informaste, lo que aún no se ha evaluado y el motivo de cada siguiente actividad sugerida — en lenguaje claro."
+              },
+              {
+                "q": "Lo que Aivo no hace",
+                "a": "No diagnostica y no reemplaza al equipo del IEP de tu hijo, a sus terapeutas, docentes ni servicios. Las decisiones sobre metas, servicios y ubicación siguen siendo tuyas y de tu equipo."
+              },
+              {
+                "q": "¿Qué pasa después de la evaluación?",
+                "a": "Sigue aprendiendo con Aivo Free o elige un plan de pago si quieres más — tú decides. El perfil se sigue actualizando a medida que tu estudiante avanza, y tú decides quién más puede verlo."
+              }
+            ]
+          }
+        }
       },
       "homeschool": {
         "meta": {
@@ -13158,7 +13235,53 @@
             "title": "La ruta del piloto",
             "body": "Los distritos comienzan con un piloto de preparación (ajuste de implementación) o un piloto de resultados (criterios de éxito acordados durante un período definido). Los criterios de éxito se establecen antes de la implementación, y los hallazgos del piloto se etiquetan como hallazgos del piloto, nunca inflados en afirmaciones causales."
           }
-        ]
+        ],
+        "editorial": {
+          "aside": {
+            "label": "Quién participa en un piloto",
+            "roles": [
+              {
+                "title": "Líderes del distrito y de educación especial",
+                "body": "Definen la población de estudiantes, los criterios de éxito y la frecuencia de los informes."
+              },
+              {
+                "title": "Docentes y especialistas",
+                "body": "Ven el perfil y el progreso de cada estudiante en vistas adecuadas a su función."
+              },
+              {
+                "title": "Equipos de TI y privacidad",
+                "body": "Revisan el tratamiento de datos, el rostering y el Trust Center antes del lanzamiento."
+              }
+            ],
+            "caption": "Funciones habituales — se confirman para tu distrito durante la fase de descubrimiento."
+          },
+          "path": {
+            "eyebrow": "Cómo funciona una colaboración",
+            "title": "De la primera llamada a una decisión que puedas defender",
+            "steps": [
+              {
+                "title": "Llamada de descubrimiento",
+                "body": "Una sesión de trabajo sobre tu población, tu desafío y tus limitaciones."
+              },
+              {
+                "title": "Alcance y criterios de éxito",
+                "body": "Acordamos qué significa el éxito, y cómo se medirá, antes de implementar nada."
+              },
+              {
+                "title": "Piloto",
+                "body": "Un piloto de preparación de 4 semanas para evaluar el encaje de la implementación, o un piloto de resultados de un semestre según los criterios acordados."
+              },
+              {
+                "title": "Revisar la evidencia",
+                "body": "Los hallazgos se revisan con tu patrocinador ejecutivo y se etiquetan como hallazgos de piloto — nunca como resultados causales."
+              },
+              {
+                "title": "Decidir los siguientes pasos",
+                "body": "Ampliar, ajustar o detener. No existe una compra autoservicio para distritos; cada despliegue se define contigo."
+              }
+            ]
+          }
+        }
       },
       "specialEducation": {
         "meta": {

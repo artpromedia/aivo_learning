@@ -2,6 +2,7 @@ import * as React from "react";
 import { getTranslations } from "next-intl/server";
 import { RefreshCw, Users } from "lucide-react";
 import { CategoryComparison } from "./CategoryComparison";
+import { Eyebrow } from "../primitives/Editorial";
 
 /**
  * Band 4 of 7 — ongoing value (D01 §1 "Homepage").
@@ -30,10 +31,10 @@ export async function OngoingValueSection() {
     <section data-testid="home-band-ongoing" className="@container bg-surface">
       <div className="mx-auto max-w-marketing-home px-6 py-section-y">
         <div className="mb-8 max-w-[680px]">
-          <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
+          <Eyebrow>
             {t("eyebrow")}
-          </p>
-          <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
+          </Eyebrow>
+          <h2 className="mt-4.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
         </div>
 
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Cta } from "../primitives/Cta";
 import { AssessmentCta } from "../AssessmentCta";
 import { SyntheticBadge } from "../primitives/StatusChip";
+import { CloudCoach, CoachBubble, Eyebrow, LilacWash, ProductFrame } from "../primitives/Editorial";
 import { appHostUrl } from "@/lib/marketing-links";
 
 /**
@@ -24,6 +25,12 @@ import { appHostUrl } from "@/lib/marketing-links";
  * inline text links — they never compete equally with the parent action in
  * the hero, and they never point at parent signup.
  *
+ * Editorial layer: a bright white / pale-lilac canvas with a layered product
+ * stage — an assessment-question frame behind today's-plan frame — and the
+ * existing Cloud Coach illustration as the companion in the corner. The whole
+ * stage is one synthetic example (one SyntheticBadge + a visible caption);
+ * the back frame is decorative on small screens and hidden below `sm`.
+ *
  * `@container` is required: the type scale is container-relative (cqw), so the
  * H1 shrinks with the content column rather than the viewport — correct at 400%
  * zoom and inside the padded 1200px container alike.
@@ -33,46 +40,36 @@ export async function HeroSection() {
   const tc = await getTranslations("marketing.cta");
 
   return (
-    <section data-testid="home-band-hero" className="@container relative overflow-hidden bg-hero">
-      {/* Glow field. Positioned with logical inset so it mirrors under RTL. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-[120px] -start-20 size-[480px] rounded-full bg-hero-glow-violet blur-[70px]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-[140px] -end-[60px] size-[460px] rounded-full bg-hero-glow-cyan blur-[70px]"
-      />
+    <section data-testid="home-band-hero" className="@container relative overflow-hidden bg-card">
+      <LilacWash />
 
       {/* min(300px,100%): a fixed 300px floor overflows the 272px content box at 320px (WCAG 1.4.10). */}
-      <div className="relative mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-center gap-[clamp(28px,4cqw,56px)] px-6 py-hero-y">
+      <div className="relative mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-center gap-[clamp(32px,5cqw,64px)] px-6 py-hero-y">
         <div className="max-w-[640px]">
-          <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary-light">
-            {t("eyebrow")}
-          </p>
-          <h1 className="mt-4 font-heading text-hero-h1 font-bold text-ink-inverse">{t("headline")}</h1>
-          <p className="mt-4 max-w-[56ch] font-body text-hero-body text-pretty text-glass-fg">{t("body")}</p>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
+          <h1 className="mt-5 font-heading text-hero-h1 font-bold text-ink">{t("headline")}</h1>
+          <p className="mt-5 max-w-[56ch] font-body text-hero-body text-pretty text-muted-strong">{t("body")}</p>
 
           {/* ONE primary action; the tour is a tertiary text link beside it. */}
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <AssessmentCta href={appHostUrl("/signup")} from="homepage_hero" surface="dark">
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <AssessmentCta href={appHostUrl("/signup")} from="homepage_hero">
               {tc("startMyChildFreeAssessment")}
             </AssessmentCta>
-            <Cta href="/platform/tour" variant="tertiary" surface="dark">
+            <Cta href="/platform/tour" variant="tertiary">
               {tc("seeFirstJourney")}
             </Cta>
           </div>
 
           {/* M01: the free offer and its boundary, directly under the action. */}
-          <p className="mt-4 font-body text-[13.5px] font-bold text-glass-fg-muted">{t("offerDetails")}</p>
-          <p className="mt-1.5 font-body text-[13.5px] font-bold text-glass-fg-muted">{t("scopeLine")}</p>
+          <p className="mt-4 font-body text-[13.5px] font-bold text-muted-strong">{t("offerDetails")}</p>
+          <p className="mt-1.5 font-body text-[13.5px] font-bold text-muted-strong">{t("scopeLine")}</p>
 
           {/* Separate routes for schools and partners: subordinate inline text
               links (WCAG 2.5.8 inline exception), never the parent signup. */}
-          <p className="mt-5 font-body text-[13px] font-bold text-glass-fg-muted">
+          <p className="mt-6 font-body text-[13px] font-bold text-muted-strong">
             <Link
               href="/institutions/schools-districts"
-              className="underline decoration-glass-fg-muted/60 underline-offset-4 transition hover:text-ink-inverse"
+              className="underline decoration-violet-300 underline-offset-4 transition hover:text-primary-dark"
             >
               {t("forSchools")}
             </Link>
@@ -81,18 +78,39 @@ export async function HeroSection() {
             </span>
             <Link
               href="/partners/foundations"
-              className="underline decoration-glass-fg-muted/60 underline-offset-4 transition hover:text-ink-inverse"
+              className="underline decoration-violet-300 underline-offset-4 transition hover:text-primary-dark"
             >
               {t("forPartners")}
             </Link>
           </p>
         </div>
 
-        {/* First-value proof card. Synthetic until product captures are approved;
-            the badge is mandatory, not decorative. */}
-        <div className="flex justify-center">
-          <div className="relative w-full max-w-[380px] rounded-card border border-subtle bg-card p-5 shadow-2xl">
-            <SyntheticBadge />
+        {/* Product stage. Synthetic until product captures are approved; the
+            badge and the caption are mandatory, not decorative. */}
+        <figure className="relative mx-auto w-full max-w-[460px] pb-24 sm:pb-16">
+          {/* Back frame — the assessment question that produced today's plan. */}
+          <ProductFrame
+            label={t("stage.questionLabel")}
+            className="absolute -top-6 end-0 hidden w-[78%] opacity-95 sm:block ltr:rotate-3 rtl:-rotate-3"
+          >
+            <p className="font-heading text-[15px] font-semibold text-ink">{t("stage.question")}</p>
+            <div aria-hidden className="mt-3 grid grid-cols-3 gap-2">
+              {[3, 2, 4].map((filled, i) => (
+                <div key={i} className="flex gap-0.5 rounded-lg border border-violet-100 bg-violet-50/60 p-2">
+                  {[0, 1, 2, 3].map((seg) => (
+                    <span key={seg} className={`h-4 flex-1 rounded-sm ${seg < filled ? "bg-violet-400" : "bg-violet-100"}`} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </ProductFrame>
+
+          {/* Front frame — today's plan, the first-value proof card. */}
+          <ProductFrame
+            label={t("stage.planLabel")}
+            badge={<SyntheticBadge />}
+            className="relative mt-0 shadow-2xl sm:mt-20"
+          >
             <div className="flex items-center gap-2.5">
               <Image
                 src="/assets/avatar-maya.png"
@@ -130,8 +148,18 @@ export async function HeroSection() {
               <p className="font-body text-[13px] leading-relaxed text-ink-2">{t("card.why")}</p>
               <p className="mt-1 font-body text-[11px] font-bold text-muted">{t("card.transparency")}</p>
             </div>
+          </ProductFrame>
+
+          {/* Cloud Coach — the companion, tucked into the stage's corner. */}
+          <div className="absolute -bottom-2 -start-3 flex items-end gap-2 sm:-start-10">
+            <CloudCoach alt={t("coach.alt")} size="hero" float priority />
+            <CoachBubble className="mb-10 max-w-[190px]">{t("coach.bubble")}</CoachBubble>
           </div>
-        </div>
+
+          <figcaption className="ms-auto mt-3 max-w-[52%] text-end font-body text-[11.5px] font-semibold leading-snug text-muted-strong">
+            {t("stage.caption")}
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

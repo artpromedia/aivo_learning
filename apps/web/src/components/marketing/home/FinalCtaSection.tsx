@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Cta } from "../primitives/Cta";
 import { useAudiencePath } from "../nav/HeaderCtas";
+import { CloudCoach } from "../primitives/Editorial";
 import { appHostUrl } from "@/lib/marketing-links";
 
 /**
@@ -17,6 +18,10 @@ import { appHostUrl } from "@/lib/marketing-links";
  * Client component because it reads the session-scoped audience selection.
  * The unselected copy is written to stand alone — most visitors never click an
  * audience card, so the default must be a real close, not a fallback.
+ *
+ * Visual close: the dark brand panel with two tilted, empty product-frame
+ * silhouettes and the existing Cloud Coach illustration (decorative here —
+ * the copy carries the message, so its alt is empty).
  *
  * `appDownload` is a server-resolved slot (HomepageAppDownload): the verified
  * App Store / Google Play actions sit BELOW the CTA pair inside the band,
@@ -69,6 +74,13 @@ export function FinalCtaSection({ appDownload }: { appDownload?: React.ReactNode
             aria-hidden
             className="pointer-events-none absolute -top-20 start-[20%] size-[380px] rounded-full bg-hero-glow-violet blur-[60px]"
           />
+          <div aria-hidden className="pointer-events-none absolute -bottom-16 -start-10 hidden md:block">
+            <div className="h-44 w-52 rounded-[22px] border border-glass-faint bg-glass-faint ltr:-rotate-12 rtl:rotate-12" />
+            <div className="-mt-32 ms-40 h-48 w-56 rounded-[22px] border border-glass-faint bg-glass-faint ltr:rotate-6 rtl:-rotate-6" />
+          </div>
+          <div aria-hidden className="pointer-events-none absolute -bottom-3 end-6 hidden lg:block">
+            <CloudCoach alt="" size="hero" />
+          </div>
           <div className="relative mx-auto max-w-[620px]">
             <h2 className="font-heading text-section-h2 font-bold text-ink-inverse">{t(`${path}.title`)}</h2>
             <p className="mt-3 font-body text-base leading-relaxed text-pretty text-glass-fg-muted">

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AssuranceChip, EvidenceChip, type EvidenceLevel } from "../primitives/StatusChip";
 import { Cta } from "../primitives/Cta";
 import { assuranceStatuses } from "@/lib/marketing/flags";
+import { Eyebrow } from "../primitives/Editorial";
 
 /**
  * Band 7 (FAQ / trust entry points), second block — evidence and trust.
@@ -51,10 +52,10 @@ export async function EvidenceTrustSection() {
   return (
     <div className="mx-auto max-w-marketing-home px-6 pb-section-y">
       <div className="mb-8 max-w-[680px]">
-        <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
+        <Eyebrow>
           {t("eyebrow")}
-        </p>
-        <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
+        </Eyebrow>
+        <h2 className="mt-4.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
         <p className="mt-2.5 font-body text-base leading-relaxed text-muted">{t("body")}</p>
       </div>
 
