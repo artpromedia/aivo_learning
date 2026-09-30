@@ -291,11 +291,11 @@ export async function createPlanCheckoutSession(
       ],
       client_reference_id: args.tenantId,
       metadata: checkoutMetadata(args),
-      // Card policy comes from the catalog. Today every trial-bearing plan
-      // requires a card up front (`requiresPaymentMethodForTrial: true`):
-      // Stripe collects the payment method during Checkout but does not
-      // charge until the trial ends; if no card is on file at trial end
-      // the subscription is paused rather than silently lapsing.
+      // Card policy comes from the catalog. Today no trial-bearing plan
+      // requires a card up front (`requiresPaymentMethodForTrial: false`),
+      // so a trial checkout collects a payment method only if required; if
+      // no card is on file at trial end the subscription is paused rather
+      // than charging or silently lapsing.
       payment_method_collection:
         trialDays > 0 && !catalog.requiresPaymentMethodForTrial ? "if_required" : "always",
       subscription_data: {

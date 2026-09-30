@@ -1,18 +1,18 @@
 # Payment provider (Stripe) trial integration
 
-How the 30-day parent trial maps onto Stripe, with no charge during the trial and consented auto-conversion at the end. Provider code: `services/billing-svc/src/lib/stripe.ts`; webhook mapping: `docs/subscription-webhook-idempotency.md`.
+How the 14-day parent trial maps onto Stripe, with no card required to start and no charge during the trial. Provider code: `services/billing-svc/src/lib/stripe.ts`; webhook mapping: `docs/subscription-webhook-idempotency.md`.
 
 ## Card policy (unambiguous)
 
-**Paid-plan trials require a card up front. The card is NOT charged during the 30 days. Free requires no card, ever.** This is catalog-encoded (`requiresPaymentMethodForTrial: true` on Pro/Premium) and enforced by Checkout (`payment_method_collection: "always"`). All marketing/help copy states this same policy.
+**Paid-plan trials do not require a card to start. Nothing is charged during the 14 days. Free requires no card, ever.** This is catalog-encoded (`trialDays: 14`, `requiresPaymentMethodForTrial: false` on Pro/Premium, catalog v2026-08-15.1) and enforced by Checkout (`payment_method_collection: "if_required"` for trial checkouts; `"always"` only when no trial applies, e.g. a household that already had a provider subscription). If no card is on file at trial end the subscription pauses. All marketing/help copy states this same policy.
 
 ## Checkout session
 
 `POST /api/billing/checkout/session` (parent-authenticated, tenant-scoped) → Stripe-hosted Checkout:
 
 - `mode: subscription`, price from `STRIPE_PRICE_PRO`/`STRIPE_PRICE_PREMIUM` env (fail-loud 503 when unset — no fallback to the legacy family price).
-- `trial_period_days` from the catalog (`30`), **suppressed on repeat purchases**: any prior Stripe subscription for the tenant disqualifies a second free trial (cancel-then-recheckout mints no new trial).
-- `trial_settings.end_behavior.missing_payment_method: "pause"` — if somehow no card is on file at trial end, the subscription pauses (maps internally to `PAST_DUE`; entitlements drop to the Free floor) instead of charging or silently lapsing.
+- `trial_period_days` from the catalog (`14`), **suppressed on repeat purchases**: any prior Stripe subscription for the tenant disqualifies a second free trial (cancel-then-recheckout mints no new trial).
+- `trial_settings.end_behavior.missing_payment_method: "pause"` — if no card is on file at trial end (possible because trials start without one), the subscription pauses (maps internally to `PAST_DUE`; entitlements drop to the Free floor) instead of charging or silently lapsing.
 - **Consent**: the route rejects without `termsAccepted: true`; acceptance is stamped onto subscription metadata (`aivo_terms_accepted_at`, `aivo_terms_version` = catalog version) and persisted by the webhook onto `subscriptions.trial_consented_at` — durable, queryable proof the parent agreed to the auto-conversion charge.
 - **Idempotency**: `checkout:plan:{tenant}:{plan}:{user}:{learner}` — a second learner's checkout can never reuse the first learner's cached session.
 - Metadata carries `aivo_tenant_id`, `aivo_plan_id`, `aivo_learner_id`, selected subjects, and campaign attribution; `allow_promotion_codes: true` keeps coupon/promo compatibility.
@@ -26,7 +26,7 @@ How the 30-day parent trial maps onto Stripe, with no charge during the trial an
 
 ## Conversion, failure, and the floor
 
-At trial end Stripe invoices automatically (consent was recorded at checkout). `trialing → active` fires the conversion notice; a failed first charge follows the standard dunning path (`invoice.payment_failed` → parent notice + `past_due` grace per `AIVO_PAST_DUE_GRACE_POLICY`); terminal lapse or deletion lands the family on the **Free floor** (Sage + Nova, 60 min/week) with all learner data preserved.
+At trial end, if a payment method is on file, Stripe invoices automatically (consent was recorded at checkout). If none was ever added, nothing is charged: the subscription pauses (see above) and the family keeps Free-floor access until a card is added. `trialing → active` fires the conversion notice; a failed first charge follows the standard dunning path (`invoice.payment_failed` → parent notice + `past_due` grace per `AIVO_PAST_DUE_GRACE_POLICY`); terminal lapse or deletion lands the family on the **Free floor** (Sage + Nova, 60 min/week) with all learner data preserved.
 
 ## Environment
 

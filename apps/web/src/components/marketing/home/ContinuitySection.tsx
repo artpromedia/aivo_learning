@@ -2,6 +2,7 @@ import * as React from "react";
 import { getTranslations } from "next-intl/server";
 import { Home, School, UserCheck } from "lucide-react";
 import { Cta } from "../primitives/Cta";
+import { Eyebrow } from "../primitives/Editorial";
 
 /**
  * Band 5 of 7 — school / home continuity (D01 §1 "Homepage").
@@ -29,10 +30,10 @@ export async function ContinuitySection() {
     <section data-testid="home-band-continuity" className="@container bg-card">
       <div className="mx-auto max-w-marketing-home px-6 py-section-y">
         <div className="mb-8 max-w-[720px]">
-          <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
+          <Eyebrow>
             {t("eyebrow")}
-          </p>
-          <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
+          </Eyebrow>
+          <h2 className="mt-4.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
           <p className="mt-2.5 font-body text-base leading-relaxed text-muted">{t("body")}</p>
         </div>
 

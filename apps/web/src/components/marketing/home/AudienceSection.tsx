@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Home, School, HeartHandshake } from "lucide-react";
 import { selectAudiencePath, useAudiencePath } from "../nav/HeaderCtas";
 import type { AudiencePath } from "@/lib/marketing/analytics";
+import { Eyebrow } from "../primitives/Editorial";
 
 /**
  * The audience router — the ONE "who is this for" band (D01 §1 "Homepage").
@@ -40,10 +41,10 @@ export function AudienceSection() {
     <section data-testid="home-audience-router" className="@container bg-surface">
       <div className="mx-auto max-w-marketing-home px-6 py-section-y">
         <div className="mx-auto mb-9 max-w-[640px] text-center">
-          <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
+          <Eyebrow>
             {t("eyebrow")}
-          </p>
-          <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
+          </Eyebrow>
+          <h2 className="mt-4.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
         </div>
 
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">

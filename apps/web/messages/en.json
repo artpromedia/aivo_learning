@@ -15901,7 +15901,17 @@
         "offerDetails": "Create your parent account and choose Aivo Free on the plan screen. No credit card.",
         "scopeLine": "Educational guidance, not an autism or medical diagnosis.",
         "forSchools": "For schools",
-        "forPartners": "For partners"
+        "forPartners": "For partners",
+        "coach": {
+          "alt": "Aivo's cloud companion, smiling",
+          "bubble": "Stuck? We can slow down and try it another way."
+        },
+        "stage": {
+          "questionLabel": "Assessment question",
+          "question": "Which bar shows three quarters?",
+          "planLabel": "Today's plan",
+          "caption": "Illustrative screens with a synthetic learner — not product captures."
+        }
       },
       "audience": {
         "eyebrow": "Who are you supporting?",
@@ -16161,7 +16171,33 @@
             "start": "Start",
             "body": "The same subject adapts differently for a different child — pace, modality and supports come from each learner's own evidence."
           },
-          "walkthrough": "Walk through the full example"
+          "walkthrough": "Walk through the full example",
+          "journey": {
+            "label": "The example, step by step",
+            "question": "Assessment question",
+            "profile": "Profile insight",
+            "reason": "Why it adapts",
+            "help": "Help in the lesson",
+            "adults": "What adults see"
+          },
+          "frames": {
+            "assessment": "Free assessment",
+            "lesson": "Adapted lesson"
+          },
+          "question": {
+            "label": "An assessment question",
+            "prompt": "Which bar shows three quarters?",
+            "answer": "Maya picked the right bar, then wrote 4/3."
+          },
+          "help": {
+            "label": "A help moment",
+            "bubble": "That one's tricky. Want to look at the bars together, or take a short break?",
+            "note": "The cloud companion encourages and offers breaks. Nova still teaches the fractions."
+          },
+          "adults": {
+            "title": "What adults see",
+            "body": "The same evidence, in plain language: what Maya demonstrated, what her family reported, what hasn't been assessed yet, and why each next activity was chosen."
+          }
         },
         "faq": {
           "eyebrow": "Family FAQ",
@@ -16921,6 +16957,47 @@
         "close": {
           "title": "Bring evidence to the next meeting",
           "body": "Start free for your learner and watch the first goal-aligned sessions build the record your team has been missing."
+        },
+        "editorial": {
+          "aside": {
+            "label": "After the free assessment",
+            "title": "What your learner profile shows",
+            "items": [
+              "What your learner demonstrated",
+              "What you shared about how they learn",
+              "What hasn't been assessed yet — labeled, not guessed",
+              "A suggested next step you can accept or change"
+            ],
+            "coachAlt": "Aivo's cloud companion",
+            "bubble": "Take your time. We can pause whenever you need.",
+            "caption": "Conceptual summary — not a product capture."
+          },
+          "answers": {
+            "eyebrow": "Straight answers",
+            "title": "What parents ask before they start",
+            "items": [
+              {
+                "q": "Who is Aivo for?",
+                "a": "Learners who struggle with conventional instruction — with or without an IEP or a diagnosis — and the parents, caregivers and educators who support them. You do not need a diagnosis or an IEP to start."
+              },
+              {
+                "q": "What does the free start include?",
+                "a": "A parent account, Aivo Free chosen on the plan screen, a free assessment, and the learner profile it produces. No credit card."
+              },
+              {
+                "q": "What will I see as the adult?",
+                "a": "What your learner demonstrated, what you reported, what has not been assessed yet, and the reason behind each suggested next activity — in plain language."
+              },
+              {
+                "q": "What Aivo does not do",
+                "a": "It does not diagnose, and it does not replace your child's IEP team, therapists, teachers or services. Decisions about goals, services and placement stay with you and your team."
+              },
+              {
+                "q": "What happens after the assessment?",
+                "a": "Keep learning on Aivo Free, or choose a paid plan if you want more — it is your choice. The profile keeps updating as your learner works, and you decide who else can see it."
+              }
+            ]
+          }
         }
       },
       "homeschool": {
@@ -17280,6 +17357,52 @@
         "close": {
           "title": "Scope it around your district",
           "body": "A discovery call is a working session: your population, your challenge, your success criteria."
+        },
+        "editorial": {
+          "aside": {
+            "label": "Who's involved in a pilot",
+            "roles": [
+              {
+                "title": "District & special-education leaders",
+                "body": "Set the learner population, the success criteria and the reporting cadence."
+              },
+              {
+                "title": "Teachers & specialists",
+                "body": "See each learner's profile and progress through role-appropriate views."
+              },
+              {
+                "title": "IT & privacy teams",
+                "body": "Review data handling, rostering and the Trust Center before launch."
+              }
+            ],
+            "caption": "Typical roles — confirmed for your district during discovery."
+          },
+          "path": {
+            "eyebrow": "How an engagement runs",
+            "title": "From first call to a decision you can defend",
+            "steps": [
+              {
+                "title": "Discovery call",
+                "body": "A working session on your population, your challenge and your constraints."
+              },
+              {
+                "title": "Scope & success criteria",
+                "body": "Agree what success means, and how it will be measured, before anything is implemented."
+              },
+              {
+                "title": "Pilot",
+                "body": "A 4-week readiness pilot for implementation fit, or a semester outcomes pilot against the agreed criteria."
+              },
+              {
+                "title": "Review the evidence",
+                "body": "Findings are reviewed with your executive sponsor and labeled as pilot findings — never as causal results."
+              },
+              {
+                "title": "Decide next steps",
+                "body": "Expand, adjust or stop. There is no self-serve district checkout; every rollout is scoped with you."
+              }
+            ]
+          }
         }
       },
       "specialEducation": {

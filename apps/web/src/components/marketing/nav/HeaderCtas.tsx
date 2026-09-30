@@ -95,7 +95,7 @@ export function HeaderCtas() {
           external={config.secondary.external}
           variant="secondary"
           size="header"
-          className="hidden lg:inline-flex"
+          className="hidden 2xl:inline-flex"
         >
           {t(config.secondary.key)}
         </Cta>

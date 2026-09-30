@@ -1,0 +1,43 @@
+name: marketing-public-smoke
+
+# Reads what a visitor actually sees on the public marketing origins
+# (staging, apex, www → apex): canonical H1 + signup CTA, no retired
+# first-week/wedge claims, pricing trial/card consistency. It runs after each
+# deploy and daily so apex drift from main is caught even when no deploy ran.
+#
+# zizmor flags workflow_run as a dangerous trigger. It is safe here because
+# (a) both deploy workflows it listens to run only on main / workflow_dispatch
+# by users with write access, never on fork PRs; (b) checkout takes the
+# default branch, never the triggering run's head, and persists no
+# credentials; (c) the token is read-only and the job only issues anonymous
+# GETs against public URLs.
+on: # zizmor: ignore[dangerous-triggers]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_run:
+    workflows: ["Deploy — Staging", "Deploy — Production"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketing-public-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Self-test
+        run: node --test scripts/smoke/__tests__/marketing-public-domain.test.mjs
+      - name: Public-domain smoke
+        run: node scripts/smoke/marketing-public-domain.mjs | tee -a "$GITHUB_STEP_SUMMARY"

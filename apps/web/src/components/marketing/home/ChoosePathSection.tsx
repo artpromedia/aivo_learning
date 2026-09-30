@@ -4,6 +4,7 @@ import { Cta } from "../primitives/Cta";
 import { FamilyCommercialSummary } from "../pricing/FamilyCommercialSummary";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 import { flag } from "@/lib/marketing/flags";
+import { Eyebrow } from "../primitives/Editorial";
 
 /**
  * Band 6 of 7 — plans (D01 §1 "Homepage").
@@ -35,10 +36,10 @@ export async function ChoosePathSection() {
     <section className="@container bg-surface" data-testid="home-band-plans">
       <div className="mx-auto max-w-marketing-home px-6 py-section-y">
         <div className="mb-8 max-w-[680px]">
-          <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
+          <Eyebrow>
             {t("eyebrow")}
-          </p>
-          <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
+          </Eyebrow>
+          <h2 className="mt-4.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
         </div>
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-start gap-[18px]">

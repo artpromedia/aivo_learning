@@ -11779,7 +11779,17 @@
         "offerDetails": "Créez votre compte parent et choisissez Aivo Free sur l'écran des offres. Sans carte bancaire.",
         "scopeLine": "Un accompagnement éducatif, pas un diagnostic d'autisme ni médical.",
         "forSchools": "Pour les écoles",
-        "forPartners": "Pour les partenaires"
+        "forPartners": "Pour les partenaires",
+        "coach": {
+          "alt": "Le compagnon nuage d'Aivo, souriant",
+          "bubble": "Bloqué ? On peut ralentir et essayer autrement."
+        },
+        "stage": {
+          "questionLabel": "Question d'évaluation",
+          "question": "Quelle barre montre trois quarts ?",
+          "planLabel": "Programme du jour",
+          "caption": "Écrans illustratifs avec un apprenant synthétique — pas des captures du produit."
+        }
       },
       "audience": {
         "eyebrow": "Qui accompagnez-vous ?",
@@ -12039,7 +12049,33 @@
             "start": "Commencer",
             "body": "La même matière s'adapte différemment pour un autre enfant : le rythme, la modalité et les aides proviennent des preuves propres à chaque apprenant."
           },
-          "walkthrough": "Parcourir l'exemple complet"
+          "walkthrough": "Parcourir l'exemple complet",
+          "journey": {
+            "label": "L'exemple, étape par étape",
+            "question": "Question d'évaluation",
+            "profile": "Ce que révèle le profil",
+            "reason": "Pourquoi ça s'adapte",
+            "help": "Aide pendant la leçon",
+            "adults": "Ce que voient les adultes"
+          },
+          "frames": {
+            "assessment": "Évaluation gratuite",
+            "lesson": "Leçon adaptée"
+          },
+          "question": {
+            "label": "Une question d'évaluation",
+            "prompt": "Quelle barre montre trois quarts ?",
+            "answer": "Maya a choisi la bonne barre, puis a écrit 4/3."
+          },
+          "help": {
+            "label": "Un moment d'aide",
+            "bubble": "Celle-ci est difficile. On regarde les barres ensemble, ou on fait une courte pause ?",
+            "note": "Le compagnon nuage encourage et propose des pauses. C'est toujours Nova qui enseigne les fractions."
+          },
+          "adults": {
+            "title": "Ce que voient les adultes",
+            "body": "Les mêmes éléments, en langage clair : ce que Maya a démontré, ce que sa famille a signalé, ce qui n'a pas encore été évalué, et pourquoi chaque activité suivante a été choisie."
+          }
         },
         "faq": {
           "eyebrow": "FAQ des familles",
@@ -12799,7 +12835,48 @@
             "title": "Ce qui reste entre vos mains",
             "body": "Aivo ne rédige jamais l'IEP, ne recommande jamais de placement et ne s'adresse jamais à l'école sans vous. Vous contrôlez le profil, l'équipe et le partage. Le plan vous appartient ; les preuves sont enfin organisées."
           }
-        ]
+        ],
+        "editorial": {
+          "aside": {
+            "label": "Après l'évaluation gratuite",
+            "title": "Ce que montre le profil de votre apprenant",
+            "items": [
+              "Ce que votre apprenant a démontré",
+              "Ce que vous avez partagé sur sa façon d'apprendre",
+              "Ce qui n'a pas encore été évalué — indiqué, pas deviné",
+              "Une prochaine étape suggérée, que vous pouvez accepter ou modifier"
+            ],
+            "coachAlt": "Le compagnon nuage d'Aivo",
+            "bubble": "Prends ton temps. On peut faire une pause quand tu veux.",
+            "caption": "Synthèse conceptuelle — pas une capture du produit."
+          },
+          "answers": {
+            "eyebrow": "Réponses claires",
+            "title": "Ce que les parents demandent avant de commencer",
+            "items": [
+              {
+                "q": "À qui s'adresse Aivo ?",
+                "a": "Aux apprenants pour qui l'enseignement classique est difficile — avec ou sans IEP ni diagnostic — et aux parents, aidants et enseignants qui les accompagnent. Aucun diagnostic ni IEP n'est nécessaire pour commencer."
+              },
+              {
+                "q": "Que comprend le démarrage gratuit ?",
+                "a": "Un compte parent, Aivo Free choisi sur l'écran des formules, une évaluation gratuite et le profil d'apprenant qui en résulte. Sans carte bancaire."
+              },
+              {
+                "q": "Que verrai-je en tant qu'adulte ?",
+                "a": "Ce que votre apprenant a démontré, ce que vous avez signalé, ce qui n'a pas encore été évalué, et la raison de chaque activité suivante proposée — en langage clair."
+              },
+              {
+                "q": "Ce qu'Aivo ne fait pas",
+                "a": "Aivo ne pose pas de diagnostic et ne remplace ni l'équipe IEP de votre enfant, ni ses thérapeutes, enseignants ou services. Les décisions sur les objectifs, les services et l'orientation restent entre vos mains et celles de votre équipe."
+              },
+              {
+                "q": "Que se passe-t-il après l'évaluation ?",
+                "a": "Continuez avec Aivo Free, ou choisissez une formule payante si vous voulez davantage — c'est votre choix. Le profil continue d'évoluer au fil du travail de votre apprenant, et vous décidez qui d'autre peut le voir."
+              }
+            ]
+          }
+        }
       },
       "homeschool": {
         "meta": {
@@ -13158,7 +13235,53 @@
             "title": "Le parcours pilote",
             "body": "Les districts commencent par un pilote de préparation (adéquation de la mise en œuvre) ou un pilote de résultats (critères de réussite convenus sur une période définie). Les critères de réussite précèdent la mise en œuvre, et les conclusions du pilote sont présentées comme des conclusions de pilote, jamais gonflées en affirmations causales."
           }
-        ]
+        ],
+        "editorial": {
+          "aside": {
+            "label": "Qui participe à un pilote",
+            "roles": [
+              {
+                "title": "Direction du district et de l'éducation spécialisée",
+                "body": "Définit la population d'apprenants, les critères de réussite et le rythme des rapports."
+              },
+              {
+                "title": "Enseignants et spécialistes",
+                "body": "Consultent le profil et les progrès de chaque apprenant dans des vues adaptées à leur rôle."
+              },
+              {
+                "title": "Équipes informatique et confidentialité",
+                "body": "Examinent le traitement des données, le rostering et le Trust Center avant le lancement."
+              }
+            ],
+            "caption": "Rôles types — confirmés pour votre district pendant la phase de découverte."
+          },
+          "path": {
+            "eyebrow": "Déroulement d'une collaboration",
+            "title": "Du premier appel à une décision que vous pouvez défendre",
+            "steps": [
+              {
+                "title": "Appel de découverte",
+                "body": "Une séance de travail sur votre population, votre défi et vos contraintes."
+              },
+              {
+                "title": "Périmètre et critères de réussite",
+                "body": "Nous convenons de ce que signifie la réussite, et de sa mesure, avant toute mise en œuvre."
+              },
+              {
+                "title": "Pilote",
+                "body": "Un pilote de préparation de 4 semaines pour vérifier l'adéquation de la mise en œuvre, ou un pilote de résultats sur un semestre selon les critères convenus."
+              },
+              {
+                "title": "Examiner les résultats",
+                "body": "Les constats sont examinés avec votre sponsor exécutif et présentés comme des résultats de pilote — jamais comme des résultats causaux."
+              },
+              {
+                "title": "Décider de la suite",
+                "body": "Étendre, ajuster ou arrêter. Il n'existe pas d'achat en libre-service pour les districts ; chaque déploiement est défini avec vous."
+              }
+            ]
+          }
+        }
       },
       "specialEducation": {
         "meta": {

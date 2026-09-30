@@ -27,7 +27,7 @@ const ASSURANCE_CLASSES: Record<AssuranceStatus, string> = {
 };
 
 const CHIP =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-pill border px-[11px] py-1 text-[10.5px] font-body font-extrabold";
+  "inline-flex max-w-full items-center rounded-pill border px-[11px] py-1 text-[10.5px] font-body font-extrabold sm:shrink-0 sm:whitespace-nowrap";
 
 export async function AssuranceChip({
   status,
