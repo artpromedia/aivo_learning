@@ -76,7 +76,7 @@ test.describe("AOVR-role — four roles, four truthful compositions @1440", () =
     // snapshot chip, and a read-at clock.
     await expect(page.getByRole("navigation", { name: "Period" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
-    await expect(page.getByRole("status")).toBeVisible();
+    await expect(page.locator("main").getByRole("status")).toBeVisible();
     await expect(page.getByText(/Read from source \d{2}:\d{2}:\d{2}/)).toBeVisible();
 
     // Every KPI carries provenance (source + freshness).

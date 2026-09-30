@@ -36,3 +36,25 @@ export async function loadMessages(locale: SupportedLocale): Promise<Messages> {
     return en;
   }
 }
+
+/**
+ * The subset of the catalog serialised to the browser via
+ * NextIntlClientProvider. Console, group, and pill labels (`shell.nav`) are
+ * localized on the server and reach the client only as role-filtered nav
+ * props; the login brand panel (`auth.brand`) is a server component. Neither
+ * subtree is sent, so the payload never lists consoles a role cannot open.
+ * `shell.nav.items.settings` stays: the client operator menu labels it.
+ */
+export function clientMessages(messages: Messages): Messages {
+  const out: Messages = { ...messages };
+  const shell = messages.shell as Messages | undefined;
+  if (shell) {
+    const items = (shell.nav as Messages | undefined)?.items as Messages | undefined;
+    out.shell = { ...shell, nav: items?.settings ? { items: { settings: items.settings } } : {} };
+  }
+  const auth = messages.auth as Messages | undefined;
+  if (auth) {
+    out.auth = Object.fromEntries(Object.entries(auth).filter(([k]) => k !== "brand"));
+  }
+  return out;
+}
