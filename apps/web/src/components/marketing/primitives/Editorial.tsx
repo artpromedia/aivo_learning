@@ -138,15 +138,15 @@ export function ProductFrame({
 }) {
   return (
     <div className={`relative overflow-hidden rounded-[22px] border border-violet-100 bg-card shadow-[var(--shadow-card-cool)] ${className}`}>
-      <div className="flex items-center gap-1.5 border-b border-violet-100 bg-violet-50/60 px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-violet-100 bg-violet-50/60 px-4 py-2.5">
         <span aria-hidden className="size-2 rounded-full bg-violet-200" />
         <span aria-hidden className="size-2 rounded-full bg-violet-200" />
         <span aria-hidden className="size-2 rounded-full bg-violet-200" />
         {label ? (
-          <span className="ms-2 min-w-0 break-words pe-24 font-body text-[11.5px] font-bold leading-snug text-muted-strong">{label}</span>
+          <span className="ms-2 min-w-0 flex-[1_1_8rem] break-words font-body text-[11.5px] font-bold leading-snug text-muted-strong">{label}</span>
         ) : null}
+        {badge ? <span className="ms-auto flex shrink-0 [&>*]:static">{badge}</span> : null}
       </div>
-      {badge}
       <div className="p-5">{children}</div>
     </div>
   );

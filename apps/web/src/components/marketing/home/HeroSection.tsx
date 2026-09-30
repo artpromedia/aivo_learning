@@ -87,7 +87,7 @@ export async function HeroSection() {
 
         {/* Product stage. Synthetic until product captures are approved; the
             badge and the caption are mandatory, not decorative. */}
-        <figure className="relative mx-auto w-full max-w-[460px] pb-36 sm:pb-48">
+        <figure className="relative mx-auto w-full max-w-[460px] sm:pb-48">
           {/* Back frame — the assessment question that produced today's plan. */}
           <div className="absolute -top-6 end-0 hidden w-[78%] opacity-95 sm:block ltr:rotate-3 rtl:-rotate-3">
             <ProductFrame label={t("stage.questionLabel")}>
@@ -132,12 +132,12 @@ export async function HeroSection() {
                 height={44}
                 className="size-11 rounded-xl object-cover"
               />
-              <div className="flex-1">
-                <p className="font-body text-sm font-extrabold text-ink">{t("card.lessonTitle")}</p>
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-body text-sm font-extrabold text-ink hyphens-auto">{t("card.lessonTitle")}</p>
                 {/* muted-strong: plain muted is 4.33 on the violet-50 tile — under AA. */}
                 <p className="font-body text-xs font-semibold text-muted-strong">{t("card.lessonMeta")}</p>
               </div>
-              <span className="rounded-pill bg-gradient-primary-br px-3.5 py-2 font-body text-xs font-extrabold text-ink-inverse">
+              <span className="shrink-0 rounded-pill bg-gradient-primary-br px-3.5 py-2 font-body text-xs font-extrabold text-ink-inverse">
                 {t("card.start")}
               </span>
             </div>
@@ -149,15 +149,15 @@ export async function HeroSection() {
             </div>
           </ProductFrame>
 
+          <figcaption className="ms-auto mt-3 max-w-[70%] text-end font-body text-[11.5px] font-semibold leading-snug text-muted-strong sm:max-w-[52%]">
+            {t("stage.caption")}
+          </figcaption>
+
           {/* Cloud Coach — the companion, tucked into the stage's corner. */}
-          <div className="absolute bottom-0 -start-3 flex items-end gap-2 sm:-start-10">
+          <div className="-ms-3 mt-3 flex items-end gap-2 sm:absolute sm:bottom-0 sm:-start-10 sm:ms-0 sm:mt-0">
             <CloudCoach alt={t("coach.alt")} size="hero" float priority />
             <CoachBubble className="mb-10 max-w-[190px]">{t("coach.bubble")}</CoachBubble>
           </div>
-
-          <figcaption className="ms-auto mt-3 max-w-[52%] text-end font-body text-[11.5px] font-semibold leading-snug text-muted-strong">
-            {t("stage.caption")}
-          </figcaption>
         </figure>
       </div>
     </section>
