@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { SupportedLocale } from "@aivo/i18n-contract";
 import { LanguageLiveRegion } from "@aivo/language-picker";
 import { htmlAttrsFor } from "@/i18n/config";
+import { clientMessages, type Messages } from "@/i18n/messages";
 import "./globals.css";
 
 /**
@@ -62,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={dir} className={`${fredoka.variable} ${nunito.variable}`}>
       <body className="font-sans antialiased">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={clientMessages(messages as Messages) as AbstractIntlMessages}>
           <LanguageLiveRegion>{children}</LanguageLiveRegion>
         </NextIntlClientProvider>
       </body>
