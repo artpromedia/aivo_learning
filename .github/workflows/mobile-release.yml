@@ -457,15 +457,26 @@ jobs:
               console.log(b.buildId);
             ')"
             echo "Submitting ${p} build ${build_id} to track '${TRACK}'..."
-            set +e
-            eas submit --platform "${p}" --profile "${TRACK}" --id "${build_id}" \
-              --non-interactive --wait 2>&1 | tee "eas-submit-${p}.log"
-            status=${PIPESTATUS[0]}
-            set -e
-            if [ "${status}" -ne 0 ]; then
-              echo "::error title=Store submission FAILED (${p})::eas submit exited ${status} for build ${build_id}. The release did NOT reach the store; see log above."
-              exit 1
-            fi
+            # Retry once with the same build id for transient store-side failures; the second failure is terminal.
+            # If Apple accepted an iOS upload before reporting failure, the retry may be rejected as a duplicate build number and remains red.
+            attempt=1
+            while :; do
+              set +e
+              eas submit --platform "${p}" --profile "${TRACK}" --id "${build_id}" \
+                --non-interactive --wait 2>&1 | tee "eas-submit-${p}.log"
+              status=${PIPESTATUS[0]}
+              set -e
+              if [ "${status}" -eq 0 ]; then break; fi
+              if [ "${attempt}" -ge 2 ]; then
+                echo "::error title=Store submission FAILED (${p})::eas submit exited ${status} for build ${build_id} on attempt ${attempt} of 2. The release did NOT reach the store; see log above."
+                exit 1
+              fi
+              failed_sub="$(grep -Eo 'submissions/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' "eas-submit-${p}.log" | head -n 1 | cut -d/ -f2 || true)"
+              echo "::warning title=Store submission failed — retrying once (${p})::eas submit exited ${status} for build ${build_id} (submission ${failed_sub:-unknown}). Retrying the SAME build id in 60s; store-side errors (e.g. App Store Connect 5xx, EAS archive download) are often transient."
+              cp "eas-submit-${p}.log" "eas-submit-${p}.attempt${attempt}.log"
+              attempt=$((attempt + 1))
+              sleep 60
+            done
             sub_id="$(grep -Eo 'submissions/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' "eas-submit-${p}.log" | head -n 1 | cut -d/ -f2 || true)"
             if [ -z "${sub_id}" ]; then
               echo "::error title=Submission id missing (${p})::eas submit exited 0 but printed no submission-details URL to parse. An untracked submission cannot be certified — treating as FAILED."
