@@ -90,7 +90,7 @@ export function PlatformTopbar({
 
           <WorkflowPills groups={navGroups} className="mx-auto hidden plane-wide:block" />
 
-          <div className="ms-auto flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="ms-auto flex min-w-0 items-center gap-1.5 sm:gap-2 [&>*]:shrink-0">
             {/* ONE palette trigger: a full field on very wide screens, a
                 compact chip otherwise. Same control, same outcome. */}
             <button
@@ -107,9 +107,12 @@ export function PlatformTopbar({
 
             <NotificationsMenu feed={notifications} />
 
-            <div className="flex h-10 items-center gap-[7px] rounded-full border border-ws-border bg-white px-2.5 sm:px-3">
-              <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${envDot}`} />
-              <span className="whitespace-nowrap text-[12px] font-extrabold tracking-[0.02em] text-slate-700">{envLabel}</span>
+            <div
+              className="flex h-10 min-w-0 !shrink items-center gap-[7px] rounded-full border border-ws-border bg-white px-2.5 sm:px-3"
+              title={envLabel}
+            >
+              <span aria-hidden className={`inline-block h-2 w-2 shrink-0 rounded-full ${envDot}`} />
+              <span className="min-w-0 truncate whitespace-nowrap text-[12px] font-extrabold tracking-[0.02em] text-slate-700">{envLabel}</span>
               {region ? (
                 <span className="hidden border-s border-ws-border ps-[7px] text-[11px] font-semibold text-slate-500 2xl:inline">{region}</span>
               ) : null}
