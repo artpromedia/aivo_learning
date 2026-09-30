@@ -26,7 +26,7 @@ How the 14-day parent trial maps onto Stripe, with no card required to start and
 
 ## Conversion, failure, and the floor
 
-At trial end, if a payment method is on file, Stripe invoices automatically (consent was recorded at checkout). `trialing → active` fires the conversion notice; a failed first charge follows the standard dunning path (`invoice.payment_failed` → parent notice + `past_due` grace per `AIVO_PAST_DUE_GRACE_POLICY`); terminal lapse or deletion lands the family on the **Free floor** (Sage + Nova, 60 min/week) with all learner data preserved.
+At trial end, if a payment method is on file, Stripe invoices automatically (consent was recorded at checkout). If none was ever added, nothing is charged: the subscription pauses (see above) and the family keeps Free-floor access until a card is added. `trialing → active` fires the conversion notice; a failed first charge follows the standard dunning path (`invoice.payment_failed` → parent notice + `past_due` grace per `AIVO_PAST_DUE_GRACE_POLICY`); terminal lapse or deletion lands the family on the **Free floor** (Sage + Nova, 60 min/week) with all learner data preserved.
 
 ## Environment
 

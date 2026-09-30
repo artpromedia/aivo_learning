@@ -87,29 +87,28 @@ export async function HeroSection() {
 
         {/* Product stage. Synthetic until product captures are approved; the
             badge and the caption are mandatory, not decorative. */}
-        <figure className="relative mx-auto w-full max-w-[460px] pb-24 sm:pb-16">
+        <figure className="relative mx-auto w-full max-w-[460px] pb-36 sm:pb-48">
           {/* Back frame — the assessment question that produced today's plan. */}
-          <ProductFrame
-            label={t("stage.questionLabel")}
-            className="absolute -top-6 end-0 hidden w-[78%] opacity-95 sm:block ltr:rotate-3 rtl:-rotate-3"
-          >
-            <p className="font-heading text-[15px] font-semibold text-ink">{t("stage.question")}</p>
-            <div aria-hidden className="mt-3 grid grid-cols-3 gap-2">
-              {[3, 2, 4].map((filled, i) => (
-                <div key={i} className="flex gap-0.5 rounded-lg border border-violet-100 bg-violet-50/60 p-2">
-                  {[0, 1, 2, 3].map((seg) => (
-                    <span key={seg} className={`h-4 flex-1 rounded-sm ${seg < filled ? "bg-violet-400" : "bg-violet-100"}`} />
-                  ))}
-                </div>
-              ))}
-            </div>
-          </ProductFrame>
+          <div className="absolute -top-6 end-0 hidden w-[78%] opacity-95 sm:block ltr:rotate-3 rtl:-rotate-3">
+            <ProductFrame label={t("stage.questionLabel")}>
+              <p className="font-heading text-[15px] font-semibold text-ink">{t("stage.question")}</p>
+              <div aria-hidden className="mt-3 grid grid-cols-3 gap-2">
+                {[3, 2, 4].map((filled, i) => (
+                  <div key={i} className="flex gap-0.5 rounded-lg border border-violet-100 bg-violet-50/60 p-2">
+                    {[0, 1, 2, 3].map((seg) => (
+                      <span key={seg} className={`h-4 flex-1 rounded-sm ${seg < filled ? "bg-violet-400" : "bg-violet-100"}`} />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </ProductFrame>
+          </div>
 
           {/* Front frame — today's plan, the first-value proof card. */}
           <ProductFrame
             label={t("stage.planLabel")}
             badge={<SyntheticBadge />}
-            className="relative mt-0 shadow-2xl sm:mt-20"
+            className="mt-0 shadow-2xl sm:mt-[92px]"
           >
             <div className="flex items-center gap-2.5">
               <Image
@@ -151,7 +150,7 @@ export async function HeroSection() {
           </ProductFrame>
 
           {/* Cloud Coach — the companion, tucked into the stage's corner. */}
-          <div className="absolute -bottom-2 -start-3 flex items-end gap-2 sm:-start-10">
+          <div className="absolute bottom-0 -start-3 flex items-end gap-2 sm:-start-10">
             <CloudCoach alt={t("coach.alt")} size="hero" float priority />
             <CoachBubble className="mb-10 max-w-[190px]">{t("coach.bubble")}</CoachBubble>
           </div>
