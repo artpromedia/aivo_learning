@@ -54,7 +54,7 @@ export function PrimaryActionCard({
     <section
       aria-labelledby={`${whyId}-title`}
       className={cn(
-        "animate-slide-in-up rounded-[22px] border-2 border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-card motion-reduce:animate-none sm:p-6",
+        "animate-slide-in-up rounded-panel border border-ws-border bg-ws-panel p-5 motion-reduce:animate-none sm:p-7",
         className,
       )}
     >
@@ -62,7 +62,7 @@ export function PrimaryActionCard({
         {icon && (
           <span
             aria-hidden
-            className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-primary/10 text-[26px]"
+            className="grid size-14 shrink-0 place-items-center rounded-ws-row border border-ws-border bg-card text-[28px]"
           >
             {icon}
           </span>
@@ -73,12 +73,12 @@ export function PrimaryActionCard({
           </p>
           <h2
             id={`${whyId}-title`}
-            className="mt-0.5 font-heading text-[19px] font-bold leading-snug text-ink"
+            className="mt-1 font-heading text-[21px] font-bold leading-snug tracking-[-0.01em] text-ink sm:text-[23px]"
           >
             {title}
           </h2>
           {why && (
-            <p id={whyId} className="mt-1 text-[13.5px] text-muted">
+            <p id={whyId} className="mt-1.5 text-[14px] text-muted">
               {why}
             </p>
           )}

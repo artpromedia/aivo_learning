@@ -807,7 +807,7 @@ function ProgressStoryCard({
   }, []);
 
   return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
       <HomeSectionHeader
         title={t("story.title", { name: learner.firstName })}
         action={
@@ -925,7 +925,7 @@ function MasteryShareBar({
 function LearnerContextCard({ learner }: { learner: Learner }) {
   const t = useTranslations("parent.home");
   return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
       <div className="flex items-center gap-3">
         {learner.avatarUrl ? (
           <img src={learner.avatarUrl} alt="" className="size-11 shrink-0 rounded-full object-cover" />
@@ -983,7 +983,7 @@ function LivingIepModule({
     .sort()[0];
 
   return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
       <HomeSectionHeader
         title={t("livingIep.title")}
         action={
@@ -1082,7 +1082,7 @@ function PlanUsagePanel({ learnerId, learnerName }: { learnerId: string; learner
 
   if (!metered) {
     return (
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
         <HomeSectionHeader title={t("plan.title")} />
         <p className="text-[13px] text-muted">{t("plan.unavailable", { name: learnerName })}</p>
       </section>
@@ -1104,7 +1104,7 @@ function PlanUsagePanel({ learnerId, learnerName }: { learnerId: string; learner
   return (
     <section
       className={cn(
-        "rounded-[18px] border p-5 shadow-card",
+        "rounded-ws-card border p-5 sm:p-6",
         atBoundary ? "border-amber-300 bg-amber-50/60" : "border-default bg-card",
       )}
     >
@@ -1173,7 +1173,7 @@ function FirstRunChecklist({
 
   if (projection) {
     return (
-      <section className="rounded-[22px] border-2 border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card">
+      <section className="rounded-panel border border-ws-border bg-ws-panel p-6 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-primary">{t("firstRun.eyebrow")}</p>
@@ -1230,7 +1230,7 @@ function FirstRunChecklist({
   const stepThreeDone = assessmentDone && baselineDone;
 
   return (
-    <section className="rounded-[22px] border-2 border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card">
+    <section className="rounded-panel border border-ws-border bg-ws-panel p-6 sm:p-7">
       <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-primary">
         {t("firstRun.eyebrow")}
       </p>
@@ -1244,11 +1244,11 @@ function FirstRunChecklist({
         {stepThreeDone ? (
           <ChecklistRow done label={t("firstRun.stepBaseline", { name })} />
         ) : (
-          <li className="flex flex-wrap items-center gap-3 rounded-[16px] border-[1.5px] border-primary bg-card px-4 py-3.5">
+          <li className="flex flex-wrap items-center gap-3 rounded-ws-row border-[1.5px] border-primary bg-card px-4 py-3.5">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-extrabold text-white">
               3
             </span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[12rem] flex-1">
               <div className="text-[13.5px] font-extrabold text-ink">{stepThree.label}</div>
               <div className="text-[12.5px] text-muted">{stepThree.why}</div>
             </div>
@@ -1260,7 +1260,7 @@ function FirstRunChecklist({
         {baselineDone ? (
           // The baseline is in: the first lesson unlocks (learning-svc's
           // baseline_required gate opens on the same state).
-          <li className="flex flex-wrap items-center gap-3 rounded-[16px] border border-subtle bg-card px-4 py-3">
+          <li className="flex flex-wrap items-center gap-3 rounded-ws-row border border-subtle bg-card px-4 py-3">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-[13px] font-extrabold text-emerald-600">
               4
             </span>
@@ -1277,7 +1277,7 @@ function FirstRunChecklist({
             </Button>
           </li>
         ) : (
-          <li className="flex items-center gap-3 rounded-[16px] border border-subtle bg-surface px-4 py-3 text-muted">
+          <li className="flex items-center gap-3 rounded-ws-row border border-subtle bg-surface px-4 py-3 text-muted">
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--border-default)] text-[13px] font-extrabold">
               4
             </span>
@@ -1285,7 +1285,7 @@ function FirstRunChecklist({
             <span aria-hidden>🔒</span>
           </li>
         )}
-        <li className="flex items-center gap-3 rounded-[16px] border border-subtle bg-card px-4 py-3">
+        <li className="flex items-center gap-3 rounded-ws-row border border-subtle bg-card px-4 py-3">
           <span aria-hidden>＋</span>
           <span className="flex-1 text-[13px] font-bold text-ink">{t("firstRun.stepInvite")}</span>
           <Link
@@ -1302,7 +1302,7 @@ function FirstRunChecklist({
 
 function ChecklistRow({ done, label }: { done?: boolean; label: string }) {
   return (
-    <li className="flex items-center gap-3 rounded-[16px] border border-subtle bg-card px-4 py-3">
+    <li className="flex items-center gap-3 rounded-ws-row border border-subtle bg-card px-4 py-3">
       <span
         aria-hidden
         className={cn(
@@ -1332,7 +1332,7 @@ function FirstRunRail({ learnerName }: { learnerName: string }) {
   ];
   return (
     <>
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
         <HomeSectionHeader title={t("firstRun.whatNext")} />
         <p className="text-[13px] leading-relaxed text-muted">
           {t("firstRun.whatNextBody", { name: learnerName })}
@@ -1342,7 +1342,7 @@ function FirstRunRail({ learnerName }: { learnerName: string }) {
         <section
           key={g.title}
           aria-hidden
-          className="rounded-[18px] border border-dashed border-[var(--border-default)] bg-transparent p-5"
+          className="rounded-ws-card border border-dashed border-[var(--border-default)] bg-transparent p-5"
         >
           <div className="text-[13px] font-extrabold text-muted-faint">
             {g.icon} {g.title}

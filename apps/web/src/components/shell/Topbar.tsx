@@ -50,9 +50,9 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-default bg-card/85 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-default bg-card px-4 sm:px-6">
       <span className="truncate font-heading text-lg font-bold text-ink">{areaLabel}</span>
-      <span className="hidden rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary sm:inline">
+      <span className="hidden rounded-pill border border-default bg-surface px-2.5 py-1 text-[11px] font-extrabold text-ink-2 sm:inline">
         {roleLabel}
       </span>
       <div className="ms-auto flex items-center gap-2 sm:gap-3">
@@ -84,7 +84,7 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
             // accessible name must survive the collapse (axe button-name,
             // WCAG 4.1.2).
             aria-label={t("auth.shell.signOut")}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <LogOut className="size-4" aria-hidden />
             <span className="hidden sm:inline">{t("auth.shell.signOut")}</span>

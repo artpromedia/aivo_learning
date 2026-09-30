@@ -21,11 +21,11 @@ const CELL_TONE: Record<string, string> = {
 export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
   const t = await getTranslations();
   return (
-    <AdminStaticCard className="flex h-full flex-col gap-3">
+    <AdminStaticCard className="flex h-full flex-col gap-3" surface="panel">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-heading text-base font-bold text-ink">{ft(t, queue.title)}</h3>
+        <h3 className="font-heading text-[17px] font-bold text-ink">{ft(t, queue.title)}</h3>
         {isReadable(queue.state) && queue.rows.length > 0 ? (
-          <span className="rounded-full border border-default bg-surface px-2 py-0.5 text-xs text-muted">
+          <span className="rounded-full border border-ws-border bg-card px-2 py-0.5 text-xs text-muted">
             {t("admin.dashboard.queue.showing", {
               shown: queue.rows.length,
               total: queue.totalInRead,
@@ -44,7 +44,7 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
         </Link>
       </div>
       {!isReadable(queue.state) ? (
-        <div className="rounded-input border border-dashed border-default bg-surface px-4 py-6 text-center text-sm text-muted">
+        <div className="rounded-input border border-dashed border-default bg-card px-4 py-6 text-center text-sm text-muted">
           {queue.state === "permission_limited"
             ? t("admin.dashboard.panelState.permissionLimited")
             : queue.state === "not_configured"
@@ -52,7 +52,7 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
               : t("admin.dashboard.queue.pausedDetail")}
         </div>
       ) : queue.rows.length === 0 ? (
-        <div className="rounded-input border border-dashed border-default bg-surface px-4 py-6 text-center text-sm text-muted">
+        <div className="rounded-input border border-dashed border-default bg-card px-4 py-6 text-center text-sm text-muted">
           {ft(t, queue.emptyLabel)}
         </div>
       ) : (

@@ -38,13 +38,13 @@ export function ParentTopbar({ user }: { user: User }) {
   const unreadNotifications = (notifications.data ?? []).filter((n) => !n.read).length;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-default bg-canvas/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-default bg-card">
       {/* Same container as <main> (left-anchored, max-w-[1200px], same gutters)
           so the right-side controls align with the content/rail edge below
           instead of floating to the viewport edge. */}
-      <div className="flex h-16 w-full max-w-[1200px] items-center gap-4 px-4 sm:px-6">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[34px] w-auto" />
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+      <div className="flex h-16 w-full max-w-[1200px] items-center gap-2 px-3 sm:gap-4 sm:px-6">
+        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto shrink-0 sm:h-[34px]" />
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-3">
           {/* Learner switcher */}
           <Popover
             align="start"
@@ -58,7 +58,7 @@ export function ParentTopbar({ user }: { user: User }) {
                   alt=""
                   size="xs"
                 />
-                <span className="text-[13.5px] font-extrabold text-ink">
+                <span className="hidden max-w-[7rem] truncate text-[13.5px] font-extrabold text-ink min-[400px]:inline">
                   {activeLearner?.firstName ?? "—"}
                 </span>
                 <ChevronDown className="size-3.5 text-muted-faint" aria-hidden />
@@ -137,7 +137,7 @@ export function ParentTopbar({ user }: { user: User }) {
           </Popover>
 
           {/* Language */}
-          <LanguageSwitcher variant="light" />
+          <LanguageSwitcher variant="light" compact="belowSm" />
 
           {/* User menu */}
           <Popover

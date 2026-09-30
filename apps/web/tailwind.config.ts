@@ -34,6 +34,20 @@ const config: Config = {
           dark: "var(--aivo-surface-dark)",
         },
         card: "var(--card)",
+        // customer workspace family (tokens.json root.workspace)
+        ws: {
+          canvas: "var(--workspace-canvas)",
+          panel: "var(--workspace-panel)",
+          "panel-strong": "var(--workspace-panel-strong)",
+          border: "var(--workspace-border)",
+          pill: "var(--workspace-pill-active)",
+          "pill-fg": "var(--workspace-pill-active-fg)",
+          "pill-hover": "var(--workspace-pill-hover)",
+        },
+        series: {
+          primary: "var(--workspace-series-primary)",
+          secondary: "var(--workspace-series-secondary)",
+        },
         // semantic foreground
         ink: {
           DEFAULT: "var(--fg-1)",
@@ -201,6 +215,9 @@ const config: Config = {
         input: "var(--radius-xl)",
         pill: "var(--radius-full)",
         full: "var(--radius-full)",
+        panel: "var(--workspace-radius-panel)",
+        "ws-card": "var(--workspace-radius-card)",
+        "ws-row": "var(--workspace-radius-row)",
       },
       boxShadow: {
         sm: "var(--shadow-sm)",

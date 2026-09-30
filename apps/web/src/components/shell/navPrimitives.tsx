@@ -55,14 +55,19 @@ export function NavEntry({
 
   const layout =
     variant === "sidebar" || variant === "menu"
-      ? "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm min-h-[--nav-tap-min]"
+      ? "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm min-h-[--nav-tap-min]"
       : variant === "rail"
-        ? "flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-center min-h-[--nav-tap-min]"
+        ? "flex w-full flex-col items-center gap-1 rounded-ws-row px-1 py-2 text-center min-h-[--nav-tap-min]"
         : "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 min-h-[--nav-tap-min]";
 
+  const stacked = variant === "rail" || variant === "tab";
+  // Rows take the charcoal pill; stacked rail/tab entries carry it on the icon
+  // so the label stays legible on the light chrome.
   const tone = active
-    ? "bg-primary/10 font-extrabold text-primary"
-    : "font-bold text-muted-strong hover:bg-surface hover:text-ink";
+    ? stacked
+      ? "font-extrabold text-ink"
+      : "bg-ws-pill font-extrabold text-ws-pill-fg"
+    : "font-bold text-muted-strong hover:bg-ws-pill-hover hover:text-ink";
 
   const iconSize = variant === "sidebar" || variant === "menu" ? "size-[18px]" : "size-5";
   // 11px is the floor from the type scale — bottom tabs and rail labels are
@@ -74,10 +79,16 @@ export function NavEntry({
 
   const content = (
     <>
-      <span className="relative">
+      <span
+        className={cn(
+          "relative",
+          stacked && "grid h-7 w-12 place-items-center rounded-full",
+          stacked && active && "bg-ws-pill text-ws-pill-fg",
+        )}
+      >
         <Icon className={cn(iconSize, "shrink-0")} aria-hidden />
         {badge && (variant === "rail" || variant === "tab") ? (
-          <span className="absolute -end-2 -top-1.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pink-500 px-1 text-[9px] font-extrabold text-white">
+          <span className="absolute -end-0.5 -top-1.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pink-500 px-1 text-[9px] font-extrabold text-white">
             {badge}
           </span>
         ) : null}

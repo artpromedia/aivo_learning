@@ -3,7 +3,8 @@
  *
  * Server-rendered SVG — no chart library, no hydration, no client bundle.
  * Geometry is the SHARED pure math in @aivo/admin-contracts; the chrome is
- * customer-warm (AIVO purple/teal, Nunito) and never the platform plane.
+ * customer workspace (AIVO purple + magenta second series, Nunito) and never
+ * the platform plane.
  *
  * Accessibility contract (every chart):
  *   - stable id; <title>/<desc> referenced by aria-labelledby,
@@ -26,8 +27,8 @@ import type { ReactNode } from "react";
 
 /** Color + dash + marker per series — color is never the only channel. */
 export const SERIES_STYLE = [
-  { stroke: "stroke-primary", fill: "fill-primary", dash: undefined, marker: "circle" as const },
-  { stroke: "stroke-teal-600", fill: "fill-teal-600", dash: "6 4", marker: "square" as const },
+  { stroke: "stroke-series-primary", fill: "fill-series-primary", dash: undefined, marker: "circle" as const },
+  { stroke: "stroke-series-secondary", fill: "fill-series-secondary", dash: "6 4", marker: "square" as const },
   { stroke: "stroke-amber-500", fill: "fill-amber-500", dash: "2 4", marker: "triangle" as const },
 ];
 

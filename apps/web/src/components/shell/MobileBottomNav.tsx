@@ -31,7 +31,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label={t("nav.primary")}
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 border-t border-default bg-card/95 px-1.5 pt-1 backdrop-blur md:hidden"
+      className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 border-t border-default bg-card px-1.5 pt-1 md:hidden"
     >
       {tabs.map((destination) => (
         <NavEntry key={destination.id} destination={destination} ctx={ctx} variant="tab" />
