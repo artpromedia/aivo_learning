@@ -4,7 +4,14 @@ name: marketing-public-smoke
 # (staging, apex, www → apex): canonical H1 + signup CTA, no retired
 # first-week/wedge claims, pricing trial/card consistency. It runs after each
 # deploy and daily so apex drift from main is caught even when no deploy ran.
-on:
+#
+# zizmor flags workflow_run as a dangerous trigger. It is safe here because
+# (a) both deploy workflows it listens to run only on main / workflow_dispatch
+# by users with write access, never on fork PRs; (b) checkout takes the
+# default branch, never the triggering run's head, and persists no
+# credentials; (c) the token is read-only and the job only issues anonymous
+# GETs against public URLs.
+on: # zizmor: ignore[dangerous-triggers]
   workflow_dispatch:
   schedule:
     - cron: "17 6 * * *"
@@ -25,6 +32,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
       - uses: actions/setup-node@v4
         with:
           node-version: 24
