@@ -325,7 +325,12 @@ the evidence run); today no model is activated.
    stamped `staging-certified-<sha>` (now requires green CI), and — for full
    scope — whose nightly/dispatched **full** Mobile E2E lane, Mobile Release and
    model runtime qualification are green for that SHA (a later failed
-   post-deploy lane for the same SHA HOLDs).
+   exact-release lane for the same SHA HOLDs). Deploy — Staging dispatches the
+   full exact-release Mobile E2E lane (`dispatch-mobile-e2e`, `suite=full`) and,
+   for a SHA on `main`, model runtime qualification (`dispatch-model-qualification`,
+   `candidate_sha=<sha>`) after every successful deployment, so both exist for
+   every staged candidate without an operator step; Mobile E2E has no
+   `workflow_run` lane.
 2. Production schema first (only if the release adds migrations):
    `gh workflow run migrations.yml --ref main -f environment=production -f action=migrate`
    — `verify-migration-evidence` must PASS for the dispatched commit before the
@@ -502,7 +507,9 @@ The production GO itself is verified on the certificate:
    Mobile E2E lane last failed (run 35815707186) and the post-deploy lane for
    `966512ff` failed (35810184806 — now `newer-run-failed`); production
    `model-serving-svc` is not installed (audit 35845313162); the
-   model-runtime-qualification workflow is path-filtered on push, so dispatch
+   model-runtime-qualification workflow is path-filtered on push (Deploy —
+   Staging's `dispatch-model-qualification` now dispatches it for every staged
+   `main` SHA; to produce it by hand, dispatch
    `gh workflow run model-runtime-qualification.yml --ref main -f
    candidate_sha=<sha>` (works whenever `<sha>` is on main, not only while it
    is main HEAD; expected evidence: run title `model-runtime-qualification —

@@ -10,8 +10,8 @@
  *
  * Modes (MODE env):
  *   strict     — every surface must report EXACTLY EXPECTED_SHA. Used by the
- *                workflow_run lane, where the triggering Deploy — Staging
- *                run's head SHA IS the release under test. A mismatch means
+ *                exact-release lane, whose release_sha Deploy — Staging
+ *                resolved and just deployed. A mismatch means
  *                "expected release not deployed" — the exact failure class
  *                the old push-triggered lane hit by racing the deploy.
  *   consistent — every surface must agree on ONE sha (the web app is the
