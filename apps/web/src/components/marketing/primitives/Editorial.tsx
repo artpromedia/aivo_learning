@@ -145,7 +145,7 @@ export function ProductFrame({
         {label ? (
           <span className="ms-2 min-w-0 flex-[1_1_8rem] break-words font-body text-[11.5px] font-bold leading-snug text-muted-strong">{label}</span>
         ) : null}
-        {badge ? <span className="ms-auto flex shrink-0 [&>*]:static">{badge}</span> : null}
+        {badge ? <div className="ms-auto flex shrink-0 [&>*]:static">{badge}</div> : null}
       </div>
       <div className="p-5">{children}</div>
     </div>
