@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
  */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-2xl border border-plane-200 bg-white p-6 shadow-sm", className)}>
+    <div className={cn("rounded-card border border-ws-border bg-white p-6 shadow-[0_1px_2px_rgba(27,26,34,0.04)]", className)}>
       {children}
     </div>
   );
@@ -43,8 +43,8 @@ export function InteractiveCard({
       href={href}
       aria-label={ariaLabel}
       className={cn(
-        "group block rounded-2xl border border-plane-200 bg-white p-6 shadow-sm transition",
-        "hover:border-plane-300 hover:shadow-md",
+        "group block rounded-card border border-ws-border bg-white p-6 shadow-[0_1px_2px_rgba(27,26,34,0.04)] transition",
+        "hover:border-plane-300 hover:shadow-md motion-reduce:transition-none",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
         className,
       )}
@@ -89,13 +89,13 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
     "bg-aivo-primary text-white shadow-sm hover:bg-aivo-primary-dark hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
   secondary:
     "bg-white text-aivo-primary ring-1 ring-inset ring-aivo-primary/30 hover:bg-aivo-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
-  ghost: "bg-transparent text-plane-700 hover:bg-plane-100",
+  ghost: "bg-transparent text-plane-700 hover:bg-ws-pill-hover",
   danger:
     "bg-internal text-white hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-internal",
 };
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold transition motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50";
 
 interface ButtonCommonProps {
   children: ReactNode;
@@ -180,22 +180,30 @@ export function ButtonLink({
   );
 }
 
+/**
+ * Page title block: optional eyebrow (scope / context chip), a large display
+ * title with strong hierarchy, a one-line purpose, and the page's real actions
+ * aligned to the end on wide screens (wrapping beneath on narrow ones).
+ */
 export function PageHeader({
   title,
   subtitle,
   actions,
+  eyebrow,
 }: {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  eyebrow?: ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-ink">{title}</h1>
-        {subtitle ? <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p> : null}
+    <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0">
+        {eyebrow ? <div className="mb-3">{eyebrow}</div> : null}
+        <h1 className="font-heading text-[30px] font-semibold leading-[1.1] tracking-tight text-ink sm:text-[36px]">{title}</h1>
+        {subtitle ? <p className="mt-2 max-w-[70ch] text-[14.5px] text-slate-600">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }

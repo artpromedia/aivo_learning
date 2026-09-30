@@ -130,7 +130,9 @@
       "jump": "Ir para um console ou ação",
       "jumpTitle": "Ir para um console ou ação (⌘K)",
       "stepUpChip": "Verificação · {minutes} min",
-      "stepUpValid": "A verificação adicional está válida"
+      "stepUpValid": "A verificação adicional está válida",
+      "workflows": "Áreas de trabalho",
+      "consoles": "Consoles de {group}"
     },
     "operator": {
       "menuLabel": "Menu do operador — {name}",
@@ -223,6 +225,15 @@
         "access": "Acesso e papéis",
         "support": "Suporte",
         "settings": "Configurações e integrações"
+      },
+      "pills": {
+        "commandCenter": "Comando",
+        "intelligence": "Inteligência",
+        "customers": "Clientes",
+        "learning": "Aprendizagem",
+        "operations": "Operações",
+        "trust": "Confiança",
+        "administration": "Administração"
       }
     },
     "notifications": {
@@ -263,7 +274,8 @@
       "announceAllReadFailed": "Não foi possível marcar todas como lidas — revertido",
       "announceLoadMoreFailed": "Não foi possível carregar mais notificações",
       "rowFailed": "Não foi possível atualizar — revertido."
-    }
+    },
+    "skipToContent": "Pular para o conteúdo"
   },
   "settings": {
     "pageTitle": "Configurações e integrações",

@@ -19,8 +19,8 @@ import { linePoints, linePath, areaPath, donutArcs, bars, clampPct, niceCeil } f
 
 /** Token-backed series styles: color + dash + marker (never color alone). */
 export const SERIES_STYLE = [
-  { stroke: "stroke-chart-1", fill: "fill-chart-1", dash: undefined, marker: "circle" as const },
-  { stroke: "stroke-chart-2", fill: "fill-chart-2", dash: "6 4", marker: "square" as const },
+  { stroke: "stroke-series-1", fill: "fill-series-1", dash: undefined, marker: "circle" as const },
+  { stroke: "stroke-series-2", fill: "fill-series-2", dash: "6 4", marker: "square" as const },
   { stroke: "stroke-chart-3", fill: "fill-chart-3", dash: "2 4", marker: "triangle" as const },
 ];
 
@@ -39,7 +39,7 @@ const TONE_LEGEND: Record<"ok" | "warn" | "danger" | "neutral", string> = {
   neutral: "bg-chart-6",
 };
 
-const SERIES_LEGEND = ["bg-chart-1", "bg-chart-2", "bg-chart-3"];
+const SERIES_LEGEND = ["bg-series-1", "bg-series-2", "bg-chart-3"];
 
 function Marker({ shape, x, y, className }: { shape: "circle" | "square" | "triangle"; x: number; y: number; className: string }) {
   if (shape === "circle") return <circle cx={x} cy={y} r={2.6} className={className} />;
@@ -245,7 +245,7 @@ export function AccessibleBarsChart({
             width={r.width}
             height={Math.max(r.height, data[i].value > 0 ? 2 : 0)}
             rx={5}
-            className={data[i].tone ? TONE_FILL[data[i].tone!] : "fill-chart-1"}
+            className={data[i].tone ? TONE_FILL[data[i].tone!] : "fill-series-1"}
           />
         ))}
       </svg>
@@ -274,8 +274,8 @@ export interface SliceV2 {
   value: number;
 }
 
-const SLICE_FILL = ["fill-chart-1", "fill-chart-2", "fill-chart-3", "fill-chart-4", "fill-chart-5", "fill-chart-6"];
-const SLICE_LEGEND = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5", "bg-chart-6"];
+const SLICE_FILL = ["fill-series-1", "fill-series-2", "fill-chart-2", "fill-chart-3", "fill-chart-4", "fill-chart-6"];
+const SLICE_LEGEND = ["bg-series-1", "bg-series-2", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-6"];
 
 export function AccessibleDonutChart({
   id,
@@ -365,7 +365,7 @@ export function ProgressBar({ value, max, label, tone = "#7C3AED", caption }: {
           <span className="font-bold tabular-nums text-ink">{Math.round(pct)}%</span>
         </div>
       ) : null}
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-plane-100">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-ws-surface-strong">
         <div className="h-full rounded-full transition-all motion-reduce:transition-none" style={{ width: `${pct}%`, background: tone }} />
       </div>
       {caption ? <p className="mt-1 text-[11px] text-slate-400">{caption}</p> : null}

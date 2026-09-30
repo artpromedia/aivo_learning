@@ -5,8 +5,9 @@ import { DataProvenance } from "./DataProvenance";
 import type { KpiView } from "@/lib/dashboard/types";
 
 /**
- * KPI card v2 (command-center spec §7.3): neutral by default — white card,
- * slate label, ink value, NO tone bar, NO rainbow accents. Semantic
+ * KPI card v3 (command-center spec §7.3): neutral by default — soft lilac
+ * workspace panel, slate label, large ink value, NO tone bar, NO rainbow
+ * accents. Semantic
  * warning/danger treatment appears ONLY when the view model says a configured
  * threshold was crossed. Clickable cards are links with a visible affordance
  * (arrow + hover border + focus ring); static cards render with none.
@@ -16,8 +17,8 @@ import type { KpiView } from "@/lib/dashboard/types";
  * a real zero because the number simply is not in the view model.
  */
 const STATUS_RING: Record<NonNullable<KpiView["status"]>, string> = {
-  warn: "border-aivo-warning/50 bg-amber-50/40",
-  danger: "border-aivo-error/50 bg-red-50/40",
+  warn: "border-amber-300 bg-amber-50",
+  danger: "border-red-300 bg-red-50",
 };
 
 export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
@@ -25,15 +26,17 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
   const body = (
     <>
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-slate-500">{kpi.label}</span>
+        <span className="text-[13px] font-bold leading-snug text-slate-600">{kpi.label}</span>
         {kpi.href ? (
-          <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-slate-300 transition group-hover:text-slate-500" />
+          <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-slate-500 transition group-hover:bg-ws-pill group-hover:text-white motion-reduce:transition-none">
+            <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+          </span>
         ) : null}
       </div>
-      <div className="mt-2">
+      <div className="mt-3">
         {unreadable ? (
           <div
-            className="font-heading text-[15px] font-semibold leading-none text-freshness-unavailable"
+            className="font-heading text-[17px] font-semibold leading-tight text-freshness-unavailable"
             title={
               kpi.state === "permission_limited"
                 ? "The backend refused this read for your role."
@@ -43,17 +46,17 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
             {kpi.state === "permission_limited" ? "Limited by policy" : "Unavailable"}
           </div>
         ) : (
-          <div className="font-heading text-[24px] font-semibold leading-none tabular-nums text-ink">{kpi.value}</div>
+          <div className="font-heading text-[32px] font-semibold leading-none tracking-tight tabular-nums text-ink">{kpi.value}</div>
         )}
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="rounded-full border border-plane-200 bg-plane-50 px-1.5 py-px text-[10px] font-extrabold text-slate-500">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-slate-600">
             {kpi.periodLabel}
           </span>
-          {kpi.caption ? <span className="text-[11px] font-semibold text-slate-400">{kpi.caption}</span> : null}
+          {kpi.caption ? <span className="text-[11.5px] font-semibold text-slate-600">{kpi.caption}</span> : null}
           {typeof kpi.deltaPct === "number" ? (
             <span
               className={cn(
-                "inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[10.5px] font-bold",
+                "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold",
                 kpi.deltaPct >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700",
               )}
             >
@@ -64,7 +67,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
         </div>
       </div>
       <DataProvenance
-        className="mt-2.5 border-t border-plane-100 pt-2"
+        className="mt-4 border-t border-ws-border pt-2.5"
         state={kpi.state}
         source={kpi.source}
         readAt={kpi.readAt}
@@ -75,8 +78,8 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
   );
 
   const cls = cn(
-    "block rounded-2xl border bg-white px-[16px] py-[14px] shadow-sm",
-    kpi.status ? STATUS_RING[kpi.status] : "border-plane-200",
+    "block rounded-card border p-5",
+    kpi.status ? STATUS_RING[kpi.status] : "border-transparent bg-ws-surface",
     unreadable ? "opacity-90" : "",
   );
 
@@ -88,7 +91,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
         aria-label={`${kpi.label}${kpi.value ? `, ${kpi.value}` : ", unavailable"} — open ${kpi.label.toLowerCase()} detail`}
         className={cn(
           cls,
-          "group transition hover:border-plane-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+          "group transition hover:border-ws-border hover:shadow-[0_4px_16px_rgba(27,26,34,0.08)] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
         )}
       >
         {body}

@@ -130,7 +130,9 @@
       "jump": "कंसोल या कार्रवाई पर जाएँ",
       "jumpTitle": "कंसोल या कार्रवाई पर जाएँ (⌘K)",
       "stepUpChip": "स्टेप-अप · {minutes} मि",
-      "stepUpValid": "स्टेप-अप प्रमाणीकरण मान्य है"
+      "stepUpValid": "स्टेप-अप प्रमाणीकरण मान्य है",
+      "workflows": "कार्य क्षेत्र",
+      "consoles": "{group} कंसोल"
     },
     "operator": {
       "menuLabel": "ऑपरेटर मेनू — {name}",
@@ -223,6 +225,15 @@
         "access": "एक्सेस और भूमिकाएँ",
         "support": "सहायता",
         "settings": "सेटिंग्स और इंटीग्रेशन"
+      },
+      "pills": {
+        "commandCenter": "कमांड",
+        "intelligence": "इंटेलिजेंस",
+        "customers": "ग्राहक",
+        "learning": "अधिगम",
+        "operations": "संचालन",
+        "trust": "विश्वास",
+        "administration": "प्रशासन"
       }
     },
     "notifications": {
@@ -263,7 +274,8 @@
       "announceAllReadFailed": "सभी पढ़ी हुई चिह्नित नहीं हो सकीं — पूर्ववत किया गया",
       "announceLoadMoreFailed": "और सूचनाएँ लोड नहीं हो सकीं",
       "rowFailed": "अपडेट नहीं हो सका — पूर्ववत किया गया।"
-    }
+    },
+    "skipToContent": "सामग्री पर जाएँ"
   },
   "settings": {
     "pageTitle": "सेटिंग्स और इंटीग्रेशन",

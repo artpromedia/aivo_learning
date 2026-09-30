@@ -5,15 +5,16 @@ import { mintPlaneSession, PLANE_SESSION_COOKIE, type PlaneRole } from "../../ut
  * Control-plane shell journeys + the plane half of the visual fixture matrix
  * (admin design docs 11 + 16; defect D4's acceptance).
  *
- *   ANAV-plane   the navigation ladder: full 264px sidebar ≥1280, 76px icon
- *                rail 1024–1279, drawer behind a labeled Menu button below —
- *                while the red internal band and the environment chip stay
- *                visible at EVERY width (they are how an operator knows which
- *                surface and environment they are on).
- *   RBAC-nav     a role's sidebar carries only its consoles: Customer Care
+ *   ANAV-plane   the navigation ladder: top workflow pills + contextual
+ *                console tabs ≥1280; below that the workflow areas move
+ *                behind a labeled Menu button (drawer) while the contextual
+ *                tabs stay — and the red internal band and the environment
+ *                chip stay visible at EVERY width (they are how an operator
+ *                knows which surface and environment they are on).
+ *   RBAC-nav     a role's navigation carries only its consoles: Customer Care
  *                never sees Impersonation; Engineering sees no manage-only
  *                console it lacks.
- *   Visual       plane shell fixtures ×{1440, 1100-rail, 800-drawer}, gated
+ *   Visual       plane shell fixtures ×{1440, 1100-drawer, 800-drawer}, gated
  *                E2E_VISUAL=1 like the customer matrix; principal content
  *                is UNMASKED (certification item 6) — only read-time chips mask.
  */
@@ -35,8 +36,8 @@ async function signInAs(context: BrowserContext, baseURL: string, role: PlaneRol
 const BANNER = "AIVO INTERNAL CONTROL PLANE";
 
 const WIDTHS = [
-  { width: 1440, height: 900, mode: "sidebar" as const },
-  { width: 1100, height: 800, mode: "rail" as const },
+  { width: 1440, height: 900, mode: "pills" as const },
+  { width: 1100, height: 800, mode: "drawer" as const },
   { width: 800, height: 1000, mode: "drawer" as const },
 ];
 
@@ -52,20 +53,21 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
       await expect(page.getByText(BANNER)).toBeVisible();
       await expect(page.getByText(/Production|Staging|Sandbox/).first()).toBeVisible();
 
-      if (vp.mode === "sidebar") {
-        // Full sidebar: the link is wide enough to carry its visible label.
-        const link = page.getByRole("link", { name: "Tenants & districts" });
-        await expect(link).toBeVisible();
-        const box = await link.boundingBox();
-        expect(box && box.width, "sidebar links carry visible labels").toBeGreaterThan(150);
-      } else if (vp.mode === "rail") {
-        // Icon rail: same accessible name, but the link fits the 76px rail —
-        // the label is sr-only (Playwright counts clipped text as visible, so
-        // geometry is the honest assertion of rail mode).
-        const rail = page.getByRole("link", { name: "Tenants & districts" });
-        await expect(rail).toBeVisible();
-        const box = await rail.boundingBox();
-        expect(box && box.width, "rail links are icon-sized").toBeLessThan(90);
+      // The contextual console tabs for the active workflow stay at every width.
+      const consoles = page.getByRole("navigation", { name: "Command Center consoles" });
+      await expect(consoles.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page");
+
+      if (vp.mode === "pills") {
+        // Top workflow pills: the active area is marked, the others are real
+        // links into their first console, and no drawer trigger is shown.
+        const pills = page.getByRole("navigation", { name: "Workflow areas" });
+        await expect(pills.getByRole("link", { name: "Command" })).toHaveAttribute("aria-current", "true");
+        await pills.getByRole("link", { name: "Customers" }).click();
+        await page.waitForURL("**/platform/tenants**");
+        await expect(
+          page.getByRole("navigation", { name: /consoles$/ }).getByRole("link", { name: "Tenants & districts" }),
+        ).toHaveAttribute("aria-current", "page");
+        await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveCount(0);
       } else {
         // Drawer mode: nav sits behind the labeled Menu button; Esc restores.
         // exact: the topbar operator menu also matches /Menu/ loosely.
@@ -74,7 +76,9 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
         await menu.click();
         const drawer = page.getByRole("dialog", { name: "Navigation" });
         await expect(drawer).toBeVisible();
-        await expect(drawer.getByRole("link", { name: "Tenants & districts" })).toBeVisible();
+        const box = await drawer.boundingBox();
+        expect(box?.height, "drawer overlay must cover the full viewport").toBe(vp.height);
+        await expect(drawer.getByRole("link", { name: "System health" })).toBeInViewport();
         await page.keyboard.press("Escape");
         await expect(drawer).not.toBeVisible();
         // The band survives even with the drawer closed at phone-ish widths.
@@ -90,15 +94,24 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
   }
 });
 
+/** Opens the drawer (the full role-filtered console list) at a tablet width. */
+async function openNavDrawer(context: BrowserContext) {
+  const page = await context.newPage();
+  await page.goto("/platform");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  await expect(drawer).toBeVisible();
+  return { page, drawer };
+}
+
 test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
   test("Customer Care never receives the Impersonation console", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
     await signInAs(context, baseURL!, "CUSTOMER_CARE");
-    const page = await context.newPage();
-    await page.goto("/platform");
+    const { page, drawer } = await openNavDrawer(context);
     // Presence is asserted in the NAV (the dashboard body now carries its own
     // role-scoped links, e.g. "Open support →" — same console, different job).
-    await expect(page.locator("aside").getByRole("link", { name: "Support", exact: true })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Support", exact: true })).toBeVisible();
     // Server-filtered before render: the href never reaches the browser —
     // asserted page-wide, so the dashboard cannot leak it either.
     await expect(page.getByRole("link", { name: "Impersonation" })).toHaveCount(0);
@@ -107,25 +120,23 @@ test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
   });
 
   test("Engineering reads the ops consoles and holds no billing/tenancy nav", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
     await signInAs(context, baseURL!, "ENGINEERING");
-    const page = await context.newPage();
-    await page.goto("/platform");
-    await expect(page.locator("aside").getByRole("link", { name: "System health", exact: true })).toBeVisible();
-    await expect(page.locator("aside").getByRole("link", { name: "Feature flags", exact: true })).toBeVisible();
+    const { page, drawer } = await openNavDrawer(context);
+    await expect(drawer.getByRole("link", { name: "System health", exact: true })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Feature flags", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Impersonation" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Global billing" })).toHaveCount(0);
     await context.close();
   });
 
   test("SECURITY signs in as itself and reaches its own console set", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
     await signInAs(context, baseURL!, "SECURITY");
-    const page = await context.newPage();
-    await page.goto("/platform");
+    const { page, drawer } = await openNavDrawer(context);
     await expect(page.getByText(BANNER)).toBeVisible();
-    await expect(page.locator("aside").getByRole("link", { name: "Security ops", exact: true })).toBeVisible();
-    await expect(page.locator("aside").getByRole("link", { name: "Impersonation", exact: true })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Security ops", exact: true })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Impersonation", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Global billing" })).toHaveCount(0);
     await context.close();
   });

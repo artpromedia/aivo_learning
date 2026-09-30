@@ -19,8 +19,8 @@ function PanelBody({ panel }: { panel: PanelView }) {
           ? "This integration is not configured in this environment."
           : "Couldn’t read this source — values are unavailable, not zero.";
     return (
-      <div className="grid h-36 place-items-center rounded-xl border border-dashed border-plane-300 bg-plane-50 px-4 text-center">
-        <p className="text-[12.5px] font-semibold text-slate-500">{label}</p>
+      <div className="grid h-40 place-items-center rounded-card border border-dashed border-plane-300 bg-white px-4 text-center">
+        <p className="text-[12.5px] font-semibold text-slate-600">{label}</p>
       </div>
     );
   }
@@ -30,8 +30,8 @@ function PanelBody({ panel }: { panel: PanelView }) {
     (panel.kind === "donut" && panel.slices.length === 0);
   if (empty) {
     return (
-      <div className="grid h-36 place-items-center rounded-xl border border-dashed border-plane-200 bg-plane-50 px-4 text-center">
-        <p className="text-[12.5px] font-semibold text-slate-400">No data in this window yet.</p>
+      <div className="grid h-40 place-items-center rounded-card border border-dashed border-ws-border bg-white px-4 text-center">
+        <p className="text-[12.5px] font-semibold text-slate-600">No data in this window yet.</p>
       </div>
     );
   }
@@ -73,17 +73,17 @@ function PanelBody({ panel }: { panel: PanelView }) {
 
 export function InsightPanel({ panel }: { panel: PanelView }) {
   return (
-    <div className="rounded-2xl border border-plane-200 bg-white p-[18px] shadow-sm">
+    <div className="flex flex-col rounded-panel bg-ws-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <h3 className="font-heading text-[15px] font-semibold text-ink">{panel.title}</h3>
-        <span className="text-[11.5px] font-bold text-slate-400">
+        <h3 className="font-heading text-[17px] font-semibold text-ink">{panel.title}</h3>
+        <span className="text-[12px] font-bold text-slate-500">
           {panel.unit} · {panel.periodLabel}
         </span>
       </div>
-      <div className="mt-3">
+      <div className="mt-4 flex-1">
         <PanelBody panel={panel} />
       </div>
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-plane-100 pt-2.5">
+      <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-ws-border pt-3">
         <p className="min-w-0 flex-1 basis-56 text-[12.5px] text-slate-600">
           <span className="font-extrabold text-slate-700">Insight:</span> {panel.insight}
         </p>

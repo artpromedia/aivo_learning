@@ -130,7 +130,9 @@
       "jump": "コンソールまたは操作へ移動",
       "jumpTitle": "コンソールまたは操作へ移動（⌘K）",
       "stepUpChip": "ステップアップ · {minutes}分",
-      "stepUpValid": "ステップアップ認証は有効です"
+      "stepUpValid": "ステップアップ認証は有効です",
+      "workflows": "ワークフロー領域",
+      "consoles": "{group}のコンソール"
     },
     "operator": {
       "menuLabel": "オペレーターメニュー — {name}",
@@ -223,6 +225,15 @@
         "access": "アクセスとロール",
         "support": "サポート",
         "settings": "設定と連携"
+      },
+      "pills": {
+        "commandCenter": "コマンド",
+        "intelligence": "インテリジェンス",
+        "customers": "顧客",
+        "learning": "学習",
+        "operations": "運用",
+        "trust": "信頼",
+        "administration": "管理"
       }
     },
     "notifications": {
@@ -263,7 +274,8 @@
       "announceAllReadFailed": "すべて既読にできませんでした — 元に戻しました",
       "announceLoadMoreFailed": "これ以上の通知を読み込めませんでした",
       "rowFailed": "更新できませんでした — 元に戻しました。"
-    }
+    },
+    "skipToContent": "本文へスキップ"
   },
   "settings": {
     "pageTitle": "設定と連携",

@@ -178,6 +178,8 @@ export interface SerializableNavGroup {
   groupKey: string;
   /** Translated display label. */
   label: string;
+  /** Translated short label for the top-level workflow pill. */
+  pillLabel: string;
   items: SerializableNavItem[];
 }
 
@@ -194,6 +196,7 @@ export function localizeNavGroups(groups: PlatformNavGroup[], t: NavTranslator):
   return groups.map((g) => ({
     groupKey: g.groupKey,
     label: t(`nav.groups.${g.groupKey}`),
+    pillLabel: t(`nav.pills.${g.groupKey}`),
     items: g.items.map((it) => ({ navKey: it.navKey, label: t(`nav.items.${it.navKey}`), href: it.href })),
   }));
 }

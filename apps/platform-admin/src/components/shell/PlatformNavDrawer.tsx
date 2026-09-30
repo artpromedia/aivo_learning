@@ -10,8 +10,8 @@ import type { PlatformRole } from "@/lib/rbac/roles";
 import { PlatformSidebar } from "./PlatformSidebar";
 
 /**
- * <1024px (and desktop at 200% zoom): the full sidebar moves behind a labeled
- * menu button (doc 11; D4 fix). The internal banner and the environment chip
+ * <1280px (and desktop at 200% zoom): the workflow groups move behind a
+ * labeled menu button; the contextual second level stays in the page. The internal banner and the environment chip
  * are NOT in here — they render in PlatformShell/Topbar and never collapse.
  * Overlay behaviour rides the shared primitive (@aivo/overlay-kit): focus is
  * captured into the drawer, trapped while open, and restored to the menu
@@ -36,23 +36,23 @@ export function PlatformNavDrawer({
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="plane-rail:hidden">
+    <div className="plane-wide:hidden">
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-plane-200 bg-white px-3 text-[12.5px] font-bold text-slate-600 hover:bg-plane-50"
+        className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-ws-border bg-white px-2.5 text-[12.5px] sm:px-3.5 font-bold text-slate-700 hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
       >
         <Menu className="h-4 w-4" aria-hidden />
-        {t("drawer.menu")}
+        <span className="sr-only sm:not-sr-only">{t("drawer.menu")}</span>
       </button>
       {open ? (
         <div ref={drawerRef} role="dialog" aria-modal="true" aria-label={t("drawer.navLabel")} className="fixed inset-0 z-[115]">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 start-0 flex max-w-[85vw]">
-            <PlatformSidebar groups={groups} role={role} operator={operator} drawer />
+            <PlatformSidebar groups={groups} role={role} operator={operator} />
             <button
               type="button"
               onClick={() => setOpen(false)}

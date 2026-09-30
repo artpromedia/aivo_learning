@@ -87,12 +87,28 @@ const config: Config = {
 
         // Chart series + chrome.
         chart: t.chart,
+
+        // Workspace surfaces (admin.workspace): white canvas, lilac-gray
+        // panels, charcoal active pills, purple/magenta data series.
+        ws: {
+          canvas: t.workspace.canvas,
+          surface: t.workspace.surface,
+          "surface-strong": t.workspace["surface-strong"],
+          border: t.workspace["surface-border"],
+          pill: t.workspace["pill-active"],
+          "pill-hover": t.workspace["pill-hover"],
+        },
+        series: {
+          1: t.workspace["series-primary"],
+          2: t.workspace["series-secondary"],
+        },
       },
       spacing: {
         "row-dense": t.row.dense,
         "row-comfortable": t.row.comfortable,
         "nav-plane": t.nav["plane-sidebar-w"],
         "nav-plane-rail": t.nav["plane-rail-w"],
+        "ws-topbar": t.workspace["topbar-h"],
       },
       fontSize: {
         "table-head": [t.table["header-size"], { letterSpacing: t.table["header-tracking"] }],
@@ -125,6 +141,8 @@ const config: Config = {
         xl: "1rem",
         "2xl": "1.25rem",
         "3xl": "1.5rem",
+        card: t.workspace["radius-card"],
+        panel: t.workspace["radius-panel"],
       },
       boxShadow: {
         sm: "0 1px 2px rgba(15, 23, 42, 0.05)",
@@ -134,8 +152,9 @@ const config: Config = {
       },
       screens: {
         // Named for what they mean in the responsive nav spec (doc 11): the
-        // control plane keeps a full sidebar at `plane-wide`, a rail between
-        // `plane-rail` and `plane-wide`, and a drawer below.
+        // control plane shows top workflow pills at `plane-wide` and moves
+        // workflow navigation into the drawer below it; `plane-rail` remains
+        // the tablet breakpoint for page-level layouts.
         "plane-rail": "1024px",
         "plane-wide": "1280px",
       },
