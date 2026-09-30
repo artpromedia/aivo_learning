@@ -143,7 +143,7 @@ export function ProductFrame({
         <span aria-hidden className="size-2 rounded-full bg-violet-200" />
         <span aria-hidden className="size-2 rounded-full bg-violet-200" />
         {label ? (
-          <span className="ms-2 min-w-0 truncate pe-24 font-body text-[11.5px] font-bold text-muted-strong">{label}</span>
+          <span className="ms-2 min-w-0 break-words pe-24 font-body text-[11.5px] font-bold leading-snug text-muted-strong">{label}</span>
         ) : null}
       </div>
       {badge}

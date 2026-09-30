@@ -12,7 +12,7 @@ export async function FamilyStartAside() {
   const t = await getTranslations("marketing.gtm.iepNeurodiverse.editorial.aside");
   const items = t.raw("items") as string[];
   return (
-    <figure className="relative w-full max-w-[420px] pb-20">
+    <figure className="relative w-full max-w-[420px]">
       <ProductFrame label={t("label")}>
         <p className="font-heading text-[17px] font-semibold text-ink">{t("title")}</p>
         <ul className="mt-3 flex flex-col gap-2.5">
@@ -24,13 +24,13 @@ export async function FamilyStartAside() {
           ))}
         </ul>
       </ProductFrame>
-      <div className="absolute -bottom-1 -start-2 flex items-end gap-2 sm:-start-8">
+      <figcaption className="ms-auto mt-3 max-w-[60%] text-end font-body text-[11.5px] font-semibold leading-snug text-muted-strong sm:max-w-[45%]">
+        {t("caption")}
+      </figcaption>
+      <div className="-ms-2 -mt-2 flex items-end gap-2 sm:-ms-8">
         <CloudCoach alt={t("coachAlt")} size="inline" float />
         <CoachBubble className="mb-8 max-w-[200px]">{t("bubble")}</CoachBubble>
       </div>
-      <figcaption className="ms-auto mt-3 max-w-[45%] text-end font-body text-[11.5px] font-semibold leading-snug text-muted-strong">
-        {t("caption")}
-      </figcaption>
     </figure>
   );
 }
