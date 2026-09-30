@@ -69,7 +69,7 @@ export async function EvidenceTrustSection() {
               <span className="mt-0.5">
                 <EvidenceChip level={level} />
               </span>
-              <div>
+              <div className="min-w-0 break-words hyphens-auto">
                 <p className="font-body text-sm font-extrabold text-ink">{t(`items.${key}.title`)}</p>
                 <p className="font-body text-[13px] leading-relaxed text-muted">{t(`items.${key}.body`)}</p>
               </div>

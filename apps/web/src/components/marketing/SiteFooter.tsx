@@ -97,9 +97,9 @@ export async function SiteFooter() {
 
       <div className="border-t border-subtle">
         {/* The persistent language control for widths where the header cannot carry one
-            (below 2xl the header shows the drawer or nothing) — and a conventional footer
+            (below xl the header shows the drawer or nothing) — and a conventional footer
             affordance everywhere else. Same shared picker, same contract-driven rows. */}
-        <div className="mx-auto flex max-w-marketing-home justify-end px-6 pt-4 2xl:hidden">
+        <div className="mx-auto flex max-w-marketing-home justify-end px-6 pt-4 xl:hidden">
           <LanguageSwitcher variant="light" />
         </div>
         <div className="mx-auto flex max-w-marketing-home flex-wrap items-center justify-between gap-2 px-6 py-4">

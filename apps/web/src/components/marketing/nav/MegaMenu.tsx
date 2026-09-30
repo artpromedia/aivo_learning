@@ -82,7 +82,7 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
               aria-controls={isOpen ? "marketing-megamenu" : undefined}
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => setOpen(isOpen ? null : group.id)}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-2 font-body text-sm font-bold transition duration-fast ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-2 font-body text-sm font-bold transition duration-fast ${
                 isOpen || isCurrent ? "bg-violet-50 text-primary-dark" : "text-muted-strong hover:text-primary"
               }`}
             >
@@ -94,7 +94,7 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
         <Link
           href="/pricing"
           aria-current={isActive("/pricing", pathname) ? "page" : undefined}
-          className="rounded-lg px-2.5 py-2 font-body text-sm font-bold text-muted-strong transition duration-fast hover:text-primary"
+          className="rounded-lg px-2 py-2 font-body text-sm font-bold text-muted-strong transition duration-fast hover:text-primary"
         >
           {t("items.pricing")}
         </Link>

@@ -20,7 +20,7 @@ type Size = "hero" | "default" | "compact" | "header";
 type Surface = "light" | "dark";
 
 const BASE =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-pill font-body font-bold transition duration-fast ease-out hit-target";
+  "inline-flex items-center justify-center gap-1.5 max-w-full text-center sm:whitespace-nowrap rounded-pill font-body font-bold transition duration-fast ease-out hit-target";
 
 const SIZES: Record<Size, string> = {
   hero: "px-[26px] py-3.5 text-base",

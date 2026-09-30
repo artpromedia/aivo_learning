@@ -55,13 +55,13 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
           {/* The shared, contract-driven switcher replaces the bespoke Arabic-only pill:
               every published locale, native names, no flags — same rows as every other
               surface. */}
-          {/* From 2xl, where the header has room beside the mega menu and CTAs (measured: at
-              1280 the German header overflows with it). Below lg
-              the drawer carries the same picker; from lg to 2xl the footer control does
+          {/* From xl, icon-only (the trigger keeps its language-naming accessible name) so it fits
+              beside the mega menu and CTAs in every locale (French is the longest). Below lg
+              the drawer carries the same picker; from lg to xl the footer control does
               (the mission's rule: a footer control exactly where the header/drawer pair is
               not persistently discoverable). */}
-          <div className="hidden 2xl:block">
-            <LanguageSwitcher variant="light" />
+          <div className="hidden xl:block">
+            <LanguageSwitcher variant="light" compact />
           </div>
           <HeaderCtas />
           <MobileNavDrawer storeLinks={storeLinks} />
