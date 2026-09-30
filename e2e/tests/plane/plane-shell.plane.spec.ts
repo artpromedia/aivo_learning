@@ -76,7 +76,9 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
         await menu.click();
         const drawer = page.getByRole("dialog", { name: "Navigation" });
         await expect(drawer).toBeVisible();
-        await expect(drawer.getByRole("link", { name: "Tenants & districts" })).toBeVisible();
+        const box = await drawer.boundingBox();
+        expect(box?.height, "drawer overlay must cover the full viewport").toBe(vp.height);
+        await expect(drawer.getByRole("link", { name: "System health" })).toBeInViewport();
         await page.keyboard.press("Escape");
         await expect(drawer).not.toBeVisible();
         // The band survives even with the drawer closed at phone-ish widths.

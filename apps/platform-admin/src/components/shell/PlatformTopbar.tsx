@@ -72,7 +72,7 @@ export function PlatformTopbar({
 
   return (
     <>
-      <div className="border-b border-ws-border bg-white/95 backdrop-blur">
+      <div className="border-b border-ws-border bg-white">
         <div className="mx-auto flex h-ws-topbar w-full max-w-[1680px] items-center gap-2 px-3 sm:gap-3 sm:px-6 plane-wide:gap-5 plane-wide:px-8">
           {menuSlot}
           <Link
