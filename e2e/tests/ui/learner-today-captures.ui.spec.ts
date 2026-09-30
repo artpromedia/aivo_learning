@@ -148,7 +148,10 @@ for (const vp of VIEWPORTS) {
     const page = await context.newPage();
     await page.route("**/api/learn/plan/today", (r) => r.fulfill({ json: plan }));
     await page.goto("/learner");
-    await expect(page.getByTestId("plan-list")).toBeVisible();
+    // plan-list waits on the presentation read (/api/parent/learners/[id]); the
+    // first hit in a shard pays that route's dev-server compile (run #2905: 12s
+    // + 14.7s for lesson-runs), which is a cold path, not a product failure.
+    await expect(page.getByTestId("plan-list")).toBeVisible({ timeout: 45_000 });
     await page.screenshot({ path: path.join(OUT, `01-today-plan-${vp.name}.png`), fullPage: true });
     if (vp.name === "1440") {
       await page.getByTestId("plan-card-review").getByRole("button", { name: "Why this next?" }).click();
