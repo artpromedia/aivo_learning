@@ -1,5 +1,5 @@
 import { canManage, canSee, type PlatformRole } from "@/lib/rbac/roles";
-import type { OverviewSourceResult } from "@/lib/platform-api/types";
+import { emailStatusTotal, type EmailEventRow, type OverviewSourceResult } from "@/lib/platform-api/types";
 import {
   SEVERITY_RANK, type AttentionItem, type AttentionSeverity, type DashboardViewModel, type KpiView,
   type PanelView, type Period, type QueueView, type QuickAction, type SignalRow, type SourceBag,
@@ -209,12 +209,12 @@ function emailAttention(items: AttentionItem[], bag: SourceBag): void {
   if (!r) return;
   pushUnreadableAttention(items, "emails", r, { consoleLabel: "Email delivery", href: "/platform/emails", critical: true });
   if (!isReadable(r.state) || !r.data) return;
-  const failed = r.data.filter((e) => FAILED_EMAIL.includes(e.status));
-  if (failed.length > 0) {
+  const failed = emailStatusTotal(r.data, FAILED_EMAIL);
+  if (failed > 0) {
     items.push({
       id: "emails-failed",
-      severity: failed.length >= THRESHOLDS.emailFailureHighCount ? "high" : "medium",
-      title: "Failed transactional emails", count: failed.length,
+      severity: failed >= THRESHOLDS.emailFailureHighCount ? "high" : "medium",
+      title: "Failed transactional emails", count: failed,
       detail: "Recipients are not receiving invites/notifications; retry from the outbox.",
       consoleLabel: "Email delivery", source: r.source, href: "/platform/emails?tab=Failed",
     });
@@ -272,8 +272,8 @@ function pilotAttention(items: AttentionItem[], bag: SourceBag, readAt: string, 
   }
 }
 
-const FAILED_EMAIL = ["failed", "dead_letter", "bounced", "complained"];
-const PENDING_EMAIL = ["pending", "sending"];
+const FAILED_EMAIL: EmailEventRow["status"][] = ["failed", "dead_letter", "bounced", "complained"];
+const PENDING_EMAIL: EmailEventRow["status"][] = ["pending", "sending"];
 
 /* ── per-source KPI/panel/queue builders (shared across roles) ─────────────── */
 
@@ -420,17 +420,17 @@ function emailMixPanel(bag: SourceBag): PanelView | null {
   const r = bag.emails;
   if (!r) return null;
   const readable = isReadable(r.state) && r.data != null;
-  const rows = readable ? r.data! : [];
-  const sent = rows.filter((e) => e.status === "sent").length;
-  const pending = rows.filter((e) => PENDING_EMAIL.includes(e.status)).length;
-  const failed = rows.filter((e) => FAILED_EMAIL.includes(e.status)).length;
+  const summary = readable ? r.data! : { total: 0, byStatus: {} };
+  const sent = emailStatusTotal(summary, ["sent"]);
+  const pending = emailStatusTotal(summary, PENDING_EMAIL);
+  const failed = emailStatusTotal(summary, FAILED_EMAIL);
   return {
     kind: "donut", id: "email-mix", title: "Email delivery",
     unit: "messages", periodLabel: "Latest outbox read", state: r.state, ...provenance(r),
     insight: readable
       ? failed > 0
         ? `${fmtInt(failed)} message${failed === 1 ? "" : "s"} failed delivery.`
-        : "Outbox healthy — no failed deliveries in the read."
+        : "Outbox healthy — no failed deliveries."
       : "Email outbox unreadable.",
     drill: { href: "/platform/emails", label: "Open email delivery" },
     slices: [
@@ -601,7 +601,7 @@ function buildSuper(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
         ? { label: "Curriculum jurisdictions", value: fmtInt(bag.curriculum.data.length), href: "/platform/curriculum-mappings" }
         : null,
       bag.emails && isReadable(bag.emails.state) && bag.emails.data
-        ? { label: "Pending emails", value: fmtInt(bag.emails.data.filter((e) => PENDING_EMAIL.includes(e.status)).length), href: "/platform/emails" }
+        ? { label: "Pending emails", value: fmtInt(emailStatusTotal(bag.emails.data, PENDING_EMAIL)), href: "/platform/emails" }
         : null,
       bag.pilots && isReadable(bag.pilots.state) && bag.pilots.data
         ? { label: "Expired pilots", value: fmtInt(bag.pilots.data.filter((p) => p.status === "expired").length), href: "/platform/pilots?tab=Expired" }
@@ -993,8 +993,8 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
 
   const e = bag.emails;
   const eReadable = e ? isReadable(e.state) && e.data != null : false;
-  const sent = eReadable ? e!.data!.filter((x) => x.status === "sent").length : 0;
-  const failed = eReadable ? e!.data!.filter((x) => FAILED_EMAIL.includes(x.status)).length : 0;
+  const sent = eReadable ? emailStatusTotal(e!.data!, ["sent"]) : 0;
+  const failed = eReadable ? emailStatusTotal(e!.data!, FAILED_EMAIL) : 0;
   const attempts = sent + failed;
 
   const kpis: (KpiView | null)[] = [
@@ -1006,13 +1006,18 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
           periodLabel: "Latest outbox read",
           state: eReadable && attempts === 0 ? "empty" : e.state,
           ...provenance(e), href: "/platform/emails",
-          methodology: "Sent ÷ (sent + failed) across the messages in the latest outbox read; pending sends are excluded.",
+          methodology: "Sent ÷ (sent + failed) across the whole outbox in the latest read; pending sends are excluded.",
         }
       : null,
-    countKpi(bag.emails, {
-      id: "emails-failed", label: "Failed emails", href: "/platform/emails?tab=Failed",
-      periodLabel: "Latest outbox read",
-    }, (rows: { status: string }[]) => rows.filter((x) => FAILED_EMAIL.includes(x.status)).length),
+    e
+      ? {
+          id: "emails-failed", label: "Failed emails", href: "/platform/emails?tab=Failed",
+          periodLabel: "Latest outbox read",
+          value: eReadable ? fmtInt(failed) : null,
+          state: e.state,
+          ...provenance(e),
+        }
+      : null,
     countKpi(bag.content, {
       id: "content-review", label: "Content in review", href: "/platform/content?tab=In%20review",
     }, (rows: { status: string }[]) => rows.filter((x) => x.status === "in_review").length),
@@ -1073,7 +1078,7 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
     signals: ([
       c && isReadable(c.state) && c.data ? { label: "Published packs", value: fmtInt(c.data.filter((x) => x.status === "published").length), href: "/platform/content?tab=Published" } : null,
       c && isReadable(c.state) && c.data ? { label: "Draft packs", value: fmtInt(c.data.filter((x) => x.status === "draft").length), href: "/platform/content?tab=Draft" } : null,
-      eReadable ? { label: "Pending emails", value: fmtInt(e!.data!.filter((x) => PENDING_EMAIL.includes(x.status)).length), href: "/platform/emails" } : null,
+      eReadable ? { label: "Pending emails", value: fmtInt(emailStatusTotal(e!.data!, PENDING_EMAIL)), href: "/platform/emails" } : null,
     ] as (SignalRow | null)[]).filter((x): x is SignalRow => x != null),
     quickActions: [],
   };

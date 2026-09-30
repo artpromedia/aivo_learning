@@ -9,7 +9,7 @@ import type {
   PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
   SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
-  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, FleetProviderRow, NotificationPref, EmailEventRow,
+  SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, FleetProviderRow, NotificationPref, EmailEventRow, EmailOutboxSummary,
   CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
   CouponRow, CouponAnalytics, SupportTicketDetail, SupportTicketComment,
   PadWaitlistView, PadWaitlistRow, OverviewSourceResult, EvidenceBundleRow,
@@ -738,7 +738,7 @@ export const getAuditEvents = (): Promise<AuditRow[]> =>
 
 // --- Email delivery (comms-svc outbox via admin-svc) ------------------------
 
-const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "dead_letter", "bounced", "complained"];
+const EMAIL_STATUSES = ["pending", "sending", "sent", "failed", "dead_letter", "bounced", "complained", "superseded"];
 
 const adaptEmailRows = (w: any): EmailEventRow[] =>
   A(w, "emails", "items").map((r: any) => ({
@@ -1272,13 +1272,31 @@ export const readSeatsSource = (): Promise<OverviewSourceResult<SeatRow[]>> =>
     fixture: getSeatRows,
   });
 
-export const readEmailsSource = (): Promise<OverviewSourceResult<EmailEventRow[]>> =>
+const summarizeEmailCounts = (counts: Record<string, unknown>): EmailOutboxSummary => {
+  const byStatus: EmailOutboxSummary["byStatus"] = {};
+  let total = 0;
+  for (const [status, n] of Object.entries(counts)) {
+    const v = num(n);
+    total += v;
+    if (EMAIL_STATUSES.includes(status)) byStatus[status as EmailEventRow["status"]] = v;
+  }
+  return { total, byStatus };
+};
+
+/** Summaries read the backend's whole-outbox `counts`, never the first page of rows. */
+const adaptEmailSummary = (w: any): EmailOutboxSummary => {
+  if (w?.counts == null || typeof w.counts !== "object") throw new Error("email outbox counts missing");
+  return summarizeEmailCounts(w.counts);
+};
+
+export const readEmailsSource = (): Promise<OverviewSourceResult<EmailOutboxSummary>> =>
   readSource({
     svc: "admin",
-    path: "/api/admin-svc/settings/emails",
+    path: "/api/admin-svc/settings/emails?size=1",
     source: "admin-svc · email outbox",
-    adapt: adaptEmailRows,
-    fixture: getEmailEvents,
+    adapt: adaptEmailSummary,
+    fixture: () => summarizeEmailCounts({ sent: 1, failed: 1, pending: 1 }),
+    isEmpty: (s) => s.total === 0,
   });
 
 export const readBillingSource = (): Promise<OverviewSourceResult<BillingRow[]>> =>

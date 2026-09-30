@@ -439,16 +439,52 @@ function webOriginFor(headerOrigin: string): string {
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Mint a single-use email-verification token and hand the link to comms-svc.
+ * Deterministic outbox dedupe key for one verification token. identity-svc
+ * writes the canonical row under this key and sends the same key to comms-svc,
+ * whose enqueue collapses onto that row instead of creating a second one.
+ */
+export function verifyEmailDedupeKey(userId: string, tokenHash: string): string {
+  return `verify-email|${userId}|${tokenHash.slice(0, 16)}`;
+}
+
+/**
+ * Cancel still-undelivered verification emails whose token is no longer
+ * redeemable (retired by a newer link, or already used). Rows already in
+ * `sending` belong to a worker and are left alone. Joining on the retired
+ * token — rather than "every row but mine" — keeps parallel resends from
+ * cancelling each other's live link.
+ */
+export async function supersedeRetiredVerificationEmails(db: any, userId: string): Promise<number> {
+  const result = await db.execute(sql`
+    UPDATE email_outbox AS e
+    SET status = 'superseded',
+        last_error = 'verification link retired before delivery',
+        updated_at = now()
+    FROM email_verification_tokens AS t
+    WHERE t.user_id = ${userId}::uuid
+      AND t.used_at IS NOT NULL
+      AND e.dedupe_key = 'verify-email|' || t.user_id::text || '|' || left(t.token_hash, 16)
+      AND e.status IN ('pending', 'failed')
+    RETURNING e.id
+  `);
+  const rows = Array.isArray(result) ? result : ((result as { rows?: unknown[] })?.rows ?? []);
+  return rows.length;
+}
+
+/**
+ * Mint a single-use email-verification token and queue its link for delivery.
  *
- * Mirrors the forgot-password mechanics: only the sha256 of the token is
- * stored, any earlier unused token for the user is retired first (so a fresh
- * link always invalidates a stale one), and a comms failure never throws —
- * registration/resend must not fail because email is down. What it must ALSO
- * never be is a silent drop (the F-20 contract family-svc invites follow):
- * every attempt is recorded as a durable `email_outbox` row first, so a
- * failed or unsent dispatch is visible in /platform/emails and drainable by
- * the comms-svc outbox worker instead of vanishing into one log line.
+ * Only the sha256 of the token is stored, any earlier unused token for the
+ * user is retired first, and a comms failure never throws — registration and
+ * resend must not fail because email is down.
+ *
+ * Delivery contract (one canonical outbox row per token):
+ *   - the token and its `email_outbox` row are written in one transaction, so
+ *     a minted link is always drainable by the comms-svc worker;
+ *   - comms-svc receives the same dedupe key and enqueues onto that row, so a
+ *     retried or lost-response dispatch cannot create a second message;
+ *   - an HTTP 200 from comms means accepted-for-delivery only. identity-svc
+ *     never marks the row `sent`; the worker does, with the provider id.
  */
 async function issueAndSendEmailVerification(
   db: any,
@@ -459,82 +495,73 @@ async function issueAndSendEmailVerification(
   try {
     const rawToken = crypto.randomBytes(32).toString("hex");
     const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
-
-    await db
-      .update(emailVerificationTokens)
-      .set({ usedAt: new Date() })
-      .where(and(eq(emailVerificationTokens.userId, user.id), sql`used_at IS NULL`));
-
-    await db.insert(emailVerificationTokens).values({
-      userId: user.id,
-      tokenHash,
-      expiresAt: new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS),
-    });
-
     const headerOrigin =
       typeof (request.headers as Record<string, unknown>).origin === "string"
         ? ((request.headers as Record<string, unknown>).origin as string)
         : "";
     const verifyUrl = `${webOriginFor(headerOrigin)}/verify-email?token=${rawToken}`;
+    const dedupeKey = verifyEmailDedupeKey(user.id, tokenHash);
+    const name = user.name ?? "there";
 
-    // Durable enqueue BEFORE dispatch. Keyed per token so each resend gets its
-    // own row; template fields mirror comms-svc's verify_email render so a
-    // pending/failed row is drainable by the outbox worker unchanged.
-    const dedupeKey = `verify-email|${user.id}|${tokenHash.slice(0, 16)}`;
-    const recordOutbox = async (
-      status: "pending" | "sent" | "failed",
-      lastError?: string,
-    ): Promise<void> => {
-      const now = new Date();
-      await db
+    await db.transaction(async (tx: any) => {
+      // Serialize concurrent resends per user so each one retires the token
+      // the previous one committed, leaving exactly one redeemable link.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`verify-email:${user.id}`}))`);
+      await tx
+        .update(emailVerificationTokens)
+        .set({ usedAt: new Date() })
+        .where(and(eq(emailVerificationTokens.userId, user.id), sql`used_at IS NULL`));
+
+      await tx.insert(emailVerificationTokens).values({
+        userId: user.id,
+        tokenHash,
+        expiresAt: new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS),
+      });
+
+      // Template fields mirror comms-svc's verify_email render so the worker
+      // drains this row unchanged.
+      await tx
         .insert(emailOutbox)
         .values({
           dedupeKey,
           sendKind: "template",
           toEmail: user.email,
           templateAlias: "verify_email",
-          templateModel: { verifyUrl, name: user.name ?? "there" } as any,
+          templateModel: { verifyUrl, name } as any,
           tag: "verify_email",
           metadata: { userId: user.id } as any,
-          status,
-          attempt: status === "pending" ? 0 : 1,
-          ...(status === "sent" ? { sentAt: now } : {}),
-          ...(status === "failed" ? { failedAt: now } : {}),
-          ...(lastError ? { lastError } : {}),
+          status: "pending",
         } as any)
-        .onConflictDoUpdate({
+        .onConflictDoNothing({
           target: emailOutbox.dedupeKey,
           // dedupe_key's unique index is partial (WHERE dedupe_key IS NOT
           // NULL), so the ON CONFLICT arbiter must carry the same predicate.
-          targetWhere: sql`${emailOutbox.dedupeKey} is not null`,
-          set: {
-            status,
-            updatedAt: now,
-            ...(status === "sent" ? { sentAt: now } : {}),
-            ...(status === "failed" ? { failedAt: now, attempt: 1 } : {}),
-            ...(lastError ? { lastError } : {}),
-          },
+          where: sql`${emailOutbox.dedupeKey} is not null`,
         } as any);
-    };
-    await recordOutbox("pending");
+
+      // Same transaction as the retirement, so a worker cannot reserve the
+      // retired link's row in between.
+      await supersedeRetiredVerificationEmails(tx, user.id);
+    });
 
     const commsRes = await fetch(`${COMMS_URL}/api/comms/internal/verify-email`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken() },
-      body: JSON.stringify({ to: user.email, verifyUrl, name: user.name }),
+      body: JSON.stringify({ to: user.email, verifyUrl, name: user.name, dedupeKey }),
     }).catch(() => null);
 
     if (!commsRes || !commsRes.ok) {
       const detail = commsRes
         ? `comms-svc rejected verify-email dispatch: HTTP ${commsRes.status}`
         : "comms-svc unreachable for verify-email dispatch";
-      request.log.error({ email: user.email, detail }, "Failed to send verification email");
-      // Leave the row pending (not failed): the drain worker retries it, so a
-      // comms outage delays the email instead of dropping it.
-      await recordOutbox("pending", detail);
-      return;
+      request.log.error({ userId: user.id, detail }, "Failed to send verification email");
+      // The row stays pending, so the drain worker still delivers it; only
+      // the diagnostic is recorded.
+      await db
+        .update(emailOutbox)
+        .set({ lastError: detail, updatedAt: new Date() } as any)
+        .where(and(eq(emailOutbox.dedupeKey, dedupeKey), eq(emailOutbox.status, "pending")));
     }
-    await recordOutbox("sent");
   } catch (err) {
     request.log.error({ err, userId: user.id }, "issueAndSendEmailVerification error");
   }
@@ -2540,10 +2567,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .set({ emailVerified: true, updatedAt: new Date() } as any)
           .where(eq(users.id, user.id));
       }
-      await db
-        .update(emailVerificationTokens)
-        .set({ usedAt: new Date() })
-        .where(eq(emailVerificationTokens.id, record.id));
+      await db.transaction(async (tx: any) => {
+        await tx
+          .update(emailVerificationTokens)
+          .set({ usedAt: new Date() })
+          .where(eq(emailVerificationTokens.id, record.id));
+        // A redeemed link is dead too: never deliver its still-queued email.
+        await supersedeRetiredVerificationEmails(tx, user.id);
+      });
 
       if (!wasAlreadyVerified) {
         await appendAudit(db, "audit_events", auditEvents, {

@@ -60,7 +60,7 @@ function fullBag(): SourceBag {
     seats: ok([
       { tenantId: "t1", name: "Riverside", type: "district", seatLimit: 100, used: 50, allocated: 90, utilizationPct: 50, status: "ok" as const },
     ], "admin-svc · seats"),
-    emails: ok([{ id: "e1", toEmail: "a@b.c", subject: "s", template: "t", status: "sent" as const, attempt: 1, maxAttempts: 6, lastError: "", providerMessageId: "", createdAt: "", sentAt: "", failedAt: "" }], "admin-svc · email outbox"),
+    emails: ok({ total: 1, byStatus: { sent: 1 } }, "admin-svc · email outbox"),
     billing: ok([
       { tenant: "Riverside", plan: "Enterprise", mrr: 41000, seats: 100, status: "current" as const },
       { tenant: "Lakeside", plan: "Growth", mrr: 5400, seats: 40, status: "past_due" as const },
@@ -357,5 +357,19 @@ describe("support-family separation", () => {
     const vm = build("care");
     expect(vm.kpis.some((k) => k.id === "own-impersonations")).toBe(false);
     expect(JSON.stringify(vm)).not.toContain("impersonation");
+  });
+});
+
+describe("email delivery figures use whole-outbox totals", () => {
+  it("counts failures and pending sends beyond the first page of rows", () => {
+    const bag = bagFor("marketing");
+    bag.emails = ok(
+      { total: 300, byStatus: { sent: 100, pending: 92, sending: 2, failed: 40, dead_letter: 30, bounced: 20, complained: 10, superseded: 6 } },
+      "admin-svc · email outbox",
+    );
+    const vm = build("marketing", bag);
+    expect(vm.kpis.find((k) => k.id === "emails-failed")?.value).toBe("100");
+    expect(vm.kpis.find((k) => k.id === "email-delivery-rate")?.value).toBe("50%");
+    expect(vm.attention.find((a) => a.id === "emails-failed")?.count).toBe(100);
   });
 });

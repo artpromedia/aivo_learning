@@ -8654,7 +8654,7 @@
               "kind": "read",
               "wire": "server-read",
               "method": "GET",
-              "path": "/api/admin-svc/settings/emails",
+              "path": "/api/admin-svc/settings/emails?size=1",
               "store": "services/admin-svc"
             },
             {
@@ -9700,7 +9700,7 @@
               "kind": "read",
               "wire": "server-read",
               "method": "GET",
-              "path": "/api/admin-svc/settings/emails",
+              "path": "/api/admin-svc/settings/emails?size=1",
               "store": "services/admin-svc"
             },
             {

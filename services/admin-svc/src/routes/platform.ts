@@ -208,6 +208,13 @@ export async function keysetEnvelope(
   const dir: "asc" | "desc" = sortDirRaw === "desc" ? "desc" : "asc";
   const sortCol = spec.sortable[sortKey];
   const sortSig = `${sortKey}:${dir}`;
+  // Timestamp cursors carry a millisecond ISO string while Postgres stores
+  // microseconds, so the sort and the boundary both compare at ms precision
+  // (id breaks the tie) and the boundary value is cast back to the column type.
+  const isTimestamp = sortCol?.columnType === "PgTimestamp";
+  const sortExpr = isTimestamp ? sql`date_trunc('milliseconds', ${sortCol})` : sortCol;
+  const boundaryValue = (v: string) =>
+    isTimestamp ? (sortCol.withTimezone ? sql`${v}::timestamptz` : sql`${v}::timestamp`) : v;
 
   const search = (q.q ?? q.search ?? "").trim();
   const searchWhere = search ? ilike(spec.searchColumn, `%${search}%`) : undefined;
@@ -226,11 +233,14 @@ export async function keysetEnvelope(
     const v = cursor.v;
     boundary = v === null
       ? cmp(spec.idColumn, cursor.id)
-      : or(cmp(sortCol, v), and(eq(sortCol, v), cmp(spec.idColumn, cursor.id)));
+      : or(
+          cmp(sortExpr, boundaryValue(v)),
+          and(eq(sortExpr, boundaryValue(v)), cmp(spec.idColumn, cursor.id)),
+        );
   }
   const where = [...scoped, boundary].filter(Boolean);
 
-  const orderBy = effDir === "asc" ? [asc(sortCol), asc(spec.idColumn)] : [desc(sortCol), desc(spec.idColumn)];
+  const orderBy = effDir === "asc" ? [asc(sortExpr), asc(spec.idColumn)] : [desc(sortExpr), desc(spec.idColumn)];
   let rows = (await db
     .select()
     .from(table)

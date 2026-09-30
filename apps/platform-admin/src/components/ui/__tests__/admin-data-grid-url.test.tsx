@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { GridPage, GridQueryState } from "@aivo/admin-contracts/grid";
+import { AdminDataGrid } from "../AdminDataGrid";
+
+let search = "";
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(search),
+}));
+
+type Row = { id: string };
+const EMPTY_PAGE: GridPage<Row> = {
+  rows: [], nextCursor: null, prevCursor: null, total: 0, offset: 1, hiddenColumns: [],
+  missingSources: [], asOf: "2026-09-29T00:00:00.000Z",
+};
+
+let root: Root | null = null;
+let container: HTMLDivElement | null = null;
+
+afterEach(() => {
+  act(() => root?.unmount());
+  container?.remove();
+  root = null;
+  container = null;
+  search = "";
+});
+
+const TABS = [
+  { key: "", label: "All" },
+  { key: "Failed", label: "Failed" },
+  { key: "Sent", label: "Sent" },
+] as const;
+
+async function render(fetcher: (q: GridQueryState) => Promise<GridPage<Row>>) {
+  await act(async () => {
+    root!.render(
+      <AdminDataGrid<Row>
+        heading="Emails"
+        columns={[{ key: "id", label: "ID", cell: (r) => r.id }]}
+        fetcher={fetcher}
+        rowName={(r) => r.id}
+        tabs={TABS}
+      />,
+    );
+  });
+}
+
+describe("AdminDataGrid query ⇄ router search params", () => {
+  it("opens on the deep-linked tab even when window.location is not yet updated", async () => {
+    window.history.replaceState(null, "", "/platform");
+    search = "tab=Failed";
+    const fetcher = vi.fn(async (_q: GridQueryState) => EMPTY_PAGE);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await render(fetcher);
+
+    expect(fetcher).toHaveBeenCalled();
+    expect(fetcher.mock.calls.every(([q]) => q.tab === "Failed")).toBe(true);
+  });
+
+  it("follows a same-route navigation to a different tab", async () => {
+    search = "tab=Failed";
+    const fetcher = vi.fn(async (_q: GridQueryState) => EMPTY_PAGE);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await render(fetcher);
+
+    search = "tab=Sent";
+    await render(fetcher);
+
+    expect(fetcher.mock.calls.at(-1)?.[0].tab).toBe("Sent");
+  });
+});

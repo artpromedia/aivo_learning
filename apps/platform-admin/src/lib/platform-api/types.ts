@@ -302,7 +302,7 @@ export interface EmailEventRow {
   toEmail: string;
   subject: string;
   template: string;
-  status: "pending" | "sending" | "sent" | "failed" | "dead_letter" | "bounced" | "complained";
+  status: "pending" | "sending" | "sent" | "failed" | "dead_letter" | "bounced" | "complained" | "superseded";
   attempt: number;
   maxAttempts: number;
   lastError: string;
@@ -311,6 +311,15 @@ export interface EmailEventRow {
   sentAt: string;
   failedAt: string;
 }
+
+/** Whole-outbox status totals (admin-svc `counts`), independent of any page. */
+export interface EmailOutboxSummary {
+  total: number;
+  byStatus: Partial<Record<EmailEventRow["status"], number>>;
+}
+
+export const emailStatusTotal = (s: EmailOutboxSummary, statuses: readonly EmailEventRow["status"][]): number =>
+  statuses.reduce((acc, k) => acc + (s.byStatus[k] ?? 0), 0);
 
 /**
  * A curriculum mapping = a jurisdiction/district entry that routes a location
