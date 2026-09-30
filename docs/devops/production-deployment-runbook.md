@@ -21,6 +21,11 @@
   `<sha>`** and at most 168 h old: CI, Security, gitleaks, sbom-sign, API/UI E2E,
   real-infra E2E, Build & Publish, Deploy — Staging; for full scope also the full
   Mobile E2E lane, Mobile Release (production track) and model-runtime-qualification.
+  Mobile Release submits to the stores only when `<sha>`'s native runtime
+  fingerprints changed; otherwise it records carry-forward evidence for the
+  current store binaries (auto-dispatched after the exact-release Mobile E2E
+  lane; see "Store release: native-fingerprint carry-forward" in
+  `candidate-evidence-verdict.md`).
   Branch protection is policy, not this commit's result — check the runs.
 - Production Environment configured: required reviewer(s), deployment branch rule
   `main`. Environment secrets present: `PRODUCTION_KUBE_CONFIG`,

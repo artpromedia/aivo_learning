@@ -25,7 +25,7 @@
     ".github/workflows/import-assessment-bank.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },
     ".github/workflows/mobile-release.yml": {
       "class": "store-release",
-      "barrier": "workflow_dispatch only; the release job needs the E2E certification-gate and binds the mobile-production Environment on the production track."
+      "barrier": "workflow_dispatch only; the release job needs the E2E certification-gate and binds the mobile-production Environment on the production track. A store_build=auto|never production run whose release SHA's native fingerprints equal the newest PASS store release's records carry-forward evidence (that release's exact build + submission ids) instead of building and submitting; mobile-release-carry-forward.yml only dispatches such runs (store_build=never) and holds no production credential."
     },
     ".github/workflows/model-production-readiness.yml": {
       "class": "read-only-audit",

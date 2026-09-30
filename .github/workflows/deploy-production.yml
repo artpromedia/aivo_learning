@@ -555,7 +555,7 @@ jobs:
           fi
           mobile_run="$(find_mobile_release_run)"
           if [ -z "${mobile_run}" ] || [ "${mobile_run}" = "null" ]; then
-            echo "::error title=No mobile release for commit::No successful Mobile Release run for ${SHA} carries a mobile-release-evidence artifact. Run Mobile Release (track=production, release_sha=${SHA}, dispatched from main) for this commit first, or dispatch with require_mobile=false + a recorded reason for an emergency non-store promotion."
+            echo "::error title=No mobile release for commit::No successful Mobile Release run for ${SHA} carries a mobile-release-evidence artifact. Mobile Release (track=production, release_sha=${SHA}, store_build=auto, dispatched from main) records one — a carry-forward when the store binaries already run this commit's native layer — or dispatch with require_mobile=false + a recorded reason for an emergency non-store promotion."
             exit 1
           fi
           mkdir -p release mobile-evidence
@@ -586,15 +586,51 @@ jobs:
             echo "### Mobile store-release evidence: VERIFIED"
             echo ""
             echo "- manifest commit: ${mcommit}"
-            # shellcheck disable=SC2016  # ${mr.*} below are JS template literals inside node -e — they must NOT shell-expand
+            # shellcheck disable=SC2016  # ${ev.*} below are JS template literals inside node -e — they must NOT shell-expand
             node -e '
-              const mr = require("./release/release-manifest.json").mobileRelease;
-              console.log(`- iOS build: ${mr.iosBuildId} (submission ${mr.iosSubmissionId})`);
-              console.log(`- Android build: ${mr.androidBuildId} (submission ${mr.androidSubmissionId})`);
-              console.log(`- identities: ${mr.iosBundleId} / ${mr.androidPackage}`);
-              console.log(`- submit mode: ${mr.submitMode}, profile: ${mr.profile}, track: ${mr.track}`);
+              const ev = require("./mobile-evidence/mobile-release-evidence.json");
+              const b = (p) => (ev.builds ?? []).find((x) => x.platform === p)?.buildId;
+              console.log(`- release mode: ${ev.releaseMode ?? "build"}`);
+              console.log(`- iOS build: ${b("ios")} (submission ${ev.iosSubmissionId})`);
+              console.log(`- Android build: ${b("android")} (submission ${ev.androidSubmissionId})`);
+              console.log(`- identities: ${ev.iosBundleId} / ${ev.androidPackage}`);
+              console.log(`- submit mode: ${ev.submitMode}, profile: ${ev.profile}, track: ${ev.track}`);
             '
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # A carry-forward store release names the store build whose binaries
+      # already run this commit's native layer (equal runtimeVersion
+      # fingerprints). Re-prove it against that build's own evidence: the
+      # named run must be a successful workflow_dispatch Mobile Release whose
+      # mobile-release-evidence bytes hash to nativeBaseline.evidenceSha256
+      # and carry the same exact build + submission ids and fingerprints.
+      - name: Re-prove a carry-forward store release against its store build (fail closed)
+        if: ${{ inputs.require_mobile }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ev=mobile-evidence/mobile-release-evidence.json
+          mode="$(node -p 'require(process.argv[1]).releaseMode ?? "build"' "${ev}")"
+          if [ "${mode}" != "carry-forward" ]; then
+            echo "Store release mode: ${mode} — the evidence is its own store build."
+            exit 0
+          fi
+          run_id="$(node -p 'String(require(process.argv[1]).nativeBaseline?.runId ?? "")' "${ev}")"
+          if ! [[ "${run_id}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error title=Carry-forward unverifiable::nativeBaseline.runId '${run_id}' is not a workflow run id."
+            exit 1
+          fi
+          identity="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}" --jq '[.path, .event, .conclusion] | join(" ")')"
+          if [ "${identity}" != ".github/workflows/mobile-release.yml workflow_dispatch success" ]; then
+            echo "::error title=Carry-forward unverifiable::run ${run_id} is '${identity}', not a successful dispatched Mobile Release."
+            exit 1
+          fi
+          mkdir -p mobile-baseline
+          gh run download "${run_id}" --name mobile-release-evidence --dir mobile-baseline
+          node scripts/ci/mobile-native-baseline.mjs verify-carry-forward \
+            --evidence "${ev}" --baseline mobile-baseline/mobile-release-evidence.json
+          echo "- carried forward from store build run ${run_id} (native fingerprints re-proven)" >> "$GITHUB_STEP_SUMMARY"
 
   # Create/update the sealed-scorecard Secret that Helm mounts into ai-svc and
   # tutor-svc (agentScorecard.* in values-production-{ai,tutor}-svc.yaml).

@@ -297,6 +297,38 @@ verified by the reviewer with the keyring and `gh api
 repos/<repo>/actions/runs/<run id>/artifacts` (CI holds neither the key nor
 the evidence run); today no model is activated.
 
+## Store release: native-fingerprint carry-forward
+
+`apps/mobile/app.json` uses the Expo `fingerprint` runtimeVersion policy, so a
+store binary's `runtimeVersion` is the hash of its native layer. A commit whose
+iOS **and** Android fingerprints equal the newest PASS production store
+release's runs on the binaries already in the stores; its JavaScript reaches
+them over the air (`mobile.yml` `publish_ota`). For such a commit the
+`mobile-store-release` evidence is a carry-forward record, not a resubmission
+(`scripts/ci/mobile-native-baseline.mjs`):
+
+* `gitSha` = the candidate; `result` PASS, production track/profile,
+  `submitMode` exact-id — the same content checks as a store build;
+* `builds`, `iosSubmissionId`, `androidSubmissionId` = the root store build's
+  exact ids; `nativeFingerprints` = the candidate's; `nativeBaseline` = the
+  root store build (`gitSha`, `runId`, sha256 of its evidence bytes) and
+  `carriedFrom` = the evidence it was derived from (chains stay rooted);
+* the Mobile Release run is still `workflow_dispatch`, still needs the E2E
+  certification gate and the `mobile-production` approval, so the evidence
+  identity (`workflowId`, jobs `certification-gate` + `release`) is unchanged.
+
+Fail closed: no baseline, an unusable one (not PASS / production / exact-id /
+FINISHED submissions / fingerprint runtimeVersions), an unresolvable or
+non-fingerprint candidate runtimeVersion, or any mismatch → `build` (a real
+store build and submission). `store_build=never` fails instead of building;
+`store_build=always` forces a store build. `deploy-production.yml`
+re-proves every carry-forward before promotion: the named root run must be a
+successful dispatched `mobile-release.yml` whose `mobile-release-evidence`
+bytes hash to `nativeBaseline.evidenceSha256` and carry the same build and
+submission ids and fingerprints (`verify-carry-forward`). Mobile device
+certification (`mobile-device-certification`) is untouched: it is still
+required for every mobile-scope promotion.
+
 ## Scope: full vs emergency-partial
 
 * **full** (default, `scripts/ci/production-release-scope.json` ships with no
@@ -511,9 +543,16 @@ The production GO itself is verified on the certificate:
    Mobile Release must run on the production track for it: `gh workflow run
    mobile-release.yml --ref main -f track=production -f platform=all -f
    release_sha=<sha>` (expected: title `Mobile Release production — <sha>`,
-   `mobile-release-evidence.gitSha` = `<sha>`), then re-run the candidate's
-   Build & Publish run so its manifest binds that evidence, and Deploy —
-   Staging for that manifest.
+   `mobile-release-evidence.gitSha` = `<sha>`). With the default
+   `store_build=auto` it submits to the stores only when `<sha>`'s native
+   runtime fingerprints differ from the newest PASS production store
+   release's; otherwise it records `releaseMode: carry-forward` evidence (see
+   "Store release: native-fingerprint carry-forward" below). After a green
+   exact-release Mobile E2E lane, `mobile-release-carry-forward.yml`
+   dispatches the carry-forward run automatically (`store_build=never`, still
+   behind the `mobile-production` approval). `deploy-production.yml`
+   verifies that evidence against the manifest commit directly, so the
+   Build & Publish manifest need not be rebuilt.
 3. If the release carries migrations: `gh workflow run migrations.yml --ref main
    -f environment=production -f action=migrate`; record the
    `candidate-evidence-production-migration` artifact.

@@ -299,3 +299,58 @@ test("mobile: a FAIL-result evidence file never verifies", () => {
   assert.equal(res.code, 1);
   assert.match(res.out, /PASS evidence/);
 });
+
+/* ---------------------------------------------------------------------------
+ * Evidence-only binding: the manifest predates the Mobile Release for its
+ * commit, so the evidence on hand is held to the same checks directly.
+ * ------------------------------------------------------------------------- */
+
+function evidenceOnly(evidenceOverrides = {}) {
+  const f = mobileFixture({ evidenceOverrides });
+  delete f.m.mobileRelease;
+  return f;
+}
+
+const FP_IOS = "081a4f74b8382c9bdf923beb049396205f0d04e6";
+const FP_ANDROID = "c6b0758113715f09643a47d77446f1b54d6f6eb8";
+const carryForward = (overrides = {}) => ({
+  releaseMode: "carry-forward",
+  builds: [
+    { platform: "ios", buildId: IOS_BUILD, status: "FINISHED", runtimeVersion: FP_IOS },
+    { platform: "android", buildId: ANDROID_BUILD, status: "FINISHED", runtimeVersion: FP_ANDROID },
+  ],
+  nativeFingerprints: { ios: FP_IOS, android: FP_ANDROID },
+  nativeBaseline: { gitSha: "d".repeat(40), runId: "36711489703", evidenceSha256: "e".repeat(64) },
+  ...overrides,
+});
+
+test("evidence-only binding: exact evidence for the manifest commit passes", () => {
+  assert.equal(runMobileVerify(evidenceOnly()).code, 0);
+});
+
+test("evidence-only binding: another commit's evidence is refused", () => {
+  const r = runMobileVerify(evidenceOnly({ gitSha: "9".repeat(40) }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /gitSha/);
+});
+
+test("evidence-only binding: an internal-track release is refused", () => {
+  assert.equal(runMobileVerify(evidenceOnly({ track: "internal" })).code, 1);
+});
+
+test("evidence-only binding: no manifest block and no evidence file is refused", () => {
+  const m = manifest();
+  delete m.mobileRelease;
+  const r = runVerify(m, { extraArgs: ["--require-mobile-evidence"] });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /mobileRelease is missing/);
+});
+
+test("carry-forward evidence passes only with matching fingerprints and a well-formed native baseline", () => {
+  assert.equal(runMobileVerify(evidenceOnly(carryForward())).code, 0);
+  assert.equal(runMobileVerify(mobileFixture({ evidenceOverrides: carryForward() })).code, 0, "bound in the manifest too");
+  assert.equal(runMobileVerify(evidenceOnly(carryForward({ nativeFingerprints: { ios: "0".repeat(40), android: FP_ANDROID } }))).code, 1);
+  assert.equal(runMobileVerify(evidenceOnly(carryForward({ nativeBaseline: { gitSha: "d".repeat(40), runId: "x", evidenceSha256: "e".repeat(64) } }))).code, 1);
+  assert.equal(runMobileVerify(evidenceOnly(carryForward({ nativeBaseline: undefined }))).code, 1);
+  assert.equal(runMobileVerify(evidenceOnly({ releaseMode: "mystery" })).code, 1);
+});
