@@ -321,11 +321,21 @@ describe("syncGoogleClassroom → canonical importer", () => {
 describe("syncClever → canonical importer", () => {
   const connection = { id: "conn-clever", tenantId: TENANT, connectorId: "clever", config: {} };
 
+  it("fails closed without a district-app token — never syncs a district with an SSO user token", async () => {
+    const db = fakeDb();
+    const fetchImpl = vi.fn(() => jsonResponse({ data: [] }));
+    const res = await syncClever(db, connection, { accessToken: "il-sso-user-token" }, fetchImpl, ACTOR);
+    expect(res.synced).toBe(0);
+    expect(res.errors[0]).toMatchObject({ code: "REAUTH_REQUIRED" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(enqueueMock).not.toHaveBeenCalled();
+  });
+
   it("reuses extractClever for the canonical feed while keeping the staging writes", async () => {
     const db = fakeDb();
     const fetchImpl = (url: string) => {
       // Inline staging fetches (v3.0 base, role-filtered users + sections).
-      if (url.includes("/me")) return jsonResponse({ data: { id: "district-1" } });
+      if (url.endsWith("/v3.0/districts")) return jsonResponse({ data: [{ data: { id: "district-1" } }] });
       if (url.includes("role=student")) {
         return jsonResponse({ data: [{ data: { id: "stu1", name: { first: "Sam", last: "Student" } } }] });
       }
@@ -355,7 +365,7 @@ describe("syncClever → canonical importer", () => {
       }
       return jsonResponse({}, false, 404);
     };
-    const res = await syncClever(db, connection, { accessToken: "tok" }, fetchImpl, ACTOR);
+    const res = await syncClever(db, connection, { districtId: "district-1", districtToken: "tok" }, fetchImpl, ACTOR);
 
     // Staging writes: student + teacher + section.
     expect(res.synced).toBe(3);

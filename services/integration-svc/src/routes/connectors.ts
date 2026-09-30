@@ -17,6 +17,15 @@ import { enqueueSisImportJob, type SisImportJobActor } from "../services/sis-imp
 import type { NormalizedRosterExport } from "../services/sis-provider-interface.js";
 import { createOAuthTransaction, consumeOAuthTransaction, oauthCallbackUrl } from "../lib/oauth-transactions.js";
 import {
+  CleverDistrictGrantError,
+  canvasInstanceOrigin,
+  canvasOAuthConfig,
+  cleverSyncToken,
+  resolveCleverDistrictGrant,
+  tokenRequestInit,
+  type ProviderOAuthConfig,
+} from "../lib/provider-oauth.js";
+import {
   listConnectorsSchema,
   getConnectorSchema,
   joinWaitlistSchema,
@@ -162,8 +171,22 @@ async function assertConnectionAccess(db: any, user: any, connectionId: string) 
   return connection;
 }
 
-function getOAuthConfig(connectorId: string) {
-  const configs: Record<string, any> = {
+const DEFAULT_EXTRA_AUTH_PARAMS: Record<string, string> = { access_type: "offline", prompt: "consent" };
+
+/**
+ * OAuth config for a connector. Canvas is per connection (district instance +
+ * district-issued Developer Key), so it needs the connection's config and
+ * decrypted credentials; every other provider is app-wide.
+ */
+function getOAuthConfig(
+  connectorId: string,
+  connection?: { config?: unknown; creds?: unknown },
+): ProviderOAuthConfig | null {
+  if (connectorId === "canvas_lms") {
+    const canvas = canvasOAuthConfig(connection?.config, connection?.creds);
+    return canvas ? { ...canvas, extraAuthParams: {} } : null;
+  }
+  const configs: Record<string, ProviderOAuthConfig> = {
     google_classroom: {
       authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
       tokenUrl: "https://oauth2.googleapis.com/token",
@@ -183,6 +206,8 @@ function getOAuthConfig(connectorId: string) {
       clientId: process.env.CLEVER_CLIENT_ID || "",
       clientSecret: process.env.CLEVER_CLIENT_SECRET || "",
       apiBase: "https://api.clever.com/v3.0",
+      // Clever's token endpoint authenticates the app with HTTP Basic.
+      tokenAuth: "basic",
     },
     classlink: {
       authUrl: "https://launchpad.classlink.com/oauth2/v2/auth",
@@ -222,7 +247,7 @@ const REFRESH_SKEW_MS = 5 * 60 * 1000;
 export async function refreshOAuthCredsIfNeeded(
   connectorId: string,
   creds: any,
-  opts: { now?: number; fetchImpl?: typeof fetch } = {},
+  opts: { now?: number; fetchImpl?: typeof fetch; connectionConfig?: unknown } = {},
 ): Promise<{ creds: any; refreshed: boolean }> {
   const now = opts.now ?? Date.now();
   const doFetch = opts.fetchImpl ?? fetch;
@@ -234,21 +259,14 @@ export async function refreshOAuthCredsIfNeeded(
   const nearExpiry = Number.isFinite(expiresAt) && expiresAt - now <= REFRESH_SKEW_MS;
   if (hasAccess && !nearExpiry) return { creds, refreshed: false };
 
-  const config = getOAuthConfig(connectorId);
+  const config = getOAuthConfig(connectorId, { config: opts.connectionConfig, creds });
   if (!config?.tokenUrl || !config.clientId) return { creds, refreshed: false };
 
   try {
-    const res = await doFetch(config.tokenUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: refreshToken,
-        client_id: config.clientId,
-        client_secret: config.clientSecret,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    } as any);
+    const res = await doFetch(
+      config.tokenUrl,
+      tokenRequestInit(config, { grant_type: "refresh_token", refresh_token: refreshToken }) as any,
+    );
     if (!res.ok) return { creds, refreshed: false };
     const tokens = (await res.json()) as any;
     if (typeof tokens.access_token !== "string" || !tokens.access_token) {
@@ -272,7 +290,124 @@ export async function refreshOAuthCredsIfNeeded(
   }
 }
 
+function buildAuthorizationUrl(
+  config: ProviderOAuthConfig,
+  redirectUri: string,
+  transaction: { state: string; codeChallenge: string },
+): string {
+  const params = new URLSearchParams({
+    client_id: config.clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    state: transaction.state,
+    code_challenge: transaction.codeChallenge,
+    code_challenge_method: "S256",
+    ...(config.extraAuthParams ?? DEFAULT_EXTRA_AUTH_PARAMS),
+  });
+  if (config.scopes.length > 0) params.set("scope", config.scopes.join(" "));
+  return `${config.authUrl}?${params.toString()}`;
+}
+
 export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: SyncQueue | null = null) {
+  /**
+   * Canvas OAuth2 (district Developer Key). Stores the instance + encrypted
+   * client credentials on a `pending` connection, then returns the
+   * per-instance authorization URL; the shared callback completes the grant.
+   */
+  async function startCanvasOAuth(
+    request: any,
+    reply: any,
+    input: {
+      tenantId: string;
+      credentials: any;
+      connConfig: any;
+      clientConnectionId?: unknown;
+      connector: { name: string; category: string };
+    },
+  ) {
+    const user = request.user;
+    const clientId = typeof input.credentials?.clientId === "string" ? input.credentials.clientId.trim() : "";
+    const clientSecret =
+      typeof input.credentials?.clientSecret === "string" ? input.credentials.clientSecret.trim() : "";
+    const origin = canvasInstanceOrigin(input.connConfig?.canvasUrl);
+    if (!clientId || clientSecret.length < 8) {
+      return reply.code(400).send({ error: "Canvas Developer Key client id and secret are required" });
+    }
+    if (!origin) {
+      return reply.code(400).send({ error: "A valid HTTPS Canvas instance URL is required" });
+    }
+
+    const [existing] = await db
+      .select()
+      .from(integrationConnections)
+      .where(
+        and(
+          eq(integrationConnections.tenantId, input.tenantId),
+          eq(integrationConnections.connectorId, "canvas_lms"),
+        ),
+      )
+      .orderBy(desc(integrationConnections.createdAt))
+      .limit(1);
+    if (existing && !["disconnected", "pending", "error"].includes(existing.status)) {
+      const { credentials: _credentials, ...safeExisting } = existing;
+      return reply.code(409).send({
+        error: "This integration is already connected for this tenant",
+        connection: safeExisting,
+      });
+    }
+
+    const credentials = encryptConnectionCredentials({ clientId, clientSecret });
+    const config = { canvasUrl: origin, authMode: "oauth2" };
+    let connection;
+    if (existing && existing.status !== "disconnected") {
+      [connection] = await db
+        .update(integrationConnections)
+        .set({ status: "pending", credentials, config, updatedAt: new Date() })
+        .where(eq(integrationConnections.id, existing.id))
+        .returning();
+    } else {
+      [connection] = await db
+        .insert(integrationConnections)
+        .values({
+          tenantId: input.tenantId,
+          connectorId: "canvas_lms",
+          connectorName: input.connector.name,
+          connectorType: input.connector.category,
+          status: "pending",
+          credentials,
+          config,
+          connectedBy: user.sub || user.userId,
+        })
+        .returning();
+    }
+
+    const oauth = getOAuthConfig("canvas_lms", { config, creds: { clientId, clientSecret } })!;
+    const redirectUri = oauthCallbackUrl();
+    let transaction;
+    try {
+      transaction = await createOAuthTransaction(db, {
+        tenantId: input.tenantId,
+        connectorId: "canvas_lms",
+        initiatedBy: String(user.sub || user.userId || ""),
+        authorization: String(request.headers.authorization || ""),
+        redirectUri,
+        clientConnectionId:
+          typeof input.clientConnectionId === "string" && input.clientConnectionId.length > 0
+            ? input.clientConnectionId
+            : undefined,
+      });
+    } catch (error: any) {
+      return reply.code(400).send({ error: error?.message || "OAuth transaction could not be created" });
+    }
+
+    const { credentials: _credentials, ...safeConnection } = connection;
+    return {
+      connection: safeConnection,
+      authorizationUrl: buildAuthorizationUrl(oauth, redirectUri, transaction),
+      expiresAt: transaction.expiresAt.toISOString(),
+    };
+  }
+
   app.get("/api/integrations/connectors", { schema: listConnectorsSchema }, async () => {
     return { connectors: CONNECTORS };
   });
@@ -413,7 +548,28 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       }
       if (!tenantId) return reply.code(400).send({ error: "tenantId is required" });
 
-      const config = getOAuthConfig(connectorId);
+      let connectionContext: { config?: unknown; creds?: unknown } | undefined;
+      if (connectorId === "canvas_lms") {
+        // Canvas re-authorization reuses the district's stored Developer Key.
+        const [existing] = await db
+          .select()
+          .from(integrationConnections)
+          .where(
+            and(
+              eq(integrationConnections.tenantId, tenantId),
+              eq(integrationConnections.connectorId, "canvas_lms"),
+            ),
+          )
+          .orderBy(desc(integrationConnections.createdAt))
+          .limit(1);
+        if (existing && existing.status !== "disconnected") {
+          connectionContext = {
+            config: existing.config,
+            creds: decryptConnectionCredentials(existing.credentials),
+          };
+        }
+      }
+      const config = getOAuthConfig(connectorId, connectionContext);
       if (!config) return reply.code(400).send({ error: "OAuth not supported for this connector" });
       if (!config.clientId || !config.clientSecret) {
         return reply.code(503).send({
@@ -439,20 +595,8 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         return reply.code(400).send({ error: error?.message || "OAuth transaction could not be created" });
       }
 
-      const params = new URLSearchParams({
-        client_id: config.clientId,
-        redirect_uri: redirectUri,
-        response_type: "code",
-        scope: config.scopes.join(" "),
-        state: transaction.state,
-        code_challenge: transaction.codeChallenge,
-        code_challenge_method: "S256",
-        access_type: "offline",
-        prompt: "consent",
-      });
-
       return {
-        authorizationUrl: `${config.authUrl}?${params.toString()}`,
+        authorizationUrl: buildAuthorizationUrl(config, redirectUri, transaction),
         expiresAt: transaction.expiresAt.toISOString(),
       };
     },
@@ -465,7 +609,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       const { code, state, error: oauthError } = request.query as any;
       const safeFailure = (reason: string) =>
         reply.redirect(
-          `${APP_URL}/dashboard/district/integrations?error=${encodeURIComponent(reason)}`,
+          `${APP_URL.replace(/\/$/, "")}/admin/district/integrations?error=${encodeURIComponent(reason)}`,
         );
 
       if (typeof state !== "string" || state.length < 32) return safeFailure("invalid_state");
@@ -476,22 +620,38 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         if (oauthError) return safeFailure(String(oauthError));
         if (typeof code !== "string" || !code) return safeFailure("missing_authorization_code");
 
-        const config = getOAuthConfig(transaction.connectorId);
+        const [existing] = await db
+          .select()
+          .from(integrationConnections)
+          .where(
+            and(
+              eq(integrationConnections.tenantId, transaction.tenantId),
+              eq(integrationConnections.connectorId, transaction.connectorId),
+            ),
+          )
+          .orderBy(desc(integrationConnections.createdAt))
+          .limit(1);
+        const live = existing && existing.status !== "disconnected" ? existing : null;
+        const existingCreds =
+          transaction.connectorId === "canvas_lms" && live
+            ? (decryptConnectionCredentials(live.credentials) as Record<string, unknown>)
+            : {};
+
+        const config = getOAuthConfig(transaction.connectorId, {
+          config: live?.config,
+          creds: existingCreds,
+        });
         if (!config) return safeFailure("invalid_connector");
 
-        const tokenRes = await fetch(config.tokenUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
+        const tokenRes = await fetch(
+          config.tokenUrl,
+          tokenRequestInit(config, {
             code,
-            client_id: config.clientId,
-            client_secret: config.clientSecret,
             redirect_uri: transaction.redirectUri,
             grant_type: "authorization_code",
             code_verifier: transaction.verifier,
           }),
-          signal: AbortSignal.timeout(15_000),
-        });
+        );
 
         if (!tokenRes.ok) {
           app.log.error(
@@ -506,40 +666,53 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           return safeFailure("provider_returned_no_access_token");
         }
         const connector = CONNECTORS.find((item) => item.id === transaction.connectorId);
-        const encryptedCredentials = encryptConnectionCredentials({
-          accessToken: tokens.access_token,
-          refreshToken: tokens.refresh_token,
-          expiresAt: tokens.expires_in
-            ? new Date(Date.now() + Number(tokens.expires_in) * 1000).toISOString()
-            : null,
-          tokenType: tokens.token_type,
-          scope: tokens.scope,
-        });
-
-        const [existing] = await db
-          .select()
-          .from(integrationConnections)
-          .where(
-            and(
-              eq(integrationConnections.tenantId, transaction.tenantId),
-              eq(integrationConnections.connectorId, transaction.connectorId),
-            ),
-          )
-          .orderBy(desc(integrationConnections.createdAt))
-          .limit(1);
+        let storedCredentials: Record<string, unknown>;
+        let configPatch: Record<string, unknown> = {};
+        if (transaction.connectorId === "clever") {
+          // The code-exchange token is a user (SSO) token; district sync
+          // needs the district-app token. Store the district grant only.
+          try {
+            const grant = await resolveCleverDistrictGrant(tokens.access_token, config);
+            storedCredentials = {
+              districtId: grant.districtId,
+              districtToken: grant.districtToken,
+              tokenType: "district_app",
+            };
+            configPatch = { districtId: grant.districtId };
+          } catch (err) {
+            const reason = err instanceof CleverDistrictGrantError ? err.code : "clever_district_lookup_failed";
+            app.log.error({ connectorId: "clever", reason }, "Clever district grant resolution failed");
+            return safeFailure(reason);
+          }
+        } else {
+          storedCredentials = {
+            ...existingCreds,
+            accessToken: tokens.access_token,
+            refreshToken: tokens.refresh_token,
+            expiresAt: tokens.expires_in
+              ? new Date(Date.now() + Number(tokens.expires_in) * 1000).toISOString()
+              : null,
+            tokenType: tokens.token_type,
+            scope: tokens.scope,
+          };
+        }
+        const encryptedCredentials = encryptConnectionCredentials(storedCredentials);
 
         let connection;
-        if (existing && existing.status !== "disconnected") {
+        if (live) {
           [connection] = await db
             .update(integrationConnections)
             .set({
               status: "authorized",
               credentials: encryptedCredentials,
+              ...(Object.keys(configPatch).length > 0
+                ? { config: { ...((live.config as Record<string, unknown>) ?? {}), ...configPatch } }
+                : {}),
               connectedAt: new Date(),
               updatedAt: new Date(),
               disconnectedAt: null,
             })
-            .where(eq(integrationConnections.id, existing.id))
+            .where(eq(integrationConnections.id, live.id))
             .returning();
         } else {
           [connection] = await db
@@ -551,6 +724,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
               connectorType: connector?.category || "lms",
               status: "authorized",
               credentials: encryptedCredentials,
+              config: configPatch,
               connectedBy: transaction.initiatedBy,
               connectedAt: new Date(),
             })
@@ -587,7 +761,13 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     },
     async (request, reply) => {
       if (!db) return reply.code(503).send({ error: "Integration persistence is unavailable" });
-      const { tenantId, connectorId, credentials, config: connConfig } = request.body as any;
+      const {
+        tenantId,
+        connectorId,
+        credentials,
+        config: connConfig,
+        clientConnectionId,
+      } = request.body as any;
       if (!tenantId || !connectorId) {
         return reply.code(400).send({ error: "tenantId and connectorId required" });
       }
@@ -620,6 +800,15 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       ) {
         return reply.code(400).send({
           error: "Non-empty provider credentials are required before activation",
+        });
+      }
+      if (connectorId === "canvas_lms" && connConfig?.authMode === "oauth2") {
+        return startCanvasOAuth(request, reply, {
+          tenantId,
+          credentials,
+          connConfig,
+          clientConnectionId,
+          connector,
         });
       }
       if (connectorId === "canvas_lms") {
@@ -976,7 +1165,9 @@ export async function runSyncInBackground(
     // Refresh an expiring OAuth2 access token before the pull so a long-lived
     // connection doesn't fail once its initial token lapses. Rotated tokens are
     // persisted (re-encrypted) so the next sync starts fresh.
-    const refresh = await refreshOAuthCredsIfNeeded(connection.connectorId, creds);
+    const refresh = await refreshOAuthCredsIfNeeded(connection.connectorId, creds, {
+      connectionConfig: connection.config,
+    });
     if (refresh.refreshed) {
       creds = refresh.creds;
       try {
@@ -1271,17 +1462,34 @@ export async function syncClever(
   const apiBase = "https://api.clever.com/v3.0";
 
   try {
-    const meRes = await fetchImpl(`${apiBase}/me`, {
-      headers: { Authorization: `Bearer ${creds.accessToken}` },
+    // District-wide Secure Sync reads need the district-app token — an SSO
+    // (user) token cannot read sections or other users' rosters.
+    let token: string;
+    try {
+      token = await cleverSyncToken(
+        creds ?? {},
+        {
+          clientId: process.env.CLEVER_CLIENT_ID || "",
+          clientSecret: process.env.CLEVER_CLIENT_SECRET || "",
+        },
+        fetchImpl as unknown as typeof fetch,
+      );
+    } catch (err: any) {
+      result.errors.push({ message: `Clever district authorization missing: ${err.message}`, code: "REAUTH_REQUIRED" });
+      return result;
+    }
+
+    const districtRes = await fetchImpl(`${apiBase}/districts`, {
+      headers: { Authorization: `Bearer ${token}` },
     });
 
-    if (!meRes.ok) {
-      result.errors.push({ message: `Clever API auth failed: ${meRes.status}` });
+    if (!districtRes.ok) {
+      result.errors.push({ message: `Clever API auth failed: ${districtRes.status}` });
       return result;
     }
 
     const studentsRes = await fetchImpl(`${apiBase}/users?role=student&limit=1000`, {
-      headers: { Authorization: `Bearer ${creds.accessToken}` },
+      headers: { Authorization: `Bearer ${token}` },
     });
 
     if (studentsRes.ok) {
@@ -1313,7 +1521,7 @@ export async function syncClever(
     }
 
     const teachersRes = await fetchImpl(`${apiBase}/users?role=teacher&limit=1000`, {
-      headers: { Authorization: `Bearer ${creds.accessToken}` },
+      headers: { Authorization: `Bearer ${token}` },
     });
 
     if (teachersRes.ok) {
@@ -1344,7 +1552,7 @@ export async function syncClever(
     }
 
     const sectionsRes = await fetchImpl(`${apiBase}/sections?limit=1000`, {
-      headers: { Authorization: `Bearer ${creds.accessToken}` },
+      headers: { Authorization: `Bearer ${token}` },
     });
 
     if (sectionsRes.ok) {
@@ -1389,7 +1597,7 @@ export async function syncClever(
       async () =>
         snapshotToNormalizedExport(
           await extractClever(
-            { token: creds.accessToken },
+            { token },
             fetchImpl as unknown as typeof fetch,
           ),
         ),

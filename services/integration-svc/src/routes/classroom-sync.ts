@@ -46,8 +46,9 @@ import {
   schools,
   users,
 } from "@aivo/db";
-import { killSwitchEnvVar, readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { requireFeature, isFeatureEnabled } from "../lib/feature-gate.js";
+import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
+import { isFeatureEnabled } from "../lib/feature-gate.js";
+import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
 import { decryptConnectionCredentials } from "../lib/credentials.js";
 import { getInstructionalConnector } from "../instructional/registry.js";
 import { catalogCapabilities, resolveCapabilities } from "../instructional/capabilities.js";
@@ -216,7 +217,8 @@ export function registerClassroomSyncRoutes(
   db: any,
   queue: SyncQueue | null = null,
 ) {
-  const gate = requireFeature("classroomSync");
+  const tenantFlags = createTenantFeatureGate(db);
+  const gate = tenantFlags.require("classroomSync");
 
   async function enqueueOrRun(
     connection: any,
@@ -997,15 +999,19 @@ export function registerClassroomSyncRoutes(
         }),
       );
 
-      // 10 rollout — classroomSyncFocus effective state. integration-svc has
-      // no per-tenant override resolver, so this is the env default, labeled
-      // as such rather than pretending to be tenant-resolved.
+      // 10 rollout — classroomSyncFocus effective state for THIS district
+      // (kill switch > district override > env default), with its source.
       rows.push(
         await readinessCheck("rollout", undefined, async () => {
-          const focusOn = isFeatureEnabled("classroomSyncFocus");
+          const focusOn = await tenantFlags.enabledFor(connection.tenantId, "classroomSyncFocus");
+          const override = await tenantFlags.overrideFor(connection.tenantId, "classroomSyncFocus");
+          const source =
+            override === null
+              ? "env default — no district override"
+              : `district override ${override ? "on" : "off"}${override && !focusOn ? ", kill switch engaged" : ""}`;
           return {
             state: focusOn ? "READY" : "FEATURE_DISABLED",
-            detail: `classroomSyncFocus ${focusOn ? "on" : "off"} (env default — no per-tenant override resolver in integration-svc)`,
+            detail: `classroomSyncFocus ${focusOn ? "on" : "off"} (${source})`,
           };
         }),
       );
@@ -1027,7 +1033,7 @@ export function registerClassroomSyncRoutes(
       // — the canonical decision plane itself — degrades this row).
       rows.push(
         await readinessCheck("program_flags", undefined, async () => {
-          const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+          const flags = await tenantFlags.flagsFor(connection.tenantId);
           const program = {
             curriculumTargetV2: flags.curriculumTargetV2,
             whyLessonPanel: flags.whyLessonPanel,
@@ -1039,7 +1045,7 @@ export function registerClassroomSyncRoutes(
             .map(([key, on]) => `${key} ${on ? "on" : "off"}`)
             .join(" · ");
           return program.curriculumTargetV2
-            ? { state: "READY", detail: `${detail} (env default — no per-tenant override resolver in integration-svc)` }
+            ? { state: "READY", detail: `${detail} (district-resolved: kill switch > district override > env default)` }
             : {
                 state: "FEATURE_DISABLED",
                 detail: `${detail} — curriculumTargetV2 is killed: lessons run on pre-program selection`,

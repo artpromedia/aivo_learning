@@ -228,6 +228,7 @@ export function mapGcCourse(c: Record<string, any>): InstructionalCourse {
     metadata: {
       ...(c.descriptionHeading ? { descriptionHeading: sanitizeText(c.descriptionHeading, 500) } : {}),
       ...(c.room ? { room: sanitizeText(c.room, 120) } : {}),
+      ...(sanitizeText(c.description) ? { syllabusText: sanitizeText(c.description) } : {}),
     },
     sourceCreatedAt: c.creationTime,
     sourceUpdatedAt: c.updateTime,

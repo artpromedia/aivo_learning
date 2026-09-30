@@ -15642,7 +15642,29 @@
         "impactUnlinked": "سيُفك ربطها",
         "notConnectable": "غير متاح للربط في هذه المنطقة التعليمية",
         "statusAuthorized": "مصرّح — أكمل الإعداد",
-        "continueSetup": "متابعة الإعداد"
+        "continueSetup": "متابعة الإعداد",
+        "canvasConnect": {
+          "title": "ربط Canvas",
+          "description": "يعمل Canvas على نسخة خاصة بمنطقتك التعليمية. أدخل عنوانها وبيانات الاعتماد التي أصدرها مسؤول Canvas لديك لـ AIVO.",
+          "modeLabel": "كيف يجب أن يسجّل AIVO الدخول إلى Canvas؟",
+          "modeOauth": "مفتاح المطوّر (موصى به)",
+          "modeOauthBody": "ينشئ مسؤول Canvas مفتاح مطوّر API لـ AIVO. ستوافق بعد ذلك على الوصول في Canvas.",
+          "modeApiKey": "رمز API للمسؤول (تجريبي)",
+          "modeApiKeyBody": "رمز ينشئه حساب مسؤول في Canvas. استخدمه للتجارب فقط؛ فهو لا تنتهي صلاحيته ولا يتجدد تلقائيًا.",
+          "urlLabel": "عنوان Canvas",
+          "clientIdLabel": "معرّف العميل لمفتاح المطوّر",
+          "clientSecretLabel": "سرّ مفتاح المطوّر",
+          "apiTokenLabel": "رمز API للمسؤول",
+          "secretNotice": "تُشفَّر بيانات الاعتماد عند الحفظ ولا تُعرض مرة أخرى أبدًا.",
+          "errorUrl": "أدخل عنوان Canvas بدءًا بـ https://",
+          "errorClientId": "أدخل معرّف العميل لمفتاح المطوّر",
+          "errorSecret": "يبدو هذا قصيرًا جدًا — الصق القيمة كاملة",
+          "errorService": "تعذّر ربط Canvas. تحقّق من البيانات وحاول مرة أخرى.",
+          "submitOauth": "المتابعة إلى Canvas",
+          "submitApiKey": "ربط Canvas",
+          "submitting": "جارٍ الربط…",
+          "cancel": "إلغاء"
+        }
       }
     },
     "schoolIntegrations": {

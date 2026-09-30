@@ -40,6 +40,7 @@ import { StaleChip } from "@/components/states/SyncStates";
 import {
   CapabilityChip, ConfidenceBar, MappingStatusChip, ProviderChip, providerLabel,
 } from "@/components/classroom-sync/bits";
+import { CanvasConnectDialog } from "@/components/classroom-sync/CanvasConnectDialog";
 
 /**
  * ★District Classroom Sync console (design handoff D1–D15, ADR 0044).
@@ -70,6 +71,8 @@ export default function DistrictIntegrationsPage() {
   /** mappedCourses per canonical connection id — drives the "finish setup" copy. */
   const [mapped, setMapped] = React.useState<Record<string, number>>({});
   const [featureDisabled, setFeatureDisabled] = React.useState(false);
+  /** Canvas needs district-supplied instance + credentials before connect. */
+  const [canvasRow, setCanvasRow] = React.useState<RosterConnection | null>(null);
 
   // OAuth return + deep-link handling (?connected= / ?error= / ?connection=).
   React.useEffect(() => {
@@ -135,20 +138,32 @@ export default function DistrictIntegrationsPage() {
   const selectedRow =
     classroomRows.find((r) => r.remoteConnectionId === selectedId || r.id === selectedId) ?? null;
 
-  const connect = async (row: RosterConnection) => {
-    const res = await api.connectIntegration(row.id);
+  const submitConnect = async (
+    row: RosterConnection,
+    input?: api.ConnectIntegrationInput,
+  ): Promise<string | null> => {
+    const res = await api.connectIntegration(row.id, input);
     if (res.status === "success" && res.data) {
       if (res.data.authorizationUrl) {
         window.location.href = res.data.authorizationUrl;
-        return;
+        return null;
       }
       if (res.data.connected) {
         toast(t("oauthConnected"), { tone: "success" });
         integrations.reload();
-        return;
+        return null;
       }
     }
-    toast(t("connectFailed"), { tone: "error" });
+    return res.error?.message || t("connectFailed");
+  };
+
+  const connect = async (row: RosterConnection) => {
+    if (row.provider === "canvas_lms" || row.provider === "canvas") {
+      setCanvasRow(row);
+      return;
+    }
+    const error = await submitConnect(row);
+    if (error) toast(error, { tone: "error" });
   };
 
   return (
@@ -237,6 +252,17 @@ export default function DistrictIntegrationsPage() {
           </div>
         </>
       ) : null}
+
+      <CanvasConnectDialog
+        open={canvasRow !== null}
+        onClose={() => setCanvasRow(null)}
+        onSubmit={async (input) => {
+          if (!canvasRow) return null;
+          const error = await submitConnect(canvasRow, input);
+          if (!error) setCanvasRow(null);
+          return error;
+        }}
+      />
 
       {/* ── Connection panel ──────────────────────────────────────────── */}
       {selectedRow ? (

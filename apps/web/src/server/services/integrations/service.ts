@@ -313,7 +313,26 @@ export async function connectIntegration(
     connectorId,
     credentials: input.credentials,
     config: input.config,
+    clientConnectionId: id,
   });
+
+  if (res.ok && res.data.authorizationUrl) {
+    await appendAudit(db, {
+      tenantId: actor.tenantId,
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "authorize_integration",
+      resource: `integration/${id}`,
+      details: { connectorId, remoteConnectionId: res.data.connection.id, expiresAt: res.data.expiresAt },
+    });
+    return {
+      connected: false,
+      status: "authorization_required",
+      remoteConnectionId: res.data.connection.id,
+      authorizationUrl: res.data.authorizationUrl,
+      expiresAt: res.data.expiresAt,
+    };
+  }
 
   let upstream:
     | { id: string; status: string; connectorId: string; tenantId?: string }

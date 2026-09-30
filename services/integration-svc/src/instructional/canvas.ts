@@ -155,6 +155,9 @@ export function mapCanvasCourse(c: Record<string, any>, base: string): Instructi
       : c.workflow_state === "unpublished" ? "PROVISIONED"
       : "UNKNOWN",
     alternateUrl: safeUrl(`${base}/courses/${c.id}`),
+    metadata: {
+      ...(sanitizeText(c.syllabus_body) ? { syllabusText: sanitizeText(c.syllabus_body) } : {}),
+    },
     sourceCreatedAt: c.created_at,
   };
 }
@@ -268,7 +271,7 @@ export const canvasInstructional: InstructionalConnector = {
 
   async listCourses(ctx: ConnectorContext, cursor?: string): Promise<CoursePage> {
     const base = canvasBase(ctx);
-    const path = cursor ?? `/api/v1/courses?enrollment_state=active&state[]=available&per_page=${PER_PAGE}`;
+    const path = cursor ?? `/api/v1/courses?enrollment_state=active&state[]=available&include[]=syllabus_body&per_page=${PER_PAGE}`;
     const page = await canvasRequest(ctx, path);
     const rows: any[] = Array.isArray(page.body) ? page.body : [];
     return { courses: rows.map((c) => mapCanvasCourse(c, base)), nextCursor: page.next };
