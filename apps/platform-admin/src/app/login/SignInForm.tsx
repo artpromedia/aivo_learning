@@ -5,25 +5,24 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff, AlertCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/primitives";
+import { queryErrorKey, submitLogin } from "./login-response";
 
 /**
- * Stable error codes the login BFF answers with (src/app/api/auth/login) —
- * identifiers, never prose: the client maps a code to a sentence from its own
- * `errors` catalog, so the message follows the operator's language.
+ * Sign-in form. Posts to /api/auth/login via submitLogin, which resolves every
+ * response shape (BFF envelope, edge HTML, malformed, network failure) to one
+ * localized message key — never a server string. On success the API returns
+ * { next } — usually /login/mfa. SSO is offered only when the server reports
+ * its settings are complete (`ssoEnabled`).
  */
-const LOGIN_ERROR_KEYS: Record<string, "fieldsRequired" | "notAuthorized" | "invalidCredentials" | "unavailable"> = {
-  FIELDS_REQUIRED: "fieldsRequired",
-  ROLE_NOT_AUTHORIZED: "notAuthorized",
-  INVALID_CREDENTIALS: "invalidCredentials",
-  UNAVAILABLE: "unavailable",
-};
-
-/**
- * Sign-in form. Posts to /api/auth/login. Primary path is AIVO SSO; email/
- * password is the fallback. On success the API returns { next } — usually
- * /login/mfa.
- */
-export function SignInForm({ next, initialError }: { next?: string; initialError?: string }) {
+export function SignInForm({
+  next,
+  initialError,
+  ssoEnabled = false,
+}: {
+  next?: string;
+  initialError?: string;
+  ssoEnabled?: boolean;
+}) {
   const router = useRouter();
   const t = useTranslations("auth.signIn");
   const tErrors = useTranslations("errors");
@@ -31,24 +30,32 @@ export function SignInForm({ next, initialError }: { next?: string; initialError
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(initialError === "unauthorized" ? t("notAuthorized") : null);
+  const initialKey = queryErrorKey(initialError);
+  const [error, setError] = useState<{ message: string; requestId?: string } | null>(
+    initialKey ? { message: initialKey === "notAuthorized" ? t("notAuthorized") : tErrors(initialKey) } : null,
+  );
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true); setError(null);
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password, next }),
-    });
-    const data = (await res.json().catch(() => ({}))) as { error?: string; next?: string };
-    if (data.next) { router.push(data.next); return; }
-    setBusy(false);
-    const key = data.error ? LOGIN_ERROR_KEYS[data.error] : undefined;
-    setError(key ? tErrors(key) : tErrors("signInFailed"));
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const outcome = await submitLogin({ email, password, next });
+      if (outcome.kind === "navigate") {
+        router.push(outcome.to);
+        return;
+      }
+      setError({ message: tErrors(outcome.key), requestId: outcome.requestId });
+    } catch {
+      setError({ message: tErrors("unexpected") });
+    } finally {
+      setBusy(false);
+    }
   }
 
   function sso() {
+    if (!ssoEnabled) return;
     setBusy(true);
     window.location.href = `/api/auth/sso/start${next ? `?next=${encodeURIComponent(next)}` : ""}`;
   }
@@ -61,10 +68,23 @@ export function SignInForm({ next, initialError }: { next?: string; initialError
       <h2 className="font-heading text-[26px] font-semibold text-ink">{t("title")}</h2>
       <p className="mt-1.5 text-sm text-slate-500">{t("subtitle")}</p>
 
-      <button onClick={sso} disabled={busy} className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-plane-200 bg-white text-[14.5px] font-bold text-ink transition hover:border-plane-300 hover:bg-plane-50">
+      <button
+        type="button"
+        onClick={sso}
+        disabled={busy || !ssoEnabled}
+        aria-describedby={ssoEnabled ? undefined : "pa-sso-unconfigured"}
+        data-testid="pa-sso-button"
+        data-sso-enabled={ssoEnabled ? "true" : "false"}
+        className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-plane-200 bg-white text-[14.5px] font-bold text-ink transition hover:border-plane-300 hover:bg-plane-50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-plane-200 disabled:hover:bg-white"
+      >
         <ShieldCheck className="h-[19px] w-[19px] text-aivo-primary" />
         {t("sso")}
       </button>
+      {ssoEnabled ? null : (
+        <p id="pa-sso-unconfigured" data-testid="pa-sso-unconfigured" className="mt-2 text-[12px] text-slate-500">
+          {t("ssoNotConfigured")}
+        </p>
+      )}
 
       <div className="my-[18px] flex items-center gap-3">
         <span className="h-px flex-1 bg-plane-200" />
@@ -90,9 +110,16 @@ export function SignInForm({ next, initialError }: { next?: string; initialError
         </label>
 
         {error ? (
-          <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-red-700">
+          <div role="alert" data-testid="pa-login-error" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-red-700">
             <AlertCircle className="mt-px h-4 w-4 shrink-0" />
-            {error}
+            <div>
+              <p>{error.message}</p>
+              {error.requestId ? (
+                <p data-testid="pa-login-error-ref" className="mt-1 font-mono text-[11.5px] font-normal text-red-600/80 select-all">
+                  {tErrors("reference", { requestId: error.requestId })}
+                </p>
+              ) : null}
+            </div>
           </div>
         ) : null}
 

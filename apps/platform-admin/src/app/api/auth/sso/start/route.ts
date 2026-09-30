@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ALLOWED_HOSTS } from "@/lib/env";
 import { isHostAllowed, normaliseHost } from "@/lib/host";
-import { buildTxCookie, generatePkce, randomState } from "@/lib/auth/sso";
+import { buildTxCookie, generatePkce, platformSsoConfigured, randomState } from "@/lib/auth/sso";
 
 /**
  * Begin the SSO (OIDC) sign-in. Redirects the browser to the configured IdP
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
   const clientId = process.env.PLATFORM_SSO_CLIENT_ID;
   const base = origin(req);
 
-  if (!authorize || !clientId) {
+  if (!authorize || !clientId || !platformSsoConfigured()) {
     return NextResponse.redirect(new URL("/login?error=sso_unavailable", base));
   }
 

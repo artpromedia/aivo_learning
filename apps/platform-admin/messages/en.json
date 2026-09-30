@@ -36,7 +36,8 @@
       "submit": "Sign in",
       "submitting": "Signing in…",
       "legal": "Access is restricted to authorized AIVO platform staff and is monitored. This system is for internal use only. Unauthorized access is prohibited and may be subject to prosecution.",
-      "notAuthorized": "Your account is not authorized for the control plane."
+      "notAuthorized": "Your account is not authorized for the control plane.",
+      "ssoNotConfigured": "AIVO SSO isn't enabled for this environment. Use your work email and password."
     },
     "brand": {
       "name": "AIVO Platform",
@@ -310,7 +311,19 @@
     "notFound": "Not found",
     "deniedTitle": "Access denied",
     "deniedSubtitle": "You do not have permission for this area.",
-    "deniedBody": "Your platform role does not include the permission required for this resource. If you believe this is an error, contact platform security with the resource and your role."
+    "deniedBody": "Your platform role does not include the permission required for this resource. If you believe this is an error, contact platform security with the resource and your role.",
+    "rateLimited": "Too many sign-in attempts. Wait a few minutes, then try again.",
+    "mfaDeliveryFailed": "We couldn't send your verification code. Try again in a few minutes.",
+    "network": "Couldn't reach AIVO. Check your connection and try again.",
+    "blocked": "Your sign-in request was blocked before it reached AIVO. Contact platform support.",
+    "unexpected": "Sign-in returned an unexpected response. Try again, or contact platform support.",
+    "reference": "Support reference: {requestId}",
+    "ssoUnavailable": "AIVO SSO isn't available right now. Sign in with your work email instead.",
+    "ssoDenied": "SSO sign-in was cancelled or denied.",
+    "ssoInvalid": "SSO sign-in couldn't be verified. Try again.",
+    "ssoExpired": "Your SSO sign-in took too long and expired. Try again.",
+    "ssoNotAuthorized": "Your SSO identity isn't authorized for the platform control plane.",
+    "ssoUnreachable": "Couldn't reach the SSO provider. Try again in a few minutes."
   },
   "intel": {
     "search": {

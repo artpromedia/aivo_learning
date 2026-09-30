@@ -36,7 +36,8 @@
       "submit": "Entrar",
       "submitting": "Entrando…",
       "legal": "O acesso é restrito à equipe autorizada da plataforma AIVO e é monitorado. Este sistema destina-se apenas a uso interno. O acesso não autorizado é proibido e pode estar sujeito a ações legais.",
-      "notAuthorized": "Sua conta não está autorizada para o plano de controle."
+      "notAuthorized": "Sua conta não está autorizada para o plano de controle.",
+      "ssoNotConfigured": "O AIVO SSO não está habilitado neste ambiente. Use seu e-mail de trabalho e sua senha."
     },
     "brand": {
       "name": "Plataforma AIVO",
@@ -310,7 +311,19 @@
     "notFound": "Não encontrado",
     "deniedTitle": "Acesso negado",
     "deniedSubtitle": "Você não tem permissão para esta área.",
-    "deniedBody": "Seu papel na plataforma não inclui a permissão necessária para este recurso. Se você acredita que isso é um erro, contate a segurança da plataforma informando o recurso e o seu papel."
+    "deniedBody": "Seu papel na plataforma não inclui a permissão necessária para este recurso. Se você acredita que isso é um erro, contate a segurança da plataforma informando o recurso e o seu papel.",
+    "rateLimited": "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.",
+    "mfaDeliveryFailed": "Não foi possível enviar seu código de verificação. Tente novamente em alguns minutos.",
+    "network": "Não foi possível acessar a AIVO. Verifique sua conexão e tente novamente.",
+    "blocked": "Sua solicitação de login foi bloqueada antes de chegar à AIVO. Entre em contato com o suporte da plataforma.",
+    "unexpected": "O login retornou uma resposta inesperada. Tente novamente ou entre em contato com o suporte da plataforma.",
+    "reference": "Referência de suporte: {requestId}",
+    "ssoUnavailable": "O AIVO SSO não está disponível no momento. Entre com seu e-mail de trabalho.",
+    "ssoDenied": "O login por SSO foi cancelado ou negado.",
+    "ssoInvalid": "Não foi possível verificar o login por SSO. Tente novamente.",
+    "ssoExpired": "Seu login por SSO expirou. Tente novamente.",
+    "ssoNotAuthorized": "Sua identidade SSO não está autorizada para o plano de controle da plataforma.",
+    "ssoUnreachable": "Não foi possível acessar o provedor de SSO. Tente novamente em alguns minutos."
   },
   "intel": {
     "search": {

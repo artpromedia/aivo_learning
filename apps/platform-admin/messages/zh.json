@@ -36,7 +36,8 @@
       "submit": "登录",
       "submitting": "正在登录…",
       "legal": "访问仅限获授权的 AIVO 平台员工，并会被监控。本系统仅供内部使用。禁止未经授权的访问，违者可能被追究法律责任。",
-      "notAuthorized": "您的账户无权访问控制平面。"
+      "notAuthorized": "您的账户无权访问控制平面。",
+      "ssoNotConfigured": "此环境未启用 AIVO SSO。请使用工作邮箱和密码登录。"
     },
     "brand": {
       "name": "AIVO 平台",
@@ -310,7 +311,19 @@
     "notFound": "未找到",
     "deniedTitle": "访问被拒绝",
     "deniedSubtitle": "您没有此区域的权限。",
-    "deniedBody": "您的平台角色不包含此资源所需的权限。如果您认为这是错误，请携带资源信息和您的角色联系平台安全团队。"
+    "deniedBody": "您的平台角色不包含此资源所需的权限。如果您认为这是错误，请携带资源信息和您的角色联系平台安全团队。",
+    "rateLimited": "登录尝试次数过多。请等待几分钟后再试。",
+    "mfaDeliveryFailed": "无法发送验证码。请几分钟后再试。",
+    "network": "无法连接 AIVO。请检查网络连接后重试。",
+    "blocked": "您的登录请求在到达 AIVO 之前被拦截。请联系平台支持。",
+    "unexpected": "登录返回了意外的响应。请重试或联系平台支持。",
+    "reference": "支持参考编号：{requestId}",
+    "ssoUnavailable": "AIVO SSO 当前不可用。请改用工作邮箱登录。",
+    "ssoDenied": "SSO 登录已取消或被拒绝。",
+    "ssoInvalid": "无法验证 SSO 登录。请重试。",
+    "ssoExpired": "您的 SSO 登录已过期。请重试。",
+    "ssoNotAuthorized": "您的 SSO 身份无权访问平台控制台。",
+    "ssoUnreachable": "无法连接 SSO 提供商。请几分钟后再试。"
   },
   "intel": {
     "search": {

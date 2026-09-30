@@ -1286,6 +1286,61 @@ jobs:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
 
   # ---------------------------------------------------------------------------
+  # platform-login-gate (admin sign-in outage, 2026-09): INDEPENDENT
+  # production confirmation that an operator can sign in on the rolled-out
+  # image through the public host (Cloudflare → ingress → BFF → identity-svc)
+  # — PLATFORM_ADMIN and SUPPORT synthetic fixtures complete password → TOTP
+  # MFA → a /platform session, a DISTRICT_ADMIN fixture is refused 403.
+  # health/host-routing 200s (smoke-backend) never count as a login. Off-
+  # cluster, no kubeconfig, no mutation beyond the fixtures' own session rows
+  # (logged out at the end). Missing fixtures fail unless the repo variable
+  # PLATFORM_LOGIN_GATE_WAIVER is 'pending-fixture-provisioning' (loud).
+  # ---------------------------------------------------------------------------
+  platform-login-gate:
+    needs: smoke-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+    env:
+      PLATFORM_LOGIN_GATE_BASE_URL: https://admin.aivolearning.com
+      PLATFORM_LOGIN_GATE_LABEL: production
+      CF_ACCESS_CLIENT_ID: ${{ secrets.PLATFORM_GATE_CF_ACCESS_CLIENT_ID }}
+      CF_ACCESS_CLIENT_SECRET: ${{ secrets.PLATFORM_GATE_CF_ACCESS_CLIENT_SECRET }}
+      PLATFORM_GATE_ADMIN_EMAIL: ${{ vars.PRODUCTION_PLATFORM_GATE_ADMIN_EMAIL }}
+      PLATFORM_GATE_ADMIN_PASSWORD: ${{ secrets.PRODUCTION_PLATFORM_GATE_ADMIN_PASSWORD }}
+      PLATFORM_GATE_ADMIN_TOTP_SECRET: ${{ secrets.PRODUCTION_PLATFORM_GATE_ADMIN_TOTP_SECRET }}
+      PLATFORM_GATE_SUPPORT_EMAIL: ${{ vars.PRODUCTION_PLATFORM_GATE_SUPPORT_EMAIL }}
+      PLATFORM_GATE_SUPPORT_PASSWORD: ${{ secrets.PRODUCTION_PLATFORM_GATE_SUPPORT_PASSWORD }}
+      PLATFORM_GATE_SUPPORT_TOTP_SECRET: ${{ secrets.PRODUCTION_PLATFORM_GATE_SUPPORT_TOTP_SECRET }}
+      PLATFORM_GATE_DISTRICT_EMAIL: ${{ vars.PRODUCTION_PLATFORM_GATE_DISTRICT_EMAIL }}
+      PLATFORM_GATE_DISTRICT_PASSWORD: ${{ secrets.PRODUCTION_PLATFORM_GATE_DISTRICT_PASSWORD }}
+      GATE_WAIVER: ${{ vars.PLATFORM_LOGIN_GATE_WAIVER }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Operator password + MFA + session gate (public production host)
+        run: |
+          if [ -z "${PLATFORM_GATE_ADMIN_PASSWORD}" ] || [ -z "${PLATFORM_GATE_SUPPORT_PASSWORD}" ] || [ -z "${PLATFORM_GATE_DISTRICT_PASSWORD}" ]; then
+            if [ "${GATE_WAIVER}" = "pending-fixture-provisioning" ]; then
+              echo "::warning title=Platform login gate WAIVED::production operator fixtures are not provisioned; operator sign-in was NOT independently confirmed in production."
+              {
+                echo "## Platform login gate (production): WAIVED (loud)"
+                echo "Operator sign-in was NOT confirmed in production — fixtures missing. A health 200 is not a login."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "::error title=Platform login gate unprovisioned::production operator fixtures are missing and no explicit waiver variable is set."
+            exit 1
+          fi
+          node scripts/smoke/platform-login-gate.mjs
+
+  # ---------------------------------------------------------------------------
   # verify-post-rollout-evidence (P01 — POST-ROLLOUT verdict). Runs only after
   # the controlled installation (deploy, publish-scorecard-secret,
   # deploy-backend), the read-only smoke and the served-identity check. It
@@ -1411,7 +1466,7 @@ jobs:
   # GO authority (productionGo.decidedBy), and this job never claims one. The
   # decision, scope and verdict digest ride in the deployment payload.
   release-metadata:
-    needs: [verify-promotion, deploy, deploy-backend, smoke-backend, verify-release-identity, verify-post-rollout-evidence]
+    needs: [verify-promotion, deploy, deploy-backend, smoke-backend, platform-login-gate, verify-release-identity, verify-post-rollout-evidence]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

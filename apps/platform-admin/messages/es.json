@@ -36,7 +36,8 @@
       "submit": "Iniciar sesión",
       "submitting": "Iniciando sesión…",
       "legal": "El acceso está restringido al personal autorizado de la plataforma AIVO y se supervisa. Este sistema es solo para uso interno. El acceso no autorizado está prohibido y puede ser objeto de acciones legales.",
-      "notAuthorized": "Tu cuenta no está autorizada para el plano de control."
+      "notAuthorized": "Tu cuenta no está autorizada para el plano de control.",
+      "ssoNotConfigured": "AIVO SSO no está habilitado en este entorno. Usa tu correo de trabajo y tu contraseña."
     },
     "brand": {
       "name": "Plataforma AIVO",
@@ -310,7 +311,19 @@
     "notFound": "No encontrado",
     "deniedTitle": "Acceso denegado",
     "deniedSubtitle": "No tienes permiso para esta área.",
-    "deniedBody": "Tu rol de plataforma no incluye el permiso necesario para este recurso. Si crees que es un error, contacta con seguridad de la plataforma indicando el recurso y tu rol."
+    "deniedBody": "Tu rol de plataforma no incluye el permiso necesario para este recurso. Si crees que es un error, contacta con seguridad de la plataforma indicando el recurso y tu rol.",
+    "rateLimited": "Demasiados intentos de inicio de sesión. Espera unos minutos y vuelve a intentarlo.",
+    "mfaDeliveryFailed": "No pudimos enviar tu código de verificación. Vuelve a intentarlo en unos minutos.",
+    "network": "No se pudo conectar con AIVO. Revisa tu conexión y vuelve a intentarlo.",
+    "blocked": "Tu solicitud de inicio de sesión se bloqueó antes de llegar a AIVO. Contacta con el soporte de la plataforma.",
+    "unexpected": "El inicio de sesión devolvió una respuesta inesperada. Vuelve a intentarlo o contacta con el soporte de la plataforma.",
+    "reference": "Referencia de soporte: {requestId}",
+    "ssoUnavailable": "AIVO SSO no está disponible en este momento. Inicia sesión con tu correo de trabajo.",
+    "ssoDenied": "El inicio de sesión SSO se canceló o se denegó.",
+    "ssoInvalid": "No se pudo verificar el inicio de sesión SSO. Vuelve a intentarlo.",
+    "ssoExpired": "Tu inicio de sesión SSO caducó. Vuelve a intentarlo.",
+    "ssoNotAuthorized": "Tu identidad SSO no está autorizada para el plano de control de la plataforma.",
+    "ssoUnreachable": "No se pudo conectar con el proveedor SSO. Vuelve a intentarlo en unos minutos."
   },
   "intel": {
     "search": {
