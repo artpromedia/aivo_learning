@@ -14,8 +14,8 @@ function trialCell(p: (typeof PLAN_REGISTRY)[number]): string {
   if (p.id === "free") return "Free to use — no card";
   if (p.trialDays > 0) {
     return p.trialCardRequired
-      ? `${p.trialDays}-day free trial (no card required)`
-      : `${p.trialDays}-day free trial`;
+      ? `${p.trialDays}-day free trial (card required)`
+      : `${p.trialDays}-day free trial (no card required)`;
   }
   return "By contract";
 }
@@ -41,7 +41,7 @@ export const billingArticles = [
     blocks: [
       p(`AIVO has **four plans**: **${FREE.name}**, **${PRO.name}**, **${PREMIUM.name}**, and **${ENTERPRISE.name}**. This table is generated from the current plan registry, so it matches what you'll see at checkout. For current prices, see the [pricing page](pricing).`),
       table(["Plan", "Price", "Tutors", "Trial"], planRows),
-      note(`Paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial — a card is required up front but is NOT charged until the trial ends**, and the plan converts to paid at trial end unless you cancel first. ${FREE.name} never needs a card. ${PREMIUM.name} and ${ENTERPRISE.name} include all ${TUTOR_COUNT} tutors; ${FREE.name} and ${PRO.name} include a subset.`, "Trials & tutor access"),
+      note(`Paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial — no card is required to start**. Billing begins only if you add a payment method; without one, the plan pauses at trial end and you keep ${FREE.name}-level access. ${FREE.name} never needs a card. ${PREMIUM.name} and ${ENTERPRISE.name} include all ${TUTOR_COUNT} tutors; ${FREE.name} and ${PRO.name} include a subset.`, "Trials & tutor access"),
       h2(FREE.name),
       ul(...FREE.features),
       h2(PRO.name),
@@ -88,7 +88,7 @@ export const billingArticles = [
       ul(...PRO.features),
       h2("Choosing your subjects"),
       p("Pro lets you select additional subjects beyond the Free starter set — see [Choosing Pro subjects](article:pro-additional-subject-selection). Want every subject and tutor instead? See [AIVO Premium](article:aivo-premium)."),
-      note(`Pro includes a **${PRO.trialDays}-day free trial** — a card is required to start, but it is **not charged until the trial ends** — see [Trial policy](article:trial-policy).`),
+      note(`Pro includes a **${PRO.trialDays}-day free trial** — **no card is required to start** — see [Trial policy](article:trial-policy).`),
     ],
   }),
 
@@ -126,7 +126,7 @@ export const billingArticles = [
     blocks: [
       p(`**${PREMIUM.name}** unlocks everything: **all ${TUTOR_COUNT} tutors** and every subject (Premium tutor access).`),
       ul(...PREMIUM.features),
-      note(`Premium includes a **${PREMIUM.trialDays}-day free trial** — a card is required to start, but it is **not charged until the trial ends** — see [Trial policy](article:trial-policy).`),
+      note(`Premium includes a **${PREMIUM.trialDays}-day free trial** — **no card is required to start** — see [Trial policy](article:trial-policy).`),
       p(`See the full tutor lineup in [Overview of all ${TUTOR_COUNT} tutors](article:overview-of-all-14-tutors).`),
     ],
   }),
@@ -258,12 +258,13 @@ export const billingArticles = [
     tags: ["trial", "free trial", "14 day", "credit card", "no card", "when am i charged"],
     related: ["start-checkout", "cancellation", "free-plan"],
     blocks: [
-      p(`AIVO's paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial**. A card is **required to start the trial**, but it is **not charged** during the ${PRO.trialDays} days — you can explore full features before any payment.`),
+      p(`AIVO's paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial**. **No card is required to start the trial** — you can explore full features before any payment.`),
       ul(
         `The trial lasts ${PRO.trialDays} days from when you start.`,
-        "A payment method is collected at checkout, and it will NOT be charged during the trial.",
-        "When the trial ends, the plan converts to a paid subscription automatically unless you cancel first.",
-        "Cancel anytime before the trial ends (Settings → Billing) and you won't be charged — see [Cancellation](article:cancellation).",
+        "Checkout does not ask for a card to start the trial, and nothing is charged during the trial.",
+        "If you add a payment method before the trial ends, the plan continues as a paid subscription when the trial ends.",
+        "If no payment method is on file when the trial ends, the plan pauses instead of charging you, and your learner keeps Free-level access.",
+        "Cancel anytime before the trial ends (Settings → Billing) — see [Cancellation](article:cancellation).",
         "Prefer no card at all? The [Free plan](article:free-plan) never requires one and has no time limit (it has a weekly usage allowance).",
       ),
       tip("Not sure when your trial ends? Check your subscription status on the dashboard."),
@@ -281,7 +282,7 @@ export const billingArticles = [
     tags: ["payment", "card", "payment method", "pay"],
     related: ["update-payment-information", "failed-payments", "start-checkout"],
     blocks: [
-      p("When you move to a paid plan, AIVO accepts major payment methods through a secure, PCI-compliant payment processor. AIVO never stores your full card number. (The Free plan never needs a payment method; paid-plan trials collect a card up front but don't charge it until the trial ends.)"),
+      p("When you move to a paid plan, AIVO accepts major payment methods through a secure, PCI-compliant payment processor. AIVO never stores your full card number. (The Free plan never needs a payment method; paid-plan trials start without a card, and nothing is charged during the trial.)"),
       privacy("Card details are handled by the payment processor, not stored by AIVO. We keep only what's needed to manage your subscription (such as the last four digits and billing status)."),
       p("To change your card, see [Updating payment information](article:update-payment-information)."),
     ],
