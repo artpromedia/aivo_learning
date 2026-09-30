@@ -165,6 +165,25 @@ test("submission is always by EXACT build id — `--latest` is banned", () => {
   }
 });
 
+test("a failed store submission is retried at most once, with the same build id", () => {
+  const submitStart = workflow.indexOf("      - name: EAS submit by EXACT build id");
+  const submitEnd = workflow.indexOf(
+    "\n      - name: Assert submission ids + bind into evidence",
+    submitStart,
+  );
+  assert.ok(submitStart >= 0 && submitEnd > submitStart, "expected the EAS submit step");
+  const submitStep = workflow.slice(submitStart, submitEnd);
+  assert.match(submitStep, /if \[ "\$\{attempt\}" -ge 2 \]; then/);
+  assert.match(
+    submitStep,
+    /::warning title=Store submission failed — retrying once/,
+  );
+
+  const invocations = easSubmitInvocations(workflow);
+  assert.equal(invocations.length, 1);
+  assert.match(invocations[0].text, /--id\s+"\$\{build_id\}"/);
+});
+
 test("the eas-cli version is pinned, not `latest`", () => {
   // `latest` resolved to 21.4.0 during run 30746372442 — a version with no
   // `submit:view` at all, so the machine-readable record the evidence depends
