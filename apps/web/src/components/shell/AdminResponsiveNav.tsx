@@ -110,10 +110,10 @@ export function AdminResponsiveNav({
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-xl px-3 text-sm transition-colors",
+          "flex items-center gap-3 rounded-full px-3.5 text-sm transition-colors",
           dense ? "py-2" : "py-2.5",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-          active ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-muted-strong hover:bg-surface hover:text-ink",
+          active ? "bg-ws-pill font-extrabold text-ws-pill-fg" : "font-bold text-muted-strong hover:bg-ws-pill-hover hover:text-ink",
         )}
       >
         <Icon className="size-[18px] shrink-0" aria-hidden />
@@ -125,7 +125,7 @@ export function AdminResponsiveNav({
   return (
     <>
       {/* ≥1280: full sidebar — grouped, collapsible, active group auto-expands */}
-      <aside className="hidden w-[256px] shrink-0 flex-col border-r border-default bg-card xl:flex">
+      <aside className="hidden w-[256px] shrink-0 flex-col border-e border-default bg-card xl:flex">
         <div className="flex h-16 items-center px-6">
           <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto" />
         </div>
@@ -165,7 +165,7 @@ export function AdminResponsiveNav({
       </aside>
 
       {/* 768–1279: labeled rail */}
-      <aside className="hidden w-[88px] shrink-0 flex-col border-r border-default bg-card md:flex xl:hidden">
+      <aside className="hidden w-[88px] shrink-0 flex-col border-e border-default bg-card md:flex xl:hidden">
         <div className="flex h-16 items-center justify-center px-2">
           <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-6 w-auto max-w-full object-contain" />
         </div>
@@ -179,12 +179,14 @@ export function AdminResponsiveNav({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center text-[11px] leading-tight",
+                  "flex flex-col items-center gap-1 rounded-ws-row px-1 py-2 text-center text-[11px] leading-tight",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  active ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-muted hover:bg-surface hover:text-ink",
+                  active ? "font-extrabold text-ink" : "font-bold text-muted hover:bg-ws-pill-hover hover:text-ink",
                 )}
               >
-                <Icon className="size-[20px] shrink-0" aria-hidden />
+                <span className={cn("grid h-8 w-12 place-items-center rounded-full", active && "bg-ws-pill text-ws-pill-fg")}>
+                  <Icon className="size-[20px] shrink-0" aria-hidden />
+                </span>
                 <span className="line-clamp-2">{t(item.key)}</span>
               </Link>
             );
@@ -207,10 +209,12 @@ export function AdminResponsiveNav({
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11px] leading-tight",
-                active ? "font-extrabold text-primary" : "font-bold text-muted",
+                active ? "font-extrabold text-ink" : "font-bold text-muted",
               )}
             >
-              <Icon className="size-[20px] shrink-0" aria-hidden />
+              <span className={cn("grid h-7 w-12 place-items-center rounded-full", active && "bg-ws-pill text-ws-pill-fg")}>
+                <Icon className="size-[20px] shrink-0" aria-hidden />
+              </span>
               <span className="w-full truncate text-center">{t(item.key)}</span>
             </Link>
           );
@@ -260,8 +264,8 @@ export function AdminResponsiveNav({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px]",
-                        active ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-ink-2 hover:bg-surface",
+                        "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[14px]",
+                        active ? "bg-ws-pill font-extrabold text-ws-pill-fg" : "font-bold text-ink-2 hover:bg-ws-pill-hover",
                       )}
                     >
                       <Icon className="size-[18px] shrink-0" aria-hidden />

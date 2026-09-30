@@ -109,7 +109,7 @@ export function TeacherHomeV2({ name }: { name: string }) {
         role="teacher"
         header={header}
         primary={
-          <section className="rounded-[22px] border border-default bg-card p-6 shadow-card">
+          <section className="rounded-panel border border-ws-border bg-ws-panel p-6 sm:p-7">
             <h2 className="font-heading text-[19px] font-bold text-ink">{t("noClass.title")}</h2>
             <p className="mt-1.5 max-w-prose text-[13.5px] leading-relaxed text-muted">
               {rosterOk ? t("noClass.emptyBody") : t("noClass.body")}
@@ -335,7 +335,7 @@ export function TeacherHomeV2({ name }: { name: string }) {
                 masteryPct. Only the real IEP workload + roster lines render. */}
             <section
               aria-label={t("snapshot.title")}
-              className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+              className="rounded-ws-card border border-default bg-card p-5 sm:p-6"
             >
               <HomeSectionHeader title={t("snapshot.title")} />
               <div className="flex flex-col gap-2 text-[13.5px] text-ink">

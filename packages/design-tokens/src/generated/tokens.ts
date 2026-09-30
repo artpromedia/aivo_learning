@@ -3,6 +3,19 @@
 
 /* eslint-disable */
 export const NATIVE_TOKENS = {
+  workspace: {
+    canvas: "#FFFFFF",
+    panel: "#F6F5FB",
+    panelStrong: "#EEECF6",
+    border: "#E8E6F1",
+    pillActive: "#1B1A22",
+    pillActiveFg: "#FFFFFF",
+    seriesPrimary: "#7C3AED",
+    seriesSecondary: "#DB2777",
+    radiusPanel: 28,
+    radiusCard: 22,
+    radiusRow: 16,
+  },
   journey: {
     roleParentFg: "#5B21B6",
     roleParentBg: "#F5F3FF",
@@ -717,6 +730,18 @@ export const WEB_VARS: Readonly<Record<string, string>> = {
   "--dataviz-4": "#F59E0B",
   "--dataviz-5": "#BE185D",
   "--dataviz-6": "#10B981",
+  "--workspace-canvas": "#FFFFFF",
+  "--workspace-panel": "#F6F5FB",
+  "--workspace-panel-strong": "#EEECF6",
+  "--workspace-border": "#E8E6F1",
+  "--workspace-pill-active": "#1B1A22",
+  "--workspace-pill-active-fg": "#FFFFFF",
+  "--workspace-pill-hover": "#F0EFF6",
+  "--workspace-series-primary": "#7C3AED",
+  "--workspace-series-secondary": "#DB2777",
+  "--workspace-radius-panel": "28px",
+  "--workspace-radius-card": "22px",
+  "--workspace-radius-row": "16px",
   "--admin-plane-50": "#F8FAFC",
   "--admin-plane-100": "#F1F5F9",
   "--admin-plane-200": "#E2E8F0",

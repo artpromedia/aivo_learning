@@ -475,7 +475,7 @@ function CaregiverHomeV2Content({
           {canProgress && (
             <section
               aria-label={t("week.title")}
-              className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+              className="rounded-ws-card border border-default bg-card p-5 sm:p-6"
             >
               <HomeSectionHeader title={t("week.title")} />
               {engagement.status === "loading" ? (
@@ -554,7 +554,7 @@ function CaregiverHomeV2Content({
       }
       utility={
         <>
-          <section id="cheer" className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+          <section id="cheer" className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
             <div className="font-heading text-base font-bold text-ink">{t("cheerTitle")}</div>
             <p className="mb-3.5 mt-0.5 text-[12.5px] text-muted">{t("cheerSubtitle")}</p>
 
@@ -683,7 +683,7 @@ function GrantPickCard() {
   const tc = useTranslations("common");
   const { learners, activeLearnerId, setActiveLearnerId, nameFor } = useCaregiverScope();
   return (
-    <section className="rounded-[22px] border-2 border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card">
+    <section className="rounded-panel border border-ws-border bg-ws-panel p-6 sm:p-7">
       <h2 className="font-heading text-[19px] font-bold leading-snug text-ink">
         {t("grants.choose")}
       </h2>

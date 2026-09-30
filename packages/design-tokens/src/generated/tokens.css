@@ -193,6 +193,18 @@
   --dataviz-4: var(--aivo-accent);
   --dataviz-5: #BE185D;
   --dataviz-6: var(--aivo-success);
+  --workspace-canvas: #FFFFFF;
+  --workspace-panel: #F6F5FB;
+  --workspace-panel-strong: #EEECF6;
+  --workspace-border: #E8E6F1;
+  --workspace-pill-active: #1B1A22;
+  --workspace-pill-active-fg: #FFFFFF;
+  --workspace-pill-hover: #F0EFF6;
+  --workspace-series-primary: var(--brand-600);
+  --workspace-series-secondary: #DB2777;
+  --workspace-radius-panel: 28px;
+  --workspace-radius-card: 22px;
+  --workspace-radius-row: 16px;
   --admin-plane-50: var(--slate-50);
   --admin-plane-100: var(--slate-100);
   --admin-plane-200: var(--slate-200);
@@ -473,11 +485,38 @@
   --shadow-card: var(--shadow-card-cool);
 }
 
+.theme-workspace {
+  --fg-1: #1B1A22;
+  --fg-2: #34313F;
+  --fg-3: #5E5A6E;
+  --fg-4: #6B6680;
+  --border-subtle: #F0EEF6;
+  --border-default: var(--workspace-border);
+  --card: #FFFFFF;
+  --canvas: var(--workspace-canvas);
+  --aivo-surface: var(--workspace-panel);
+  --aivo-surface-hover: var(--workspace-panel-strong);
+  --shadow-card: 0 1px 2px rgba(27, 26, 34, 0.04);
+}
+
 :root[data-contrast="high"] {
   --border-subtle: #0F172A;
   --border-default: #0F172A;
   --fg-3: var(--slate-700);
   --fg-4: var(--slate-600);
+}
+
+:root[data-contrast="high"] .theme-workspace {
+  --border-subtle: #0F172A;
+  --border-default: #0F172A;
+  --fg-3: var(--slate-700);
+  --fg-4: var(--slate-600);
+}
+
+:root[data-sensory="focus"] .theme-workspace {
+  --canvas: #F3F2EF;
+  --aivo-surface: #ECEBE7;
+  --aivo-surface-hover: #E6E5E0;
 }
 
 :root[data-sensory="focus"] *,

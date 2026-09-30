@@ -57,7 +57,7 @@ export async function AdminAttentionCenter({
     if (pageHealth === "current" || pageHealth === "stale_data") {
       return (
         <section aria-label={t("admin.dashboard.attention.sectionLabel")}>
-          <div className="flex flex-wrap items-center gap-2 rounded-card border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="flex flex-wrap items-center gap-2 rounded-ws-row border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             <span aria-hidden="true">✓</span>
             <span className="font-semibold">{t("admin.dashboard.attention.allClear")}</span>
             {pageHealth === "stale_data" ? (
@@ -73,7 +73,7 @@ export async function AdminAttentionCenter({
     // is not the same fact as "nothing exists" — say so, quietly.
     return (
       <section aria-label={t("admin.dashboard.attention.sectionLabel")}>
-        <div className="rounded-card border border-dashed border-default bg-surface px-4 py-3 text-sm text-muted">
+        <div className="rounded-ws-row border border-dashed border-default bg-card px-4 py-3 text-sm text-muted">
           {t("admin.dashboard.attention.checksPaused")}
         </div>
       </section>
@@ -108,7 +108,7 @@ export async function AdminAttentionItem({ item }: { item: AttentionItemView }) 
       <Link
         href={item.href}
         aria-label={`${severityWord}: ${ft(t, item.title)} — ${ft(t, item.consoleLabel)}`}
-        className={`flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 rounded-card border px-4 py-3 transition hover:shadow-card ${chrome.className}`}
+        className={`flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 rounded-ws-row border px-4 py-3 transition hover:shadow-card ${chrome.className}`}
       >
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide">
           <span aria-hidden="true">{chrome.glyph}</span>

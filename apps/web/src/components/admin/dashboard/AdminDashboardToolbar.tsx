@@ -19,7 +19,7 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
   return (
     <header className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="font-heading text-[26px] font-bold text-ink">
+        <h1 className="font-heading text-[28px] font-bold leading-tight tracking-[-0.015em] text-ink sm:text-[32px]">
           {vm.scope.displayName ?? t("admin.dashboard.header.fallbackWorkspace")}
         </h1>
         <span className="rounded-full border border-default bg-surface px-2.5 py-0.5 text-xs font-semibold text-muted">
@@ -50,10 +50,10 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
                 key={p}
                 href={`/admin?period=${p}`}
                 aria-current={vm.period === p ? "true" : undefined}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[36px] items-center rounded-full px-3.5 text-xs font-bold transition ${
                   vm.period === p
-                    ? "bg-primary text-white"
-                    : "border border-default bg-card text-muted hover:text-ink"
+                    ? "bg-ws-pill text-ws-pill-fg"
+                    : "border border-default bg-card text-muted hover:bg-ws-pill-hover hover:text-ink"
                 }`}
               >
                 {t(`admin.dashboard.period.option.${p}`)}
@@ -87,12 +87,12 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
             {t("admin.dashboard.period.snapshot")}
           </span>
         )}
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex flex-wrap items-center gap-2">
           {vm.quickActions.map((action) => (
             <Link
               key={action.id}
               href={action.href}
-              className="inline-flex min-h-[44px] items-center rounded-input border border-default bg-card px-4 text-sm font-semibold text-ink transition hover:bg-surface-hover"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-default bg-card px-4 text-sm font-bold text-ink transition hover:bg-ws-pill-hover"
             >
               {t(action.label.key, action.label.params)}
             </Link>

@@ -97,7 +97,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
   return (
     <AdminStaticCard className="flex h-full flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-heading text-base font-bold text-ink">{title}</h3>
+        <h3 className="font-heading text-[17px] font-bold text-ink">{title}</h3>
         <span className="rounded-full border border-default bg-surface px-2 py-0.5 text-xs text-muted">
           {ft(t, panel.period)}
         </span>

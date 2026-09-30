@@ -121,9 +121,9 @@ function CollapsedEntry({
     : destination.route;
 
   const className = cn(
-    "relative grid h-11 w-full place-items-center rounded-xl transition-colors",
+    "relative grid h-11 w-full place-items-center rounded-full transition-colors",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-    active ? "bg-primary/10 text-primary" : "text-muted-strong hover:bg-surface hover:text-ink",
+    active ? "bg-ws-pill text-ws-pill-fg" : "text-muted-strong hover:bg-ws-pill-hover hover:text-ink",
   );
 
   const inner = (

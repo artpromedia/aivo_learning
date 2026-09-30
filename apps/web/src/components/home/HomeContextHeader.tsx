@@ -39,7 +39,7 @@ export function HomeContextHeader({
             {contextLine ? ` · ${contextLine}` : null}
           </p>
         )}
-        <h1 className="font-heading text-[30px] font-bold leading-tight text-ink">{greeting}</h1>
+        <h1 className="font-heading text-[28px] font-bold leading-tight tracking-[-0.015em] text-ink sm:text-[34px]">{greeting}</h1>
       </div>
       <div className="flex shrink-0 items-center gap-3 pt-1.5">
         {freshness && <DataFreshnessBadge input={freshness} />}
@@ -143,7 +143,7 @@ export function ContextSwitcher({
         aria-label={label}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "inline-flex items-center gap-2 rounded-pill border bg-card px-3 py-1.5 hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2",
+          "inline-flex min-h-[40px] items-center gap-2 rounded-pill border bg-card px-3.5 py-1.5 hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2",
           mustChoose && !active ? "border-primary shadow-purple" : "border-default",
         )}
       >
@@ -156,7 +156,7 @@ export function ContextSwitcher({
         <div
           role="listbox"
           aria-label={label}
-          className="absolute end-0 z-20 mt-2 w-64 rounded-[16px] border border-default bg-card p-1.5 shadow-modal"
+          className="absolute end-0 z-20 mt-2 w-64 rounded-ws-row border border-default bg-card p-1.5 shadow-modal"
         >
           {options.map((o) => {
             const selected = o.id === activeId;

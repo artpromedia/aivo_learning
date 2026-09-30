@@ -47,7 +47,7 @@ export function CompactEmptyState({
     <div
       role="status"
       className={cn(
-        "flex items-center gap-2.5 rounded-[14px] border border-subtle bg-surface px-4 py-3 text-[13px] text-muted",
+        "flex items-center gap-2.5 rounded-ws-row border border-subtle bg-card px-4 py-3 text-[13px] text-muted",
         className,
       )}
     >
@@ -78,7 +78,7 @@ export function PartialDataState({
     <div
       role="status"
       className={cn(
-        "flex items-center gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50/60 px-4 py-3 text-[13px] text-amber-800",
+        "flex items-center gap-2.5 rounded-ws-row border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800",
         className,
       )}
     >
@@ -117,7 +117,7 @@ export function AccessRestrictedState({
     <div
       role="status"
       className={cn(
-        "flex items-start gap-2.5 rounded-[14px] border border-subtle bg-surface px-4 py-3",
+        "flex items-start gap-2.5 rounded-ws-row border border-subtle bg-card px-4 py-3",
         className,
       )}
     >
@@ -214,7 +214,7 @@ export function HomeSectionHeader({
 }) {
   return (
     <div className={cn("mb-2.5 flex items-center justify-between gap-2", className)}>
-      <h2 className="font-heading text-[15px] font-bold text-ink">{title}</h2>
+      <h2 className="font-heading text-[17px] font-bold text-ink">{title}</h2>
       {action}
     </div>
   );
@@ -250,7 +250,7 @@ export function RoleQuickActions({
           </>
         );
         const cls =
-          "inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 py-2 text-[13px] font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+          "inline-flex min-h-[40px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 py-2 text-[13px] font-extrabold text-ink hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
         return a.href ? (
           <Link
             key={a.id}
@@ -292,15 +292,15 @@ export function HomeSkeleton({ label }: { label: string }) {
         </div>
         <Skeleton className="h-9 w-36 rounded-pill" />
       </div>
-      <div className="h-[120px] rounded-[22px] border border-default bg-card shadow-card" />
+      <div className="h-[120px] rounded-panel bg-ws-panel" />
       <div className="space-y-2.5">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-[62px] rounded-[16px] border border-default bg-card shadow-card" />
+          <div key={i} className="h-[62px] rounded-ws-row border border-default bg-card" />
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
-        <div className="h-[220px] rounded-[18px] border border-default bg-card shadow-card" />
-        <div className="h-[220px] rounded-[18px] border border-default bg-card shadow-card" />
+        <div className="h-[220px] rounded-ws-card border border-default bg-card" />
+        <div className="h-[220px] rounded-ws-card border border-default bg-card" />
       </div>
     </div>
   );

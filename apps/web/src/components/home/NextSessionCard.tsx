@@ -55,7 +55,7 @@ export function NextSessionCard({
 
   if (variant === "row") {
     return (
-      <div className="rounded-[14px] border border-default bg-card px-4 py-3 shadow-card">
+      <div className="rounded-ws-row border border-default bg-card px-4 py-3">
         <div className="mb-1 text-[12.5px] font-extrabold uppercase tracking-[0.06em] text-muted-faint">
           {title}
         </div>
@@ -65,7 +65,7 @@ export function NextSessionCard({
   }
 
   return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
       <HomeSectionHeader title={title} />
       {body}
     </section>

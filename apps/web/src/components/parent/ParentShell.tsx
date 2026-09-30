@@ -33,7 +33,7 @@ function ParentChrome({ user, children }: { user: User; children: React.ReactNod
   const { activeLearner } = useParentLearners();
 
   return (
-    <div className="theme-warm flex min-h-screen bg-canvas text-ink">
+    <div className="theme-workspace flex min-h-screen bg-canvas text-ink">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-extrabold focus:text-primary focus:shadow-lg"

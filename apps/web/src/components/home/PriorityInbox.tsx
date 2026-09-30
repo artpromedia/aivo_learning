@@ -55,9 +55,12 @@ export function PriorityInbox({
   }, [role, totalCount]);
 
   return (
-    <section aria-label={t("needsAttention")} className={className}>
-      <div className="mb-2.5 flex items-center justify-between gap-2">
-        <h2 className="font-heading text-[15px] font-bold text-ink">{t("needsAttention")}</h2>
+    <section
+      aria-label={t("needsAttention")}
+      className={cn("rounded-panel border border-ws-border bg-ws-panel p-4 sm:p-5", className)}
+    >
+      <div className="mb-3 flex items-center justify-between gap-2 px-1">
+        <h2 className="font-heading text-[17px] font-bold text-ink">{t("needsAttention")}</h2>
         {totalCount > visible.length && allTasksHref && (
           <Link
             href={allTasksHref}
@@ -75,7 +78,7 @@ export function PriorityInbox({
         )
       ) : (
         <>
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-2">
             {visible.map((task, position) => (
               <PriorityTaskCard key={task.id} role={role} task={task} position={position} />
             ))}
@@ -120,11 +123,11 @@ export function PriorityTaskCard({
   const meta = [task.context, task.dueLabel].filter(Boolean).join(" · ");
 
   return (
-    <li className="flex items-center gap-3 rounded-[16px] border border-default bg-card px-4 py-3 shadow-card">
+    <li className="flex items-center gap-3 rounded-ws-row border border-ws-border bg-card px-4 py-3">
       {task.icon && (
         <span
           aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary/10 text-[17px]"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-ws-panel text-[17px]"
         >
           {task.icon}
         </span>
@@ -147,8 +150,8 @@ export function PriorityTaskCard({
           href={task.href}
           onClick={open}
           className={cn(
-            "shrink-0 rounded-[10px] border-[1.5px] border-primary-light/60 bg-card px-3.5 py-2 text-[13px] font-extrabold text-primary",
-            "hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            "inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-default bg-card px-4 text-[13px] font-extrabold text-primary",
+            "hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
           )}
           aria-label={`${task.actionLabel}: ${task.title}`}
         >

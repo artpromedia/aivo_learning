@@ -35,7 +35,7 @@ export function RoleHomeShell({
   }, [role]);
 
   const main = (
-    <div className="min-w-0 space-y-[18px]">
+    <div className="min-w-0 space-y-5">
       {primary}
       {inbox}
       {story}
@@ -44,12 +44,12 @@ export function RoleHomeShell({
   );
 
   return (
-    <div className={cn("space-y-[18px]", className)}>
+    <div className={cn("space-y-6", className)}>
       {header}
       {rail ? (
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           {main}
-          <div className="min-w-0 space-y-4">{rail}</div>
+          <div className="min-w-0 space-y-5">{rail}</div>
         </div>
       ) : (
         main

@@ -12,19 +12,29 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+/** `card` = white card on the canvas · `panel` = soft lilac workspace panel. */
+export type AdminCardSurface = "card" | "panel";
+
+const SURFACE: Record<AdminCardSurface, string> = {
+  card: "border-ws-border bg-card",
+  panel: "border-transparent bg-ws-panel",
+};
+
 export function AdminStaticCard({
   children,
   className,
   ariaLabel,
+  surface = "card",
 }: {
   children: ReactNode;
   className?: string;
   ariaLabel?: string;
+  surface?: AdminCardSurface;
 }) {
   return (
     <div
       aria-label={ariaLabel}
-      className={`rounded-card border border-default bg-card p-5 ${className ?? ""}`}
+      className={`rounded-ws-card border p-5 ${SURFACE[surface]} ${className ?? ""}`}
     >
       {children}
     </div>
@@ -36,17 +46,19 @@ export function AdminInteractiveCard({
   children,
   className,
   ariaLabel,
+  surface = "card",
 }: {
   href: string;
   children: ReactNode;
   className?: string;
   ariaLabel?: string;
+  surface?: AdminCardSurface;
 }) {
   return (
     <Link
       href={href}
       aria-label={ariaLabel}
-      className={`block rounded-card border border-default bg-card p-5 transition hover:border-primary hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${className ?? ""}`}
+      className={`block rounded-ws-card border p-5 ${SURFACE[surface]} transition hover:border-primary hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${className ?? ""}`}
     >
       {children}
     </Link>

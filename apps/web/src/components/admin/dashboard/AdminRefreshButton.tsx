@@ -18,7 +18,7 @@ export function AdminRefreshButton() {
       type="button"
       onClick={() => startRefresh()}
       disabled={pending || !online}
-      className="inline-flex min-h-[44px] items-center gap-2 rounded-input border border-default bg-card px-4 text-sm font-semibold text-ink transition hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-default bg-card px-4 text-sm font-bold text-ink transition hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
     >
       <span aria-hidden="true" className={pending ? "animate-spin motion-reduce:animate-none" : undefined}>
         ⟳

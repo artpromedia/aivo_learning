@@ -46,7 +46,7 @@ export async function AdminPrimaryKpiCard({ kpi }: { kpi: KpiView }) {
       </div>
       {kpi.value !== null ? (
         <div>
-          <div className="font-heading text-[30px] font-bold tabular-nums text-ink">
+          <div className="font-heading text-[34px] font-bold leading-tight tracking-[-0.02em] tabular-nums text-ink">
             {kpi.value}
             {/* Deltas only against LIVE data — a stale value has no honest delta. */}
             {kpi.deltaPct !== undefined && !stale ? (
@@ -85,12 +85,12 @@ export async function AdminPrimaryKpiCard({ kpi }: { kpi: KpiView }) {
         <div className="text-xs text-muted">{ft(t, kpi.caption)}</div>
       ) : null}
       <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1 text-xs text-muted">
-        <span className="rounded-full border border-default bg-surface px-2 py-0.5">{ft(t, kpi.scope)}</span>
-        <span className="rounded-full border border-default bg-surface px-2 py-0.5">{ft(t, kpi.period)}</span>
+        <span className="rounded-full border border-ws-border bg-card px-2 py-0.5">{ft(t, kpi.scope)}</span>
+        <span className="rounded-full border border-ws-border bg-card px-2 py-0.5">{ft(t, kpi.period)}</span>
         {kpi.methodology ? (
           <details className="relative">
             <summary
-              className="cursor-pointer list-none rounded-full border border-default bg-surface px-2 py-0.5 hover:text-ink"
+              className="cursor-pointer list-none rounded-full border border-ws-border bg-card px-2 py-0.5 hover:text-ink"
               aria-label={t("admin.dashboard.methodology.disclosureLabel")}
             >
               ⓘ
@@ -119,7 +119,7 @@ export async function AdminPrimaryKpiCard({ kpi }: { kpi: KpiView }) {
   const ariaLabel =
     kpi.state === "not_configured" && kpi.setup ? `${label} — ${ft(t, kpi.setup.cta)}` : label;
   return href ? (
-    <AdminInteractiveCard href={href} ariaLabel={ariaLabel} className={ring}>
+    <AdminInteractiveCard href={href} ariaLabel={ariaLabel} className={ring} surface="panel">
       {body}
       {kpi.state === "not_configured" && kpi.setup ? (
         <span className="mt-1 inline-block text-sm font-semibold text-primary">
@@ -128,7 +128,7 @@ export async function AdminPrimaryKpiCard({ kpi }: { kpi: KpiView }) {
       ) : null}
     </AdminInteractiveCard>
   ) : (
-    <AdminStaticCard ariaLabel={label} className={ring}>
+    <AdminStaticCard ariaLabel={label} className={ring} surface="panel">
       {body}
     </AdminStaticCard>
   );

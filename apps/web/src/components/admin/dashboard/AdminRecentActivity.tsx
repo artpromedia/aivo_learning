@@ -27,9 +27,9 @@ export async function AdminRecentActivity({ activity }: { activity: ActivityView
   const t = await getTranslations();
   const format = await getFormatter();
   return (
-    <AdminStaticCard className="flex h-full flex-col gap-3">
+    <AdminStaticCard className="flex h-full flex-col gap-3" surface="panel">
       <div className="flex items-center gap-2">
-        <h3 className="font-heading text-base font-bold text-ink">
+        <h3 className="font-heading text-[17px] font-bold text-ink">
           {t("admin.dashboard.activity.heading")}
         </h3>
         {activity.state === "stale" && (activity.snapshotAt ?? activity.sourceAsOf) ? (
@@ -42,13 +42,13 @@ export async function AdminRecentActivity({ activity }: { activity: ActivityView
         ) : null}
       </div>
       {!isReadable(activity.state) ? (
-        <div className="rounded-input border border-dashed border-default bg-surface px-4 py-6 text-center text-sm text-muted">
+        <div className="rounded-input border border-dashed border-default bg-card px-4 py-6 text-center text-sm text-muted">
           {activity.state === "permission_limited"
             ? t("admin.dashboard.panelState.permissionLimited")
             : t("admin.dashboard.activity.unavailable")}
         </div>
       ) : activity.rows.length === 0 ? (
-        <div className="rounded-input border border-dashed border-default bg-surface px-4 py-6 text-center text-sm text-muted">
+        <div className="rounded-input border border-dashed border-default bg-card px-4 py-6 text-center text-sm text-muted">
           {t("admin.dashboard.activity.empty")}
         </div>
       ) : (
