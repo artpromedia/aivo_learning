@@ -115,7 +115,7 @@ export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly Sto
         aria-expanded={open}
         aria-controls="marketing-drawer"
         aria-label={t("openMenu")}
-        className="hit-target grid size-11 place-items-center rounded-xl border border-default bg-card text-ink md:hidden"
+        className="hit-target grid size-11 place-items-center rounded-xl border border-default bg-card text-ink lg:hidden"
       >
         <Menu className="size-5" aria-hidden />
       </button>
@@ -124,7 +124,7 @@ export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly Sto
           block for fixed descendants, which clipped the drawer to the header's height. */}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[60] md:hidden">
+            <div className="fixed inset-0 z-[60] lg:hidden">
               {/* Scrim: click-to-close is a convenience, Escape is the contract. */}
               <div className="absolute inset-0 bg-glass-scrim" onClick={close} aria-hidden />
               <div

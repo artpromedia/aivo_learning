@@ -54,13 +54,13 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
           {/* The shared, contract-driven switcher replaces the bespoke Arabic-only pill:
               every published locale, native names, no flags — same rows as every other
-              surface. Hidden below md where the drawer carries the same control. */}
-          {/* From lg, where the header has room beside the mega menu and CTAs (measured: at
-              768 the Arabic header has zero slack — any added control overflows). Below md
-              the drawer carries the same picker; in the md band the footer control does
+              surface. */}
+          {/* From 2xl, where the header has room beside the mega menu and CTAs (measured: at
+              1280 the German header overflows with it). Below lg
+              the drawer carries the same picker; from lg to 2xl the footer control does
               (the mission's rule: a footer control exactly where the header/drawer pair is
               not persistently discoverable). */}
-          <div className="hidden lg:block">
+          <div className="hidden 2xl:block">
             <LanguageSwitcher variant="light" />
           </div>
           <HeaderCtas />

@@ -12,7 +12,7 @@ How the 14-day parent trial maps onto Stripe, with no card required to start and
 
 - `mode: subscription`, price from `STRIPE_PRICE_PRO`/`STRIPE_PRICE_PREMIUM` env (fail-loud 503 when unset — no fallback to the legacy family price).
 - `trial_period_days` from the catalog (`14`), **suppressed on repeat purchases**: any prior Stripe subscription for the tenant disqualifies a second free trial (cancel-then-recheckout mints no new trial).
-- `trial_settings.end_behavior.missing_payment_method: "pause"` — if somehow no card is on file at trial end, the subscription pauses (maps internally to `PAST_DUE`; entitlements drop to the Free floor) instead of charging or silently lapsing.
+- `trial_settings.end_behavior.missing_payment_method: "pause"` — if no card is on file at trial end (possible because trials start without one), the subscription pauses (maps internally to `PAST_DUE`; entitlements drop to the Free floor) instead of charging or silently lapsing.
 - **Consent**: the route rejects without `termsAccepted: true`; acceptance is stamped onto subscription metadata (`aivo_terms_accepted_at`, `aivo_terms_version` = catalog version) and persisted by the webhook onto `subscriptions.trial_consented_at` — durable, queryable proof the parent agreed to the auto-conversion charge.
 - **Idempotency**: `checkout:plan:{tenant}:{plan}:{user}:{learner}` — a second learner's checkout can never reuse the first learner's cached session.
 - Metadata carries `aivo_tenant_id`, `aivo_plan_id`, `aivo_learner_id`, selected subjects, and campaign attribution; `allow_promotion_codes: true` keeps coupon/promo compatibility.

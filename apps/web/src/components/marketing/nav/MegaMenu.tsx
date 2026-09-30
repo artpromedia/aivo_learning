@@ -67,7 +67,7 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
 
   return (
     <>
-      <nav aria-label={t("primaryLabel")} className="hidden items-center gap-1 md:flex">
+      <nav aria-label={t("primaryLabel")} className="hidden items-center gap-1 lg:flex">
         {groups.map((group) => {
           const isOpen = open === group.id;
           const isCurrent = activeGroup === group.id;
