@@ -27,7 +27,7 @@ export async function FamilyStartAside() {
       <figcaption className="ms-auto mt-3 max-w-[60%] text-end font-body text-[11.5px] font-semibold leading-snug text-muted-strong sm:max-w-[45%]">
         {t("caption")}
       </figcaption>
-      <div className="-ms-2 -mt-2 flex items-end gap-2 sm:-ms-8">
+      <div className="-ms-2 mt-3 flex items-end gap-2 sm:-ms-8">
         <CloudCoach alt={t("coachAlt")} size="inline" float />
         <CoachBubble className="mb-8 max-w-[200px]">{t("bubble")}</CoachBubble>
       </div>
