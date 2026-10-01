@@ -493,8 +493,27 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       }
       return reply.code(200).send({ classroomId: classroom.id, schoolId: school.id, reused, enrolled, enrollmentSkipped });
     } catch (err: any) {
-      app.log.error({ err: err?.message }, "teacher-classroom fixture failed");
-      return reply.code(500).send({ error: err?.message ?? "teacher classroom fixture failed" });
+      const field = (key: string): string | undefined => {
+        if (typeof err?.[key] === "string") return err[key];
+        return typeof err?.cause?.[key] === "string" ? err.cause[key] : undefined;
+      };
+      const pgCode = field("code");
+      const table = field("table");
+      const column = field("column");
+      const constraint = field("constraint");
+      const pgDetail = field("detail");
+      const pgFields = {
+        ...(pgCode !== undefined ? { pgCode } : {}),
+        ...(table !== undefined ? { table } : {}),
+        ...(column !== undefined ? { column } : {}),
+        ...(constraint !== undefined ? { constraint } : {}),
+        ...(pgDetail !== undefined ? { pgDetail } : {}),
+      };
+      app.log.error({ err: err?.message, ...pgFields }, "teacher-classroom fixture failed");
+      return reply.code(500).send({
+        error: err?.message ?? "teacher classroom fixture failed",
+        ...pgFields,
+      });
     }
   };
   app.post("/api/__test__/teacher-classroom", teacherClassroomFixture);
