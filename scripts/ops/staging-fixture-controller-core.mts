@@ -4208,18 +4208,32 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── classroom.teacher_primary (teacher-owned classroom context) ───────────
+  // The class-sync card needs a classroom the teacher OWNS; learner.alpha's
+  // enrollment is best-effort (the fixture route skips it when the learner
+  // lives in another tenant — the teacher/parent seeds are not co-tenant).
   diagAlias("classroom.teacher_primary");
-  if (!teacherEmail) {
+  if (!teacherEmail || !teacherPassword) {
     put("classroom.teacher_primary", "reused", failedV("blocked: teacher credentials unavailable"));
-  } else if (!alphaId) {
-    put("classroom.teacher_primary", "reused", failedV("blocked: learner.alpha unresolved"));
+  } else if (!mutating || !sel("classroom.teacher_primary")) {
+    // Read-only verbs (preflight/verify) prove the classroom context already
+    // exists through the SAME read the mobile screen renders from.
+    try {
+      const teacherSession = await api.family.tokenSession(teacherEmail, teacherPassword);
+      const contexts = await api.family.teacherLearningContexts(teacherSession);
+      const classroom = contexts.find((item) => item.kind === "classroom");
+      if (classroom) {
+        put("classroom.teacher_primary", "reused", verified(`teacher classroom context present (${classroom.id})`), { classroomId: classroom.id });
+      } else {
+        put("classroom.teacher_primary", "reused", failedV(`teacher has no classroom context — verb=${verb} cannot create one (run provision or converge)`));
+      }
+    } catch (err) {
+      put("classroom.teacher_primary", "reused", failedV(darkOr(err, "teacher classroom verification errored")));
+    }
   } else if (!api.fixtures) {
     fixturesDark("classroom.teacher_primary");
-  } else if (!mutating || !sel("classroom.teacher_primary")) {
-    put("classroom.teacher_primary", "reused", failedV(`fixture route POST /api/__test__/teacher-classroom is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
   } else {
     try {
-      const c = await api.fixtures.teacherClassroom({ teacherEmail, learnerId: alphaId });
+      const c = await api.fixtures.teacherClassroom({ teacherEmail, learnerId: alphaId || undefined });
       const teacherSession = await api.family.tokenSession(teacherEmail, teacherPassword);
       const contexts = await api.family.teacherLearningContexts(teacherSession);
       const context = contexts.find((item) => item.id === c.classroomId && item.kind === "classroom");

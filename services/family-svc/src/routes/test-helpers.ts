@@ -441,9 +441,17 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       if (!teacher) return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_not_found" });
       if (!teacher.tenantId) return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_has_no_tenant" });
       let learner = null;
+      let enrollmentSkipped: string | null = null;
       if (learnerId) {
-        [learner] = await db.select().from(learners).where(and(eq(learners.id, learnerId), eq(learners.tenantId, teacher.tenantId))).limit(1);
+        [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
         if (!learner) return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_not_found" });
+        // A classroom roster never crosses tenants: the seeded parent and
+        // teacher are not co-tenant on staging, so the classroom (the
+        // context the class-sync card needs) still converges without it.
+        if (String(learner.tenantId) !== String(teacher.tenantId)) {
+          learner = null;
+          enrollmentSkipped = "cross_tenant";
+        }
       }
       let [school] = await db
         .select()
@@ -483,7 +491,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
           enrolled = true;
         }
       }
-      return reply.code(200).send({ classroomId: classroom.id, schoolId: school.id, reused, enrolled });
+      return reply.code(200).send({ classroomId: classroom.id, schoolId: school.id, reused, enrolled, enrollmentSkipped });
     } catch (err: any) {
       app.log.error({ err: err?.message }, "teacher-classroom fixture failed");
       return reply.code(500).send({ error: err?.message ?? "teacher classroom fixture failed" });

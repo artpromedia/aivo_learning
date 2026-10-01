@@ -79,6 +79,11 @@ env:
   # eval run seals one, staging serves authored_only with honest provenance.
   AIVO_FEATURE_GENERATED_LESSONS: "true"
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
+  # Classroom Sync (ADR 0044) ON for staging only: integration-svc gates the
+  # teacher class-sync overview on it, and the mobile E2E classroom-sync flow
+  # (TeacherWeekly class-sync card) reads that overview — the base/production
+  # default stays "false" (district override is the production rollout path).
+  AIVO_FEATURE_CLASSROOM_SYNC: "true"
   # ---------------------------------------------------------------------------
   # Non-secret runtime configuration (decisions recorded in the credential
   # matrix; secrets NEVER go here — they live in the externalSecrets block).

@@ -17,6 +17,15 @@ tags:
     visible:
       id: "weekly-root"
     timeout: 30000
+# The class-sync card renders ONLY for a classroom context. Select the seeded
+# teacher classroom explicitly (classroom.teacher_primary → MAESTRO_CLASSROOM_ID)
+# instead of trusting whichever context the screen picked first.
+- extendedWaitUntil:
+    visible:
+      id: "weekly-context-${MAESTRO_CLASSROOM_ID}"
+    timeout: 30000
+- tapOn:
+    id: "weekly-context-${MAESTRO_CLASSROOM_ID}"
 - extendedWaitUntil:
     visible:
       id: "class-sync-card"
