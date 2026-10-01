@@ -86,6 +86,62 @@ async function bootstrap() {
     invitedBy: parent.id,
     status: "ACCEPTED",
   });
+  const [familyTenant] = await db
+    .insert(schema.tenants)
+    .values({ name: `Wk Family ${RUN}`, type: "B2C_FAMILY" })
+    .returning();
+  const [schoolTenant] = await db
+    .insert(schema.tenants)
+    .values({ name: `Wk School Tenant ${RUN}`, type: "B2B_SCHOOL" })
+    .returning();
+  const [crossParent] = await db
+    .insert(schema.users)
+    .values({ tenantId: familyTenant.id, name: "Cross Parent", role: "PARENT", email: `wk-cp-${RUN}@test.local` })
+    .returning();
+  const [crossLearnerUser] = await db
+    .insert(schema.users)
+    .values({ tenantId: familyTenant.id, name: "Cross Learner", role: "LEARNER", email: `wk-cl-${RUN}@test.local` })
+    .returning();
+  const [crossLearner] = await db
+    .insert(schema.learners)
+    .values({
+      tenantId: familyTenant.id,
+      userId: crossLearnerUser.id,
+      parentId: crossParent.id,
+      name: "Cross Tenant Learner",
+      gradeLevel: "4",
+    })
+    .returning();
+  const [crossTeacher] = await db
+    .insert(schema.users)
+    .values({
+      tenantId: schoolTenant.id,
+      name: "Cross Teacher",
+      role: "TEACHER",
+      email: `wk-ct-${RUN}@test.local`,
+    })
+    .returning();
+  const [crossOutsider] = await db
+    .insert(schema.users)
+    .values({
+      tenantId: schoolTenant.id,
+      name: "Cross Outsider",
+      role: "TEACHER",
+      email: `wk-co-${RUN}@test.local`,
+    })
+    .returning();
+  const [crossLink] = await db
+    .insert(schema.learnerTeachers)
+    .values({
+      tenantId: familyTenant.id,
+      learnerId: crossLearner.id,
+      teacherEmail: crossTeacher.email,
+      teacherUserId: crossTeacher.id,
+      invitedBy: crossParent.id,
+      status: "ACCEPTED",
+      source: "parent_invited",
+    })
+    .returning();
   const [school] = await db.insert(schema.schools).values({ tenantId: tenant.id, name: `Wk School ${RUN}` }).returning();
   const [classroom] = await db
     .insert(schema.classrooms)
@@ -99,11 +155,21 @@ async function bootstrap() {
     schoolId: school.id,
     teacherToken: await signJWT({ sub: teacher.id, role: "TEACHER", tenantId: tenant.id }, "10m"),
     outsiderToken: await signJWT({ sub: outsider.id, role: "TEACHER", tenantId: tenant.id }, "10m"),
+    crossLearnerId: crossLearner.id,
+    crossLinkId: crossLink.id,
+    crossTeacherToken: await signJWT(
+      { sub: crossTeacher.id, role: "TEACHER", tenantId: schoolTenant.id },
+      "10m",
+    ),
+    crossOutsiderToken: await signJWT(
+      { sub: crossOutsider.id, role: "TEACHER", tenantId: schoolTenant.id },
+      "10m",
+    ),
   };
 
   _teardown = async () => {
     await app.close();
-    const { eq } = await import("drizzle-orm");
+    const { eq, inArray } = await import("drizzle-orm");
     await db.delete(schema.weeklyPlans).where(eq(schema.weeklyPlans.tenantId, tenant.id));
     await db.delete(schema.learnerTeachers).where(eq(schema.learnerTeachers.tenantId, tenant.id));
     await db.delete(schema.learners).where(eq(schema.learners.tenantId, tenant.id));
@@ -111,6 +177,12 @@ async function bootstrap() {
     await db.delete(schema.schools).where(eq(schema.schools.tenantId, tenant.id));
     await db.delete(schema.users).where(eq(schema.users.tenantId, tenant.id));
     await db.delete(schema.tenants).where(eq(schema.tenants.id, tenant.id));
+    await db.delete(schema.learnerTeachers).where(eq(schema.learnerTeachers.id, crossLink.id));
+    await db.delete(schema.learners).where(eq(schema.learners.id, crossLearner.id));
+    await db.delete(schema.users).where(
+      inArray(schema.users.id, [crossParent.id, crossLearnerUser.id, crossTeacher.id, crossOutsider.id]),
+    );
+    await db.delete(schema.tenants).where(inArray(schema.tenants.id, [familyTenant.id, schoolTenant.id]));
     await teardown();
   };
   _shared = { app, db, ids };
@@ -141,6 +213,32 @@ test("learning contexts are relationship-based: owned class + granted learner; o
     headers: { authorization: `Bearer ${ids.outsiderToken}` },
   });
   assert.deepEqual(theirs.json().contexts, []);
+});
+
+test("learning contexts include an accepted cross-tenant teacher relationship only while live", { skip: SKIP }, async () => {
+  const { app, db, ids } = await bootstrap();
+  const url = "/api/teacher/learning-contexts";
+  const getContexts = async (token: string) => {
+    const response = await app.inject({
+      method: "GET",
+      url,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(response.statusCode, 200);
+    return response.json().contexts;
+  };
+
+  const accepted = await getContexts(ids.crossTeacherToken);
+  assert.ok(accepted.some((context: any) => context.kind === "learner" && context.id === ids.crossLearnerId));
+  assert.deepEqual(await getContexts(ids.crossOutsiderToken), []);
+
+  const { eq } = await import("drizzle-orm");
+  const { learnerTeachers } = await import("@aivo/db");
+  await db.update(learnerTeachers).set({ status: "REVOKED" }).where(eq(learnerTeachers.id, ids.crossLinkId));
+  assert.deepEqual(await getContexts(ids.crossTeacherToken), []);
+
+  await db.update(learnerTeachers).set({ status: "SUSPENDED" }).where(eq(learnerTeachers.id, ids.crossLinkId));
+  assert.deepEqual(await getContexts(ids.crossTeacherToken), []);
 });
 
 test("typed objectives + week → READY/active immediately, no approval step; unrelated teacher 404s", { skip: SKIP }, async () => {

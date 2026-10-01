@@ -2982,6 +2982,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const lr = await tx
         .select({
           id: learners.id,
+          tenantId: learners.tenantId,
           name: learners.name,
           gradeLevel: learners.gradeLevel,
           functioningLevel: learners.functioningLevel,
@@ -3006,6 +3007,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const parent = parentById.get(l.parentId);
       return {
         learnerId: l.id,
+        learnerTenantId: l.tenantId,
         learnerName: l.name,
         gradeLevel: l.gradeLevel,
         ...(projectFunctioningLevel ? { functioningLevel: l.functioningLevel } : { withheld: ["functioningLevel"] }),
