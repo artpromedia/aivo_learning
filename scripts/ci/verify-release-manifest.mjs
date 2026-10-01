@@ -76,6 +76,7 @@ const ZERO_DIGEST = `sha256:${"0".repeat(64)}`;
 const OPS_IMAGE_KIND = "ops-image";
 const RESTORE_DRILL_COMPONENT = "backup-dr";
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
+const SHA_RE = /^[0-9a-f]{40}$/;
 const MUTABLE_TAGS = new Set(["latest", "main", "stable", "rolling"]);
 const ALLOWED_PREFIX = "ghcr.io/artpromedia";
 const DEPLOYABLE_KINDS = new Set(["node-service", "python-service", "webapp"]);
@@ -104,6 +105,34 @@ function parseArgs(argv) {
     }
   }
   return out;
+}
+
+/** The mobileRelease binding a store-release evidence file describes (null when unreadable). */
+function mobileReleaseFromEvidence(path, errors) {
+  let bytes;
+  let ev;
+  try {
+    bytes = readFileSync(path);
+    ev = JSON.parse(bytes.toString("utf8"));
+  } catch (err) {
+    errors.push(`cannot read --mobile-evidence ${path}: ${err.message}`);
+    return null;
+  }
+  if (!ev || typeof ev !== "object" || Array.isArray(ev)) return null;
+  const buildId = (platform) => (Array.isArray(ev.builds) ? ev.builds : []).find((b) => b?.platform === platform)?.buildId ?? null;
+  return {
+    evidenceSha256: createHash("sha256").update(bytes).digest("hex"),
+    gitSha: ev.gitSha,
+    iosBuildId: buildId("ios"),
+    androidBuildId: buildId("android"),
+    iosBundleId: ev.iosBundleId,
+    androidPackage: ev.androidPackage,
+    iosSubmissionId: ev.iosSubmissionId,
+    androidSubmissionId: ev.androidSubmissionId,
+    profile: ev.profile,
+    track: ev.track,
+    submitMode: ev.submitMode,
+  };
 }
 
 function readJson(path) {
@@ -372,10 +401,16 @@ function main() {
   const maxAgeHours =
     typeof args["max-age-hours"] === "string" ? Number(args["max-age-hours"]) : null;
   if (requireMobile) {
-    const mr = manifest.mobileRelease;
+    let mr = manifest.mobileRelease;
+    if ((!mr || typeof mr !== "object" || Array.isArray(mr)) && mobileEvidenceArg) {
+      // The manifest is built at push, before the Mobile Release that
+      // certifies the same commit can exist: the evidence on hand is then the
+      // binding, held to every check below against the manifest commit.
+      mr = mobileReleaseFromEvidence(mobileEvidenceArg, errors);
+    }
     if (!mr || typeof mr !== "object" || Array.isArray(mr)) {
       errors.push(
-        "manifest.mobileRelease is missing — production promotion requires bound mobile store-release evidence (run Mobile Release first and rebuild the manifest with --mobile-evidence, or dispatch with require_mobile=false + a recorded reason for an emergency non-store promotion)"
+        "manifest.mobileRelease is missing and no readable --mobile-evidence was given — production promotion requires mobile store-release evidence for this commit (run Mobile Release, or dispatch with require_mobile=false + a recorded reason for an emergency non-store promotion)"
       );
     } else {
       let contract = null;
@@ -398,6 +433,9 @@ function main() {
       }
       if (mr.profile !== "production") {
         errors.push(`mobileRelease.profile is ${JSON.stringify(mr.profile)} — only production-profile builds are store releases`);
+      }
+      if (mr.track !== undefined && mr.track !== "production") {
+        errors.push(`mobileRelease.track is ${JSON.stringify(mr.track)} — only production-track releases reach the stores`);
       }
       if (mr.submitMode !== "exact-id") {
         errors.push(
@@ -431,6 +469,21 @@ function main() {
             }
             if (ev.gitSha !== manifest.commit) {
               errors.push(`--mobile-evidence gitSha ${ev.gitSha} != manifest commit ${manifest.commit}`);
+            }
+            if (ev.releaseMode !== undefined && ev.releaseMode !== "build" && ev.releaseMode !== "carry-forward") {
+              errors.push(`--mobile-evidence releaseMode ${JSON.stringify(ev.releaseMode)} is unknown`);
+            }
+            if (ev.releaseMode === "carry-forward") {
+              const nb = ev.nativeBaseline;
+              if (!nb || !SHA_RE.test(String(nb.gitSha ?? "")) || !/^[1-9][0-9]*$/.test(String(nb.runId ?? "")) || !SHA256_HEX_RE.test(String(nb.evidenceSha256 ?? ""))) {
+                errors.push("--mobile-evidence is a carry-forward without a well-formed nativeBaseline {gitSha, runId, evidenceSha256}");
+              }
+              for (const platform of ["ios", "android"]) {
+                const b = (Array.isArray(ev.builds) ? ev.builds : []).find((x) => x?.platform === platform);
+                if (!b || !/^[0-9a-f]{40}$/.test(String(b.runtimeVersion ?? "")) || ev.nativeFingerprints?.[platform] !== b.runtimeVersion) {
+                  errors.push(`--mobile-evidence carry-forward ${platform} fingerprint ${ev.nativeFingerprints?.[platform]} != store build runtimeVersion ${b?.runtimeVersion}`);
+                }
+              }
             }
             if (ev.submitMode !== "exact-id" || ev.usedLatestFlag === true) {
               errors.push(

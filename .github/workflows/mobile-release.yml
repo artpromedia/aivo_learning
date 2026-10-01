@@ -69,6 +69,12 @@ on:
         type: string
         required: false
         default: ""
+      store_build:
+        description: "production only — auto: carry the store binaries forward when the release SHA's native fingerprints equal them, else build + submit; always: build + submit; never: carry forward or fail"
+        type: choice
+        options: [auto, always, never]
+        required: false
+        default: auto
 
 concurrency:
   group: mobile-release-${{ inputs.track }}
@@ -212,7 +218,11 @@ jobs:
     # Production track requires the `mobile-production` Environment (reviewer
     # approval). Internal track uses a non-gated `mobile-internal` Environment.
     environment: ${{ inputs.track == 'production' && 'mobile-production' || 'mobile-internal' }}
+    permissions:
+      contents: read
+      actions: read # download the store baseline's mobile-release-evidence (carry-forward decision)
     outputs:
+      mode: ${{ steps.native.outputs.mode }}
       build-ids: ${{ steps.assert.outputs.build-ids }}
       ios-submission-id: ${{ steps.submissions.outputs.ios-submission-id }}
       android-submission-id: ${{ steps.submissions.outputs.android-submission-id }}
@@ -299,6 +309,50 @@ jobs:
           set -euo pipefail
           npm ci
 
+      # Store-release carry-forward (scripts/ci/mobile-native-baseline.mjs):
+      # app.json's `fingerprint` runtimeVersion policy makes each store
+      # binary's runtimeVersion its native fingerprint. When the release SHA's
+      # fingerprints equal the newest PASS production store release's on BOTH
+      # platforms, those binaries already run this SHA's native layer — its
+      # JavaScript reaches them over the air — so this run records
+      # carry-forward evidence for the SHA (same shape, gitSha = the SHA, the
+      # baseline's exact build + submission ids, releaseMode carry-forward)
+      # instead of resubmitting. Anything unproven (no baseline, a malformed
+      # one, an unresolvable fingerprint, a mismatch) builds and submits.
+      - name: Native layer vs the store baseline (carry-forward decision)
+        id: native
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRACK: ${{ inputs.track }}
+          STORE_BUILD: ${{ inputs.store_build || 'auto' }}
+          RELEASE_SHA: ${{ needs.certification-gate.outputs.sha }}
+        run: |
+          set -euo pipefail
+          mode=build
+          script="${GITHUB_WORKSPACE}/scripts/ci/mobile-native-baseline.mjs"
+          if [ "${TRACK}" = "production" ] && [ "${STORE_BUILD}" != "always" ]; then
+            if [ ! -f "${script}" ]; then
+              echo "::notice title=Carry-forward unavailable::${RELEASE_SHA} predates scripts/ci/mobile-native-baseline.mjs — building."
+            else
+              baseline="${RUNNER_TEMP}/store-baseline"
+              bash "${GITHUB_WORKSPACE}/scripts/ci/fetch-mobile-store-baseline.sh" --out "${baseline}"
+              args=(decide --mobile-dir . --candidate-sha "${RELEASE_SHA}"
+                --tree-sha "$(git -C "${GITHUB_WORKSPACE}" rev-parse 'HEAD^{tree}')"
+                --out mobile-release-evidence.json --decision-out "${RUNNER_TEMP}/native-decision.json")
+              if [ -f "${baseline}/mobile-release-evidence.json" ]; then
+                args+=(--baseline "${baseline}/mobile-release-evidence.json" --baseline-run-id "$(cat "${baseline}/run-id")")
+              fi
+              node "${script}" "${args[@]}"
+              mode="$(node -p 'require(process.argv[1]).mode' "${RUNNER_TEMP}/native-decision.json")"
+            fi
+          fi
+          if [ "${STORE_BUILD}" = "never" ] && [ "${mode}" != "carry-forward" ]; then
+            echo "::error title=Store build required::store_build=never, but ${RELEASE_SHA}'s native layer is not the store binaries' (see the decision above). Dispatch Mobile Release with store_build=auto to build and submit."
+            exit 1
+          fi
+          echo "mode=${mode}" >> "$GITHUB_OUTPUT"
+          echo "Store release mode for ${RELEASE_SHA}: **${mode}**" >> "$GITHUB_STEP_SUMMARY"
+
       - uses: expo/expo-github-action@v8
         with:
           # Pinned, not `latest`. This pipeline needs `eas submit:view` (json
@@ -310,6 +364,7 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Materialize Play service-account key (0600, RUNNER_TEMP)
+        if: steps.native.outputs.mode == 'build'
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           PLATFORM: ${{ inputs.platform }}
@@ -331,6 +386,7 @@ jobs:
           echo "Play service-account key materialized at ${keyfile} (0600)."
 
       - name: Preflight — effective submit config (fail closed, before build)
+        if: steps.native.outputs.mode == 'build'
         env:
           TRACK: ${{ inputs.track }}
           PLATFORM: ${{ inputs.platform }}
@@ -347,7 +403,7 @@ jobs:
             --eas-json eas.json --profile "${TRACK}" --platform "${PLATFORM}"
 
       - name: Preflight — first-release scope audit (fail closed, before build)
-        if: inputs.track == 'production'
+        if: inputs.track == 'production' && steps.native.outputs.mode == 'build'
         env:
           EXPO_PUBLIC_FOCUS_ENABLED: "false"
           AIVO_FOCUS_IOS: ""
@@ -375,6 +431,7 @@ jobs:
           echo "Releasing app version ${ver} (eas.json autoIncrement owns the build number)."
 
       - name: EAS build (production profile — synchronous, quota exhaustion FAILS)
+        if: steps.native.outputs.mode == 'build'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
@@ -400,6 +457,7 @@ jobs:
 
       - name: Assert signed artifacts (exact build id + archive URL per platform)
         id: assert
+        if: steps.native.outputs.mode == 'build'
         env:
           TRACK: ${{ inputs.track }}
           PLATFORM: ${{ inputs.platform }}
@@ -419,6 +477,7 @@ jobs:
           node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-release.mjs" eas-release-build.json mobile-release-evidence.json
 
       - name: EAS submit by EXACT build id (never --latest)
+        if: steps.native.outputs.mode == 'build'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           TRACK: ${{ inputs.track }}
@@ -487,6 +546,7 @@ jobs:
 
       - name: Assert submission ids + bind into evidence (fail closed)
         id: submissions
+        if: steps.native.outputs.mode == 'build'
         env:
           TRACK: ${{ inputs.track }}
           PLATFORM: ${{ inputs.platform }}
@@ -506,6 +566,7 @@ jobs:
             --evidence mobile-release-evidence.json --platform "${PLATFORM}" --track "${TRACK}" ${submit_args}
 
       - name: Poll submissions to store-accepted terminal state (bounded, fail closed)
+        if: steps.native.outputs.mode == 'build'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           PLATFORM: ${{ inputs.platform }}
@@ -595,8 +656,19 @@ jobs:
           BUILD_IDS: ${{ steps.assert.outputs.build-ids }}
           IOS_SUBMISSION_ID: ${{ steps.submissions.outputs.ios-submission-id }}
           ANDROID_SUBMISSION_ID: ${{ steps.submissions.outputs.android-submission-id }}
+          MODE: ${{ steps.native.outputs.mode }}
         run: |
           set -euo pipefail
+          if [ "${MODE}" = "carry-forward" ]; then
+            {
+              echo "### Store binaries carried forward (no new store submission)"
+              echo ""
+              echo "- the release SHA's native fingerprints equal the store binaries'; the"
+              echo "  evidence names their exact build + submission ids (releaseMode carry-forward)."
+              echo "- its JavaScript reaches installed apps through an OTA update (Mobile → publish_ota)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           {
             echo "### Mobile release submitted (exact-build-id mode)"
             echo ""

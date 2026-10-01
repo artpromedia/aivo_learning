@@ -1,0 +1,134 @@
+name: Mobile Release — carry-forward dispatch
+# After the exact-release Mobile E2E lane certifies a main commit, record its
+# production store release without a store resubmission when that is provably
+# enough: this workflow resolves the commit's native fingerprints (the
+# expo-updates resolver EAS uses) and compares them with the newest PASS
+# production store release (scripts/ci/mobile-native-baseline.mjs). Equal on
+# both platforms → it dispatches Mobile Release (track=production,
+# release_sha=<sha>, store_build=never), whose release job re-derives the
+# decision itself and records carry-forward evidence (the store binaries'
+# exact build + submission ids, gitSha = the commit) — still behind the
+# mobile-production Environment approval. Different → a native change: a
+# notice asks for a real store release (Mobile Release, store_build=auto);
+# nothing is dispatched, so automation never submits to a store.
+#
+# zizmor flags workflow_run as a dangerous trigger. It is safe here: the job
+# runs the default branch's workflow, acts only on a SUCCESSFUL
+# workflow_dispatch run titled "Mobile E2E — exact-release lane: <sha>",
+# refuses any <sha> that is not a lower-case 40-hex commit on main, installs
+# the checked-out main commit's mobile dependencies with --ignore-scripts
+# (no install script ever sees a token), and only the baseline-read and
+# dispatch steps receive GITHUB_TOKEN.
+on: # zizmor: ignore[dangerous-triggers]
+  workflow_run:
+    workflows: ["Mobile E2E"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release-carry-forward-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: >-
+      github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'workflow_dispatch'
+      && startsWith(github.event.workflow_run.display_title, 'Mobile E2E — exact-release lane: ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write # read the store baseline's evidence; dispatch Mobile Release
+    steps:
+      - name: Resolve the certified release SHA (main commits only)
+        id: sha
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: ${{ github.event.workflow_run.display_title }}
+        run: |
+          set -euo pipefail
+          sha="${TITLE#Mobile E2E — exact-release lane: }"
+          if ! [[ "${sha}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::notice title=Not an exact release::'${TITLE}' does not name a lower-case 40-hex commit."
+            echo "sha=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          status="$(gh api "repos/${GH_REPO}/compare/${sha}...main" --jq '.status')"
+          case "${status}" in
+            identical|ahead) echo "sha=${sha}" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "::notice title=Not a production candidate::${sha} is not on main (compare status '${status}')."
+              echo "sha=" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
+      - uses: actions/checkout@v4
+        if: steps.sha.outputs.sha != ''
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.sha.outputs.sha != ''
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install mobile dependencies (lockfile-pinned, no install scripts)
+        if: steps.sha.outputs.sha != ''
+        working-directory: apps/mobile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Native fingerprints vs the store baseline
+        id: native
+        if: steps.sha.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ ! -f scripts/ci/mobile-native-baseline.mjs ]; then
+            echo "::notice title=Carry-forward unavailable::${SHA} predates scripts/ci/mobile-native-baseline.mjs."
+            echo "mode=build" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          baseline="${RUNNER_TEMP}/store-baseline"
+          bash scripts/ci/fetch-mobile-store-baseline.sh --out "${baseline}"
+          args=(decide --mobile-dir apps/mobile --candidate-sha "${SHA}" --decision-out "${RUNNER_TEMP}/decision.json")
+          if [ -f "${baseline}/mobile-release-evidence.json" ]; then
+            args+=(--baseline "${baseline}/mobile-release-evidence.json" --baseline-run-id "$(cat "${baseline}/run-id")")
+          fi
+          node scripts/ci/mobile-native-baseline.mjs "${args[@]}"
+          echo "mode=$(node -p 'require(process.argv[1]).mode' "${RUNNER_TEMP}/decision.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch the carry-forward Mobile Release (or ask for a store build)
+        if: steps.sha.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ steps.sha.outputs.sha }}
+          MODE: ${{ steps.native.outputs.mode }}
+        run: |
+          set -euo pipefail
+          if [ "${MODE}" != "carry-forward" ]; then
+            echo "::notice title=Store release required::${SHA}'s native layer differs from the store binaries (or cannot be proven equal). Dispatch Mobile Release (track=production, platform=all, release_sha=${SHA}, store_build=auto) from main."
+            echo "Store release required for ${SHA} — nothing dispatched." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          existing="$(gh run list --workflow "Mobile Release" --event workflow_dispatch --limit 50 \
+            --json databaseId,displayTitle,status,conclusion \
+            | jq -r --arg t "Mobile Release production — ${SHA}" \
+              '[.[] | select(.displayTitle == $t and (.status != "completed" or .conclusion == "success"))] | .[0].databaseId // empty')"
+          if [ -n "${existing}" ]; then
+            echo "Mobile Release run ${existing} already covers ${SHA} — not dispatching another." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh workflow run mobile-release.yml --ref main \
+            -f track=production -f platform=all \
+            -f release_sha="${SHA}" -f store_build=never
+          echo "Dispatched carry-forward Mobile Release for ${SHA} (awaits the release Environment approval)." >> "$GITHUB_STEP_SUMMARY"

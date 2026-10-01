@@ -390,12 +390,13 @@ jobs:
       # release-manifest verifier every production deploy fails closed on
       # (deploy-production.yml). A guard nobody runs protects nothing. Pure
       # Node + bash; stubbed probes, no network, no credentials.
-      - name: Release-path script self-tests (Android image install, secret preflight, release manifest)
+      - name: Release-path script self-tests (Android image install, secret preflight, release manifest, store carry-forward)
         run: |
           node --test \
             scripts/ci/__tests__/install-android-system-image.test.mjs \
             scripts/ci/__tests__/secret-preflight.test.mjs \
-            scripts/ci/__tests__/verify-release-manifest.test.mjs
+            scripts/ci/__tests__/verify-release-manifest.test.mjs \
+            scripts/ci/__tests__/mobile-native-baseline.test.mjs
 
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
