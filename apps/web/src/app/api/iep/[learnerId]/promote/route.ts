@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { promoteToActive } from "@/server/services/iep/service";
@@ -18,9 +19,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as { profileId?: string };
     try {
-      return ok(await promoteToActive(db, auth.actor, learnerId, body.profileId));
+      return ok(await promoteToActive(db, actor, learnerId, body.profileId));
     } catch (err) {
       const mapped = iepDomainResponse(err);
       if (mapped) return mapped;

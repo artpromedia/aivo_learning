@@ -4,7 +4,8 @@ import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
-import { getLivingIep, listGoalBank, agreeProposal } from "../services/iep/service";
+import { createIep, getLivingIep, listAuthorableLearners, listGoalBank, agreeProposal } from "../services/iep/service";
+import { scopeActorToLearner } from "../core/scope";
 import { registerIepEngine } from "../services/iep/engine";
 import { publish, _resetSubscribers } from "../events/bus";
 import { EVENTS } from "../events/types";
@@ -47,6 +48,94 @@ describe("getLivingIep (computed assembly)", () => {
   it("lists + searches the goal bank", async () => {
     expect((await listGoalBank(db, teacher)).length).toBe(5);
     expect((await listGoalBank(db, teacher, "math")).length).toBe(1);
+  });
+});
+
+describe("cross-tenant teacher IEP access", () => {
+  const familyTenant = "tenant-cross-family";
+  const schoolTenant = "tenant-cross-school";
+
+  async function addLearnerLink(
+    learnerId: string,
+    teacherId: string,
+    status: string,
+  ): Promise<Actor> {
+    await db.insert(s.learners).values({
+      id: learnerId,
+      tenantId: familyTenant,
+      firstName: "Cross",
+      lastName: "Learner",
+      grade: "4",
+    });
+    await db.insert(s.learnerTeachers).values({
+      tenantId: familyTenant,
+      learnerId,
+      teacherId,
+      status,
+      source: "parent_invite",
+    });
+    return { id: teacherId, role: "teacher", tenantId: schoolTenant };
+  }
+
+  it("lists, re-scopes, creates, and reads an IEP for an accepted cross-tenant relationship", async () => {
+    const learnerId = "iep-cross-tenant-accepted";
+    const actor = await addLearnerLink(learnerId, "teacher-cross-accepted", "ACCEPTED");
+    await db.insert(s.iepProfiles).values({
+      id: "iep-cross-wrong-tenant-profile",
+      tenantId: schoolTenant,
+      learnerId,
+      status: "draft",
+      reviewDate: new Date(),
+    });
+
+    const listed = await listAuthorableLearners(db, actor);
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).toMatchObject({
+      id: learnerId,
+      hasIep: false,
+      hasDraft: false,
+      hasActive: false,
+    });
+
+    const scopedActor = await scopeActorToLearner(db, actor, learnerId);
+    expect(scopedActor.tenantId).toBe(familyTenant);
+    const created = await createIep(db, scopedActor, {
+      learnerId,
+      eligibilityPrimary: "Autism",
+    });
+    const [profile] = await db
+      .select()
+      .from(s.iepProfiles)
+      .where(eq(s.iepProfiles.id, created.profileId));
+    expect(profile.tenantId).toBe(familyTenant);
+    expect(await getLivingIep(db, scopedActor, learnerId)).toBeTruthy();
+  });
+
+  it("keeps revoked and unrelated teachers unlisted, unscoped, and forbidden from authoring", async () => {
+    const learnerId = "iep-cross-tenant-revoked";
+    const revokedTeacher = await addLearnerLink(learnerId, "teacher-cross-revoked", "REVOKED");
+    const unrelatedTeacher: Actor = {
+      id: "teacher-cross-unrelated",
+      role: "teacher",
+      tenantId: schoolTenant,
+    };
+
+    expect(await listAuthorableLearners(db, revokedTeacher)).toEqual([]);
+    expect(await scopeActorToLearner(db, revokedTeacher, learnerId)).toEqual(revokedTeacher);
+    await expect(
+      createIep(db, revokedTeacher, { learnerId, eligibilityPrimary: "Autism" }),
+    ).rejects.toThrow("forbidden");
+
+    expect(await listAuthorableLearners(db, unrelatedTeacher)).toEqual([]);
+    expect(await scopeActorToLearner(db, unrelatedTeacher, learnerId)).toEqual(unrelatedTeacher);
+    await expect(
+      createIep(db, unrelatedTeacher, { learnerId, eligibilityPrimary: "Autism" }),
+    ).rejects.toThrow("forbidden");
+  });
+
+  it("preserves same-tenant teacher listing and actor scope", async () => {
+    expect((await listAuthorableLearners(db, teacher)).some((learner) => learner.id === "liam")).toBe(true);
+    expect(await scopeActorToLearner(db, teacher, "liam")).toEqual(teacher);
   });
 });
 

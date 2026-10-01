@@ -90,7 +90,6 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
         .from(learnerTeachers)
         .where(
           and(
-            eq(learnerTeachers.tenantId, actor.tenantId),
             eq(learnerTeachers.teacherId, actor.id),
             eq(learnerTeachers.learnerId, learnerId),
             eq(learnerTeachers.status, "ACCEPTED"),
@@ -123,9 +122,10 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
 /**
  * Teacher → learner access for teacher-INITIATED flows (roster, invite-parent, enroll).
  * True only when the signed-in teacher has an ACCEPTED `learner_teachers` link to the
- * learner in their tenant — either district enrollment or a parent invite (Track 1 / 2,
- * see `learner_teachers.source`). This is the stricter, relationship-based guard and is
- * the web mirror of family-svc's roster scoping.
+ * learner — either district enrollment or a parent invite (Track 1 / 2, see
+ * `learner_teachers.source`). Links are stored under the learner's tenant, so
+ * this relationship check is tenant-independent; learner reads still require
+ * an actor scoped to the learner's tenant.
  *
  * As of F-15 this shares the same relationship rule that `assertCanReadLearner`
  * now applies to teachers (ACCEPTED `learner_teachers` link). It remains a
@@ -164,7 +164,6 @@ export async function readableLearnerIds(db: Db, actor: Actor): Promise<Set<stri
         .from(learnerTeachers)
         .where(
           and(
-            eq(learnerTeachers.tenantId, actor.tenantId),
             eq(learnerTeachers.teacherId, actor.id),
             eq(learnerTeachers.status, "ACCEPTED"),
           ),
@@ -206,13 +205,25 @@ export async function teacherCanAccessLearner(db: Db, actor: Actor, learnerId: s
     .from(learnerTeachers)
     .where(
       and(
-        eq(learnerTeachers.tenantId, actor.tenantId),
         eq(learnerTeachers.teacherId, actor.id),
         eq(learnerTeachers.learnerId, learnerId),
         eq(learnerTeachers.status, "ACCEPTED"),
       ),
     );
   return Boolean(link);
+}
+
+/** For a teacher with an ACCEPTED link to a learner in another tenant, the actor re-scoped to the learner's tenant; otherwise the actor unchanged (normal scoping then decides). */
+export async function scopeActorToLearner(db: Db, actor: Actor, learnerId: string): Promise<Actor> {
+  if (actor.role !== "teacher") return actor;
+  const [learner] = await db
+    .select({ tenantId: learners.tenantId })
+    .from(learners)
+    .where(eq(learners.id, learnerId))
+    .limit(1);
+  if (!learner || learner.tenantId === actor.tenantId) return actor;
+  if (!(await teacherCanAccessLearner(db, actor, learnerId))) return actor;
+  return { ...actor, tenantId: learner.tenantId };
 }
 
 /**

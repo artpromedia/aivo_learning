@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { getLivingIep } from "@/server/services/iep/service";
@@ -12,6 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
-    return ok(await getLivingIep(db, auth.actor, learnerId));
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    return ok(await getLivingIep(db, actor, learnerId));
   });
 }

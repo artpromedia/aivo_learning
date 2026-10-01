@@ -37,6 +37,7 @@ import { learners, learnerTeachers } from "../../db/schema";
 
 interface RosterItem {
   learnerId: string;
+  learnerTenantId?: string | null;
   learnerName: string | null;
   gradeLevel: string | null;
   source: "classroom" | "parent_invite" | "both";
@@ -86,45 +87,60 @@ export async function applyTeacherRoster(
     if (!item?.learnerId) continue;
     seen.add(item.learnerId);
 
-    // Mirror the learner row itself — the scope guard requires it to exist
-    // in-tenant locally. Never fabricates guardians (guardianIds stays []).
+    // Mirror the learner row itself — the scope guard requires it in the
+    // learner's tenant locally. Never fabricates guardians (guardianIds stays []).
     const fullName = (item.learnerName ?? "Learner").trim();
     const [firstName, ...rest] = fullName.split(/\s+/);
     await db
       .insert(learners)
       .values({
         id: item.learnerId,
-        tenantId: actor.tenantId,
+        tenantId: item.learnerTenantId ?? actor.tenantId,
         firstName: firstName || "Learner",
         lastName: rest.join(" "),
         ...(item.gradeLevel ? { grade: item.gradeLevel } : {}),
       })
       .onConflictDoNothing();
 
+    const [learner] = await db
+      .select({ tenantId: learners.tenantId })
+      .from(learners)
+      .where(eq(learners.id, item.learnerId))
+      .limit(1);
+    if (!learner) continue;
+
     const [existing] = await db
-      .select({ id: learnerTeachers.id, status: learnerTeachers.status, source: learnerTeachers.source })
+      .select({
+        id: learnerTeachers.id,
+        tenantId: learnerTeachers.tenantId,
+        status: learnerTeachers.status,
+        source: learnerTeachers.source,
+      })
       .from(learnerTeachers)
       .where(
         and(
-          eq(learnerTeachers.tenantId, actor.tenantId),
-          eq(learnerTeachers.learnerId, item.learnerId),
           eq(learnerTeachers.teacherId, actor.id),
+          eq(learnerTeachers.learnerId, item.learnerId),
         ),
       );
     const source = SOURCE_MAP[item.source] ?? "district";
     if (!existing) {
       await db.insert(learnerTeachers).values({
-        tenantId: actor.tenantId,
+        tenantId: learner.tenantId,
         learnerId: item.learnerId,
         teacherId: actor.id,
         status: "ACCEPTED",
         source,
         classroomId: item.classroomId ?? null,
       });
-    } else if (existing.status !== "ACCEPTED" || existing.source !== source) {
+    } else if (
+      existing.status !== "ACCEPTED" ||
+      existing.source !== source ||
+      existing.tenantId !== learner.tenantId
+    ) {
       await db
         .update(learnerTeachers)
-        .set({ status: "ACCEPTED", source, classroomId: item.classroomId ?? null })
+        .set({ tenantId: learner.tenantId, status: "ACCEPTED", source, classroomId: item.classroomId ?? null })
         .where(eq(learnerTeachers.id, existing.id));
     }
   }
@@ -136,7 +152,6 @@ export async function applyTeacherRoster(
     .from(learnerTeachers)
     .where(
       and(
-        eq(learnerTeachers.tenantId, actor.tenantId),
         eq(learnerTeachers.teacherId, actor.id),
         eq(learnerTeachers.status, "ACCEPTED"),
       ),

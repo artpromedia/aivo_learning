@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { requestSignature, captureSignature } from "@/server/services/iep/service";
@@ -19,13 +20,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as { signerId?: string; typedName?: string; consentStatement?: string };
     if (!body.signerId) return fail("BAD_REQUEST", "signerId required", 400);
     if (body.typedName?.trim()) {
       const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "";
       const ipHash = ip ? createHash("sha256").update(ip).digest("hex").slice(0, 32) : "";
-      return ok(await captureSignature(db, auth.actor, learnerId, { signerId: body.signerId, typedName: body.typedName, consentStatement: body.consentStatement, ipHash }));
+      return ok(await captureSignature(db, actor, learnerId, { signerId: body.signerId, typedName: body.typedName, consentStatement: body.consentStatement, ipHash }));
     }
-    return ok(await requestSignature(db, auth.actor, learnerId, body.signerId));
+    return ok(await requestSignature(db, actor, learnerId, body.signerId));
   });
 }

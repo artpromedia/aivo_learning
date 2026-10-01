@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { amendIep } from "@/server/services/iep/service";
@@ -13,8 +14,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as { summary?: string };
     if (!body.summary?.trim()) return fail("BAD_REQUEST", "summary required", 400);
-    return ok(await amendIep(db, auth.actor, learnerId, body.summary));
+    return ok(await amendIep(db, actor, learnerId, body.summary));
   });
 }

@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, guard, fail } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { acceptSuggestedEdit, rejectSuggestedEdit, resolveComment } from "@/server/services/iep/review";
@@ -14,15 +15,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId, commentId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as { action?: string; note?: string };
     try {
       switch (body.action) {
         case "accept":
-          return ok(await acceptSuggestedEdit(db, auth.actor, learnerId, commentId));
+          return ok(await acceptSuggestedEdit(db, actor, learnerId, commentId));
         case "reject":
-          return ok(await rejectSuggestedEdit(db, auth.actor, learnerId, commentId, body.note));
+          return ok(await rejectSuggestedEdit(db, actor, learnerId, commentId, body.note));
         case "resolve":
-          return ok(await resolveComment(db, auth.actor, learnerId, commentId, body.note));
+          return ok(await resolveComment(db, actor, learnerId, commentId, body.note));
         default:
           return fail("INVALID", "action must be accept | reject | resolve", 400);
       }

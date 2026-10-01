@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { activateIep, evaluateActivationGate } from "@/server/services/iep/activation";
@@ -14,8 +15,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ learnerI
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const url = new URL(req.url);
-    return ok(await evaluateActivationGate(db, auth.actor, learnerId, url.searchParams.get("profileId") ?? undefined));
+    return ok(await evaluateActivationGate(db, actor, learnerId, url.searchParams.get("profileId") ?? undefined));
   });
 }
 
@@ -29,9 +31,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as { profileId?: string };
     try {
-      return ok(await activateIep(db, auth.actor, learnerId, body.profileId));
+      return ok(await activateIep(db, actor, learnerId, body.profileId));
     } catch (err) {
       const mapped = iepDomainResponse(err);
       if (mapped) return mapped;

@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { createIep, type CreateIepInput } from "@/server/services/iep/service";
@@ -14,7 +15,8 @@ export async function POST(req: Request) {
     const db = await getDb();
     const body = (await req.json().catch(() => ({}))) as Partial<CreateIepInput>;
     if (!body.learnerId?.trim()) return fail("BAD_REQUEST", "learnerId required", 400);
+    const actor = await scopeActorToLearner(db, auth.actor, body.learnerId);
     if (!body.eligibilityPrimary?.trim()) return fail("BAD_REQUEST", "eligibilityPrimary required", 400);
-    return ok(await createIep(db, auth.actor, body as CreateIepInput));
+    return ok(await createIep(db, actor, body as CreateIepInput));
   });
 }

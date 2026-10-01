@@ -3,7 +3,7 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { listTransitions } from "@/server/services/iep/lifecycle";
-import { assertCanReadLearner } from "@/server/core/scope";
+import { assertCanReadLearner, scopeActorToLearner } from "@/server/core/scope";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -16,14 +16,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
-    if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    if (!(await assertCanReadLearner(db, actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);
     const [profile] = await db
       .select()
       .from(s.iepProfiles)
-      .where(and(eq(s.iepProfiles.tenantId, auth.actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)))
+      .where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)))
       .orderBy(desc(s.iepProfiles.updatedAt));
     if (!profile) return ok([]);
-    const transitions = await listTransitions(db, auth.actor.tenantId, profile.id);
+    const transitions = await listTransitions(db, actor.tenantId, profile.id);
     return ok(
       transitions.map((t) => ({
         id: t.id,

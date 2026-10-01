@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, guard, fail } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { getPwnDocument } from "@/server/services/iep/service";
@@ -19,7 +20,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId, meetingId } = await params;
-    const doc = await getPwnDocument(db, auth.actor, learnerId, meetingId);
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    const doc = await getPwnDocument(db, actor, learnerId, meetingId);
     if (!doc) return fail("NOT_FOUND", "No such notice", 404);
     const filename = `Prior-Written-Notice-${new Date(doc.issuedAt).toISOString().slice(0, 10)}.txt`;
     const body = `${doc.title}\n${"=".repeat(doc.title.length)}\n\n${doc.body}\n`;
