@@ -268,13 +268,24 @@ const scheduled = plan({ event: "schedule" });
 const shardsOf = (p: unknown, platform: string): Shard[] => shardMatrix(p, platform);
 
 // C5: seven Android journeys are included in the full suite.
-test("the nightly keeps its coverage: 64 Android / 35 iOS flows, each in exactly one shard", () => {
-  for (const [platform, expected] of [["android", 64], ["ios", 35]] as const) {
+test("the nightly keeps its coverage: 64 Android / 36 iOS flows, each in exactly one shard", () => {
+  for (const [platform, expected] of [["android", 64], ["ios", 36]] as const) {
     const selectedFlows = Object.keys(manifest({ suite: "full", platform }).flows).sort();
     assert.equal(selectedFlows.length, expected, `${platform} full-suite selection drifted`);
+    assert.ok(selectedFlows.includes("iep-lifecycle.yaml"), `${platform} full suite must include IEP lifecycle`);
     const all = shardsOf(scheduled, platform).flatMap((s) => list(s.flows));
     assert.equal(new Set(all).size, all.length, `${platform}: a flow is scheduled twice`);
     assert.deepEqual([...all].sort(), selectedFlows, `${platform}: shards must cover the selection exactly`);
+  }
+});
+
+test("IEP lifecycle timing is composed from measured flows on each platform", () => {
+  for (const platform of ["android", "ios"] as const) {
+    assert.equal(
+      planSeconds(platform, "iep-lifecycle"),
+      planSeconds(platform, "teacher-journey") + planSeconds(platform, "login-parent"),
+    );
+    assert.equal(planBasis(platform, "iep-lifecycle"), "composed-from-measured");
   }
 });
 

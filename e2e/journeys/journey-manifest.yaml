@@ -585,7 +585,7 @@ journeys:
     webRoute: /teacher/iep
     mobileScreen: IepLiving
     entrySource: tab-navigation
-    requiredPlatforms: [web, android]
+    requiredPlatforms: [web, android, ios]
     fixtureAliases: [teacher.primary, parent.primary, learner.alpha]
     backendReads:
       - /api/iep/[learnerId]
@@ -615,6 +615,7 @@ journeys:
     evidence:
       webPlaywrightSpec: e2e/tests/iep-lifecycle.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/iep-lifecycle.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/iep-lifecycle.yaml
 
   - id: baseline-handoff
     role: parent

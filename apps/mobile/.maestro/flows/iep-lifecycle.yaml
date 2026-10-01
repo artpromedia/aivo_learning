@@ -1,7 +1,7 @@
 appId: com.aivo.mobile
 name: iep-lifecycle
 tags:
-  - android
+  - teacher
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
