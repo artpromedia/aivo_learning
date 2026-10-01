@@ -17,6 +17,14 @@ tags:
     visible:
       id: "sessions-root"
     timeout: 30000
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
 - extendedWaitUntil:
     visible:
       id: "sessions-row-${MAESTRO_SESSION_ID}"

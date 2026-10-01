@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
-import { teacherCanAccessLearner } from "../core/scope";
+import { assertCanReadLearner, teacherCanAccessLearner } from "../core/scope";
 
 const alvarez: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: T };
 
@@ -29,9 +29,10 @@ describe("teacherCanAccessLearner (learner_teachers scoping)", () => {
     expect(await teacherCanAccessLearner(db, other, "liam")).toBe(false);
   });
 
-  it("denies across tenants (no cross-tenant leakage)", async () => {
+  it("keeps learner reads tenant-scoped while relationship checks find cross-tenant links", async () => {
     const crossTenant: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: "tenant-other" };
-    expect(await teacherCanAccessLearner(db, crossTenant, "liam")).toBe(false);
+    expect(await teacherCanAccessLearner(db, crossTenant, "liam")).toBe(true);
+    expect(await assertCanReadLearner(db, crossTenant, "liam")).toBe(false);
   });
 
   it("denies non-teacher roles (this guard is teacher-only)", async () => {

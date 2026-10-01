@@ -270,6 +270,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 title={t("baselineWaitingTitle", { name })}
                 why={t("baselineWaitingBody")}
                 ctaLabel={t("baselineWaitingCta")}
+                ctaTestID="parent-home-baseline-readiness-cta"
                 onAct={() => navigate("readiness", { detail: activeDetail })}
                 reassurance={t("baselineWaitingReassurance", { name })}
               />

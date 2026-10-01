@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, guard, fail } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { addComment, listComments } from "@/server/services/iep/review";
@@ -15,10 +16,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ learnerI
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const url = new URL(req.url);
     try {
       return ok(
-        await listComments(db, auth.actor, learnerId, {
+        await listComments(db, actor, learnerId, {
           versionId: url.searchParams.get("versionId") ?? undefined,
           sectionKey: url.searchParams.get("sectionKey") ?? undefined,
         }),
@@ -38,6 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as {
       versionId?: string; sectionKey?: string; itemRef?: string;
       kind?: "comment" | "suggest_edit" | "request_clarification" | "change_request";
@@ -46,7 +49,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (!body.versionId || !body.sectionKey || !body.body) return fail("INVALID", "versionId, sectionKey, and body are required", 400);
     try {
       return ok(
-        await addComment(db, auth.actor, learnerId, {
+        await addComment(db, actor, learnerId, {
           versionId: body.versionId,
           sectionKey: body.sectionKey,
           itemRef: body.itemRef,

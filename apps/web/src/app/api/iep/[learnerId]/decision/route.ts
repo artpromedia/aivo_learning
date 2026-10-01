@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, guard, fail } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { recordDecision, type DecisionAuthority, type DecisionValue } from "@/server/services/iep/approvals";
@@ -20,6 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as {
       versionId?: string; authority?: DecisionAuthority; decision?: DecisionValue; reason?: string;
     };
@@ -28,7 +30,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     }
     try {
       return ok(
-        await recordDecision(db, auth.actor, learnerId, {
+        await recordDecision(db, actor, learnerId, {
           versionId: body.versionId,
           authority: body.authority,
           decision: body.decision,

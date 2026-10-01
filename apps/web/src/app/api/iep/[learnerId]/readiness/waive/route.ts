@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { waiveRequirement, revokeWaiver, EVIDENCE_TYPES, type EvidenceType } from "@/server/services/iep/readiness";
@@ -14,14 +15,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as { evidenceType?: string; reason?: string; revoke?: boolean };
     if (!body.evidenceType || !(EVIDENCE_TYPES as readonly string[]).includes(body.evidenceType)) {
       return fail("INVALID", "evidenceType must be a known evidence type", 400);
     }
     try {
       const result = body.revoke
-        ? await revokeWaiver(db, auth.actor, learnerId, body.evidenceType as EvidenceType)
-        : await waiveRequirement(db, auth.actor, learnerId, body.evidenceType as EvidenceType, body.reason ?? "");
+        ? await revokeWaiver(db, actor, learnerId, body.evidenceType as EvidenceType)
+        : await waiveRequirement(db, actor, learnerId, body.evidenceType as EvidenceType, body.reason ?? "");
       return ok(result);
     } catch (err) {
       const mapped = iepDomainResponse(err);

@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-09-25.2
+revision: r2026-10-01.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -530,9 +530,14 @@ aliases:
     subject: teacher.primary
     converge:
       - teacher-owned E2E Fixture Classroom exists in E2E Fixture School
-      - learner.alpha is enrolled
+      - learner.alpha is enrolled when co-tenant with the teacher (a roster
+        never crosses tenants; the classroom is the contract, enrollment is
+        best-effort)
     verify:
       - teacher learning contexts include the classroom
+      - MAESTRO_CLASSROOM_ID bridges the classroom id (classroom-sync taps
+        weekly-context-<id>, so the class-sync card is the classroom's, never
+        the first context's)
 
   therapist.primary:
     kind: account

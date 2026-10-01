@@ -196,6 +196,11 @@ tags:
     visible:
       id: "lesson-root-step"
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "lesson-step-counter"
+    direction: UP
+    timeout: 20000
 - assertVisible:
     id: "lesson-step-counter"
 # Advance the shell steps. Each iteration taps whichever control the current
@@ -407,4 +412,9 @@ tags:
 # Exact catalog copy (ASCII apostrophe — run 33582196891 failed on a
 # typographic ’ the catalog does not contain; no .* suffix, so the flow
 # audit machine-checks this string against the catalog from now on).
+- scrollUntilVisible:
+    element:
+      text: "Here's what you worked through"
+    direction: DOWN
+    timeout: 20000
 - assertVisible: "Here's what you worked through"

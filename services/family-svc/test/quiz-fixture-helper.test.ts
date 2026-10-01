@@ -325,3 +325,44 @@ test("teacher classroom fixture: idempotent classroom and learner enrollment", {
     await app.close();
   }
 });
+
+test("teacher classroom fixture: a cross-tenant learner skips enrollment, the classroom still converges", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap({ fixtureToken: FIXTURE_TOKEN });
+  const { eq } = await import("drizzle-orm");
+  const { classrooms, classroomEnrollments, schools } = await import("@aivo/db");
+  const stamp = Date.now();
+  const teacherSide = await seedActors(db, stamp);
+  const learnerSide = await seedActors(db, stamp + 1);
+  try {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/__test__/teacher-classroom",
+      headers: { "x-fixture-auth": FIXTURE_TOKEN },
+      payload: { teacherEmail: teacherSide.teacher.email, learnerId: learnerSide.learner.id },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as any;
+    assert.ok(body.classroomId);
+    assert.equal(body.enrolled, false);
+    assert.equal(body.enrollmentSkipped, "cross_tenant");
+    assert.equal(
+      (await db.select().from(classroomEnrollments).where(eq(classroomEnrollments.learnerId, learnerSide.learner.id))).length,
+      0,
+    );
+    // An unknown learner is still a fixture error, never a silent classroom.
+    const unknown = await app.inject({
+      method: "POST",
+      url: "/api/__test__/teacher-classroom",
+      headers: { "x-fixture-auth": FIXTURE_TOKEN },
+      payload: { teacherEmail: teacherSide.teacher.email, learnerId: "00000000-0000-4000-8000-000000000000" },
+    });
+    assert.equal(unknown.statusCode, 422);
+    assert.equal((unknown.json() as any).detail, "learner_not_found");
+  } finally {
+    await db.delete(classrooms).where(eq(classrooms.teacherId, teacherSide.teacher.id));
+    await db.delete(schools).where(eq(schools.tenantId, teacherSide.t.id));
+    await cleanup(db, learnerSide.t.id);
+    await cleanup(db, teacherSide.t.id);
+    await app.close();
+  }
+});

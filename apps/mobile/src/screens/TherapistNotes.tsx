@@ -215,17 +215,6 @@ export function TherapistNotes() {
         </View>
       ) : null}
 
-      {banner ? (
-        <View style={s.banner} testID={bannerTestId ?? undefined} accessibilityLiveRegion="polite">
-          <Text style={s.bannerText}>{banner}</Text>
-          {bannerRef ? (
-            <Text style={s.bannerRef} testID="therapist-note-error-ref">
-              {bannerRef}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-
       {/* A note belongs to a SESSION. Without one there is nothing to clear. */}
       {learnerSessions.length === 0 ? (
         <Card>
@@ -284,6 +273,17 @@ export function TherapistNotes() {
 
           {filed ? (
             <Text style={s.amendWarning}>{t("amendWarning", { version: filed.version })}</Text>
+          ) : null}
+
+          {banner ? (
+            <View style={s.banner} testID={bannerTestId ?? undefined} accessibilityLiveRegion="polite">
+              <Text style={s.bannerText}>{banner}</Text>
+              {bannerRef ? (
+                <Text style={s.bannerRef} testID="therapist-note-error-ref">
+                  {bannerRef}
+                </Text>
+              ) : null}
+            </View>
           ) : null}
 
           <View style={{ marginTop: 12, gap: 8 }}>

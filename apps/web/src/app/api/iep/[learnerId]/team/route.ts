@@ -3,7 +3,7 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { computeApprovalState, configureTeamForProfile } from "@/server/services/iep/approvals";
-import { assertCanReadLearner } from "@/server/core/scope";
+import { assertCanReadLearner, scopeActorToLearner } from "@/server/core/scope";
 import { assertLegacyIepWritesAllowed } from "@/server/services/iep/cutover";
 import { NextResponse } from "next/server";
 
@@ -17,17 +17,18 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
-    if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    if (!(await assertCanReadLearner(db, actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);
     const [profile] = await db
       .select()
       .from(s.iepProfiles)
-      .where(and(eq(s.iepProfiles.tenantId, auth.actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)))
+      .where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)))
       .orderBy(desc(s.iepProfiles.updatedAt));
     if (!profile) return fail("NOT_FOUND", "No IEP on file", 404);
-    const people = await db.select().from(s.people).where(eq(s.people.tenantId, auth.actor.tenantId));
+    const people = await db.select().from(s.people).where(eq(s.people.tenantId, actor.tenantId));
     const peopleById = new Map(people.map((p) => [p.id, p]));
     const approval = profile.currentVersionId
-      ? await computeApprovalState(db, auth.actor.tenantId, profile.id, profile.currentVersionId)
+      ? await computeApprovalState(db, actor.tenantId, profile.id, profile.currentVersionId)
       : null;
     const members = (approval?.members ?? []).map((m) => ({
       ...m,
@@ -48,20 +49,21 @@ export async function POST(_req: Request, { params }: { params: Promise<{ learne
   return guard(async () => {
     const auth = await authorize("iep:write");
     if (auth instanceof NextResponse) return auth;
-    // FIRST LINE of this write path: configureTeamForProfile is ALSO called
-    // from the AI-generation pipeline and dev seeding, so the guard cannot
+    // configureTeamForProfile is ALSO called from the AI-generation pipeline
+    // and dev seeding, so the guard cannot
     // live inside that shared function — only THIS manual re-derive route.
-    await assertLegacyIepWritesAllowed(auth.actor.tenantId, "POST /api/iep/meetings/:id/participants");
     const db = await getDb();
     const { learnerId } = await params;
-    if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/meetings/:id/participants");
+    if (!(await assertCanReadLearner(db, actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);
     const [profile] = await db
       .select()
       .from(s.iepProfiles)
-      .where(and(eq(s.iepProfiles.tenantId, auth.actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)))
+      .where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)))
       .orderBy(desc(s.iepProfiles.updatedAt));
     if (!profile) return fail("NOT_FOUND", "No IEP on file", 404);
-    const team = await configureTeamForProfile(db, auth.actor.tenantId, learnerId, profile.id);
+    const team = await configureTeamForProfile(db, actor.tenantId, learnerId, profile.id);
     return ok({ members: team.length });
   });
 }

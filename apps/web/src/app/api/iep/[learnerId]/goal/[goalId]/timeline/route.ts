@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { getGoalTimeline } from "@/server/services/iep/progressSync";
@@ -13,7 +14,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId, goalId } = await params;
-    const result = await getGoalTimeline(db, auth.actor, learnerId, goalId);
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    const result = await getGoalTimeline(db, actor, learnerId, goalId);
     if (!result) return fail("FORBIDDEN", "No access to this learner", 403);
     return ok(result);
   });

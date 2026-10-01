@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { exportIep, renderIepExport } from "@/server/services/iep/service";
@@ -13,7 +14,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ learne
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
-    return ok(await exportIep(db, auth.actor, learnerId));
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    return ok(await exportIep(db, actor, learnerId));
   });
 }
 
@@ -24,7 +26,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
-    const doc = await renderIepExport(db, auth.actor, learnerId);
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    const doc = await renderIepExport(db, actor, learnerId);
     if (!doc) return fail("NOT_FOUND", "No IEP on file for this learner", 404);
     return new NextResponse(doc.html, {
       status: 200,

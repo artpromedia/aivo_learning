@@ -67,7 +67,7 @@ revision: r2026-09-24.1
 # binding follows it; the validator now enforces the equality
 # (scripts/ci/journey-manifest-lib.mjs, code fixture-revision-mismatch) so no
 # new evidence can inherit a stale fixture identity again.
-fixtureRevision: r2026-09-25.2
+fixtureRevision: r2026-10-01.1
 requiredRoles: [parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
 
 journeys:
@@ -585,7 +585,7 @@ journeys:
     webRoute: /teacher/iep
     mobileScreen: IepLiving
     entrySource: tab-navigation
-    requiredPlatforms: [web, android]
+    requiredPlatforms: [web, android, ios]
     fixtureAliases: [teacher.primary, parent.primary, learner.alpha]
     backendReads:
       - /api/iep/[learnerId]
@@ -615,6 +615,7 @@ journeys:
     evidence:
       webPlaywrightSpec: e2e/tests/iep-lifecycle.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/iep-lifecycle.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/iep-lifecycle.yaml
 
   - id: baseline-handoff
     role: parent
@@ -773,7 +774,7 @@ journeys:
     mobileScreen: TeacherWeekly
     entrySource: in-app-cta
     requiredPlatforms: [web, android]
-    fixtureAliases: [teacher.primary]
+    fixtureAliases: [teacher.primary, classroom.teacher_primary]
     backendReads:
       - /api/classroom-sync/connections/[connectionId]
     backendWrites: []

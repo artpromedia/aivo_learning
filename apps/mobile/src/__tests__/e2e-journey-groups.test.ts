@@ -177,6 +177,12 @@ test("every writer of tenant.entitlements shares ONE scheduling unit (never para
   }
 });
 
+test("IEP preflight leases its teacher and quiz fixtures", () => {
+  const iepAliases = preflightAliasesForFlows(["iep-lifecycle.yaml"]);
+  assert.ok(iepAliases.includes("teacher.primary"));
+  assert.ok(iepAliases.includes("quiz.assigned_unsubmitted"));
+});
+
 test("the account-language writers are the EXCLUSIVE segment on every selection; no main unit writes what another reads", () => {
   for (const { label, flows } of selections()) {
     const { main, exclusive, exclusiveDomains } = splitPhases(buildUnits(flows)) as {

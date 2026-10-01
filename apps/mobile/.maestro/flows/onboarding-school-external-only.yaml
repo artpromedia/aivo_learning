@@ -125,7 +125,6 @@ tags:
       id: "onboarding-plan-free-continue"
     direction: DOWN
     timeout: 20000
-    centerElement: true
 - tapOn:
     id: "onboarding-plan-free-continue"
 # Free activation is tenant-scoped, and the canonical staging tenant holds a
@@ -209,7 +208,13 @@ tags:
     element:
       text: "Grade"
     direction: DOWN
-- tapOn: "3"
+- tapOn:
+    id: "edu-grade-chip-3"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Grade"
 # Confirmation is ALWAYS an explicit parent action — now the assessment's own
 # EDU-CONFIRM checkbox (the old "Confirm school" CTA left with the station).
 - scrollUntilVisible:

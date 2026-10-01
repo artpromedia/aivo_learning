@@ -37,6 +37,8 @@ import {
   learners,
   schools,
   weeklyPlans,
+  withTenantContext,
+  withoutTenantContext,
 } from "@aivo/db";
 import { authenticateRequest, isUuid } from "../auth.js";
 import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
@@ -252,8 +254,13 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
         .from(classrooms)
         .innerJoin(schools, eq(classrooms.schoolId, schools.id))
         .where(eq(classrooms.teacherId, claims.sub));
-      const learnerRows = liveIds.length
-        ? await db.select().from(learners).where(inArray(learners.id, liveIds))
+      const hydrateLearners = (tx: any) => tx.select().from(learners).where(inArray(learners.id, liveIds));
+      const learnerRows: (typeof learners.$inferSelect)[] = liveIds.length
+        ? isUuid(claims.tenantId)
+          ? await withTenantContext(db, claims.tenantId, hydrateLearners, {
+              userId: isUuid(claims.sub) ? claims.sub : undefined,
+            })
+          : await withoutTenantContext(db, `platform-scoped caller (${claims.role})`, hydrateLearners)
         : [];
       const links = learnerRows.map((learner: any) => ({ learner }));
       return {
@@ -268,7 +275,6 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
               setting: "school",
             })),
           ...links
-            .filter((r: any) => !claims.tenantId || String(r.learner.tenantId) === String(claims.tenantId))
             .map((r: any) => ({
               kind: "learner",
               id: r.learner.id,

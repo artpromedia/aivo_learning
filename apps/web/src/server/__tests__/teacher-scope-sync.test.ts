@@ -155,4 +155,57 @@ describe("applyTeacherRoster (reconciliation)", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].status).toBe("ACCEPTED");
   });
+
+  it("stores cross-tenant roster learners and links under the learner tenant", async () => {
+    const actor = { id: "tch-cross-tenant-mirror", tenantId: "tenant-cross-school" };
+    await applyTeacherRoster(db, actor, [
+      rosterItem("cross-tenant-mirror-learner", { learnerTenantId: "tenant-cross-family" }),
+    ]);
+
+    const [learner] = await db
+      .select()
+      .from(learners)
+      .where(eq(learners.id, "cross-tenant-mirror-learner"));
+    const [link] = await db
+      .select()
+      .from(learnerTeachers)
+      .where(
+        and(
+          eq(learnerTeachers.teacherId, actor.id),
+          eq(learnerTeachers.learnerId, "cross-tenant-mirror-learner"),
+        ),
+      );
+    expect(learner?.tenantId).toBe("tenant-cross-family");
+    expect(link?.tenantId).toBe("tenant-cross-family");
+  });
+
+  it("revokes accepted links across tenants when the canonical roster omits them", async () => {
+    const actor = { id: "tch-cross-tenant-revoke", tenantId: "tenant-cross-school" };
+    await db.insert(learners).values({
+      id: "cross-tenant-revoke-learner",
+      tenantId: "tenant-cross-family",
+      firstName: "Remote",
+      lastName: "Learner",
+    });
+    await db.insert(learnerTeachers).values({
+      tenantId: "tenant-cross-family",
+      learnerId: "cross-tenant-revoke-learner",
+      teacherId: actor.id,
+      status: "ACCEPTED",
+      source: "parent_invite",
+    });
+
+    await applyTeacherRoster(db, actor, []);
+
+    const [link] = await db
+      .select()
+      .from(learnerTeachers)
+      .where(
+        and(
+          eq(learnerTeachers.teacherId, actor.id),
+          eq(learnerTeachers.learnerId, "cross-tenant-revoke-learner"),
+        ),
+      );
+    expect(link?.status).toBe("REVOKED");
+  });
 });

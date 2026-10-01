@@ -95,7 +95,7 @@ export const MANDATORY_JOURNEYS = {
   "15-same-device-learner-handoff": { flows: ["parent-learner-switch.yaml", "deeplink-multichild-pin-handoff.yaml"] },
   "16-parent-return-gate": { flows: ["rbac-learner-denied-parent-billing.yaml"] },
   "17-caregiver-journey": { flows: ["caregiver-journey.yaml", "caregiver-restricted-section.yaml"] },
-  "18-teacher-journey": { flows: ["teacher-journey.yaml"] },
+  "18-teacher-journey": { flows: ["teacher-journey.yaml", "iep-lifecycle.yaml"] },
   "19-therapist-journey": { flows: ["therapist-journey.yaml"] },
   "20-iep-upload": {
     exception: {

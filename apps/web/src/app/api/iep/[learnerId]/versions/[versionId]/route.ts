@@ -1,7 +1,7 @@
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { getVersion } from "@/server/services/iep/versions";
-import { assertCanReadLearner } from "@/server/core/scope";
+import { assertCanReadLearner, scopeActorToLearner } from "@/server/core/scope";
 import { appendAudit } from "@/server/core/audit";
 import { NextResponse } from "next/server";
 
@@ -15,11 +15,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId, versionId } = await params;
-    if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);
-    const version = await getVersion(db, auth.actor.tenantId, versionId);
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    if (!(await assertCanReadLearner(db, actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);
+    const version = await getVersion(db, actor.tenantId, versionId);
     if (!version || version.learnerId !== learnerId) return fail("NOT_FOUND", "Version not found", 404);
     await appendAudit(db, {
-      tenantId: auth.actor.tenantId, actorId: auth.actor.id, actorRole: auth.actor.role,
+      tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role,
       action: "view_iep_version", resource: `iep/version/${versionId}`, subjectId: learnerId,
     });
     return ok({

@@ -85,7 +85,8 @@ export function selectedAliases({
 }): FixtureAlias[] {
   const required = new Set<string>();
   for (const platform of platforms) {
-    for (const name of manifest({ suite, platform }).required as string[]) required.add(name);
+    const selectedManifest = manifest({ suite, platform });
+    for (const name of selectedManifest.required as string[]) required.add(name);
   }
 
   const selected = new Set<FixtureAlias>();

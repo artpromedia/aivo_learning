@@ -154,6 +154,8 @@ test(
   async () => {
     const { app, db } = await bootstrap();
     const f = await seed(db);
+    let crossTenantId: string | undefined;
+    let crossTeacherId: string | undefined;
     try {
       const teacherToken = await tokenFor({
         sub: f.teacherId,
@@ -207,7 +209,7 @@ test(
       assert.equal(teacherParentAccepted[0].learnerId, f.learnerId);
 
       // 4. learner_teachers row was created with classroom affinity.
-      const { learnerTeachers } = await import("@aivo/db");
+      const { learnerTeachers, tenants, users } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const links = await db
         .select()
@@ -230,8 +232,56 @@ test(
       assert.equal(roster[0].learnerId, f.learnerId);
       assert.equal(roster[0].source, "both");
       assert.equal(roster[0].classroomId, f.classroomId);
+      assert.equal(roster[0].learnerTenantId, f.tenantId);
+
+      const [schoolTenant] = await db
+        .insert(tenants)
+        .values({ name: `tp-cross-school-${Date.now()}`, type: "B2B_SCHOOL" } as any)
+        .returning();
+      crossTenantId = schoolTenant.id;
+      const [crossTeacher] = await db
+        .insert(users)
+        .values({
+          tenantId: schoolTenant.id,
+          name: "tp-cross-teacher",
+          role: "TEACHER",
+          email: `tp-cross-teacher-${Date.now()}@test.local`,
+          emailVerified: true,
+        } as any)
+        .returning();
+      crossTeacherId = crossTeacher.id;
+      await db.insert(learnerTeachers).values({
+        tenantId: f.tenantId,
+        learnerId: f.learnerId,
+        teacherEmail: crossTeacher.email,
+        teacherUserId: crossTeacher.id,
+        invitedBy: f.parentId,
+        status: "ACCEPTED",
+        source: "parent_invited",
+      } as any);
+
+      const crossTeacherToken = await tokenFor({
+        sub: crossTeacher.id,
+        role: "TEACHER",
+        tenantId: schoolTenant.id,
+        email: crossTeacher.email,
+      });
+      const crossRosterRes = await app.inject({
+        method: "GET",
+        url: "/api/teacher/roster",
+        headers: { authorization: `Bearer ${crossTeacherToken}` },
+      });
+      assert.equal(crossRosterRes.statusCode, 200, crossRosterRes.body);
+      const crossRoster = crossRosterRes.json() as any[];
+      assert.equal(crossRoster.length, 1);
+      assert.equal(crossRoster[0].learnerId, f.learnerId);
+      assert.equal(crossRoster[0].learnerTenantId, f.tenantId);
     } finally {
+      const { eq } = await import("drizzle-orm");
+      const { tenants, users } = await import("@aivo/db");
       await cleanup(db, f);
+      if (crossTeacherId) await db.delete(users).where(eq(users.id, crossTeacherId));
+      if (crossTenantId) await db.delete(tenants).where(eq(tenants.id, crossTenantId));
       await teardown(app, db);
     }
   },

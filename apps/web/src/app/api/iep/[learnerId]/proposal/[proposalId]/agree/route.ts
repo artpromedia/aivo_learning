@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { agreeProposal } from "@/server/services/iep/service";
@@ -12,6 +13,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ learne
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId, proposalId } = await params;
-    return ok(await agreeProposal(db, auth.actor, learnerId, proposalId));
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
+    return ok(await agreeProposal(db, actor, learnerId, proposalId));
   });
 }

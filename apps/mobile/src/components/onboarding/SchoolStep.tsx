@@ -531,6 +531,7 @@ export function SchoolStep({
               return (
                 <Pressable
                   key={g}
+                  testID={`edu-grade-chip-${g}`}
                   onPress={() => setGrade(on ? "" : g)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on, checked: on }}

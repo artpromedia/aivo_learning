@@ -1,3 +1,4 @@
+import { scopeActorToLearner } from "@/server/core/scope";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { editPlaafp } from "@/server/services/iep/service";
@@ -13,8 +14,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ learne
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId, plaafpId } = await params;
+    const actor = await scopeActorToLearner(db, auth.actor, learnerId);
     const body = (await req.json().catch(() => ({}))) as { text?: string };
     if (!body.text?.trim()) return fail("BAD_REQUEST", "text required", 400);
-    return ok(await editPlaafp(db, auth.actor, learnerId, plaafpId, body.text));
+    return ok(await editPlaafp(db, actor, learnerId, plaafpId, body.text));
   });
 }

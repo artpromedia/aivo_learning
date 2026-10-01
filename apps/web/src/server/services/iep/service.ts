@@ -3,11 +3,11 @@
  * from raw data (completeness, planned-vs-delivered %, N-of-M agreement, Medicaid $), runs the
  * team-agreement state machine, and enforces RBAC + parent scoping + audit on every read/write.
  */
-import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
-import { assertCanReadLearner, filterReadableLearners } from "../../core/scope";
+import { assertCanReadLearner, readableLearnerIds } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
@@ -522,11 +522,38 @@ export async function createIep(db: Db, actor: Actor, input: CreateIepInput) {
  * off-caseload staff cannot enumerate every learner id + IEP-status flag.
  */
 export async function listAuthorableLearners(db: Db, actor: Actor) {
-  const allTenant = await db.select().from(s.learners).where(eq(s.learners.tenantId, actor.tenantId)).orderBy(asc(s.learners.firstName));
-  const learnerRows = await filterReadableLearners(db, actor, allTenant);
-  const profiles = await db.select({ learnerId: s.iepProfiles.learnerId, status: s.iepProfiles.status }).from(s.iepProfiles).where(eq(s.iepProfiles.tenantId, actor.tenantId));
+  const readableIds = await readableLearnerIds(db, actor);
+  if (readableIds !== null && readableIds.size === 0) return [];
+  const learnerRows =
+    readableIds === null
+      ? await db
+          .select()
+          .from(s.learners)
+          .where(eq(s.learners.tenantId, actor.tenantId))
+          .orderBy(asc(s.learners.firstName))
+      : await db
+          .select()
+          .from(s.learners)
+          .where(inArray(s.learners.id, [...readableIds]))
+          .orderBy(asc(s.learners.firstName));
+  const profiles =
+    readableIds === null
+      ? await db
+          .select({ learnerId: s.iepProfiles.learnerId, tenantId: s.iepProfiles.tenantId, status: s.iepProfiles.status })
+          .from(s.iepProfiles)
+          .where(eq(s.iepProfiles.tenantId, actor.tenantId))
+      : await db
+          .select({ learnerId: s.iepProfiles.learnerId, tenantId: s.iepProfiles.tenantId, status: s.iepProfiles.status })
+          .from(s.iepProfiles)
+          .where(inArray(s.iepProfiles.learnerId, [...readableIds]));
+  const learnerTenantById = new Map(learnerRows.map((learner) => [learner.id, learner.tenantId]));
   const byLearner = new Map<string, string[]>();
-  for (const p of profiles) { const arr = byLearner.get(p.learnerId) ?? []; arr.push(p.status); byLearner.set(p.learnerId, arr); }
+  for (const p of profiles) {
+    if (p.tenantId !== learnerTenantById.get(p.learnerId)) continue;
+    const arr = byLearner.get(p.learnerId) ?? [];
+    arr.push(p.status);
+    byLearner.set(p.learnerId, arr);
+  }
   return learnerRows.map((l) => {
     const statuses = byLearner.get(l.id) ?? [];
     return {

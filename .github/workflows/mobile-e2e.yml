@@ -498,6 +498,7 @@ jobs:
           MAESTRO_NOTIF_SESSION_ID: ${{ env.RESOLVED_MAESTRO_NOTIF_SESSION_ID }}
           MAESTRO_SESSION_ID: ${{ env.RESOLVED_MAESTRO_SESSION_ID }}
           MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID }}
+          MAESTRO_CLASSROOM_ID: ${{ env.RESOLVED_MAESTRO_CLASSROOM_ID }}
           MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
           MAESTRO_CLERK_OTP: "424242"
         working-directory: apps/mobile
@@ -532,7 +533,7 @@ jobs:
                   [ -n "$(eval "echo \$$v")" ] || [ -n "$(eval "echo \$$parent_var")" ] ||
                     missing="${missing} ${v}(${platform})"
                   continue ;;
-                MAESTRO_LESSON_TUTOR_SLUG|MAESTRO_LESSON_RUN_ID|MAESTRO_BASELINE_LEARNER_ID|MAESTRO_NOTIF_LEGACY_ID|MAESTRO_NOTIF_SESSION_ID|MAESTRO_SESSION_ID|MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID)
+                MAESTRO_LESSON_TUTOR_SLUG|MAESTRO_LESSON_RUN_ID|MAESTRO_BASELINE_LEARNER_ID|MAESTRO_NOTIF_LEGACY_ID|MAESTRO_NOTIF_SESSION_ID|MAESTRO_SESSION_ID|MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID|MAESTRO_CLASSROOM_ID)
                   # Controller-resolved from THIS run's leased manifest (the
                   # converge below this step produces it) — never a repository
                   # variable. The manifest adoption enforces presence
@@ -1293,13 +1294,10 @@ jobs:
       # `renew` — which remains invitation-lease-ONLY (gap C) — under a
       # shard-scoped namespace, so parallel shards can never consume each
       # other's invitations (Prompt 4 WS4: lease fixtures per run AND shard).
-      # The PR lane leases too (identity-svc caps minted invitations at 60
-      # minutes, so the static secret cannot stay valid) — but IDENTITY
-      # invite only: mint-invite is additive, while the collab lease ROTATES
-      # (revokes pending invitations), which must stay exclusive to ONE
-      # shard: the plan packs every invite-consuming flow into the shard that
-      # carries its journey group, and the rotation happens in that shard's
-      # lease alone (parent-navigation group ⊇ push-deeplink-open).
+      # The PR lane leases identity invites too (identity-svc caps minted
+      # invitations at 60 minutes, so the static secret cannot stay valid).
+      # Collaboration invites rotate pending invitations, so only a non-PR
+      # shard that actually runs that flow may lease them.
       - name: Lease run-scoped invite tokens (masked, shard-local)
         working-directory: ${{ github.workspace }}
         env:
@@ -1318,17 +1316,37 @@ jobs:
         # file (mode 600), masked first — never fork data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
-          # Only the shard that actually carries an invite-consuming flow
-          # leases (and only IT may rotate the collaboration invite).
+          HAS_PUSH_INVITE=0
+          HAS_COLLAB_INVITE=0
           case " $SHARD_FLOWS " in
-            *" push-deeplink-open.yaml "*) ;;
-            *) echo "No invite-consuming flow in this shard — no lease needed."; exit 0 ;;
+            *" push-deeplink-open.yaml "*) HAS_PUSH_INVITE=1 ;;
           esac
-          ONLY="invite.identity_new_account,invite.collaboration_existing_account"
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+          case " $SHARD_FLOWS " in
+            *" collaboration-invitation-acceptance.yaml "*) HAS_COLLAB_INVITE=1 ;;
+          esac
+          if [ "$HAS_PUSH_INVITE" -eq 0 ] && [ "$HAS_COLLAB_INVITE" -eq 0 ]; then
+            echo "No invite-consuming flow in this shard — no lease needed."
+            exit 0
+          fi
+          ONLY=""
+          if [ "$HAS_PUSH_INVITE" -eq 1 ]; then
             ONLY="invite.identity_new_account"
+          fi
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ "$HAS_COLLAB_INVITE" -eq 1 ]; then
+            if [ -n "$ONLY" ]; then ONLY="${ONLY},"; fi
+            ONLY="${ONLY}invite.collaboration_existing_account"
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
-              echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — flows use the static MAESTRO_INVITE_TOKEN secret (bootstrap; it rots within 60 minutes of minting by design)."
+              if [ "$HAS_PUSH_INVITE" -eq 1 ]; then
+                echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — flows use the static MAESTRO_INVITE_TOKEN secret (bootstrap; it rots within 60 minutes of minting by design)."
+              else
+                echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — the collaboration flow uses its static invite-token secret."
+              fi
+              exit 0
+            fi
+            if [ -z "$ONLY" ]; then
+              echo "::notice title=PR collaboration invite lease skipped::the collaboration flow uses its static invite-token secret in pull-request lanes."
               exit 0
             fi
           elif [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
@@ -1398,6 +1416,8 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
           # MAESTRO_PRO_SUBJECT is deliberately NOT declared here. The subject
           # the flow taps is AMBIENT job env from the manifest-adoption step —
           # the value the canonical converge actually resolved — and a
@@ -2840,10 +2860,30 @@ jobs:
         # file (mode 600), masked first — never fork data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
+          HAS_PUSH_INVITE=0
+          HAS_COLLAB_INVITE=0
           case " $SHARD_FLOWS " in
-            *" push-deeplink-open.yaml "*) ;;
-            *) echo "No invite-consuming flow in this shard — no lease needed."; exit 0 ;;
+            *" push-deeplink-open.yaml "*) HAS_PUSH_INVITE=1 ;;
           esac
+          case " $SHARD_FLOWS " in
+            *" collaboration-invitation-acceptance.yaml "*) HAS_COLLAB_INVITE=1 ;;
+          esac
+          if [ "$HAS_PUSH_INVITE" -eq 0 ] && [ "$HAS_COLLAB_INVITE" -eq 0 ]; then
+            echo "No invite-consuming flow in this shard — no lease needed."
+            exit 0
+          fi
+          ONLY=""
+          if [ "$HAS_PUSH_INVITE" -eq 1 ]; then
+            ONLY="invite.identity_new_account"
+          fi
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ "$HAS_COLLAB_INVITE" -eq 1 ]; then
+            if [ -n "$ONLY" ]; then ONLY="${ONLY},"; fi
+            ONLY="${ONLY}invite.collaboration_existing_account"
+          fi
+          if [ -z "$ONLY" ]; then
+            echo "No run-scoped invite alias in this shard — no lease needed."
+            exit 0
+          fi
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
             exit 1
@@ -2853,7 +2893,7 @@ jobs:
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
             --platform ios \
-            --only invite.identity_new_account,invite.collaboration_existing_account \
+            --only "$ONLY" \
             --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
             --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
             --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
@@ -2904,6 +2944,8 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_IOS_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_IOS_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
           # MAESTRO_PRO_SUBJECT is deliberately NOT declared here. The subject
           # the flow taps is AMBIENT job env from the manifest-adoption step —
           # the value the canonical converge actually resolved — and a
