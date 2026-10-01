@@ -21,6 +21,9 @@
   `<sha>`** and at most 168 h old: CI, Security, gitleaks, sbom-sign, API/UI E2E,
   real-infra E2E, Build & Publish, Deploy — Staging; for full scope also the full
   Mobile E2E lane, Mobile Release (production track) and model-runtime-qualification.
+  Deploy — Staging dispatches the full exact-release Mobile E2E lane and (for a
+  `main` SHA) model-runtime-qualification for `<sha>` after every successful
+  deployment — wait for both to finish green rather than dispatching them again.
   Mobile Release submits to the stores only when `<sha>`'s native runtime
   fingerprints changed; otherwise it records carry-forward evidence for the
   current store binaries (auto-dispatched after the exact-release Mobile E2E
@@ -30,7 +33,14 @@
 - Production Environment configured: required reviewer(s), deployment branch rule
   `main`. Environment secrets present: `PRODUCTION_KUBE_CONFIG`,
   `PRODUCTION_DATABASE_URL`, production `ANTHROPIC_API_KEY` (see secret matrix).
-- A verified, recent production database backup is available (see step 3).
+- A verified, recent production database backup is available (see step 3), and
+  the `backup-restore-verify` drill has published a passing receipt within the
+  last 48 h (`verify-restore-drill`; first-time setup: see "Restore drill:
+  prerequisites and one-time bootstrap" below).
+- GitHub `production` Environment secrets for the evidence gates:
+  `CANDIDATE_EVIDENCE_HMAC_KEY` (HMAC-signs the P01 verdicts; without it they
+  are only sha256-sealed) and `BACKUP_DR_RECEIPT_HMAC_KEY` (must equal
+  `hmacKey` of `secret/backup-dr-receipt-signing` in `aivo-system`).
 - Namespace exists: `kubectl get ns aivo-prod`. On-call is aware; change window open.
 
 ## Procedure
@@ -136,6 +146,34 @@
    also refuses a verdict evaluated under a policy other than the committed one
    (after a policy change, pass the policy of the verdict's
    `evaluator.workflowSha` with `--policy`).
+
+## Restore drill: prerequisites and one-time bootstrap
+
+`verify-restore-drill` reads `configmap/backup-restore-receipt` in
+`aivo-system`, which only the `backup-restore-verify` CronJob (daily 04:00 UTC,
+installed by the `backup-dr` component of a production deploy) publishes.
+
+1. **Cluster prerequisites** (once; `backup-dr` refuses to install without them):
+   - `secret/backup-dr-secrets` — pgBackRest Hetzner S3 config + cipher pass:
+     run `infra/backup/set-hetzner-s3-secret.sh` on a control-plane node.
+   - `secret/backup-dr-receipt-signing` with key `hmacKey` (a random 32-byte
+     hex value, e.g. `openssl rand -hex 32`).
+   - `configmap/backup-dr-drill-config` with key `RESTORE_SENTINEL`: at least
+     one `table:column:value` row (`;`-separated) the restored database must
+     contain.
+2. **GitHub secret:** set `BACKUP_DR_RECEIPT_HMAC_KEY` in the `production`
+   Environment to the same value as `hmacKey`.
+3. **Bootstrap promotion** (the first one only — no receipt can exist before
+   the CronJob is installed):
+   `gh workflow run deploy-production.yml -f git_sha=<sha> -f require_restore_drill=false -f restore_drill_waiver_reason="bootstrap: first install of backup-restore-verify"`.
+   The waiver caps that rollout at `ROLLOUT_VERIFIED_PARTIAL`.
+4. **First drill:** `kubectl -n aivo-system create job --from=cronjob/backup-restore-verify restore-drill-first`,
+   wait for it to complete, then confirm the receipt:
+   `kubectl -n aivo-system get configmap backup-restore-receipt -o jsonpath='{.data.receipt\.json}'`
+   (`"outcome": "passed"`).
+5. **Every later promotion** keeps the default `require_restore_drill=true`;
+   the daily drill keeps the receipt inside the 48 h window. A failed or
+   missing drill HOLDs the promotion — fix the drill, never re-waive it.
 
 ## Verification
 

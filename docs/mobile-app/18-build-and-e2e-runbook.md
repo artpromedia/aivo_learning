@@ -149,8 +149,8 @@ emulators in CI.**
 > (`apps/mobile/scripts/run-maestro-flows.mjs`: one maestro process per flow,
 > hard per-flow cap, journal + JUnit rewritten after every flow, ONE
 > infrastructure-class retry, product assertion failures final, run-budget
-> guard). Suite levels: PR = `smoke`, post-deploy = `release-critical`
-> (a strict superset of the old auth+deeplink lane), nightly = `full` plus
+> guard). Suite levels: PR = `smoke`; the exact-release lane Deploy —
+> Staging dispatches after every deployment and the nightly = `full` plus
 > the WS5 device matrix (`android-device-e2e` / `ios-device-e2e`: small
 > phone @ API 30 with large-font + reduced-motion a11y smoke, tablet, small
 > iPhone, iPad). `android-e2e-cert` / `ios-e2e-cert` merge the shard

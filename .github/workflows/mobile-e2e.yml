@@ -15,8 +15,9 @@ name: Mobile E2E
 #                 through the PER-FLOW runner (one maestro process per flow,
 #                 hard per-flow cap, journal + JUnit written after every flow,
 #                 ONE infra-class retry, product failures final). PRs run the
-#                 smoke suite (WS2 level A); post-deploy lanes run
-#                 release-critical (level B); the nightly runs EVERY flow.
+#                 smoke suite (WS2 level A); the exact-release lane
+#                 Deploy — Staging dispatches after every deployment and the
+#                 nightly run EVERY flow.
 #   android-e2e-cert / ios-e2e-cert — STABLE required-check contexts: merge
 #                 the shard journals into one certification manifest bound to
 #                 the exact SHA + binary hash, judged against the PLAN.
@@ -82,33 +83,24 @@ name: Mobile E2E
 # a device. Same-repo PRs (including claude/** branches) get the secrets.
 
 # Lane labelling (mobile E2E delta gap A): the PR lane is a BINARY check of
-# this PR's build against CURRENT staging; the post-deploy lane re-proves the
-# freshly deployed release. The run name says which lane a run is, at a glance.
-# (The post-deploy lane's EXACT release SHA is resolved by the plan job from
-# the deploy run's verified release-manifest artifact — run-name evaluates
-# before any job, so it labels by the deploy run instead.)
+# this PR's build against CURRENT staging; the exact-release lane re-proves
+# the release Deploy — Staging just deployed (it dispatches this workflow with
+# release_sha after EVERY successful deployment). The run name says which
+# lane a run is, at a glance.
 run-name: >-
   ${{ github.event_name == 'pull_request'
       && format('Mobile E2E — PR lane: binary vs current staging (#{0})', github.event.pull_request.number)
-      || github.event_name == 'workflow_run'
-        && format('Mobile E2E — post-deploy lane: Deploy — Staging run {0}', github.event.workflow_run.id)
-        || inputs.release_sha
-          && format('Mobile E2E — exact-release lane: {0}', inputs.release_sha)
-          || format('Mobile E2E — {0}', github.event_name) }}
+      || inputs.release_sha
+        && format('Mobile E2E — exact-release lane: {0}', inputs.release_sha)
+        || format('Mobile E2E — {0}', github.event_name) }}
 
-# zizmor flags workflow_run as a fundamentally dangerous trigger. It is safe
-# here for the same reasons deploy-staging.yml documents: the plan job gates
-# on conclusion == success AND head_branch == main AND an automatic deploy,
-# every checkout pins the deploy's RESOLVED release SHA (read fail-closed
-# from the deploy run's verified release-manifest artifact), and nothing
-# here executes code from the triggering run.
-# The trigger also activates zizmor's github-env audit on every
+# zizmor's github-env audit flags every
 # GITHUB_ENV/GITHUB_PATH write below; those are ignored PER STEP because each
 # write carries repository secrets, THIS run's controller lease output, repo
 # variables, or static strings — never data a fork or PR controls (the only
 # PR-triggered lane checks out the PR under the default pull_request trust
 # model, where these audits do not apply).
-on: # zizmor: ignore[dangerous-triggers]
+on:
   pull_request:
     branches: [main]
     # Same mobile surface as mobile.yml: the app itself plus the web app's
@@ -119,28 +111,6 @@ on: # zizmor: ignore[dangerous-triggers]
       - "apps/web/messages/**"
       - "apps/web/public/assets/**"
       - ".github/workflows/mobile-e2e.yml"
-  # Post-DEPLOY smoke (mobile E2E delta gap A — replaces the old raw `push`
-  # trigger). The push lane started seconds after merge, while Deploy —
-  # Staging was still waiting on Build & Publish Artifacts, so seed-preflight
-  # always interrogated the PREVIOUS release's staging (run 32614559173:
-  # fixture routes 404, canonical learners absent, semantic health red — no
-  # device ever reached). This lane fires only when an exact-SHA staging
-  # deployment has COMPLETED; the plan job additionally requires
-  # conclusion == success, head_branch == main, AND an AUTOMATIC deploy
-  # (manual git_sha deploys dispatch this workflow with the exact resolved
-  # SHA instead — see release_sha below — so one deploy never spawns two
-  # lanes). The release under test comes from the deploy run's VERIFIED
-  # release-manifest artifact (.commit — the value verify-certification
-  # already bound to the sealed scorecard), NEVER from workflow_run.head_sha:
-  # a manual promotion can deploy a SHA that differs from the deploy run's
-  # own head, and head_sha would then reject the correct deployment (final
-  # delta gap D). A release-verification step proves web + identity + family
-  # + tutor + learning actually serve that SHA before any fixture
-  # convergence. Scope: the auth-critical subset PLUS the deeplink journeys
-  # (handoff §08.5) on both platforms.
-  workflow_run:
-    workflows: ["Deploy — Staging"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       suite:
@@ -154,12 +124,15 @@ on: # zizmor: ignore[dangerous-triggers]
         options: [both, android, ios]
         default: both
       # Exact-release lane (final delta gap D): Deploy — Staging dispatches
-      # this workflow with its resolve job's EXACT resolved SHA after a
-      # successful MANUAL deployment (any branch — this is how a not-yet-
-      # merged branch gets device-certified against its own deployed build:
-      # workflow_dispatch runs the workflow file from the dispatched ref, so
-      # the branch's own lane definition applies). Every checkout pins this
-      # SHA and the release verifier runs STRICT against it.
+      # this workflow with its resolve job's EXACT resolved SHA and suite=full
+      # after EVERY successful deployment — automatic main deploys and manual
+      # ones on any branch (this is how a not-yet-merged branch gets
+      # device-certified against its own deployed build: workflow_dispatch
+      # runs the workflow file from the dispatched ref, so the branch's own
+      # lane definition applies). A dispatched full lane is the device
+      # certification the candidate-evidence policy accepts
+      # (mobile-device-certification: schedule | workflow_dispatch). Every
+      # checkout pins this SHA and the release verifier runs STRICT against it.
       release_sha:
         description: "Exact deployed 40-hex commit to certify (from Deploy — Staging resolve.outputs.sha)"
         required: false
@@ -186,13 +159,15 @@ on: # zizmor: ignore[dangerous-triggers]
 # provisioned; until then the android→ios serialization carries it.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('mobile-e2e-{0}', github.ref) || 'staging-fixtures-mutation' }}
-  # Post-deploy lanes supersede, never queue: a queued lane binds to a release
-  # the NEXT deploy already replaced, so it can only fail the strict
+  # Exact-release lanes supersede, never queue: a queued lane binds to a
+  # release the NEXT deploy already replaced, so it can only fail the strict
   # release-verify (runs 231/236's skew failures) — and a lane outrun mid-suite
   # certifies a staging that no longer exists. The fixture routes are
   # individually transactional, so cancellation between calls leaves state the
-  # next converge repairs.
-  cancel-in-progress: true
+  # next converge repairs. The nightly never cancels: it tests CURRENT staging,
+  # so it waits for an in-flight exact-release lane (the candidate's device
+  # certification) instead of discarding hours of its evidence.
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 defaults:
   run:
@@ -213,23 +188,10 @@ jobs:
   # run_ios/android_tags/ios_tags/android_flows/ios_flows; seed-preflight,
   # android-e2e, ios-e2e and the verdict all consume THESE outputs.
   plan:
-    # Post-deploy lane gate (delta gap A): a workflow_run event fires for
-    # every completed Deploy — Staging; only a SUCCESSFUL, AUTOMATIC main
-    # deployment owes device evidence here (a MANUAL deploy — any branch,
-    # including main — dispatches this workflow with the exact resolved SHA
-    # instead, so one deploy never spawns two lanes). Anything else skips
-    # the whole graph (verdict skips with it — a deliberately skipped lane
-    # is not a red lane).
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.event != 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: read # download the triggering deploy run's verified release-manifest artifact
     outputs:
       suite: ${{ steps.plan.outputs.suite }}
       run_android: ${{ steps.plan.outputs.run_android }}
@@ -258,30 +220,24 @@ jobs:
       # certification manifest embeds it and must match this digest.
       plan_digest: ${{ steps.plan.outputs.plan_digest }}
       # The release under test (final delta gap D): the EXACT SHA the deploy
-      # resolved and verified — from the deploy run's release-manifest
-      # artifact on the workflow_run lane, from the release_sha dispatch
-      # input on the exact-release lane, this run's own SHA otherwise. Every
-      # later checkout pins it, and the release-verification step proves
-      # staging actually serves it. NEVER workflow_run.head_sha: a manual
-      # promotion deploys a SHA that can differ from the run's head, and
-      # head_sha would then reject the correct deployment.
+      # resolved and verified — the release_sha dispatch input on the
+      # exact-release lane, this run's own SHA otherwise. Every later
+      # checkout pins it, and the release-verification step proves staging
+      # actually serves it.
       release_sha: ${{ steps.release.outputs.sha }}
     steps:
       # Resolve the release FIRST (no checkout needed) so the checkout below
       # can pin the resolved SHA — planning scripts must come from the exact
       # release under test, not a branch tip that may have moved.
-      - name: Resolve the release under test (fail closed on the deploy lanes)
+      - name: Resolve the release under test (fail closed on the exact-release lane)
         id: release
         # Pre-checkout step: the workflow-default working-directory
         # (apps/mobile) does not exist yet, so pin the workspace root —
         # run 32651940943 crashed on exactly that before running a line.
         working-directory: ${{ github.workspace }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           INPUT_RELEASE_SHA: ${{ inputs.release_sha }}
-          DEPLOY_RUN_ID: ${{ github.event.workflow_run.id }}
           FALLBACK_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
@@ -293,23 +249,6 @@ jobs:
             sha="$(printf '%s' "${INPUT_RELEASE_SHA}" | tr '[:upper:]' '[:lower:]')"
             if ! is_sha "${sha}"; then
               echo "::error title=release_sha malformed::'${INPUT_RELEASE_SHA}' is not a full 40-hex commit SHA. Pass Deploy — Staging's resolve.outputs.sha verbatim."
-              exit 1
-            fi
-          elif [ "${EVENT}" = "workflow_run" ]; then
-            # Post-deploy lane: the deploy run's release-manifest artifact is
-            # the SAME manifest verify-certification bound to the sealed
-            # scorecard and asserted equal to the resolved deploy SHA
-            # (deploy-staging.yml). Its .commit IS the deployed release.
-            # FAIL CLOSED — never fall back to head_sha here: silently
-            # testing a different commit than the one deployed is the exact
-            # defect this step exists to close.
-            gh run download "${DEPLOY_RUN_ID}" --name release-manifest --dir "${RUNNER_TEMP}/release" || {
-              echo "::error title=No release manifest on the deploy run::Deploy — Staging run ${DEPLOY_RUN_ID} completed successfully but carries no release-manifest artifact — cannot establish the deployed SHA. Refusing to guess from head_sha."
-              exit 1
-            }
-            sha="$(node -e "const m=require(process.env.RUNNER_TEMP+'/release/release-manifest.json');console.log(String(m.commit||'').toLowerCase())")"
-            if ! is_sha "${sha}"; then
-              echo "::error title=Release manifest carries no commit::the deploy run's release-manifest artifact has no valid .commit — refusing to guess the deployed SHA."
               exit 1
             fi
           else
@@ -396,7 +335,7 @@ jobs:
   #                   annotates the run + summary with the operator fix.
   # On the non-PR lanes this job then (delta gaps A/C/G):
   #   1. proves the deployed release (release-verify, strict on the
-  #      post-deploy lane),
+  #      exact-release lane),
   #   2. differentiates dark fixture routes BEFORE convergence (diagnose),
   #   3. runs the controller's full `converge` (provision + reset + fresh
   #      leases; every selected alias verified — failures FAIL this job and
@@ -690,7 +629,7 @@ jobs:
         env:
           BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           EXPECTED_SHA: ${{ needs.plan.outputs.release_sha }}
-          MODE: ${{ (github.event_name == 'workflow_run' || inputs.release_sha != '') && 'strict' || 'consistent' }}
+          MODE: ${{ inputs.release_sha != '' && 'strict' || 'consistent' }}
           # The observation as a record (served sha per surface, verified or
           # not) — the certification manifests embed it as their served-
           # service SHAs (P06); it is never re-fetched later.
@@ -722,7 +661,7 @@ jobs:
           BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           # EXPECTED_SHA arms the script's exact-release comparison, so it is
           # scoped exactly like the verify step's MODE above: strict on the
-          # post-deploy and operator lanes (where the resolved release IS
+          # exact-release lane (where the resolved release IS
           # deployed), empty on the PR/schedule lanes, which test CURRENT
           # staging — a PR-lane release_sha is the un-merged merge SHA, a
           # commit staging can never serve, so passing it here failed every
@@ -731,7 +670,7 @@ jobs:
           # routes began reporting their sha. Cross-service consistency on
           # the PR lane is still enforced by staging-release-verify's
           # consistent mode in the step above.
-          EXPECTED_SHA: ${{ (github.event_name == 'workflow_run' || inputs.release_sha != '') && needs.plan.outputs.release_sha || '' }}
+          EXPECTED_SHA: ${{ inputs.release_sha != '' && needs.plan.outputs.release_sha || '' }}
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
         run: node scripts/e2e/fixture-route-diagnose.mjs
 
@@ -4016,10 +3955,8 @@ jobs:
       - ios-e2e-cert
       - android-device-e2e
       - ios-device-e2e
-    # A deliberately skipped lane (workflow_run for a failed, non-main, or
-    # MANUAL deploy — the plan job's gate; manual deploys get their own
-    # dispatched exact-release lane) skips the verdict with it: a lane that
-    # owed no evidence is not a red lane. Every other run always reports.
+    # A lane whose plan was skipped owed no evidence and is not a red lane;
+    # every other run always reports.
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10

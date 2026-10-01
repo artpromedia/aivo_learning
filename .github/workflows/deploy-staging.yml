@@ -1216,26 +1216,26 @@ jobs:
           node scripts/smoke/platform-login-gate.mjs
 
   # ---------------------------------------------------------------------------
-  # dispatch-mobile-e2e (mobile E2E final delta, gap D): after a MANUAL
-  # staging deployment fully lands (web certified + backend smoked), hand the
-  # EXACT resolved deployment SHA to Mobile E2E via its release_sha
-  # workflow_dispatch input. AUTOMATIC main deploys are covered by Mobile
-  # E2E's own workflow_run lane, which reads the SAME resolved SHA from this
-  # run's verified release-manifest artifact — its plan gate excludes manual
-  # deploys precisely so one deployment never spawns two device lanes.
+  # dispatch-mobile-e2e (mobile E2E final delta, gap D): after EVERY
+  # successful staging deployment (automatic main deploys and manual ones;
+  # web certified + backend smoked), hand the EXACT resolved deployment SHA
+  # to Mobile E2E via its release_sha workflow_dispatch input with the FULL
+  # suite. That dispatched full lane is the mobile-device-certification
+  # evidence production promotion requires for this SHA (policy events:
+  # schedule | workflow_dispatch) — Mobile E2E has no workflow_run lane, so
+  # one deployment spawns exactly one device lane.
   #
   # Dispatching on THIS run's ref means an exact-SHA branch deployment runs
   # the BRANCH's own mobile-e2e.yml against the branch's deployed build —
-  # the pre-merge device-certification path (a workflow_run-triggered lane
-  # always executes the DEFAULT branch's workflow file and could never do
-  # this). Mobile E2E keeps its own repo-scoped staging-fixtures-mutation
-  # concurrency group, so a dispatched lane still serializes against the
-  # nightly and the manual provision workflow. Never inferred from
+  # the pre-merge device-certification path. An automatic deploy's ref is
+  # the default branch. Mobile E2E keeps its own repo-scoped
+  # staging-fixtures-mutation concurrency group, so a dispatched lane still
+  # serializes against the nightly and the manual provision workflow, and a
+  # newer deployment's lane supersedes an older one. Never inferred from
   # head_sha: needs.resolve.outputs.sha IS the deployed release
   # (verify-certification bound the release manifest to it).
   # ---------------------------------------------------------------------------
   dispatch-mobile-e2e:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: [resolve, certify, smoke-backend]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1254,14 +1254,14 @@ jobs:
           gh workflow run mobile-e2e.yml \
             --ref "${REF}" \
             -f release_sha="${SHA}" \
-            -f suite=post-deploy \
+            -f suite=full \
             -f platform=both
           {
             echo "### Mobile E2E dispatched (exact-release lane)"
             echo ""
             echo "- release_sha: \`${SHA}\`"
             echo "- workflow ref: \`${REF}\` (the dispatched ref's own mobile-e2e.yml runs)"
-            echo "- suite: post-deploy (auth+deeplink, both platforms)"
+            echo "- suite: full (every flow + device matrix, both platforms)"
           } >> "$GITHUB_STEP_SUMMARY"
           # Best-effort link to the spawned run (the API is eventually
           # consistent — a miss is not a failure; the dispatch above already
@@ -1274,3 +1274,47 @@ jobs:
               break
             fi
           done
+
+  # ---------------------------------------------------------------------------
+  # dispatch-model-qualification (P01 release-DAG liveness): model runtime
+  # qualification is candidate evidence for EVERY production promotion, but
+  # its push trigger fires only for model paths. After every successful
+  # staging deployment, dispatch it for the EXACT deployed SHA
+  # (candidate_sha) so the candidate carries its own attestation without an
+  # operator step. It is dispatched on main, whose history must contain the
+  # SHA (its Resolve job refuses anything else) — a branch deployment is
+  # never a production candidate, so it is skipped with a notice instead of
+  # producing a guaranteed-red run.
+  # ---------------------------------------------------------------------------
+  dispatch-model-qualification:
+    needs: [resolve, certify, smoke-backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # gh workflow run (same-repo workflow_dispatch)
+    steps:
+      - name: Dispatch model runtime qualification for the exact deployed SHA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          status="$(gh api "repos/${GH_REPO}/compare/${SHA}...main" --jq '.status')"
+          case "${status}" in
+            identical|ahead) ;;
+            *)
+              echo "::notice title=Model qualification not dispatched::${SHA} is not on main (compare status '${status}') — only main commits are production candidates."
+              exit 0
+              ;;
+          esac
+          gh workflow run model-runtime-qualification.yml \
+            --ref main \
+            -f candidate_sha="${SHA}"
+          {
+            echo "### Model runtime qualification dispatched"
+            echo ""
+            echo "- candidate_sha: \`${SHA}\`"
+            echo "- workflow ref: \`main\`"
+          } >> "$GITHUB_STEP_SUMMARY"
