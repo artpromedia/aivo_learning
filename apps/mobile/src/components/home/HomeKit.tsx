@@ -81,6 +81,7 @@ export function PrimaryActionCard({
   title,
   why,
   ctaLabel,
+  ctaTestID,
   onAct,
   reassurance,
   hitTarget = 48,
@@ -91,6 +92,7 @@ export function PrimaryActionCard({
   title: string;
   why?: string;
   ctaLabel: string;
+  ctaTestID?: string;
   onAct: () => void;
   reassurance?: string;
   hitTarget?: number;
@@ -111,6 +113,7 @@ export function PrimaryActionCard({
         </View>
       </View>
       <Pressable
+        testID={ctaTestID}
         accessibilityRole="button"
         accessibilityLabel={ctaLabel}
         accessibilityHint={why}

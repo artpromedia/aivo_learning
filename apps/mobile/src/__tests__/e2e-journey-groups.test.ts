@@ -177,6 +177,16 @@ test("every writer of tenant.entitlements shares ONE scheduling unit (never para
   }
 });
 
+test("classroom preflight leases the teacher classroom, but IEP uses teacher links rather than classrooms", () => {
+  assert.ok(preflightAliasesForFlows(["classroom-sync.yaml"]).includes("classroom.teacher_primary"));
+  assert.ok(preflightAliasesForFlows(["teacher-journey"]).includes("classroom.teacher_primary"));
+
+  const iepAliases = preflightAliasesForFlows(["iep-lifecycle.yaml"]);
+  assert.ok(iepAliases.includes("teacher.primary"));
+  assert.ok(iepAliases.includes("quiz.assigned_unsubmitted"));
+  assert.equal(iepAliases.includes("classroom.teacher_primary"), false);
+});
+
 test("the account-language writers are the EXCLUSIVE segment on every selection; no main unit writes what another reads", () => {
   for (const { label, flows } of selections()) {
     const { main, exclusive, exclusiveDomains } = splitPhases(buildUnits(flows)) as {

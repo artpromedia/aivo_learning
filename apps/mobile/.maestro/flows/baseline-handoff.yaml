@@ -18,7 +18,13 @@ tags:
     id: "learner-switch-chip-${MAESTRO_BASELINE_LEARNER_ID}"
     childOf:
       id: "learner-switcher"
-- tapOn: "Baseline"
+- scrollUntilVisible:
+    element:
+      id: "parent-home-baseline-readiness-cta"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "parent-home-baseline-readiness-cta"
 - extendedWaitUntil:
     visible:
       id: "readiness-root"

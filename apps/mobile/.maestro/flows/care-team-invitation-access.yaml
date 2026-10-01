@@ -34,6 +34,21 @@ tags:
     id: "care-team-invite-email"
 - eraseText: 64
 - inputText: ${MAESTRO_CARE_TEAM_INVITE_EMAIL}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Email address"
+- scrollUntilVisible:
+    element:
+      id: "care-team-invite-send"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: "care-team-invite-send"
 - extendedWaitUntil:

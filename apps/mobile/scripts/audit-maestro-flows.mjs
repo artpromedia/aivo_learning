@@ -174,24 +174,26 @@ for (const dir of FLOW_DIRS) {
   };
   for (const root of SRC_ROOTS) collect(root);
   const srcText = idHaystack.join("\n");
-  // Static ids: testID="foo". Dynamic ids: testID={`foo-${bar}`} — record the
+  // CTA ids are forwarded by shared action cards to their Pressable's testID.
+  // Static ids: testID="foo" or ctaTestID="foo". Dynamic ids:
+  // testID={`foo-${bar}`} — record the
   // template's static prefix so `learner-detail-tab-overview` matches
   // testID={`learner-detail-tab-${tb.id}`}.
-  const staticIds = new Set([...srcText.matchAll(/testID\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]));
+  const staticIds = new Set([...srcText.matchAll(/(?:testID|ctaTestID)\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]));
   // Object-property form — testID: "foo" — used where a screen passes its CTA
   // spec into a shared scaffold (activation-v2 ActivationScaffold cta/secondary
   // props). The scaffold forwards the value to the real element's testID, so
   // the id exists at runtime exactly like the JSX-attribute form.
-  for (const m of srcText.matchAll(/testID\s*:\s*["']([^"']+)["']/g)) staticIds.add(m[1]);
+  for (const m of srcText.matchAll(/(?:testID|ctaTestID)\s*:\s*["']([^"']+)["']/g)) staticIds.add(m[1]);
   // Conditional/computed testIDs — testID={cond ? "a" : "b"}, testID={`x-${y}`}:
   // collect every string literal and template prefix inside the expression.
-  for (const expr of [...srcText.matchAll(/testID\s*=\s*\{([^}]*(?:\{[^}]*\}[^}]*)*)\}/g)].map((m) => m[1])) {
+  for (const expr of [...srcText.matchAll(/(?:testID|ctaTestID)\s*=\s*\{([^}]*(?:\{[^}]*\}[^}]*)*)\}/g)].map((m) => m[1])) {
     for (const lit of [...expr.matchAll(/["']([A-Za-z0-9_.:-]+)["']/g)].map((m) => m[1])) staticIds.add(lit);
   }
   for (const m of srcText.matchAll(/testIdPrefix\s*=\s*["']([A-Za-z0-9_.:-]+)["']/g)) staticIds.add(m[1]);
   for (const m of srcText.matchAll(/setBannerTestId\(\s*["']([A-Za-z0-9_.:-]+)["']\s*\)/g)) staticIds.add(m[1]);
   const dynamicPrefixes = [
-    ...srcText.matchAll(/(?:testID|testIdPrefix)\s*=\s*\{[^}]*?`([^`$]*)\$\{/g),
+    ...srcText.matchAll(/(?:testID|ctaTestID|testIdPrefix)\s*=\s*\{[^}]*?`([^`$]*)\$\{/g),
   ].map((m) => m[1]).filter(Boolean);
   const idExists = (sel) => {
     // Selectors may interpolate seed vars (billing-learner-${MAESTRO_LEARNER_ID}):

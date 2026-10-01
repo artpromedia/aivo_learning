@@ -118,7 +118,25 @@ test("the home RENDERS over malformed wire rows + errored reads — never a rend
     // renders with count 1; missing/null statuses counted as NOT open and,
     // critically, did not throw.
     expect(screen.root).toBeTruthy();
+    expect(screen.queryByTestId("parent-home-baseline-readiness-cta")).toBeNull();
   });
+});
+
+test("the waiting-for-inputs card exposes its readiness CTA by contract id", async () => {
+  api.getBrainCloneReadiness.mockResolvedValue(
+    ok({
+      sources: [
+        { type: "parent_report", status: "complete", required: true, label: "Parent assessment" },
+        { type: "learner_baseline", status: "pending", required: true, label: "Learner baseline" },
+      ],
+    }),
+  );
+  api.getBaselineReadiness.mockResolvedValue(
+    ok({ status: "waiting_for_required_inputs" }),
+  );
+  render(<ParentHome />);
+
+  expect(await screen.findByTestId("parent-home-baseline-readiness-cta")).toBeTruthy();
 });
 
 test("isOpenHomework tolerates missing statuses and still recognizes workable rows", () => {

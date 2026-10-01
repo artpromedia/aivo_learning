@@ -21,6 +21,12 @@ tags:
     visible:
       id: "notif-row-${MAESTRO_NOTIF_SESSION_ID}"
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "notif-row-${MAESTRO_NOTIF_SESSION_ID}-open"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - tapOn:
     id: "notif-row-${MAESTRO_NOTIF_SESSION_ID}-open"
 - extendedWaitUntil:

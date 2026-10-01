@@ -117,6 +117,7 @@ test("(2) in_school embeds the collect-mode school details WITHOUT a second mode
   fireEvent.press(await screen.findByText("Enrolled in a school"));
   // The embedded details form's location search renders…
   expect(await screen.findByText("Find school districts")).toBeTruthy();
+  expect(screen.getByTestId("edu-grade-chip-3")).toBeTruthy();
   // …but the editor's own mode ask must NOT (one mode-ask surface).
   expect(screen.queryByText(/attend school right now/i)).toBeNull();
   // And no confirm CTA exists here — confirmation is the assessment's own

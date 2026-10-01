@@ -84,8 +84,13 @@ export function selectedAliases({
   platforms: readonly string[];
 }): FixtureAlias[] {
   const required = new Set<string>();
+  const flowNames = new Set<string>();
   for (const platform of platforms) {
-    for (const name of manifest({ suite, platform }).required as string[]) required.add(name);
+    const selectedManifest = manifest({ suite, platform });
+    for (const name of selectedManifest.required as string[]) required.add(name);
+    for (const name of Object.keys(selectedManifest.flows)) {
+      flowNames.add(name.replace(/\.ya?ml$/, ""));
+    }
   }
 
   const selected = new Set<FixtureAlias>();
@@ -94,6 +99,9 @@ export function selectedAliases({
   for (const env of required) {
     if (PIN_ENVS.has(env)) selected.add("learner.pin");
     for (const alias of ALIAS_BY_ENV.get(env) ?? []) selected.add(alias);
+  }
+  if (["classroom-sync", "teacher-journey"].some((name) => flowNames.has(name))) {
+    selected.add("classroom.teacher_primary");
   }
   // billing.catalog has no env bridge (plan identity is asserted by id in
   // the flows); only the full suite exercises the plan surfaces.

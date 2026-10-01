@@ -91,7 +91,9 @@ beforeEach(() => {
 describe("TherapistNotes — File note through the real client", () => {
   it("sends a key that fits, keeps the draft on a server failure, and retries under the SAME key", async () => {
     answers = [{ status: 500, body: { error: "session_note_write_failed", ref: "req-1" } }, filed(true)];
-    await openComposerFor(LEARNER);
+    const rendered = render(<TherapistNotes />);
+    fireEvent.press(await screen.findByTestId(`therapist-client-${LEARNER}`));
+    fireEvent.changeText(screen.getByTestId("therapist-note-input"), NOTE);
     fireEvent.press(screen.getByTestId("therapist-file-note"));
     await screen.findByText(/Something went wrong on our side/);
     // Nothing lost: text, learner and session are exactly as typed.
@@ -105,6 +107,21 @@ describe("TherapistNotes — File note through the real client", () => {
 
     fireEvent.press(screen.getByTestId("therapist-file-note"));
     await screen.findByText("Note filed — this session no longer needs one.");
+    const testIds: string[] = [];
+    const collectTestIds = (node: unknown) => {
+      if (Array.isArray(node)) {
+        node.forEach(collectTestIds);
+      } else if (node && typeof node === "object") {
+        const treeNode = node as { props?: { testID?: string }; children?: unknown };
+        if (treeNode.props?.testID) testIds.push(treeNode.props.testID);
+        collectTestIds(treeNode.children);
+      }
+    };
+    collectTestIds(rendered.toJSON());
+    const bannerIndex = testIds.indexOf("therapist-note-saved");
+    const actionIndex = testIds.indexOf("therapist-file-note");
+    expect(bannerIndex).toBeGreaterThanOrEqual(0);
+    expect(actionIndex).toBeGreaterThan(bannerIndex);
     const [first, retry] = sent();
     expect(first).toMatchObject({ sessionId: SESSION, learnerId: LEARNER, body: NOTE, state: "final" });
     expect(first.clientRequestId.length).toBeLessThanOrEqual(64);
