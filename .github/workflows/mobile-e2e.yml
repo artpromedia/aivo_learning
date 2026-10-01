@@ -1415,6 +1415,8 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
           # MAESTRO_PRO_SUBJECT is deliberately NOT declared here. The subject
           # the flow taps is AMBIENT job env from the manifest-adoption step —
           # the value the canonical converge actually resolved — and a
@@ -2941,6 +2943,8 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_IOS_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_IOS_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
           # MAESTRO_PRO_SUBJECT is deliberately NOT declared here. The subject
           # the flow taps is AMBIENT job env from the manifest-adoption step —
           # the value the canonical converge actually resolved — and a

@@ -194,11 +194,6 @@ tags:
     id: "edu-grade-chip-3"
 - runFlow:
     when:
-      platform: Android
-    commands:
-      - hideKeyboard
-- runFlow:
-    when:
       platform: iOS
     commands:
       - tapOn: "Grade"
