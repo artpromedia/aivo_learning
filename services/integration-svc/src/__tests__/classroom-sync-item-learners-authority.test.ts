@@ -84,7 +84,7 @@ async function seed(): Promise<Harness> {
     .returning();
   const [classroom] = await db
     .insert(classrooms)
-    .values({ schoolId: school.id, name: "B04 Class", teacherId: owner.id } as any)
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "B04 Class", teacherId: owner.id })
     .returning();
 
   const learnerUser = await mkUser("LEARNER", "b04-learner-user");

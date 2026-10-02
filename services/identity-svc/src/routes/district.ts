@@ -1462,7 +1462,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
 
       const [classroom] = await db
         .insert(classrooms)
-        .values({ schoolId, name, gradeLevel, subject, teacherId, capacity })
+        .values({ schoolId, tenantId: school.tenantId, name, gradeLevel, subject, teacherId, capacity })
         .returning();
       await logActivity(
         db,

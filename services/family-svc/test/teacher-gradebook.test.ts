@@ -40,7 +40,10 @@ test("teacher gradebook: category + assignment + score → weighted grade", { sk
   const [luser] = await db.insert(users).values({ tenantId: t.id, name: "Sam Score", role: "LEARNER" } as any).returning();
   const [school] = await db.insert(schools).values({ tenantId: t.id, name: `gb-school-${stamp}` } as any).returning();
   const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: luser.id, parentId: parent.id, name: "Sam Score", schoolId: school.id } as any).returning();
-  const [classroom] = await db.insert(classrooms).values({ schoolId: school.id, name: "Room A", teacherId: teacher.id } as any).returning();
+  const [classroom] = await db
+    .insert(classrooms)
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "Room A", teacherId: teacher.id })
+    .returning();
   await db.insert(classroomEnrollments).values({ classroomId: classroom.id, learnerId: learner.id } as any);
 
   try {
@@ -124,7 +127,10 @@ test("guardian gradebook: learner-scoped rows/status/weighted math; strangers 40
   const [luser] = await db.insert(users).values({ tenantId: t.id, name: "Sam Score", role: "LEARNER" } as any).returning();
   const [school] = await db.insert(schools).values({ tenantId: t.id, name: `pgb-school-${stamp}` } as any).returning();
   const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: luser.id, parentId: parent.id, name: "Sam Score", schoolId: school.id } as any).returning();
-  const [classroom] = await db.insert(classrooms).values({ schoolId: school.id, name: "Room B", teacherId: teacher.id } as any).returning();
+  const [classroom] = await db
+    .insert(classrooms)
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "Room B", teacherId: teacher.id })
+    .returning();
   await db.insert(classroomEnrollments).values({ classroomId: classroom.id, learnerId: learner.id } as any);
 
   try {

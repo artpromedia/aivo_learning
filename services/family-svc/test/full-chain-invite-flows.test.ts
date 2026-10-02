@@ -160,9 +160,10 @@ test(
       .insert(classrooms)
       .values({
         schoolId: school.id,
+        tenantId: school.tenantId,
         name: `fc-classroom-${stamp}`,
         teacherId: teacher.id,
-      } as any)
+      })
       .returning();
 
     await db

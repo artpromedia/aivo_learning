@@ -61,7 +61,7 @@ async function boot() {
   const [school] = await db.insert(schools).values({ tenantId: tenant.id, name: `WkT School ${RUN}` }).returning();
   const [cls] = await db
     .insert(classrooms)
-    .values({ schoolId: school.id, name: "WkT Room", subject: "math", teacherId: teacher.id })
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "WkT Room", subject: "math", teacherId: teacher.id })
     .returning();
   await db.insert(classroomEnrollments).values({ classroomId: cls.id, learnerId: learner.id });
 

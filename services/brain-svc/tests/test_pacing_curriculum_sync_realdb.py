@@ -71,10 +71,10 @@ def fixture_rows():
         )
         db.execute(
             text(
-                """INSERT INTO classrooms (id, school_id, name, grade_level)
-                   VALUES (:id, :sid, 'Room 6A', '6')"""
+                """INSERT INTO classrooms (id, school_id, tenant_id, name, grade_level)
+                   VALUES (:id, :sid, :tid, 'Room 6A', '6')"""
             ),
-            {"id": ids["classroom"], "sid": ids["school"]},
+            {"id": ids["classroom"], "sid": ids["school"], "tid": ids["tenant"]},
         )
         db.execute(
             text(

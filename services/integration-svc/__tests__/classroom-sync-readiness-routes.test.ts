@@ -137,9 +137,12 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
 
     const [school] = await db.insert(schools).values({ tenantId, name: "WS6 Routes School" }).returning();
     schoolId = school.id;
-    const [classroom1] = await db.insert(classrooms).values({ schoolId, name: "Room 1", teacherId: teacher1Id }).returning();
+    const [classroom1] = await db
+      .insert(classrooms)
+      .values({ schoolId, tenantId: school.tenantId, name: "Room 1", teacherId: teacher1Id })
+      .returning();
     classroom1Id = classroom1.id;
-    await db.insert(classrooms).values({ schoolId, name: "Room 2", teacherId: teacher2.id });
+    await db.insert(classrooms).values({ schoolId, tenantId: school.tenantId, name: "Room 2", teacherId: teacher2.id });
 
     const [connectionA] = await db
       .insert(integrationConnections)

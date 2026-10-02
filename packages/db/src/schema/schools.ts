@@ -1,4 +1,4 @@
-import { index, jsonb, pgTable, text, timestamp, uuid, varchar, integer } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uuid, varchar, integer, unique } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 
 /**
@@ -27,5 +27,8 @@ export const schools = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
-  (table) => [index("idx_schools_tenant").on(table.tenantId)],
+  (table) => [
+    index("idx_schools_tenant").on(table.tenantId),
+    unique("schools_id_tenant_id_unique").on(table.id, table.tenantId),
+  ],
 );

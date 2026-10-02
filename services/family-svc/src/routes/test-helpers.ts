@@ -506,7 +506,12 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       if (!classroom) {
         [classroom] = await db
           .insert(classrooms)
-          .values({ teacherId: teacher.id, schoolId: school.id, name: "E2E Fixture Classroom" })
+          .values({
+            tenantId: school.tenantId,
+            teacherId: teacher.id,
+            schoolId: school.id,
+            name: "E2E Fixture Classroom",
+          })
           .returning();
       }
       let enrolled = false;

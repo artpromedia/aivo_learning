@@ -433,6 +433,14 @@ if (!selectedUrl) {
             console.log(`  ${table}.${column}: not present`);
             return;
           }
+          const [{ column_type: columnType }] = await tx`
+            SELECT format_type(att.atttypid, att.atttypmod) AS column_type
+              FROM pg_attribute AS att
+             WHERE att.attrelid = to_regclass(${`public.${table}`})
+               AND att.attname = ${column}
+               AND att.attnum > 0
+               AND NOT att.attisdropped
+          `;
           const [{ fk_count: fkCount }] = await tx`
             SELECT count(*)::bigint AS fk_count
               FROM pg_constraint
@@ -446,8 +454,9 @@ if (!selectedUrl) {
                    count(*) FILTER (WHERE ref.${tx(column)} IS NOT NULL AND classroom.id IS NULL)::bigint AS dangling,
                    count(*) FILTER (WHERE classroom.id IS NOT NULL AND classroom.school_id IS NULL)::bigint AS referencing_null_school_classroom
               FROM public.${tx(table)} AS ref
-              LEFT JOIN public.classrooms AS classroom ON classroom.id = ref.${tx(column)}
+              LEFT JOIN public.classrooms AS classroom ON classroom.id::text = ref.${tx(column)}::text
           `;
+          console.log(`  column_type=${columnType}`);
           console.log(`  fk_to_classrooms=${fkCount}`);
           printRows(rows, ["total", "referencing", "dangling", "referencing_null_school_classroom"]);
         });

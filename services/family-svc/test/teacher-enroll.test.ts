@@ -64,8 +64,19 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     .returning();
 
   const parentEmail = `enroll-parent-${stamp}@test.local`;
+  let foreignTenantId: string | undefined;
 
   try {
+    const [foreignTenant] = await db
+      .insert(tenants)
+      .values({ name: `enroll-foreign-${stamp}`, type: "B2B_DISTRICT" } as any)
+      .returning();
+    foreignTenantId = foreignTenant.id;
+    const [foreignSchool] = await db
+      .insert(schools)
+      .values({ tenantId: foreignTenant.id, name: `enroll-foreign-school-${stamp}` } as any)
+      .returning();
+
     const teacherToken = await tokenFor({
       sub: teacher.id,
       role: "TEACHER",
@@ -86,6 +97,11 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     assert.ok(body.learner?.id, "returns the created learner id");
     assert.equal(body.learner.name, "Robin Vega");
     assert.equal(body.invite.parentEmail, parentEmail);
+    const [classroom] = await db.select().from(classrooms).where(eq(classrooms.teacherId, teacher.id));
+    const [school] = await db.select().from(schools).where(eq(schools.id, classroom.schoolId));
+    assert.equal(classroom.tenantId, t.id);
+    assert.equal(school.tenantId, t.id);
+    assert.notEqual(school.id, foreignSchool.id);
 
     // 2. A PENDING parent user was materialised with that email.
     const [parentUser] = await db.select().from(users).where(eq(users.email, parentEmail));
@@ -176,6 +192,10 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     await db.delete(classrooms).where(eq(classrooms.teacherId, teacher.id));
     await db.delete(learners).where(eq(learners.tenantId, t.id));
     await db.delete(schools).where(eq(schools.tenantId, t.id));
+    if (foreignTenantId) {
+      await db.delete(schools).where(eq(schools.tenantId, foreignTenantId));
+      await db.delete(tenants).where(eq(tenants.id, foreignTenantId));
+    }
     await db.delete(users).where(eq(users.tenantId, t.id));
     await db.delete(tenants).where(eq(tenants.id, t.id));
     await teardown(app, db);

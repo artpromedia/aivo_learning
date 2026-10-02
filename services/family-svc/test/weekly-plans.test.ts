@@ -145,7 +145,7 @@ async function bootstrap() {
   const [school] = await db.insert(schema.schools).values({ tenantId: tenant.id, name: `Wk School ${RUN}` }).returning();
   const [classroom] = await db
     .insert(schema.classrooms)
-    .values({ schoolId: school.id, name: "Wk Room", subject: "math", teacherId: teacher.id })
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "Wk Room", subject: "math", teacherId: teacher.id })
     .returning();
 
   const ids: Record<string, string> = {

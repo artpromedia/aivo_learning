@@ -47,6 +47,54 @@ test("parseClassGroupName follows the documented convention strictly", async () 
   assert.equal(parseClassGroupName("Class: / NoSchool"), null);
 });
 
+test("applyClassGroupMapping: created classroom uses the school's tenant", { skip: SKIP }, async () => {
+  const { app, db, tenant } = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  const { classrooms, schools, tenants } = await import("@aivo/db");
+  const { applyClassGroupMapping } = await import("../src/services/roster-core");
+  const stamp = Date.now();
+  let schoolId: string | undefined;
+
+  try {
+    const [school] = await db
+      .insert(schools)
+      .values({ tenantId: tenant.id, name: `Roster Mapping School ${stamp}` } as any)
+      .returning();
+    schoolId = school.id;
+
+    const first = await applyClassGroupMapping(
+      db,
+      tenant.id,
+      `Class: ${school.name} / Grade 4`,
+    );
+    assert.equal(first.ok, true);
+    if (!first.ok) throw new Error(`class mapping failed: ${first.reason}`);
+    assert.equal(first.created, true);
+    assert.equal(first.classroom.tenantId, school.tenantId);
+
+    const second = await applyClassGroupMapping(
+      db,
+      tenant.id,
+      `Class: ${school.name} / Grade 4`,
+    );
+    assert.equal(second.ok, true);
+    if (!second.ok) throw new Error(`class mapping failed: ${second.reason}`);
+    assert.equal(second.created, false);
+    assert.equal(second.classroom.id, first.classroom.id);
+
+    const rows = await db.select().from(classrooms).where(eq(classrooms.schoolId, school.id));
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].tenantId, school.tenantId);
+  } finally {
+    if (schoolId) {
+      await db.delete(classrooms).where(eq(classrooms.schoolId, schoolId));
+      await db.delete(schools).where(eq(schools.id, schoolId));
+    }
+    await db.delete(tenants).where(eq(tenants.id, tenant.id));
+    await teardown(app, db);
+  }
+});
+
 test("applyUserUpsert: creates, adopts by externalId, refuses escalation", { skip: SKIP }, async () => {
   const { app, db, tenant } = await bootstrap();
   const { applyUserUpsert } = await import("../src/services/roster-core");

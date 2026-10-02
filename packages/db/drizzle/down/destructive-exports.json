@@ -358,5 +358,15 @@
       ],
       "where": "consumed_token_hash IS NOT NULL"
     }
+  ],
+  "0304_classrooms_tenant_id": [
+    {
+      "table": "classrooms",
+      "columns": [
+        "id",
+        "school_id",
+        "tenant_id"
+      ]
+    }
   ]
 }

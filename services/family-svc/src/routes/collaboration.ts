@@ -3074,18 +3074,29 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .from(users)
         .where(eq(users.id, teacherUserId))
         .limit(1);
-      let schoolId: string | null = teacherRow?.schoolId ?? null;
-      if (!schoolId) {
-        const [anySchool] = await tx.select({ id: schools.id }).from(schools).limit(1);
-        schoolId = anySchool?.id ?? null;
+      let school: { id: string; tenantId: string } | undefined;
+      if (teacherRow?.schoolId) {
+        [school] = await tx
+          .select({ id: schools.id, tenantId: schools.tenantId })
+          .from(schools)
+          .where(eq(schools.id, teacherRow.schoolId))
+          .limit(1);
       }
-      if (!schoolId) {
-        const [s] = await tx
+      if (!school) {
+        [school] = await tx
+          .select({ id: schools.id, tenantId: schools.tenantId })
+          .from(schools)
+          .where(eq(schools.tenantId, claims.tenantId))
+          .limit(1);
+      }
+      if (!school) {
+        [school] = await tx
           .insert(schools)
           .values({ tenantId: claims.tenantId, name: "My School" } as any)
-          .returning({ id: schools.id });
-        schoolId = s.id;
+          .returning({ id: schools.id, tenantId: schools.tenantId });
       }
+      if (!school) throw new Error("Unable to resolve a school for the teacher");
+      const schoolId = school.id;
       // 2. Find-or-create the teacher's classroom.
       let [classroom] = await tx
         .select({ id: classrooms.id })
@@ -3095,7 +3106,13 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!classroom) {
         [classroom] = await tx
           .insert(classrooms)
-          .values({ schoolId, name: "My Class", teacherId: teacherUserId, gradeLevel } as any)
+          .values({
+            schoolId: school.id,
+            tenantId: school.tenantId,
+            name: "My Class",
+            teacherId: teacherUserId,
+            gradeLevel,
+          })
           .returning({ id: classrooms.id });
       }
       // 3. Find-or-create the PENDING parent user keyed by email.

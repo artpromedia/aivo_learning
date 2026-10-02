@@ -2129,6 +2129,13 @@
       "when": 1788000200069,
       "tag": "0303_engagement_rollup_schema_drift_status",
       "breakpoints": true
+    },
+    {
+      "idx": 304,
+      "version": "7",
+      "when": 1788000200070,
+      "tag": "0304_classrooms_tenant_id",
+      "breakpoints": true
     }
   ]
 }

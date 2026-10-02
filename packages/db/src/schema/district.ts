@@ -8,6 +8,7 @@ import {
   integer,
   index,
   uniqueIndex,
+  foreignKey,
   date,
   bigserial,
 } from "drizzle-orm/pg-core";
@@ -31,8 +32,17 @@ export const classrooms = pgTable(
     teacherId: uuid("teacher_id").references(() => users.id),
     capacity: integer("capacity"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
+    tenantId: uuid("tenant_id").notNull(),
   },
-  (table) => [index("idx_classrooms_school").on(table.schoolId)],
+  (table) => [
+    index("idx_classrooms_school").on(table.schoolId),
+    index("idx_classrooms_tenant").on(table.tenantId),
+    foreignKey({
+      name: "classrooms_school_tenant_fk",
+      columns: [table.schoolId, table.tenantId],
+      foreignColumns: [schools.id, schools.tenantId],
+    }),
+  ],
 );
 
 export const classroomEnrollments = pgTable(

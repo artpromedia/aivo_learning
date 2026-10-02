@@ -89,11 +89,21 @@ test(
   "extracts native fields from a real Postgres.js error",
   { skip: dbSuiteSkip() },
   async () => {
-    const { closeDb, createDb } = await import("@aivo/db");
+    const { closeDb, createDb, tenants } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
     const db = createDb(process.env.DATABASE_URL!);
+    let tenantId: string | undefined;
     try {
+      const [tenant] = await db
+        .insert(tenants)
+        .values({ name: `pg-error-fields-${Date.now()}`, type: "B2B_DISTRICT" } as any)
+        .returning({ id: tenants.id });
+      tenantId = tenant.id;
       await assert.rejects(
-        () => db.execute(sql`insert into classrooms (school_id, name) values (null, 'pg-error-fields probe')`),
+        () =>
+          db.execute(
+            sql`insert into classrooms (school_id, tenant_id, name) values (null, ${tenant.id}, 'pg-error-fields probe')`,
+          ),
         (err: unknown) => {
           const fields = pgErrorFields(err);
           assert.equal(fields.pgCode, "23502");
@@ -104,6 +114,7 @@ test(
         },
       );
     } finally {
+      if (tenantId) await db.delete(tenants).where(eq(tenants.id, tenantId));
       await closeDb(db);
     }
   },
