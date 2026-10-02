@@ -10,6 +10,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DB_ROOT = path.resolve(HERE, "..", "..");
 const UP_SQL = readFileSync(path.join(DB_ROOT, "drizzle/0304_classrooms_tenant_id.sql"), "utf8");
 const DOWN_SQL = readFileSync(path.join(DB_ROOT, "drizzle/down/0304_classrooms_tenant_id.down.sql"), "utf8");
+const NOT_NULL_SQL = readFileSync(path.join(DB_ROOT, "drizzle/0305_classrooms_tenant_not_null.sql"), "utf8");
 
 let client: Sql | null = null;
 let admin: Sql | null = null;
@@ -39,8 +40,12 @@ async function resolveBaseUrl(): Promise<string | null> {
 }
 
 async function runScript(db: Sql, content: string): Promise<void> {
+  await runStatements(db, splitSqlStatements(content));
+}
+
+async function runStatements(db: Sql, statements: string[]): Promise<void> {
   await db.begin(async (tx) => {
-    for (const statement of splitSqlStatements(content)) {
+    for (const statement of statements) {
       await tx.unsafe(statement);
     }
   });
@@ -356,5 +361,77 @@ describe("0304_classrooms_tenant_id migration", () => {
     expect(rows).toEqual([
       { tenant_id: school.tenantId, school_tenant_id: school.tenantId, tenant_not_null: true },
     ]);
+  });
+});
+
+describe("0305_classrooms_tenant_not_null migration", () => {
+  it("completes the partially healed legacy shape and makes school_id NOT NULL", async (ctx) => {
+    if (!client) return ctx.skip(skipReason);
+    const db = client;
+    await resetTables(db);
+    await createLegacyShape(db);
+
+    const missingProbeUnits = splitSqlStatements(UP_SQL).filter(
+      (statement) =>
+        statement.includes('ADD CONSTRAINT "schools_id_tenant_id_unique"') ||
+        statement.includes('CREATE INDEX IF NOT EXISTS "idx_classrooms_tenant"'),
+    );
+    expect(missingProbeUnits).toHaveLength(2);
+    await runStatements(db, missingProbeUnits);
+
+    const partiallyHealedColumns = await columns(db);
+    expect(partiallyHealedColumns.get("tenant_id")?.notNull).toBe(true);
+    expect(partiallyHealedColumns.get("school_id")?.notNull).toBe(false);
+
+    const constraints = await db<{ conname: string; contype: string }[]>`
+      SELECT conname, contype
+        FROM pg_constraint
+       WHERE conrelid IN ('public.classrooms'::regclass, 'public.schools'::regclass)
+         AND conname IN ('schools_id_tenant_id_unique', 'classrooms_school_tenant_fk')
+    `;
+    expect(constraints).toContainEqual({ conname: "schools_id_tenant_id_unique", contype: "u" });
+    expect(constraints).toContainEqual({ conname: "classrooms_school_tenant_fk", contype: "f" });
+    const [{ index_name: indexName }] = await db<{ index_name: string | null }[]>`
+      SELECT to_regclass('public.idx_classrooms_tenant')::text AS index_name
+    `;
+    expect(indexName).toBe("idx_classrooms_tenant");
+
+    await runScript(db, NOT_NULL_SQL);
+
+    expect((await columns(db)).get("school_id")?.notNull).toBe(true);
+  });
+
+  it("fails closed when a classroom has a NULL school_id", async (ctx) => {
+    if (!client) return ctx.skip(skipReason);
+    const db = client;
+    await resetTables(db);
+    await createLegacyShape(db);
+    const school = await seedSchool(db);
+    await db`
+      INSERT INTO public.classrooms (school_id, tenant_id, name)
+      VALUES (NULL, ${school.tenantId}, 'null school')
+    `;
+
+    const error = await pgError(() => runScript(db, NOT_NULL_SQL));
+
+    expect(error.code).toBe("P0001");
+    expect(error.message).toContain("classrooms tenant reconciliation required");
+    expect(error.message).toContain("null_school_id=1");
+    expect((await columns(db)).get("school_id")?.notNull).toBe(false);
+  });
+
+  it("is a no-op after 0304 has fully applied", async (ctx) => {
+    if (!client) return ctx.skip(skipReason);
+    const db = client;
+    await resetTables(db);
+    await createLegacyShape(db);
+    await runScript(db, UP_SQL);
+    const columnsBefore = await columns(db);
+
+    await runScript(db, NOT_NULL_SQL);
+
+    expect(await columns(db)).toEqual(columnsBefore);
+    expect((await columns(db)).get("school_id")?.notNull).toBe(true);
+    expect((await columns(db)).get("tenant_id")?.notNull).toBe(true);
   });
 });
