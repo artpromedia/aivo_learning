@@ -117,26 +117,35 @@ export function ReportList({ reports }: { reports: Report[] }) {
 const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", therapy: "ok", meeting: "warn", assessment: "warn" };
 
 /** Session/agenda cards (therapist sessions). */
-export function SessionList({ sessions }: { sessions: Session[] }) {
+export function SessionList({ sessions, onOpen }: { sessions: Session[]; onOpen?: (session: Session) => void }) {
   return (
     <View style={{ gap: 10 }}>
-      {sessions.map((e) => (
-        <View key={e.id} testID="sessions-row">
-        <Card testID={`sessions-row-${e.id}`}>
-          <View style={s.row}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.name} numberOfLines={1}>{e.title}</Text>
-              <Text style={s.meta} numberOfLines={1}>
-                {day(e.startsAt)} · {time(e.startsAt)}
-                {time(e.endsAt) ? `–${time(e.endsAt)}` : ""}
-                {e.focus ? ` · ${e.focus}` : ""}
-              </Text>
+      {sessions.map((e) => {
+        const card = (
+          <Card testID={`sessions-row-${e.id}`}>
+            <View style={s.row}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.name} numberOfLines={1}>{e.title}</Text>
+                <Text style={s.meta} numberOfLines={1}>
+                  {day(e.startsAt)} · {time(e.startsAt)}
+                  {time(e.endsAt) ? `–${time(e.endsAt)}` : ""}
+                  {e.focus ? ` · ${e.focus}` : ""}
+                </Text>
+              </View>
+              <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
             </View>
-            <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
+          </Card>
+        );
+        return (
+          <View key={e.id} testID="sessions-row">
+            {onOpen && e.kind === "ai_lesson" ? (
+              <Pressable onPress={() => onOpen(e)} accessibilityRole="button">
+                {card}
+              </Pressable>
+            ) : card}
           </View>
-        </Card>
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }

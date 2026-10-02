@@ -237,6 +237,7 @@ function LearnerStep({ learners, selectedId, onSelect }: { learners: LearnersRes
             return (
               <Pressable
                 key={l.id}
+                testID={`iep-create-learner-${l.id}`}
                 onPress={() => onSelect(l.id)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}

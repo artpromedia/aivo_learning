@@ -161,6 +161,7 @@ describe("IepCreate — wizard validation, goal add, durable draft save", () => 
       </AppProvider>,
     );
     await waitFor(() => expect(screen.getByText("Which learner is this IEP for?")).toBeTruthy());
+    expect(await screen.findByTestId("iep-create-learner-l-none")).toBeTruthy();
     fireEvent.press(screen.getByText("Next"));
     // Required-field validation fires; the wizard stays on the learner step.
     expect(await screen.findByText("Select a learner first.")).toBeTruthy();
@@ -176,7 +177,7 @@ describe("IepCreate — wizard validation, goal add, durable draft save", () => 
       </AppProvider>,
     );
     // Select the learner and walk to the goals step.
-    fireEvent.press(await screen.findByText("Ben Cole"));
+    fireEvent.press(await screen.findByTestId("iep-create-learner-l-none"));
     fireEvent.press(screen.getByText("Next")); // → levels
     fireEvent.press(screen.getByText("Next")); // → goals
     await waitFor(() => expect(screen.getByText("Add goal")).toBeTruthy());

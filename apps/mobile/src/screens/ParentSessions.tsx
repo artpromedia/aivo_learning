@@ -6,13 +6,14 @@ import type { Learner, LessonRun, Session, MasteryMap, IEP, Report } from "@mobi
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { navIntent } from "@mobile/routeParity";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 import { SessionList } from "@mobile/components/RoleBits";
 
 export function ParentSessions() {
-  const { setScreen } = useApp();
+  const { navigate, setScreen } = useApp();
   const t = useTranslations("mobile.pages.parentSessions");
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
@@ -74,7 +75,23 @@ export function ParentSessions() {
           </Pressable>
         ) : null}
         <DataState<Session[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
-          {(list) => <SessionList sessions={[...list].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))} />}
+          {(list) => (
+            <SessionList
+              sessions={[...list].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))}
+              onOpen={(e) =>
+                navigate("session-review", {
+                  detail: { kind: "learner", id: learnerId, title: learner?.firstName ?? "" },
+                  intent: navIntent({
+                    canonicalPath: `/parent/learners/${learnerId}/sessions/${encodeURIComponent(e.id)}`,
+                    role: "parent",
+                    screen: "session-review",
+                    params: { learnerId, sessionId: e.id },
+                    parentDestination: "sessions",
+                  }),
+                })
+              }
+            />
+          )}
         </DataState>
       </ScopeGate>
     </View>

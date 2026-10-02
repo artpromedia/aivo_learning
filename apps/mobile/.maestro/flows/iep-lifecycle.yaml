@@ -22,7 +22,13 @@ tags:
     visible:
       id: "iep-create-root"
     timeout: 30000
-- tapOn: ${MAESTRO_LEARNER_NAME}
+- scrollUntilVisible:
+    element:
+      id: "iep-create-learner-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "iep-create-learner-${MAESTRO_LEARNER_ID}"
 - extendedWaitUntil:
     visible:
       id: "iep-draft-saved"
