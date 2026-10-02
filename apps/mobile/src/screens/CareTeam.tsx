@@ -180,6 +180,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
 
       {/* One tap from the team to the canonical "what is AIVO waiting for" (board 1d). */}
       <Pressable
+        testID="care-team-readiness-link"
         onPress={() => navigate("readiness", { detail: { kind: "learner", id, title: detail?.title ?? name } })}
         accessibilityRole="button"
         style={s.readinessLink}

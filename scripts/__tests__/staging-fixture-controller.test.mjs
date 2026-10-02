@@ -71,6 +71,7 @@ function plantedEnv(extra = {}) {
     MAESTRO_LEARNER_PIN_D3: "2",
     MAESTRO_LEARNER_PIN_D4: "1",
     MAESTRO_TEACHER_PASSWORD: "hunter2-secret-teacher-pw",
+    MAESTRO_CARE_TEAM_INVITE_EMAIL: "maestro-care-team-invite@example.test",
     GITHUB_REPOSITORY: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
     GITHUB_RUN_ID: "424242",
     GITHUB_RUN_ATTEMPT: "1",
@@ -109,6 +110,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     // like the real subjects API, and nothing is selectable off-Pro.
     planCanonical: null, // canonical learner_plan_assignments planId (null = free ladder)
     planLocal: null, // web-local assignment planId
+    planCanonicalByLearner: new Map(),
+    planLocalByLearner: new Map(),
     focusGranted: new Set(seed.state?.focusGranted ?? []),
     subjectCatalog: [
       { id: "science", name: "Science" },
@@ -119,6 +122,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     // assessment and NO baseline row — only the readiness fixture op (or a
     // seeded readiness entry) makes setupComplete read true on the roster.
     readiness: new Map(), // learnerId -> true (assessed+baselined)
+    baselineProfiles: new Set(),
+    parentAssessmentAnswers: new Map(),
+    parentAssessmentSubmitted: new Set(),
     therapistLinks: [], // { learnerId, email, userId, status: 'ACCEPTED' } (learner_therapists)
     resourceSlugs: ["building-reading-stamina-at-home", "talking-about-feelings"],
     // PRODUCTION-LIKE account language: the live route resolves its store
@@ -165,6 +171,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     learnerReadiness: [],
     proEntitlement: [],
     proEntitlementLocal: [],
+    assessmentSectionSaved: [],
+    assessmentSubmitted: [],
+    baselineReadiness: [],
+    teamEntitlements: [],
     focusEntitlement: [],
   };
 
@@ -202,7 +212,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     "caregiver.reports.view",
   ];
 
-  const effectivePlan = () => state.planCanonical ?? "free";
+  const effectivePlan = (learnerId) =>
+    learnerId === undefined ? state.planCanonical ?? "free" : state.planCanonicalByLearner.get(learnerId) ?? "free";
 
   const api = {
     family: {
@@ -245,6 +256,32 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
             setupComplete: state.readiness.get(l.id) === true,
           };
         });
+      },
+      async baselineReadiness(session, learnerId) {
+        const submitted = state.parentAssessmentSubmitted.has(learnerId);
+        const readiness = {
+          status: submitted ? "ready" : "waiting_for_required_inputs",
+          canStart: true,
+        };
+        calls.baselineReadiness.push({ learnerId, ...readiness });
+        return readiness;
+      },
+      async saveAssessmentSection(session, learnerId, section, answers) {
+        calls.assessmentSectionSaved.push({ learnerId, section, answers: { ...answers } });
+        const saved = state.parentAssessmentAnswers.get(learnerId) ?? {};
+        saved[section] = { ...answers };
+        state.parentAssessmentAnswers.set(learnerId, saved);
+      },
+      async submitAssessment(session, learnerId) {
+        calls.assessmentSubmitted.push({ learnerId, relationship: "parent" });
+        const answers = state.parentAssessmentAnswers.get(learnerId) ?? {};
+        if (
+          answers.communicationMode?.mode === "verbal" &&
+          answers.deviceInteraction?.mode === "touch" &&
+          answers.responseMethod?.method === "speaking"
+        ) {
+          state.parentAssessmentSubmitted.add(learnerId);
+        }
       },
       async focusEntitlement(session, learnerId) {
         const granted = state.focusGranted.has(learnerId);
@@ -350,18 +387,53 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         if (!bySession(session).learners.some((l) => l.id === learnerId) || state.webOnlyLearners?.has(learnerId)) {
           throw new LearnerTeamNotOwnerError(learnerId);
         }
-        return state.therapistLinks
+        return [
+          ...state.therapistLinks
           .filter((l) => l.learnerId === learnerId)
-          .map((l) => ({ id: l.id, role: "therapist", email: l.email, userId: l.userId, status: l.status }));
+          .map((l) => ({ id: l.id, role: "therapist", email: l.email, userId: l.userId, status: l.status, source: "parent_invited" })),
+          ...(state.careTeamMembers ?? []).filter((m) => m.learnerId === learnerId).map((m) => ({ ...m })),
+        ];
+      },
+      async careMembers(session, learnerId) {
+        if (!bySession(session).learners.some((l) => l.id === learnerId)) {
+          throw new LearnerTeamNotOwnerError(learnerId);
+        }
+        return (state.careTeamMembers ?? [])
+          .filter((member) => member.learnerId === learnerId)
+          .map((member) => ({ ...member }));
+      },
+      async revokeCareMember(session, learnerId, memberId, role) {
+        if (!bySession(session).learners.some((l) => l.id === learnerId)) {
+          throw new Error("HTTP 403 not the learner's parent");
+        }
+        const member = (state.careTeamMembers ?? []).find(
+          (row) => row.learnerId === learnerId && row.id === memberId && row.role === role,
+        );
+        if (!member) throw new Error("HTTP 404 Member not found");
+        calls.teamRemove.push({ learnerId, memberId, email: member.email });
+        member.status = "REVOKED";
       },
       async removeMember(session, learnerId, memberId) {
         if (!bySession(session).learners.some((l) => l.id === learnerId) || state.webOnlyLearners?.has(learnerId)) {
           throw new Error("HTTP 403 not the learner's parent");
         }
         const link = state.therapistLinks.find((l) => l.id === memberId && l.learnerId === learnerId);
-        if (!link) throw new Error("HTTP 404 Member not found");
-        calls.teamRemove.push({ learnerId, memberId, email: link.email });
-        link.status = "REVOKED"; // soft: the row (history) stays
+        const careTeamMember = (state.careTeamMembers ?? []).find((m) => m.id === memberId && m.learnerId === learnerId);
+        const member = link ?? careTeamMember;
+        if (!member) throw new Error("HTTP 404 Member not found");
+        calls.teamRemove.push({ learnerId, memberId, email: member.email });
+        member.status = "REVOKED"; // soft: the row (history) stays
+      },
+      async entitlements(session, learnerId) {
+        const planId = effectivePlan(learnerId);
+        const occupied = (state.careTeamMembers ?? []).filter((m) =>
+          m.learnerId === learnerId &&
+          String(m.role).toLowerCase() === "teacher" &&
+          ["pending", "accepted", "active", "suspended"].includes(String(m.status).toLowerCase()),
+        ).length;
+        const teacherAvailableCount = planId === "pro" ? Math.max(0, 1 - occupied) : 0;
+        calls.teamEntitlements.push({ learnerId, teacherAvailableCount });
+        return { teacherAvailableCount };
       },
     },
     pin: {
@@ -441,8 +513,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       // PRODUCTION-LIKE wire shape: planId + {id,name} option lists; the
       // eligible catalogue is served regardless of plan (like billing-svc),
       // but selections only exist on Pro.
-      async subjects() {
-        const planId = effectivePlan();
+      async subjects(session, learnerId) {
+        const planId = effectivePlan(learnerId);
         return {
           planId,
           selectable: state.subjectCatalog.map((o) => ({ ...o })),
@@ -455,7 +527,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       async putSubjects(session, learnerId, subjectIds) {
         calls.putSubjects.push({ learnerId, subjects: subjectIds });
         // PRODUCTION-LIKE 409: subject writes need an ACTIVE Pro plan.
-        if (effectivePlan() !== "pro") {
+        if (effectivePlan(learnerId) !== "pro") {
           throw new Error("subjects write failed: HTTP 409 (409 = no active Pro plan)");
         }
         state.selectedSubjectIds = [...subjectIds];
@@ -607,11 +679,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       async proEntitlement(input) {
         calls.proEntitlement.push({ ...input });
         state.planCanonical = input.planId ?? "pro";
+        state.planCanonicalByLearner.set(input.learnerId, input.planId ?? "pro");
         return { planId: state.planCanonical, status: "active" };
       },
       async proEntitlementLocal(input) {
         calls.proEntitlementLocal.push({ ...input });
         state.planLocal = input.planId ?? "pro";
+        state.planLocalByLearner.set(input.learnerId, input.planId ?? "pro");
         return { planId: state.planLocal, status: "active" };
       },
       async focusEntitlement(input) {
@@ -898,11 +972,44 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   // readiness op ran and the roster re-read now reports setup complete.
   assert.deepEqual(calls.learnerReadiness.map((c) => c.direction), ["ready", "ready"], "readiness evidence established for alpha + beta (and never for the setup-incomplete learner)");
   assert.equal(entryOf(result.manifest, "learner.setup_incomplete").verification.status, "verified");
-  // Billing entitlement (gap C): the canonical + web-local Pro assignments
-  // are converged, then the ordinary subjects read reports planId=pro.
-  assert.equal(calls.proEntitlement.length, 1, "converge establishes the canonical Pro entitlement");
-  assert.equal(calls.proEntitlementLocal.length, 1, "converge mirrors the entitlement into the web-local store");
+  // Billing entitlement: both canonical + web-local Pro assignments are
+  // converged for Alpha and Beta, then the ordinary subjects reads report Pro.
+  assert.equal(calls.proEntitlement.length, 2, "converge establishes canonical Pro entitlements for Alpha and Beta");
+  assert.equal(calls.proEntitlementLocal.length, 2, "converge mirrors both entitlements into the web-local store");
+  const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
+  assert.deepEqual(calls.proEntitlement.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "pro" });
+  assert.deepEqual(calls.proEntitlementLocal.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "pro" });
+  assert.equal(entryOf(result.manifest, "care-team.beta.teacher-seat").expectedState.teacherAvailableCount, 1);
+  assert.equal(entryOf(result.manifest, "care-team.beta.teacher-seat").verification.status, "verified");
   assert.equal(entryOf(result.manifest, "billing.pro_upgrade_subject").verification.status, "verified");
+  const baselineLearnerId = entryOf(result.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+  assert.deepEqual(
+    calls.assessmentSectionSaved.filter((c) => c.learnerId === baselineLearnerId).map(({ section, answers }) => ({ section, answers })),
+    [
+      { section: "communicationMode", answers: { mode: "verbal" } },
+      { section: "deviceInteraction", answers: { mode: "touch" } },
+      { section: "responseMethod", answers: { method: "speaking" } },
+    ],
+    "baseline handoff submits the exact parent assessment answers through ordinary section writes",
+  );
+  assert.deepEqual(calls.assessmentSubmitted.find((c) => c.learnerId === baselineLearnerId), {
+    learnerId: baselineLearnerId,
+    relationship: "parent",
+  });
+  assert.equal(state.parentAssessmentSubmitted.has(baselineLearnerId), true);
+  assert.deepEqual(
+    calls.baselineReadiness.filter((c) => c.learnerId === baselineLearnerId).map(({ status, canStart }) => ({ status, canStart })),
+    [
+      { status: "waiting_for_required_inputs", canStart: true },
+      { status: "ready", canStart: true },
+    ],
+    "canonical readiness is polled after ordinary parent assessment submission",
+  );
+  assert.deepEqual(calls.learnerReadiness.filter((c) => c.learnerId === baselineLearnerId), []);
+  assert.equal(state.readiness.has(baselineLearnerId), false, "parent evidence does not use the readiness fixture or create a baseline row");
+  assert.equal(calls.baselineProfile.some((c) => c.learnerId === baselineLearnerId), false);
+  assert.equal(state.baselineProfiles.has(baselineLearnerId), false, "parent evidence does not create a learner baseline profile");
+  assert.equal(entryOf(result.manifest, "learner.baseline_handoff").expectedState.baselineEvidence, false);
   // Care team (gap B): the caregiver grant is created through the REAL
   // invitation + acceptance routes; the therapist link through the REAL
   // learner-team invite (seat-gated — possible only because the entitlement
@@ -932,6 +1039,72 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   }
   assert.deepEqual(result.blockingFailures, []);
   assert.equal(result.audit.outcome, "converged");
+});
+
+test("Beta seat cleanup removes only the exact non-revoked teacher invite and verifies the ordinary available-count read", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const result = await runController(...opts("verify", api, { env }));
+  const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
+  state.careTeamMembers = [
+    { id: "fixture-pending", learnerId: betaId, role: "teacher", email: env.MAESTRO_CARE_TEAM_INVITE_EMAIL, status: "PENDING" },
+    { id: "fixture-revoked", learnerId: betaId, role: "teacher", email: env.MAESTRO_CARE_TEAM_INVITE_EMAIL, status: "REVOKED" },
+    { id: "other-role", learnerId: betaId, role: "caregiver", email: env.MAESTRO_CARE_TEAM_INVITE_EMAIL, status: "PENDING" },
+  ];
+  const seat = await runController(...opts("preflight", api, {
+    env,
+    lane: "care-team-beta-cleanup",
+    leaseStore: new InMemoryLeaseStore(),
+    only: ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"],
+    leaseResources: ["learner.beta.care-team"],
+  }));
+  assert.equal(
+    entryOf(seat.manifest, "care-team.beta.teacher-seat").verification.status,
+    "verified",
+    JSON.stringify(entryOf(seat.manifest, "care-team.beta.teacher-seat").verification),
+  );
+  assert.deepEqual(calls.teamRemove, [{ learnerId: betaId, memberId: "fixture-pending", email: env.MAESTRO_CARE_TEAM_INVITE_EMAIL }]);
+  assert.equal(state.careTeamMembers.find((m) => m.id === "fixture-revoked").status, "REVOKED");
+  assert.equal(state.careTeamMembers.find((m) => m.id === "other-role").status, "PENDING");
+  assert.equal(calls.teamEntitlements.at(-1).teacherAvailableCount, 1);
+  assert.equal(pcOf(seat, "care-team.beta.teacher-seat.free").status, "pass");
+});
+
+test("Beta seat verification fails closed and names another teacher without removing them", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const result = await runController(...opts("verify", api, { env }));
+  const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
+  state.careTeamMembers = [
+    { id: "other-teacher-id", learnerId: betaId, role: "teacher", email: "someone-else@example.test", userId: "teacher-user-id", status: "ACCEPTED", source: "district" },
+  ];
+  const seat = await runController(...opts("preflight", api, {
+    env,
+    only: ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"],
+    leaseResources: ["learner.beta.care-team"],
+  }));
+  assert.equal(entryOf(seat.manifest, "care-team.beta.teacher-seat").verification.status, "failed");
+  assert.match(entryOf(seat.manifest, "care-team.beta.teacher-seat").verification.detail, /someone-else@example\.test/);
+  assert.match(pcOf(seat, "care-team.beta.teacher-seat.free").detail, /someone-else@example\.test/);
+  assert.deepEqual(calls.teamRemove, [], "only the exact fixture email may be removed");
+  assert.equal(state.careTeamMembers[0].status, "ACCEPTED");
+});
+
+test("Beta seat verification fails closed on an unrecognized other-teacher status", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const result = await runController(...opts("verify", api, { env }));
+  const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
+  state.careTeamMembers = [
+    { id: "unknown-teacher-id", learnerId: betaId, role: "teacher", email: "uncertain@example.test", status: "FUTURE_STATUS" },
+  ];
+  const seat = await runController(...opts("preflight", api, {
+    env,
+    only: ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"],
+    leaseResources: ["learner.beta.care-team"],
+  }));
+  assert.equal(entryOf(seat.manifest, "care-team.beta.teacher-seat").verification.status, "failed");
+  assert.match(entryOf(seat.manifest, "care-team.beta.teacher-seat").verification.detail, /uncertain@example\.test.*FUTURE_STATUS/);
+  assert.match(pcOf(seat, "care-team.beta.teacher-seat.free").detail, /uncertain@example\.test.*FUTURE_STATUS/);
+  assert.deepEqual(calls.teamRemove, []);
+  assert.equal(state.careTeamMembers[0].status, "FUTURE_STATUS");
 });
 
 test("converge is idempotent over durable state and ALWAYS rotates the invite leases", async () => {
@@ -1302,8 +1475,14 @@ test("provision with the fixtures capability converges every alias with the cont
     { learnerId: alphaId, direction: "ready" },
     { learnerId: betaId, direction: "ready" },
   ]);
-  assert.deepEqual(calls.proEntitlement, [{ learnerId: alphaId, planId: "pro" }]);
-  assert.deepEqual(calls.proEntitlementLocal, [{ learnerId: alphaId, planId: "pro" }]);
+  assert.deepEqual(calls.proEntitlement, [
+    { learnerId: alphaId, planId: "pro" },
+    { learnerId: betaId, planId: "pro" },
+  ]);
+  assert.deepEqual(calls.proEntitlementLocal, [
+    { learnerId: alphaId, planId: "pro" },
+    { learnerId: betaId, planId: "pro" },
+  ]);
   assert.deepEqual(calls.focusEntitlement, [{ learnerId: alphaId }]);
   assert.equal(entryOf(result.manifest, "focus.entitlement").verification.status, "verified");
   assert.equal(calls.mintInvite.length, 1);
@@ -1917,6 +2096,78 @@ test("no stored language row is CLEAN, not drift — nothing is written", async 
   assert.match(pc.detail, /native\(bearer→web-local store\): no stored row · web\(cookie→identity store\): no stored row/);
 });
 
+test("a long refused lease refreshes the parent session before language reads and avoids a 401", async () => {
+  const { api, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const events = [];
+  const originalLogin = api.family.login.bind(api.family);
+  const originalLanguageRead = api.language.read.bind(api.language);
+  let loginEpoch = 0;
+  let targetRun = false;
+  let targetInitialLoginEpoch = null;
+  let waitMs = 0;
+  let longWaitCompleted = false;
+  let nowMs = Date.now();
+
+  api.family.login = async (...args) => {
+    const session = await originalLogin(...args);
+    loginEpoch += 1;
+    if (targetRun && targetInitialLoginEpoch === null) targetInitialLoginEpoch = loginEpoch;
+    events.push({ type: "login", epoch: loginEpoch });
+    return { ...session, authEpoch: loginEpoch };
+  };
+  api.language.read = async (session) => {
+    const transport = session?.cookie ? "cookie" : "bearer";
+    events.push({ type: "language-read", transport, epoch: session?.authEpoch });
+    if (
+      longWaitCompleted &&
+      session?.cookie &&
+      session.authEpoch === targetInitialLoginEpoch
+    ) {
+      throw new Error("language-preferences read failed: HTTP 401 UNAUTHENTICATED");
+    }
+    return originalLanguageRead(session);
+  };
+
+  const holder = await runController(...opts("preflight", api, {
+    env,
+    leaseStore,
+    lane: "locale-holder",
+    only: ["parent.primary"],
+    leaseResources: ["parent.language-preferences"],
+  }));
+  assert.equal(holder.blockingFailures.length, 0);
+  events.length = 0;
+  targetRun = true;
+  const [targetOpts, targetDeps] = opts("preflight", api, {
+    env,
+    leaseStore,
+    lane: "locale-reader",
+    only: ["parent.primary"],
+    leaseSharedResources: ["parent.language-preferences"],
+    leaseWaitSeconds: 125,
+    now: () => new Date(nowMs),
+  });
+  const target = await runController(targetOpts, {
+    ...targetDeps,
+    sleep: async (milliseconds) => {
+      waitMs += milliseconds;
+      nowMs += milliseconds;
+      longWaitCompleted = waitMs > 120_000;
+    },
+  });
+
+  assert.ok(waitMs > 120_000, `the simulated refused wait exceeded 120s (${waitMs}ms)`);
+  assert.equal(target.leases.find((lease) => lease.resource === "parent.language-preferences")?.status, "refused");
+  const refreshedLogin = events.findIndex(
+    (event, index) => event.type === "login" && index > 0,
+  );
+  const cookieRead = events.findIndex((event) => event.type === "language-read" && event.transport === "cookie");
+  assert.ok(refreshedLogin >= 0 && refreshedLogin < cookieRead, JSON.stringify(events));
+  assert.equal(pcOf(target, "parent.uiLocale").status, "pass");
+  assert.doesNotMatch(pcOf(target, "parent.uiLocale").detail, /401/);
+});
+
 test("a drifted uiLocale with NO language capability wired fails honestly, never silently", async () => {
   const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { uiLocaleNative: "ar" } } });
   delete api.language;
@@ -2267,6 +2518,7 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
     "learner.alpha.iep",
     "learner.alpha.progress",
     "learner.baseline_handoff.baseline",
+    "learner.beta.care-team",
     "lesson_run.beta",
     "parent.billing",
     "parent.language-preferences",
@@ -3374,6 +3626,15 @@ test("live wiring: the caseload keeps each client's NAME, and team reads/removal
     if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members") && init?.method === "GET") {
       return json({ members: [{ id: "m-1", role: "therapist", email: "t@example.com", userId: "u-9", status: "ACCEPTED" }, { id: "", role: "therapist" }], seats: {} });
     }
+    if (String(url).endsWith("/api/bff/family/api/family/collaboration/l-1/members") && init?.method === "GET") {
+      return json({ teachers: [{ id: "care-1", teacherEmail: "teacher@example.test", teacherUserId: "u-44", status: "PENDING", source: "parent_invited" }] });
+    }
+    if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/entitlements") && init?.method === "GET") {
+      return json({ roles: { teacher: { availableCount: 1 } } });
+    }
+    if (String(url).endsWith("/api/bff/family/api/family/collaboration/l-1/member/care-1?memberType=teacher") && init?.method === "DELETE") {
+      return json({ status: "revoked" });
+    }
     if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members/m-1") && init?.method === "DELETE") {
       return json({ status: "removed" });
     }
@@ -3396,6 +3657,11 @@ test("live wiring: the caseload keeps each client's NAME, and team reads/removal
     assert.deepEqual(await live.team.members(parent, "l-1"), [
       { id: "m-1", role: "therapist", email: "t@example.com", userId: "u-9", status: "ACCEPTED" },
     ]);
+    assert.deepEqual(await live.team.careMembers(parent, "l-1"), [
+      { id: "care-1", role: "teacher", email: "teacher@example.test", userId: "u-44", status: "PENDING", source: "parent_invited" },
+    ]);
+    assert.deepEqual(await live.team.entitlements(parent, "l-1"), { teacherAvailableCount: 1 });
+    await live.team.revokeCareMember(parent, "l-1", "care-1", "teacher");
     await live.team.removeMember(parent, "l-1", "m-1");
     await assert.rejects(() => live.team.removeMember(parent, "l-1", "m-404"), /learner-team member removal failed: HTTP 404 Member not found/);
     await assert.rejects(() => live.team.members(parent, "l-403"), (err) => err instanceof LearnerTeamNotOwnerError && /HTTP 403/.test(err.message));

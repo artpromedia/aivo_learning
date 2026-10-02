@@ -219,6 +219,7 @@
               "parent.primary",
               "learner.alpha",
               "learner.beta",
+              "care-team.beta.teacher-seat",
               "learner.setup_incomplete",
               "learner.baseline_handoff",
               "learner.foreign",

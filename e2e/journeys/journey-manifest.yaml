@@ -67,7 +67,7 @@ revision: r2026-09-24.1
 # binding follows it; the validator now enforces the equality
 # (scripts/ci/journey-manifest-lib.mjs, code fixture-revision-mismatch) so no
 # new evidence can inherit a stale fixture identity again.
-fixtureRevision: r2026-10-01.1
+fixtureRevision: r2026-10-01.2
 requiredRoles: [parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
 
 journeys:
@@ -388,7 +388,7 @@ journeys:
     mobileScreen: EditLearner
     entrySource: deeplink
     requiredPlatforms: [web, android, ios]
-    fixtureAliases: [parent.primary, learner.alpha]
+    fixtureAliases: [parent.primary, learner.alpha, learner.beta, care-team.beta.teacher-seat]
     backendReads:
       - /api/parent/learners/[learnerId]
       - /api/progress/[learnerId]
@@ -451,11 +451,13 @@ journeys:
     mobileScreen: CareTeam
     entrySource: in-app-cta
     requiredPlatforms: [web, android]
-    fixtureAliases: [parent.primary, learner.alpha]
+    fixtureAliases: [parent.primary, learner.alpha, learner.beta, caregiver.primary, caregiver.restricted, care-team.beta.teacher-seat]
     backendReads:
-      - /api/team/learners
+      - /api/family/collaboration/[learnerId]/members
+      - /api/learners/[learnerId]/team/entitlements
     backendWrites:
-      - /api/team/learners/[learnerId]
+      - /api/family/collaboration/[learnerId]/invite/teacher
+      - /api/family/collaboration/[learnerId]/member/[memberId]
     expectedStates:
       success: the parent invites a professional and the granted seat appears with its scoped access listed
       empty: no team members shows the invite CTA and explains what a care team does
@@ -632,7 +634,7 @@ journeys:
     backendWrites:
       - /api/onboarding/baseline-config
     expectedStates:
-      success: parent canonical submit flips readiness to ready and the learner-side session can start
+      success: submitted parent evidence makes canonical readiness startable and the normal onboarding handoff opens
       empty: no contributor submissions yet renders the waiting state with who-is-missing detail
       wrongRole: a learner cannot open the parent baseline configuration
       forbidden: a contributor outside the invited set is denied the intake form
@@ -641,9 +643,12 @@ journeys:
     backCancelBehavior: leaving mid-baseline persists the session so a fresh start resumes the same run
     requiredAuditEvent: null
     requiredTestIds:
+      - parent-home-baseline-start-cta
+      - care-team-readiness-link
       - readiness-root
       - readiness-ready
       - readiness-handoff-cta
+      - onboarding-root
       - baseline-root
       - baseline-submit
       - learner-baseline-root

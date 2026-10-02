@@ -429,7 +429,7 @@ export async function listSessionNotes(
   tenantId: string,
   filter: ListSessionNotesFilter,
 ): Promise<SessionNoteEntry[]> {
-  const conds = [eq(therapySessionNoteEntries.tenantId, tenantId)];
+  const conds = filter.allowedLearnerIds ? [] : [eq(therapySessionNoteEntries.tenantId, tenantId)];
   if (filter.allowedLearnerIds) {
     if (filter.allowedLearnerIds.length === 0) return [];
     conds.push(inArray(therapySessionNoteEntries.learnerId, filter.allowedLearnerIds));

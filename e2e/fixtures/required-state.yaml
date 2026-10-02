@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-10-01.1
+revision: r2026-10-01.2
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -276,6 +276,7 @@ mutableLeases:
     - parent.language-preferences
     - invite.collaboration
     - learner.alpha.care-team
+    - learner.beta.care-team
     - learner.alpha.iep
     - learner.baseline_handoff.baseline
     - parent.notifications.read-state
@@ -331,10 +332,23 @@ aliases:
     parent: parent.primary
     converge:
       - same completeness contract as learner.alpha
+      - active non-chargeable Pro entitlement (ordinary billing subjects read)
       - at least one NOT-STARTED lesson run assigned (see lesson_run.beta_not_started)
     verify:
       - learner id belongs to parent.primary
       - distinct from learner.alpha
+
+  care-team.beta.teacher-seat:
+    kind: entitlement
+    subject: learner.beta
+    writes: [learner.beta.care-team, tenant.entitlements]
+    dependsOn: [parent.primary, learner.beta]
+    converge:
+      - learner.beta has an active non-chargeable Pro entitlement through both fixture stores
+      - under the learner.beta.care-team lease, revoke only non-revoked members/invites whose email exactly equals MAESTRO_CARE_TEAM_INVITE_EMAIL
+    verify:
+      - ordinary CareTeam member and entitlement reads show no other non-revoked teacher occupying the seat
+      - roles.teacher.availableCount is at least 1 on learner.beta
 
   learner.setup_incomplete:
     kind: learner
@@ -435,8 +449,14 @@ aliases:
       - per-namespace transient learner associated with parent.primary
       - no baseline row exists
       - canonical learner PIN matches learner.alpha
+      - parent.primary assessment is submitted with communicationMode.mode=verbal
+      - parent.primary assessment is submitted with deviceInteraction.mode=touch
+      - parent.primary assessment is submitted with responseMethod.method=speaking
+      - canonical baseline readiness is ready or ready_optional_pending and canStart=true
     verify:
       - learner id belongs to parent.primary
+      - parent assessment is submitted by parent.primary with the three required values
+      - canonical baseline readiness is startable
       - baseline is absent
 
   notification.destination_rows:

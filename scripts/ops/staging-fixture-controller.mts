@@ -888,6 +888,53 @@ export function buildLiveApi(
           .filter((l): l is { id: string; firstName: string; lastName?: string; gradeBand?: string; status?: string } => Boolean(l?.id))
           .map((l) => ({ id: l.id, firstName: l.firstName ?? "", lastName: (l as { lastName?: string }).lastName ?? "", gradeBand: l.gradeBand, setupComplete: l.status !== "setup_needed" }));
       },
+      async baselineReadiness(session, learnerId) {
+        const r = await req(
+          "GET",
+          `/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness`,
+          undefined,
+          session,
+        );
+        const wire = r.json as {
+          status?: string;
+          canStart?: boolean;
+          data?: { status?: string; canStart?: boolean };
+          error?: { code?: string };
+        } | null;
+        const projection = wire?.data ?? wire;
+        if (
+          r.status !== 200 ||
+          typeof projection?.status !== "string" ||
+          typeof projection.canStart !== "boolean"
+        ) {
+          throw new Error(`canonical baseline readiness read failed: HTTP ${r.status} ${wire?.error?.code ?? ""}`.trim());
+        }
+        return { status: projection.status, canStart: projection.canStart };
+      },
+      async saveAssessmentSection(session, learnerId, section, answers) {
+        const r = await req(
+          "PATCH",
+          `/api/assessments/${encodeURIComponent(learnerId)}/${encodeURIComponent(section)}`,
+          answers,
+          session,
+        );
+        const wire = r.json as { status?: string; error?: { code?: string } } | null;
+        if (r.status !== 200 || wire?.status !== "success") {
+          throw new Error(`parent assessment section save failed: HTTP ${r.status} ${wire?.error?.code ?? ""}`.trim());
+        }
+      },
+      async submitAssessment(session, learnerId) {
+        const r = await req(
+          "POST",
+          `/api/assessments/${encodeURIComponent(learnerId)}/submit`,
+          { relationship: "parent" },
+          session,
+        );
+        const wire = r.json as { status?: string; error?: { code?: string } } | null;
+        if (r.status !== 200 || wire?.status !== "success") {
+          throw new Error(`parent assessment submit failed: HTTP ${r.status} ${wire?.error?.code ?? ""}`.trim());
+        }
+      },
       async focusEntitlement(session, learnerId) {
         const r = await req("GET", `/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement`, undefined, session);
         type Resolution = { granted?: boolean; decision?: string; source?: string | null };
@@ -996,14 +1043,74 @@ export function buildLiveApi(
       // learner's team and soft-revokes only the E2E therapist's membership.
       async members(session, learnerId) {
         const r = await req("GET", `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/members`, undefined, session);
-        const j = r.json as { members?: Array<{ id?: string; role?: string; email?: string; userId?: string; status?: string }> } | null;
+        const j = r.json as { members?: Array<{ id?: string; role?: string; email?: string; userId?: string; status?: string; source?: string }> } | null;
         if (r.status === 403) throw new LearnerTeamNotOwnerError(learnerId);
         if (r.status !== 200 || !Array.isArray(j?.members)) {
           throw new Error(`learner-team members read failed: HTTP ${r.status}`);
         }
         return j.members
-          .filter((m): m is { id: string; role: string; email?: string; userId?: string; status?: string } => Boolean(m?.id && m?.role))
-          .map((m) => ({ id: m.id, role: m.role, email: m.email, userId: m.userId, status: m.status }));
+          .filter((m): m is { id: string; role: string; email?: string; userId?: string; status?: string; source?: string } => Boolean(m?.id && m?.role))
+          .map((m) => ({
+            id: m.id,
+            role: m.role,
+            email: m.email,
+            userId: m.userId,
+            status: m.status,
+            ...(typeof m.source === "string" ? { source: m.source } : {}),
+          }));
+      },
+      async entitlements(session, learnerId) {
+        const r = await req(
+          "GET",
+          `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/entitlements`,
+          undefined,
+          session,
+        );
+        const j = r.json as {
+          roles?: { teacher?: { availableCount?: number | null } };
+        } | null;
+        const availableCount = j?.roles?.teacher?.availableCount;
+        if (r.status !== 200 || typeof availableCount !== "number" && availableCount !== null) {
+          throw new Error(`learner-team entitlements read failed: HTTP ${r.status}`);
+        }
+        return { teacherAvailableCount: availableCount };
+      },
+      async careMembers(session, learnerId) {
+        const r = await req(
+          "GET",
+          `/api/bff/family/api/family/collaboration/${encodeURIComponent(learnerId)}/members`,
+          undefined,
+          session,
+        );
+        const j = r.json as {
+          teachers?: Array<{ id?: string; teacherEmail?: string; teacherUserId?: string; userId?: string; status?: string; source?: string }>;
+        } | null;
+        if (r.status !== 200 || !Array.isArray(j?.teachers)) {
+          throw new Error(`CareTeam member read failed: HTTP ${r.status}`);
+        }
+        return j.teachers
+          .filter((member): member is { id: string; teacherEmail?: string; teacherUserId?: string; userId?: string; status?: string; source?: string } => Boolean(member?.id))
+          .map((member) => ({
+            id: member.id,
+            role: "teacher",
+            email: member.teacherEmail,
+            userId: member.userId ?? member.teacherUserId,
+            status: member.status,
+            ...(typeof member.source === "string" ? { source: member.source } : {}),
+          }));
+      },
+      async revokeCareMember(session, learnerId, memberId, role) {
+        const r = await req(
+          "DELETE",
+          `/api/bff/family/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${encodeURIComponent(role)}`,
+          undefined,
+          session,
+          undefined,
+          WRITE_REPLAY.familyCreateOrConsume,
+        );
+        if (r.status !== 200) {
+          throw new Error(`CareTeam member revoke failed: HTTP ${r.status}`);
+        }
       },
       async removeMember(session, learnerId, memberId) {
         const r = await req(

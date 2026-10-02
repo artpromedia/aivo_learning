@@ -942,6 +942,20 @@ export interface ControllerApi {
     listLearners(session: Session): Promise<LearnerRecord[]>;
     /** GET /api/parent/learners/:learnerId/focus/entitlement — ordinary Focus read. */
     focusEntitlement(session: Session, learnerId: string): Promise<{ granted: boolean; decision: string; source: string | null }>;
+    /** GET canonical assessment-service readiness through the ordinary parent route. */
+    baselineReadiness?(
+      session: Session,
+      learnerId: string,
+    ): Promise<{ status: string; canStart: boolean }>;
+    /** PATCH /api/assessments/:learnerId/:section — ordinary parent assessment write. */
+    saveAssessmentSection?(
+      session: Session,
+      learnerId: string,
+      section: string,
+      answers: Record<string, unknown>,
+    ): Promise<void>;
+    /** POST /api/assessments/:learnerId/submit — ordinary parent assessment submission. */
+    submitAssessment?(session: Session, learnerId: string): Promise<void>;
     /** Family-svc canonical learner ids (activity feed) — screens web-local ghosts. */
     canonicalLearnerIds(session: Session): Promise<Set<string>>;
     /** POST /api/parent/learners — create canonical learner. */
@@ -1008,13 +1022,25 @@ export interface ControllerApi {
     members(
       session: Session,
       learnerId: string,
-    ): Promise<Array<{ id: string; role: string; email?: string; userId?: string; status?: string }>>;
+    ): Promise<Array<{ id: string; role: string; email?: string; userId?: string; status?: string; source?: string }>>;
     /**
      * DELETE /api/learners/:learnerId/team/members/:memberId — the parent's
      * remove-member action: a SOFT revoke (status REVOKED, history and
      * contributions preserved, seat released). Never deletes a learner.
      */
     removeMember(session: Session, learnerId: string, memberId: string): Promise<void>;
+    /** GET /api/learners/:learnerId/team/entitlements — CareTeam's ordinary seat read. */
+    entitlements?(
+      session: Session,
+      learnerId: string,
+    ): Promise<{ teacherAvailableCount: number | null }>;
+    /** The member list used by CareTeam's ordinary listTeamMembers read. */
+    careMembers?(
+      session: Session,
+      learnerId: string,
+    ): Promise<Array<{ id: string; role: string; email?: string; userId?: string; status?: string; source?: string }>>;
+    /** The ordinary CareTeam revoke action for a specific role/member. */
+    revokeCareMember?(session: Session, learnerId: string, memberId: string, role: string): Promise<void>;
   };
   pin?: {
     /** POST /api/parent/learners/:id/pin — trusted guardian transaction (never a sign-in). */
@@ -2107,14 +2133,6 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           if (!retry) {
             if (leaseBlocked === null) {
               leaseEntries.push(...passEntries);
-              if (totalLeaseWaitMs > 120_000 && parentEmail && parentPassword) {
-                try {
-                  session = await api.family.login(parentEmail, parentPassword);
-                  log(`[parent.primary] session refreshed after ${Math.round(totalLeaseWaitMs / 1000)}s lease wait`);
-                } catch (err) {
-                  log(`[parent.primary] session refresh after lease wait failed: ${err instanceof Error ? err.message : String(err)}`);
-                }
-              }
             } else if (passFailure) {
               leaseEntries.push(...passEntries);
               leaseEntries.push({ resource: passFailure.resource, mode: passFailure.mode, status: "refused", detail: passFailure.detail });
@@ -2145,6 +2163,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               });
             }
             break;
+          }
+        }
+        if (totalLeaseWaitMs > 120_000 && parentEmail && parentPassword) {
+          try {
+            session = await api.family.login(parentEmail, parentPassword);
+            log(`[parent.primary] session refreshed after ${Math.round(totalLeaseWaitMs / 1000)}s lease wait`);
+          } catch (err) {
+            log(`[parent.primary] session refresh after lease wait failed: ${err instanceof Error ? err.message : String(err)}`);
           }
         }
         if (leaseBlocked !== null) {
@@ -3070,13 +3096,92 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           await api.pin.set(session, learner.id, pin);
           const configured = await api.pin.configured(session, learner.id);
           if (!configured) throw new Error("canonical PIN route did not persist for baseline-handoff learner");
-          put(
-            "learner.baseline_handoff",
-            action,
-            verified("namespace transient learner is setup_needed with no baseline evidence; canonical PIN configured"),
-            { learnerId: learner.id, learnerName: display },
-            { setupNeeded: true, baselineEvidence: false, pinConfigured: true },
+          if (!api.family.baselineReadiness) {
+            throw new Error("canonical parent baseline readiness route is not wired");
+          }
+          let lastReadiness = await api.family.baselineReadiness(session, learner.id);
+          const isStartable = (readiness: { status: string; canStart: boolean }) =>
+            (readiness.status === "ready" || readiness.status === "ready_optional_pending") &&
+            readiness.canStart;
+          if (!isStartable(lastReadiness) && lastReadiness.canStart) {
+            if (!api.family.saveAssessmentSection || !api.family.submitAssessment) {
+              throw new Error("ordinary parent assessment PATCH/submit routes are not wired");
+            }
+            await api.family.saveAssessmentSection(session, learner.id, "communicationMode", { mode: "verbal" });
+            await api.family.saveAssessmentSection(session, learner.id, "deviceInteraction", { mode: "touch" });
+            await api.family.saveAssessmentSection(session, learner.id, "responseMethod", { method: "speaking" });
+            await api.family.submitAssessment(session, learner.id);
+
+            const readinessDeadline = Date.now() + 60_000;
+            const waitForReadiness = deps.sleep ?? ((milliseconds: number, signal?: AbortSignal) =>
+              new Promise<void>((resolve, reject) => {
+                const timer = setTimeout(resolve, milliseconds);
+                signal?.addEventListener("abort", () => {
+                  clearTimeout(timer);
+                  reject(new Error("aborted"));
+                }, { once: true });
+              }));
+            while (!isStartable(lastReadiness) && Date.now() < readinessDeadline) {
+              await waitForReadiness(Math.min(2_000, readinessDeadline - Date.now()), deps.signal);
+              lastReadiness = await api.family.baselineReadiness(session, learner.id);
+            }
+          }
+          const ready = isStartable(lastReadiness);
+          postcondition(
+            "baseline-handoff.readiness",
+            ready,
+            `canonical readiness status=${lastReadiness.status} canStart=${lastReadiness.canStart}`,
           );
+          if (!ready) {
+            put(
+              "learner.baseline_handoff",
+              action,
+              failedV(`canonical baseline readiness did not become startable within 60s; last status=${lastReadiness.status} canStart=${lastReadiness.canStart}`),
+              { learnerId: learner.id, learnerName: display },
+              { setupNeeded: true, baselineEvidence: false, pinConfigured: true },
+            );
+          } else {
+            const finalRoster = await api.family.listLearners(session);
+            const finalLearner = finalRoster.find((row) => row.id === learner!.id);
+            const baselineAbsent = finalLearner?.setupComplete === false;
+            postcondition(
+              "baseline-handoff.baseline-absent",
+              baselineAbsent,
+              baselineAbsent
+                ? "ordinary parent roster remains setup_needed after parent assessment; no baseline evidence row was created"
+                : `ordinary parent roster setupComplete=${String(finalLearner?.setupComplete)}; baseline absence is not proven`,
+            );
+            if (!baselineAbsent) {
+              put(
+                "learner.baseline_handoff",
+                action,
+                failedV(`baseline-handoff learner no longer reports setup_needed after parent evidence; baseline absence is not established (readiness status=${lastReadiness.status})`),
+                { learnerId: learner.id, learnerName: display },
+                { setupNeeded: false, baselineEvidence: false, pinConfigured: true, parentAssessmentSubmitted: true },
+              );
+            } else {
+              put(
+                "learner.baseline_handoff",
+                action,
+                verified("namespace transient learner remains setup_needed after ordinary parent evidence; canonical readiness is startable, no baseline evidence row was created, and canonical PIN is configured"),
+                { learnerId: learner.id, learnerName: display },
+                {
+                  setupNeeded: true,
+                  baselineEvidence: false,
+                  pinConfigured: true,
+                  parentAssessmentSubmitted: true,
+                  readinessStatus: lastReadiness.status,
+                  canStart: lastReadiness.canStart,
+                  parentAssessment: {
+                    submittedBy: "parent.primary",
+                    communicationMode: { mode: "verbal" },
+                    deviceInteraction: { mode: "touch" },
+                    responseMethod: { method: "speaking" },
+                  },
+                },
+              );
+            }
+          }
         }
       }
     } catch (err) {
@@ -3741,6 +3846,126 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           put("billing.pro_upgrade_subject", "reused", failedV(darkOr(err, "pro-subject convergence errored")));
         }
       }
+    }
+  }
+
+  // ── care-team.beta.teacher-seat — Pro entitlement + genuinely free seat ────
+  diagAlias("care-team.beta.teacher-seat");
+  if (!sel("care-team.beta.teacher-seat")) {
+    /* excluded by --only */
+  } else if (!session || !betaId) {
+    put("care-team.beta.teacher-seat", "reused", failedV("blocked: parent.primary session or learner.beta unresolved"));
+  } else if (!api.billing || !api.team?.entitlements || !api.team.careMembers || !api.team.revokeCareMember) {
+    put("care-team.beta.teacher-seat", "reused", failedV("ordinary billing subjects, team members, seat entitlements, and member removal routes must all be wired"));
+  } else {
+    try {
+      let action: FixtureEntry["action"] = "reused";
+      let subjects = await api.billing.subjects(session, betaId);
+      if (
+        subjects.planId !== "pro" &&
+        convergesMutable &&
+        holdsResource("tenant.entitlements")
+      ) {
+        if (!api.fixtures?.proEntitlement || !api.fixtures.proEntitlementLocal) {
+          throw new Error("Beta Pro fixture operations are not wired (family-svc + web stores)");
+        }
+        await api.fixtures.proEntitlement({ learnerId: betaId, planId: "pro" });
+        await api.fixtures.proEntitlementLocal({ learnerId: betaId, planId: "pro" });
+        subjects = await api.billing.subjects(session, betaId);
+        action = "created";
+      }
+      const hasPro = subjects.planId === "pro";
+      postcondition(
+        "beta.entitlement.exact",
+        hasPro,
+        hasPro
+          ? "learner.beta holds the non-chargeable Pro entitlement (ordinary billing subjects read)"
+          : `learner.beta ordinary billing subjects read reports planId=${subjects.planId}; requires pro`,
+      );
+
+      const configuredEmail = env.MAESTRO_CARE_TEAM_INVITE_EMAIL;
+      if (!configuredEmail) throw new Error("MAESTRO_CARE_TEAM_INVITE_EMAIL is required to identify only this fixture invite");
+      let members = await api.team.careMembers(session, betaId);
+      const staleFixtureMembers = members.filter(
+        (member) =>
+          String(member.role).toLowerCase() === "teacher" &&
+          member.email === configuredEmail &&
+          String(member.status ?? "").toLowerCase() !== "revoked",
+      );
+      if (staleFixtureMembers.length > 0 && convergesMutable && holdsResource("learner.beta.care-team")) {
+        for (const member of staleFixtureMembers) {
+          await api.team.revokeCareMember(session, betaId, member.id, member.role);
+        }
+        members = await api.team.careMembers(session, betaId);
+      }
+      const seat = await api.team.entitlements(session, betaId);
+      const occupyingStatuses = new Set(["pending", "accepted", "active", "suspended"]);
+      const releasedStatuses = new Set(["declined", "expired", "cancelled", "canceled", "revoked", "removed"]);
+      const otherTeacher = members.find((member) => {
+        return (
+          String(member.role).toLowerCase() === "teacher" &&
+          occupyingStatuses.has(String(member.status ?? "").toLowerCase()) &&
+          member.email !== configuredEmail
+        );
+      });
+      const unclassifiedTeacher = members.find((member) => {
+        const status = String(member.status ?? "").toLowerCase();
+        return (
+          String(member.role).toLowerCase() === "teacher" &&
+          member.email !== configuredEmail &&
+          !occupyingStatuses.has(status) &&
+          !releasedStatuses.has(status)
+        );
+      });
+      const teacherConflict = otherTeacher ?? unclassifiedTeacher;
+      const otherTeacherLabel = teacherConflict
+        ? teacherConflict.email || teacherConflict.userId || teacherConflict.id
+        : "";
+      const teacherConflictDetail = teacherConflict
+        ? unclassifiedTeacher === teacherConflict
+          ? `learner.beta teacher ${otherTeacherLabel} has unrecognized status=${String(teacherConflict.status)}`
+          : `learner.beta teacher seat is occupied by ${otherTeacherLabel}; refusing to remove any other member`
+        : `ordinary CareTeam roles.teacher.availableCount=${String(seat.teacherAvailableCount)}; requires at least 1`;
+      const seatFree = seat.teacherAvailableCount !== null && seat.teacherAvailableCount >= 1;
+      const noOtherTeacher = !teacherConflict;
+      postcondition(
+        "care-team.beta.teacher-seat.free",
+        seatFree && noOtherTeacher,
+        teacherConflict
+          ? unclassifiedTeacher === teacherConflict
+            ? `${teacherConflictDetail}; refusing to assume the seat is free`
+            : teacherConflictDetail
+          : teacherConflictDetail,
+      );
+      if (hasPro && seatFree && noOtherTeacher) {
+        put(
+          "care-team.beta.teacher-seat",
+          action,
+          verified(
+            `learner.beta is Pro and has a genuinely free teacher seat (ordinary member and roles.teacher.availableCount reads); removed ${staleFixtureMembers.length} exact-email fixture member(s)`,
+          ),
+          { learnerId: betaId },
+          {
+            planId: subjects.planId,
+            teacherAvailableCount: seat.teacherAvailableCount,
+            exactEmailRowsRemoved: staleFixtureMembers.length,
+          },
+        );
+      } else {
+        put(
+          "care-team.beta.teacher-seat",
+          action,
+          failedV(
+            teacherConflict
+              ? teacherConflictDetail
+              : `learner.beta ordinary plan=${subjects.planId}, teacher.availableCount=${String(seat.teacherAvailableCount)}; requires Pro and at least one free seat`,
+          ),
+          { learnerId: betaId },
+          { planId: subjects.planId, teacherAvailableCount: seat.teacherAvailableCount },
+        );
+      }
+    } catch (err) {
+      put("care-team.beta.teacher-seat", "reused", failedV(darkOr(err, "Beta care-team teacher-seat convergence errored")));
     }
   }
 

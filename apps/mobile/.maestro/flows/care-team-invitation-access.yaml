@@ -15,9 +15,9 @@ tags:
 - runFlow:
     file: ../helpers/reveal-learner-chip.yaml
     env:
-      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER2_ID}
 - tapOn:
-    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
     childOf:
       id: "learner-switcher"
 - tapOn:

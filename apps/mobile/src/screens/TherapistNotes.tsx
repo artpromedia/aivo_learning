@@ -255,6 +255,7 @@ export function TherapistNotes() {
           <TextInput
             value={text}
             onChangeText={(next) => {
+              if (next === text) return;
               if (!key) return;
               setDrafts((d) => ({ ...d, [key]: next }));
               setBanner(null);

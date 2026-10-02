@@ -183,6 +183,15 @@ test("IEP preflight leases its teacher and quiz fixtures", () => {
   assert.ok(iepAliases.includes("quiz.assigned_unsubmitted"));
 });
 
+test("CareTeam invitation preflight converges Beta's free Pro teacher seat", () => {
+  assert.deepEqual(GROUPS["care-team"].mutates, ["learner.beta.care-team"]);
+  const aliases = preflightAliasesForFlows(["care-team-invitation-access.yaml"]);
+  assert.ok(aliases.includes("learner.beta"));
+  assert.ok(aliases.includes("care-team.beta.teacher-seat"));
+  assert.deepEqual(leaseDomainsForFlows(["care-team-invitation-access.yaml"]).exclusive, ["learner.beta.care-team"]);
+  assert.deepEqual(leaseDomainsForFlows(["care-team-invitation-access.yaml"]).shared, ["learner.alpha.care-team", "parent.language-preferences"]);
+});
+
 test("the account-language writers are the EXCLUSIVE segment on every selection; no main unit writes what another reads", () => {
   for (const { label, flows } of selections()) {
     const { main, exclusive, exclusiveDomains } = splitPhases(buildUnits(flows)) as {

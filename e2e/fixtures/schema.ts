@@ -44,6 +44,7 @@ export const FIXTURE_ALIASES = [
   "learner.setup_incomplete", // learner THREE — DELIBERATELY pre-Setup (setup/baseline-resume journeys); never doubles as a ready learner
   "learner.baseline_handoff", // per-namespace transient learner for baseline handoff
   "learner.foreign", // learner under a DIFFERENT tenant (isolation tests)
+  "care-team.beta.teacher-seat", // learner.beta has a genuinely available Pro teacher seat
   // ── content state ─────────────────────────────────────────────────────────
   "quiz.assigned_unsubmitted", // published, assigned to learner.alpha, not submitted
   "homework.ready", // READY assignment for learner.alpha with ≥1 adapted problem
@@ -104,6 +105,9 @@ export const ALIAS_ENV_BRIDGE: Record<
   "learner.foreign": [
     { env: "MAESTRO_FOREIGN_LEARNER_ID", secret: false },
     { env: "MAESTRO_FOREIGN_LEARNER_NAME", secret: false },
+  ],
+  "care-team.beta.teacher-seat": [
+    { env: "MAESTRO_CARE_TEAM_INVITE_EMAIL", secret: true },
   ],
   "quiz.assigned_unsubmitted": [{ env: "MAESTRO_QUIZ_ID", secret: false }],
   "homework.ready": [{ env: "MAESTRO_ASSIGNMENT_ID", secret: false }],

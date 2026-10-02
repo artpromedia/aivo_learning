@@ -139,6 +139,21 @@ test("the waiting-for-inputs card exposes its readiness CTA by contract id", asy
   expect(await screen.findByTestId("parent-home-baseline-readiness-cta")).toBeTruthy();
 });
 
+test("a startable baseline exposes the first-run start CTA by contract id", async () => {
+  api.getBrainCloneReadiness.mockResolvedValue(
+    ok({
+      sources: [
+        { type: "parent_report", status: "complete", required: true, label: "Parent assessment" },
+        { type: "learner_baseline", status: "pending", required: true, label: "Learner baseline" },
+      ],
+    }),
+  );
+  api.getBaselineReadiness.mockResolvedValue(ok({ status: "ready", canStart: true }));
+  render(<ParentHome />);
+
+  expect(await screen.findByTestId("parent-home-baseline-start-cta")).toBeTruthy();
+});
+
 test("isOpenHomework tolerates missing statuses and still recognizes workable rows", () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { isOpenHomework } = require("@/components/home/contract");

@@ -33,9 +33,11 @@ interface Harness {
   db: any;
   teardown: () => Promise<void>;
   tenantId: string;
+  tenantBId: string;
   therapistId: string;
   otherTherapistId: string;
   parentId: string;
+  parentBId: string;
   learnerA: string;
   learnerB: string;
   sessionA1: string;
@@ -46,8 +48,8 @@ interface Harness {
 }
 
 /**
- * Therapist One serves learners A and B; Therapist Two serves ONLY A.
- * Every learner has a held session, and Therapist One files a note on each —
+ * Therapist One in tenant A serves learners A and B; learner B and its
+ * session are in tenant B. Therapist Two serves ONLY A. Therapist One files a note on each —
  * so Therapist Two's reads prove what the predicate lets through.
  */
 async function seed(): Promise<Harness> {
@@ -66,52 +68,58 @@ async function seed(): Promise<Harness> {
   await app.ready();
 
   const tenantId = randomUUID();
+  const tenantBId = randomUUID();
   const therapistId = randomUUID();
   const otherTherapistId = randomUUID();
   const parentId = randomUUID();
-  await db.insert(tenants).values({ id: tenantId, name: "R13 Tenant", slug: `r13-${tenantId.slice(0, 8)}` });
+  const parentBId = randomUUID();
+  await db.insert(tenants).values([
+    { id: tenantId, name: "R13 Tenant A", slug: `r13a-${tenantId.slice(0, 8)}` },
+    { id: tenantBId, name: "R13 Tenant B", slug: `r13b-${tenantBId.slice(0, 8)}` },
+  ]);
   await db.insert(users).values([
     { id: therapistId, tenantId, email: `t-${therapistId.slice(0, 8)}@example.test`, name: "T. One", role: "THERAPIST", timezone: "UTC" },
     { id: otherTherapistId, tenantId, email: `t2-${otherTherapistId.slice(0, 8)}@example.test`, name: "T. Two", role: "THERAPIST", timezone: "UTC" },
     { id: parentId, tenantId, email: `p-${parentId.slice(0, 8)}@example.test`, name: "P. Parent", role: "PARENT" },
+    { id: parentBId, tenantId: tenantBId, email: `p2-${parentBId.slice(0, 8)}@example.test`, name: "P. Parent B", role: "PARENT" },
   ]);
 
-  const mk = async (name: string, alsoOther: boolean) => {
+  const mk = async (name: string, alsoOther: boolean, learnerTenantId = tenantId, learnerParentId = parentId) => {
     const learnerId = randomUUID();
     const learnerUserId = randomUUID();
-    await db.insert(users).values({ id: learnerUserId, tenantId, email: null, name, role: "LEARNER" });
-    await db.insert(learners).values({ id: learnerId, tenantId, userId: learnerUserId, name, parentId });
+    await db.insert(users).values({ id: learnerUserId, tenantId: learnerTenantId, email: null, name, role: "LEARNER" });
+    await db.insert(learners).values({ id: learnerId, tenantId: learnerTenantId, userId: learnerUserId, name, parentId: learnerParentId });
     const linkId = randomUUID();
     await db.insert(learnerTherapists).values({
-      id: linkId, tenantId, learnerId, therapistUserId: therapistId, invitedBy: parentId,
+      id: linkId, tenantId: learnerTenantId, learnerId, therapistUserId: therapistId, invitedBy: learnerParentId,
       therapistEmail: `t-${therapistId.slice(0, 8)}@example.test`,
       specialty: "SLP", credentials: "CCC-SLP", status: "ACCEPTED",
     });
     if (alsoOther) {
       await db.insert(learnerTherapists).values({
-        id: randomUUID(), tenantId, learnerId, therapistUserId: otherTherapistId,
-        invitedBy: parentId, therapistEmail: `t2-${otherTherapistId.slice(0, 8)}@example.test`,
+        id: randomUUID(), tenantId: learnerTenantId, learnerId, therapistUserId: otherTherapistId,
+        invitedBy: learnerParentId, therapistEmail: `t2-${otherTherapistId.slice(0, 8)}@example.test`,
         specialty: "OT", credentials: "OTR/L", status: "ACCEPTED",
       });
     }
-    return { learnerId, linkId };
+    return { learnerId, linkId, tenantId: learnerTenantId };
   };
   const a = await mk("A. Learner", true);
-  const b = await mk("B. Learner", false);
+  const b = await mk("B. Learner", false, tenantBId, parentBId);
 
-  const mkSession = async (learnerId: string, linkId: string) => {
+  const mkSession = async (learnerId: string, learnerTenantId: string, linkId: string) => {
     const id = randomUUID();
     await db.insert(therapySessions).values({
-      id, tenantId, learnerId, therapistId: linkId,
+      id, tenantId: learnerTenantId, learnerId, therapistId: linkId,
       sessionDate: new Date(Date.now() - 2 * DAY), duration: "45 min",
     });
     return id;
   };
-  const sessionA1 = await mkSession(a.learnerId, a.linkId);
-  const sessionB1 = await mkSession(b.learnerId, b.linkId);
+  const sessionA1 = await mkSession(a.learnerId, a.tenantId, a.linkId);
+  const sessionB1 = await mkSession(b.learnerId, b.tenantId, b.linkId);
 
   const h: Harness = {
-    app, db, teardown, tenantId, therapistId, otherTherapistId, parentId,
+    app, db, teardown, tenantId, tenantBId, therapistId, otherTherapistId, parentId, parentBId,
     learnerA: a.learnerId, learnerB: b.learnerId, sessionA1, sessionB1,
     token: await tokenFor({ sub: therapistId, role: "THERAPIST", tenantId }),
     otherToken: await tokenFor({ sub: otherTherapistId, role: "THERAPIST", tenantId }),
@@ -164,6 +172,23 @@ test("session-only read by an authorized clinician keeps working", { skip: SKIP 
   const rows = res.json() as any[];
   assert.equal(rows.length, 1);
   assert.equal(rows[0].body, "note about learner A");
+  await h.teardown();
+  await h.app.close();
+});
+
+test("caseload authorization permits a tenant-A therapist to file and read tenant-B notes, but denies off-caseload access", { skip: SKIP }, async () => {
+  const h = await seed();
+  assert.notEqual(h.tenantId, h.tenantBId);
+  const authorized = await list(h, h.token, `?sessionId=${h.sessionB1}`);
+  assert.equal(authorized.statusCode, 200);
+  const rows = authorized.json() as any[];
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].learnerId, h.learnerB);
+  assert.equal(rows[0].body, "note about learner B");
+
+  const offCaseload = await list(h, h.otherToken, `?sessionId=${h.sessionB1}`);
+  assert.equal(offCaseload.statusCode, 403);
+  assert.deepEqual(offCaseload.json(), { error: "Access denied", code: "no_relationship" });
   await h.teardown();
   await h.app.close();
 });

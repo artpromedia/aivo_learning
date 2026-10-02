@@ -127,7 +127,12 @@ describe("TherapistNotes — File note through the real client", () => {
     expect(first.clientRequestId.length).toBeLessThanOrEqual(64);
     expect(retry.clientRequestId).toBe(first.clientRequestId);
     // Filed: the working copy is cleared and the shared history re-read.
-    expect(screen.getByTestId("therapist-note-input").props.value).toBe("");
+    const input = screen.getByTestId("therapist-note-input");
+    expect(input.props.value).toBe("");
+    fireEvent.changeText(input, "");
+    expect(screen.getByTestId("therapist-note-saved")).toBeTruthy();
+    fireEvent.changeText(input, "A genuine correction");
+    expect(screen.queryByTestId("therapist-note-saved")).toBeNull();
     expect(mockListNotes.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 

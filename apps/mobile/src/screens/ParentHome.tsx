@@ -289,6 +289,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
               title={tp("firstRun.title", { name })}
               why={tp("firstRun.body", { name })}
               ctaLabel={tp("firstRun.startBaseline")}
+              ctaTestID="parent-home-baseline-start-cta"
               onAct={() => navigate("onboarding", { detail: activeDetail })}
               reassurance={tp("firstRun.stepBaselineWhy")}
             />

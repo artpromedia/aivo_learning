@@ -18,26 +18,32 @@ tags:
     id: "learner-switch-chip-${MAESTRO_BASELINE_LEARNER_ID}"
     childOf:
       id: "learner-switcher"
-- scrollUntilVisible:
-    element:
-      id: "parent-home-baseline-readiness-cta"
-    direction: DOWN
-    timeout: 20000
+- assertVisible:
+    id: "parent-home-baseline-start-cta"
 - tapOn:
-    id: "parent-home-baseline-readiness-cta"
+    id: "nav-tab-more"
+- tapOn:
+    id: "more-item-care-team"
+- extendedWaitUntil:
+    visible:
+      id: "care-team-root"
+    timeout: 30000
+- tapOn:
+    id: "care-team-readiness-link"
 - extendedWaitUntil:
     visible:
       id: "readiness-root"
     timeout: 30000
+- assertVisible:
+    id: "readiness-ready"
 - extendedWaitUntil:
     visible:
       id: "readiness-handoff-cta"
     timeout: 30000
 - tapOn:
     id: "readiness-handoff-cta"
-# BaselineReadiness hands off to the full onboarding assessment. The current
-# native product does not expose a parent canonical-submit screen directly
-# after this handoff, so the flow stops on the real onboarding root instead of
-# inventing a baseline-submit transition. Learner baseline durability remains
-# blocked on that missing product state (and its fixture alias is fail-closed).
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-root"
+    timeout: 30000
 - stopApp

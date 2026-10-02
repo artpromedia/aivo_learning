@@ -242,7 +242,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     // honest retry/queued state instead). A section save alone can never
     // advance the flow to "baseline".
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View testID="onboarding-root" style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
         <StationBar phase={phase} stages={stationStages} pad />
         <AssessmentForm

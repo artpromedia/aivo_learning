@@ -120,8 +120,8 @@ export const JOURNEY_GROUPS = {
     flows: ["collaboration-invitation-acceptance"],
   },
   "care-team": {
-    mutates: ["learner.alpha.care-team"],
-    reads: [LOCALE_DOMAIN],
+    mutates: ["learner.beta.care-team"],
+    reads: ["learner.alpha.care-team", LOCALE_DOMAIN],
     flows: ["care-team-invitation-access"],
   },
   iep: {
@@ -390,6 +390,7 @@ export function preflightAliasesForFlows(flowNames) {
   const aliases = ["parent.primary", "learner.alpha", "learner.beta", "learner.setup_incomplete"];
   if (exclusive.includes("subjects:learner.alpha")) aliases.push("billing.pro_upgrade_subject");
   const names = flowNames.map(stem);
+  if (names.includes("care-team-invitation-access")) aliases.push("care-team.beta.teacher-seat");
   if (names.includes("iep-lifecycle")) aliases.push("teacher.primary", "quiz.assigned_unsubmitted");
   if (["classroom-sync", "teacher-journey", "language-family-nonparent", "login-teacher"].some((name) => names.includes(name))) {
     aliases.push("teacher.primary");
