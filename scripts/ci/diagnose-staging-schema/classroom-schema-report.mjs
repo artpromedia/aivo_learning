@@ -4,8 +4,8 @@
  *
  * The report is independent of Mobile E2E. It selects the same connection as
  * the fixture route (SEED_DATABASE_URL, then DATABASE_URL), runs every query
- * in a read-only transaction, and prints catalog metadata only — never
- * credentials or application row data.
+ * in a read-only transaction, and prints catalog metadata and aggregate
+ * counts only — never credentials or application row data.
  */
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -340,6 +340,116 @@ if (!selectedUrl) {
              ORDER BY namespace.nspname, view_relation.relname
           `;
           printRows(rows, ["schema", "view_name", "relkind", "view_relation"]);
+        });
+      }
+
+      const hasColumn = async (tx, table, column) => {
+        const [{ present }] = await tx`
+          SELECT EXISTS (
+            SELECT 1
+              FROM information_schema.columns
+             WHERE table_schema = 'public'
+               AND table_name = ${table}
+               AND column_name = ${column}
+          ) AS present
+        `;
+        return present;
+      };
+
+      await section("classroom data (aggregate counts only)", async (tx) => {
+        const rows = await tx`
+          SELECT count(*)::bigint AS total,
+                 count(*) FILTER (WHERE classroom.school_id IS NULL)::bigint AS null_school_id,
+                 count(*) FILTER (WHERE classroom.school_id IS NOT NULL AND school.id IS NULL)::bigint AS orphan_school_id,
+                 count(*) FILTER (WHERE classroom.teacher_id IS NULL)::bigint AS null_teacher_id,
+                 count(*) FILTER (WHERE classroom.name = 'E2E Fixture Classroom')::bigint AS e2e_fixture_named,
+                 count(*) FILTER (WHERE char_length(classroom.grade_level) > 20)::bigint AS grade_level_over_20
+            FROM public.classrooms AS classroom
+            LEFT JOIN public.schools AS school ON school.id = classroom.school_id
+        `;
+        printRows(rows, ["total", "null_school_id", "orphan_school_id", "null_teacher_id", "e2e_fixture_named", "grade_level_over_20"]);
+      });
+
+      await section("classroom tenant consistency (aggregate counts only)", async (tx) => {
+        if (!(await hasColumn(tx, "classrooms", "tenant_id"))) {
+          console.log("  classrooms.tenant_id: not present");
+          return;
+        }
+        const rows = await tx`
+          SELECT count(*) FILTER (WHERE classroom.tenant_id IS NULL)::bigint AS null_tenant_id,
+                 count(DISTINCT classroom.tenant_id)::bigint AS distinct_tenant_ids,
+                 count(*) FILTER (WHERE classroom.tenant_id IS NOT NULL AND tenant.id IS NULL)::bigint AS tenant_id_not_in_tenants,
+                 count(*) FILTER (WHERE school.id IS NOT NULL AND classroom.tenant_id IS DISTINCT FROM school.tenant_id)::bigint AS tenant_differs_from_school,
+                 count(*) FILTER (WHERE classroom.school_id IS NULL AND classroom.tenant_id IS NOT NULL)::bigint AS tenant_without_school,
+                 count(*) FILTER (WHERE teacher.id IS NOT NULL AND classroom.tenant_id IS DISTINCT FROM teacher.tenant_id)::bigint AS tenant_differs_from_teacher
+            FROM public.classrooms AS classroom
+            LEFT JOIN public.schools AS school ON school.id = classroom.school_id
+            LEFT JOIN public.tenants AS tenant ON tenant.id = classroom.tenant_id
+            LEFT JOIN public.users AS teacher ON teacher.id = classroom.teacher_id
+        `;
+        printRows(rows, ["null_tenant_id", "distinct_tenant_ids", "tenant_id_not_in_tenants", "tenant_differs_from_school", "tenant_without_school", "tenant_differs_from_teacher"]);
+      });
+
+      await section("classroom legacy columns (aggregate counts only)", async (tx) => {
+        if (await hasColumn(tx, "classrooms", "academic_year")) {
+          const [{ count }] = await tx`
+            SELECT count(*)::bigint AS count FROM public.classrooms WHERE academic_year IS NOT NULL
+          `;
+          console.log(`  academic_year non_null=${count}`);
+        } else {
+          console.log("  academic_year: not present");
+        }
+        if (await hasColumn(tx, "classrooms", "status")) {
+          const rows = await tx`
+            SELECT coalesce(status, '<null>') AS status, count(*)::bigint AS count
+              FROM public.classrooms
+             GROUP BY 1
+             ORDER BY 2 DESC, 1
+             LIMIT 10
+          `;
+          console.log("  status distribution:");
+          printRows(rows, ["status", "count"]);
+        } else {
+          console.log("  status: not present");
+        }
+        if (await hasColumn(tx, "classrooms", "updated_at")) {
+          const [{ count }] = await tx`
+            SELECT count(*)::bigint AS count FROM public.classrooms WHERE updated_at IS DISTINCT FROM created_at
+          `;
+          console.log(`  updated_at differs_from_created_at=${count}`);
+        } else {
+          console.log("  updated_at: not present");
+        }
+      });
+
+      for (const [table, column] of [
+        ["classroom_enrollments", "classroom_id"],
+        ["teacher_parent_invites", "classroom_id"],
+        ["external_course_mappings", "aivo_class_id"],
+        ["learner_teachers", "classroom_id"],
+      ]) {
+        await section(`classroom references: public.${table}.${column} (aggregate counts only)`, async (tx) => {
+          if (!(await hasColumn(tx, table, column))) {
+            console.log(`  ${table}.${column}: not present`);
+            return;
+          }
+          const [{ fk_count: fkCount }] = await tx`
+            SELECT count(*)::bigint AS fk_count
+              FROM pg_constraint
+             WHERE contype = 'f'
+               AND conrelid = to_regclass(${`public.${table}`})
+               AND confrelid = 'public.classrooms'::regclass
+          `;
+          const rows = await tx`
+            SELECT count(*)::bigint AS total,
+                   count(*) FILTER (WHERE ref.${tx(column)} IS NOT NULL)::bigint AS referencing,
+                   count(*) FILTER (WHERE ref.${tx(column)} IS NOT NULL AND classroom.id IS NULL)::bigint AS dangling,
+                   count(*) FILTER (WHERE classroom.id IS NOT NULL AND classroom.school_id IS NULL)::bigint AS referencing_null_school_classroom
+              FROM public.${tx(table)} AS ref
+              LEFT JOIN public.classrooms AS classroom ON classroom.id = ref.${tx(column)}
+          `;
+          console.log(`  fk_to_classrooms=${fkCount}`);
+          printRows(rows, ["total", "referencing", "dangling", "referencing_null_school_classroom"]);
         });
       }
 

@@ -2,7 +2,8 @@ name: Diagnose — Staging Classroom Schema
 
 # Dispatch-only, staging-only schema diagnostics for the classroom fixture
 # failure. The in-pod report uses read-only transactions and prints catalog
-# metadata only: no credentials, application row data, or secrets. This is
+# metadata and aggregate counts only: no credentials, application row data,
+# or secrets. This is
 # independent of Mobile E2E and can be run on its own.
 on:
   workflow_dispatch:
