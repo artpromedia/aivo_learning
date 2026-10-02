@@ -55,6 +55,42 @@ const DEFAULTS = {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function pgErrorFields(err: unknown): {
+  pgCode?: string;
+  schema?: string;
+  table?: string;
+  column?: string;
+  constraint?: string;
+  pgDetail?: string;
+} {
+  const asRecord = (value: unknown): Record<string, unknown> | undefined =>
+    typeof value === "object" && value !== null ? (value as Record<string, unknown>) : undefined;
+  const error = asRecord(err);
+  const cause = asRecord(error?.cause);
+  const stringField = (...keys: string[]): string | undefined => {
+    for (const key of keys) {
+      for (const source of [error, cause]) {
+        if (typeof source?.[key] === "string") return source[key];
+      }
+    }
+    return undefined;
+  };
+  const pgCode = stringField("code");
+  const schema = stringField("schema_name", "schema");
+  const table = stringField("table_name", "table");
+  const column = stringField("column_name", "column");
+  const constraint = stringField("constraint_name", "constraint");
+  const pgDetail = stringField("detail");
+  return {
+    ...(pgCode !== undefined ? { pgCode } : {}),
+    ...(schema !== undefined ? { schema } : {}),
+    ...(table !== undefined ? { table } : {}),
+    ...(column !== undefined ? { column } : {}),
+    ...(constraint !== undefined ? { constraint } : {}),
+    ...(pgDetail !== undefined ? { pgDetail } : {}),
+  };
+}
+
 /**
  * Constant-time fixture-auth check: both sides are hashed to fixed-length
  * sha256 digests first so `timingSafeEqual` never throws on length mismatch
@@ -492,26 +528,13 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         }
       }
       return reply.code(200).send({ classroomId: classroom.id, schoolId: school.id, reused, enrolled, enrollmentSkipped });
-    } catch (err: any) {
-      const field = (key: string): string | undefined => {
-        if (typeof err?.[key] === "string") return err[key];
-        return typeof err?.cause?.[key] === "string" ? err.cause[key] : undefined;
-      };
-      const pgCode = field("code");
-      const table = field("table");
-      const column = field("column");
-      const constraint = field("constraint");
-      const pgDetail = field("detail");
-      const pgFields = {
-        ...(pgCode !== undefined ? { pgCode } : {}),
-        ...(table !== undefined ? { table } : {}),
-        ...(column !== undefined ? { column } : {}),
-        ...(constraint !== undefined ? { constraint } : {}),
-        ...(pgDetail !== undefined ? { pgDetail } : {}),
-      };
-      app.log.error({ err: err?.message, ...pgFields }, "teacher-classroom fixture failed");
+    } catch (err: unknown) {
+      const error = typeof err === "object" && err !== null ? (err as Record<string, unknown>) : undefined;
+      const errorMessage = typeof error?.message === "string" ? error.message : undefined;
+      const pgFields = pgErrorFields(err);
+      app.log.error({ err: errorMessage, ...pgFields }, "teacher-classroom fixture failed");
       return reply.code(500).send({
-        error: err?.message ?? "teacher classroom fixture failed",
+        error: errorMessage ?? "teacher classroom fixture failed",
         ...pgFields,
       });
     }
