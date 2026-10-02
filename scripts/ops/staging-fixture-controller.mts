@@ -522,12 +522,34 @@ export function buildFixturesApi(
       await sleep(Math.min(5_000 * attempt, 15_000));
     }
     if (res.status === 404) throw new FixtureRouteDarkError(svc);
-    const json = (await res.json().catch(() => null)) as (T & { error?: { code?: string; message?: string } }) | null;
+    const json = (await res.json().catch(() => null)) as
+      | (T & {
+          error?: string | { code?: string; message?: string };
+          detail?: string;
+          pgCode?: string;
+          table?: string;
+          column?: string;
+          constraint?: string;
+          pgDetail?: string;
+        })
+      | null;
     if (!okStatuses.includes(res.status) || json === null) {
       // Never echo request bodies here — they can carry credentials.
-      throw new Error(
-        `${svc} /api/__test__/${route} failed: HTTP ${res.status} ${json?.error?.code ?? ""} ${json?.error?.message ?? ""}`.trim(),
-      );
+      const error = json?.error;
+      const objectError = typeof error === "object" && error !== null ? error : undefined;
+      const details = [
+        `${svc} /api/__test__/${route} failed: HTTP ${res.status}`,
+        typeof error === "string" ? error : undefined,
+        objectError?.code,
+        objectError?.message,
+        typeof json?.detail === "string" ? json.detail : undefined,
+        typeof json?.pgCode === "string" ? `pgCode=${json.pgCode}` : undefined,
+        typeof json?.table === "string" ? `table=${json.table}` : undefined,
+        typeof json?.column === "string" ? `column=${json.column}` : undefined,
+        typeof json?.constraint === "string" ? `constraint=${json.constraint}` : undefined,
+        typeof json?.pgDetail === "string" ? `pgDetail=${json.pgDetail}` : undefined,
+      ].filter((detail): detail is string => typeof detail === "string" && detail.length > 0);
+      throw new Error(details.join(" "));
     }
     return json;
   }
