@@ -1,0 +1,58 @@
+name: Diagnose — Staging Classroom Schema
+
+# Dispatch-only, staging-only schema diagnostics for the classroom fixture
+# failure. The in-pod report uses read-only transactions and prints catalog
+# metadata only: no credentials, application row data, or secrets. This is
+# independent of Mobile E2E and can be run on its own.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnose-staging-classroom-schema
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NAMESPACE: aivo-staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Write kubeconfig
+        env:
+          KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KUBE_CONFIG:-}" ]; then
+            echo "::error title=No kubeconfig::the staging kubeconfig secret is empty — cannot run in-cluster diagnostics."
+            exit 1
+          fi
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+
+      - name: Build repository migration journal
+        run: |
+          set -euo pipefail
+          REPO_JOURNAL="$(node -e 'const j = require("./packages/db/drizzle/meta/_journal.json"); process.stdout.write(j.entries.map(({ when, tag }) => `${when}:${tag}`).join(","));')"
+          echo "REPO_JOURNAL=${REPO_JOURNAL}" >> "$GITHUB_ENV"
+
+      - name: Inspect staging classroom schema
+        run: |
+          set -uo pipefail
+          OUT="$(kubectl -n "$NAMESPACE" exec -i deploy/family-svc -- env "REPO_JOURNAL=${REPO_JOURNAL}" sh -c 'cd /app && node --input-type=module --' \
+            < scripts/ci/diagnose-staging-schema/classroom-schema-report.mjs 2>&1)"
+          STATUS=$?
+          echo "${OUT}"
+          {
+            echo "## Staging classroom schema diagnosis"
+            echo '```text'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "${STATUS}"

@@ -527,6 +527,7 @@ export function buildFixturesApi(
           error?: string | { code?: string; message?: string };
           detail?: string;
           pgCode?: string;
+          schema?: string;
           table?: string;
           column?: string;
           constraint?: string;
@@ -544,6 +545,7 @@ export function buildFixturesApi(
         objectError?.message,
         typeof json?.detail === "string" ? json.detail : undefined,
         typeof json?.pgCode === "string" ? `pgCode=${json.pgCode}` : undefined,
+        typeof json?.schema === "string" ? `schema=${json.schema}` : undefined,
         typeof json?.table === "string" ? `table=${json.table}` : undefined,
         typeof json?.column === "string" ? `column=${json.column}` : undefined,
         typeof json?.constraint === "string" ? `constraint=${json.constraint}` : undefined,

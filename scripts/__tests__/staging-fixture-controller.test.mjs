@@ -4010,3 +4010,31 @@ test("notification.destination_rows tops a fresh inbox up to the minimum depth o
   assert.equal(state.notifications.length, 14);
   assert.match(entryOf(second.manifest, "notification.destination_rows").verification.detail, /0 filler row\(s\) added/);
 });
+
+test("buildFixturesApi preserves string and PostgreSQL error diagnostics", async () => {
+  const fx = buildFixturesApi(BASE, FIXTURE_TOKEN, async () =>
+    new Response(
+      JSON.stringify({
+        error: 'insert or update on table "classrooms" violates foreign key constraint',
+        detail: 'Key is not present in table "schools".',
+        pgCode: "23503",
+        schema: "public",
+        table: "classrooms",
+        column: "school_id",
+        constraint: "classrooms_school_id_schools_id_fk",
+      }),
+      { status: 500 },
+    ),
+  );
+  await assert.rejects(
+    fx.teacherClassroom({ teacherEmail: "teacher@example.com", learnerId: "learner-1" }),
+    (err) => {
+      assert.equal(
+        err.message,
+        'family-svc /api/__test__/teacher-classroom failed: HTTP 500 insert or update on table "classrooms" violates foreign key constraint Key is not present in table "schools". pgCode=23503 schema=public table=classrooms column=school_id constraint=classrooms_school_id_schools_id_fk',
+      );
+      assert.doesNotMatch(err.message, /teacher@example\.com|learner-1/);
+      return true;
+    },
+  );
+});
