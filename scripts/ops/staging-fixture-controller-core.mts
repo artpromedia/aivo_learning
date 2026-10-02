@@ -3103,7 +3103,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           const isStartable = (readiness: { status: string; canStart: boolean }) =>
             (readiness.status === "ready" || readiness.status === "ready_optional_pending") &&
             readiness.canStart;
-          if (!isStartable(lastReadiness) && lastReadiness.canStart) {
+          const maySubmitParentEvidence =
+            convergesMutable && holdsResource("learner.baseline_handoff.baseline");
+          if (!isStartable(lastReadiness) && maySubmitParentEvidence) {
             if (!api.family.saveAssessmentSection || !api.family.submitAssessment) {
               throw new Error("ordinary parent assessment PATCH/submit routes are not wired");
             }
@@ -3133,10 +3135,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             `canonical readiness status=${lastReadiness.status} canStart=${lastReadiness.canStart}`,
           );
           if (!ready) {
+            const readinessFailure = !convergesMutable
+              ? `not startable; verb=${verb} does not converge mutable state`
+              : !holdsResource("learner.baseline_handoff.baseline")
+                ? "not startable; learner.baseline_handoff.baseline lease is not held"
+                : "did not become startable within 60s";
             put(
               "learner.baseline_handoff",
               action,
-              failedV(`canonical baseline readiness did not become startable within 60s; last status=${lastReadiness.status} canStart=${lastReadiness.canStart}`),
+              failedV(`canonical baseline readiness ${readinessFailure}; last status=${lastReadiness.status} canStart=${lastReadiness.canStart}`),
               { learnerId: learner.id, learnerName: display },
               { setupNeeded: true, baselineEvidence: false, pinConfigured: true },
             );

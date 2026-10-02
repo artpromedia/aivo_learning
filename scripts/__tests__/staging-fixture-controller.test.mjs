@@ -125,6 +125,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     baselineProfiles: new Set(),
     parentAssessmentAnswers: new Map(),
     parentAssessmentSubmitted: new Set(),
+    baselineReadinessOverride: null,
     therapistLinks: [], // { learnerId, email, userId, status: 'ACCEPTED' } (learner_therapists)
     resourceSlugs: ["building-reading-stamina-at-home", "talking-about-feelings"],
     // PRODUCTION-LIKE account language: the live route resolves its store
@@ -173,6 +174,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     proEntitlementLocal: [],
     assessmentSectionSaved: [],
     assessmentSubmitted: [],
+    parentAssessmentWrites: [],
     baselineReadiness: [],
     teamEntitlements: [],
     focusEntitlement: [],
@@ -259,21 +261,23 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
       async baselineReadiness(session, learnerId) {
         const submitted = state.parentAssessmentSubmitted.has(learnerId);
-        const readiness = {
+        const readiness = state.baselineReadinessOverride ?? {
           status: submitted ? "ready" : "waiting_for_required_inputs",
-          canStart: true,
+          canStart: submitted,
         };
         calls.baselineReadiness.push({ learnerId, ...readiness });
         return readiness;
       },
       async saveAssessmentSection(session, learnerId, section, answers) {
         calls.assessmentSectionSaved.push({ learnerId, section, answers: { ...answers } });
+        calls.parentAssessmentWrites.push({ method: "PATCH", learnerId, section, answers: { ...answers } });
         const saved = state.parentAssessmentAnswers.get(learnerId) ?? {};
         saved[section] = { ...answers };
         state.parentAssessmentAnswers.set(learnerId, saved);
       },
       async submitAssessment(session, learnerId) {
         calls.assessmentSubmitted.push({ learnerId, relationship: "parent" });
+        calls.parentAssessmentWrites.push({ method: "POST", learnerId });
         const answers = state.parentAssessmentAnswers.get(learnerId) ?? {};
         if (
           answers.communicationMode?.mode === "verbal" &&
@@ -1000,11 +1004,22 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   assert.deepEqual(
     calls.baselineReadiness.filter((c) => c.learnerId === baselineLearnerId).map(({ status, canStart }) => ({ status, canStart })),
     [
-      { status: "waiting_for_required_inputs", canStart: true },
+      { status: "waiting_for_required_inputs", canStart: false },
       { status: "ready", canStart: true },
     ],
     "canonical readiness is polled after ordinary parent assessment submission",
   );
+  assert.deepEqual(
+    calls.parentAssessmentWrites.filter((c) => c.learnerId === baselineLearnerId),
+    [
+      { method: "PATCH", learnerId: baselineLearnerId, section: "communicationMode", answers: { mode: "verbal" } },
+      { method: "PATCH", learnerId: baselineLearnerId, section: "deviceInteraction", answers: { mode: "touch" } },
+      { method: "PATCH", learnerId: baselineLearnerId, section: "responseMethod", answers: { method: "speaking" } },
+      { method: "POST", learnerId: baselineLearnerId },
+    ],
+    "ordinary parent evidence PATCHes precede the submit",
+  );
+  assert.equal(entryOf(result.manifest, "learner.baseline_handoff").verification.status, "verified");
   assert.deepEqual(calls.learnerReadiness.filter((c) => c.learnerId === baselineLearnerId), []);
   assert.equal(state.readiness.has(baselineLearnerId), false, "parent evidence does not use the readiness fixture or create a baseline row");
   assert.equal(calls.baselineProfile.some((c) => c.learnerId === baselineLearnerId), false);
@@ -1039,6 +1054,99 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   }
   assert.deepEqual(result.blockingFailures, []);
   assert.equal(result.audit.outcome, "converged");
+});
+
+test("baseline handoff fails with the final readiness status when it never becomes startable", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const baselineLearnerId = entryOf(
+    (await runController(...opts("verify", api, { env }))).manifest,
+    "learner.baseline_handoff",
+  ).resolvedIds.learnerId;
+  state.parentAssessmentSubmitted.delete(baselineLearnerId);
+  state.baselineReadinessOverride = { status: "waiting_for_required_inputs", canStart: false };
+  calls.baselineReadiness.length = 0;
+  calls.assessmentSectionSaved.length = 0;
+  calls.assessmentSubmitted.length = 0;
+  calls.parentAssessmentWrites.length = 0;
+
+  const originalDateNow = Date.now;
+  let fakeNow = originalDateNow();
+  Date.now = () => fakeNow;
+  let result;
+  try {
+    const [controllerOpts, controllerDeps] = opts("converge", api, {
+      env,
+      only: ["parent.primary", "learner.baseline_handoff"],
+    });
+    result = await runController(controllerOpts, {
+      ...controllerDeps,
+      sleep: async (milliseconds) => {
+        fakeNow += milliseconds;
+      },
+    });
+  } finally {
+    Date.now = originalDateNow;
+  }
+
+  const entry = entryOf(result.manifest, "learner.baseline_handoff");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /last status=waiting_for_required_inputs canStart=false/);
+  assert.equal(calls.parentAssessmentWrites.length, 4, "evidence writes ran before readiness polling");
+  assert.equal(calls.baselineReadiness.at(-1).status, "waiting_for_required_inputs");
+});
+
+test("baseline handoff verify-only runs read readiness and do not submit parent evidence", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+  state.parentAssessmentSubmitted.delete(baselineLearnerId);
+  state.baselineReadinessOverride = { status: "waiting_for_required_inputs", canStart: true };
+  calls.baselineReadiness.length = 0;
+  calls.assessmentSectionSaved.length = 0;
+  calls.assessmentSubmitted.length = 0;
+  calls.parentAssessmentWrites.length = 0;
+
+  const result = await runController(...opts("verify", api, {
+    env,
+    only: ["parent.primary", "learner.baseline_handoff"],
+  }));
+
+  const entry = entryOf(result.manifest, "learner.baseline_handoff");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /last status=waiting_for_required_inputs canStart=true/);
+  assert.equal(calls.baselineReadiness.length, 1, "verify reads readiness once and fails closed without polling writes");
+  assert.deepEqual(calls.assessmentSectionSaved, []);
+  assert.deepEqual(calls.assessmentSubmitted, []);
+  assert.deepEqual(calls.parentAssessmentWrites, []);
+});
+
+test("baseline handoff preflight does not submit parent evidence without its exclusive lease", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+  state.parentAssessmentSubmitted.delete(baselineLearnerId);
+  state.baselineReadinessOverride = { status: "waiting_for_required_inputs", canStart: true };
+  calls.baselineReadiness.length = 0;
+  calls.assessmentSectionSaved.length = 0;
+  calls.assessmentSubmitted.length = 0;
+  calls.parentAssessmentWrites.length = 0;
+  const leaseStore = new InMemoryLeaseStore();
+
+  const result = await runController(...opts("preflight", api, {
+    env,
+    lane: "baseline-without-lease",
+    leaseStore,
+    only: ["parent.primary", "learner.baseline_handoff"],
+    leaseResources: ["learner.alpha.progress"],
+  }));
+
+  const entry = entryOf(result.manifest, "learner.baseline_handoff");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /learner\.baseline_handoff\.baseline lease is not held/);
+  assert.ok(result.leases.some((lease) => lease.resource === "learner.alpha.progress" && lease.status === "held"));
+  assert.ok(!result.leases.some((lease) => lease.resource === "learner.baseline_handoff.baseline"));
+  assert.equal(calls.baselineReadiness.length, 1);
+  assert.deepEqual(calls.assessmentSectionSaved, []);
+  assert.deepEqual(calls.assessmentSubmitted, []);
+  assert.deepEqual(calls.parentAssessmentWrites, []);
 });
 
 test("Beta seat cleanup removes only the exact non-revoked teacher invite and verifies the ordinary available-count read", async () => {

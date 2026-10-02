@@ -18,8 +18,10 @@ tags:
     id: "learner-switch-chip-${MAESTRO_BASELINE_LEARNER_ID}"
     childOf:
       id: "learner-switcher"
-- assertVisible:
-    id: "parent-home-baseline-start-cta"
+- extendedWaitUntil:
+    visible:
+      id: "parent-home-baseline-start-cta"
+    timeout: 30000
 - tapOn:
     id: "nav-tab-more"
 - tapOn:
