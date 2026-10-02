@@ -92,12 +92,17 @@ async function seed(): Promise<Harness> {
     { id: teacherId, tenantId, email: `te-${teacherId.slice(0, 8)}@example.test`, name: "K. Whitfield", role: "TEACHER" },
     { id: parentId, tenantId, email: `p-${parentId.slice(0, 8)}@example.test`, name: "P. Parent", role: "PARENT" },
   ]);
-  // classrooms.school_id is NOT NULL, and the table itself carries no
-  // tenant_id — the classroom path is scoped by teacher_id (the viewer).
-  const schoolId = randomUUID();
-  await db.insert(schools).values({ id: schoolId, tenantId, name: "Room 208 School" });
+  const [school] = await db
+    .insert(schools)
+    .values({ id: randomUUID(), tenantId, name: "Room 208 School" })
+    .returning();
   await db.insert(classrooms).values({
-    id: classroomId, schoolId, teacherId, name: "Grade 4 — Room 208", gradeLevel: "4",
+    id: classroomId,
+    schoolId: school.id,
+    tenantId: school.tenantId,
+    teacherId,
+    name: "Grade 4 — Room 208",
+    gradeLevel: "4",
   });
   return { db, teardown, tenantId, teacherId, parentId, classroomId };
 }

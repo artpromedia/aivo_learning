@@ -57,7 +57,10 @@ test("learner quiz list: linked/classroom scope, drafts hidden, strangers empty,
   await db.insert(learnerTeachers).values({ tenantId: t.id, learnerId: learnerStranger.id, teacherEmail: teacherA.email, teacherUserId: teacherA.id, invitedBy: parent.id, status: "PENDING" } as any);
   // learnerClass is actively enrolled in teacherB's classroom (no learner_teachers row).
   const [school] = await db.insert(schools).values({ tenantId: t.id, name: `LQ School ${stamp}` } as any).returning();
-  const [room] = await db.insert(classrooms).values({ schoolId: school.id, name: "Room 1", teacherId: teacherB.id } as any).returning();
+  const [room] = await db
+    .insert(classrooms)
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "Room 1", teacherId: teacherB.id })
+    .returning();
   await db.insert(classroomEnrollments).values({ classroomId: room.id, learnerId: learnerClass.id } as any);
 
   try {

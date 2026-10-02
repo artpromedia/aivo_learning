@@ -58,11 +58,11 @@ async function bootstrap() {
   const [school] = await db.insert(schema.schools).values({ tenantId: tenant.id, name: `SylLink School ${RUN}` }).returning();
   const [cls] = await db
     .insert(schema.classrooms)
-    .values({ schoolId: school.id, name: "Math 5", subject: "math", teacherId: teacher.id })
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "Math 5", subject: "math", teacherId: teacher.id })
     .returning();
   const [rivalClass] = await db
     .insert(schema.classrooms)
-    .values({ schoolId: school.id, name: "Math 5B", subject: "math", teacherId: rival.id })
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "Math 5B", subject: "math", teacherId: rival.id })
     .returning();
 
   const [source] = await db

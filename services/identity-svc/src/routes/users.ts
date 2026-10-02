@@ -344,7 +344,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         let guardianEmail: string | undefined;
         let guardianName: string | undefined;
         let guardianIsNew = false;
-        let schoolMeta: { id: string; name: string } | null = null;
+        let schoolMeta: { id: string; name: string; tenantId: string } | null = null;
         const adminUserId = isUuid(user.sub) ? user.sub : undefined;
 
         if (!isAdminActor) {
@@ -422,7 +422,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
             if (!school || school.tenantId !== tenantId) {
               return reply.status(400).send({ error: "School is not part of your organization" });
             }
-            schoolMeta = { id: school.id, name: school.name };
+            schoolMeta = { id: school.id, name: school.name, tenantId: school.tenantId };
           }
 
           // Find-or-create the guardian PARENT user (pending until they accept).
@@ -777,10 +777,11 @@ export async function registerUserRoutes(app: FastifyInstance) {
                     .insert(classrooms)
                     .values({
                       schoolId: schoolMeta.id,
+                      tenantId: schoolMeta.tenantId,
                       name: "My Class",
                       teacherId: adminUserId,
                       gradeLevel: body.gradeLevel ?? null,
-                    } as any)
+                    })
                     .returning({ id: classrooms.id });
                 }
                 await db

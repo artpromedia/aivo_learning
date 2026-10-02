@@ -167,7 +167,10 @@ test("gradebook parity: policy read, category/assignment If-Match, closed-score 
   const [luser] = await db.insert(users).values({ tenantId: t.id, name: "Vera Version", role: "LEARNER" } as any).returning();
   const [school] = await db.insert(schools).values({ tenantId: t.id, name: `gpc-school-${stamp}` } as any).returning();
   const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: luser.id, parentId: parent.id, name: "Vera Version", schoolId: school.id } as any).returning();
-  const [classroom] = await db.insert(classrooms).values({ schoolId: school.id, name: "Room V", teacherId: teacher.id } as any).returning();
+  const [classroom] = await db
+    .insert(classrooms)
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: "Room V", teacherId: teacher.id })
+    .returning();
   await db.insert(classroomEnrollments).values({ classroomId: classroom.id, learnerId: learner.id } as any);
 
   try {

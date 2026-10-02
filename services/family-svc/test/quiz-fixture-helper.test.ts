@@ -305,6 +305,15 @@ test("teacher classroom fixture: idempotent classroom and learner enrollment", {
     assert.equal(s.schoolId, f.schoolId);
     assert.equal(s.reused, true);
     assert.equal(s.enrolled, false);
+    const [school] = await db
+      .select({ tenantId: schools.tenantId })
+      .from(schools)
+      .where(and(eq(schools.tenantId, t.id), eq(schools.name, "E2E Fixture School")));
+    const [createdClassroom] = await db
+      .select()
+      .from(classrooms)
+      .where(eq(classrooms.teacherId, teacher.id));
+    assert.equal(createdClassroom.tenantId, school.tenantId);
     assert.equal(
       (await db.select().from(classrooms).where(eq(classrooms.teacherId, teacher.id))).length,
       1,

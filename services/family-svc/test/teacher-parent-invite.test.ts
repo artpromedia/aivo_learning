@@ -101,9 +101,10 @@ async function seed(db: any): Promise<Fixture> {
     .insert(classrooms)
     .values({
       schoolId: school.id,
+      tenantId: school.tenantId,
       name: `tp-classroom-${stamp}`,
       teacherId: teacher.id,
-    } as any)
+    })
     .returning();
 
   await db

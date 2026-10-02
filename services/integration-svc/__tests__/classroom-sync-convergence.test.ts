@@ -85,7 +85,7 @@ describeIf("convergeCourseCurriculum (real Postgres)", () => {
     schoolId = school.id;
     const [classroom] = await db
       .insert(classrooms)
-      .values({ schoolId, name: "Room 4B", teacherId })
+      .values({ schoolId, tenantId: school.tenantId, name: "Room 4B", teacherId })
       .returning();
     classroomId = classroom.id;
     const [connection] = await db

@@ -237,7 +237,7 @@ export async function applyClassGroupMapping(
 
   const [created] = await db
     .insert(classrooms)
-    .values({ schoolId: school.id, name: parsed.className })
+    .values({ schoolId: school.id, tenantId: school.tenantId, name: parsed.className })
     .returning();
   return { ok: true, classroom: created, school, created: true };
 }

@@ -205,7 +205,7 @@ describe("RLS backstop (migration 0106)", () => {
     const schoolId = schoolRows[0].id;
     const classroomRows = (await ownerDb!.execute(
       sql.raw(
-        `INSERT INTO classrooms (school_id, name) VALUES ('${schoolId}', 'Room 1') RETURNING id`,
+        `INSERT INTO classrooms (school_id, tenant_id, name) SELECT id, tenant_id, 'Room 1' FROM schools WHERE id = '${schoolId}' RETURNING id`,
       ),
     )) as unknown as Array<{ id: string }>;
     await ownerDb!.execute(

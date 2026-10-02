@@ -100,10 +100,13 @@ describeIf("teacher class-sync overview (real Postgres)", () => {
     schoolId = school.id;
     const [cls] = await db
       .insert(classrooms)
-      .values({ schoolId, name: "Math 4A", subject: "math", teacherId: teacher.id })
+      .values({ schoolId, tenantId: school.tenantId, name: "Math 4A", subject: "math", teacherId: teacher.id })
       .returning();
     classId = cls.id;
-    const [bare] = await db.insert(classrooms).values({ schoolId, name: "Homeroom", teacherId: teacher.id }).returning();
+    const [bare] = await db
+      .insert(classrooms)
+      .values({ schoolId, tenantId: school.tenantId, name: "Homeroom", teacherId: teacher.id })
+      .returning();
     bareClassId = bare.id;
 
     const [conn] = await db

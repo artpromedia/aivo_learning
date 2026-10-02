@@ -131,7 +131,7 @@ describeIf("alignment machine states (real Postgres)", () => {
     schoolId = school.id;
     const [classroom] = await db
       .insert(classrooms)
-      .values({ schoolId, name: "MS Room", teacherId })
+      .values({ schoolId, tenantId: school.tenantId, name: "MS Room", teacherId })
       .returning();
     classroomId = classroom.id;
 
