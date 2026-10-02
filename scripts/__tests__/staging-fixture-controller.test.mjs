@@ -3989,6 +3989,43 @@ test("an already-cancelled run acquires no lease at all", async () => {
   assert.ok(result.manifest.lease.mutable.every((l) => l.status !== "held"));
 });
 
+for (const verb of ["converge", "preflight"]) {
+  test(`${verb} releases a partial lease pass when cancelled after the first acquisition`, async () => {
+    const leaseStore = new InMemoryLeaseStore();
+    const { api, env } = await convergedFixture();
+    const ac = new AbortController();
+    const acquiredResources = [];
+    const cancellingLeaseStore = {
+      read: (resource) => leaseStore.read(resource),
+      compareAndSet: async (resource, version, record) => {
+        const acquired = await leaseStore.compareAndSet(resource, version, record);
+        if (acquired && record) {
+          acquiredResources.push(resource);
+          if (acquiredResources.length === 1) ac.abort(new Error("SIGINT received"));
+        }
+        return acquired;
+      },
+    };
+    const resources = ["learner.alpha.progress", "parent.billing"];
+    const [o, d] = opts(verb, api, {
+      env,
+      leaseStore: cancellingLeaseStore,
+      only: ["parent.primary"],
+      leaseResources: resources,
+    });
+
+    const result = await runController(o, { ...d, signal: ac.signal });
+
+    assert.deepEqual(acquiredResources, ["learner.alpha.progress"], "the abort occurs after exactly one lease was acquired");
+    assert.equal(pcOf(result, "lease.exclusive").status, "fail");
+    assert.match(pcOf(result, "lease.exclusive").detail, /lease-cancelled/);
+    assert.equal(result.manifest.lease.leaseOwner, "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/424242/1#shared");
+    for (const resource of resources) {
+      assert.equal((await leaseStore.read(resource)).record, null, `${resource} is not left held by the cancelled owner`);
+    }
+  });
+}
+
 test("cleanup WITHHOLDS the locale lease when its record cannot be read (the account was not verified canonical)", async () => {
   const leaseStore = new InMemoryLeaseStore();
   const { api, env } = await convergedFixture();

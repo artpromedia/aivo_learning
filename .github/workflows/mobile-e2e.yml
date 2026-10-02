@@ -761,6 +761,41 @@ jobs:
             --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl" \
             --secrets-out "$RUNNER_TEMP/journey-fixture-secrets.env"
 
+      - name: Release preflight leases (cancelled/failed converge)
+        if: cancelled() || failure()
+        working-directory: ${{ github.workspace }}
+        env:
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          SUITE: ${{ needs.plan.outputs.suite }}
+          RUN_ANDROID: ${{ needs.plan.outputs.run_android }}
+          RUN_IOS: ${{ needs.plan.outputs.run_ios }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::notice title=Preflight lease release best-effort::FIXTURE_AUTH_TOKEN is unavailable; cleanup was skipped."
+            exit 0
+          fi
+          platforms=""
+          [ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"
+          [ "$RUN_IOS" = "true" ] && platforms="$platforms ios"
+          ONLY=$(cd apps/mobile && node --experimental-strip-types scripts/e2e-fixture-aliases.mts --suite "$SUITE" --platforms "$platforms") || {
+            echo "::notice title=Preflight lease release best-effort::could not recompute selected fixture aliases."
+            exit 0
+          }
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --platform shared \
+            --only "$ONLY" \
+            --release-sha "$RELEASE_SHA" \
+            --audit-log "$RUNNER_TEMP/preflight-cleanup-audit.jsonl" || echo "::notice title=Preflight lease release best-effort::cleanup did not complete cleanly; the original failure is preserved."
+
       # Leased secrets (invite tokens) never touch the manifest or any artifact:
       # they live in the 0600 secrets file for THIS job only. Values are masked
       # before export so no later step can leak them into logs. Resolved

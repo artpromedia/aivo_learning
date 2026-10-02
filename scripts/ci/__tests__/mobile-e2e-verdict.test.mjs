@@ -27,22 +27,67 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const STEP = "Compute the honest terminal status per platform";
+const SEED_CONVERGE_STEP = "Converge staging fixtures (provision + reset + verify, blocking)";
 
-function verdictScript() {
+function loadWorkflow() {
   const res = spawnSync(
     "python3",
     ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", join(ROOT, ".github/workflows/mobile-e2e.yml")],
     { encoding: "utf8" },
   );
   assert.equal(res.status, 0, res.stderr);
-  const wf = JSON.parse(res.stdout);
-  const job = wf.jobs["mobile-e2e-verdict"];
+  return JSON.parse(res.stdout);
+}
+
+const WORKFLOW = loadWorkflow();
+
+function verdictScript() {
+  const job = WORKFLOW.jobs["mobile-e2e-verdict"];
   assert.ok(job, "the workflow still has a mobile-e2e-verdict job");
   const step = job.steps.find((s) => s.name === STEP);
   assert.ok(step?.run, `the verdict job still has the "${STEP}" step`);
   return step.run;
 }
 const SCRIPT = verdictScript();
+
+test("failed or cancelled seed converge best-effort releases the same shared lease owner", () => {
+  const steps = WORKFLOW.jobs["seed-preflight"].steps;
+  const convergeIndex = steps.findIndex((s) => s.name === SEED_CONVERGE_STEP);
+  assert.notEqual(convergeIndex, -1, "the seed-preflight converge step exists");
+  const converge = steps[convergeIndex];
+  const cleanup = steps[convergeIndex + 1];
+  assert.equal(cleanup.name, "Release preflight leases (cancelled/failed converge)");
+  assert.equal(cleanup.if, "cancelled() || failure()");
+
+  const selection = [
+    'platforms=""',
+    '[ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"',
+    '[ "$RUN_IOS" = "true" ] && platforms="$platforms ios"',
+    'ONLY=$(cd apps/mobile && node --experimental-strip-types scripts/e2e-fixture-aliases.mts --suite "$SUITE" --platforms "$platforms")',
+  ].join("\n");
+  assert.ok(converge.run.includes(selection), "cleanup uses the converge step's platform and alias selection");
+  assert.ok(cleanup.run.includes(selection), "cleanup recomputes the same selected aliases");
+  assert.deepEqual(Object.keys(cleanup.env).sort(), [
+    "E2E_STAGING_PARENT_EMAIL",
+    "E2E_STAGING_PARENT_PASSWORD",
+    "FIXTURE_AUTH_TOKEN",
+    "FIXTURE_BASE",
+    "MAESTRO_PARENT_EMAIL",
+    "MAESTRO_PARENT_PASSWORD",
+    "RELEASE_SHA",
+    "RUN_ANDROID",
+    "RUN_IOS",
+    "SUITE",
+  ].sort());
+  assert.match(cleanup.run, /scripts\/ops\/staging-fixture-controller\.mts cleanup/);
+  assert.match(cleanup.run, /--base "\$FIXTURE_BASE"/);
+  assert.match(cleanup.run, /--namespace "mobile-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}"/);
+  assert.match(cleanup.run, /--platform shared/);
+  assert.match(cleanup.run, /--only "\$ONLY"/);
+  assert.match(cleanup.run, /--release-sha "\$RELEASE_SHA"/);
+  assert.doesNotMatch(cleanup.run, /--lane(?:\s|$)/, "omitting --lane preserves the platform-derived #shared owner");
+  assert.match(cleanup.run, /\|\|\s*echo "::notice title=Preflight lease release best-effort::/);
+});
 
 const GREEN = {
   PLAN: "success",

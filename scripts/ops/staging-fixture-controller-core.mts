@@ -2165,19 +2165,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             break;
           }
         }
-        if (totalLeaseWaitMs > 120_000 && parentEmail && parentPassword) {
-          try {
-            session = await api.family.login(parentEmail, parentPassword);
-            log(`[parent.primary] session refreshed after ${Math.round(totalLeaseWaitMs / 1000)}s lease wait`);
-          } catch (err) {
-            log(`[parent.primary] session refresh after lease wait failed: ${err instanceof Error ? err.message : String(err)}`);
-          }
-        }
         if (leaseBlocked !== null) {
           // Partial acquisition is worse than none: this run will not mutate,
           // so anything it did take must go back immediately rather than
-          // blocking the lane that legitimately owns the rest. That includes
-          // an exclusive INTENT still waiting on readers.
+          // blocking the lane that legitimately owns the rest. Release before
+          // any follow-up network read so cancellation cannot strand a partial
+          // pass while the session is being refreshed.
           heldExclusive.clear();
           heldShared.clear();
           for (const { resource, outcome, mode } of await leaseManager.releaseAll()) {
@@ -2188,6 +2181,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                 ? "released immediately: another resource in this set is held elsewhere, so this run mutates nothing"
                 : `could not release after a partial acquisition (${outcome.reason})`;
             }
+          }
+        }
+        if (totalLeaseWaitMs > 120_000 && parentEmail && parentPassword) {
+          try {
+            session = await api.family.login(parentEmail, parentPassword);
+            log(`[parent.primary] session refreshed after ${Math.round(totalLeaseWaitMs / 1000)}s lease wait`);
+          } catch (err) {
+            log(`[parent.primary] session refresh after lease wait failed: ${err instanceof Error ? err.message : String(err)}`);
           }
         }
         const exclusiveCount = leaseEntries.filter((l) => l.mode === "exclusive" && l.status === "held").length;
