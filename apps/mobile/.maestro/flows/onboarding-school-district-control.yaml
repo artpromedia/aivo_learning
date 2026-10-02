@@ -144,6 +144,7 @@ tags:
       id: "school-zip-input"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "school-zip-input"
 - inputText: ${MAESTRO_SCHOOL_ZIP}
@@ -166,12 +167,19 @@ tags:
     element:
       text: "Find school districts"
     direction: DOWN
+    centerElement: true
 - tapOn: "Find school districts"
 - scrollUntilVisible:
     element:
       text: "Districts near .*"
     direction: DOWN
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_SCHOOL_DISTRICT}
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn: ${MAESTRO_SCHOOL_DISTRICT}
 # The EXPLICIT selection control (red-team AIVO P0 §B): the picked card now
 # renders a purple check + "Selected district", and a persistent summary sits
@@ -188,8 +196,9 @@ tags:
 - assertVisible: ".*Not connected yet.*"
 - scrollUntilVisible:
     element:
-      text: "Grade"
+      id: "edu-grade-chip-3"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "edu-grade-chip-3"
 - runFlow:
@@ -203,6 +212,7 @@ tags:
     element:
       id: "edu-confirm-checkbox"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "edu-confirm-checkbox"
     retryTapIfNoChange: false

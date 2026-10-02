@@ -157,6 +157,7 @@ tags:
       id: "school-zip-input"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "school-zip-input"
 - inputText: ${MAESTRO_SCHOOL_ZIP}
@@ -179,6 +180,7 @@ tags:
     element:
       text: "Find school districts"
     direction: DOWN
+    centerElement: true
 - tapOn: "Find school districts"
 - scrollUntilVisible:
     element:
@@ -200,14 +202,20 @@ tags:
     element:
       id: "school-external-name-input"
     direction: DOWN
+    timeout: 20000
+    centerElement: true
 - tapOn:
     id: "school-external-name-input"
 - inputText: ${MAESTRO_EXTERNAL_SCHOOL}
+- assertVisible:
+    id: "school-external-name-input"
+    text: "${MAESTRO_EXTERNAL_SCHOOL}"
 - pressKey: Enter
 - scrollUntilVisible:
     element:
-      text: "Grade"
+      id: "edu-grade-chip-3"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "edu-grade-chip-3"
 - runFlow:
@@ -221,6 +229,7 @@ tags:
     element:
       id: "edu-confirm-checkbox"
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: "edu-confirm-checkbox"
     retryTapIfNoChange: false
@@ -273,6 +282,7 @@ tags:
       id: "school-external-name-input"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - assertVisible: ${MAESTRO_EXTERNAL_SCHOOL}
 - tapOn:
     id: "onboarding-save-exit"
