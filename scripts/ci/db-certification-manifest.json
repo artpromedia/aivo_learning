@@ -278,6 +278,10 @@
           "minCases": 8
         },
         {
+          "file": "test/pg-error-fields.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "test/planning-assistant-ops.test.ts",
           "minCases": 4
         },

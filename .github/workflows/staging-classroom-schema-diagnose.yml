@@ -39,7 +39,7 @@ jobs:
       - name: Build repository migration journal
         run: |
           set -euo pipefail
-          REPO_JOURNAL="$(node -e 'const j = require("./packages/db/drizzle/meta/_journal.json"); process.stdout.write(j.entries.map(({ when, tag }) => `${when}:${tag}`).join(","));')"
+          REPO_JOURNAL="$(node -e 'const j = require("./packages/db/drizzle/meta/_journal.json"); process.stdout.write(j.entries.map(({ when, tag }) => when + ":" + tag).join(","));')"
           echo "REPO_JOURNAL=${REPO_JOURNAL}" >> "$GITHUB_ENV"
 
       - name: Inspect staging classroom schema
