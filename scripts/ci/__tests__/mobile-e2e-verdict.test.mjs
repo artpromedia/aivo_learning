@@ -89,6 +89,30 @@ test("failed or cancelled seed converge best-effort releases the same shared lea
   assert.match(cleanup.run, /\|\|\s*echo "::notice title=Preflight lease release best-effort::/);
 });
 
+test("controller converge and preflight steps with dynamic alias scopes receive the care-team invite email", () => {
+  const expectedNames = [
+    SEED_CONVERGE_STEP,
+    "Reconverge mutable fixture state (android preflight, blocking)",
+    "Reconverge mutable fixture state (ios preflight, blocking)",
+  ].sort();
+  const aliasScopedSteps = Object.values(WORKFLOW.jobs)
+    .flatMap((job) => job.steps ?? [])
+    .filter((step) =>
+      typeof step.run === "string" &&
+      /scripts\/ops\/staging-fixture-controller\.mts\s+(?:converge|preflight)\b/.test(step.run) &&
+      /--only\s+["']?\$(?:ONLY|PREFLIGHT_ALIASES)\b/.test(step.run),
+    );
+
+  assert.deepEqual(aliasScopedSteps.map((step) => step.name).sort(), expectedNames);
+  for (const step of aliasScopedSteps) {
+    assert.equal(
+      step.env?.MAESTRO_CARE_TEAM_INVITE_EMAIL,
+      "${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}",
+      `${step.name} receives the exact fixture invite identity`,
+    );
+  }
+});
+
 const GREEN = {
   PLAN: "success",
   PREFLIGHT: "success",

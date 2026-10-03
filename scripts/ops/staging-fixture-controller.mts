@@ -891,7 +891,7 @@ export function buildLiveApi(
       async baselineReadiness(session, learnerId) {
         const r = await req(
           "GET",
-          `/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness`,
+          `/api/bff/assessment/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness`,
           undefined,
           session,
         );

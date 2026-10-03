@@ -728,6 +728,7 @@ jobs:
           MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
           MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
           # The ONE protected PIN variable — the controller writes it through
@@ -1456,6 +1457,7 @@ jobs:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
           # The preflight must converge the account the FLOWS sign in as, so it
           # uses this lane's own parent sourcing (the same expression the Maestro
           # step below uses). If a platform-specific parent ever diverges from
@@ -2996,6 +2998,7 @@ jobs:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
           # The preflight must converge the account the FLOWS sign in as, so it
           # uses this lane's own parent sourcing (the same expression the Maestro
           # step below uses). If a platform-specific parent ever diverges from

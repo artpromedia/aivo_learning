@@ -1990,6 +1990,24 @@ const THERAPIST_SESSION = { userId: "th-1", tenantId: "t-1", accessToken: "thera
 const PARENT_SESSION = { userId: "p-1", tenantId: "t-1", cookie: "aivo_session=parent-cookie-SECRET" };
 const LEARNER_UUID = "e50facc4-06d4-4837-9d45-4c6862310ded";
 
+test("baseline readiness reads the canonical assessment BFF endpoint", async () => {
+  const t = fakeTransport([json200({ status: "ready", canStart: true })]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+
+  assert.deepEqual(await api.family.baselineReadiness(PARENT_SESSION, LEARNER_UUID), {
+    status: "ready",
+    canStart: true,
+  });
+  assert.deepEqual(
+    t.sent.map(({ method, url }) => ({ method, url })),
+    [{
+      method: "GET",
+      url: `${BASE}/api/bff/assessment/api/assessments/baseline/${encodeURIComponent(LEARNER_UUID)}/readiness`,
+    }],
+    "exactly one GET uses the canonical readiness BFF route",
+  );
+});
+
 test("#595: the therapist caseload read waits out Retry-After 45 then 60 and returns the caseload", async () => {
   const t = fakeTransport([limiter429("45"), limiter429("60"), json200([{ id: "alpha-1", name: "E2E Alpha" }])]);
   const api = buildLiveApi(BASE, {}, t.transport);
