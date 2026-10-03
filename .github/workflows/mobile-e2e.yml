@@ -219,6 +219,8 @@ jobs:
       # itself is this job's e2e-test-plan-<run>-<attempt> artifact; every
       # certification manifest embeds it and must match this digest.
       plan_digest: ${{ steps.plan.outputs.plan_digest }}
+      # Attempt that produced the plan record.
+      plan_attempt: ${{ github.run_attempt }}
       # The release under test (final delta gap D): the EXACT SHA the deploy
       # resolved and verified — the release_sha dispatch input on the
       # exact-release lane, this run's own SHA otherwise. Every later
@@ -930,6 +932,8 @@ jobs:
   # certification manifest records (WS6: evidence binds to the exact binary).
   android-build:
     needs: [plan, seed-preflight]
+    outputs:
+      artifact_attempt: ${{ github.run_attempt }}
     if: needs.seed-preflight.outputs.run_android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50
@@ -1184,6 +1188,9 @@ jobs:
 
   android-e2e:
     needs: [plan, seed-preflight, android-build]
+    outputs:
+      # Forward the build attempt to the certification fan-in.
+      app_attempt: ${{ steps.capture_app_attempt.outputs.app_attempt }}
     # Skipped — NOT passed — when the event's plan excludes android or a fork
     # PR has no secrets; a same-repo run with missing fixtures FAILS in
     # seed-preflight instead (see its policy comment).
@@ -1210,6 +1217,10 @@ jobs:
       MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_ANDROID_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
       MAESTRO_CLERK_OTP: "424242"
     steps:
+      - name: Capture app artifact attempt for certification
+        id: capture_app_attempt
+        run: echo "app_attempt=${{ needs.android-build.outputs.artifact_attempt || github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
         with:
           # The exact release under test (the deploy's RESOLVED SHA from the
@@ -1320,7 +1331,7 @@ jobs:
       - name: Download the built APK (exact binary, hashed into the certification)
         uses: actions/download-artifact@v4
         with:
-          name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
+          name: android-app-${{ github.run_id }}-${{ needs.android-build.outputs.artifact_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/app
 
       # Lease THIS shard's invite tokens right before the flows run (the
@@ -1932,7 +1943,7 @@ jobs:
       - name: Download the built APK (hash target)
         uses: actions/download-artifact@v4
         with:
-          name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
+          name: android-app-${{ github.run_id }}-${{ needs.android-e2e.outputs.app_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/app
 
       - name: Download the journey-fixture manifest (fixture version evidence)
@@ -1950,7 +1961,7 @@ jobs:
       - name: Download the executed test plan (digest-bound)
         uses: actions/download-artifact@v4
         with:
-          pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: e2e-test-plan-${{ github.run_id }}-${{ needs.plan.outputs.plan_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/test-plan
 
       - name: Download the served-release record (verified service SHAs)
@@ -2134,7 +2145,7 @@ jobs:
       - name: Download the built APK (identical binary to the primary lane)
         uses: actions/download-artifact@v4
         with:
-          name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
+          name: android-app-${{ github.run_id }}-${{ needs.android-build.outputs.artifact_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/app
 
       - name: Install Android system image (bounded download retries)
@@ -2330,7 +2341,7 @@ jobs:
         if: always()
         uses: actions/download-artifact@v4
         with:
-          pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: e2e-test-plan-${{ github.run_id }}-${{ needs.plan.outputs.plan_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/test-plan
 
       - name: Download the served-release record (verified service SHAs)
@@ -2478,6 +2489,8 @@ jobs:
   # actually been written.
   ios-build:
     needs: [plan, seed-preflight]
+    outputs:
+      artifact_attempt: ${{ github.run_attempt }}
     if: >-
       needs.seed-preflight.result == 'success' &&
       needs.seed-preflight.outputs.run_ios == 'true' &&
@@ -2615,6 +2628,9 @@ jobs:
     # The moment per-platform fixture identities exist, drop android-e2e
     # from `needs` to run the platforms fully in parallel.
     needs: [plan, seed-preflight, ios-build, android-e2e]
+    outputs:
+      # Forward the build attempt to the certification fan-in.
+      app_attempt: ${{ steps.capture_app_attempt.outputs.app_attempt }}
     if: >-
       always() &&
       needs.seed-preflight.result == 'success' &&
@@ -2640,6 +2656,10 @@ jobs:
       MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_IOS_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
       MAESTRO_CLERK_OTP: "424242"
     steps:
+      - name: Capture app artifact attempt for certification
+        id: capture_app_attempt
+        run: echo "app_attempt=${{ needs.ios-build.outputs.artifact_attempt || github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
         with:
           # The exact release under test — same pin as the android jobs.
@@ -2719,7 +2739,7 @@ jobs:
       - name: Download the built simulator app (exact binary, hashed into the certification)
         uses: actions/download-artifact@v4
         with:
-          name: ios-app-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ios-app-${{ github.run_id }}-${{ needs.ios-build.outputs.artifact_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/app
 
       # Deterministic device selection (directive Phase 5.5): newest iPhone of
@@ -3395,7 +3415,7 @@ jobs:
       - name: Download the built app (hash target)
         uses: actions/download-artifact@v4
         with:
-          name: ios-app-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ios-app-${{ github.run_id }}-${{ needs.ios-e2e.outputs.app_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/app
 
       - name: Download the journey-fixture manifest (fixture version evidence)
@@ -3409,7 +3429,7 @@ jobs:
       - name: Download the executed test plan (digest-bound)
         uses: actions/download-artifact@v4
         with:
-          pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: e2e-test-plan-${{ github.run_id }}-${{ needs.plan.outputs.plan_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/test-plan
 
       - name: Download the served-release record (verified service SHAs)
@@ -3571,7 +3591,7 @@ jobs:
       - name: Download the built simulator app
         uses: actions/download-artifact@v4
         with:
-          name: ios-app-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ios-app-${{ github.run_id }}-${{ needs.ios-build.outputs.artifact_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/app
 
       - name: Boot the matrix device (create/select → bootstatus-verified, bounded recovery)
@@ -3883,7 +3903,7 @@ jobs:
         if: always()
         uses: actions/download-artifact@v4
         with:
-          pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: e2e-test-plan-${{ github.run_id }}-${{ needs.plan.outputs.plan_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/test-plan
 
       - name: Download the served-release record (verified service SHAs)

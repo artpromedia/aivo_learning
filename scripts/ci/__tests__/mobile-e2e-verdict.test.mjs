@@ -194,3 +194,76 @@ test("iOS is owed only where the plan owes it: a pull_request run does not deman
   // …but a dispatched run that planned iOS and skipped it is a failure.
   assert.equal(verdict({ IOS: "skipped" }).status, 1);
 });
+
+test("partial reruns download plan and app artifacts from their producer attempt", () => {
+  const planAttempt = "${{ needs.plan.outputs.plan_attempt || github.run_attempt }}";
+  assert.equal(WORKFLOW.jobs.plan.outputs.plan_attempt, "${{ github.run_attempt }}");
+
+  const planDownloads = [];
+  const appDownloads = [];
+  for (const [jobName, job] of Object.entries(WORKFLOW.jobs)) {
+    for (const step of job.steps ?? []) {
+      if (step.uses !== "actions/download-artifact@v4") continue;
+      const artifact = [step.with?.name, step.with?.pattern].find((value) =>
+        typeof value === "string" &&
+        (value.startsWith("e2e-test-plan-") || value.startsWith("android-app-") || value.startsWith("ios-app-")),
+      );
+      if (artifact?.startsWith("e2e-test-plan-")) planDownloads.push({ jobName, step });
+      if (artifact?.startsWith("android-app-") || artifact?.startsWith("ios-app-")) {
+        appDownloads.push({ jobName, artifact });
+      }
+    }
+  }
+
+  assert.equal(planDownloads.length, 4);
+  const expectedPlanArtifact = `e2e-test-plan-\${{ github.run_id }}-${planAttempt}`;
+  for (const { jobName, step } of planDownloads) {
+    assert.equal(step.with?.pattern, expectedPlanArtifact, `${jobName} keeps the plan download pattern`);
+    assert.equal(step.with?.name, undefined, `${jobName} does not switch the plan download to name`);
+  }
+
+  for (const buildJob of ["android-build", "ios-build"]) {
+    assert.equal(WORKFLOW.jobs[buildJob].outputs.artifact_attempt, "${{ github.run_attempt }}");
+  }
+
+  const buildAttempts = {
+    android: "${{ needs.android-build.outputs.artifact_attempt || github.run_attempt }}",
+    ios: "${{ needs.ios-build.outputs.artifact_attempt || github.run_attempt }}",
+  };
+  const shardAttempts = {
+    android: "${{ needs.android-e2e.outputs.app_attempt || github.run_attempt }}",
+    ios: "${{ needs.ios-e2e.outputs.app_attempt || github.run_attempt }}",
+  };
+  const artifactName = (platform, attempt) => `${platform}-app-\${{ github.run_id }}-${attempt}`;
+  const expectedAppArtifacts = {
+    "android-e2e": [artifactName("android", buildAttempts.android)],
+    "android-e2e-cert": [artifactName("android", buildAttempts.android), artifactName("android", shardAttempts.android)],
+    "android-device-e2e": [artifactName("android", buildAttempts.android)],
+    "ios-e2e": [artifactName("ios", buildAttempts.ios)],
+    "ios-e2e-cert": [artifactName("ios", buildAttempts.ios), artifactName("ios", shardAttempts.ios)],
+    "ios-device-e2e": [artifactName("ios", buildAttempts.ios)],
+  };
+
+  assert.equal(appDownloads.length, Object.keys(expectedAppArtifacts).length);
+  for (const [jobName, expectedNames] of Object.entries(expectedAppArtifacts)) {
+    const downloads = appDownloads.filter((download) => download.jobName === jobName);
+    assert.equal(downloads.length, 1, `${jobName} has one app artifact download`);
+    assert.ok(expectedNames.includes(downloads[0].artifact), `${jobName} uses a producer-attempt artifact name`);
+  }
+
+  for (const [platform, shardJob, buildJob] of [
+    ["android", "android-e2e", "android-build"],
+    ["ios", "ios-e2e", "ios-build"],
+  ]) {
+    const job = WORKFLOW.jobs[shardJob];
+    assert.equal(job.outputs.app_attempt, "${{ steps.capture_app_attempt.outputs.app_attempt }}");
+    assert.ok(job.needs.includes(buildJob));
+    assert.equal(job.steps[0].id, "capture_app_attempt", `${shardJob} captures the attempt before other steps`);
+    const expression = "${{ needs." + buildJob + ".outputs.artifact_attempt || github.run_attempt }}";
+    assert.equal(
+      job.steps[0].run,
+      `echo "app_attempt=${expression}" >> "$GITHUB_OUTPUT"`,
+      `${platform} shard forwards the build artifact attempt for certification`,
+    );
+  }
+});
