@@ -1219,7 +1219,9 @@ jobs:
     steps:
       - name: Capture app artifact attempt for certification
         id: capture_app_attempt
-        run: echo "app_attempt=${{ needs.android-build.outputs.artifact_attempt || github.run_attempt }}" >> "$GITHUB_OUTPUT"
+        env:
+          APP_ATTEMPT: ${{ needs.android-build.outputs.artifact_attempt || github.run_attempt }}
+        run: printf 'app_attempt=%s\n' "$APP_ATTEMPT" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
@@ -2658,7 +2660,9 @@ jobs:
     steps:
       - name: Capture app artifact attempt for certification
         id: capture_app_attempt
-        run: echo "app_attempt=${{ needs.ios-build.outputs.artifact_attempt || github.run_attempt }}" >> "$GITHUB_OUTPUT"
+        env:
+          APP_ATTEMPT: ${{ needs.ios-build.outputs.artifact_attempt || github.run_attempt }}
+        run: printf 'app_attempt=%s\n' "$APP_ATTEMPT" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
