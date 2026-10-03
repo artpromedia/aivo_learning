@@ -38,6 +38,23 @@ test("a learner-scoped destination anchors the row's own learner, not the picker
   assert.equal(r.intent.learnerContext, "lrn_7");
 });
 
+test("a readiness destination opens the parent readiness screen for its learner", () => {
+  const r = resolveNotificationRouting(
+    "parent",
+    dest({
+      kind: "learner",
+      path: "/parent/learners/L1/readiness",
+      learnerId: "L1",
+      resourceId: null,
+    }),
+  );
+  assert.equal(r.status, "match");
+  if (r.status !== "match") return;
+  assert.equal(r.intent.screen, "readiness");
+  assert.equal(r.intent.params.learnerId, "L1");
+  assert.equal(r.intent.learnerContext, "L1");
+});
+
 test("a row the service marked non-navigable never routes", () => {
   for (const reason of ["no_link", "unresolved", "foreign", "learner_mismatch"] as const) {
     const r = resolveNotificationRouting("parent", dest({ kind: "none", path: null, reason }));

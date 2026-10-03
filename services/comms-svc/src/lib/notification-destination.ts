@@ -74,6 +74,7 @@ const PATTERNS: {
     resourceParam: "sessionId",
   },
   { pattern: "parent/learners/[learnerId]/sessions", kind: "session" },
+  { pattern: "parent/learners/[learnerId]/readiness", kind: "learner" },
   { pattern: "parent/learners/[learnerId]/iep", kind: "iep" },
   { pattern: "parent/learners/[learnerId]/digest", kind: "report" },
   { pattern: "parent/learners/[learnerId]/team", kind: "team" },

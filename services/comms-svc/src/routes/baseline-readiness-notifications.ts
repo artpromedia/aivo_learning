@@ -75,9 +75,8 @@ function firstNameOf(fullName: string | null | undefined): string {
   return first || "Your learner";
 }
 
-function readinessLink(learnerId: string): string {
-  const base = (process.env.APP_BASE_URL ?? "").replace(/\/$/, "");
-  return `${base}/parent/learners/${learnerId}/readiness`;
+export function readinessPath(learnerId: string): string {
+  return `/parent/learners/${encodeURIComponent(learnerId)}/readiness`;
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -140,7 +139,8 @@ export function registerBaselineReadinessNotificationRoutes(
           return { ok: true, skipped: true };
         }
         const firstName = firstNameOf(learner.name);
-        const link = readinessLink(learnerId);
+        const link = readinessPath(learnerId);
+        const emailLink = `${(process.env.APP_BASE_URL ?? "").replace(/\/$/, "")}${link}`;
 
         let template: string;
         let title: string;
@@ -191,12 +191,12 @@ export function registerBaselineReadinessNotificationRoutes(
             const html = `
               <p>Hi ${esc(parent.name ?? "there")},</p>
               <p>${esc(inAppBody)}</p>
-              <p><a href="${esc(link)}">Open ${esc(firstName)}'s Readiness Center</a></p>`;
+              <p><a href="${esc(emailLink)}">Open ${esc(firstName)}'s Readiness Center</a></p>`;
             await sendEmail({
               to: parent.email,
               subject: title,
               htmlBody: html,
-              textBody: `${inAppBody}\n\n${link}`,
+              textBody: `${inAppBody}\n\n${emailLink}`,
               tag: template,
               dedupeKey: idempotencyKey,
             });

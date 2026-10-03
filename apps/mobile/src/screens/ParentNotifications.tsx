@@ -198,11 +198,27 @@ export function ParentNotifications() {
                     <View style={{ flex: 1 }}>
                       <Text style={s.rowTitle}>{n.text}</Text>
                       <Text style={s.rowSub}>{relative(n.at)}</Text>
+                      {!navigable ? (
+                        <Text testID={`notif-row-${n.id}-notice`} style={s.rowSub}>
+                          {t("noDestination")}
+                        </Text>
+                      ) : null}
                     </View>
-                    {busy ? <ActivityIndicator size="small" color={C.primary} /> : null}
-                    {!n.read && !busy ? <Tag label={t("unread")} tone="warn" /> : null}
-                    {!n.read ? <Text testID={`notif-row-${n.id}-unread`}>{t("unread")}</Text> : null}
-                    {!navigable ? <Text testID={`notif-row-${n.id}-notice`}>{t("noDestination")}</Text> : null}
+                    <View style={s.notifStatus}>
+                      {busy ? (
+                        !n.read ? (
+                          <View testID={`notif-row-${n.id}-unread`}>
+                            <ActivityIndicator size="small" color={C.primary} />
+                          </View>
+                        ) : (
+                          <ActivityIndicator size="small" color={C.primary} />
+                        )
+                      ) : !n.read ? (
+                        <View testID={`notif-row-${n.id}-unread`}>
+                          <Tag label={t("unread")} tone="warn" />
+                        </View>
+                      ) : null}
+                    </View>
                   </View>
                   {failed ? (
                     <View style={s.rowFailRow}>
@@ -407,6 +423,7 @@ const s = StyleSheet.create({
   strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 14 },
   section: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginBottom: 10 },
   notifRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  notifStatus: { alignItems: "flex-end" },
   rowTitle: { fontWeight: "800", color: C.ink, fontSize: 14 },
   rowSub: { color: C.muted, fontSize: 12, marginTop: 2 },
   recHead: { flexDirection: "row", alignItems: "center", gap: 8, justifyContent: "space-between" },

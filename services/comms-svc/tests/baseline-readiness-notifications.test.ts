@@ -12,7 +12,19 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readinessEventKind } from "../src/routes/baseline-readiness-notifications.ts";
+import { resolveNotificationDestination } from "../src/lib/notification-destination.js";
+import { readinessEventKind, readinessPath } from "../src/routes/baseline-readiness-notifications.ts";
+
+test("readiness notification links resolve to the learner readiness destination", () => {
+  const destination = resolveNotificationDestination({
+    link: readinessPath("L1"),
+    learnerId: "L1",
+  });
+
+  assert.equal(destination.kind, "learner");
+  assert.equal(destination.path, "/parent/learners/L1/readiness");
+  assert.equal(destination.learnerId, "L1");
+});
 
 test("readiness_changed with canStart=true → ready", () => {
   assert.equal(

@@ -9,12 +9,12 @@ const mockMarkNotificationRead = jest.fn((..._args: unknown[]) =>
   Promise.resolve({ status: "success" as const, data: undefined }),
 );
 const mockSuccess = (data: unknown) => Promise.resolve({ status: "success" as const, data });
-const notification = (id: string, destination: unknown) =>
+const notification = (id: string, destination: unknown, read = false) =>
   ({
     id,
     text: `Update ${id}`,
     at: "2026-08-01T10:00:00.000Z",
-    read: false,
+    read,
     destination,
   }) as Notification;
 
@@ -74,18 +74,24 @@ beforeEach(() => {
 });
 
 test("non-navigable unread rows expose only mark-read and never navigate", async () => {
-  mockRows.push(notification("info-1", {
+  const destination = {
     v: 1,
     kind: "none",
     path: null,
     learnerId: null,
     resourceId: null,
     reason: "no_link",
-  }));
+  };
+  mockRows.push(notification("info-1", destination), notification("info-read", destination, true));
   render(<ParentNotifications />);
 
   const row = await screen.findByTestId("notif-row-info-1-mark-read");
   expect(screen.queryByTestId("notif-row-info-1-open")).toBeNull();
+  expect(screen.getByTestId("notif-row-info-1-unread")).toBeTruthy();
+  expect(screen.getByTestId("notif-row-info-1-notice")).toBeTruthy();
+  expect(screen.queryByTestId("notif-row-info-read-unread")).toBeNull();
+  expect(screen.getByTestId("notif-row-info-read-notice")).toBeTruthy();
+  expect(screen.getAllByText("Unread")).toHaveLength(1);
   fireEvent.press(row);
 
   await waitFor(() => expect(mockMarkNotificationRead).toHaveBeenCalledWith(["info-1"]));
@@ -104,6 +110,8 @@ test("navigable rows retain their open control, mark unread, and navigate", asyn
 
   const row = await screen.findByTestId("notif-row-thread-1-open");
   expect(screen.queryByTestId("notif-row-thread-1-mark-read")).toBeNull();
+  expect(screen.getByTestId("notif-row-thread-1-unread")).toBeTruthy();
+  expect(screen.getAllByText("Unread")).toHaveLength(1);
   fireEvent.press(row);
 
   await waitFor(() => expect(mockMarkNotificationRead).toHaveBeenCalledWith(["thread-1"]));

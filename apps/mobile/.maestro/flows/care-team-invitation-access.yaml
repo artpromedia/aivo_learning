@@ -51,16 +51,25 @@ tags:
     timeout: 20000
 - tapOn:
     id: "care-team-invite-send"
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+    direction: DOWN
     timeout: 30000
+    centerElement: true
 - assertNotVisible:
     id: "care-team-seat-.*-status-accepted"
+- scrollUntilVisible:
+    element:
+      id: "care-team-seat-.*-remove"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: "care-team-seat-.*-remove"
-- assertNotVisible:
-    id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+- extendedWaitUntil:
+    notVisible:
+      id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+    timeout: 30000
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
     env:

@@ -25,10 +25,12 @@ tags:
     id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
     childOf:
       id: "learner-switcher"
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: "sessions-row-${MAESTRO_SESSION_ID}"
-    timeout: 30000
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
 - tapOn:
     id: "sessions-row-${MAESTRO_SESSION_ID}"
 - extendedWaitUntil:

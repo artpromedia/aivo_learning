@@ -48,6 +48,40 @@ test("a session link resolves to the exact sessionId", () => {
   assert.equal(d.resourceId, "sess_9");
 });
 
+test("a readiness link resolves to its learner and strips the event marker", () => {
+  assert.deepEqual(
+    resolveNotificationDestination({
+      link: "/parent/learners/L1/readiness?evt=x",
+      learnerId: "L1",
+    }),
+    {
+      v: 1,
+      kind: "learner",
+      path: "/parent/learners/L1/readiness",
+      learnerId: "L1",
+      resourceId: null,
+    },
+  );
+});
+
+test("a readiness link for another learner is not navigable", () => {
+  const d = resolveNotificationDestination({
+    link: "/parent/learners/L1/readiness?evt=x",
+    learnerId: "L2",
+  });
+  assert.equal(d.kind, "none");
+  assert.equal(d.reason, "learner_mismatch");
+});
+
+test("an absolute readiness URL remains foreign", () => {
+  const d = resolveNotificationDestination({
+    link: "https://app.example.com/parent/learners/L1/readiness",
+    learnerId: "L1",
+  });
+  assert.equal(d.kind, "none");
+  assert.equal(d.reason, "foreign");
+});
+
 test("the recommendations fragment is honored and preserved", () => {
   const d = resolveNotificationDestination({
     link: `/parent/learners/${LEARNER}#recommendations`,
