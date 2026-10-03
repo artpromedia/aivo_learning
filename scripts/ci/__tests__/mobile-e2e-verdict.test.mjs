@@ -260,6 +260,7 @@ test("partial reruns download plan and app artifacts from their producer attempt
     assert.ok(job.needs.includes(buildJob));
     assert.equal(job.steps[0].id, "capture_app_attempt", `${shardJob} captures the attempt before other steps`);
     const expression = "${{ needs." + buildJob + ".outputs.artifact_attempt || github.run_attempt }}";
+    assert.equal(job.steps[0]["working-directory"], "${{ github.workspace }}");
     assert.equal(job.steps[0].env.APP_ATTEMPT, expression);
     assert.equal(
       job.steps[0].run,

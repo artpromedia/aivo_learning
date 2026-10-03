@@ -1219,6 +1219,7 @@ jobs:
     steps:
       - name: Capture app artifact attempt for certification
         id: capture_app_attempt
+        working-directory: ${{ github.workspace }}
         env:
           APP_ATTEMPT: ${{ needs.android-build.outputs.artifact_attempt || github.run_attempt }}
         run: printf 'app_attempt=%s\n' "$APP_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -2660,6 +2661,7 @@ jobs:
     steps:
       - name: Capture app artifact attempt for certification
         id: capture_app_attempt
+        working-directory: ${{ github.workspace }}
         env:
           APP_ATTEMPT: ${{ needs.ios-build.outputs.artifact_attempt || github.run_attempt }}
         run: printf 'app_attempt=%s\n' "$APP_ATTEMPT" >> "$GITHUB_OUTPUT"
