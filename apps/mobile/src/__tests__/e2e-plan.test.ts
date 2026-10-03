@@ -836,6 +836,7 @@ test("mobile-e2e.yml binds every certification manifest to the plan digest and t
   const jobs = workflowJobs();
   const planJob = jobs.get("plan")!.text;
   assert.match(planJob, /plan_digest: \$\{\{ steps\.plan\.outputs\.plan_digest \}\}/);
+  assert.match(planJob, /plan_attempt: \$\{\{ github\.run_attempt \}\}/);
   assert.match(planJob, /--release-sha "\$RELEASE_SHA" --record-out "\$RUNNER_TEMP\/e2e-test-plan\.json"/);
   assert.match(planJob, /name: e2e-test-plan-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/);
   const preflight = jobs.get("seed-preflight")!.text;
@@ -851,7 +852,12 @@ test("mobile-e2e.yml binds every certification manifest to the plan digest and t
     assert.ok(text.includes("PLAN_DIGEST: ${{ needs.plan.outputs.plan_digest }}"), `${job}: the plan job's digest`);
     assert.ok(text.includes(`--plan-digest "$PLAN_DIGEST" --plan-lane ${lane}`), `${job}: binds lane ${lane}`);
     assert.ok(text.includes('${SERVED:+--served-release "$SERVED"}'), `${job}: embeds the served-release record`);
-    assert.ok(text.includes("pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}"), `${job}: downloads the plan record`);
+    assert.ok(
+      text.includes(
+        "pattern: e2e-test-plan-${{ github.run_id }}-${{ needs.plan.outputs.plan_attempt || github.run_attempt }}",
+      ),
+      `${job}: downloads the plan record from the attempt that produced it`,
+    );
     assert.ok(text.includes("pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}"), `${job}: downloads the served record`);
   }
 });
