@@ -955,7 +955,10 @@ export interface ControllerApi {
       answers: Record<string, unknown>,
     ): Promise<void>;
     /** POST /api/assessments/:learnerId/submit — ordinary parent assessment submission. */
-    submitAssessment?(session: Session, learnerId: string): Promise<void>;
+    submitAssessment?(
+      session: Session,
+      learnerId: string,
+    ): Promise<{ syncStatus: string; syncError: string | null }>;
     /** Family-svc canonical learner ids (activity feed) — screens web-local ghosts. */
     canonicalLearnerIds(session: Session): Promise<Set<string>>;
     /** POST /api/parent/learners — create canonical learner. */
@@ -3111,9 +3114,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               throw new Error("ordinary parent assessment PATCH/submit routes are not wired");
             }
             await api.family.saveAssessmentSection(session, learner.id, "communicationMode", { mode: "verbal" });
-            await api.family.saveAssessmentSection(session, learner.id, "deviceInteraction", { mode: "touch" });
-            await api.family.saveAssessmentSection(session, learner.id, "responseMethod", { method: "speaking" });
-            await api.family.submitAssessment(session, learner.id);
+            await api.family.saveAssessmentSection(session, learner.id, "deviceInteraction", { mode: "independent" });
+            await api.family.saveAssessmentSection(session, learner.id, "responseMethod", { method: "touch_select" });
+            const submission = await api.family.submitAssessment(session, learner.id);
+            if (submission.syncStatus === "sync_failed") {
+              throw new Error(`parent assessment canonical delivery failed: ${submission.syncError ?? "unknown"}`);
+            }
 
             const readinessDeadline = Date.now() + 60_000;
             const waitForReadiness = deps.sleep ?? ((milliseconds: number, signal?: AbortSignal) =>
@@ -3183,8 +3189,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                   parentAssessment: {
                     submittedBy: "parent.primary",
                     communicationMode: { mode: "verbal" },
-                    deviceInteraction: { mode: "touch" },
-                    responseMethod: { method: "speaking" },
+                    deviceInteraction: { mode: "independent" },
+                    responseMethod: { method: "touch_select" },
                   },
                 },
               );

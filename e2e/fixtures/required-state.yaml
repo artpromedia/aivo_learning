@@ -450,8 +450,8 @@ aliases:
       - no baseline row exists
       - canonical learner PIN matches learner.alpha
       - parent.primary assessment is submitted with communicationMode.mode=verbal
-      - parent.primary assessment is submitted with deviceInteraction.mode=touch
-      - parent.primary assessment is submitted with responseMethod.method=speaking
+      - parent.primary assessment is submitted with deviceInteraction.mode=independent
+      - parent.primary assessment is submitted with responseMethod.method=touch_select
       - canonical baseline readiness is ready or ready_optional_pending and canStart=true
     verify:
       - learner id belongs to parent.primary

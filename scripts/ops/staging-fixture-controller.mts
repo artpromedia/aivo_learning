@@ -930,10 +930,21 @@ export function buildLiveApi(
           { relationship: "parent" },
           session,
         );
-        const wire = r.json as { status?: string; error?: { code?: string } } | null;
+        const wire = r.json as {
+          status?: string;
+          data?: { syncStatus?: unknown; syncError?: string | null };
+          error?: { code?: string };
+        } | null;
         if (r.status !== 200 || wire?.status !== "success") {
           throw new Error(`parent assessment submit failed: HTTP ${r.status} ${wire?.error?.code ?? ""}`.trim());
         }
+        if (typeof wire.data?.syncStatus !== "string") {
+          throw new TypeError("parent assessment submit response syncStatus must be a string");
+        }
+        return {
+          syncStatus: wire.data.syncStatus,
+          syncError: wire.data.syncError ?? null,
+        };
       },
       async focusEntitlement(session, learnerId) {
         const r = await req("GET", `/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement`, undefined, session);

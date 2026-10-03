@@ -281,11 +281,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         const answers = state.parentAssessmentAnswers.get(learnerId) ?? {};
         if (
           answers.communicationMode?.mode === "verbal" &&
-          answers.deviceInteraction?.mode === "touch" &&
-          answers.responseMethod?.method === "speaking"
+          answers.deviceInteraction?.mode === "independent" &&
+          answers.responseMethod?.method === "touch_select"
         ) {
           state.parentAssessmentSubmitted.add(learnerId);
+          return { syncStatus: "synced", syncError: null };
         }
+        return { syncStatus: "sync_failed", syncError: "status_400" };
       },
       async focusEntitlement(session, learnerId) {
         const granted = state.focusGranted.has(learnerId);
@@ -991,8 +993,8 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
     calls.assessmentSectionSaved.filter((c) => c.learnerId === baselineLearnerId).map(({ section, answers }) => ({ section, answers })),
     [
       { section: "communicationMode", answers: { mode: "verbal" } },
-      { section: "deviceInteraction", answers: { mode: "touch" } },
-      { section: "responseMethod", answers: { method: "speaking" } },
+      { section: "deviceInteraction", answers: { mode: "independent" } },
+      { section: "responseMethod", answers: { method: "touch_select" } },
     ],
     "baseline handoff submits the exact parent assessment answers through ordinary section writes",
   );
@@ -1013,8 +1015,8 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
     calls.parentAssessmentWrites.filter((c) => c.learnerId === baselineLearnerId),
     [
       { method: "PATCH", learnerId: baselineLearnerId, section: "communicationMode", answers: { mode: "verbal" } },
-      { method: "PATCH", learnerId: baselineLearnerId, section: "deviceInteraction", answers: { mode: "touch" } },
-      { method: "PATCH", learnerId: baselineLearnerId, section: "responseMethod", answers: { method: "speaking" } },
+      { method: "PATCH", learnerId: baselineLearnerId, section: "deviceInteraction", answers: { mode: "independent" } },
+      { method: "PATCH", learnerId: baselineLearnerId, section: "responseMethod", answers: { method: "touch_select" } },
       { method: "POST", learnerId: baselineLearnerId },
     ],
     "ordinary parent evidence PATCHes precede the submit",
@@ -1093,6 +1095,37 @@ test("baseline handoff fails with the final readiness status when it never becom
   assert.match(entry.verification.detail, /last status=waiting_for_required_inputs canStart=false/);
   assert.equal(calls.parentAssessmentWrites.length, 4, "evidence writes ran before readiness polling");
   assert.equal(calls.baselineReadiness.at(-1).status, "waiting_for_required_inputs");
+});
+
+test("baseline handoff fails fast when canonical parent assessment delivery is parked", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+  state.parentAssessmentSubmitted.delete(baselineLearnerId);
+  state.baselineReadinessOverride = { status: "waiting_for_required_inputs", canStart: false };
+  calls.baselineReadiness.length = 0;
+  calls.assessmentSectionSaved.length = 0;
+  calls.assessmentSubmitted.length = 0;
+  calls.parentAssessmentWrites.length = 0;
+
+  const saveAssessmentSection = api.family.saveAssessmentSection;
+  api.family.saveAssessmentSection = async (session, learnerId, section, answers) => {
+    await saveAssessmentSection(session, learnerId, section, answers);
+    if (section === "deviceInteraction") {
+      state.parentAssessmentAnswers.get(learnerId).deviceInteraction = { mode: "touch" };
+    }
+  };
+
+  const result = await runController(...opts("converge", api, {
+    env,
+    only: ["parent.primary", "learner.baseline_handoff"],
+  }));
+
+  const entry = entryOf(result.manifest, "learner.baseline_handoff");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /canonical delivery failed: status_400/);
+  assert.equal(calls.assessmentSubmitted.length, 1);
+  assert.equal(calls.baselineReadiness.length, 1, "only the initial readiness read occurs; no polling follows the parked delivery");
+  assert.equal(state.parentAssessmentSubmitted.has(baselineLearnerId), false);
 });
 
 test("baseline handoff verify-only runs read readiness and do not submit parent evidence", async () => {
@@ -1959,7 +1992,12 @@ function fakeTransport(script, { signal } = {}) {
   let i = 0;
   const transport = createHttpTransport({
     fetchImpl: async (url, init) => {
-      sent.push({ url: String(url), method: init?.method ?? "GET", requestId: new Headers(init?.headers).get("x-request-id") });
+      sent.push({
+        url: String(url),
+        method: init?.method ?? "GET",
+        body: init?.body ?? null,
+        requestId: new Headers(init?.headers).get("x-request-id"),
+      });
       const step = script[Math.min(i++, script.length - 1)];
       now += 150;
       return typeof step === "function" ? step(String(url), init) : step.clone();
@@ -2005,6 +2043,32 @@ test("baseline readiness reads the canonical assessment BFF endpoint", async () 
       url: `${BASE}/api/bff/assessment/api/assessments/baseline/${encodeURIComponent(LEARNER_UUID)}/readiness`,
     }],
     "exactly one GET uses the canonical readiness BFF route",
+  );
+});
+
+test("parent assessment submit returns canonical sync status and posts the parent relationship", async () => {
+  const t = fakeTransport([
+    json200({ status: "success", data: { syncStatus: "sync_failed", syncError: "status_400" } }),
+  ]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+
+  assert.deepEqual(await api.family.submitAssessment(PARENT_SESSION, LEARNER_UUID), {
+    syncStatus: "sync_failed",
+    syncError: "status_400",
+  });
+  assert.equal(t.sent.length, 1);
+  assert.equal(t.sent[0].method, "POST");
+  assert.equal(t.sent[0].url, `${BASE}/api/assessments/${encodeURIComponent(LEARNER_UUID)}/submit`);
+  assert.deepEqual(JSON.parse(t.sent[0].body), { relationship: "parent" });
+});
+
+test("parent assessment submit rejects a missing sync status with a TypeError", async () => {
+  const t = fakeTransport([json200({ status: "success", data: { syncError: null } })]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+
+  await assert.rejects(
+    api.family.submitAssessment(PARENT_SESSION, LEARNER_UUID),
+    { name: "TypeError", message: /syncStatus must be a string/ },
   );
 });
 
