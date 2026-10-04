@@ -42,7 +42,7 @@ function fetchOpts(init: RequestInit = {}): RequestInit {
   return {
     ...init,
     headers: {
-      "Content-Type": "application/json",
+      ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(init.headers ?? {}),
       ...authHeaders(),
     },

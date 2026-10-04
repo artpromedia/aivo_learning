@@ -99,7 +99,12 @@ export async function viaServiceWrite<W, T>(
   try {
     res = await fetch(apiUrl(`/api/bff/${svc}${path}`), {
       method: init.method,
-      headers: { ...init.headers, accept: "application/json", "content-type": "application/json", ...authHeaders() },
+      headers: {
+        ...init.headers,
+        accept: "application/json",
+        ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
+        ...authHeaders(),
+      },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
