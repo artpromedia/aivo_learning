@@ -264,6 +264,11 @@ tags:
                 notVisible:
                   id: "lesson-root-error-recoverable"
                 timeout: 1000
+            # The support sheet occluding the lesson is never a state this walk should spin in.
+            - extendedWaitUntil:
+                notVisible:
+                  id: "lesson-support-sheet"
+                timeout: 1000
             # No centerElement on these reveals: Next is the column's last element
             # and can never be centered; iOS ran out the timeout (35853001348).
             - runFlow:
@@ -313,6 +318,22 @@ tags:
             # Scored choices carry no key on the wire (A06): answer like a
             # learner, first choice first. The retry branch at the end of the
             # iteration handles the server's "not yet".
+            # The floating Support FAB can cover the lower half of the column
+            # on small phones; center choice-0 so the tap lands on it, not the
+            # FAB. Choice-0 is never last, so centering is reachable; keep the
+            # scroll optional so a short column does not fail.
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-choice-0"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-choice-0"
+                      direction: DOWN
+                      timeout: 5000
+                      centerElement: true
+                      optional: true
             - tapOn:
                 id: "lesson-choice-0"
                 optional: true
