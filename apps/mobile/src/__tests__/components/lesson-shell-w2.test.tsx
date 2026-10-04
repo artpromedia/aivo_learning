@@ -1,5 +1,12 @@
 import * as React from "react";
-import { act, render, screen, waitFor, fireEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+
+const mockWindow = { width: 360, height: 640, scale: 1, fontScale: 1 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => mockWindow,
+}));
 
 /**
  * TutorStage, Aivo redesign W2 recomposition contract tests
@@ -352,6 +359,35 @@ test("support FAB opens the sheet; the hint entry drives the REAL server ladder 
   await waitFor(() => expect(screen.getByTestId("lesson-support-sheet", Q)).toBeTruthy(), WAIT);
   fireEvent.press(screen.getByTestId("support-item-hint", Q));
   expect(mockView.stuck).toHaveBeenCalledTimes(1);
+});
+
+test("support sheet keeps its header fixed, scrolls every item, and leaves the phone footer mounted", async () => {
+  render(<TutorStage />);
+  await openSupportSheet();
+
+  const sheet = screen.getByTestId("lesson-support-sheet", Q);
+  const sheetStyle = StyleSheet.flatten(sheet.props.style);
+  expect(typeof sheetStyle.maxHeight).toBe("number");
+  expect(sheetStyle.maxHeight).toBeLessThan(mockWindow.height);
+
+  const body = screen.getByTestId("lesson-support-sheet-body", Q);
+  expect(screen.getByTestId("lesson-support-close", Q)).toBeTruthy();
+  expect(within(body).queryByTestId("lesson-support-close", Q)).toBeNull();
+  for (const item of [
+    "support-item-read_aloud",
+    "support-item-show_differently",
+    "support-item-hint",
+    "support-item-scratchpad",
+    "support-item-ask_tutor",
+    "support-item-break",
+    "support-item-repeat",
+    "support-item-aac_input",
+    "support-item-save_exit",
+    "support-item-emergency_help",
+  ]) {
+    expect(within(body).getByTestId(item, Q)).toBeTruthy();
+  }
+  expect(screen.getByTestId("lesson-support-fab-slot", Q)).toBeTruthy();
 });
 
 test("the ladder's final rung opens the real tutor chat — review, never reveal", async () => {

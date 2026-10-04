@@ -1135,7 +1135,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   return (
     <PhoneLessonFrame
       revealEnd={inLesson && session.awaitingNext}
-      fab={inLesson && !supportOpen ? <SupportLauncher variant="fab" onOpen={() => setSupportOpen(true)} /> : null}
+      fab={inLesson ? <SupportLauncher variant="fab" onOpen={() => setSupportOpen(true)} /> : null}
     >
       {column}
     </PhoneLessonFrame>

@@ -36,7 +36,7 @@ test("TutorStage: phone owns its scroll and docks the ONE Support control in a s
   assert.match(stage, /<PhoneLessonFrame\s/);
   // …with the W2 §4.7 Support FAB handed to the frame, which docks it below
   // the column's ScrollView…
-  assert.match(stage, /fab=\{inLesson && !supportOpen \? <SupportLauncher variant="fab"/);
+  assert.match(stage, /fab=\{inLesson \? <SupportLauncher variant="fab"/);
   assert.match(frame, /<\/ScrollView>\s*\{fab \? \(\s*<View\s+style=\{\[s\.fabSlot/);
   // …padded by the real safe-area insets (null-safe context, no throw).
   assert.match(frame, /SafeAreaInsetsContext/);

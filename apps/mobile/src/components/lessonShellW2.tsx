@@ -36,7 +36,7 @@
  *     zero animation). Tile words come from learner.lesson.presym.tiles.*.
  */
 import * as React from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
@@ -451,6 +451,7 @@ export function SupportSheet({
   const t = useTranslations("learner.lesson.support");
   const tFocus = useTranslations("learner.focus");
   const insets = React.useContext(SafeAreaInsetsContext);
+  const { height: windowHeight } = useWindowDimensions();
 
   // support_opened fires once per open (the sheet unmounts when closed, so a
   // mount IS the open transition, a re-render never re-reports it).
@@ -499,7 +500,13 @@ export function SupportSheet({
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("closeAria")} testID="lesson-support-scrim" />
         </ScanTarget>
         <View
-          style={[w.sheet, { paddingBottom: Math.max(insets?.bottom ?? 0, 22) }]}
+          style={[
+            w.sheet,
+            {
+              maxHeight: windowHeight - (insets?.top ?? 0) - 24,
+              paddingBottom: Math.max(insets?.bottom ?? 0, 22),
+            },
+          ]}
           accessibilityViewIsModal
           accessibilityLabel={t("label")}
           testID="lesson-support-sheet"
@@ -519,47 +526,53 @@ export function SupportSheet({
               </Pressable>
             </ScanTarget>
           </View>
-          <View style={w.sheetGrid}>
-            {items.map((item) => {
-              const rep = representationFor(item.id);
-              return (
-                <ScanTarget key={item.id} onActivate={() => press(item, rep)} label={item.label} radius={RADIUS.md} style={w.sheetCell}>
-                  <Pressable
-                    onPress={() => press(item, rep)}
-                    accessibilityRole="button"
-                    accessibilityLabel={item.label}
-                    testID={`support-item-${item.id}`}
-                    style={[w.sheetItem, { minHeight: tileMinHeight(rep) }]}
-                  >
-                    <Text style={{ fontSize: rep === "iconic" ? 30 : 22 }} accessibilityElementsHidden>{item.emoji}</Text>
-                    {/* The label is ALWAYS rendered, whole, in every
-                        representation, it WRAPS rather than truncating. */}
-                    <Text style={[w.sheetItemLabel, rep === "iconic" && w.sheetItemLabelIconic]}>
-                      {item.label}
-                    </Text>
-                    {rep === "full" ? (
-                      <Text style={w.sheetItemSub}>{item.sub}</Text>
-                    ) : null}
-                  </Pressable>
-                </ScanTarget>
-              );
-            })}
-          </View>
-          {/* Pinned emergency help. Outside the representation ladder on
-              purpose: the same size and the same words at every mode, never
-              gated behind a reason, and it never asks why. */}
-          <ScanTarget onActivate={() => { trackLearnerEvent("support_used", { id: "emergency_help" }); onEmergencyAssist(); }} label={tFocus("emergency")} radius={RADIUS.md}>
-            <Pressable
-              onPress={() => { trackLearnerEvent("support_used", { id: "emergency_help" }); onEmergencyAssist(); }}
-              accessibilityRole="button"
-              accessibilityLabel={tFocus("emergency")}
-              testID="support-item-emergency_help"
-              style={[w.emergencyRow, { minHeight: Math.max(56, presentation.vars.hitTarget) }]}
-            >
-              <Text style={{ fontSize: 22 }} accessibilityElementsHidden>🆘</Text>
-              <Text style={w.emergencyRowText}>{tFocus("emergency")}</Text>
-            </Pressable>
-          </ScanTarget>
+          <ScrollView
+            style={{ flexShrink: 1 }}
+            showsVerticalScrollIndicator={false}
+            testID="lesson-support-sheet-body"
+          >
+            <View style={w.sheetGrid}>
+              {items.map((item) => {
+                const rep = representationFor(item.id);
+                return (
+                  <ScanTarget key={item.id} onActivate={() => press(item, rep)} label={item.label} radius={RADIUS.md} style={w.sheetCell}>
+                    <Pressable
+                      onPress={() => press(item, rep)}
+                      accessibilityRole="button"
+                      accessibilityLabel={item.label}
+                      testID={`support-item-${item.id}`}
+                      style={[w.sheetItem, { minHeight: tileMinHeight(rep) }]}
+                    >
+                      <Text style={{ fontSize: rep === "iconic" ? 30 : 22 }} accessibilityElementsHidden>{item.emoji}</Text>
+                      {/* The label is ALWAYS rendered, whole, in every
+                          representation, it WRAPS rather than truncating. */}
+                      <Text style={[w.sheetItemLabel, rep === "iconic" && w.sheetItemLabelIconic]}>
+                        {item.label}
+                      </Text>
+                      {rep === "full" ? (
+                        <Text style={w.sheetItemSub}>{item.sub}</Text>
+                      ) : null}
+                    </Pressable>
+                  </ScanTarget>
+                );
+              })}
+            </View>
+            {/* Pinned emergency help. Outside the representation ladder on
+                purpose: the same size and the same words at every mode, never
+                gated behind a reason, and it never asks why. */}
+            <ScanTarget onActivate={() => { trackLearnerEvent("support_used", { id: "emergency_help" }); onEmergencyAssist(); }} label={tFocus("emergency")} radius={RADIUS.md}>
+              <Pressable
+                onPress={() => { trackLearnerEvent("support_used", { id: "emergency_help" }); onEmergencyAssist(); }}
+                accessibilityRole="button"
+                accessibilityLabel={tFocus("emergency")}
+                testID="support-item-emergency_help"
+                style={[w.emergencyRow, { minHeight: Math.max(56, presentation.vars.hitTarget) }]}
+              >
+                <Text style={{ fontSize: 22 }} accessibilityElementsHidden>🆘</Text>
+                <Text style={w.emergencyRowText}>{tFocus("emergency")}</Text>
+              </Pressable>
+            </ScanTarget>
+          </ScrollView>
           {/* Hint ladder, the SERVER's revealed rungs for THIS step. */}
           {hintCount > 0 ? (
             <View style={w.hintBox} accessibilityLiveRegion="polite" testID="support-hint-box">
@@ -662,6 +675,7 @@ export function ResponseMethodSheet({
 }: ResponseMethodSheetProps) {
   const t = useTranslations("learner.lesson.responseMethod");
   const insets = React.useContext(SafeAreaInsetsContext);
+  const { height: windowHeight } = useWindowDimensions();
   // Which adult-configured method the learner has just moved away from. Set
   // only by a real choice, so the note never appears unprompted.
   const [movedAwayFrom, setMovedAwayFrom] = React.useState<ResponseMethod | null>(null);
@@ -686,7 +700,13 @@ export function ResponseMethodSheet({
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("close")} testID="lesson-method-scrim" />
         </ScanTarget>
         <View
-          style={[w.sheet, { paddingBottom: Math.max(insets?.bottom ?? 0, 22) }]}
+          style={[
+            w.sheet,
+            {
+              maxHeight: windowHeight - (insets?.top ?? 0) - 24,
+              paddingBottom: Math.max(insets?.bottom ?? 0, 22),
+            },
+          ]}
           accessibilityViewIsModal
           accessibilityLabel={t("title")}
           testID="lesson-method-sheet"
@@ -709,7 +729,7 @@ export function ResponseMethodSheet({
               </Pressable>
             </ScanTarget>
           </View>
-          <ScrollView style={{ maxHeight: 420 }} showsVerticalScrollIndicator={false}>
+          <ScrollView style={{ maxHeight: 420, flexShrink: 1 }} showsVerticalScrollIndicator={false}>
             {RESPONSE_METHOD_ORDER.map((method) => {
               const selected = current === method;
               const label = t(`methods.${method}.label`);
