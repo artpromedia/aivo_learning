@@ -194,6 +194,7 @@ describe("IepCreate — wizard validation, goal add, durable draft save", () => 
     expect(mockCreateIepDraft).not.toHaveBeenCalled();
 
     // Fill the required field on the dates step, then save for real.
+    expect(screen.getByTestId("iep-eligibility-primary")).toBeTruthy();
     const eligibility = screen.getByLabelText("Primary eligibility");
     fireEvent.changeText(eligibility, "Specific learning disability");
     fireEvent.press(screen.getByText("Save draft"));
