@@ -4202,13 +4202,14 @@ jobs:
             missing=0
             for d in "$RUNNER_TEMP"/certs/e2e-certification-*-device-*/; do
               [ -d "$d" ] || continue
-              CERT=$(find "$d" -name '*.json' | head -1)
-              [ -n "$CERT" ] || { echo "::error::device certification artifact $(basename "$d") carries no manifest"; missing=1; continue; }
+              NAME=$(basename "$d")
+              CERT="$d$NAME.json"
+              [ -f "$CERT" ] || { echo "::error::device certification artifact $NAME carries no $NAME.json manifest"; missing=1; continue; }
               PLATFORM=$(node -p "require('$CERT').platform")
-              mkdir -p "$RUNNER_TEMP/device-$(basename "$d")"
-              cp "$CERT" "$RUNNER_TEMP/device-$(basename "$d")/"
+              mkdir -p "$RUNNER_TEMP/device-$NAME"
+              cp "$CERT" "$RUNNER_TEMP/device-$NAME/"
               node scripts/ci/verify-e2e-certification.mjs \
-                --dir "$RUNNER_TEMP/device-$(basename "$d")" \
+                --dir "$RUNNER_TEMP/device-$NAME" \
                 --sha "$RELEASE_SHA" \
                 --require-platforms "$PLATFORM" \
                 --require-suite smoke
