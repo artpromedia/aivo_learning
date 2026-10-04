@@ -923,7 +923,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     } else {
       // Phone: prompt card above the activity; the AAC strip keeps the rail
       // order (after the activity + feedback); the say bubble sits at the
-      // column's end. The Support FAB floats over the column (overlay below).
+      // column's end. The Support FAB is docked below the scroll column.
       body = (
         <>
           {promptCard}
@@ -1126,11 +1126,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     );
   }
   // Phone lesson mode (spec §2): the stage owns the full column, its own
-  // ScrollView plus the floating Support control pinned over the column
+  // ScrollView plus the docked Support control below the column
   // (safe-area aware; the Shell's SafeAreaView covers the top only). Back
   // navigation folds into the stage header's save-and-exit control, so
   // exactly one compact header sits above the activity. The frame keeps the
-  // column's end clear of the FAB and reveals the scored step's Next when it
+  // footer clear of the safe area and reveals the scored step's Next when it
   // arms (PhoneLessonFrame — small-phone reachability).
   return (
     <PhoneLessonFrame
@@ -1144,7 +1144,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
 
 const s = StyleSheet.create({
   // Phone lesson-mode column (spec §2): the stage owns scrolling; the Support
-  // FAB floats over it, never scrolling away.
+  // FAB is docked beneath it.
   phoneRoot: { flex: 1 },
   phoneScroll: { padding: 18, paddingBottom: 96 },
   phonePresym: { padding: 18 },

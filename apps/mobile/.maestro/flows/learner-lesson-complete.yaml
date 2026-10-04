@@ -239,8 +239,8 @@ tags:
 # harness selector/scroll failure, not a missing or occluded control.
 # Fully visible is all the taps need: a reveal now returns on its first check
 # whenever the control already shows, and scrolls only when it does not.
-# (PhoneLessonFrame separately keeps the column's end clear of the Support
-# FAB and scrolls it into view when Next arms — the visual overlap fix.)
+# (PhoneLessonFrame docks Support below the scroll column and scrolls Next
+# into view when it arms.)
 #
 # STOP AT THE FIRST ERROR (P04, nightly 35815707186): the shell reached
 # lesson-root-error-recoverable at the final Next and this loop kept tapping
@@ -318,10 +318,9 @@ tags:
             # Scored choices carry no key on the wire (A06): answer like a
             # learner, first choice first. The retry branch at the end of the
             # iteration handles the server's "not yet".
-            # The floating Support FAB can cover the lower half of the column
-            # on small phones; center choice-0 so the tap lands on it, not the
-            # FAB. Choice-0 is never last, so centering is reachable; keep the
-            # scroll optional so a short column does not fail.
+            # Center choice-0 on small phones so the tap stays reliably within
+            # the lesson column. Choice-0 is never last, so centering is
+            # reachable; keep this robustness scroll optional for short columns.
             - runFlow:
                 when:
                   visible:
