@@ -29,6 +29,13 @@ RUN pnpm --filter @aivo/help-center build
 
 # --- runtime -----------------------------------------------------------------
 FROM node:22-bookworm-slim AS runner
+ARG GIT_COMMIT=unknown
+# Apply Debian security updates to the base image; see apps/web/Dockerfile.
+RUN echo "security upgrade for ${GIT_COMMIT}" >/dev/null \
+    && apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3100 \

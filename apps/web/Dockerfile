@@ -40,6 +40,13 @@ FROM node:22-bookworm-slim AS runner
 # the deploy-staging journey-evidence gate asserts against the deployed commit.
 ARG GIT_COMMIT
 ENV GIT_SHA=${GIT_COMMIT}
+# node:22-bookworm-slim can lag Debian security fixes; Build & Publish gates on
+# fixable CRITICALs, so upgrade its packages against the current archive.
+RUN echo "security upgrade for ${GIT_COMMIT}" >/dev/null \
+    && apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
