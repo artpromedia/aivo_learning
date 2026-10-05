@@ -549,13 +549,13 @@ jobs:
                 import { readFileSync } from "node:fs";
                 const runs = JSON.parse(readFileSync(process.env.RUNS_FILE, "utf8"));
                 const run = runs.find((candidate) => String(candidate.databaseId) === process.env.RUN_ID);
-                if (!run) throw new Error(`Missing selected run ${process.env.RUN_ID} in the listed runs`);
+                if (!run) throw new Error("Missing selected run " + process.env.RUN_ID + " in the listed runs");
                 if (run.event === "schedule") {
                   process.stdout.write("scheduled lane superseded by the newly deployed release");
                 } else {
                   const match = /^Mobile E2E — exact-release lane: ([0-9a-f]{7,40})$/.exec(run.displayTitle);
-                  if (!match) throw new Error(`Selected workflow_dispatch run ${process.env.RUN_ID} has an unparseable title`);
-                  process.stdout.write(`exact-release SHA ${match[1]} differs from deployed SHA ${process.env.RELEASE_SHA}`);
+                  if (!match) throw new Error("Selected workflow_dispatch run " + process.env.RUN_ID + " has an unparseable title");
+                  process.stdout.write("exact-release SHA " + match[1] + " differs from deployed SHA " + process.env.RELEASE_SHA);
                 }
               '
             )"
