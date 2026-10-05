@@ -30,6 +30,12 @@ tags:
     timeout: 30000
 - assertVisible:
     id: "care-team-invite-form"
+- scrollUntilVisible:
+    element:
+      id: "care-team-invite-email"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - tapOn:
     id: "care-team-invite-email"
 - eraseText: 64

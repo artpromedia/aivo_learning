@@ -386,6 +386,32 @@ for (const [name, src] of [
   });
 }
 
+test("deploy-staging supersedes stale Mobile E2E lanes before journey evidence", () => {
+  const jobs = parsedJobs("deploy-staging.yml");
+  const needsOf = (job) => (job?.needs === undefined ? [] : Array.isArray(job.needs) ? job.needs : [job.needs]);
+  const supersede = jobs["supersede-mobile-e2e"];
+  assert.ok(supersede, "supersede-mobile-e2e job must exist");
+  assert.deepEqual([...needsOf(supersede)].sort(), ["deploy", "resolve", "smoke-backend"]);
+  assert.equal(supersede["runs-on"], "ubuntu-latest");
+  assert.equal(supersede["timeout-minutes"], 5);
+  assert.deepEqual(supersede.permissions, { contents: "read", actions: "write" });
+  assert.ok(needsOf(jobs["journey-evidence"]).includes("supersede-mobile-e2e"));
+  assert.ok(needsOf(jobs.certify).includes("journey-evidence"));
+
+  const checkout = supersede.steps.find((step) => String(step.uses ?? "").startsWith("actions/checkout"));
+  assert.equal(checkout.with["persist-credentials"], false);
+  const step = supersede.steps.find((candidate) => String(candidate.run ?? "").includes("gh run list"));
+  assert.ok(step, "supersession step must list the Mobile E2E runs");
+  assert.equal(step.env.GH_TOKEN, "${{ secrets.GITHUB_TOKEN }}");
+  assert.equal(step.env.GH_REPO, "${{ github.repository }}");
+  assert.equal(step.env.SHA, "${{ needs.resolve.outputs.sha }}");
+  assert.match(step.run, /gh run list --workflow mobile-e2e\.yml --limit 100 --json databaseId,event,displayTitle,status/);
+  assert.match(step.run, /select-superseded-mobile-e2e-runs\.mjs --release-sha "\$SHA"/);
+  assert.match(step.run, /gh run cancel "\$run_id"/);
+  assert.match(step.run, /::warning::/);
+  assert.doesNotMatch(step.run, /\$\{\{/);
+});
+
 // ── reusable-db-migrate.yml: the gate's read-only contract ──────────────────
 
 test("reusable-db-migrate: verify_pending is a declared, default-false input", () => {

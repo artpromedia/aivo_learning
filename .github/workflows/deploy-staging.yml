@@ -486,6 +486,88 @@ jobs:
       NEXT_PUBLIC_APPLE_TEAM_ID: ${{ secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}
       ANDROID_SIGNING_FINGERPRINTS: ${{ secrets.ANDROID_SIGNING_FINGERPRINTS }}
 
+  # A deploy changes the staging backend underneath any in-flight Mobile E2E
+  # lane. Deploy — Staging run 37262014915 waited 1200 seconds for
+  # invite.collaboration, held by scheduled run 37261558698 (Android shard 4),
+  # before fixture journeys could produce evidence. Mobile E2E serializes its
+  # non-PR lanes in the repo-scoped staging-fixtures-mutation group, but that
+  # does not serialize a deployment against an already-running lane. Cancel
+  # superseded lanes after rollout so their existing cleanup releases leases
+  # before this job converges fixtures against the new release.
+  # ---------------------------------------------------------------------------
+  supersede-mobile-e2e:
+    needs: [resolve, deploy, smoke-backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # gh run cancel (same-repo Mobile E2E runs superseded by this deployment)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Cancel superseded Mobile E2E runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          runs_file="${RUNNER_TEMP}/mobile-e2e-runs.json"
+          ids_file="${RUNNER_TEMP}/superseded-mobile-e2e-ids.txt"
+
+          if ! gh run list --workflow mobile-e2e.yml --limit 100 --json databaseId,event,displayTitle,status > "$runs_file"; then
+            echo "::warning::Could not list Mobile E2E runs; continuing without supersession."
+            {
+              echo "### Mobile E2E supersession"
+              echo ""
+              echo "- Run listing failed; cancellation was skipped so journey evidence can proceed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          node scripts/ci/select-superseded-mobile-e2e-runs.mjs --release-sha "$SHA" < "$runs_file" > "$ids_file"
+          {
+            echo "### Mobile E2E supersession"
+            echo ""
+            echo "- Deployed release SHA: ${SHA}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ ! -s "$ids_file" ]; then
+            echo "- No active scheduled or different-SHA exact-release runs matched." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          while IFS= read -r run_id; do
+            [ -n "$run_id" ] || continue
+            reason="$(
+              RUNS_FILE="$runs_file" RUN_ID="$run_id" RELEASE_SHA="$SHA" node --input-type=module -e '
+                import { readFileSync } from "node:fs";
+                const runs = JSON.parse(readFileSync(process.env.RUNS_FILE, "utf8"));
+                const run = runs.find((candidate) => String(candidate.databaseId) === process.env.RUN_ID);
+                if (!run) throw new Error(`Missing selected run ${process.env.RUN_ID} in the listed runs`);
+                if (run.event === "schedule") {
+                  process.stdout.write("scheduled lane superseded by the newly deployed release");
+                } else {
+                  const match = /^Mobile E2E — exact-release lane: ([0-9a-f]{7,40})$/.exec(run.displayTitle);
+                  if (!match) throw new Error(`Selected workflow_dispatch run ${process.env.RUN_ID} has an unparseable title`);
+                  process.stdout.write(`exact-release SHA ${match[1]} differs from deployed SHA ${process.env.RELEASE_SHA}`);
+                }
+              '
+            )"
+            if gh run cancel "$run_id"; then
+              result="cancellation requested"
+            else
+              echo "::warning::Could not cancel superseded Mobile E2E run ${run_id}; continuing."
+              result="cancel command failed"
+            fi
+            echo "- Run ${run_id}: ${result} — ${reason}." >> "$GITHUB_STEP_SUMMARY"
+          done < "$ids_file"
+
   # ---------------------------------------------------------------------------
   # Exact-SHA journey evidence (WS7). Real-browser black-box journeys against
   # the PUBLIC staging URL, run at the deployed commit's own checkout. The
@@ -502,7 +584,7 @@ jobs:
   #     (a half-set pair fails the spec loudly by design).
   # ---------------------------------------------------------------------------
   journey-evidence:
-    needs: [resolve, deploy, smoke-backend]
+    needs: [resolve, deploy, smoke-backend, supersede-mobile-e2e]
     runs-on: ubuntu-latest
     # 50 not 20: the fixture converge below may wait on a mobile lane's lease.
     timeout-minutes: 50

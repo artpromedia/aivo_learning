@@ -75,6 +75,40 @@ appId: com.aivo.mobile
       id: "auth-signed-out-root"
     timeout: 30000
     optional: true
+# iPadOS may present a late remote "Save Password?" alert after sign-out,
+# hiding the app accessibility tree. Mobile E2E run 37261558698, iPad lane,
+# login-learner, showed the signed-out card dimmed behind the alert. The
+# auth-root check keeps the measured fallback away from app screens.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - repeat:
+          while:
+            notVisible:
+              id: "auth-signed-(in|out)-root"
+          times: 3
+          commands:
+            - runFlow:
+                when:
+                  visible: "Save Password.*"
+                commands:
+                  - tapOn: ".*Not Now.*"
+            - runFlow:
+                when:
+                  notVisible:
+                    id: "auth-signed-(in|out)-root"
+                commands:
+                  - evalScript: '${console.log("normalize-auth-state: app accessibility tree OBSCURED (no auth root) — dismissing the system Save Password remote alert at the measured Not Now position (41%,58%)")}'
+                  - tapOn:
+                      point: "41%,58%"
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - extendedWaitUntil:
+                visible:
+                  id: "auth-signed-(in|out)-root"
+                timeout: 10000
+                optional: true
 # ── Invitation residue ──────────────────────────────────────────────────────
 # A restored held invitation re-opens the gate on launch (App.tsx rehydrates
 # the persisted hold). Wait out the probe, then dismiss through the gate's own
