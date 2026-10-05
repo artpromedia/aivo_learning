@@ -297,6 +297,7 @@ export async function runFlows(opts) {
     flowTimeoutOverrides = {},
     budgetSeconds = null,
     recoverCmd = null,
+    recoverTimeoutMs = 180_000,
     extraArgs = [],
     env = process.env,
     log = console.error,
@@ -466,10 +467,11 @@ export async function runFlows(opts) {
         log(`::warning title=Infrastructure-class failure on ${flow}::no test verdict was produced (exit ${res.exitCode}${res.timedOut ? ", timed out" : ""}) — ONE diagnostic retry.`);
         if (recoverCmd) {
           // Device recovery between attempts (e.g. simulator reboot for the
-          // run-#93 XCUITest-driver death class). Recovery failing is itself
-          // an infra signal — logged, and attempt 2 renders the verdict.
+          // run-#93 XCUITest-driver death class), including re-warming the
+          // driver before attempt 2. Recovery failing is itself an infra
+          // signal — logged, and attempt 2 renders the verdict.
           try {
-            execSync(recoverCmd, { stdio: "inherit", timeout: 180_000 });
+            execSync(recoverCmd, { stdio: "inherit", timeout: recoverTimeoutMs });
             journal({ kind: "recovery", flow, cmd: recoverCmd, ok: true, at: new Date().toISOString() });
           } catch (err) {
             journal({ kind: "recovery", flow, cmd: recoverCmd, ok: false, error: String(err).slice(0, 300), at: new Date().toISOString() });
@@ -528,6 +530,7 @@ if (isMain) {
     flowTimeoutOverrides: parseFlowTimeoutOverrides(arg("flow-timeout", "")),
     budgetSeconds: budget === "" ? null : Number(budget),
     recoverCmd: arg("recover-cmd", "") || null,
+    recoverTimeoutMs: Number(arg("recover-timeout-seconds", "180")) * 1000,
     exclusiveFlows: (arg("exclusive-flows", "") ?? "").split(/[\s,]+/).filter(Boolean),
     gateCmd: arg("gate-cmd", "") || null,
     gateWaitSeconds: Number(arg("gate-wait-seconds", "0")) || 0,

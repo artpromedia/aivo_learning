@@ -138,6 +138,32 @@ test("infrastructure failure gets EXACTLY one retry — flaky recovers green wit
   assert.equal(journal.filter((e) => e.kind === "attempt" && e.flow === "infra-flaky.yaml").length, 2);
 });
 
+test("timed-out recovery is journaled as failed and the second attempt still runs", async () => {
+  const s = setup();
+  const r = await runFlows(
+    withFake(s, { flows: ["infra-flaky.yaml"], recoverCmd: "sleep 1", recoverTimeoutMs: 200 }),
+  );
+  assert.equal(r.ok, true);
+  assert.equal(readFileSync(join(s.dir, "calls-infra-flaky.count"), "utf8"), "2");
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const recovery = journal.find((e) => e.kind === "recovery");
+  assert.equal(recovery.ok, false);
+  assert.equal(journal.filter((e) => e.kind === "attempt" && e.flow === "infra-flaky.yaml").length, 2);
+});
+
+test("recovery completes under its configured timeout and is journaled as successful", async () => {
+  const s = setup();
+  const r = await runFlows(
+    withFake(s, { flows: ["infra-flaky.yaml"], recoverCmd: "sleep 1", recoverTimeoutMs: 5000 }),
+  );
+  assert.equal(r.ok, true);
+  assert.equal(readFileSync(join(s.dir, "calls-infra-flaky.count"), "utf8"), "2");
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const recovery = journal.find((e) => e.kind === "recovery");
+  assert.equal(recovery.ok, true);
+  assert.equal(journal.filter((e) => e.kind === "attempt" && e.flow === "infra-flaky.yaml").length, 2);
+});
+
 test("persistent infrastructure failure is final-red after the single retry", async () => {
   const s = setup();
   const r = await runFlows(withFake(s, { flows: ["infra-dead.yaml"] }));

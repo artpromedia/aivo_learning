@@ -2837,69 +2837,13 @@ jobs:
             echo "::warning title=QUIC block not applied::pfctl refused the rule — this run does NOT test the h3 hypothesis."
           fi
 
-      # XCUITest driver warm-up (run 33624770001 ios shard 1): on a cold
-      # macos runner the driver can take far longer than one flow's
-      # MAESTRO_DRIVER_STARTUP_TIMEOUT to become ready — the shard's FIRST
-      # TWO flows lost both attempts each to IOSDriverTimeoutException
-      # (~18 min burned), the budget guard then starved the last two flows,
-      # and the driver came up anyway on the fifth start. Pay the cold-start
-      # ONCE here, outside every flow's attempt, retry, and budget: a
-      # trivial launch flow with the same generous per-try timeout. If the
-      # driver cannot start in four tries this is a runner infrastructure
-      # failure — fail HERE, honestly, before any flow evidence is at stake.
+      # Pay the XCUITest cold-start outside the flow budgets; recovery also
+      # invokes this warm-up after reboot before the one diagnostic retry.
       - name: Warm up the Maestro iOS driver (cold-start outside flow budgets)
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
-        run: |
-          IOS_BUNDLE_ID=$(node -p "require('./app.json').expo.ios.bundleIdentifier")
-          # The warm-up also pays the custom-scheme approval: the FIRST aivo://
-          # open after a fresh install goes through LaunchServices' one-time
-          # `Open in "AIVO Learning"?` gate, and on this simulator lsd could not
-          # even fetch the bundle record for it (NSOSStatusErrorDomain -10814,
-          # nightly 34434510318 ios shard 1): the first open was dropped, the
-          # second queued TWO alerts, and the shard's first flow lost its legacy
-          # door to that residue while every later flow opened it at once.
-          # Open the scheme twice here, confirming the alert whenever it shows,
-          # so no flow is the install's first open. Nothing is asserted: the
-          # hint the app receives dies with stopApp (every flow clears state).
-          cat > "$RUNNER_TEMP/driver-warmup.yaml" <<EOF
-          appId: ${IOS_BUNDLE_ID}
-          ---
-          - launchApp
-          - openLink: "aivo://signin?method=legacy"
-          - repeat:
-              times: 4
-              commands:
-                - runFlow:
-                    when:
-                      visible: "Open in .*AIVO.*"
-                    commands:
-                      - tapOn: "Open"
-                - waitForAnimationToEnd:
-                    timeout: 3000
-          - openLink: "aivo://signin?method=legacy"
-          - repeat:
-              times: 4
-              commands:
-                - runFlow:
-                    when:
-                      visible: "Open in .*AIVO.*"
-                    commands:
-                      - tapOn: "Open"
-                - waitForAnimationToEnd:
-                    timeout: 3000
-          - stopApp
-          EOF
-          for attempt in 1 2 3 4; do
-            echo "driver warm-up attempt $attempt"
-            if maestro test "$RUNNER_TEMP/driver-warmup.yaml"; then
-              echo "driver ready (attempt $attempt)"
-              exit 0
-            fi
-          done
-          echo "::error title=iOS driver warm-up::XCUITest driver failed to start after 4 attempts — runner infrastructure failure (no flow evidence consumed)."
-          exit 1
+        run: bash scripts/ios-driver-warmup.sh 4
 
       # Same shard-local invite-token lease as the android shards (30-min TTL
       # minted right before the flows; tokens never cross jobs). `renew`
@@ -3116,7 +3060,8 @@ jobs:
             --exclusive-flows "$SHARD_EXCLUSIVE_FLOWS" \
             --gate-cmd "node $GITHUB_WORKSPACE/apps/mobile/scripts/e2e-exclusive-gate.mjs" \
             --gate-wait-seconds "$SHARD_GATE_WAIT_SECONDS" \
-            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
+            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b && bash scripts/ios-driver-warmup.sh 2" \
+            --recover-timeout-seconds 720 \
             || MRC=$?
           exit $MRC
 
@@ -3669,62 +3614,13 @@ jobs:
             && echo "UDP/443 egress: BLOCKED at the packet filter" \
             || echo "::warning title=QUIC block not applied::pfctl refused the rule."
 
-      # Same XCUITest driver warm-up as the shard lane (run 33624770001):
-      # pay the driver cold-start once, outside every flow's attempt and
-      # budget; four failed tries = runner infrastructure, fail here.
+      # The shared warm-up also runs again after a recovery reboot, before
+      # the one diagnostic retry.
       - name: Warm up the Maestro iOS driver (cold-start outside flow budgets)
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
-        run: |
-          IOS_BUNDLE_ID=$(node -p "require('./app.json').expo.ios.bundleIdentifier")
-          # The warm-up also pays the custom-scheme approval: the FIRST aivo://
-          # open after a fresh install goes through LaunchServices' one-time
-          # `Open in "AIVO Learning"?` gate, and on this simulator lsd could not
-          # even fetch the bundle record for it (NSOSStatusErrorDomain -10814,
-          # nightly 34434510318 ios shard 1): the first open was dropped, the
-          # second queued TWO alerts, and the shard's first flow lost its legacy
-          # door to that residue while every later flow opened it at once.
-          # Open the scheme twice here, confirming the alert whenever it shows,
-          # so no flow is the install's first open. Nothing is asserted: the
-          # hint the app receives dies with stopApp (every flow clears state).
-          cat > "$RUNNER_TEMP/driver-warmup.yaml" <<EOF
-          appId: ${IOS_BUNDLE_ID}
-          ---
-          - launchApp
-          - openLink: "aivo://signin?method=legacy"
-          - repeat:
-              times: 4
-              commands:
-                - runFlow:
-                    when:
-                      visible: "Open in .*AIVO.*"
-                    commands:
-                      - tapOn: "Open"
-                - waitForAnimationToEnd:
-                    timeout: 3000
-          - openLink: "aivo://signin?method=legacy"
-          - repeat:
-              times: 4
-              commands:
-                - runFlow:
-                    when:
-                      visible: "Open in .*AIVO.*"
-                    commands:
-                      - tapOn: "Open"
-                - waitForAnimationToEnd:
-                    timeout: 3000
-          - stopApp
-          EOF
-          for attempt in 1 2 3 4; do
-            echo "driver warm-up attempt $attempt"
-            if maestro test "$RUNNER_TEMP/driver-warmup.yaml"; then
-              echo "driver ready (attempt $attempt)"
-              exit 0
-            fi
-          done
-          echo "::error title=iOS driver warm-up::XCUITest driver failed to start after 4 attempts — runner infrastructure failure (no flow evidence consumed)."
-          exit 1
+        run: bash scripts/ios-driver-warmup.sh 4
 
       # READERS ARE PART OF THE LOCK (P06): the smoke flows sign in as the
       # canonical parent and assert English copy, so this lane holds the
@@ -3823,7 +3719,8 @@ jobs:
             --exclusive-flows "$DEVICE_EXCLUSIVE_FLOWS" \
             --gate-cmd "node $GITHUB_WORKSPACE/apps/mobile/scripts/e2e-exclusive-gate.mjs" \
             --gate-wait-seconds "$DEVICE_GATE_WAIT_SECONDS" \
-            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
+            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b && bash scripts/ios-driver-warmup.sh 2" \
+            --recover-timeout-seconds 720 \
             || MRC=$?
           exit $MRC
 
