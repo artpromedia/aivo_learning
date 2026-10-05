@@ -33,7 +33,10 @@ tags:
 - tapOn:
     id: "care-team-invite-email"
 - eraseText: 64
-- inputText: ${MAESTRO_CARE_TEAM_INVITE_EMAIL}
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: ${MAESTRO_CARE_TEAM_INVITE_EMAIL}
 - runFlow:
     when:
       platform: Android

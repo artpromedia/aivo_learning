@@ -62,6 +62,7 @@ tags:
 - assertVisible: "What's your email?"
 - tapOn:
     id: "auth-clerk-email-input"
+# typing-guard-exempt: Existing notVisible retype guard stays inline in this clerk flow.
 - inputText: ${MAESTRO_CLERK_EMAIL}
 # Typing-race guard: run #72's failure hierarchy showed this exact field
 # holding the address with a character displaced to the end (Maestro's iOS
@@ -144,6 +145,7 @@ tags:
 # and no submit ever fired.
 - waitForAnimationToEnd:
     timeout: 3000
+# typing-guard-exempt: Clerk OTP input uses digit cells, not readable text.
 - inputText: ${MAESTRO_CLERK_OTP}
 # X · exchange interstitial must never claim success while pending; success
 # is ONLY the signed-in shell chrome (spec §8.10). No intermediate wait on

@@ -82,7 +82,10 @@ tags:
 # state) is what renders.
 - tapOn:
     id: "therapist-note-input"
-- inputText: "Maestro journey check — articulation practice, /s/ blends in structured play."
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: "Maestro journey check — articulation practice, /s/ blends in structured play."
 # iOS hideKeyboard swipes at (220,478), inside the caseload chip row; tap the
 # composer card header instead so the typed note stays attached to this learner.
 - tapOn:

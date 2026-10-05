@@ -99,6 +99,7 @@ appId: com.aivo.mobile
 # concatenated in the e-mail input) is obsolete once focus moves via the
 # keyboard instead of coordinates.
 - pressKey: Enter
+# typing-guard-exempt: Secure password values are not exposed for exact-text verification.
 - inputText: ${PASSWORD}
 - pressKey: Enter
 # One bounded credential retype — the password twin of the email guard above,
@@ -122,6 +123,7 @@ appId: com.aivo.mobile
       - tapOn:
           id: "auth-password-input"
       - eraseText: 64
+      # typing-guard-exempt: Secure password values are not exposed for exact-text verification.
       - inputText: ${PASSWORD}
       - pressKey: Enter
 # iOS AutoFill: submitting the password in a secureTextEntry field makes iOS

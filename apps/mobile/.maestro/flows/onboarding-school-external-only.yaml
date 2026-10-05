@@ -86,14 +86,10 @@ tags:
     visible: "Who are we supporting?"
     timeout: 20000
 - tapOn: "e.g. Liam"
-- inputText: ${MAESTRO_NEW_LEARNER_NAME}
-# Match the iOS typing-race guard in helpers/adult-sign-in.yaml.
 - runFlow:
-    when:
-      notVisible: ${MAESTRO_NEW_LEARNER_NAME}
-    commands:
-      - eraseText: 32
-      - inputText: ${MAESTRO_NEW_LEARNER_NAME}
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: ${MAESTRO_NEW_LEARNER_NAME}
 - assertVisible: ${MAESTRO_NEW_LEARNER_NAME}
 # The soft keyboard covered the CTA (nightly 34184580919, android shard 1:
 # the hierarchy ended at the grade chips with the IME over y 1517–2274).
@@ -168,7 +164,10 @@ tags:
     centerElement: true
 - tapOn:
     id: "school-zip-input"
-- inputText: ${MAESTRO_SCHOOL_ZIP}
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: ${MAESTRO_SCHOOL_ZIP}
 # The ZIP field is a number-pad with no return key. On Android hideKeyboard
 # is the back key and reliable; on iOS it is the documented flake, so tap the
 # block's own label instead — the step's ScrollView has
@@ -218,7 +217,10 @@ tags:
     centerElement: true
 - tapOn:
     id: "school-external-name-input"
-- inputText: ${MAESTRO_EXTERNAL_SCHOOL}
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: ${MAESTRO_EXTERNAL_SCHOOL}
 - assertVisible:
     id: "school-external-name-input"
     text: "${MAESTRO_EXTERNAL_SCHOOL}"

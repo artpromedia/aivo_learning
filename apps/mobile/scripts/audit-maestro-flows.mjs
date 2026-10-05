@@ -130,6 +130,32 @@ for (const dir of FLOW_DIRS) {
         findings.push({ file, line: i + 1, kind: "credential", detail: line.trim().slice(0, 60) });
       }
 
+      // Run 37244887649's iOS shard 1 left "Collin Pwell Elementaryo":
+      // Maestro displaced a character while typing into the school field.
+      if (/^\s*-\s*inputText:\s*\S/.test(line) && !line.trim().startsWith("#")) {
+        const previousLines = lines.slice(Math.max(0, i - 3), i);
+        const previousContext = lines.slice(Math.max(0, i - 6), i);
+        const nextLines = lines.slice(i + 1, i + 16);
+        const guardedByFollowingErase = nextLines.some((nearby) => /\beraseText:\s*\d+/.test(nearby));
+        const guardedRetype =
+          previousLines.some((nearby) => /\beraseText:\s*\d+/.test(nearby)) &&
+          previousContext.some((nearby) => /\bnotVisible:/.test(nearby));
+        const exempt = previousLines.some((nearby) => /^\s*#\s*typing-guard-exempt:\s*\S/.test(nearby));
+        if (
+          file !== ".maestro/helpers/type-verified.yaml" &&
+          !guardedByFollowingErase &&
+          !guardedRetype &&
+          !exempt
+        ) {
+          findings.push({
+            file,
+            line: i + 1,
+            kind: "unguarded-input",
+            detail: `${line.trim()} — type through helpers/type-verified.yaml or add '# typing-guard-exempt: <reason>'`,
+          });
+        }
+      }
+
       // Strings the flow waits for or asserts.
       const m = /^\s*-?\s*(?:visible|text|assertVisible|assertNotVisible|tapOn|extendedWaitUntil):\s*(.+)$/.exec(line);
       if (!m) return;

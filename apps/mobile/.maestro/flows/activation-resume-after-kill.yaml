@@ -39,7 +39,10 @@ tags:
     id: "act-receipt-continue"
 - tapOn:
     id: "act-basics-nickname"
-- inputText: "Alex"
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: "Alex"
 - hideKeyboard
 - tapOn:
     id: "act-basics-band-g3_5"

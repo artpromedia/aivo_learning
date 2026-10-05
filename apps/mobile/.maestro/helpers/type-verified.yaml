@@ -1,0 +1,19 @@
+# Reusable guard for readable free-text fields; callers focus the field first.
+#
+# Maestro's iOS typeText can displace characters. Wait for the first input to
+# commit before checking it: clerk-email-wrong-code.yaml records run #96
+# doubling the address when the guard ran before typing had finished.
+# Do not use for secrets/secure fields or digit-cell/OTP inputs; their values
+# cannot be verified from rendered text.
+appId: com.aivo.mobile
+---
+- inputText: ${TEXT}
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      notVisible: ${TEXT}
+    commands:
+      - eraseText: 128
+      - inputText: ${TEXT}
+- assertVisible: ${TEXT}

@@ -100,6 +100,7 @@ tags:
     visible: "Teacher unlock"
     timeout: 5000
 - tapOn: "Passcode"
+# typing-guard-exempt: Teacher-unlock passcode entry is not readable text.
 - inputText: "0000"
 - tapOn: "Unlock"
 - extendedWaitUntil:

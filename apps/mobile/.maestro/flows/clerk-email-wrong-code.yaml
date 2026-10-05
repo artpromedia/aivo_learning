@@ -129,6 +129,7 @@ tags:
 - waitForAnimationToEnd:
     timeout: 3000
 # Never the test-mode code: test instances reject everything else.
+# typing-guard-exempt: Clerk OTP input uses digit cells, not readable text.
 - inputText: "111111"
 # 45s: run #87 proved the six digits DO land now (the hierarchy showed
 # "1, 1, 1, 1, 1, 1") and auth-clerk-code-submit was still "busy" when the

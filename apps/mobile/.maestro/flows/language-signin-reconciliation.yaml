@@ -85,8 +85,12 @@ onFlowComplete:
 # --- Sign in on the (now Spanish) legacy card, by ids only. ---
 - tapOn:
     id: "auth-email-input"
-- inputText: ${MAESTRO_PARENT_EMAIL}
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: ${MAESTRO_PARENT_EMAIL}
 - pressKey: Enter
+# typing-guard-exempt: Secure password values are not exposed for exact-text verification.
 - inputText: ${MAESTRO_PARENT_PASSWORD}
 - pressKey: Enter
 - extendedWaitUntil:

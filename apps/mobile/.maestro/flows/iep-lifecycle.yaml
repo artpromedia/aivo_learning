@@ -43,7 +43,10 @@ tags:
     timeout: 20000
 - tapOn:
     id: "iep-eligibility-primary"
-- inputText: "Specific learning disability"
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: "Specific learning disability"
 - runFlow:
     when:
       platform: Android

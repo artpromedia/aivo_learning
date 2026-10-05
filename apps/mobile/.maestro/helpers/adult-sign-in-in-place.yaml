@@ -51,6 +51,7 @@ appId: com.aivo.mobile
 # toolbar while the keyboard was up. No password tap, no hideKeyboard
 # (Maestro's keyboard dismissal is itself a documented flake), no CTA tap.
 - pressKey: Enter
+# typing-guard-exempt: Secure password values are not exposed for exact-text verification.
 - inputText: ${PASSWORD}
 - pressKey: Enter
 # One bounded credential retype — same guard and same evidence as
@@ -69,6 +70,7 @@ appId: com.aivo.mobile
       - tapOn:
           id: "auth-password-input"
       - eraseText: 64
+      # typing-guard-exempt: Secure password values are not exposed for exact-text verification.
       - inputText: ${PASSWORD}
       - pressKey: Enter
 # AppContext's authenticated root is the stable sign-in completion anchor;
