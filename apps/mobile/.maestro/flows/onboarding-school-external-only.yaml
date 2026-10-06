@@ -90,7 +90,7 @@ tags:
     file: ../helpers/type-verified.yaml
     env:
       TEXT: ${MAESTRO_NEW_LEARNER_NAME}
-      FIELD_ID: onboarding-learner-name-input
+      FIELD_ID: "onboarding-learner-name-input"
 - assertVisible: ${MAESTRO_NEW_LEARNER_NAME}
 # The soft keyboard covered the CTA (nightly 34184580919, android shard 1:
 # the hierarchy ended at the grade chips with the IME over y 1517–2274).
@@ -169,7 +169,7 @@ tags:
     file: ../helpers/type-verified.yaml
     env:
       TEXT: ${MAESTRO_SCHOOL_ZIP}
-      FIELD_ID: school-zip-input
+      FIELD_ID: "school-zip-input"
 # The ZIP field is a number-pad with no return key. On Android hideKeyboard
 # is the back key and reliable; on iOS it is the documented flake, so tap the
 # block's own label instead — the step's ScrollView has
@@ -223,7 +223,7 @@ tags:
     file: ../helpers/type-verified.yaml
     env:
       TEXT: ${MAESTRO_EXTERNAL_SCHOOL}
-      FIELD_ID: school-external-name-input
+      FIELD_ID: "school-external-name-input"
 - assertVisible:
     id: "school-external-name-input"
     text: "${MAESTRO_EXTERNAL_SCHOOL}"

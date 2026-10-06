@@ -43,7 +43,7 @@ tags:
     file: ../helpers/type-verified.yaml
     env:
       TEXT: "Alex"
-      FIELD_ID: act-basics-nickname
+      FIELD_ID: "act-basics-nickname"
 - hideKeyboard
 - tapOn:
     id: "act-basics-band-g3_5"

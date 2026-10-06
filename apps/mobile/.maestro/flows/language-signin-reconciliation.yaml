@@ -89,7 +89,7 @@ onFlowComplete:
     file: ../helpers/type-verified.yaml
     env:
       TEXT: ${MAESTRO_PARENT_EMAIL}
-      FIELD_ID: auth-email-input
+      FIELD_ID: "auth-email-input"
 - pressKey: Enter
 # typing-guard-exempt: Secure password values are not exposed for exact-text verification.
 - inputText: ${MAESTRO_PARENT_PASSWORD}
