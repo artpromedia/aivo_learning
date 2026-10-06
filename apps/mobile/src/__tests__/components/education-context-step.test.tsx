@@ -1,5 +1,6 @@
 import * as React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 /**
  * Education-context step (CTX program) — rendered-component pins for the
@@ -74,13 +75,15 @@ function arrangeDraft(answers: Record<string, unknown> = {}) {
 
 function renderForm(role: "parent" | "teacher" = "parent") {
   render(
-    <AssessmentForm
-      learnerId={learnerId}
-      learnerName="Ada"
-      respondentRole={role}
-      continueLabel="Done"
-      onComplete={jest.fn()}
-    />,
+    <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+      <AssessmentForm
+        learnerId={learnerId}
+        learnerName="Ada"
+        respondentRole={role}
+        continueLabel="Done"
+        onComplete={jest.fn()}
+      />
+    </SafeAreaInsetsContext.Provider>,
   );
 }
 

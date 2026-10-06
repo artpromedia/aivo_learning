@@ -1,5 +1,6 @@
 import * as React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 /**
  * REGRESSION (phase 4 MOBILE — M-01): the mobile assessment must end in an
@@ -111,14 +112,16 @@ function arrangeDraft(answers: Record<string, unknown> = {}) {
 function renderForm(overrides: { onComplete?: jest.Mock; onSubmitted?: jest.Mock } = {}) {
   const onComplete = overrides.onComplete ?? jest.fn();
   render(
-    <AssessmentForm
-      learnerId={learnerId}
-      learnerName="Ada"
-      respondentRole="teacher"
-      continueLabel="Go to my dashboard"
-      onComplete={onComplete}
-      onSubmitted={overrides.onSubmitted}
-    />,
+    <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+      <AssessmentForm
+        learnerId={learnerId}
+        learnerName="Ada"
+        respondentRole="teacher"
+        continueLabel="Go to my dashboard"
+        onComplete={onComplete}
+        onSubmitted={overrides.onSubmitted}
+      />
+    </SafeAreaInsetsContext.Provider>,
   );
   return { onComplete };
 }
