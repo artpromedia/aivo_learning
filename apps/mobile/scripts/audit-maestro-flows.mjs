@@ -130,6 +130,21 @@ for (const dir of FLOW_DIRS) {
         findings.push({ file, line: i + 1, kind: "credential", detail: line.trim().slice(0, 60) });
       }
 
+      if (/^\s*file:\s*\.\.\/helpers\/type-verified\.yaml\s*$/.test(line) && !line.trim().startsWith("#")) {
+        const nextCommand = lines.findIndex((nearby, index) => index > i && /^-\s/.test(nearby));
+        const runFlowLines = lines.slice(i + 1, nextCommand < 0 ? undefined : nextCommand);
+        const envIndex = runFlowLines.findIndex((nearby) => /^\s*env:\s*$/.test(nearby));
+        const envLines = envIndex < 0 ? [] : runFlowLines.slice(envIndex + 1);
+        if (!envLines.some((nearby) => /^\s*FIELD_ID:\s*\S/.test(nearby))) {
+          findings.push({
+            file,
+            line: i + 1,
+            kind: "type-verified-field-id",
+            detail: "runFlow for helpers/type-verified.yaml must pass FIELD_ID in env",
+          });
+        }
+      }
+
       // Run 37244887649's iOS shard 1 left "Collin Pwell Elementaryo":
       // Maestro displaced a character while typing into the school field.
       if (/^\s*-\s*inputText:\s*\S/.test(line) && !line.trim().startsWith("#")) {
@@ -163,6 +178,8 @@ for (const dir of FLOW_DIRS) {
       if (!raw || raw === "|" || raw.startsWith("{") || raw.endsWith(":")) return;
       const literal = raw.replace(/^["']|["']$/g, "");
       if (!literal || isPlaceholderOnly(literal)) return;
+      const isNativeClearButtonLabel = file === ".maestro/helpers/type-verified.yaml" && literal === "Clear text";
+      if (isNativeClearButtonLabel) return;
       // A pure ${VAR} tapOn target (a learner's name from the seed) is not copy.
       if (/^\$\{[^}]*\}$/.test(literal)) return;
 

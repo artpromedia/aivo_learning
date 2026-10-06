@@ -467,7 +467,7 @@ function DatesStep({ draft, set }: { draft: Draft; set: SetFn }) {
     <View style={{ gap: 8 }}>
       <Text style={s.stepTitle}>{t("title")}</Text>
       <Field label={t("eligibilityPrimary")}>
-        <TextInput testID="iep-eligibility-primary" value={draft.eligibilityPrimary} onChangeText={(v) => set("eligibilityPrimary", v)} placeholderTextColor={C.muted} accessibilityLabel={t("eligibilityPrimary")} style={s.input} />
+        <TextInput testID="iep-eligibility-primary" value={draft.eligibilityPrimary} onChangeText={(v) => set("eligibilityPrimary", v)} placeholderTextColor={C.muted} accessibilityLabel={t("eligibilityPrimary")} clearButtonMode="while-editing" style={s.input} />
       </Field>
       <Field label={t("eligibilitySecondary")}>
         <TextInput value={draft.eligibilitySecondary} onChangeText={(v) => set("eligibilitySecondary", v)} placeholderTextColor={C.muted} accessibilityLabel={t("eligibilitySecondary")} style={s.input} />

@@ -362,7 +362,7 @@ export function SchoolStep({
           <Text style={s.label}>{ts("locationLabel")}</Text>
           <View style={s.grid2}>
             <Field label={ts("countryLabel")} value={country} onChange={locationField(setCountry)} autoCapitalize="characters" testID="school-country-input" />
-            <Field label={ts("zipLabel")} value={zip} onChange={locationField(setZip)} keyboardType="number-pad" testID="school-zip-input" />
+            <Field label={ts("zipLabel")} value={zip} onChange={locationField(setZip)} keyboardType="number-pad" clearButtonMode="while-editing" testID="school-zip-input" />
             <Field label={ts("cityLabel")} value={city} onChange={locationField(setCity)} testID="school-city-input" />
             <Field label={ts("regionLabel")} value={region} onChange={locationField(setRegion)} testID="school-region-input" />
           </View>
@@ -503,6 +503,7 @@ export function SchoolStep({
             onChangeText={setExternalName}
             placeholder={ts("schoolPlaceholder")}
             placeholderTextColor={C.slateMutedLight}
+            clearButtonMode="while-editing"
             style={s.input}
             testID="school-external-name-input"
           />
@@ -739,6 +740,7 @@ function Field({
   onChange,
   keyboardType,
   autoCapitalize,
+  clearButtonMode,
   grow,
   testID,
 }: {
@@ -747,6 +749,7 @@ function Field({
   onChange: (v: string) => void;
   keyboardType?: "number-pad";
   autoCapitalize?: "characters";
+  clearButtonMode?: React.ComponentProps<typeof TextInput>["clearButtonMode"];
   grow?: boolean;
   testID?: string;
 }) {
@@ -758,6 +761,7 @@ function Field({
         onChangeText={onChange}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize ?? "none"}
+        clearButtonMode={clearButtonMode}
         placeholderTextColor={C.slateMutedLight}
         style={s.input}
         accessibilityLabel={label}

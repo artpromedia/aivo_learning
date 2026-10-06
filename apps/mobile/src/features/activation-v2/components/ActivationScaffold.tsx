@@ -1,11 +1,12 @@
 /**
  * ActivationScaffold — the one layout shell every activation step renders in.
- * Owns: safe areas, keyboard avoidance, the 3-segment trust progress header,
+ * Owns: safe areas, keyboard-aware scrolling, the 3-segment trust progress header,
  * the tablet column (560dp centered ≥600dp), and the sticky primary CTA that
  * never collides with the home indicator. Screens own only their content.
  */
 import * as React from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { GradientButton } from "@mobile/components/ui";
@@ -35,77 +36,78 @@ export function ActivationScaffold(p: ScaffoldProps) {
   const t = useTranslations("activation.common");
   const insets = useSafeAreaInsets();
   const columnWidth = useFlowColumnWidth();
+  const [ctaHeight, setCtaHeight] = React.useState(0);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }} testID={p.testID}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
+      <KeyboardAwareScrollView
+        contentContainerStyle={{
+          paddingTop: insets.top + 8,
+          paddingBottom: 24,
+          paddingHorizontal: 24,
+          alignItems: "center",
+        }}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={ctaHeight + 16}
       >
-        <ScrollView
-          contentContainerStyle={{
-            paddingTop: insets.top + 8,
-            paddingBottom: 24,
-            paddingHorizontal: 24,
-            alignItems: "center",
-          }}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={{ width: columnWidth, maxWidth: "100%" }}>
-            {p.onBack ? (
-              <Pressable
-                onPress={p.onBack}
-                accessibilityRole="button"
-                accessibilityLabel={p.backLabel ?? t("back")}
-                testID={`${p.testID}-back`}
-                hitSlop={8}
-                style={({ pressed }) => [
-                  {
-                    width: MIN_TARGET,
-                    height: MIN_TARGET,
-                    borderRadius: MIN_TARGET / 2,
-                    backgroundColor: C.slateSurface,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  },
-                  pressed && { opacity: 0.8 },
-                ]}
-              >
-                <Text style={{ fontSize: 18, color: C.ink }}>‹</Text>
-              </Pressable>
-            ) : null}
-            {p.progress ? (
-              <View
-                accessible
-                accessibilityRole="progressbar"
-                accessibilityLabel={p.progress.label}
-                style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 }}
-              >
-                {Array.from({ length: p.progress.total }).map((_, i) => (
-                  <View
-                    key={i}
-                    style={{
-                      flex: 1,
-                      height: 4,
-                      borderRadius: 2,
-                      backgroundColor: i < p.progress!.current ? C.primary : C.border,
-                    }}
-                  />
-                ))}
-                <Text style={{ fontSize: 11, fontWeight: "800", color: C.muted }}>
-                  {t("progressCount", { current: p.progress.current, total: p.progress.total })}
-                </Text>
-              </View>
-            ) : null}
-            {p.children}
-          </View>
-        </ScrollView>
-        {p.cta ? (
+        <View style={{ width: columnWidth, maxWidth: "100%" }}>
+          {p.onBack ? (
+            <Pressable
+              onPress={p.onBack}
+              accessibilityRole="button"
+              accessibilityLabel={p.backLabel ?? t("back")}
+              testID={`${p.testID}-back`}
+              hitSlop={8}
+              style={({ pressed }) => [
+                {
+                  width: MIN_TARGET,
+                  height: MIN_TARGET,
+                  borderRadius: MIN_TARGET / 2,
+                  backgroundColor: C.slateSurface,
+                  alignItems: "center",
+                  justifyContent: "center",
+                },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Text style={{ fontSize: 18, color: C.ink }}>‹</Text>
+            </Pressable>
+          ) : null}
+          {p.progress ? (
+            <View
+              accessible
+              accessibilityRole="progressbar"
+              accessibilityLabel={p.progress.label}
+              style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 }}
+            >
+              {Array.from({ length: p.progress.total }).map((_, i) => (
+                <View
+                  key={i}
+                  style={{
+                    flex: 1,
+                    height: 4,
+                    borderRadius: 2,
+                    backgroundColor: i < p.progress!.current ? C.primary : C.border,
+                  }}
+                />
+              ))}
+              <Text style={{ fontSize: 11, fontWeight: "800", color: C.muted }}>
+                {t("progressCount", { current: p.progress.current, total: p.progress.total })}
+              </Text>
+            </View>
+          ) : null}
+          {p.children}
+        </View>
+      </KeyboardAwareScrollView>
+      {p.cta ? (
+        <KeyboardStickyView>
           <View
+            onLayout={(event) => setCtaHeight(event.nativeEvent.layout.height)}
             style={{
               paddingHorizontal: 24,
               paddingBottom: Math.max(insets.bottom, 12),
               paddingTop: 8,
               alignItems: "center",
+              backgroundColor: C.bg,
             }}
           >
             <View style={{ width: columnWidth, maxWidth: "100%" }}>
@@ -132,8 +134,8 @@ export function ActivationScaffold(p: ScaffoldProps) {
               ) : null}
             </View>
           </View>
-        ) : null}
-      </KeyboardAvoidingView>
+        </KeyboardStickyView>
+      ) : null}
     </View>
   );
 }

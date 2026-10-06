@@ -1,19 +1,37 @@
-# Reusable guard for readable free-text fields; callers focus the field first.
-#
-# Maestro's iOS typeText can displace characters. Wait for the first input to
-# commit before checking it: clerk-email-wrong-code.yaml records run #96
-# doubling the address when the guard ran before typing had finished.
-# Do not use for secrets/secure fields or digit-cell/OTP inputs; their values
-# cannot be verified from rendered text.
+# Callers focus the field and pass FIELD_ID as its testID; verification waits
+# for that field's own value. On iOS, its native clear button clears atomically
+# because eraseText can fail to clear a React Native field. Do not use for
+# secure, OTP, or multiline fields.
 appId: com.aivo.mobile
 ---
 - inputText: ${TEXT}
-- waitForAnimationToEnd:
-    timeout: 3000
+- extendedWaitUntil:
+    visible:
+      id: ${FIELD_ID}
+      text: ${TEXT}
+    timeout: 10000
+    optional: true
 - runFlow:
     when:
-      notVisible: ${TEXT}
+      notVisible:
+        id: ${FIELD_ID}
+        text: ${TEXT}
     commands:
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn:
+                text: "Clear text"
+                optional: true
       - eraseText: 128
       - inputText: ${TEXT}
-- assertVisible: ${TEXT}
+      - extendedWaitUntil:
+          visible:
+            id: ${FIELD_ID}
+            text: ${TEXT}
+          timeout: 10000
+          optional: true
+- assertVisible:
+    id: ${FIELD_ID}
+    text: ${TEXT}

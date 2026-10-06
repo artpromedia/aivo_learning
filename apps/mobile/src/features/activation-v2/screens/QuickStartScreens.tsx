@@ -82,6 +82,7 @@ export function LearnerBasicsScreen(p: {
         importantForAutofill="no"
         accessibilityLabel={t("nameTitle")}
         testID="act-basics-nickname"
+        clearButtonMode="while-editing"
         style={{ minHeight: 54, borderWidth: 2, borderColor: C.infoAccent, borderRadius: RADIUS.lg, paddingHorizontal: 16, fontSize: 16, fontWeight: "800", color: C.ink, marginTop: 14, backgroundColor: C.card }}
       />
       <Text style={{ fontSize: 13, fontWeight: "800", color: C.ink2, marginTop: 18 }}>{t("bandTitle")}</Text>

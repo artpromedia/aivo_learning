@@ -1,5 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, ScrollView, ActivityIndicator, AppState, StyleSheet } from "react-native";
+import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
@@ -105,6 +107,8 @@ export function AssessmentForm({
 }) {
   const t = useTranslations("mobile.components.assessmentForm");
   const ti = useTranslations("assessmentEcosystem.instrument");
+  const insets = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = React.useState(0);
   const loaded = useResult(() => api.getOrCreateParentAssessment(learnerId), [learnerId]);
   const [answers, setAnswers] = React.useState<AssessmentAnswers>({});
   // CTX program: the PARENT assessment opens with the education-context step
@@ -497,7 +501,7 @@ export function AssessmentForm({
           {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
           {submitFailed ? <Text style={s.fieldErr}>{t("submitFailed")}</Text> : null}
         </ScrollView>
-        <View style={s.footer}>
+        <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
           <Pressable onPress={() => setStep(reviewStep - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
           <Text style={s.stepLabel}>{t("stepOf", { step: reviewStep + 1, total: reviewStep + 1 })}</Text>
           <Pressable
@@ -532,30 +536,42 @@ export function AssessmentForm({
             <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
           ))}
         </View>
-        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <EducationContextStep
-            learnerId={learnerId}
-            who={name}
-            bag={eduBag}
-            set={setEdu}
-            errors={errors}
-          />
-          {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
-          {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
-        </ScrollView>
-        <View style={s.footer}>
-          <View style={{ width: 60 }} />
-          <Text style={s.stepLabel}>{t("stepOf", { step: 1, total: reviewStep + 1 })}</Text>
-          <Pressable
-            onPress={() => void advanceEdu()}
-            disabled={saving}
-            accessibilityRole="button"
-            style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}
+        <View style={{ flex: 1 }}>
+          <KeyboardAwareScrollView
+            contentContainerStyle={s.scroll}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            bottomOffset={footerHeight + 16}
           >
-            <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-              <Text style={s.ctaText}>{saving ? t("saving") : t("continue")}</Text>
-            </LinearGradient>
-          </Pressable>
+            <EducationContextStep
+              learnerId={learnerId}
+              who={name}
+              bag={eduBag}
+              set={setEdu}
+              errors={errors}
+            />
+            {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
+            {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
+          </KeyboardAwareScrollView>
+          <KeyboardStickyView>
+            <View
+              onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+              style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}
+            >
+              <View style={{ width: 60 }} />
+              <Text style={s.stepLabel}>{t("stepOf", { step: 1, total: reviewStep + 1 })}</Text>
+              <Pressable
+                onPress={() => void advanceEdu()}
+                disabled={saving}
+                accessibilityRole="button"
+                style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}
+              >
+                <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+                  <Text style={s.ctaText}>{saving ? t("saving") : t("continue")}</Text>
+                </LinearGradient>
+              </Pressable>
+            </View>
+          </KeyboardStickyView>
         </View>
       </View>
     );
@@ -573,56 +589,68 @@ export function AssessmentForm({
         ))}
       </View>
 
-      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-        <Text style={s.eyebrow}>{copy.eyebrow.toUpperCase()}</Text>
-        <Text style={s.title}>{copy.title}</Text>
-        <Text style={s.sub}>{copy.sub}</Text>
+      <View style={{ flex: 1 }}>
+        <KeyboardAwareScrollView
+          contentContainerStyle={s.scroll}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          bottomOffset={footerHeight + 16}
+        >
+          <Text style={s.eyebrow}>{copy.eyebrow.toUpperCase()}</Text>
+          <Text style={s.title}>{copy.title}</Text>
+          <Text style={s.sub}>{copy.sub}</Text>
 
-        {section.questions.map((q) => (
-          <View key={q.id} style={{ marginTop: 18 }}>
-            <Text style={s.qLabel}>{copy.q[q.labelKey] ?? ""}</Text>
-            <Text style={s.helper}>{HELPER_LABELS[q.helper]}</Text>
-            <View style={{ gap: 10 }}>
-              {q.opts.map((opt) => {
-                const selected = q.multi
-                  ? ((valueOf(q) as string[]) ?? []).includes(opt)
-                  : valueOf(q) === opt;
-                return (
-                  <Pressable
-                    key={opt}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => toggle(q, opt)}
-                    style={[s.opt, selected && s.optSel]}
-                  >
-                    <Text style={s.optEmoji}>{OPTION_EMOJI[opt] ?? "•"}</Text>
-                    <Text style={[s.optLabel, selected && { color: C.primaryDeeper }]}>
-                      {OPTION_LABELS[opt] ?? opt}
-                    </Text>
-                    <View style={[s.checkDot, selected && { backgroundColor: C.primary, borderColor: C.primary }]}>
-                      {selected ? <Icon name="check" size={13} color="#fff" strokeWidth={3} /> : null}
-                    </View>
-                  </Pressable>
-                );
-              })}
+          {section.questions.map((q) => (
+            <View key={q.id} style={{ marginTop: 18 }}>
+              <Text style={s.qLabel}>{copy.q[q.labelKey] ?? ""}</Text>
+              <Text style={s.helper}>{HELPER_LABELS[q.helper]}</Text>
+              <View style={{ gap: 10 }}>
+                {q.opts.map((opt) => {
+                  const selected = q.multi
+                    ? ((valueOf(q) as string[]) ?? []).includes(opt)
+                    : valueOf(q) === opt;
+                  return (
+                    <Pressable
+                      key={opt}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      onPress={() => toggle(q, opt)}
+                      style={[s.opt, selected && s.optSel]}
+                    >
+                      <Text style={s.optEmoji}>{OPTION_EMOJI[opt] ?? "•"}</Text>
+                      <Text style={[s.optLabel, selected && { color: C.primaryDeeper }]}>
+                        {OPTION_LABELS[opt] ?? opt}
+                      </Text>
+                      <View style={[s.checkDot, selected && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                        {selected ? <Icon name="check" size={13} color="#fff" strokeWidth={3} /> : null}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {errors.has(q.id) ? <Text style={s.fieldErr}>{HELPER_LABELS[q.helper]}</Text> : null}
             </View>
-            {errors.has(q.id) ? <Text style={s.fieldErr}>{HELPER_LABELS[q.helper]}</Text> : null}
-          </View>
-        ))}
-        {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
-        {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
-      </ScrollView>
+          ))}
+          {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
+          {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
+        </KeyboardAwareScrollView>
 
-      <View style={s.footer}>
-        {step > 0 ? (
-          <Pressable onPress={() => setStep(step - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
-        ) : <View style={{ width: 60 }} />}
-        <Text style={s.stepLabel}>{t("stepOf", { step: step + 1, total: reviewStep + 1 })}</Text>
-        <Pressable onPress={advance} disabled={saving} accessibilityRole="button" style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}>
-          <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-            <Text style={s.ctaText}>{saving ? t("saving") : step < reviewStep - 1 ? t("continue") : t("review")}</Text>
-          </LinearGradient>
-        </Pressable>
+        <KeyboardStickyView>
+          <View
+            onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+            style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}
+          >
+            {step > 0 ? (
+              <Pressable onPress={() => setStep(step - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
+            ) : <View style={{ width: 60 }} />}
+            <Text style={s.stepLabel}>{t("stepOf", { step: step + 1, total: reviewStep + 1 })}</Text>
+            <Pressable onPress={advance} disabled={saving} accessibilityRole="button" style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}>
+              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+                <Text style={s.ctaText}>{saving ? t("saving") : step < reviewStep - 1 ? t("continue") : t("review")}</Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </KeyboardStickyView>
       </View>
     </View>
   );

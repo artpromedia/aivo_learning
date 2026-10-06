@@ -43,6 +43,7 @@ tags:
     file: ../helpers/type-verified.yaml
     env:
       TEXT: ${MAESTRO_CARE_TEAM_INVITE_EMAIL}
+      FIELD_ID: "care-team-invite-email"
 - runFlow:
     when:
       platform: Android

@@ -23,6 +23,8 @@ jest.mock("expo-secure-store", () => ({
 
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 
+jest.mock("react-native-keyboard-controller", () => require("react-native-keyboard-controller/jest"));
+
 // expo-file-system/legacy backs the crash reporter's persisted queue (guarded
 // require in src/crashReport.ts). An in-memory fake keeps the persistence
 // path testable without native bindings.
