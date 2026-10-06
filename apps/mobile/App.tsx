@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, ScrollView, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { KeyboardProvider } from "react-native-keyboard-controller";
+import { KeyboardAwareScrollView, KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
@@ -271,9 +271,9 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
           <LearnerBackRow tint={theme.text} />
           <LearnerHeader tablet />
           {/* shell-body-learner: E2E anchor · the learner shell composed. */}
-          <ScrollView testID="shell-body-learner" contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+          <KeyboardAwareScrollView testID="shell-body-learner" contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
             <ScreenBody screen={screen}>{body}</ScreenBody>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         </View>
       </View>
     );
@@ -301,13 +301,14 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
           {/* shell-body-learner: the SAME E2E anchor the tablet branch carries —
               "the learner shell composed" on either form factor (the tab bar
               below is phone-only; the tablet renders the rail instead). */}
-          <ScrollView
+          <KeyboardAwareScrollView
             testID="shell-body-learner"
             contentContainerStyle={{ padding: 18, paddingBottom: showNav ? 120 : 40, width: "100%" }}
             showsVerticalScrollIndicator={false}
+            bottomOffset={24}
           >
             <ScreenBody screen={screen}>{body}</ScreenBody>
-          </ScrollView>
+          </KeyboardAwareScrollView>
           {/* W1 §6: registry-driven learner tab bar (Home/Learn/Homework/
               Rewards) with the pinned Calm control; suppressed entirely for
               the no-nav profiles and while the lesson surface owns the
@@ -572,9 +573,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
               shell composition rendered · role-home copy is tab/data-dependent
               and must not gate sign-in flows (run #78: login-parent signed in
               fine, then timed out on Learners-tab-only copy). */}
-          <ScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
+          <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
             <ScreenBody screen={screen}>{body}</ScreenBody>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         </View>
       </View>
     );
@@ -583,9 +584,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
       <NavGuardDialog />
       {header}
-      <ScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
         <ScreenBody screen={screen}>{body}</ScreenBody>
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <BottomTabs role={role} onMore={() => setMenu(true)} />
       <NavSheet role={role} open={menu} onClose={() => setMenu(false)} />
     </View>

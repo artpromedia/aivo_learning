@@ -1,5 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, JOURNEY, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
@@ -213,12 +214,12 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
-        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={24}>
           <StationBar phase={phase} stages={stationStages} />
           <View style={s.card}>
             <ContributorsStep learnerId={learnerId} who={who} onContinue={() => advance("officialRecord", learnerId)} />
           </View>
-        </ScrollView>
+        </KeyboardAwareScrollView>
       </View>
     );
   }
@@ -293,7 +294,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
 
   // Phase: add learner
   return (
-    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={24}>
       <View style={s.top}>
         <AivoWordmark />
         <Pressable onPress={onCancel} testID="onboarding-maybe-later"><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
@@ -321,7 +322,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         {err ? <Text style={s.error}>{t("addError")}</Text> : null}
         <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!name.trim() || busy} onPress={createLearner} />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

@@ -25,15 +25,14 @@ import {
   ActivityIndicator,
   BackHandler,
   Image,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
 import { makeRedirectUri } from "expo-auth-session";
@@ -152,10 +151,11 @@ function ClerkCard({
   // Secure footer copy is shared with the legacy auth screens (one catalog).
   const tm = useTranslations("mobile.pages.authScreens");
   const scroll = (
-    <ScrollView
+    <KeyboardAwareScrollView
       contentContainerStyle={s.scroll}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      bottomOffset={24}
     >
       <View style={s.card} testID={testID}>
         <Image source={LOGO} style={s.logo} />
@@ -172,16 +172,9 @@ function ClerkCard({
           <Text style={s.secureText}>{tm("secureFooter")}</Text>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
-  // §4.1: iOS pads for the keyboard so the field + CTA stay reachable (no
-  // header above, so no vertical offset; zero delta while the keyboard is
-  // closed). Android relies on adjustResize — no wrapper, no double-compensate.
-  return Platform.OS === "ios" ? (
-    <KeyboardAvoidingView behavior="padding" style={s.kav}>{scroll}</KeyboardAvoidingView>
-  ) : (
-    scroll
-  );
+  return scroll;
 }
 
 function Cta({ label, onPress, disabled, busy, testID }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; testID?: string }) {
@@ -908,7 +901,7 @@ export function ClerkStart({
   // the toggle only swaps the heading copy — the steps are identical.
   const [signupIntent, setSignupIntent] = React.useState(false);
   return (
-    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={24}>
       <View style={s.card} testID="auth-clerk-start-screen">
         <Image source={LOGO} style={s.logo} />
         <Image source={CLOUD} style={s.cloud} accessibilityElementsHidden importantForAccessibility="no" />
@@ -1013,7 +1006,7 @@ export function ClerkStart({
         </Pressable>
         <Text style={s.terms}>{t("start.learnerHint")}</Text>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 
@@ -1810,9 +1803,6 @@ const s = StyleSheet.create({
   // what actually makes it a node. Prefer an existing visible element over
   // adding another of these — see the terminal card's back-to-start button.
   diagnosticPixel: { width: 1, height: 1 },
-  // Pass-through frames (identical constraints as the bare ScrollView): the
-  // iOS keyboard-padding wrapper and the exchange state container.
-  kav: { flex: 1 },
   exchangeState: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
   card: { backgroundColor: "#fff", borderRadius: 28, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
