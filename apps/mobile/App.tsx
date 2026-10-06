@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, ScrollView, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
@@ -970,28 +971,30 @@ export default function App() {
   if (!loaded) return null;
   return (
     <SafeAreaProvider>
-      <LocaleProvider getStoredLocale={getStoredLocale} setStoredLocale={setStoredLocale}>
-        <MaybeClerkProvider>
-        <AppProvider>
-          {/* Registers the Clerk token source + sign-out into the auth layer.
-              A child of AppProvider on purpose: React flushes child effects
-              first, so the bridge is wired BEFORE restoreSession runs. */}
-          {clerkEnabled() ? <ClerkSessionBridge /> : null}
-          <StatusBar style="dark" />
-          <ErrorBoundary>
-            {/* AIVO Focus ROOT DEVICE AGENT (Phase 7): mounted ABOVE the role
-                shells and BEFORE login so it survives sign-in, learner PIN,
-                role switches, logout, token refresh/expiry, backgrounding,
-                deep links, push taps and relaunches. Owns device identity,
-                entitlement+policy sync, the ONE Focus session machine, and
-                the Lesson Focus Guard. Renders no UI of its own. */}
-            <FocusDeviceAgentProvider>
-              <Shell />
-            </FocusDeviceAgentProvider>
-          </ErrorBoundary>
-        </AppProvider>
-        </MaybeClerkProvider>
-      </LocaleProvider>
+      <KeyboardProvider>
+        <LocaleProvider getStoredLocale={getStoredLocale} setStoredLocale={setStoredLocale}>
+          <MaybeClerkProvider>
+            <AppProvider>
+              {/* Registers the Clerk token source + sign-out into the auth layer.
+                  A child of AppProvider on purpose: React flushes child effects
+                  first, so the bridge is wired BEFORE restoreSession runs. */}
+              {clerkEnabled() ? <ClerkSessionBridge /> : null}
+              <StatusBar style="dark" />
+              <ErrorBoundary>
+                {/* AIVO Focus ROOT DEVICE AGENT (Phase 7): mounted ABOVE the role
+                    shells and BEFORE login so it survives sign-in, learner PIN,
+                    role switches, logout, token refresh/expiry, backgrounding,
+                    deep links, push taps and relaunches. Owns device identity,
+                    entitlement+policy sync, the ONE Focus session machine, and
+                    the Lesson Focus Guard. Renders no UI of its own. */}
+                <FocusDeviceAgentProvider>
+                  <Shell />
+                </FocusDeviceAgentProvider>
+              </ErrorBoundary>
+            </AppProvider>
+          </MaybeClerkProvider>
+        </LocaleProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

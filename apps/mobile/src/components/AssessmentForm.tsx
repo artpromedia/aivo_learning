@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator, AppState, StyleSheet } from "react-native";
+import { View, Text, Pressable, ScrollView, ActivityIndicator, AppState, StyleSheet } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
@@ -548,7 +549,7 @@ export function AssessmentForm({
         </View>
         <View ref={kav.ref} onLayout={kav.onLayout} style={{ flex: 1 }}>
           <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            behavior="padding"
             keyboardVerticalOffset={kav.top}
             style={{ flex: 1 }}
           >
@@ -597,7 +598,7 @@ export function AssessmentForm({
 
       <View ref={kav.ref} onLayout={kav.onLayout} style={{ flex: 1 }}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior="padding"
           keyboardVerticalOffset={kav.top}
           style={{ flex: 1 }}
         >
