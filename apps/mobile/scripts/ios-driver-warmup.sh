@@ -46,9 +46,17 @@ appId: ${bundle_id}
 - stopApp
 EOF
 
+strip=()
+while IFS= read -r name; do
+  if [[ "$name" == MAESTRO_* && "$name" != MAESTRO_CLI_* && "$name" != MAESTRO_DRIVER_* ]]; then
+    strip+=(-u "$name")
+  fi
+done < <(compgen -e)
+
+# Flow variables include PIN digits, and Maestro logs its environment.
 for ((attempt = 1; attempt <= max_tries; attempt += 1)); do
   echo "driver warm-up attempt $attempt"
-  if maestro test "$warmup_yaml"; then
+  if env "${strip[@]+"${strip[@]}"}" maestro test "$warmup_yaml"; then
     echo "driver ready (attempt $attempt)"
     exit 0
   fi

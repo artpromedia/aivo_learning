@@ -277,6 +277,7 @@ jobs:
             scripts/ci/__tests__/e2e-lane-result.test.mjs \
             scripts/ci/__tests__/run-maestro-with-secure-pin.test.mjs \
             scripts/ci/__tests__/check-pin-exposure.test.mjs \
+            scripts/ci/__tests__/ios-driver-warmup-pin-scrub.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/boot-ios-simulator.test.mjs \
             scripts/e2e/__tests__/verify-lesson-completion-ledger.test.mjs \
@@ -1725,19 +1726,6 @@ jobs:
             --device-info "$RUNNER_TEMP/device-info.json" \
             --out "$RUNNER_TEMP/lane-result.json"
 
-      - name: Upload shard results (journal + per-flow JUnit + merged report)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: maestro-android-shard${{ matrix.shard.id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/maestro-report
-            ${{ runner.temp }}/maestro-android-report.xml
-            ${{ runner.temp }}/lane-result.json
-            ${{ runner.temp }}/device-info.json
-          retention-days: 30
-          if-no-files-found: warn
-
       - name: Upload logcat (device-side diagnostics)
         # always(): success-side logcat proves a green lane really executed on
         # a healthy device; cancelled runs (#76/#78) keep partial evidence.
@@ -1760,6 +1748,7 @@ jobs:
       # one-character digit secrets, which could never be replaced safely,
       # no longer exist).
       - name: Scrub credentials from Maestro debug output
+        id: scrub-artifacts
         # always(): the debug output uploads on success AND failure now — the
         # scrub must cover both. Cancelled runs (#76/#78) keep the partial
         # per-flow debug evidence Maestro wrote before the kill.
@@ -1816,6 +1805,8 @@ jobs:
           PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
           PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
           PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
+          # Maestro logs DefineVariablesCommand(env={...}) maps mid-line.
+          PIN_KV = re.compile(r'(\bMAESTRO_LEARNER_PIN(?:_D[1-4])?\s*=\s*)[^\s,}\])"\']+')
           roots = [pathlib.Path.home() / ".maestro" / "tests",
                    pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
@@ -1835,6 +1826,7 @@ jobs:
                   out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
                   out = PIN_ENV.sub(r'\1[scrubbed]', out)
                   out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+                  out = PIN_KV.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
@@ -1846,12 +1838,25 @@ jobs:
           node scripts/ci/check-pin-exposure.mjs --artifacts "$RUNNER_TEMP/maestro-report"
           node scripts/ci/check-pin-exposure.mjs --artifacts "$HOME/.maestro/tests"
 
+      - name: Upload shard results (journal + per-flow JUnit + merged report)
+        if: always() && steps.scrub-artifacts.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-android-shard${{ matrix.shard.id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/maestro-report
+            ${{ runner.temp }}/maestro-android-report.xml
+            ${{ runner.temp }}/lane-result.json
+            ${{ runner.temp }}/device-info.json
+          retention-days: 30
+          if-no-files-found: warn
+
       # Maestro writes screenshots + view hierarchies for failed flows — the
       # only way to debug a device failure after the runner is gone.
       - name: Upload Maestro debug output
         # always(): uploads on success too (incident 2026-08-28 — diagnostics
         # must exist for BOTH outcomes); cancelled runs keep partial evidence.
-        if: always()
+        if: always() && steps.scrub-artifacts.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: maestro-android-debug-shard${{ matrix.shard.id }}-${{ github.sha }}
@@ -2388,24 +2393,11 @@ jobs:
             ${SERVED:+--served-release "$SERVED"} \
             --out "$RUNNER_TEMP/e2e-certification-android-device-$DEVICE_LABEL.json"
 
-      - name: Upload device certification + evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-certification-android-device-${{ matrix.device.label }}
-          path: |
-            ${{ runner.temp }}/e2e-certification-android-device-${{ matrix.device.label }}.json
-            ${{ runner.temp }}/maestro-report
-            ${{ runner.temp }}/lane-result.json
-            ${{ runner.temp }}/device-info.json
-            ${{ runner.temp }}/logcat.txt
-          retention-days: 90
-          if-no-files-found: warn
-
       # Maestro's own debug output (screenshots, view hierarchies, command
       # journal) — scrubbed before upload for the same reason as the shard
       # lanes: artifact contents are never log-masked.
       - name: Scrub credentials from Maestro debug output
+        id: scrub-artifacts
         if: always()
         working-directory: ${{ github.workspace }}
         env:
@@ -2441,6 +2433,8 @@ jobs:
           PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
           PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
           PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
+          # Maestro logs DefineVariablesCommand(env={...}) maps mid-line.
+          PIN_KV = re.compile(r'(\bMAESTRO_LEARNER_PIN(?:_D[1-4])?\s*=\s*)[^\s,}\])"\']+')
           roots = [pathlib.Path.home() / ".maestro" / "tests",
                    pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
@@ -2460,6 +2454,7 @@ jobs:
                   out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
                   out = PIN_ENV.sub(r'\1[scrubbed]', out)
                   out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+                  out = PIN_KV.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
@@ -2471,8 +2466,22 @@ jobs:
           node scripts/ci/check-pin-exposure.mjs --artifacts "$RUNNER_TEMP/maestro-report"
           node scripts/ci/check-pin-exposure.mjs --artifacts "$HOME/.maestro/tests"
 
+      - name: Upload device certification + evidence
+        if: always() && steps.scrub-artifacts.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-certification-android-device-${{ matrix.device.label }}
+          path: |
+            ${{ runner.temp }}/e2e-certification-android-device-${{ matrix.device.label }}.json
+            ${{ runner.temp }}/maestro-report
+            ${{ runner.temp }}/lane-result.json
+            ${{ runner.temp }}/device-info.json
+            ${{ runner.temp }}/logcat.txt
+          retention-days: 90
+          if-no-files-found: warn
+
       - name: Upload Maestro debug output (screenshots + view hierarchies)
-        if: always()
+        if: always() && steps.scrub-artifacts.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: maestro-android-device-debug-${{ matrix.device.label }}-${{ github.run_attempt }}
@@ -3151,22 +3160,6 @@ jobs:
             --device-info "$RUNNER_TEMP/device-info.json" \
             --out "$RUNNER_TEMP/lane-result.json"
 
-      - name: Upload shard results (journal + per-flow JUnit + merged report)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: maestro-ios-shard${{ matrix.shard.id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/maestro-report
-            ${{ runner.temp }}/maestro-ios-report.xml
-            ${{ runner.temp }}/lane-result.json
-            ${{ runner.temp }}/device-info.json
-            ${{ runner.temp }}/sim-provision.log
-            ${{ runner.temp }}/app-install.log
-            ${{ runner.temp }}/installed-apps.txt
-          retention-days: 30
-          if-no-files-found: warn
-
       - name: Upload simulator log (device-side diagnostics)
         # always(): success-side logs prove a green lane really executed on a
         # healthy device; cancelled runs (#76/#78) keep partial evidence.
@@ -3191,6 +3184,7 @@ jobs:
       # digit secrets, which could never be replaced safely, no longer
       # exist).
       - name: Scrub credentials from Maestro debug output
+        id: scrub-artifacts
         # always(): the debug output uploads on success AND failure now — the
         # scrub must cover both. Cancelled runs (#76/#78) keep the partial
         # per-flow debug evidence Maestro wrote before the kill.
@@ -3234,6 +3228,8 @@ jobs:
           PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
           PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
           PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
+          # Maestro logs DefineVariablesCommand(env={...}) maps mid-line.
+          PIN_KV = re.compile(r'(\bMAESTRO_LEARNER_PIN(?:_D[1-4])?\s*=\s*)[^\s,}\])"\']+')
           roots = [pathlib.Path.home() / ".maestro" / "tests",
                    pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
@@ -3253,6 +3249,7 @@ jobs:
                   out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
                   out = PIN_ENV.sub(r'\1[scrubbed]', out)
                   out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+                  out = PIN_KV.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
@@ -3267,13 +3264,29 @@ jobs:
       - name: Upload Maestro debug output
         # always(): uploads on success too (incident 2026-08-28 — diagnostics
         # must exist for BOTH outcomes); cancelled runs keep partial evidence.
-        if: always()
+        if: always() && steps.scrub-artifacts.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: maestro-ios-debug-shard${{ matrix.shard.id }}-${{ github.sha }}
           path: ~/.maestro/tests
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Upload shard results (journal + per-flow JUnit + merged report)
+        if: always() && steps.scrub-artifacts.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-ios-shard${{ matrix.shard.id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/maestro-report
+            ${{ runner.temp }}/maestro-ios-report.xml
+            ${{ runner.temp }}/lane-result.json
+            ${{ runner.temp }}/device-info.json
+            ${{ runner.temp }}/sim-provision.log
+            ${{ runner.temp }}/app-install.log
+            ${{ runner.temp }}/installed-apps.txt
+          retention-days: 30
+          if-no-files-found: warn
 
       - name: Surface Maestro failure evidence in the job log
         # The iOS twin of the Android step — same digest, same scrubbed
@@ -3851,28 +3864,11 @@ jobs:
             ${SERVED:+--served-release "$SERVED"} \
             --out "$RUNNER_TEMP/e2e-certification-ios-device-$DEVICE_LABEL.json"
 
-      - name: Upload device certification + evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-certification-ios-device-${{ matrix.device.label }}
-          path: |
-            ${{ runner.temp }}/e2e-certification-ios-device-${{ matrix.device.label }}.json
-            ${{ runner.temp }}/maestro-report
-            ${{ runner.temp }}/lane-result.json
-            ${{ runner.temp }}/device-info.json
-            ${{ runner.temp }}/sim-provision.log
-            ${{ runner.temp }}/app-install.log
-            ${{ runner.temp }}/installed-apps.txt
-            ${{ runner.temp }}/simulator-log.txt
-            ${{ runner.temp }}/coresimulator.log
-          retention-days: 90
-          if-no-files-found: warn
-
       # Maestro's own debug output (screenshots, view hierarchies, command
       # journal) — scrubbed before upload for the same reason as the shard
       # lanes: artifact contents are never log-masked.
       - name: Scrub credentials from Maestro debug output
+        id: scrub-artifacts
         if: always()
         working-directory: ${{ github.workspace }}
         env:
@@ -3898,6 +3894,8 @@ jobs:
           PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
           PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
           PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
+          # Maestro logs DefineVariablesCommand(env={...}) maps mid-line.
+          PIN_KV = re.compile(r'(\bMAESTRO_LEARNER_PIN(?:_D[1-4])?\s*=\s*)[^\s,}\])"\']+')
           roots = [pathlib.Path.home() / ".maestro" / "tests",
                    pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
@@ -3917,6 +3915,7 @@ jobs:
                   out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
                   out = PIN_ENV.sub(r'\1[scrubbed]', out)
                   out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+                  out = PIN_KV.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
@@ -3928,8 +3927,26 @@ jobs:
           node scripts/ci/check-pin-exposure.mjs --artifacts "$RUNNER_TEMP/maestro-report"
           node scripts/ci/check-pin-exposure.mjs --artifacts "$HOME/.maestro/tests"
 
+      - name: Upload device certification + evidence
+        if: always() && steps.scrub-artifacts.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-certification-ios-device-${{ matrix.device.label }}
+          path: |
+            ${{ runner.temp }}/e2e-certification-ios-device-${{ matrix.device.label }}.json
+            ${{ runner.temp }}/maestro-report
+            ${{ runner.temp }}/lane-result.json
+            ${{ runner.temp }}/device-info.json
+            ${{ runner.temp }}/sim-provision.log
+            ${{ runner.temp }}/app-install.log
+            ${{ runner.temp }}/installed-apps.txt
+            ${{ runner.temp }}/simulator-log.txt
+            ${{ runner.temp }}/coresimulator.log
+          retention-days: 90
+          if-no-files-found: warn
+
       - name: Upload Maestro debug output (screenshots + view hierarchies)
-        if: always()
+        if: always() && steps.scrub-artifacts.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: maestro-ios-device-debug-${{ matrix.device.label }}-${{ github.run_attempt }}
