@@ -107,6 +107,7 @@ export function ActivationScaffold(p: ScaffoldProps) {
               paddingBottom: Math.max(insets.bottom, 12),
               paddingTop: 8,
               alignItems: "center",
+              backgroundColor: C.bg,
             }}
           >
             <View style={{ width: columnWidth, maxWidth: "100%" }}>
