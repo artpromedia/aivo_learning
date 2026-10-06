@@ -5,6 +5,12 @@ packages:
   - "packages/*"
   - "services/*"
 
+overrides:
+  "drizzle-orm@>=0.44.0 <0.45.2": "0.45.2"
+  "@types/react": "19.2.17"
+  "@types/react-dom": "19.2.2"
+  shell-quote: 1.11.0
+
 onlyBuiltDependencies:
   - esbuild
   - argon2
