@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
+import { View, Text, Pressable, TextInput, Image, StyleSheet } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple, ART } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
@@ -271,7 +272,7 @@ export function Login() {
 
   return (
     <View style={{ flex: 1 }}>
-    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" testID="auth-signed-out-root">
+    <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={24} testID="auth-signed-out-root">
       {/* Secure-persistence-cleared (doc 04): the cold launch found unreadable
           saved sign-in state and treated it as signed out. Said ONCE, plainly;
           nothing else was deleted; the account is untouched. */}
@@ -410,7 +411,7 @@ export function Login() {
           <Text style={s.secureText}><Text style={{ fontWeight: "800" }}>{t("secureBold")}</Text>{t("secureRest")}</Text>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
     <PreAuthLanguageOverlay />
     </View>
   );
