@@ -234,7 +234,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
               ))}
             </View>
             <Text style={s.label}>{t("emailAddress")}</Text>
-            <TextInput testID="care-team-invite-email" value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight}
+            <TextInput testID="care-team-invite-email" value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing"
               autoCapitalize="none" keyboardType="email-address" style={s.input} />
 
             {/* Requirement fields (board 1b): required/optional + due date,

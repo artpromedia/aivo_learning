@@ -337,7 +337,7 @@ export function Login() {
             </View>
 
             <Text style={s.fieldLabel}>{t("email")}</Text>
-            <TextInput testID="auth-email-input" value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <TextInput testID="auth-email-input" value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing" style={s.input} />
             <Text style={s.helper}>{t("emailHelper")}</Text>
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>{t("password")}</Text>

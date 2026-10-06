@@ -1277,6 +1277,7 @@ export function ClerkPassword({
         autoComplete="email"
         placeholder={t("email.placeholder")}
         placeholderTextColor={C.slateMutedLight}
+        clearButtonMode="while-editing"
         style={s.input}
         accessibilityLabel={t("email.label")}
         testID="auth-email-input"
