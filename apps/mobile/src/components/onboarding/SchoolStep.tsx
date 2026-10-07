@@ -112,7 +112,8 @@ export function SchoolStep({
   const lastQuery = React.useRef("");
 
   // ---- details + confirmation state (collect: prefilled from a resumed draft)
-  const [externalName, setExternalName] = React.useState(initialBinding?.externalSchool?.name ?? "");
+  const initialExternalNameValue = initialBinding?.externalSchool?.name ?? "";
+  const [externalName, setExternalName] = React.useState(initialExternalNameValue);
   const [externalType, setExternalType] = React.useState<string>(initialBinding?.externalSchool?.type ?? "public");
   const [grade, setGrade] = React.useState(initialBinding?.gradeLevel ?? "");
   const [year, setYear] = React.useState<string>(DEFAULT_ACADEMIC_YEAR);
@@ -142,7 +143,7 @@ export function SchoolStep({
   onCollectRef.current = onCollect;
   const initialDistrictId = initialBinding?.districtId ?? null;
   const initialDistrictName = initialBinding?.districtName ?? null;
-  const initialExternalName = (initialBinding?.externalSchool?.name ?? "").trim();
+  const initialExternalName = initialExternalNameValue.trim();
   React.useEffect(() => {
     if (!collect) return;
     const emit = onCollectRef.current;
@@ -499,7 +500,7 @@ export function SchoolStep({
           {/* ---- optional school + details ---- */}
           <Text style={s.label}>{ts("schoolLabel")}</Text>
           <TextInput
-            value={externalName}
+            defaultValue={initialExternalNameValue}
             onChangeText={setExternalName}
             placeholder={ts("schoolPlaceholder")}
             placeholderTextColor={C.slateMutedLight}

@@ -108,6 +108,28 @@ async function renderSchoolBoundStep() {
   return { onConfirmed, onSkip };
 }
 
+describe("school name input", () => {
+  it.each([
+    ["rehydrated name", { externalSchool: { name: "Rehydrated School" } }, "Rehydrated School"],
+    ["no initial binding", undefined, ""],
+  ])("uses an uncontrolled input with the expected default for %s", (_label, initialBinding, expectedDefault) => {
+    render(
+      <SchoolStep
+        learnerId="l1"
+        who="Ana"
+        variant="collect"
+        fixedMode="in_school"
+        initialBinding={initialBinding}
+        onCollect={jest.fn()}
+      />,
+    );
+
+    const input = screen.getByPlaceholderText("School name");
+    expect(input.props).not.toHaveProperty("value");
+    expect(input.props.defaultValue).toBe(expectedDefault);
+  });
+});
+
 beforeEach(() => {
   mockResolve.mockClear();
   mockConfirm.mockClear();
