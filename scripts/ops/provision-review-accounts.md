@@ -45,6 +45,32 @@ CAREGIVER are not MFA-forced roles, and the review tenant does not force MFA). P
 
 ## Run
 
+### Clerk production accounts
+
+The current adult sign-in flow uses Clerk. This script only updates the
+platform database: **it does not create or rotate Clerk passwords**. Do not
+report a successful database provisioning run as proof that a reviewer can
+sign in. Verify each adult's active `identity_links` Clerk mapping, rotate
+the corresponding Clerk password, and test a fresh-browser password sign-in
+through the AIVO session exchange.
+
+On 2026-10-07, the four isolated review accounts above were given an
+explicitly approved, per-user Clerk `bypass_client_trust` exemption. This
+lets store reviewers sign in with the supplied password without access to
+the review email inbox. Global Device Trust remains enabled and no real-user
+accounts are exempted. MFA is not enabled on these review accounts. Keep
+this exception limited to the dedicated review tenant; remove it when
+retiring the accounts. Revalidate from a new browser context after any
+credential or Clerk policy change.
+
+Credential handoff must use restricted storage, not source control or
+logs. Give Play Console the parent account's current password and the
+learner PIN, plus any additional role credentials needed for review.
+Verify the native Clerk exchange and learner PIN endpoint as well as web
+sign-in. A native-device test of the submitted binary is still required.
+
+### Database provisioning
+
 ```bash
 DATABASE_URL='postgres://…' \
 REVIEW_PASSWORD='<shared password, min 12 chars>' \
