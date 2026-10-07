@@ -210,10 +210,9 @@ export function zeroFlowPlatforms(p) {
  *      fails instead: split the domain, never "fix" it with a timeout);
  *   4. derives, per shard, the runner budget from the SAME guard the runner
  *      enforces (a flow starts only if its own timeout still fits), plus a
- *      recovery reserve (one infrastructure retry of the shard's longest
- *      flow and, on iOS, the simulator reboot the runner performs before
- *      it), plus — for the shard carrying the exclusive segment — the
- *      measured-skew allowance for the other lanes to drain;
+ *      recovery reserve (recover-cmd plus the longest flow's cap; a hung
+ *      attempt burns its full cap), plus the measured-skew allowance for
+ *      other lanes to drain when this shard carries the exclusive segment;
  *   5. derives the JOB timeout from the measured setup + the bounded lease
  *      wait + that budget + the runner's one legitimate overshoot (an
  *      infrastructure retry admitted at the budget edge) + the measured
@@ -286,8 +285,8 @@ export function orderFlows(flows, timeoutOf, secondsOf) {
  * only when (budget − elapsed) ≥ timeout(i), so the need is
  * max_i(elapsed-before-i + timeout(i)) over the planned durations — with the
  * gate wait counted as elapsed before the exclusive segment — plus the
- * recovery reserve (one infrastructure retry of the longest planned flow and
- * the recover-cmd before it).
+ * recovery reserve (the recover-cmd plus the longest flow's cap; a hung
+ * attempt burns its whole cap).
  */
 export function shardBudget({ platform, mainFlows, exclusiveFlows = [], gateWaitSeconds = 0, secondsOf, timeoutOf }) {
   let elapsed = 0;
@@ -303,7 +302,7 @@ export function shardBudget({ platform, mainFlows, exclusiveFlows = [], gateWait
     elapsed += secondsOf(f);
   }
   const all = [...mainFlows, ...exclusiveFlows];
-  const recoverySeconds = all.length ? RECOVERY_COMMAND_SECONDS[platform] + Math.max(...all.map(secondsOf)) : 0;
+  const recoverySeconds = all.length ? RECOVERY_COMMAND_SECONDS[platform] + Math.max(...all.map(timeoutOf)) : 0;
   return {
     mainSeconds: mainElapsed,
     plannedSeconds: elapsed,
@@ -682,7 +681,7 @@ export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
  * Unit tests pin PRE_ADOPTION_JOB_MINUTES to mobile-e2e.yml and
  * RUN_LEASE_TTL_MINUTES to required-state.yaml.
  */
-export const RUN_LEASE_TTL_MINUTES = 480;
+export const RUN_LEASE_TTL_MINUTES = 540;
 /**
  * Caps of the fixed-size jobs in front of an adoption (mobile-e2e.yml
  * timeout-minutes). seed-preflight counts WHOLE: the converge stamps

@@ -297,7 +297,7 @@ test("the iOS nightly no longer fits the old 2 × 3300 s plan — and the new pl
   assert.ok(shards.length > 2 && shards.length <= MAX_SHARDS.ios, `iOS shards: ${shards.length}`);
 });
 
-test("at planned durations every scheduled flow STARTS — even after one worst-placed infrastructure retry", () => {
+test("at planned durations every scheduled flow STARTS — even after one worst-placed hung infrastructure attempt", () => {
   for (const event of ["pull_request", "push", "workflow_run", "schedule"]) {
     const p = plan({ event });
     for (const platform of ["android", "ios"]) {
@@ -306,12 +306,24 @@ test("at planned durations every scheduled flow STARTS — even after one worst-
         const n = list(s.flows).length;
         assert.equal(simulateGuard(s, platform), n, `${event}/${platform} shard ${s.id}: flows would be budget-cut`);
         const mainFlows = list(s.flows).filter((f) => !list(s.exclusiveFlows).includes(f));
-        const longestMain = Math.max(0, ...mainFlows.map((f) => planSeconds(platform, f)));
-        const retry = RECOVERY_COMMAND_SECONDS[platform] + longestMain;
-        assert.equal(simulateGuard(s, platform, retry), n, `${event}/${platform} shard ${s.id}: one retry would cut flows`);
+        const caps = timeoutsOf(s);
+        const cap = (f: string) => caps.get(stem(f)) ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
+        const retry = RECOVERY_COMMAND_SECONDS[platform] + Math.max(0, ...mainFlows.map(cap));
+        assert.equal(simulateGuard(s, platform, retry), n, `${event}/${platform} shard ${s.id}: one hung attempt would cut flows`);
       }
     }
   }
+});
+
+test("the scheduled full Android shard with messages-notification-destinations survives one default-cap hang", () => {
+  const flow = "messages-notification-destinations.yaml";
+  const shard = shardsOf(scheduled, "android").find((s) => list(s.flows).includes(flow));
+  assert.ok(shard, `scheduled Android plan must include ${flow}`);
+  assert.equal(
+    simulateGuard(shard, "android", DEFAULT_PER_FLOW_TIMEOUT_SECONDS),
+    list(shard.flows).length,
+    "one hung attempt at the default cap must not budget-cut the remaining shard flows",
+  );
 });
 
 test("job timeouts outlast setup + lease wait + budget + one admitted retry + evidence teardown", () => {
@@ -506,18 +518,18 @@ test("a device lane's gate wait covers every peer lane's MEASURED segment hold (
   }
 });
 
-test("device lanes: every flow STARTS at planned durations (and after a worst-placed retry); timeouts and lease windows hold", () => {
+test("device lanes: every flow STARTS at planned durations (and after one worst-placed hung infrastructure attempt); timeouts and lease windows hold", () => {
   for (const l of nightlyLanes) {
     const platform = l.profileKey.split("-")[0];
     const n = list(l.flows).length;
     assert.equal(simulateGuard(l, l.profileKey), n, `${l.label}: flows would be budget-cut`);
     const mainFlows = list(l.flows).filter((f) => !list(l.exclusiveFlows).includes(f));
-    const retry = RECOVERY_COMMAND_SECONDS[platform] + Math.max(...mainFlows.map((f) => planSeconds(l.profileKey, stem(f))));
-    assert.equal(simulateGuard(l, l.profileKey, retry), n, `${l.label}: one retry would cut flows`);
-
-    const { setupSeconds, teardownSeconds } = overheadFor(l.profileKey);
     const caps = timeoutsOf(l);
     const cap = (f: string) => caps.get(stem(f)) ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
+    const retry = RECOVERY_COMMAND_SECONDS[platform] + Math.max(...mainFlows.map(cap));
+    assert.equal(simulateGuard(l, l.profileKey, retry), n, `${l.label}: one hung attempt would cut flows`);
+
+    const { setupSeconds, teardownSeconds } = overheadFor(l.profileKey);
     const maxCap = Math.max(...list(l.flows).map(cap));
     const need = setupSeconds + PREFLIGHT_LEASE_WAIT_SECONDS + l.budgetSeconds + RECOVERY_COMMAND_SECONDS[platform] + maxCap + teardownSeconds;
     assert.ok(l.timeoutMinutes * 60 >= need, `${l.label}: ${l.timeoutMinutes}m < ${need}s`);
@@ -623,12 +635,8 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
 // (required-state.yaml leases.ttlMinutes) must outlast the LAST job that
 // adopts it at entry. P06 made both device jobs wait for every shard lane and
 // derived the shard caps from measured timings, so the device lanes adopt at
-// up to seed-preflight 35 + android-build 50 + android shard 146 + iOS
-// shard 172 = 403 min. The 300-minute TTL expired first, and every device
-// lane would have refused the manifest and run zero flows (the nightly
-// 34434510318 failure class). P04: the durable-completion recovery flow
-// joins the android learner unit (its shard cap 146 → 166 min), so the
-// device lanes now adopt at up to 423 min (+45 queueing = 468 ≤ 480).
+// up to seed-preflight 35 + android-build 50 + android-e2e 170 + ios-e2e
+// 193 = 448 min (+45 queueing = 493 ≤ 540).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SEED_MANIFEST_ADOPTERS = ["android-e2e", "ios-e2e", "android-device-e2e", "ios-device-e2e"];
@@ -698,7 +706,7 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 433 min .*= 478 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 448 min .*= 493 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
@@ -778,7 +786,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 433 min, ios-device-e2e ≤ 433 min; latest \+ 45 min queueing = 478 min ≤ run lease 480 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 448 min, ios-device-e2e ≤ 448 min; latest \+ 45 min queueing = 493 min ≤ run lease 540 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });
