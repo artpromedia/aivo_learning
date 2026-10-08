@@ -10,6 +10,20 @@
 
 ## Evidence pin
 
+### Staging configuration update (2026-10-07)
+
+The live `rare-beagle-802.clerk.accounts.dev` development instance now enables
+optional phone identification with SMS verification, plus Google, Apple, and
+Microsoft sign-in using shared development credentials. The staging Helm and
+web-overlay SMS flags are enabled together. Production Clerk settings are
+unchanged.
+
+This configuration update is not journey certification. Refresh the Vault
+`CLERK_METHOD_CAPABILITIES` manifest, provision the imported-password fixture
+and its staging GitHub secrets, and require all 21 Clerk journeys with no
+matrix waiver before web production promotion. The evidence below remains
+historical until a new exact-SHA run passes.
+
 | Field | Value |
 |---|---|
 | Evidence commit | `05432f6f75c139e59f96558dbd92b38abbd0925e` |

@@ -136,16 +136,12 @@ env:
   # ID-023 — Clerk feature gates. Staging (the rehearsal environment) runs
   # with PARENT_SIGNUP and MIGRATION on so both the new-parent bootstrap and
   # the verified-email resolution paths are exercised before production sees
-  # them. SMS is OFF: the live rare-beagle-802 instance has NO usable
-  # phone_code factor (verifier-proven 2026-08-21 — the earlier "operator
-  # confirmed" note did not survive contact with the environment document).
-  # Re-enable ONLY after the Clerk dashboard actually serves phone codes;
-  # keep in lockstep with the staging overlay patch of CLERK_SMS_ENABLED in
-  # infra/k8s/web (base ships "false"). SOCIAL ships true: google is
-  # verifier-certified; apple/microsoft record failed and the surfaces
-  # withdraw them (uncertified means absent).
+  # them. The live rare-beagle-802 development instance now serves phone_code
+  # and Google/Apple/Microsoft (environment-document verified 2026-10-07).
+  # Keep SMS in lockstep with the staging web overlay and refresh the Vault
+  # capability manifest after dashboard changes; uncertified methods stay absent.
   CLERK_PARENT_SIGNUP_ENABLED: "true"
-  CLERK_SMS_ENABLED: "false"
+  CLERK_SMS_ENABLED: "true"
   CLERK_SOCIAL_ENABLED: "true"
   CLERK_MIGRATION_ENABLED: "true"
   # COMM-007 — staging sends from a sink-routed subdomain address (Postmark

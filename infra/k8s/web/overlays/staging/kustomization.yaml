@@ -35,11 +35,10 @@ patches:
     patch: |
       - { op: replace, path: /data/AUTH_PROVIDER, value: "dual" }
       - { op: replace, path: /data/NEXT_PUBLIC_AUTH_PROVIDER, value: "dual" }
-      # SMS sign-in: OFF — the live staging instance has no usable phone_code
-      # factor (verifier-proven 2026-08-21). Lockstep with the identity
-      # chart's CLERK_SMS_ENABLED in values-staging.yaml; flip both together
-      # only after the Clerk dashboard actually serves phone codes.
-      - { op: replace, path: /data/CLERK_SMS_ENABLED, value: "false" }
+      # Phone codes are enabled on the staging development Clerk instance
+      # (environment-document verified 2026-10-07). Keep this in lockstep
+      # with CLERK_SMS_ENABLED in values-staging.yaml.
+      - { op: replace, path: /data/CLERK_SMS_ENABLED, value: "true" }
       # Staging fixture-control routes on the WEB surface (mobile E2E final
       # delta gaps A/C): /api/__test__/{status,learner-readiness,
       # pro-entitlement}. The base ships WEB_TEST_MODE=0 +
