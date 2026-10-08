@@ -14,8 +14,9 @@
 # Look UP first (bounded, optional — a chip below the fold is not an error
 # here), then DOWN; finally reveal a chip clipped under the header. The lookup
 # is scoped to the switcher container, so the matched chip drives the selection.
-# iOS can report a chip behind the fixed adult header as visible. Require
-# the chip below that header in both the initial check and each scroll target.
+# Maestro's `below: auth-signed-in-shell` compares top edges only, so a
+# header-covered chip can still match. The final slow drag and shell-body
+# assertion put its top inside the scroll viewport before it is tapped.
 #
 # Env: CHIP_LEARNER_ID — the learner id whose chip to reveal.
 #
@@ -54,10 +55,8 @@ appId: com.aivo.mobile
     timeout: 60000
     centerElement: true
 
-# On run 37723975335 (small-iphone), iOS reported the ScrollView-clipped chip
-# under the fixed header as visible; centerElement accepted its top-half
-# position. A slow drag (no fling) moves the chip down into shell-body, from
-# where it cannot overshoot the bottom of the viewport.
+# A slow drag (no fling) moves the chip's top below the shell-body viewport
+# top; the final assertion confirms that boundary before a tap.
 - repeat:
     while:
       notVisible:

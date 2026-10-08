@@ -179,7 +179,8 @@ test("learner-switcher chips are looked up inside the switcher and in both direc
   }
   const helper = commandsOf(readFileSync(join(HELPERS, "reveal-learner-chip.yaml"), "utf8"));
   assert.match(helper, /direction: UP[\s\S]*direction: DOWN/, "the helper looks up before it looks down");
-  assert.equal((helper.match(/childOf:\s*\n\s*id:\s*"learner-switcher"/g) ?? []).length, 2);
+  assert.equal((helper.match(/childOf:\s*\n\s*id:\s*"learner-switcher"\s*\n\s*below:\s*\n\s*id: "auth-signed-in-shell"/g) ?? []).length, 2,
+    "both directional scroll selectors stay scoped to the learner-switcher");
   assert.deepEqual(problems, []);
 });
 
@@ -190,6 +191,12 @@ test("learner chip visibility excludes the fixed adult header", () => {
     "the initial visibility check and both scroll directions must exclude header-occluded chips");
   assert.equal((helper.match(/childOf:\s*\n\s*id: "learner-switcher"\s*\n\s*below:\s*\n\s*id: "auth-signed-in-shell"/g) ?? []).length, 2,
     "both scroll selectors must combine roster scope with the header boundary");
+  assert.match(helper,
+    /-\s*repeat:\s*\n\s*while:\s*\n\s*notVisible:\s*\n\s*id: "learner-switch-chip-\$\{CHIP_LEARNER_ID\}"\s*\n\s*childOf:\s*\n\s*id: "learner-switcher"\s*\n\s*below:\s*\n\s*id: "shell-body-\.\*"\s*\n\s*times:\s*\d+\s*\n\s*commands:\s*\n\s*-\s*swipe:\s*\n[\s\S]*?duration:\s*\d+/,
+    "a bounded slow drag reveals the chip below the shell-body viewport top");
+  assert.match(helper,
+    /-\s*assertVisible:\s*\n\s*id: "learner-switch-chip-\$\{CHIP_LEARNER_ID\}"\s*\n\s*childOf:\s*\n\s*id: "learner-switcher"\s*\n\s*below:\s*\n\s*id: "shell-body-\.\*"\s*$/,
+    "the final selector confirms the chip is inside the shell-body viewport");
   const app = readFileSync(join(MOBILE, "App.tsx"), "utf8");
   assert.match(app, /const header = \(\s*<View style=\{s\.adultBar\} testID="auth-signed-in-shell"/,
     "the shared adult header, not the scroll body, owns this anchor");
