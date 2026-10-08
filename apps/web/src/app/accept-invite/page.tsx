@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
@@ -60,7 +61,7 @@ export default async function AcceptInvitePage({
   // Case (1): password-based identity invite (staff or guardian). No prior auth.
   const baseUrl = process.env.IDENTITY_SVC_URL;
   if (token && baseUrl) {
-    const preview = await previewIdentityInvite(baseUrl, token);
+    const preview = await previewIdentityInvite(baseUrl, token, fetch, await headers());
     if (preview.ok) {
       if (user && user.email.toLowerCase() !== preview.invite.email.toLowerCase()) {
         return (

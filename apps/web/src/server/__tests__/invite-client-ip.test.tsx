@@ -1,0 +1,92 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import AcceptInvitePage from "@/app/accept-invite/page";
+import { acceptIdentityInvite } from "@/lib/auth/identity";
+
+let incoming = new Headers();
+vi.mock("next/headers", () => ({ headers: async () => incoming }));
+vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => null, getSession: async () => null }));
+vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
+vi.mock("@/components/auth/AuthLanguageControl", () => ({ AuthLanguageControl: () => null }));
+vi.mock("@/components/invite/AcceptInviteClient", () => ({ AcceptInviteClient: () => null }));
+vi.mock("@/components/invite/WelcomeAcceptForm", () => ({
+  WelcomeAcceptForm: () => <div data-testid="invite-preview" />,
+}));
+vi.mock("@/components/invite/InviteUnavailable", () => ({
+  InviteUnavailable: ({ reason }: { reason: string }) => <div data-testid={`invite-unavailable-${reason}`} />,
+}));
+
+const invite = {
+  email: "invitee@example.test", name: "Invitee", role: "TEACHER",
+  districtName: "Test District", expiresAt: "2027-01-01T00:00:00Z",
+};
+
+beforeEach(() => {
+  incoming = new Headers();
+  vi.stubEnv("IDENTITY_SVC_URL", "https://identity.internal");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("invitation request attribution", () => {
+  it("blocks the 31st preview for one visitor without blocking another visitor", async () => {
+    const counts = new Map<string, number>();
+    const upstream = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const ip = new Headers(init?.headers).get("x-forwarded-for") ?? "web-server";
+      const count = (counts.get(ip) ?? 0) + 1;
+      counts.set(ip, count);
+      return new Response(JSON.stringify(count > 30 ? { error: "Too many requests" } : { invite }), {
+        status: count > 30 ? 429 : 200,
+      });
+    });
+    vi.stubGlobal("fetch", upstream);
+    const visit = async () => renderToStaticMarkup(await AcceptInvitePage({
+      searchParams: Promise.resolve({ token: "test-invitation-token" }),
+    }));
+    for (let attempt = 0; attempt < 30; attempt++) {
+      incoming = new Headers({ "x-forwarded-for": `192.0.2.${attempt}, 203.0.113.7` });
+      expect(await visit()).toContain('data-testid="invite-preview"');
+    }
+    incoming = new Headers({ "x-forwarded-for": "198.51.100.99, 203.0.113.7" });
+    expect(await visit()).toContain('data-testid="invite-unavailable-rate_limited"');
+    incoming = new Headers({ "x-forwarded-for": "192.0.2.1, 203.0.113.8" });
+    expect(await visit()).toContain('data-testid="invite-preview"');
+    expect(Object.fromEntries(counts)).toEqual({ "203.0.113.7": 31, "203.0.113.8": 1 });
+  });
+
+  it("forwards only client attribution, not browser credentials, on server-side acceptance", async () => {
+    const upstream = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+      new Response(JSON.stringify({ error: "Already accepted" }), { status: 409 }));
+    const result = await acceptIdentityInvite("https://identity.internal", "test-token", "test-password",
+      upstream, new Headers({
+        "x-forwarded-for": "192.0.2.1, 203.0.113.7",
+        authorization: "Bearer browser-credential",
+        cookie: "browser-session=private",
+      }));
+    expect(result).toMatchObject({ ok: false, status: 409 });
+    expect(new Headers(upstream.mock.calls[0][1]?.headers).get("x-forwarded-for")).toBe("203.0.113.7");
+    expect(new Headers(upstream.mock.calls[0][1]?.headers).has("authorization")).toBe(false);
+    expect(new Headers(upstream.mock.calls[0][1]?.headers).has("cookie")).toBe(false);
+  });
+
+  it.each([
+    ["api", "auth", "invite", "test-invitation-token"],
+    ["api", "auth", "invite", "test-invitation-token", "request-new"],
+    ["api", "auth", "accept-invite"],
+  ])("uses the same single client hop through the identity BFF: %j", async (...segments) => {
+    const upstream = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+      new Response(JSON.stringify({ error: "Too many requests" }), {
+        status: 429, headers: { "retry-after": "60" },
+      }));
+    vi.stubGlobal("fetch", upstream);
+    const { GET } = await import("@/app/api/bff/[svc]/[...path]/route");
+    const response = await GET(new Request(`https://app.example.test/api/bff/identity/${segments.join("/")}`, {
+      headers: { "x-forwarded-for": "192.0.2.1, 203.0.113.7" },
+    }), { params: Promise.resolve({ svc: "identity", path: segments }) });
+    expect(new Headers(upstream.mock.calls[0][1]?.headers).get("x-forwarded-for")).toBe("203.0.113.7");
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("60");
+  });
+});

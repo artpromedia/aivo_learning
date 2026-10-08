@@ -24,25 +24,13 @@ import { fail, ok } from "@/server/core/http";
 import { checkRateLimitPolicy } from "@/server/core/ratelimit";
 import { logEvent, newCorrelationId, recordRequest } from "@/server/core/observability";
 import { CLIENT_ERROR_LIMITS, sanitizeClientErrorReport } from "@/lib/client-errors";
+import { clientIpFromHeaders } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Reports per IP per minute. Generous for a crash loop, hostile to a flood. */
 const REPORTS_PER_MINUTE = 60;
-
-function clientIp(req: Request): string {
-  // Rate-limit key. Take the RIGHTMOST x-forwarded-for entry — the hop the
-  // trusted edge proxy appended — never the leftmost, which the client
-  // controls and could rotate to reset its own bucket (same rule as the
-  // waitlist routes, the repo's other unauthenticated intakes).
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) {
-    const parts = fwd.split(",").map((p) => p.trim()).filter(Boolean);
-    if (parts.length > 0) return parts[parts.length - 1];
-  }
-  return req.headers.get("x-real-ip") || "unknown";
-}
 
 export async function POST(req: Request) {
   // guard() is not used here: its catch path would re-log a throw as a route
@@ -59,7 +47,7 @@ export async function POST(req: Request) {
     const rl = await checkRateLimitPolicy([
       {
         scope: "ip",
-        id: clientIp(req),
+        id: clientIpFromHeaders(req.headers),
         bucket: "client-errors",
         limit: REPORTS_PER_MINUTE,
         windowMs: 60_000,

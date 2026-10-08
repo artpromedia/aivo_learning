@@ -16,6 +16,7 @@ import { getSession } from "@/lib/auth/session";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { mintServiceToken, verifyServiceToken } from "@/lib/services/auth";
 import { childDataGateLearnerId } from "@/lib/services/childDataGates";
+import { clientIpFromHeaders } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -79,6 +80,13 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   // Forward most headers; drop hop-by-hop. Inject identity hints from the session.
   const headers = new Headers();
   req.headers.forEach((v, k) => { if (!HOP_BY_HOP.has(k.toLowerCase())) headers.set(k, v); });
+  if (
+    svc === "identity" && segments[0] === "api" && segments[1] === "auth" &&
+    (segments[2] === "invite" || segments[2] === "accept-invite")
+  ) {
+    // Match the server-rendered invitation page's single, edge-attributed hop.
+    headers.set("x-forwarded-for", clientIpFromHeaders(req.headers));
+  }
   // getSession() now VERIFIES the signed session cookie (F-01) and returns null on
   // any tamper/forgery. So the only way we reach mintServiceToken below is with a
   // cryptographically-verified session — we never mint a service token, nor forward

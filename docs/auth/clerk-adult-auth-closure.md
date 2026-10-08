@@ -24,6 +24,13 @@ and its staging GitHub secrets, and require all 21 Clerk journeys with no
 matrix waiver before web production promotion. The evidence below remains
 historical until a new exact-SHA run passes.
 
+Invitation previews have a separate identity-service limit of 30 requests per
+hour and 120 per day per IP hash. Server-rendered previews and acceptance now
+forward the edge-appended (rightmost) client IP, matching the invitation BFF
+path, rather than grouping visitors under the web server's address. Earlier
+forwarded hops are not trusted. The limits remain unchanged; missing edge
+identity uses a shared fallback bucket, not a new identity per request.
+
 | Field | Value |
 |---|---|
 | Evidence commit | `05432f6f75c139e59f96558dbd92b38abbd0925e` |

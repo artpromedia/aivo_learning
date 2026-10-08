@@ -5,6 +5,7 @@
  * identity-svc mints already carries the services' UUID `tenant_id`.
  */
 import type { Role } from "@/lib/contracts/types";
+import { clientIpFromHeaders } from "@/lib/client-ip";
 
 /** identity-svc roles are UPPERCASE; map to the frontend's lowercase Role union. */
 const ROLE_MAP: Record<string, Role> = {
@@ -570,10 +571,13 @@ export async function previewIdentityInvite(
   baseUrl: string,
   token: string,
   fetchImpl: typeof fetch = fetch,
+  requestHeaders?: Pick<Headers, "get">,
 ): Promise<IdentityInvitePreviewResult> {
   let res: Response;
   try {
-    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/invite/${encodeURIComponent(token)}`);
+    res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/invite/${encodeURIComponent(token)}`, {
+      headers: requestHeaders ? { "x-forwarded-for": clientIpFromHeaders(requestHeaders) } : undefined,
+    });
   } catch {
     return { ok: false, status: 502, error: "identity-svc unreachable", code: null };
   }
@@ -617,12 +621,16 @@ export async function acceptIdentityInvite(
   token: string,
   password: string,
   fetchImpl: typeof fetch = fetch,
+  requestHeaders?: Pick<Headers, "get">,
 ): Promise<IdentityAcceptResult> {
   let res: Response;
   try {
     res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/accept-invite`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(requestHeaders ? { "x-forwarded-for": clientIpFromHeaders(requestHeaders) } : {}),
+      },
       body: JSON.stringify({ token, password }),
     });
   } catch {

@@ -543,7 +543,7 @@ export async function acceptInviteWithPassword(
   const baseUrl = process.env.IDENTITY_SVC_URL;
   if (!baseUrl) return { error: "Account service is not configured. Please contact support." };
 
-  const result = await acceptIdentityInvite(baseUrl, token, password);
+  const result = await acceptIdentityInvite(baseUrl, token, password, fetch, await headers());
   if (!result.ok) {
     if (result.status === 409) {
       return { error: "An account already exists for this email. Please sign in instead." };
