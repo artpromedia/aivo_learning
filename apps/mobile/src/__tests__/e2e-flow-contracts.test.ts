@@ -183,6 +183,18 @@ test("learner-switcher chips are looked up inside the switcher and in both direc
   assert.deepEqual(problems, []);
 });
 
+test("learner chip visibility excludes the fixed adult header", () => {
+  const helper = commandsOf(readFileSync(join(HELPERS, "reveal-learner-chip.yaml"), "utf8"));
+  assert.match(helper, /notVisible:\s*\n\s*id: "learner-switch-chip-\$\{CHIP_LEARNER_ID\}"\s*\n\s*below:\s*\n\s*id: "auth-signed-in-shell"/);
+  assert.equal((helper.match(/below:\s*\n\s*id: "auth-signed-in-shell"/g) ?? []).length, 3,
+    "the initial visibility check and both scroll directions must exclude header-occluded chips");
+  assert.equal((helper.match(/childOf:\s*\n\s*id: "learner-switcher"\s*\n\s*below:\s*\n\s*id: "auth-signed-in-shell"/g) ?? []).length, 2,
+    "both scroll selectors must combine roster scope with the header boundary");
+  const app = readFileSync(join(MOBILE, "App.tsx"), "utf8");
+  assert.match(app, /const header = \(\s*<View style=\{s\.adultBar\} testID="auth-signed-in-shell"/,
+    "the shared adult header, not the scroll body, owns this anchor");
+});
+
 type Reveal = { id: string | null; text: string | null; center: boolean; timeout: number | null };
 /** Every scrollUntilVisible block (nested ones included) with its selector, centring and timeout. */
 function revealsOf(text: string): Reveal[] {

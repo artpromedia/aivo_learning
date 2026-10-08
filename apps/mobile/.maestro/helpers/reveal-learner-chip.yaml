@@ -12,6 +12,8 @@
 # Look UP first (bounded, optional — a chip below the fold is not an error
 # here), then DOWN; the lookup is scoped to the switcher container, so the
 # chip matched is the one that drives the selection.
+# iOS can report a chip behind the fixed adult header as visible. Require
+# the chip below that header in both the initial check and each scroll target.
 #
 # Env: CHIP_LEARNER_ID — the learner id whose chip to reveal.
 #
@@ -25,12 +27,16 @@ appId: com.aivo.mobile
     when:
       notVisible:
         id: "learner-switch-chip-${CHIP_LEARNER_ID}"
+        below:
+          id: "auth-signed-in-shell"
     commands:
       - scrollUntilVisible:
           element:
             id: "learner-switch-chip-${CHIP_LEARNER_ID}"
             childOf:
               id: "learner-switcher"
+            below:
+              id: "auth-signed-in-shell"
           direction: UP
           timeout: 10000
           centerElement: true
@@ -40,6 +46,8 @@ appId: com.aivo.mobile
       id: "learner-switch-chip-${CHIP_LEARNER_ID}"
       childOf:
         id: "learner-switcher"
+      below:
+        id: "auth-signed-in-shell"
     direction: DOWN
     timeout: 60000
     centerElement: true
