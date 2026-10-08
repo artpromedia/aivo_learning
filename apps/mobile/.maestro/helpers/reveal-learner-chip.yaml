@@ -9,9 +9,11 @@
 #     switcher was above the fold and a DOWN-only scroll to B's chip timed out;
 #   same run, small-iphone: A's chip left the viewport on selection and the
 #     `selected: true` assert failed on a correct selection.
+#   exact-release 37723975335, small-iphone: Beta's chip was reported visible
+#     under the fixed shell header, so the centered-scroll pass skipped it.
 # Look UP first (bounded, optional — a chip below the fold is not an error
-# here), then DOWN; the lookup is scoped to the switcher container, so the
-# chip matched is the one that drives the selection.
+# here), then DOWN; finally reveal a chip clipped under the header. The lookup
+# is scoped to the switcher container, so the matched chip drives the selection.
 # iOS can report a chip behind the fixed adult header as visible. Require
 # the chip below that header in both the initial check and each scroll target.
 #
@@ -51,3 +53,28 @@ appId: com.aivo.mobile
     direction: DOWN
     timeout: 60000
     centerElement: true
+
+# On run 37723975335 (small-iphone), iOS reported the ScrollView-clipped chip
+# under the fixed header as visible; centerElement accepted its top-half
+# position. A slow drag (no fling) moves the chip down into shell-body, from
+# where it cannot overshoot the bottom of the viewport.
+- repeat:
+    while:
+      notVisible:
+        id: "learner-switch-chip-${CHIP_LEARNER_ID}"
+        childOf:
+          id: "learner-switcher"
+        below:
+          id: "shell-body-.*"
+    times: 4
+    commands:
+      - swipe:
+          start: "50%, 40%"
+          end: "50%, 70%"
+          duration: 1500
+- assertVisible:
+    id: "learner-switch-chip-${CHIP_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+    below:
+      id: "shell-body-.*"
