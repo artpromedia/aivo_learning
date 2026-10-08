@@ -12,11 +12,10 @@
 #   exact-release 37723975335, small-iphone: Beta's chip was reported visible
 #     under the fixed shell header, so the centered-scroll pass skipped it.
 # Look UP first (bounded, optional — a chip below the fold is not an error
-# here), then DOWN; finally reveal a chip clipped under the header. The lookup
-# is scoped to the switcher container, so the matched chip drives the selection.
-# Maestro's `below: auth-signed-in-shell` compares top edges only, so a
-# header-covered chip can still match. The final slow drag and shell-body
-# assertion put its top inside the scroll viewport before it is tapped.
+# here), then DOWN. Keep the scroll passes scoped to the switcher. Do not
+# combine `childOf` with relative filters: Maestro resolves them inside the
+# parent subtree. The final guard compares chip and shell-body top edges,
+# catching iOS chips clipped beneath the fixed header.
 #
 # Env: CHIP_LEARNER_ID — the learner id whose chip to reveal.
 #
@@ -30,16 +29,12 @@ appId: com.aivo.mobile
     when:
       notVisible:
         id: "learner-switch-chip-${CHIP_LEARNER_ID}"
-        below:
-          id: "auth-signed-in-shell"
     commands:
       - scrollUntilVisible:
           element:
             id: "learner-switch-chip-${CHIP_LEARNER_ID}"
             childOf:
               id: "learner-switcher"
-            below:
-              id: "auth-signed-in-shell"
           direction: UP
           timeout: 10000
           centerElement: true
@@ -49,8 +44,6 @@ appId: com.aivo.mobile
       id: "learner-switch-chip-${CHIP_LEARNER_ID}"
       childOf:
         id: "learner-switcher"
-      below:
-        id: "auth-signed-in-shell"
     direction: DOWN
     timeout: 60000
     centerElement: true
@@ -61,8 +54,6 @@ appId: com.aivo.mobile
     while:
       notVisible:
         id: "learner-switch-chip-${CHIP_LEARNER_ID}"
-        childOf:
-          id: "learner-switcher"
         below:
           id: "shell-body-.*"
     times: 4
@@ -73,7 +64,5 @@ appId: com.aivo.mobile
           duration: 1500
 - assertVisible:
     id: "learner-switch-chip-${CHIP_LEARNER_ID}"
-    childOf:
-      id: "learner-switcher"
     below:
       id: "shell-body-.*"
