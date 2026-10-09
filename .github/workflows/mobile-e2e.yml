@@ -362,9 +362,10 @@ jobs:
     outputs:
       # detect can OVERRIDE the plan to false (fork PR without secrets —
       # skip with a loud "no evidence" note instead of a permanent red).
-      # These two are the ONLY outputs of this secret-bearing job, and both
-      # are literal true/false — planning metadata never crosses a
-      # secret-bearing job boundary (gap B).
+      # Only execution-gate metadata crosses this secret-bearing job
+      # boundary; the artifact attempt identifies the fixture evidence it
+      # produced for downstream consumers.
+      fixture_attempt: ${{ github.run_attempt }}
       run_android: ${{ steps.detect.outputs.run_android || needs.plan.outputs.run_android }}
       run_ios: ${{ steps.detect.outputs.run_ios || needs.plan.outputs.run_ios }}
     steps:
@@ -1276,7 +1277,7 @@ jobs:
       - name: Download the journey-fixture manifest (canonical authority)
         uses: actions/download-artifact@v4
         with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
       - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
@@ -1288,7 +1289,7 @@ jobs:
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform android \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"
 
       # The stock ubuntu runner leaves ~20 GB free; the emulator action
       # downloads the API-36 system image (~2 GB packed, ~3 GB installed)
@@ -1947,7 +1948,7 @@ jobs:
       - name: Download shard journals
         uses: actions/download-artifact@v4
         with:
-          pattern: maestro-android-shard*-${{ github.run_attempt }}
+          pattern: maestro-android-shard*
           path: ${{ runner.temp }}/shards
 
       - name: Download the built APK (hash target)
@@ -1961,7 +1962,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
 
       # Release binding (P06): the plan job's executed test plan and
@@ -1977,7 +1978,7 @@ jobs:
       - name: Download the served-release record (verified service SHAs)
         uses: actions/download-artifact@v4
         with:
-          pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
 
       - name: Generate + validate the certification manifest
@@ -1993,11 +1994,29 @@ jobs:
           # One journal dir: journal-shard<i>.jsonl per shard.
           mkdir -p "$RUNNER_TEMP/journals"
           found=0
+          declare -A latest_attempt latest_dir
           for d in "$RUNNER_TEMP"/shards/maestro-android-shard*/; do
             [ -d "$d" ] || continue
-            sid=$(basename "$d" | sed -E 's/^maestro-android-shard([0-9]+).*/\1/')
-            J=$(find "$d" -name 'journal.jsonl' | head -1)
-            if [ -n "$J" ]; then cp "$J" "$RUNNER_TEMP/journals/journal-shard${sid}.jsonl"; found=$((found+1)); fi
+            name=$(basename "$d")
+            if [[ "$name" =~ ^maestro-android-shard([1-9][0-9]*)-([1-9][0-9]*)$ ]]; then
+              sid="${BASH_REMATCH[1]}"
+              attempt="${BASH_REMATCH[2]}"
+            else
+              echo "::error title=Malformed shard artifact::unexpected Android shard artifact name: $name"
+              exit 1
+            fi
+            current_attempt="${latest_attempt[$sid]:-0}"
+            if (( attempt > current_attempt )); then
+              latest_attempt[$sid]="$attempt"
+              latest_dir[$sid]="$d"
+            fi
+          done
+          for sid in "${!latest_dir[@]}"; do
+            J=$(find "${latest_dir[$sid]}" -type f -name 'journal.jsonl' -print -quit)
+            if [ -n "$J" ]; then
+              cp "$J" "$RUNNER_TEMP/journals/journal-shard${sid}.jsonl"
+              found=$((found+1))
+            fi
           done
           echo "journals collected: $found"
           PLANNED=$(node -e 'const s=JSON.parse(process.env.SHARDS_JSON);console.log(s.flatMap(x=>x.flows.split(" ").filter(Boolean)).join(" "))')
@@ -2032,6 +2051,7 @@ jobs:
           path: ${{ runner.temp }}/e2e-certification-android.json
           retention-days: 90
           if-no-files-found: warn
+          overwrite: true
 
       - name: Render the human-readable summary
         if: always()
@@ -2110,7 +2130,7 @@ jobs:
       - name: Download the journey-fixture manifest (canonical authority)
         uses: actions/download-artifact@v4
         with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
       - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
@@ -2122,7 +2142,7 @@ jobs:
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform android \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"
 
       - name: Free runner disk space (emulator system image needs headroom)
         working-directory: ${{ github.workspace }}
@@ -2358,7 +2378,7 @@ jobs:
         if: always()
         uses: actions/download-artifact@v4
         with:
-          pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
 
       - name: Generate + validate the device certification manifest
@@ -2479,6 +2499,7 @@ jobs:
             ${{ runner.temp }}/logcat.txt
           retention-days: 90
           if-no-files-found: warn
+          overwrite: true
 
       - name: Upload Maestro debug output (screenshots + view hierarchies)
         if: always() && steps.scrub-artifacts.outcome == 'success'
@@ -2729,7 +2750,7 @@ jobs:
       - name: Download the journey-fixture manifest (canonical authority)
         uses: actions/download-artifact@v4
         with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
       - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
@@ -2741,7 +2762,7 @@ jobs:
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform ios \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"
 
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
@@ -3376,7 +3397,7 @@ jobs:
       - name: Download shard journals
         uses: actions/download-artifact@v4
         with:
-          pattern: maestro-ios-shard*-${{ github.run_attempt }}
+          pattern: maestro-ios-shard*
           path: ${{ runner.temp }}/shards
 
       - name: Download the built app (hash target)
@@ -3389,7 +3410,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
 
       # Release binding (P06) — see android-e2e-cert.
@@ -3402,7 +3423,7 @@ jobs:
       - name: Download the served-release record (verified service SHAs)
         uses: actions/download-artifact@v4
         with:
-          pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
 
       - name: Generate + validate the certification manifest
@@ -3417,11 +3438,29 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/journals"
           found=0
+          declare -A latest_attempt latest_dir
           for d in "$RUNNER_TEMP"/shards/maestro-ios-shard*/; do
             [ -d "$d" ] || continue
-            sid=$(basename "$d" | sed -E 's/^maestro-ios-shard([0-9]+).*/\1/')
-            J=$(find "$d" -name 'journal.jsonl' | head -1)
-            if [ -n "$J" ]; then cp "$J" "$RUNNER_TEMP/journals/journal-shard${sid}.jsonl"; found=$((found+1)); fi
+            name=$(basename "$d")
+            if [[ "$name" =~ ^maestro-ios-shard([1-9][0-9]*)-([1-9][0-9]*)$ ]]; then
+              sid="${BASH_REMATCH[1]}"
+              attempt="${BASH_REMATCH[2]}"
+            else
+              echo "::error title=Malformed shard artifact::unexpected iOS shard artifact name: $name"
+              exit 1
+            fi
+            current_attempt="${latest_attempt[$sid]:-0}"
+            if (( attempt > current_attempt )); then
+              latest_attempt[$sid]="$attempt"
+              latest_dir[$sid]="$d"
+            fi
+          done
+          for sid in "${!latest_dir[@]}"; do
+            J=$(find "${latest_dir[$sid]}" -type f -name 'journal.jsonl' -print -quit)
+            if [ -n "$J" ]; then
+              cp "$J" "$RUNNER_TEMP/journals/journal-shard${sid}.jsonl"
+              found=$((found+1))
+            fi
           done
           echo "journals collected: $found"
           PLANNED=$(node -e 'const s=JSON.parse(process.env.SHARDS_JSON);console.log(s.flatMap(x=>x.flows.split(" ").filter(Boolean)).join(" "))')
@@ -3455,6 +3494,7 @@ jobs:
           path: ${{ runner.temp }}/e2e-certification-ios.json
           retention-days: 90
           if-no-files-found: warn
+          overwrite: true
 
       - name: Render the human-readable summary
         if: always()
@@ -3533,7 +3573,7 @@ jobs:
       - name: Download the journey-fixture manifest (canonical authority)
         uses: actions/download-artifact@v4
         with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
       - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
@@ -3545,7 +3585,7 @@ jobs:
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform ios \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"
 
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
@@ -3829,7 +3869,7 @@ jobs:
         if: always()
         uses: actions/download-artifact@v4
         with:
-          pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
           path: ${{ runner.temp }}/served-release
 
       - name: Generate + validate the device certification manifest
@@ -3944,6 +3984,7 @@ jobs:
             ${{ runner.temp }}/coresimulator.log
           retention-days: 90
           if-no-files-found: warn
+          overwrite: true
 
       - name: Upload Maestro debug output (screenshots + view hierarchies)
         if: always() && steps.scrub-artifacts.outcome == 'success'
