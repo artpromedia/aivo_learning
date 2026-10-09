@@ -29,6 +29,7 @@ import {
   type ClerkTerminalReason,
   type ClerkTokenSource,
 } from "@mobile/clerkExchange";
+import { fetchRetryingLostConnection } from "./net/retry-lost-connection";
 
 /**
  * identity-svc roles are UPPERCASE; the app's Role union is lowercase (same
@@ -680,7 +681,7 @@ export async function resendMfa(mfaToken: string): Promise<{ ok: true } | { ok: 
 export async function pinLogin(parentId: string, learnerId: string, pin: string): Promise<SignInResult> {
   let res: Response;
   try {
-    res = await fetch(apiUrl("/api/bff/identity/api/auth/pin-login"), {
+    res = await fetchRetryingLostConnection(apiUrl("/api/bff/identity/api/auth/pin-login"), {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json", ...NATIVE_CLIENT_HEADER },
       body: JSON.stringify({ parentId, learnerId, pin }),
