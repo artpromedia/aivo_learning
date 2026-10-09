@@ -866,6 +866,80 @@ test("mobile-e2e.yml binds every certification manifest to the plan digest and t
       ),
       `${job}: downloads the plan record from the attempt that produced it`,
     );
-    assert.ok(text.includes("pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}"), `${job}: downloads the served record`);
+    assert.ok(
+      text.includes("pattern: served-release-${{ github.run_id }}-${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"),
+      `${job}: downloads the served record from the attempt that produced it`,
+    );
+  }
+});
+
+test("mobile-e2e reruns use the fixture-producing attempt and certify the latest shard attempt", () => {
+  const jobs = workflowJobs();
+  let fixtureArtifactConsumers = 0;
+  let ownerChecks = 0;
+  for (const [job, details] of jobs) {
+    const evidenceLines = job === "seed-preflight" ? [] : details.text
+      .split("\n")
+      .filter((line) => /^\s*(?:name|pattern):\s*(?:journey-fixture-manifest|served-release|device-evidence-classification)-/.test(line));
+    for (const line of evidenceLines) {
+      fixtureArtifactConsumers += 1;
+      assert.ok(details.needs.includes("seed-preflight"), `${job}: fixture evidence consumer needs seed-preflight`);
+      assert.ok(
+        line.includes("needs.seed-preflight.outputs.fixture_attempt || github.run_attempt"),
+        `${job}: fixture artifact uses the attempt that produced it: ${line.trim()}`,
+      );
+      assert.doesNotMatch(
+        line,
+        /-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/,
+        `${job}: fixture artifact must not be pinned to the rerun attempt`,
+      );
+    }
+
+    const ownerLines = details.text.split("\n").filter((line) => line.includes("--expect-owner"));
+    for (const line of ownerLines) {
+      ownerChecks += 1;
+      assert.ok(details.needs.includes("seed-preflight"), `${job}: owner check needs seed-preflight`);
+      assert.ok(
+        line.includes('--expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"'),
+        `${job}: expected owner uses the fixture-attempt environment value`,
+      );
+      assert.doesNotMatch(line, /\$\{\{/, `${job}: owner must not interpolate GitHub context in the run block`);
+      assert.match(
+        details.text,
+        /FIXTURE_ATTEMPT: \$\{\{ needs\.seed-preflight\.outputs\.fixture_attempt \|\| github\.run_attempt \}\}/,
+        `${job}: owner uses the seed-preflight attempt with a current-attempt fallback`,
+      );
+    }
+  }
+  assert.ok(fixtureArtifactConsumers > 0);
+  assert.ok(ownerChecks > 0);
+
+  const workflow = readFileSync(new URL("../../../../.github/workflows/mobile-e2e.yml", import.meta.url), "utf8");
+  const artifactNames = [...workflow.matchAll(/^\s*name:\s+(maestro-(?:android|ios)-[^\s]+)/gm)].map((match) => match[1]);
+  for (const platform of ["android", "ios"]) {
+    const cert = jobs.get(`${platform}-e2e-cert`)!.text;
+    assert.ok(cert.includes(`pattern: maestro-${platform}-shard*`), `${platform}: downloads shard artifacts from all attempts`);
+    assert.ok(
+      cert.includes(`^maestro-${platform}-shard([1-9][0-9]*)-([1-9][0-9]*)$`),
+      `${platform}: strictly parses shard and attempt suffixes`,
+    );
+    assert.ok(cert.includes("if (( attempt > current_attempt )); then"), `${platform}: selects the greatest attempt per shard`);
+    assert.ok(cert.includes('latest_dir[$sid]="$d"'), `${platform}: retains the selected journal directory`);
+    assert.match(
+      cert,
+      new RegExp(`name: e2e-certification-${platform}[\\s\\S]*?overwrite: true`),
+      `${platform}: replaces the certification artifact with the latest attempt`,
+    );
+    assert.match(
+      jobs.get(`${platform}-device-e2e`)!.text,
+      new RegExp(`name: e2e-certification-${platform}-device-[\\s\\S]*?overwrite: true`),
+      `${platform} device lane: replaces same-name certification artifacts`,
+    );
+
+    const diagnostics = artifactNames.filter((name) => name.startsWith(`maestro-${platform}-`) && !name.startsWith(`maestro-${platform}-shard`));
+    assert.ok(diagnostics.length > 0, `${platform}: diagnostic artifact names are present`);
+    for (const name of diagnostics) {
+      assert.equal(name.startsWith(`maestro-${platform}-shard`), false, `${name} must not match the shard artifact prefix`);
+    }
   }
 });

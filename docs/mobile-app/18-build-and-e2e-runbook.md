@@ -162,6 +162,12 @@ emulators in CI.**
 > prose below describes the per-job mechanics that survived the
 > restructure (KVM, prebuild flags, emulator options, scrubbing).
 
+For a failed Mobile E2E shard, **Re-run failed jobs** is valid while the
+seed-preflight run lease is unexpired (540 minutes): the rerun adopts the
+fixture and served-release artifacts from the attempt that created them, and
+certification selects the latest journal for each shard. Manifest adoption
+continues to fail closed when that lease has expired.
+
 - **`android-e2e` — blocking on pull requests.** ubuntu-latest with KVM
   enabled (the documented udev-rule step), `expo prebuild --platform android`
   + `gradlew :app:assembleRelease` (debug-signed by the Expo template, so no
