@@ -40,11 +40,13 @@ maestro test apps/mobile/.maestro --exclude-tags android-only -e …
 `helpers/` holds sign-in subflows used via `runFlow`; they are excluded from the
 top-level run by `config.yaml` and are not meant to run standalone.
 
-Use `helpers/reveal-learner-chip.yaml` before selecting a learner chip. It
-searches both scroll directions and requires the chip below the fixed adult
-header: iOS can report a header-covered chip as visible at large text sizes,
-even though a tap cannot reach it. Keep the subsequent selected-state and
-learner-scoped content assertions; finding a chip alone does not prove a switch.
+Use `helpers/reveal-learner-chip.yaml` before selecting a learner chip; its
+scroll passes search both directions within `learner-switcher`. The final slow
+drag and assertion compare the chip's top with the `shell-body-<role>` viewport
+top, catching iOS chips clipped beneath the fixed header. Maestro resolves
+relative filters inside a `childOf` parent's subtree, so never combine `childOf`
+with `below`, `above`, `leftOf`, or `rightOf`. Keep the subsequent selected-state
+and learner-scoped content assertions; finding a chip alone does not prove a switch.
 
 ## Required environment variables
 

@@ -20,7 +20,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NAV_REGISTRY } from "../../../../packages/nav-registry/src/registry.ts";
 import { SUPPORTED_LOCALES } from "../../../../packages/i18n-contract/src/index.ts";
@@ -33,6 +33,43 @@ const EN = JSON.parse(readFileSync(resolve(MOBILE, "..", "web", "messages", "en.
 
 const flowFiles = () => readdirSync(FLOWS).filter((f) => f.endsWith(".yaml")).sort();
 const readFlow = (f: string) => readFileSync(join(FLOWS, f), "utf8");
+const relativeSelectorKeys = new Set(["below", "above", "leftOf", "rightOf"]);
+function yamlFilesUnder(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const file = join(dir, entry.name);
+    if (entry.isDirectory()) return yamlFilesUnder(file);
+    return /\.(?:yaml|yml)$/i.test(entry.name) ? [file] : [];
+  });
+}
+function childOfRelativeConflicts(text: string): string[] {
+  const levels = new Map<number, { childOf: boolean; relativeKey: string | null }>();
+  const conflicts: string[] = [];
+  for (const [index, line] of text.split("\n").entries()) {
+    const clean = line.replace(/\s+#.*$/, "");
+    const trimmed = clean.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    if (trimmed === "---") {
+      levels.clear();
+      continue;
+    }
+    const indent = clean.length - clean.trimStart().length;
+    for (const level of levels.keys()) {
+      if (level > indent) levels.delete(level);
+    }
+    const key = /^(?:-\s*)?([A-Za-z][\w-]*):(?:\s|$)/.exec(clean.trimStart())?.[1];
+    if (!key) continue;
+    const state = levels.get(indent) ?? { childOf: false, relativeKey: null };
+    if (key === "childOf") {
+      if (state.relativeKey) conflicts.push(`line ${index + 1}: childOf shares a level with ${state.relativeKey}`);
+      state.childOf = true;
+    } else if (relativeSelectorKeys.has(key)) {
+      if (state.childOf) conflicts.push(`line ${index + 1}: ${key} shares a level with childOf`);
+      state.relativeKey = key;
+    }
+    levels.set(indent, state);
+  }
+  return conflicts;
+}
 /** Commands only: the YAML after the config separator, comments stripped. */
 const commandsOf = (text: string) =>
   text
@@ -183,16 +220,37 @@ test("learner-switcher chips are looked up inside the switcher and in both direc
   assert.deepEqual(problems, []);
 });
 
-test("learner chip visibility excludes the fixed adult header", () => {
+test("relative selectors are never combined with childOf in Maestro flows or helpers", () => {
+  const files = [...yamlFilesUnder(FLOWS), ...yamlFilesUnder(HELPERS)].sort();
+  const problems = files.flatMap((file) =>
+    childOfRelativeConflicts(readFileSync(file, "utf8")).map((problem) => `${relative(join(MOBILE, ".maestro"), file)}: ${problem}`),
+  );
+  assert.deepEqual(
+    childOfRelativeConflicts([
+      "- tapOn:",
+      "    id: \"chip\"",
+      "    childOf:",
+      "      id: \"switcher\"",
+      "    below:",
+      "      id: \"body\"",
+    ].join("\n")).length,
+    1,
+    "the indentation-aware scanner detects sibling relative filters",
+  );
+  assert.deepEqual(problems, []);
+});
+
+test("learner chip viewport guard requires a shell-body top edge match", () => {
   const helper = commandsOf(readFileSync(join(HELPERS, "reveal-learner-chip.yaml"), "utf8"));
-  assert.match(helper, /notVisible:\s*\n\s*id: "learner-switch-chip-\$\{CHIP_LEARNER_ID\}"\s*\n\s*below:\s*\n\s*id: "auth-signed-in-shell"/);
-  assert.equal((helper.match(/below:\s*\n\s*id: "auth-signed-in-shell"/g) ?? []).length, 3,
-    "the initial visibility check and both scroll directions must exclude header-occluded chips");
-  assert.equal((helper.match(/childOf:\s*\n\s*id: "learner-switcher"\s*\n\s*below:\s*\n\s*id: "auth-signed-in-shell"/g) ?? []).length, 2,
-    "both scroll selectors must combine roster scope with the header boundary");
+  assert.match(helper,
+    /-\s*repeat:\s*\n\s*while:\s*\n\s*notVisible:\s*\n\s*id: "learner-switch-chip-\$\{CHIP_LEARNER_ID\}"\s*\n\s*below:\s*\n\s*id: "shell-body-\.\*"\s*\n\s*times:\s*\d+\s*\n\s*commands:\s*\n\s*-\s*swipe:\s*\n[\s\S]*?duration:\s*\d+/,
+    "a bounded slow drag reveals the chip below the shell-body viewport top");
+  assert.match(helper,
+    /-\s*assertVisible:\s*\n\s*id: "learner-switch-chip-\$\{CHIP_LEARNER_ID\}"\s*\n\s*below:\s*\n\s*id: "shell-body-\.\*"\s*$/,
+    "the final selector confirms the chip is inside the shell-body viewport");
   const app = readFileSync(join(MOBILE, "App.tsx"), "utf8");
-  assert.match(app, /const header = \(\s*<View style=\{s\.adultBar\} testID="auth-signed-in-shell"/,
-    "the shared adult header, not the scroll body, owns this anchor");
+  assert.match(app, /testID=\{`shell-body-\$\{role\}`\}/,
+    "the viewport guard anchors to the role-specific shell body");
 });
 
 type Reveal = { id: string | null; text: string | null; center: boolean; timeout: number | null };
