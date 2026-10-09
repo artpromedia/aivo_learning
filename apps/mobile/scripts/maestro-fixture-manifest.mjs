@@ -107,7 +107,7 @@ function onPlatform(tags, platform) {
   return true; // android runs everything else today
 }
 
-export function manifest({ suite = "full", platform = "android" } = {}) {
+export function manifest({ suite = "full", platform = "android", flowNames } = {}) {
   const flows = {};
   for (const name of readdirSync(FLOWS_DIR).filter((f) => f.endsWith(".yaml")).sort()) {
     const file = join(FLOWS_DIR, name);
@@ -115,7 +115,7 @@ export function manifest({ suite = "full", platform = "android" } = {}) {
     flows[name] = { tags, vars: [...varsOf(file)].sort() };
   }
   const selected = Object.entries(flows).filter(
-    ([, f]) => inSuite(f.tags, suite) && onPlatform(f.tags, platform),
+    ([name, f]) => (flowNames ? flowNames.includes(name) : inSuite(f.tags, suite)) && onPlatform(f.tags, platform),
   );
   const required = [...new Set(selected.flatMap(([, f]) => f.vars))].sort();
   return { suite, platform, flows: Object.fromEntries(selected), required };
@@ -127,7 +127,12 @@ if (isMain) {
     const i = process.argv.indexOf(`--${name}`);
     return i >= 0 ? process.argv[i + 1] : dflt;
   };
-  const m = manifest({ suite: arg("suite", "full"), platform: arg("platform", "android") });
+  const flowNames = arg("flows", "").split(/\s+/).filter(Boolean);
+  const m = manifest({
+    suite: arg("suite", "full"),
+    platform: arg("platform", "android"),
+    ...(flowNames.length ? { flowNames } : {}),
+  });
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify(m, null, 2));
   } else {

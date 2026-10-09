@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FIXTURE_SCHEMA_VERSION, resolvedEnvChecksum, contentChecksum } from "../../../e2e/fixtures/schema.ts";
+import { selectedAliases } from "../../../apps/mobile/scripts/e2e-fixture-aliases.mts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../..");
@@ -125,4 +126,20 @@ test("an integrity-clean manifest proceeds to alias verification (and still refu
   assert.match(r.stderr, /not verified in the canonical manifest/);
   assert.doesNotMatch(r.stderr, /fail closed\)::/);
   assert.equal(r.exported, "");
+});
+
+test("adoption verifies only aliases used by the explicitly selected flows", () => {
+  const flows = ["iep-lifecycle.yaml"];
+  const aliases = selectedAliases({
+    suite: "smoke",
+    platforms: ["android"],
+    flowsByPlatform: { android: flows },
+  });
+  const manifest = baseManifest({
+    entries: aliases.map((alias) => ({ alias, verification: { status: "verified" } })),
+  });
+  const r = runAdopt(manifest, ["--flows", flows.join(" ")]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.exported, /^MANIFEST_DIGEST=sha256:/m);
+  assert.match(r.exported, /^MANIFEST_GENERATION=/m);
 });
