@@ -900,10 +900,15 @@ test("mobile-e2e reruns use the fixture-producing attempt and certify the latest
       ownerChecks += 1;
       assert.ok(details.needs.includes("seed-preflight"), `${job}: owner check needs seed-preflight`);
       assert.ok(
-        line.includes("needs.seed-preflight.outputs.fixture_attempt || github.run_attempt"),
-        `${job}: expected owner uses the fixture-producing attempt`,
+        line.includes('--expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"'),
+        `${job}: expected owner uses the fixture-attempt environment value`,
       );
-      assert.doesNotMatch(line, /\/\$\{\{ github\.run_attempt \}\}"/, `${job}: bare run_attempt owner`);
+      assert.doesNotMatch(line, /\$\{\{/, `${job}: owner must not interpolate GitHub context in the run block`);
+      assert.match(
+        details.text,
+        /FIXTURE_ATTEMPT: \$\{\{ needs\.seed-preflight\.outputs\.fixture_attempt \|\| github\.run_attempt \}\}/,
+        `${job}: owner uses the seed-preflight attempt with a current-attempt fallback`,
+      );
     }
   }
   assert.ok(fixtureArtifactConsumers > 0);

@@ -1284,12 +1284,13 @@ jobs:
         env:
           SUITE: ${{ needs.plan.outputs.suite }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform android \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"
+            --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
       # The stock ubuntu runner leaves ~20 GB free; the emulator action
       # downloads the API-36 system image (~2 GB packed, ~3 GB installed)
@@ -2137,12 +2138,13 @@ jobs:
         env:
           SUITE: smoke
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform android \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"
+            --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
       - name: Free runner disk space (emulator system image needs headroom)
         working-directory: ${{ github.workspace }}
@@ -2757,12 +2759,13 @@ jobs:
         env:
           SUITE: ${{ needs.plan.outputs.suite }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform ios \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"
+            --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
@@ -3580,12 +3583,13 @@ jobs:
         env:
           SUITE: smoke
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform ios \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}"
+            --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
