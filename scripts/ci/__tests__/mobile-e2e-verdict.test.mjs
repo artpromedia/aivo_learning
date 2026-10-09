@@ -63,14 +63,21 @@ test("failed or cancelled seed converge best-effort releases the same shared lea
     'platforms=""',
     '[ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"',
     '[ "$RUN_IOS" = "true" ] && platforms="$platforms ios"',
-    'ONLY=$(cd apps/mobile && node --experimental-strip-types scripts/e2e-fixture-aliases.mts --suite "$SUITE" --platforms "$platforms")',
+    'ONLY=$(cd apps/mobile && node --experimental-strip-types scripts/e2e-fixture-aliases.mts --suite "$SUITE" --platforms "$platforms" --android-flows "$ANDROID_SELECTED_FLOWS" --ios-flows "$IOS_SELECTED_FLOWS")',
   ].join("\n");
-  assert.ok(converge.run.includes(selection), "cleanup uses the converge step's platform and alias selection");
+  assert.ok(converge.run.includes(selection), "converge uses the planned platform and flow selection");
   assert.ok(cleanup.run.includes(selection), "cleanup recomputes the same selected aliases");
+  const aliasInvocation = (step) => /ONLY=\$\([^\n]+\)/.exec(step.run)?.[0];
+  assert.equal(aliasInvocation(cleanup), aliasInvocation(converge), "cleanup recomputes the identical alias invocation");
+  for (const key of ["SUITE", "RUN_ANDROID", "RUN_IOS", "ANDROID_SELECTED_FLOWS", "IOS_SELECTED_FLOWS"]) {
+    assert.equal(cleanup.env[key], converge.env[key], `cleanup receives converge's ${key}`);
+  }
   assert.deepEqual(Object.keys(cleanup.env).sort(), [
+    "ANDROID_SELECTED_FLOWS",
     "E2E_STAGING_PARENT_EMAIL",
     "E2E_STAGING_PARENT_PASSWORD",
     "FIXTURE_AUTH_TOKEN",
+    "IOS_SELECTED_FLOWS",
     "FIXTURE_BASE",
     "MAESTRO_PARENT_EMAIL",
     "MAESTRO_PARENT_PASSWORD",
@@ -129,7 +136,7 @@ const GREEN = {
   ANDROID_FLOWS: "57",
   IOS_FLOWS: "54",
   DEVICE_MATRIX: "false",
-  EVENT: "workflow_dispatch",
+  IS_FORK_PR: "false",
 };
 
 function verdict(overrides = {}) {
@@ -211,12 +218,24 @@ test("the supplemental device matrix is required when the plan selects it", () =
   assert.equal(verdict({ DEVICE_MATRIX: "true" }).status, 0);
 });
 
-test("iOS is owed only where the plan owes it: a pull_request run does not demand iOS evidence", () => {
-  const pr = verdict({ EVENT: "pull_request", IOS_BUILD: "skipped", IOS: "skipped", IOS_CERT: "skipped" });
-  assert.equal(pr.status, 0, pr.out);
-  assert.match(pr.summary, /\| ios-e2e \(all shards\) \| skipped \| 54 \| not_required \|/);
-  // …but a dispatched run that planned iOS and skipped it is a failure.
-  assert.equal(verdict({ IOS: "skipped" }).status, 1);
+test("same-repo pull requests owe planned iOS evidence while fork pull requests do not", () => {
+  const sameRepoPr = verdict({
+    IS_FORK_PR: "false",
+    IOS_BUILD: "skipped",
+    IOS: "skipped",
+    IOS_CERT: "skipped",
+  });
+  assert.equal(sameRepoPr.status, 1, sameRepoPr.out);
+  assert.match(sameRepoPr.summary, /\| ios-e2e \(all shards\) \| skipped \| 54 \| not_executed \|/);
+
+  const forkPr = verdict({
+    IS_FORK_PR: "true",
+    IOS_BUILD: "skipped",
+    IOS: "skipped",
+    IOS_CERT: "skipped",
+  });
+  assert.equal(forkPr.status, 0, forkPr.out);
+  assert.match(forkPr.summary, /\| ios-e2e \(all shards\) \| skipped \| 54 \| not_required \|/);
 });
 
 test("partial reruns download plan and app artifacts from their producer attempt", () => {
