@@ -2,6 +2,8 @@
 # for that field's own value. On iOS, its native clear button clears atomically
 # because eraseText can fail to clear a React Native field. Do not use for
 # secure, OTP, or multiline fields.
+# Typed fields must be uncontrolled (`defaultValue`): iOS reorders controlled
+# text, and retyping cannot recover it; the contract test enforces this.
 appId: com.aivo.mobile
 ---
 - inputText: ${TEXT}

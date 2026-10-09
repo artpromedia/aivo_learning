@@ -41,6 +41,47 @@ function yamlFilesUnder(dir: string): string[] {
     return /\.(?:yaml|yml)$/i.test(entry.name) ? [file] : [];
   });
 }
+function sourceFilesUnder(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) {
+      return entry.name === "__tests__" ? [] : sourceFilesUnder(join(dir, entry.name));
+    }
+    return /\.(?:tsx?|jsx?)$/i.test(entry.name) ? [join(dir, entry.name)] : [];
+  });
+}
+function jsxOpeningTagAt(text: string, start: number): string {
+  let braces = 0;
+  let quote: string | null = null;
+  for (let i = start; i < text.length; i++) {
+    const char = text[i];
+    if (quote) {
+      if (char === "\\") i++;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === "\"" || char === "'" || char === "`") {
+      quote = char;
+    } else if (char === "{") {
+      braces++;
+    } else if (char === "}" && braces > 0) {
+      braces--;
+    } else if (char === ">" && braces === 0) {
+      return text.slice(start, i + 1);
+    }
+  }
+  return "";
+}
+function enclosingTypedFieldTag(text: string, attributeIndex: number): { name: "TextInput" | "Field"; opening: string } | null {
+  for (const match of text.matchAll(/<(TextInput|Field)\b/g)) {
+    const start = match.index!;
+    if (start > attributeIndex) break;
+    const opening = jsxOpeningTagAt(text, start);
+    if (opening && attributeIndex < start + opening.length) {
+      return { name: match[1] as "TextInput" | "Field", opening };
+    }
+  }
+  return null;
+}
 function childOfRelativeConflicts(text: string): string[] {
   const levels = new Map<number, { childOf: boolean; relativeKey: string | null }>();
   const conflicts: string[] = [];
@@ -238,6 +279,52 @@ test("relative selectors are never combined with childOf in Maestro flows or hel
     "the indentation-aware scanner detects sibling relative filters",
   );
   assert.deepEqual(problems, []);
+});
+
+test("every field typed through type-verified is an uncontrolled input", () => {
+  const yamlFiles = yamlFilesUnder(join(MOBILE, ".maestro"));
+  const fieldIds = [...new Set(yamlFiles.flatMap((file) => {
+    const text = readFileSync(file, "utf8");
+    return [...text.matchAll(/^\s*FIELD_ID:\s*(?:"([^"]+)"|'([^']+)'|([^\s#]+))/gm)]
+      .map((match) => match[1] ?? match[2] ?? match[3]);
+  }).filter((id): id is string => typeof id === "string"))].sort();
+  assert.ok(fieldIds.length > 0, "the Maestro suite must pass FIELD_ID values to type-verified");
+
+  const sourceFiles = [...sourceFilesUnder(join(MOBILE, "src")), join(MOBILE, "App.tsx")];
+  const problems: string[] = [];
+  let hasField = false;
+  for (const id of fieldIds) {
+    let matches = 0;
+    for (const file of sourceFiles) {
+      const source = readFileSync(file, "utf8");
+      for (const attr of source.matchAll(/\btestID\s*=\s*(?:"([^"]+)"|\{\s*"([^"]+)"\s*\})/g)) {
+        if ((attr[1] ?? attr[2]) !== id) continue;
+        const element = enclosingTypedFieldTag(source, attr.index!);
+        if (!element) {
+          problems.push(`${relative(MOBILE, file)}: testID="${id}" is not on a TextInput or Field opening element`);
+          continue;
+        }
+        matches++;
+        hasField ||= element.name === "Field";
+        if (/\bvalue\s*=/.test(element.opening)) {
+          problems.push(`${relative(MOBILE, file)}: ${element.name} testID="${id}" has a controlled value prop`);
+        }
+      }
+    }
+    if (matches === 0) problems.push(`${id}: no matching source testID found`);
+  }
+  assert.deepEqual(problems, []);
+
+  if (hasField) {
+    const fieldSource = readFileSync(join(MOBILE, "src", "components", "onboarding", "SchoolStep.tsx"), "utf8");
+    const fieldStart = fieldSource.indexOf("function Field(");
+    assert.ok(fieldStart >= 0, "the Field component implementation exists");
+    const inputStart = fieldSource.indexOf("<TextInput", fieldStart);
+    assert.ok(inputStart >= 0, "the Field component renders a TextInput");
+    const input = jsxOpeningTagAt(fieldSource, inputStart);
+    assert.ok(input, "the Field TextInput opening element is complete");
+    assert.doesNotMatch(input, /\bvalue\s*=/, "the Field component's TextInput must be uncontrolled");
+  }
 });
 
 test("learner chip viewport guard requires a shell-body top edge match", () => {

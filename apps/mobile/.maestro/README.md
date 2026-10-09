@@ -40,6 +40,10 @@ maestro test apps/mobile/.maestro --exclude-tags android-only -e …
 `helpers/` holds sign-in subflows used via `runFlow`; they are excluded from the
 top-level run by `config.yaml` and are not meant to run standalone.
 
+## Reliable typed text entry
+
+Fields typed through `helpers/type-verified.yaml` must be uncontrolled (`defaultValue`): iOS reorders controlled text, and retyping cannot recover it; the contract test enforces this.
+
 Use `helpers/reveal-learner-chip.yaml` before selecting a learner chip; its
 scroll passes search both directions within `learner-switcher`. The final slow
 drag and assertion compare the chip's top with the `shell-body-<role>` viewport

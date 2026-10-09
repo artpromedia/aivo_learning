@@ -59,6 +59,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
   const name = learner.data?.firstName ?? detail?.title?.split(" ")[0] ?? tc("aLearner");
   const [role, setRole] = React.useState<TeamMember["teamRole"]>("teacher");
   const [email, setEmail] = React.useState("");
+  const emailRef = React.useRef<TextInput>(null);
   // Invite-and-require saga fields (board 1b): whether AIVO waits for this
   // person's input, and by when. Default ON — matching the saga's default.
   const [inviteRequired, setInviteRequired] = React.useState(true);
@@ -128,6 +129,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
     }
     flash(inviteRequired ? tstep("invitedRequired", { email: to }) : tstep("invited", { email: to }));
     setEmail("");
+    emailRef.current?.clear();
     setDueInput("");
     r.reload(); // show the new "invited" member
     ent.reload(); // refresh server-authoritative seat usage
@@ -234,7 +236,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
               ))}
             </View>
             <Text style={s.label}>{t("emailAddress")}</Text>
-            <TextInput testID="care-team-invite-email" value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing"
+            <TextInput ref={emailRef} testID="care-team-invite-email" defaultValue="" onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing"
               autoCapitalize="none" keyboardType="email-address" style={s.input} />
 
             {/* Requirement fields (board 1b): required/optional + due date,

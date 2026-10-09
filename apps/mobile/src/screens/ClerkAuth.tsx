@@ -1260,7 +1260,7 @@ export function ClerkPassword({
     <ClerkCard title={t("password.title")} sub={t("password.subtitle")} onBack={onBack} backLabel={t("code.restartCta")} testID="auth-clerk-password-screen">
       <Text style={s.label}>{t("email.label")}</Text>
       <TextInput
-        value={email}
+        defaultValue=""
         onChangeText={setEmail}
         editable={!busy}
         autoCapitalize="none"
