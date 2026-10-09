@@ -27,6 +27,8 @@
 //     machine-readable lane-result JSON naming the class: infra_failure.
 //     No flow, install, ui, locale or permission command runs before a
 //     confirmed healthy boot.
+//   * DISABLE and read back the simulator keyboard's text-processing
+//     preferences before collecting device metadata or running any flows.
 //   * RECORD everything: a provisioning transcript (--log-out) and the
 //     selected device's metadata (--device-info-out) for the evidence
 //     artifact, plus SIM_* exports for the workflow (--github-env).
@@ -46,6 +48,14 @@ export const EXIT_INFRA = 86;
 /** Bounded wall-clock caps (seconds). Deterministic — never tuned per run. */
 export const BOOT_STATUS_TIMEOUT_S = 480;
 export const SIMCTL_ADMIN_TIMEOUT_S = 180;
+export const KEYBOARD_PREFS = {
+  KeyboardAutocorrection: false,
+  KeyboardPrediction: false,
+  KeyboardCheckSpelling: false,
+  KeyboardContinuousPathEnabled: false,
+  KeyboardPeriodShortcut: false,
+  DidShowContinuousPathIntroduction: true,
+};
 
 /**
  * Recognized corrupted-runtime / failed-boot conditions in a bootstatus (or
@@ -172,6 +182,46 @@ export class ProvisionError extends Error {
     this.reason = reason;
     this.attempts = attempts;
   }
+}
+
+export function applyKeyboardPrefs({ udid, exec = realExec, log = () => {} }) {
+  const preferences = Object.entries(KEYBOARD_PREFS);
+  const run = (args) => {
+    const res = exec("xcrun", ["simctl", "spawn", udid, "defaults", ...args], { timeoutSeconds: 60 });
+    log(`$ xcrun simctl spawn ${udid} defaults ${args.join(" ")}\n  → exit ${res.code}${res.timedOut ? " (TIMED OUT)" : ""}`);
+    const output = `${res.stdout ?? ""}\n${res.stderr ?? ""}`.trim();
+    if (output) log(output.split("\n").map((line) => `  ${line}`).join("\n"));
+    return res;
+  };
+
+  for (const [key, enabled] of preferences) {
+    const res = run(["write", "com.apple.Preferences", key, "-bool", enabled ? "YES" : "NO"]);
+    if (res.code !== 0) {
+      const detail = String(res.stderr ?? "").trim();
+      throw new ProvisionError(
+        `keyboard-prefs: ${key} wrote exit ${res.code}${res.timedOut ? " (TIMED OUT)" : ""}${detail ? `: ${detail}` : ""}`,
+        [],
+      );
+    }
+  }
+
+  for (const [key, enabled] of preferences) {
+    const res = run(["read", "com.apple.Preferences", key]);
+    const expected = enabled ? "1" : "0";
+    const value = String(res.stdout ?? "").trim();
+    if (res.code !== 0) {
+      const detail = String(res.stderr ?? "").trim();
+      throw new ProvisionError(
+        `keyboard-prefs: ${key} read exit ${res.code}${res.timedOut ? " (TIMED OUT)" : ""}${detail ? `: ${detail}` : ""}`,
+        [],
+      );
+    }
+    if (value !== expected) {
+      throw new ProvisionError(`keyboard-prefs: ${key} read ${JSON.stringify(value)} (expected ${expected})`, []);
+    }
+  }
+
+  return { ...KEYBOARD_PREFS };
 }
 
 export async function provisionSimulator({
@@ -328,7 +378,10 @@ if (isMain) {
 
   try {
     const device = await provisionSimulator({ deviceName, pick, sdkMajor, log });
+    applyKeyboardPrefs({ udid: device.udid, log });
+    log(`keyboard prefs applied and verified: ${Object.keys(KEYBOARD_PREFS).join(", ")}`);
     const info = collectDeviceInfo({ device, lane, a11y });
+    info.keyboard = KEYBOARD_PREFS;
     info.provisionAttempts = device.attempts;
     if (deviceInfoOut) writeFileSync(deviceInfoOut, `${JSON.stringify(info, null, 2)}\n`);
     if (githubEnv) {
