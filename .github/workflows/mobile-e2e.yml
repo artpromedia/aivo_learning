@@ -4039,15 +4039,15 @@ jobs:
           IOS_CERT: ${{ needs.ios-e2e-cert.result }}
           ANDROID_DEVICES: ${{ needs.android-device-e2e.result }}
           IOS_DEVICES: ${{ needs.ios-device-e2e.result }}
-          # Platform selection uses seed-preflight's effective output so its
-          # fork-PR override is honored; flow counts remain secretless plan
-          # metadata and can never be suppressed by secret masking.
+          # Planning metadata comes from the SECRETLESS plan job (gap B);
+          # fork device lanes are explicitly suppressed using the same predicate
+          # as seed-preflight rather than replacing plan metadata.
           PLANNED_ANDROID: ${{ needs.plan.outputs.run_android }}
-          PLANNED_IOS: ${{ needs.seed-preflight.outputs.run_ios }}
+          PLANNED_IOS: ${{ needs.plan.outputs.run_ios }}
+          IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
           ANDROID_FLOWS: ${{ needs.plan.outputs.android_flows }}
           IOS_FLOWS: ${{ needs.plan.outputs.ios_flows }}
           DEVICE_MATRIX: ${{ needs.plan.outputs.device_matrix }}
-          EVENT: ${{ github.event_name }}
           PLAN: ${{ needs.plan.result }}
         run: |
           fail=0
@@ -4092,10 +4092,15 @@ jobs:
             echo "::error title=Mobile E2E verdict::seed-preflight did not succeed ($PREFLIGHT) — no device evidence exists for this run."
             exit 1
           fi
+          android_planned="$PLANNED_ANDROID"
           ios_planned="$PLANNED_IOS"
-          classify "$ANDROID_BUILD" "$PLANNED_ANDROID" "android-build" "—"
-          classify "$ANDROID" "$PLANNED_ANDROID" "android-e2e (all shards)" "$ANDROID_FLOWS"
-          classify "$ANDROID_CERT" "$PLANNED_ANDROID" "android-e2e-cert" "—"
+          if [ "$IS_FORK_PR" = "true" ]; then
+            android_planned=false
+            ios_planned=false
+          fi
+          classify "$ANDROID_BUILD" "$android_planned" "android-build" "—"
+          classify "$ANDROID" "$android_planned" "android-e2e (all shards)" "$ANDROID_FLOWS"
+          classify "$ANDROID_CERT" "$android_planned" "android-e2e-cert" "—"
           classify "$IOS_BUILD" "$ios_planned" "ios-build" "—"
           classify "$IOS" "$ios_planned" "ios-e2e (all shards)" "$IOS_FLOWS"
           classify "$IOS_CERT" "$ios_planned" "ios-e2e-cert" "—"
@@ -4126,9 +4131,12 @@ jobs:
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           SUITE: ${{ needs.plan.outputs.suite }}
           PLANNED_ANDROID: ${{ needs.plan.outputs.run_android }}
-          PLANNED_IOS: ${{ needs.seed-preflight.outputs.run_ios }}
+          PLANNED_IOS: ${{ needs.plan.outputs.run_ios }}
+          # Planning metadata comes from the SECRETLESS plan job (gap B);
+          # fork device lanes are explicitly suppressed using the same predicate
+          # as seed-preflight rather than replacing plan metadata.
+          IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
           DEVICE_MATRIX: ${{ needs.plan.outputs.device_matrix }}
-          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           # Primary per-platform manifests in one dir; each device manifest
@@ -4140,8 +4148,13 @@ jobs:
           [ -f "$RUNNER_TEMP/certs/e2e-certification-ios/e2e-certification-ios.json" ] && \
             cp "$RUNNER_TEMP/certs/e2e-certification-ios/e2e-certification-ios.json" "$RUNNER_TEMP/primary/"
           PLATFORMS=""
-          [ "$PLANNED_ANDROID" = "true" ] && PLATFORMS="android"
+          android_planned="$PLANNED_ANDROID"
           ios_planned="$PLANNED_IOS"
+          if [ "$IS_FORK_PR" = "true" ]; then
+            android_planned=false
+            ios_planned=false
+          fi
+          [ "$android_planned" = "true" ] && PLATFORMS="android"
           [ "$ios_planned" = "true" ] && PLATFORMS="${PLATFORMS:+$PLATFORMS,}ios"
           node scripts/ci/verify-e2e-certification.mjs \
             --dir "$RUNNER_TEMP/primary" \
@@ -4169,7 +4182,7 @@ jobs:
             # pass silently — its job result is also classified above).
             android_devices=$(find "$RUNNER_TEMP/certs" -maxdepth 1 -type d -name 'e2e-certification-android-device-*' | wc -l)
             ios_devices=$(find "$RUNNER_TEMP/certs" -maxdepth 1 -type d -name 'e2e-certification-ios-device-*' | wc -l)
-            [ "$PLANNED_ANDROID" = "true" ] && [ "$android_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $android_devices/2 android device manifests"; missing=1; }
+            [ "$android_planned" = "true" ] && [ "$android_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $android_devices/2 android device manifests"; missing=1; }
             [ "$ios_planned" = "true" ] && [ "$ios_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $ios_devices/2 ios device manifests"; missing=1; }
             [ "$missing" -eq 0 ] || exit 1
           fi

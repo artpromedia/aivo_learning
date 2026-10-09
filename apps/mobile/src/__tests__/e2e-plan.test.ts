@@ -959,10 +959,28 @@ test("PR changed-file planning wires selected flows through iOS build, shard, ce
     assert.ok(condition.length > 0, `${name} has a condition`);
     assert.doesNotMatch(condition, /github\.event_name\s*!=\s*'pull_request'/, `${name} follows run_ios for PRs`);
   }
-  assert.match(jobs.get("seed-preflight")!.text, /echo "run_ios=false"/, "fork PR override is preserved");
+  assert.match(jobs.get("seed-preflight")!.text, /echo "run_android=false"/, "fork Android override is preserved");
+  assert.match(jobs.get("seed-preflight")!.text, /echo "run_ios=false"/, "fork iOS override is preserved");
   const verdict = jobs.get("mobile-e2e-verdict")!.text;
+  const verdictSteps = verdict.split(/(?=^\s{6}- name:)/m)
+    .filter((step) => /Compute the honest terminal status|Verify certification/.test(step));
+  assert.equal(verdictSteps.length, 2);
+  for (const step of verdictSteps) {
+    assert.match(step, /PLANNED_ANDROID: \$\{\{ needs\.plan\.outputs\.run_android \}\}/);
+    assert.match(step, /PLANNED_IOS: \$\{\{ needs\.plan\.outputs\.run_ios \}\}/);
+    assert.match(
+      step,
+      /IS_FORK_PR: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.repo\.full_name != github\.repository \}\}/,
+    );
+    assert.match(step, /Planning metadata comes from the SECRETLESS plan job \(gap B\)/);
+    assert.match(
+      step,
+      /if \[ "\$IS_FORK_PR" = "true" \]; then[\s\S]*?android_planned=false[\s\S]*?ios_planned=false[\s\S]*?fi/,
+      "only fork PRs explicitly override planned lanes",
+    );
+    assert.doesNotMatch(step, /needs\.seed-preflight\.outputs\.run_ios|EVENT: \$\{\{ github\.event_name \}\}/);
+  }
   assert.doesNotMatch(verdict, /\[\s*"\$EVENT"\s*=\s*"pull_request"\s*\]\s*&&\s*ios_planned=false/);
-  assert.equal([...verdict.matchAll(/PLANNED_IOS: \$\{\{ needs\.seed-preflight\.outputs\.run_ios \}\}/g)].length, 2);
 });
 
 test("fixture owner validation uses the attempt output through env, not shell interpolation", () => {
