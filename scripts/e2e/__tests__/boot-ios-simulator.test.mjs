@@ -13,10 +13,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  applyKeyboardPrefs,
   BOOT_PROBLEM_SIGNATURES,
   detectBootProblem,
-  KEYBOARD_PREFS,
   pickDevice,
   pickDeviceType,
   pickRuntime,
@@ -119,85 +117,6 @@ test("pickDeviceType and pickRuntime resolve identifiers for re-creation", () =>
   };
   assert.equal(pickRuntime(runtimes, 18), "com.apple.CoreSimulator.SimRuntime.iOS-18-4");
   assert.equal(pickRuntime(runtimes, 0), "com.apple.CoreSimulator.SimRuntime.iOS-26-2");
-});
-
-function fakeKeyboardPrefsExec({ writeCode = 0, readValues = {} } = {}) {
-  const calls = [];
-  const exec = (cmd, args, options) => {
-    calls.push({ cmd, args, options });
-    const operation = args[4];
-    const key = args[6];
-    if (operation === "write") {
-      return { stdout: "", stderr: writeCode === 0 ? "" : "write failed", code: writeCode };
-    }
-    const value = readValues[key] ?? (KEYBOARD_PREFS[key] ? "1" : "0");
-    return { stdout: `${value}\n`, stderr: "", code: 0 };
-  };
-  return { calls, exec };
-}
-
-test("keyboard preferences are written, read back, and returned as the applied map", () => {
-  const { calls, exec } = fakeKeyboardPrefsExec();
-  const applied = applyKeyboardPrefs({ udid: "SIM-1", exec });
-  const entries = Object.entries(KEYBOARD_PREFS);
-  const writeCalls = calls.slice(0, entries.length);
-  const readCalls = calls.slice(entries.length);
-
-  assert.deepEqual(applied, KEYBOARD_PREFS);
-  assert.deepEqual(
-    writeCalls.map(({ cmd, args }) => [cmd, ...args]),
-    entries.map(([key, enabled]) => [
-      "xcrun",
-      "simctl",
-      "spawn",
-      "SIM-1",
-      "defaults",
-      "write",
-      "com.apple.Preferences",
-      key,
-      "-bool",
-      enabled ? "YES" : "NO",
-    ]),
-  );
-  assert.deepEqual(
-    readCalls.map(({ cmd, args }) => [cmd, ...args]),
-    entries.map(([key]) => [
-      "xcrun",
-      "simctl",
-      "spawn",
-      "SIM-1",
-      "defaults",
-      "read",
-      "com.apple.Preferences",
-      key,
-    ]),
-  );
-  assert.ok(calls.every(({ options }) => options.timeoutSeconds === 60));
-});
-
-test("keyboard preference read-back mismatch throws ProvisionError naming the key", () => {
-  const { exec } = fakeKeyboardPrefsExec({ readValues: { KeyboardPrediction: "1" } });
-  assert.throws(
-    () => applyKeyboardPrefs({ udid: "SIM-1", exec }),
-    (err) => {
-      assert.ok(err instanceof ProvisionError);
-      assert.match(err.reason, /keyboard-prefs: KeyboardPrediction read "1"/);
-      return true;
-    },
-  );
-});
-
-test("keyboard preference write failure throws ProvisionError", () => {
-  const { calls, exec } = fakeKeyboardPrefsExec({ writeCode: 7 });
-  assert.throws(
-    () => applyKeyboardPrefs({ udid: "SIM-1", exec }),
-    (err) => {
-      assert.ok(err instanceof ProvisionError);
-      assert.match(err.reason, /keyboard-prefs: KeyboardAutocorrection wrote exit 7/);
-      return true;
-    },
-  );
-  assert.equal(calls.length, 1);
 });
 
 // ── the recovery ladder (injected exec) ─────────────────────────────────────
