@@ -18,16 +18,16 @@ import {
 } from "../../scripts/e2e-plan.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { TEST_PLAN_SCHEMA, laneFlows, sha256Hex, testPlanDigest } from "../../scripts/e2e-test-plan.mjs";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { COMPOSED_FLOW_BOUNDS, loadBaseline, overheadFor, planBasis, planSeconds } from "../../scripts/e2e-timing-baseline.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { buildUnits, writesOf, LOCALE_DOMAIN } from "../../scripts/e2e-journey-groups.mjs";
-import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 /** Every first-release selection drops post-v1, flag-gated and device-owner
@@ -35,8 +35,41 @@ import { spawnSync } from "node:child_process";
  *  surfaces the binary hides (post-v1), flag-dark features, or a device-owner
  *  AIVO Pad's Lock Task Mode (aivo-pad). */
 const POST_V1_ARM = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
+const MOBILE_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
-test("pull_request → android-only PR smoke (Prompt 4 WS2 level A: blocking, cheap)", () => {
+function yamlFilesUnder(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return yamlFilesUnder(path);
+    return /\.ya?ml$/i.test(entry.name) ? [path] : [];
+  });
+}
+
+function flowsCallingHelper(helperPath) {
+  const flowsDir = join(MOBILE_ROOT, ".maestro", "flows");
+  const allFiles = [
+    ...yamlFilesUnder(flowsDir),
+    ...yamlFilesUnder(join(MOBILE_ROOT, ".maestro", "helpers")),
+  ];
+  const graph = new Map(
+    allFiles.map((path) => [
+      path,
+      [...readFileSync(path, "utf8").matchAll(/^\s*file:\s*["']?([^"'#\s]+\.ya?ml)["']?/gm)]
+        .map(([, target]) => resolve(dirname(path), target)),
+    ]),
+  );
+  const reaches = (from, target, seen = new Set()) => {
+    if (from === target) return true;
+    if (seen.has(from)) return false;
+    seen.add(from);
+    return (graph.get(from) ?? []).some((next) => reaches(next, target, seen));
+  };
+  return yamlFilesUnder(flowsDir)
+    .filter((flow) => reaches(flow, helperPath))
+    .map((flow) => flow.split(/[\\/]/).at(-1));
+}
+
+test("pull_request without eligible mobile changes → android-only PR smoke", () => {
   const p = plan({ event: "pull_request" });
   assert.equal(p.suite, "smoke");
   assert.equal(p.runAndroid, true);
@@ -54,6 +87,93 @@ test("pull_request → android-only PR smoke (Prompt 4 WS2 level A: blocking, ch
   ]) {
     assert.ok(flows.includes(required), `PR smoke lost ${required}`);
   }
+});
+
+test("docs-only and mobile-test-only PRs retain the Android smoke lane", () => {
+  const p = plan({
+    event: "pull_request",
+    changedFiles: ["apps/mobile/.maestro/README.md", "apps/mobile/src/__tests__/screens/home.test.tsx"],
+  });
+  assert.equal(p.platform, "android");
+  assert.equal(p.runAndroid, true);
+  assert.equal(p.runIos, false);
+  assert.deepEqual(p.selectedFlows.android, Object.keys(manifest({ suite: "smoke", platform: "android" }).flows));
+  assert.deepEqual(p.selectedFlows.ios, []);
+});
+
+test("IepCreate source changes select iep-lifecycle on both platforms", () => {
+  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/src/screens/IepCreate.tsx"] });
+  assert.equal(p.platform, "both");
+  assert.equal(p.runAndroid, true);
+  assert.equal(p.runIos, true);
+  for (const platform of ["android", "ios"] as const) {
+    assert.ok(p.selectedFlows[platform].includes("iep-lifecycle.yaml"), `${platform} selects iep-lifecycle`);
+    assert.ok(
+      p.selection.flows[platform].find((flow) => flow.flow === "iep-lifecycle.yaml")?.reasons.some((reason) => reason.includes("iep-eligibility-primary")),
+    );
+    const sharded = shardsOf(p, platform).flatMap((shard) => list(shard.flows));
+    assert.deepEqual([...sharded].sort(), [...p.selectedFlows[platform]].sort(), `${platform} shards all selected flows`);
+  }
+  const record = testPlanRecord({ event: "pull_request", p });
+  assert.deepEqual(record.selection, p.selection);
+});
+
+test("changed type-verified helper selects every eligible transitive caller", () => {
+  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/.maestro/helpers/type-verified.yaml"] });
+  const callers = flowsCallingHelper(join(MOBILE_ROOT, ".maestro/helpers/type-verified.yaml"));
+  assert.ok(callers.length > 0, "type-verified helper has callers");
+  for (const platform of ["android", "ios"] as const) {
+    const eligible = new Set(Object.keys(manifest({ suite: "full", platform }).flows));
+    for (const flow of callers) {
+      if (eligible.has(flow)) assert.ok(p.selectedFlows[platform].includes(flow), `${platform} includes helper caller ${flow}`);
+    }
+  }
+});
+
+test("changed flow YAML selects that flow on both platforms", () => {
+  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/.maestro/flows/iep-lifecycle.yaml"] });
+  assert.equal(p.runIos, true);
+  assert.ok(p.selectedFlows.android.includes("iep-lifecycle.yaml"));
+  assert.ok(p.selectedFlows.ios.includes("iep-lifecycle.yaml"));
+});
+
+test("unlocalizable mobile changes select smoke plus release-critical on both platforms", () => {
+  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/package.json"] });
+  assert.equal(p.platform, "both");
+  assert.equal(p.selection.fallback, "smoke+release-critical");
+  for (const platform of ["android", "ios"] as const) {
+    const expected = new Set([
+      ...Object.keys(manifest({ suite: "smoke", platform }).flows),
+      ...Object.keys(manifest({ suite: "release-critical", platform }).flows),
+    ]);
+    assert.deepEqual(new Set(p.selectedFlows[platform]), expected);
+  }
+});
+
+test("explicit flow manifests preserve selection while applying platform exclusions", () => {
+  const requested = ["android-back-navigation.yaml", "iep-lifecycle.yaml"];
+  const android = manifest({ suite: "full", platform: "android", flowNames: requested });
+  const ios = manifest({ suite: "full", platform: "ios", flowNames: requested });
+  assert.deepEqual(Object.keys(android.flows), requested);
+  assert.deepEqual(Object.keys(ios.flows), ["iep-lifecycle.yaml"]);
+});
+
+test("planner CLI reads changed-files and writes flow reasons to the step summary", () => {
+  const dir = mkdtempSync(join(tmpdir(), "aivo-e2e-plan-"));
+  const changedFile = join(dir, "changed-files.txt");
+  const summary = join(dir, "summary.md");
+  const script = fileURLToPath(new URL("../../scripts/e2e-plan.mjs", import.meta.url));
+  writeFileSync(changedFile, "apps/mobile/src/screens/IepCreate.tsx\n");
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", script, "--event", "pull_request", "--changed-files", changedFile],
+    { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: summary } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /run_ios=true/);
+  const summaryText = readFileSync(summary, "utf8");
+  assert.match(summaryText, /Pull-request Mobile E2E flow selection/);
+  assert.match(summaryText, /iep-lifecycle\.yaml.*testID/);
 });
 
 test("push → both platforms, release-critical (WS2 level B) — a STRICT SUPERSET of the old auth,deeplink lane", () => {
@@ -78,6 +198,9 @@ test("workflow_run (post-deploy lane, mobile E2E delta gap A) plans exactly like
   assert.equal(p.suite, "release-critical");
   assert.equal(p.runAndroid, true);
   assert.equal(p.runIos, true);
+  assert.equal(p.selection, undefined);
+  assert.equal(flowCounts(p).android, Object.keys(manifest({ suite: "release-critical", platform: "android" }).flows).length);
+  assert.equal(flowCounts(p).ios, Object.keys(manifest({ suite: "release-critical", platform: "ios" }).flows).length);
   // The post-deploy lane must never silently fall into the full-suite
   // default reserved for unknown events.
   assert.deepEqual(plan({ event: "workflow_run" }), plan({ event: "push" }));
@@ -88,6 +211,9 @@ test("schedule → both platforms, full suite", () => {
   assert.equal(p.suite, "full");
   assert.equal(p.androidTags, POST_V1_ARM);
   assert.equal(p.runAndroid && p.runIos, true);
+  assert.equal(p.selection, undefined);
+  assert.equal(flowCounts(p).android, Object.keys(manifest({ suite: "full", platform: "android" }).flows).length);
+  assert.equal(flowCounts(p).ios, Object.keys(manifest({ suite: "full", platform: "ios" }).flows).length);
 });
 
 test("workflow_dispatch passes the operator's choice through (and defaults)", () => {
@@ -95,9 +221,13 @@ test("workflow_dispatch passes the operator's choice through (and defaults)", ()
   assert.equal(chosen.suite, "deeplink");
   assert.equal(chosen.runAndroid, false);
   assert.equal(chosen.runIos, true);
+  assert.equal(chosen.selection, undefined);
   const dflt = plan({ event: "workflow_dispatch" });
   assert.equal(dflt.suite, "full");
   assert.equal(dflt.platform, "both");
+  assert.equal(dflt.selection, undefined);
+  assert.equal(flowCounts(dflt).android, Object.keys(manifest({ suite: "full", platform: "android" }).flows).length);
+  assert.equal(flowCounts(dflt).ios, Object.keys(manifest({ suite: "full", platform: "ios" }).flows).length);
 });
 
 test("dispatched suite 'post-deploy' (exact-release lane, final delta gap D) plans exactly like the workflow_run lane", () => {
@@ -591,6 +721,35 @@ function ancestorsOf(jobs: Map<string, { needs: string[] }>, job: string): Set<s
   return out;
 }
 
+test("PR changed-file planning wires selected flows through iOS build, shard, certification, and verdict jobs", () => {
+  const jobs = workflowJobs();
+  const planJob = jobs.get("plan")!.text;
+  assert.match(planJob, /fetch-depth:\s*0/);
+  assert.match(planJob, /git diff --name-only "\$BASE_SHA\.\.\.\$HEAD_SHA"/);
+  assert.match(planJob, /--changed-files "\$CHANGED_FILES"/);
+  assert.match(planJob, /android_selected_flows:/);
+  assert.match(planJob, /ios_selected_flows:/);
+  const preflight = jobs.get("seed-preflight")!.text;
+  assert.match(preflight, /maestro-fixture-manifest\.mjs .*--flows "\$selected_flows"/);
+  assert.match(preflight, /e2e-fixture-aliases\.mts .*--android-flows "\$ANDROID_SELECTED_FLOWS"/);
+  for (const [name, platform] of [["android-e2e", "android"], ["ios-e2e", "ios"]] as const) {
+    const text = jobs.get(name)!.text;
+    assert.match(text, new RegExp(`SELECTED_FLOWS: \\$\\{\\{ needs\\.plan\\.outputs\\.${platform}_selected_flows \\}\\}`));
+    assert.match(text, /adopt-fixture-manifest\.mts[\s\S]*?--flows "\$SELECTED_FLOWS"/);
+  }
+
+  for (const name of ["ios-build", "ios-e2e", "ios-e2e-cert"]) {
+    const text = jobs.get(name)!.text;
+    const condition = /^    if: >-\n([\s\S]*?)(?=^    runs-on:)/m.exec(text)?.[1] ?? "";
+    assert.ok(condition.length > 0, `${name} has a condition`);
+    assert.doesNotMatch(condition, /github\.event_name\s*!=\s*'pull_request'/, `${name} follows run_ios for PRs`);
+  }
+  assert.match(jobs.get("seed-preflight")!.text, /echo "run_ios=false"/, "fork PR override is preserved");
+  const verdict = jobs.get("mobile-e2e-verdict")!.text;
+  assert.doesNotMatch(verdict, /\[\s*"\$EVENT"\s*=\s*"pull_request"\s*\]\s*&&\s*ios_planned=false/);
+  assert.equal([...verdict.matchAll(/PLANNED_IOS: \$\{\{ needs\.seed-preflight\.outputs\.run_ios \}\}/g)].length, 2);
+});
+
 test("no job that writes a leased domain runs beside a job that holds it: shard lanes and device lanes are ordered", () => {
   const jobs = workflowJobs();
   const SHARD_JOBS = ["android-e2e", "ios-e2e"];
@@ -845,7 +1004,7 @@ test("mobile-e2e.yml binds every certification manifest to the plan digest and t
   const planJob = jobs.get("plan")!.text;
   assert.match(planJob, /plan_digest: \$\{\{ steps\.plan\.outputs\.plan_digest \}\}/);
   assert.match(planJob, /plan_attempt: \$\{\{ github\.run_attempt \}\}/);
-  assert.match(planJob, /--release-sha "\$RELEASE_SHA" --record-out "\$RUNNER_TEMP\/e2e-test-plan\.json"/);
+  assert.match(planJob, /--release-sha "\$RELEASE_SHA" --changed-files "\$CHANGED_FILES" --record-out "\$RUNNER_TEMP\/e2e-test-plan\.json"/);
   assert.match(planJob, /name: e2e-test-plan-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/);
   const preflight = jobs.get("seed-preflight")!.text;
   assert.match(preflight, /RELEASE_VERIFY_OUT: \$\{\{ runner\.temp \}\}\/served-release\.json\n\s*run: node scripts\/e2e\/staging-release-verify\.mjs/);

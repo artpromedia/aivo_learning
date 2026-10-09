@@ -79,13 +79,15 @@ const PIN_ENVS = new Set([
 export function selectedAliases({
   suite,
   platforms,
+  flowsByPlatform,
 }: {
   suite: string;
   platforms: readonly string[];
+  flowsByPlatform?: Readonly<Record<string, readonly string[]>>;
 }): FixtureAlias[] {
   const required = new Set<string>();
   for (const platform of platforms) {
-    const selectedManifest = manifest({ suite, platform });
+    const selectedManifest = manifest({ suite, platform, flowNames: flowsByPlatform?.[platform] });
     for (const name of selectedManifest.required as string[]) required.add(name);
   }
 
@@ -131,5 +133,10 @@ if (runDirectly) {
   };
   const suite = arg("suite") ?? "full";
   const platforms = (arg("platforms") ?? "android ios").split(/[\s,]+/).filter(Boolean);
-  console.log(selectedAliases({ suite, platforms }).join(","));
+  const flowsByPlatform = {
+    android: (arg("android-flows") ?? "").split(/\s+/).filter(Boolean),
+    ios: (arg("ios-flows") ?? "").split(/\s+/).filter(Boolean),
+  };
+  const hasFlowSelection = flowsByPlatform.android.length > 0 || flowsByPlatform.ios.length > 0;
+  console.log(selectedAliases({ suite, platforms, ...(hasFlowSelection ? { flowsByPlatform } : {}) }).join(","));
 }

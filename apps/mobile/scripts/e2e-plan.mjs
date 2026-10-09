@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { readFileSync, writeFileSync } from "node:fs";
 import { manifest } from "./maestro-fixture-manifest.mjs";
+import { impactedFlowsForChangedFiles } from "./e2e-impacted-flows.mjs";
 import {
   JOURNEY_GROUPS,
   buildUnits,
@@ -83,11 +84,58 @@ const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCL
 
 const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink", "smoke", "release-critical"]);
 
+function pullRequestSelection(impact, enabledPlatform) {
+  const fallback = impact.unlocalizableFiles.length > 0;
+  const selectedFlows = {};
+  const selectionFlows = {};
+  for (const platform of ["android", "ios"]) {
+    if (enabledPlatform !== "both" && enabledPlatform !== platform) {
+      selectedFlows[platform] = [];
+      selectionFlows[platform] = [];
+      continue;
+    }
+    const smoke = new Set(Object.keys(manifest({ suite: "smoke", platform }).flows));
+    const critical = new Set(
+      fallback ? Object.keys(manifest({ suite: "release-critical", platform }).flows) : [],
+    );
+    const eligible = new Set(Object.keys(manifest({ suite: "full", platform }).flows));
+    const selected = new Map();
+    const add = (name, reason) => {
+      if (!eligible.has(name)) return;
+      const reasons = selected.get(name) ?? new Set();
+      reasons.add(reason);
+      selected.set(name, reasons);
+    };
+    for (const name of smoke) add(name, "PR smoke");
+    for (const [name, reasons] of impact.impacted) {
+      for (const reason of reasons) add(`${name}.yaml`, reason);
+    }
+    if (fallback) {
+      for (const name of critical) add(name, `release-critical fallback for ${impact.unlocalizableFiles.join(", ")}`);
+    }
+    const names = [...selected.keys()].sort();
+    selectedFlows[platform] = names;
+    selectionFlows[platform] = names.map((name) => ({
+      flow: name,
+      reasons: [...selected.get(name)].sort(),
+    }));
+  }
+  return {
+    selectedFlows,
+    selection: {
+      changedFiles: impact.eligibleFiles,
+      unlocalizableFiles: impact.unlocalizableFiles,
+      fallback: fallback ? "smoke+release-critical" : null,
+      flows: selectionFlows,
+    },
+  };
+}
+
 /**
  * The event matrix (directive Phase 7 + handoff §08.5 + mobile E2E delta
  * gap A + final delta gap D):
- *   pull_request  → android, deeplink subset (blocking, cheap — the PR lane
- *                   tests THIS PR's binary against CURRENT staging)
+ *   pull_request  → android smoke plus flows impacted by eligible mobile
+ *                   changes; mobile changes also enable the iOS lane
  *   workflow_run  → both platforms, auth + deeplink. The post-merge lane no
  *                   longer races the deploy: it fires only after a
  *                   successful exact-SHA "Deploy — Staging" run, so the
@@ -107,7 +155,7 @@ const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink", "smoke", "r
  *                   auth+deeplink/both scope as the workflow_run lane, so
  *                   the two post-deploy paths can never drift apart.
  */
-export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
+export function plan({ event, inputSuite = "", inputPlatform = "", changedFiles = [] } = {}) {
   let suite;
   let platform;
   switch (event) {
@@ -138,6 +186,8 @@ export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
       suite = "full";
       platform = "both";
   }
+  const prImpact = event === "pull_request" ? impactedFlowsForChangedFiles(changedFiles) : null;
+  if (prImpact?.eligibleFiles.length) platform = "both";
   if (!SUITES.has(suite)) throw new Error(`unknown suite: ${suite}`);
   if (!["both", "android", "ios"].includes(platform)) throw new Error(`unknown platform: ${platform}`);
 
@@ -156,6 +206,7 @@ export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
     : suite === "release-critical" ? `--include-tags release-critical ${IOS_EXCLUDE_ARG}`
     : IOS_EXCLUDE_ARG;
 
+  const prSelection = prImpact ? pullRequestSelection(prImpact, platform) : null;
   return {
     suite,
     platform,
@@ -163,6 +214,7 @@ export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
     runIos: platform !== "android",
     androidTags,
     iosTags,
+    ...(prSelection ?? {}),
   };
 }
 
@@ -173,8 +225,8 @@ export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
  */
 export function flowCounts(p) {
   const counts = {};
-  if (p.runAndroid) counts.android = Object.keys(manifest({ suite: p.suite, platform: "android" }).flows).length;
-  if (p.runIos) counts.ios = Object.keys(manifest({ suite: p.suite, platform: "ios" }).flows).length;
+  if (p.runAndroid) counts.android = (p.selectedFlows?.android ?? Object.keys(manifest({ suite: p.suite, platform: "android" }).flows)).length;
+  if (p.runIos) counts.ios = (p.selectedFlows?.ios ?? Object.keys(manifest({ suite: p.suite, platform: "ios" }).flows)).length;
   return counts;
 }
 
@@ -335,7 +387,8 @@ export function overshootSeconds(platform, flows, timeoutOf) {
  * leases inside their TTL even on the shard that also waits at the gate.
  */
 export function shardMatrix(p, platform, { baseline = loadBaseline() } = {}) {
-  const names = Object.keys(manifest({ suite: p.suite, platform }).flows).map((f) => f.replace(/\.yaml$/, ""));
+  const names = (p.selectedFlows?.[platform] ?? Object.keys(manifest({ suite: p.suite, platform }).flows))
+    .map((f) => f.replace(/\.ya?ml$/, ""));
   if (names.length === 0) return [];
   const secondsOf = (f) => planSeconds(platform, f, baseline);
   const timeoutOf = (f) => flowTimeoutSeconds(platform, f, secondsOf);
@@ -782,6 +835,7 @@ export function testPlanRecord({
     tags: { android: p.runAndroid ? p.androidTags : null, ios: p.runIos ? p.iosTags : null },
     shards: { android: androidShards, ios: iosShards },
     deviceMatrix: { enabled: Boolean(devices.enabled), android: devices.android ?? [], ios: devices.ios ?? [] },
+    ...(p.selection ? { selection: p.selection } : {}),
     smokeFlows: {
       android: p.runAndroid ? Object.keys(manifest({ suite: "smoke", platform: "android" }).flows) : [],
       ios: p.runIos ? Object.keys(manifest({ suite: "smoke", platform: "ios" }).flows) : [],
@@ -806,6 +860,9 @@ if (isMain) {
     event: arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "",
     inputSuite: arg("suite") ?? "",
     inputPlatform: arg("platform") ?? "",
+    changedFiles: arg("changed-files")
+      ? readFileSync(arg("changed-files"), "utf8").split(/\r?\n/).filter(Boolean)
+      : [],
   });
   const zero = zeroFlowPlatforms(p);
   if (zero.length > 0) {
@@ -843,6 +900,8 @@ if (isMain) {
     `run_ios=${p.runIos}`,
     `android_flows=${counts.android ?? 0}`,
     `ios_flows=${counts.ios ?? 0}`,
+    `android_selected_flows=${p.runAndroid ? (p.selectedFlows?.android ?? Object.keys(manifest({ suite: p.suite, platform: "android" }).flows)).join(" ") : ""}`,
+    `ios_selected_flows=${p.runIos ? (p.selectedFlows?.ios ?? Object.keys(manifest({ suite: p.suite, platform: "ios" }).flows)).join(" ") : ""}`,
     // fromJSON() inputs for the shard/device matrices. NEVER empty arrays:
     // a matrix over [] fails the job at parse time, so disabled platforms
     // get a placeholder the job's `if:` gate keeps from running.
@@ -874,4 +933,20 @@ if (isMain) {
   if (recordOut) writeFileSync(recordOut, `${JSON.stringify(record, null, 2)}\n`);
   out.push(`plan_digest=${testPlanDigest(record)}`);
   console.log(out.join("\n"));
+  if (p.selection && process.env.GITHUB_STEP_SUMMARY) {
+    const lines = ["## Pull-request Mobile E2E flow selection", ""];
+    if (p.selection.fallback) {
+      lines.push(
+        `Unlocalized mobile changes (${p.selection.unlocalizableFiles.join(", ")}) selected smoke + release-critical flows.`,
+        "",
+      );
+    }
+    for (const platform of ["android", "ios"]) {
+      if (!p[`run${platform === "android" ? "Android" : "Ios"}`]) continue;
+      lines.push(`### ${platform} (${p.selection.flows[platform].length} flows)`);
+      for (const item of p.selection.flows[platform]) lines.push(`- \`${item.flow}\` — ${item.reasons.join("; ")}`);
+      lines.push("");
+    }
+    writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`, { flag: "a" });
+  }
 }

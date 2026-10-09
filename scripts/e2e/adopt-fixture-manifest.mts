@@ -59,6 +59,7 @@ const suite = arg("suite") ?? "";
 const platform = arg("platform") ?? "";
 const expectReleaseSha = (arg("expect-release-sha") ?? "").toLowerCase();
 const expectOwner = arg("expect-owner") ?? "";
+const flowNames = (arg("flows") ?? "").split(/\s+/).filter(Boolean);
 if (!manifestPath || !suite || !platform) {
   console.error(
     "usage: adopt-fixture-manifest.mts --manifest <path> --suite <suite> --platform <android|ios> [--expect-release-sha <sha>] [--expect-owner <repo/runId/attempt>]",
@@ -146,7 +147,11 @@ if (refusals.length > 0) {
 }
 
 // ── 2. Every selected alias must be verified ────────────────────────────────
-const selected = selectedAliases({ suite, platforms: [platform] });
+const selected = selectedAliases({
+  suite,
+  platforms: [platform],
+  ...(flowNames.length ? { flowsByPlatform: { [platform]: flowNames } } : {}),
+});
 const byAlias = new Map((doc.entries ?? []).map((e) => [e.alias, e]));
 const unverified = selected
   .map((alias) => ({ alias, entry: byAlias.get(alias) }))
@@ -179,7 +184,7 @@ for (const [k, v] of Object.entries(doc.resolvedEnv ?? {})) {
 
 // Names the suite's flows read AND the controller can resolve must be
 // present — an absent one means the authority is incomplete for this suite.
-const required = new Set(flowManifest({ suite, platform }).required as string[]);
+const required = new Set(flowManifest({ suite, platform, ...(flowNames.length ? { flowNames } : {}) }).required as string[]);
 const missing = [...RESOLVABLE].filter((name) => required.has(name) && !(name in out));
 if (missing.length > 0) {
   console.error(`::error title=Manifest resolvedEnv incomplete::suite=${suite} platform=${platform} needs [${missing.join(", ")}] but the canonical manifest does not resolve them — refusing the static-id fallback (gap D).`);
