@@ -82,6 +82,10 @@ function enclosingTypedFieldTag(text: string, attributeIndex: number): { name: "
   }
   return null;
 }
+function hasStableDefaultValue(opening: string): boolean {
+  if (!/\bdefaultValue\s*=/.test(opening)) return true;
+  return /\bdefaultValue\s*=\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\{\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|initial[A-Z]\w*(?:\s*\?\?\s*"")?)\s*\})/.test(opening);
+}
 function childOfRelativeConflicts(text: string): string[] {
   const levels = new Map<number, { childOf: boolean; relativeKey: string | null }>();
   const conflicts: string[] = [];
@@ -308,6 +312,9 @@ test("every field typed through type-verified is an uncontrolled input", () => {
         hasField ||= element.name === "Field";
         if (/\bvalue\s*=/.test(element.opening)) {
           problems.push(`${relative(MOBILE, file)}: ${element.name} testID="${id}" has a controlled value prop`);
+        }
+        if (/\bdefaultValue\s*=/.test(element.opening) && !hasStableDefaultValue(element.opening)) {
+          problems.push(`${relative(MOBILE, file)}: ${element.name} testID="${id}" has a state-bound defaultValue that is re-sent on every render and behaves as controlled`);
         }
       }
     }

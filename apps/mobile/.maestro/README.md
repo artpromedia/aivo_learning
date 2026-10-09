@@ -42,7 +42,7 @@ top-level run by `config.yaml` and are not meant to run standalone.
 
 ## Reliable typed text entry
 
-Fields typed through `helpers/type-verified.yaml` must be uncontrolled (`defaultValue`): iOS reorders controlled text, and retyping cannot recover it; the contract test enforces this.
+Fields typed through `helpers/type-verified.yaml` must be uncontrolled with a stable `defaultValue`: use a string literal or an `initial*` value captured once. RN re-sends a state-bound default on every render, making it behave as controlled and allowing iOS to reorder typed text; the contract test enforces this.
 
 Use `helpers/reveal-learner-chip.yaml` before selecting a learner chip; its
 scroll passes search both directions within `learner-switcher`. The final slow

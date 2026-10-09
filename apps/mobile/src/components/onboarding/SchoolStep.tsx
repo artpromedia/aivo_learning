@@ -362,10 +362,10 @@ export function SchoolStep({
         <View>
           <Text style={s.label}>{ts("locationLabel")}</Text>
           <View style={s.grid2}>
-            <Field label={ts("countryLabel")} defaultValue={country} onChange={locationField(setCountry)} autoCapitalize="characters" testID="school-country-input" />
-            <Field label={ts("zipLabel")} defaultValue={zip} onChange={locationField(setZip)} keyboardType="number-pad" clearButtonMode="while-editing" testID="school-zip-input" />
-            <Field label={ts("cityLabel")} defaultValue={city} onChange={locationField(setCity)} testID="school-city-input" />
-            <Field label={ts("regionLabel")} defaultValue={region} onChange={locationField(setRegion)} testID="school-region-input" />
+            <Field label={ts("countryLabel")} defaultValue="US" onChange={locationField(setCountry)} autoCapitalize="characters" testID="school-country-input" />
+            <Field label={ts("zipLabel")} defaultValue="" onChange={locationField(setZip)} keyboardType="number-pad" clearButtonMode="while-editing" testID="school-zip-input" />
+            <Field label={ts("cityLabel")} defaultValue="" onChange={locationField(setCity)} testID="school-city-input" />
+            <Field label={ts("regionLabel")} defaultValue="" onChange={locationField(setRegion)} testID="school-region-input" />
           </View>
           {/* Privacy invariant: ZIP is enough — no street-address field exists. */}
           <View style={s.privacyRow}>
@@ -477,7 +477,7 @@ export function SchoolStep({
           {/* ---- free district-name search ---- */}
           {nameSearchOpen ? (
             <View style={{ marginTop: 12 }}>
-              <Field label={ts("searchDistrictPlaceholder")} defaultValue={nameQuery} onChange={setNameQuery} grow />
+              <Field label={ts("searchDistrictPlaceholder")} defaultValue="" onChange={setNameQuery} grow />
               <View style={{ marginTop: 8 }}>
                 <SmallGhost
                   label={ts("findDistricts")}
