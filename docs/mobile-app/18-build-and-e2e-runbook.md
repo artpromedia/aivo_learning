@@ -149,7 +149,9 @@ emulators in CI.**
 > (`apps/mobile/scripts/run-maestro-flows.mjs`: one maestro process per flow,
 > hard per-flow cap, journal + JUnit rewritten after every flow, ONE
 > infrastructure-class retry, product assertion failures final, run-budget
-> guard). Suite levels: PR = `smoke`; the exact-release lane Deploy —
+> guard). Suite levels: PR = `smoke` plus flows impacted by eligible mobile
+> changes (iOS also runs for those changes); an unlocalizable mobile change
+> falls back to smoke + release-critical. The exact-release lane Deploy —
 > Staging dispatches after every deployment and the nightly = `full` plus
 > the WS5 device matrix (`android-device-e2e` / `ios-device-e2e`: small
 > phone @ API 30 with large-font + reduced-motion a11y smoke, tablet, small
@@ -162,19 +164,27 @@ emulators in CI.**
 > prose below describes the per-job mechanics that survived the
 > restructure (KVM, prebuild flags, emulator options, scrubbing).
 
+For a failed Mobile E2E shard, **Re-run failed jobs** is valid while the
+seed-preflight run lease is unexpired (540 minutes): the rerun adopts the
+fixture and served-release artifacts from the attempt that created them, and
+certification selects the latest journal for each shard. Manifest adoption
+continues to fail closed when that lease has expired.
+
 - **`android-e2e` — blocking on pull requests.** ubuntu-latest with KVM
   enabled (the documented udev-rule step), `expo prebuild --platform android`
   + `gradlew :app:assembleRelease` (debug-signed by the Expo template, so no
   keystore secrets; `EXPO_PUBLIC_API_URL` is baked at build time from the
   `EXPO_PUBLIC_STAGING_API_URL` repo variable), then
   `reactivecircus/android-emulator-runner@v2` (API 36, x86_64) installs the
-  APK and runs `maestro test .maestro`. PRs run the **deeplink-tagged critical
-  subset**; the nightly schedule and `workflow_dispatch` (suite: full) run
-  **every flow**, including the android-only resilience flows. One build
+  APK and runs the planned shard flows. PRs run smoke plus flows mapped from
+  changed mobile sources, Maestro helpers, or flow files; docs/test-only PRs
+  retain Android smoke. The nightly schedule and `workflow_dispatch` (suite:
+  full) run **every flow**, including the android-only resilience flows. One build
   landmine remains handled in the workflow: `JAVA_TOOL_OPTIONS` is cleared for
   the Gradle invocation (CXX1210). The tar/@expo/cli interop guard was removed
   with the SDK 54 upgrade (see the retired section above).
-- **`ios-e2e` — schedule/dispatch only, never PR-blocking.** macos-latest,
+- **`ios-e2e` — enabled for eligible same-repository mobile PRs and planned
+  schedule/dispatch lanes.** macos-15,
   `expo prebuild --platform ios` + `xcodebuild -sdk iphonesimulator` with
   code signing disabled — a simulator build needs **no Apple credentials**.
   Honest constraint, documented in the workflow too: an unsigned simulator
