@@ -30,7 +30,7 @@ function runFlowTargets(text, sourcePath, knownFiles) {
     .filter((target) => knownFiles.has(target));
 }
 
-function selectorsIn(text) {
+export function selectorsIn(text) {
   const selectors = [];
   const clean = withoutComments(text);
   const re = /^\s*id:\s*(?:"((?:\\.|[^"])*)"|'([^']*)'|([^#\n]*?))\s*$/gm;
@@ -41,7 +41,18 @@ function selectorsIn(text) {
   return selectors;
 }
 
-function testIdsIn(text) {
+export function flowTestIdReferencesIn(text) {
+  const clean = withoutComments(text);
+  const references = selectorsIn(clean);
+  const re = /^\s*FIELD_ID:\s*(?:"((?:\\.|[^"])*)"|'([^']*)'|([^#\n]*?))\s*$/gm;
+  for (const match of clean.matchAll(re)) {
+    const raw = (match[1] ?? match[2] ?? match[3] ?? "").trim();
+    if (raw) references.push(raw);
+  }
+  return references;
+}
+
+export function testIdsIn(text) {
   const ids = [];
   const re = /\btestID\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*"([^"]*)"\s*\}|\{\s*'([^']*)'\s*\}|\{\s*`([^`]*)`\s*\})/g;
   for (const match of text.matchAll(re)) {
@@ -56,7 +67,7 @@ function testIdsIn(text) {
   return ids.filter((id) => id.value.length > 0);
 }
 
-function selectorMatchesId(selector, id) {
+export function selectorMatchesId(selector, id) {
   const dynamic = selector.indexOf("${");
   const pattern = dynamic < 0 ? selector : selector.slice(0, dynamic);
   if (!pattern) return false;
@@ -83,15 +94,17 @@ function eligibleMobilePath(file) {
 }
 
 /**
- * Maps eligible mobile PR changes to Maestro flows. Files that cannot be
- * localized are returned separately so the planner can select its safe
- * smoke + release-critical fallback.
+ * Maps eligible mobile PR changes to Maestro flows. Source selectors are
+ * matched only against selectors declared by the flow itself; helper callers
+ * are reported separately so the planner can apply its bounded smoke policy.
  */
 export function impactedFlowsForChangedFiles(changedFiles = []) {
   const eligibleFiles = [...new Set(changedFiles.map((file) => file.trim()).filter(eligibleMobilePath))].sort();
-  const impacted = new Map();
+  const flowChanges = new Map();
+  const directTestIdMatches = new Map();
+  const helpers = new Map();
   const unlocalizableFiles = [];
-  if (eligibleFiles.length === 0) return { eligibleFiles, impacted, unlocalizableFiles };
+  if (eligibleFiles.length === 0) return { eligibleFiles, flowChanges, directTestIdMatches, helpers, unlocalizableFiles };
 
   const flowFiles = yamlFilesUnder(FLOWS_DIR).sort();
   const helperFiles = yamlFilesUnder(HELPERS_DIR).sort();
@@ -100,11 +113,18 @@ export function impactedFlowsForChangedFiles(changedFiles = []) {
   const texts = new Map(allFiles.map((path) => [path, readFileSync(path, "utf8")]));
   const graph = new Map(allFiles.map((path) => [path, runFlowTargets(texts.get(path), path, knownFiles)]));
 
-  const addImpact = (path, reason) => {
-    const name = basename(path).replace(/\.ya?ml$/i, "");
-    const reasons = impacted.get(name) ?? new Set();
+  const addImpact = (impacts, name, reason) => {
+    const reasons = impacts.get(name) ?? new Set();
     reasons.add(reason);
-    impacted.set(name, reasons);
+    impacts.set(name, reasons);
+  };
+  const addDirectTestIdMatch = (name, id, file) => {
+    const matches = directTestIdMatches.get(name) ?? new Map();
+    const key = `${id.prefix ? "prefix" : "exact"}\0${id.value}`;
+    const match = matches.get(key) ?? { id, reasons: new Set() };
+    match.reasons.add(`testID ${id.prefix ? `prefix ${id.value}` : id.value} in ${file}`);
+    matches.set(key, match);
+    directTestIdMatches.set(name, matches);
   };
   const reaches = (from, target, seen = new Set()) => {
     if (from === target) return true;
@@ -112,31 +132,22 @@ export function impactedFlowsForChangedFiles(changedFiles = []) {
     seen.add(from);
     return (graph.get(from) ?? []).some((next) => reaches(next, target, seen));
   };
-  const selectorsForFlow = (flowPath) => {
-    const visited = new Set();
-    const selectors = [];
-    const visit = (path) => {
-      if (visited.has(path)) return;
-      visited.add(path);
-      selectors.push(...selectorsIn(texts.get(path) ?? ""));
-      for (const target of graph.get(path) ?? []) visit(target);
-    };
-    visit(flowPath);
-    return selectors;
-  };
-
   for (const file of eligibleFiles) {
     const absolute = resolve(REPO_ROOT, file);
     const mobileRelative = relative(MOBILE_ROOT, absolute).replaceAll("\\", "/");
     if (mobileRelative.startsWith(".maestro/flows/") && /\.ya?ml$/i.test(file)) {
-      if (flowFiles.includes(absolute)) addImpact(absolute, `changed flow: ${file}`);
+      if (flowFiles.includes(absolute)) {
+        addImpact(flowChanges, basename(absolute).replace(/\.ya?ml$/i, ""), `changed flow: ${file}`);
+      }
       else unlocalizableFiles.push(file);
       continue;
     }
     if (mobileRelative.startsWith(".maestro/helpers/") && /\.ya?ml$/i.test(file)) {
-      const callers = flowFiles.filter((flow) => reaches(flow, absolute));
+      const callers = flowFiles.filter((flow) => reaches(flow, absolute))
+        .map((flow) => basename(flow).replace(/\.ya?ml$/i, ""))
+        .sort();
       if (callers.length === 0) unlocalizableFiles.push(file);
-      else for (const flow of callers) addImpact(flow, `changed helper: ${file}`);
+      else helpers.set(file, callers);
       continue;
     }
     if (mobileRelative.startsWith("src/") || mobileRelative === "App.tsx") {
@@ -151,11 +162,13 @@ export function impactedFlowsForChangedFiles(changedFiles = []) {
       const matched = new Set();
       if (ids.length > 0) {
         for (const flow of flowFiles) {
-          for (const selector of selectorsForFlow(flow)) {
-            const id = ids.find((candidate) => selectorMatchesId(selector, candidate));
-            if (id) {
-              matched.add(flow);
-              addImpact(flow, `testID ${id.prefix ? `prefix ${id.value}` : id.value} in ${file}`);
+          const name = basename(flow).replace(/\.ya?ml$/i, "");
+          for (const selector of flowTestIdReferencesIn(texts.get(flow) ?? "")) {
+            for (const id of ids) {
+              if (selectorMatchesId(selector, id)) {
+                matched.add(name);
+                addDirectTestIdMatch(name, id, file);
+              }
             }
           }
         }
@@ -166,5 +179,11 @@ export function impactedFlowsForChangedFiles(changedFiles = []) {
     unlocalizableFiles.push(file);
   }
 
-  return { eligibleFiles, impacted, unlocalizableFiles: [...new Set(unlocalizableFiles)].sort() };
+  return {
+    eligibleFiles,
+    flowChanges,
+    directTestIdMatches,
+    helpers,
+    unlocalizableFiles: [...new Set(unlocalizableFiles)].sort(),
+  };
 }

@@ -10,7 +10,7 @@ import { test } from "node:test";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import {
   plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS,
-  DEVICE_OWNER_EXCLUDED_TAGS, shardMatrix, MAX_SHARDS, TARGET_SHARD_BUDGET_SECONDS, DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
+  DEVICE_OWNER_EXCLUDED_TAGS, shardMatrix, MAX_SHARDS, PR_MAX_SHARDS, TARGET_SHARD_BUDGET_SECONDS, DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
   PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, GATE_SKEW_SECONDS, LEASE_TTL_SECONDS,
   MAX_LEASE_WINDOW_SECONDS, PLACEHOLDER_SHARD, deviceLanes, DEVICE_PLACEHOLDER_FIELDS, GATE_TRANSITION_SECONDS,
   GATE_POLL_SECONDS, RUN_LEASE_TTL_MINUTES, PRE_ADOPTION_JOB_MINUTES, RUN_LEASE_QUEUE_MARGIN_MINUTES,
@@ -28,6 +28,13 @@ import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 import { COMPOSED_FLOW_BOUNDS, loadBaseline, overheadFor, planBasis, planSeconds } from "../../scripts/e2e-timing-baseline.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { buildUnits, writesOf, LOCALE_DOMAIN } from "../../scripts/e2e-journey-groups.mjs";
+// @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
+import {
+  flowTestIdReferencesIn,
+  selectorsIn,
+  selectorMatchesId,
+  testIdsIn,
+} from "../../scripts/e2e-impacted-flows.mjs";
 import { spawnSync } from "node:child_process";
 
 /** Every first-release selection drops post-v1, flag-gated and device-owner
@@ -69,6 +76,31 @@ function flowsCallingHelper(helperPath) {
     .map((flow) => flow.split(/[\\/]/).at(-1));
 }
 
+function flowsDirectlyMatchingSource(sourcePath) {
+  const sourceIds = testIdsIn(readFileSync(join(MOBILE_ROOT, sourcePath), "utf8"));
+  return yamlFilesUnder(join(MOBILE_ROOT, ".maestro", "flows"))
+    .filter((path) => flowTestIdReferencesIn(readFileSync(path, "utf8"))
+      .some((selector) => sourceIds.some((id) => selectorMatchesId(selector, id))))
+    .map((path) => path.split(/[\\/]/).at(-1));
+}
+
+function specificityScoreForSourceFlow(sourcePath, flowName, platform) {
+  const sourceIds = testIdsIn(readFileSync(join(MOBILE_ROOT, sourcePath), "utf8"));
+  const flowFiles = yamlFilesUnder(join(MOBILE_ROOT, ".maestro", "flows"));
+  const flowPath = flowFiles.find((path) => path.split(/[\\/]/).at(-1) === flowName);
+  assert.ok(flowPath, `flow file exists: ${flowName}`);
+  const selectors = flowTestIdReferencesIn(readFileSync(flowPath, "utf8"));
+  const eligible = new Set(Object.keys(manifest({ suite: "full", platform }).flows));
+  const scores = sourceIds
+    .filter((id) => selectors.some((selector) => selectorMatchesId(selector, id)))
+    .map((id) => flowFiles.filter((path) => {
+      const name = path.split(/[\\/]/).at(-1);
+      return eligible.has(name) && flowTestIdReferencesIn(readFileSync(path, "utf8"))
+        .some((selector) => selectorMatchesId(selector, id));
+    }).length);
+  return scores.length > 0 ? Math.min(...scores) : null;
+}
+
 test("pull_request without eligible mobile changes → android-only PR smoke", () => {
   const p = plan({ event: "pull_request" });
   assert.equal(p.suite, "smoke");
@@ -97,11 +129,56 @@ test("docs-only and mobile-test-only PRs retain the Android smoke lane", () => {
   assert.equal(p.platform, "android");
   assert.equal(p.runAndroid, true);
   assert.equal(p.runIos, false);
-  assert.deepEqual(p.selectedFlows.android, Object.keys(manifest({ suite: "smoke", platform: "android" }).flows));
+  assert.deepEqual(
+    new Set(p.selectedFlows.android),
+    new Set(Object.keys(manifest({ suite: "smoke", platform: "android" }).flows)),
+  );
   assert.deepEqual(p.selectedFlows.ios, []);
 });
 
-test("IepCreate source changes select iep-lifecycle on both platforms", () => {
+test("Login source changes select smoke and every directly matching source testID", () => {
+  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/src/screens/Login.tsx"] });
+  const directFlows = flowsDirectlyMatchingSource("src/screens/Login.tsx");
+  assert.equal(p.platform, "both");
+  for (const platform of ["android", "ios"] as const) {
+    const eligible = new Set(Object.keys(manifest({ suite: "full", platform }).flows));
+    const expected = new Set([
+      ...Object.keys(manifest({ suite: "smoke", platform }).flows),
+      ...directFlows.filter((flow) => eligible.has(flow)),
+    ]);
+    assert.deepEqual(new Set(p.selectedFlows[platform]), expected, `${platform}: only direct source IDs and smoke are selected`);
+    for (const flow of directFlows) {
+      if (!eligible.has(flow)) continue;
+      const item = p.selection.flows[platform].find((entry) => entry.flow === flow);
+      assert.ok(item, `${platform}: direct source-ID match ${flow}`);
+      assert.equal(item.specificityScore, specificityScoreForSourceFlow("src/screens/Login.tsx", flow, platform));
+    }
+    assert.ok(shardsOf(p, platform).length <= PR_MAX_SHARDS);
+    assert.equal(p.selection.shardCounts[platform], shardsOf(p, platform).length);
+  }
+});
+
+test("template testID prefixes match regex selectors declared in the flow YAML", () => {
+  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/App.tsx"] });
+  for (const platform of ["android", "ios"] as const) {
+    const match = p.selection.flows[platform].find((flow) => flow.flow === "login-teacher.yaml");
+    assert.ok(match, `${platform}: shell-body selector is directly declared by login-teacher`);
+    assert.ok(match.reasons.includes("testID prefix shell-body- in apps/mobile/App.tsx"));
+  }
+});
+
+test("static expression testIDs and regex selectors remain recognizable", () => {
+  const staticId = testIdsIn('<TextInput testID={"auth-email-input"} />')[0]!;
+  const templateId = testIdsIn('<View testID={`shell-body-${role}`} />')[0]!;
+  const regexSelector = selectorsIn('- assertVisible:\n    id: "shell-body-.*"')[0]!;
+  assert.equal(selectorMatchesId("auth-email-input", staticId), true);
+  assert.deepEqual(templateId, { value: "shell-body-", prefix: true });
+  assert.equal(selectorMatchesId(regexSelector, templateId), true);
+  assert.ok(flowTestIdReferencesIn('file: helper.yaml\n  with:\n    FIELD_ID: "onboarding-learner-name-input"')
+    .includes("onboarding-learner-name-input"));
+});
+
+test("IepCreate source changes select smoke and iep-lifecycle on both platforms", () => {
   const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/src/screens/IepCreate.tsx"] });
   assert.equal(p.platform, "both");
   assert.equal(p.runAndroid, true);
@@ -113,40 +190,178 @@ test("IepCreate source changes select iep-lifecycle on both platforms", () => {
     );
     const sharded = shardsOf(p, platform).flatMap((shard) => list(shard.flows));
     assert.deepEqual([...sharded].sort(), [...p.selectedFlows[platform]].sort(), `${platform} shards all selected flows`);
+    assert.deepEqual(
+      new Set(p.selectedFlows[platform]),
+      new Set([...Object.keys(manifest({ suite: "smoke", platform }).flows), "iep-lifecycle.yaml"]),
+      `${platform}: only the direct IEP impact is added to smoke`,
+    );
   }
   const record = testPlanRecord({ event: "pull_request", p });
   assert.deepEqual(record.selection, p.selection);
 });
 
-test("changed type-verified helper selects every eligible transitive caller", () => {
+test("changed helper selects smoke callers, or its shortest eligible caller if none are smoke", () => {
   const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/.maestro/helpers/type-verified.yaml"] });
-  const callers = flowsCallingHelper(join(MOBILE_ROOT, ".maestro/helpers/type-verified.yaml"));
+  const callers = flowsCallingHelper(join(MOBILE_ROOT, ".maestro/helpers/type-verified.yaml"))
+    .map((flow) => flow.replace(/\.yaml$/, ""));
   assert.ok(callers.length > 0, "type-verified helper has callers");
+  const baseline = loadBaseline();
   for (const platform of ["android", "ios"] as const) {
-    const eligible = new Set(Object.keys(manifest({ suite: "full", platform }).flows));
-    for (const flow of callers) {
-      if (eligible.has(flow)) assert.ok(p.selectedFlows[platform].includes(flow), `${platform} includes helper caller ${flow}`);
+    const eligible = new Set(Object.keys(manifest({ suite: "full", platform }).flows).map((flow) => flow.replace(/\.yaml$/, "")));
+    const smoke = new Set(Object.keys(manifest({ suite: "smoke", platform }).flows));
+    const smokeCallers = callers.filter((flow) => eligible.has(flow) && smoke.has(`${flow}.yaml`));
+    const selectedCallers = smokeCallers.length
+      ? smokeCallers
+      : callers.filter((flow) => eligible.has(flow))
+        .sort((a, b) => planSeconds(platform, a, baseline) - planSeconds(platform, b, baseline) || a.localeCompare(b))
+        .slice(0, 1);
+    const expected = new Set([...smoke, ...selectedCallers.map((flow) => `${flow}.yaml`)]);
+    assert.deepEqual(new Set(p.selectedFlows[platform]), expected, `${platform}: only smoke callers (or one shortest caller) are selected`);
+  }
+});
+
+test("changed flow YAML selects smoke and that flow on both platforms", () => {
+  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/.maestro/flows/iep-lifecycle.yaml"] });
+  assert.equal(p.runIos, true);
+  for (const platform of ["android", "ios"] as const) {
+    assert.deepEqual(
+      new Set(p.selectedFlows[platform]),
+      new Set([...Object.keys(manifest({ suite: "smoke", platform }).flows), "iep-lifecycle.yaml"]),
+    );
+  }
+});
+
+test("unlocalizable mobile changes select smoke only on both platforms", () => {
+  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/package.json"] });
+  assert.equal(p.platform, "both");
+  assert.equal(p.selection.fallback, "smoke");
+  for (const platform of ["android", "ios"] as const) {
+    const expected = new Set(Object.keys(manifest({ suite: "smoke", platform }).flows));
+    assert.deepEqual(new Set(p.selectedFlows[platform]), expected);
+  }
+});
+
+test("PR overflow keeps priority order, caps each platform at two shards, and records dropped flows", () => {
+  const flowFiles = yamlFilesUnder(join(MOBILE_ROOT, ".maestro", "flows"));
+  const directFlows = flowsDirectlyMatchingSource("App.tsx");
+  const directStems = new Set(directFlows.map((flow) => flow.replace(/\.yaml$/, "")));
+  const allFlowStems = flowFiles.map((path) => path.split(/[\\/]/).at(-1)!.replace(/\.yaml$/, ""));
+  const directUnitFlows = new Set(
+    buildUnits(allFlowStems)
+      .filter((unit) => unit.flows.some((flow) => directStems.has(flow)))
+      .flatMap((unit) => unit.flows.map((flow) => `${flow}.yaml`)),
+  );
+  const changedFlows = flowFiles
+    .map((path) => `apps/mobile/.maestro/flows/${path.split(/[\\/]/).at(-1)}`)
+    .filter((path) => !directUnitFlows.has(path.split(/[\\/]/).at(-1)));
+  const p = plan({
+    event: "pull_request",
+    changedFiles: [...changedFlows, "apps/mobile/App.tsx"],
+  });
+  const record = testPlanRecord({ event: "pull_request", p });
+  assert.equal(p.platform, "both");
+  const temporaryDirectory = mkdtempSync(join(tmpdir(), "e2e-plan-overflow-"));
+  const changedFile = join(temporaryDirectory, "changed-files.txt");
+  const recordFile = join(temporaryDirectory, "record.json");
+  const summaryFile = join(temporaryDirectory, "summary.md");
+  writeFileSync(changedFile, `${[...changedFlows, "apps/mobile/App.tsx"].join("\n")}\n`);
+  const cli = spawnSync(
+    process.execPath,
+    [
+      fileURLToPath(new URL("../../scripts/e2e-plan.mjs", import.meta.url)),
+      "--event",
+      "pull_request",
+      "--changed-files",
+      changedFile,
+      "--record-out",
+      recordFile,
+    ],
+    { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: summaryFile } },
+  );
+  assert.equal(cli.status, 0, cli.stderr);
+  const cliRecord = JSON.parse(readFileSync(recordFile, "utf8"));
+  assert.deepEqual(cliRecord.selection.droppedFlows, p.selection.droppedFlows);
+  const digestLine = cli.stdout.split("\n").find((line) => line.startsWith("plan_digest="));
+  assert.ok(digestLine);
+  assert.equal(digestLine.slice("plan_digest=".length), testPlanDigest(cliRecord));
+  assert.match(cli.stdout, /android_dropped_flows=.*reason/);
+  const summary = readFileSync(summaryFile, "utf8");
+  assert.match(summary, /Dropped to respect the 2-shard cap/);
+  assert.ok(summary.includes(p.selection.droppedFlows.android[0].flow));
+  assert.ok(summary.includes(p.selection.droppedFlows.android[0].reason));
+  assert.ok(summary.includes(`specificity ${p.selection.flows.android[0].specificityScore ?? "n/a"}`));
+
+  for (const platform of ["android", "ios"] as const) {
+    const shards = shardsOf(p, platform);
+    assert.equal(shards.length, PR_MAX_SHARDS, `${platform}: selection uses the full capped shard budget`);
+    assert.ok(p.selection.droppedFlows[platform].length > 0, `${platform}: overflow is recorded`);
+    assert.ok(
+      p.selection.flows[platform].some((flow) => flow.priority === "changed flow YAML"),
+      `${platform}: changed flow YAMLs are retained ahead of lower tiers`,
+    );
+    assert.equal(p.selection.flows[platform][0]!.priority, "changed flow YAML", `${platform}: highest tier leads`);
+    const directGroupScores = [
+      ...p.selection.flows[platform],
+      ...p.selection.droppedFlows[platform],
+    ]
+      .filter((flow) => flow.priority === "direct testID match")
+      .map((flow) => flow.groupSpecificityScore);
+    assert.deepEqual(directGroupScores, [...directGroupScores].sort((a, b) => a! - b!), `${platform}: direct groups rank by specificity`);
+    assert.ok(p.selection.droppedFlows[platform].every((flow) => flow.reason.includes("2 shards")));
+    assert.deepEqual(record.selection.droppedFlows[platform], p.selection.droppedFlows[platform]);
+    assert.deepEqual(record.selection.flows[platform], p.selection.flows[platform]);
+    const eligibleStems = Object.keys(manifest({ suite: "full", platform }).flows).map((flow) => flow.replace(/\.yaml$/, ""));
+    const candidates = new Set([
+      ...changedFlows.map((flow) => flow.split(/[\\/]/).at(-1)!.replace(/\.yaml$/, "")),
+      ...directStems,
+      ...Object.keys(manifest({ suite: "smoke", platform }).flows).map((flow) => flow.replace(/\.yaml$/, "")),
+    ]);
+    const selected = new Set(p.selectedFlows[platform].map((flow) => flow.replace(/\.yaml$/, "")));
+    const dropped = new Set(p.selection.droppedFlows[platform].map((flow) => flow.flow.replace(/\.yaml$/, "")));
+    for (const unit of buildUnits([...candidates].filter((flow) => eligibleStems.includes(flow)))) {
+      assert.ok(
+        !unit.flows.some((flow) => selected.has(flow)) || !unit.flows.some((flow) => dropped.has(flow)),
+        `${platform}: journey/fixture unit is never split`,
+      );
     }
   }
 });
 
-test("changed flow YAML selects that flow on both platforms", () => {
-  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/.maestro/flows/iep-lifecycle.yaml"] });
-  assert.equal(p.runIos, true);
-  assert.ok(p.selectedFlows.android.includes("iep-lifecycle.yaml"));
-  assert.ok(p.selectedFlows.ios.includes("iep-lifecycle.yaml"));
-});
+test("specific source IDs preserve both onboarding flows and IEP under the PR shard cap", () => {
+  const p = plan({
+    event: "pull_request",
+    changedFiles: [
+      "apps/mobile/src/screens/Login.tsx",
+      "apps/mobile/src/screens/Onboarding.tsx",
+      "apps/mobile/src/components/onboarding/SchoolStep.tsx",
+      "apps/mobile/src/screens/IepCreate.tsx",
+    ],
+  });
+  const required = [
+    "onboarding-school-district-control.yaml",
+    "onboarding-school-external-only.yaml",
+    "iep-lifecycle.yaml",
+  ];
+  const selected = new Set(p.selectedFlows.ios);
+  assert.equal(p.selection.shardCounts.ios, PR_MAX_SHARDS);
+  for (const flow of required) assert.ok(selected.has(flow), `iOS keeps ${flow}`);
 
-test("unlocalizable mobile changes select smoke plus release-critical on both platforms", () => {
-  const p = plan({ event: "pull_request", changedFiles: ["apps/mobile/package.json"] });
-  assert.equal(p.platform, "both");
-  assert.equal(p.selection.fallback, "smoke+release-critical");
-  for (const platform of ["android", "ios"] as const) {
-    const expected = new Set([
-      ...Object.keys(manifest({ suite: "smoke", platform }).flows),
-      ...Object.keys(manifest({ suite: "release-critical", platform }).flows),
-    ]);
-    assert.deepEqual(new Set(p.selectedFlows[platform]), expected);
+  const requiredScores = required.map((flow) => {
+    const item = p.selection.flows.ios.find((entry) => entry.flow === flow);
+    assert.ok(item);
+    assert.ok(Number.isInteger(item.specificityScore));
+    return item.specificityScore;
+  });
+  const directDrops = p.selection.droppedFlows.ios.filter((flow) => flow.priority === "direct testID match");
+  assert.ok(directDrops.length > 0, "overflow drops some lower-specificity direct matches");
+  assert.ok(
+    directDrops.every((flow) => Number.isInteger(flow.specificityScore) && flow.specificityScore > Math.max(...requiredScores)),
+    "every dropped direct match is less specific than the protected onboarding and IEP flows",
+  );
+  for (const flow of p.selection.droppedFlows.ios) {
+    if (flow.specificityScore !== null) {
+      assert.ok(flow.specificityScore > Math.max(...requiredScores), `${flow.flow} was matched only through widely shared IDs`);
+    }
   }
 });
 
@@ -748,6 +963,27 @@ test("PR changed-file planning wires selected flows through iOS build, shard, ce
   const verdict = jobs.get("mobile-e2e-verdict")!.text;
   assert.doesNotMatch(verdict, /\[\s*"\$EVENT"\s*=\s*"pull_request"\s*\]\s*&&\s*ios_planned=false/);
   assert.equal([...verdict.matchAll(/PLANNED_IOS: \$\{\{ needs\.seed-preflight\.outputs\.run_ios \}\}/g)].length, 2);
+});
+
+test("fixture owner validation uses the attempt output through env, not shell interpolation", () => {
+  const jobs = workflowJobs();
+  assert.match(jobs.get("seed-preflight")!.text, /fixture_attempt: \$\{\{ github\.run_attempt \}\}/);
+  for (const job of ["android-e2e", "android-device-e2e", "ios-e2e", "ios-device-e2e"]) {
+    const details = jobs.get(job)!;
+    assert.ok(details.needs.includes("seed-preflight"), `${job}: fixture attempt output is available`);
+    assert.match(
+      details.text,
+      /FIXTURE_ATTEMPT: \$\{\{ needs\.seed-preflight\.outputs\.fixture_attempt \|\| github\.run_attempt \}\}/,
+      `${job}: fixture attempt is passed via step env`,
+    );
+    const ownerLines = details.text.split("\n").filter((line) => line.includes("--expect-owner"));
+    assert.equal(ownerLines.length, 1, `${job}: one manifest owner is verified`);
+    assert.ok(
+      ownerLines[0]!.includes('--expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"'),
+      `${job}: shell reads owner fields from environment`,
+    );
+    assert.doesNotMatch(ownerLines[0]!, /\$\{\{/, `${job}: owner line has no GitHub context interpolation`);
+  }
 });
 
 test("no job that writes a leased domain runs beside a job that holds it: shard lanes and device lanes are ordered", () => {

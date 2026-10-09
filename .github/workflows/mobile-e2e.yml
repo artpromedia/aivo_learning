@@ -385,11 +385,11 @@ jobs:
     outputs:
       # detect can OVERRIDE the plan to false (fork PR without secrets —
       # skip with a loud "no evidence" note instead of a permanent red).
-      # These two are the ONLY outputs of this secret-bearing job, and both
-      # are literal true/false — planning metadata never crosses a
-      # secret-bearing job boundary (gap B).
+      # Lane-selection outputs are literal true/false. fixture_attempt binds
+      # downstream artifact ownership to the attempt that produced it.
       run_android: ${{ steps.detect.outputs.run_android || needs.plan.outputs.run_android }}
       run_ios: ${{ steps.detect.outputs.run_ios || needs.plan.outputs.run_ios }}
+      fixture_attempt: ${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1317,13 +1317,14 @@ jobs:
           SUITE: ${{ needs.plan.outputs.suite }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
+          FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform android \
             --flows "$SELECTED_FLOWS" \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+            --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
       # The stock ubuntu runner leaves ~20 GB free; the emulator action
       # downloads the API-36 system image (~2 GB packed, ~3 GB installed)
@@ -2152,12 +2153,13 @@ jobs:
         env:
           SUITE: smoke
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform android \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+            --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
       - name: Free runner disk space (emulator system image needs headroom)
         working-directory: ${{ github.workspace }}
@@ -2771,13 +2773,14 @@ jobs:
           SUITE: ${{ needs.plan.outputs.suite }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
+          FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform ios \
             --flows "$SELECTED_FLOWS" \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+            --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
@@ -3575,12 +3578,13 @@ jobs:
         env:
           SUITE: smoke
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform ios \
             --expect-release-sha "$RELEASE_SHA" \
-            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
+            --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}

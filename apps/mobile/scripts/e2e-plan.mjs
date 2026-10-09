@@ -83,50 +83,183 @@ const ANDROID_EXCLUDE_ARG = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG
 const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS, ...DEVICE_OWNER_EXCLUDED_TAGS].join(",")}`;
 
 const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink", "smoke", "release-critical"]);
+export const PR_MAX_SHARDS = 2;
 
 function pullRequestSelection(impact, enabledPlatform) {
   const fallback = impact.unlocalizableFiles.length > 0;
   const selectedFlows = {};
   const selectionFlows = {};
+  const droppedFlows = {};
+  const shardCounts = {};
+  const priorities = ["changed flow YAML", "direct testID match", "smoke"];
   for (const platform of ["android", "ios"]) {
     if (enabledPlatform !== "both" && enabledPlatform !== platform) {
       selectedFlows[platform] = [];
       selectionFlows[platform] = [];
+      droppedFlows[platform] = [];
+      shardCounts[platform] = 0;
       continue;
     }
     const smoke = new Set(Object.keys(manifest({ suite: "smoke", platform }).flows));
-    const critical = new Set(
-      fallback ? Object.keys(manifest({ suite: "release-critical", platform }).flows) : [],
+    const eligible = new Set(
+      Object.keys(manifest({ suite: "full", platform }).flows).map((name) => name.replace(/\.ya?ml$/, "")),
     );
-    const eligible = new Set(Object.keys(manifest({ suite: "full", platform }).flows));
-    const selected = new Map();
-    const add = (name, reason) => {
-      if (!eligible.has(name)) return;
-      const reasons = selected.get(name) ?? new Set();
-      reasons.add(reason);
-      selected.set(name, reasons);
+    const flowsPerTestId = new Map();
+    for (const [name, matches] of impact.directTestIdMatches) {
+      if (!eligible.has(name)) continue;
+      for (const key of matches.keys()) {
+        flowsPerTestId.set(key, (flowsPerTestId.get(key) ?? 0) + 1);
+      }
+    }
+    const specificityByFlow = new Map();
+    for (const [name, matches] of impact.directTestIdMatches) {
+      if (!eligible.has(name)) continue;
+      const scores = [...matches.keys()].map((key) => flowsPerTestId.get(key));
+      if (scores.length > 0) specificityByFlow.set(name, Math.min(...scores));
+    }
+    const candidates = new Map();
+    const priorityLabel = (candidate) => {
+      if (candidate.priority === 1) {
+        return [...candidate.reasons].some((reason) => reason.startsWith("testID "))
+          ? "direct testID match"
+          : "changed helper caller";
+      }
+      return priorities[candidate.priority];
     };
-    for (const name of smoke) add(name, "PR smoke");
-    for (const [name, reasons] of impact.impacted) {
-      for (const reason of reasons) add(`${name}.yaml`, reason);
+    const add = (name, reason, priority, specificityScore = null) => {
+      if (!eligible.has(name)) return;
+      const candidate = candidates.get(name) ?? { reasons: new Set(), priority, specificityScore: null };
+      candidate.reasons.add(reason);
+      candidate.priority = Math.min(candidate.priority, priority);
+      if (specificityScore !== null) {
+        candidate.specificityScore = candidate.specificityScore === null
+          ? specificityScore
+          : Math.min(candidate.specificityScore, specificityScore);
+      }
+      candidates.set(name, candidate);
+    };
+    for (const name of smoke) add(name.replace(/\.ya?ml$/, ""), "PR smoke", 2);
+    for (const [name, reasons] of impact.flowChanges) {
+      for (const reason of reasons) add(name, reason, 0);
+    }
+    for (const [name, matches] of impact.directTestIdMatches) {
+      for (const match of matches.values()) {
+        for (const reason of match.reasons) add(name, reason, 1, specificityByFlow.get(name) ?? null);
+      }
+    }
+    const baseline = loadBaseline();
+    for (const [file, callers] of impact.helpers) {
+      const smokeCallers = callers.filter((name) => smoke.has(`${name}.yaml`) && eligible.has(name));
+      const chosen = smokeCallers.length
+        ? smokeCallers
+        : callers
+          .filter((name) => eligible.has(name))
+          .sort((a, b) => planSeconds(platform, a, baseline) - planSeconds(platform, b, baseline) || a.localeCompare(b))
+          .slice(0, 1);
+      const priority = smokeCallers.length ? 2 : 1;
+      for (const name of chosen) {
+        add(name, `changed helper caller: ${file}`, priority);
+      }
     }
     if (fallback) {
-      for (const name of critical) add(name, `release-critical fallback for ${impact.unlocalizableFiles.join(", ")}`);
+      for (const flow of smoke) {
+        add(
+          flow.replace(/\.ya?ml$/, ""),
+          `smoke fallback for unlocalizable change: ${impact.unlocalizableFiles.join(", ")}`,
+          2,
+        );
+      }
     }
-    const names = [...selected.keys()].sort();
-    selectedFlows[platform] = names;
+
+    const units = buildUnits([...candidates.keys()])
+      .map((unit) => ({
+        ...unit,
+        priority: Math.min(...unit.flows.map((name) => candidates.get(name).priority)),
+        specificityScore: unit.flows
+          .map((name) => candidates.get(name).specificityScore)
+          .filter((score) => score !== null)
+          .reduce((best, score) => Math.min(best, score), Number.POSITIVE_INFINITY),
+      }))
+      .map((unit) => ({
+        ...unit,
+        specificityScore: Number.isFinite(unit.specificityScore) ? unit.specificityScore : null,
+      }))
+      .sort((a, b) =>
+        a.priority - b.priority ||
+        (a.priority === 1 ? (a.specificityScore ?? Number.POSITIVE_INFINITY) - (b.specificityScore ?? Number.POSITIVE_INFINITY) : 0) ||
+        a.flows[0].localeCompare(b.flows[0]),
+      );
+    const acceptedUnits = [];
+    const dropped = [];
+    for (const unit of units) {
+      const trialNames = [...acceptedUnits.flatMap((accepted) => accepted.flows), ...unit.flows].sort();
+      try {
+        shardMatrix(
+          { suite: "smoke", selectedFlows: { [platform]: trialNames } },
+          platform,
+          { maxShards: PR_MAX_SHARDS },
+        );
+        acceptedUnits.push(unit);
+      } catch {
+        const reason = `does not fit within ${PR_MAX_SHARDS} shards without splitting journey group(s): ${unit.groups.join(", ")}`;
+        for (const name of unit.flows) {
+          const candidate = candidates.get(name);
+          dropped.push({
+            flow: `${name}.yaml`,
+            priority: priorityLabel(candidate),
+            specificityScore: candidate.specificityScore,
+            groupSpecificityScore: unit.specificityScore,
+            reasons: [...candidate.reasons].sort(),
+            reason,
+          });
+        }
+      }
+    }
+    const compareFlows = (a, b) => {
+      const candidateA = candidates.get(a);
+      const candidateB = candidates.get(b);
+      return candidateA.priority - candidateB.priority ||
+        (candidateA.priority === 1
+          ? (candidateA.specificityScore ?? Number.POSITIVE_INFINITY) - (candidateB.specificityScore ?? Number.POSITIVE_INFINITY)
+          : 0) ||
+        a.localeCompare(b);
+    };
+    const names = acceptedUnits.flatMap((unit) => [...unit.flows].sort(compareFlows));
+    const groupSpecificityByFlow = new Map(
+      acceptedUnits.flatMap((unit) => unit.flows.map((name) => [name, unit.specificityScore])),
+    );
+    const finalShards = names.length
+      ? shardMatrix({ suite: "smoke", selectedFlows: { [platform]: names } }, platform, { maxShards: PR_MAX_SHARDS })
+      : [];
+    selectedFlows[platform] = names.map((name) => `${name}.yaml`);
     selectionFlows[platform] = names.map((name) => ({
-      flow: name,
-      reasons: [...selected.get(name)].sort(),
+      flow: `${name}.yaml`,
+      priority: priorityLabel(candidates.get(name)),
+      specificityScore: candidates.get(name).specificityScore,
+      groupSpecificityScore: groupSpecificityByFlow.get(name) ?? null,
+      reasons: [...candidates.get(name).reasons].sort(),
     }));
+    droppedFlows[platform] = dropped.sort((a, b) => {
+      const aPriority = a.priority === "changed helper caller" ? 1 : priorities.indexOf(a.priority);
+      const bPriority = b.priority === "changed helper caller" ? 1 : priorities.indexOf(b.priority);
+      return aPriority - bPriority ||
+        (aPriority === 1
+          ? (a.groupSpecificityScore ?? Number.POSITIVE_INFINITY) - (b.groupSpecificityScore ?? Number.POSITIVE_INFINITY)
+          : 0) ||
+        a.flow.localeCompare(b.flow);
+    });
+    shardCounts[platform] = finalShards.length;
   }
   return {
     selectedFlows,
     selection: {
       changedFiles: impact.eligibleFiles,
       unlocalizableFiles: impact.unlocalizableFiles,
-      fallback: fallback ? "smoke+release-critical" : null,
+      fallback: fallback ? "smoke" : null,
+      maxShardsPerPlatform: PR_MAX_SHARDS,
+      shardCounts,
       flows: selectionFlows,
+      droppedFlows,
     },
   };
 }
@@ -386,7 +519,7 @@ export function overshootSeconds(platform, flows, timeoutOf) {
  * start a main-phase flow past it), which is what keeps the lane's preflight
  * leases inside their TTL even on the shard that also waits at the gate.
  */
-export function shardMatrix(p, platform, { baseline = loadBaseline() } = {}) {
+export function shardMatrix(p, platform, { baseline = loadBaseline(), maxShards } = {}) {
   const names = (p.selectedFlows?.[platform] ?? Object.keys(manifest({ suite: p.suite, platform }).flows))
     .map((f) => f.replace(/\.ya?ml$/, ""));
   if (names.length === 0) return [];
@@ -452,7 +585,9 @@ export function shardMatrix(p, platform, { baseline = loadBaseline() } = {}) {
   const misfit = (s) =>
     (s.mainBudgetSeconds > TARGET_SHARD_BUDGET_SECONDS[platform] && s.bin.units.length > 1) ||
     s.leaseWindowSeconds > MAX_LEASE_WINDOW_SECONDS;
-  const maxCount = Math.max(1, Math.min(MAX_SHARDS[platform], main.length || 1));
+  const shardLimit = maxShards ?? MAX_SHARDS[platform];
+  if (!Number.isInteger(shardLimit) || shardLimit < 1) throw new Error(`maxShards must be a positive integer, got ${shardLimit}`);
+  const maxCount = Math.max(1, Math.min(shardLimit, main.length || 1));
   let chosen = null;
   for (let count = 1; count <= maxCount && !chosen; count++) {
     const candidate = evaluate(count);
@@ -875,8 +1010,9 @@ if (isMain) {
   }
   const counts = flowCounts(p);
   // KEY=VALUE lines, appended to $GITHUB_OUTPUT by the workflow step.
-  const androidShards = p.runAndroid ? shardMatrix(p, "android") : [];
-  const iosShards = p.runIos ? shardMatrix(p, "ios") : [];
+  const shardOptions = p.selection ? { maxShards: PR_MAX_SHARDS } : {};
+  const androidShards = p.runAndroid ? shardMatrix(p, "android", shardOptions) : [];
+  const iosShards = p.runIos ? shardMatrix(p, "ios", shardOptions) : [];
   const devices = deviceLanes(p, arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "");
   // The seed manifest must still be valid when the LAST lane adopts it.
   const chain = manifestAdoptionChain({ androidShards, iosShards, androidDevices: devices.android, iosDevices: devices.ios });
@@ -918,6 +1054,12 @@ if (isMain) {
     `android_smoke_flows=${Object.keys(manifest({ suite: "smoke", platform: "android" }).flows).join(" ")}`,
     `ios_smoke_flows=${Object.keys(manifest({ suite: "smoke", platform: "ios" }).flows).join(" ")}`,
   ];
+  if (p.selection) {
+    out.push(
+      `android_dropped_flows=${JSON.stringify(p.selection.droppedFlows.android)}`,
+      `ios_dropped_flows=${JSON.stringify(p.selection.droppedFlows.ios)}`,
+    );
+  }
   // The executed-plan record and its digest (P06): the record travels as the
   // plan job's artifact, the digest as its output; the certification
   // manifests bind to both.
@@ -937,14 +1079,26 @@ if (isMain) {
     const lines = ["## Pull-request Mobile E2E flow selection", ""];
     if (p.selection.fallback) {
       lines.push(
-        `Unlocalized mobile changes (${p.selection.unlocalizableFiles.join(", ")}) selected smoke + release-critical flows.`,
+        `Unlocalized mobile changes (${p.selection.unlocalizableFiles.join(", ")}) selected the smoke baseline.`,
         "",
       );
     }
     for (const platform of ["android", "ios"]) {
       if (!p[`run${platform === "android" ? "Android" : "Ios"}`]) continue;
-      lines.push(`### ${platform} (${p.selection.flows[platform].length} flows)`);
-      for (const item of p.selection.flows[platform]) lines.push(`- \`${item.flow}\` — ${item.reasons.join("; ")}`);
+      lines.push(`### ${platform} (${p.selection.flows[platform].length} flows, ${p.selection.shardCounts[platform]} shards)`);
+      for (const item of p.selection.flows[platform]) {
+        lines.push(
+          `- \`${item.flow}\` — specificity ${item.specificityScore ?? "n/a"} (group ${item.groupSpecificityScore ?? "n/a"}); ${item.reasons.join("; ")}`,
+        );
+      }
+      if (p.selection.droppedFlows[platform].length) {
+        lines.push("", `Dropped to respect the ${PR_MAX_SHARDS}-shard cap:`);
+        for (const item of p.selection.droppedFlows[platform]) {
+          lines.push(
+            `- \`${item.flow}\` — ${item.priority}, specificity ${item.specificityScore ?? "n/a"} (group ${item.groupSpecificityScore ?? "n/a"}): ${item.reason}`,
+          );
+        }
+      }
       lines.push("");
     }
     writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`, { flag: "a" });
