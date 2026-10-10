@@ -14,8 +14,8 @@ name: Mobile E2E
 #                 pixel_7 emulator under KVM and runs its journey-group shard
 #                 through the PER-FLOW runner (one maestro process per flow,
 #                 hard per-flow cap, journal + JUnit written after every flow,
-#                 ONE infra-class retry, product failures final). PRs run the
-#                 smoke suite (WS2 level A); the exact-release lane
+#                 ONE infra-class retry, product failures final). PRs run
+#                 smoke plus flows impacted by eligible mobile changes; the exact-release lane
 #                 Deploy — Staging dispatches after every deployment and the
 #                 nightly run EVERY flow.
 #   android-e2e-cert / ios-e2e-cert — STABLE required-check contexts: merge
@@ -138,15 +138,15 @@ on:
         required: false
         type: string
         default: ""
-  # Nightly full suite: PR runs stay cheap (deeplink subset), but every flow —
+  # Nightly full suite: PRs run smoke plus mobile-change impacts; every flow —
   # journeys, RBAC negatives, offline resilience — must execute at least daily.
   schedule:
     - cron: "37 3 * * *"
 
 # Two races are controlled here (directive Phase 3, fallback option — the
 # platform jobs are ALSO serialized within a run via `needs`):
-#   • PRs keep their own per-ref group with cancellation (cheap deeplink
-#     subset, superseded pushes shouldn't queue).
+#   • PRs keep their own per-ref group with cancellation (smoke plus flows
+#     impacted by eligible mobile changes; superseded pushes shouldn't queue).
 #   • Every OTHER event (nightly, post-deploy, dispatch) shares ONE
 #     "staging-fixtures-mutation" group WITHOUT cancellation: those runs
 #     mutate the same staging seed, so two of them must never converge
@@ -185,7 +185,8 @@ jobs:
   # four ONE-CHARACTER PIN secrets masked: ios_flows, the tag strings and
   # resolved_ids all matched some masked character and vanished, and the
   # device jobs ran with empty plans. This job OWNS suite/run_android/
-  # run_ios/android_tags/ios_tags/android_flows/ios_flows; seed-preflight,
+  # run_ios/android_tags/ios_tags/android_flows/ios_flows and exact selected
+  # flow lists; seed-preflight,
   # android-e2e, ios-e2e and the verdict all consume THESE outputs.
   plan:
     runs-on: ubuntu-latest
@@ -200,6 +201,8 @@ jobs:
       ios_tags: ${{ steps.plan.outputs.ios_tags }}
       android_flows: ${{ steps.plan.outputs.android_flows }}
       ios_flows: ${{ steps.plan.outputs.ios_flows }}
+      android_selected_flows: ${{ steps.plan.outputs.android_selected_flows }}
+      ios_selected_flows: ${{ steps.plan.outputs.ios_selected_flows }}
       # Deterministic shard matrices (Prompt 4 WS3) + the WS5 device matrix,
       # computed by the SAME unit-tested plan module. Shard packing never
       # splits a journey group or a fixture-mutation domain
@@ -214,9 +217,10 @@ jobs:
       android_smoke_flows: ${{ steps.plan.outputs.android_smoke_flows }}
       ios_smoke_flows: ${{ steps.plan.outputs.ios_smoke_flows }}
       # sha256 of the EXECUTED TEST PLAN record (P06; scripts/e2e-test-plan.mjs):
-      # shard/lease matrices, device lanes, tags, smoke selections and the
-      # timing-baseline + journey-group digests, for release_sha. The record
-      # itself is this job's e2e-test-plan-<run>-<attempt> artifact; every
+      # shard/lease matrices, device lanes, tags, selected-flow reasons,
+      # smoke selections and timing-baseline + journey-group digests,
+      # for release_sha. The record itself is this job's
+      # e2e-test-plan-<run>-<attempt> artifact; every
       # certification manifest embeds it and must match this digest.
       plan_digest: ${{ steps.plan.outputs.plan_digest }}
       # Attempt that produced the plan record.
@@ -262,7 +266,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.release.outputs.sha }}
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Compute changed-file list for PR planning
+        id: changed-files
+        working-directory: ${{ github.workspace }}
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          FILE="$RUNNER_TEMP/mobile-changed-files.txt"
+          if [ "$EVENT" = "pull_request" ]; then
+            git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$FILE"
+          else
+            : > "$FILE"
+          fi
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
 
       # The E2E harness proves ITSELF before any device spends a minute:
       # per-flow classification, the simulator provisioning ladder, the
@@ -307,9 +329,10 @@ jobs:
           IN_SUITE: ${{ inputs.suite }}
           IN_PLATFORM: ${{ inputs.platform }}
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
+          CHANGED_FILES: ${{ steps.changed-files.outputs.file }}
         run: |
           set -euo pipefail
-          node scripts/e2e-plan.mjs --event "$EVENT" --suite "$IN_SUITE" --platform "$IN_PLATFORM" --release-sha "$RELEASE_SHA" --record-out "$RUNNER_TEMP/e2e-test-plan.json" | tee -a "$GITHUB_OUTPUT"
+          node scripts/e2e-plan.mjs --event "$EVENT" --suite "$IN_SUITE" --platform "$IN_PLATFORM" --release-sha "$RELEASE_SHA" --changed-files "$CHANGED_FILES" --record-out "$RUNNER_TEMP/e2e-test-plan.json" | tee -a "$GITHUB_OUTPUT"
           echo "Event $EVENT planned (see outputs; zero-flow selections fail the plan)" >> "$GITHUB_STEP_SUMMARY"
 
       # The executed test plan travels with the run (P06 "test-plan digest"):
@@ -362,12 +385,11 @@ jobs:
     outputs:
       # detect can OVERRIDE the plan to false (fork PR without secrets —
       # skip with a loud "no evidence" note instead of a permanent red).
-      # Only execution-gate metadata crosses this secret-bearing job
-      # boundary; the artifact attempt identifies the fixture evidence it
-      # produced for downstream consumers.
-      fixture_attempt: ${{ github.run_attempt }}
+      # Lane-selection outputs are literal true/false. fixture_attempt binds
+      # downstream artifact ownership to the attempt that produced it.
       run_android: ${{ steps.detect.outputs.run_android || needs.plan.outputs.run_android }}
       run_ios: ${{ steps.detect.outputs.run_ios || needs.plan.outputs.run_ios }}
+      fixture_attempt: ${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -453,6 +475,8 @@ jobs:
           SUITE: ${{ needs.plan.outputs.suite }}
           RUN_ANDROID: ${{ needs.plan.outputs.run_android }}
           RUN_IOS: ${{ needs.plan.outputs.run_ios }}
+          ANDROID_SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
+          IOS_SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
           MAESTRO_COLLAB_EMAIL: ${{ secrets.MAESTRO_COLLAB_EMAIL || secrets.E2E_STAGING_COLLAB_EMAIL }}
@@ -519,7 +543,9 @@ jobs:
             esac
           fi
           for platform in $platforms; do
-            required=$(node scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$platform" --json \
+            selected_flows="$ANDROID_SELECTED_FLOWS"
+            [ "$platform" = "ios" ] && selected_flows="$IOS_SELECTED_FLOWS"
+            required=$(node scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$platform" --flows "$selected_flows" --json \
               | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).required.join(' ')))")
             for v in $required; do
               # The per-digit names are satisfied by the ONE protected
@@ -563,7 +589,9 @@ jobs:
           # broken fixture no selected flow touches is reported, not fatal.
           all_required=""
           for platform in $platforms; do
-            all_required="$all_required $(node scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$platform" --json \
+            selected_flows="$ANDROID_SELECTED_FLOWS"
+            [ "$platform" = "ios" ] && selected_flows="$IOS_SELECTED_FLOWS"
+            all_required="$all_required $(node scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$platform" --flows "$selected_flows" --json \
               | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).required.join(' ')))")"
           done
           echo "required_fixtures=$(echo "$all_required" | tr ' ' '\n' | sort -u | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
@@ -743,6 +771,8 @@ jobs:
           SUITE: ${{ needs.plan.outputs.suite }}
           RUN_ANDROID: ${{ needs.plan.outputs.run_android }}
           RUN_IOS: ${{ needs.plan.outputs.run_ios }}
+          ANDROID_SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
+          IOS_SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
         run: |
           set -euo pipefail
@@ -753,7 +783,7 @@ jobs:
           platforms=""
           [ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"
           [ "$RUN_IOS" = "true" ] && platforms="$platforms ios"
-          ONLY=$(cd apps/mobile && node --experimental-strip-types scripts/e2e-fixture-aliases.mts --suite "$SUITE" --platforms "$platforms")
+          ONLY=$(cd apps/mobile && node --experimental-strip-types scripts/e2e-fixture-aliases.mts --suite "$SUITE" --platforms "$platforms" --android-flows "$ANDROID_SELECTED_FLOWS" --ios-flows "$IOS_SELECTED_FLOWS")
           echo "Selected aliases for suite=$SUITE [$platforms]: $ONLY"
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts converge \
             --base "$FIXTURE_BASE" \
@@ -779,6 +809,8 @@ jobs:
           SUITE: ${{ needs.plan.outputs.suite }}
           RUN_ANDROID: ${{ needs.plan.outputs.run_android }}
           RUN_IOS: ${{ needs.plan.outputs.run_ios }}
+          ANDROID_SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
+          IOS_SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
         run: |
           set -euo pipefail
@@ -789,7 +821,7 @@ jobs:
           platforms=""
           [ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"
           [ "$RUN_IOS" = "true" ] && platforms="$platforms ios"
-          ONLY=$(cd apps/mobile && node --experimental-strip-types scripts/e2e-fixture-aliases.mts --suite "$SUITE" --platforms "$platforms") || {
+          ONLY=$(cd apps/mobile && node --experimental-strip-types scripts/e2e-fixture-aliases.mts --suite "$SUITE" --platforms "$platforms" --android-flows "$ANDROID_SELECTED_FLOWS" --ios-flows "$IOS_SELECTED_FLOWS") || {
             echo "::notice title=Preflight lease release best-effort::could not recompute selected fixture aliases."
             exit 0
           }
@@ -1284,11 +1316,13 @@ jobs:
         env:
           SUITE: ${{ needs.plan.outputs.suite }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
           FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform android \
+            --flows "$SELECTED_FLOWS" \
             --expect-release-sha "$RELEASE_SHA" \
             --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
@@ -2530,8 +2564,7 @@ jobs:
       artifact_attempt: ${{ github.run_attempt }}
     if: >-
       needs.seed-preflight.result == 'success' &&
-      needs.seed-preflight.outputs.run_ios == 'true' &&
-      github.event_name != 'pull_request'
+      needs.seed-preflight.outputs.run_ios == 'true'
     # Pinned image (was macos-latest): when the floating label rolled to a
     # newer image, its default clang broke the Pods `fmt` target — FMT_STRING's
     # consteval check ("call to consteval function ... is not a constant
@@ -2637,7 +2670,8 @@ jobs:
           if-no-files-found: error
 
   ios-e2e:
-    # Scheduled/dispatch only — never PR-blocking. Honest remaining
+    # Runs whenever seed-preflight preserves the plan's run_ios output,
+    # including same-repo PRs with eligible mobile changes. Honest remaining
     # constraints on the simulator:
     #   • https universal links cannot verify: an UNSIGNED simulator build has
     #     no team identifier, so apple-app-site-association validation for
@@ -2672,8 +2706,7 @@ jobs:
       always() &&
       needs.seed-preflight.result == 'success' &&
       needs.seed-preflight.outputs.run_ios == 'true' &&
-      needs.ios-build.result == 'success' &&
-      github.event_name != 'pull_request'
+      needs.ios-build.result == 'success'
     runs-on: macos-15
     # DERIVED per shard by the plan (scripts/e2e-plan.mjs shardMatrix):
     # measured setup (worst 510 s: boot + driver warm-up) + the bounded
@@ -2759,11 +2792,13 @@ jobs:
         env:
           SUITE: ${{ needs.plan.outputs.suite }}
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
           FIXTURE_ATTEMPT: ${{ needs.seed-preflight.outputs.fixture_attempt || github.run_attempt }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform ios \
+            --flows "$SELECTED_FLOWS" \
             --expect-release-sha "$RELEASE_SHA" \
             --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
@@ -3384,7 +3419,6 @@ jobs:
     if: >-
       always() && needs.plan.result == 'success' &&
       needs.seed-preflight.outputs.run_ios == 'true' &&
-      github.event_name != 'pull_request' &&
       needs.ios-e2e.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -4045,14 +4079,15 @@ jobs:
           IOS_CERT: ${{ needs.ios-e2e-cert.result }}
           ANDROID_DEVICES: ${{ needs.android-device-e2e.result }}
           IOS_DEVICES: ${{ needs.ios-device-e2e.result }}
-          # Planning metadata comes from the SECRETLESS plan job (gap B) —
-          # its outputs can never be suppressed by secret masking.
+          # Planning metadata comes from the SECRETLESS plan job (gap B);
+          # fork device lanes are explicitly suppressed using the same predicate
+          # as seed-preflight rather than replacing plan metadata.
           PLANNED_ANDROID: ${{ needs.plan.outputs.run_android }}
           PLANNED_IOS: ${{ needs.plan.outputs.run_ios }}
+          IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
           ANDROID_FLOWS: ${{ needs.plan.outputs.android_flows }}
           IOS_FLOWS: ${{ needs.plan.outputs.ios_flows }}
           DEVICE_MATRIX: ${{ needs.plan.outputs.device_matrix }}
-          EVENT: ${{ github.event_name }}
           PLAN: ${{ needs.plan.result }}
         run: |
           fail=0
@@ -4097,13 +4132,15 @@ jobs:
             echo "::error title=Mobile E2E verdict::seed-preflight did not succeed ($PREFLIGHT) — no device evidence exists for this run."
             exit 1
           fi
-          # iOS is planned for non-PR events only (its job gate); reflect that
-          # here so a PR run doesn't demand evidence the plan never owed.
+          android_planned="$PLANNED_ANDROID"
           ios_planned="$PLANNED_IOS"
-          [ "$EVENT" = "pull_request" ] && ios_planned=false
-          classify "$ANDROID_BUILD" "$PLANNED_ANDROID" "android-build" "—"
-          classify "$ANDROID" "$PLANNED_ANDROID" "android-e2e (all shards)" "$ANDROID_FLOWS"
-          classify "$ANDROID_CERT" "$PLANNED_ANDROID" "android-e2e-cert" "—"
+          if [ "$IS_FORK_PR" = "true" ]; then
+            android_planned=false
+            ios_planned=false
+          fi
+          classify "$ANDROID_BUILD" "$android_planned" "android-build" "—"
+          classify "$ANDROID" "$android_planned" "android-e2e (all shards)" "$ANDROID_FLOWS"
+          classify "$ANDROID_CERT" "$android_planned" "android-e2e-cert" "—"
           classify "$IOS_BUILD" "$ios_planned" "ios-build" "—"
           classify "$IOS" "$ios_planned" "ios-e2e (all shards)" "$IOS_FLOWS"
           classify "$IOS_CERT" "$ios_planned" "ios-e2e-cert" "—"
@@ -4135,8 +4172,11 @@ jobs:
           SUITE: ${{ needs.plan.outputs.suite }}
           PLANNED_ANDROID: ${{ needs.plan.outputs.run_android }}
           PLANNED_IOS: ${{ needs.plan.outputs.run_ios }}
+          # Planning metadata comes from the SECRETLESS plan job (gap B);
+          # fork device lanes are explicitly suppressed using the same predicate
+          # as seed-preflight rather than replacing plan metadata.
+          IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
           DEVICE_MATRIX: ${{ needs.plan.outputs.device_matrix }}
-          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           # Primary per-platform manifests in one dir; each device manifest
@@ -4148,9 +4188,13 @@ jobs:
           [ -f "$RUNNER_TEMP/certs/e2e-certification-ios/e2e-certification-ios.json" ] && \
             cp "$RUNNER_TEMP/certs/e2e-certification-ios/e2e-certification-ios.json" "$RUNNER_TEMP/primary/"
           PLATFORMS=""
-          [ "$PLANNED_ANDROID" = "true" ] && PLATFORMS="android"
+          android_planned="$PLANNED_ANDROID"
           ios_planned="$PLANNED_IOS"
-          [ "$EVENT" = "pull_request" ] && ios_planned=false
+          if [ "$IS_FORK_PR" = "true" ]; then
+            android_planned=false
+            ios_planned=false
+          fi
+          [ "$android_planned" = "true" ] && PLATFORMS="android"
           [ "$ios_planned" = "true" ] && PLATFORMS="${PLATFORMS:+$PLATFORMS,}ios"
           node scripts/ci/verify-e2e-certification.mjs \
             --dir "$RUNNER_TEMP/primary" \
@@ -4178,7 +4222,7 @@ jobs:
             # pass silently — its job result is also classified above).
             android_devices=$(find "$RUNNER_TEMP/certs" -maxdepth 1 -type d -name 'e2e-certification-android-device-*' | wc -l)
             ios_devices=$(find "$RUNNER_TEMP/certs" -maxdepth 1 -type d -name 'e2e-certification-ios-device-*' | wc -l)
-            [ "$PLANNED_ANDROID" = "true" ] && [ "$android_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $android_devices/2 android device manifests"; missing=1; }
+            [ "$android_planned" = "true" ] && [ "$android_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $android_devices/2 android device manifests"; missing=1; }
             [ "$ios_planned" = "true" ] && [ "$ios_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $ios_devices/2 ios device manifests"; missing=1; }
             [ "$missing" -eq 0 ] || exit 1
           fi
