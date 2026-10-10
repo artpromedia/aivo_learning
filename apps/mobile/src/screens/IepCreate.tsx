@@ -66,6 +66,7 @@ export function IepCreate() {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [resumable, setResumable] = React.useState<{ draft: Draft; stepIdx: number } | null>(null);
+  const [resumeKey, setResumeKey] = React.useState(0);
   const hydrated = React.useRef(false);
 
   // Offer to resume a locally saved wizard session (explicit — never silent).
@@ -153,7 +154,12 @@ export function IepCreate() {
           <Text style={s.resumeText}>{tm("draftFound")}</Text>
           <View style={s.resumeRow}>
             <Pressable
-              onPress={() => { setDraft(resumable.draft); setStepIdx(Math.min(Math.max(resumable.stepIdx, 0), STEPS.length - 1)); setResumable(null); }}
+              onPress={() => {
+                setDraft(resumable.draft);
+                setResumeKey((key) => key + 1);
+                setStepIdx(Math.min(Math.max(resumable.stepIdx, 0), STEPS.length - 1));
+                setResumable(null);
+              }}
               accessibilityRole="button"
               accessibilityLabel={tm("resumeDraft")}
               style={s.miniPrimary}
@@ -199,7 +205,7 @@ export function IepCreate() {
         {step === "accom" ? <AccomStep draft={draft} set={set} /> : null}
         {step === "services" ? <ServicesStep draft={draft} set={set} /> : null}
         {step === "staff" ? <StaffStep draft={draft} set={set} people={people} /> : null}
-        {step === "dates" ? <DatesStep draft={draft} set={set} /> : null}
+        {step === "dates" ? <DatesStep key={`dates-${resumeKey}`} draft={draft} set={set} /> : null}
         {step === "review" ? <ReviewStep draft={draft} learnerName={selectedLearner?.name} /> : null}
 
         {error ? <FieldError>{error}</FieldError> : null}
@@ -463,11 +469,12 @@ function StaffStep({ draft, set, people }: { draft: Draft; set: SetFn; people: P
 function DatesStep({ draft, set }: { draft: Draft; set: SetFn }) {
   const t = useTranslations("iep.create.dates");
   const tm = useTranslations("iep.mobile");
+  const [initialEligibility] = React.useState(draft.eligibilityPrimary);
   return (
     <View style={{ gap: 8 }}>
       <Text style={s.stepTitle}>{t("title")}</Text>
       <Field label={t("eligibilityPrimary")}>
-        <TextInput testID="iep-eligibility-primary" value={draft.eligibilityPrimary} onChangeText={(v) => set("eligibilityPrimary", v)} placeholderTextColor={C.muted} accessibilityLabel={t("eligibilityPrimary")} clearButtonMode="while-editing" style={s.input} />
+        <TextInput testID="iep-eligibility-primary" defaultValue={initialEligibility} onChangeText={(v) => set("eligibilityPrimary", v)} placeholderTextColor={C.muted} accessibilityLabel={t("eligibilityPrimary")} clearButtonMode="while-editing" style={s.input} />
       </Field>
       <Field label={t("eligibilitySecondary")}>
         <TextInput value={draft.eligibilitySecondary} onChangeText={(v) => set("eligibilitySecondary", v)} placeholderTextColor={C.muted} accessibilityLabel={t("eligibilitySecondary")} style={s.input} />

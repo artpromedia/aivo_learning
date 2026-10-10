@@ -40,6 +40,12 @@ maestro test apps/mobile/.maestro --exclude-tags android-only -e …
 `helpers/` holds sign-in subflows used via `runFlow`; they are excluded from the
 top-level run by `config.yaml` and are not meant to run standalone.
 
+## Reliable typed text entry
+
+Fields typed through `helpers/type-verified.yaml` must be uncontrolled with a stable `defaultValue`: use a string literal or an `initial*` value captured once. RN re-sends a state-bound default on every render, making it behave as controlled and allowing iOS to reorder typed text; the contract test enforces this.
+
+Conditionally mounted fields must restore the current form state when they remount. The school search `Field` captures its `initialValue` once per mount and uses that snapshot as the native input's `defaultValue`, preserving location and district-name searches across schooling-mode changes without re-sending each edit.
+
 Use `helpers/reveal-learner-chip.yaml` before selecting a learner chip; its
 scroll passes search both directions within `learner-switcher`. The final slow
 drag and assertion compare the chip's top with the `shell-body-<role>` viewport

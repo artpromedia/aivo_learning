@@ -307,7 +307,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Text style={s.sub}>{t("basicsSub")}</Text>
 
         <Text style={s.label}>{t("firstNameLabel")}</Text>
-        <TextInput testID="onboarding-learner-name-input" value={name} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing" style={s.input} />
+        <TextInput testID="onboarding-learner-name-input" defaultValue={initialName ?? ""} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing" style={s.input} />
 
         <Text style={s.label}>{t("gradeBandLabel")}</Text>
         <View style={s.wrap}>{GRADES.map((g) => <Chip key={g.key} label={t(g.key)} active={grade === g.key} onPress={() => setGrade(g.key)} />)}</View>

@@ -154,6 +154,41 @@ describe("TeacherIep — native IEP entry points", () => {
 });
 
 describe("IepCreate — wizard validation, goal add, durable draft save", () => {
+  it("uses an uncontrolled eligibility input and remounts it with a resumed draft", async () => {
+    const savedDraft = {
+      learnerId: "l-none",
+      schoolYear: "2025–2026",
+      reviewDate: "",
+      reevalDue: "",
+      eligibilityPrimary: "Specific learning disability",
+      eligibilitySecondary: "",
+      signLangs: "English",
+      presentLevels: [],
+      goals: [],
+      accommodations: [],
+      services: [],
+      signers: [],
+    };
+    mockMemStore.set("aivo.iep.createDraft", JSON.stringify({ draft: savedDraft, stepIdx: 6 }));
+    render(
+      <AppProvider>
+        <IepCreate />
+      </AppProvider>,
+    );
+
+    fireEvent.press(await screen.findByTestId("iep-create-learner-l-none"));
+    for (let i = 0; i < 6; i++) fireEvent.press(screen.getByText("Next"));
+    const initialInput = await screen.findByTestId("iep-eligibility-primary");
+    expect(initialInput.props).not.toHaveProperty("value");
+    expect(initialInput.props.defaultValue).toBe("");
+
+    fireEvent.press(await screen.findByText("Resume draft"));
+    const resumedInput = await screen.findByTestId("iep-eligibility-primary");
+    expect(resumedInput).not.toBe(initialInput);
+    expect(resumedInput.props).not.toHaveProperty("value");
+    expect(resumedInput.props.defaultValue).toBe(savedDraft.eligibilityPrimary);
+  });
+
   it("renders and blocks Next until a learner is selected", async () => {
     render(
       <AppProvider>

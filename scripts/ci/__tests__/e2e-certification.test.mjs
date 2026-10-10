@@ -177,6 +177,67 @@ test("verifySet: suite coverage — a superset cert satisfies the required suite
   assert.ok(gap.problems.some((p) => p.includes("not-certified.yaml")));
 });
 
+test("verifySet: planned-flow coverage accepts the plan without requiring an absent suite flow", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "certplanned-"));
+  const cert = buildCertification({
+    journalEntries: [finalRec("a.yaml")],
+    plannedFlows: ["a.yaml"],
+    meta: META,
+  });
+  cert.journeyCoverage = {};
+  writeFileSync(join(dir, "e2e-certification-android.json"), JSON.stringify(cert));
+  const res = await verifySet({
+    dir,
+    sha: SHA,
+    requirePlatforms: ["android"],
+    requireFlows: { android: ["a.yaml"] },
+    loadSelection: async () => {
+      throw new Error("planned-flow verification must not load suite selection");
+    },
+  });
+  assert.equal(res.certified, true);
+});
+
+test("verifySet: failed and missing planned flows are named", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "certplanned-gap-"));
+  const cert = buildCertification({
+    journalEntries: [finalRec("a.yaml", "failed"), finalRec("b.yaml")],
+    plannedFlows: ["a.yaml", "b.yaml"],
+    meta: META,
+  });
+  cert.journeyCoverage = {};
+  writeFileSync(join(dir, "e2e-certification-android.json"), JSON.stringify(cert));
+  const res = await verifySet({
+    dir,
+    sha: SHA,
+    requirePlatforms: ["android"],
+    requireFlows: { android: ["a.yaml", "not-certified.yaml"] },
+  });
+  assert.ok(res.problems.includes("android: required planned flow not certified passed: a.yaml"));
+  assert.ok(res.problems.includes("android: required planned flow not certified passed: not-certified.yaml"));
+});
+
+test("verifySet: an empty planned-flow list for a required platform fails closed", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "certplanned-empty-"));
+  writeFileSync(join(dir, "e2e-certification-android.json"), JSON.stringify(greenCert()));
+  const res = await verifySet({
+    dir,
+    sha: SHA,
+    requirePlatforms: ["android"],
+    requireFlows: { android: [] },
+  });
+  assert.equal(res.certified, false);
+  assert.ok(res.problems.includes("android: no planned flows to certify (fail closed)"));
+
+  const missing = await verifySet({
+    dir,
+    sha: SHA,
+    requirePlatforms: ["ios"],
+    requireFlows: { android: ["a.yaml"] },
+  });
+  assert.ok(missing.problems.includes("ios: no planned flows to certify (fail closed)"));
+});
+
 test("full required scope includes all seven C5 Android journeys", async () => {
   const required = await defaultLoadSelection("full", "android");
   for (const flow of [
@@ -199,6 +260,34 @@ test("verifySet: duplicate manifests for one platform are ambiguous evidence →
   const res = await verifySet({ dir, sha: SHA, requirePlatforms: ["android"] });
   assert.equal(res.certified, false);
   assert.ok(res.problems.some((p) => p.includes("duplicate manifest")));
+});
+
+test("CLI rejects --require-suite combined with --require-flows-*", () => {
+  const dir = mkdtempSync(join(tmpdir(), "certcli-conflict-"));
+  const result = spawnSync(process.execPath, [
+    join(REPO, "scripts", "ci", "verify-e2e-certification.mjs"),
+    "--dir", dir,
+    "--sha", SHA,
+    "--require-platforms", "android",
+    "--require-suite", "smoke",
+    "--require-flows-android", "a.yaml",
+  ], { encoding: "utf8" });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /--require-suite and --require-flows-\* are mutually exclusive/);
+});
+
+test("CLI verifies explicit planned-flow arguments and reports planned-flow coverage", () => {
+  const dir = mkdtempSync(join(tmpdir(), "certcli-planned-"));
+  writeFileSync(join(dir, "e2e-certification-android.json"), JSON.stringify(greenCert()));
+  const result = spawnSync(process.execPath, [
+    join(REPO, "scripts", "ci", "verify-e2e-certification.mjs"),
+    "--dir", dir,
+    "--sha", SHA,
+    "--require-platforms", "android",
+    "--require-flows-android", "a.yaml",
+  ], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /planned flows covered/);
 });
 
 // ── Count identities + failure classes (incident 2026-08-28) ────────────────

@@ -73,7 +73,7 @@ export function LearnerBasicsScreen(p: {
       <StepHeading title={t("nameTitle")} sub={t("nameSub")} />
       <TextInput
         ref={nameRef}
-        value={nickname}
+        defaultValue=""
         onChangeText={setNickname}
         placeholder={t("namePlaceholder")}
         placeholderTextColor={C.slateMutedLight}

@@ -69,10 +69,6 @@ export function Login() {
   // shows the adult-release guard ("Grown-ups only") — parity with web
   // /learner/exit. Cleared once the user interacts with the adult flow.
   const [adultRelease, setAdultRelease] = React.useState(false);
-  const switchMode = (m: "adult" | "learner") => {
-    setAdultRelease(m === "adult" && mode === "learner");
-    setMode(m);
-  };
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "pin" | "gate" | "welcome" | "mfa" | "forgot" | "reset" | "signup" | "focus-setup">("signin");
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
@@ -87,6 +83,24 @@ export function Login() {
   const clerkAdult = clerkEnabled();
   const [legacyDoor, setLegacyDoor] = React.useState(false);
   const [planHint, setPlanHint] = React.useState<string | null>(null);
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  // Keyboard focus chain (§4.2): the email field's "next" hands focus here and
+  // the password field's "go" submits, so the flow never needs hideKeyboard.
+  const passwordRef = React.useRef<TextInput>(null);
+  const clearPassword = React.useCallback(() => {
+    setPassword("");
+    passwordRef.current?.clear();
+  }, []);
+  const navigateToView = React.useCallback((nextView: typeof view) => {
+    if (nextView !== "signin") clearPassword();
+    setView(nextView);
+  }, [clearPassword]);
+  const switchMode = (m: "adult" | "learner") => {
+    if (m !== mode) clearPassword();
+    setAdultRelease(m === "adult" && mode === "learner");
+    setMode(m);
+  };
   React.useEffect(() => {
     const apply = (hint: SignInLinkHint) => {
       if (hint.plan) setPlanHint(hint.plan);
@@ -100,8 +114,11 @@ export function Login() {
   // A `reset-password` deep link (from the forgot-password email) opens the
   // choose-a-new-password surface with its single-use token.
   React.useEffect(() => {
-    if (pendingResetToken) setView("reset");
-  }, [pendingResetToken]);
+    if (pendingResetToken) {
+      clearPassword();
+      setView("reset");
+    }
+  }, [pendingResetToken, clearPassword]);
 
   // An `accept-invite` deep link (email/push) lands an unauthenticated visitor
   // here. A pending token always opens the GATE; the gate owns the probe and
@@ -112,13 +129,11 @@ export function Login() {
   // authenticated shell opens the invitation immediately after sign-in.
   // Never a tokenless role entry.
   React.useEffect(() => {
-    if (pendingInviteToken) setView("gate");
-  }, [pendingInviteToken]);
-  const [email, setEmail] = React.useState("");
-  const [password, setPassword] = React.useState("");
-  // Keyboard focus chain (§4.2): the email field's "next" hands focus here and
-  // the password field's "go" submits, so the flow never needs hideKeyboard.
-  const passwordRef = React.useRef<TextInput>(null);
+    if (pendingInviteToken) {
+      clearPassword();
+      setView("gate");
+    }
+  }, [pendingInviteToken, clearPassword]);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const label = t(role);
@@ -163,13 +178,13 @@ export function Login() {
     if (!res.ok) {
       if (res.mfaPending) {
         setMfa({ token: res.mfaToken, method: res.mfaMethod });
-        setView("mfa");
+        navigateToView("mfa");
       } else {
         setError(res.message);
       }
       setSubmitting(false);
     }
-  }, [email, password, submitting, signIn]);
+  }, [email, password, submitting, signIn, navigateToView]);
 
   // Step 2: verify the code for the pending challenge. Success flips the app
   // context (this screen unmounts); any failure surfaces its honest message.
@@ -338,12 +353,12 @@ export function Login() {
             </View>
 
             <Text style={s.fieldLabel}>{t("email")}</Text>
-            <TextInput testID="auth-email-input" value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing" style={s.input} />
+            <TextInput testID="auth-email-input" defaultValue="" onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing" style={s.input} />
             <Text style={s.helper}>{t("emailHelper")}</Text>
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>{t("password")}</Text>
-            <TextInput ref={passwordRef} testID="auth-password-input" value={password} onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" returnKeyType="go" onSubmitEditing={onSignIn} placeholder={t("passwordPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
-            <Pressable hitSlop={8} onPress={() => setView("forgot")} testID="auth-legacy-forgot"><Text style={s.forgot}>{t("forgotPassword")}</Text></Pressable>
+            <TextInput ref={passwordRef} testID="auth-password-input" defaultValue="" onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" returnKeyType="go" onSubmitEditing={onSignIn} placeholder={t("passwordPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <Pressable hitSlop={8} onPress={() => navigateToView("forgot")} testID="auth-legacy-forgot"><Text style={s.forgot}>{t("forgotPassword")}</Text></Pressable>
 
             {error ? <Text style={s.error} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
             <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" testID="auth-legacy-submit" style={[s.cta, shadowPurple(12), submitting && { opacity: 0.7 }]}>
@@ -354,7 +369,7 @@ export function Login() {
 
             <View style={s.divider}><View style={s.line} /><Text style={s.or}>{t("or")}</Text><View style={s.line} /></View>
             <Pressable onPress={onSso} disabled={!email.trim()} accessibilityRole="button" testID="auth-legacy-sso" style={[s.sso, !email.trim() && { opacity: 0.5 }]}><Text style={s.ssoText}>{t("ssoButton")}</Text></Pressable>
-            <Pressable onPress={() => setView("signup")} testID="auth-legacy-signup" style={s.newAcct}>
+            <Pressable onPress={() => navigateToView("signup")} testID="auth-legacy-signup" style={s.newAcct}>
               <Text style={s.newAcctText}>{t("newToAivo")}<Text style={{ color: C.primary, fontWeight: "800" }}>{t("createAccount")}</Text></Text>
             </Pressable>
             {/* Care-team invites are accepted from the emailed link AFTER signing
@@ -370,7 +385,7 @@ export function Login() {
                 (design 1d D01), shown only when the release ships FOCUS. */}
             {focusReleaseEnabled() ? (
               <Pressable
-                onPress={() => setView("focus-setup")}
+                onPress={() => navigateToView("focus-setup")}
                 style={s.inviteLink}
                 testID="auth-focus-device-setup"
               >

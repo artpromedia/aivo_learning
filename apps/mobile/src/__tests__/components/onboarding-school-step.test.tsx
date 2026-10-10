@@ -130,6 +130,66 @@ describe("school name input", () => {
   });
 });
 
+describe("school search input remounts", () => {
+  it("restores location fields after a mode switch without changing defaults while typing", async () => {
+    render(<SchoolStep learnerId="l1" who="Ana" />);
+    fireEvent.press(screen.getByText("Attends a school"));
+
+    const fields = [
+      ["school-country-input", "US", "CA"],
+      ["school-zip-input", "", "K1A 0B1"],
+      ["school-city-input", "", "Ottawa"],
+      ["school-region-input", "", "ON"],
+    ];
+    for (const [id, initial, text] of fields) {
+      fireEvent.changeText(screen.getByTestId(id), text);
+      expect(screen.getByTestId(id).props).not.toHaveProperty("value");
+      expect(screen.getByTestId(id).props.defaultValue).toBe(initial);
+    }
+
+    fireEvent.press(screen.getByText("Homeschooled"));
+    expect(screen.queryByTestId("school-country-input")).toBeNull();
+    fireEvent.press(screen.getByText("Attends a school"));
+
+    for (const [id, , text] of fields) {
+      expect(screen.getByTestId(id).props).not.toHaveProperty("value");
+      expect(screen.getByTestId(id).props.defaultValue).toBe(text);
+    }
+    fireEvent.changeText(screen.getByTestId("school-city-input"), "Toronto");
+    expect(screen.getByTestId("school-city-input").props.defaultValue).toBe("Ottawa");
+    fireEvent.press(screen.getByText("Find school districts"));
+    await waitFor(() => expect(mockResolve).toHaveBeenCalledWith({
+      country: "CA",
+      postalCode: "K1A 0B1",
+      city: "Toronto",
+      region: "ON",
+    }));
+  });
+
+  it("restores the district-name query after a mode switch", async () => {
+    await renderSchoolBoundStep();
+    fireEvent.press(screen.getByText(/None of these/));
+    fireEvent.changeText(screen.getByLabelText("District name"), "Mansfield");
+    expect(screen.getByLabelText("District name").props.defaultValue).toBe("");
+
+    fireEvent.press(screen.getByText("Homeschooled"));
+    expect(screen.queryByLabelText("District name")).toBeNull();
+    fireEvent.press(screen.getByText("Attends a school"));
+
+    const input = screen.getByLabelText("District name");
+    expect(input.props).not.toHaveProperty("value");
+    expect(input.props.defaultValue).toBe("Mansfield");
+    fireEvent.changeText(input, "Duncanville");
+    expect(screen.getByLabelText("District name").props.defaultValue).toBe("Mansfield");
+    fireEvent.press(screen.getAllByText("Find school districts")[1]);
+    await waitFor(() => expect(mockResolve).toHaveBeenLastCalledWith({
+      country: "US",
+      city: "Duncanville",
+      schoolName: "Duncanville",
+    }));
+  });
+});
+
 beforeEach(() => {
   mockResolve.mockClear();
   mockConfirm.mockClear();

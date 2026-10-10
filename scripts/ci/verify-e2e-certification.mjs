@@ -21,6 +21,7 @@
 //   - when --require-suite is given, the manifest's PASSED flow set covers
 //     that suite's selection for its platform (a full-suite cert therefore
 //     satisfies a release-critical requirement — supersets certify subsets);
+//   - when --require-flows-* is given, every explicitly planned flow passed;
 //   - with requireReleaseBinding (--require-release-binding; ALWAYS for the
 //     P01 candidate validator, candidate-evidence-core.mjs), the manifest
 //     also identifies the release it ran against (releaseBindingProblems):
@@ -35,6 +36,8 @@
 //     --sha <40hex> \
 //     --require-platforms android,ios \
 //     [--require-suite release-critical] \
+//     [--require-flows-android "flow-a.yaml flow-b.yaml"] \
+//     [--require-flows-ios "flow-c.yaml"] \
 //     [--require-release-binding]
 //
 // Exit 0 = certified. Exit 1 = NOT certified (reasons on stderr).
@@ -212,8 +215,8 @@ export function classifyCertFailures(cert) {
 
 /**
  * Verify a directory of manifests for a SHA. requireSuite (optional) uses
- * the fixture manifest's selection so "does this evidence cover suite X"
- * can never drift from the plan's own membership rules.
+ * the fixture manifest's selection; requireFlows (optional) checks explicit
+ * per-platform planned flow lists.
  */
 /**
  * The suite's required flow selection — the KEYS OF manifest().flows.
@@ -228,7 +231,15 @@ export async function defaultLoadSelection(suite, platform) {
   return Object.keys(manifest({ suite, platform }).flows);
 }
 
-export async function verifySet({ dir, sha, requirePlatforms, requireSuite = null, loadSelection = null, requireReleaseBinding = false }) {
+export async function verifySet({
+  dir,
+  sha,
+  requirePlatforms,
+  requireSuite = null,
+  requireFlows = null,
+  loadSelection = null,
+  requireReleaseBinding = false,
+}) {
   const problems = [];
   const files = readdirSync(dir).filter((f) => /^e2e-certification-.*\.json$/.test(f)).sort();
   const byPlatform = new Map();
@@ -250,12 +261,21 @@ export async function verifySet({ dir, sha, requirePlatforms, requireSuite = nul
   }
 
   for (const platform of requirePlatforms) {
+    const requiredFlows = requireFlows?.[platform];
+    if (requireFlows && (!Array.isArray(requiredFlows) || requiredFlows.length === 0)) {
+      problems.push(`${platform}: no planned flows to certify (fail closed)`);
+    }
     const cert = byPlatform.get(platform);
     if (!cert) {
       problems.push(`no certification manifest for required platform ${platform}`);
       continue;
     }
-    if (requireSuite && loadSelection) {
+    if (requireFlows) {
+      const passedSet = new Set((cert.flows ?? []).filter((f) => f.status === "passed").map((f) => f.flow));
+      for (const f of Array.isArray(requiredFlows) ? requiredFlows : []) {
+        if (!passedSet.has(f)) problems.push(`${platform}: required planned flow not certified passed: ${f}`);
+      }
+    } else if (requireSuite && loadSelection) {
       const requiredFlows = await loadSelection(requireSuite, platform);
       const passedSet = new Set((cert.flows ?? []).filter((f) => f.status === "passed").map((f) => f.flow));
       for (const f of requiredFlows) {
@@ -283,10 +303,32 @@ if (isMain) {
     process.exit(1);
   }
   const requirePlatforms = (arg("require-platforms", "android,ios") ?? "").split(",").filter(Boolean);
+  const requireSuitePresent = process.argv.includes("--require-suite");
   const requireSuite = arg("require-suite", "") || null;
+  const flowArgsPresent = ["require-flows-android", "require-flows-ios"]
+    .some((name) => process.argv.includes(`--${name}`));
+  if (requireSuitePresent && flowArgsPresent) {
+    console.error("::error title=verify-e2e-certification::--require-suite and --require-flows-* are mutually exclusive.");
+    process.exit(1);
+  }
+  const parseFlows = (name) => (arg(name, "") ?? "").trim().split(/\s+/).filter(Boolean);
+  const requireFlows = flowArgsPresent
+    ? {
+      android: parseFlows("require-flows-android"),
+      ios: parseFlows("require-flows-ios"),
+    }
+    : null;
   const requireReleaseBinding = process.argv.includes("--require-release-binding");
 
-  const res = await verifySet({ dir, sha, requirePlatforms, requireSuite, loadSelection: defaultLoadSelection, requireReleaseBinding });
+  const res = await verifySet({
+    dir,
+    sha,
+    requirePlatforms,
+    requireSuite,
+    requireFlows,
+    loadSelection: defaultLoadSelection,
+    requireReleaseBinding,
+  });
   // Per-manifest failure classes (infra_failure / product_test_failure /
   // test_plan_failure) — printed for BOTH outcomes so a red verdict is
   // diagnosable from the job log alone (incident 2026-08-28).
@@ -301,8 +343,18 @@ if (isMain) {
   }
   if (!res.certified) {
     for (const p of res.problems) console.error(`::error title=E2E certification NOT satisfied::${p}`);
-    console.error(`SHA ${sha} is NOT certified for [${requirePlatforms.join(", ")}]${requireSuite ? ` (suite ${requireSuite})` : ""}.`);
+    const coverageSummary = requireFlows
+      ? "planned flows covered"
+      : requireSuite
+        ? `suite ${requireSuite}`
+        : null;
+    console.error(`SHA ${sha} is NOT certified for [${requirePlatforms.join(", ")}]${coverageSummary ? ` (${coverageSummary})` : ""}.`);
     process.exit(1);
   }
-  console.log(`SHA ${sha} certified: platforms [${res.platforms.join(", ")}]${requireSuite ? `, suite ${requireSuite} covered` : ""}.`);
+  const coverageSummary = requireFlows
+    ? "planned flows covered"
+    : requireSuite
+      ? `suite ${requireSuite} covered`
+      : null;
+  console.log(`SHA ${sha} certified: platforms [${res.platforms.join(", ")}]${coverageSummary ? `, ${coverageSummary}` : ""}.`);
 }
