@@ -114,8 +114,11 @@ export function Login() {
   // A `reset-password` deep link (from the forgot-password email) opens the
   // choose-a-new-password surface with its single-use token.
   React.useEffect(() => {
-    if (pendingResetToken) navigateToView("reset");
-  }, [pendingResetToken, navigateToView]);
+    if (pendingResetToken) {
+      clearPassword();
+      setView("reset");
+    }
+  }, [pendingResetToken, clearPassword]);
 
   // An `accept-invite` deep link (email/push) lands an unauthenticated visitor
   // here. A pending token always opens the GATE; the gate owns the probe and
@@ -126,8 +129,11 @@ export function Login() {
   // authenticated shell opens the invitation immediately after sign-in.
   // Never a tokenless role entry.
   React.useEffect(() => {
-    if (pendingInviteToken) navigateToView("gate");
-  }, [pendingInviteToken, navigateToView]);
+    if (pendingInviteToken) {
+      clearPassword();
+      setView("gate");
+    }
+  }, [pendingInviteToken, clearPassword]);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const label = t(role);
