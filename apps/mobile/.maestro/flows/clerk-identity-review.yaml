@@ -53,6 +53,7 @@ tags:
 - assertVisible:
     id: "auth-clerk-email-method"
 - assertVisible: "Continue with email"
+# Password-link tap and iOS retry behavior are covered in clerk-password-escape.yaml.
 - assertVisible:
     id: "auth-clerk-password-link"
 - assertVisible:
