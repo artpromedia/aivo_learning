@@ -80,14 +80,23 @@ test.beforeEach(() => {
   test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
 });
 
+// Cold-compile allowance: /quiz/[id], /api/quiz-sessions/[quizId], and
+// /learner/quizzes pay first-hit Next dev-server compiles (measured 15–29s
+// on a cold CI runner), so their first waits get a wider budget.
+const COLD_COMPILE_MS = 60_000;
+
 async function answerBoth(page: Page, fx: Fixture) {
-  await page.getByRole("radiogroup", { name: fx.questions[0].prompt }).getByRole("radio", { name: "7" }).click();
+  await page
+    .getByRole("radiogroup", { name: fx.questions[0].prompt })
+    .getByRole("radio", { name: "7" })
+    .click({ timeout: COLD_COMPILE_MS });
   await page.getByTestId("quiz-next").click();
-  await expect(page.getByTestId("quiz-position")).toHaveText("Question 2 of 2");
+  await expect(page.getByTestId("quiz-position")).toHaveText("Question 2 of 2", { timeout: COLD_COMPILE_MS });
   await page.getByRole("radiogroup", { name: fx.questions[1].prompt }).getByRole("radio", { name: "False" }).click();
 }
 
 test("the quiz link opens DIRECTLY on the take surface; review then submit renders the graded result", async ({ browser, baseURL }) => {
+  test.setTimeout(180_000);
   const fx = quizFixture();
   const context = await roleContext(browser, baseURL!, "learner");
   const page = await context.newPage();
@@ -95,7 +104,7 @@ test("the quiz link opens DIRECTLY on the take surface; review then submit rende
 
   await page.goto(`/quiz/${fx.id}`);
   const root = page.getByTestId("quiz-take-root");
-  await expect(root).toHaveAttribute("data-record", fx.id);
+  await expect(root).toHaveAttribute("data-record", fx.id, { timeout: COLD_COMPILE_MS });
   await expect(page.getByRole("heading", { level: 1, name: fx.title })).toBeVisible();
   await expect(page.getByTestId("quiz-position")).toHaveText("Question 1 of 2");
 
@@ -104,7 +113,7 @@ test("the quiz link opens DIRECTLY on the take surface; review then submit rende
   await expect(page.getByTestId("quiz-review")).toContainText("2 questions answered");
   await page.getByTestId("quiz-take-submit").click();
 
-  await expect(page.getByTestId("quiz-result")).toContainText("You scored 100%");
+  await expect(page.getByTestId("quiz-result")).toContainText("You scored 100%", { timeout: COLD_COMPILE_MS });
   await expect(page.getByTestId("quiz-result")).toContainText("2 of 2 points");
   expect(submissions).toHaveLength(1);
   expect(submissions[0].answers).toEqual([
@@ -115,6 +124,7 @@ test("the quiz link opens DIRECTLY on the take surface; review then submit rende
 });
 
 test("a failed submit keeps every answer on screen and the retry lands", async ({ browser, baseURL }) => {
+  test.setTimeout(180_000);
   const fx = quizFixture();
   const context = await roleContext(browser, baseURL!, "learner");
   const page = await context.newPage();
@@ -124,31 +134,35 @@ test("a failed submit keeps every answer on screen and the retry lands", async (
   await answerBoth(page, fx);
   await page.getByTestId("quiz-review-btn").click();
   await page.getByTestId("quiz-take-submit").click();
-  await expect(page.getByTestId("quiz-submit-error")).toBeVisible();
+  await expect(page.getByTestId("quiz-submit-error")).toBeVisible({ timeout: COLD_COMPILE_MS });
   await expect(page.getByTestId("quiz-result")).toHaveCount(0);
   await expect(page.getByTestId("quiz-review")).toContainText("2 questions answered");
 
   await page.getByTestId("quiz-take-submit").click();
-  await expect(page.getByTestId("quiz-result")).toContainText("You scored 100%");
+  await expect(page.getByTestId("quiz-result")).toContainText("You scored 100%", { timeout: COLD_COMPILE_MS });
   expect(submissions).toHaveLength(1);
   await context.close();
 });
 
 test("leaving for the quiz list and reopening restores the saved attempt", async ({ browser, baseURL }) => {
+  test.setTimeout(180_000);
   const fx = quizFixture();
   const context = await roleContext(browser, baseURL!, "learner");
   const page = await context.newPage();
   await serveFamilyQuizWire(page, fx);
 
   await page.goto(`/quiz/${fx.id}`);
-  await page.getByRole("radiogroup", { name: fx.questions[0].prompt }).getByRole("radio", { name: "7" }).click();
-  await expect(page.getByTestId("quiz-save-state")).toHaveText("Saved as you go.");
+  await page
+    .getByRole("radiogroup", { name: fx.questions[0].prompt })
+    .getByRole("radio", { name: "7" })
+    .click({ timeout: COLD_COMPILE_MS });
+  await expect(page.getByTestId("quiz-save-state")).toHaveText("Saved as you go.", { timeout: COLD_COMPILE_MS });
 
   await page.getByRole("link", { name: "Back to my quizzes" }).click();
-  await expect(page).toHaveURL(/\/learner\/quizzes$/);
+  await expect(page).toHaveURL(/\/learner\/quizzes$/, { timeout: COLD_COMPILE_MS });
 
   await page.goto(`/quiz/${fx.id}`);
-  await expect(page.getByTestId("quiz-resumed")).toBeVisible();
+  await expect(page.getByTestId("quiz-resumed")).toBeVisible({ timeout: COLD_COMPILE_MS });
   await expect(
     page.getByRole("radiogroup", { name: fx.questions[0].prompt }).getByRole("radio", { name: "7" }),
   ).toHaveAttribute("aria-checked", "true");
@@ -156,13 +170,16 @@ test("leaving for the quiz list and reopening restores the saved attempt", async
 });
 
 test("an unknown quiz id renders quiz-take-notfound with a route back to the list", async ({ browser, baseURL }) => {
+  test.setTimeout(180_000);
   const fx = quizFixture();
   const context = await roleContext(browser, baseURL!, "learner");
   const page = await context.newPage();
   await serveFamilyQuizWire(page, fx);
 
   await page.goto(`/quiz/${randomUUID()}`);
-  await expect(page.getByTestId("quiz-take-notfound")).toContainText("This quiz is not open right now");
+  await expect(page.getByTestId("quiz-take-notfound")).toContainText("This quiz is not open right now", {
+    timeout: COLD_COMPILE_MS,
+  });
   await expect(page.getByTestId("quiz-position")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Back to my quizzes" })).toHaveAttribute("href", "/learner/quizzes");
   await context.close();
