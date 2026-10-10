@@ -4166,10 +4166,13 @@ jobs:
           pattern: e2e-certification-*
           path: ${{ runner.temp }}/certs
 
-      - name: Verify certification (platforms + suite coverage, fail closed)
+      - name: Verify certification (platforms + planned flows or suite coverage, fail closed)
         env:
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           SUITE: ${{ needs.plan.outputs.suite }}
+          EVENT_NAME: ${{ github.event_name }}
+          ANDROID_SELECTED: ${{ needs.plan.outputs.android_selected_flows }}
+          IOS_SELECTED: ${{ needs.plan.outputs.ios_selected_flows }}
           PLANNED_ANDROID: ${{ needs.plan.outputs.run_android }}
           PLANNED_IOS: ${{ needs.plan.outputs.run_ios }}
           # Planning metadata comes from the SECRETLESS plan job (gap B);
@@ -4196,11 +4199,20 @@ jobs:
           fi
           [ "$android_planned" = "true" ] && PLATFORMS="android"
           [ "$ios_planned" = "true" ] && PLATFORMS="${PLATFORMS:+$PLATFORMS,}ios"
-          node scripts/ci/verify-e2e-certification.mjs \
-            --dir "$RUNNER_TEMP/primary" \
-            --sha "$RELEASE_SHA" \
-            --require-platforms "$PLATFORMS" \
-            --require-suite "$SUITE"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            node scripts/ci/verify-e2e-certification.mjs \
+              --dir "$RUNNER_TEMP/primary" \
+              --sha "$RELEASE_SHA" \
+              --require-platforms "$PLATFORMS" \
+              --require-flows-android "$ANDROID_SELECTED" \
+              --require-flows-ios "$IOS_SELECTED"
+          else
+            node scripts/ci/verify-e2e-certification.mjs \
+              --dir "$RUNNER_TEMP/primary" \
+              --sha "$RELEASE_SHA" \
+              --require-platforms "$PLATFORMS" \
+              --require-suite "$SUITE"
+          fi
           if [ "$DEVICE_MATRIX" = "true" ]; then
             missing=0
             for d in "$RUNNER_TEMP"/certs/e2e-certification-*-device-*/; do
@@ -4226,4 +4238,8 @@ jobs:
             [ "$ios_planned" = "true" ] && [ "$ios_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $ios_devices/2 ios device manifests"; missing=1; }
             [ "$missing" -eq 0 ] || exit 1
           fi
-          echo "Certification verified for $RELEASE_SHA (platforms: $PLATFORMS, suite: $SUITE)." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            echo "Certification verified for $RELEASE_SHA (platforms: $PLATFORMS, planned flows covered)." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Certification verified for $RELEASE_SHA (platforms: $PLATFORMS, suite: $SUITE)." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
