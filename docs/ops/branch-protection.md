@@ -89,19 +89,20 @@ promotion is one paste the day the lanes hold a green streak.
   The same-SHA closure aggregator (`scripts/ci/e2e-closure.mjs`) accepts its
   result as a collected check when certifying a release SHA.
 
-### Known operational property — path-filtered workflows
+### Required checks run on every PR
 
-`mobile.yml` (`validate`) carries `paths:` filters. A PR that touches
-**none** of those paths produces **no** check run for that context, and
-GitHub then holds the PR at "Expected — waiting for status". That is the
-accepted fail-closed posture for this repository: the mobile path filters are
-broad (they include `apps/web/src/**`, the shared
-packages and the lockfile), so a PR that genuinely produces no mobile check is
-rare — and an operator confronted with one should re-trigger by touching a
-filtered path rather than removing the requirement. A job that *runs* and
-*skips* (e.g. `migration-cycle / migration-cycle` when no migration paths
-changed — the `if:` lives on ci.yml's always-triggered caller job) still
-reports a check run and satisfies the requirement.
+`mobile.yml` runs `validate` on every PR to `main`, including test-only and
+documentation-only changes. Only its push trigger retains path filters.
+CI's `cross-platform-status` fails if the PR head has no Mobile run.
+
+CI always calls `migrations.yml` and runs the full migration cycle on PRs and
+pushes. Skipping the reusable-workflow caller emits `migration-cycle`, not
+the required `migration-cycle / migration-cycle` context; the old path-based
+skip therefore left otherwise-green PRs waiting for an absent check.
+
+These checks intentionally add validation work to every PR. The required
+contexts, review requirements, and strict up-to-date policy are unchanged;
+neither synthetic success statuses nor administrator bypasses replace them.
 
 ## 2. Ruleset the operator applies
 

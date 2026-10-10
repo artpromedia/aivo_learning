@@ -37,7 +37,7 @@ run-name: "Database Migrations ${{ github.event_name == 'workflow_dispatch' && f
 
 on:
   # Blocking PR/push gate — invoked from ci.yml so the check is required on
-  # every merge (ci.yml decides path-based necessity; pushes to main always run).
+  # every merge (ci.yml always calls the full cycle for PRs and pushes).
   workflow_call:
   # Nightly deep exercise: a 25-step window instead of the PR-time minimum,
   # so long rollback paths stay proven even when no migration PRs land.

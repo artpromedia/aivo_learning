@@ -21,13 +21,62 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 
 import { REQUIRED_CONTEXTS } from "../ci/check-branch-protection.mjs";
+import { loadWorkflows } from "../ci/check-reusable-workflow-permissions.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const CHECKER = path.join(REPO_ROOT, "scripts", "ci", "check-branch-protection.mjs");
 const DOC = path.join(REPO_ROOT, "docs", "ops", "branch-protection.md");
+const WORKFLOWS = loadWorkflows(path.join(REPO_ROOT, ".github", "workflows"));
+
+test("required Mobile validation runs on every PR to main without path filters", () => {
+  const mobile = WORKFLOWS["mobile.yml"];
+  const triggers = mobile.on ?? mobile.true;
+  assert.deepEqual(triggers.pull_request, { branches: ["main"] });
+  assert.ok(mobile.jobs.validate);
+  assert.equal(mobile.jobs.validate.if, undefined);
+  assert.equal(mobile.jobs.validate["continue-on-error"], undefined);
+});
+
+test("the required migration context always comes from the full reusable cycle", () => {
+  const caller = WORKFLOWS["ci.yml"].jobs["migration-cycle"];
+  assert.equal(caller.uses, "./.github/workflows/migrations.yml");
+  assert.equal(caller.if, undefined);
+  assert.equal(caller.needs, undefined);
+  assert.equal(caller["continue-on-error"], undefined);
+  const cycle = WORKFLOWS["migrations.yml"].jobs["migration-cycle"];
+  assert.equal(cycle.if, "github.event_name != 'workflow_dispatch'");
+  assert.equal(cycle["continue-on-error"], undefined);
+});
+
+test("cross-platform status rejects missing PR Mobile runs but permits path-filtered pushes", async () => {
+  const script = WORKFLOWS["ci.yml"].jobs["cross-platform-status"].steps[0].with.script;
+  for (const eventName of ["pull_request", "push"]) {
+    const failures = [];
+    const notices = [];
+    await runInNewContext(`(async () => { ${script} })()`, {
+      context: {
+        eventName,
+        sha: "merge-sha",
+        repo: { owner: "test", repo: "repo" },
+        payload: { pull_request: { head: { sha: "head-sha" } } },
+      },
+      github: {
+        rest: { actions: { listWorkflowRuns: async () => ({ data: { workflow_runs: [] } }) } },
+      },
+      core: {
+        setFailed: (message) => failures.push(message),
+        notice: (message) => notices.push(message),
+      },
+    });
+    assert.equal(failures.length, eventName === "pull_request" ? 1 : 0);
+    assert.equal(notices.length, eventName === "push" ? 1 : 0);
+    if (eventName === "pull_request") assert.match(failures[0], /head-sha/);
+  }
+});
 
 const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "branch-protection-"));
 after(() => {

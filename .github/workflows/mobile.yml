@@ -82,35 +82,8 @@ on:
       - ".github/workflows/mobile-release.yml"
       - ".github/workflows/mobile.yml"
   pull_request:
+    # "validate" is required on main even for PRs outside the mobile paths.
     branches: [main]
-    paths:
-      - "apps/mobile/**"
-      - "apps/web/src/**"
-      - "apps/web/messages/**"
-      - "apps/web/public/assets/**"
-      - "packages/accessibility-contract/**"
-      - "packages/billing-entitlements/**"
-      - "packages/brand/**"
-      - "packages/content-pack/**"
-      - "packages/design-tokens/**"
-      - "packages/i18n-contract/**"
-      - "packages/identity-display/**"
-      - "packages/lesson-shell/**"
-      - "packages/nav-registry/**"
-      - "packages/scratch-pad/**"
-      - "packages/scoring/**"
-      - "packages/security/**"
-      - "packages/stage-engine/**"
-      - "packages/state-contract/**"
-      - "pnpm-lock.yaml"
-      - "tsconfig.base.json"
-      - "scripts/check-mobile-*.mjs"
-      - "scripts/check-ux-parity.mjs"
-      - "scripts/ci/check-ota-native-safety.mjs"
-      - "scripts/ci/__tests__/check-ota-native-safety.test.mjs"
-      - "scripts/ci/__tests__/mobile-release-submit-contract.test.mjs"
-      - ".github/workflows/mobile-release.yml"
-      - ".github/workflows/mobile.yml"
   workflow_dispatch:
     inputs:
       build:
@@ -139,8 +112,7 @@ on:
         description: "Commit of the previous production OTA, for the native-safety diff (empty: ota_sha^)"
         type: string
         default: ""
-  # Nightly full validation: path filters keep PR runs cheap, but the mobile
-  # suite must not go dark on days when nothing under apps/mobile changes.
+  # Nightly validation also covers days with no PRs or mobile-affecting pushes.
   schedule:
     - cron: "12 6 * * *"
 

@@ -24,50 +24,6 @@ permissions:
   contents: read
 
 jobs:
-  # Detects PR changes to ANY migration system (packages/db drizzle + hand SQL,
-  # the apps/web journal, service-local SQL dirs) or to the migration tooling
-  # itself, so migration-cycle runs exactly when it can be affected. Pushes to
-  # main/claude/** skip detection and ALWAYS run the full cycle (merge-relevant
-  # trigger runs the full set); a nightly schedule in migrations.yml adds a
-  # deeper window on top.
-  migration-changes:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      migrations: ${{ steps.detect.outputs.migrations }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false # no git operations after checkout
-          fetch-depth: 0 # need the base ref for the diff
-      - name: Detect migration-affecting changes
-        id: detect
-        env:
-          # The checkout above sets persist-credentials: false, so a `git fetch`
-          # here has no token and dies with "could not read Username" — which
-          # failed this job (and therefore SKIPPED migration-cycle) on every
-          # pull request. fetch-depth: 0 already has the base commit locally,
-          # so diff against the PR's base SHA directly and fetch nothing.
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          changed="$(git diff --name-only "${BASE_SHA}...HEAD" -- \
-            'packages/db/**' \
-            'apps/web/src/server/db/migrations/**' \
-            ':(glob)services/*/src/db/migrations/**' \
-            'scripts/migrations/**' \
-            '.github/workflows/migrations.yml' \
-            '.github/workflows/reusable-db-migrate.yml')"
-          if [ -n "${changed}" ]; then
-            echo "Migration-affecting changes:"
-            echo "${changed}"
-            echo "migrations=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No migration-affecting changes."
-            echo "migrations=false" >> "$GITHUB_OUTPUT"
-          fi
-
   # BLOCKING migration exercise: sanitized production-shaped snapshot →
   # upgrade → data/constraint verification → rollback through reviewed down
   # migrations → restored-schema verification → upgrade again → DB-backed
@@ -76,12 +32,8 @@ jobs:
   # migrations.yml (workflow_call); required on every merge. No
   # continue-on-error — a missing or unexercised down migration fails the PR.
   migration-cycle:
-    needs: [migration-changes]
-    if: >-
-      ${{ !cancelled() && (
-        github.event_name == 'push' ||
-        needs.migration-changes.outputs.migrations == 'true'
-      ) }}
+    # Always call: skipping the caller emits "migration-cycle", not the
+    # required "migration-cycle / migration-cycle" check.
     # A called workflow's jobs may never request more than the caller grants,
     # and GitHub checks this statically for EVERY job in migrations.yml — even
     # verify-migration-evidence (P01), whose `if` never matches under
@@ -2122,8 +2074,11 @@ jobs:
               });
               const runs = data.workflow_runs ?? [];
               if (runs.length === 0) {
-                // Path filters mean a run is created at push time or never; by the
-                // time verify+release-gate have finished, "none" is definitive.
+                if (context.eventName === "pull_request") {
+                  core.setFailed(`Required Mobile workflow is missing for PR head ${headSha}.`);
+                  return;
+                }
+                // Pushes remain path-filtered; PRs always owe Mobile validation.
                 core.notice(
                   `No Mobile workflow run exists for ${headSha} — the commit matched none of mobile.yml's path filters, so no mobile check is owed.`,
                 );
