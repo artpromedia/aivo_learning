@@ -331,6 +331,7 @@ test("every field typed through type-verified is an uncontrolled input", () => {
     const input = jsxOpeningTagAt(fieldSource, inputStart);
     assert.ok(input, "the Field TextInput opening element is complete");
     assert.doesNotMatch(input, /\bvalue\s*=/, "the Field component's TextInput must be uncontrolled");
+    assert.ok(hasStableDefaultValue(input), "the Field component must capture its defaultValue once per mount");
   }
 });
 

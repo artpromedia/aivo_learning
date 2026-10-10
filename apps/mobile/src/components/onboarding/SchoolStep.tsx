@@ -362,10 +362,10 @@ export function SchoolStep({
         <View>
           <Text style={s.label}>{ts("locationLabel")}</Text>
           <View style={s.grid2}>
-            <Field label={ts("countryLabel")} defaultValue="US" onChange={locationField(setCountry)} autoCapitalize="characters" testID="school-country-input" />
-            <Field label={ts("zipLabel")} defaultValue="" onChange={locationField(setZip)} keyboardType="number-pad" clearButtonMode="while-editing" testID="school-zip-input" />
-            <Field label={ts("cityLabel")} defaultValue="" onChange={locationField(setCity)} testID="school-city-input" />
-            <Field label={ts("regionLabel")} defaultValue="" onChange={locationField(setRegion)} testID="school-region-input" />
+            <Field label={ts("countryLabel")} initialValue={country} onChange={locationField(setCountry)} autoCapitalize="characters" testID="school-country-input" />
+            <Field label={ts("zipLabel")} initialValue={zip} onChange={locationField(setZip)} keyboardType="number-pad" clearButtonMode="while-editing" testID="school-zip-input" />
+            <Field label={ts("cityLabel")} initialValue={city} onChange={locationField(setCity)} testID="school-city-input" />
+            <Field label={ts("regionLabel")} initialValue={region} onChange={locationField(setRegion)} testID="school-region-input" />
           </View>
           {/* Privacy invariant: ZIP is enough — no street-address field exists. */}
           <View style={s.privacyRow}>
@@ -477,7 +477,7 @@ export function SchoolStep({
           {/* ---- free district-name search ---- */}
           {nameSearchOpen ? (
             <View style={{ marginTop: 12 }}>
-              <Field label={ts("searchDistrictPlaceholder")} defaultValue="" onChange={setNameQuery} grow />
+              <Field label={ts("searchDistrictPlaceholder")} initialValue={nameQuery} onChange={setNameQuery} grow />
               <View style={{ marginTop: 8 }}>
                 <SmallGhost
                   label={ts("findDistricts")}
@@ -737,7 +737,7 @@ function CurriculumStatusPanel({
 
 function Field({
   label,
-  defaultValue,
+  initialValue,
   onChange,
   keyboardType,
   autoCapitalize,
@@ -746,7 +746,7 @@ function Field({
   testID,
 }: {
   label: string;
-  defaultValue: string;
+  initialValue: string;
   onChange: (v: string) => void;
   keyboardType?: "number-pad";
   autoCapitalize?: "characters";
@@ -754,11 +754,13 @@ function Field({
   grow?: boolean;
   testID?: string;
 }) {
+  // Restore parent state on remount without re-sending edits to the native input.
+  const [initialText] = React.useState(initialValue);
   return (
     <View style={grow ? { flex: 1 } : s.fieldHalf}>
       <Text style={s.fieldLabel}>{label}</Text>
       <TextInput
-        defaultValue={defaultValue}
+        defaultValue={initialText}
         onChangeText={onChange}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize ?? "none"}
