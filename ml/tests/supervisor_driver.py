@@ -15,7 +15,9 @@ modes: ``ok`` | ``static-fail`` | ``cache-fail``
 
 from __future__ import annotations
 
+import faulthandler
 import json
+import signal
 import sys
 from pathlib import Path
 
@@ -29,6 +31,7 @@ import supervisor  # noqa: E402
 
 
 def main() -> int:
+    faulthandler.register(signal.SIGUSR1, all_threads=True)
     mode = sys.argv[1]
     argv = sys.argv[2:]
     if argv and argv[0] == "--":

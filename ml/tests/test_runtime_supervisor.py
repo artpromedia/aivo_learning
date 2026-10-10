@@ -138,9 +138,26 @@ class Run:
     def wait_exit(self, timeout: float = 60.0) -> int:
         try:
             return self.process.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            self.process.kill()
-            raise
+        except subprocess.TimeoutExpired as exc:
+            with contextlib.suppress(ProcessLookupError):
+                self.process.send_signal(signal.SIGUSR1)
+            deadline = time.monotonic() + 2.0
+            while time.monotonic() < deadline:
+                self.log.flush()
+                lines = self.log_path.read_text(errors="replace").splitlines()
+                if any("Current thread" in line for line in lines):
+                    break
+                if self.process.poll() is not None:
+                    break
+                time.sleep(0.05)
+            if self.process.poll() is None:
+                self.process.kill()
+            self.process.wait(timeout=5)
+            self.log.flush()
+            tail = "\n".join(self.log_path.read_text(errors="replace").splitlines()[-80:])
+            raise AssertionError(
+                f"supervisor did not exit within {timeout}s; supervisor.log tail:\n{tail}"
+            ) from exc
 
     def close(self) -> None:
         if self.process.poll() is None:
