@@ -59,7 +59,6 @@ import signal
 import stat
 import subprocess
 import sys
-import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -268,7 +267,7 @@ class Supervisor:
         self.run_dir = Path(args.run_dir)
         self.replica = args.replica or env.get("AIVO_REPLICA_NAME", "") or os.uname().nodename
         self.children: list[Child] = []
-        self._stop = threading.Event()
+        self._stop = ingress.SignalSafeStop()
         self._signal: int | None = None
 
     # ── files ─────────────────────────────────────────────────────────

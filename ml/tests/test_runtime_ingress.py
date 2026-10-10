@@ -12,7 +12,9 @@ over real HTTP on loopback. No GPU, no network beyond loopback.
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
+import textwrap
 import threading
 import time
 from pathlib import Path
@@ -80,6 +82,66 @@ def _live(server, tmp_path, engine_port, **kw):
 
 def _url(server):
     return f"http://127.0.0.1:{server.port}"
+
+
+def test_signal_safe_stop_set_from_a_signal_handler_never_deadlocks():
+    trials = 1000
+    runtime_dir = REPO_ROOT / "ml" / "runtime"
+    script = textwrap.dedent(
+        f"""
+        import faulthandler
+        import os
+        import random
+        import signal
+        import sys
+        import threading
+        import time
+
+        sys.path.insert(0, {str(runtime_dir)!r})
+        from ingress import SignalSafeStop
+
+        for _ in range({trials}):
+            stop = SignalSafeStop()
+            signal.signal(signal.SIGTERM, lambda _signum, _frame: stop.set())
+            faulthandler.dump_traceback_later(5, exit=True)
+
+            def send_sigterm():
+                time.sleep(random.uniform(0.001, 0.02))
+                os.kill(os.getpid(), signal.SIGTERM)
+
+            threading.Thread(target=send_sigterm, daemon=True).start()
+            while not stop.is_set():
+                stop.wait(0)
+            faulthandler.cancel_dump_traceback_later()
+        """
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_signal_safe_stop_wait_returns_on_set_and_times_out():
+    stop = ingress.SignalSafeStop()
+    started = time.monotonic()
+    assert stop.wait(0.2) is False
+    assert time.monotonic() - started >= 0.2
+
+    def set_later():
+        time.sleep(0.1)
+        stop.set()
+
+    setter = threading.Thread(target=set_later)
+    setter.start()
+    started = time.monotonic()
+    assert stop.wait(5) is True
+    assert time.monotonic() - started < 1
+    setter.join(timeout=1)
+    assert not setter.is_alive()
 
 
 # ── Readiness is derived, never asserted ────────────────────────────────

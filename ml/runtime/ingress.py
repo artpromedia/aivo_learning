@@ -116,6 +116,28 @@ _UNRESOLVED_SECRET_MARKERS = ("{{", "RUNPOD_SECRET_", "<set-me", "PLACEHOLDER")
 _SAFE_ID_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.:")
 
 
+class SignalSafeStop:
+    """Signal-safe: unlike threading.Event.set(), this takes no lock the interrupted thread might hold."""
+
+    def __init__(self) -> None:
+        self._set = False
+
+    def set(self) -> None:
+        self._set = True
+
+    def is_set(self) -> bool:
+        return self._set
+
+    def wait(self, timeout: float) -> bool:
+        deadline = time.monotonic() + max(0.0, timeout)
+        while not self.is_set():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return self.is_set()
+            time.sleep(min(0.05, remaining))
+        return True
+
+
 def safe_id(value: Any, limit: int = 128) -> str:
     """A caller-supplied correlation value reduced to a safe token (no
     header injection, bounded) — or empty."""
@@ -1384,7 +1406,7 @@ def _make_handler(server: IngressServer) -> type[BaseHTTPRequestHandler]:
 # ═══════════════════════════════════════════════════════════════════════
 
 
-def _wait_for_engine(server: IngressServer, seconds: float, stop: threading.Event) -> bool:
+def _wait_for_engine(server: IngressServer, seconds: float, stop: SignalSafeStop) -> bool:
     deadline = time.monotonic() + seconds
     while not stop.is_set():
         engine = server.engine_state(max_age_seconds=0.0)
@@ -1397,7 +1419,7 @@ def _wait_for_engine(server: IngressServer, seconds: float, stop: threading.Even
 
 
 def _live_verify_loop(
-    server: IngressServer, args: argparse.Namespace, stop: threading.Event
+    server: IngressServer, args: argparse.Namespace, stop: SignalSafeStop
 ) -> None:
     """Background: wait for the engine, bind the static report, run the live
     phase until it passes (retrying with a bounded period), write the
@@ -1583,7 +1605,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     server.state.launched_dtype = args.launched_dtype
     server.state.launched_quantization = target.bounds.get("AIVO_QUANTIZATION", "")
-    stop = threading.Event()
+    stop = SignalSafeStop()
 
     def _on_signal(_signum: int, _frame: Any) -> None:
         stop.set()
