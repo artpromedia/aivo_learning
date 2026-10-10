@@ -94,6 +94,22 @@ onFlowComplete:
 # typing-guard-exempt: Secure password values are not exposed for exact-text verification.
 - inputText: ${MAESTRO_PARENT_PASSWORD}
 - pressKey: Enter
+# Run 38052382648 Android shard 2: the masked field showed 24 dots but the
+# server returned "Invalid credentials"; fixture sign-ins with the same
+# credentials succeeded before and after, matching adult-sign-in.yaml's retry.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible:
+        id: "auth-error-banner"
+    commands:
+      - tapOn:
+          id: "auth-password-input"
+      - eraseText: 64
+      # typing-guard-exempt: Secure password values are not exposed for exact-text verification.
+      - inputText: ${MAESTRO_PARENT_PASSWORD}
+      - pressKey: Enter
 - extendedWaitUntil:
     visible:
       id: "auth-signed-in-shell"

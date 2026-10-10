@@ -1277,7 +1277,7 @@ export function ClerkPassword({
       />
       <Text style={[s.label, { marginTop: 12 }]}>{t("password.passwordLabel")}</Text>
       <TextInput
-        value={password}
+        defaultValue=""
         onChangeText={setPassword}
         editable={!busy}
         secureTextEntry

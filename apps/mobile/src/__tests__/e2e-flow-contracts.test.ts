@@ -335,6 +335,31 @@ test("every field typed through type-verified is an uncontrolled input", () => {
   }
 });
 
+test("auth password inputs are uncontrolled and have stable defaults", () => {
+  const sourceFiles = sourceFilesUnder(join(MOBILE, "src"));
+  const problems: string[] = [];
+  let matches = 0;
+  for (const file of sourceFiles) {
+    const source = readFileSync(file, "utf8");
+    for (const attr of source.matchAll(/\btestID\s*=\s*(?:"auth-password-input"|\{\s*"auth-password-input"\s*\})/g)) {
+      const element = enclosingTypedFieldTag(source, attr.index!);
+      if (!element || element.name !== "TextInput") {
+        problems.push(`${relative(MOBILE, file)}: testID="auth-password-input" is not on a TextInput opening element`);
+        continue;
+      }
+      matches++;
+      if (/\bvalue\s*=/.test(element.opening)) {
+        problems.push(`${relative(MOBILE, file)}: auth-password-input has a controlled value prop`);
+      }
+      if (!/\bdefaultValue\s*=/.test(element.opening) || !hasStableDefaultValue(element.opening)) {
+        problems.push(`${relative(MOBILE, file)}: auth-password-input must have a stable defaultValue`);
+      }
+    }
+  }
+  assert.ok(matches > 0, "at least one auth-password-input TextInput must exist under src");
+  assert.deepEqual(problems, []);
+});
+
 test("learner chip viewport guard requires a shell-body top edge match", () => {
   const helper = commandsOf(readFileSync(join(HELPERS, "reveal-learner-chip.yaml"), "utf8"));
   assert.match(helper,
