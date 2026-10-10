@@ -1427,13 +1427,7 @@ test("emitted manifest passes assertValidManifest and contains no planted secret
 
   assert.doesNotThrow(() => assertValidManifest(result.manifest));
 
-  for (const [name, value] of Object.entries(env)) {
-    if (!/PASSWORD|TOKEN|PIN|SECRET/i.test(name)) continue;
-    // Single characters (per-digit PIN vars) appear in any JSON by chance; the
-    // scanner's ≥4 threshold applies. The FULL pin is asserted below.
-    if (value.length < 4) continue;
-    assert.ok(!result.serializedManifest.includes(value), `${name} value must not appear in the manifest`);
-  }
+  assert.deepEqual(scanForSecretLeaks(result.serializedManifest, env), [], "no planted secret may appear in the manifest");
   // Through the scanner primitive (token-boundary semantics): a raw substring
   // assertion here flaked whenever an epoch-ms expiry or hex hash happened to
   // contain the digits.
@@ -3009,11 +3003,7 @@ test("the manifest reports lease owner, exact counts and postconditions — and 
   // slug is deliberately present — it is half of the lease owner, and it is not
   // a secret.)
   const serialized = result.serializedManifest;
-  for (const [name, value] of Object.entries(plantedEnv())) {
-    if (isSecretEnvName(name) && typeof value === "string" && value.length >= 4) {
-      assert.ok(!serialized.includes(value), `manifest must not contain the planted secret ${name}`);
-    }
-  }
+  assert.deepEqual(scanForSecretLeaks(serialized, plantedEnv()), [], "the manifest must not contain any planted secret");
   assert.ok(!serialized.includes("@"), "no address (parent, caregiver, or derived) may appear in a manifest");
 });
 
