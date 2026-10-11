@@ -327,6 +327,7 @@ test("seam: deploy-production.yml wires verify-restore-drill into the promotion 
   // the real drills are REQUIRED in CI (a missing binary is a failure, never
   // a silent skip) and pgbackrest is installed for the CronJob's real path
   const gateStep = ci.slice(ci.indexOf("Install PostgreSQL 15 and pgBackRest for the real restore drill"), ci.indexOf("run: pnpm backup:restore:test"));
+  assert.match(gateStep, /sudo \/usr\/share\/postgresql-common\/pgdg\/apt\.postgresql\.org\.sh -y/);
   assert.match(gateStep, /apt-get install -y -qq pgbackrest postgresql-15/);
   assert.match(gateStep, /AIVO_REQUIRE_RESTORE_DRILL_TESTS: "1"/);
   assert.match(gateStep, /AIVO_RESTORE_DRILL_PG_BIN: \/usr\/lib\/postgresql\/15\/bin/);

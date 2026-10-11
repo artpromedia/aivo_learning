@@ -1116,6 +1116,9 @@ jobs:
       - name: Install PostgreSQL 15 and pgBackRest for the real restore drill
         run: |
           sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get update -qq
           sudo apt-get install -y -qq pgbackrest postgresql-15
           pgbackrest version
           /usr/lib/postgresql/15/bin/postgres --version
