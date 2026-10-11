@@ -1109,20 +1109,21 @@ jobs:
       # wrong target / missing sentinel / SQL error / WAL-archive gap fails;
       # the CronJob's own path (RESTORE_SOURCE=pgbackrest) is driven through a
       # REAL pgBackRest posix repository the same way. Node builtins + the
-      # runner's PostgreSQL 16 binaries + pgbackrest (installed here).
+      # PostgreSQL 15 binaries (matching production) + pgbackrest (installed here).
       # AIVO_REQUIRE_RESTORE_DRILL_TESTS=1 turns any "prerequisite missing"
       # skip into a FAILURE: this gate cannot go green without the actual
       # restore drills having run.
-      - name: Install pgBackRest for the real restore drill
+      - name: Install PostgreSQL 15 and pgBackRest for the real restore drill
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq pgbackrest
+          sudo apt-get install -y -qq pgbackrest postgresql-15
           pgbackrest version
-          test -x /usr/lib/postgresql/16/bin/initdb
+          /usr/lib/postgresql/15/bin/postgres --version
           id postgres
       - name: Backup restore-drill gates (C08 — safety, manifest pin, real restore incl. pgBackRest)
         env:
           AIVO_REQUIRE_RESTORE_DRILL_TESTS: "1"
+          AIVO_RESTORE_DRILL_PG_BIN: /usr/lib/postgresql/15/bin
         run: pnpm backup:restore:test
 
       - name: Upload release-gate evidence (always, incl. failures)

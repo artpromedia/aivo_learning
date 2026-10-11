@@ -1106,8 +1106,8 @@ verify_integrity() {
   # 1) Migration journal MUST be present — a restored app DB without it is not
   #    the schema we run. (SQL error here fails via ON_ERROR_STOP.)
   local mig
-  mig="$(psql_r -d "$RECOVERY_DB" <<<"SELECT to_regclass('public.__drizzle_migrations') IS NOT NULL;")" || fail "migration journal query failed (SQL error)"
-  [ "$mig" = "t" ] || fail "migration journal (__drizzle_migrations) missing in restored DB"
+  mig="$(psql_r -d "$RECOVERY_DB" <<<"SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL;")" || fail "migration journal query failed (SQL error)"
+  [ "$mig" = "t" ] || fail "migration journal (drizzle.__drizzle_migrations) missing in restored DB"
   MIGRATION_JOURNAL="true"
 
   # 2) Required spine tables MUST exist AND be non-empty.
