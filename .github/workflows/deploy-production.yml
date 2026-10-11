@@ -610,7 +610,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          ev=mobile-evidence/mobile-release-evidence.json
+          ev="${PWD}/mobile-evidence/mobile-release-evidence.json"
           mode="$(node -p 'require(process.argv[1]).releaseMode ?? "build"' "${ev}")"
           if [ "${mode}" != "carry-forward" ]; then
             echo "Store release mode: ${mode} — the evidence is its own store build."
