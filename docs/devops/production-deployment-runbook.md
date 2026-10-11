@@ -179,6 +179,15 @@ installed by the `backup-dr` component of a production deploy) publishes.
 3. **Install the drill before promotion (no waiver).** After the prerequisites
    above exist, use the new staging-certified candidate's downloaded release
    manifest to render and install only the restore infrastructure:
+
+   Without local cluster access, use the approval-bound
+   [restore bootstrap workflow](../../.github/workflows/backup-restore-bootstrap.yml)
+   with the [operator-provisioned inputs and plan/apply steps](production-cutover-checklist.md#missing-backup-restore-receipt).
+   It validates the exact successful main build and its manifest, installs only
+   the missing restore infrastructure, and preserves matching existing signing
+   keys/sentinels. A bootstrap green is installation evidence, not recovery proof.
+
+   From a trusted production cluster terminal, the equivalent render/install path is:
    ```bash
    node scripts/deploy/render-backup-dr-cronjob.mjs \
      --manifest release-manifest.json --out /tmp/backup-restore-verify.yaml
