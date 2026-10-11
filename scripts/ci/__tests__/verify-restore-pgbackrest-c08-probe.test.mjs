@@ -27,7 +27,7 @@
 //   drill maps tablespaces INTO its own directory; a restore to the original
 //   absolute path would have overwritten it).
 //
-// Prerequisites (otherwise the test skips with the reason): PostgreSQL 16
+// Prerequisites (otherwise the test skips with the reason): PostgreSQL (15 in CI)
 // binaries, `pgbackrest` on PATH (ubuntu: apt-get install pgbackrest), and,
 // when running as root, an OS user `postgres`. With
 // AIVO_REQUIRE_RESTORE_DRILL_TESTS=1 (the CI release-gate) a missing
@@ -59,7 +59,7 @@ function detectPgBin() {
   if (process.env.AIVO_RESTORE_DRILL_PG_BIN) candidates.push(process.env.AIVO_RESTORE_DRILL_PG_BIN);
   const cfg = spawnSync("pg_config", ["--bindir"], { encoding: "utf8" });
   if (cfg.status === 0 && cfg.stdout.trim()) candidates.push(cfg.stdout.trim());
-  candidates.push("/usr/lib/postgresql/16/bin", "/usr/lib/postgresql/17/bin", "/usr/local/bin");
+  candidates.push("/usr/lib/postgresql/15/bin", "/usr/lib/postgresql/16/bin", "/usr/lib/postgresql/17/bin", "/usr/local/bin");
   for (const c of candidates) {
     if (["initdb", "pg_ctl", "psql", "postgres"].every((b) => existsSync(join(c, b)))) return c;
   }
@@ -69,7 +69,7 @@ function detectPgBin() {
 const PG_BIN = detectPgBin();
 let runUser = null;
 let skipReason = null;
-if (!PG_BIN) skipReason = "PostgreSQL 16 binaries not found (initdb/pg_ctl/psql/postgres)";
+if (!PG_BIN) skipReason = "PostgreSQL binaries not found (initdb/pg_ctl/psql/postgres)";
 else if (spawnSync("bash", ["-c", "command -v pgbackrest"]).status !== 0) skipReason = "pgbackrest not installed (apt-get install pgbackrest)";
 else if (IS_ROOT) {
   const id = spawnSync("id", ["-u", "postgres"], { encoding: "utf8" });
@@ -172,8 +172,9 @@ P() { psql -X -v ON_ERROR_STOP=1 -h ${shq(this.sock)} -p ${this.port} -U postgre
 pgbackrest stanza-create
 P -d postgres -c "CREATE DATABASE aivo" >/dev/null
 P -d aivo <<'SQL' >/dev/null
-CREATE TABLE __drizzle_migrations(id serial PRIMARY KEY, hash text NOT NULL, created_at bigint NOT NULL);
-INSERT INTO __drizzle_migrations(hash, created_at) VALUES ('0000_init', 1);
+CREATE SCHEMA drizzle;
+CREATE TABLE drizzle.__drizzle_migrations(id serial PRIMARY KEY, hash text NOT NULL, created_at bigint NOT NULL);
+INSERT INTO drizzle.__drizzle_migrations(hash, created_at) VALUES ('0000_init', 1);
 CREATE TABLE tenants(id uuid PRIMARY KEY, name text NOT NULL);
 CREATE TABLE learners(id uuid PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES tenants(id));
 CREATE TABLE iep_profiles(id serial PRIMARY KEY, learner_id uuid NOT NULL REFERENCES learners(id));

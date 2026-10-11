@@ -326,9 +326,13 @@ test("seam: deploy-production.yml wires verify-restore-drill into the promotion 
   assert.match(ci, /run: pnpm backup:restore:test/);
   // the real drills are REQUIRED in CI (a missing binary is a failure, never
   // a silent skip) and pgbackrest is installed for the CronJob's real path
-  const gateStep = ci.slice(ci.indexOf("Install pgBackRest for the real restore drill"), ci.indexOf("run: pnpm backup:restore:test"));
-  assert.match(gateStep, /apt-get install -y -qq pgbackrest/);
+  const gateStep = ci.slice(ci.indexOf("Install PostgreSQL 15 and pgBackRest for the real restore drill"), ci.indexOf("run: pnpm backup:restore:test"));
+  assert.match(gateStep, /sudo \/usr\/share\/postgresql-common\/pgdg\/apt\.postgresql\.org\.sh -y/);
+  assert.match(gateStep, /apt-get install -y -qq pgbackrest postgresql-15/);
   assert.match(gateStep, /AIVO_REQUIRE_RESTORE_DRILL_TESTS: "1"/);
+  assert.match(gateStep, /AIVO_RESTORE_DRILL_PG_BIN: \/usr\/lib\/postgresql\/15\/bin/);
+  const dockerfile = readFileSync(join(ROOT, "docker", "Dockerfile.pgbackrest"), "utf8");
+  assert.match(dockerfile, /^FROM postgres:15-alpine$/m, "physical restore must match production PostgreSQL 15");
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   for (const t of ["verify-restore-fake.test.mjs", "verify-restore-c08-probe.test.mjs", "verify-restore-c08-verify1-probe.test.mjs", "verify-restore-c08-verify2-probe.test.mjs", "verify-restore-c08-verify3-probe.test.mjs", "verify-restore-c08-verify4-probe.test.mjs", "verify-restore-c08-verify5-probe.test.mjs", "restore-drill-gate.test.mjs", "render-backup-dr-cronjob.test.mjs", "verify-restore-real-postgres.test.mjs", "verify-restore-pgbackrest-c08-probe.test.mjs"]) {
     assert.ok(pkg.scripts["backup:restore:test"].includes(t), t);

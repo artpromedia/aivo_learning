@@ -200,7 +200,8 @@ case "$sql" in
   *timeline_id*) echo 2;;
   *"now() - pg_last_xact_replay_timestamp"*) echo 42;;
   *"::timestamptz - pg_last_xact_replay_timestamp"*) echo "\${FAKE_PSQL_BEFORE_TARGET:-5}";;
-  *__drizzle_migrations*) echo t;;
+  *"drizzle.__drizzle_migrations"*) echo "\${FAKE_MIGRATION_JOURNAL:-t}";;
+  *__drizzle_migrations*) echo f;;
   *"to_regclass("*) echo t;;
   *"= :'v'"*) case "$v" in *absent*) echo 0;; *missing*) echo 0;; *) echo 1;; esac;;
   *"LEFT JOIN tenants"*) echo 0;;
@@ -932,6 +933,22 @@ test("PITR: the newest backup set that precedes the target is selected and the r
     const over = run(base, { RECOVERY_TARGET_TIME: target, FAKE_PSQL_BEFORE_TARGET: "-3" });
     assert.equal(over.status, 1);
     assert.match(over.stderr, /recovered past the requested target/);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a missing drizzle migration journal fails even if public tables exist", () => {
+  const base = fresh();
+  try {
+    const r = run(base, { FAKE_MIGRATION_JOURNAL: "f" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /migration journal \(drizzle\.__drizzle_migrations\) missing in restored DB/);
+    const receipt = latestReceipt(base).json;
+    assert.equal(receipt.outcome, "failed");
+    assert.equal(receipt.checks.migrationJournal, false);
+    assert.deepEqual(readdirSync(join(base, "scratch")), []);
   } finally {
     killLeftoverPids(base);
     rmSync(base, { recursive: true, force: true });

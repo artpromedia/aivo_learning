@@ -149,6 +149,19 @@
 
 ## Restore drill: prerequisites and one-time bootstrap
 
+The production source database was verified as PostgreSQL **15.15** on
+2026-10-11. Physical backups require the same PostgreSQL major for recovery:
+`docker/Dockerfile.pgbackrest` and the real restore-drill CI lane therefore use
+PostgreSQL **15**. Before a source major-version upgrade, update and certify the
+restore image together with that upgrade. Do not restore PostgreSQL 15 data
+with PostgreSQL 16 binaries.
+
+The restored migration journal must be **`drizzle.__drizzle_migrations`**, as
+created by the repository's migrator. A missing journal fails the drill; do not
+create a placeholder in `public` or relax the receipt check to manufacture a
+passing result. Image/script fixes require a new built and staging-certified
+candidate: never replace the backup image behind an older certified manifest.
+
 `verify-restore-drill` reads `configmap/backup-restore-receipt` in
 `aivo-system`, which only the `backup-restore-verify` CronJob (daily 04:00 UTC,
 installed by the `backup-dr` component of a production deploy) publishes.
@@ -163,8 +176,20 @@ installed by the `backup-dr` component of a production deploy) publishes.
      contain.
 2. **GitHub secret:** set `BACKUP_DR_RECEIPT_HMAC_KEY` in the `production`
    Environment to the same value as `hmacKey`.
-3. **Bootstrap promotion** (the first one only — no receipt can exist before
-   the CronJob is installed):
+3. **Install the drill before promotion (no waiver).** After the prerequisites
+   above exist, use the new staging-certified candidate's downloaded release
+   manifest to render and install only the restore infrastructure:
+   ```bash
+   node scripts/deploy/render-backup-dr-cronjob.mjs \
+     --manifest release-manifest.json --out /tmp/backup-restore-verify.yaml
+   kubectl apply -f infra/backup/restore-verify-support.yaml
+   kubectl apply -f /tmp/backup-restore-verify.yaml
+   ```
+   Run these from that candidate's checkout against the verified production
+   context. Never apply the unrendered CronJob template. Continue with step 4,
+   verify the signed receipt, then promote with `require_restore_drill=true`.
+
+   **Alternative: explicitly approved bootstrap promotion** (first install only):
    `gh workflow run deploy-production.yml -f git_sha=<sha> -f require_restore_drill=false -f restore_drill_waiver_reason="bootstrap: first install of backup-restore-verify"`.
    The waiver caps that rollout at `ROLLOUT_VERIFIED_PARTIAL`.
 4. **First drill:** `kubectl -n aivo-system create job --from=cronjob/backup-restore-verify restore-drill-first`,

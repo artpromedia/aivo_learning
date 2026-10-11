@@ -1,5 +1,5 @@
 # ==============================================================================
-# AIVO Platform - backup-dr image (postgres 16 + pgBackRest + psql + drill script)
+# AIVO Platform - backup-dr image (postgres 15 + pgBackRest + psql + drill script)
 # ==============================================================================
 # Built by build-artifacts.yml for the `backup-dr` component (ci/components.json,
 # kind=ops-image) and pinned BY DIGEST into the release manifest (opsImages).
@@ -9,7 +9,8 @@
 #
 # The drill script is baked in (not a ConfigMap mount) so the receipt's
 # scriptSha256 and image digest describe ONE immutable artifact.
-FROM postgres:16-alpine
+# Physical recovery must use the production source cluster's PostgreSQL major.
+FROM postgres:15-alpine
 
 # pgbackrest: restore verb only (repo READ). bash/jq/openssl/curl/coreutils:
 # the drill script's contract (receipt JSON, sha256/HMAC, ConfigMap publish,

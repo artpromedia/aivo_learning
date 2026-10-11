@@ -41,8 +41,8 @@
 // referenced (its data directory is even in the drill's refusal list).
 //
 // Prerequisites (otherwise the suite skips with the reason):
-//   - PostgreSQL 16 binaries (AIVO_RESTORE_DRILL_PG_BIN, pg_config --bindir,
-//     or /usr/lib/postgresql/16/bin — present on ubuntu-latest runners)
+//   - PostgreSQL binaries (CI uses PostgreSQL 15, matching production;
+//     AIVO_RESTORE_DRILL_PG_BIN, pg_config --bindir, or standard install paths)
 //   - when running as root: an OS user `postgres` (Postgres refuses to run
 //     as root); the suite then runs every step via `su postgres` under
 //     /var/lib/aivo-restore-drill
@@ -76,7 +76,7 @@ function detectPgBin() {
   if (process.env.AIVO_RESTORE_DRILL_PG_BIN) candidates.push(process.env.AIVO_RESTORE_DRILL_PG_BIN);
   const cfg = spawnSync("pg_config", ["--bindir"], { encoding: "utf8" });
   if (cfg.status === 0 && cfg.stdout.trim()) candidates.push(cfg.stdout.trim());
-  candidates.push("/usr/lib/postgresql/16/bin", "/usr/lib/postgresql/17/bin", "/usr/local/bin");
+  candidates.push("/usr/lib/postgresql/15/bin", "/usr/lib/postgresql/16/bin", "/usr/lib/postgresql/17/bin", "/usr/local/bin");
   for (const c of candidates) {
     if (["initdb", "pg_ctl", "pg_basebackup", "psql", "postgres"].every((b) => existsSync(join(c, b)))) return c;
   }
@@ -86,7 +86,7 @@ function detectPgBin() {
 const PG_BIN = detectPgBin();
 let runUser = null;
 let skipReason = null;
-if (!PG_BIN) skipReason = "PostgreSQL 16 binaries not found (initdb/pg_ctl/pg_basebackup/psql/postgres)";
+if (!PG_BIN) skipReason = "PostgreSQL binaries not found (initdb/pg_ctl/pg_basebackup/psql/postgres)";
 else if (IS_ROOT) {
   const id = spawnSync("id", ["-u", "postgres"], { encoding: "utf8" });
   if (id.status !== 0) skipReason = "running as root and no `postgres` OS user to run the disposable cluster as";
@@ -183,8 +183,9 @@ pg_ctl -D ${shq(this.src)} -l ${shq(join(this.base, "source.log"))} -w -t 120 st
 P() { psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p ${this.port} -U postgres -tA "$@"; }
 P -d postgres -c "CREATE DATABASE aivo" >/dev/null
 P -d aivo <<'SQL' >/dev/null
-CREATE TABLE __drizzle_migrations(id serial PRIMARY KEY, hash text NOT NULL, created_at bigint NOT NULL);
-INSERT INTO __drizzle_migrations(hash, created_at) VALUES ('0000_init', 1);
+CREATE SCHEMA drizzle;
+CREATE TABLE drizzle.__drizzle_migrations(id serial PRIMARY KEY, hash text NOT NULL, created_at bigint NOT NULL);
+INSERT INTO drizzle.__drizzle_migrations(hash, created_at) VALUES ('0000_init', 1);
 CREATE TABLE tenants(id uuid PRIMARY KEY, name text NOT NULL);
 CREATE TABLE learners(id uuid PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES tenants(id));
 CREATE TABLE iep_profiles(id serial PRIMARY KEY, learner_id uuid NOT NULL REFERENCES learners(id));
