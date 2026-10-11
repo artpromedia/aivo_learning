@@ -1,0 +1,190 @@
+name: Backup Restore Drill — Production
+run-name: "Production backup restore drill — ${{ inputs.mode }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Check prerequisites only, or run the existing isolated restore CronJob and verify its receipt"
+        type: choice
+        options: [check, run]
+        default: check
+        required: true
+
+permissions:
+  contents: read
+
+# Do not replace a receipt while a production promotion is consuming it.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  restore-drill:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 75
+    steps:
+      - name: Prepare private paths
+        run: |
+          set -euo pipefail
+          {
+            printf 'KUBECONFIG=%s/restore-drill-kubeconfig\n' "$RUNNER_TEMP"
+            printf 'RECEIPT_DIR=%s/restore-drill-receipt\n' "$RUNNER_TEMP"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install verified kubectl
+        run: |
+          set -euo pipefail
+          base=https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/kubectl" "$base"
+          digest="$(curl --fail --silent --show-error --location "$base.sha256")"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/kubectl" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/kubectl"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          command -v jq
+
+      - name: Configure production access
+        env:
+          KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG "$KUBECONFIG"
+
+      - name: Check prerequisites without exposing values
+        run: |
+          set -euo pipefail
+          missing=0
+          for resource in \
+            cronjob/backup-restore-verify \
+            secret/backup-dr-secrets \
+            secret/backup-dr-receipt-signing \
+            configmap/backup-dr-drill-config \
+            serviceaccount/backup-dr \
+            role/backup-dr-receipt-publisher \
+            rolebinding/backup-dr-receipt-publisher \
+            pvc/backup-dr-receipts; do
+            if ! kubectl --request-timeout=30s -n aivo-system get "$resource" -o name; then
+              echo "::error::Cannot read prerequisite ${resource}; check installation and access."
+              missing=1
+            fi
+          done
+          receipt="$(kubectl --request-timeout=30s -n aivo-system get configmap backup-restore-receipt --ignore-not-found -o name)"
+          if [ -z "$receipt" ]; then
+            echo "::warning::No restore receipt exists yet. A successful drill must publish one."
+          else
+            echo "$receipt (presence only; not yet verified)"
+          fi
+          kubectl --request-timeout=30s -n aivo-system get jobs,pods -l aivo.dev/component=backup-dr -o wide
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::Restore prerequisites are unavailable. This workflow does not install components or provision secrets."
+            exit 1
+          fi
+          echo "### Restore prerequisites found (not a recovery certification)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run the existing isolated restore job
+        id: drill
+        if: ${{ inputs.mode == 'run' }}
+        env:
+          RESTORE_RECEIPT_HMAC_KEY: ${{ secrets.BACKUP_DR_RECEIPT_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RESTORE_RECEIPT_HMAC_KEY:-}" ]; then
+            echo "::error::BACKUP_DR_RECEIPT_HMAC_KEY is required to verify the drill."
+            exit 1
+          fi
+          cron="$(kubectl --request-timeout=30s -n aivo-system get cronjob backup-restore-verify -o json)"
+          image="$(printf '%s' "$cron" | jq -r '.spec.jobTemplate.spec.template.spec.containers[0].image')"
+          if [[ ! "$image" =~ ^ghcr.io/artpromedia/aivo-pgbackrest@sha256:[0-9a-f]{64}$ ]] ||
+             [[ "$image" == *"@sha256:$(printf '%064d' 0)" ]]; then
+            echo "::error::The installed restore CronJob must use a nonzero, digest-pinned backup image."
+            exit 1
+          fi
+          printf '%s' "$cron" | jq -e '
+            .spec.jobTemplate.spec |
+            .backoffLimit == 0 and
+            (.activeDeadlineSeconds | type == "number" and . > 0 and . <= 3600)
+          ' >/dev/null || {
+            echo "::error::The installed drill must have no retries and a deadline of at most 3600 seconds."
+            exit 1
+          }
+          active="$(kubectl --request-timeout=30s -n aivo-system get jobs -o json | jq '
+            [.items[] |
+              select(.metadata.labels["aivo.dev/component"] == "backup-dr" or
+                (.metadata.name | startswith("restore-drill-")) or
+                any(.metadata.ownerReferences[]?; .kind == "CronJob" and .name == "backup-restore-verify")) |
+              select(any(.status.conditions[]?; (.type == "Complete" or .type == "Failed") and .status == "True") | not)
+            ] | length')"
+          if [ "$active" -ne 0 ]; then
+            echo "::error::A restore job is already unfinished. Inspect it before starting another drill."
+            exit 1
+          fi
+          job="restore-drill-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          {
+            echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "image_digest=${image##*@}"
+            echo "job=$job"
+          } >> "$GITHUB_OUTPUT"
+          kubectl --request-timeout=30s -n aivo-system create job "$job" --from=cronjob/backup-restore-verify
+          echo "### Restore job: ${job}" >> "$GITHUB_STEP_SUMMARY"
+          for _ in $(seq 1 248); do
+            conditions="$(kubectl --request-timeout=30s -n aivo-system get job "$job" -o json)"
+            if printf '%s' "$conditions" | jq -e 'any(.status.conditions[]?; .type == "Failed" and .status == "True")' >/dev/null; then
+              echo "::error::Restore job ${job} failed. Inspect its logs from a trusted cluster terminal; logs are not exported here."
+              exit 1
+            fi
+            if printf '%s' "$conditions" | jq -e 'any(.status.conditions[]?; .type == "Complete" and .status == "True")' >/dev/null; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Timed out waiting for ${job}. The job is retained for inspection and keeps its own deadline."
+          exit 1
+
+      - name: Verify the newly published signed receipt
+        if: ${{ inputs.mode == 'run' }}
+        env:
+          RESTORE_RECEIPT_HMAC_KEY: ${{ secrets.BACKUP_DR_RECEIPT_HMAC_KEY }}
+          STARTED_AT: ${{ steps.drill.outputs.started_at }}
+          IMAGE_DIGEST: ${{ steps.drill.outputs.image_digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system \
+            --configmap backup-restore-receipt --cronjob backup-restore-verify --out "$RECEIPT_DIR"
+          node scripts/ci/verify-restore-receipt.mjs \
+            --receipt "$RECEIPT_DIR/receipt.json" --require-signature \
+            --image-digest "$IMAGE_DIGEST" --stanza aivo --recovery-db aivo \
+            --required-tables tenants,learners,iep_profiles,audit_events \
+            --max-age-hours 48 --max-recovery-lag-hours 26
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const receipt = JSON.parse(readFileSync(process.env.RECEIPT_DIR + "/receipt.json", "utf8"));
+            const started = Date.parse(process.env.STARTED_AT);
+            const generated = Date.parse(receipt.generatedAt);
+            if (!Number.isFinite(started) || !Number.isFinite(generated) || generated < started) {
+              throw new Error("Receipt predates this drill; refusing an older successful receipt");
+            }
+          '
+          echo "### Fresh, signed restore receipt verified; production promotion must still pass its own gates." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove local credentials and receipt files
+        if: ${{ always() }}
+        env:
+          KUBECONFIG: ${{ runner.temp }}/restore-drill-kubeconfig
+          RECEIPT_DIR: ${{ runner.temp }}/restore-drill-receipt
+        run: |
+          set -euo pipefail
+          rm -f -- "$KUBECONFIG" \
+            "$RECEIPT_DIR/receipt.json" "$RECEIPT_DIR/receipt.sha256" \
+            "$RECEIPT_DIR/receipt.hmac" "$RECEIPT_DIR/receipt.hmac-key-id" \
+            "$RECEIPT_DIR/live-image-digest"
