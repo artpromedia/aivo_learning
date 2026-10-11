@@ -65,7 +65,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1396,6 +1396,34 @@ describe("every gated production barrier fails closed: no continue-on-error, ver
     const ok = exec("PHASE_PASS");
     assert.equal(ok.status, 0, ok.stderr);
     rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("carry-forward store-reproof step reads its evidence from the working directory", () => {
+    const step = loadWorkflow(DEPLOY_PRODUCTION).jobs["verify-mobile-evidence"].steps.find(
+      (s) => s.name === "Re-prove a carry-forward store release against its store build (fail closed)",
+    );
+    assert.ok(step, "carry-forward store-reproof step must exist");
+
+    const dir = mkdtempSync(join(tmpdir(), "carry-forward-evidence-"));
+    const evidenceDir = join(dir, "mobile-evidence");
+    const evidencePath = join(evidenceDir, "mobile-release-evidence.json");
+    mkdirSync(evidenceDir);
+    const execute = (evidence) => {
+      writeFileSync(evidencePath, `${JSON.stringify(evidence)}\n`);
+      return spawnSync("bash", ["-c", String(step.run)], { cwd: dir, encoding: "utf8" });
+    };
+
+    try {
+      const build = execute({ releaseMode: "build" });
+      assert.equal(build.status, 0, `${build.stderr}\n${build.stdout}`);
+      assert.match(build.stdout, /Store release mode: build/);
+
+      const carryForward = execute({ releaseMode: "carry-forward", nativeBaseline: { runId: "abc" } });
+      assert.equal(carryForward.status, 1, `${carryForward.stderr}\n${carryForward.stdout}`);
+      assert.match(`${carryForward.stdout}\n${carryForward.stderr}`, /Carry-forward unverifiable::nativeBaseline\.runId 'abc'/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
