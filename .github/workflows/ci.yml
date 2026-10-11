@@ -255,6 +255,7 @@ jobs:
             scripts/ci/__tests__/production-mutation-graph.test.mjs \
             scripts/ci/__tests__/release-dag-seams.test.mjs \
             scripts/ci/__tests__/select-superseded-mobile-e2e-runs.test.mjs \
+            scripts/ci/__tests__/backup-restore-drill-workflow.test.mjs \
             scripts/ci/__tests__/ops-drill.test.mjs \
             scripts/ci/__tests__/model-serving-gate-workflow.test.mjs \
             scripts/deploy/__tests__/deploy-from-manifest.test.mjs \

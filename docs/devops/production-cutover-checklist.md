@@ -141,6 +141,45 @@ in staging. It will:
 
 ---
 
+### Missing backup restore receipt
+
+If `verify-restore-drill` cannot find `aivo-system/backup-restore-receipt`,
+use [Backup Restore Drill — Production](../../.github/workflows/backup-restore-drill.yml)
+from `main`. It uses the existing `PRODUCTION_KUBE_CONFIG` secret and the
+`production` Environment approval, so operators do not need local cluster
+credentials:
+
+```bash
+gh workflow run backup-restore-drill.yml --ref main -f mode=check
+# After checking prerequisites and confirming no other drill is running:
+gh workflow run backup-restore-drill.yml --ref main -f mode=run
+```
+
+`check` reports resource names/status without printing secret values or receipt
+contents. A missing receipt is reported, not certified. Missing prerequisites
+or denied access fail explicitly. This workflow does not bootstrap a missing
+CronJob: deploy `backup-dr` from a verified release manifest using the existing
+[renderer](../../scripts/deploy/render-backup-dr-cronjob.mjs) and
+[support objects](../../infra/backup/restore-verify-support.yaml), and provision
+the backup credentials, receipt signing key and restore sentinel described in
+the [CronJob template](../../infra/backup/restore-verify-cronjob.yaml). Do not apply
+that unrendered template or manufacture a receipt ConfigMap.
+
+`run` starts the installed CronJob as a uniquely named Job, without changing its
+restore parameters. It refuses unfinished restore jobs and unpinned/unbounded
+templates. Schedule manual runs away from the daily 04:00 UTC drill: the workflow
+lock serializes promotions and manual runs, not the Kubernetes scheduler.
+The restore uses isolated scratch storage, not the source database. Failed jobs
+remain available for trusted operator inspection; raw pod logs and receipts
+are not uploaded to GitHub artifacts. A cancelled workflow does not delete its
+Job; the installed Job deadline still applies.
+
+The GitHub secret `BACKUP_DR_RECEIPT_HMAC_KEY` must match the installed
+`backup-dr-receipt-signing` key. Success requires a newly generated, signed,
+fresh receipt with the production database/table contract and recovery-lag
+bounds. Only then rerun the failed production deployment jobs; the deployment
+still independently verifies the receipt and every other promotion gate.
+
 ## 7. Abort criteria
 
 Stop and roll back if any of these appear:
