@@ -477,3 +477,34 @@ test("the shared adult sign-in dismisses Save Password as text AND as an obscuri
   assert.match(app, /testID="auth-signed-in-root"/);
   assert.match(login, /testID="auth-signed-out-root"/);
 });
+
+test("the shared adult sign-in retypes once when the CTA is idle without an error banner", () => {
+  const helper = readFileSync(join(HELPERS, "adult-sign-in.yaml"), "utf8");
+  const bannerGuardIndex = helper.indexOf(
+    `- runFlow:\n    when:\n      visible:\n        id: "auth-error-banner"`,
+  );
+  const idleGuard = /- runFlow:\n    when:\n      visible:\n        id: "auth-legacy-submit"\n        text: "Sign in as \.\*"\n      notVisible:\n        id: "auth-error-banner"\n    commands:\n([\s\S]*?)(?=\n# iOS AutoFill:)/.exec(helper);
+  assert.ok(bannerGuardIndex >= 0, "the existing error-banner retype guard must exist");
+  assert.ok(idleGuard, "the idle-CTA/no-banner recovery guard must exist");
+  assert.ok(bannerGuardIndex < idleGuard.index, "the idle-CTA guard must follow the error-banner guard");
+  assert.ok(idleGuard.index < helper.indexOf("# iOS AutoFill:", idleGuard.index), "the guard must precede the iOS Save Password loop");
+
+  const commands = idleGuard[1];
+  const steps: [string, RegExp][] = [
+    ["recovery explanation", /console\.log\("sign-in never submitted \(idle CTA, no error banner\) — retyping the password once and submitting via the CTA"\)/],
+    ["password field tap", /- tapOn:\s*\n\s+id: "auth-password-input"/],
+    ["password erase", /- eraseText: 64/],
+    ["secure-password typing exemption", /# typing-guard-exempt: Secure password values are not exposed for exact-text verification\./],
+    ["password retype", /- inputText: \$\{PASSWORD\}/],
+    ["CTA scroll", /- scrollUntilVisible:\s*\n\s+element:\s*\n\s+id: "auth-legacy-submit"\s*\n\s+direction: DOWN\s*\n\s+timeout: 10000/],
+    ["CTA tap", /- tapOn:\s*\n\s+id: "auth-legacy-submit"/],
+  ];
+  let previousStepIndex = -1;
+  for (const [stepName, pattern] of steps) {
+    const match = pattern.exec(commands);
+    assert.ok(match, `${stepName} must exist in the recovery guard`);
+    assert.ok(match.index > previousStepIndex, `${stepName} must follow the previous recovery step`);
+    previousStepIndex = match.index;
+  }
+  assert.doesNotMatch(commands, /pressKey:\s*Enter/, "recovery must submit through the CTA, not the keyboard");
+});
