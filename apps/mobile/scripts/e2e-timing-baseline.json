@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "method": {
-    "duration": "wall clock per flow from the runner journal (flow-final durationMs: Maestro start-up included — what the run budget counts); lanes that never printed their journal fall back to the runner's per-flow start markers",
+    "duration": "wall clock per flow from the runner journal (flow-final durationMs: Maestro start-up included — what the run budget counts); flows with infra retries are omitted because retry recovery is budgeted separately; lanes that never printed their journal use marker-to-verdict spans and omit flows with no verdict before the next marker",
     "planSeconds": "ceil5(worst observed sample x (1 + 0.1)); failure-only flows x 1.5 first (a failed run may have stopped early)",
     "derived": "iOS flows never executed on the iOS primary lane: Android worst sample x the p90 iOS/Android ratio of the flows both lanes executed",
     "overhead": "setup = job start → first flow start; teardown = last flow end → job end; worst sample, ceil10"
@@ -182,6 +182,110 @@
       "lane": "ios-device-small-iphone",
       "profile": "ios-device:small-iphone",
       "flows": 4
+    },
+    {
+      "runId": 38096860815,
+      "jobId": 114377378818,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "android-device-small-phone-api30",
+      "profile": "android-device:small-phone-api30",
+      "flows": 5
+    },
+    {
+      "runId": 38096860815,
+      "jobId": 114377378852,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "android-device-tablet-api36",
+      "profile": "android-device:tablet-api36",
+      "flows": 5
+    },
+    {
+      "runId": 38096860815,
+      "jobId": 114377378860,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "ios-device-ipad",
+      "profile": "ios-device:ipad",
+      "flows": 4
+    },
+    {
+      "runId": 38096860815,
+      "jobId": 114377378864,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "ios-device-small-iphone",
+      "profile": "ios-device:small-iphone",
+      "flows": 4
+    },
+    {
+      "runId": 38109898033,
+      "jobId": 114416448074,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "ios-device-ipad",
+      "profile": "ios-device:ipad",
+      "flows": 3
+    },
+    {
+      "runId": 38109898033,
+      "jobId": 114416448081,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "android-device-small-phone-api30",
+      "profile": "android-device:small-phone-api30",
+      "flows": 5
+    },
+    {
+      "runId": 38109898033,
+      "jobId": 114416448096,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "android-device-tablet-api36",
+      "profile": "android-device:tablet-api36",
+      "flows": 5
+    },
+    {
+      "runId": 38109898033,
+      "jobId": 114416448106,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "ios-device-small-iphone",
+      "profile": "ios-device:small-iphone",
+      "flows": 4
+    },
+    {
+      "runId": 38109898033,
+      "jobId": 114463446401,
+      "sha": "2bd5bb7a2d63feaec7ce0276ad74753d8a91fc86",
+      "lane": "ios-device-ipad",
+      "profile": "ios-device:ipad",
+      "flows": 3
+    },
+    {
+      "runId": 38190863527,
+      "jobId": 114661580560,
+      "sha": "049af92f4b029f5a229d73acfb1931e74e83c287",
+      "lane": "android-device-tablet-api36",
+      "profile": "android-device:tablet-api36",
+      "flows": 3
+    },
+    {
+      "runId": 38190863527,
+      "jobId": 114661580562,
+      "sha": "049af92f4b029f5a229d73acfb1931e74e83c287",
+      "lane": "android-device-small-phone-api30",
+      "profile": "android-device:small-phone-api30",
+      "flows": 5
+    },
+    {
+      "runId": 38190863527,
+      "jobId": 114661580565,
+      "sha": "049af92f4b029f5a229d73acfb1931e74e83c287",
+      "lane": "ios-device-small-iphone",
+      "profile": "ios-device:small-iphone",
+      "flows": 3
+    },
+    {
+      "runId": 38190863527,
+      "jobId": 114661580658,
+      "sha": "049af92f4b029f5a229d73acfb1931e74e83c287",
+      "lane": "ios-device-ipad",
+      "profile": "ios-device:ipad",
+      "flows": 4
     }
   ],
   "derivations": {
@@ -305,55 +409,133 @@
     },
     "ios-device:ipad": {
       "setupSeconds": 670,
-      "teardownSeconds": 330,
+      "teardownSeconds": 1040,
       "samples": [
         {
           "runId": 35304423184,
           "jobId": 105501747138,
           "setupSeconds": 670,
-          "teardownSeconds": 328
+          "teardownSeconds": 333
         },
         {
           "runId": 35815707186,
           "jobId": 107067653526,
           "setupSeconds": 402,
-          "teardownSeconds": 302
+          "teardownSeconds": 309
+        },
+        {
+          "runId": 38096860815,
+          "jobId": 114377378860,
+          "setupSeconds": 654,
+          "teardownSeconds": 746
+        },
+        {
+          "runId": 38109898033,
+          "jobId": 114416448074,
+          "setupSeconds": 424,
+          "teardownSeconds": 1038
+        },
+        {
+          "runId": 38109898033,
+          "jobId": 114463446401,
+          "setupSeconds": 482,
+          "teardownSeconds": 556
+        },
+        {
+          "runId": 38190863527,
+          "jobId": 114661580658,
+          "setupSeconds": 497,
+          "teardownSeconds": 971
         }
       ]
     },
     "android-device:small-phone-api30": {
-      "setupSeconds": 250,
-      "teardownSeconds": 10,
+      "setupSeconds": 260,
+      "teardownSeconds": 30,
       "samples": [
         {
           "runId": 35815707186,
           "jobId": 107051867790,
           "setupSeconds": 247,
-          "teardownSeconds": 6
+          "teardownSeconds": 7
+        },
+        {
+          "runId": 38096860815,
+          "jobId": 114377378818,
+          "setupSeconds": 249,
+          "teardownSeconds": 25
+        },
+        {
+          "runId": 38109898033,
+          "jobId": 114416448081,
+          "setupSeconds": 258,
+          "teardownSeconds": 22
+        },
+        {
+          "runId": 38190863527,
+          "jobId": 114661580562,
+          "setupSeconds": 257,
+          "teardownSeconds": 26
         }
       ]
     },
     "android-device:tablet-api36": {
-      "setupSeconds": 290,
-      "teardownSeconds": 10,
+      "setupSeconds": 350,
+      "teardownSeconds": 40,
       "samples": [
         {
           "runId": 35815707186,
           "jobId": 107051867848,
           "setupSeconds": 284,
-          "teardownSeconds": 9
+          "teardownSeconds": 10
+        },
+        {
+          "runId": 38096860815,
+          "jobId": 114377378852,
+          "setupSeconds": 290,
+          "teardownSeconds": 31
+        },
+        {
+          "runId": 38109898033,
+          "jobId": 114416448096,
+          "setupSeconds": 342,
+          "teardownSeconds": 32
+        },
+        {
+          "runId": 38190863527,
+          "jobId": 114661580560,
+          "setupSeconds": 267,
+          "teardownSeconds": 33
         }
       ]
     },
     "ios-device:small-iphone": {
       "setupSeconds": 750,
-      "teardownSeconds": 610,
+      "teardownSeconds": 2520,
       "samples": [
         {
           "runId": 35815707186,
           "jobId": 107067653549,
           "setupSeconds": 749,
-          "teardownSeconds": 604
+          "teardownSeconds": 616
+        },
+        {
+          "runId": 38096860815,
+          "jobId": 114377378864,
+          "setupSeconds": 562,
+          "teardownSeconds": 767
+        },
+        {
+          "runId": 38109898033,
+          "jobId": 114416448106,
+          "setupSeconds": 449,
+          "teardownSeconds": 519
+        },
+        {
+          "runId": 38190863527,
+          "jobId": 114661580565,
+          "setupSeconds": 451,
+          "teardownSeconds": 2519
         }
       ]
     }
@@ -2787,85 +2969,183 @@
     },
     "ios-device:ipad": {
       "learner-lesson-complete": {
-        "planSeconds": 475,
-        "maxObservedSeconds": 285.8,
-        "basis": "measured-failure-only",
+        "planSeconds": 1055,
+        "maxObservedSeconds": 955.2,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35304423184,
             "jobId": 105501747138,
-            "seconds": 278.1,
+            "seconds": 267.9,
             "status": "failed",
             "source": "markers"
           },
           {
             "runId": 35815707186,
             "jobId": 107067653526,
-            "seconds": 285.8,
+            "seconds": 276.7,
             "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378860,
+            "seconds": 944,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448074,
+            "seconds": 955.2,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114463446401,
+            "seconds": 885.9,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580658,
+            "seconds": 778.3,
+            "status": "passed",
             "source": "markers"
           }
         ]
       },
       "login-learner": {
-        "planSeconds": 590,
-        "maxObservedSeconds": 357.1,
-        "basis": "measured-failure-only",
+        "planSeconds": 695,
+        "maxObservedSeconds": 628.9,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35304423184,
             "jobId": 105501747138,
-            "seconds": 273.2,
+            "seconds": 265.5,
             "status": "failed",
             "source": "markers"
           },
           {
             "runId": 35815707186,
             "jobId": 107067653526,
-            "seconds": 357.1,
+            "seconds": 351.1,
             "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378860,
+            "seconds": 628.9,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580658,
+            "seconds": 455.7,
+            "status": "passed",
             "source": "markers"
           }
         ]
       },
       "login-parent": {
         "planSeconds": 500,
-        "maxObservedSeconds": 300.4,
-        "basis": "measured-failure-only",
+        "maxObservedSeconds": 453.9,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35304423184,
             "jobId": 105501747138,
-            "seconds": 212.4,
+            "seconds": 207.7,
             "status": "failed",
             "source": "markers"
           },
           {
             "runId": 35815707186,
             "jobId": 107067653526,
-            "seconds": 300.4,
+            "seconds": 294.3,
             "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378860,
+            "seconds": 364.5,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448074,
+            "seconds": 452.8,
+            "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114463446401,
+            "seconds": 348.7,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580658,
+            "seconds": 453.9,
+            "status": "passed",
             "source": "markers"
           }
         ]
       },
       "parent-learner-switch": {
-        "planSeconds": 480,
-        "maxObservedSeconds": 288.3,
-        "basis": "measured-failure-only",
+        "planSeconds": 590,
+        "maxObservedSeconds": 535.3,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35304423184,
             "jobId": 105501747138,
-            "seconds": 207.3,
+            "seconds": 203.1,
             "status": "failed",
             "source": "markers"
           },
           {
             "runId": 35815707186,
             "jobId": 107067653526,
-            "seconds": 288.3,
+            "seconds": 280.5,
             "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378860,
+            "seconds": 457.3,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448074,
+            "seconds": 535.3,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114463446401,
+            "seconds": 437.3,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580658,
+            "seconds": 514,
+            "status": "passed",
             "source": "markers"
           }
         ]
@@ -2874,55 +3154,139 @@
     "android-device:small-phone-api30": {
       "android-back-navigation": {
         "planSeconds": 140,
-        "maxObservedSeconds": 124.2,
+        "maxObservedSeconds": 123,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867790,
-            "seconds": 124.2,
+            "seconds": 123,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378818,
+            "seconds": 102.7,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448081,
+            "seconds": 108.3,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580562,
+            "seconds": 109.5,
             "status": "passed",
             "source": "markers"
           }
         ]
       },
       "learner-lesson-complete": {
-        "planSeconds": 415,
-        "maxObservedSeconds": 248.6,
-        "basis": "measured-failure-only",
+        "planSeconds": 595,
+        "maxObservedSeconds": 539.6,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867790,
-            "seconds": 248.6,
+            "seconds": 247.7,
             "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378818,
+            "seconds": 444.7,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448081,
+            "seconds": 539.6,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580562,
+            "seconds": 462,
+            "status": "passed",
             "source": "markers"
           }
         ]
       },
       "login-learner": {
         "planSeconds": 175,
-        "maxObservedSeconds": 158.7,
+        "maxObservedSeconds": 157.9,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867790,
-            "seconds": 158.7,
+            "seconds": 157.9,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378818,
+            "seconds": 132.6,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448081,
+            "seconds": 143.5,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580562,
+            "seconds": 145.1,
             "status": "passed",
             "source": "markers"
           }
         ]
       },
       "login-parent": {
-        "planSeconds": 100,
-        "maxObservedSeconds": 88.3,
+        "planSeconds": 110,
+        "maxObservedSeconds": 99.4,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867790,
-            "seconds": 88.3,
+            "seconds": 87.5,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378818,
+            "seconds": 90.1,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448081,
+            "seconds": 99.4,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580562,
+            "seconds": 98.7,
             "status": "passed",
             "source": "markers"
           }
@@ -2930,14 +3294,35 @@
       },
       "parent-learner-switch": {
         "planSeconds": 215,
-        "maxObservedSeconds": 128.2,
-        "basis": "measured-failure-only",
+        "maxObservedSeconds": 191.8,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867790,
-            "seconds": 128.2,
+            "seconds": 127.4,
             "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378818,
+            "seconds": 183.1,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448081,
+            "seconds": 191.8,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580562,
+            "seconds": 191.8,
+            "status": "passed",
             "source": "markers"
           }
         ]
@@ -2945,70 +3330,161 @@
     },
     "android-device:tablet-api36": {
       "android-back-navigation": {
-        "planSeconds": 380,
-        "maxObservedSeconds": 341,
+        "planSeconds": 375,
+        "maxObservedSeconds": 340,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867848,
-            "seconds": 341,
+            "seconds": 340,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378852,
+            "seconds": 188.3,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448096,
+            "seconds": 191.4,
             "status": "passed",
             "source": "markers"
           }
         ]
       },
       "learner-lesson-complete": {
-        "planSeconds": 1620,
-        "maxObservedSeconds": 979.6,
-        "basis": "measured-failure-only",
+        "planSeconds": 1080,
+        "maxObservedSeconds": 978.6,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867848,
-            "seconds": 979.6,
+            "seconds": 978.6,
             "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378852,
+            "seconds": 583.7,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448096,
+            "seconds": 593,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580560,
+            "seconds": 570.3,
+            "status": "passed",
             "source": "markers"
           }
         ]
       },
       "login-learner": {
         "planSeconds": 300,
-        "maxObservedSeconds": 271.7,
+        "maxObservedSeconds": 270.9,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867848,
-            "seconds": 271.7,
+            "seconds": 270.9,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378852,
+            "seconds": 208.6,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448096,
+            "seconds": 211.1,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580560,
+            "seconds": 212,
             "status": "passed",
             "source": "markers"
           }
         ]
       },
       "login-parent": {
-        "planSeconds": 220,
-        "maxObservedSeconds": 196,
+        "planSeconds": 410,
+        "maxObservedSeconds": 368.7,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867848,
-            "seconds": 196,
+            "seconds": 195.1,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378852,
+            "seconds": 300.8,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448096,
+            "seconds": 368.7,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580560,
+            "seconds": 359.8,
             "status": "passed",
             "source": "markers"
           }
         ]
       },
       "parent-learner-switch": {
-        "planSeconds": 250,
-        "maxObservedSeconds": 224.2,
+        "planSeconds": 305,
+        "maxObservedSeconds": 273.4,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107051867848,
-            "seconds": 224.2,
+            "seconds": 223.2,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378852,
+            "seconds": 273.4,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448096,
+            "seconds": 266,
             "status": "passed",
             "source": "markers"
           }
@@ -3017,57 +3493,134 @@
     },
     "ios-device:small-iphone": {
       "learner-lesson-complete": {
-        "planSeconds": 685,
-        "maxObservedSeconds": 413.6,
-        "basis": "measured-failure-only",
-        "samples": [
-          {
-            "runId": 35815707186,
-            "jobId": 107067653549,
-            "seconds": 413.6,
-            "status": "failed",
-            "source": "markers"
-          }
-        ]
-      },
-      "login-learner": {
-        "planSeconds": 465,
-        "maxObservedSeconds": 421.7,
+        "planSeconds": 755,
+        "maxObservedSeconds": 684.6,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107067653549,
-            "seconds": 421.7,
+            "seconds": 406.2,
+            "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378864,
+            "seconds": 684.6,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448106,
+            "seconds": 602.2,
+            "status": "passed",
+            "source": "markers"
+          }
+        ]
+      },
+      "login-learner": {
+        "planSeconds": 455,
+        "maxObservedSeconds": 409.6,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 35815707186,
+            "jobId": 107067653549,
+            "seconds": 409.6,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378864,
+            "seconds": 366.5,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448106,
+            "seconds": 283.6,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580565,
+            "seconds": 332.5,
             "status": "passed",
             "source": "markers"
           }
         ]
       },
       "login-parent": {
-        "planSeconds": 325,
-        "maxObservedSeconds": 291.7,
+        "planSeconds": 310,
+        "maxObservedSeconds": 278.4,
         "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107067653549,
-            "seconds": 291.7,
+            "seconds": 278.4,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378864,
+            "seconds": 262.4,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448106,
+            "seconds": 187.3,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580565,
+            "seconds": 226.8,
             "status": "passed",
             "source": "markers"
           }
         ]
       },
       "parent-learner-switch": {
-        "planSeconds": 535,
-        "maxObservedSeconds": 323.7,
-        "basis": "measured-failure-only",
+        "planSeconds": 435,
+        "maxObservedSeconds": 391.5,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35815707186,
             "jobId": 107067653549,
-            "seconds": 323.7,
+            "seconds": 311.1,
             "status": "failed",
+            "source": "markers"
+          },
+          {
+            "runId": 38096860815,
+            "jobId": 114377378864,
+            "seconds": 391.5,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38109898033,
+            "jobId": 114416448106,
+            "seconds": 287.5,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 38190863527,
+            "jobId": 114661580565,
+            "seconds": 314.3,
+            "status": "passed",
             "source": "markers"
           }
         ]

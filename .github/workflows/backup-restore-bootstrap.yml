@@ -1,0 +1,119 @@
+name: Backup Restore Bootstrap — Production
+run-name: "Production backup restore bootstrap — ${{ inputs.mode }} — ${{ inputs.release_sha }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Plan only, or install the missing restore infrastructure (does not certify recovery)"
+        type: choice
+        options: [plan, apply]
+        default: plan
+        required: true
+      release_sha:
+        description: "Exact 40-hex commit on main whose verified backup image to install"
+        type: string
+        required: true
+      build_run_id:
+        description: "Successful Build & Publish Artifacts run on main for that exact commit"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_SHA: ${{ inputs.release_sha }}
+      BUILD_RUN_ID: ${{ inputs.build_run_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Verify build provenance and download its manifest
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::An exact release SHA is required"; exit 1; }
+          [[ "$BUILD_RUN_ID" =~ ^[1-9][0-9]*$ ]] || { echo "::error::A numeric build run id is required"; exit 1; }
+          comparison="$(gh api "repos/$GH_REPO/compare/$RELEASE_SHA...$GITHUB_SHA" --jq .status)"
+          [[ "$comparison" == identical || "$comparison" == ahead ]] || { echo "::error::Release SHA is not on this main ref"; exit 1; }
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID" > "$RUNNER_TEMP/restore-build-run.json"
+          jq -e --arg sha "$RELEASE_SHA" --arg repo "$GH_REPO" '
+            .workflow_id == 302784704 and .path == ".github/workflows/build-artifacts.yml" and
+            .head_branch == "main" and .head_sha == $sha and .head_repository.full_name == $repo and
+            .status == "completed" and .conclusion == "success" and
+            (.event == "push" or .event == "workflow_dispatch")
+          ' "$RUNNER_TEMP/restore-build-run.json" > /dev/null
+          gh api --paginate --slurp "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/restore-artifacts.json"
+          for name in release-manifest agent-certification-scorecard; do
+            jq -e --arg name "$name" --slurpfile run "$RUNNER_TEMP/restore-build-run.json" '
+              [.[].artifacts[] | select(.name == $name)] |
+              length == 1 and all(.[]; .expired == false and
+                .created_at >= $run[0].run_started_at and .created_at <= $run[0].updated_at and
+                .workflow_run.head_sha == $run[0].head_sha)
+            ' "$RUNNER_TEMP/restore-artifacts.json" > /dev/null
+          done
+          mkdir -p "$RUNNER_TEMP/restore-release/certification"
+          gh run download "$BUILD_RUN_ID" --name release-manifest --dir "$RUNNER_TEMP/restore-release"
+          gh run download "$BUILD_RUN_ID" --name agent-certification-scorecard --dir "$RUNNER_TEMP/restore-release/certification"
+          node scripts/ci/verify-release-manifest.mjs \
+            --manifest "$RUNNER_TEMP/restore-release/release-manifest.json" \
+            --scorecard "$RUNNER_TEMP/restore-release/certification/agent-eval-scorecard.json" \
+            --evidence-manifest "$RUNNER_TEMP/restore-release/certification/agent-eval-evidence-manifest.json"
+          jq -e --arg sha "$RELEASE_SHA" '.commit == $sha' "$RUNNER_TEMP/restore-release/release-manifest.json" > /dev/null
+
+      - name: Install verified kubectl
+        run: |
+          set -euo pipefail
+          base=https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/kubectl" "$base"
+          digest="$(curl --fail --silent --show-error --location "$base.sha256")"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/kubectl" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/kubectl"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Configure production access
+        env:
+          KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG "$RUNNER_TEMP/restore-bootstrap-kubeconfig"
+
+      - name: Recheck build attempt and bootstrap only restore infrastructure
+        env:
+          KUBECONFIG: ${{ runner.temp }}/restore-bootstrap-kubeconfig
+          BOOTSTRAP_MODE: ${{ inputs.mode }}
+          BACKUP_DR_RECEIPT_HMAC_KEY: ${{ secrets.BACKUP_DR_RECEIPT_HMAC_KEY }}
+          BACKUP_DR_RESTORE_SENTINEL: ${{ secrets.BACKUP_DR_RESTORE_SENTINEL }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID" > "$RUNNER_TEMP/restore-build-recheck.json"
+          jq -e --slurpfile original "$RUNNER_TEMP/restore-build-run.json" '
+            .status == "completed" and .conclusion == "success" and
+            .run_attempt == $original[0].run_attempt and .head_sha == $original[0].head_sha
+          ' "$RUNNER_TEMP/restore-build-recheck.json" > /dev/null
+          node scripts/deploy/bootstrap-backup-dr.mjs "$RUNNER_TEMP/restore-release/release-manifest.json"
+          echo "### Restore bootstrap ${BOOTSTRAP_MODE} completed for ${RELEASE_SHA}; no recovery receipt was created or certified." >> "$GITHUB_STEP_SUMMARY"
+          echo "Next: run Backup Restore Drill in check mode, then run mode. Application production gates remain mandatory." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove local production credentials
+        if: ${{ always() }}
+        run: |
+          rm -f -- "$RUNNER_TEMP/restore-bootstrap-kubeconfig"

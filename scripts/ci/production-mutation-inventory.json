@@ -23,6 +23,10 @@
       "class": "operator-maintenance",
       "barrier": "workflow_dispatch on main only, production Environment approval, and the deploy-production concurrency lock. Defaults to read-only prerequisite checks. Explicit mode=run creates only a Job from the existing digest-pinned backup-restore-verify CronJob, refuses unfinished drills, waits for its bounded execution, and verifies the newly published signed receipt. No application deployment, source-database restore, secret provisioning, traffic changes, or promotion waiver; the CronJob restores into isolated scratch storage and publishes recovery evidence."
     },
+    ".github/workflows/backup-restore-bootstrap.yml": {
+      "class": "operator-maintenance",
+      "barrier": "Manual main-only workflow with production Environment approval and the deploy-production concurrency lock. Plan is non-mutating. Explicit apply installs only the missing restore CronJob and its support objects from a verified manifest of an exact successful main build; copies operator-provisioned signing/sentinel secrets without replacing existing values. Refuses an installed CronJob, existing receipt or unfinished restore job. No application rollout, source database access, fabricated receipt or promotion waiver."
+    },
     ".github/workflows/secrets-infra.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },
     ".github/workflows/seed-clerk-vault.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },
     ".github/workflows/clerk-legacy-migration.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },

@@ -165,6 +165,48 @@ the backup credentials, receipt signing key and restore sentinel described in
 the [CronJob template](../../infra/backup/restore-verify-cronjob.yaml). Do not apply
 that unrendered template or manufacture a receipt ConfigMap.
 
+For a missing installation, use the
+[Backup Restore Bootstrap workflow](../../.github/workflows/backup-restore-bootstrap.yml)
+instead of waiving the application deployment's restore gate. It installs only
+the restore infrastructure, not the application. Before dispatch, the backup
+operator must provision `secret/backup-dr-secrets` in `aivo-system` and these
+GitHub **production Environment secrets**:
+
+- `BACKUP_DR_RECEIPT_HMAC_KEY`: an operator-generated 32-byte lowercase hex key.
+  Store it securely; bootstrap copies it into the missing cluster signing Secret.
+  If the cluster signing Secret already exists, the values must match exactly.
+- `BACKUP_DR_RESTORE_SENTINEL`: one or more `table:column:value` entries separated
+  by semicolons, identifying real, stable rows known to exist in the production
+  backup. Use operator-selected non-sensitive identifiers, never invented test
+  rows. Bootstrap validates syntax, not row existence; only the drill proves that.
+
+Do not place these values in workflow dispatch inputs, source control, or logs.
+Select the original release SHA and its successful **Build & Publish Artifacts**
+run on `main` (not the PR check run):
+
+```bash
+gh workflow run backup-restore-bootstrap.yml --ref main \
+  -f mode=plan -f release_sha=<certified-sha> -f build_run_id=<successful-build-run-id>
+# Review the plan, then explicitly install:
+gh workflow run backup-restore-bootstrap.yml --ref main \
+  -f mode=apply -f release_sha=<same-sha> -f build_run_id=<same-build-run-id>
+```
+
+Both modes require production Environment approval and share the production
+deployment lock. `plan` makes no cluster changes. `apply` verifies build/artifact
+provenance and the release manifest, checks all inputs before mutation, preserves
+matching existing key/sentinel values, and creates the missing CronJob using the
+manifest's exact backup-image digest. It refuses an existing CronJob, an existing
+receipt, an unfinished drill, or mismatched secrets/configuration. Partial installs
+retain their resources; retry with the same inputs only while the CronJob is absent.
+Once it exists, use the drill workflow rather than bootstrap again.
+
+Bootstrap success means resource installation/readback, **not** PVC readiness,
+backup readability, successful recovery, or a production release. The installed
+CronJob retains its daily 04:00 UTC schedule; it may start automatically then.
+After bootstrap, run the drill workflow's `check`, then `run` when no drill is
+active. Do not retry application production until the signed receipt verifies.
+
 `run` starts the installed CronJob as a uniquely named Job, without changing its
 restore parameters. It refuses unfinished restore jobs and unpinned/unbounded
 templates. Schedule manual runs away from the daily 04:00 UTC drill: the workflow
@@ -177,8 +219,10 @@ Job; the installed Job deadline still applies.
 The GitHub secret `BACKUP_DR_RECEIPT_HMAC_KEY` must match the installed
 `backup-dr-receipt-signing` key. Success requires a newly generated, signed,
 fresh receipt with the production database/table contract and recovery-lag
-bounds. Only then rerun the failed production deployment jobs; the deployment
-still independently verifies the receipt and every other promotion gate.
+bounds. Only then retry the original production candidate; prefer **Re-run all
+jobs** on the production workflow to refresh its four-hour pre-mutation verdict.
+This does not rebuild the application or rerun every upstream pipeline. The
+deployment still independently verifies the receipt and every other promotion gate.
 
 ## 7. Abort criteria
 

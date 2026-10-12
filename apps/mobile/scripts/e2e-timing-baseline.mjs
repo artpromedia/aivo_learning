@@ -18,8 +18,10 @@
  * the runner's own journal (`{"kind":"flow-final",…,"durationMs":…}` —
  * wall clock including Maestro start-up, exactly what the run budget counts)
  * or, for lanes that never printed their journal, the runner's per-flow
- * start markers (`── flow i/N: x.yaml (attempt k) ──`). Job start/end and
- * first/last flow timestamps give the measured setup and teardown overhead.
+ * start markers (`── flow i/N: x.yaml (attempt k) ──`). Flows with infra
+ * retries are omitted because retry recovery is budgeted separately. Job
+ * start/end and first/last flow timestamps give setup and teardown overhead;
+ * marker durations end at each flow's own verdict, not the next marker.
  *
  * The committed JSON (e2e-timing-baseline.json) records every sample with
  * its run/job/lane so any number in a plan can be traced back to a log.
@@ -48,6 +50,7 @@ export const FAILURE_ONLY_FACTOR = 1.5;
 const TS_RE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z) (.*)$/;
 const MARKER_RE = /── flow (\d+)\/(\d+): (\S+?)(?:\.yaml)? \(attempt (\d+)\) ──/;
 const RESULT_RE = /\[(Passed|Failed)\] (\S+) \(/;
+const SINGLE_FLOW_RESULT_RE = /\b1\/1 Flow (Passed|Failed)\b/;
 const SUITE_RE = /--suite-name "?([a-z0-9$.{}_-]+)"?/i;
 const LANE_RESULT_RE = /lane-result: lane=([a-z0-9._-]+)/i;
 
@@ -65,8 +68,9 @@ export function parseJobLog(text) {
   let lane = null;
   const finals = new Map(); // flow → record (journal source wins)
   const markers = []; // { at, flow, attempt }
-  const results = new Map(); // flow → Passed|Failed (marker source)
-  let runnerEndAt = null;
+  const retriedFlows = new Set();
+  const verdicts = new Map(); // flow → { at, status }
+  let currentMarker = null;
   let laneFromResult = null;
 
   for (const raw of lines) {
@@ -81,15 +85,19 @@ export function parseJobLog(text) {
       try {
         const e = JSON.parse(body.slice(j));
         if (e.kind === "run-start" && e.suiteName) lane = e.suiteName;
-        if (e.kind === "flow-final" && !finals.has(e.flow) && e.status !== "not-executed") {
-          finals.set(e.flow.replace(/\.yaml$/, ""), {
-            flow: e.flow.replace(/\.yaml$/, ""),
-            status: e.status,
-            seconds: Math.round(((e.durationMs ?? 0) / 1000) * 10) / 10,
-            startedAt: e.startedAt ?? null,
-            finishedAt: e.finishedAt ?? null,
-            source: "journal",
-          });
+        if (e.kind === "flow-final") {
+          const flow = e.flow.replace(/\.yaml$/, "");
+          if (Number(e.attempts ?? 1) > 1) retriedFlows.add(flow);
+          if (!finals.has(flow) && e.status !== "not-executed") {
+            finals.set(flow, {
+              flow,
+              status: e.status,
+              seconds: Math.round(((e.durationMs ?? 0) / 1000) * 10) / 10,
+              startedAt: e.startedAt ?? null,
+              finishedAt: e.finishedAt ?? null,
+              source: "journal",
+            });
+          }
         }
       } catch {
         /* a wrapped/corrupt journal line — the marker source covers it */
@@ -98,16 +106,25 @@ export function parseJobLog(text) {
     }
     const mk = MARKER_RE.exec(body);
     if (mk) {
-      markers.push({ at, flow: mk[3].replace(/\.yaml$/, ""), attempt: Number(mk[4]) });
+      const flow = mk[3].replace(/\.yaml$/, "");
+      const attempt = Number(mk[4]);
+      if (attempt > 1) retriedFlows.add(flow);
+      currentMarker = { at, flow, attempt };
+      markers.push(currentMarker);
       continue;
     }
     const rs = RESULT_RE.exec(body);
     if (rs) {
-      results.set(rs[2], rs[1] === "Passed" ? "passed" : "failed");
+      const flow = rs[2].replace(/\.yaml$/, "");
+      verdicts.set(flow, { at, status: rs[1] === "Passed" ? "passed" : "failed" });
       continue;
     }
-    if (/per-flow runner: \d+ passed/.test(body) || /flow\(s\) not executed — recorded as failures/.test(body)) {
-      runnerEndAt = runnerEndAt ?? at;
+    const singleFlowResult = SINGLE_FLOW_RESULT_RE.exec(body);
+    if (singleFlowResult && currentMarker && !verdicts.has(currentMarker.flow)) {
+      verdicts.set(currentMarker.flow, {
+        at,
+        status: singleFlowResult[1] === "Passed" ? "passed" : "failed",
+      });
     }
     const lr = LANE_RESULT_RE.exec(body);
     if (lr) laneFromResult = lr[1];
@@ -117,30 +134,33 @@ export function parseJobLog(text) {
     }
   }
 
-  // Marker-derived durations: a flow runs from its FIRST attempt's marker to
-  // the next flow's first marker, the last one to the runner's end line — so
-  // a retry is already inside its flow's span (its own marker is skipped:
-  // counting it again would double the retried attempt).
+  // Use each flow's own verdict; a gate wait before the next marker is not flow time.
   const byFlow = new Map();
   for (let i = 0; i < markers.length; i++) {
     const cur = markers[i];
-    if (cur.attempt > 1) continue;
+    if (cur.attempt > 1 || retriedFlows.has(cur.flow)) continue;
     const next = markers.slice(i + 1).find((x) => x.flow !== cur.flow || x.attempt === 1);
-    const endAt = next ? next.at : runnerEndAt;
-    if (!endAt) continue;
+    const verdict = verdicts.get(cur.flow);
+    if (
+      !verdict ||
+      toMs(verdict.at) <= toMs(cur.at) ||
+      (next && toMs(verdict.at) >= toMs(next.at))
+    ) {
+      continue;
+    }
     byFlow.set(cur.flow, {
       flow: cur.flow,
-      status: results.get(cur.flow) ?? "unknown",
-      seconds: Math.round((toMs(endAt) - toMs(cur.at)) / 100) / 10,
+      status: verdict.status,
+      seconds: Math.round((toMs(verdict.at) - toMs(cur.at)) / 100) / 10,
       startedAt: cur.at,
-      finishedAt: endAt,
+      finishedAt: verdict.at,
       source: "markers",
     });
   }
 
   const flows = [...new Set([...byFlow.keys(), ...finals.keys()])]
     .map((f) => finals.get(f) ?? byFlow.get(f))
-    .filter((r) => r && r.seconds > 0 && r.status !== "unknown");
+    .filter((r) => r && r.seconds > 0 && r.status !== "unknown" && !retriedFlows.has(r.flow));
   const starts = flows.map((f) => f.startedAt).filter(Boolean).sort();
   const ends = flows.map((f) => f.finishedAt).filter(Boolean).sort();
   return {
@@ -148,7 +168,7 @@ export function parseJobLog(text) {
     jobStartedAt,
     jobEndedAt,
     firstFlowStartedAt: markers[0]?.at ?? starts[0] ?? null,
-    lastFlowEndedAt: runnerEndAt ?? ends[ends.length - 1] ?? null,
+    lastFlowEndedAt: ends[ends.length - 1] ?? null,
     flows,
   };
 }
@@ -250,7 +270,8 @@ export function buildBaseline(jobs) {
     method: {
       duration:
         "wall clock per flow from the runner journal (flow-final durationMs: Maestro start-up included — what the run budget counts); " +
-        "lanes that never printed their journal fall back to the runner's per-flow start markers",
+        "flows with infra retries are omitted because retry recovery is budgeted separately; " +
+        "lanes that never printed their journal use marker-to-verdict spans and omit flows with no verdict before the next marker",
       planSeconds: `ceil5(worst observed sample x (1 + ${MEASUREMENT_MARGIN})); failure-only flows x ${FAILURE_ONLY_FACTOR} first (a failed run may have stopped early)`,
       derived: "iOS flows never executed on the iOS primary lane: Android worst sample x the p90 iOS/Android ratio of the flows both lanes executed",
       overhead: "setup = job start → first flow start; teardown = last flow end → job end; worst sample, ceil10",

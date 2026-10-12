@@ -52,30 +52,74 @@ const markerLog = [
   "2026-09-23T05:25:20.0000000Z Cleaning up orphan processes",
 ].join("\n");
 
-test("parseJobLog: the runner journal is the source of truth (wall clock incl. retries); not-executed is never a sample", () => {
+const gateWaitLog = [
+  "2026-10-12T00:00:00.0000000Z Current runner version: '2.337.0'",
+  "2026-10-12T00:01:00.0000000Z ── flow 1/2: a.yaml (attempt 1) ──",
+  "2026-10-12T00:02:00.0000000Z [Passed] a (1m 00s)",
+  "2026-10-12T00:02:01.0000000Z [lease] waiting for exclusive resource",
+  "2026-10-12T00:17:01.0000000Z [lease] waiting for exclusive resource",
+  "2026-10-12T00:31:59.0000000Z [lease] waiting for exclusive resource",
+  "2026-10-12T00:32:00.0000000Z ── flow 2/2: b.yaml (attempt 1) ──",
+  "2026-10-12T00:33:00.0000000Z 1/1 Flow Passed in 1m 00s",
+  "2026-10-12T00:33:01.0000000Z per-flow runner: 2 passed, 0 failed, 0 not-executed (of 2)",
+  "2026-10-12T00:33:02.0000000Z lane-result: lane=android-device-small-phone-api30 ok=true",
+  "2026-10-12T00:40:00.0000000Z Cleaning up orphan processes",
+].join("\n");
+
+const missingVerdictLog = [
+  "2026-10-12T01:00:00.0000000Z Current runner version: '2.337.0'",
+  "2026-10-12T01:01:00.0000000Z ── flow 1/2: a.yaml (attempt 1) ──",
+  "2026-10-12T01:31:59.0000000Z [lease] waiting for exclusive resource",
+  "2026-10-12T01:32:00.0000000Z ── flow 2/2: b.yaml (attempt 1) ──",
+  "2026-10-12T01:33:00.0000000Z [Passed] b (1m 00s)",
+  "2026-10-12T01:33:01.0000000Z per-flow runner: 1 passed, 0 failed, 1 not-executed (of 2)",
+  "2026-10-12T01:33:02.0000000Z lane-result: lane=android-device-small-phone-api30 ok=false",
+  "2026-10-12T01:40:00.0000000Z Cleaning up orphan processes",
+].join("\n");
+
+test("parseJobLog: attempt-1 journal samples are kept and attempt-2 flow-final samples are omitted", () => {
   const r = parseJobLog(journalLog);
   assert.equal(r.lane, "ios-shard1");
   assert.deepEqual(
     r.flows.map((f: { flow: string; status: string; seconds: number; source: string }) => [f.flow, f.status, f.seconds, f.source]),
-    [
-      ["a", "passed", 87.2, "journal"],
-      ["b", "failed", 600, "journal"],
-    ],
+    [["a", "passed", 87.2, "journal"]],
   );
   assert.equal(r.jobStartedAt, "2026-09-23T05:00:00.0000000Z", "a BOM on the first line must not hide the job start");
   assert.equal(r.firstFlowStartedAt, "2026-09-23T05:09:12.0000000Z");
-  assert.equal(r.lastFlowEndedAt, "2026-09-23T06:10:00.0000000Z");
+  assert.equal(r.lastFlowEndedAt, "2026-09-23T05:10:40.169Z");
 });
 
-test("parseJobLog: marker fallback folds a retry into its flow and ends the last flow at the runner summary", () => {
+test("parseJobLog: marker fallback omits flows with attempt-2 markers", () => {
   const r = parseJobLog(markerLog);
   assert.equal(r.lane, "android-device-small-phone-api30");
   const byFlow = Object.fromEntries(r.flows.map((f: { flow: string; seconds: number; status: string }) => [f.flow, [f.seconds, f.status]]));
   assert.deepEqual(byFlow, {
-    x: [124.2, "passed"], // 05:06:27.84 → 05:08:32.06
-    y: [248.6, "failed"], // both attempts, counted once: 05:08:32.06 → 05:12:40.69
-    z: [159.3, "passed"], // 05:12:40.69 → runner summary 05:15:20.00
+    x: [123, "passed"], // 05:06:27.84 → its own verdict at 05:08:30.80
+    z: [157.9, "passed"], // 05:12:40.69 → its own verdict at 05:15:18.60
   });
+});
+
+test("parseJobLog: marker durations stop at their verdict before gate waits and drive teardown", () => {
+  const r = parseJobLog(gateWaitLog);
+  assert.deepEqual(
+    r.flows.map((f: { flow: string; status: string; seconds: number; source: string }) => [f.flow, f.status, f.seconds, f.source]),
+    [
+      ["a", "passed", 60, "markers"],
+      ["b", "passed", 60, "markers"],
+    ],
+  );
+  assert.equal(r.lastFlowEndedAt, "2026-10-12T00:33:00.0000000Z");
+  const baseline = buildBaseline([{ runId: 1, jobId: 11, sha: "a".repeat(40), parsed: r }]);
+  assert.equal(baseline.overhead["android-device:small-phone-api30"].teardownSeconds, 420);
+});
+
+test("parseJobLog: a marker without a verdict before the next flow marker is not sampled", () => {
+  const r = parseJobLog(missingVerdictLog);
+  assert.deepEqual(
+    r.flows.map((f: { flow: string; seconds: number; status: string }) => [f.flow, f.status, f.seconds]),
+    [["b", "passed", 60]],
+  );
+  assert.equal(r.lastFlowEndedAt, "2026-10-12T01:33:00.0000000Z");
 });
 
 test("profileOfLane maps lanes to planning profiles (primary shards vs device lanes)", () => {
