@@ -399,6 +399,13 @@ tags:
 - extendedWaitUntil:
     visible: "You did it!.*"
     timeout: 60000
+# The summary is the durable one: mastery movement is rendered on the card.
+# Assert it before revealing Done, which scrolls the stat off a small phone's viewport.
+- scrollUntilVisible:
+    element:
+      text: "Skill mastery.*"
+    direction: DOWN
+    timeout: 10000
 # Same offscreen class, one screen later: the completion card's Done control
 # is its bottom-most element and can sit past the fold when the card is tall
 # (or the column is still scrolled from the walk). Reveal it by contract id
@@ -414,8 +421,6 @@ tags:
 # Done is the last control; a full extra scroll clears the system navigation
 # bar overlap because PhoneLessonFrame supplies end padding.
 - scroll
-# The summary is the durable one: mastery movement is rendered on the card.
-- assertVisible: "Skill mastery.*"
 - tapOn:
     id: "lesson-complete-done"
 # Session-complete summary. Run 33575397750 proved the walk reaches this
