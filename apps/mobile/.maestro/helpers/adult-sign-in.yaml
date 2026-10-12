@@ -126,6 +126,36 @@ appId: com.aivo.mobile
       # typing-guard-exempt: Secure password values are not exposed for exact-text verification.
       - inputText: ${PASSWORD}
       - pressKey: Enter
+# Exact-release 38266645019's iOS small-iPhone hierarchy showed one `•` after
+# inputText stalled ~18s; the app main thread spent 27.9s building the
+# RenderBox path_exterior with a missing Metal shader cache. SpringBoard dropped
+# the keyboard-arbiter connection, so Enter did nothing; the CTA still read
+# "Sign in as Parent" with no banner, and auth-signed-out-root remained until
+# the shell wait timed out and relaunch fell back to Clerk. If no banner is
+# visible and the CTA is idle, retype once and tap it—not Enter, since the
+# keyboard may be gone. Wrong credentials surface the banner and still fail
+# the signed-in shell assertion.
+- runFlow:
+    when:
+      visible:
+        id: "auth-legacy-submit"
+        text: "Sign in as .*"
+      notVisible:
+        id: "auth-error-banner"
+    commands:
+      - evalScript: '${console.log("sign-in never submitted (idle CTA, no error banner) — retyping the password once and submitting via the CTA")}'
+      - tapOn:
+          id: "auth-password-input"
+      - eraseText: 64
+      # typing-guard-exempt: Secure password values are not exposed for exact-text verification.
+      - inputText: ${PASSWORD}
+      - scrollUntilVisible:
+          element:
+            id: "auth-legacy-submit"
+          direction: DOWN
+          timeout: 10000
+      - tapOn:
+          id: "auth-legacy-submit"
 # iOS AutoFill: submitting the password in a secureTextEntry field makes iOS
 # offer to save it — the "Save Password?" system alert (Not Now / Save). It is
 # a SpringBoard/AutoFill window that floats ABOVE the app and occludes the
