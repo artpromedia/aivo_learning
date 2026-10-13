@@ -49,6 +49,8 @@ import {
   CERTIFICATE_WORKFLOW,
   EXECUTION_SCHEMA,
   GO_SECTION_HEADING,
+  LAUNCH_LEDGER_SCHEMA,
+  launchLedgerBinding,
   OPS_DRILL_SCHEMA,
   OUTCOME,
   OUTCOME_CLASS,
@@ -69,7 +71,7 @@ import {
   validateRequirements,
   verifyCertificateIntegrity,
 } from "../production-certificate-core.mjs";
-import { fetchAcceptedEvidence, fetchCertificateRun, loadCertificateForSurface, main as cliMain, loadEvidenceDir, loadOperatorRecord, readRunFacts, runPublicClaimsAudit, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
+import { fetchAcceptedEvidence, fetchAutomaticLaunchBlocks, fetchCertificateRun, loadCertificateForSurface, loadLaunchLedger, loadLaunchLedgerRun, main as cliMain, loadEvidenceDir, loadOperatorRecord, readRunFacts, runPublicClaimsAudit, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
 import { goModelAudit } from "./go-model-audit.fixture.mjs";
 import { buildRecord as buildDrillRecord, recordArtifact } from "../../ci/ops-drill.mjs";
 
@@ -425,17 +427,27 @@ function servingGate(over = {}, { provenance = null, run = {} } = {}) {
   const facts = runFacts({ id: 83000001, path: SERVING_GATE_PRODUCER.workflowPath, title: "Serving gate production", jobs: ["gate"], startedH: 0.15, completedH: 0.05, ...run });
   return { doc, sha256, source: "serving-gate.json", provenance: provenance ?? { verified: true, detail: "fixture: producing run read through the Actions API", run: facts, content: { artifact: SERVING_GATE_PRODUCER.artifact.name, file: SERVING_GATE_PRODUCER.artifact.file, sha256, fromArtifact: true } } };
 }
+const LEDGER_PRODUCER = { workflowPath: ".github/workflows/ci.yml", workflowId: 299163572, branches: ["main"], events: ["workflow_dispatch"], candidateBinding: "record-and-title", requiredJobs: ["ledger"], artifact: { name: "launch-ledger", file: "launch-ledger.json" } };
 function ledger(over = {}) {
   return {
+    schema: LAUNCH_LEDGER_SCHEMA,
+    release: launchLedgerBinding({ ...CAND, schemaJournals: JOURNALS }),
+    observedAt: F.iso(0.3),
+    workflowRun: { id: "84000001", attempt: 1, path: LEDGER_PRODUCER.workflowPath },
     staging: { gitSha: F.SHA, status: "certified", evidenceRef: "deploy-staging run 1" },
     signedMobile: { gitSha: F.SHA, status: "pass", submitMode: "exact-id", iosBuildId: "ios-4711", androidBuildId: "android-4711", evidenceRef: "mobile-release run 2" },
     postImageCertification: { gitSha: F.SHA, status: "certified", executionMode: "post-image-http", evidenceRef: "build run 3" },
-    learnerDefects: { gitSha: F.SHA, openP0: 0, evidenceRef: "tracker query" },
-    accessibilityMatrix: { gitSha: F.SHA, requiredCombos: 4, satisfiedCombos: 4, unsatisfied: [], evidenceRef: "a11y matrix run" },
-    focus: { inclusive: false },
-    analytics: { gitSha: F.SHA, schemaVersion: 1, ingestionHealthy: true },
+    learnerDefects: { gitSha: F.SHA, openP0: 0, evidenceRef: "tracker query", reviewer: "fixture-reviewer", reviewedAt: F.iso(0.3) },
+    accessibilityMatrix: { gitSha: F.SHA, requiredCombos: 4, satisfiedCombos: 4, unsatisfied: [], evidenceRef: "a11y matrix run", reviewer: "fixture-reviewer", reviewedAt: F.iso(0.3) },
+    focus: { gitSha: F.SHA, inclusive: false, evidenceRef: "fixture: reviewed non-Focus release scope" },
+    analytics: { gitSha: F.SHA, schemaVersion: 1, ingestionHealthy: true, evidenceRef: "fixture: analytics producer" },
     ...over,
   };
+}
+function ledgerRecord(doc = ledger()) {
+  const run = { ...runFacts({ id: 84000001, path: LEDGER_PRODUCER.workflowPath, title: `Launch ledger ${F.SHA}`, jobs: ["ledger"], startedH: 0.6, completedH: 0.2 }), attempt: 1, workflowId: LEDGER_PRODUCER.workflowId, headBranch: "main", event: "workflow_dispatch", headSha: "e".repeat(40) };
+  const sha256 = sha256Hex(bytesOf(doc));
+  return { doc, sha256, source: "fixture: API launch-ledger artifact", provenance: { verified: true, run, content: { ...LEDGER_PRODUCER.artifact, artifact: LEDGER_PRODUCER.artifact.name, sha256, fromArtifact: true, archiveDigest: `sha256:${"d".repeat(64)}`, createdAt: F.iso(0.25) } } };
 }
 const claims = ({ p0 = 0, p1 = 0, sha = F.SHA, mode = "release" } = {}) => ({
   findings: { mode, summary: { total: p0 + p1, p0, p1, p2: 0, p3: 0 }, findings: [...Array(p0)].map(() => ({ severity: "P0", file: "apps/web/src/components/marketing/Probe.tsx", line: 1, message: "universal coverage claim" })) },
@@ -463,6 +475,10 @@ function synReq() {
   const r = clone(REQ);
   // Fixture producers where the committed requirements declare a gap.
   for (const c of r.conditions) {
+    if (c.kind === "launch-evidence-ledger") {
+      delete c.producerGap;
+      c.producer = clone(LEDGER_PRODUCER);
+    }
     if (c.kind === "ops-drill" && DRILL_PRODUCERS[c.drillKind]) {
       delete c.producerGap;
       c.producer = clone(DRILL_PRODUCERS[c.drillKind]);
@@ -534,7 +550,7 @@ function input({ pair = BASE, requirements = SYN_REQ } = {}) {
     },
     evidence: {
       dbAttestation: { doc: clone(DB_ATT), sha256: sha256Hex(bytesOf(DB_ATT)), source: "db-certification-attestation.json" },
-      launchLedger: { doc: ledger(), focusRequirements: null, source: "docs/release/launch-evidence.json" },
+      launchLedger: ledgerRecord(),
       modelAudit: auditRecord(),
       servingGate: servingGate(),
       restore: restore(),

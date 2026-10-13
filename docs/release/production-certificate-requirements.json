@@ -87,8 +87,11 @@
       "mobileCriteria": [
         "signed_mobile_artifacts"
       ],
-      "evidenceSource": "docs/release/launch-evidence.json judged by scripts/ci/check-evidence-launch.mjs evaluateLaunch (operator-recorded evidence bound to the SHA)",
-      "runPackage": "An operator records each block with gitSha == <sha> and a verifiable evidenceRef; pnpm evidence:launch -- --sha <sha>"
+      "recordSchema": "aivo.launch-ledger/v1",
+      "producerGap": "No aggregate launch-ledger producer is declared. Trusted current P01 build/staging/mobile artifacts populate only their three machine blocks. Human accessibility, learner-defect, Focus and analytics records require reviewed blockProducers with path, numeric workflowId, branches, events, requiredJobs and artifact name/file. Missing proof remains HOLD.",
+      "blockProducers": {},
+      "evidenceSource": "External --launch-ledger-run artifact or evaluator-ref launch-ledger.json blockRecords, read through the Actions API; never positive claims from the tracked candidate template",
+      "runPackage": "Freeze candidate A; produce evidence outside A; bind schema, observedAt, release {gitSha, manifestSha256, images, opsImages, schemaJournals}, workflowRun {id, attempt, path}; dispatch P11 with deploy_run_id and optional launch_ledger_run_id. No application rebuild for evaluator-only evidence."
     },
     {
       "id": "model.production-readiness-audit",

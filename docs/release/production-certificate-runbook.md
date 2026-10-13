@@ -1,5 +1,98 @@
 # Production certificate (P11) — runbook
 
+## Frozen candidate and external launch ledger
+
+Do not commit post-freeze evidence into candidate A: recording A's SHA in a tracked file
+creates B, and A's builds cannot certify B. The candidate checkout is data only and must
+remain clean. Evidence is retrieved from Actions artifacts outside that checkout; the
+workflow checks `git -C candidate status --porcelain --untracked-files=all` afterward.
+
+The evaluator supports `--launch-ledger-run <id>` for a declared aggregate producer,
+or `--launch-ledger <path>` / evaluator-ref
+`docs/release/certificate-evidence/<A>/launch-ledger.json`. That file is only a pointer:
+operator claims and hashes do not establish provenance. An aggregate's artifact replaces
+its local copy. Separately owned blocks use `blockRecords`:
+
+```json
+{
+  "blockRecords": {
+    "accessibilityMatrix": {
+      "workflowRun": { "id": "123456789", "attempt": 1 }
+    }
+  }
+}
+```
+
+Each block needs a reviewed declaration under the ledger condition's `blockProducers`:
+
+```json
+{
+  "accessibilityMatrix": {
+    "producer": {
+      "workflowPath": ".github/workflows/<producer>.yml",
+      "workflowId": 123456,
+      "branches": ["main"],
+      "events": ["workflow_dispatch"],
+      "candidateBinding": "record-and-title",
+      "requiredJobs": ["<actual qualifying job>"],
+      "artifact": { "name": "<actual artifact>", "file": "launch-ledger.json" }
+    }
+  }
+}
+```
+
+The example identities are placeholders, not enabled producers. Do not declare a workflow
+that only uploads operator assertions. Declare the actual qualification/review producer
+only after it exists, with its numeric API workflow ID and substantive artifact.
+Aggregate and per-block producers emit the same `aivo.launch-ledger/v1` envelope:
+
+- `release`: exact `gitSha`, `manifestSha256` (digest of the promoted manifest bytes),
+  `images`, `opsImages`, and `schemaJournals` (each journal's `latestTag` and `sha256`).
+  Use `launchLedgerBinding(candidate)` from the core, not a parent commit or tag.
+- `observedAt`: actual observation in the producer's current execution window.
+- `workflowRun`: numeric `id`, latest `attempt`, exact `path`.
+- Seven existing ledger blocks, or only the block the producer owns; each positive
+  block carries A's SHA and substantive `evidenceRef`. Accessibility/defect and
+  Focus-inclusive evidence additionally names an actual human `reviewer` and fresh
+  `reviewedAt`; real human/device observations must never be inferred from fixtures.
+- Focus-inclusive proof embeds `focusRequirements`; an evaluator-ref edit to the
+  unverified Focus requirements template cannot satisfy external proof.
+
+`candidateBinding: record-and-title` explicitly allows the evidence-only workflow's
+head to differ from A. It must be `workflow_dispatch`, on a declared branch, with A's
+**full** SHA in the run title; the artifact still binds A and the entire manifest/image/
+schema identity exactly. Other producer types retain their strict head-SHA check.
+API repository/head-repository, path/ID, latest run attempt, status/conclusion, required
+jobs, observation window, freshness, artifact creation window, archive digest and file
+digest are all verified. No unsigned local JSON, fork, failed rerun or modified archive
+can turn a missing block green.
+
+`--fetch-evidence` re-reads canonical P01 current producers for staging, sealed post-image
+certification and signed mobile release, including latest-run/negative-rerun policy.
+Mobile build/submission IDs and artifact bytes must match the promoted manifest. These
+three blocks alone are automatically derived; a missing/red current producer overrides
+an older positive operator claim. No automatic accessibility, learner-defect, Focus or
+analytics assertion is generated. Their declared producer gaps remain HOLD.
+
+Execution (no application rebuild for an evaluator-only evidence update):
+
+```sh
+node scripts/release/production-certificate.mjs evaluate \
+  --sha "$A" --run "$DEPLOY_RUN_ID" --fetch-evidence \
+  --candidate-root candidate --launch-ledger-run "$LEDGER_RUN_ID" \
+  --out production-certificate/certificate.json \
+  --summary-out production-certificate/certificate.md
+```
+
+Alternatively dispatch `production-certificate.yml` with `deploy_run_id` and optional
+`launch_ledger_run_id`. Its normal online path performs the artifact retrieval. Evidence
+produced after freezing A is uploaded by its producer, never copied into A. An operator
+can update just reviewed evaluator-ref block pointers and re-run P11 against the same
+deploy run. `pnpm evidence:launch -- --sha "$A" --certificate-run "$P11_RUN_ID"` reads
+the provenance-verified P11 artifact; the tracked pending template cannot issue a green
+standalone launch report. A launch-criteria pass alone is not production GO: every other
+P11 condition must also pass. No merge or production mutation is authorized by this path.
+
 The production certificate is **one machine-readable record** of whether one frozen candidate may
 serve production, and why. It is assembled by `scripts/release/production-certificate.mjs` (thin
 I/O) over `scripts/release/production-certificate-core.mjs` (pure) from the decisions the canonical
@@ -13,10 +106,10 @@ it (renamed from `FULL_PRODUCTION_GO` / `PARTIAL_SCOPED_GO`, which a verdict can
 certificate consumes them as conditions; nothing waits on the certificate, so a HOLD certificate
 never takes a verified rollout out of rollback or OTA eligibility.
 
-* `deploy-production.yml` → `release-metadata` records the GitHub Deployment as a **verified
+- `deploy-production.yml` → `release-metadata` records the GitHub Deployment as a **verified
   rollout** whose payload names this certificate as the GO authority (`productionGo`:
   `decidedBy: "P11 production certificate"`, `decidedHere: false`); it never claims a GO.
-* Operator surfaces (`scripts/ci/generate-operational-readiness-report.mjs`,
+- Operator surfaces (`scripts/ci/generate-operational-readiness-report.mjs`,
   `scripts/ci/generate-enterprise-release-evidence.mjs`) render **"Production GO decision"** from this
   certificate only, verified by `productionGoSection` (sealed, this SHA, the committed requirements,
   the FULL_GO invariant, and **consistent with itself**: every condition's outcome class is the one
@@ -39,19 +132,19 @@ never takes a verified rollout out of rollback or OTA eligibility.
     verifies with `PRODUCTION_CERTIFICATE_HMAC_KEY` (proves a key holder sealed it). A sha256 seal is
     **hash-only** — anyone can build a FULL_GO document and seal it — so it renders
     `HOLD — unproven (hash-only)`.
-  No certificate, an invalid or self-contradicting one, a failed run read, or an unproven one ⇒ HOLD.
-  `verify --run <id> --require-provenance` applies the same rule on the command line.
+    No certificate, an invalid or self-contradicting one, a failed run read, or an unproven one ⇒ HOLD.
+    `verify --run <id> --require-provenance` applies the same rule on the command line.
 
 ## 1. Outcome
 
 Exactly one of:
 
-| Outcome | When |
-| --- | --- |
-| `FULL_GO` | Every required condition and journey check is `SATISFIED` by non-rehearsal evidence bound to the candidate; the post-rollout verdict is `ROLLOUT_VERIFIED` (full-scope verified rollout) with provenance; no scope constraint; re-proven from the certificate alone by `fullGoInvariantProblems`. |
-| `PARTIAL_SCOPED` | Everything required is satisfied and at least one component (`mobile`, `model`) or `scopeable` journey check is `NOT_APPLICABLE` under a constraint in `docs/release/production-certificate-scope.json` that is justified, ticketed, unexpired, says how public claims are constrained and (for a component) matches the P01 verdict's own not-applicable scope. Needs an accepted production verdict. |
-| `HOLD` | Anything red, identity-mismatched, stale, skipped, waived or unverifiable, or evidence missing that needs no real environment to produce (a CI artifact, a declared evidence **producer gap**), or an invalid scope. |
-| `BLOCKED_REAL_ENV` | Nothing is `HOLD`, but some evidence can only come from a real environment (production rollout, device lab, GPU, provider sandbox, a real drill) or exists only as a rehearsal. |
+| Outcome            | When                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `FULL_GO`          | Every required condition and journey check is `SATISFIED` by non-rehearsal evidence bound to the candidate; the post-rollout verdict is `ROLLOUT_VERIFIED` (full-scope verified rollout) with provenance; no scope constraint; re-proven from the certificate alone by `fullGoInvariantProblems`.                                                                                                      |
+| `PARTIAL_SCOPED`   | Everything required is satisfied and at least one component (`mobile`, `model`) or `scopeable` journey check is `NOT_APPLICABLE` under a constraint in `docs/release/production-certificate-scope.json` that is justified, ticketed, unexpired, says how public claims are constrained and (for a component) matches the P01 verdict's own not-applicable scope. Needs an accepted production verdict. |
+| `HOLD`             | Anything red, identity-mismatched, stale, skipped, waived or unverifiable, or evidence missing that needs no real environment to produce (a CI artifact, a declared evidence **producer gap**), or an invalid scope.                                                                                                                                                                                   |
+| `BLOCKED_REAL_ENV` | Nothing is `HOLD`, but some evidence can only come from a real environment (production rollout, device lab, GPU, provider sandbox, a real drill) or exists only as a rehearsal.                                                                                                                                                                                                                        |
 
 Per-condition statuses: `SATISFIED`, `NOT_APPLICABLE`, `MISSING`, `REHEARSAL`, `RED`, `MISMATCH`,
 `STALE`, `SKIPPED`, `WAIVED`, `UNVERIFIABLE`. Every non-satisfied condition carries reason codes
@@ -67,24 +160,24 @@ certificate's provenance is its workflow-run artifact, read back through the Act
 
 ## 2. What it consumes (never re-derives)
 
-| Condition | Canonical decision consumed |
-| --- | --- |
-| `release.identity` | Build & Publish `release-manifest` (the deploy run's own copy, digest-checked) |
-| `release.pre-mutation-verdict` | P01 `verifyVerdictIntegrity` + `checkVerdictExpectations` + provenance; same deploy run as the post-rollout verdict |
-| `release.post-rollout-verdict` | P01 `assessVerdictForSurface` (integrity, SHA, trusted online evaluator, policy digest, run identity or HMAC); accepts `ROLLOUT_VERIFIED` / `ROLLOUT_VERIFIED_PARTIAL` — the verified rollout, a condition of the GO, never the GO |
-| `db.real-postgres-certification` | P07 `verifyCombined` against the candidate's required-suite manifest; schema revisions vs the candidate journals; the bytes the P01 verdict judged |
-| `release.launch-evidence-ledger` | `check-evidence-launch.mjs` `evaluateLaunch` at the SHA |
-| `model.production-readiness-audit` | the P01 verdict's `model-production-readiness` entry AND the report it judged (the same bytes) through `evaluateAudit` (image = manifest digest, environment production); 24 h freshness on both. A verdict entry whose report was not read is `UNVERIFIABLE` |
-| `model.serving-gate` | `aivo.model-serving.serving-gate-evidence/1` from its producing workflow run's artifact: GO; every required pool (`requiredPools`) gated PASS with runtime identity accepted and sent a canary whose receipt pins the gated digest; that digest equals the one the production audit observed; observed after the rollout, inside the run. Producer (g2): `model-production-readiness.yml` dispatched for production with `run_serving_gate=true` — its `serving-gate / gate` job and artifact `serving-gate-production`; a document from any other run is refused. No such run exists for any candidate yet |
-| `model.program-truth` | `MODEL_PROGRAM_TRUTH.json` `runpodExecutionPathStatus` at the candidate, consumed as recorded |
-| `coverage.launch-matrix` | `launch-coverage-core.mjs` `validateLaunchMatrix` (rights + serving evaluation + executed journey, per curriculum / subject / grade band / language combination, per learning profile and per connectivity mode) |
-| `claims.public-audit` | `scripts/check-public-claims.mjs --root <candidate> --release` (the evaluator's gate over the candidate's copy, in release mode) |
-| `ops.restore-pitr` | C08 `verifyRestoreReceipt` (stanza/db/tables/age/RPO/image) — signed with the key, or vouched for by the certified run's `verify-restore-drill` job; `pgbackrest` only (a basebackup-archive restore is a rehearsal) |
-| `ops.*` drills | the run of the drill's declared **producer** workflow (below): `rollback.yml` for `ops.deployment-rollback`, and the g2 dispatch-only `ops-drill-model-rollback.yml` (staging only until the P01 post-rollout quiescence watches it), `ops-drill-alert-routing.yml`, `ops-drill-capacity-cost.yml` and `ops-drill-incident-exercise.yml`, each publishing its record as an `ops-drill-<kind>` artifact. A record that is not that run's artifact HOLDs; none of these drills has run yet |
-| `journey.*` | P07 suite results, the staging journey report of the run P01 accepted, device certifications (`verifyOne`, the bytes P01 judged, ledger checks), execution reports read from their producer run's artifact; P01 job conclusions only as supplementary context |
+| Condition                          | Canonical decision consumed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `release.identity`                 | Build & Publish `release-manifest` (the deploy run's own copy, digest-checked)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `release.pre-mutation-verdict`     | P01 `verifyVerdictIntegrity` + `checkVerdictExpectations` + provenance; same deploy run as the post-rollout verdict                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `release.post-rollout-verdict`     | P01 `assessVerdictForSurface` (integrity, SHA, trusted online evaluator, policy digest, run identity or HMAC); accepts `ROLLOUT_VERIFIED` / `ROLLOUT_VERIFIED_PARTIAL` — the verified rollout, a condition of the GO, never the GO                                                                                                                                                                                                                                                                                                                                                                          |
+| `db.real-postgres-certification`   | P07 `verifyCombined` against the candidate's required-suite manifest; schema revisions vs the candidate journals; the bytes the P01 verdict judged                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `release.launch-evidence-ledger`   | `check-evidence-launch.mjs` `evaluateLaunch` at the SHA                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `model.production-readiness-audit` | the P01 verdict's `model-production-readiness` entry AND the report it judged (the same bytes) through `evaluateAudit` (image = manifest digest, environment production); 24 h freshness on both. A verdict entry whose report was not read is `UNVERIFIABLE`                                                                                                                                                                                                                                                                                                                                               |
+| `model.serving-gate`               | `aivo.model-serving.serving-gate-evidence/1` from its producing workflow run's artifact: GO; every required pool (`requiredPools`) gated PASS with runtime identity accepted and sent a canary whose receipt pins the gated digest; that digest equals the one the production audit observed; observed after the rollout, inside the run. Producer (g2): `model-production-readiness.yml` dispatched for production with `run_serving_gate=true` — its `serving-gate / gate` job and artifact `serving-gate-production`; a document from any other run is refused. No such run exists for any candidate yet |
+| `model.program-truth`              | `MODEL_PROGRAM_TRUTH.json` `runpodExecutionPathStatus` at the candidate, consumed as recorded                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `coverage.launch-matrix`           | `launch-coverage-core.mjs` `validateLaunchMatrix` (rights + serving evaluation + executed journey, per curriculum / subject / grade band / language combination, per learning profile and per connectivity mode)                                                                                                                                                                                                                                                                                                                                                                                            |
+| `claims.public-audit`              | `scripts/check-public-claims.mjs --root <candidate> --release` (the evaluator's gate over the candidate's copy, in release mode)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `ops.restore-pitr`                 | C08 `verifyRestoreReceipt` (stanza/db/tables/age/RPO/image) — signed with the key, or vouched for by the certified run's `verify-restore-drill` job; `pgbackrest` only (a basebackup-archive restore is a rehearsal)                                                                                                                                                                                                                                                                                                                                                                                        |
+| `ops.*` drills                     | the run of the drill's declared **producer** workflow (below): `rollback.yml` for `ops.deployment-rollback`, and the g2 dispatch-only `ops-drill-model-rollback.yml` (staging only until the P01 post-rollout quiescence watches it), `ops-drill-alert-routing.yml`, `ops-drill-capacity-cost.yml` and `ops-drill-incident-exercise.yml`, each publishing its record as an `ops-drill-<kind>` artifact. A record that is not that run's artifact HOLDs; none of these drills has run yet                                                                                                                    |
+| `journey.*`                        | P07 suite results, the staging journey report of the run P01 accepted, device certifications (`verifyOne`, the bytes P01 judged, ledger checks), execution reports read from their producer run's artifact; P01 job conclusions only as supplementary context                                                                                                                                                                                                                                                                                                                                               |
 
 **Operator-named evidence is bound to its producing run.** An ops-drill record, a serving-gate
-document or a journey execution report is only a *pointer* to the workflow run that produced it.
+document or a journey execution report is only a _pointer_ to the workflow run that produced it.
 The CLI reads that run through the Actions API and the core (`runBindingParts`) accepts it only if:
 
 - it is a run of the producer workflow the requirements declare (`producer.workflowPath`), in this
@@ -94,7 +187,7 @@ The CLI reads that run through the Actions API and the core (`runBindingParts`) 
 - its title (a dispatch's inputs, e.g. `rollback.yml`'s run-name) matches `producer.displayTitle` — a
   no-op rollback (`target none`, `components none`) is not a drill — and the jobs that do the work
   (`producer.requiredJobs`) concluded `success`;
-- where the producer publishes an artifact, the evidence *is* that artifact's bytes: a serving-gate
+- where the producer publishes an artifact, the evidence _is_ that artifact's bytes: a serving-gate
   document is replaced by the artifact, an execution report is re-normalized from the raw report in
   the artifact for the run's own head SHA; an operator-edited copy is refused.
 
@@ -175,12 +268,14 @@ checkout), both under the one merged requirements document `2026-09-24.int` (sha
 
 - `docs/release/PRODUCTION_CERTIFICATE_2026-09-24.{json,md}` is the current one. It covers the
   integrated head `e940c7a6`, with two artifacts of that commit's green CI #2807:
+
   - the P07 attestation, as `--db-attestation`;
   - the two `real-service-journeys` records, as `--journey-execution`.
 
   The record names each input exactly as it was passed, including `--candidate-root` in the
   claims-audit source. Pass evidence files by relative path. Without `--run`, the evaluator reads
   no producing run back, so those journey records count as `evidence-unverifiable`.
+
 - `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.{json,md}` is superseded. It covers the
   integration head `82ffb400` (g1–g4 merged onto g3a), with the P07 attestation of CI #2800.
 
@@ -204,7 +299,10 @@ producing runs**, never hand-made evidence:
     "candidateSha": "<40-hex>",
     "manifestSha256": "<release-manifest sha256 (required)>",
     "environment": "staging | production (must agree with the run's inputs)",
-    "workflowRun": { "id": "<run id>", "path": ".github/workflows/rollback.yml" },
+    "workflowRun": {
+      "id": "<run id>",
+      "path": ".github/workflows/rollback.yml"
+    },
     "owner": "<owning role>",
     "outcome": "passed",
     "executedAt": "<ISO-8601, inside the run>"
@@ -212,7 +310,7 @@ producing runs**, never hand-made evidence:
   ```
 
   For `deployment-rollback`: `gh workflow run rollback.yml --ref <candidate ref> -f environment=staging
-  -f target=both -f components=all`, then roll forward. `rollbackSeconds` and `smokeAfterRollback`
+-f target=both -f components=all`, then roll forward. `rollbackSeconds` and `smokeAfterRollback`
   come from that run's `rollback` job. The other drill kinds (g2) have dispatch-only producer
   workflows — `ops-drill-model-rollback.yml`, `ops-drill-alert-routing.yml`,
   `ops-drill-capacity-cost.yml`, `ops-drill-incident-exercise.yml` (`docs/ops/ops-drills.md`) —
@@ -222,6 +320,7 @@ producing runs**, never hand-made evidence:
   None has run yet: the conditions are BLOCKED_REAL_ENV until a real run exists.
   A dry run, a rehearsal, a local cluster or a prepared-but-not-executed package
   (`infra/runpod/drills/p09-funded-operations-drill.json` with `executed != true`) is never a drill.
+
 - `serving-gate.json` — `{ "workflowRun": { "id": "<run>" } }` of the serving gate's producer run:
   a `model-production-readiness.yml` run dispatched for production with `run_serving_gate=true`
   (title `Model readiness production — <sha> + serving gate`; jobs `audit` and
@@ -229,7 +328,7 @@ producing runs**, never hand-made evidence:
   §9. A document from any other run, environment or commit is never satisfied.
 - `journey-execution-<name>.json` — for an `execution-record` source with a producer: a record naming
   the producer run (`production-certificate.mjs journeys --report <json> --format playwright|vitest
-  --source <id> --sha <sha> --run-id <run> --workflow-path <workflow> --out <file>`). The certificate
+--source <id> --sha <sha> --run-id <run> --workflow-path <workflow> --out <file>`). The certificate
   re-reads the raw report from that run's artifact; the committed counts are never used. The live LMS
   connector source has no producer yet (`producerGap`).
 
@@ -240,25 +339,25 @@ weaker job-level record.
 
 ## 6. Run packages (what produces each missing piece)
 
-| Condition | Kind | Real env | Evidence source | Run package |
-| --- | --- | --- | --- | --- |
-| `release.identity` | release-identity | yes | build-artifacts.yml (302784704) artifact release-manifest for the candidate SHA | Merge the candidate to main; Build & Publish Artifacts publishes release-manifest (commit == SHA). gh run download <build run> -n release-manifest |
-| `release.pre-mutation-verdict` | p01-verdict | yes | deploy-production.yml (302713686) artifact candidate-evidence-pre-mutation | `gh workflow run deploy-production.yml -f git_sha=<sha>`; then `node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase pre-mutation --expect-decision PHASE_PASS` |
-| `release.post-rollout-verdict` | p01-verdict | yes | deploy-production.yml artifact candidate-evidence-post-rollout, read through the Actions API | After the controlled installation: `node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL` |
-| `db.real-postgres-certification` | db-certification | no | ci.yml db-certification job artifact db-certification-attestation | `gh run download <CI run for the SHA> -n db-certification-attestation` |
-| `release.launch-evidence-ledger` | launch-evidence-ledger | yes | docs/release/launch-evidence.json judged by evaluateLaunch | An operator records each block with gitSha == <sha> and a verifiable evidenceRef; `pnpm evidence:launch -- --sha <sha>` |
-| `model.production-readiness-audit` | model-audit | yes | model-production-readiness.yml artifact model-readiness-production-<runId>, for the COMMITTED model scope (production-release-scope.json model) | `gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true` (docs/ops/model-readiness-audit.md §9) |
-| `model.serving-gate` | serving-gate | yes | the `serving-gate / gate` job of that run: artifact `serving-gate-production` (`python -m model_serving_svc.serving_gate`, committed pools, one synthetic canary each) | the same dispatch (`run_serving_gate=true`) after the traffic activation; commit the `serving-gate.json` pointer |
-| `model.program-truth` | model-truth | yes | MODEL_PROGRAM_TRUTH.json at the candidate | docs/aivo-model-program/evidence/p10/qualification-run-package-2026-09-23.md |
-| `coverage.launch-matrix` | coverage-matrix | yes | docs/release/launch-coverage-matrix.json at the candidate | Qualify each advertised slice (EVALUATION_RUNBOOK.md section 10 + signed verdict set) or constrain the public claim and withdraw it in the matrix |
-| `claims.public-audit` | public-claims | no | scripts/check-public-claims.mjs --root <candidate> --release | `node scripts/check-public-claims.mjs --root <candidate checkout> --json --release` |
-| `ops.restore-pitr` | restore-receipt | yes | backup-restore-verify CronJob receipt, verified by deploy-production verify-restore-drill | `bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --configmap backup-restore-receipt --cronjob backup-restore-verify --out restore-drill` (production kubeconfig) |
-| `ops.deployment-rollback` | ops-drill | yes | a `rollback.yml` run on the candidate commit with a real target, its `rollback` job green (record = pointer) | `gh workflow run rollback.yml --ref <candidate ref> -f environment=staging -f target=both -f components=all [-f to_run_id=<previous build run>]`; roll forward; commit the pointer record |
-| `ops.model-rollback` | ops-drill | yes | `ops-drill-model-rollback.yml` **staging** run on the candidate (production only once the P01 post-rollout quiescence watches the drill): artifact `ops-drill-model-rollback` | `gh workflow run ops-drill-model-rollback.yml --ref <candidate ref> -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor -f deployment_id=<active binding>` (docs/ops/ops-drills.md §2) |
-| `ops.alert-routing` | ops-drill | yes | `ops-drill-alert-routing.yml` run on the candidate: artifact `ops-drill-alert-routing` | `gh workflow run ops-drill-alert-routing.yml --ref <candidate ref> -f environment=production -f candidate_sha=<sha>` (docs/ops/ops-drills.md §3) |
-| `ops.capacity-cost-limits` | ops-drill | yes | `ops-drill-capacity-cost.yml` run on the candidate (artifact `ops-drill-capacity-cost`) + the executed P09 drill | `gh workflow run ops-drill-capacity-cost.yml --ref <candidate ref> -f environment=staging -f candidate_sha=<sha> -f profile=pilot-peak`; execute infra/runpod/drills/p09-funded-operations-drill.json under budget authority (docs/ops/ops-drills.md §4) |
-| `ops.incident-runbooks` | ops-drill | yes | one `ops-drill-incident-exercise.yml` run on the candidate **per listed runbook**, each gate approved by a person other than the dispatcher: artifact `ops-drill-incident-exercise` | `gh workflow run ops-drill-incident-exercise.yml --ref <candidate ref> -f environment=<Environment whose required reviewers are the runbook owners> -f candidate_sha=<sha> -f runbook=<runbook> -f scenario=<id>`, per listed runbook (docs/ops/ops-drills.md §5; an Environment without required reviewers fails the exercise) |
-| `journey.*` | journey | mixed | see docs/release/production-certificate-requirements.json | The P01 lanes of the deploy run, the staging journey report, the device certifications (`mobile-e2e.yml` exact-release lane: `suite=full`, `release_sha=<sha>`) and the P07 attestation |
+| Condition                          | Kind                   | Real env | Evidence source                                                                                                                                                                     | Run package                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------- | ---------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `release.identity`                 | release-identity       | yes      | build-artifacts.yml (302784704) artifact release-manifest for the candidate SHA                                                                                                     | Merge the candidate to main; Build & Publish Artifacts publishes release-manifest (commit == SHA). gh run download <build run> -n release-manifest                                                                                                                                                                              |
+| `release.pre-mutation-verdict`     | p01-verdict            | yes      | deploy-production.yml (302713686) artifact candidate-evidence-pre-mutation                                                                                                          | `gh workflow run deploy-production.yml -f git_sha=<sha>`; then `node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase pre-mutation --expect-decision PHASE_PASS`                                                                                                                |
+| `release.post-rollout-verdict`     | p01-verdict            | yes      | deploy-production.yml artifact candidate-evidence-post-rollout, read through the Actions API                                                                                        | After the controlled installation: `node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL`                                                                                                             |
+| `db.real-postgres-certification`   | db-certification       | no       | ci.yml db-certification job artifact db-certification-attestation                                                                                                                   | `gh run download <CI run for the SHA> -n db-certification-attestation`                                                                                                                                                                                                                                                          |
+| `release.launch-evidence-ledger`   | launch-evidence-ledger | yes      | docs/release/launch-evidence.json judged by evaluateLaunch                                                                                                                          | An operator records each block with gitSha == <sha> and a verifiable evidenceRef; `pnpm evidence:launch -- --sha <sha>`                                                                                                                                                                                                         |
+| `model.production-readiness-audit` | model-audit            | yes      | model-production-readiness.yml artifact model-readiness-production-<runId>, for the COMMITTED model scope (production-release-scope.json model)                                     | `gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true` (docs/ops/model-readiness-audit.md §9)                                                                                                        |
+| `model.serving-gate`               | serving-gate           | yes      | the `serving-gate / gate` job of that run: artifact `serving-gate-production` (`python -m model_serving_svc.serving_gate`, committed pools, one synthetic canary each)              | the same dispatch (`run_serving_gate=true`) after the traffic activation; commit the `serving-gate.json` pointer                                                                                                                                                                                                                |
+| `model.program-truth`              | model-truth            | yes      | MODEL_PROGRAM_TRUTH.json at the candidate                                                                                                                                           | docs/aivo-model-program/evidence/p10/qualification-run-package-2026-09-23.md                                                                                                                                                                                                                                                    |
+| `coverage.launch-matrix`           | coverage-matrix        | yes      | docs/release/launch-coverage-matrix.json at the candidate                                                                                                                           | Qualify each advertised slice (EVALUATION_RUNBOOK.md section 10 + signed verdict set) or constrain the public claim and withdraw it in the matrix                                                                                                                                                                               |
+| `claims.public-audit`              | public-claims          | no       | scripts/check-public-claims.mjs --root <candidate> --release                                                                                                                        | `node scripts/check-public-claims.mjs --root <candidate checkout> --json --release`                                                                                                                                                                                                                                             |
+| `ops.restore-pitr`                 | restore-receipt        | yes      | backup-restore-verify CronJob receipt, verified by deploy-production verify-restore-drill                                                                                           | `bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --configmap backup-restore-receipt --cronjob backup-restore-verify --out restore-drill` (production kubeconfig)                                                                                                                                               |
+| `ops.deployment-rollback`          | ops-drill              | yes      | a `rollback.yml` run on the candidate commit with a real target, its `rollback` job green (record = pointer)                                                                        | `gh workflow run rollback.yml --ref <candidate ref> -f environment=staging -f target=both -f components=all [-f to_run_id=<previous build run>]`; roll forward; commit the pointer record                                                                                                                                       |
+| `ops.model-rollback`               | ops-drill              | yes      | `ops-drill-model-rollback.yml` **staging** run on the candidate (production only once the P01 post-rollout quiescence watches the drill): artifact `ops-drill-model-rollback`       | `gh workflow run ops-drill-model-rollback.yml --ref <candidate ref> -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor -f deployment_id=<active binding>` (docs/ops/ops-drills.md §2)                                                                                                                             |
+| `ops.alert-routing`                | ops-drill              | yes      | `ops-drill-alert-routing.yml` run on the candidate: artifact `ops-drill-alert-routing`                                                                                              | `gh workflow run ops-drill-alert-routing.yml --ref <candidate ref> -f environment=production -f candidate_sha=<sha>` (docs/ops/ops-drills.md §3)                                                                                                                                                                                |
+| `ops.capacity-cost-limits`         | ops-drill              | yes      | `ops-drill-capacity-cost.yml` run on the candidate (artifact `ops-drill-capacity-cost`) + the executed P09 drill                                                                    | `gh workflow run ops-drill-capacity-cost.yml --ref <candidate ref> -f environment=staging -f candidate_sha=<sha> -f profile=pilot-peak`; execute infra/runpod/drills/p09-funded-operations-drill.json under budget authority (docs/ops/ops-drills.md §4)                                                                        |
+| `ops.incident-runbooks`            | ops-drill              | yes      | one `ops-drill-incident-exercise.yml` run on the candidate **per listed runbook**, each gate approved by a person other than the dispatcher: artifact `ops-drill-incident-exercise` | `gh workflow run ops-drill-incident-exercise.yml --ref <candidate ref> -f environment=<Environment whose required reviewers are the runbook owners> -f candidate_sha=<sha> -f runbook=<runbook> -f scenario=<id>`, per listed runbook (docs/ops/ops-drills.md §5; an Environment without required reviewers fails the exercise) |
+| `journey.*`                        | journey                | mixed    | see docs/release/production-certificate-requirements.json                                                                                                                           | The P01 lanes of the deploy run, the staging journey report, the device certifications (`mobile-e2e.yml` exact-release lane: `suite=full`, `release_sha=<sha>`) and the P07 attestation                                                                                                                                         |
 
 Declared producer gaps in the journeys (HOLD until a producer exists) — one remains:
 

@@ -1,6 +1,10 @@
 {
-  "$comment": "AIVO Evidence Program launch ledger — read by scripts/ci/check-evidence-launch.mjs to produce the exact-SHA launch report. FAIL-CLOSED by construction: every block ships with no SHA and a pending/false/null status, so the launch gate fails closed (exit 3) until a human records real evidence WITH a matching release gitSha and a verifiable evidenceRef. The script never writes this file (separation of duties). Do not baseline, waive, or pre-fill. A block whose gitSha does not equal the release SHA under evaluation does not count for that release — evidence is bound to the exact commit it was produced against.",
-  "release": { "gitSha": null },
+  "$comment": "Pending aivo.launch-ledger/v1 contract/template, NOT production evidence. Do not commit post-freeze claims into the candidate: that changes its SHA. P11 reads declared producer artifacts outside the clean candidate checkout or reviewed evaluator-ref blockRecords pointing at those artifacts. Bind exact SHA, manifest digest, images, opsImages, schemaJournals, observation time and current workflow/run/attempt; API archive and content digests are verified. Hash-only or unsigned operator claims never satisfy P11. The launch report consumes --certificate-run; this tracked template always fails closed. No baseline, waiver, pre-fill or fabricated human observations.",
+  "schema": "aivo.launch-ledger/v1",
+  "observedAt": null,
+  "workflowRun": { "id": null, "attempt": null, "path": null },
+  "release": { "gitSha": null, "manifestSha256": null, "images": null, "opsImages": null, "schemaJournals": null },
+  "blockRecords": {},
   "staging": {
     "gitSha": null,
     "status": "pending",
