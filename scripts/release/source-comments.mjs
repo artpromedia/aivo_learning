@@ -35,10 +35,10 @@ const OPERAND_START_WORDS = new Set(["return", "typeof", "instanceof", "in", "of
  * Blank every comment of `src` (a .ts or .tsx source): each comment character
  * becomes a space, newlines are kept.
  * @param {string} src
- * @param {{jsx?: boolean}} [opts]  jsx: the source is TSX (JSX elements are tracked)
+ * @param {{jsx?: boolean, blankComments?: boolean, blankBindings?: boolean}} [opts]
  * @returns {string}
  */
-export function blankSourceComments(src, { jsx = false } = {}) {
+export function blankSourceComments(src, { jsx = false, blankComments = true, blankBindings = false } = {}) {
   const text = String(src ?? "");
   const n = text.length;
   const out = text.split("");
@@ -49,6 +49,7 @@ export function blankSourceComments(src, { jsx = false } = {}) {
   const stack = [{ mode: "code", depth: 0 }];
   let lastSig = ""; // the last significant token class in code: a punctuation char, or "x" for an operand
   let lastWord = "";
+  let declarationKeyword = false;
   const top = () => stack[stack.length - 1];
   const operandStarts = () => OPERAND_START_PUNCT.has(lastSig) || (lastSig === "x" && OPERAND_START_WORDS.has(lastWord));
 
@@ -56,14 +57,14 @@ export function blankSourceComments(src, { jsx = false } = {}) {
   const blockComment = (i) => {
     const end = text.indexOf("*/", i + 2);
     if (end < 0) return -1;
-    blank(i, end + 2);
+    if (blankComments) blank(i, end + 2);
     return end + 2;
   };
   /** A line comment starting at i: blank it and return the index of the newline (or n). */
   const lineComment = (i) => {
     let j = i;
     while (j < n && text[j] !== "\n") j++;
-    blank(i, j);
+    if (blankComments) blank(i, j);
     return j;
   };
   /** Is the "//" at i a URL scheme separator ("https://")? Then it is text, never a comment. */
@@ -235,9 +236,17 @@ export function blankSourceComments(src, { jsx = false } = {}) {
       i++;
       continue;
     }
+    if (c === "[" && blankBindings && declarationKeyword && lastSig === "x") {
+      const binding = /^\[\s*(?:[A-Za-z_$][A-Za-z0-9_$]*\s*,\s*)*[A-Za-z_$][A-Za-z0-9_$]*\s*,?\s*\]\s*=/.exec(text.slice(i));
+      if (binding) {
+        out[i] = " ";
+        out[i + binding[0].lastIndexOf("]")] = " ";
+      }
+    }
     if (ID_CHAR_RE.test(c)) {
       let j = i;
       while (j < n && ID_CHAR_RE.test(text[j])) j++;
+      declarationKeyword = lastSig !== "." && /^(const|let|var)$/.test(text.slice(i, j));
       lastWord = text.slice(i, j);
       lastSig = "x";
       i = j;
