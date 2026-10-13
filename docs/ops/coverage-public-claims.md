@@ -37,8 +37,9 @@ The claims audit covers marketing/structured data, Help Center, store metadata,
 signup, onboarding, parent billing, translated enrollment namespaces and the
 enterprise overview/admin guide. Pro subject choice is bound to the same
 unqualified subject catalogue, not exempted as a billing allowance. Syntax-only
-binding brackets are excluded through the existing web TypeScript parser;
-literal/default-initializer/JSX placeholders remain findings. Internal technical
+binding brackets are excluded through the existing dependency-free source
+tokenizer; complex bindings, comments and literal/default-initializer/JSX
+placeholders remain findings. Internal technical
 runbooks are not customer collateral.
 
 ## Required evidence and owners
@@ -94,3 +95,77 @@ runbooks are not customer collateral.
    real journeys, cleared rights and zero-finding release audit exist, retain
    HOLD. No approval, enrollment, deployment or traffic file is changed by this
    proposal.
+
+## Purchase/enrollment guard and remaining runtime integration
+
+`scripts/release/launch-enrollment-guard.mjs` is the implemented independent
+guard. `authorizeQualifiedEnrollment` consumes the canonical P11
+`productionGoSection` (HMAC/run-provenance authority, candidate, requirements,
+freshness and existing certificate invariants). It additionally binds exact
+matrix **bytes** to the certificate's coverage digest, checks repository and
+environment, requires every offered slice to be qualified/in the signed
+supported scope, and checks all seven learner dimensions. Missing or mismatched
+authority, an unsupported bundle member or an incomplete learner scope denies.
+`withQualifiedEnrollment` does not invoke its side-effect callback on denial;
+provider/database failures in that callback remain failures.
+
+This is not yet runtime enforcement: no billing route imports a P11 certificate
+consumer, and there is no approved SKU-to-slice mapping. Neither the default
+full-scope certificate policy nor a static unqualified matrix is a product
+instruction to deactivate billing. An approved mapping and its server adapter
+are distinct missing pieces. The guard has no enabling flag, reads no client
+proof and changes no existing billing/cancellation/account behavior.
+
+### Exact P10/P07 caller → service → persistence guards
+
+Retain existing authentication, tenant/learner-owner checks and consent first.
+Load authority with the canonical `loadCertificateForSurface`/P11 reader, not
+from the body or provider metadata. Pin exact deployed candidate, requirements,
+matrix bytes and freshness. Derive learner curriculum/band/locale/profile from
+authorized persisted learner/IEP context; do not guess omitted fields or use
+catalogue counts. The approved server-owned offer must name every slice it
+sells, not just a client-selected supported member.
+
+| Caller / boundary                                                                                   | Required guarded side effect                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Signup/onboarding/parent billing → `POST /api/billing/checkout/session` in `routes/plans.ts`        | Before `createPlanCheckoutSession` calls Stripe, use the approved offer and learner scope. The current legacy API allows `learnerId:null`; product must decide complete pre-learner offer qualification versus a learner-bound flow. Do not silently substitute standard English/web/K–2.                             |
+| Learner household preview / checkout → `routes/household-billing.ts`                                | Before `consumePreviewAndCreateSubscription`, and rechecked inside its transaction before consuming `billing_price_snapshots` or inserting `learner_subscriptions`; then before `createHouseholdLearnerCheckoutSession`. Bind verified identity to the preview/metadata, not a caller-supplied verdict.               |
+| Free onboarding → `POST /api/billing/free/activate`                                                 | Before the activated instructional response, `billing.free.activated` audit/outbox and email. Preserve existing covered/sponsorship-ended/ambiguous learner decisions; noninstructional account/cancellation/refund access is not blocked.                                                                            |
+| `PUT /api/billing/learners/:learnerId/subjects` → `applyLearnerSubjectSelections`                   | Inside the existing transaction before deactivating current selections or inserting `learner_subject_selections`. Retain the Pro cap and management/sponsorship authority; deny unsupported additions without losing current selections.                                                                              |
+| Verified Stripe/provider webhook → `reconcileLearnerAssignment` / household provider reconciliation | Revalidate server-bound authorization before initial instructional assignment/persistence (`learner_plan_assignments`, subject selections, pending-to-active learner subscription). Provider metadata is not approval; preserve inbox/signature/idempotency, refunds/cancellation and visible failure/reconciliation. |
+
+Native and enterprise offers need the same approved mapping; do not change a
+negotiated offer or assume a validated store receipt grants educational rights.
+Runtime routing/package wiring must reuse the canonical verifier, not fork its
+signature or GO rules into billing.
+
+### Negative tests for the runtime adapter (P07 real DB, P10 integration)
+
+Executed guard tests prove denied authority/scope produces zero provider/
+persistence callback calls, and qualified exact scope preserves the callback
+result. Unit fixtures are synthetic, not real DB evidence. After implementing
+the approved adapter, inject each case at the actual service boundary with a
+real migrated DB and instrumented provider:
+
+- HOLD, unsigned/unproven, expired/future, wrong SHA/requirements/matrix/
+  repository/environment, or altered matrix bytes: no Stripe call, consumed
+  preview, subscription, assignment, selection, activation outbox or email.
+- Unsupported bundle member, wrong/missing curriculum/subject/band/locale/
+  profile/device/connectivity: deterministic unavailable decision; never
+  silently reroute or replace declared context.
+- Two tenants/account-owner denials: retain 403/404 before feature eligibility;
+  disclose no other tenant's existence/profile.
+- Unsupported Pro additions leave selections/progress intact; transaction
+  recheck/replay cannot acquire an unsupported entitlement.
+- Qualified approved scope completes genuine checkout/enrollment/lesson
+  (not an assertion of a blocked state); provider replay stays idempotent.
+  Cancellation/refund/account access still works on HOLD.
+- Provider/DB faults fail and roll back; no success envelope, fake receipt or
+  auto-qualification. Activation races/revocations use existing failure rails.
+
+**Decision blocker:** product/billing owner must approve full-offer versus
+learner-bound sale and exact SKU scope, including pre-learner/sponsored/native
+offers. **Missing implementation:** certificate adapter/package wiring and
+these service/transaction/provider checks. P10/P07 must implement and prove
+them once the mapping is approved. Public-launch purchase prevention remains
+BLOCKED; an implemented independent guard is not acceptance success.
