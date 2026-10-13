@@ -10,6 +10,10 @@ applyKotlinExpoModulesCorePlugin()
 useCoreDependencies()
 useDefaultAndroidSdkVersions()
 
+dependencies {
+  implementation 'com.facebook.react:react-android'
+}
+
 android {
   namespace "com.aivo.localerestart"
   defaultConfig {
