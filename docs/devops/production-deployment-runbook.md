@@ -46,21 +46,17 @@
 ## Procedure
 
 1. **Confirm staging certification.**
-
    ```bash
    docker buildx imagetools inspect ghcr.io/artpromedia/aivo-web-learner:sha-<sha> --format '{{json .Manifest.Digest}}'
    docker buildx imagetools inspect ghcr.io/artpromedia/aivo-web-learner:staging-certified-<sha> --format '{{json .Manifest.Digest}}'
    ```
-
    The two digests MUST match. `verify-promotion` enforces this for every image
    and **fails closed** on any missing marker or digest mismatch.
 
 2. **Trigger production deploy.**
-
    ```bash
    gh workflow run deploy-production.yml -f git_sha=<sha>
    ```
-
    Jobs: `verify-promotion` → `verify-candidate-evidence` → `promotion-ready` →
    `publish-scorecard-secret` (Environment-gated; re-checks the verdict after
    approval) → `deploy` → `deploy-backend` → `verify-post-rollout-evidence` →
@@ -70,13 +66,11 @@
    missing/red/stale/mismatched piece of evidence and nothing has been mutated.
 
 3. **Backup verification (before any migration or deploy).**
-
    ```bash
    # confirm a fresh, restorable backup exists
    kubectl -n aivo-prod get cronjob,job | grep -i backup
    infra/backup/verify-restore.sh   # restore into a scratch/non-prod namespace and assert success
    ```
-
    Do not proceed if the backup is stale or restore-verify fails.
 
 4. **Approve the `production` Environment gate.** GitHub pauses
@@ -114,7 +108,7 @@
      `rollout status` (fail closed). `web-platform-admin` deploys via the
      `infra/k8s/overlays/hetzner` overlay.
    - Services: `helm upgrade --install <svc> infra/helm/aivo-service -n aivo-prod
---atomic --timeout 5m --set image.digest=<certified-digest>` per component.
+     --atomic --timeout 5m --set image.digest=<certified-digest>` per component.
    - No image is built here.
 
 7. **Production smoke — NON-DESTRUCTIVE ONLY.** Read-only assertions, no writes,
