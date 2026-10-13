@@ -1,0 +1,59 @@
+name: Protected serving enrollment observations
+run-name: Enrollment observations ${{ inputs.environment }} candidate ${{ inputs.candidate_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        required: true
+      candidate_sha:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    environment: launch-observations-${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      TARGET_ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a protected-main candidate and use its frozen source
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
+          git checkout --detach "$CANDIDATE_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Read-only protected serving process observation
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_READONLY }}
+          AIVO_NAMESPACE: ${{ vars.AIVO_NAMESPACE }}
+          AIVO_RELEASE_MANIFEST: ${{ vars.AIVO_RELEASE_MANIFEST }}
+          AIVO_SCHEMA_JOURNALS: ${{ vars.AIVO_SCHEMA_JOURNALS }}
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+          mkdir -p observations
+          printf '%s' "$AIVO_RELEASE_MANIFEST" > observations/manifest.json
+          printf '%s' "$AIVO_SCHEMA_JOURNALS" > observations/schema-journals.json
+          export RELEASE_MANIFEST_FILE=observations/manifest.json
+          export SCHEMA_JOURNALS_FILE=observations/schema-journals.json
+          export ENROLLMENT_OBSERVATION_OUT=observations/protected-observation-enrollment-runtime.json
+          node scripts/release/collect-serving-enrollment.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: enrollment-runtime-observation
+          path: observations/protected-observation-enrollment-runtime.json
+          if-no-files-found: error

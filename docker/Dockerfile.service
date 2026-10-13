@@ -132,6 +132,9 @@ RUN mkdir -p dist/generated && ln -sf /app/generated/prisma-client dist/generate
 RUN mkdir -p dist/src/generated && ln -sf /app/generated/prisma-client dist/src/generated/prisma-client 2>/dev/null || true
 
 # Copy scripts
+COPY --from=builder --chown=nodejs:nodejs /app/scripts/release /app/scripts/release
+COPY --from=builder --chown=nodejs:nodejs /app/scripts/ci /app/scripts/ci
+COPY --from=builder --chown=nodejs:nodejs /app/apps/mobile/scripts/e2e-test-plan.mjs /app/apps/mobile/scripts/e2e-test-plan.mjs
 COPY --from=builder --chown=nodejs:nodejs /app/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

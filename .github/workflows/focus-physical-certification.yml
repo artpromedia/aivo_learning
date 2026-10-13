@@ -1,0 +1,55 @@
+name: Protected Focus physical certification importer
+run-name: Focus certification production candidate ${{ inputs.candidate_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    environment: launch-human-evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      TARGET_ENVIRONMENT: production
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a protected-main candidate and use its frozen source
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
+          git checkout --detach "$CANDIDATE_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Validate actual protected physical evidence with both frozen identities
+        env:
+          AIVO_RELEASE_MANIFEST: ${{ vars.AIVO_RELEASE_MANIFEST }}
+          AIVO_SCHEMA_JOURNALS: ${{ vars.AIVO_SCHEMA_JOURNALS }}
+          AIVO_FOCUS_EVIDENCE_JSON: ${{ vars.AIVO_FOCUS_EVIDENCE_JSON }}
+        run: |
+          set -euo pipefail
+          mkdir -p observations
+          printf '%s' "$AIVO_RELEASE_MANIFEST" > observations/manifest.json
+          printf '%s' "$AIVO_SCHEMA_JOURNALS" > observations/schema-journals.json
+          printf '%s' "$AIVO_FOCUS_EVIDENCE_JSON" > observations/focus-evidence.json
+          export RELEASE_MANIFEST_FILE=observations/manifest.json
+          export SCHEMA_JOURNALS_FILE=observations/schema-journals.json
+          export FOCUS_EVIDENCE_FILE=observations/focus-evidence.json
+          export FOCUS_OBSERVATION_OUT=observations/protected-observation-focus-certification.json
+          node scripts/release/publish-focus-observation.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: focus-physical-observation
+          path: observations/protected-observation-focus-certification.json
+          if-no-files-found: error

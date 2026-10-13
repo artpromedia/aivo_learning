@@ -74,7 +74,7 @@ export function observationProblems(r: LaunchObservation, sha: string, manifestS
   if (!namedHuman(r.evaluator) || !namedHuman(r.reviewer) || r.evaluator === r.reviewer) problems.push("actual tester and independent human reviewer required");
   const reviewed = Date.parse(r.reviewedAt);
   if (!Number.isFinite(reviewed) || reviewed > Date.parse(asOf) || reviewed < Date.parse(`${r.evaluatedAt}T00:00:00Z`)) problems.push("invalid review time");
-  const expectedExecution = r.product === "mobile" ? "human_physical" : "human_desktop";
+  const expectedExecution = /^(ios|android)_web$/.test(r.environment) || environment?.product === "mobile" ? "human_physical" : "human_desktop";
   if (r.execution !== expectedExecution || /emulator|simulator|cuttlefish/i.test(r.device)) problems.push("real assistive-technology execution required; automation is supplemental");
   if (!["keyboard", ...VISUAL_CONFIGS].includes(r.config) && !r.atVersion?.trim()) problems.push("AT version required");
   if (OBSERVATION_CHECKS.some((check) => r.checks?.[check] !== "passed")) problems.push("required observation check missing/failed");

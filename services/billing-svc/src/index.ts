@@ -23,7 +23,7 @@ import {
 } from "@aivo/scheduling";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlanRoutes } from "./routes/plans.js";
-import { configureEnrollmentPolicy } from "./lib/enrollment-qualification.js";
+import { configureEnrollmentPolicy, enrollmentObserverAuthorized, enrollmentRuntimeSnapshot } from "./lib/enrollment-qualification.js";
 import { registerWebhookRoutes } from "./routes/webhooks.js";
 import { registerAppleIapRoutes } from "./routes/apple-iap.js";
 import { registerGooglePlayRoutes } from "./routes/google-play.js";
@@ -84,6 +84,11 @@ export async function buildApp(
 ) {
   const app = Fastify({ logger: false });
   const qualificationInstalled = await configureEnrollmentPolicy(db);
+  app.get("/internal/enrollment-runtime", async (request, reply) => {
+    if (!enrollmentObserverAuthorized(request.headers.authorization)) return reply.code(404).send();
+    reply.header("Cache-Control", "no-store");
+    return enrollmentRuntimeSnapshot(db);
+  });
   if (!qualificationInstalled) logger.warn("Enrollment qualification not activated: approved SKU/scope reader and canonical P11 policy are not installed");
 
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,

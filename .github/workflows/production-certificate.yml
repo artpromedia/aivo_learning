@@ -59,6 +59,14 @@ on: # zizmor: ignore[dangerous-triggers]
         description: "Optional declared external launch-ledger producer run (API artifact; not operator JSON)"
         required: false
         type: string
+      enrollment_runtime_run_id:
+        description: "Protected serving runtime producer run; observations alone are not route proof"
+        required: false
+        type: string
+      focus_certification_run_id:
+        description: "Protected physical Focus importer producer run"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -83,6 +91,8 @@ jobs:
     env:
       DEPLOY_RUN_ID: ${{ github.event.workflow_run.id || inputs.deploy_run_id }}
       LAUNCH_LEDGER_RUN_ID: ${{ inputs.launch_ledger_run_id }}
+      ENROLLMENT_RUNTIME_RUN_ID: ${{ inputs.enrollment_runtime_run_id }}
+      FOCUS_CERTIFICATION_RUN_ID: ${{ inputs.focus_certification_run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -118,6 +128,14 @@ jobs:
           if [[ -n "${LAUNCH_LEDGER_RUN_ID}" ]]; then
             [[ "${LAUNCH_LEDGER_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
             ledger_args+=(--launch-ledger-run "${LAUNCH_LEDGER_RUN_ID}")
+          fi
+          if [[ -n "${ENROLLMENT_RUNTIME_RUN_ID}" ]]; then
+            [[ "${ENROLLMENT_RUNTIME_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
+            ledger_args+=(--enrollment-runtime-run "${ENROLLMENT_RUNTIME_RUN_ID}")
+          fi
+          if [[ -n "${FOCUS_CERTIFICATION_RUN_ID}" ]]; then
+            [[ "${FOCUS_CERTIFICATION_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
+            ledger_args+=(--focus-certification-run "${FOCUS_CERTIFICATION_RUN_ID}")
           fi
           node scripts/release/production-certificate.mjs evaluate \
             --sha "${CANDIDATE_SHA}" \

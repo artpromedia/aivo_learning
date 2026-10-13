@@ -29,6 +29,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { loadExecution, evaluateAuthTraceability } from "./auth-traceability.mjs";
 
 const args = process.argv.slice(2);
@@ -155,6 +156,7 @@ if (authExpect) {
   record.authTraceability = authManifest?.requirements?.length
     ? evaluateAuthTraceability(authManifest, sources)
     : { schema: "aivo.auth-traceability/v1", verdict: "HOLD", rows: [], problem: "auth requirements unavailable" };
+  record.authTraceability.requirementsSha256 = fs.existsSync(authExpect) ? createHash("sha256").update(fs.readFileSync(authExpect)).digest("hex") : null;
   record.launchAuthVerdict = record.authTraceability.verdict === "pass" &&
     record.candidate.checkoutMatchesCandidate === true && env.DEPLOYED_HEALTH_SHA === env.CANDIDATE_SHA &&
     record.clerk.waived === false ? "pass" : "HOLD";

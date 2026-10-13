@@ -93,6 +93,7 @@ import { AUDIT_REPORT_KIND, SERVING_GATE_EVIDENCE_KIND, evaluateAudit } from "..
 import { verifyRestoreReceipt } from "../ci/verify-restore-receipt.mjs";
 import { evaluateLaunch } from "../ci/check-evidence-launch.mjs";
 import { BASELINE_LEARNING_PROFILE, COVERAGE_REASON, SLICE_STATUS, validateLaunchMatrix } from "./launch-coverage-core.mjs";
+import { protectedObservationProblems } from "./protected-observation-core.mjs";
 
 export const CERTIFICATE_SCHEMA = "aivo.production-certificate/v1";
 export const REQUIREMENTS_SCHEMA = "aivo.production-certificate.requirements/v1";
@@ -278,6 +279,8 @@ function freshness(observedAt, maxAgeHours, now, label) {
 // ---------------------------------------------------------------------------
 
 const CONDITION_KINDS = new Set([
+  "auth-traceability",
+  "protected-observation",
   "release-identity",
   "p01-verdict",
   "db-certification",
@@ -367,6 +370,7 @@ export function validateRequirements(req, deps = {}) {
   for (const [i, c] of asList(req.conditions).entries()) {
     check(c, `conditions[${i}]`);
     if (!CONDITION_KINDS.has(c.kind)) p(`${c.id}: unknown kind ${c.kind}`);
+    if (c.kind === "protected-observation") problems.push(...producerProblems(c.id, c, { fileExists, needArtifact: true }));
     if (typeof c.waivable !== "boolean") p(`${c.id}: waivable must be true or false`);
     if (typeof c.requiresRealEnvironment !== "boolean") p(`${c.id}: requiresRealEnvironment must be true or false`);
     if (c.waivable && !SCOPEABLE_COMPONENTS.includes(c.component)) p(`${c.id}: only a ${SCOPEABLE_COMPONENTS.join("/")} component condition may be waivable (by scope)`);
@@ -675,6 +679,14 @@ export function runBindingParts(ctx, rec, producer, { observedAt = null, label =
   const repo = ctx.p01?.policy?.repository ?? null;
   if (repo && (run.repository !== repo || (run.headRepository && run.headRepository !== repo))) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, `run ${run.id} is a ${run.headRepository ?? run.repository ?? "?"} run, not ${repo}`);
   if (run.path !== producer.workflowPath) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, `run ${run.id} is ${run.path ?? "?"}, but this evidence is produced by ${producer.workflowPath}`);
+  if (Object.hasOwn(producer, "workflowId") && (!Number.isInteger(producer.workflowId) || producer.workflowId <= 0 || run.workflowId !== producer.workflowId)) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "numeric workflow identity is missing or differs from the declared producer");
+  if (producer.branches && !producer.branches.includes(run.headBranch)) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "producer ref is not declared");
+  if (producer.events && !producer.events.includes(run.event)) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "producer event is not declared");
+  if (producer.bindAttempt === true) {
+    if (!Number.isInteger(run.attempt) || String(rec.doc?.workflowRun?.attempt) !== String(run.attempt) || String(rec.doc?.workflowRun?.id) !== String(run.id) || rec.doc?.workflowRun?.path !== run.path || !run.headRepository || run.headRepository !== repo) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "record is not the current non-fork run/attempt/path");
+    const content = pv.content;
+    if (!/^sha256:[0-9a-f]{64}$/.test(content?.archiveDigest ?? "") || toMs(content?.createdAt) < toMs(run.startedAt) - RUN_TIME_TOLERANCE_MS || toMs(content?.createdAt) > toMs(run.completedAt) + RUN_TIME_TOLERANCE_MS || !Number.isFinite(toMs(content?.createdAt))) fail(STATUS.UNVERIFIABLE, REASON.CONTENT_MISMATCH, "artifact was not published during the latest attempt with an API archive digest");
+  }
   if (run.status !== "completed" || run.conclusion !== "success") fail(STATUS.RED, REASON.EVIDENCE_RED, `run ${run.id} is ${run.status ?? "?"}/${run.conclusion ?? "?"}`);
   if (externalCandidate) {
     if (run.event !== "workflow_dispatch" || !String(run.displayTitle ?? "").includes(ctx.sha) || !SHA40_RE.test(String(run.headSha ?? ""))) fail(STATUS.MISMATCH, REASON.SHA_MISMATCH, "external ledger producer must be dispatched with the full candidate SHA in its title");
@@ -1504,7 +1516,28 @@ function evalCoverage(ctx) {
 // the certificate
 // ---------------------------------------------------------------------------
 
+function evalProtectedObservation(ctx, cond) {
+  const rec = ctx.evidence.protectedObservations?.find((record) => record.doc?.kind === cond.observationKind);
+  if (!rec) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `no protected ${cond.observationKind} producer record`)] });
+  if (!cond.producer) return result(STATUS.UNVERIFIABLE, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, cond.producerGap ?? "protected observation producer unavailable")] });
+  const parts = runBindingParts(ctx, rec, cond.producer, { observedAt: rec.doc.observedAt, label: cond.id, externalCandidate: cond.producer.candidateBinding === "record-and-title" });
+  parts.push(...protectedObservationProblems(rec.doc, { kind: cond.observationKind, candidate: ctx.candidate, now: ctx.now }).map((problem) => result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, problem)] })));
+  if (rec.doc.repository !== ctx.p01.policy.repository || rec.doc.environment !== ctx.req.targetEnvironment) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.ENVIRONMENT_MISMATCH, "protected observation repository/environment mismatch")] }));
+  return parts.length ? { ...worst(parts), reasons: parts.flatMap((part) => part.reasons) } : result(STATUS.SATISFIED, { realEnv: true });
+}
+
 const EVALUATORS = {
+  "auth-traceability": (ctx) => {
+    const rec = ctx.evidence.authTraceability;
+    const evidence = verdictEvidence(ctx, "staging");
+    if (!rec || rec.provenance?.via !== "p01-accepted-run" || rec.provenance?.verified !== true || String(rec.provenance.runId) !== String(evidence?.runId)) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, "current canonical staging auth traceability artifact unavailable")] });
+    const problems = protectedObservationProblems({ schema: "aivo.protected-launch-observation/v1", kind: "auth-traceability", candidateSha: ctx.sha, manifestSha256: ctx.manifestSha256, images: ctx.candidate.manifest?.doc?.images, schemaJournals: ctx.candidate.schemaJournals, payload: rec.doc.authTraceability }, { kind: "auth-traceability", candidate: ctx.candidate, now: ctx.now });
+    if (rec.doc.launchAuthVerdict !== "pass") problems.push("staging producer did not certify every canonical host and auth row");
+    if (!HEX64_RE.test(ctx.candidate.authRequirementsSha256 ?? "") || rec.doc.authTraceability?.requirementsSha256 !== ctx.candidate.authRequirementsSha256) problems.push("auth traceability requirements differ from the frozen canonical registry");
+    const stale = freshness(rec.doc.observedAt ?? evidence?.completedAt, ctx.req.freshness.journeyEvidenceMaxAgeHours, ctx.now, "staging auth traceability");
+    return problems.length ? result(STATUS.RED, { reasons: problems.map((problem) => reason(REASON.EVIDENCE_RED, problem)) }) : stale ?? result(STATUS.SATISFIED, { realEnv: true });
+  },
+  "protected-observation": evalProtectedObservation,
   "release-identity": evalReleaseIdentity,
   "db-certification": evalDbCertification,
   "launch-evidence-ledger": evalLaunchLedger,
@@ -1627,6 +1660,10 @@ export function evaluateCertificate(input) {
   else outcome = OUTCOME.FULL_GO;
   // PARTIAL_SCOPED needs every NOT_APPLICABLE justified by a constraint and a P01 GO.
   if (outcome === OUTCOME.PARTIAL_SCOPED && !(ctx.postRollout?.status === STATUS.SATISFIED)) outcome = OUTCOME.HOLD;
+  if (outcome === OUTCOME.PARTIAL_SCOPED && ctx.results.get("enrollment.runtime-enforcement")?.status !== STATUS.SATISFIED) {
+    outcome = OUTCOME.HOLD;
+    top.push(reason(REASON.EVIDENCE_MISSING, "PARTIAL_SCOPED requires current ACTIVE enforcement on every serving worker and transactional route proof"));
+  }
 
   const verdict = ctx.postRollout?.status === STATUS.SATISFIED ? ctx.p01.postRollout.verdict : null;
   const m = ctx.candidate.manifest?.doc ?? null;
@@ -1775,6 +1812,7 @@ const OUTCOME_RANK = { [OUTCOME.FULL_GO]: 0, [OUTCOME.PARTIAL_SCOPED]: 1, [OUTCO
 export function certificateConsistencyProblems(cert) {
   const problems = [];
   const conditions = asList(cert?.conditions);
+  if (cert?.outcome === OUTCOME.PARTIAL_SCOPED && conditions.filter((condition) => condition.id === "enrollment.runtime-enforcement" && condition.status === STATUS.SATISFIED).length !== 1) problems.push("PARTIAL_SCOPED lacks exactly one satisfied serving runtime enforcement condition");
   for (const c of conditions) {
     const expected =
       c?.status === STATUS.MISSING ? [OUTCOME_CLASS.BLOCKED, OUTCOME_CLASS.HOLD] : [outcomeClassOf(c?.status)];

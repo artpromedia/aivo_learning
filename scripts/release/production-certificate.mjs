@@ -86,6 +86,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { canonicalEnrollmentDeployments } from "./protected-observation-core.mjs";
 import { canonicalJson, checkVerdictRunProvenance, evaluateCandidate, resolveScope, sha256Hex } from "../ci/candidate-evidence-core.mjs";
 import { collectSnapshot, createGitHubClient, fetchRunVerdict, normalizeArtifact, normalizeJob, normalizeRun, pickZipEntry, readZipEntries, sanitizeError } from "../ci/candidate-evidence-github.mjs";
 import { journalPathOf, loadJournal, loadManifest as loadDbManifest } from "../ci/db-certification.mjs";
@@ -216,6 +217,12 @@ export function candidateTreeSha(root) {
 export function loadCandidateTree(root, { requirements }) {
   const rel = (p) => join(root, p);
   const out = { root, sha: candidateTreeSha(root), digests: {} };
+  out.enrollmentDeployments = canonicalEnrollmentDeployments(readJsonOrNull(rel("ci/components.json")));
+  out.enrollmentPolicy = {};
+  for (const [name, file] of [["policySha256", "scripts/release/launch-enrollment-guard.mjs"], ["readerSha256", "scripts/release/launch-enrollment-reader.mjs"]]) {
+    out.enrollmentPolicy[name] = existsSync(rel(file)) ? sha256Hex(readBytes(rel(file))) : null;
+  }
+  out.authRequirementsSha256 = existsSync(rel("e2e/fixtures/auth-traceability.expected.json")) ? sha256Hex(readBytes(rel("e2e/fixtures/auth-traceability.expected.json"))) : null;
   const dig = (name, p) => {
     if (existsSync(rel(p))) out.digests[name] = sha256Hex(readBytes(rel(p)));
   };
@@ -384,10 +391,14 @@ export async function fetchAcceptedEvidence({ client, policy, deployRunId, postV
     await attempt(
       "staging-journey-report",
       async () => {
-        const r = await fetchRunArtifactFiles({ client, repository: repo, runId: staging.runId, artifactName: "staging-journey-report", files: ["journey-results.core.json", "journey-results.json"] });
+        const r = await fetchRunArtifactFiles({ client, repository: repo, runId: staging.runId, artifactName: "staging-journey-report", files: ["journey-results.core.json", "journey-results.json", "journey-evidence-summary.json"] });
         if (!Object.values(r.files).some(Boolean)) throw new Error("the staging-journey-report artifact carries no journey-results JSON");
         for (const [f, bytes] of Object.entries(r.files)) {
           if (!bytes) continue;
+          if (f === "journey-evidence-summary.json") {
+            out.authTraceability = { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: `${r.source} ${f}`, provenance: { verified: true, via: "p01-accepted-run", runId: String(staging.runId) } };
+            continue;
+          }
           // The candidate this staging run deployed is what P01 bound it to (the
           // run's release-manifest bytes == the promoted manifest); its own head
           // SHA may be the build that triggered it.
@@ -510,6 +521,7 @@ export async function recordProvenance({ client, repository, doc, producer }) {
 
 /** Where each operator record kind finds its producer in the requirements. */
 export function producerFor(requirements, kind, doc) {
+  if (kind === "protected-observation") return (requirements?.conditions ?? []).find((c) => c.kind === kind && c.observationKind === doc?.kind)?.producer ?? null;
   const ledger = (requirements?.conditions ?? []).find((c) => c.kind === "launch-evidence-ledger");
   if (kind === "launch-ledger") return ledger?.producer ?? null;
   if (kind.startsWith("launch-block:")) return ledger?.blockProducers?.[kind.slice("launch-block:".length)]?.producer ?? null;
@@ -519,6 +531,15 @@ export function producerFor(requirements, kind, doc) {
     for (const j of requirements?.journeys ?? []) for (const c of j.checks ?? []) for (const it of c.evidence ?? []) if (it.kind === "execution-record" && it.source === doc?.source && it.producer) return { ...it.producer, source: it.source };
   }
   return null;
+}
+
+export async function loadProtectedObservationRun(runId, observationKind, { client, repository, requirements }) {
+  if (!/^[1-9]\d*$/.test(String(runId))) throw new UsageError("protected observation producer requires a numeric run id");
+  const pointer = { kind: observationKind, workflowRun: { id: String(runId) } };
+  const producer = producerFor(requirements, "protected-observation", pointer);
+  const provenance = await recordProvenance({ client, repository, doc: pointer, producer });
+  const { bytes, ...facts } = provenance;
+  return { doc: bytes ? JSON.parse(bytes.toString("utf8")) : pointer, sha256: bytes ? sha256Hex(bytes) : null, source: `run ${runId} ${observationKind} (Actions API)`, provenance: facts };
 }
 
 /**
@@ -612,7 +633,7 @@ export async function fetchAutomaticLaunchBlocks({ client, policy, candidate, no
 }
 
 export async function loadEvidenceDir(dir, { client, repository, requirements, log = () => {} }) {
-  const out = { servingGate: null, opsDrills: [], journeyExecutions: [], launchLedger: null };
+  const out = { servingGate: null, opsDrills: [], journeyExecutions: [], launchLedger: null, protectedObservations: [] };
   if (!existsSync(dir)) {
     log(`[certificate] no operator evidence directory ${dir}`);
     return out;
@@ -621,6 +642,7 @@ export async function loadEvidenceDir(dir, { client, repository, requirements, l
   for (const f of files) {
     const path = join(dir, f);
     if (f === "launch-ledger.json") out.launchLedger = await loadLaunchLedger(path, { client, repository, requirements });
+    else if (/^protected-observation-.+\.json$/.test(f)) out.protectedObservations.push(await loadOperatorRecord(path, "protected-observation", { client, repository, requirements }));
     else if (f === "serving-gate.json") out.servingGate = await loadOperatorRecord(path, "serving-gate", { client, repository, requirements });
     else if (/^ops-drill-.+\.json$/.test(f)) out.opsDrills.push(await loadOperatorRecord(path, "ops-drill", { client, repository, requirements }));
     else if (/^journey-execution-.+\.json$/.test(f)) out.journeyExecutions.push(await loadOperatorRecord(path, "journey-execution", { client, repository, requirements }));
@@ -695,7 +717,7 @@ async function cmdEvaluate(args, env, log, { client: injectedClient = null } = {
     }
   }
 
-  const evidence = { journeyExecutions: [], deviceCertifications: [], opsDrills: [], preparedPackages: tree.preparedPackages };
+  const evidence = { journeyExecutions: [], deviceCertifications: [], opsDrills: [], protectedObservations: [], preparedPackages: tree.preparedPackages };
   if (args["fetch-evidence"] === true) {
     if (!client) throw new UsageError("--fetch-evidence needs --run <deploy-production run id> (and GITHUB_TOKEN)");
     const fetched = await fetchAcceptedEvidence({ client, policy, deployRunId: runId, postVerdict: p01.postRollout.verdict, log });
@@ -707,6 +729,9 @@ async function cmdEvaluate(args, env, log, { client: injectedClient = null } = {
   if (typeof args["db-attestation"] === "string") evidence.dbAttestation = evidenceFile(args["db-attestation"], "db attestation");
   if (typeof args["model-audit"] === "string") evidence.modelAudit = evidenceFile(args["model-audit"], "model audit");
   const ctxLoad = { client, repository: policy.repository, requirements };
+  for (const [argument, kind] of [["enrollment-runtime-run", "enrollment-runtime"], ["focus-certification-run", "focus-certification"]]) {
+    if (typeof args[argument] === "string") evidence.protectedObservations.push(await loadProtectedObservationRun(args[argument], kind, ctxLoad));
+  }
   if (typeof args["launch-ledger"] === "string") evidence.launchLedger = await loadLaunchLedger(args["launch-ledger"], ctxLoad);
   if (typeof args["launch-ledger-run"] === "string") {
     if (evidence.launchLedger) throw new UsageError("use --launch-ledger OR --launch-ledger-run");
@@ -721,6 +746,7 @@ async function cmdEvaluate(args, env, log, { client: injectedClient = null } = {
     const dir = await loadEvidenceDir(args["evidence-dir"], { ...ctxLoad, log });
     if (dir.servingGate && !evidence.servingGate) evidence.servingGate = dir.servingGate;
     if (dir.launchLedger && !evidence.launchLedger) evidence.launchLedger = dir.launchLedger;
+    evidence.protectedObservations.push(...dir.protectedObservations);
     evidence.opsDrills.push(...dir.opsDrills);
     evidence.journeyExecutions.push(...dir.journeyExecutions);
   }
@@ -743,7 +769,7 @@ async function cmdEvaluate(args, env, log, { client: injectedClient = null } = {
   const cert = evaluateCertificate({
     requirements,
     requirementsSha256,
-    candidate: { sha, checkoutSha: tree.sha, manifest, dbManifest: tree.dbManifest, schemaJournals: tree.schemaJournals, modelTruth: tree.modelTruth ?? null },
+    candidate: { sha, checkoutSha: tree.sha, manifest, dbManifest: tree.dbManifest, schemaJournals: tree.schemaJournals, modelTruth: tree.modelTruth ?? null, enrollmentDeployments: tree.enrollmentDeployments, enrollmentPolicy: tree.enrollmentPolicy, authRequirementsSha256: tree.authRequirementsSha256 },
     p01,
     evidence,
     scope,

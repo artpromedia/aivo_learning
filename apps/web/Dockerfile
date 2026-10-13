@@ -77,6 +77,9 @@ COPY --from=builder /app/apps/web/src/server/db/migrations ./apps/web/src/server
 # The standalone tracer doesn't bundle non-JS content, so copy it explicitly —
 # otherwise /privacy, /terms, /coppa, … throw a server-side exception.
 COPY --from=builder /app/apps/web/src/content ./apps/web/src/content
+COPY --from=builder /app/scripts/release ./scripts/release
+COPY --from=builder /app/scripts/ci ./scripts/ci
+COPY --from=builder /app/apps/mobile/scripts/e2e-test-plan.mjs ./apps/mobile/scripts/e2e-test-plan.mjs
 
 # Unprivileged runtime; /data holds the demo PGlite DB (ignored when DATABASE_URL is set).
 RUN mkdir -p /data && chown node:node /data

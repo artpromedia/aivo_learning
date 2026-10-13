@@ -9,10 +9,22 @@ const FIRST_COMBO = requiredLaunchCombos()[0];
 function row(c = FIRST_COMBO): LaunchObservation {
   const env = LAUNCH_ENVIRONMENTS.find((e) => e.id === c.environment)!;
   const os = { windows_web: "Windows 11", macos_web: "macOS 15", ios_web: "iOS 19", android_web: "Android 16", ios_phone: "iOS 19", ios_small_phone: "iOS 19", ios_tablet: "iPadOS 19", android_phone: "Android 16", android_small_phone: "Android 16", android_tablet: "Android 16", aivo_pad: "AivoOS 1.0" }[c.environment];
-  return { ...c, product: env.product, os, device: `fixture-only-${c.environment}`, browser: env.product === "web" ? "Fixture browser 1" : null, assistiveTechnology: c.config, atVersion: "fixture 1", journey: c.surface, appVersion: "1.0", gitSha: SHA, signedBuildId: "fixture-build-1", result: "passes", issueRefs: [], evaluator: "fixture-tester", evaluatedAt: "2026-10-13", evidenceRef: "fixture://observation", manifestSha256: DIGEST, configurationSha256: DIGEST, evidenceSha256: DIGEST, reviewer: "fixture-reviewer", reviewedAt: ASOF, execution: env.product === "web" ? "human_desktop" : "human_physical", checks: Object.fromEntries(OBSERVATION_CHECKS.map((c) => [c, "passed"])) as LaunchObservation["checks"] };
+  return { ...c, product: env.product, os, device: `fixture-only-${c.environment}`, browser: env.product === "web" ? "Fixture browser 1" : null, assistiveTechnology: c.config, atVersion: "fixture 1", journey: c.surface, appVersion: "1.0", gitSha: SHA, signedBuildId: "fixture-build-1", result: "passes", issueRefs: [], evaluator: "fixture-tester", evaluatedAt: "2026-10-13", evidenceRef: "fixture://observation", manifestSha256: DIGEST, configurationSha256: DIGEST, evidenceSha256: DIGEST, reviewer: "fixture-reviewer", reviewedAt: ASOF, execution: env.product === "mobile" || /^(ios|android)_web$/.test(c.environment) ? "human_physical" : "human_desktop", checks: Object.fromEntries(OBSERVATION_CHECKS.map((c) => [c, "passed"])) as LaunchObservation["checks"] };
 }
 
 describe("exact launch accessibility matrix (synthetic validator fixtures, not human evidence)", () => {
+  it.each(["ios_web", "android_web"] as const)("requires truthful physical execution for %s", (environment) => {
+    const physical = row(requiredLaunchCombos().find((c) => c.environment === environment)!);
+    expect(observationProblems(physical, SHA, DIGEST, ASOF)).toEqual([]);
+    for (const execution of ["human_desktop", "automated"] as const) {
+      expect(observationProblems({ ...physical, execution }, SHA, DIGEST, ASOF)).not.toEqual([]);
+    }
+    expect(observationProblems({ ...physical, device: "Android emulator" }, SHA, DIGEST, ASOF)).not.toEqual([]);
+  });
+
+  it("does not accept physical-labelled desktop observations", () => {
+    expect(observationProblems({ ...row(), execution: "human_physical" }, SHA, DIGEST, ASOF)).not.toEqual([]);
+  });
   it("keeps every profile, AAC method, device class, direction and original36 combos", () => {
     const combos = requiredLaunchCombos();
     expect(new Set(combos.map(launchComboKey)).size).toBe(combos.length);

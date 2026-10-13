@@ -20,8 +20,8 @@ function input() {
     outcome: OUTCOME.FULL_GO, candidate: { sha: "a".repeat(40), manifest: { sha256: "b".repeat(64) }, schema: ["fixture-schema"] },
     scope: { mode: "full", constraints: [], supportedScope: ["math"] }, requirements: { sha256: requirementsSha256 },
     p01: { postRollout: { decision: "ROLLOUT_VERIFIED" } }, reasons: [],
-    conditions: [{ id: "coverage.launch-matrix", kind: "coverage-matrix", status: STATUS.SATISFIED, outcomeClass: OUTCOME_CLASS.OK, matrix: { sha256: matrixSha256 }, slices: [{ id: "math", status: "qualified" }] }],
-    summary: { conditions: 1, satisfied: 1, notApplicable: 0, blockedRealEnv: 0, hold: 0 },
+    conditions: [{ id: "coverage.launch-matrix", kind: "coverage-matrix", status: STATUS.SATISFIED, outcomeClass: OUTCOME_CLASS.OK, matrix: { sha256: matrixSha256 }, slices: [{ id: "math", status: "qualified" }] }, { id: "enrollment.runtime-enforcement", status: STATUS.SATISFIED, outcomeClass: OUTCOME_CLASS.OK }],
+    summary: { conditions: 2, satisfied: 2, notApplicable: 0, blockedRealEnv: 0, hold: 0 },
   }, { hmacKey: key });
   return {
     authority: { source: "test-certificate", certificate, expectSha: "a".repeat(40), requirementsSha256, matrixSha256, repository: "unit-test/repository", targetEnvironment: "test", hmacKey: key, now: NOW, maxAgeHours: 24 },

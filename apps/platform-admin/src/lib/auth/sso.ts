@@ -35,7 +35,7 @@ const SSO_REQUIRED_ENV = [
   "IDENTITY_SVC_URL",
 ] as const;
 
-export function platformSsoConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+export function platformSsoConfigured(env: Partial<NodeJS.ProcessEnv> = process.env): boolean {
   return SSO_REQUIRED_ENV.every((k) => typeof env[k] === "string" && env[k]!.trim() !== "");
 }
 

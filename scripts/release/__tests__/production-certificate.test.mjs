@@ -44,6 +44,7 @@ import { journalPathOf } from "../../ci/db-certification.mjs";
 import { SERVING_GATE_EVIDENCE_KIND } from "../../ci/model-production-readiness.mjs";
 import { parseYamlLite } from "../../ci/journey-manifest-lib.mjs";
 import * as F from "../../ci/__fixtures__/candidate-evidence/fixtures.mjs";
+import { loadProtectedObservationRun } from "../production-certificate.mjs";
 import {
   CERTIFICATE_SCHEMA,
   CERTIFICATE_WORKFLOW,
@@ -236,6 +237,21 @@ const DRILL_PRODUCERS = {
 };
 const SERVING_GATE_PRODUCER = { workflowPath: ".github/workflows/fixture-serving-gate.yml", artifact: { name: "serving-gate-evidence", file: "serving-gate.json" }, requiredJobs: ["gate"] };
 const LIVE_PRODUCER = { workflowPath: ".github/workflows/fixture-lms-live.yml", artifact: { name: "gc-live-report", file: "vitest.json" }, format: "vitest", requiredJobs: ["live"] };
+const FIXTURE_POLICY = { policySha256: sha256Hex(readFileSync(join(ROOT, "scripts/release/launch-enrollment-guard.mjs"))), readerSha256: sha256Hex(readFileSync(join(ROOT, "scripts/release/launch-enrollment-reader.mjs"))) };
+const FIXTURE_DEPLOYMENTS = ["web", "billing"].map((service) => ({ name: service, service, imageKey: "web-learner" }));
+const FIXTURE_AUTH_DIGEST = sha256Hex(readFileSync(join(ROOT, "e2e/fixtures/auth-traceability.expected.json")));
+
+function protectedFixture(condition) {
+  const producer = condition.producer;
+  const doc = { schema: "aivo.protected-launch-observation/v1", kind: condition.observationKind, candidateSha: F.SHA, manifestSha256: MANIFEST_SHA, repository: REPO, environment: "production", images: clone(CAND.manifest.doc.images), schemaJournals: clone(JOURNALS), observedAt: F.iso(0.25), workflowRun: { id: "96000001", attempt: 1, path: producer.workflowPath }, payload: condition.observationKind === "focus-certification" ? { validator: "scripts/focus/check-certification-evidence.mjs", args: { sha: F.SHA, manifestSha256: MANIFEST_SHA }, exitCode: 0, evidenceSha256: "f".repeat(64) } : {
+    inventory: FIXTURE_DEPLOYMENTS.map((deployment) => ({ ...deployment, replicas: 1, podUids: [`fixture-${deployment.service}`] })),
+    workers: ["web", "billing"].map((service) => ({ deployment: service, service, imageKey: "web-learner", podUid: `fixture-${service}`, ready: true, imageId: `fixture@${CAND.manifest.doc.images["web-learner"].digest}`, snapshot: { state: "ACTIVE", workerId: `fixture-${service}`, candidateSha: F.SHA, repository: REPO, environment: "production", ...FIXTURE_POLICY, configSha256: "e".repeat(64), currentConfigSha256: "e".repeat(64), observedAt: F.iso(0.01) } })),
+    routeExecutions: ["web-checkout", "billing-checkout", "free-enrollment", "subject-enrollment", "provider-assignment", "sponsored-seat"].map((route) => ({ route, candidateSha: F.SHA, allowedInScope: true, deniedOutOfScope: true, noProviderOrDurableWritesOnDenial: true, reportSha256: "d".repeat(64), producerRunId: "96000001" })),
+  } };
+  const hash = sha256Hex(bytesOf(doc));
+  const facts = { ...runFacts({ id: "96000001", path: producer.workflowPath, title: `Fixture observation ${F.SHA}`, jobs: producer.requiredJobs, startedH: 1, completedH: 0 }), workflowId: producer.workflowId, headBranch: "main", attempt: 1 };
+  return { doc, sha256: hash, source: "synthetic-validator-fixture-only", provenance: { verified: true, run: facts, content: { ...producer.artifact, artifact: producer.artifact.name, fromArtifact: true, sha256: hash, archiveDigest: `sha256:${"b".repeat(64)}`, createdAt: F.iso(0.25) } } };
+}
 
 /**
  * What the CLI reads for a run through the Actions API (readRunFacts): the
@@ -476,6 +492,7 @@ function synReq() {
   const r = clone(REQ);
   // Fixture producers where the committed requirements declare a gap.
   for (const c of r.conditions) {
+    if (c.kind === "protected-observation") c.producer.workflowId = 96000001;
     if (c.kind === "launch-evidence-ledger") {
       delete c.producerGap;
       c.producer = clone(LEDGER_PRODUCER);
@@ -541,7 +558,7 @@ function input({ pair = BASE, requirements = SYN_REQ } = {}) {
   return {
     requirements: clone(requirements),
     requirementsSha256: sha256Hex(bytesOf(requirements)),
-    candidate: { sha: F.SHA, manifest: { doc: clone(CAND.manifest.doc), sha256: MANIFEST_SHA, source: "release-manifest.json" }, dbManifest: F.DB_CERT, schemaJournals: clone(JOURNALS), modelTruth: truth() },
+    candidate: { sha: F.SHA, manifest: { doc: clone(CAND.manifest.doc), sha256: MANIFEST_SHA, source: "release-manifest.json" }, dbManifest: F.DB_CERT, schemaJournals: clone(JOURNALS), modelTruth: truth(), enrollmentDeployments: FIXTURE_DEPLOYMENTS, enrollmentPolicy: FIXTURE_POLICY, authRequirementsSha256: FIXTURE_AUTH_DIGEST },
     p01: {
       policy: F.policy(),
       policySha256: F.POLICY_SHA,
@@ -550,6 +567,8 @@ function input({ pair = BASE, requirements = SYN_REQ } = {}) {
       postRollout: { source: "post-rollout-verdict.json", verdict: clone(post), provenance: null },
     },
     evidence: {
+      protectedObservations: requirements.conditions.filter((c) => c.kind === "protected-observation").map(protectedFixture),
+      authTraceability: { doc: { launchAuthVerdict: "pass", authTraceability: { schema: "aivo.auth-traceability/v1", verdict: "pass", blocked: 0, requirementsSha256: FIXTURE_AUTH_DIGEST, rows: [{ launchStatus: "SATISFIED", records: [{ status: "verified", execution: { candidateSha: F.SHA, checkoutSha: F.SHA } }] }] } }, provenance: { verified: true, via: "p01-accepted-run", runId: post.evidence.find((e) => e.id === "staging").runId } },
       dbAttestation: { doc: clone(DB_ATT), sha256: sha256Hex(bytesOf(DB_ATT)), source: "db-certification-attestation.json" },
       launchLedger: ledgerRecord(),
       modelAudit: auditRecord(),
@@ -699,6 +718,8 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.deepEqual(
       notSatisfied,
       [
+        "enrollment.runtime-enforcement",
+        "focus.candidate-certification",
         "journey.curriculum-context",
         "model.serving-gate",
         "ops.alert-routing",
@@ -732,15 +753,15 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.equal(statusAt(blocked, "ops.capacity-cost-limits").status, STATUS.MISSING);
     // The one drill with a producer (rollback.yml) is satisfied by its bound run.
     assert.equal(statusAt(cert, "ops.deployment-rollback").status, STATUS.SATISFIED);
-    // The journey checks each HOLD on a declared producer gap (no per-suite / real-service run exists).
+    // A declared live producer rejects the fixture's other workflow, not an operator-positive file.
     const gaps = [
       "journey.curriculum-context/lms-connector-live",
     ];
     for (const path of gaps) {
       const ch = statusAt(cert, path);
-      assert.equal(ch.status, STATUS.MISSING, path);
-      assert.equal(ch.outcomeClass, OUTCOME_CLASS.HOLD, `${path}: a missing evidence PRODUCER needs no real environment — it is HOLD, not blocked`);
-      assert.ok(ch.reasons.some((r) => r.code === REASON.PRODUCER_MISSING), path);
+      assert.equal(ch.status, STATUS.RED, path);
+      assert.equal(ch.outcomeClass, OUTCOME_CLASS.HOLD, path);
+      assert.ok(ch.reasons.some((r) => r.code === REASON.RUN_NOT_PRODUCER), path);
     }
     // Every other committed check was satisfied by the fixture's evidence kinds.
     for (const j of cert.conditions.filter((c) => c.kind === "journey")) {
@@ -1285,6 +1306,50 @@ const constraint = (over = {}) => ({ component: "model", justification: "model p
 const scopeDoc = (...constraints) => ({ schema: "aivo.production-certificate.scope/v1", constraints });
 
 describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict agrees with", () => {
+  test("protected observations are transported from declared API producer artifacts, never operator-positive JSON", async () => {
+    const i = input();
+    const rec = i.evidence.protectedObservations[0], facts = rec.provenance.run;
+    const producer = i.requirements.conditions.find((c) => c.id === "enrollment.runtime-enforcement").producer;
+    const zip = makeZip({ [producer.artifact.file]: bytesOf(rec.doc) });
+    const artifact = { id: 9751, name: producer.artifact.name, digest: `sha256:${sha256Hex(zip)}`, created_at: F.iso(0.25), workflow_run: { id: Number(facts.id) } };
+    const world = { runs: { [facts.id]: apiRun(facts) }, jobs: { [facts.id]: apiJobs(facts) }, artifacts: { [facts.id]: [artifact] }, zips: { 9751: zip } };
+    const ctx = { client: fakeClient(world), repository: REPO, requirements: i.requirements };
+    const fetched = await loadProtectedObservationRun(facts.id, "enrollment-runtime", ctx);
+    assert.deepEqual(fetched.doc, rec.doc);
+    assert.equal(fetched.provenance.content.fromArtifact, true);
+    assert.equal(fetched.provenance.content.archiveDigest, artifact.digest);
+    world.zips[9751] = makeZip({ [producer.artifact.file]: bytesOf({ ...rec.doc, payload: {} }) });
+    const tampered = await loadProtectedObservationRun(facts.id, "enrollment-runtime", ctx);
+    assert.equal(tampered.provenance.content, null);
+    assert.notDeepEqual(tampered.doc, rec.doc);
+  });
+  for (const [name, change] of [
+    ["absent runtime record", (i) => { i.evidence.protectedObservations = i.evidence.protectedObservations.filter((r) => r.doc.kind !== "enrollment-runtime"); }],
+    ["legacy worker", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.state = "LEGACY"; }],
+    ["partial inventory", (i) => { i.evidence.protectedObservations[0].doc.payload.workers.pop(); }],
+    ["stale worker", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.observedAt = F.iso(1); }],
+    ["unknown image", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].imageId = "mutable:latest"; }],
+    ["configuration drift", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.currentConfigSha256 = "1".repeat(64); }],
+    ["other policy code", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.policySha256 = "1".repeat(64); }],
+    ["missing real route executions", (i) => { i.evidence.protectedObservations[0].doc.payload.routeExecutions = []; }],
+    ["unknown registered workflow ID", (i) => { i.requirements.conditions.find((c) => c.id === "enrollment.runtime-enforcement").producer.workflowId = null; }],
+    ["runtime condition removed", (i) => { i.requirements.conditions = i.requirements.conditions.filter((c) => c.id !== "enrollment.runtime-enforcement"); }],
+  ]) test(`${name} cannot authorize PARTIAL_SCOPED`, () => {
+    const i = input({ pair: BASE_MODEL_NA });
+    i.scope = scopeDoc(constraint());
+    change(i);
+    const cert = evaluateCertificate(i);
+    assert.notEqual(cert.outcome, OUTCOME.PARTIAL_SCOPED, dump(cert));
+    assert.notEqual(cert.outcome, OUTCOME.FULL_GO, dump(cert));
+  });
+
+  test("a sealed legacy scoped certificate missing runtime enforcement is inconsistent", () => {
+    const i = input({ pair: BASE_MODEL_NA });
+    i.scope = scopeDoc(constraint());
+    const cert = evaluateCertificate(i);
+    cert.conditions = cert.conditions.filter((c) => c.id !== "enrollment.runtime-enforcement");
+    assert.ok(checkCertificateExpectations(cert, {}).some((p) => /serving runtime enforcement/.test(p)));
+  });
   test("model scoped out in P01 AND in the certificate (justified, ticketed, unexpired, claims constrained) => PARTIAL_SCOPED, never FULL_GO", () => {
     const i = input({ pair: BASE_MODEL_NA });
     i.scope = scopeDoc(constraint());
@@ -2644,7 +2709,7 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     assert.equal(offline.opsDrills[0].provenance.verified, false);
     assert.equal(offline.journeyExecutions[0].provenance.verified, false);
     const none = await loadEvidenceDir(join(d, "absent"), { client, repository: REPO, requirements: SYN_REQ });
-    assert.deepEqual(none, { servingGate: null, opsDrills: [], journeyExecutions: [], launchLedger: null });
+    assert.deepEqual(none, { servingGate: null, opsDrills: [], journeyExecutions: [], launchLedger: null, protectedObservations: [] });
   });
 
   test("the review's forgery: hand-written drill and execution records naming the REAL green CI run are never evidence", async () => {
