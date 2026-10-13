@@ -46,21 +46,21 @@ function passingRun(capability) {
     posture: { buildType: "user", selinux: "Enforcing", imageSha256: "f".repeat(64) },
     distributionSigning: {
       teamId: "TESTTEAM01", ipaSha256: "b".repeat(64),
-      bundles: DISTRIBUTION_BUNDLES.map((bundleId) => ({ bundleId, teamId: "TESTTEAM01", profileType: "distribution", familyControls: true, appGroups: [FOCUS_APP_GROUP], profileUuid: "fixture-profile-uuid", profileSha256: "c".repeat(64), entitlementsSha256: "d".repeat(64), signerSha256: "e".repeat(64), evidenceRef: "fixture://signing", expiresAt: new Date(Date.now() + 86400000).toISOString() })),
+      bundles: DISTRIBUTION_BUNDLES.map((bundleId) => ({ bundleId, teamId: "TESTTEAM01", profileType: "distribution", familyControls: true, appGroups: [FOCUS_APP_GROUP], profileUuid: "00000000-0000-4000-8000-000000000008", profileSha256: "c".repeat(64), entitlementsSha256: "d".repeat(64), signerSha256: "e".repeat(64), evidenceRef: "fixture://signing", expiresAt: new Date(Date.now() + 86400000).toISOString() })),
     },
     steps: [],
   };
 }
 
 /** Run the gate against a COPY of the repo layout with a mutated ledger. */
-function runGate(mutate, extraArgs = []) {
+function runGate(mutate, extraArgs = [], granted = true) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "focus-cert-"));
   fs.mkdirSync(path.join(dir, "docs", "release"), { recursive: true });
   fs.mkdirSync(path.join(dir, "docs", "focus"), { recursive: true });
   fs.mkdirSync(path.join(dir, "scripts", "focus"), { recursive: true });
   fs.copyFileSync(SCRIPT, path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"));
   fs.copyFileSync(path.join(ROOT, "scripts/focus/certification-contract.mjs"), path.join(dir, "scripts/focus/certification-contract.mjs"));
-  fs.writeFileSync(path.join(dir, "docs/release/focus-external-requirements.json"), JSON.stringify({ appleFamilyControlsDistributionEntitlement: { granted: true, evidenceRef: "fixture://not-apple-approval", timestamp: RUN_COMPLETED_AT } }));
+  fs.writeFileSync(path.join(dir, "docs/release/focus-external-requirements.json"), JSON.stringify({ appleFamilyControlsDistributionEntitlement: { granted, evidenceRef: "fixture://not-apple-approval", timestamp: RUN_COMPLETED_AT } }));
   fs.copyFileSync(
     path.join(ROOT, "docs", "focus", "certification.md"),
     path.join(dir, "docs", "focus", "certification.md"),
@@ -114,7 +114,7 @@ test("distribution bundle identities are locked to the canonical store contract 
   const plugin = fs.readFileSync(path.join(ROOT, "apps/mobile/plugins/withAivoFocus.js"), "utf8");
   assert.ok(contract.includes(`"${DISTRIBUTION_BUNDLES[0]}"`));
   assert.ok(plugin.includes(FOCUS_APP_GROUP));
-  for (const id of DISTRIBUTION_BUNDLES.slice(1)) assert.ok(plugin.includes(id.split(".").at(-1)));
+  for (const id of DISTRIBUTION_BUNDLES.slice(1)) assert.ok(plugin.includes(`bundleSuffix: "${id.split(".").at(-1)}"`));
 });
 
 test("a reduced ledger cannot choose its own easier pass criteria", () => {
@@ -139,6 +139,16 @@ test("all signed distribution targets, entitlements, profile types and digests a
   for (const change of [(s) => s.bundles.pop(), (s) => s.bundles.push(s.bundles[0]), (s) => s.bundles[1].familyControls = false, (s) => s.bundles[2].profileType = "development", (s) => s.bundles[3].expiresAt = "2000-01-01", (s) => s.bundles[0].appGroups = [], (s) => s.ipaSha256 = "f".repeat(64), (s) => s.bundles[1].teamId = "OTHERTEAM1", (s) => s.bundles[2].signerSha256 = ""]) {
     assert.equal(runGate((ledger) => { completeAll(ledger); change(ledger.targets.iosTestFlightDistribution.run.distributionSigning); }), 3);
   }
+});
+
+test("even a complete signed fixture cannot substitute for missing Apple distribution approval", () => {
+  assert.equal(runGate(completeAll, [], false), 3);
+});
+
+test("external artifact manifest must equal the frozen manifest supplied by the verified producer", () => {
+  assert.equal(runGate(completeAll, ["--sha", "a".repeat(40), "--manifest-sha256", "d".repeat(64)]), 0);
+  assert.equal(runGate(completeAll, ["--sha", "a".repeat(40), "--manifest-sha256", "c".repeat(64)]), 3);
+  assert.equal(runGate(completeAll, ["--manifest-sha256", "short"]), 1);
 });
 
 test("a COMPLETE run on every target passes (exit 0)", () => {
@@ -241,6 +251,7 @@ test("an unparseable ledger is a broken input (exit 1) — absence is never succ
   fs.mkdirSync(path.join(dir, "scripts", "focus"), { recursive: true });
   fs.copyFileSync(SCRIPT, path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"));
   fs.writeFileSync(path.join(dir, LEDGER_REL), "{not json");
+  fs.copyFileSync(path.join(ROOT, "scripts/focus/certification-contract.mjs"), path.join(dir, "scripts/focus/certification-contract.mjs"));
   let code = 0;
   try {
     execFileSync(process.execPath, [path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"), "--quiet"], { cwd: dir, encoding: "utf8" });

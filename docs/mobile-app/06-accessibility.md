@@ -35,7 +35,7 @@ that would no-op.
 | iOS Switch Control | platform accessibility elements + activate action |
 | Android Switch Access | same |
 | VoiceOver / TalkBack | same, plus labels/roles/state throughout |
-| Web / tablet-browser keyboard | the web key listener (Space/Enter = select, Tab/→ = next) |
+| Web / tablet-browser keyboard | on the scan surface, unmodified Space/Enter = select and → = next; Tab/Shift-Tab, text inputs, links, controls, IME and AT modifier chords retain ordinary keyboard behavior |
 | Native external keyboard | **not covered** — RN does not deliver hardware key events to views without a native module. Switch users on native are served by the platform pathway above. |
 
 Known limitation: **scan order follows mount order**, not visual order.
@@ -64,4 +64,55 @@ Response mode is never used to infer cognitive ability.
   with an icon and text.
 - The scan highlight is a 3px ring plus a background wash, not a colour shift.
 - RTL: `I18nManager` mirroring, and directional icons (chevrons, send) mirror
-  about the viewBox centre. Symbolic icons deliberately do not.
+about the viewBox centre. Symbolic icons deliberately do not.
+
+## Candidate-bound launch observations (P08)
+
+`@aivo/accessibility-evidence` exports `requiredLaunchCombos`,
+`observationProblems`, `launchMatrixCoverage` and `produceLaunchLedger`.
+They reuse the canonical AT roster, the five learner presentation profiles
+(`standard`, `supported`, `low_verbal`, `non_verbal`, `pre_symbolic`) and all
+six AAC input methods; `safe_unknown` is a fail-safe, not an approved profile.
+They preserve the original 36 mandatory AT/surface cells and add explicit
+desktop/web/phone/small-phone/tablet/AIVO Pad, LTR/RTL, onboarding, auth/PIN
+recovery, switching, assessment, lesson/help, sensory/break/reward/Focus,
+progress and parent/teacher/adult-approval coverage. No one standard-profile
+lesson can stand in for this matrix. Unsupported public promises cannot be
+removed by editing an observation subset; missing cells stay untested.
+
+The environment registry describes device and OS **classes**, not an approved
+version range. Current historical public evidence names Windows 11 with
+Chrome 128/NVDA 2026.1 and Edge 128/JAWS 2026, iOS 19 Safari, Android 16
+TalkBack, and iPadOS 19 switch scanning at old source
+`3feaa4928fec75d38be25d75d99e91175a7c93a8`; these rows are NOT candidate
+evidence. Accessibility QA/product must freeze the exact physical model,
+geometry, OS build, browser, AT version and settings for every offered class
+in an approved configuration manifest. Bind its bytes via
+`configurationSha256`; do not interpret an OS-family regex as certification.
+Any absent exact-device/version approval remains a release blocker.
+
+Each observation includes the existing exact app version/SHA/signed build,
+OS/device/browser/AT/version/journey/tester/date/result/issues/reference plus
+environment/profile/direction/AAC method, frozen release `manifestSha256`,
+configuration and evidence hashes, actual independent reviewer/review time,
+and `execution` (`human_physical` for native, `human_desktop` for desktop/web).
+Record `checks` for `focus_order`, `names_states`, `announcements`,
+`target_reachability`, `rtl`, `contrast`, `error_recovery`, `offline_recovery`.
+Every check must be actually passed; failures, partials, malformed or automated
+observations cannot be hidden by another passing row. Axe/emulator/Linux
+automation is supplemental and never human/physical qualification.
+
+After real observations and human review exist, the authorized Actions producer
+builds the canonical dependencies and package, then runs
+`node packages/accessibility-evidence/scripts/produce-launch-matrix.mjs
+<observations.json> <launch-ledger.json>`. Input has exact P01 `release`
+(`gitSha`, `manifestSha256`, `images`, `opsImages`, `schemaJournals`), arrays
+`observations`/`legacyRows`, actual GitHub `reviewer`/`reviewedAt` and a
+substantive immutable `evidenceRef`. Run ID/attempt/path come from the real
+Actions environment, never invented input. Exit 3 means incomplete coverage;
+malformed/missing metadata cannot produce a qualifying block. The generated
+`aivo.launch-ledger/v1` record retains all missing cells and human metadata.
+P10/P01 must declare its workflow/path/numeric ID/ref/event/jobs/artifact and
+verify latest-attempt provenance/bytes outside frozen candidate A. No producer
+workflow has been dispatched or authorized by these instructions, and this
+record alone is not P11 GO or P01 rollout permission.

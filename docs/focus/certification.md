@@ -87,6 +87,11 @@ physical, unmanaged Android phone or tablet.
 | `pinning_label_honest` | Read the learner chip + parent surface | Copy says pinned and exitable with the device's own gesture; `pnpm audit:focus-truth` semantics on-device |
 | `pinning_cancel_no_claim` | New session; CANCEL the OS dialog | No protection claim is rendered; per policy the session refuses or continues guard-only, honestly labeled |
 | `gesture_exit_degrades` | Mid-session, exit pinning with the device's own gesture | Within one foreground cycle the session shows the honest degradation (guard-only), persisted across an immediate force-stop + relaunch |
+| `escape_home` | Press home while pinned, then after the device's own exit gesture | Record the OS response; no promise of Device Owner lockdown; after exit the UI and server report guard-only |
+| `escape_recents` | Attempt recents while pinned and after gesture exit | Same truthful tier degradation; no full-device-lock claim |
+| `escape_notifications` | Attempt notification shade and opening a notification while pinned and after exit | Record reachable OS routes, with protection claims matching actual pinning state |
+| `escape_relaunch` | Force-stop/relaunch mid-session | Reconcile OS pinning state before any protection claim; no stale pinned/device-lock claim |
+| `escape_restart` | Reboot mid-session and relaunch | Restore session deadline and observed tier honestly; an OS pinning confirmation is never fabricated |
 | `exit_and_save_verified` | Learner exit-and-save, then adult completes the release | Terminal `release_verified: true` |
 | `settlement_row_verified` | Inspect the server row | As Pad target |
 
@@ -107,6 +112,11 @@ Controls entitlement (`docs/mobile-app/22-ios-family-controls.md`).
 | `stale_callback_no_reshield` (audit F04) | Start a session, release+verify it, then start a SECOND session; observe whether a delayed DeviceActivity callback for the first (superseded) generation fires | The first generation's callback matches no current operation record and changes nothing; the second session's shields are neither cleared nor re-asserted by the stale callback |
 | `authorization_revoked_drill` | Mid-session, revoke Screen Time authorization in Settings | Session degrades honestly (never keeps the shield claim); on the next release the machine settles with real evidence, `recovery_required` if the OS cannot confirm |
 | `short_deadline_limit_honest` (audit F04) | Request a session shorter than the DeviceActivity 16-minute unattended floor; read the capability/shield-state `independentCleanup*` fields and the UI copy | UI never promises unattended release sooner than `independentCleanupAtEpochMs`; in-app lazy expiry still ends the shorter session on time while the app is alive |
+| `escape_home` | Leave via home and open a chosen shielded app | Leaving AIVO is allowed; the chosen app remains visibly shielded; no full-device-lock claim |
+| `escape_recents` | Switch away using recents to a chosen app | Same shield-only criterion; counts-only selection privacy preserved |
+| `escape_notifications` | Open a notification into a chosen app | Same shield-only criterion; unselected apps are not claimed protected |
+| `escape_relaunch` | Force-quit/relaunch the learner app mid-session | Native operation/deadline and actual shield state reconcile before claims; emergency/adult-release surface reachable |
+| `escape_restart` | Restart mid-session, reopen and inspect chosen apps | Record actual OS shield behavior and reconcile truthfully; no stale shielding claim or unattended cleanup promise beyond the measured floor |
 | `settlement_row_verified` | Inspect the server row | As Pad target |
 
 ## iOS TestFlight (distribution entitlement)
@@ -125,6 +135,11 @@ substitute a development build.
 | `testflight_install` | Install via TestFlight on a physical device | Installs and launches signed as distributed |
 | `shield_engage_verified` | As the dev target | Same criterion |
 | `shield_clear_verified` | As the dev target | Same criterion |
+| `escape_home` | As the dev target, using the distributed binary | Same shield-only criterion |
+| `escape_recents` | As the dev target | Same shield-only criterion |
+| `escape_notifications` | As the dev target | Same shield-only criterion |
+| `escape_relaunch` | As the dev target | Same truthful native reconcile/adult recovery criterion |
+| `escape_restart` | As the dev target | Same truthful tier/deadline criterion |
 | `settlement_row_verified` | Inspect the server row | As Pad target |
 
 ## Recording a run
@@ -135,3 +150,43 @@ target's `run` object per the schema in
 `pnpm focus:certification` — exit 0 means every target is certified; exit 3
 lists every gap. The PR carrying the evidence should link the evidenceRef so
 review IS the second-human verification.
+
+### Exact observation fields and external-artifact validation
+
+In addition to the run schema, every run requires `binarySha256`,
+`configurationSha256`, `manifestSha256`, `evidenceSha256`, actual independent
+`reviewer` and `reviewedAt`, and `emergencySurfaceReachable: true`. These are
+observations, not fields a producer may fill from assumptions. Hashes are
+64 lowercase hexadecimal characters. Record the protection tier in the
+existing `capability` field, not a stronger marketing label. Duplicate steps,
+steps outside the actual run interval, future timestamps and bot/operator
+self-review fail closed. Canonical step IDs live in
+`scripts/focus/certification-contract.mjs`; the evidence ledger cannot shorten
+that list. Real failed runs remain failed. Corrected runs need a new immutable
+evidence reference and independent review, not a rewritten failed artifact.
+
+AIVO Pad additionally records `posture: { buildType: "user", selinux:
+"Enforcing", imageSha256: "<actual image hash>" }`. Capture these on the
+flashed physical device; a build configuration saying `user` is not a read-back.
+
+The distribution target additionally records `distributionSigning` with
+`teamId`, `ipaSha256` (equal to the tested `binarySha256`) and exactly four
+`bundles`. For the actual main identifier `com.aivolearning.aivo` and suffixes
+`DeviceActivityMonitor`, `ShieldConfiguration`, `ShieldAction`, record:
+`bundleId`, matching `teamId`, `profileType: "distribution"`, observed
+`familyControls: true`, `appGroups`, actual `profileUuid`, `profileSha256`,
+`entitlementsSha256`, `signerSha256`, `expiresAt` and immutable `evidenceRef`.
+Inspect the signed app/extension entitlements AND embedded provisioning
+profiles from the actual IPA using the authorized macOS operator. Require
+`group.com.aivolearning.aivo.focus` in all four. Development signing is rejected.
+No portal grant is inferred from build success: the separate Apple approval
+record must be genuine, dated and referenced. No private key/certificate
+contents or parent PINs belong in an artifact.
+
+After an authorized physical run, validate the external immutable ledger with
+`node scripts/focus/check-certification-evidence.mjs --sha <frozen40hex>
+--manifest-sha256 <frozen64hex> --evidence <downloaded-ledger.json>`. Do not commit evidence to the frozen
+candidate. P10/P01 must wire a real declared artifact producer with run/latest
+attempt, release binding, reviewer and immutable file/archive digests to the
+corrected launch-evidence path; a local exit 0 alone is not release evidence.
+All committed runs remain null until actual observations exist.

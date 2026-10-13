@@ -16,20 +16,20 @@
     },
     "standardAndroidPinning": {
       "description": "Standard Android phone/tablet: android_screen_pinning engage with the OS confirmation, honest pinning labels, gesture exit detected as degradation, verified settlement",
-      "requiredSteps": ["engage_pinning_confirmed", "pinning_label_honest", "pinning_cancel_no_claim", "gesture_exit_degrades", "exit_and_save_verified", "settlement_row_verified"],
+      "requiredSteps": ["engage_pinning_confirmed", "pinning_label_honest", "pinning_cancel_no_claim", "gesture_exit_degrades", "escape_home", "escape_recents", "escape_notifications", "escape_relaunch", "escape_restart", "exit_and_save_verified", "settlement_row_verified"],
       "procedure": "docs/focus/certification.md#standard-android-pinning",
       "run": null
     },
     "iosFamilyControlsDev": {
       "description": "iOS device with the DEVELOPMENT Family Controls entitlement: authorization, shield engage verified by read-back, extension marker, clear verified, revocation drill",
       "procedure": "docs/focus/certification.md#ios-family-controls-development",
-      "requiredSteps": ["authorization_granted", "selection_counts_only", "shield_engage_verified", "extension_marker_written", "shield_clear_verified", "force_quit_after_test", "stale_callback_no_reshield", "authorization_revoked_drill", "short_deadline_limit_honest", "settlement_row_verified"],
+      "requiredSteps": ["authorization_granted", "selection_counts_only", "shield_engage_verified", "extension_marker_written", "shield_clear_verified", "force_quit_after_test", "stale_callback_no_reshield", "authorization_revoked_drill", "short_deadline_limit_honest", "escape_home", "escape_recents", "escape_notifications", "escape_relaunch", "escape_restart", "settlement_row_verified"],
       "run": null
     },
     "iosTestFlightDistribution": {
       "description": "iOS TestFlight build signed with the DISTRIBUTION Family Controls entitlement (app + all 3 extensions): install via TestFlight, full shield cycle on hardware",
       "procedure": "docs/focus/certification.md#ios-testflight-distribution",
-      "requiredSteps": ["distribution_entitlement_present", "testflight_install", "shield_engage_verified", "shield_clear_verified", "settlement_row_verified"],
+      "requiredSteps": ["distribution_entitlement_present", "testflight_install", "shield_engage_verified", "shield_clear_verified", "escape_home", "escape_recents", "escape_notifications", "escape_relaunch", "escape_restart", "settlement_row_verified"],
       "run": null
     }
   }
