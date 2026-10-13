@@ -335,8 +335,8 @@ class CoverageMatrix:
         )
 
     def support_state(self, pool: str, scope: Mapping[str, Any]) -> SupportVerdict:
-        """The most specific cell matching every dimension the request
-        declares; the pool default (always ``unsupported``) otherwise."""
+        """Only the measured scope qualifies; absent dimensions never
+        borrow a cell's grade, locale or curriculum."""
         pool_doc = self.document["pools"].get(pool)
         if pool_doc is None:
             return SupportVerdict("unsupported", f"pool-not-in-matrix:{pool}", {})
@@ -346,12 +346,12 @@ class CoverageMatrix:
         best: SupportVerdict | None = None
         best_specificity = -1
         for cell in pool_doc["cells"]:
+            if any(cell.get(dim) in (None, "") or dim not in declared for dim in SCOPE_DIMENSIONS):
+                continue
             specificity = 0
             matched = True
             for dim, value in declared.items():
                 cell_value = cell.get(dim)
-                if cell_value in (None, ""):
-                    continue  # the cell does not constrain this dimension
                 same = (
                     _language_key(cell_value) == _language_key(value)
                     if dim == "language"
