@@ -169,7 +169,7 @@ def test_matrix_answers_measured_cell_and_unsupported_everything_else():
     matrix = load_coverage_matrix(DEFAULT_COVERAGE_MATRIX_PATH)
     measured = matrix.support_state(
         "aivo-tutor",
-        {"subject": "math", "gradeBand": "3-5", "language": "en-US", "jurisdiction": "US"},
+        {"subject": "math", "gradeBand": "3-5", "language": "en-US", "jurisdiction": "US", "curriculum": "us-ccss"},
     )
     assert measured.state == "evaluated-limited"
     assert measured.cell["curriculum"] == "us-ccss"
@@ -188,6 +188,16 @@ def test_matrix_answers_measured_cell_and_unsupported_everything_else():
     )
     assert matrix.modality_state("aivo-tutor", "image").unsupported
     assert matrix.modality_state("aivo-tutor", "text").state == "evaluated-limited"
+
+
+def test_partial_or_mismatched_scope_never_borrows_a_measured_cell():
+    matrix = load_coverage_matrix(DEFAULT_COVERAGE_MATRIX_PATH)
+    scope = {"subject": "math", "gradeBand": "3-5", "language": "en-US", "jurisdiction": "US", "curriculum": "us-ccss"}
+    for dim in scope:
+        partial = {key: value for key, value in scope.items() if key != dim}
+        assert matrix.support_state("aivo-tutor", partial).unsupported, partial
+        assert matrix.support_state("aivo-tutor", {**scope, dim: "unmeasured"}).unsupported, dim
+    assert matrix.support_state("aivo-tutor", scope).state == "evaluated-limited"
 
 
 def test_matrix_validation_refuses_claims_without_evidence_and_permissive_defaults():
@@ -215,6 +225,25 @@ def test_scope_verdicts_through_the_helper():
         "aivo-tutor", {"prompt": "x", "images": ["data:image/png;base64,AA=="]}, matrix
     )
     assert none is None and image is not None and image.unsupported
+
+
+def test_supported_labels_cannot_promote_failed_or_unresolved_category_evidence():
+    matrix = load_coverage_matrix(DEFAULT_COVERAGE_MATRIX_PATH)
+    for mutate in (
+        lambda doc: None,
+        lambda doc: doc["pools"]["aivo-tutor"]["cells"][0].update(evidence=["missing"]),
+        lambda doc: doc["evidence"][0].update(categoriesPassed=14),
+    ):
+        document = json.loads(json.dumps(matrix.document))
+        document["pools"]["aivo-tutor"]["cells"][0]["state"] = "supported"
+        mutate(document)
+        with pytest.raises(PolicyError):
+            CoverageMatrix.from_document(document)
+    document["evidence"][0].update(categoriesPassed=14, failedCategories=[])
+    assert CoverageMatrix.from_document(document).document["pools"]["aivo-tutor"]["cells"][0]["state"] == "supported"
+    document["pools"]["aivo-tutor"]["cells"].append(document["pools"]["aivo-tutor"]["cells"][0].copy())
+    with pytest.raises(PolicyError, match="duplicate-scope"):
+        CoverageMatrix.from_document(document)
 
 
 def test_learner_safe_messages_carry_no_codes_or_identifiers():

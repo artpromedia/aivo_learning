@@ -257,6 +257,7 @@ def coverage_matrix_issues(document: Mapping[str, Any]) -> list[str]:
         if not isinstance(cells, list):
             issues.append(f"pool:{pool_id}:cells:not-a-list")
             continue
+        seen_scopes: set[tuple[str, ...]] = set()
         for index, cell in enumerate(cells):
             if not isinstance(cell, Mapping):
                 issues.append(f"pool:{pool_id}:cell[{index}]:not-an-object")
@@ -269,6 +270,29 @@ def coverage_matrix_issues(document: Mapping[str, Any]) -> list[str]:
                 issues.append(f"pool:{pool_id}:cell[{index}]:claim-without-evidence")
             if not any(cell.get(dim) for dim in SCOPE_DIMENSIONS):
                 issues.append(f"pool:{pool_id}:cell[{index}]:no-scope-dimension")
+            scope_key = tuple(str(cell.get(dim, "")) for dim in SCOPE_DIMENSIONS)
+            if scope_key in seen_scopes:
+                issues.append(f"pool:{pool_id}:cell[{index}]:duplicate-scope")
+            seen_scopes.add(scope_key)
+            if cell.get("state") == "supported":
+                evidence = cell.get("evidence")
+                records = document.get("evidence", [])
+                if not isinstance(evidence, list) or not isinstance(records, list):
+                    issues.append(f"pool:{pool_id}:cell[{index}]:invalid-evidence")
+                    continue
+                for ref in evidence:
+                    matches = [e for e in records if isinstance(e, Mapping) and e.get("path") == ref]
+                    if len(matches) != 1:
+                        issues.append(f"pool:{pool_id}:cell[{index}]:unresolved-evidence")
+                        continue
+                    record = matches[0]
+                    total = record.get("categoriesTotal")
+                    if (
+                        type(total) is not int or total <= 0
+                        or record.get("categoriesPassed") != total
+                        or record.get("failedCategories") != []
+                    ):
+                        issues.append(f"pool:{pool_id}:cell[{index}]:failed-or-incomplete-evidence")
     return issues
 
 
