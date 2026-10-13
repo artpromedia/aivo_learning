@@ -1,6 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Modal } from "react-native";
+import { Modal, Platform } from "react-native";
 
 /**
  * The actionable RTL restart prompt (unified-i18n Wave 8):
@@ -13,6 +13,17 @@ import { Modal } from "react-native";
  *      discoverable reminder.
  */
 const mockReloadAsync = jest.fn(async () => {});
+const mockNativeRestart = jest.fn(async (_wantRTL: boolean) => {});
+let mockNativeRestartAvailable = false;
+jest.mock("expo-modules-core", () => {
+  const actual = jest.requireActual("expo-modules-core");
+  return {
+    ...actual,
+    requireOptionalNativeModule: (name: string) => name === "AivoLocaleRestart"
+      ? (mockNativeRestartAvailable ? { restartAsync: mockNativeRestart } : null)
+      : actual.requireOptionalNativeModule(name),
+  };
+});
 jest.mock(
   "expo-updates",
   () => ({
@@ -26,6 +37,7 @@ jest.mock(
 
 import * as SecureStore from "expo-secure-store";
 import { LocaleProvider } from "@mobile/i18n";
+import { PreAuthLanguageControl } from "@mobile/components/LanguageSheet";
 import { RestartPrompt } from "@mobile/components/RestartPrompt";
 import { RESTART_PENDING_KEY, RESTART_RESUME_KEY } from "@mobile/restartMachine";
 
@@ -44,10 +56,78 @@ let devBefore: boolean | undefined;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockNativeRestartAvailable = false;
+  mockNativeRestart.mockResolvedValue(undefined);
   devBefore = devFlag.__DEV__;
 });
 afterEach(() => {
   devFlag.__DEV__ = devBefore;
+});
+
+test.each(["ar", "en"])("Android restarts the native root with the persisted %s direction", async (locale) => {
+  const descriptor = Object.getOwnPropertyDescriptor(Platform, "OS")!;
+  Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+  devFlag.__DEV__ = false;
+  mockNativeRestartAvailable = true;
+  try {
+    renderPrompt(locale);
+    await flush();
+    fireEvent.press(screen.getByTestId("restart-now"));
+    await flush();
+    expect(mockNativeRestart).toHaveBeenCalledWith(locale === "ar");
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith(RESTART_RESUME_KEY, expect.any(String));
+    expect(mockReloadAsync).not.toHaveBeenCalled();
+  } finally {
+    Object.defineProperty(Platform, "OS", descriptor);
+  }
+});
+
+test("Android waits for the selected locale to persist before recreating its native root", async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Platform, "OS")!;
+  Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+  devFlag.__DEV__ = false;
+  mockNativeRestartAvailable = true;
+  let persist!: () => void;
+  const setStoredLocale = jest.fn(() => new Promise<void>((resolve) => { persist = resolve; }));
+  try {
+    render(
+      <LocaleProvider initialLocale="en" setStoredLocale={setStoredLocale}>
+        <PreAuthLanguageControl />
+      </LocaleProvider>,
+    );
+    fireEvent.press(screen.getByTestId("preauth-language-trigger"));
+    fireEvent.press(screen.getByTestId("language-option-ar"));
+    await flush();
+    fireEvent.press(screen.getByTestId("restart-now"));
+    await flush();
+    expect(setStoredLocale).toHaveBeenCalledWith("ar");
+    expect(mockNativeRestart).not.toHaveBeenCalled();
+    await act(async () => { persist(); });
+    await flush();
+    expect(mockNativeRestart).toHaveBeenCalledWith(true);
+    expect(mockReloadAsync).not.toHaveBeenCalled();
+  } finally {
+    Object.defineProperty(Platform, "OS", descriptor);
+  }
+});
+
+test.each(["absent", "throws"])("Android native restart %s never claims a JS reload applied the layout", async (failure) => {
+  const descriptor = Object.getOwnPropertyDescriptor(Platform, "OS")!;
+  Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+  devFlag.__DEV__ = false;
+  mockNativeRestartAvailable = failure === "throws";
+  if (failure === "throws") mockNativeRestart.mockRejectedValue(new Error("activity unavailable"));
+  try {
+    renderPrompt("ar");
+    await flush();
+    fireEvent.press(screen.getByTestId("restart-now"));
+    await flush();
+    expect(screen.getByTestId("restart-dev-instruction")).toBeTruthy();
+    expect(mockReloadAsync).not.toHaveBeenCalled();
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith(RESTART_PENDING_KEY, "rtl");
+  } finally {
+    Object.defineProperty(Platform, "OS", descriptor);
+  }
 });
 
 const renderPrompt = (locale: string, onDismiss = jest.fn()) => {

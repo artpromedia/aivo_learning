@@ -2,6 +2,7 @@ import * as React from "react";
 import { I18nManager } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { C } from "@mobile/theme";
+import { useLocale } from "@mobile/i18n";
 
 /** Stroke-icon paths ported from the mobile design (lucide-style, 24×24). */
 export const ICON_PATHS: Record<string, string> = {
@@ -65,7 +66,9 @@ export function Icon({
   strokeWidth?: number;
 }) {
   const d = ICON_PATHS[name] || ICON_PATHS.home;
-  const mirror = I18nManager.isRTL && MIRROR_IN_RTL.has(name);
+  const { layoutDirection } = useLocale();
+  const renderedRTL = layoutDirection ? layoutDirection === "rtl" : I18nManager.isRTL;
+  const mirror = renderedRTL && MIRROR_IN_RTL.has(name);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path

@@ -30,7 +30,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { I18nManager } from "react-native";
+import { I18nManager, View } from "react-native";
 import {
   SUPPORTED_LOCALES,
   DEFAULT_LOCALE,
@@ -85,9 +85,11 @@ export interface LocaleContextValue {
   locale: SupportedLocale;
   setLocale: (locale: string) => void;
   dir: "ltr" | "rtl";
-  /** True when the desired RTL state differs from the native one — a reload is needed for the
-   *  layout flip to fully apply (RN limitation). Show a localized restart prompt when true. */
+  /** Rendered root direction, held until the next hydrated launch. */
+  layoutDirection: "ltr" | "rtl";
+  /** True when the requested direction differs from the rendered root; a native restart is needed. */
   needsRestart: boolean;
+  awaitPersistedLocale: () => Promise<void>;
   supportedLocales: readonly SupportedLocale[];
   nativeName: (locale: SupportedLocale) => string;
 }
@@ -96,7 +98,9 @@ const LocaleContext = createContext<LocaleContextValue>({
   locale: DEFAULT_LOCALE,
   setLocale: () => {},
   dir: "ltr",
+  layoutDirection: I18nManager?.isRTL ? "rtl" : "ltr",
   needsRestart: false,
+  awaitPersistedLocale: async () => {},
   supportedLocales: SUPPORTED_LOCALES,
   nativeName: (l) => LOCALE_NATIVE_NAMES[l],
 });
@@ -130,6 +134,11 @@ export function LocaleProvider({
   const [needsRestart, setNeedsRestart] = useState(false);
   const [localeReady, setLocaleReady] = useState(!getStoredLocale);
   const localeRevision = useRef(0);
+  const localeWrites = useRef<Promise<void>>(Promise.resolve());
+  const [layoutDirection, setLayoutDirection] = useState<"ltr" | "rtl">(
+    I18nManager?.isRTL ? "rtl" : "ltr",
+  );
+  const layoutInitialized = useRef(false);
   const localeRef = useRef(locale);
   localeRef.current = locale;
 
@@ -168,14 +177,23 @@ export function LocaleProvider({
   useEffect(() => {
     if (!localeReady) return;
     const wantRTL = isRTL(locale);
+    const targetDirection = wantRTL ? "rtl" : "ltr";
+    // Expo reloads JS without recreating the native root. Pin its inherited Yoga direction
+    // once hydration settles; later choices keep the current layout until restart.
+    if (!layoutInitialized.current) {
+      layoutInitialized.current = true;
+      setLayoutDirection(targetDirection);
+      setNeedsRestart(false);
+    } else {
+      setNeedsRestart(layoutDirection !== targetDirection);
+    }
     try {
-      I18nManager.allowRTL(true);
+      I18nManager.allowRTL(wantRTL);
       I18nManager.forceRTL(wantRTL);
-      setNeedsRestart(I18nManager.isRTL !== wantRTL);
     } catch {
       /* I18nManager unavailable (e.g. web preview) — ignore */
     }
-  }, [locale, localeReady]);
+  }, [locale, localeReady, layoutDirection]);
 
   const setLocale = useCallback(
     (next: string) => {
@@ -183,24 +201,35 @@ export function LocaleProvider({
       localeRevision.current += 1;
       setLocaleReady(true);
       setLocaleState(normalized);
-      void setStoredLocale?.(normalized).catch(() => {});
+      localeWrites.current = localeWrites.current
+        .catch(() => {})
+        .then(() => setStoredLocale?.(normalized));
     },
     [setStoredLocale],
   );
+  const awaitPersistedLocale = useCallback(() => localeWrites.current, []);
 
   const value = useMemo<LocaleContextValue>(
     () => ({
       locale,
       setLocale,
       dir: isRTL(locale) ? "rtl" : "ltr",
+      layoutDirection,
       needsRestart,
+      awaitPersistedLocale,
       supportedLocales: SUPPORTED_LOCALES,
       nativeName: (l) => LOCALE_NATIVE_NAMES[l],
     }),
-    [locale, setLocale, needsRestart],
+    [locale, setLocale, needsRestart, layoutDirection, awaitPersistedLocale],
   );
 
-  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+  return (
+    <LocaleContext.Provider value={value}>
+      <View testID="locale-layout-root" style={{ flex: 1, direction: layoutDirection }}>
+        {children}
+      </View>
+    </LocaleContext.Provider>
+  );
 }
 
 /* --------------------------------- translations ------------------------------ */

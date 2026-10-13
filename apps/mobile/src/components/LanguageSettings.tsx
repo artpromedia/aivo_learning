@@ -72,7 +72,7 @@ export function LanguageSettings({
   cacheLocale?: (locale: SupportedLocale) => Promise<void>;
 }) {
   const t = useTranslations("language");
-  const { locale: activeLocale, setLocale, needsRestart } = useLocale();
+  const { locale: activeLocale, setLocale, needsRestart, layoutDirection } = useLocale();
   const account = useAccountLocale({ userId, setLocale, activeLocale, cacheLocale });
   const [openSheet, setOpenSheet] = React.useState<UserLocaleField | null>(null);
   const [restartOpen, setRestartOpen] = React.useState(false);
@@ -89,8 +89,8 @@ export function LanguageSettings({
   // The pending-direction reminder self-heals: once the native layout matches
   // the active locale again (the restart happened), clear the stale flag.
   React.useEffect(() => {
-    if (!needsRestart) void clearStaleRestartPending();
-  }, [needsRestart]);
+    if (!needsRestart) void clearStaleRestartPending(layoutDirection);
+  }, [needsRestart, layoutDirection]);
 
   const errorText = account.errorCode
     ? t(`error.${ERROR_CODES.has(account.errorCode) ? account.errorCode : "UNKNOWN"}`, {
@@ -100,7 +100,7 @@ export function LanguageSettings({
 
   const commitOption = async (field: UserLocaleField, option: LocaleOption) => {
     setOpenSheet(null);
-    const flips = field === "uiLocale" && restartNeededFor(option.tag);
+    const flips = field === "uiLocale" && restartNeededFor(option.tag, layoutDirection);
     const ok = await account.save(field, option.tag);
     // Prompt only after the preference is PERSISTED (server first, cache after).
     if (ok && flips) setRestartOpen(true);
