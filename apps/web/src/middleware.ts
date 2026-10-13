@@ -211,18 +211,18 @@ function coreMiddleware(req: NextRequest): NextResponse {
   if (appRedirect) return appRedirect;
 
   const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  if ((host === CANONICAL_PUBLIC_HOST || host === WWW_HOST) && pathname.startsWith("/api/auth/")) {
+    return withSecurityHeaders(
+      new NextResponse(JSON.stringify({ error: "not_found" }), {
+        status: 404,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+  }
   if (host === WWW_HOST) {
     // Never forward a credential POST across hosts (contract 02): the auth
     // API exists only on the app host, and a method-preserving 308 on
     // /api/auth/** would be a downgrade path. Marketing alias answers 404.
-    if (pathname.startsWith("/api/auth/")) {
-      return withSecurityHeaders(
-        new NextResponse(JSON.stringify({ error: "not_found" }), {
-          status: 404,
-          headers: { "content-type": "application/json" },
-        }),
-      );
-    }
     const url = req.nextUrl.clone();
     url.host = CANONICAL_PUBLIC_HOST;
     url.port = "";

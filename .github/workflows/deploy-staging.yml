@@ -596,6 +596,8 @@ jobs:
     # human" over the sign-in card, OTP screen unreachable). The staging
     # environment has no approval gate (the deploy job already uses it).
     environment: staging
+    env:
+      CANDIDATE_SHA: ${{ needs.resolve.outputs.sha }}
     permissions:
       contents: read
     outputs:
@@ -630,6 +632,29 @@ jobs:
       - name: Install Chromium
         working-directory: e2e
         run: npx playwright install --with-deps chromium
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Install auth hermetic dependencies
+        run: pnpm install --frozen-lockfile --filter @aivo/web...
+
+      - name: Run named auth hermetic evidence on the candidate
+        if: ${{ !cancelled() }}
+        working-directory: apps/web
+        run: |
+          pnpm exec vitest run --reporter=json --outputFile=../../e2e/journey-results.auth-hermetic.json \
+            src/lib/auth/__tests__/canonical-host.test.ts \
+            src/lib/auth/__tests__/clerk-exchange-client.test.ts \
+            src/lib/auth/__tests__/exchange-analytics-states.test.ts \
+            src/lib/auth/__tests__/auth-analytics-fuzz.test.ts \
+            src/lib/auth/__tests__/support-ref.test.ts \
+            src/lib/auth/__tests__/context-memory.test.ts \
+            src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx
+
+      - name: Bind hermetic report to the exact workflow execution
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        run: node ../scripts/ci/auth-traceability.mjs --record-hermetic journey-results.auth-hermetic.json journey-summary.auth-hermetic.json
 
       - name: Run exact-SHA journeys against staging
         working-directory: e2e
@@ -739,10 +764,9 @@ jobs:
       # Provider-independent contract lane: canonical-host apex 308 discipline
       # (canonical-host.spec.ts) needs no Clerk credential, so it runs in EVERY
       # mode — including a waived Clerk matrix — instead of riding inside the
-      # Clerk step where a waiver used to drop it. Gated on apex DNS
-      # (E2E_APEX_URL): unset, the spec self-reports PENDING rows, which
-      # Playwright records as skipped, so this lane enumerates skips and gates
-      # on failures; it is NOT counted toward the required native floors.
+      # Clerk step where a waiver used to drop it. Both approved marketing
+      # origins are REQUIRED: no optional-DNS route certification. Separate
+      # named-journey gate leaves evidence even after a failed Playwright run.
       - name: Contract lane — canonical host (provider-independent)
         # Independent evidence: recorded even when an earlier lane failed
         # (the job still fails on that lane; certify needs this job green).
@@ -753,13 +777,20 @@ jobs:
           E2E_EXPECT_SHA: ${{ needs.resolve.outputs.sha }}
           E2E_APEX_URL: ${{ vars.STAGING_APEX_URL }}
           E2E_APEX_WWW_URL: ${{ vars.STAGING_APEX_WWW_URL }}
+          E2E_REQUIRE_STAGING_CREDS: "1"
           JOURNEY_RESULTS_FILE: journey-results.contract.json
           PLAYWRIGHT_HTML_REPORT: playwright-report/contract
           PLAYWRIGHT_OUTPUT_DIR: test-results/contract
         run: |
           set -euo pipefail
           npx playwright test --project=staging-contract-chromium
-          ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.contract.json \
+
+      - name: Assert all five advertised canonical host journeys ran
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        run: |
+          node ../scripts/ci/assert-journeys-ran.mjs journey-results.contract.json \
+            --expect fixtures/staging-journeys.expected.json --lane contract \
             --summary-out journey-summary.contract.json
 
       # WS-6 Clerk adult journey matrix (21 journeys, per-flow identity
@@ -979,6 +1010,9 @@ jobs:
             --lane clerk-exchange=journey-summary.clerk-exchange.json \
             --lane clerk=journey-summary.clerk.json \
             --expect fixtures/staging-journeys.expected.json \
+            --auth-expect fixtures/auth-traceability.expected.json \
+            --hermetic-report journey-results.auth-hermetic.json \
+            --hermetic-execution journey-summary.auth-hermetic.json \
             --out journey-evidence-summary.json \
             --markdown-out journey-evidence-summary.md
           cat journey-evidence-summary.md >> "$GITHUB_STEP_SUMMARY"

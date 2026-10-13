@@ -44,6 +44,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { executionIdentity, playwrightCases } from "./journey-execution.mjs";
 
 const args = process.argv.slice(2);
 const positional = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
@@ -114,6 +115,7 @@ if (expectations && expectations.minimum > MIN) MIN = expectations.minimum;
 
 /** Summary skeleton — written even when the verdict is a failure. */
 const summary = {
+  execution: executionIdentity(file),
   lane: LANE ?? null,
   report: path.resolve(file),
   project: expectations?.project ?? null,
@@ -285,6 +287,7 @@ if (expectations) {
 }
 
 summary.total = total;
+summary.cases = COLLECTED ? [] : playwrightCases(report);
 summary.passed = passedIds.size;
 summary.failed = failed.length;
 summary.skipped = skipped.length;
