@@ -86,8 +86,8 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { checkVerdictRunProvenance, sha256Hex } from "../ci/candidate-evidence-core.mjs";
-import { createGitHubClient, fetchRunVerdict, normalizeArtifact, normalizeJob, normalizeRun, pickZipEntry, readZipEntries, sanitizeError } from "../ci/candidate-evidence-github.mjs";
+import { canonicalJson, checkVerdictRunProvenance, evaluateCandidate, resolveScope, sha256Hex } from "../ci/candidate-evidence-core.mjs";
+import { collectSnapshot, createGitHubClient, fetchRunVerdict, normalizeArtifact, normalizeJob, normalizeRun, pickZipEntry, readZipEntries, sanitizeError } from "../ci/candidate-evidence-github.mjs";
 import { journalPathOf, loadJournal, loadManifest as loadDbManifest } from "../ci/db-certification.mjs";
 import { parseYamlLite } from "../ci/journey-manifest-lib.mjs";
 import { validateLaunchMatrix } from "./launch-coverage-core.mjs";
@@ -95,6 +95,8 @@ import {
   CERTIFICATE_WORKFLOW,
   EXECUTION_SOURCES,
   OUTCOME,
+  LAUNCH_LEDGER_SCHEMA,
+  launchLedgerBinding,
   checkCertificateExpectations,
   checkCertificateRunProvenance,
   evaluateCertificate,
@@ -323,7 +325,7 @@ export async function fetchRunArtifactFiles({ client, repository, runId, artifac
       out[f] = null;
     }
   }
-  return { files: out, artifactId: a.id, source: `run ${runId} artifact ${artifactName} (${a.id}, API)` };
+  return { files: out, artifactId: a.id, archiveDigest: a.digest ?? null, createdAt: a.created_at ?? null, source: `run ${runId} artifact ${artifactName} (${a.id}, API)` };
 }
 
 async function jobsOf(client, repository, runId) {
@@ -454,10 +456,13 @@ export async function readRunFacts({ client, repository, runId }) {
   const jobs = await jobsOf(client, repository, runId);
   return {
     id: String(r?.id ?? runId),
+    attempt: r?.run_attempt ?? null,
+    workflowId: r?.workflow_id ?? null,
     path: r?.path ?? null,
     repository: r?.repository?.full_name ?? null,
     headRepository: r?.head_repository?.full_name ?? null,
     headSha: typeof r?.head_sha === "string" ? r.head_sha.toLowerCase() : null,
+    headBranch: r?.head_branch ?? null,
     event: r?.event ?? null,
     displayTitle: r?.display_title ?? null,
     status: r?.status ?? null,
@@ -494,7 +499,7 @@ export async function recordProvenance({ client, repository, doc, producer }) {
       const r = await fetchRunArtifactFiles({ client, repository, runId: String(runId), artifactName: producer.artifact.name, files: [producer.artifact.file] });
       const bytes = r.files[producer.artifact.file];
       if (!bytes) return { ...out, detail: `${out.detail}; ${producer.artifact.file} is not in its ${producer.artifact.name} artifact` };
-      out.content = { artifact: producer.artifact.name, file: producer.artifact.file, sha256: sha256Hex(bytes), fromArtifact: true, source: r.source };
+      out.content = { artifact: producer.artifact.name, file: producer.artifact.file, sha256: sha256Hex(bytes), fromArtifact: true, source: r.source, archiveDigest: r.archiveDigest, createdAt: r.createdAt };
       out.bytes = bytes;
     } catch (err) {
       return { ...out, detail: `${out.detail}; its ${producer.artifact.name} artifact could not be read: ${sanitizeError(err)}` };
@@ -505,6 +510,9 @@ export async function recordProvenance({ client, repository, doc, producer }) {
 
 /** Where each operator record kind finds its producer in the requirements. */
 export function producerFor(requirements, kind, doc) {
+  const ledger = (requirements?.conditions ?? []).find((c) => c.kind === "launch-evidence-ledger");
+  if (kind === "launch-ledger") return ledger?.producer ?? null;
+  if (kind.startsWith("launch-block:")) return ledger?.blockProducers?.[kind.slice("launch-block:".length)]?.producer ?? null;
   if (kind === "ops-drill") return (requirements?.conditions ?? []).find((c) => c.kind === "ops-drill" && c.drillKind === doc?.drillKind)?.producer ?? null;
   if (kind === "serving-gate") return (requirements?.conditions ?? []).find((c) => c.kind === "serving-gate")?.producer ?? null;
   if (kind === "journey-execution") {
@@ -550,8 +558,60 @@ export async function verifyOpsDrillRun({ client, repository, record, requiremen
  * on the evaluator's branch): serving-gate.json, ops-drill-*.json and
  * journey-execution-*.json. Each is bound to its producer run (above).
  */
+export async function loadLaunchLedgerRun(runId, context, kind = "launch-ledger") {
+  const producer = producerFor(context.requirements, kind, {});
+  const { bytes, ...provenance } = await recordProvenance({ ...context, doc: { workflowRun: { id: String(runId) } }, producer });
+  const source = provenance.content?.source ?? `launch ledger run ${runId}`;
+  if (!bytes) return { doc: {}, provenance, source, loadError: provenance.detail };
+  try { return { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), provenance, source }; }
+  catch (e) { return { doc: {}, provenance, source, loadError: safeError(e) }; }
+}
+
+export async function loadLaunchLedger(path, context) {
+  const rec = await loadOperatorRecord(path, "launch-ledger", context);
+  rec.records = {};
+  // Pointers select separately owned producers, not operator-authored positives.
+  for (const [block, pointer] of Object.entries(rec.doc?.blockRecords ?? {})) {
+    rec.records[block] = await loadLaunchLedgerRun(pointer?.workflowRun?.id, context, `launch-block:${block}`);
+    if (String(pointer?.workflowRun?.attempt) !== String(rec.records[block].provenance?.run?.attempt)) rec.records[block].loadError = "block pointer does not name the latest producer attempt";
+  }
+  return rec;
+}
+
+/** Re-evaluate current canonical producers; an old deploy verdict is not fresh proof. */
+export async function fetchAutomaticLaunchBlocks({ client, policy, candidate, now, log = () => {} }) {
+  const records = {}, errors = [];
+  try {
+    const snapshot = await collectSnapshot({ client, policy, phase: "pre-mutation", candidateSha: candidate.sha, now, log });
+    const verdict = evaluateCandidate({ policy, policySha256: sha256Hex(canonicalJson(policy)), phase: "pre-mutation", candidate, scope: resolveScope({ policy, now }), snapshot, now });
+    for (const [id, block] of [["staging", "staging"], ["build", "postImageCertification"], ["mobile-store-release", "signedMobile"]]) {
+      const e = verdict.evidence.find((x) => x.id === id);
+      records[block] = { doc: {}, source: `current canonical ${id} producer`, loadError: "current producer did not verify this block" };
+      if (e?.status !== "PASS") { errors.push({ block, reasons: e?.reasons ?? [{ detail: "current trusted producer unavailable" }] }); continue; }
+      const run = snapshot.evidence[id]?.runs?.find((r) => r.id === e.runId);
+      const a = run?.artifacts?.find((x) => x.name === (id === "mobile-store-release" ? "mobile-release-evidence" : "release-manifest"));
+      if (!a?.content) continue;
+      const evidenceRef = `https://github.com/${policy.repository}/actions/runs/${e.runId}`;
+      let b;
+      if (id === "mobile-store-release") {
+        const m = a.content, mr = candidate.manifest?.doc?.mobileRelease;
+        const buildId = (p) => m.builds?.find((x) => x.platform === p)?.buildId;
+        if (!mr || mr.evidenceSha256 !== a.contentSha256 || mr.iosBuildId !== buildId("ios") || mr.androidBuildId !== buildId("android") || m.usedLatestFlag === true || m.submitMode !== "exact-id" || !m.iosSubmissionId || !m.androidSubmissionId || mr.iosSubmissionId !== m.iosSubmissionId || mr.androidSubmissionId !== m.androidSubmissionId) { errors.push({ block, reasons: [{ detail: "mobile artifact differs from exact manifest build/submission IDs or bytes" }] }); continue; }
+        b = { gitSha: candidate.sha, status: "pass", submitMode: m.submitMode, iosBuildId: buildId("ios"), androidBuildId: buildId("android"), evidenceRef };
+      } else if (id === "build") b = { gitSha: candidate.sha, status: "certified", executionMode: a.content.agentCertification?.executionMode, evidenceRef };
+      else b = { gitSha: candidate.sha, status: "certified", evidenceRef };
+      const doc = { schema: LAUNCH_LEDGER_SCHEMA, release: launchLedgerBinding(candidate), observedAt: e.completedAt, [block]: b };
+      records[block] = { doc, sha256: sha256Hex(canonicalJson(doc)), source: `${evidenceRef} / ${a.name} (${a.id})`, provenance: { via: "p01-current-source", verified: true, evidenceId: id, block, candidateSha: candidate.sha, manifestSha256: candidate.manifest?.sha256, blockSha256: sha256Hex(canonicalJson(b)), runId: e.runId, run: { id: String(e.runId), attempt: e.runAttempt }, artifactId: a.id, artifactSha256: a.contentSha256, archiveDigest: a.digest } };
+    }
+  } catch (e) {
+    errors.push({ detail: safeError(e) });
+    for (const block of ["staging", "postImageCertification", "signedMobile"]) records[block] = { doc: {}, source: "current producer fetch failed", loadError: safeError(e) };
+  }
+  return { records, errors };
+}
+
 export async function loadEvidenceDir(dir, { client, repository, requirements, log = () => {} }) {
-  const out = { servingGate: null, opsDrills: [], journeyExecutions: [] };
+  const out = { servingGate: null, opsDrills: [], journeyExecutions: [], launchLedger: null };
   if (!existsSync(dir)) {
     log(`[certificate] no operator evidence directory ${dir}`);
     return out;
@@ -559,10 +619,11 @@ export async function loadEvidenceDir(dir, { client, repository, requirements, l
   const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
   for (const f of files) {
     const path = join(dir, f);
-    if (f === "serving-gate.json") out.servingGate = await loadOperatorRecord(path, "serving-gate", { client, repository, requirements });
+    if (f === "launch-ledger.json") out.launchLedger = await loadLaunchLedger(path, { client, repository, requirements });
+    else if (f === "serving-gate.json") out.servingGate = await loadOperatorRecord(path, "serving-gate", { client, repository, requirements });
     else if (/^ops-drill-.+\.json$/.test(f)) out.opsDrills.push(await loadOperatorRecord(path, "ops-drill", { client, repository, requirements }));
     else if (/^journey-execution-.+\.json$/.test(f)) out.journeyExecutions.push(await loadOperatorRecord(path, "journey-execution", { client, repository, requirements }));
-    else log(`[certificate] ${path}: not a recognized evidence file (serving-gate.json, ops-drill-*.json, journey-execution-*.json) — ignored`);
+    else log(`[certificate] ${path}: not a recognized evidence file (launch-ledger.json, serving-gate.json, ops-drill-*.json, journey-execution-*.json) — ignored`);
   }
   return out;
 }
@@ -577,7 +638,7 @@ function loadRequirements(args) {
   return { requirements: JSON.parse(raw.toString("utf8")), sha256: sha256Hex(raw), path };
 }
 
-async function cmdEvaluate(args, env, log) {
+async function cmdEvaluate(args, env, log, { client: injectedClient = null } = {}) {
   const sha = typeof args.sha === "string" ? args.sha.trim().toLowerCase() : "";
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new UsageError("--sha <40-hex candidate commit> is required");
   if (typeof args.out !== "string") throw new UsageError("--out <certificate.json> is required");
@@ -606,11 +667,11 @@ async function cmdEvaluate(args, env, log) {
   const localPre = typeof args["pre-mutation-verdict"] === "string" ? readJson(args["pre-mutation-verdict"], "pre-mutation verdict") : null;
   const localPost = typeof args["post-rollout-verdict"] === "string" ? readJson(args["post-rollout-verdict"], "post-rollout verdict") : null;
   const p01 = { policy, policySha256, hmacKey: envKey(env, "CANDIDATE_EVIDENCE_HMAC_KEY"), preMutation: { source: null }, postRollout: { source: null } };
-  let client = null;
+  let client = injectedClient;
   const runId = args.run === undefined ? null : String(args.run);
   if (runId !== null) {
     if (!/^[1-9]\d*$/.test(runId)) throw new UsageError("--run must be a numeric workflow run id");
-    client = createGitHubClient({ token: env.GITHUB_TOKEN || env.GH_TOKEN, apiUrl: env.GITHUB_API_URL || "https://api.github.com" });
+    client ??= createGitHubClient({ token: env.GITHUB_TOKEN || env.GH_TOKEN, apiUrl: env.GITHUB_API_URL || "https://api.github.com" });
     p01.preMutation = await loadRunVerdict({ client, policy, runId, phase: "pre-mutation", localVerdict: localPre });
     p01.postRollout = await loadRunVerdict({ client, policy, runId, phase: "post-rollout", localVerdict: localPost });
   } else {
@@ -645,6 +706,11 @@ async function cmdEvaluate(args, env, log) {
   if (typeof args["db-attestation"] === "string") evidence.dbAttestation = evidenceFile(args["db-attestation"], "db attestation");
   if (typeof args["model-audit"] === "string") evidence.modelAudit = evidenceFile(args["model-audit"], "model audit");
   const ctxLoad = { client, repository: policy.repository, requirements };
+  if (typeof args["launch-ledger"] === "string") evidence.launchLedger = await loadLaunchLedger(args["launch-ledger"], ctxLoad);
+  if (typeof args["launch-ledger-run"] === "string") {
+    if (evidence.launchLedger) throw new UsageError("use --launch-ledger OR --launch-ledger-run");
+    evidence.launchLedger = await loadLaunchLedgerRun(args["launch-ledger-run"], ctxLoad);
+  }
   if (typeof args["serving-gate"] === "string") evidence.servingGate = await loadOperatorRecord(args["serving-gate"], "serving-gate", ctxLoad);
   if (typeof args["restore-receipt-dir"] === "string") evidence.restore = loadRestoreDir(args["restore-receipt-dir"], env);
   for (const f of args["journey-execution"]) evidence.journeyExecutions.push(await loadOperatorRecord(f, "journey-execution", ctxLoad));
@@ -653,6 +719,7 @@ async function cmdEvaluate(args, env, log) {
   if (typeof args["evidence-dir"] === "string") {
     const dir = await loadEvidenceDir(args["evidence-dir"], { ...ctxLoad, log });
     if (dir.servingGate && !evidence.servingGate) evidence.servingGate = dir.servingGate;
+    if (dir.launchLedger && !evidence.launchLedger) evidence.launchLedger = dir.launchLedger;
     evidence.opsDrills.push(...dir.opsDrills);
     evidence.journeyExecutions.push(...dir.journeyExecutions);
   }
@@ -660,7 +727,14 @@ async function cmdEvaluate(args, env, log) {
   if (evidence.modelAudit?.sha256) digests.modelAudit = evidence.modelAudit.sha256;
   if (evidence.servingGate?.sha256) digests.servingGate = evidence.servingGate.sha256;
   if (evidence.restore?.receiptBytes) digests.restoreReceipt = sha256Hex(evidence.restore.receiptBytes);
-  evidence.launchLedger = tree.launchLedger ?? null;
+  evidence.launchLedger ??= tree.launchLedger ?? { doc: {}, source: "no external launch ledger" };
+  if (client && args["fetch-evidence"] === true) {
+    const automatic = await fetchAutomaticLaunchBlocks({ client, policy, candidate: { sha, manifest, schemaJournals: tree.schemaJournals }, now, log });
+    evidence.launchLedger.records = { ...evidence.launchLedger.records, ...automatic.records };
+    evidence.launchLedger.automaticErrors = automatic.errors;
+  }
+  if (evidence.launchLedger.sha256) digests.externalLaunchLedger = evidence.launchLedger.sha256;
+  for (const [block, rec] of Object.entries(evidence.launchLedger.records ?? {})) if (rec.sha256) digests[`launchLedger:${block}`] = rec.sha256;
   evidence.coverage = tree.coverage ?? null;
   const claims = runPublicClaimsAudit(candidateRoot, { sha: tree.sha, now: offline ? now : null });
   evidence.publicClaims = claims.findings ? { findings: claims.findings, sha: tree.sha, observedAt: new Date(now).toISOString(), source: claims.source } : null;
@@ -900,7 +974,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
   try {
     const args = parseArgs(argv);
     const cmd = args._[0];
-    if (cmd === "evaluate") return await cmdEvaluate(args, env, log);
+    if (cmd === "evaluate") return await cmdEvaluate(args, env, log, { client });
     if (cmd === "journeys") return cmdJourneys(args);
     if (cmd === "verify") return await cmdVerify(args, env, { client });
     if (cmd === "summarize") return cmdSummarize(args, env);

@@ -55,6 +55,10 @@ on: # zizmor: ignore[dangerous-triggers]
         description: "Deploy — Production run id whose candidate to certify"
         required: true
         type: string
+      launch_ledger_run_id:
+        description: "Optional declared external launch-ledger producer run (API artifact; not operator JSON)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -78,6 +82,7 @@ jobs:
       actions: read
     env:
       DEPLOY_RUN_ID: ${{ github.event.workflow_run.id || inputs.deploy_run_id }}
+      LAUNCH_LEDGER_RUN_ID: ${{ inputs.launch_ledger_run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -109,14 +114,25 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           CANDIDATE_SHA: ${{ steps.resolve.outputs.sha }}
         run: |
+          ledger_args=()
+          if [[ -n "${LAUNCH_LEDGER_RUN_ID}" ]]; then
+            [[ "${LAUNCH_LEDGER_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
+            ledger_args+=(--launch-ledger-run "${LAUNCH_LEDGER_RUN_ID}")
+          fi
           node scripts/release/production-certificate.mjs evaluate \
             --sha "${CANDIDATE_SHA}" \
             --run "${DEPLOY_RUN_ID}" \
             --fetch-evidence \
             --candidate-root candidate \
+            "${ledger_args[@]}" \
             --evidence-dir "docs/release/certificate-evidence/${CANDIDATE_SHA}" \
             --out production-certificate/certificate.json \
             --summary-out production-certificate/certificate.md
+
+      - name: Frozen candidate remains byte-for-byte clean
+        if: ${{ !cancelled() && steps.resolve.outputs.sha != '' }}
+        run: |
+          test -z "$(git -C candidate status --porcelain --untracked-files=all)"
 
       - name: Verify the certificate as a consumer would
         if: ${{ !cancelled() && steps.resolve.outputs.sha != '' }}

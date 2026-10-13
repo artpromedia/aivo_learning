@@ -306,7 +306,7 @@ function readJson(p) {
   }
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2);
   const quiet = args.includes("--quiet");
   const json = args.includes("--json");
@@ -340,7 +340,32 @@ function main() {
   }
   const focusReq = readJson(FOCUS_REQ_PATH);
 
-  const report = evaluateLaunch(ledger.value, sha, { focusRequirements: focusReq.value });
+  let report = evaluateLaunch(ledger.value, sha, { focusRequirements: focusReq.value });
+  const runIndex = args.indexOf("--certificate-run");
+  if (runIndex >= 0) {
+    // The P11 artifact already evaluated external-ledger provenance. Read that
+    // producer, not a hash-only JSON certificate supplied on an operator disk.
+    const { loadCertificateForSurface } = await import("../release/production-certificate.mjs");
+    const { checkCertificateExpectations } = await import("../release/production-certificate-core.mjs");
+    const { sha256Hex } = await import("./candidate-evidence-core.mjs");
+    const requirementsSha256 = sha256Hex(fs.readFileSync(path.join(REPO_ROOT, "docs/release/production-certificate-requirements.json")));
+    const requirements = readJson(path.join(REPO_ROOT, "docs/release/production-certificate-requirements.json")).value;
+    const got = await loadCertificateForSurface({ ...process.env, PRODUCTION_CERTIFICATE: "", PRODUCTION_CERTIFICATE_RUN_ID: args[runIndex + 1] || "invalid" });
+    const problems = [...(got.provenance?.problems ?? []), ...(got.provenance?.ok === true ? [] : [got.readError || "certificate run provenance unverified"]), ...checkCertificateExpectations(got.certificate, { expectSha: sha, requirementsSha256, maxAgeHours: requirements.freshness.postRolloutVerdictMaxAgeHours })];
+    const block = got.certificate?.conditions?.find((c) => c.kind === "launch-evidence-ledger");
+    if (problems.length || !Array.isArray(block?.criteria) || block.criteria.length !== 7) {
+      report = { sha, pass: false, failedCount: 1, criteria: [{ id: "ledger_provenance", title: "External launch-ledger provenance", status: "fail", reason: problems.join("; ") || "verified launch-ledger criteria unavailable" }] };
+    } else {
+      const criteria = block.criteria.map((c) => ({ ...c, title: CRITERIA_TITLES[c.id] ?? c.id }));
+      report = { sha, criteria, pass: block.status === "SATISFIED" && criteria.every((c) => c.status === "pass"), failedCount: criteria.filter((c) => c.status !== "pass").length };
+    }
+  } else {
+    // The tracked ledger is only a pending contract/template. Even perfectly
+    // self-consistent operator assertions are not an online producer proof.
+    report.criteria.push({ id: "ledger_provenance", title: "External launch-ledger provenance", status: "fail", reason: "tracked operator ledger is not evidence; use --certificate-run <P11 run id>" });
+    report.pass = false;
+    report.failedCount++;
+  }
   writeFindings(report);
 
   if (json) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
@@ -351,5 +376,5 @@ function main() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main();
+  main().catch((err) => { process.stderr.write(`evidence-launch failed closed: ${String(err.message).split("\n")[0]}\n`); process.exitCode = 1; });
 }
