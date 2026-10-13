@@ -50,13 +50,22 @@ describe("exact launch accessibility matrix (synthetic validator fixtures, not h
     expect(launchMatrixCoverage(SHA, DIGEST, ASOF, [{ ...r, profile: "invented" } as unknown as LaunchObservation]).problems).not.toEqual([]);
   });
 
-  it("needs the full additive matrix AND the legacy36, never an empty/custom subset", () => {
+  it("rejects the full additive matrix when the legacy36 are absent", () => {
+    const rows = requiredLaunchCombos().map(row);
+    expect(launchMatrixCoverage(SHA, DIGEST, ASOF, rows).complete).toBe(false);
+  });
+
+  it("accepts only the full additive matrix together with every legacy cell", () => {
     const rows = requiredLaunchCombos().map(row);
     const legacy = requiredCombos().map((c) => ({ ...row(), ...c })) as MatrixResult[];
-    expect(launchMatrixCoverage(SHA, DIGEST, ASOF, rows).complete).toBe(false);
     const complete = launchMatrixCoverage(SHA, DIGEST, ASOF, rows, legacy);
     expect(complete.complete).toBe(true);
     expect(complete.satisfiedCombos).toBe(complete.requiredCombos);
+  });
+
+  it("rejects the full matrix when one required offline-recovery observation fails", () => {
+    const rows = requiredLaunchCombos().map(row);
+    const legacy = requiredCombos().map((c) => ({ ...row(), ...c })) as MatrixResult[];
     rows[0].checks.offline_recovery = "failed";
     expect(launchMatrixCoverage(SHA, DIGEST, ASOF, rows, legacy).complete).toBe(false);
   });
