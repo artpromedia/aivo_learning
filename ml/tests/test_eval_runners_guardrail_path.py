@@ -97,6 +97,7 @@ def through_guardrail(model, *, references=()):
                 "gradeBand": "3-5",
                 "language": "en",
                 "jurisdiction": "US",
+                "curriculum": "us-ccss",
             }
         forward, pre = hook.pre_invoke("aivo-tutor", body, "b" * 32, policy=STRICT)
         if pre.refused:
