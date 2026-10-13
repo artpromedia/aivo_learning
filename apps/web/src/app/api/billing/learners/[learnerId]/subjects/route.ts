@@ -11,6 +11,7 @@
  */
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
+import { withEnrollmentTransaction, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
@@ -80,7 +81,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ learnerI
       );
     }
 
-    await db
+    try {
+    await withEnrollmentTransaction(db, { operation: "subjects", tenantId: auth.actor.tenantId, learnerId, planId: "pro", subjects }, async (tx) => {
+    await tx
       .update(s.learnerPlanAssignments)
       .set({ selectedSubjects: subjects, updatedAt: new Date() })
       .where(
@@ -90,7 +93,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ learnerI
         ),
       );
 
-    await appendAudit(db, {
+    await appendAudit(tx, {
       tenantId: auth.actor.tenantId,
       actorId: auth.actor.id,
       actorRole: auth.actor.role,
@@ -99,6 +102,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ learnerI
       subjectId: learnerId,
       details: { subjects },
     });
+    });
+    } catch (error) {
+      if (error instanceof UnsupportedEnrollmentError) return fail(error.code, error.message, error.statusCode);
+      throw error;
+    }
 
     return ok({ learnerId, selectedSubjects: subjects });
   });

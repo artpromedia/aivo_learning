@@ -24,12 +24,14 @@
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { authorizeEnrollment, hasEnrollmentPolicy } from "./enrollment-qualification.js";
 import {
   householdBillingAccounts,
   learnerSubscriptions,
   householdDiscountAllocations,
   billingPriceSnapshots,
   learnerPlanAssignments,
+  learners,
 } from "@aivo/db";
 import {
   cancelStripeSubscriptionNow,
@@ -764,6 +766,11 @@ export async function consumePreviewAndCreateSubscription(
   const planId = s.planId as SelfServePlanId;
 
   const run = async (tx: any) => {
+    if (hasEnrollmentPolicy(db)) {
+      const [learner] = await tx.select().from(learners).where(eq(learners.id, s.learnerId)).limit(1);
+      if (!learner) throw new HouseholdBillingError("LEARNER_NOT_FOUND", "Learner not found", 404);
+      await authorizeEnrollment(db, { operation: "checkout", tenantId: learner.tenantId, learnerId: s.learnerId, planId }, tx);
+    }
     const consumed = await tx
       .update(billingPriceSnapshots)
       .set({ status: "consumed", consumedAt: now })
@@ -958,6 +965,10 @@ export async function reconcileHouseholdSubscriptionFromProvider(
     }
   }
 
+  if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(applyStatus) && (!["active", "trialing"].includes(target.status) || priceSync.planId)) {
+    const [learner] = await db.select().from(learners).where(eq(learners.id, input.learnerId)).limit(1);
+    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: learner?.tenantId ?? null, learnerId: input.learnerId, planId: String(priceSync.planId ?? target.planId) });
+  }
   // Original paid activation: stamped once per PAID HISTORY, never moved —
   // and carried forward across a sponsorship gap or an orphan-recovery
   // re-subscription, so positions always rank by the learner's original

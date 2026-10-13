@@ -7,6 +7,7 @@
  * Drizzle migrations in ./migrations are applied on first connect.
  */
 import path from "node:path";
+import { configureEnrollmentPolicy } from "@aivo/billing-entitlements/qualification";
 import * as schema from "./schema";
 
 export type Db = import("drizzle-orm/pglite").PgliteDatabase<typeof schema>;
@@ -140,6 +141,7 @@ export async function getDb(): Promise<Db> {
   if (!state.init) {
     const init = (async () => {
       const db = await connect();
+      await configureEnrollmentPolicy(db);
       // Demo/tenant-demo seed data must NEVER land in a production database.
       // Seed only in non-production, OR when an operator explicitly opts in via
       // AIVO_SEED_DEMO (e.g. to prime a staging/demo Postgres). A fresh prod DB

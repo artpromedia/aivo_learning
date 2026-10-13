@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./qualification": "./dist/qualification.js",
+    "./dist/*": "./dist/*"
+  },
   "scripts": {
     "build": "tsc",
     "prepare": "tsc",

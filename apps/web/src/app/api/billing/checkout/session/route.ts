@@ -37,6 +37,7 @@ import * as s from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
 import { encodeFocusAddonPlan } from "@/server/services/billing/focusAddons";
 import { scopeLocalLearner, loadLocalAssignment } from "@/server/services/billing/learnerPlanReads";
+import { authorizeEnrollment, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -213,6 +214,14 @@ export async function POST(req: Request) {
 
     const db = await getDb();
     const actor = auth.actor;
+    const scoped = await scopeLocalLearner(db, actor as never, learnerId);
+    if (!scoped) return fail("NOT_FOUND", "Learner not found", 404);
+    try {
+      await authorizeEnrollment(db, { operation: "checkout", tenantId: actor.tenantId, learnerId, planId, subjects: selectedSubjects });
+    } catch (error) {
+      if (error instanceof UnsupportedEnrollmentError) return fail(error.code, error.message, error.statusCode);
+      throw error;
+    }
     // Canonical plan economics — the persisted payment_intent is stamped from
     // the catalog; the amount actually charged is Stripe's Price.
     const plan = PLAN_CATALOG[planId];
