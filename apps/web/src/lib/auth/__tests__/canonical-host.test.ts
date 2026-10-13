@@ -95,6 +95,13 @@ describe("authHostRedirect — apex auth paths hop to the app host", () => {
 });
 
 describe("full middleware — www /api/auth/** never forwards", () => {
+  it("POST apex /api/auth/clerk/session → 404 with no Location", async () => {
+    const res = await runMiddleware(req("https://aivolearning.com/api/auth/clerk/session", { method: "POST" }));
+    expect(res.status).toBe(404);
+    expect(res.headers.get("location")).toBeNull();
+    expect(await res.json()).toEqual({ error: "not_found" });
+  });
+
   it("POST www /api/auth/clerk/session → 404 JSON, not a redirect", async () => {
     const res = await runMiddleware(req("https://www.aivolearning.com/api/auth/clerk/session", { method: "POST" }));
     expect(res.status).toBe(404);

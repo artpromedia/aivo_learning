@@ -50,13 +50,60 @@ and audit-failure→409 semantics. Not a typecheck-only claim.
 
 The Clerk journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`,
 now 21 journeys — J19 adds the live staff-no-auto-link refusal, J20 the Clerk platform-surface handoff, J21 the legacy district-door containment) is wired into
-deploy-staging behind gates that are NOT yet provisioned, so it has never
-executed against a deployed staging SHA. Two further live lanes ship with
+deploy-staging behind provisioning gates. Historical runs are not proof for a
+new candidate: verify the exact SHA, run ID and latest attempt. Two further live lanes ship with
 this branch under the `staging-contract-chromium` project:
 `canonical-host.spec.ts` (apex→app 308 hops + PII-free-URL fuzz, gated on
-`STAGING_APEX_URL` until apex DNS exists) and `exchange-contract-live.spec.ts`
+`STAGING_APEX_URL` AND `STAGING_APEX_WWW_URL`; absent/skipped rows now fail route certification) and `exchange-contract-live.spec.ts`
 (the handoff's 10 acceptance describes — live rows implemented, mock-only
 rows kept as loud `fixme`s each naming the hermetic suite that proves them).
+The canonical registry `e2e/fixtures/auth-traceability.expected.json` maps all
+20 placeholders, the real history row, two comment-only live delegations and
+the five host checks. `journey-evidence-summary.json.authTraceability` verifies
+each exact file/title against the actual JSON report, full candidate checkout,
+report SHA-256 and workflow run/attempt. It does not count placeholders twice.
+Named render/client tests are HERMETIC; J11/J12/J19, J13 and J14 are DELEGATED
+only when their real LIVE reports pass. A collected-only, skipped, red, flaky,
+missing, duplicated or identity-mismatched execution remains BLOCKED.
+
+An honest hermetic pass is not a deployed network/offline/429/write/bridge
+fault. `launchStatus: HOLD` and `deploymentGap` retain those isolated-staging
+requirements, the legacy tenant seam, two-learner restore/revocation and
+browser axe/44px checks. `launchAuthVerdict` remains HOLD for missing proof,
+health-SHA mismatch or any Clerk waiver; a staging marker is not production GO.
+Certificate consumers must bind this artifact to the exact producer run/latest
+attempt and image/schema identities rather than infer success from lane counts.
+
+### External edge ownership and safe operator preparation
+
+README documents public marketing as external; `ci/components.json` declares
+the expected topology but is NOT a Cloudflare/DNS deployment. Repository
+inspection cannot identify the external hosting project/account or its named
+operator. The domain/edge administrator must confirm the actual apex/www
+origin, DNS zone and redirect-rule owner **before** any mutation. The local
+middleware's apex/www auth-API refusal only protects requests reaching this
+app; it does not fix an external origin. Do not point staging evidence at
+production apex hosts to make the lane green.
+
+The approved edge owner and e2e-platform operator must:
+
+1. Provision disposable/staging marketing apex and www origins, intended app
+   origin and TLS/SAN/DNS; verify the registry's one-hop 308 paths at the true edge.
+2. Set `STAGING_APEX_URL`, `STAGING_APEX_WWW_URL` and matching
+   `STAGING_BASE_URL` only after owner approval. Routes must preserve benign
+   allowlisted context, drop email/phone/token/subject fields on every hop, and
+   refuse credential POST on BOTH marketing origins with 404/no Location.
+3. Run the existing deploy-staging producer for the immutable candidate; retain
+   five exact test results plus execution digests and same-SHA health/image
+   identities. Canonical-host traces/videos/screenshots are disabled; assertion
+   failures print booleans rather than leaking Location values. Never retain
+   real credentials, request bodies or unsanitized edge logs in evidence.
+4. For controlled auth faults use a disposable identity/database/Clerk tenant
+   and isolated proxy, with owner-approved bounds and teardown. Observe retry
+   timing, Clerk-session preservation, one refresh, fault alert/reference and
+   successful recovery; no production fault endpoint or shared-session fault.
+   Existing named render tests remain hermetic until these observations exist.
+
 Required to light the matrix up:
 
 1. `STAGING_FIXTURE_AUTH_TOKEN` (repo secret) — fixture/seed API token.

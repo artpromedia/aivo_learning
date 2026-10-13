@@ -20,21 +20,17 @@ import { test, expect, type APIRequestContext } from "@playwright/test";
  *         contain any identifier or token-shaped substring (contract 02:
  *         "never in a URL — either host, any hop").
  *
- * GATES: E2E_APEX_URL (repo variable STAGING_APEX_URL) names the deployed
- * apex/marketing origin; E2E_APEX_WWW_URL optionally names the www variant
- * for (c). Apex DNS is OPTIONAL until it exists (deploy-staging.yml wires
- * the variable when provisioned), so unlike credential gates this one never
- * hard-fails under E2E_REQUIRE_STAGING_CREDS — an absent apex host is a
- * pending provisioning state, not a certifiable regression. The skip message
- * says PENDING so a skipped run can never read as a pass; this spec runs in
- * the staging-contract-chromium project, outside the zero-skip ran-count
- * gates, precisely so that honesty is possible.
+ * GATES: E2E_APEX_URL and E2E_APEX_WWW_URL name operator-approved staging
+ * marketing origins. Both are required in certification mode. The required
+ * contract manifest also rejects missing/skipped rows; an advertised route
+ * without deployed proof cannot mint a clean staging marker.
  */
 
 const BASE = process.env.E2E_BASE_URL;
 const APEX = process.env.E2E_APEX_URL?.replace(/\/+$/, "");
 const APEX_WWW = process.env.E2E_APEX_WWW_URL?.replace(/\/+$/, "");
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
+test.use({ trace: "off", video: "off", screenshot: "off" });
 
 /** Fail closed in certification mode; skip only in ad-hoc local runs. */
 function requireOrSkip(missing: boolean, what: string, how: string) {
@@ -88,18 +84,19 @@ async function walkHops(
     expect(location, `[${journey}] hop ${hop} (${res.status()}) must carry a Location`).toBeTruthy();
     const absolute = new URL(location!, current).toString();
     locations.push(absolute);
+    for (const { name, re } of FORBIDDEN_IN_LOCATION) {
+      expect(!re.test(absolute), `[${journey}] hop ${hop} must not contain ${name}`).toBe(true);
+    }
     current = absolute;
+    if (hop === 4) throw new Error(`[${journey}] redirect chain did not terminate within five hops`);
   }
   return locations;
 }
 
 test.describe("canonical auth host — apex 308 discipline (contract 02)", () => {
   requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
-  test.skip(
-    !APEX,
-    "PENDING: apex host not provisioned — set E2E_APEX_URL (repo variable STAGING_APEX_URL) " +
-      "once apex DNS exists; canonical-host journeys stay PENDING, not certified",
-  );
+  requireOrSkip(!APEX, "the marketing apex", "E2E_APEX_URL (STAGING_APEX_URL)");
+  requireOrSkip(!APEX_WWW, "the marketing www origin", "E2E_APEX_WWW_URL (STAGING_APEX_WWW_URL)");
 
   for (const path of ["/signin", "/welcome", "/parent"] as const) {
     test(`GET apex ${path} → single 308 to the app host, allowlist carried, email stripped`, async ({ request }) => {
@@ -116,9 +113,8 @@ test.describe("canonical auth host — apex 308 discipline (contract 02)", () =>
       const location = res.headers()["location"];
       expect(location, `[${journey}] the 308 must carry a Location`).toBeTruthy();
       const url = new URL(location!, `${APEX}${path}`);
-      expect(url.host, `[${journey}] the hop must land on the app host (E2E_BASE_URL)`).toBe(
-        APP_HOST,
-      );
+      expect(url.host === APP_HOST && url.protocol === new URL(BASE!).protocol,
+        `[${journey}] the hop must land on the approved app origin`).toBe(true);
       expect(url.pathname, `[${journey}] the path must be preserved across the hop`).toBe(path);
       expect(url.searchParams.get("plan"), `[${journey}] allowlisted plan must ride`).toBe("pro");
       expect(url.searchParams.get("locale"), `[${journey}] allowlisted locale must ride`).toBe("es");
@@ -126,10 +122,9 @@ test.describe("canonical auth host — apex 308 discipline (contract 02)", () =>
         url.searchParams.has("email"),
         `[${journey}] email must be STRIPPED — no identifier may ride a redirect URL`,
       ).toBe(false);
-      expect(
-        location!,
-        `[${journey}] the Location must carry no email in ANY encoding`,
-      ).not.toMatch(/@|%40/i);
+      expect(!/@|%40/i.test(location!), `[${journey}] Location must carry no email`).toBe(true);
+      expect([...url.searchParams.keys()].every((key) => ["plan", "locale"].includes(key)),
+        `[${journey}] only approved query fields survive`).toBe(true);
       // The middleware's designed testability marker (E2E id auth-host-canonical).
       expect(
         res.headers()["x-auth-host-redirect"],
@@ -139,12 +134,9 @@ test.describe("canonical auth host — apex 308 discipline (contract 02)", () =>
   }
 
   test("POST www /api/auth/clerk/session → 404, never a cross-host redirect", async ({ request }) => {
-    test.skip(
-      !APEX_WWW,
-      "PENDING: www variant not provisioned — set E2E_APEX_WWW_URL (repo variable STAGING_APEX_WWW_URL) once www DNS exists",
-    );
     const journey = "canonical-host www auth API";
-    const res = await request.post(`${APEX_WWW}/api/auth/clerk/session`, {
+    for (const origin of [APEX, APEX_WWW]) {
+    const res = await request.post(`${origin}/api/auth/clerk/session`, {
       maxRedirects: 0,
       data: {},
     });
@@ -156,6 +148,7 @@ test.describe("canonical auth host — apex 308 discipline (contract 02)", () =>
       res.headers()["location"],
       `[${journey}] a refused credential POST must carry NO Location`,
     ).toBeUndefined();
+    }
   });
 
   test("fuzz: no email/phone/token/subject-shaped substring in any hop's Location", async ({ request }) => {
@@ -174,15 +167,14 @@ test.describe("canonical auth host — apex 308 discipline (contract 02)", () =>
       for (const hop of hops) {
         for (const { name, re } of FORBIDDEN_IN_LOCATION) {
           expect(
-            hop,
+            !re.test(hop),
             `[${journey}] ${path}: hop URL must never carry ${name} (contract 02 — never in a URL, either host, any hop)`,
-          ).not.toMatch(re);
+          ).toBe(true);
         }
         // Raw + URL-encoded probe values, belt and braces over the shapes.
         for (const [probeName, value] of Object.entries(PII_PROBES)) {
-          expect(hop, `[${journey}] ${path}: hop URL must not carry the ${probeName} probe`).not.toContain(
-            encodeURIComponent(value),
-          );
+          expect(!hop.includes(encodeURIComponent(value)),
+            `[${journey}] ${path}: hop URL must not carry the ${probeName} probe`).toBe(true);
         }
       }
     }
