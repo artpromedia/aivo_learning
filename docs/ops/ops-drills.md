@@ -124,7 +124,8 @@ with `get` on services and `port-forward` on `service/alerts-proxy-svc`.
 
 ```bash
 gh workflow run ops-drill-alert-routing.yml --ref main \
-  -f environment=production -f candidate_sha=<sha> -f ack_timeout_minutes=15 -f owner=platform-oncall
+  -f environment=production -f candidate_sha=<sha> -f ack_timeout_minutes=15 -f owner=platform-oncall \
+  -f expected_ack_user=<PagerDuty-user-id> -f expected_escalation_policy=<policy-id>
 ```
 
 Expected evidence: `Ops drill alert-routing production — <sha>`; `page` job output
