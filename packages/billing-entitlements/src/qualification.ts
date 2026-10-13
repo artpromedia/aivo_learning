@@ -93,8 +93,12 @@ export async function authorizeEnrollment(
       subjects: request.subjects && Object.freeze([...request.subjects]),
     }),
   );
-  const verdict = policy.authorize(input);
-  if (verdict?.allowed !== true) throw new UnsupportedEnrollmentError();
+  const inputs = Array.isArray(input) ? input : [input];
+  if (!inputs.length) throw new UnsupportedEnrollmentError();
+  for (const item of inputs) {
+    if (policy.authorize(item)?.allowed !== true)
+      throw new UnsupportedEnrollmentError();
+  }
 }
 
 export async function withEnrollmentTransaction<T>(

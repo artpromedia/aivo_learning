@@ -106,6 +106,56 @@ const request = {
   planId: "pro",
 };
 
+test("positive subject selections require explicit signed bindings, not a plan-only verdict", async () => {
+  await fixture(async ({ reader }) => {
+    assert.deepEqual(
+      await reader.resolveInput({}, { ...request, subjects: ["math"] }),
+      {},
+    );
+    assert.deepEqual(
+      await reader.resolveInput({}, { ...request, subjects: ["not-approved"] }),
+      {},
+    );
+  });
+});
+test("each bound subject retains the whole offer and server dimensions; client scope cannot replace them", async () => {
+  await fixture(
+    async ({ reader }) => {
+      const inputs = await reader.resolveInput(
+        {},
+        {
+          ...request,
+          subjects: ["selection-math", "selection-english"],
+          scope: "client-forgery",
+        },
+      );
+      assert.equal(inputs.length, 2);
+      assert.deepEqual(
+        inputs.map((input) => input.scope.subject),
+        ["math", "english"],
+      );
+      for (const input of inputs) {
+        assert.deepEqual(input.offer.sliceIds, ["math"]);
+        assert.equal(input.scope.gradeBand, scope.gradeBand);
+        assert.equal(input.authority.expectSha, sha);
+      }
+      assert.deepEqual(
+        await reader.resolveInput(
+          {},
+          { ...request, subjects: ["selection-math", "selection-math"] },
+        ),
+        {},
+      );
+    },
+    (catalog) => {
+      catalog.offers[0].subjectBindings = {
+        "selection-math": "math",
+        "selection-english": "english",
+      };
+    },
+  );
+});
+
 test("reader binds exact protected bytes and explicitly approved full-offer prelearner scope", async () =>
   fixture(async ({ reader, requirements, matrix }) => {
     const input = await reader.resolveInput(
