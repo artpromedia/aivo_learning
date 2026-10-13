@@ -106,9 +106,9 @@ export function launchLedgerBinding(candidate) {
   return {
     gitSha: candidate?.sha ?? null,
     manifestSha256: candidate?.manifest?.sha256 ?? null,
-    images: candidate?.manifest?.doc?.images ?? null,
-    opsImages: candidate?.manifest?.doc?.opsImages ?? null,
-    schemaJournals: candidate?.schemaJournals ?? null,
+    images: structuredClone(candidate?.manifest?.doc?.images ?? null),
+    opsImages: structuredClone(candidate?.manifest?.doc?.opsImages ?? null),
+    schemaJournals: structuredClone(candidate?.schemaJournals ?? null),
   };
 }
 
@@ -738,6 +738,7 @@ function deriveMeasurement(run, spec, rec = null, producer = null) {
 // ---------------------------------------------------------------------------
 
 function evalReleaseIdentity(ctx) {
+  if (Object.hasOwn(ctx.candidate, "checkoutSha") && ctx.candidate.checkoutSha !== ctx.sha) return result(STATUS.MISMATCH, { reasons: [reason(REASON.SHA_MISMATCH, "candidate checkout is dirty or is not the exact frozen candidate")] });
   const m = ctx.candidate.manifest;
   if (!m || !isObject(m.doc)) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.MANIFEST_MISSING, "no Build & Publish release manifest for the candidate was supplied — image digests are unbound")] });
   const reasons = [];
@@ -809,7 +810,7 @@ function ledgerRecordParts(ctx, rec, producer) {
   if (stale) parts.push(stale);
   const pv = rec?.provenance;
   if (pv?.via === "p01-current-source") {
-    if (pv.verified !== true || !["build", "staging", "mobile-store-release"].includes(pv.evidenceId) || pv.candidateSha !== ctx.sha || pv.manifestSha256 !== ctx.manifestSha256 || pv.blockSha256 !== sha256Hex(canonicalJson(d?.[pv.block] ?? null))) fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, "machine-derived ledger block has no current canonical P01 artifact proof");
+    if (pv.verified !== true || !["build", "staging", "mobile-store-release"].includes(pv.evidenceId) || pv.candidateSha !== ctx.sha || pv.manifestSha256 !== ctx.manifestSha256 || !/^sha256:[0-9a-f]{64}$/.test(String(pv.archiveDigest ?? "")) || !/^[0-9a-f]{64}$/.test(String(pv.artifactSha256 ?? "")) || !Number.isInteger(pv.artifactId) || pv.blockSha256 !== sha256Hex(canonicalJson(d?.[pv.block] ?? null))) fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, "machine-derived ledger block has no current canonical P01 artifact proof");
     return parts;
   }
   if (!producer) {
@@ -834,7 +835,7 @@ function evalLaunchLedger(ctx, cond) {
   const doc = { ...l.doc };
   for (const [block, rec] of Object.entries(l.records ?? {})) doc[block] = rec.doc?.[block] ?? null;
   const focusRecord = l.records?.focus ?? l;
-  const report = evaluateLaunch(doc, ctx.sha, { focusRequirements: focusRecord.doc?.focusRequirements ?? l.focusRequirements ?? null });
+  const report = evaluateLaunch(doc, ctx.sha, { focusRequirements: focusRecord.doc?.focusRequirements ?? null });
   const parts = [];
   for (const c of report.criteria) {
     if (asList(cond.mobileCriteria).includes(c.id) && scopedComponent(ctx, "mobile")) {

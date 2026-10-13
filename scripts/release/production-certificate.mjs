@@ -564,7 +564,7 @@ export async function loadLaunchLedgerRun(runId, context, kind = "launch-ledger"
   const source = provenance.content?.source ?? `launch ledger run ${runId}`;
   if (!bytes) return { doc: {}, provenance, source, loadError: provenance.detail };
   try { return { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), provenance, source }; }
-  catch (e) { return { doc: {}, provenance, source, loadError: safeError(e) }; }
+  catch (e) { return { doc: {}, provenance, source, loadError: sanitizeError(e) }; }
 }
 
 export async function loadLaunchLedger(path, context) {
@@ -590,7 +590,8 @@ export async function fetchAutomaticLaunchBlocks({ client, policy, candidate, no
       if (e?.status !== "PASS") { errors.push({ block, reasons: e?.reasons ?? [{ detail: "current trusted producer unavailable" }] }); continue; }
       const run = snapshot.evidence[id]?.runs?.find((r) => r.id === e.runId);
       const a = run?.artifacts?.find((x) => x.name === (id === "mobile-store-release" ? "mobile-release-evidence" : "release-manifest"));
-      if (!a?.content) continue;
+      if (!a?.content || !/^sha256:[0-9a-f]{64}$/.test(String(a.digest ?? ""))) continue;
+      if (id !== "mobile-store-release" && a.contentSha256 !== candidate.manifest?.sha256) { errors.push({ block, reasons: [{ detail: "current producer certified different manifest bytes" }] }); continue; }
       const evidenceRef = `https://github.com/${policy.repository}/actions/runs/${e.runId}`;
       let b;
       if (id === "mobile-store-release") {
@@ -604,8 +605,8 @@ export async function fetchAutomaticLaunchBlocks({ client, policy, candidate, no
       records[block] = { doc, sha256: sha256Hex(canonicalJson(doc)), source: `${evidenceRef} / ${a.name} (${a.id})`, provenance: { via: "p01-current-source", verified: true, evidenceId: id, block, candidateSha: candidate.sha, manifestSha256: candidate.manifest?.sha256, blockSha256: sha256Hex(canonicalJson(b)), runId: e.runId, run: { id: String(e.runId), attempt: e.runAttempt }, artifactId: a.id, artifactSha256: a.contentSha256, archiveDigest: a.digest } };
     }
   } catch (e) {
-    errors.push({ detail: safeError(e) });
-    for (const block of ["staging", "postImageCertification", "signedMobile"]) records[block] = { doc: {}, source: "current producer fetch failed", loadError: safeError(e) };
+    errors.push({ detail: sanitizeError(e) });
+    for (const block of ["staging", "postImageCertification", "signedMobile"]) records[block] = { doc: {}, source: "current producer fetch failed", loadError: sanitizeError(e) };
   }
   return { records, errors };
 }
@@ -742,7 +743,7 @@ async function cmdEvaluate(args, env, log, { client: injectedClient = null } = {
   const cert = evaluateCertificate({
     requirements,
     requirementsSha256,
-    candidate: { sha, manifest, dbManifest: tree.dbManifest, schemaJournals: tree.schemaJournals, modelTruth: tree.modelTruth ?? null },
+    candidate: { sha, checkoutSha: tree.sha, manifest, dbManifest: tree.dbManifest, schemaJournals: tree.schemaJournals, modelTruth: tree.modelTruth ?? null },
     p01,
     evidence,
     scope,
