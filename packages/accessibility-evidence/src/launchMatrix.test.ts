@@ -5,7 +5,8 @@ import { LAUNCH_ENVIRONMENTS, OBSERVATION_CHECKS, launchComboKey, launchMatrixCo
 import { requiredCombos, type MatrixResult } from "./matrix.js";
 
 const SHA = "a".repeat(40), DIGEST = "b".repeat(64), ASOF = "2026-10-13T18:00:00Z";
-function row(c = requiredLaunchCombos()[0]): LaunchObservation {
+const FIRST_COMBO = requiredLaunchCombos()[0];
+function row(c = FIRST_COMBO): LaunchObservation {
   const env = LAUNCH_ENVIRONMENTS.find((e) => e.id === c.environment)!;
   const os = { windows_web: "Windows 11", macos_web: "macOS 15", ios_web: "iOS 19", android_web: "Android 16", ios_phone: "iOS 19", ios_small_phone: "iOS 19", ios_tablet: "iPadOS 19", android_phone: "Android 16", android_small_phone: "Android 16", android_tablet: "Android 16", aivo_pad: "AivoOS 1.0" }[c.environment];
   return { ...c, product: env.product, os, device: `fixture-only-${c.environment}`, browser: env.product === "web" ? "Fixture browser 1" : null, assistiveTechnology: c.config, atVersion: "fixture 1", journey: c.surface, appVersion: "1.0", gitSha: SHA, signedBuildId: "fixture-build-1", result: "passes", issueRefs: [], evaluator: "fixture-tester", evaluatedAt: "2026-10-13", evidenceRef: "fixture://observation", manifestSha256: DIGEST, configurationSha256: DIGEST, evidenceSha256: DIGEST, reviewer: "fixture-reviewer", reviewedAt: ASOF, execution: env.product === "web" ? "human_desktop" : "human_physical", checks: Object.fromEntries(OBSERVATION_CHECKS.map((c) => [c, "passed"])) as LaunchObservation["checks"] };
