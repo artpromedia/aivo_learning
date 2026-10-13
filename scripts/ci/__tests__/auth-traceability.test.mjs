@@ -70,6 +70,10 @@ test("missing execution and comment-only owner names stay BLOCKED", () => {
   const result = evaluateAuthTraceability(simple, {});
   assert.equal(result.verdict, "HOLD");
   assert.equal(result.rows[0].records[0].execution, null);
+  assert.equal(evaluateAuthTraceability({ requirements: [] }, {}).verdict, "HOLD");
+  const noTitles = structuredClone(simple);
+  noTitles.requirements[0].evidence[0].tests = [];
+  assert.equal(evaluateAuthTraceability(noTitles, { clerk: { identity: expected, cases: [] } }).verdict, "HOLD");
 });
 test("hermetic JSON validates named assertion results, not just a green job", (t) => {
   const report = { success: true, numFailedTests: 0, numFailedTestSuites: 0,
@@ -113,4 +117,21 @@ test("summary emits explicit launch HOLD without required reports, never extra j
   assert.equal(summary.launchAuthVerdict, "HOLD");
   assert.equal(summary.requiredLanesPassed, false);
   assert.deepEqual(summary.lanes, []);
+});
+
+test("strict advertised-host gate rejects retries, missing execution, duplicates and expected failures", (t) => {
+  const { dir } = setup(t);
+  const reportFile = path.join(dir, "strict.json");
+  for (const [index, change] of [
+    () => {},
+    (r) => { r.suites[0].specs[0].tests[0].results.unshift({ status: "failed" }); },
+    (r) => { r.suites[0].specs[0].tests[0].expectedStatus = "failed"; },
+    (r) => { r.suites[0].specs[0].tests[0].results = []; },
+    (r) => { r.suites[0].specs.push(structuredClone(r.suites[0].specs[0])); },
+  ].entries()) {
+    const report = live(); change(report);
+    fs.writeFileSync(reportFile, JSON.stringify(report));
+    const run = spawnSync(process.execPath, [path.join(ROOT, "scripts/ci/assert-journeys-ran.mjs"), reportFile, "--strict-execution"], { encoding: "utf8" });
+    assert.equal(run.status, index === 0 ? 0 : 1, run.stdout + run.stderr);
+  }
 });

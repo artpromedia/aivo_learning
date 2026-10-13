@@ -71,6 +71,7 @@ const ALLOW_SKIPS = args.includes("--allow-skips") || process.env.ALLOW_SKIPS ==
 // is unrun by construction and its status carries no verdict. Presence,
 // runner errors and the floor are judged; pass/skip/fail are not.
 const COLLECTED = args.includes("--collected");
+const STRICT = args.includes("--strict-execution");
 
 function fail(message) {
   console.error(message);
@@ -209,7 +210,10 @@ function visitSuite(suite, trail = []) {
       const status = t.status ?? t.results?.[t.results.length - 1]?.status ?? "unknown";
       byStatus.set(status, (byStatus.get(status) ?? 0) + 1);
       const name = [...here, spec.title].join(" › ");
-      const ok = status === "expected" || status === "passed" || status === "flaky";
+      const ok = STRICT
+        ? status === "expected" && t.expectedStatus === "passed" &&
+          t.results?.length > 0 && t.results.every((r) => r.status === "passed") && !seenIds.has(id)
+        : status === "expected" || status === "passed" || status === "flaky";
       if (status === "skipped") {
         skipped.push(name);
         seenIds.set(id, "skipped");

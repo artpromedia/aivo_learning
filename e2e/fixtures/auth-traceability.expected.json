@@ -12,7 +12,7 @@
           "lane": "auth-hermetic",
           "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
           "tests": [
-            "exchange_failed"
+            "exchange_failed (transient exhausted)"
           ]
         },
         {
@@ -84,7 +84,7 @@
           "lane": "auth-hermetic",
           "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
           "tests": [
-            "rate_limited"
+            "rate_limited (single bounded auto-retry exhausted)"
           ]
         },
         {
@@ -305,8 +305,8 @@
           "lane": "auth-hermetic",
           "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
           "tests": [
-            "session_write_failed",
-            "bridge_failed"
+            "session_write_failed → exactly one request, immediate fault card, alert once",
+            "bridge_failed → exactly one request, immediate fault card, alert once"
           ]
         },
         {
@@ -447,10 +447,10 @@
           "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
           "tests": [
             "polite + busy while the exchange runs, with focus on the h1",
-            "exchange_failed",
+            "exchange_failed (transient exhausted)",
             "identity_unreachable",
             "identity_temporarily_unavailable",
-            "rate_limited",
+            "rate_limited (single bounded auto-retry exhausted)",
             "offline",
             "session_write_failed",
             "bridge_failed",
