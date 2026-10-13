@@ -1887,7 +1887,7 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
   /** One Environment review as the game day's gated jobs read it (gh api .../approvals | jq). */
   const review = (login, id, type = "User") => ({ state: "approved", environments: ["staging"], user: { login, id, type } });
   /** The review history at `start` (one approval) and at `mitigated` (two). */
-  const REVIEWS = { start: [review("runbook-owner-a", 5101)], mitigated: [review("runbook-owner-a", 5101), review("runbook-owner-b", 5102)] };
+  const REVIEWS = { start: [review("runbook-owner-a", 5101)], mitigated: [review("runbook-owner-a", 5101), { ...review("runbook-owner-b", 5102), environments: ["staging-incident-mitigation"] }] };
   /** The drill jobs' outputs as the producer workflow passes them to its record job (toJSON(needs)). */
   const NEEDS = {
     "model-rollback": () => ({
@@ -1897,11 +1897,11 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
     }),
     "alert-routing": () => ({
       preflight: { result: "success", outputs: {} },
-      page: { result: "success", outputs: { fired_at: F.iso(AT), alert_to_page_seconds: "42", acknowledged_by: "user:PABC123", escalation_policy: "PEP4567", acknowledged_at: F.iso(AT - 0.1) } },
+      page: { result: "success", outputs: { fired_at: F.iso(AT), alert_to_page_seconds: "42", acknowledged_by: "user:PABC123", escalation_policy: "PEP4567", acknowledged_at: F.iso(AT - 0.1), alert_to_ack_seconds: "360", incident_id: "INC123", resolved_at: F.iso(AT - 0.2), provider_observation_sha256: "c".repeat(64) } },
     }),
     "capacity-cost": () => ({
       preflight: { result: "success", outputs: {} },
-      load: { result: "success", outputs: { profile: "pilot-peak", started_at: F.iso(AT), vus_max: "50", peak_rps: "41.2", p95_ms: "312.5", failed_rate: "0", ceiling_respected: "true", hpa_count: "12", max_replicas_seen: "4" } },
+      load: { result: "success", outputs: { profile: "pilot-peak", started_at: F.iso(AT), vus_max: "50", peak_rps: "41.2", p95_ms: "312.5", p99_ms: "400", failed_rate: "0", ceiling_respected: "true", hpa_count: "12", max_replicas_seen: "4" } },
     }),
     "incident-exercise": (runbook = "docs/runbooks/district-dashboard-outage.md", history = REVIEWS) => ({
       preflight: { result: "success", outputs: {} },

@@ -5,7 +5,7 @@ const stages = String(__ENV.DRILL_STAGES || "").split(",").map((stage) => {
   if (!match) throw new Error("drill-stages-invalid");
   return { duration: match[1], target: Number(match[2]) };
 });
-if (stages.at(-1).target !== 0) throw new Error("drill-must-drain");
+if (stages[stages.length - 1].target !== 0) throw new Error("drill-must-drain");
 
 export const options = {
   ...smokeOptions,

@@ -1046,7 +1046,8 @@ describe("every production-reaching workflow is classified and behind its barrie
     // (this run's review history, read-only) — the record fails without a person.
     const gd = loadWorkflow(".github/workflows/ops-drill-incident-exercise.yml").jobs;
     for (const gate of ["start", "mitigated"]) {
-      assert.equal(gd[gate].environment, "${{ inputs.environment }}", `${gate} is an Environment gate`);
+      const requiredEnvironment = gate === "start" ? "${{ inputs.environment }}" : "${{ format('{0}-incident-mitigation', inputs.environment) }}";
+      assert.equal(gd[gate].environment, requiredEnvironment, `${gate} is a distinct Environment gate`);
       assert.deepEqual(gd[gate].permissions, { actions: "read" }, `${gate} holds only a read-only actions token`);
       assert.match(runText(gd[gate]), /gh api "repos\/\$\{GITHUB_REPOSITORY\}\/actions\/runs\/\$\{GITHUB_RUN_ID\}\/approvals"/, `${gate} reads this run's review history`);
       assert.match(String(gd[gate].outputs?.approvals ?? ""), /^\$\{\{ steps\.[\w-]+\.outputs\.approvals \}\}$/, `${gate} passes the history to the record`);

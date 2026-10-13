@@ -209,10 +209,10 @@ export function parseApprovals(raw) {
 
 /**
  * Who approved each gate of a game day. The `start` and `mitigated` jobs are
- * gated by the drill's Environment and each reads the run's review history in
+ * gated by distinct protected Environments and each reads the run's review history in
  * its first step, which GitHub runs only after that gate was approved: at
  * `start` exactly ONE approval of the Environment exists (the start gate's),
- * at `mitigated` exactly TWO (start's and mitigated's). An Environment without
+ * at `mitigated` exactly ONE in each Environment. An Environment without
  * required reviewers leaves none — the exercise is then nobody's and fails.
  * Each approval must be a PERSON (GitHub user type "User") who neither
  * dispatched nor re-ran the run (no self-review); any rejection, a re-run's
@@ -306,9 +306,11 @@ export function measurementsFor(kind, needs, { environment = null, env = {} } = 
       alertToAckSeconds: count(a.alert_to_ack_seconds),
       incidentId: PD_ID.test(String(a.incident_id ?? "")) ? a.incident_id : null,
       resolvedAt: instant(a.resolved_at),
+      providerObservationSha256: HEX64.test(String(a.provider_observation_sha256 ?? "")) ? a.provider_observation_sha256 : null,
     };
     if (m.alertToPageSeconds === null || !m.acknowledgedBy || !m.ownerEscalationPolicy || !m.acknowledgedAt) problems.push("acknowledgement-facts-invalid");
     if (m.alertToAckSeconds === null || !m.incidentId || !m.resolvedAt || Date.parse(m.resolvedAt) < Date.parse(m.acknowledgedAt)) problems.push("page-closure-facts-invalid");
+    if (!m.providerObservationSha256) problems.push("page-provider-observation-missing");
     return { measurements: m, executedAt: m.firedAt, problems };
   }
   if (kind === "capacity-cost") {
@@ -540,6 +542,7 @@ export async function alertAck({ dedupKey, firedAt, timeoutMinutes, expectedUser
     return JSON.parse(await res.text());
   };
   let last = "page-not-found";
+  let observation = null;
   while (now() <= deadline) {
     try {
       const list = await get(`https://api.pagerduty.com/incidents?incident_key=${encodeURIComponent(dedupKey)}&since=${encodeURIComponent(since)}&time_zone=UTC&statuses%5B%5D=triggered&statuses%5B%5D=acknowledged&statuses%5B%5D=resolved`);
@@ -549,12 +552,22 @@ export async function alertAck({ dedupKey, firedAt, timeoutMinutes, expectedUser
       if (incident) {
         if (!PD_ID.test(String(incident.id ?? ""))) return { exit: EXIT.HOLD, code: "page-id-invalid" };
         const entries = await get(`https://api.pagerduty.com/incidents/${encodeURIComponent(incident.id)}/log_entries?is_overview=false&time_zone=UTC&limit=100`);
-        if (entries?.more === true) return { exit: EXIT.HOLD, code: "page-history-incomplete" };
+        observation = {
+          schema: "aivo.ops-paging-observation/v1",
+          incident: { id: incident.id, key: dedupKey, status: incident.status, createdAt: instant(incident.created_at), escalationPolicyId: PD_ID.test(String(incident.escalation_policy?.id ?? "")) ? incident.escalation_policy.id : null },
+          completeHistory: entries?.more !== true,
+          events: (Array.isArray(entries?.log_entries) ? entries.log_entries : []).filter((e) => ["trigger_log_entry", "acknowledge_log_entry", "resolve_log_entry"].includes(e?.type)).map((e) => ({
+            type: e.type, createdAt: instant(e.created_at),
+            actorId: PD_ID.test(String(e.agent?.id ?? "")) ? e.agent.id : null,
+            channel: ["website", "web_trigger", "sms", "email", "api"].includes(e.channel?.type) ? e.channel.type : "unverified",
+          })),
+        };
+        if (entries?.more === true) return { exit: EXIT.HOLD, code: "page-history-incomplete", observation };
         const f = acknowledgementFacts({ incident, logEntries: entries?.log_entries, firedAt, expectedUser, expectedPolicy });
-        if (f.problem) return { exit: EXIT.HOLD, code: f.problem };
+        if (f.problem) return { exit: EXIT.HOLD, code: f.problem, observation };
         if (!f.pending) {
           const resolved = (entries?.log_entries ?? []).find((e) => e?.type === "resolve_log_entry" && instant(e.created_at) && Date.parse(e.created_at) >= Date.parse(f.acknowledgedAt));
-          if (incident.status === "resolved" && resolved) return { exit: EXIT.OK, facts: { alert_to_page_seconds: String(f.alertToPageSeconds), alert_to_ack_seconds: String(f.alertToAckSeconds), acknowledged_by: f.acknowledgedBy, escalation_policy: f.policy, acknowledged_at: f.acknowledgedAt, incident_id: incident.id, resolved_at: resolved.created_at } };
+          if (incident.status === "resolved" && resolved) return { exit: EXIT.OK, observation, facts: { alert_to_page_seconds: String(f.alertToPageSeconds), alert_to_ack_seconds: String(f.alertToAckSeconds), acknowledged_by: f.acknowledgedBy, escalation_policy: f.policy, acknowledged_at: f.acknowledgedAt, incident_id: incident.id, resolved_at: resolved.created_at } };
           last = "page-not-resolved";
         } else last = "page-not-acknowledged";
       }
@@ -563,7 +576,7 @@ export async function alertAck({ dedupKey, firedAt, timeoutMinutes, expectedUser
     }
     await sleep(pollMs);
   }
-  return { exit: EXIT.HOLD, code: `${last}-within-${minutes}m` };
+  return { exit: EXIT.HOLD, code: `${last}-within-${minutes}m`, observation };
 }
 
 // ── capacity / cost ──────────────────────────────────────────────────────────
@@ -646,7 +659,7 @@ function readToken(path) {
 }
 function outputs(env, facts) {
   for (const [k, v] of Object.entries(facts)) {
-    if (!/^[a-z_]{1,40}$/.test(k) || /[\r\n]/.test(String(v))) throw new Error("output-invalid");
+    if (!/^[a-z][a-z0-9_]{0,39}$/.test(k) || /[\r\n]/.test(String(v))) throw new Error("output-invalid");
     if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `${k}=${v}\n`);
   }
 }
@@ -710,6 +723,13 @@ export async function main(argv = process.argv.slice(2), { env = process.env, re
     }
     if (command === "alert-ack") {
       const r = await alertAck({ dedupKey: a("--dedup-key"), firedAt: a("--fired-at"), timeoutMinutes: a("--timeout-minutes"), expectedUser: a("--expected-user"), expectedPolicy: a("--expected-policy"), apiToken: env.PAGERDUTY_API_TOKEN, request, now });
+      const path = a("--observations-out");
+      if (r.observation && path) {
+        const doc = { ...r.observation, candidateSha: env.CANDIDATE_SHA, environment: env.DRILL_ENVIRONMENT, workflowRun: { id: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT }, outcome: r.exit === EXIT.OK ? "passed" : "failed" };
+        const bytes = `${JSON.stringify(doc, null, 2)}\n`;
+        writeFileSync(path, bytes, { mode: 0o600 });
+        if (r.facts) r.facts.provider_observation_sha256 = sha256Hex(Buffer.from(bytes));
+      }
       if (r.exit !== EXIT.OK) return fail(r.exit, r.code);
       outputs(env, r.facts);
       log(`page after ${r.facts.alert_to_page_seconds}s, acknowledged by ${r.facts.acknowledged_by} (policy ${r.facts.escalation_policy})`);
