@@ -174,18 +174,21 @@ test("all four scrubbers preserve JSON/JSONL evidence identities containing PIN 
     kind: "flow-final",
     flow: "language-preauth-persist.yaml",
     status: "passed",
-    durationMs: 61642,
+    durationMs: 1642,
     exitCode: 0,
-    startedAt: "2026-10-13T14:40:16.420Z",
-    attempt: 1,
+    startedAt: "1642-10-13T14:40:16.420Z",
+    attempt: 1642,
     learnerId: "learner1642a",
+    learnerUuid: "55d4e91e-1642-4462-b2c3-ac5f97964142",
     unicodeId: "متعلم1642أ",
     evidenceSha256: "abcdef1642abcdef".repeat(4),
   };
   const journalLine = JSON.stringify(journal);
 
   for (const { jobName, step } of scrubSteps) {
-    const script = step.run.match(/^python3 - <<'EOF'\n([\s\S]*?)\nEOF(?:\n|$)/);
+    const script = step.run.match(
+      /^python3 - <<'EOF'\n([\s\S]*?)\nEOF(?:\n|$)/,
+    );
     assert.ok(script, `${jobName} scrub step must contain the Python scrubber`);
 
     const temp = mkdtempSync(path.join(tmpdir(), "maestro-journal-scrub-"));
@@ -197,9 +200,17 @@ test("all four scrubbers preserve JSON/JSONL evidence identities containing PIN 
       const journalPath = path.join(reportDir, "journal.jsonl");
       const logPath = path.join(reportDir, "maestro.log");
       const evidencePath = path.join(reportDir, "evidence.json");
-      writeFileSync(journalPath, `${journalLine}\n`);
-      writeFileSync(evidencePath, JSON.stringify(journal));
-      writeFileSync(logPath, "pin=1642 code 1642,\n");
+      writeFileSync(journalPath, `${journalLine}\n${journalLine}\n`);
+      writeFileSync(evidencePath, JSON.stringify(journal, null, 2));
+      writeFileSync(
+        logPath,
+        "pin=1642 code 1642, PIN:1642 Inputting text:1642\n",
+      );
+      const secretsPath = path.join(reportDir, "commands.json");
+      writeFileSync(
+        secretsPath,
+        '{"MAESTRO_LEARNER_PIN":1642,"text":"\\u0031\\u0036\\u0034\\u0032"}',
+      );
 
       execFileSync("python3", ["-"], {
         input: script[1],
@@ -215,13 +226,30 @@ test("all four scrubbers preserve JSON/JSONL evidence identities containing PIN 
         encoding: "utf8",
       });
 
-      const journalLines = readFileSync(journalPath, "utf8").trim().split(/\r?\n/);
-      assert.equal(journalLines.length, 1);
+      const journalLines = readFileSync(journalPath, "utf8")
+        .trim()
+        .split(/\r?\n/);
+      assert.equal(journalLines.length, 2);
       for (const line of journalLines) {
         assert.deepEqual(JSON.parse(line), journal);
       }
       assert.deepEqual(JSON.parse(readFileSync(evidencePath, "utf8")), journal);
-      assert.equal(readFileSync(logPath, "utf8"), "pin=[scrubbed] code [scrubbed],\n");
+      assert.equal(
+        readFileSync(evidencePath, "utf8"),
+        JSON.stringify(journal, null, 2),
+      );
+      assert.equal(
+        readFileSync(journalPath, "utf8"),
+        `${journalLine}\n${journalLine}\n`,
+      );
+      assert.deepEqual(JSON.parse(readFileSync(secretsPath, "utf8")), {
+        MAESTRO_LEARNER_PIN: "[scrubbed]",
+        text: "[scrubbed]",
+      });
+      assert.equal(
+        readFileSync(logPath, "utf8"),
+        "pin=[scrubbed] code [scrubbed], PIN:[scrubbed] Inputting text:[scrubbed]\n",
+      );
       assert.deepEqual(scanArtifacts(reportDir, "1642"), []);
     } finally {
       rmSync(temp, { recursive: true, force: true });

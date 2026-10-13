@@ -1819,7 +1819,7 @@ jobs:
             ${{ secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
           python3 - <<'EOF'
-          import os, pathlib, re
+          import json, os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
           parent_email = os.environ.get("SCRUB_PARENT_EMAIL") or ""
           if "@" in parent_email:
@@ -1838,7 +1838,26 @@ jobs:
           # single-digit "Inputting text" trace lines (PIN pad taps, in order)
           # are redacted the same way. check-pin-exposure --artifacts verifies
           # this held before anything uploads.
-          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
+          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
+          JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+          def scrub_numeric(text, value):
+              token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
+              try:
+                  structured = isinstance(json.loads(text), (dict, list))
+              except (ValueError, TypeError):
+                  structured = False
+              if structured:
+                  # Preserve numeric metadata and unchanged bytes; PIN env keys are handled below.
+                  def scrub_string(match):
+                      original = match.group()
+                      decoded = json.loads(original)
+                      cleaned = token.sub("[scrubbed]", decoded)
+                      return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
+                  return JSON_STRING.sub(scrub_string, text)
+              lines = text.splitlines(keepends=True)
+              if len(lines) > 1:
+                  return "".join(scrub_numeric(line, value) for line in lines)
+              return token.sub("[scrubbed]", text)
           PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
           PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
           # Maestro logs DefineVariablesCommand(env={...}) maps mid-line.
@@ -1860,10 +1879,10 @@ jobs:
                   for v in values:
                       # Numeric substrings in identifiers/digests are not PIN tokens; keyed PINs are scrubbed below.
                       if v.isdigit():
-                          out = re.sub(r'(?<!\w)' + re.escape(v) + r'(?!\w)', "[scrubbed]", out)
+                          out = scrub_numeric(out, v)
                       else:
                           out = out.replace(v, "[scrubbed]")
-                  out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
+                  out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
                   out = PIN_ENV.sub(r'\1[scrubbed]', out)
                   out = PIN_INPUT.sub(r'\1[scrubbed]', out)
                   out = PIN_KV.sub(r'\1[scrubbed]', out)
@@ -2471,7 +2490,7 @@ jobs:
             ${{ secrets.MAESTRO_LEARNER_PIN }}
         run: |
           python3 - <<'EOF'
-          import os, pathlib, re
+          import json, os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
           parent_email = os.environ.get("SCRUB_PARENT_EMAIL") or ""
           if "@" in parent_email:
@@ -2490,7 +2509,26 @@ jobs:
           # single-digit "Inputting text" trace lines (PIN pad taps, in order)
           # are redacted the same way. check-pin-exposure --artifacts verifies
           # this held before anything uploads.
-          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
+          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
+          JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+          def scrub_numeric(text, value):
+              token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
+              try:
+                  structured = isinstance(json.loads(text), (dict, list))
+              except (ValueError, TypeError):
+                  structured = False
+              if structured:
+                  # Preserve numeric metadata and unchanged bytes; PIN env keys are handled below.
+                  def scrub_string(match):
+                      original = match.group()
+                      decoded = json.loads(original)
+                      cleaned = token.sub("[scrubbed]", decoded)
+                      return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
+                  return JSON_STRING.sub(scrub_string, text)
+              lines = text.splitlines(keepends=True)
+              if len(lines) > 1:
+                  return "".join(scrub_numeric(line, value) for line in lines)
+              return token.sub("[scrubbed]", text)
           PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
           PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
           # Maestro logs DefineVariablesCommand(env={...}) maps mid-line.
@@ -2512,10 +2550,10 @@ jobs:
                   for v in values:
                       # Numeric substrings in identifiers/digests are not PIN tokens; keyed PINs are scrubbed below.
                       if v.isdigit():
-                          out = re.sub(r'(?<!\w)' + re.escape(v) + r'(?!\w)', "[scrubbed]", out)
+                          out = scrub_numeric(out, v)
                       else:
                           out = out.replace(v, "[scrubbed]")
-                  out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
+                  out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
                   out = PIN_ENV.sub(r'\1[scrubbed]', out)
                   out = PIN_INPUT.sub(r'\1[scrubbed]', out)
                   out = PIN_KV.sub(r'\1[scrubbed]', out)
@@ -3281,7 +3319,7 @@ jobs:
             ${{ secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
           python3 - <<'EOF'
-          import os, pathlib, re
+          import json, os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
           # KEY-AWARE PIN redaction (security response P0): Maestro embeds the
           # child env verbatim in commands-*.json, and the one-character digit
@@ -3292,7 +3330,26 @@ jobs:
           # single-digit "Inputting text" trace lines (PIN pad taps, in order)
           # are redacted the same way. check-pin-exposure --artifacts verifies
           # this held before anything uploads.
-          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
+          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
+          JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+          def scrub_numeric(text, value):
+              token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
+              try:
+                  structured = isinstance(json.loads(text), (dict, list))
+              except (ValueError, TypeError):
+                  structured = False
+              if structured:
+                  # Preserve numeric metadata and unchanged bytes; PIN env keys are handled below.
+                  def scrub_string(match):
+                      original = match.group()
+                      decoded = json.loads(original)
+                      cleaned = token.sub("[scrubbed]", decoded)
+                      return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
+                  return JSON_STRING.sub(scrub_string, text)
+              lines = text.splitlines(keepends=True)
+              if len(lines) > 1:
+                  return "".join(scrub_numeric(line, value) for line in lines)
+              return token.sub("[scrubbed]", text)
           PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
           PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
           # Maestro logs DefineVariablesCommand(env={...}) maps mid-line.
@@ -3314,10 +3371,10 @@ jobs:
                   for v in values:
                       # Numeric substrings in identifiers/digests are not PIN tokens; keyed PINs are scrubbed below.
                       if v.isdigit():
-                          out = re.sub(r'(?<!\w)' + re.escape(v) + r'(?!\w)', "[scrubbed]", out)
+                          out = scrub_numeric(out, v)
                       else:
                           out = out.replace(v, "[scrubbed]")
-                  out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
+                  out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
                   out = PIN_ENV.sub(r'\1[scrubbed]', out)
                   out = PIN_INPUT.sub(r'\1[scrubbed]', out)
                   out = PIN_KV.sub(r'\1[scrubbed]', out)
@@ -3970,7 +4027,7 @@ jobs:
             ${{ secrets.MAESTRO_LEARNER_PIN }}
         run: |
           python3 - <<'EOF'
-          import os, pathlib, re
+          import json, os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
           # KEY-AWARE PIN redaction (security response P0): Maestro embeds the
           # child env verbatim in commands-*.json, and the one-character digit
@@ -3981,7 +4038,26 @@ jobs:
           # single-digit "Inputting text" trace lines (PIN pad taps, in order)
           # are redacted the same way. check-pin-exposure --artifacts verifies
           # this held before anything uploads.
-          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
+          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
+          JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+          def scrub_numeric(text, value):
+              token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
+              try:
+                  structured = isinstance(json.loads(text), (dict, list))
+              except (ValueError, TypeError):
+                  structured = False
+              if structured:
+                  # Preserve numeric metadata and unchanged bytes; PIN env keys are handled below.
+                  def scrub_string(match):
+                      original = match.group()
+                      decoded = json.loads(original)
+                      cleaned = token.sub("[scrubbed]", decoded)
+                      return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
+                  return JSON_STRING.sub(scrub_string, text)
+              lines = text.splitlines(keepends=True)
+              if len(lines) > 1:
+                  return "".join(scrub_numeric(line, value) for line in lines)
+              return token.sub("[scrubbed]", text)
           PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
           PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
           # Maestro logs DefineVariablesCommand(env={...}) maps mid-line.
@@ -4003,10 +4079,10 @@ jobs:
                   for v in values:
                       # Numeric substrings in identifiers/digests are not PIN tokens; keyed PINs are scrubbed below.
                       if v.isdigit():
-                          out = re.sub(r'(?<!\w)' + re.escape(v) + r'(?!\w)', "[scrubbed]", out)
+                          out = scrub_numeric(out, v)
                       else:
                           out = out.replace(v, "[scrubbed]")
-                  out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
+                  out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
                   out = PIN_ENV.sub(r'\1[scrubbed]', out)
                   out = PIN_INPUT.sub(r'\1[scrubbed]', out)
                   out = PIN_KV.sub(r'\1[scrubbed]', out)
