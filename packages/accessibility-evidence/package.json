@@ -20,6 +20,10 @@
     "acr:draft": "tsc && node scripts/copy-data.mjs && node scripts/generate-acr-draft.mjs",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@aivo/accessibility-contract": "workspace:*",
+    "@aivo/learner-ui": "workspace:*"
+  },
   "devDependencies": {
     "typescript": "^5.7.3",
     "vitest": "^4.1.8"
