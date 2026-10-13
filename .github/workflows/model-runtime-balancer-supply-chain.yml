@@ -152,7 +152,7 @@ jobs:
               "AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST": "sha256:" + "a" * 64,
               "AIVO_BALANCER_EXPECTED_STAGE": "shadow",
               "AIVO_BALANCER_EXPECTED_POOL": "default",
-              "AIVO_BALANCER_UPSTREAMS": "r1=http://replica-1.aivo-prod.svc.cluster.local:8000",
+              "AIVO_BALANCER_UPSTREAMS": "r1=http://replica-1.offline-fixture.svc.cluster.local:8000",
               "AIVO_BALANCER_UPSTREAM_TOKEN": "offline-contract-fixture",
           }
           check = subprocess.run(

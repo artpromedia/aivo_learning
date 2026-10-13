@@ -14,6 +14,7 @@ test("producer is manual main-only, digest-pinned, non-root, signed by the exact
   assert.match(workflow, /--platform linux\/amd64/);
   assert.match(workflow, /--build-arg "BALANCER_BASE_IMAGE=\$\{BASE_REPOSITORY\}@\$\{BASE_DIGEST\}"/);
   assert.match(dockerfile, /FROM \$\{BALANCER_BASE_IMAGE\}/);
+  assert.match(dockerfile, /^ARG BALANCER_BASE_IMAGE\s*$/m);
   assert.match(dockerfile, /USER 10001:10001/);
   assert.match(workflow, /--network none/);
   assert.match(workflow, /--fail-on high/);

@@ -2,7 +2,7 @@
 # is just Python. Build:
 #   docker build -f infra/runpod/balancer/Dockerfile --build-arg
 #     BALANCER_BASE_IMAGE=python@sha256:<reviewed-digest> -t <registry>/<tag> .
-ARG BALANCER_BASE_IMAGE=python@sha256:0000000000000000000000000000000000000000000000000000000000000000
+ARG BALANCER_BASE_IMAGE
 FROM ${BALANCER_BASE_IMAGE}
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

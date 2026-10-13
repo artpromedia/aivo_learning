@@ -23,7 +23,7 @@ The manual, main-only `model-runtime-balancer-supply-chain` workflow builds the
 current `infra/runpod/balancer/Dockerfile` from the repository root with an
 operator-reviewed `python:3.12-slim` digest (`base_digest` input or
 `AIVO_BALANCER_BASE_IMAGE_DIGEST` repository variable) and `AIVO_REGISTRY_TOKEN`.
-The Dockerfile's default all-zero digest deliberately cannot build. This lane
+The Dockerfile has no default base and refuses a build without the input. This lane
 uses no GPU and performs no installation or traffic activation. Its offline
 image contract probes use synthetic identities and cannot qualify a model.
 It produces the non-root contract, unexcluded CycloneDX SBOM, Grype scan (high
