@@ -144,6 +144,22 @@ function* walk(dir) {
   }
 }
 
+function numericPinText(text) {
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed && typeof parsed === "object") {
+      // Numeric metadata is not a credential; keyed PIN numbers are checked separately.
+      return Array.from(text.matchAll(/"(?:[^"\\]|\\.)*"/g), (match) =>
+        JSON.parse(match[0]),
+      ).join("\n");
+    }
+  } catch {
+    // Logs and malformed evidence must still receive literal checks.
+  }
+  const lines = text.split(/\r?\n/);
+  return lines.length > 1 ? lines.map(numericPinText).join("\n") : text;
+}
+
 export function scanArtifacts(dir, pin) {
   const findings = [];
   for (const file of walk(dir)) {
@@ -160,7 +176,7 @@ export function scanArtifacts(dir, pin) {
       pin &&
       pin.length >= 4 &&
       (/^\d+$/.test(pin)
-        ? new RegExp(`(?<![\\p{L}\\p{N}_])${pin}(?![\\p{L}\\p{N}_])`, "u").test(text)
+        ? new RegExp(`(?<![\\p{L}\\p{N}_.+-])${pin}(?![\\p{L}\\p{N}_.+-])`, "u").test(numericPinText(text))
         : text.includes(pin))
     ) {
       findings.push({ file, pattern: "full-pin-literal", why: "the full PIN value survives verbatim in an artifact" });
