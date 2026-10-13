@@ -811,7 +811,7 @@ function renderContractMd() {
   lines.push("");
   return lines.join("\n") + "\n";
 }
-const contractMdRendered = renderContractMd();
+const contractMdRendered = `${renderContractMd().trimEnd()}\n`;
 
 const OUTPUTS = [
   [DOC_OUT, rendered, "docs/journey-inventory.json"],
