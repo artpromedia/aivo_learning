@@ -94,6 +94,7 @@ import { verifyRestoreReceipt } from "../ci/verify-restore-receipt.mjs";
 import { evaluateLaunch } from "../ci/check-evidence-launch.mjs";
 import { BASELINE_LEARNING_PROFILE, COVERAGE_REASON, SLICE_STATUS, validateLaunchMatrix } from "./launch-coverage-core.mjs";
 import { protectedObservationProblems } from "./protected-observation-core.mjs";
+import { enrollmentRouteReceiptProblems } from "./enrollment-route-receipts.mjs";
 
 export const CERTIFICATE_SCHEMA = "aivo.production-certificate/v1";
 export const REQUIREMENTS_SCHEMA = "aivo.production-certificate.requirements/v1";
@@ -371,6 +372,7 @@ export function validateRequirements(req, deps = {}) {
     check(c, `conditions[${i}]`);
     if (!CONDITION_KINDS.has(c.kind)) p(`${c.id}: unknown kind ${c.kind}`);
     if (c.kind === "protected-observation") problems.push(...producerProblems(c.id, c, { fileExists, needArtifact: true }));
+    if (c.observationKind === "enrollment-runtime") problems.push(...producerProblems(`${c.id} route receipts`, { producer: c.routeProducer, producerGap: c.routeProducerGap }, { fileExists, needArtifact: true }));
     if (typeof c.waivable !== "boolean") p(`${c.id}: waivable must be true or false`);
     if (typeof c.requiresRealEnvironment !== "boolean") p(`${c.id}: requiresRealEnvironment must be true or false`);
     if (c.waivable && !SCOPEABLE_COMPONENTS.includes(c.component)) p(`${c.id}: only a ${SCOPEABLE_COMPONENTS.join("/")} component condition may be waivable (by scope)`);
@@ -1521,7 +1523,26 @@ function evalProtectedObservation(ctx, cond) {
   if (!rec) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `no protected ${cond.observationKind} producer record`)] });
   if (!cond.producer) return result(STATUS.UNVERIFIABLE, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, cond.producerGap ?? "protected observation producer unavailable")] });
   const parts = runBindingParts(ctx, rec, cond.producer, { observedAt: rec.doc.observedAt, label: cond.id, externalCandidate: cond.producer.candidateBinding === "record-and-title" });
-  parts.push(...protectedObservationProblems(rec.doc, { kind: cond.observationKind, candidate: ctx.candidate, now: ctx.now }).map((problem) => result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, problem)] })));
+  let transactionalRoutesVerified = false;
+  if (cond.observationKind === "enrollment-runtime") {
+    const routes = ctx.evidence.enrollmentRoutes;
+    if (!cond.routeProducer || !routes) parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, cond.routeProducerGap ?? "declared protected transactional route receipts unavailable")] }));
+    else {
+      const routeParts = runBindingParts(ctx, routes, cond.routeProducer, { observedAt: routes.doc?.observedAt, label: "transactional enrollment routes", externalCandidate: cond.routeProducer.candidateBinding === "record-and-title" });
+      const environment = cond.routeProducer.environmentFrom ? new RegExp(cond.routeProducer.environmentFrom).exec(String(routes.provenance?.run?.displayTitle ?? ""))?.[1] : null;
+      if (!environment || environment !== ctx.req.targetEnvironment || environment !== routes.doc?.environment) routeParts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.ENVIRONMENT_MISMATCH, "transactional route producer title/environment mismatch")] }));
+      if (!Number.isSafeInteger(cond.routeProducer.workflowId) || cond.routeProducer.workflowId <= 0 ||
+          routes.provenance?.run?.workflowId !== cond.routeProducer.workflowId ||
+          routes.provenance?.run?.headBranch !== "main" ||
+          !Number.isSafeInteger(routes.provenance?.run?.attempt) ||
+          routes.doc?.workflowRun?.attempt !== routes.provenance?.run?.attempt)
+        routeParts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.RUN_NOT_PRODUCER, "transactional route producer numeric workflow ID/main/latest attempt mismatch")] }));
+      routeParts.push(...enrollmentRouteReceiptProblems(routes, { candidate: ctx.candidate, repository: ctx.p01.policy.repository, environment: ctx.req.targetEnvironment, now: ctx.now }).map((problem) => result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, problem)] })));
+      transactionalRoutesVerified = routeParts.length === 0;
+      parts.push(...routeParts);
+    }
+  }
+  parts.push(...protectedObservationProblems(rec.doc, { kind: cond.observationKind, candidate: ctx.candidate, now: ctx.now, transactionalRoutesVerified }).map((problem) => result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, problem)] })));
   if (rec.doc.repository !== ctx.p01.policy.repository || rec.doc.environment !== ctx.req.targetEnvironment) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.ENVIRONMENT_MISMATCH, "protected observation repository/environment mismatch")] }));
   return parts.length ? { ...worst(parts), reasons: parts.flatMap((part) => part.reasons) } : result(STATUS.SATISFIED, { realEnv: true });
 }

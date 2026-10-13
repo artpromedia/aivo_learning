@@ -67,6 +67,10 @@ on: # zizmor: ignore[dangerous-triggers]
         description: "Protected physical Focus importer producer run"
         required: false
         type: string
+      enrollment_route_run_id:
+        description: "Declared genuine transactional receipt producer run; not observer booleans or operator JSON"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -93,6 +97,7 @@ jobs:
       LAUNCH_LEDGER_RUN_ID: ${{ inputs.launch_ledger_run_id }}
       ENROLLMENT_RUNTIME_RUN_ID: ${{ inputs.enrollment_runtime_run_id }}
       FOCUS_CERTIFICATION_RUN_ID: ${{ inputs.focus_certification_run_id }}
+      ENROLLMENT_ROUTE_RUN_ID: ${{ inputs.enrollment_route_run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -136,6 +141,10 @@ jobs:
           if [[ -n "${FOCUS_CERTIFICATION_RUN_ID}" ]]; then
             [[ "${FOCUS_CERTIFICATION_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
             ledger_args+=(--focus-certification-run "${FOCUS_CERTIFICATION_RUN_ID}")
+          fi
+          if [[ -n "${ENROLLMENT_ROUTE_RUN_ID}" ]]; then
+            [[ "${ENROLLMENT_ROUTE_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
+            ledger_args+=(--enrollment-route-run "${ENROLLMENT_ROUTE_RUN_ID}")
           fi
           node scripts/release/production-certificate.mjs evaluate \
             --sha "${CANDIDATE_SHA}" \

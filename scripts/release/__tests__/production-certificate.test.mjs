@@ -74,6 +74,9 @@ import {
 } from "../production-certificate-core.mjs";
 import { candidateTreeSha, loadCandidateTree, fetchAcceptedEvidence, fetchAutomaticLaunchBlocks, fetchCertificateRun, loadCertificateForSurface, loadLaunchLedger, loadLaunchLedgerRun, main as cliMain, loadEvidenceDir, loadOperatorRecord, readRunFacts, runPublicClaimsAudit, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
 import { goModelAudit } from "./go-model-audit.fixture.mjs";
+import { REQUIRED_ENROLLMENT_ROUTES } from "../protected-observation-core.mjs";
+import { routeReportFile } from "../enrollment-route-receipts.mjs";
+import { loadEnrollmentRouteRun } from "../production-certificate.mjs";
 import { buildRecord as buildDrillRecord, recordArtifact } from "../../ci/ops-drill.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -240,6 +243,20 @@ const LIVE_PRODUCER = { workflowPath: ".github/workflows/fixture-lms-live.yml", 
 const FIXTURE_POLICY = { policySha256: sha256Hex(readFileSync(join(ROOT, "scripts/release/launch-enrollment-guard.mjs"))), readerSha256: sha256Hex(readFileSync(join(ROOT, "scripts/release/launch-enrollment-reader.mjs"))) };
 const FIXTURE_DEPLOYMENTS = ["web", "billing"].map((service) => ({ name: service, service, imageKey: "web-learner" }));
 const FIXTURE_AUTH_DIGEST = sha256Hex(readFileSync(join(ROOT, "e2e/fixtures/auth-traceability.expected.json")));
+const ROUTE_PRODUCER = { workflowPath: ".github/workflows/enrollment-route-certification.yml", workflowId: 96000002, branches: ["main"], events: ["workflow_dispatch"], bindAttempt: true, environmentFrom: "^Enrollment routes (staging|production) candidate [a-f0-9]{40}$", requiredJobs: ["execute"], artifact: { name: "transactional-routes", file: "receipts.json" } };
+
+function routeFixture() {
+  const identity = { candidateSha: F.SHA, manifestSha256: MANIFEST_SHA, repository: REPO, environment: "production", images: clone(CAND.manifest.doc.images), schemaJournals: clone(JOURNALS), observedAt: F.iso(0.01), evidenceClass: "deployed" };
+  const readback = (source, writeCount) => ({ source, writeCount, beforeSha256: "a".repeat(64), afterSha256: (writeCount ? "b" : "a").repeat(64) });
+  const reports = Object.fromEntries(REQUIRED_ENROLLMENT_ROUTES.map((route) => {
+    const doc = { ...identity, schema: "aivo.enrollment-route-report/v1", route, fixtureAuthorizationSha256: "c".repeat(64), mutationAuthoritySha256: "d".repeat(64), allowed: { completed: true, httpStatus: 201, requestSha256: "a".repeat(64), database: readback("serving-database", 1), provider: readback("provider-readback", 1) }, denied: { httpStatus: 409, errorCode: "UNSUPPORTED_FEATURE", requestSha256: "b".repeat(64), database: readback("serving-database", 0), provider: readback("provider-readback", 0) } };
+    return [routeReportFile(route), { doc, sha256: sha256Hex(bytesOf(doc)), fromArtifact: true }];
+  }));
+  const doc = { ...identity, schema: "aivo.enrollment-route-receipts/v1", workflowRun: { id: "96000002", path: ROUTE_PRODUCER.workflowPath, attempt: 1 }, receipts: REQUIRED_ENROLLMENT_ROUTES.map((route) => ({ route, reportSha256: reports[routeReportFile(route)].sha256 })) };
+  const hash = sha256Hex(bytesOf(doc));
+  const run = { ...runFacts({ id: "96000002", path: ROUTE_PRODUCER.workflowPath, title: `Enrollment routes production candidate ${F.SHA}`, jobs: ["execute"], startedH: 1, completedH: 0 }), workflowId: 96000002, headBranch: "main", attempt: 1 };
+  return { doc, sha256: hash, source: "synthetic-receipt-validator-fixture-only", provenance: { verified: true, run, reportFiles: reports, content: { artifact: ROUTE_PRODUCER.artifact.name, file: ROUTE_PRODUCER.artifact.file, fromArtifact: true, sha256: hash, archiveDigest: `sha256:${"b".repeat(64)}`, createdAt: F.iso(0.01) } } };
+}
 
 function protectedFixture(condition) {
   const producer = condition.producer;
@@ -493,6 +510,10 @@ function synReq() {
   // Fixture producers where the committed requirements declare a gap.
   for (const c of r.conditions) {
     if (c.kind === "protected-observation") c.producer.workflowId = 96000001;
+    if (c.observationKind === "enrollment-runtime") {
+      delete c.routeProducerGap;
+      c.routeProducer = clone(ROUTE_PRODUCER);
+    }
     if (c.kind === "launch-evidence-ledger") {
       delete c.producerGap;
       c.producer = clone(LEDGER_PRODUCER);
@@ -568,6 +589,7 @@ function input({ pair = BASE, requirements = SYN_REQ } = {}) {
     },
     evidence: {
       protectedObservations: requirements.conditions.filter((c) => c.kind === "protected-observation").map(protectedFixture),
+      enrollmentRoutes: routeFixture(),
       authTraceability: { doc: { launchAuthVerdict: "pass", authTraceability: { schema: "aivo.auth-traceability/v1", verdict: "pass", blocked: 0, requirementsSha256: FIXTURE_AUTH_DIGEST, rows: [{ launchStatus: "SATISFIED", records: [{ status: "verified", execution: { candidateSha: F.SHA, checkoutSha: F.SHA } }] }] } }, provenance: { verified: true, via: "p01-accepted-run", runId: post.evidence.find((e) => e.id === "staging").runId } },
       dbAttestation: { doc: clone(DB_ATT), sha256: sha256Hex(bytesOf(DB_ATT)), source: "db-certification-attestation.json" },
       launchLedger: ledgerRecord(),
@@ -1306,6 +1328,51 @@ const constraint = (over = {}) => ({ component: "model", justification: "model p
 const scopeDoc = (...constraints) => ({ schema: "aivo.production-certificate.scope/v1", constraints });
 
 describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict agrees with", () => {
+  test("transactional receipt adapter downloads the main record and all real-report bytes from one digest-checked API artifact", async () => {
+    const i = input(), rec = i.evidence.enrollmentRoutes, facts = rec.provenance.run;
+    const producer = i.requirements.conditions.find((c) => c.observationKind === "enrollment-runtime").routeProducer;
+    const files = { [producer.artifact.file]: bytesOf(rec.doc), ...Object.fromEntries(Object.entries(rec.provenance.reportFiles).map(([file, report]) => [file, bytesOf(report.doc)])) };
+    const zip = makeZip(files);
+    const artifact = { id: 9752, name: producer.artifact.name, digest: `sha256:${sha256Hex(zip)}`, created_at: F.iso(0.01), workflow_run: { id: Number(facts.id) } };
+    const world = { runs: { [facts.id]: apiRun(facts) }, jobs: { [facts.id]: apiJobs(facts) }, artifacts: { [facts.id]: [artifact] }, zips: { 9752: zip } };
+    const fetched = await loadEnrollmentRouteRun(facts.id, { client: fakeClient(world), repository: REPO, requirements: i.requirements });
+    assert.deepEqual(fetched.doc, rec.doc);
+    assert.deepEqual(fetched.provenance.reportFiles, rec.provenance.reportFiles);
+    i.evidence.enrollmentRoutes = fetched;
+    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO, dump(evaluateCertificate(i)));
+    world.zips[9752] = makeZip({ ...files, [routeReportFile("web-checkout")]: bytesOf({ schema: "tampered" }) });
+    const tampered = await loadEnrollmentRouteRun(facts.id, { client: fakeClient(world), repository: REPO, requirements: i.requirements });
+    assert.equal(tampered.provenance.content, null);
+    i.evidence.enrollmentRoutes = tampered;
+    assert.notEqual(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+  });
+  for (const [name, change] of [
+    ["operator JSON", (r) => { delete r.provenance; }],
+    ["old latest attempt", (r) => { r.provenance.run.attempt = 2; }],
+    ["wrong numeric workflow", (r) => { r.provenance.run.workflowId = 1; }],
+    ["wrong branch", (r) => { r.provenance.run.headBranch = "feature"; }],
+    ["wrong producer path", (r) => { r.provenance.run.path = ".github/workflows/unit-tests.yml"; }],
+    ["staging relabeled production", (r) => { r.provenance.run.displayTitle = `Enrollment routes staging candidate ${F.SHA}`; }],
+    ["missing archive digest", (r) => { r.provenance.content.archiveDigest = null; }],
+    ["main file digest mismatch", (r) => { r.sha256 = "a".repeat(64); }],
+    ["report file digest mismatch", (r) => { r.doc.receipts[0].reportSha256 = "a".repeat(64); }],
+    ["missing report file", (r) => { delete r.provenance.reportFiles[routeReportFile("web-checkout")]; }],
+    ["partial route inventory", (r) => { r.doc.receipts.pop(); }],
+    ["wrong candidate", (r) => { r.doc.candidateSha = "a".repeat(40); }],
+    ["wrong image", (r) => { r.doc.images = {}; }],
+    ["wrong schema journals", (r) => { r.doc.schemaJournals = {}; }],
+    ["synthetic report", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.evidenceClass = "synthetic"; }],
+    ["expired report", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.observedAt = F.iso(1); }],
+    ["waiting allowed", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.allowed.completed = false; }],
+    ["auth rather than scope denial", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.denied.errorCode = "UNAUTHORIZED"; }],
+    ["denied durable writes", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.denied.database.writeCount = 1; }],
+    ["denied provider writes", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.denied.provider.afterSha256 = "d".repeat(64); }],
+  ]) test(`${name} transactional proof cannot authorize scoped launch`, () => {
+    const i = input({ pair: BASE_MODEL_NA }); i.scope = scopeDoc(constraint()); change(i.evidence.enrollmentRoutes);
+    const certificate = evaluateCertificate(i);
+    assert.notEqual(certificate.outcome, OUTCOME.PARTIAL_SCOPED, dump(certificate));
+    assert.notEqual(certificate.outcome, OUTCOME.FULL_GO, dump(certificate));
+  });
   test("protected observations are transported from declared API producer artifacts, never operator-positive JSON", async () => {
     const i = input();
     const rec = i.evidence.protectedObservations[0], facts = rec.provenance.run;
@@ -1331,7 +1398,7 @@ describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict 
     ["unknown image", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].imageId = "mutable:latest"; }],
     ["configuration drift", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.currentConfigSha256 = "1".repeat(64); }],
     ["other policy code", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.policySha256 = "1".repeat(64); }],
-    ["missing real route executions", (i) => { i.evidence.protectedObservations[0].doc.payload.routeExecutions = []; }],
+    ["missing real route executions", (i) => { delete i.evidence.enrollmentRoutes; }],
     ["unknown registered workflow ID", (i) => { i.requirements.conditions.find((c) => c.id === "enrollment.runtime-enforcement").producer.workflowId = null; }],
     ["runtime condition removed", (i) => { i.requirements.conditions = i.requirements.conditions.filter((c) => c.id !== "enrollment.runtime-enforcement"); }],
   ]) test(`${name} cannot authorize PARTIAL_SCOPED`, () => {

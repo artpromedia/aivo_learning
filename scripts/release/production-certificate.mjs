@@ -38,6 +38,8 @@
 //                --restore-receipt-dir <dir>    receipt.json + .sha256 [+ .hmac,
 //                                               live-image-digest]
 //                --journey-execution <f>        (repeatable) aivo.journey-execution/v1
+//                --enrollment-route-run <id>    protected actual transactional
+//                                               receipt/report API artifact
 //                --device-certification <f>     (repeatable) e2e-certification-*.json
 //                --ops-drill <f>                (repeatable) aivo.ops-drill-record/v1
 //                --evidence-dir <dir>           operator evidence for the candidate:
@@ -87,6 +89,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, write
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { canonicalEnrollmentDeployments } from "./protected-observation-core.mjs";
+import { REQUIRED_ENROLLMENT_ROUTES } from "./protected-observation-core.mjs";
+import { routeReportFile } from "./enrollment-route-receipts.mjs";
 import { canonicalJson, checkVerdictRunProvenance, evaluateCandidate, resolveScope, sha256Hex } from "../ci/candidate-evidence-core.mjs";
 import { collectSnapshot, createGitHubClient, fetchRunVerdict, normalizeArtifact, normalizeJob, normalizeRun, pickZipEntry, readZipEntries, sanitizeError } from "../ci/candidate-evidence-github.mjs";
 import { journalPathOf, loadJournal, loadManifest as loadDbManifest } from "../ci/db-certification.mjs";
@@ -490,7 +494,7 @@ export async function readRunFacts({ client, repository, runId }) {
  * when its producer publishes an artifact, that artifact's bytes. Without
  * API access, or without a declared producer, nothing is verified.
  */
-export async function recordProvenance({ client, repository, doc, producer }) {
+export async function recordProvenance({ client, repository, doc, producer, reportFiles = [] }) {
   if (!producer) return { verified: false, detail: "no workflow produces this evidence (a declared producer gap)" };
   if (!client) return { verified: false, detail: "operator-supplied file; no --run/GITHUB_TOKEN to read its producing run" };
   const runId = doc?.workflowRun?.id;
@@ -507,11 +511,12 @@ export async function recordProvenance({ client, repository, doc, producer }) {
     // never published). The core then refuses the record's bytes as not the
     // run's output — alongside whatever the run facts themselves contradict.
     try {
-      const r = await fetchRunArtifactFiles({ client, repository, runId: String(runId), artifactName: producer.artifact.name, files: [producer.artifact.file] });
+      const r = await fetchRunArtifactFiles({ client, repository, runId: String(runId), artifactName: producer.artifact.name, files: [producer.artifact.file, ...reportFiles] });
       const bytes = r.files[producer.artifact.file];
       if (!bytes) return { ...out, detail: `${out.detail}; ${producer.artifact.file} is not in its ${producer.artifact.name} artifact` };
       out.content = { artifact: producer.artifact.name, file: producer.artifact.file, sha256: sha256Hex(bytes), fromArtifact: true, source: r.source, archiveDigest: r.archiveDigest, createdAt: r.createdAt };
       out.bytes = bytes;
+      if (reportFiles.length) out.reportFiles = Object.fromEntries(reportFiles.filter((file) => r.files[file]).map((file) => [file, { fromArtifact: true, sha256: sha256Hex(r.files[file]), doc: JSON.parse(r.files[file].toString("utf8")) }]));
     } catch (err) {
       return { ...out, detail: `${out.detail}; its ${producer.artifact.name} artifact could not be read: ${sanitizeError(err)}` };
     }
@@ -521,6 +526,7 @@ export async function recordProvenance({ client, repository, doc, producer }) {
 
 /** Where each operator record kind finds its producer in the requirements. */
 export function producerFor(requirements, kind, doc) {
+  if (kind === "enrollment-route-receipts") return (requirements?.conditions ?? []).find((c) => c.observationKind === "enrollment-runtime")?.routeProducer ?? null;
   if (kind === "protected-observation") return (requirements?.conditions ?? []).find((c) => c.kind === kind && c.observationKind === doc?.kind)?.producer ?? null;
   const ledger = (requirements?.conditions ?? []).find((c) => c.kind === "launch-evidence-ledger");
   if (kind === "launch-ledger") return ledger?.producer ?? null;
@@ -565,6 +571,14 @@ export async function loadOperatorRecord(path, kind, { client, repository, requi
     } else rec.doc = parsed;
   }
   return rec;
+}
+
+export async function loadEnrollmentRouteRun(runId, { client, repository, requirements }) {
+  if (!/^[1-9]\d*$/.test(String(runId))) throw new UsageError("transactional route producer requires a numeric run id");
+  const pointer = { workflowRun: { id: String(runId) } };
+  const provenance = await recordProvenance({ client, repository, doc: pointer, producer: producerFor(requirements, "enrollment-route-receipts", pointer), reportFiles: REQUIRED_ENROLLMENT_ROUTES.map(routeReportFile) });
+  const { bytes, ...facts } = provenance;
+  return { doc: bytes ? JSON.parse(bytes.toString("utf8")) : pointer, sha256: bytes ? sha256Hex(bytes) : null, source: `run ${runId} transactional enrollment receipts (Actions API)`, provenance: facts };
 }
 
 /** Verify an ops drill record's producing run through the API (see loadOperatorRecord). */
@@ -718,6 +732,7 @@ async function cmdEvaluate(args, env, log, { client: injectedClient = null } = {
   }
 
   const evidence = { journeyExecutions: [], deviceCertifications: [], opsDrills: [], protectedObservations: [], preparedPackages: tree.preparedPackages };
+  if (typeof args["enrollment-route-run"] === "string") evidence.enrollmentRoutes = await loadEnrollmentRouteRun(args["enrollment-route-run"], { client, repository: policy.repository, requirements });
   if (args["fetch-evidence"] === true) {
     if (!client) throw new UsageError("--fetch-evidence needs --run <deploy-production run id> (and GITHUB_TOKEN)");
     const fetched = await fetchAcceptedEvidence({ client, policy, deployRunId: runId, postVerdict: p01.postRollout.verdict, log });

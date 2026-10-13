@@ -26,7 +26,7 @@ export const REQUIRED_ENROLLMENT_ROUTES = Object.freeze([
 
 export function protectedObservationProblems(
   doc,
-  { kind, candidate, now = Date.now() },
+  { kind, candidate, now = Date.now(), transactionalRoutesVerified = false },
 ) {
   const problems = [];
   if (
@@ -203,22 +203,8 @@ export function protectedObservationProblems(
           "LEGACY, stale, identity-mismatched or unprotected serving worker",
         );
     }
-    const routes = payload?.routeExecutions;
-    for (const route of REQUIRED_ENROLLMENT_ROUTES) {
-      const results = routes?.filter((r) => r.route === route) ?? [];
-      if (
-        results.length !== 1 ||
-        results[0].candidateSha !== candidate.sha ||
-        results[0].allowedInScope !== true ||
-        results[0].deniedOutOfScope !== true ||
-        results[0].noProviderOrDurableWritesOnDenial !== true ||
-        !DIGEST.test(results[0].reportSha256 ?? "") ||
-        !results[0].producerRunId
-      )
-        problems.push(
-          `${route}: actual allowed/denied transactional route execution unavailable`,
-        );
-    }
+    if (!transactionalRoutesVerified)
+      problems.push("actual independently produced transactional route execution unavailable; inline observer booleans are not proof");
   } else problems.push("unknown protected observation kind");
   return problems;
 }

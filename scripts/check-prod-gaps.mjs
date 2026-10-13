@@ -82,6 +82,9 @@ const ORPHAN_API_ALLOWLIST = new Set([
   // the live site is the intended SHA — ops tooling outside this auditor's
   // app-source scope by design, never app UI.
   "/api/release",
+  // Protected read-only observer; scripts/release/collect-serving-enrollment.mjs
+  // addresses each frozen serving pod directly, never through an app UI.
+  "/api/internal/enrollment-runtime",
   "/api/devices/ota",    // OTA update-ring push (MDM) — invoked by device-management/ops tooling, not the app UI
   // Operator funnel reporting (docs/privacy/product-analytics.md §reporting):
   // consumed by scripts/ops/product-analytics-funnel.mjs — ops tooling

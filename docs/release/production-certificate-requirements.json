@@ -44,6 +44,17 @@
       "title": "Protected policy installed on every serving web/billing worker with transactional route evidence",
       "kind": "protected-observation",
       "observationKind": "enrollment-runtime",
+      "routeProducer": {
+        "workflowPath": ".github/workflows/enrollment-route-certification.yml",
+        "workflowId": null,
+        "branches": ["main"],
+        "events": ["workflow_dispatch"],
+        "candidateBinding": "record-and-title",
+        "bindAttempt": true,
+        "environmentFrom": "^Enrollment routes (staging|production) candidate [a-f0-9]{40}$",
+        "requiredJobs": ["execute"],
+        "artifact": { "name": "enrollment-route-receipts", "file": "enrollment-route-receipts.json" }
+      },
       "waivable": false,
       "requiresRealEnvironment": true,
       "evidenceSource": "Read-only protected serving-process snapshots for the manifest's complete pod inventory, plus actual in-scope/out-of-scope transactional route execution reports. Runtime observation alone is never a route PASS.",
