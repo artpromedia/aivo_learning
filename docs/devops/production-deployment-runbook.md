@@ -46,17 +46,21 @@
 ## Procedure
 
 1. **Confirm staging certification.**
+
    ```bash
    docker buildx imagetools inspect ghcr.io/artpromedia/aivo-web-learner:sha-<sha> --format '{{json .Manifest.Digest}}'
    docker buildx imagetools inspect ghcr.io/artpromedia/aivo-web-learner:staging-certified-<sha> --format '{{json .Manifest.Digest}}'
    ```
+
    The two digests MUST match. `verify-promotion` enforces this for every image
    and **fails closed** on any missing marker or digest mismatch.
 
 2. **Trigger production deploy.**
+
    ```bash
    gh workflow run deploy-production.yml -f git_sha=<sha>
    ```
+
    Jobs: `verify-promotion` → `verify-candidate-evidence` → `promotion-ready` →
    `publish-scorecard-secret` (Environment-gated; re-checks the verdict after
    approval) → `deploy` → `deploy-backend` → `verify-post-rollout-evidence` →
@@ -66,11 +70,13 @@
    missing/red/stale/mismatched piece of evidence and nothing has been mutated.
 
 3. **Backup verification (before any migration or deploy).**
+
    ```bash
    # confirm a fresh, restorable backup exists
    kubectl -n aivo-prod get cronjob,job | grep -i backup
    infra/backup/verify-restore.sh   # restore into a scratch/non-prod namespace and assert success
    ```
+
    Do not proceed if the backup is stale or restore-verify fails.
 
 4. **Approve the `production` Environment gate.** GitHub pauses
@@ -108,7 +114,7 @@
      `rollout status` (fail closed). `web-platform-admin` deploys via the
      `infra/k8s/overlays/hetzner` overlay.
    - Services: `helm upgrade --install <svc> infra/helm/aivo-service -n aivo-prod
-     --atomic --timeout 5m --set image.digest=<certified-digest>` per component.
+--atomic --timeout 5m --set image.digest=<certified-digest>` per component.
    - No image is built here.
 
 7. **Production smoke — NON-DESTRUCTIVE ONLY.** Read-only assertions, no writes,
@@ -185,27 +191,45 @@ installed by the `backup-dr` component of a production deploy) publishes.
    with the [operator-provisioned inputs and plan/apply steps](production-cutover-checklist.md#missing-backup-restore-receipt).
    It validates the exact successful main build and its manifest, installs only
    the missing restore infrastructure, and preserves matching existing signing
-   keys/sentinels. A bootstrap green is installation evidence, not recovery proof.
+   keys/sentinels. Plan mode enumerates each resource's presence, intended action,
+   and missing-resource list without values. Access/API failures stop the plan;
+   they are not evidence of absence. Apply installs the CronJob **suspended** and
+   verifies the image, suspension, support resources, signing key and sentinel
+   by readback. A bootstrap green is installation evidence, not recovery proof.
 
-   From a trusted production cluster terminal, the equivalent render/install path is:
+   From an approved production cluster terminal under the production operation
+   lock, use the same bootstrap implementation (not a raw CronJob apply):
+
    ```bash
-   node scripts/deploy/render-backup-dr-cronjob.mjs \
-     --manifest release-manifest.json --out /tmp/backup-restore-verify.yaml
-   kubectl apply -f infra/backup/restore-verify-support.yaml
-   kubectl apply -f /tmp/backup-restore-verify.yaml
+   # RELEASE_SHA and both BACKUP_DR_* values must already be provisioned
+   # through the approved channel. Never echo them or enable shell tracing.
+   BOOTSTRAP_MODE=plan node scripts/deploy/bootstrap-backup-dr.mjs release-manifest.json
+   # Only after the plan, exact build/digest and production approval are checked:
+   BOOTSTRAP_MODE=apply node scripts/deploy/bootstrap-backup-dr.mjs release-manifest.json
    ```
+
    Run these from that candidate's checkout against the verified production
    context. Never apply the unrendered CronJob template. Continue with step 4,
    verify the signed receipt, then promote with `require_restore_drill=true`.
+   Do not bypass the restore requirement to install the bootstrap resources.
 
-   **Alternative: explicitly approved bootstrap promotion** (first install only):
-   `gh workflow run deploy-production.yml -f git_sha=<sha> -f require_restore_drill=false -f restore_drill_waiver_reason="bootstrap: first install of backup-restore-verify"`.
-   The waiver caps that rollout at `ROLLOUT_VERIFIED_PARTIAL`.
-4. **First drill:** `kubectl -n aivo-system create job --from=cronjob/backup-restore-verify restore-drill-first`,
-   wait for it to complete, then confirm the receipt:
-   `kubectl -n aivo-system get configmap backup-restore-receipt -o jsonpath='{.data.receipt\.json}'`
-   (`"outcome": "passed"`).
-5. **Every later promotion** keeps the default `require_restore_drill=true`;
+4. **First drill:** use `backup-restore-drill.yml` from main, `mode=check`,
+   then explicitly approve `mode=run` under its production environment and
+   `deploy-production` concurrency lock. The suspended CronJob can still be
+   used as the template for this isolated manual Job. The workflow checks the
+   nonzero image digest, no retries, deadline and active jobs, waits for the
+   Job, and uses the canonical verifier for the newly published HMAC receipt.
+   Do not export raw receipts or sentinel values to Actions logs/artifacts.
+   The receipt must prove sentinel, migration journal, WAL/backup continuity,
+   recovery target, timing, stanza/database and image binding; installation
+   alone certifies none of these. Retain failed Job/receipt evidence privately
+   for investigation; do not overwrite or delete it to manufacture a pass.
+5. **Enable the schedule only after a verified successful drill**, as a separate
+   approved operation under the same lock:
+   `kubectl -n aivo-system patch cronjob backup-restore-verify --type=merge -p '{"spec":{"suspend":false}}'`.
+   Read back `spec.suspend` and the immutable image; do not change the image,
+   signing key or sentinel while enabling scheduling.
+6. **Every later promotion** keeps the default `require_restore_drill=true`;
    the daily drill keeps the receipt inside the 48 h window. A failed or
    missing drill HOLDs the promotion — fix the drill, never re-waive it.
 
