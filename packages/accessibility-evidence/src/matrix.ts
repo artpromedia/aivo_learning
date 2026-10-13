@@ -135,7 +135,7 @@ export function requiredCombos(): { config: MatrixConfig; surface: MatrixSurface
 }
 
 /** A passes/partial result is bindable only with its full exact-build provenance. */
-export function bindingComplete(r: MatrixResult): boolean {
+export function bindingComplete(r: Omit<MatrixResult, "surface">): boolean {
   if (r.result !== "passes" && r.result !== "partial") return false;
   return (
     [r.appVersion, r.signedBuildId, r.evaluator, r.evidenceRef, r.os, r.device, r.assistiveTechnology, r.journey].every(nonEmpty) &&
@@ -155,7 +155,7 @@ function validTestDate(value: unknown): value is string {
 }
 
 /** True when a result's test date is older than the staleness window. */
-export function isStale(r: MatrixResult, asOfIso: string): boolean {
+export function isStale(r: Pick<MatrixResult, "evaluatedAt">, asOfIso: string): boolean {
   if (!validTestDate(r.evaluatedAt)) return true;
   const evaluated = Date.parse(`${r.evaluatedAt}T00:00:00Z`);
   const asOf = Date.parse(asOfIso);
