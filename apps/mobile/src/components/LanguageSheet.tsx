@@ -247,7 +247,7 @@ export function LanguageTrigger({
  */
 function usePreAuthLanguage() {
   const t = useTranslations("language");
-  const { locale, setLocale, nativeName } = useLocale();
+  const { locale, setLocale, nativeName, layoutDirection } = useLocale();
   const [open, setOpen] = React.useState(false);
   const [restartOpen, setRestartOpen] = React.useState(false);
   const announceFor = React.useRef<SupportedLocale | null>(null);
@@ -274,7 +274,7 @@ function usePreAuthLanguage() {
     (option: LocaleOption) => {
       setOpen(false);
       if (option.tag === locale) return;
-      const plan = planRestart(option.tag, nativeIsRTL());
+      const plan = planRestart(option.tag, layoutDirection ? layoutDirection === "rtl" : nativeIsRTL());
       announceFor.current = option.tag;
       // Applies immediately + persists via the provider's SecureStore contract.
       setLocale(option.tag);
@@ -284,7 +284,7 @@ function usePreAuthLanguage() {
       recordLocaleDecision("anonymous-cache", option.tag);
       if (plan.needed) setRestartOpen(true);
     },
-    [locale, setLocale],
+    [locale, setLocale, layoutDirection],
   );
 
   return {

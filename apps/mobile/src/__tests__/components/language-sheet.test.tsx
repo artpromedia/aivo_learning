@@ -256,3 +256,31 @@ test("failed locale hydration still applies the initial direction", async () => 
     forceRTL.mockRestore();
   }
 });
+
+test.each([["ar", "rtl"], ["en", "ltr"]] as const)(
+  "a hydrated %s boot overrides the retained native root, but later choices wait for restart",
+  async (stored, direction) => {
+    const descriptor = Object.getOwnPropertyDescriptor(I18nManager, "isRTL")!;
+    Object.defineProperty(I18nManager, "isRTL", { configurable: true, value: direction !== "rtl" });
+    try {
+      render(
+        <LocaleProvider initialLocale="en" getStoredLocale={() => Promise.resolve(stored)}>
+          <PreAuthLanguageControl />
+        </LocaleProvider>,
+      );
+      await flush();
+      expect(screen.getByTestId("locale-layout-root").props.style.direction).toBe(direction);
+      fireEvent.press(screen.getByTestId("preauth-language-trigger"));
+      fireEvent.press(screen.getByTestId(`language-option-${stored === "ar" ? "en" : "ar"}`));
+      await flush();
+      expect(screen.getByTestId("locale-layout-root").props.style.direction).toBe(direction);
+      expect(screen.getByTestId("restart-prompt")).toBeTruthy();
+      fireEvent.press(screen.getByTestId("restart-later"));
+      await flush();
+      expect(screen.queryByTestId("restart-prompt")).toBeNull();
+      expect(screen.getByTestId("locale-layout-root").props.style.direction).toBe(direction);
+    } finally {
+      Object.defineProperty(I18nManager, "isRTL", descriptor);
+    }
+  },
+);
