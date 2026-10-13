@@ -156,7 +156,13 @@ export function scanArtifacts(dir, pin) {
     for (const p of ARTIFACT_PATTERNS) {
       if (p.re.test(text)) findings.push({ file, pattern: p.name, why: p.why });
     }
-    if (pin && pin.length >= 4 && text.includes(pin)) {
+    if (
+      pin &&
+      pin.length >= 4 &&
+      (/^\d+$/.test(pin)
+        ? new RegExp(`(?<!\\d)${pin}(?!\\d)`).test(text)
+        : text.includes(pin))
+    ) {
       findings.push({ file, pattern: "full-pin-literal", why: "the full PIN value survives verbatim in an artifact" });
     }
   }

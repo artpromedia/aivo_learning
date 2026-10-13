@@ -164,3 +164,53 @@ test("all four scrubbers remove PIN values in Maestro command maps before artifa
   }
   assert.ok(sensitiveUploads > 0, "workflow must contain Maestro report/debug uploads");
 });
+
+test("all four scrubbers preserve journal durations containing PIN digits", () => {
+  const workflow = loadWorkflow();
+  const scrubSteps = getScrubSteps(workflow);
+  assert.equal(scrubSteps.length, 4);
+
+  const journalLine =
+    '{"kind":"flow-final","flow":"language-preauth-persist.yaml","status":"passed","durationMs":61642,"exitCode":0}';
+
+  for (const { jobName, step } of scrubSteps) {
+    const script = step.run.match(/^python3 - <<'EOF'\n([\s\S]*?)\nEOF(?:\n|$)/);
+    assert.ok(script, `${jobName} scrub step must contain the Python scrubber`);
+
+    const temp = mkdtempSync(path.join(tmpdir(), "maestro-journal-scrub-"));
+    try {
+      const home = path.join(temp, "home");
+      const runnerTemp = path.join(temp, "runner-temp");
+      const reportDir = path.join(runnerTemp, "maestro-report");
+      mkdirSync(reportDir, { recursive: true });
+      const journalPath = path.join(reportDir, "journal.jsonl");
+      const logPath = path.join(reportDir, "maestro.log");
+      writeFileSync(journalPath, `${journalLine}\n`);
+      writeFileSync(logPath, "pin=1642 code 1642,\n");
+
+      execFileSync("python3", ["-"], {
+        input: script[1],
+        env: {
+          ...process.env,
+          HOME: home,
+          RUNNER_TEMP: runnerTemp,
+          SCRUB_VALUES: "1642",
+          MAESTRO_LEARNER_PIN: "1642",
+          SCRUB_PARENT_EMAIL: "",
+          SCRUB_PARENT_PASSWORD: "",
+        },
+        encoding: "utf8",
+      });
+
+      const journalLines = readFileSync(journalPath, "utf8").trim().split(/\r?\n/);
+      assert.equal(journalLines.length, 1);
+      for (const line of journalLines) {
+        assert.equal(JSON.parse(line).durationMs, 61642);
+      }
+      assert.equal(readFileSync(logPath, "utf8"), "pin=[scrubbed] code [scrubbed],\n");
+      assert.deepEqual(scanArtifacts(reportDir, "1642"), []);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  }
+});
