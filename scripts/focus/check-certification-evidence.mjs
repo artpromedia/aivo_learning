@@ -90,6 +90,8 @@ const runbookAt = args.indexOf("--runbook");
 /** Candidate binding (audit F12): --sha wins over env; empty = unbound. */
 const shaAt = args.indexOf("--sha");
 const CANDIDATE_SHA = (shaAt >= 0 ? args[shaAt + 1] : process.env.AIVO_CANDIDATE_SHA ?? "").trim();
+const manifestAt = args.indexOf("--manifest-sha256");
+const CANDIDATE_MANIFEST = (manifestAt >= 0 ? args[manifestAt + 1] : process.env.AIVO_CANDIDATE_MANIFEST_SHA256 ?? "").trim();
 
 /** Freshness policy (audit F12): hardware evidence ages out. */
 const maxAgeAt = args.indexOf("--max-age-days");
@@ -170,6 +172,10 @@ if (CANDIDATE_SHA && !HEX40.test(CANDIDATE_SHA)) {
   gap(`--sha/AIVO_CANDIDATE_SHA "${CANDIDATE_SHA}" is not a full 40-hex commit`, "P0");
   fail(1, "candidate sha invalid");
 }
+if (CANDIDATE_MANIFEST && !/^[0-9a-f]{64}$/.test(CANDIDATE_MANIFEST)) {
+  gap("candidate manifest must be a full lowercase SHA256", "P0");
+  fail(1, "candidate manifest invalid");
+}
 if (!Number.isFinite(MAX_AGE_DAYS) || MAX_AGE_DAYS <= 0) {
   gap(`--max-age-days must be a positive number (got ${JSON.stringify(MAX_AGE_DAYS)})`, "P0");
   fail(1, "max-age policy invalid");
@@ -206,6 +212,7 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
   const problems = [];
   const digest = (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
   for (const key of ["binarySha256", "configurationSha256", "manifestSha256", "evidenceSha256"]) if (!digest(run[key])) problems.push(`${key} required`);
+  if (CANDIDATE_MANIFEST && run.manifestSha256 !== CANDIDATE_MANIFEST) problems.push("run manifest digest differs from frozen candidate manifest");
   if (typeof run.reviewer !== "string" || !run.reviewer.trim() || run.reviewer === run.operator || /\[bot\]|^bot$|^pending$/i.test(run.reviewer)) problems.push("independent human reviewer required");
   if (!iso(run.reviewedAt) || Date.parse(run.reviewedAt) < Date.parse(run.completedAt) || Date.parse(run.reviewedAt) > Date.now()) problems.push("actual review time required after completion, not in future");
   if (run.emergencySurfaceReachable !== true) problems.push("emergency assistance must stay reachable throughout every escape test");

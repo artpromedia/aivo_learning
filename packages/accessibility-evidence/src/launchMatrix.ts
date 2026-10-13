@@ -87,6 +87,7 @@ export function launchMatrixCoverage(sha: string, manifestSha256: string, asOf: 
   const required = new Set(combos.map(launchComboKey));
   const byKey = new Map<string, LaunchObservation[]>();
   const problems: string[] = [];
+  if (!/^[0-9a-f]{40}$/i.test(sha) || !digest(manifestSha256) || !Number.isFinite(Date.parse(asOf))) problems.push("full candidate, manifest digest and valid evaluation time required");
   for (const r of rows) {
     const key = launchComboKey(r);
     if (!required.has(key)) problems.push(`${key}: unknown/non-required combination`);
@@ -107,5 +108,29 @@ export function launchMatrixCoverage(sha: string, manifestSha256: string, asOf: 
     satisfiedCombos: problems.length ? 0 : combos.length - unsatisfied.length + legacy.satisfied,
     unsatisfied: [...unsatisfied, ...legacy.unsatisfied], problems,
     complete: problems.length === 0 && unsatisfied.length === 0 && legacy.complete,
+  };
+}
+
+export interface LaunchLedgerInput {
+  release: { gitSha: string; manifestSha256: string; images: Record<string, unknown>; opsImages: Record<string, unknown>; schemaJournals: Record<string, unknown> };
+  observations: LaunchObservation[];
+  legacyRows: MatrixResult[];
+  reviewer: string;
+  reviewedAt: string;
+  evidenceRef: string;
+}
+
+export function produceLaunchLedger(doc: LaunchLedgerInput, run: { id: number; attempt: number; path: string }, now: string) {
+  if (!Array.isArray(doc.observations) || !Array.isArray(doc.legacyRows)) throw new Error("observation and legacy row arrays required");
+  const release = doc.release;
+  if (!/^[0-9a-f]{40}$/.test(release?.gitSha ?? "") || !digest(release?.manifestSha256)) throw new Error("full frozen candidate/manifest binding required");
+  for (const key of ["images", "opsImages", "schemaJournals"] as const) if (!release[key] || typeof release[key] !== "object" || Array.isArray(release[key])) throw new Error(`${key} binding required`);
+  if (!Number.isSafeInteger(run.id) || run.id <= 0 || !Number.isSafeInteger(run.attempt) || run.attempt <= 0 || !run.path?.startsWith(".github/workflows/")) throw new Error("actual Actions run/attempt/path required");
+  if (!Number.isFinite(Date.parse(now)) || !/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(doc.reviewer ?? "") || !Number.isFinite(Date.parse(doc.reviewedAt)) || Date.parse(doc.reviewedAt) > Date.parse(now) || !doc.evidenceRef?.trim()) throw new Error("actual reviewer/review time and substantive evidence reference required");
+  const report = launchMatrixCoverage(release.gitSha, release.manifestSha256, now, doc.observations, doc.legacyRows);
+  return {
+    schema: "aivo.launch-ledger/v1", release, observedAt: now, workflowRun: run,
+    accessibilityMatrix: { ...report, evidenceRef: doc.evidenceRef, reviewer: doc.reviewer, reviewedAt: doc.reviewedAt },
+    validationOnly: "Artifact provenance/latest attempt and real observations still require P01/P11 verification; this file is not GO.",
   };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AAC_INPUT_METHODS } from "@aivo/accessibility-contract";
 import { LEARNER_PRESENTATION_PROFILES } from "@aivo/learner-ui/presentation";
-import { LAUNCH_ENVIRONMENTS, OBSERVATION_CHECKS, launchComboKey, launchMatrixCoverage, observationProblems, requiredLaunchCombos, type LaunchObservation } from "./launchMatrix.js";
+import { LAUNCH_ENVIRONMENTS, OBSERVATION_CHECKS, launchComboKey, launchMatrixCoverage, observationProblems, produceLaunchLedger, requiredLaunchCombos, type LaunchObservation } from "./launchMatrix.js";
 import { requiredCombos, type MatrixResult } from "./matrix.js";
 
 const SHA = "a".repeat(40), DIGEST = "b".repeat(64), ASOF = "2026-10-13T18:00:00Z";
@@ -58,5 +58,18 @@ describe("exact launch accessibility matrix (synthetic validator fixtures, not h
     expect(complete.satisfiedCombos).toBe(complete.requiredCombos);
     rows[0].checks.offline_recovery = "failed";
     expect(launchMatrixCoverage(SHA, DIGEST, ASOF, rows, legacy).complete).toBe(false);
+  });
+
+  it("the P01 artifact adapter retains pending coverage and binds release/run/human metadata", () => {
+    const doc = { release: { gitSha: SHA, manifestSha256: DIGEST, images: {}, opsImages: {}, schemaJournals: {} }, observations: [], legacyRows: [], reviewer: "fixture-reviewer", reviewedAt: ASOF, evidenceRef: "fixture://synthetic-only" };
+    const run = { id: 84000008, attempt: 1, path: ".github/workflows/fixture-only.yml" };
+    const record = produceLaunchLedger(doc, run, ASOF);
+    expect(record.accessibilityMatrix.complete).toBe(false);
+    expect(record.accessibilityMatrix.satisfiedCombos).toBe(0);
+    expect(record.release).toEqual(doc.release);
+    expect(record.workflowRun).toEqual(run);
+    for (const patch of [{ reviewer: "" }, { evidenceRef: "" }, { reviewedAt: "2099-01-01" }]) expect(() => produceLaunchLedger({ ...doc, ...patch }, run, ASOF)).toThrow();
+    for (const patch of [{ id: 0 }, { attempt: 0 }, { path: "invented" }]) expect(() => produceLaunchLedger(doc, { ...run, ...patch }, ASOF)).toThrow();
+    expect(launchMatrixCoverage(SHA, DIGEST, "invalid", []).complete).toBe(false);
   });
 });
