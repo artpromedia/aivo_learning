@@ -43,6 +43,18 @@ test("the self-test passes (planted shapes detected, clean control clean)", () =
   assert.ok(self.ok);
 });
 
+test("balancer lane accepts the canonical Dockerfile but cannot qualify an unrecorded or unsigned image", () => {
+  const record = syntheticRecord();
+  const doc = { ...syntheticEvidence(record), lane: "runtime-balancer", image: "ghcr.io/artpromedia/aivo-runtime-balancer",
+    dockerfile: "infra/runpod/balancer/Dockerfile" };
+  assert.deepEqual(validateEvidence(doc), []);
+  assert.ok(validateEvidence({ ...doc, dockerfile: "infra/untrusted/Dockerfile" }).includes("dockerfile:required"));
+  assert.ok(validateEvidence({ ...doc, lane: "runtime-proxy" }).includes("dockerfile:required"));
+  assert.ok(validateEvidence({ ...doc, signature: { ...doc.signature, verifiedInRun: false } }).length > 0);
+  const findings = evaluateAll({ record, templates: syntheticTemplates(record), evidenceDocs: [{ doc, source: "offline-test" }], now: NOW, release: true });
+  assert.ok(failing(findings).some((f) => f.code === "EVIDENCE-UNKNOWN-IMAGE"));
+});
+
 test("ageDays and instant parsing accept RFC3339 and bare dates, refuse junk", () => {
   assert.equal(Math.round(ageDays("2026-09-12T06:27:25Z", NOW) * 10) / 10, 9.7);
   assert.equal(ageDays("2026-09-08", NOW), 14);

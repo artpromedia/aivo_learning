@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { evaluateProductRoute, summarizeProductRoute } from "./model-product-route.mjs";
 
 // =============================================================================
 // Model Production Readiness Audit — a read-only, AUTHENTICATED observation.
@@ -593,6 +594,7 @@ const EXPLANATIONS = [
 ];
 
 export function explainBlocker(code) {
+  if (code.startsWith("product-route-")) return "ai-svc's deployed learner route is not qualified for the committed tutor pool; this read-only config observation cannot replace a real learner route receipt.";
   const match = EXPLANATIONS.find(([prefix]) => code === prefix || code.startsWith(prefix));
   return match ? match[1] : "Unrecognized blocker — treated as HOLD.";
 }
@@ -650,6 +652,7 @@ export function evaluateAudit(report, { now = Date.now() } = {}) {
   const scope = report?.scope;
   const definition = Object.hasOwn(RELEASE_SCOPES, scope?.releaseKind ?? "") ? RELEASE_SCOPES[scope.releaseKind] : null;
   const requiredPools = Array.isArray(scope?.requiredPools) ? scope.requiredPools : [];
+  if (requiredPools.includes("aivo-tutor")) blockers.push(...evaluateProductRoute(report?.productRoute));
   if (!definition) push("release-scope-undefined");
   if (requiredPools.length === 0 || requiredPools.some((id) => !MODEL_FAMILY.includes(id))
     || new Set(requiredPools).size !== requiredPools.length) push("release-scope-invalid:required-pools");
@@ -1404,6 +1407,16 @@ export async function collectAudit(environment, dependencies = {}) {
     report.blockers.push("audit-identity-unconfigured");
   }
   const pools = scope.requiredPools;
+
+  if (pools.includes("aivo-tutor")) {
+    try {
+      report.productRoute = summarizeProductRoute(await readResource(namespace, "deployment", "ai-svc"), {
+        manifestText, candidateSha: env.AUDIT_CANDIDATE_SHA, components, namespace, summarizeDeployment,
+      });
+    } catch {
+      report.productRoute = { observation: "UNOBSERVED", proof: "deployment-config-only" };
+    }
+  }
 
   let connection;
   let deploymentState = "unreachable";

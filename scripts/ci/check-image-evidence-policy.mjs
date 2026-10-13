@@ -108,6 +108,7 @@ export const RECORD_IMAGES = Object.freeze({
   image: "inference",
   trainingImage: "training",
   runtimeProxyImage: "runtime-proxy",
+  runtimeBalancerImage: "runtime-balancer",
 });
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
 const SHA1_RE = /^[0-9a-f]{40}$/;
@@ -231,7 +232,8 @@ export function validateEvidence(doc) {
   if (typeof doc.sourceCommit !== "string" || !SHA1_RE.test(doc.sourceCommit)) issues.push("sourceCommit:not-40hex");
   if (!doc.baseImage || typeof doc.baseImage.ref !== "string" || !isDigest(doc.baseImage.digest)) issues.push("baseImage:{ref,digest} required");
   if (typeof doc.platform !== "string" || !/^[a-z0-9]+\/[a-z0-9]+$/.test(doc.platform)) issues.push("platform:os/arch required");
-  if (typeof doc.dockerfile !== "string" || !doc.dockerfile.startsWith("docker/")) issues.push("dockerfile:required");
+  if (typeof doc.dockerfile !== "string" || !(doc.dockerfile.startsWith("docker/")
+    || (doc.lane === "runtime-balancer" && doc.dockerfile === "infra/runpod/balancer/Dockerfile"))) issues.push("dockerfile:required");
   const sbom = doc.sbom;
   if (!sbom || !isDigest(sbom.digest) || typeof sbom.format !== "string" || typeof sbom.tool !== "string" || typeof sbom.version !== "string" || !Array.isArray(sbom.catalogerExclusions)) {
     issues.push("sbom:{digest,format,tool,version,catalogerExclusions[]} required");
