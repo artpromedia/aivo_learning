@@ -1,0 +1,50 @@
+name: P07 live Classroom
+run-name: P07 live Classroom candidate ${{ github.sha }}
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p07-live-classroom-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  classroom-live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: classroom-sandbox
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4
+      - uses: pnpm/action-setup@d88227fdbbca9bafc5e7c5c54c714dc37e2f4d94 # v4
+        with:
+          version: 10.4.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read-only populated provider sandbox execution
+        env:
+          GC_SANDBOX_ACCESS_TOKEN: ${{ secrets.GC_SANDBOX_ACCESS_TOKEN }}
+          GC_SANDBOX_COURSE_ID: ${{ secrets.GC_SANDBOX_COURSE_ID }}
+          AIVO_REQUIRE_LIVE_CLASSROOM: "true"
+        working-directory: services/integration-svc
+        run: |
+          test -n "$GC_SANDBOX_ACCESS_TOKEN" && test -n "$GC_SANDBOX_COURSE_ID"
+          mkdir -p ../../artifacts/p07-live-classroom
+          pnpm exec vitest run src/__tests__/google-classroom-live.gated.test.ts --reporter=json --outputFile=../../artifacts/p07-live-classroom/vitest.json
+      - name: Collect actual named cases
+        run: >-
+          node scripts/ci/collect-journey-cases.mjs
+          --report artifacts/p07-live-classroom/vitest.json
+          --requirements docs/release/production-certificate-requirements.json
+          --manifest docs/release/p07-journey-producers.json
+          --check lms-connector-live --source live-provider:google-classroom
+          --workflow .github/workflows/p07-live-classroom.yml
+          --out artifacts/p07-live-classroom/journey-record.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: p07-live-classroom
+          path: artifacts/p07-live-classroom/journey-record.json
+          if-no-files-found: error
+          retention-days: 14
