@@ -34,7 +34,7 @@ import { after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHmac } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,7 +71,7 @@ import {
   validateRequirements,
   verifyCertificateIntegrity,
 } from "../production-certificate-core.mjs";
-import { fetchAcceptedEvidence, fetchAutomaticLaunchBlocks, fetchCertificateRun, loadCertificateForSurface, loadLaunchLedger, loadLaunchLedgerRun, main as cliMain, loadEvidenceDir, loadOperatorRecord, readRunFacts, runPublicClaimsAudit, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
+import { candidateTreeSha, loadCandidateTree, fetchAcceptedEvidence, fetchAutomaticLaunchBlocks, fetchCertificateRun, loadCertificateForSurface, loadLaunchLedger, loadLaunchLedgerRun, main as cliMain, loadEvidenceDir, loadOperatorRecord, readRunFacts, runPublicClaimsAudit, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
 import { goModelAudit } from "./go-model-audit.fixture.mjs";
 import { buildRecord as buildDrillRecord, recordArtifact } from "../../ci/ops-drill.mjs";
 
@@ -704,6 +704,7 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
         "ops.capacity-cost-limits",
         "ops.incident-runbooks",
         "ops.model-rollback",
+        "release.launch-evidence-ledger",
       ],
       dump(cert),
     );
@@ -1066,8 +1067,8 @@ describe("identity mismatch invalidates (SHA, manifest, run, image, schema, mode
     const current = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
     const s = productionGoSection({ source: "docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json", certificate: dated, expectSha: dated.candidate.sha, requirementsSha256: current });
     assert.equal(s.outcome, OUTCOME.HOLD);
-    assert.equal(s.valid, true, s.markdown);
-    assert.match(s.markdown, /\*\*Production GO decision: HOLD\*\*/);
+    assert.equal(s.valid, false, s.markdown);
+    assert.match(s.markdown, /evaluated under requirements/);
     const stale = productionGoSection({ source: "docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json", certificate: dated, expectSha: dated.candidate.sha, requirementsSha256: "b".repeat(64) });
     assert.equal(stale.outcome, OUTCOME.HOLD);
     assert.match(stale.markdown, /certificate INVALID, treated as HOLD/);
@@ -1371,7 +1372,7 @@ describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict 
     assert.equal(free.status, STATUS.MISSING);
     assert.ok(free.reasons.some((r) => r.code === REASON.NO_REAL_SERVICE));
     const signed = statusAt(cert, "release.launch-evidence-ledger");
-    assert.equal(signed.status, STATUS.SATISFIED);
+    assert.equal(signed.status, STATUS.NOT_APPLICABLE);
   });
 
   test("the committed scope is FULL: no constraint exists", () => {
@@ -2148,12 +2149,12 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.ok(claimsAudit.reasons.some((r) => /advertised claim audience-neurodivergent rests on slices that are not qualified/.test(r.detail)), JSON.stringify(claimsAudit.reasons.map((r) => r.detail.slice(0, 80))));
     // Evaluated under the ONE merged requirements document (2026-09-24.int)...
     const committedRequirements = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
-    assert.deepEqual(cert.requirements, { schema: "aivo.production-certificate.requirements/v1", version: "2026-09-24.int", sha256: committedRequirements }, "evaluated under the committed requirements");
-    assert.deepEqual(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements }), []);
+    assert.notEqual(cert.requirements.sha256, committedRequirements, "dated certificate is not current evidence after policy changes");
+    assert.match(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements }).join("\n"), /evaluated under requirements/);
     // ...and, like every dated record, never edited: once the requirements
     // change, the committed-requirements check a consumer runs (`verify`)
     // REFUSES it — a current decision needs a re-evaluation, never an edit.
-    assert.match(checkCertificateExpectations(cert, { requirementsSha256: "0".repeat(64) }).join("\n"), new RegExp(`evaluated under requirements ${committedRequirements.slice(0, 8)}\\w+, not the committed`));
+    assert.match(checkCertificateExpectations(cert, { requirementsSha256: "0".repeat(64) }).join("\n"), new RegExp(`evaluated under requirements ${cert.requirements.sha256}, not the committed`));
     for (const c of cert.conditions) if (c.outcomeClass !== OUTCOME_CLASS.OK) assert.ok(c.runPackage, `${c.id} names what produces its evidence`);
   });
 });
@@ -2297,8 +2298,183 @@ function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {} } = {}) {
 }
 
 /** The Actions API shape of a run (GET /actions/runs/{id}) for fixture run facts. */
-const apiRun = (f) => ({ id: Number(f.id), path: f.path, repository: { full_name: f.repository }, head_repository: { full_name: f.headRepository }, head_sha: f.headSha, event: f.event, display_title: f.displayTitle, status: f.status, conclusion: f.conclusion, created_at: f.createdAt, run_started_at: f.startedAt, updated_at: f.completedAt });
+const apiRun = (f) => ({ id: Number(f.id), path: f.path, repository: { full_name: f.repository }, head_repository: { full_name: f.headRepository }, head_sha: f.headSha, head_branch: f.headBranch, workflow_id: f.workflowId, run_attempt: f.attempt, event: f.event, display_title: f.displayTitle, status: f.status, conclusion: f.conclusion, created_at: f.createdAt, run_started_at: f.startedAt, updated_at: f.completedAt });
 const apiJobs = (f) => f.jobs.map((j, n) => ({ id: n + 1, name: j.name, status: "completed", conclusion: j.conclusion, started_at: j.startedAt, completed_at: j.completedAt, run_attempt: 1 }));
+
+function currentProducerWorld(candidate = CAND, { now = F.NOW, mobile = null, fail = null } = {}) {
+  const w = { runs: {}, jobs: {}, artifacts: {}, zips: {}, workflows: {} };
+  const shift = (s) => new Date(Date.parse(s) + now - F.NOW).toISOString();
+  for (const def of F.policy().evidence.filter((x) => ["build", "staging", "mobile-store-release"].includes(x.id))) {
+    const r = F.goodRun(def, { cand: candidate });
+    const raw = apiRun({ ...r, attempt: r.runAttempt, startedAt: r.createdAt, completedAt: r.updatedAt });
+    raw.head_sha = candidate.sha;
+    raw.display_title = `fixture ${candidate.sha}`;
+    for (const k of ["created_at", "run_started_at", "updated_at"]) raw[k] = shift(raw[k]);
+    if (fail === def.id) raw.conclusion = "failure";
+    w.runs[r.id] = raw; w.workflows[def.workflowId] = [raw];
+    w.jobs[r.id] = apiJobs(r).map((j) => ({ ...j, started_at: shift(j.started_at), completed_at: shift(j.completed_at) }));
+    w.artifacts[r.id] = r.artifacts.map((a, n) => {
+      const spec = def.artifacts[n];
+      const content = def.id === "mobile-store-release" && spec.content ? mobile ?? a.content : a.content;
+      const zip = makeZip({ [spec.file ?? "fixture.json"]: bytesOf(content ?? {}) });
+      w.zips[a.id] = zip;
+      return { id: a.id, name: a.name, digest: `sha256:${sha256Hex(zip)}`, created_at: shift(a.createdAt), workflow_run: { id: r.id, head_sha: candidate.sha } };
+    });
+  }
+  return w;
+}
+function producerClient(w) {
+  const base = fakeClient(w);
+  return { ...base, async listAll(path, key) {
+    const m = /\/workflows\/(\d+)\/runs/.exec(path);
+    if (m) return { items: w.workflows?.[m[1]] ?? [], complete: true };
+    return base.listAll(path, key);
+  } };
+}
+function mobileCandidate() {
+  const mobile = { track: "production", profile: "production", gitSha: F.SHA, result: "PASS", version: "1.0.0", submitMode: "exact-id", usedLatestFlag: false, builds: [{ platform: "ios", buildId: "ios-fixture-build" }, { platform: "android", buildId: "android-fixture-build" }], iosSubmissionId: "ios-fixture-submission", androidSubmissionId: "android-fixture-submission" };
+  const doc = clone(CAND.manifest.doc);
+  doc.agentCertification = { executionMode: "post-image-http" };
+  doc.mobileRelease = { gitSha: F.SHA, evidenceSha256: sha256Hex(bytesOf(mobile)), iosBuildId: mobile.builds[0].buildId, androidBuildId: mobile.builds[1].buildId, iosSubmissionId: mobile.iosSubmissionId, androidSubmissionId: mobile.androidSubmissionId };
+  return { candidate: { ...CAND, manifest: { doc, sha256: sha256Hex(bytesOf(doc)) } }, mobile };
+}
+
+describe("current machine ledger blocks use canonical P01 observation/evaluation", () => {
+  test("derives only staging, sealed post-image and exact-ID mobile from digest-checked current artifacts", async () => {
+    const { candidate, mobile } = mobileCandidate();
+    const out = await fetchAutomaticLaunchBlocks({ client: producerClient(currentProducerWorld(candidate, { mobile })), policy: F.policy(), candidate, now: F.NOW });
+    assert.deepEqual(Object.keys(out.records).sort(), ["postImageCertification", "signedMobile", "staging"]);
+    for (const [block, r] of Object.entries(out.records)) {
+      assert.ok(r.doc[block], JSON.stringify(out.errors));
+      assert.equal(r.provenance.via, "p01-current-source");
+      assert.match(r.provenance.archiveDigest, /^sha256:/);
+    }
+  });
+  for (const [name, patch] of [
+    ["failed latest staging run", (w) => { const r = w.workflows[F.policy().evidence.find((d) => d.id === "staging").workflowId][0]; r.conclusion = "failure"; }],
+    ["tampered build archive", (w) => { const r = w.workflows[302784704][0]; w.zips[w.artifacts[r.id][0].id] = makeZip({ "release-manifest.json": bytesOf({ commit: F.SHA }) }); }],
+  ]) test(name + " cannot be replaced by older positive ledger claims", async () => {
+    const { candidate, mobile } = mobileCandidate(), w = currentProducerWorld(candidate, { mobile }); patch(w);
+    const out = await fetchAutomaticLaunchBlocks({ client: producerClient(w), policy: F.policy(), candidate, now: F.NOW });
+    assert.ok(Object.values(out.records).some((r) => r.loadError));
+  });
+});
+
+test("online workflow inputs freeze A, consume post-freeze external evidence, keep A clean and reject B", async () => {
+  const dir = tmp(), root = join(dir, "candidate"), out = join(dir, "certificate.json");
+  mkdirSync(root);
+  const put = (rel, value) => { const file = join(root, rel); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, bytesOf(value)); };
+  put("docs/release/launch-evidence.json", { schema: LAUNCH_LEDGER_SCHEMA, observedAt: null, release: { gitSha: null } });
+  put("scripts/ci/db-certification-manifest.json", F.DB_CERT.manifest);
+  for (const journal of Object.keys(JOURNALS)) put(journal, JSON.parse(readFileSync(join(ROOT, journal))));
+  const git = (...args) => {
+    const p = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+    assert.equal(p.status, 0, p.stderr); return p.stdout.trim();
+  };
+  git("init"); git("add", "."); git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "freeze candidate source");
+  const A = git("rev-parse", "HEAD"), tree = loadCandidateTree(root, { requirements: SYN_REQ });
+  const before = Object.fromEntries(["docs/release/launch-evidence.json", "scripts/ci/db-certification-manifest.json", ...Object.keys(JOURNALS)].map((rel) => [rel, sha256Hex(readFileSync(join(root, rel)))]));
+  const now = Date.now(), shift = (s) => new Date(Date.parse(s) + now - F.NOW).toISOString();
+  const { candidate: c0, mobile: m0 } = mobileCandidate();
+  const mobile = { ...m0, gitSha: A };
+  const manifest = JSON.parse(JSON.stringify(c0.manifest.doc).replaceAll(F.SHA, A));
+  manifest.builtAt = shift(manifest.builtAt); manifest.mobileRelease.evidenceSha256 = sha256Hex(bytesOf(mobile));
+  const candidate = { sha: A, manifest: { doc: manifest, sha256: sha256Hex(bytesOf(manifest)) }, schemaJournals: tree.schemaJournals };
+  const w = currentProducerWorld(candidate, { now, mobile });
+  w.artifacts[F.CURRENT_RUN.id] = [{ id: 889, name: "release-manifest", workflow_run: { id: F.CURRENT_RUN.id }, digest: `sha256:${sha256Hex(makeZip({ "release-manifest.json": bytesOf(manifest) }))}` }];
+  w.zips[889] = makeZip({ "release-manifest.json": bytesOf(manifest) });
+  const doc = JSON.parse(JSON.stringify(ledger()).replaceAll(F.SHA, A));
+  doc.release = launchLedgerBinding(candidate);
+  for (const block of Object.values(doc).filter((v) => v && typeof v === "object")) if (block.reviewedAt) block.reviewedAt = shift(block.reviewedAt);
+  doc.observedAt = shift(doc.observedAt);
+  const rec = ledgerRecord();
+  const run = { ...rec.provenance.run, headSha: "e".repeat(40), displayTitle: `qualify frozen ${A}`, createdAt: shift(F.iso(0.5)), startedAt: shift(F.iso(0.5)), completedAt: shift(F.iso(0)), jobs: rec.provenance.run.jobs.map((j) => ({ ...j, startedAt: shift(j.startedAt), completedAt: shift(j.completedAt) })) };
+  w.runs[run.id] = apiRun(run); w.jobs[run.id] = apiJobs(run);
+  const zip = makeZip({ "launch-ledger.json": bytesOf(doc) });
+  w.artifacts[run.id] = [{ id: 888, name: "launch-ledger", digest: `sha256:${sha256Hex(zip)}`, workflow_run: { id: Number(run.id) }, created_at: shift(F.iso(0.25)) }]; w.zips[888] = zip;
+  const reqPath = join(dir, "requirements.json"), evidenceDir = join(dir, "evaluator-evidence");
+  const req = clone(REQ); req.conditions.find((c) => c.kind === "launch-evidence-ledger").producer = clone(LEDGER_PRODUCER);
+  writeFileSync(reqPath, bytesOf(req)); mkdirSync(evidenceDir);
+  const pointer = join(evidenceDir, "launch-ledger.json");
+  writeFileSync(pointer, bytesOf({ workflowRun: { id: run.id } }));
+  const env = { GITHUB_ACTIONS: "true", GITHUB_REPOSITORY: REPO, GITHUB_RUN_ID: "999900001", GITHUB_RUN_ATTEMPT: "1", GITHUB_WORKFLOW_REF: `${REPO}/${CERTIFICATE_WORKFLOW.path}@refs/heads/main`, GITHUB_WORKFLOW_SHA: "e".repeat(40) };
+  const evaluate = async (extra = [], sha = A) => {
+    const code = await cliMain(["evaluate", "--sha", sha, "--run", String(F.CURRENT_RUN.id), "--fetch-evidence", "--candidate-root", root, "--requirements", reqPath, "--out", out, ...extra], env, () => {}, { client: producerClient(w) });
+    assert.equal(code, 1, "all unrelated missing real proofs correctly keep this CLI integration fixture HOLD");
+    return JSON.parse(readFileSync(out));
+  };
+  const aggregate = await evaluate(["--launch-ledger-run", run.id]);
+  assert.equal(aggregate.evaluator.mode, "online");
+  assert.equal(aggregate.candidate.sha, A);
+  assert.equal(statusAt(aggregate, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(aggregate));
+  assert.equal(candidateTreeSha(root), A);
+  assert.equal(git("status", "--porcelain", "--untracked-files=all"), "");
+  for (const [rel, digest] of Object.entries(before)) assert.equal(sha256Hex(readFileSync(join(root, rel))), digest);
+  // An evaluator-only pointer update takes the same built/deployed A, without rebuilding it.
+  writeFileSync(pointer, bytesOf({ blockRecords: Object.fromEntries(["learnerDefects", "accessibilityMatrix", "focus", "analytics"].map((block) => [block, { workflowRun: { id: run.id, attempt: 1 } }])) }));
+  for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers[block] = { producer: clone(LEDGER_PRODUCER) };
+  writeFileSync(reqPath, bytesOf(req));
+  const pointers = await evaluate(["--evidence-dir", evidenceDir]);
+  assert.equal(statusAt(pointers, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(pointers));
+  assert.equal(candidateTreeSha(root), A);
+  const buildId = String(w.workflows[302784704][0].id);
+  // Reproduce the old tracked-ledger cycle with the same full workflow inputs.
+  put("docs/release/launch-evidence.json", doc); git("add", "."); git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "commit post-freeze ledger (invalidates candidate)");
+  const B = git("rev-parse", "HEAD"); assert.notEqual(B, A);
+  const changed = await evaluate(["--launch-ledger-run", run.id], B);
+  assert.notEqual(statusAt(changed, "release.launch-evidence-ledger").status, STATUS.SATISFIED);
+  assert.equal(candidateTreeSha(root), B);
+  console.log(`P01 execution trace (fixture only): frozen A=${A}; post-freeze API producer=${run.id}/1 artifact=888 archive=sha256:${sha256Hex(zip)}; online launch condition=SATISFIED; evaluator-only block pointers=SATISFIED; reused build=${buildId}; A clean + source byte hashes unchanged; tracked-ledger commit B=${B} -> ${statusAt(changed, "release.launch-evidence-ledger").status}; overall certificate HOLD (other substantive proof missing).`);
+});
+
+describe("external launch ledger: producer artifact and exact frozen identity", () => {
+  function world(doc = ledger()) {
+    const rec = ledgerRecord(doc), run = rec.provenance.run;
+    const zip = makeZip({ "launch-ledger.json": bytesOf(doc) });
+    return { runs: { [run.id]: apiRun(run) }, jobs: { [run.id]: apiJobs(run) }, artifacts: { [run.id]: [{ id: 884, name: "launch-ledger", digest: `sha256:${sha256Hex(zip)}`, created_at: F.iso(0.25), workflow_run: { id: Number(run.id) } }] }, zips: { 884: zip } };
+  }
+  const context = (w) => ({ client: fakeClient(w), repository: REPO, requirements: SYN_REQ });
+  test("fetches online artifact bytes, not operator positives, and certifies the exact candidate", async () => {
+    const i = input();
+    i.evidence.launchLedger = await loadLaunchLedgerRun("84000001", context(world()));
+    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+    const d = tmp(), pointer = join(d, "ledger.json");
+    writeFileSync(pointer, bytesOf({ workflowRun: { id: "84000001" }, analytics: { ingestionHealthy: false } }));
+    i.evidence.launchLedger = await loadLaunchLedger(pointer, context(world()));
+    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO, "only downloaded producer claims count");
+  });
+  for (const [name, change] of [
+    ["modified archive", (w) => { w.zips[884] = makeZip({ "launch-ledger.json": bytesOf(ledger({ analytics: { ingestionHealthy: false } })) }); }],
+    ["fork producer", (w) => { w.runs[84000001].head_repository.full_name = "fork/aivo"; }],
+    ["wrong numeric workflow", (w) => { w.runs[84000001].workflow_id++; }],
+    ["failed latest attempt", (w) => { w.runs[84000001].run_attempt = 2; w.runs[84000001].conclusion = "failure"; }],
+    ["successful rerun carrying old artifact", (w) => { w.runs[84000001].run_attempt = 2; w.runs[84000001].run_started_at = F.iso(0.1); w.runs[84000001].updated_at = F.iso(0); }],
+    ["missing API archive digest", (w) => { delete w.artifacts[84000001][0].digest; }],
+    ["undeclared ref", (w) => { w.runs[84000001].head_branch = "untrusted"; }],
+  ]) test(`${name} fails closed`, async () => {
+    const w = world(); change(w);
+    const i = input(); i.evidence.launchLedger = await loadLaunchLedgerRun("84000001", context(w));
+    assert.notEqual(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+  });
+  for (const [name, mutate] of [
+    ["candidate B", (d) => { d.release.gitSha = F.OTHER_SHA; }],
+    ["wrong manifest", (d) => { d.release.manifestSha256 = "f".repeat(64); }],
+    ["wrong image", (d) => { d.release.images[Object.keys(d.release.images)[0]] = `sha256:${"f".repeat(64)}`; }],
+    ["stale observation", (d) => { d.observedAt = F.iso(300); }],
+    ["missing human reviewer", (d) => { delete d.accessibilityMatrix.reviewer; }],
+    ["missing substantive evidence", (d) => { d.learnerDefects.openP0 = null; }],
+  ]) test(`${name} fails closed even in a genuine producer artifact`, async () => {
+    const d = ledger(); mutate(d);
+    const i = input(); i.evidence.launchLedger = await loadLaunchLedgerRun("84000001", context(world(d)));
+    assert.notEqual(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+  });
+  test("unsigned/hash-only operator assertions fail closed", () => {
+    const i = input(); i.evidence.launchLedger = { doc: ledger(), sha256: sha256Hex(bytesOf(ledger())), source: "operator disk" };
+    const c = statusAt(evaluateCertificate(i), "release.launch-evidence-ledger");
+    assert.notEqual(c.status, STATUS.SATISFIED);
+    assert.ok(c.reasons.some((r) => r.code === REASON.EVIDENCE_UNVERIFIABLE));
+  });
+});
 
 describe("fetch layer: only the artifacts of the runs the post-rollout verdict accepted", () => {
   const post = BASE.post;
@@ -2402,10 +2578,10 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     const facts = drill("deployment-rollback").provenance.run;
     const client = fakeClient({ runs: { 81000001: apiRun(facts) }, jobs: { 81000001: apiJobs(facts) } });
     const read = await readRunFacts({ client, repository: REPO, runId: "81000001" });
-    assert.deepEqual(read, facts);
+    assert.deepEqual(read, { ...facts, attempt: null, workflowId: null, headBranch: null });
     const pv = await verifyOpsDrillRun({ client, repository: REPO, record: drill("deployment-rollback").doc, requirements: REQ });
     assert.equal(pv.verified, true);
-    assert.deepEqual(pv.run, facts);
+    assert.deepEqual(pv.run, { ...facts, attempt: null, workflowId: null, headBranch: null });
     // A drill kind no workflow performs is never looked up at all (a declared
     // producer gap; g2 closed the committed ones, so a copy re-opens one).
     const gapReq = clone(REQ);
@@ -2467,7 +2643,7 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     assert.equal(offline.opsDrills[0].provenance.verified, false);
     assert.equal(offline.journeyExecutions[0].provenance.verified, false);
     const none = await loadEvidenceDir(join(d, "absent"), { client, repository: REPO, requirements: SYN_REQ });
-    assert.deepEqual(none, { servingGate: null, opsDrills: [], journeyExecutions: [] });
+    assert.deepEqual(none, { servingGate: null, opsDrills: [], journeyExecutions: [], launchLedger: null });
   });
 
   test("the review's forgery: hand-written drill and execution records naming the REAL green CI run are never evidence", async () => {
@@ -2609,6 +2785,6 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
       assert.equal(cert.conditions.find((c) => c.id === id).status, STATUS.RED, id);
     }
     const committedRequirements = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
-    assert.deepEqual(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements, expectSha: "e940c7a6f7835071b407a1e468256fe4f071f925" }), []);
+    assert.match(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements, expectSha: "e940c7a6f7835071b407a1e468256fe4f071f925" }).join("\n"), /evaluated under requirements/);
   });
 });
