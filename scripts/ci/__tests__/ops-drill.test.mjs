@@ -73,7 +73,7 @@ describe("the record: built from the run, passed only when the run's drill jobs 
       rollback: { result: "success", outputs: { pool: "aivo-tutor", deactivated: "dep-1", activated: "dep-0", from_digest: `sha256:${"1".repeat(64)}`, to_digest: `sha256:${"2".repeat(64)}`, rolled_back_at: iso(NOW - 600_000) } },
       "serving-gate-after-rollback": { result: "success", outputs: { decision: "GO", bindings: JSON.stringify([{ modelId: "aivo-tutor", deploymentId: "dep-0", artifactDigest: `sha256:${"2".repeat(64)}` }]) } },
     }),
-    "alert-routing": () => ({ preflight: { result: "success" }, page: { result: "success", outputs: { fired_at: iso(NOW - 900_000), alert_to_page_seconds: "12", acknowledged_by: "user:P1ABCDE", escalation_policy: "PEP0001", acknowledged_at: iso(NOW - 600_000), alert_to_ack_seconds: "300", incident_id: "Q1ABC", resolved_at: iso(NOW - 500_000) } } }),
+    "alert-routing": () => ({ preflight: { result: "success" }, page: { result: "success", outputs: { fired_at: iso(NOW - 900_000), alert_to_page_seconds: "12", acknowledged_by: "user:P1ABCDE", escalation_policy: "PEP0001", acknowledged_at: iso(NOW - 600_000), alert_to_ack_seconds: "300", incident_id: "Q1ABC", resolved_at: iso(NOW - 500_000), provider_observation_sha256: "c".repeat(64) } } }),
     "capacity-cost": () => ({ preflight: { result: "success" }, load: { result: "success", outputs: { profile: "baseline", started_at: iso(NOW - 900_000), vus_max: "10", peak_rps: "9.5", p95_ms: "240", p99_ms: "300", failed_rate: "0", ceiling_respected: "true", hpa_count: "8", max_replicas_seen: "3" } } }),
     "incident-exercise": (history = HISTORY) => ({
       preflight: { result: "success" },
@@ -146,7 +146,7 @@ describe("the record: built from the run, passed only when the run's drill jobs 
     // Approvals of another Environment are not this exercise's.
     failedWith(withHistory([review("runbook-owner-a", 5101, { environment: "production" })], HISTORY.mitigated), "approval-missing:start");
     // A bot / integration approving a gate is not an owner.
-    failedWith(withHistory([review("deploy-bot", 9001, { type: "Bot" })], [review("deploy-bot", 9001, { type: "Bot" }), review("runbook-owner-b", 5102)]), "approval-by-non-human:start");
+    failedWith(withHistory([review("deploy-bot", 9001, { type: "Bot" })], [review("deploy-bot", 9001, { type: "Bot" }), mitigationReview("runbook-owner-b", 5102)]), "approval-by-non-human:start");
     // Self-review: the dispatcher (or whoever re-ran the run) approving their own exercise.
     failedWith(withHistory(HISTORY.start, HISTORY.mitigated, { env: envFor("incident-exercise", { GITHUB_ACTOR: "runbook-owner-b" }) }), "approval-self-review:mitigated");
     failedWith(withHistory(HISTORY.start, HISTORY.mitigated, { env: envFor("incident-exercise", { GITHUB_TRIGGERING_ACTOR: "Runbook-Owner-A" }) }), "approval-self-review:start");
@@ -165,7 +165,7 @@ describe("the record: built from the run, passed only when the run's drill jobs 
   test("the review history is read in a closed shape (no comment, no foreign fields)", () => {
     assert.deepEqual(parseApprovals(JSON.stringify([{ state: "approved", environments: ["staging"], user: { login: "runbook-owner-a", id: 5101, type: "User" }, comment: "ship it" }])), [{ state: "approved", environments: ["staging"], login: "runbook-owner-a", id: 5101, type: "User" }]);
     for (const bad of ["{", "{}", JSON.stringify([{ state: "approved" }]), JSON.stringify([{ state: "maybe", environments: [], user: {} }])]) assert.equal(parseApprovals(bad), null, bad);
-    const odd = gateApprovals({ start: JSON.stringify([review("bad login!", 5101)]), mitigated: JSON.stringify([review("bad login!", 5101), review("runbook-owner-b", 5102)]), environment: "staging", startedAt: iso(NOW), mitigatedAt: iso(NOW), dispatchedBy: "release-manager" });
+    const odd = gateApprovals({ start: JSON.stringify([review("bad login!", 5101)]), mitigated: JSON.stringify([review("bad login!", 5101), mitigationReview("runbook-owner-b", 5102)]), environment: "staging", startedAt: iso(NOW), mitigatedAt: iso(NOW), dispatchedBy: "release-manager" });
     assert.ok(odd.problems.includes("approval-reviewer-unknown:start"), JSON.stringify(odd.problems));
   });
 

@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { acknowledgementFacts, buildRecord, gateApprovals, limitsFacts, LOAD_PROFILES, main } from "../ops-drill.mjs";
+import { acknowledgementFacts, alertAck, buildRecord, gateApprovals, limitsFacts, LOAD_PROFILES, main } from "../ops-drill.mjs";
 
 const root = new URL("../../../", import.meta.url);
 const at = "2026-10-13T12:00:00Z";
@@ -55,4 +58,42 @@ test("CLI refuses missing credentials without issuing requests", async () => {
   const code = await main(["manifest", "--candidate-sha", "a".repeat(40)], { env: {}, request: async () => { called = true; }, log: () => {}, error: () => {} });
   assert.equal(code, 3);
   assert.equal(called, false);
+});
+
+const paging = (over = {}, logs = null) => async (url) => new Response(JSON.stringify(url.includes("/log_entries") ? { log_entries: logs ?? [
+  { type: "acknowledge_log_entry", created_at: at, channel: { type: "website" }, agent: { type: "user_reference", id: "USR123", email: "private@example.test" } },
+  { type: "resolve_log_entry", created_at: at },
+] } : { incidents: [{ id: "INC123", incident_key: "drill-test", status: "resolved", created_at: at, escalation_policy: { id: "POL123" }, description: "do-not-publish", ...over }] }), { status: 200 });
+const pagingInput = { dedupKey: "drill-test", firedAt: at, timeoutMinutes: "1", expectedUser: "USR123", expectedPolicy: "POL123", apiToken: "synthetic-test-token", now: () => Date.parse(at) };
+
+test("paging rejects wrong owner, policy and ambiguous provider matches", async () => {
+  assert.equal((await alertAck({ ...pagingInput, expectedUser: "USR999", request: paging() })).code, "acknowledged-by-wrong-owner");
+  assert.equal((await alertAck({ ...pagingInput, expectedPolicy: "POL999", request: paging() })).code, "page-on-wrong-escalation-policy");
+  assert.equal((await alertAck({ ...pagingInput, request: async () => new Response(JSON.stringify({ incidents: [{ incident_key: "drill-test" }, { incident_key: "drill-test" }] })) })).code, "page-lookup-ambiguous");
+});
+
+test("unresolved human page remains failed with retained provider observations", async () => {
+  let clock = Date.parse(at);
+  const r = await alertAck({ ...pagingInput, request: paging({ status: "acknowledged" }), now: () => clock, sleep: async () => { clock += 61_000; } });
+  assert.equal(r.exit, 2);
+  assert.equal(r.code, "page-not-resolved-within-1m");
+  assert.equal(r.observation.incident.id, "INC123");
+});
+
+test("CLI retains only closed provider fields and binds their exact bytes into outputs", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ops-page-"));
+  try {
+    const file = join(dir, "provider.json");
+    const outputs = join(dir, "outputs");
+    const env = { PAGERDUTY_API_TOKEN: "synthetic-test-token", CANDIDATE_SHA: "a".repeat(40), DRILL_ENVIRONMENT: "staging", GITHUB_RUN_ID: "1", GITHUB_RUN_ATTEMPT: "2", GITHUB_OUTPUT: outputs };
+    const code = await main(["alert-ack", "--dedup-key", "drill-test", "--fired-at", at, "--timeout-minutes", "1", "--expected-user", "USR123", "--expected-policy", "POL123", "--observations-out", file], { env, request: paging(), now: pagingInput.now, log: () => {}, error: () => {} });
+    assert.equal(code, 0);
+    const bytes = readFileSync(file);
+    const doc = JSON.parse(bytes);
+    assert.equal(doc.outcome, "passed");
+    assert.equal(doc.workflowRun.attempt, "2");
+    assert.doesNotMatch(bytes.toString(), /synthetic-test-token|private@example|do-not-publish/);
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    assert.ok(readFileSync(outputs, "utf8").includes(`provider_observation_sha256=${digest}`));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

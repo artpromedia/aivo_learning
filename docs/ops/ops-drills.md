@@ -102,6 +102,10 @@ the incident within the same approved window; the producer polls until both the 
 acknowledgement and a subsequent resolution exist. It records `incidentId`,
 `alertToPageSeconds`, `alertToAckSeconds`, `acknowledgedAt`, and `resolvedAt`.
 API auto-acknowledgement and unresolved incidents cannot produce a passing record.
+The `ops-drill-alert-provider` artifact retains closed-shape provider incident/history
+observations (IDs, timestamps and channel classes only, never contact details or tokens),
+including failed observations when available. Its SHA-256 is bound into the drill record
+as `providerObservationSha256`; retain the downloaded bytes with the run and latest attempt.
 
 ONE page through the production paging route: `alerts-proxy-svc` `POST /api/alerts/page`
 (severity `critical`, title `[DRILL] synthetic page — alert-routing drill run <run>.<attempt>`, no
@@ -252,7 +256,13 @@ production execution. Production resource presence is unknown without authorized
 | 4 — paging owner + independent approver | `ops-drill-alert-routing.yml` / explicitly selected environment | Approve one synthetic page and owner/policy IDs, bounded acknowledgement/closure window and exact route. Human owner acknowledges through a documented human channel, then resolves it. Preserve provider incident/history, alert-to-delivery and alert-to-human-ack seconds and closure timestamp. Read-only API auto-ack is never human proof. |
 | 5 — performance/platform + budget approver | `ops-drill-capacity-cost.yml` / staging first | Run each committed profile only within approved load envelope. Profile stages now drive the actual k6 scenario, retain p95/p99/errors/request rate/observed VUs and before/after nonempty HPA/pod inventory, unchanged ceilings, restart/OOM observations and zero-VU drain. This is a BFF smoke/read surface, NOT the complete pilot workload or GPU cost certification. |
 | 6 — model/FinOps | approved `e2e/load/k6-model-concurrency.js` staging ladder and P05 canonical route/GPU producers | Only after funded authority: measure real generation bursts, provider throttling, queue age, p95/p99, timeout/error counts, GPU headroom, cost/session, measured cost ceiling, admission/retry/backpressure and drain. Enforce approved spend/time stops; use measured sustainable throughput, not license count. Prepared RunPod instructions above are NOT execution evidence. |
-| 7 — incident owners + independent mitigators | `ops-drill-incident-exercise.yml` / isolated approved target | One run each for `model-serving-degradation`, `signing-rotation`, `quota-reached`, `migration-lock-recovery`; assign named real owners and scope before dispatch. Record observable fault/detection, reviewed mitigation and recovered-state measurements/times in the incident journal, with start and mitigation job times as approval bounds, not simulated response measurements. Repeat only under a renewed window. |
+| 7 — incident owners + independent mitigators | `ops-drill-incident-exercise.yml` / isolated approved target | One run each for the six canonical runbooks listed below; assign named real owners and scope before dispatch. Record observable fault/detection, reviewed mitigation and recovered-state measurements/times in the incident journal, with start and mitigation job times as approval bounds, not simulated response measurements. Repeat only under a renewed window. |
+
+The incident certificate requires all six dispatch choices, not four illustrative scenarios:
+`docs/devops/production-deployment-runbook.md`, `docs/devops/rollback-runbook.md`,
+`docs/devops/db-rollback-runbook.md`, `docs/runbooks/district-dashboard-outage.md`,
+`docs/runbooks/dsar-export-credential-exposure.md`, and
+`docs/runbooks/verification-email-not-received.md`.
 
 Incident mitigation uses a distinct protected Environment,
 `staging-incident-mitigation` or `production-incident-mitigation`. The repository operator

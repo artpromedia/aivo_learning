@@ -110,6 +110,7 @@ jobs:
       alert_to_ack_seconds: ${{ steps.ack.outputs.alert_to_ack_seconds }}
       incident_id: ${{ steps.ack.outputs.incident_id }}
       resolved_at: ${{ steps.ack.outputs.resolved_at }}
+      provider_observation_sha256: ${{ steps.ack.outputs.provider_observation_sha256 }}
     env:
       DRILL_ENVIRONMENT: ${{ inputs.environment }}
       CANDIDATE_SHA: ${{ inputs.candidate_sha }}
@@ -196,6 +197,16 @@ jobs:
           node scripts/ci/ops-drill.mjs alert-ack --dedup-key "$DEDUP_KEY"
           --fired-at "$FIRED_AT" --timeout-minutes "$ACK_TIMEOUT"
           --expected-user "$EXPECTED_ACK_USER" --expected-policy "$EXPECTED_ESCALATION_POLICY"
+          --observations-out "$RUNNER_TEMP/paging-provider-observation.json"
+
+      - name: Retain closed-shape provider observations (no contact details or credentials)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ops-drill-alert-provider
+          path: ${{ runner.temp }}/paging-provider-observation.json
+          if-no-files-found: warn
+          retention-days: 30
 
   record:
     needs: [preflight, page]
