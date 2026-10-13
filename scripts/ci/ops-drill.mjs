@@ -319,6 +319,7 @@ export function measurementsFor(kind, needs, { environment = null, env = {} } = 
     const c = l;
     const m = {
       profile: Object.hasOwn(LOAD_PROFILES, l.profile ?? "") ? l.profile : null,
+      scope: "bff-smoke-hpa-limits",
       startedAt: instant(l.started_at),
       peakLoad: {
         vusMax: count(l.vus_max),
@@ -554,11 +555,12 @@ export async function alertAck({ dedupKey, firedAt, timeoutMinutes, expectedUser
         const entries = await get(`https://api.pagerduty.com/incidents/${encodeURIComponent(incident.id)}/log_entries?is_overview=false&time_zone=UTC&limit=100`);
         observation = {
           schema: "aivo.ops-paging-observation/v1",
-          incident: { id: incident.id, key: dedupKey, status: incident.status, createdAt: instant(incident.created_at), escalationPolicyId: PD_ID.test(String(incident.escalation_policy?.id ?? "")) ? incident.escalation_policy.id : null },
+          incident: { id: incident.id, key: dedupKey, status: ["triggered", "acknowledged", "resolved"].includes(incident.status) ? incident.status : null, createdAt: instant(incident.created_at), escalationPolicyId: PD_ID.test(String(incident.escalation_policy?.id ?? "")) ? incident.escalation_policy.id : null },
           completeHistory: entries?.more !== true,
           events: (Array.isArray(entries?.log_entries) ? entries.log_entries : []).filter((e) => ["trigger_log_entry", "acknowledge_log_entry", "resolve_log_entry"].includes(e?.type)).map((e) => ({
             type: e.type, createdAt: instant(e.created_at),
             actorId: PD_ID.test(String(e.agent?.id ?? "")) ? e.agent.id : null,
+            actorType: ["user_reference", "service_reference", "integration_reference"].includes(e.agent?.type) ? e.agent.type : "unverified",
             channel: ["website", "web_trigger", "sms", "email", "api"].includes(e.channel?.type) ? e.channel.type : "unverified",
           })),
         };

@@ -30,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Environment the exercise targets (its reviewers approve start and mitigation)"
+        description: "Target environment; configure its protected -incident-mitigation environment separately"
         type: choice
         options: [staging, production]
         default: staging
