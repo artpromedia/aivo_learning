@@ -109,7 +109,7 @@ function fixture() {
         ["allowed", "denied"].map((variant) => [
           variant,
           {
-            method: "POST",
+            method: route === "subject-enrollment" ? "PUT" : "POST",
             path: paths[i],
             body: { fixture: variant, route },
             headers: { Authorization: "AIVO_ROUTE_AUTH" },
@@ -148,6 +148,7 @@ function fixture() {
     }),
     request: async (_url, request) => {
       calls++;
+      if (request.body.route === "subject-enrollment" && request.method !== "PUT") return { status: 405, body: {} };
       if (request.body.fixture === "allowed") {
         counts[request.body.route]++;
         return { status: 201, body: { ok: true } };
@@ -321,6 +322,26 @@ test("production authority cannot be an unsigned operator assertion", () => {
     () => validateRoutePlan(f.plan, f.context),
     /independently signed P01/,
   );
+});
+
+test("canonical subject PUT executes both variants; POST is rejected before any mutation", async () => {
+  const f = fixture(), methods = [], request = f.io.request;
+  f.io.request = async (url, input, headers) => { if (input.body.route === "subject-enrollment") methods.push(input.method); return request(url, input, headers); };
+  await executeEnrollmentRoutes(f.plan, f.context, f.io);
+  assert.deepEqual(methods, ["PUT", "PUT"]);
+  for (const variant of ["allowed", "denied"]) {
+    const wrong = fixture(); wrong.plan.routes[3][variant].method = "POST";
+    await assert.rejects(executeEnrollmentRoutes(wrong.plan, wrong.context, wrong.io), /canonical authenticated route method/);
+    assert.equal(wrong.calls(), 0);
+  }
+});
+
+test("wrong methods on the remaining canonical POST routes are rejected before mutations", async () => {
+  for (const index of [0, 1, 2, 4, 5]) {
+    const f = fixture(); f.plan.routes[index].allowed.method = "PUT";
+    await assert.rejects(executeEnrollmentRoutes(f.plan, f.context, f.io), /canonical authenticated route method/);
+    assert.equal(f.calls(), 0);
+  }
 });
 
 function signedProductionFixture() {

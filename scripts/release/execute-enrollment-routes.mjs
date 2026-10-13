@@ -21,18 +21,20 @@ import {
 
 const DIGEST = /^[0-9a-f]{64}$/;
 const CANONICAL = Object.freeze({
-  "web-checkout": ["web", /^\/api\/billing\/checkout(?:\/session)?$/],
-  "billing-checkout": ["billing", /^\/api\/billing\/checkout\/session$/],
-  "free-enrollment": ["billing", /^\/api\/billing\/free\/activate$/],
+  "web-checkout": ["web", /^\/api\/billing\/checkout(?:\/session)?$/, "POST"],
+  "billing-checkout": ["billing", /^\/api\/billing\/checkout\/session$/, "POST"],
+  "free-enrollment": ["billing", /^\/api\/billing\/free\/activate$/, "POST"],
   "subject-enrollment": [
     "web",
     /^\/api\/billing\/learners\/[a-zA-Z0-9-]+\/subjects$/,
+    "PUT",
   ],
   "provider-assignment": [
     "billing",
     /^\/api\/billing\/(?:apple\/verify|google\/verify|webhooks\/stripe)$/,
+    "POST",
   ],
-  "sponsored-seat": ["billing", /^\/api\/billing\/[a-zA-Z0-9-]+\/allocate$/],
+  "sponsored-seat": ["billing", /^\/api\/billing\/[a-zA-Z0-9-]+\/allocate$/, "POST"],
 });
 const fail = (message) => {
   throw new Error(message);
@@ -120,7 +122,7 @@ export function validateRoutePlan(plan, context) {
     const entries = plan.routes.filter((entry) => entry?.route === route);
     if (entries.length !== 1) fail("duplicate or missing canonical route");
     const entry = entries[0],
-      [service, path] = CANONICAL[route];
+      [service, path, method] = CANONICAL[route];
     if (
       entry.service !== service ||
       typeof entry.database?.sql !== "string" ||
@@ -153,12 +155,12 @@ export function validateRoutePlan(plan, context) {
     for (const variant of ["allowed", "denied"]) {
       const request = entry[variant];
       if (
-        request?.method !== "POST" ||
+        request?.method !== method ||
         !path.test(request.path ?? "") ||
         request.body === undefined ||
         !request.headers
       )
-        fail("actual canonical authenticated POST fixture required");
+        fail("actual canonical authenticated route method/fixture required");
       credentialHeaders(request.headers, context.env);
     }
     if (

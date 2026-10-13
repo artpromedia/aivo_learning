@@ -103,7 +103,7 @@ Actual path bindings:
 | web-checkout        | web     | `/api/billing/checkout[/session]`                                                            |
 | billing-checkout    | billing | `/api/billing/checkout/session`                                                              |
 | free-enrollment     | billing | `/api/billing/free/activate`                                                                 |
-| subject-enrollment  | web     | `/api/billing/learners/<learnerId>/subjects`                                                 |
+| subject-enrollment  | web     | PUT `/api/billing/learners/<learnerId>/subjects`                                             |
 | provider-assignment | billing | `/api/billing/apple/verify`, `/api/billing/google/verify`, or `/api/billing/webhooks/stripe` |
 | sponsored-seat      | billing | `/api/billing/<tenantId>/allocate`                                                           |
 
@@ -133,3 +133,37 @@ The consumer is executable and regression-tested with explicitly synthetic
 fixtures; that is NOT evidence of deployed transactions or approved fixtures.
 Missing numeric producer registration, approved catalog/fixtures/authority, actual reports or
 current worker installation each independently preserve HOLD / deny PARTIAL_SCOPED.
+
+## Confirmed first-certificate authority cycle: decision required
+
+The CURRENT guard authorizes only a genuine P11 FULL_GO/PARTIAL_SCOPED bound to
+this candidate/environment and raw current requirements/matrix bytes. The P11
+runtime condition now requires genuine same-candidate allowed transactional
+receipts. The executor requires ACTIVE installation of that guard. Thus the first
+allowed receipt requires the GO that itself requires that receipt. P01 PHASE_PASS
+permits controlled mutation but is not an enrollment-reader authority. LEGACY,
+older-candidate/requirements certificates, a guessed catalog, or synthetic GO
+fixtures cannot break the cycle. This is a proven DESIGN blocker, separately
+from unavailable credentials/resources; conditional unit positives do not prove
+first-GO reachability. No authorization exception has been implemented.
+
+Minimum decision for the owner: may the ACTIVE guard honor a separate, explicitly
+NON-PUBLIC CERTIFICATION authority for narrowly approved controlled fixtures
+before P11 GO, while ordinary/public enrollment stays P11-GO-only? A safe design
+would require independent protected issuer/reviewer and P01 mutation authority,
+separate non-GO schema/signing domain, exact candidate/manifest/current policy
+hashes, explicitly approved actor/tenant/learner/offer/provider bindings, private
+access, short expiry and one-use nonces, audited genuine DB/provider outcomes,
+and fail-closed rejection for every non-fixture/public request. P11 must explicitly
+accept and identify controlled-certification receipts; staging/sandbox fixtures
+must never be promoted into production proof. This proposal is NOT an approval,
+interim GO, new SKU/slice or permission to dispatch. Declining it preserves HOLD.
+
+Other observed canonical response constraint: Stripe webhook transport claims a
+durable inbox record before dispatch and converts dispatch failures to HTTP500.
+It cannot satisfy a 409 UNSUPPORTED_FEATURE/zero-durable-write negative receipt
+merely because its inner enrollment guard denied. Such an actual execution must
+FAIL, never be relabelled. Apple/Google verify endpoints are canonical POST routes;
+the public web subject selection endpoint is PUT (not POST). Approved fixtures
+must reach real enrollment-qualification denial, not auth/conflict/422/wait-state
+errors; all strict response/readback predicates remain unchanged.
