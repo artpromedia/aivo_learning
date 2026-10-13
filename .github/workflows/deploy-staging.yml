@@ -455,7 +455,14 @@ jobs:
     # than the target database's recorded head) previously blocked backend
     # deployment and journey certification while the frontend deployed
     # anyway, letting incompatible parts of the stack advance separately.
-    needs: [resolve, preflight, verify-certification, clerk-capability-gate, verify-migrations-current]
+    needs:
+      [
+        resolve,
+        preflight,
+        verify-certification,
+        clerk-capability-gate,
+        verify-migrations-current,
+      ]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: staging
@@ -791,7 +798,7 @@ jobs:
         run: |
           node ../scripts/ci/assert-journeys-ran.mjs journey-results.contract.json \
             --expect fixtures/staging-journeys.expected.json --lane contract \
-            --summary-out journey-summary.contract.json
+            --strict-execution --summary-out journey-summary.contract.json
 
       # WS-6 Clerk adult journey matrix (21 journeys, per-flow identity
       # invariants — e2e/tests/staging/clerk-adult-journeys.spec.ts) plus the

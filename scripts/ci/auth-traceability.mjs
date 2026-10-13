@@ -36,6 +36,10 @@ export function loadExecution(summaryFile, reportFile, expected, kind) {
 }
 
 export function evaluateAuthTraceability(manifest, sources) {
+  if (!Array.isArray(manifest?.requirements) || manifest.requirements.length === 0) {
+    return { schema: "aivo.auth-traceability/v1", rows: [], satisfied: 0, blocked: 1,
+      verdict: "HOLD", problem: "required auth registry unavailable or empty" };
+  }
   const rows = manifest.requirements.map((requirement) => {
     const records = requirement.evidence.map((owner) => {
       const source = sources[owner.lane];
@@ -44,7 +48,7 @@ export function evaluateAuthTraceability(manifest, sources) {
           (c.file === owner.file || c.file.endsWith(`/${owner.file}`)) && c.title === title) ?? [];
         return { title, status: matches.length === 1 && matches[0].passed ? "passed" : "not-proven" };
       });
-      const passed = !source?.problem && tests.every((t) => t.status === "passed");
+      const passed = Boolean(source?.identity) && !source.problem && tests.length > 0 && tests.every((t) => t.status === "passed");
       return { evidenceClass: owner.evidenceClass, lane: owner.lane, owningTest: owner.file,
         tests, status: passed ? "verified" : "BLOCKED", execution: passed ? source.identity : null,
         report: passed ? source.reportFile : null, problem: source?.problem ?? (passed ? null : "named test missing, skipped, red, flaky or duplicated") };
