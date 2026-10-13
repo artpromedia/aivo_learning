@@ -165,13 +165,24 @@ test("all four scrubbers remove PIN values in Maestro command maps before artifa
   assert.ok(sensitiveUploads > 0, "workflow must contain Maestro report/debug uploads");
 });
 
-test("all four scrubbers preserve journal durations containing PIN digits", () => {
+test("all four scrubbers preserve JSON/JSONL evidence identities containing PIN digits", () => {
   const workflow = loadWorkflow();
   const scrubSteps = getScrubSteps(workflow);
   assert.equal(scrubSteps.length, 4);
 
-  const journalLine =
-    '{"kind":"flow-final","flow":"language-preauth-persist.yaml","status":"passed","durationMs":61642,"exitCode":0}';
+  const journal = {
+    kind: "flow-final",
+    flow: "language-preauth-persist.yaml",
+    status: "passed",
+    durationMs: 61642,
+    exitCode: 0,
+    startedAt: "2026-10-13T14:40:16.420Z",
+    attempt: 1,
+    learnerId: "learner1642a",
+    unicodeId: "متعلم1642أ",
+    evidenceSha256: "abcdef1642abcdef".repeat(4),
+  };
+  const journalLine = JSON.stringify(journal);
 
   for (const { jobName, step } of scrubSteps) {
     const script = step.run.match(/^python3 - <<'EOF'\n([\s\S]*?)\nEOF(?:\n|$)/);
@@ -185,7 +196,9 @@ test("all four scrubbers preserve journal durations containing PIN digits", () =
       mkdirSync(reportDir, { recursive: true });
       const journalPath = path.join(reportDir, "journal.jsonl");
       const logPath = path.join(reportDir, "maestro.log");
+      const evidencePath = path.join(reportDir, "evidence.json");
       writeFileSync(journalPath, `${journalLine}\n`);
+      writeFileSync(evidencePath, JSON.stringify(journal));
       writeFileSync(logPath, "pin=1642 code 1642,\n");
 
       execFileSync("python3", ["-"], {
@@ -205,8 +218,9 @@ test("all four scrubbers preserve journal durations containing PIN digits", () =
       const journalLines = readFileSync(journalPath, "utf8").trim().split(/\r?\n/);
       assert.equal(journalLines.length, 1);
       for (const line of journalLines) {
-        assert.equal(JSON.parse(line).durationMs, 61642);
+        assert.deepEqual(JSON.parse(line), journal);
       }
+      assert.deepEqual(JSON.parse(readFileSync(evidencePath, "utf8")), journal);
       assert.equal(readFileSync(logPath, "utf8"), "pin=[scrubbed] code [scrubbed],\n");
       assert.deepEqual(scanArtifacts(reportDir, "1642"), []);
     } finally {

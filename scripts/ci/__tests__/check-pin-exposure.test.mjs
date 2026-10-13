@@ -113,8 +113,18 @@ test("artifact scan: a clean scrubbed tree passes", () => {
 test("artifact scan: numeric PIN matching ignores duration substrings but catches standalone values", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "pinart-boundary-"));
   try {
-    writeFileSync(path.join(dir, "journal.jsonl"), '{"durationMs":61642}\n');
+    writeFileSync(path.join(dir, "journal.jsonl"), JSON.stringify({
+      durationMs: 61642,
+      learnerId: "learner1642a",
+      unicodeId: "متعلم1642أ",
+      evidenceSha256: "abcdef1642abcdef".repeat(4),
+      startedAt: "2026-10-13T14:40:16.420Z",
+      attempt: 1,
+    }) + "\n");
     assert.deepEqual(scanArtifacts(dir, "1642"), []);
+
+    writeFileSync(path.join(dir, "keyed.json"), '{"MAESTRO_LEARNER_PIN":"1642suffix"}');
+    assert.ok(scanArtifacts(dir, "1642").some((finding) => finding.pattern === "full-pin-key-with-live-value"));
 
     writeFileSync(path.join(dir, "code.json"), '{"code":"1642"}\n');
     const findings = scanArtifacts(dir, "1642");

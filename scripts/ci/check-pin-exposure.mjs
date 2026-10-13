@@ -25,7 +25,7 @@
  *       • any MAESTRO_LEARNER_PIN* KEY whose value survives as digits
  *         (key-aware — safe even for one-character values);
  *       • when --pin is provided (from the job's own secret, never logged),
- *         any literal occurrence of the full PIN.
+ *         full PIN tokens (not numeric substrings in durations or identities).
  *     The scanner never prints an offending VALUE — only file + pattern name.
  *
  * Exit 0 = clean; 1 = exposure found; 2 = usage.
@@ -160,7 +160,7 @@ export function scanArtifacts(dir, pin) {
       pin &&
       pin.length >= 4 &&
       (/^\d+$/.test(pin)
-        ? new RegExp(`(?<!\\d)${pin}(?!\\d)`).test(text)
+        ? new RegExp(`(?<![\\p{L}\\p{N}_])${pin}(?![\\p{L}\\p{N}_])`, "u").test(text)
         : text.includes(pin))
     ) {
       findings.push({ file, pattern: "full-pin-literal", why: "the full PIN value survives verbatim in an artifact" });
