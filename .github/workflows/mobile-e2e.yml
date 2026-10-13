@@ -1858,9 +1858,9 @@ jobs:
                       continue
                   out = text
                   for v in values:
-                      # Match numeric secrets only as whole digit runs so durations and IDs stay intact.
+                      # Numeric substrings in identifiers/digests are not PIN tokens; keyed PINs are scrubbed below.
                       if v.isdigit():
-                          out = re.sub(r'(?<!\d)' + re.escape(v) + r'(?!\d)', "[scrubbed]", out)
+                          out = re.sub(r'(?<!\w)' + re.escape(v) + r'(?!\w)', "[scrubbed]", out)
                       else:
                           out = out.replace(v, "[scrubbed]")
                   out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
@@ -2510,9 +2510,9 @@ jobs:
                       continue
                   out = text
                   for v in values:
-                      # Match numeric secrets only as whole digit runs so durations and IDs stay intact.
+                      # Numeric substrings in identifiers/digests are not PIN tokens; keyed PINs are scrubbed below.
                       if v.isdigit():
-                          out = re.sub(r'(?<!\d)' + re.escape(v) + r'(?!\d)', "[scrubbed]", out)
+                          out = re.sub(r'(?<!\w)' + re.escape(v) + r'(?!\w)', "[scrubbed]", out)
                       else:
                           out = out.replace(v, "[scrubbed]")
                   out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
@@ -3312,9 +3312,9 @@ jobs:
                       continue
                   out = text
                   for v in values:
-                      # Match numeric secrets only as whole digit runs so durations and IDs stay intact.
+                      # Numeric substrings in identifiers/digests are not PIN tokens; keyed PINs are scrubbed below.
                       if v.isdigit():
-                          out = re.sub(r'(?<!\d)' + re.escape(v) + r'(?!\d)', "[scrubbed]", out)
+                          out = re.sub(r'(?<!\w)' + re.escape(v) + r'(?!\w)', "[scrubbed]", out)
                       else:
                           out = out.replace(v, "[scrubbed]")
                   out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
@@ -4001,9 +4001,9 @@ jobs:
                       continue
                   out = text
                   for v in values:
-                      # Match numeric secrets only as whole digit runs so durations and IDs stay intact.
+                      # Numeric substrings in identifiers/digests are not PIN tokens; keyed PINs are scrubbed below.
                       if v.isdigit():
-                          out = re.sub(r'(?<!\d)' + re.escape(v) + r'(?!\d)', "[scrubbed]", out)
+                          out = re.sub(r'(?<!\w)' + re.escape(v) + r'(?!\w)', "[scrubbed]", out)
                       else:
                           out = out.replace(v, "[scrubbed]")
                   out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
