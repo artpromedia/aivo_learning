@@ -144,26 +144,42 @@ export function resolveEvaluation(evaluation, servingMatrix) {
   const pool = servingMatrix?.pools?.[evaluation.pool];
   if (!isObject(pool)) return none(`serving matrix has no pool ${evaluation.pool}`);
   if (evaluation.kind === "serving-matrix-default") {
-    return { state: pool.defaultState ?? "unknown", failedCategories: [], evidence: [], detail: pool.defaultReason ?? "pool default", covers: () => true, profiles: [BASELINE_LEARNING_PROFILE] };
+    return { state: "unsupported", failedCategories: [], evidence: [], detail: pool.defaultReason ?? "pool defaults are not measured coverage", covers: () => true, profiles: [BASELINE_LEARNING_PROFILE] };
   }
   if (evaluation.kind !== "serving-matrix-cell") return none(`unknown evaluation kind ${evaluation.kind}`);
   const covers = (c) => CONTENT_DIMENSIONS.every((d) => c?.[d] === evaluation[d]);
   const keys = ["subject", "gradeBand", "language", "jurisdiction", "curriculum"];
-  const cell = (pool.cells ?? []).find((c) => keys.every((k) => c?.[k] === evaluation[k]));
+  const cells = asList(pool.cells).filter((c) => keys.every((k) => nonEmpty(evaluation[k]) && c?.[k] === evaluation[k]));
+  if (cells.length > 1) return none("ambiguous serving cells for the same scope");
+  const cell = cells[0];
   if (!cell) {
     // No explicit cell: the pool default applies (the gateway answers
     // `unsupported` for any scope it has no evidence for).
-    return { state: pool.defaultState ?? "unknown", failedCategories: [], evidence: [], detail: `no cell for ${keys.map((k) => evaluation[k]).join("/")}: ${pool.defaultReason ?? "pool default"}`, covers, profiles: [BASELINE_LEARNING_PROFILE] };
+    return { state: "unsupported", failedCategories: [], evidence: [], detail: `no cell for ${keys.map((k) => evaluation[k]).join("/")}: ${pool.defaultReason ?? "pool default"}`, covers, profiles: [BASELINE_LEARNING_PROFILE] };
   }
   const evidence = asList(cell.evidence);
   const failedCategories = [];
+  const records = [];
   for (const ref of evidence) {
-    const e = (servingMatrix.evidence ?? []).find((x) => x?.path === ref);
+    const matches = asList(servingMatrix.evidence).filter((x) => x?.path === ref);
+    if (matches.length === 1) records.push(matches[0]);
+    const e = matches.length === 1 ? matches[0] : null;
     for (const f of asList(e?.failedCategories)) if (!failedCategories.includes(f)) failedCategories.push(f);
+  }
+  let state = cell.state ?? "unknown";
+  let detail = cell.reason ?? "";
+  if (state === "supported") {
+    if (!evidence.length || records.length !== evidence.length) {
+      state = "unknown";
+      detail = "supported label has no uniquely resolved serving evidence";
+    } else if (failedCategories.length || records.some((e) => !Number.isInteger(e.categoriesTotal) || e.categoriesTotal <= 0 || e.categoriesPassed !== e.categoriesTotal || !Array.isArray(e.failedCategories))) {
+      state = "evaluated-limited";
+      detail = "supported label contradicts failed or incomplete serving categories";
+    }
   }
   // The profiles the cell's probe set measured — declared by the serving matrix itself, never by the launch matrix.
   const declaredProfiles = asList(cell.learningProfiles).filter((x) => typeof x === "string" && x.length > 0);
-  return { state: cell.state ?? "unknown", failedCategories, evidence, detail: cell.reason ?? "", covers, profiles: declaredProfiles.length ? declaredProfiles : [BASELINE_LEARNING_PROFILE] };
+  return { state, failedCategories, evidence, detail, covers, profiles: declaredProfiles.length ? declaredProfiles : [BASELINE_LEARNING_PROFILE] };
 }
 
 /** Does a rights record's declared scope cover one combination? */
@@ -183,7 +199,7 @@ function staticLinkReasons(slice, matrix, servingMatrix) {
   for (const ref of rightsRefs) {
     const rights = matrix?.rights?.[ref];
     if (!isObject(rights)) push(COVERAGE_REASON.RIGHTS_MISSING, `rights record ${ref} does not exist`);
-    else if (rights.status !== "cleared" || !nonEmpty(rights.license) || !nonEmpty(rights.provenance)) {
+    else if (rights.status !== "cleared" || !nonEmpty(rights.license) || !nonEmpty(rights.provenance) || asList(rights.evidence).length === 0) {
       push(COVERAGE_REASON.RIGHTS_NOT_CLEARED, `${ref}: status ${rights.status ?? "unknown"}${nonEmpty(rights.license) ? "" : ", no license recorded"}${nonEmpty(rights.provenance) ? "" : ", no provenance recorded"}`);
     } else cleared.push(rights);
   }
