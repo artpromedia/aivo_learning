@@ -73,12 +73,20 @@ jobs:
             role/backup-dr-receipt-publisher \
             rolebinding/backup-dr-receipt-publisher \
             pvc/backup-dr-receipts; do
-            if ! kubectl --request-timeout=30s -n aivo-system get "$resource" -o name; then
-              echo "::error::Cannot read prerequisite ${resource}; check installation and access."
+            if ! found="$(kubectl --request-timeout=30s -n aivo-system get "$resource" --ignore-not-found -o name 2>/dev/null)"; then
+              echo "::error::Cannot read prerequisite ${resource}; check credentials, RBAC and API availability. Absence is unknown."
               missing=1
+            elif [ -z "$found" ]; then
+              echo "::error::Missing prerequisite ${resource}; bootstrap installation is required."
+              missing=1
+            else
+              echo "$found"
             fi
           done
-          receipt="$(kubectl --request-timeout=30s -n aivo-system get configmap backup-restore-receipt --ignore-not-found -o name)"
+          if ! receipt="$(kubectl --request-timeout=30s -n aivo-system get configmap backup-restore-receipt --ignore-not-found -o name 2>/dev/null)"; then
+            echo "::error::Cannot read the restore receipt; absence is unknown."
+            exit 1
+          fi
           if [ -z "$receipt" ]; then
             echo "::warning::No restore receipt exists yet. A successful drill must publish one."
           else

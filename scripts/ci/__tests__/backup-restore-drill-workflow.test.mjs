@@ -41,7 +41,7 @@ test("restore maintenance is manual, main-only, approval-bound, and read-only by
 });
 
 test("workflow exposes no secret values, raw pod logs, or uploaded receipts", () => {
-  assert.match(check.run, /get "\$resource" -o name/);
+  assert.match(check.run, /get "\$resource" --ignore-not-found -o name/);
   const source = readFileSync(workflowPath, "utf8");
   assert.doesNotMatch(source, /kubectl[^\n]*\s(logs|describe|exec|apply|delete|patch)\b/);
   assert.doesNotMatch(source, /upload-artifact|require_restore_drill|accept_clerk_waiver/);
@@ -70,7 +70,10 @@ import { appendFileSync } from "node:fs";
 const args = process.argv.slice(2);
 appendFileSync(process.env.CALLS, JSON.stringify(args) + "\\n");
 if (args.includes(process.env.MISSING_RESOURCE)) {
-  console.error("Forbidden or missing prerequisite");
+  process.exit(0);
+}
+if (args.includes(process.env.FORBIDDEN_RESOURCE)) {
+  console.error("Forbidden: sensitive error body suppressed");
   process.exit(1);
 }
 if (args.includes("-o") && args[args.indexOf("-o") + 1] === "name") {
@@ -131,11 +134,26 @@ test("check mode reports an absent receipt without mutating the cluster", () => 
   assert.ok(result.calls.every((args) => args.includes("get")));
 });
 
-test("unavailable prerequisites fail explicitly and all prerequisites are checked", () => {
+test("missing prerequisites fail explicitly and all prerequisites are checked", () => {
   const result = execute(check.run, { MISSING_RESOURCE: "secret/backup-dr-secrets" });
   assert.notEqual(result.status, 0);
-  assert.match(result.stdout, /Cannot read prerequisite secret\/backup-dr-secrets/);
+  assert.match(result.stdout, /Missing prerequisite secret\/backup-dr-secrets/);
   assert.ok(result.calls.some((args) => args.includes("pvc/backup-dr-receipts")));
+});
+
+test("access failures never assert a prerequisite is absent or export API bodies", () => {
+  const result = execute(check.run, { FORBIDDEN_RESOURCE: "secret/backup-dr-secrets" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /Cannot read prerequisite secret\/backup-dr-secrets/);
+  assert.doesNotMatch(result.stdout, /Missing prerequisite secret\/backup-dr-secrets/);
+  assert.doesNotMatch(result.stderr, /sensitive error body/);
+});
+
+test("receipt access failure cannot become an absent-receipt warning", () => {
+  const result = execute(check.run, { FORBIDDEN_RESOURCE: "backup-restore-receipt" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /Cannot read the restore receipt; absence is unknown/);
+  assert.doesNotMatch(result.stdout, /No restore receipt exists/);
 });
 
 for (const [label, env, message] of [

@@ -525,9 +525,9 @@ check_sentinel_config() {
   while IFS= read -r entry; do
     [ -n "$entry" ] || continue
     IFS=':' read -r st sc sv <<<"$entry"
-    [[ "$st" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || fail "sentinel table '$st' is not a plain identifier"
-    [[ "$sc" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || fail "sentinel column '$sc' is not a plain identifier"
-    [ -n "$sv" ] || fail "sentinel '$entry' has no value"
+    [[ "$st" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || fail "sentinel table is not a plain identifier (identity suppressed)"
+    [[ "$sc" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || fail "sentinel column is not a plain identifier (identity suppressed)"
+    [ -n "$sv" ] || fail "sentinel has no value (identity suppressed)"
   done <<<"$(printf '%s' "$RESTORE_SENTINEL;$RESTORE_SENTINEL_ABSENT" | tr ';' '\n')"
   local t
   for t in $REQUIRED_TABLES; do
@@ -1128,18 +1128,18 @@ verify_integrity() {
   while IFS= read -r entry; do
     [ -n "$entry" ] || continue
     IFS=':' read -r st sc sv <<<"$entry"
-    found="$(psql_r -d "$RECOVERY_DB" -v v="$sv" <<<"SELECT count(*) FROM \"$st\" WHERE \"$sc\"::text = :'v';")" || fail "sentinel query failed for $st.$sc (SQL error)"
+    found="$(psql_r -d "$RECOVERY_DB" -v v="$sv" 2>/dev/null <<<"SELECT count(*) FROM \"$st\" WHERE \"$sc\"::text = :'v';")" || fail "sentinel query failed (SQL error; identity suppressed)"
     SENTINEL_CHECKS_JSON="$(printf '%s' "$SENTINEL_CHECKS_JSON" | jq -c --arg t "$st" --arg c "$sc" --arg v "$sv" --argjson n "$found" '. + [{table:$t, column:$c, value:$v, rows:$n, found:($n > 0)}]')"
-    [ "$found" -gt 0 ] || fail "REQUIRED sentinel not found after restore: $st.$sc=$sv"
-    log "  sentinel present: $st.$sc=$sv ($found)"
+    [ "$found" -gt 0 ] || fail "REQUIRED sentinel not found after restore (identity suppressed)"
+    log "  sentinel present ($found rows; identity suppressed)"
   done <<<"$(printf '%s' "$RESTORE_SENTINEL" | tr ';' '\n')"
   while IFS= read -r entry; do
     [ -n "$entry" ] || continue
     IFS=':' read -r st sc sv <<<"$entry"
-    found="$(psql_r -d "$RECOVERY_DB" -v v="$sv" <<<"SELECT count(*) FROM \"$st\" WHERE \"$sc\"::text = :'v';")" || fail "absent-sentinel query failed for $st.$sc (SQL error)"
+    found="$(psql_r -d "$RECOVERY_DB" -v v="$sv" 2>/dev/null <<<"SELECT count(*) FROM \"$st\" WHERE \"$sc\"::text = :'v';")" || fail "absent-sentinel query failed (SQL error; identity suppressed)"
     SENTINEL_ABSENT_JSON="$(printf '%s' "$SENTINEL_ABSENT_JSON" | jq -c --arg t "$st" --arg c "$sc" --arg v "$sv" --argjson n "$found" '. + [{table:$t, column:$c, value:$v, rows:$n, found:($n > 0)}]')"
-    [ "$found" -eq 0 ] || fail "sentinel that must be ABSENT after the target is present: $st.$sc=$sv ($found rows) — recovery overshot the target"
-    log "  sentinel absent (as required after target): $st.$sc=$sv"
+    [ "$found" -eq 0 ] || fail "sentinel that must be ABSENT after the target is present ($found rows; identity suppressed) — recovery overshot the target"
+    log "  sentinel absent (as required after target; identity suppressed)"
   done <<<"$(printf '%s' "$RESTORE_SENTINEL_ABSENT" | tr ';' '\n')"
 
   # 4) Referential integrity: no learners orphaned from tenants.

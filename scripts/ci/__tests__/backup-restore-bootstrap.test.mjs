@@ -47,7 +47,7 @@ function cluster(overrides = {}) {
       assert.match(input, new RegExp(`image: ghcr.io/artpromedia/aivo-pgbackrest@${digest}`));
       assert.doesNotMatch(input, /__RELEASE_MANIFEST_[A-Z0-9_]+__/);
       resources["cronjob/backup-restore-verify"] = {
-        spec: { jobTemplate: { spec: { template: { spec: { containers: [{ image: `ghcr.io/artpromedia/aivo-pgbackrest@${digest}` }] } } } } },
+        spec: { suspend: input.includes("suspend: true"), jobTemplate: { spec: { template: { spec: { containers: [{ image: `ghcr.io/artpromedia/aivo-pgbackrest@${digest}` }] } } } } },
       };
     }
     return "";
@@ -64,7 +64,17 @@ test("plan performs only reads and never reports recovery certification", () => 
   const state = cluster();
   const result = run(state, { mode: "plan" });
   assert.equal(mutations(state).length, 0);
-  assert.deepEqual(result, { mode: "plan", commit: sha, image: `ghcr.io/artpromedia/aivo-pgbackrest@${digest}`, recoveryCertified: false });
+  assert.equal(result.image, `ghcr.io/artpromedia/aivo-pgbackrest@${digest}`);
+  assert.equal(result.recoveryCertified, false);
+  assert.equal(result.scheduledDrillsEnabled, false);
+  assert.deepEqual(result.missingResources, [
+    "secret/backup-dr-receipt-signing", "configmap/backup-dr-drill-config",
+    "serviceaccount/backup-dr", "role/backup-dr-receipt-publisher",
+    "rolebinding/backup-dr-receipt-publisher", "pvc/backup-dr-receipts", "cronjob/backup-restore-verify",
+  ]);
+  assert.equal(result.resources.find((resource) => resource.resource === "secret/backup-dr-secrets").action, "preserve");
+  assert.ok(!JSON.stringify(result).includes(hmacKey));
+  assert.ok(!JSON.stringify(result).includes(sentinel));
 });
 
 test("apply installs only the two missing inputs, support objects, and rendered CronJob", () => {
@@ -76,7 +86,52 @@ test("apply installs only the two missing inputs, support objects, and rendered 
   assert.equal(signing.metadata.namespace, "aivo-system");
   assert.equal(state.resources["configmap/backup-dr-drill-config"].data.RESTORE_SENTINEL, sentinel);
   assert.equal(state.resources["configmap/backup-restore-receipt"], undefined);
+  assert.equal(state.resources["cronjob/backup-restore-verify"].spec.suspend, true);
   assert.ok(state.calls.every(({ args }) => !args.join(" ").includes(hmacKey) && !args.join(" ").includes(sentinel)));
+});
+
+test("plan distinguishes present support from missing resources without mutations", () => {
+  const state = cluster({ "serviceaccount/backup-dr": { metadata: { name: "backup-dr" } } });
+  const result = run(state, { mode: "plan" });
+  assert.equal(result.resources.find((resource) => resource.resource === "serviceaccount/backup-dr").present, true);
+  assert.ok(!result.missingResources.includes("serviceaccount/backup-dr"));
+  assert.equal(mutations(state).length, 0);
+});
+
+test("plan inventories operator-owned absent or incomplete backup secrets while apply stays blocked", () => {
+  for (const backup of [null, { data: {} }]) {
+    const state = cluster({ "secret/backup-dr-secrets": backup });
+    const plan = run(state, { mode: "plan" });
+    assert.equal(plan.readyToApply, false);
+    assert.ok(plan.missingBackupKeys.length > 0);
+    assert.equal(plan.resources[0].action, "operator-provision");
+    assert.equal(plan.resources[0].present, Boolean(backup));
+    assert.equal(mutations(state).length, 0);
+    assert.throws(() => run(state), /must be provisioned|lacks nonempty keys/);
+    assert.equal(mutations(state).length, 0);
+  }
+});
+
+test("support access failure stops plan rather than reporting a missing resource", () => {
+  const state = cluster();
+  const invoke = state.kubectl;
+  state.kubectl = (args, input) => {
+    if (args[1] === "role") throw new Error("role access unavailable");
+    return invoke(args, input);
+  };
+  assert.throws(() => run(state, { mode: "plan" }), /role access unavailable/);
+  assert.equal(mutations(state).length, 0);
+});
+
+test("unsuspended readback cannot report bootstrap success", () => {
+  const state = cluster();
+  const invoke = state.kubectl;
+  state.kubectl = (args, input) => {
+    const result = invoke(args, input);
+    if (args[0] === "create" && !input.startsWith("{")) state.resources["cronjob/backup-restore-verify"].spec.suspend = false;
+    return result;
+  };
+  assert.throws(() => run(state), /not suspended/);
 });
 
 test("matching existing key and sentinel are preserved without rotation", () => {

@@ -39,7 +39,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -254,6 +254,16 @@ test("reference receipt verifies (signed, fresh, identity-bound)", () => {
   assert.equal(live.ok, true, live.errors.join("; "));
 });
 
+test("receipt failures suppress sentinel values and legacy detail without accepting failed recovery", () => {
+  const secret = "private-operator-sentinel-value";
+  const res = verifyRestoreReceipt({ ...pack(referenceReceipt({ outcome: "failed", detail: secret,
+    checks: { sentinels: [{ table: "tenants", column: "id", value: secret, rows: 0, found: false }] },
+  })), ...okArgs });
+  assert.equal(res.ok, false);
+  assert.match(res.errors.join(";"), /required sentinel not found/);
+  assert.doesNotMatch(res.errors.join(";") + res.warnings.join(";"), new RegExp(secret));
+});
+
 test("receipt rejections: every evidence, freshness, identity and integrity failure", () => {
   const cases = [
     ["stale", pack(referenceReceipt({ generatedAt: new Date(Date.now() - 72 * 3_600_000).toISOString() })), {}, /STALE/],
@@ -299,8 +309,8 @@ test("receipt rejections: every evidence, freshness, identity and integrity fail
     ["pinned table name invalid", pack(referenceReceipt()), { requiredTables: ["tenants", "audit_events; drop"] }, /required-tables carries invalid table names: \["audit_events; drop"\]/],
     ["pinned recovery db empty", pack(referenceReceipt()), { expectedRecoveryDb: "" }, /recovery-db must be a non-empty database name/],
     ["no sentinels", pack(referenceReceipt({ checks: { sentinels: [] } })), {}, /sentinels is empty/],
-    ["sentinel not found", pack(referenceReceipt({ checks: { sentinels: [{ table: "tenants", column: "id", value: "x", rows: 0, found: false }] } })), {}, /required sentinel .* not found/],
-    ["absent sentinel present", pack(referenceReceipt({ checks: { sentinelsAbsent: [{ table: "tenants", column: "id", value: "b", rows: 1, found: true }] } })), {}, /must-be-absent sentinel .* is present/],
+    ["sentinel not found", pack(referenceReceipt({ checks: { sentinels: [{ table: "tenants", column: "id", value: "x", rows: 0, found: false }] } })), {}, /required sentinel not found/],
+    ["absent sentinel present", pack(referenceReceipt({ checks: { sentinelsAbsent: [{ table: "tenants", column: "id", value: "b", rows: 1, found: true }] } })), {}, /must-be-absent sentinel is present/],
     ["orphans", pack(referenceReceipt({ checks: { orphanLearners: 3 } })), {}, /orphanLearners is 3/],
     ["gaps", pack(referenceReceipt({ checks: { auditChainGaps: 1 } })), {}, /auditChainGaps is 1/],
     ["credentials present", pack(referenceReceipt({ credentials: { sourceConnectionCredentialsPresent: true } })), {}, /sourceConnectionCredentialsPresent is not false/],
@@ -502,10 +512,12 @@ while [ $# -gt 0 ]; do
 done
 case "$kind" in
   configmap)
-    [ -f "$SHIM_DIR/cm-$name.json" ] || { echo "Error from server (NotFound): configmaps \\"$name\\" not found" >&2; exit 1; }
+    [ "\${SHIM_FORBIDDEN:-}" != "yes" ] || { echo "Forbidden: private API error" >&2; exit 1; }
+    [ -f "$SHIM_DIR/cm-$name.json" ] || exit 0
     cat "$SHIM_DIR/cm-$name.json"; exit 0;;
   cronjob)
-    [ -n "\${SHIM_CRONJOB_IMAGE:-}" ] || exit 1
+    [ "\${SHIM_CRONJOB_FORBIDDEN:-}" != "yes" ] || { echo "Forbidden: private API error" >&2; exit 1; }
+    [ -n "\${SHIM_CRONJOB_IMAGE:-}" ] || exit 0
     printf '%s' "$SHIM_CRONJOB_IMAGE"; exit 0;;
 esac
 exit 1
@@ -535,19 +547,41 @@ test("fetch-restore-receipt.sh copies the ConfigMap byte-exact, extracts the liv
     assert.equal(readFileSync(join(out, "receipt.hmac"), "utf8").trim(), packed.hmacSidecar.trim());
     assert.equal(readFileSync(join(out, "live-image-digest"), "utf8"), LIVE_DIGEST);
     const log = readFileSync(join(dir, "shim.log"), "utf8");
-    assert.ok(log.split("\n").filter(Boolean).every((l) => /^kubectl -n aivo-system get /.test(l)), `read-only kubectl only:\n${log}`);
+    assert.ok(log.split("\n").filter(Boolean).every((l) => /^kubectl --request-timeout=30s -n aivo-system get /.test(l)), `read-only kubectl only:\n${log}`);
     // the fetched files verify end-to-end through the gate with the live digest
     const res = verifyRestoreReceipt({ receiptBytes: readFileSync(join(out, "receipt.json")), sha256Sidecar: readFileSync(join(out, "receipt.sha256"), "utf8"), hmacSidecar: readFileSync(join(out, "receipt.hmac"), "utf8"), ...okArgs });
     assert.equal(res.ok, true, res.errors.join("; "));
     // missing ConfigMap → exit 1 with the operator remedy
     r = spawnSync("bash", [FETCH, "--namespace", "aivo-system", "--configmap", "absent-receipt", "--out", join(dir, "out2")], { encoding: "utf8", env });
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /No restore drill receipt.*never published a receipt/);
-    // no CronJob → empty live digest + warning (binding then relies on the manifest pin)
+    assert.match(r.stderr, /No restore drill receipt.*approved bootstrap/);
+    // Unknown installed identity cannot be mistaken for verified evidence.
     r = spawnSync("bash", [FETCH, "--namespace", "aivo-system", "--out", join(dir, "out3")], { encoding: "utf8", env: { ...env, SHIM_CRONJOB_IMAGE: "" } });
-    assert.equal(r.status, 0, r.stderr);
-    assert.equal(readFileSync(join(dir, "out3", "live-image-digest"), "utf8"), "");
-    assert.match(r.stdout, /CronJob image unknown/);
+    assert.equal(r.status, 1, r.stderr);
+    assert.equal(existsSync(join(dir, "out3", "receipt.json")), false);
+    assert.match(r.stderr, /Restore image invalid/);
+    for (const image of ["ghcr.io/artpromedia/aivo-pgbackrest:latest", `ghcr.io/other/backup@${LIVE_DIGEST}`, `ghcr.io/artpromedia/aivo-pgbackrest@sha256:${"0".repeat(64)}`]) {
+      r = spawnSync("bash", [FETCH, "--out", out], { encoding: "utf8", env: { ...env, SHIM_CRONJOB_IMAGE: image } });
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /Restore image invalid/);
+      assert.equal(existsSync(join(out, "receipt.json")), false);
+    }
+    r = spawnSync("bash", [FETCH, "--out", out], { encoding: "utf8", env: { ...env, SHIM_CRONJOB_FORBIDDEN: "yes" } });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Restore image access unavailable/);
+    assert.doesNotMatch(r.stderr, /private API error|Restore image invalid/);
+    // Failed retrieval also discards files from an earlier successful fetch.
+    r = spawnSync("bash", [FETCH, "--out", out], { encoding: "utf8", env: { ...env, SHIM_FORBIDDEN: "yes" } });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /access unavailable.*Absence has not been established/);
+    assert.doesNotMatch(r.stderr, /No restore drill receipt|private API error/);
+    assert.equal(existsSync(join(out, "receipt.json")), false);
+    // Metadata in the authorized retrieval channel must match the requested namespace.
+    writeFileSync(join(dir, "cm-backup-restore-receipt.json"), JSON.stringify({ ...cm, metadata: { ...cm.metadata, namespace: "other" } }));
+    r = spawnSync("bash", [FETCH, "--out", out], { encoding: "utf8", env });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /identity invalid/);
+    assert.equal(existsSync(join(out, "receipt.json")), false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

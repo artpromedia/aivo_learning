@@ -52,10 +52,12 @@ export function bootstrapBackupDr({ manifest, sha, mode, hmacKey, sentinel, kube
     throw new Error("An existing restore receipt requires operator investigation before bootstrap");
   }
   const backups = get("secret", "backup-dr-secrets");
-  if (!backups) throw new Error("secret/backup-dr-secrets must be provisioned by the backup operator");
   const template = rendered.yaml;
   const backupKeys = [...template.matchAll(/secretKeyRef: \{ name: backup-dr-secrets, key: ([A-Z0-9_]+) \}/g)].map((match) => match[1]);
-  if (backupKeys.length === 0 || backupKeys.some((key) => !backups.data?.[key])) {
+  if (backupKeys.length === 0) throw new Error("Restore template has no backup Secret references");
+  const missingBackupKeys = backupKeys.filter((key) => !backups?.data?.[key]);
+  if (mode === "apply" && !backups) throw new Error("secret/backup-dr-secrets must be provisioned by the backup operator");
+  if (mode === "apply" && missingBackupKeys.length > 0) {
     throw new Error("secret/backup-dr-secrets lacks nonempty keys required by the restore template");
   }
   const jobs = get("jobs", "");
@@ -78,6 +80,20 @@ export function bootstrapBackupDr({ manifest, sha, mode, hmacKey, sentinel, kube
   if (config && config.data?.RESTORE_SENTINEL !== sentinel) {
     throw new Error("Existing restore sentinel does not match GitHub; refusing replacement");
   }
+  const support = [
+    ["serviceaccount", "backup-dr"], ["role", "backup-dr-receipt-publisher"],
+    ["rolebinding", "backup-dr-receipt-publisher"], ["pvc", "backup-dr-receipts"],
+  ];
+  const resources = [
+    { resource: "secret/backup-dr-secrets", present: Boolean(backups), action: missingBackupKeys.length ? "operator-provision" : "preserve" },
+    { resource: "secret/backup-dr-receipt-signing", present: Boolean(signing), action: signing ? "preserve" : "create" },
+    { resource: "configmap/backup-dr-drill-config", present: Boolean(config), action: config ? "preserve" : "create" },
+    ...support.map(([kind, name]) => ({ resource: `${kind}/${name}`, present: Boolean(get(kind, name)), action: "apply" })),
+    { resource: "cronjob/backup-restore-verify", present: false, action: "create-suspended" },
+  ];
+  // Installation must not start a scheduled recovery before the approved drill.
+  const suspendedYaml = rendered.yaml.replace(/\nspec:\n  schedule:/, "\nspec:\n  suspend: true\n  schedule:");
+  if (suspendedYaml === rendered.yaml) throw new Error("Cannot suspend the bootstrap CronJob template");
   const create = (kind, name, data) => kubectl(["create", "-f", "-"], JSON.stringify({
     apiVersion: "v1", kind, metadata: { name, namespace }, data,
   }));
@@ -85,7 +101,7 @@ export function bootstrapBackupDr({ manifest, sha, mode, hmacKey, sentinel, kube
     if (!signing) create("Secret", "backup-dr-receipt-signing", { hmacKey: encodedKey });
     if (!config) create("ConfigMap", "backup-dr-drill-config", { RESTORE_SENTINEL: sentinel });
     kubectl(["apply", "-f", resolve(root, "infra/backup/restore-verify-support.yaml")]);
-    kubectl(["create", "-f", "-"], rendered.yaml);
+    kubectl(["create", "-f", "-"], suspendedYaml);
     for (const [kind, name] of [
       ["serviceaccount", "backup-dr"], ["role", "backup-dr-receipt-publisher"],
       ["rolebinding", "backup-dr-receipt-publisher"], ["pvc", "backup-dr-receipts"],
@@ -97,12 +113,16 @@ export function bootstrapBackupDr({ manifest, sha, mode, hmacKey, sentinel, kube
     if (installed?.spec?.jobTemplate?.spec?.template?.spec?.containers?.[0]?.image !== `${rendered.repository}@${rendered.digest}`) {
       throw new Error("Installed restore image does not match the verified release digest");
     }
+    if (installed.spec.suspend !== true) throw new Error("Installed bootstrap CronJob is not suspended");
     if (get("secret", "backup-dr-receipt-signing")?.data?.hmacKey !== encodedKey ||
         get("configmap", "backup-dr-drill-config")?.data?.RESTORE_SENTINEL !== sentinel) {
       throw new Error("Installed signing key or restore sentinel failed readback");
     }
   }
-  return { mode, commit: sha, image: `${rendered.repository}@${rendered.digest}`, recoveryCertified: false };
+  return { mode, commit: sha, image: `${rendered.repository}@${rendered.digest}`, resources,
+    missingResources: resources.filter((resource) => !resource.present).map((resource) => resource.resource),
+    missingBackupKeys, readyToApply: missingBackupKeys.length === 0,
+    scheduledDrillsEnabled: false, recoveryCertified: false };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
