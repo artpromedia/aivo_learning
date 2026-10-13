@@ -109,7 +109,7 @@ export async function createEnrollmentReader({
       if (!request.learnerId && offer.scopeMode === "full-offer") {
         scope = offer.prelearnerScope ?? null;
       }
-      return {
+      const input = {
         authority: {
           source: env.AIVO_P11_CERTIFICATE,
           certificate,
@@ -127,6 +127,24 @@ export async function createEnrollmentReader({
         offer: { sliceIds: offer.sliceIds },
         scope,
       };
+      if (!request.subjects?.length) return input;
+      if (!scope || new Set(request.subjects).size !== request.subjects.length)
+        return {};
+      const subjects = request.subjects.map((selection) =>
+        Object.hasOwn(offer.subjectBindings ?? {}, selection)
+          ? offer.subjectBindings[selection]
+          : null,
+      );
+      if (
+        subjects.some(
+          (subject) => typeof subject !== "string" || !subject.trim(),
+        )
+      )
+        return {};
+      return subjects.map((subject) => ({
+        ...input,
+        scope: { ...scope, subject },
+      }));
     },
   };
 }

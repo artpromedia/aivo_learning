@@ -206,13 +206,11 @@ test(
   async () => {
     const f = await family();
     for (const learner of f.children)
-      await db
-        .insert(learnerSubjectSelections)
-        .values({
-          learnerId: learner.id,
-          subjectId: "science",
-          status: "active",
-        });
+      await db.insert(learnerSubjectSelections).values({
+        learnerId: learner.id,
+        subjectId: "science",
+        status: "active",
+      });
     await assert.rejects(
       applyLearnerSubjectSelections(db, {
         learnerId: f.children[0].id,
@@ -305,17 +303,15 @@ test(
       ).length,
       0,
     );
-    await db
-      .insert(learnerPlanAssignments)
-      .values({
-        learnerId: learner.id,
-        tenantId: f.tenant.id,
-        planId: "premium",
-        planVersion: "test",
-        status: "active",
-        sponsorshipType: "consumer",
-        accountOwnerId: f.parent.id,
-      });
+    await db.insert(learnerPlanAssignments).values({
+      learnerId: learner.id,
+      tenantId: f.tenant.id,
+      planId: "premium",
+      planVersion: "test",
+      status: "active",
+      sponsorshipType: "consumer",
+      accountOwnerId: f.parent.id,
+    });
     await reconcileLearnerAssignment(db, {
       ...input,
       stripeStatus: "canceled",
@@ -369,6 +365,59 @@ test(
       assert.equal(stored.name, "P07 committed");
     } finally {
       await closeDb(allowedDb);
+    }
+  },
+);
+
+test(
+  "every selected scope must qualify before the transaction's provider or persistence callback",
+  { skip },
+  async () => {
+    const f = await family();
+    let mutations = 0;
+    const restore = installEnrollmentPolicy(db, {
+      resolveInput: async () => [{ allowed: true }, { allowed: false }],
+      authorize: (input: any) => ({ allowed: input.allowed }),
+    });
+    try {
+      await assert.rejects(
+        withEnrollmentTransaction(
+          db,
+          {
+            operation: "subjects",
+            tenantId: f.tenant.id,
+            learnerId: f.children[0].id,
+            planId: "pro",
+            subjects: ["math", "unqualified"],
+          },
+          async (tx) => {
+            mutations++;
+            await tx
+              .insert(learnerPlanAssignments)
+              .values({
+                tenantId: f.tenant.id,
+                learnerId: f.children[0].id,
+                plan: "pro",
+                source: "checkout",
+                status: "active",
+                subjectAllowance: 2,
+              });
+          },
+        ),
+        UnsupportedEnrollmentError,
+      );
+      assert.equal(mutations, 0);
+      assert.equal(
+        (
+          await db
+            .select()
+            .from(learnerPlanAssignments)
+            .where(eq(learnerPlanAssignments.tenantId, f.tenant.id))
+        ).length,
+        0,
+      );
+    } finally {
+      restore();
     }
   },
 );
