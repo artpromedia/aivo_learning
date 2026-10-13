@@ -65,12 +65,11 @@ const namedHuman = (v: unknown): boolean => typeof v === "string" && !!v.trim() 
 export function observationProblems(r: LaunchObservation, sha: string, manifestSha256: string, asOf: string): string[] {
   const problems: string[] = [];
   const environment = LAUNCH_ENVIRONMENTS.find((e) => e.id === r.environment);
-  const asMatrix = { ...r, surface: "s3_lesson_shell" } as MatrixResult;
   if (!environment || r.product !== environment.product || !environment.os.test(r.os)) problems.push("environment/product/OS mismatch");
   if (r.product === "web" ? !r.browser?.trim() : r.browser !== null) problems.push("exact browser or native identity required");
   if (!(MATRIX_CONFIGS as readonly string[]).includes(r.config)) problems.push("unknown AT configuration");
-  if (!bindingComplete(asMatrix) || r.gitSha !== sha) problems.push("incomplete or wrong exact-build binding");
-  if (isStale(asMatrix, asOf)) problems.push("stale/invalid/future test date");
+  if (!bindingComplete(r) || r.gitSha !== sha) problems.push("incomplete or wrong exact-build binding");
+  if (isStale(r, asOf)) problems.push("stale/invalid/future test date");
   if (!digest(manifestSha256) || r.manifestSha256 !== manifestSha256 || !digest(r.configurationSha256) || !digest(r.evidenceSha256)) problems.push("manifest/configuration/evidence digest required");
   if (!namedHuman(r.evaluator) || !namedHuman(r.reviewer) || r.evaluator === r.reviewer) problems.push("actual tester and independent human reviewer required");
   const reviewed = Date.parse(r.reviewedAt);
