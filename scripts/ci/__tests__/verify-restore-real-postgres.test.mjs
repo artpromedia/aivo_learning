@@ -468,7 +468,8 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
     // ── SQL errors are failures, never "0" ─────────────────────────────────
     r = lab.drill({ RESTORE_SENTINEL: `tenants:no_such_column:${a}` });
     assert.equal(r.status, 1, r.stderr);
-    assert.match(r.stderr, /sentinel query failed for tenants.no_such_column \(SQL error\)/);
+    assert.match(r.stderr, /sentinel query failed \(SQL error; identity suppressed\)/);
+    assert.doesNotMatch(r.stdout + r.stderr, /no_such_column/);
     assert.equal(r.receipt.outcome, "failed");
     lab.assertClean("sql-error-column");
     r = lab.drill({ REQUIRED_TABLES: "tenants learners iep_profiles audit_events lesson_runs" });

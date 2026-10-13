@@ -482,9 +482,9 @@ refuse_source_credentials() {
       fail "$v is set — the restore drill must hold NO source-cluster connection credentials (only read-only repository access)"
     fi
   done
-  for v in RECOVERY_PGDATA RECOVERY_SOCKET_DIR RECOVERY_LOG; do
-    local legacy="LEGACY_$v"
-    if [ -n "${!legacy:-}" ]; then
+  for v in "${LEGACY_RECOVERY_PGDATA:+RECOVERY_PGDATA}" \
+    "${LEGACY_RECOVERY_SOCKET_DIR:+RECOVERY_SOCKET_DIR}" "${LEGACY_RECOVERY_LOG:+RECOVERY_LOG}"; do
+    if [ -n "$v" ]; then
       fail "$v is no longer an input: the recovery PGDATA/socket/log are derived from this invocation's drill directory under RESTORE_SCRATCH_ROOT (refusing a configurable path that could name a live cluster)"
     fi
   done
@@ -970,7 +970,8 @@ restore_backup() {
       BACKUP_WAL_ARCHIVE_MAX="$(find "$RESTORE_WAL_ARCHIVE_DIR" -maxdepth 1 -type f 2>/dev/null | sed 's#.*/##' | grep -E '^[0-9A-F]{24}$' | sort | tail -n1 || true)"
       BACKUP_WAL_ARCHIVE_MIN="$(find "$RESTORE_WAL_ARCHIVE_DIR" -maxdepth 1 -type f 2>/dev/null | sed 's#.*/##' | grep -E '^[0-9A-F]{24}$' | sort | head -n1 || true)"
       [ -n "$BACKUP_WAL_ARCHIVE_MAX" ] || fail "RESTORE_WAL_ARCHIVE_DIR ($RESTORE_WAL_ARCHIVE_DIR) holds no archived WAL segment — a backup without a WAL archive cannot be recovered forward"
-      mkdir -p -m 0700 -- "$RECOVERY_PGDATA/pg_wal/archive_status"
+      mkdir -p -- "$RECOVERY_PGDATA/pg_wal/archive_status"
+      chmod 0700 -- "$RECOVERY_PGDATA/pg_wal/archive_status"
       chmod 0700 -- "$RECOVERY_PGDATA"
       BACKUP_TYPE="base"
       {
@@ -1083,8 +1084,9 @@ start_and_wait_recovery() {
     #    would otherwise yield a passing receipt over truncated data.
     #    Timelines differ (the promoted instance is on the next one), so the
     #    timeline prefix is dropped and the 16-hex segment id is compared.
-    [ "${#RECOVERED_WAL_SEGMENT}" -eq 24 ] && [ "${#BACKUP_WAL_ARCHIVE_MAX}" -eq 24 ] \
-      || fail "cannot compare WAL segments (recovered '$RECOVERED_WAL_SEGMENT' vs archive max '$BACKUP_WAL_ARCHIVE_MAX')"
+    if [ "${#RECOVERED_WAL_SEGMENT}" -ne 24 ] || [ "${#BACKUP_WAL_ARCHIVE_MAX}" -ne 24 ]; then
+      fail "cannot compare WAL segments (recovered '$RECOVERED_WAL_SEGMENT' vs archive max '$BACKUP_WAL_ARCHIVE_MAX')"
+    fi
     if [[ "${RECOVERED_WAL_SEGMENT:8}" < "${BACKUP_WAL_ARCHIVE_MAX:8}" ]]; then ARCHIVE_END_REACHED="false"; else ARCHIVE_END_REACHED="true"; fi
     [ "$ARCHIVE_END_REACHED" = "true" ] || fail "WAL-archive gap: recovery stopped in segment $RECOVERED_WAL_SEGMENT but the archive holds segments up to $BACKUP_WAL_ARCHIVE_MAX — the restored data is missing archived transactions (silent truncation refused)"
   fi
