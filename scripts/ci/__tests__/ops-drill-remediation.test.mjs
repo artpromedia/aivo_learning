@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -65,6 +65,18 @@ const paging = (over = {}, logs = null) => async (url) => new Response(JSON.stri
   { type: "resolve_log_entry", created_at: at },
 ] } : { incidents: [{ id: "INC123", incident_key: "drill-test", status: "resolved", created_at: at, escalation_policy: { id: "POL123" }, description: "do-not-publish", ...over }] }), { status: 200 });
 const pagingInput = { dedupKey: "drill-test", firedAt: at, timeoutMinutes: "1", expectedUser: "USR123", expectedPolicy: "POL123", apiToken: "synthetic-test-token", now: () => Date.parse(at) };
+
+test("capacity CLI accepts canonical numeric output names without allowing output injection", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ops-summary-"));
+  try {
+    const file = join(dir, "summary.json");
+    const out = join(dir, "outputs");
+    writeFileSync(file, JSON.stringify({ metrics: { vus_max: { max: 10 }, http_reqs: { rate: 5 }, http_req_duration: { "p(95)": 200, "p(99)": 300 }, http_req_failed: { value: 0 } } }));
+    assert.equal(await main(["capacity-summary", "--k6-summary", file, "--profile", "baseline"], { env: { GITHUB_OUTPUT: out }, log: () => {}, error: () => {} }), 0);
+    assert.match(readFileSync(out, "utf8"), /^p95_ms=200$/m);
+    assert.match(readFileSync(out, "utf8"), /^p99_ms=300$/m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
 
 test("paging rejects wrong owner, policy and ambiguous provider matches", async () => {
   assert.equal((await alertAck({ ...pagingInput, expectedUser: "USR999", request: paging() })).code, "acknowledged-by-wrong-owner");
