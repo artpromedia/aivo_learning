@@ -43,6 +43,7 @@ import {
   loadFocusAddonRowByIdentity,
 } from "../lib/focus-addons.js";
 import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
+import { authorizeEnrollment } from "../lib/enrollment-qualification.js";
 import { reconcileHouseholdSubscriptionFromProvider } from "../lib/household-billing.js";
 import {
   webhookEventsReceived,
@@ -509,6 +510,7 @@ async function handleCheckoutCompleted(
   // "active"/"paid", since nothing has been charged — keeps the linkage
   // row truthful if the two events race.
   const consentAt = session.metadata?.[STRIPE_METADATA_CONSENT_AT_KEY];
+  await authorizeEnrollment(db, { operation: "provider-assignment", tenantId, learnerId: session.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
   const consentVersion = session.metadata?.[STRIPE_METADATA_CONSENT_VERSION_KEY];
   await db.insert(subscriptions).values({
     tenantId,
@@ -592,6 +594,7 @@ async function handleSubscriptionUpsert(
     .limit(1);
 
   if (existing.length === 0) {
+    if (["active", "trialing"].includes(stripeStatus)) await authorizeEnrollment(db, { operation: "provider-assignment", tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
     if (!tenantId) {
       log.warn("subscription.upsert: missing tenant metadata; cannot create row", {
         subId: sub.id,
@@ -672,6 +675,9 @@ async function handleSubscriptionUpsert(
     }
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
     const prevPlan = (existing[0].plan as string | null) ?? null;
+    if (["active", "trialing"].includes(stripeStatus) && (!["active", "trialing"].includes(prevStatus) || prevPlan !== plan)) {
+      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: existing[0].tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
+    }
     if (prevStatus !== stripeStatus) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: stripeStatus });
     }

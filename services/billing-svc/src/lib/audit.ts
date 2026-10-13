@@ -99,6 +99,7 @@ export type BillingAuditEventType =
   | "billing.recovery.replay_dispatched";
 
 export interface EmitArgs {
+  strict?: boolean;
   eventType: BillingAuditEventType;
   tenantId?: string | null;
   userId?: string | null;
@@ -117,6 +118,7 @@ export async function emitBillingAudit(db: any, log: Logger, args: EmitArgs): Pr
       details: args.details ?? {},
     } as any);
   } catch (err: any) {
+    if (args.strict) throw err;
     log.warn("billing audit append failed", {
       err: err?.message ?? String(err),
       eventType: args.eventType,

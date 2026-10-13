@@ -6,6 +6,7 @@
  * aivolearning's billing-svc + dunning machine. Tenant-scoped + audited.
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { authorizeEnrollment } from "@aivo/billing-entitlements/qualification";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -202,6 +203,7 @@ export interface CheckoutInitiation {
 /** Create + charge a payment intent for a country/plan. Idempotent on (tenant, actor, country, plan,
  *  day) so a double-submit reuses the intent rather than double-charging. */
 export async function initiateCheckout(db: Db, actor: Actor, country: string, plan: string): Promise<CheckoutInitiation> {
+  await authorizeEnrollment(db, { operation: "checkout", tenantId: actor.tenantId, learnerId: null, planId: plan });
   const gw = gatewayForCountry(country);
   const { amountCents, currency } = priceFor(country);
   const idempotencyKey = `${actor.tenantId}:${actor.id}:${country}:${plan}:${new Date().toISOString().slice(0, 10)}`;

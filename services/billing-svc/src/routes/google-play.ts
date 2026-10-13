@@ -88,6 +88,7 @@ import {
 import { requireAuth, ensureBillingAccess } from "./apple-iap.js";
 import { mapStripeStatusToEnum, paymentStatusFor } from "./webhooks.js";
 import { reconcileLearnerAssignment, loadLearnerRow } from "../lib/learner-assignments.js";
+import { authorizeEnrollment, hasEnrollmentPolicy } from "../lib/enrollment-qualification.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import {
   googleVerifications,
@@ -191,6 +192,9 @@ interface GoogleLedgerInsert {
  */
 async function insertGoogleLedgerRow(db: any, args: GoogleLedgerInsert): Promise<boolean> {
   const p = args.purchase;
+  if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(lifecycleToStripeStatus(mapGoogleStateToLifecycle(p)))) {
+    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: args.tenantId, learnerId: args.learnerId, planId: args.plan });
+  }
   const ackState =
     p.acknowledgementState === GOOGLE_ACK_STATE_ACKNOWLEDGED
       ? "acknowledged"
@@ -362,6 +366,10 @@ async function upsertGoogleSubscription(db: any, args: GoogleSubscriptionUpsert)
       return false;
     }
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
+    if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(stripeStatus) && (!["active", "trialing"].includes(prevStatus) || existing[0].plan !== args.plan)) {
+      const [ledger] = await db.select().from(googlePlayTransactions).where(eq(googlePlayTransactions.purchaseToken, args.purchaseToken)).limit(1);
+      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: existing[0].tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
+    }
     if (prevStatus !== stripeStatus) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: stripeStatus });
     }
@@ -387,6 +395,10 @@ async function upsertGoogleSubscription(db: any, args: GoogleSubscriptionUpsert)
       purchaseTokenSuffix: args.purchaseToken.slice(-8),
     });
     return false;
+  }
+  if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(stripeStatus)) {
+    const [ledger] = await db.select().from(googlePlayTransactions).where(eq(googlePlayTransactions.purchaseToken, args.purchaseToken)).limit(1);
+    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: args.tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
   }
   await db.insert(subscriptions).values({
     tenantId: args.tenantId,
@@ -434,6 +446,7 @@ async function reconcileLearner(
       learnerId: args.learnerId,
       err: err?.message ?? String(err),
     });
+    if (hasEnrollmentPolicy(db)) throw err;
   }
 }
 

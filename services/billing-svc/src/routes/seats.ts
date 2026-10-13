@@ -11,6 +11,7 @@
  */
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { authorizeEnrollment } from "../lib/enrollment-qualification.js";
 import {
   verifyJWT,
   type JWTPayload,
@@ -343,6 +344,7 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       if (classifyEffectiveAt(effectiveAt) === "invalid") {
         return reply.code(400).send({ error: "effective_at is not a valid date" });
       }
+      await authorizeEnrollment(db, { operation: "sponsored-seat", tenantId: body.to_tenant_id, learnerId: null, planId: "enterprise" });
 
       // Ensure the pool exists (provision lazily from seat_limit).
       let pool = await db
@@ -371,6 +373,7 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       // 10-parallel-request concurrency test (Sprint 4 DoD).
       try {
         return await db.transaction(async (tx: any) => {
+          await authorizeEnrollment(db, { operation: "sponsored-seat", tenantId: body.to_tenant_id, learnerId: null, planId: "enterprise" }, tx);
           const [locked] = await tx
             .select()
             .from(seatPools)

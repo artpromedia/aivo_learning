@@ -27,6 +27,7 @@ import {
   googlePlayNotificationEvents,
 } from "@aivo/db";
 import { registerGooglePlayRoutes } from "../src/routes/google-play.js";
+import { installEnrollmentPolicy } from "../src/lib/enrollment-qualification.js";
 import {
   GoogleNotConfiguredError,
   GooglePurchaseInvalidError,
@@ -153,6 +154,19 @@ test("503 when the verifier is not configured", async () => {
   const app = await appWith(db, null);
   const res = await app.inject({ method: "POST", url: "/api/billing/google/verify", headers: authHeaders(), payload: verifyBody() });
   assert.equal(res.statusCode, 503);
+  await app.close();
+});
+
+test("unqualified verified Play purchase grants nothing and cannot acknowledge or succeed on replay", async () => {
+  const db = makeDb();
+  const { verifier, ackCalls } = stubVerifier();
+  installEnrollmentPolicy(db, { resolveInput: async (_db, request) => request, authorize: () => ({ allowed: false }) });
+  const app = await appWith(db, verifier);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await app.inject({ method: "POST", url: "/api/billing/google/verify", headers: authHeaders(), payload: verifyBody() });
+    assert.equal(response.statusCode, 409);
+    assert.equal(db.rows(subscriptions).length, 0); assert.equal(db.rows(googlePlayTransactions).length, 0); assert.equal(ackCalls.length, 0);
+  }
   await app.close();
 });
 

@@ -18,6 +18,7 @@ import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
 import { appleTransactions, subscriptions, appleNotificationEvents } from "@aivo/db";
 import { registerAppleIapRoutes } from "../src/routes/apple-iap.js";
+import { installEnrollmentPolicy } from "../src/lib/enrollment-qualification.js";
 import { AppleNotConfiguredError, type AppleVerifier } from "../src/lib/apple.js";
 
 const TENANT = "11111111-1111-4111-8111-111111111111";
@@ -177,6 +178,18 @@ test("503 when the verifier is not configured", async () => {
   const app = await appWith(db, null);
   const res = await app.inject({ method: "POST", url: "/api/billing/apple/verify", headers: authHeaders(), payload: verifyBody() });
   assert.equal(res.statusCode, 503);
+  await app.close();
+});
+
+test("unqualified verified Apple purchase grants nothing and cannot succeed on replay", async () => {
+  const db = makeDb();
+  installEnrollmentPolicy(db, { resolveInput: async (_db, request) => request, authorize: () => ({ allowed: false }) });
+  const app = await appWith(db, stubVerifier());
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await app.inject({ method: "POST", url: "/api/billing/apple/verify", headers: authHeaders(), payload: verifyBody() });
+    assert.equal(response.statusCode, 409);
+    assert.equal((db._store.get(subscriptions) ?? []).length, 0); assert.equal((db._store.get(appleTransactions) ?? []).length, 0);
+  }
   await app.close();
 });
 

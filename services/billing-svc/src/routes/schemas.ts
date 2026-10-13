@@ -256,7 +256,7 @@ export const activateFreeSchema = {
       additionalProperties: true,
       properties: {
         error: { type: "string" },
-        code: { type: "string", enum: ["SUBSCRIPTION_ACTIVE", "SPONSORSHIP_ENDED"] },
+        code: { type: "string", enum: ["SUBSCRIPTION_ACTIVE", "SPONSORSHIP_ENDED", "UNSUPPORTED_FEATURE"] },
         plan: { type: "string" },
         status: { type: "string" },
         source: { type: "string" },

@@ -37,6 +37,7 @@ import {
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
 import { subscriptions, appleTransactions, appleNotificationEvents } from "@aivo/db";
+import { authorizeEnrollment, hasEnrollmentPolicy } from "../lib/enrollment-qualification.js";
 import {
   isAddOnId,
   isPlanId,
@@ -206,6 +207,9 @@ interface LedgerInsert {
  */
 async function insertLedgerRow(db: any, args: LedgerInsert): Promise<boolean> {
   const d = args.decoded;
+  if (hasEnrollmentPolicy(db) && !d.revocationDate && (d.expiresDate ?? 0) > Date.now()) {
+    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: args.tenantId, learnerId: args.learnerId, planId: args.plan });
+  }
   const inserted = await db
     .insert(appleTransactions)
     .values({
@@ -292,6 +296,10 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
       return false;
     }
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
+    if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(args.status) && (!["active", "trialing"].includes(prevStatus) || existing[0].plan !== args.plan)) {
+      const ledger = await loadLedgerAttribution(db, originalTransactionId);
+      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: existing[0].tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
+    }
     if (prevStatus !== args.status) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: args.status });
     }
@@ -306,6 +314,10 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
   if (!args.tenantId || !args.userId) {
     log.warn("apple subscription upsert: no attribution for new row", { originalTransactionId });
     return false;
+  }
+  if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(args.status)) {
+    const ledger = await loadLedgerAttribution(db, originalTransactionId);
+    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: args.tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
   }
   await db.insert(subscriptions).values({
     tenantId: args.tenantId,
@@ -373,6 +385,7 @@ async function reconcileLearner(
       learnerId: args.learnerId,
       err: err?.message ?? String(err),
     });
+    if (hasEnrollmentPolicy(db)) throw err;
   }
 }
 
