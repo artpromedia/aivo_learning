@@ -128,6 +128,8 @@ export function LocaleProvider({
     initialLocale ? coerceToSupported(initialLocale) : detectDeviceLocale(),
   );
   const [needsRestart, setNeedsRestart] = useState(false);
+  const [localeReady, setLocaleReady] = useState(!getStoredLocale);
+  const localeRevision = useRef(0);
   const localeRef = useRef(locale);
   localeRef.current = locale;
 
@@ -137,10 +139,11 @@ export function LocaleProvider({
   // did. Recording here (not in render) keeps the provider side-effect free.
   useEffect(() => {
     let cancelled = false;
+    const revision = localeRevision.current;
     (async () => {
       try {
         const stored = await getStoredLocale?.();
-        if (cancelled) return;
+        if (cancelled || revision !== localeRevision.current) return;
         if (stored) {
           const normalized = coerceToSupported(stored);
           // Same-value hydration must not visibly flip state (React bails on
@@ -152,6 +155,8 @@ export function LocaleProvider({
         }
       } catch {
         /* best-effort */
+      } finally {
+        if (!cancelled && getStoredLocale) setLocaleReady(true);
       }
     })();
     return () => {
@@ -159,25 +164,24 @@ export function LocaleProvider({
     };
   }, [getStoredLocale]);
 
-  // Apply RTL for the active locale. forceRTL only fully mirrors after a reload, so flag it.
+  // Native direction is persisted; do not overwrite it with the device fallback before hydration.
   useEffect(() => {
+    if (!localeReady) return;
     const wantRTL = isRTL(locale);
     try {
       I18nManager.allowRTL(true);
-      if (I18nManager.isRTL !== wantRTL) {
-        I18nManager.forceRTL(wantRTL);
-        setNeedsRestart(true);
-      } else {
-        setNeedsRestart(false);
-      }
+      I18nManager.forceRTL(wantRTL);
+      setNeedsRestart(I18nManager.isRTL !== wantRTL);
     } catch {
       /* I18nManager unavailable (e.g. web preview) — ignore */
     }
-  }, [locale]);
+  }, [locale, localeReady]);
 
   const setLocale = useCallback(
     (next: string) => {
       const normalized = coerceToSupported(next);
+      localeRevision.current += 1;
+      setLocaleReady(true);
       setLocaleState(normalized);
       void setStoredLocale?.(normalized).catch(() => {});
     },
