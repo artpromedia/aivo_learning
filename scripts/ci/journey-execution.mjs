@@ -26,7 +26,7 @@ export function playwrightCases(report) {
           file: String(spec.file ?? "").split(/[\\/]/).pop(),
           title: spec.title,
           // Expected failures, list-only reports and a failed retry never prove a requirement.
-          passed: test.expectedStatus !== "failed" && test.status === "expected" &&
+          passed: test.expectedStatus === "passed" && test.status === "expected" &&
             results.length > 0 && results.every((r) => r.status === "passed"),
         });
       }

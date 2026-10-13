@@ -43,6 +43,11 @@ function requireOrSkip(missing: boolean, what: string, how: string) {
   test.skip(missing, `set ${how} to enable this journey`);
 }
 
+function safeLocation(location: string, origin: string, journey: string) {
+  try { return new URL(location, origin); }
+  catch { throw new Error(`[${journey}] invalid redirect destination (value redacted)`); }
+}
+
 /** The app host every apex auth GET must land on. */
 const APP_HOST = BASE ? new URL(BASE).host : "";
 
@@ -82,7 +87,7 @@ async function walkHops(
     if (res.status() < 300 || res.status() >= 400) break;
     const location = res.headers()["location"];
     expect(location, `[${journey}] hop ${hop} (${res.status()}) must carry a Location`).toBeTruthy();
-    const absolute = new URL(location!, current).toString();
+    const absolute = safeLocation(location!, current, journey).toString();
     locations.push(absolute);
     for (const { name, re } of FORBIDDEN_IN_LOCATION) {
       expect(!re.test(absolute), `[${journey}] hop ${hop} must not contain ${name}`).toBe(true);
@@ -112,12 +117,12 @@ test.describe("canonical auth host — apex 308 discipline (contract 02)", () =>
 
       const location = res.headers()["location"];
       expect(location, `[${journey}] the 308 must carry a Location`).toBeTruthy();
-      const url = new URL(location!, `${APEX}${path}`);
+      const url = safeLocation(location!, `${APEX}${path}`, journey);
       expect(url.host === APP_HOST && url.protocol === new URL(BASE!).protocol,
         `[${journey}] the hop must land on the approved app origin`).toBe(true);
-      expect(url.pathname, `[${journey}] the path must be preserved across the hop`).toBe(path);
-      expect(url.searchParams.get("plan"), `[${journey}] allowlisted plan must ride`).toBe("pro");
-      expect(url.searchParams.get("locale"), `[${journey}] allowlisted locale must ride`).toBe("es");
+      expect(url.pathname === path, `[${journey}] the path must be preserved across the hop`).toBe(true);
+      expect(url.searchParams.get("plan") === "pro", `[${journey}] allowlisted plan must ride`).toBe(true);
+      expect(url.searchParams.get("locale") === "es", `[${journey}] allowlisted locale must ride`).toBe(true);
       expect(
         url.searchParams.has("email"),
         `[${journey}] email must be STRIPPED — no identifier may ride a redirect URL`,
@@ -127,27 +132,22 @@ test.describe("canonical auth host — apex 308 discipline (contract 02)", () =>
         `[${journey}] only approved query fields survive`).toBe(true);
       // The middleware's designed testability marker (E2E id auth-host-canonical).
       expect(
-        res.headers()["x-auth-host-redirect"],
+        /^(apex|www)$/.test(res.headers()["x-auth-host-redirect"] ?? ""),
         `[${journey}] the app-owned redirect must stamp x-auth-host-redirect (middleware, not an unversioned edge rule)`,
-      ).toMatch(/^(apex|www)$/);
+      ).toBe(true);
     });
   }
 
   test("POST www /api/auth/clerk/session → 404, never a cross-host redirect", async ({ request }) => {
     const journey = "canonical-host www auth API";
     for (const origin of [APEX, APEX_WWW]) {
-    const res = await request.post(`${origin}/api/auth/clerk/session`, {
-      maxRedirects: 0,
-      data: {},
-    });
-    expect(
-      res.status(),
-      `[${journey}] the auth API must be ABSENT on the marketing host — a 308 on a credential POST is a downgrade path`,
-    ).toBe(404);
-    expect(
-      res.headers()["location"],
-      `[${journey}] a refused credential POST must carry NO Location`,
-    ).toBeUndefined();
+      const res = await request.post(`${origin}/api/auth/clerk/session`, {
+        maxRedirects: 0,
+        data: { token: "canonical-host-probe-not-a-token" },
+      });
+      expect(res.status(), `[${journey}] the auth API must refuse credential POSTs`).toBe(404);
+      expect(res.headers()["location"] === undefined,
+        `[${journey}] a refused credential POST must carry NO Location`).toBe(true);
     }
   });
 
