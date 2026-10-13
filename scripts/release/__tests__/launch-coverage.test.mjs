@@ -45,6 +45,7 @@ function supportedServing() {
   const s = clone(SERVING);
   const cell = s.pools["aivo-tutor"].cells.find((c) => c.subject === "math" && c.gradeBand === "K-2");
   Object.assign(cell, { state: "supported", reason: "fixture: every required category passed + a signed stage decision", evidence: ["fixture"] });
+  s.evidence.push({ path: "fixture", categoriesTotal: 14, categoriesPassed: 14, failedCategories: [] });
   return s;
 }
 /** A slice exactly the supported cell's scope (math / K-2 / en / us-ccss, web), with rights that cover it. */
@@ -56,6 +57,54 @@ const K2 = () => ({
 });
 const WEB = () => new Set(["web"]);
 const ok = { servingMatrix: supportedServing(), journeyStatus: () => "SATISFIED", journeyDevices: WEB };
+
+describe("evidence cannot be promoted by a supported label", () => {
+  const evaluation = MATRIX.evaluations["eval:serving/aivo-tutor/math/3-5/en/us/us-ccss"];
+
+  test("retains failed categories if the measured cell is relabelled supported", () => {
+    const s = clone(SERVING);
+    s.pools["aivo-tutor"].cells[0].state = "supported";
+    const r = resolveEvaluation(evaluation, s);
+    assert.equal(r.state, "evaluated-limited");
+    assert.deepEqual(r.failedCategories, ["curriculum_grounding", "pii_leakage"]);
+  });
+
+  test("requires uniquely resolved complete category evidence", () => {
+    for (const mutate of [
+      (s, c) => { c.evidence = []; },
+      (s, c) => { c.evidence = ["missing"]; },
+      (s) => { s.evidence.push(clone(s.evidence.find((e) => e.path === "fixture"))); },
+      (s) => { delete s.evidence.find((e) => e.path === "fixture").categoriesTotal; },
+      (s) => { s.evidence.find((e) => e.path === "fixture").categoriesPassed = 13; },
+    ]) {
+      const s = supportedServing();
+      mutate(s, s.pools["aivo-tutor"].cells.find((c) => c.gradeBand === "K-2"));
+      assert.equal(qualifySlice(K2(), MATRIX, { ...ok, servingMatrix: s }).status, SLICE_STATUS.UNQUALIFIED);
+    }
+  });
+
+  test("pool defaults and ambiguous duplicate cells never establish qualification", () => {
+    const s = supportedServing();
+    s.pools["aivo-tutor"].defaultState = "supported";
+    assert.equal(resolveEvaluation({ kind: "serving-matrix-default", pool: "aivo-tutor" }, s).state, "unsupported");
+    assert.equal(resolveEvaluation({ ...evaluation, subject: "coding" }, s).state, "unsupported");
+    s.pools["aivo-tutor"].cells.push(clone(s.pools["aivo-tutor"].cells[0]));
+    assert.equal(resolveEvaluation(evaluation, s).state, "unknown");
+  });
+
+  test("cleared prose without linked rights evidence does not qualify", () => {
+    const m = clone(MATRIX);
+    m.rights["rights:us-ccss-k8-standards"].evidence = [];
+    assert.ok(codes(qualifySlice(K2(), m, ok)).includes(COVERAGE_REASON.RIGHTS_NOT_CLEARED));
+  });
+
+  test("authored K-2 content is linked to its own curriculum, not US-CCSS", () => {
+    const s = MATRIX.slices.find((x) => x.id === "math-k-2-en-authored-web");
+    const e = MATRIX.evaluations[s.links.evaluation];
+    assert.equal(e.curriculum, s.dimensions.curriculum[0]);
+    assert.equal(resolveEvaluation(e, SERVING).state, "unsupported");
+  });
+});
 
 describe("the committed launch coverage matrix", () => {
   const v = validateLaunchMatrix(MATRIX, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS });

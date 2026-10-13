@@ -447,6 +447,7 @@ function supportedServing() {
   const s = clone(SERVING);
   const cell = s.pools["aivo-tutor"].cells.find((c) => c.subject === "math" && c.gradeBand === "K-2");
   Object.assign(cell, { state: "supported", reason: "fixture: every required category passed + a signed stage decision", evidence: ["fixture"] });
+  s.evidence.push({ path: "fixture", categoriesTotal: 14, categoriesPassed: 14, failedCategories: [] });
   return s;
 }
 /** One advertised slice (math / K-2 / en / US-CCSS, web), qualified by in-scope cleared rights + the supported cell of exactly that scope + the family journey executed on the web. */

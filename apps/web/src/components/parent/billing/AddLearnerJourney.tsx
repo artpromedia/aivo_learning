@@ -163,7 +163,7 @@ function StepLearner({
     <Card padding="lg">
       <div className="mb-1 font-heading text-base font-bold text-ink">Who&apos;s joining AIVO?</div>
       <p className="mb-4 text-[12.5px] text-muted">
-        Each learner gets their own subscription and Brain Clone.
+        Each learner gets their own subscription and learner brain.
       </p>
       <div className="flex flex-col gap-2" role="radiogroup" aria-label="Choose the learner">
         {entries.map((e, i) => {
