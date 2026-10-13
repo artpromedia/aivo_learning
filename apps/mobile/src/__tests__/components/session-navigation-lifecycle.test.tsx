@@ -110,6 +110,77 @@ const parentDeepTrail = () =>
 
 const expectScreen = (id: string) => expect(screen.getByTestId("probe-screen")).toHaveTextContent(id);
 
+test.each(["learner-b", null])("a delayed learner restore cannot replace an explicit choice of %s", async (choice) => {
+  const key = "aivo.activeLearner.dana";
+  let resolveRead!: (value: string) => void;
+  const getItem = SecureStore.getItemAsync as jest.Mock;
+  getItem.mockImplementation((k: string) => k === key
+    ? new Promise<string>((resolve) => { resolveRead = resolve; })
+    : Promise.resolve(store.get(k) ?? null));
+  (restoreSession as jest.Mock).mockResolvedValue(PARENT);
+  (currentActiveRole as jest.Mock).mockReturnValue("parent");
+  renderShell();
+  await waitFor(() => expect(resolveRead).toBeDefined());
+  act(() => { app.setActiveLearnerId(choice); });
+  await act(async () => { resolveRead("learner-a"); });
+  expect(app.activeLearnerId).toBe(choice);
+  act(() => { app.navigate("reports"); });
+  expect(app.activeLearnerId).toBe(choice);
+  act(() => { app.navigate("home"); });
+  expect(app.activeLearnerId).toBe(choice);
+  await flush();
+  expect(store.get(key) ?? null).toBe(choice);
+});
+
+test("a cold parent session restores its persisted learner choice", async () => {
+  store.set("aivo.activeLearner.dana", "learner-b");
+  (restoreSession as jest.Mock).mockResolvedValue(PARENT);
+  (currentActiveRole as jest.Mock).mockReturnValue("parent");
+  renderShell();
+  await waitFor(() => expect(app.activeLearnerId).toBe("learner-b"));
+});
+
+test.each(["logout", "role-switch"])("a delayed learner restore cannot undo %s isolation", async (action) => {
+  let resolveRead!: (value: string) => void;
+  (SecureStore.getItemAsync as jest.Mock).mockImplementation((k: string) => k === "aivo.activeLearner.dana"
+    ? new Promise<string>((resolve) => { resolveRead = resolve; })
+    : Promise.resolve(null));
+  (restoreSession as jest.Mock).mockResolvedValue(PARENT);
+  (currentActiveRole as jest.Mock).mockReturnValue("parent");
+  renderShell();
+  await waitFor(() => expect(resolveRead).toBeDefined());
+  await act(async () => {
+    if (action === "logout") app.logout();
+    else await app.switchRole("teacher");
+  });
+  await act(async () => { resolveRead("learner-a"); });
+  expect(app.activeLearnerId).toBeNull();
+});
+
+test("learner persistence writes finish in selection order and survive a relaunch", async () => {
+  const key = "aivo.activeLearner.dana";
+  (restoreSession as jest.Mock).mockResolvedValue(PARENT);
+  (currentActiveRole as jest.Mock).mockReturnValue("parent");
+  const shell = renderShell();
+  await waitFor(() => expect(app.currentUser?.userId).toBe("dana"));
+  let releaseWrite!: () => void;
+  const gate = new Promise<void>((resolve) => { releaseWrite = resolve; });
+  const setItem = SecureStore.setItemAsync as jest.Mock;
+  setItem.mockImplementation(async (k: string, value: string) => {
+    if (k === key && value === "learner-a") await gate;
+    store.set(k, value);
+  });
+  act(() => { app.setActiveLearnerId("learner-a"); });
+  await waitFor(() => expect(setItem).toHaveBeenCalledWith(key, "learner-a"));
+  act(() => { app.setActiveLearnerId("learner-b"); });
+  expect(app.activeLearnerId).toBe("learner-b");
+  await act(async () => { releaseWrite(); });
+  await waitFor(() => expect(store.get(key)).toBe("learner-b"));
+  shell.unmount();
+  renderShell();
+  await waitFor(() => expect(app.activeLearnerId).toBe("learner-b"));
+});
+
 // ---------------------------------------------------------------------------
 
 test("A: a cold relaunch while still signed in restores the allowed prior screen", async () => {

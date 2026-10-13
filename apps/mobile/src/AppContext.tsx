@@ -217,7 +217,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [authRole, setAuthRole] = React.useState<Role | null>(null);
   const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
   const [nav, setNav] = React.useState<NavState>(() => initialNavState("home"));
-  const [activeLearnerId, setActiveLearnerIdState] = React.useState<string | null>(null);
+  const [learnerSelection, setLearnerSelection] = React.useState<{ userId: string; id: string } | null>(null);
+  const activeLearnerId = learnerSelection?.userId === currentUser?.userId ? learnerSelection?.id ?? null : null;
+  const learnerSelectionRevision = React.useRef(0);
+  const learnerSelectionWrites = React.useRef<Promise<void>>(Promise.resolve());
+  const resetLearnerSelection = React.useCallback(() => {
+    learnerSelectionRevision.current += 1;
+    setLearnerSelection(null);
+  }, []);
   const [scenario, setScenario] = React.useState<Scenario>("populated");
   const [signingOut, setSigningOut] = React.useState(false);
   const [persistenceCleared, setPersistenceCleared] = React.useState(false);
@@ -581,9 +588,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const userId = currentUser?.userId;
     if (!userId) return;
     let alive = true;
+    const revision = learnerSelectionRevision.current;
     void SecureStore.getItemAsync(activeLearnerKey(userId))
       .then((stored) => {
-        if (alive && stored) setActiveLearnerIdState(stored);
+        if (alive && stored && revision === learnerSelectionRevision.current) {
+          setLearnerSelection({ userId, id: stored });
+        }
       })
       .catch(() => {
         /* storage unavailable — selection stays session-only, which still works */
@@ -595,13 +605,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setActiveLearnerId = React.useCallback(
     (id: string | null) => {
-      setActiveLearnerIdState(id);
+      learnerSelectionRevision.current += 1;
       const userId = currentUser?.userId;
+      setLearnerSelection(userId && id ? { userId, id } : null);
       if (!userId) return;
-      const write = id
+      // Serialize device writes so a slow earlier selection cannot win on relaunch.
+      learnerSelectionWrites.current = learnerSelectionWrites.current.then(() => id
         ? SecureStore.setItemAsync(activeLearnerKey(userId), id)
-        : SecureStore.deleteItemAsync(activeLearnerKey(userId));
-      void write.catch(() => {
+        : SecureStore.deleteItemAsync(activeLearnerKey(userId))).catch(() => {
         /* selection still applies for this session */
       });
     },
@@ -755,7 +766,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     void beginSignOutTeardown();
     setDurableAccount(null);
     void authSignOut().finally(() => setSigningOut(false));
-    resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null);
+    resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); resetLearnerSelection();
     // A held link must never apply to the next user (handoff §01.1): drop the
     // in-memory route hold and both persisted holds. The in-memory INVITE
     // token deliberately survives — the account-mismatch "Switch account"
@@ -764,7 +775,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setPendingDeepLinkState(null);
     void clearPendingLink();
     void clearPendingInviteToken();
-  }, [resetNav, interceptNav, currentUser?.userId, authRole]);
+  }, [resetNav, interceptNav, currentUser?.userId, authRole, resetLearnerSelection]);
 
   const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
     const r = await authAcceptInvite(token, password);
@@ -797,7 +808,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // A role switch starts at the selected role's home — it may not restore
       // even the NEW role's persisted trail, let alone the old role's.
       authority.current.beginSession("role_switch");
-      setActiveLearnerIdState(null); setAuthRole(r); resetNav();
+      resetLearnerSelection(); setAuthRole(r); resetNav();
       // Clear the PERSISTED holds on a role switch (handoff §01.1). The
       // in-memory pendingDeepLink survives on purpose: the wrong-role
       // "switch & retry" flow re-holds the link with `heldWhileRole` set and
@@ -805,7 +816,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       void clearPendingLink();
       void clearPendingInviteToken();
     }
-  }, [authRole, availableRoles, resetNav, interceptNav]);
+  }, [authRole, availableRoles, resetNav, interceptNav, resetLearnerSelection]);
 
   const value = React.useMemo<AppState>(
     () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
