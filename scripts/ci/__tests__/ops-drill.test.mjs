@@ -34,7 +34,8 @@ const envFor = (kind, over = {}) => ({ GITHUB_SHA: SHA, GITHUB_RUN_ID: "91000001
 /** One Environment review as the gated jobs' `gh api .../approvals | jq` shapes it. */
 const review = (login, id, { state = "approved", environment = "staging", type = "User" } = {}) => ({ state, environments: [environment], user: { login, id, type } });
 /** The review history each gated job reads right after its own approval (start: one; mitigated: two). */
-const HISTORY = { start: [review("runbook-owner-a", 5101)], mitigated: [review("runbook-owner-a", 5101), review("runbook-owner-b", 5102)] };
+const mitigationReview = (login, id, options = {}) => review(login, id, { environment: "staging-incident-mitigation", ...options });
+const HISTORY = { start: [review("runbook-owner-a", 5101)], mitigated: [review("runbook-owner-a", 5101), mitigationReview("runbook-owner-b", 5102)] };
 const json = (status, body) => new Response(JSON.stringify(body), { status });
 
 describe("preflight: the run IS the drill for the candidate", () => {
@@ -70,10 +71,10 @@ describe("the record: built from the run, passed only when the run's drill jobs 
     "model-rollback": () => ({
       preflight: { result: "success" },
       rollback: { result: "success", outputs: { pool: "aivo-tutor", deactivated: "dep-1", activated: "dep-0", from_digest: `sha256:${"1".repeat(64)}`, to_digest: `sha256:${"2".repeat(64)}`, rolled_back_at: iso(NOW - 600_000) } },
-      "serving-gate-after-rollback": { result: "success", outputs: { decision: "GO", bindings: JSON.stringify([{ modelId: "aivo-tutor", deploymentId: "dep-0" }]) } },
+      "serving-gate-after-rollback": { result: "success", outputs: { decision: "GO", bindings: JSON.stringify([{ modelId: "aivo-tutor", deploymentId: "dep-0", artifactDigest: `sha256:${"2".repeat(64)}` }]) } },
     }),
-    "alert-routing": () => ({ preflight: { result: "success" }, page: { result: "success", outputs: { fired_at: iso(NOW - 900_000), alert_to_page_seconds: "12", acknowledged_by: "user:P1ABCDE", escalation_policy: "PEP0001", acknowledged_at: iso(NOW - 600_000) } } }),
-    "capacity-cost": () => ({ preflight: { result: "success" }, load: { result: "success", outputs: { profile: "baseline", started_at: iso(NOW - 900_000), vus_max: "10", peak_rps: "9.5", p95_ms: "240", failed_rate: "0", ceiling_respected: "true", hpa_count: "8", max_replicas_seen: "3" } } }),
+    "alert-routing": () => ({ preflight: { result: "success" }, page: { result: "success", outputs: { fired_at: iso(NOW - 900_000), alert_to_page_seconds: "12", acknowledged_by: "user:P1ABCDE", escalation_policy: "PEP0001", acknowledged_at: iso(NOW - 600_000), alert_to_ack_seconds: "300", incident_id: "Q1ABC", resolved_at: iso(NOW - 500_000) } } }),
+    "capacity-cost": () => ({ preflight: { result: "success" }, load: { result: "success", outputs: { profile: "baseline", started_at: iso(NOW - 900_000), vus_max: "10", peak_rps: "9.5", p95_ms: "240", p99_ms: "300", failed_rate: "0", ceiling_respected: "true", hpa_count: "8", max_replicas_seen: "3" } } }),
     "incident-exercise": (history = HISTORY) => ({
       preflight: { result: "success" },
       start: { result: "success", outputs: { started_at: iso(NOW - 3_600_000), runbook: "docs/devops/rollback-runbook.md", scenario: "bad-release-rollback", approvals: JSON.stringify(history.start) } },
@@ -153,7 +154,7 @@ describe("the record: built from the run, passed only when the run's drill jobs 
     failedWith(withHistory(HISTORY.start, [...HISTORY.mitigated, review("runbook-owner-c", 5103, { state: "rejected" })]), "approval-rejected");
     failedWith(withHistory([review("runbook-owner-a", 5101), review("runbook-owner-a", 5101)], [...HISTORY.mitigated, review("runbook-owner-a", 5101)]), "approvals-ambiguous:start");
     // The mitigated history must contain the start gate's approval.
-    failedWith(withHistory(HISTORY.start, [review("runbook-owner-c", 5103), review("runbook-owner-b", 5102)]), "approvals-inconsistent");
+    failedWith(withHistory(HISTORY.start, [review("runbook-owner-c", 5103), mitigationReview("runbook-owner-b", 5102)]), "approvals-inconsistent");
     // No review history (the read failed / was removed) is never a pass.
     const unread = needs["incident-exercise"]();
     delete unread.start.outputs.approvals;
@@ -279,8 +280,8 @@ describe("alert routing: one synthetic page, the paging provider's own record of
   test("ownership is a PERSON acknowledging the page on the route's escalation policy", () => {
     const fired = iso(NOW - 600_000);
     const incident = { id: "Q1ABC", created_at: iso(NOW - 590_000), escalation_policy: { id: "PEP0001" } };
-    const ack = (agent) => [{ type: "trigger_log_entry", created_at: iso(NOW - 590_000) }, { type: "acknowledge_log_entry", created_at: iso(NOW - 300_000), agent }];
-    assert.deepEqual(acknowledgementFacts({ incident, logEntries: ack({ type: "user_reference", id: "P1ABCDE" }), firedAt: fired }), { alertToPageSeconds: 10, acknowledgedBy: "user:P1ABCDE", policy: "PEP0001", acknowledgedAt: new Date(NOW - 300_000).toISOString() });
+    const ack = (agent) => [{ type: "trigger_log_entry", created_at: iso(NOW - 590_000) }, { type: "acknowledge_log_entry", created_at: iso(NOW - 300_000), channel: { type: "website" }, agent }];
+    assert.deepEqual(acknowledgementFacts({ incident, logEntries: ack({ type: "user_reference", id: "P1ABCDE" }), firedAt: fired }), { alertToPageSeconds: 10, acknowledgedBy: "user:P1ABCDE", policy: "PEP0001", acknowledgedAt: new Date(NOW - 300_000).toISOString(), alertToAckSeconds: 300 });
     assert.equal(acknowledgementFacts({ incident, logEntries: ack({ type: "service_reference", id: "PSVC001" }), firedAt: fired }).problem, "acknowledged-by-non-human");
     assert.equal(acknowledgementFacts({ incident, logEntries: [], firedAt: fired }).pending, true);
     assert.equal(acknowledgementFacts({ incident: { ...incident, escalation_policy: null }, logEntries: [], firedAt: fired }).problem, "page-owner-unknown");
@@ -289,19 +290,20 @@ describe("alert routing: one synthetic page, the paging provider's own record of
 
   test("waits for the acknowledgement with a READ-ONLY key; a timeout or no key never passes", async () => {
     let clock = NOW;
-    const incident = { id: "Q1ABC", created_at: iso(NOW + 5_000), escalation_policy: { id: "PEP0001" } };
+    const incident = { id: "Q1ABC", incident_key: "ops-drill:[DRILL] x", status: "resolved", created_at: iso(NOW + 5_000), escalation_policy: { id: "PEP0001" } };
     let acked = false;
     const auth = [];
     const request = async (url, o) => {
       auth.push(o.headers.authorization);
-      if (url.includes("/log_entries")) return json(200, { log_entries: acked ? [{ type: "acknowledge_log_entry", created_at: iso(clock), agent: { type: "user_reference", id: "P1ABCDE" } }] : [] });
+      if (url.includes("/log_entries")) return json(200, { log_entries: acked ? [{ type: "acknowledge_log_entry", created_at: iso(clock), channel: { type: "website" }, agent: { type: "user_reference", id: "P1ABCDE" } }, { type: "resolve_log_entry", created_at: iso(clock) }] : [] });
       return json(200, { incidents: [incident] });
     };
     const sleep = async (ms) => {
       clock += ms;
       if (clock > NOW + 60_000) acked = true;
     };
-    const ok = await alertAck({ dedupKey: "ops-drill:[DRILL] x", firedAt: iso(NOW), timeoutMinutes: "15", apiToken: secret, request, now: () => clock, sleep, pollMs: 15_000 });
+    const owner = { expectedUser: "P1ABCDE", expectedPolicy: "PEP0001" };
+    const ok = await alertAck({ ...owner, dedupKey: "ops-drill:[DRILL] x", firedAt: iso(NOW), timeoutMinutes: "15", apiToken: secret, request, now: () => clock, sleep, pollMs: 15_000 });
     assert.equal(ok.exit, EXIT.OK, ok.code);
     assert.equal(ok.facts.acknowledged_by, "user:P1ABCDE");
     assert.equal(ok.facts.alert_to_page_seconds, "5");
@@ -309,13 +311,13 @@ describe("alert routing: one synthetic page, the paging provider's own record of
     assert.ok(!JSON.stringify(ok).includes(secret));
     clock = NOW;
     acked = false;
-    const never = await alertAck({ dedupKey: "k", firedAt: iso(NOW), timeoutMinutes: "1", apiToken: secret, request: async (u) => (u.includes("/log_entries") ? json(200, { log_entries: [] }) : json(200, { incidents: [incident] })), now: () => clock, sleep: async (ms) => { clock += ms; }, pollMs: 15_000 });
+    const never = await alertAck({ ...owner, dedupKey: "k", firedAt: iso(NOW), timeoutMinutes: "1", apiToken: secret, request: async (u) => (u.includes("/log_entries") ? json(200, { log_entries: [] }) : json(200, { incidents: [{ ...incident, incident_key: "k" }] })), now: () => clock, sleep: async (ms) => { clock += ms; }, pollMs: 15_000 });
     assert.deepEqual([never.exit, never.code], [EXIT.HOLD, "page-not-acknowledged-within-1m"]);
     clock = NOW;
-    const lost = await alertAck({ dedupKey: "k", firedAt: iso(NOW), timeoutMinutes: "1", apiToken: secret, request: async () => json(200, { incidents: [] }), now: () => clock, sleep: async (ms) => { clock += ms; } });
+    const lost = await alertAck({ ...owner, dedupKey: "k", firedAt: iso(NOW), timeoutMinutes: "1", apiToken: secret, request: async () => json(200, { incidents: [] }), now: () => clock, sleep: async (ms) => { clock += ms; } });
     assert.equal(lost.code, "page-not-found-within-1m");
     clock = NOW;
-    const denied = await alertAck({ dedupKey: "k", firedAt: iso(NOW), timeoutMinutes: "1", apiToken: secret, request: async () => json(401, {}), now: () => clock, sleep: async (ms) => { clock += ms; } });
+    const denied = await alertAck({ ...owner, dedupKey: "k", firedAt: iso(NOW), timeoutMinutes: "1", apiToken: secret, request: async () => json(401, {}), now: () => clock, sleep: async (ms) => { clock += ms; } });
     assert.equal(denied.code, "paging-api-http-401-within-1m");
     assert.equal((await alertAck({ dedupKey: "k", firedAt: iso(NOW), timeoutMinutes: "15", apiToken: "" })).exit, EXIT.BLOCKED_REAL_ENV);
     assert.equal((await alertAck({ dedupKey: "k", firedAt: iso(NOW), timeoutMinutes: "600", apiToken: secret })).code, "ack-input-invalid");
@@ -324,7 +326,7 @@ describe("alert routing: one synthetic page, the paging provider's own record of
 
 describe("capacity and cost limits", () => {
   test("peak load from k6's summary export; the committed profiles are bounded", () => {
-    assert.deepEqual(k6Facts({ metrics: { vus_max: { max: 50 }, http_reqs: { rate: 41.23456 }, http_req_duration: { "p(95)": 312.5 }, http_req_failed: { value: 0 } } }), { vus_max: 50, peak_rps: 41.235, p95_ms: 312.5, failed_rate: 0 });
+    assert.deepEqual(k6Facts({ metrics: { vus_max: { max: 50 }, http_reqs: { rate: 41.23456 }, http_req_duration: { "p(95)": 312.5, "p(99)": 400 }, http_req_failed: { value: 0 } } }), { vus_max: 50, peak_rps: 41.235, p95_ms: 312.5, p99_ms: 400, failed_rate: 0 });
     assert.ok(Object.values(k6Facts({ metrics: {} })).every((v) => v === null));
     for (const stages of Object.values(LOAD_PROFILES)) assert.match(stages, /^(\d+[sm]:\d{1,3},)*\d+[sm]:0$/, "ramps down to zero");
   });

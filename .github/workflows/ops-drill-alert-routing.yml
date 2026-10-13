@@ -38,9 +38,17 @@ on:
         type: string
         required: true
       ack_timeout_minutes:
-        description: "How long the on-call owner has to acknowledge the drill page (1-60)"
+        description: "Minutes to wait for the real owner to acknowledge AND resolve the drill incident"
+        type: number
+        default: 15
+        required: true
+      expected_ack_user:
+        description: "PagerDuty user ID of the on-call owner acknowledging the approved drill"
         type: string
-        default: "15"
+        required: true
+      expected_escalation_policy:
+        description: "PagerDuty escalation-policy ID approved for this drill"
+        type: string
         required: true
       owner:
         description: "The owning on-call role the page must reach (e.g. platform-oncall)"
@@ -99,6 +107,9 @@ jobs:
       acknowledged_by: ${{ steps.ack.outputs.acknowledged_by }}
       escalation_policy: ${{ steps.ack.outputs.escalation_policy }}
       acknowledged_at: ${{ steps.ack.outputs.acknowledged_at }}
+      alert_to_ack_seconds: ${{ steps.ack.outputs.alert_to_ack_seconds }}
+      incident_id: ${{ steps.ack.outputs.incident_id }}
+      resolved_at: ${{ steps.ack.outputs.resolved_at }}
     env:
       DRILL_ENVIRONMENT: ${{ inputs.environment }}
       CANDIDATE_SHA: ${{ inputs.candidate_sha }}
@@ -172,14 +183,19 @@ jobs:
         if: always()
         run: bash scripts/ci/remove-kubeconfig.sh "${KUBECONFIG:-}"
 
-      - name: Wait for the owner's acknowledgement (paging provider records)
+      - name: Wait for the owner's acknowledgement and closure (paging provider records)
         id: ack
         env:
           PAGERDUTY_API_TOKEN: ${{ secrets.PAGERDUTY_API_TOKEN }}
           DEDUP_KEY: ${{ steps.page.outputs.dedup_key }}
           FIRED_AT: ${{ steps.page.outputs.fired_at }}
           ACK_TIMEOUT: ${{ inputs.ack_timeout_minutes }}
-        run: node scripts/ci/ops-drill.mjs alert-ack --dedup-key "$DEDUP_KEY" --fired-at "$FIRED_AT" --timeout-minutes "$ACK_TIMEOUT"
+          EXPECTED_ACK_USER: ${{ inputs.expected_ack_user }}
+          EXPECTED_ESCALATION_POLICY: ${{ inputs.expected_escalation_policy }}
+        run: >-
+          node scripts/ci/ops-drill.mjs alert-ack --dedup-key "$DEDUP_KEY"
+          --fired-at "$FIRED_AT" --timeout-minutes "$ACK_TIMEOUT"
+          --expected-user "$EXPECTED_ACK_USER" --expected-policy "$EXPECTED_ESCALATION_POLICY"
 
   record:
     needs: [preflight, page]
