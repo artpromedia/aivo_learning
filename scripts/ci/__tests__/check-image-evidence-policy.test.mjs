@@ -173,6 +173,12 @@ test("emit binds scope, source, base digest and runtime versions; refuses to inv
     const written = JSON.parse(readFileSync(out, "utf8"));
     assert.deepEqual(validateEvidence(written), []);
     assert.equal(written.scan.digest, doc.scan.digest);
+    execFileSync(process.execPath, [SCRIPT, "emit", "--lane", "runtime-balancer", "--image", "ghcr.io/example/balancer", "--image-digest", H("b"), "--source-commit", "b".repeat(40), "--base-image", "python", "--base-digest", H("c"), "--platform", "linux/amd64", "--dockerfile", "infra/runpod/balancer/Dockerfile", "--sbom", path.join(dir, "sbom.json"), "--syft-version", "1.51.1", "--scan", scan, "--provenance", path.join(dir, "prov.json"), "--floor", path.join(dir, "floor.json"), "--signature-identity", "https://github.com/example/repo/.github/workflows/model-runtime-balancer-supply-chain.yml@refs/heads/main", "--oidc-issuer", "https://token.actions.githubusercontent.com", "--built-at", "2026-09-20T07:00:00Z", "--out", out], { stdio: ["ignore", "pipe", "pipe"] });
+    const balancer = JSON.parse(readFileSync(out, "utf8"));
+    assert.deepEqual(validateEvidence(balancer), []);
+    assert.equal(balancer.lane, "runtime-balancer");
+    assert.equal(balancer.scan.digest, written.scan.digest);
+    assert.deepEqual(balancer.sbom.catalogerExclusions, []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
