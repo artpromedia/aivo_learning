@@ -62,12 +62,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { TARGET_STEPS, signingProblems } from "./certification-contract.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__filename), "..", "..");
 
 const LEDGER_REL = "docs/release/focus-certification-evidence.json";
-const LEDGER_FILE = path.join(ROOT, LEDGER_REL);
+const evidenceAt = process.argv.indexOf("--evidence");
+const LEDGER_FILE = evidenceAt >= 0 ? path.resolve(process.argv[evidenceAt + 1] ?? "") : path.join(ROOT, LEDGER_REL);
 const PROCEDURE_REL = "docs/focus/certification.md";
 const SCRIPT_NAME = "focus-certification";
 const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
@@ -183,9 +185,9 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
     broken += 1;
     continue;
   }
-  const required = target.requiredSteps;
-  if (!Array.isArray(required) || required.length === 0 || required.some((s) => typeof s !== "string")) {
-    gap(`target "${name}" has no requiredSteps — the procedure binding was removed`, "P0");
+  const required = TARGET_STEPS[name];
+  if (!Array.isArray(target.requiredSteps) || target.requiredSteps.length !== required.length || new Set(target.requiredSteps).size !== required.length || required.some((id) => !target.requiredSteps.includes(id))) {
+    gap(`target "${name}" requiredSteps differs from the canonical certification procedure — the ledger cannot reduce its own requirements`, "P0");
     broken += 1;
     continue;
   }
@@ -202,6 +204,21 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
   }
 
   const problems = [];
+  const digest = (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
+  for (const key of ["binarySha256", "configurationSha256", "manifestSha256", "evidenceSha256"]) if (!digest(run[key])) problems.push(`${key} required`);
+  if (typeof run.reviewer !== "string" || !run.reviewer.trim() || run.reviewer === run.operator || /\[bot\]|^bot$|^pending$/i.test(run.reviewer)) problems.push("independent human reviewer required");
+  if (!iso(run.reviewedAt) || Date.parse(run.reviewedAt) < Date.parse(run.completedAt) || Date.parse(run.reviewedAt) > Date.now()) problems.push("actual review time required after completion, not in future");
+  if (run.emergencySurfaceReachable !== true) problems.push("emergency assistance must stay reachable throughout every escape test");
+  if (name === "aivoPadUserBuild" && (run.posture?.buildType !== "user" || run.posture?.selinux !== "Enforcing" || !digest(run.posture?.imageSha256))) problems.push("AIVO Pad requires measured user-build image and SELinux Enforcing posture");
+  if (name === "iosTestFlightDistribution") {
+    problems.push(...signingProblems(run.distributionSigning));
+    try {
+      const external = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/release/focus-external-requirements.json"), "utf8"));
+      const approval = external.appleFamilyControlsDistributionEntitlement;
+      if (approval?.granted !== true || typeof approval.evidenceRef !== "string" || !approval.evidenceRef.trim() || !iso(approval.timestamp) || Date.parse(approval.timestamp) > Date.now()) problems.push("actual Apple distribution entitlement approval missing");
+    } catch { problems.push("Apple approval record absent/unreadable"); }
+    if (run.distributionSigning?.ipaSha256 !== run.binarySha256) problems.push("distribution IPA digest differs from tested binary");
+  }
   if (typeof run.buildId !== "string" || run.buildId.length === 0 || run.buildId === "latest") {
     problems.push("buildId must name the exact build under test");
   }
@@ -220,7 +237,7 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
   if (typeof run.evidenceRef !== "string" || run.evidenceRef.length === 0) {
     problems.push("evidenceRef required — a claim a human cannot verify is not evidence");
   }
-  if (typeof run.operator !== "string" || run.operator.length === 0) problems.push("operator required");
+  if (typeof run.operator !== "string" || !run.operator.trim() || /\[bot\]|^bot$|^pending$/i.test(run.operator)) problems.push("actual human operator required");
 
   // Candidate binding: proof is only proof FOR the release it certifies.
   if (CANDIDATE_SHA && typeof run.gitSha === "string" && HEX40.test(run.gitSha) && run.gitSha.toLowerCase() !== CANDIDATE_SHA.toLowerCase()) {
@@ -231,6 +248,7 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
   // Freshness: hardware truth decays; an old pass must be re-run.
   if (iso(run.completedAt)) {
     const ageDays = (Date.now() - Date.parse(run.completedAt)) / 86_400_000;
+    if (ageDays < 0) problems.push("run completion is in the future");
     if (ageDays > MAX_AGE_DAYS) {
       problems.push(
         `run completed ${ageDays.toFixed(1)} days ago — older than the ${MAX_AGE_DAYS}-day freshness policy; re-run on hardware`,
@@ -241,13 +259,16 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
   const steps = Array.isArray(run.steps) ? run.steps : [];
   const byId = new Map();
   for (const step of steps) {
-    if (step && typeof step.id === "string") byId.set(step.id, step);
+    if (!step || typeof step.id !== "string") { problems.push("malformed step"); continue; }
+    if (byId.has(step.id)) problems.push(`duplicate step "${step.id}" cannot mask a failure`);
+    byId.set(step.id, step);
   }
   for (const id of required) {
     const step = byId.get(id);
     if (!step) problems.push(`step "${id}" was not recorded — certification cannot pass with a skipped step`);
     else if (step.result !== "passed") problems.push(`step "${id}" recorded as ${JSON.stringify(step.result)}`);
     else if (!iso(step.at)) problems.push(`step "${id}" has no ISO-8601 timestamp`);
+    else if (Date.parse(step.at) < Date.parse(run.startedAt) || Date.parse(step.at) > Date.parse(run.completedAt)) problems.push(`step "${id}" falls outside the actual run interval`);
   }
   for (const id of byId.keys()) {
     if (!required.includes(id)) problems.push(`step "${id}" is not in requiredSteps — the run and the procedure drifted`);

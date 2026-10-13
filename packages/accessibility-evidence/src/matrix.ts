@@ -138,23 +138,29 @@ export function requiredCombos(): { config: MatrixConfig; surface: MatrixSurface
 export function bindingComplete(r: MatrixResult): boolean {
   if (r.result !== "passes" && r.result !== "partial") return false;
   return (
-    !!r.appVersion &&
-    !!r.gitSha &&
-    !!r.signedBuildId &&
-    !!r.evaluator &&
-    !!r.evaluatedAt &&
-    !!r.evidenceRef &&
-    (r.result !== "partial" || r.issueRefs.length > 0)
+    [r.appVersion, r.signedBuildId, r.evaluator, r.evidenceRef, r.os, r.device, r.assistiveTechnology, r.journey].every(nonEmpty) &&
+    /^[0-9a-f]{40}$/i.test(r.gitSha) &&
+    validTestDate(r.evaluatedAt) &&
+    Array.isArray(r.issueRefs) &&
+    (r.result !== "partial" || r.issueRefs.some(nonEmpty))
   );
+}
+
+const nonEmpty = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
+
+function validTestDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
 
 /** True when a result's test date is older than the staleness window. */
 export function isStale(r: MatrixResult, asOfIso: string): boolean {
-  if (!r.evaluatedAt) return true;
+  if (!validTestDate(r.evaluatedAt)) return true;
   const evaluated = Date.parse(`${r.evaluatedAt}T00:00:00Z`);
   const asOf = Date.parse(asOfIso);
   if (Number.isNaN(evaluated) || Number.isNaN(asOf)) return true;
-  return asOf - evaluated > MATRIX_STALE_WEEKS * 7 * 86_400_000;
+  return evaluated > asOf || asOf - evaluated > MATRIX_STALE_WEEKS * 7 * 86_400_000;
 }
 
 /**
@@ -170,9 +176,10 @@ export function cellCoverage(
   asOfIso: string,
   rows: MatrixResult[] = matrixResults(),
 ): MatrixCoverage {
-  const candidates = rows.filter(
-    (r) => r.config === config && r.surface === surface && r.gitSha === sha && bindingComplete(r),
-  );
+  const matching = rows.filter((r) => r.config === config && r.surface === surface && r.gitSha === sha);
+  // An older pass cannot erase a failed or malformed observation of the same candidate.
+  if (matching.some((r) => r.result === "fails" || (r.result !== "not_yet_tested" && !bindingComplete(r)))) return "untested";
+  const candidates = matching.filter(bindingComplete);
   if (candidates.length === 0) return "untested";
   const fresh = candidates.filter((r) => !isStale(r, asOfIso));
   if (fresh.length === 0) return "stale";

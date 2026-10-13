@@ -363,3 +363,4 @@ export function renderAcrDraftMarkdown(): string {
 
 /* Evidence Program accessibility test matrix (release-gating, full binding). */
 export * from "./matrix.js";
+export * from "./launchMatrix.js";

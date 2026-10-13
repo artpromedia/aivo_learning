@@ -13,6 +13,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DISTRIBUTION_BUNDLES, FOCUS_APP_GROUP, TARGET_STEPS } from "../certification-contract.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..", "..");
@@ -38,6 +39,15 @@ function passingRun(capability) {
     completedAt: RUN_COMPLETED_AT,
     evidenceRef: "https://ci.example/runs/12345",
     operator: "release-owner",
+    reviewer: "independent-fixture-reviewer",
+    reviewedAt: RUN_COMPLETED_AT,
+    binarySha256: "b".repeat(64), configurationSha256: "c".repeat(64), manifestSha256: "d".repeat(64), evidenceSha256: "e".repeat(64),
+    emergencySurfaceReachable: true,
+    posture: { buildType: "user", selinux: "Enforcing", imageSha256: "f".repeat(64) },
+    distributionSigning: {
+      teamId: "TESTTEAM01", ipaSha256: "b".repeat(64),
+      bundles: DISTRIBUTION_BUNDLES.map((bundleId) => ({ bundleId, teamId: "TESTTEAM01", profileType: "distribution", familyControls: true, appGroups: [FOCUS_APP_GROUP], profileUuid: "fixture-profile-uuid", profileSha256: "c".repeat(64), entitlementsSha256: "d".repeat(64), signerSha256: "e".repeat(64), evidenceRef: "fixture://signing", expiresAt: new Date(Date.now() + 86400000).toISOString() })),
+    },
     steps: [],
   };
 }
@@ -49,6 +59,8 @@ function runGate(mutate, extraArgs = []) {
   fs.mkdirSync(path.join(dir, "docs", "focus"), { recursive: true });
   fs.mkdirSync(path.join(dir, "scripts", "focus"), { recursive: true });
   fs.copyFileSync(SCRIPT, path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"));
+  fs.copyFileSync(path.join(ROOT, "scripts/focus/certification-contract.mjs"), path.join(dir, "scripts/focus/certification-contract.mjs"));
+  fs.writeFileSync(path.join(dir, "docs/release/focus-external-requirements.json"), JSON.stringify({ appleFamilyControlsDistributionEntitlement: { granted: true, evidenceRef: "fixture://not-apple-approval", timestamp: RUN_COMPLETED_AT } }));
   fs.copyFileSync(
     path.join(ROOT, "docs", "focus", "certification.md"),
     path.join(dir, "docs", "focus", "certification.md"),
@@ -87,6 +99,46 @@ function completeAll(ledger) {
 
 test("the committed ledger fails closed (exit 3) — no run is recorded yet", () => {
   assert.equal(runGate(() => {}), 3);
+});
+
+test("canonical requirements match every documented procedure, including native death/deadline drills", () => {
+  const doc = fs.readFileSync(path.join(ROOT, "docs/focus/certification.md"), "utf8");
+  for (const [name, ids] of Object.entries(TARGET_STEPS)) {
+    assert.deepEqual(realLedger.targets[name].requiredSteps, ids);
+    for (const id of ids) assert.ok(doc.includes(`| \`${id}\``), id);
+  }
+});
+
+test("distribution bundle identities are locked to the canonical store contract and Focus plugin", () => {
+  const contract = fs.readFileSync(path.join(ROOT, "packages/mobile-store-contract/src/index.ts"), "utf8");
+  const plugin = fs.readFileSync(path.join(ROOT, "apps/mobile/plugins/withAivoFocus.js"), "utf8");
+  assert.ok(contract.includes(`"${DISTRIBUTION_BUNDLES[0]}"`));
+  assert.ok(plugin.includes(FOCUS_APP_GROUP));
+  for (const id of DISTRIBUTION_BUNDLES.slice(1)) assert.ok(plugin.includes(id.split(".").at(-1)));
+});
+
+test("a reduced ledger cannot choose its own easier pass criteria", () => {
+  assert.equal(runGate((ledger) => { completeAll(ledger); ledger.targets.aivoPadUserBuild.requiredSteps.pop(); ledger.targets.aivoPadUserBuild.run.steps.pop(); }), 1);
+});
+
+test("a failed duplicated step cannot be overwritten by a later pass", () => {
+  assert.equal(runGate((ledger) => { completeAll(ledger); const t = ledger.targets.aivoPadUserBuild; t.run.steps.unshift({ ...t.run.steps[0], result: "failed" }); }), 3);
+});
+
+for (const patch of [{ binarySha256: "" }, { manifestSha256: "" }, { reviewer: "release-owner" }, { operator: "pending" }, { emergencySurfaceReachable: false }, { completedAt: "2099-01-01T00:00:00Z" }, { posture: { buildType: "userdebug", selinux: "Permissive", imageSha256: "f".repeat(64) } }]) {
+  test(`hardware observation rejects ${JSON.stringify(patch)}`, () => {
+    assert.equal(runGate((ledger) => { completeAll(ledger); Object.assign(ledger.targets.aivoPadUserBuild.run, patch); }), 3);
+  });
+}
+
+test("step timestamps must belong to the actual run", () => {
+  assert.equal(runGate((ledger) => { completeAll(ledger); ledger.targets.aivoPadUserBuild.run.steps[0].at = "2000-01-01T00:00:00Z"; }), 3);
+});
+
+test("all signed distribution targets, entitlements, profile types and digests are mandatory", () => {
+  for (const change of [(s) => s.bundles.pop(), (s) => s.bundles.push(s.bundles[0]), (s) => s.bundles[1].familyControls = false, (s) => s.bundles[2].profileType = "development", (s) => s.bundles[3].expiresAt = "2000-01-01", (s) => s.bundles[0].appGroups = [], (s) => s.ipaSha256 = "f".repeat(64), (s) => s.bundles[1].teamId = "OTHERTEAM1", (s) => s.bundles[2].signerSha256 = ""]) {
+    assert.equal(runGate((ledger) => { completeAll(ledger); change(ledger.targets.iosTestFlightDistribution.run.distributionSigning); }), 3);
+  }
 });
 
 test("a COMPLETE run on every target passes (exit 0)", () => {

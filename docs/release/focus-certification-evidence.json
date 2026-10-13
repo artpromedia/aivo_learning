@@ -5,7 +5,7 @@
     "aivoPadUserBuild": {
       "description": "AIVO Pad USER build, SELinux Enforcing: engage aivoos_verified, 6-way escape denial, adult release, verified settlement",
       "procedure": "docs/focus/certification.md#aivo-pad-user-build",
-      "requiredSteps": ["build_flash", "selinux_enforcing", "engage_verified", "escape_home", "escape_recents", "escape_notifications", "escape_relaunch", "escape_restart", "adult_release_verified", "settlement_row_verified"],
+      "requiredSteps": ["build_flash", "selinux_enforcing", "engage_verified", "escape_home", "escape_recents", "escape_notifications", "escape_relaunch", "escape_restart", "orphan_lock_after_deadline", "native_deadline_no_js", "adult_release_verified", "settlement_row_verified"],
       "run": null
     },
     "managedAndroidDeviceOwner": {
@@ -23,7 +23,7 @@
     "iosFamilyControlsDev": {
       "description": "iOS device with the DEVELOPMENT Family Controls entitlement: authorization, shield engage verified by read-back, extension marker, clear verified, revocation drill",
       "procedure": "docs/focus/certification.md#ios-family-controls-development",
-      "requiredSteps": ["authorization_granted", "selection_counts_only", "shield_engage_verified", "extension_marker_written", "shield_clear_verified", "authorization_revoked_drill", "settlement_row_verified"],
+      "requiredSteps": ["authorization_granted", "selection_counts_only", "shield_engage_verified", "extension_marker_written", "shield_clear_verified", "force_quit_after_test", "stale_callback_no_reshield", "authorization_revoked_drill", "short_deadline_limit_honest", "settlement_row_verified"],
       "run": null
     },
     "iosTestFlightDistribution": {
