@@ -111,9 +111,11 @@ jobs:
           ' "$RUNNER_TEMP/restore-build-recheck.json" > /dev/null
           node scripts/deploy/bootstrap-backup-dr.mjs "$RUNNER_TEMP/restore-release/release-manifest.json" | tee "$RUNNER_TEMP/restore-bootstrap-plan.json"
           jq -r '"### Restore infrastructure plan", "Image: `\(.image)`", (.resources[] | "- `\(.resource)`: \(if .present then "present" else "missing" end); \(.action)")' "$RUNNER_TEMP/restore-bootstrap-plan.json" >> "$GITHUB_STEP_SUMMARY"
-          echo "### Restore bootstrap ${BOOTSTRAP_MODE} completed for ${RELEASE_SHA}; no recovery receipt was created or certified." >> "$GITHUB_STEP_SUMMARY"
-          echo "Next: run Backup Restore Drill in check mode, then run mode. Application production gates remain mandatory." >> "$GITHUB_STEP_SUMMARY"
-          echo "The bootstrap CronJob stays suspended; enable the daily schedule only after an explicitly approved successful drill." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Restore bootstrap ${BOOTSTRAP_MODE} completed for ${RELEASE_SHA}; no recovery receipt was created or certified."
+            echo "Next: run Backup Restore Drill in check mode, then run mode. Application production gates remain mandatory."
+            echo "The bootstrap CronJob stays suspended; enable the daily schedule only after an explicitly approved successful drill."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove local production credentials
         if: ${{ always() }}
