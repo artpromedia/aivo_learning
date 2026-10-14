@@ -52,7 +52,7 @@
         "candidateBinding": "record-and-title",
         "bindAttempt": true,
         "requiredJobs": ["issue"],
-        "artifact": { "name": "enrollment-certification-permit", "file": "certification-permit.json" }
+        "artifact": { "name": "enrollment-certification-permit", "file": "web-permit.json" }
       },
       "routeProducer": {
         "workflowPath": ".github/workflows/enrollment-route-certification.yml",

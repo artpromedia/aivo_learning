@@ -72,6 +72,13 @@ for (const [name, change] of [
     },
   ],
   [
+    "Stripe webhook is not a provider-assignment route",
+    (f) => {
+      const route = f.plan.routes.find((entry) => entry.route === "provider-assignment");
+      route.allowed.path = "/api/billing/webhooks/stripe";
+    },
+  ],
+  [
     "wrong service",
     (f) => {
       f.plan.routes[0].service = "billing";

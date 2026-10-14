@@ -46,7 +46,7 @@ function p11At({ billing, web }, observedAt, now) {
   const producerRecord = ({ doc, id, workflowId, workflowPath, job, artifact, title, createdAt }) => {
     const digest = certificationDigest(JSON.stringify(doc));
     const startedAt = new Date(start - 60_000).toISOString();
-    const completedAt = new Date(start + 15 * FIVE_MINUTES).toISOString();
+    const completedAt = new Date(now).toISOString();
     return {
       doc,
       sha256: digest,
@@ -90,7 +90,7 @@ function p11At({ billing, web }, observedAt, now) {
     candidateBinding: "record-and-title",
     bindAttempt: true,
     requiredJobs: ["issue"],
-    artifact: { name: "enrollment-certification-permit", file: "certification-permit.json" },
+    artifact: { name: "enrollment-certification-permit", file: "web-permit.json" },
   };
   const issuerRecord = (fixture, id) => {
     const doc = fixture.permit;
@@ -110,7 +110,7 @@ function p11At({ billing, web }, observedAt, now) {
     };
   };
   const issuerRecords = {
-    web: issuerRecord(web, 44),
+    web: issuerRecord(web, 43),
     billing: issuerRecord(billing, 43),
   };
   const certificates = Object.fromEntries(Object.entries(issuerRecords).map(([service, issuer]) => [service, {
@@ -241,7 +241,7 @@ function p11At({ billing, web }, observedAt, now) {
     requirements: {
       schema: "aivo.production-certificate.requirements/v1",
       targetEnvironment: "production",
-      freshness: {},
+      freshness: { preMutationVerdictMaxAgeHours: billing.body.sourceMaxAgeHours },
       journeys: [],
       conditions: [condition],
     },
@@ -297,44 +297,36 @@ test("simulated clock proves the enrollment certification timing boundary", () =
     keys: f.keys,
     request: { routeId: "web-checkout", operation: "checkout" },
   });
-  web.permit = signCertificationPermit({
-    ...web.body,
-    issuer: { ...web.body.issuer, runId: "44" },
-    workflowRun: { ...web.body.workflowRun, id: "44" },
-  }, web.keys.certification);
-  web.input.certification.permit = web.permit;
+  const issueAt = start + 40_000;
+  for (const fixture of [f, web]) {
+    fixture.body.issuedAt = new Date(issueAt).toISOString();
+    fixture.body.expiresAt = new Date(issueAt + FIVE_MINUTES).toISOString();
+    fixture.body.issuanceVerification.generatedAt = fixture.body.issuedAt;
+    fixture.permit = signCertificationPermit(fixture.body, fixture.keys.certification);
+    fixture.input.certification.permit = fixture.permit;
+  }
   const p11Context = { billing: f, web };
-  const phases = [
-    ["P01 generatedAt", 0],
-    ["P11 HOLD assessment", 0],
-    ["protected plan-var update pins P01/P11 IDs and digests", 0],
-    ["web issuer queued", 0],
-    ["web issuer approved", 0],
-    ["web issuer issued", 0],
-    ["serialized billing issuer queued", 0],
-    ["billing issuer approved", 0],
-    ["billing issuer issued", 0],
-    ["installation on every worker", 0],
-    ["runtime observation", 0],
+  const timeline = [
+    ["protected plan approved before source runs", start - 120_000],
+    ["P01 signed PHASE_PASS", start],
+    ["P11 qualified full-coverage HOLD", start + 30_000],
+    ["one issuer issues both service permits", issueAt],
+    ["mounted secrets synchronize (~60 seconds)", issueAt + 60_000],
+    ["runtime observation begins", issueAt + 60_000],
   ];
-  let elapsed = 0;
-  const timeline = phases.map(([name, latency]) => {
-    elapsed += latency;
-    return { name, at: start + elapsed };
-  });
   const requests = [];
   for (let index = 0; index < 12; index += 1) {
-    const at = start;
+    const at = issueAt + 60_000 + index * 1_000;
     const allowed = index % 2 === 0;
     const fixture = index % 2 === 0 ? f : web;
     requests.push({ index: index + 1, service: fixture.context.service, at, allowed, ...checkRequest(fixture, at, allowed, p11Context) });
   }
   assert.equal(requests.length, 12);
   assert.ok(requests.every((request) => request.p11));
-  assert.equal(timeline.at(-1).name, "runtime observation");
+  assert.equal(timeline.at(-1)[0], "runtime observation begins");
 
-  const latestPassing = start + FIVE_MINUTES - 1;
-  const firstFailing = start + FIVE_MINUTES;
+  const latestPassing = issueAt + FIVE_MINUTES - 1;
+  const firstFailing = issueAt + FIVE_MINUTES;
   assert.deepEqual(certificationPermitProblems(f.permit, { ...f.context, now: latestPassing }), []);
   const problems = certificationPermitProblems(f.permit, { ...f.context, now: firstFailing });
   assert.ok(problems.includes("certification window expired, future or too long"));
@@ -344,28 +336,20 @@ test("simulated clock proves the enrollment certification timing boundary", () =
   assert.ok(!p11Passing.reasons.some((reason) => /certification window expired/.test(reason.detail)));
   const p11Expired = p11At(p11Context, firstFailing, firstFailing);
   assert.ok(p11Expired.reasons.some((reason) => /web: certification window expired/.test(reason.detail)));
-  const staleRouteReceipt = p11At(p11Context, start, firstFailing + 1);
-  assert.ok(staleRouteReceipt.reasons.some((reason) => /transactional route receipt schema, deployed identity or freshness mismatch/.test(reason.detail)));
-  assert.ok(!staleRouteReceipt.reasons.some((reason) => /certification window expired/.test(reason.detail)));
-  assert.equal(firstFailing - start, FIVE_MINUTES);
+  const staleRouteReceipt = enrollmentRouteReceiptProblems(routeAt(f, start - 60_000), {
+    candidate: { sha: f.context.candidateSha, manifest: { sha256: f.context.manifestSha256, doc: { images: [] } }, schemaJournals: [] },
+    repository: f.context.repository,
+    environment: "production",
+    now: latestPassing,
+  });
+  assert.ok(staleRouteReceipt.some((problem) => /schema, deployed identity or freshness mismatch/.test(problem)));
+  assert.ok(!certificationPermitProblems(f.permit, { ...f.context, now: latestPassing }).includes("certification window expired, future or too long"));
+  assert.equal(firstFailing - issueAt, FIVE_MINUTES);
 
-  const simulateRealistic = ({ webApprovalMs, billingApprovalMs, rolloutMs }) => {
-    const latency = { planUpdateMs: 20_000, webQueueMs: 5_000, webApprovalMs, webIssueMs: 5_000, billingQueueMs: 10_000, billingApprovalMs, billingIssueMs: 5_000, rolloutMs, requestMs: 1_000 };
-    let at = start;
-    at += latency.planUpdateMs + latency.webQueueMs + latency.webApprovalMs;
-    const webApproval = certificationPermitProblems(web.permit, { ...web.context, now: at });
-    at += latency.webIssueMs + latency.billingQueueMs + latency.billingApprovalMs;
-    const billingApproval = certificationPermitProblems(f.permit, { ...f.context, now: at });
-    at += latency.billingIssueMs + latency.rolloutMs;
-    const runtime = checkRequest(f, at, false, p11Context);
-    return { latency, webApproval, billingApproval, runtime, runtimeAt: at };
-  };
-  const realistic = simulateRealistic({ webApprovalMs: 120_000, billingApprovalMs: 120_000, rolloutMs: 180_000 });
-  assert.deepEqual(realistic.webApproval, []);
-  assert.deepEqual(realistic.billingApproval, []);
-  assert.ok(realistic.runtime.problems.includes("certification window expired, future or too long"));
-  assert.ok(realistic.runtime.problems.some((problem) => /P01/.test(problem)));
-  const slowApproval = simulateRealistic({ webApprovalMs: 600_000, billingApprovalMs: 120_000, rolloutMs: 180_000 });
-  assert.ok(slowApproval.webApproval.some((problem) => /P01/.test(problem)));
-  assert.ok(slowApproval.webApproval.some((problem) => /P11/.test(problem)));
+  const realisticRuntime = checkRequest(f, issueAt + 60_000, true, p11Context);
+  assert.deepEqual(realisticRuntime.problems, []);
+  assert.equal(realisticRuntime.authorization.allowed, true);
+  const lateRuntime = checkRequest(f, issueAt + FIVE_MINUTES, false, p11Context);
+  assert.ok(lateRuntime.problems.includes("certification window expired, future or too long"));
+  assert.ok(!lateRuntime.problems.some((problem) => /P01|P11/.test(problem)));
 });

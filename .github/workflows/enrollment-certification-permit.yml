@@ -1,14 +1,10 @@
 name: Protected production certification-only permit
-run-name: Enrollment certification production ${{ inputs.service }} candidate ${{ inputs.candidate_sha }}
+run-name: Enrollment certification production candidate ${{ inputs.candidate_sha }}
 on:
   workflow_dispatch:
     inputs:
       candidate_sha:
         type: string
-        required: true
-      service:
-        type: choice
-        options: [web, billing]
         required: true
 permissions:
   contents: read
@@ -25,7 +21,6 @@ jobs:
     timeout-minutes: 5
     env:
       CANDIDATE_SHA: ${{ inputs.candidate_sha }}
-      TARGET_SERVICE: ${{ inputs.service }}
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         with:
@@ -48,7 +43,8 @@ jobs:
           AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256: ${{ vars.AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256 }}
           AIVO_APPROVED_OFFER_BINDINGS: ${{ secrets.AIVO_APPROVED_OFFER_BINDINGS }}
           AIVO_OFFER_BINDINGS_HMAC_KEY: ${{ secrets.AIVO_OFFER_BINDINGS_HMAC_KEY }}
-          AIVO_CERTIFICATION_PERMIT_HMAC_KEY: ${{ secrets.AIVO_CERTIFICATION_PERMIT_HMAC_KEY }}
+          AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY: ${{ secrets.AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY }}
+          AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY: ${{ secrets.AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY }}
           CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
           PRODUCTION_CERTIFICATE_HMAC_KEY: ${{ secrets.PRODUCTION_CERTIFICATE_HMAC_KEY }}
         run: |
@@ -59,12 +55,12 @@ jobs:
           printf '%s' "$AIVO_APPROVED_OFFER_BINDINGS" > certification-input/approved-offers.json
           export CERTIFICATION_PLAN_FILE=certification-input/approved-plan.json
           export CERTIFICATION_OFFER_FILE=certification-input/approved-offers.json
-          export CERTIFICATION_PERMIT_OUT=certification-artifact/certification-permit.json
+          export CERTIFICATION_PERMIT_OUT=certification-artifact
           node scripts/release/issue-enrollment-certification.mjs
-      - name: Upload the certification-only permit
+      - name: Upload both certification-only permits
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: enrollment-certification-permit
-          path: certification-artifact/certification-permit.json
+          path: certification-artifact/*.json
           if-no-files-found: error
           retention-days: 14

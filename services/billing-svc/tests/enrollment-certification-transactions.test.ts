@@ -44,15 +44,16 @@ async function setup() {
     const [learner] = await db.insert(learners).values({ tenantId: tenant.id, userId: user.id, parentId: parent.id, name: `Synthetic child ${i}` }).returning(); children.push(learner);
   }
   const f = makeCertificationFixture({ repository: `certification-test/${randomUUID()}`, request: { actorId: parent.id, actorTenantId: tenant.id, tenantId: tenant.id, learnerId: children[0].id, operation: "free", routeId: "free-enrollment", planId: "free" } });
+  f.context.maxSourceAgeHours = 168; f.body.sourceMaxAgeHours = 168;
   for (const learner of children) await db.update(learners).set({ curriculumAlignment: { certificationFixtureScope: f.scope } }).where(eq(learners.id, learner.id));
   const files: Record<string, string | Buffer> = { "assessment.json": JSON.stringify(f.assessment), "catalog.json": f.offerBytes, "requirements.json": f.requirementsBytes, "matrix.json": f.matrixBytes, "p01.json": JSON.stringify(f.p01Verdict), "policy.json": f.policyBytes,
     "scope.mjs": "export async function loadLearnerScope(db, {learnerId, tenantId}) { const row = await db.query.learners.findFirst({where: (l, {eq, and}) => and(eq(l.id,learnerId),eq(l.tenantId,tenantId))}); return row?.curriculumAlignment?.certificationFixtureScope ?? null; }" };
   for (const [name, value] of Object.entries(files)) await writeFile(join(dir, name), value);
-  const env: NodeJS.ProcessEnv = { AIVO_ENROLLMENT_POLICY_ROOT: join(root, "scripts/release"), AIVO_ENROLLMENT_READER_MODULE: join(root, "scripts/release/launch-enrollment-reader.mjs"), AIVO_RELEASE_SHA: f.context.candidateSha, AIVO_RELEASE_ENVIRONMENT: "production", AIVO_RELEASE_REPOSITORY: f.context.repository, AIVO_RELEASE_MANIFEST_SHA256: f.context.manifestSha256, AIVO_P11_MAX_AGE_HOURS: "1", AIVO_P11_CERTIFICATE: join(dir, "assessment.json"), AIVO_OFFER_BINDINGS: join(dir, "catalog.json"), AIVO_RELEASE_REQUIREMENTS: join(dir, "requirements.json"), AIVO_RELEASE_MATRIX: join(dir, "matrix.json"), AIVO_LEARNER_SCOPE_READER: join(dir, "scope.mjs"), AIVO_P01_PRE_MUTATION_VERDICT: join(dir, "p01.json"), AIVO_P01_POLICY: join(dir, "policy.json"), PRODUCTION_CERTIFICATE_HMAC_KEY: f.keys.p11, CANDIDATE_EVIDENCE_HMAC_KEY: f.keys.p01, AIVO_OFFER_BINDINGS_HMAC_KEY: f.keys.catalog, AIVO_CERTIFICATION_PERMIT_HMAC_KEY: f.keys.certification, AIVO_CERTIFICATION_ISSUER_WORKFLOW_ID: "43", AIVO_CERTIFICATION_PERMIT: join(dir, "permit.json") };
+  const env: NodeJS.ProcessEnv = { AIVO_ENROLLMENT_POLICY_ROOT: join(root, "scripts/release"), AIVO_ENROLLMENT_READER_MODULE: join(root, "scripts/release/launch-enrollment-reader.mjs"), AIVO_RELEASE_SHA: f.context.candidateSha, AIVO_RELEASE_ENVIRONMENT: "production", AIVO_RELEASE_REPOSITORY: f.context.repository, AIVO_RELEASE_MANIFEST_SHA256: f.context.manifestSha256, AIVO_P11_MAX_AGE_HOURS: "1", AIVO_P11_CERTIFICATE: join(dir, "assessment.json"), AIVO_OFFER_BINDINGS: join(dir, "catalog.json"), AIVO_RELEASE_REQUIREMENTS: join(dir, "requirements.json"), AIVO_RELEASE_MATRIX: join(dir, "matrix.json"), AIVO_LEARNER_SCOPE_READER: join(dir, "scope.mjs"), AIVO_P01_PRE_MUTATION_VERDICT: join(dir, "p01.json"), AIVO_P01_POLICY: join(dir, "policy.json"), PRODUCTION_CERTIFICATE_HMAC_KEY: f.keys.p11, CANDIDATE_EVIDENCE_HMAC_KEY: f.keys.p01, AIVO_OFFER_BINDINGS_HMAC_KEY: f.keys.catalog, AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY: f.keys.certification, AIVO_CERTIFICATION_ISSUER_WORKFLOW_ID: "43", AIVO_CERTIFICATION_PERMIT_FILE: join(dir, "permit.json") };
   const baseline = await enrollmentBaselineConfigDigest(env, "billing");
   f.context.baselineConfigSha256 = baseline; f.body.baselineConfigSha256 = baseline; f.plan.baselineConfigSha256 = baseline;
   f.body.approvedPlanSha256 = digest(JSON.stringify(f.plan)); f.body.issuer.approvedPlanSha256 = f.body.approvedPlanSha256;
-  await writeFile(env.AIVO_CERTIFICATION_PERMIT!, JSON.stringify(signCertificationPermit(f.body, f.keys.certification)));
+  await writeFile(env.AIVO_CERTIFICATION_PERMIT_FILE!, JSON.stringify(signCertificationPermit(f.body, f.keys.certification)));
   await configureEnrollmentPolicy(db, env, { service: "billing", reserveCertification: (r) => reserveCertificationNonce(redis, r) });
   const Fastify = (await import("fastify")).default, app = Fastify(); registerPlanRoutes(app, db); await app.ready();
   const bearer = await signJWT({ sub: parent.id, tenantId: tenant.id, role: "PARENT", email: "fixture@certification.test.local" });
@@ -133,7 +134,7 @@ for (const [name, mutate] of [
   const s = await setup(), before = await s.effects(); mutate(s);
   const permit = s.signCertificationPermit(s.f.body, s.f.keys.certification);
   if (name === "tampered permit") permit.fixtures[0].actorId = s.parent.id;
-  await writeFile(s.env.AIVO_CERTIFICATION_PERMIT!, JSON.stringify(permit));
+  await writeFile(s.env.AIVO_CERTIFICATION_PERMIT_FILE!, JSON.stringify(permit));
   await configureEnrollmentPolicy(db, s.env, { service: "billing", reserveCertification: (r) => reserveCertificationNonce(redis, r) });
   const response = await s.post(); assert.equal(response.statusCode, 409, response.body);
   assert.deepEqual(await s.effects(), before); assert.equal(await redis.xlen(`${s.namespace}:audit`), 0);

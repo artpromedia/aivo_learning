@@ -1108,11 +1108,12 @@ export const stripeWebhookSchema = {
   response: {
     200: {
       type: "object",
-      required: ["received", "type"],
+      required: ["received"],
       additionalProperties: true,
       properties: {
         received: { type: "boolean" },
         type: { type: "string" },
+        status: { type: "string", enum: ["quarantined"] },
       },
     },
     400: errorResponse,

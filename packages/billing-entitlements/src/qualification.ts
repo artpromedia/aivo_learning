@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -11,6 +11,7 @@ export interface EnrollmentRequest {
     | "subjects"
     | "provider-assignment"
     | "sponsored-seat";
+  paymentProvider?: "stripe" | "apple" | "google";
   tenantId: string | null;
   learnerId: string | null;
   planId: string;
@@ -125,10 +126,26 @@ export async function enrollmentBaselineConfigDigest(env: NodeJS.ProcessEnv, ser
 async function configurationDigest(env: NodeJS.ProcessEnv, service?: "web" | "billing") {
   return hash(JSON.stringify([
     await enrollmentBaselineConfigDigest(env, service),
-    env.AIVO_CERTIFICATION_PERMIT ? hash(await readFile(env.AIVO_CERTIFICATION_PERMIT)) : null,
     env.AIVO_CERTIFICATION_NONCE_REDIS_URL ? hash(env.AIVO_CERTIFICATION_NONCE_REDIS_URL) : null,
-    env.AIVO_CERTIFICATION_PERMIT_HMAC_KEY ? hash(env.AIVO_CERTIFICATION_PERMIT_HMAC_KEY) : null,
+    env[service === "web" ? "AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY" : "AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY"]
+      ? hash(env[service === "web" ? "AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY" : "AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY"]!)
+      : null,
   ]));
+}
+
+async function mountedPermitSha256(env: NodeJS.ProcessEnv) {
+  const path = env.AIVO_CERTIFICATION_PERMIT_FILE;
+  if (!path) return null;
+  if (!isAbsolute(path)) throw new Error("AIVO_CERTIFICATION_PERMIT_FILE must be absolute");
+  try {
+    const permit = JSON.parse(await readFile(path, "utf8"));
+    if (!permit || typeof permit !== "object" || typeof permit.integrity?.sha256 !== "string")
+      throw new Error("Mounted certification permit is malformed");
+    return permit.integrity.sha256;
+  } catch (error: any) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
 }
 
 /** SET-NX and its hash-only audit are atomic across workers; no failed product mutation releases the claim. */
@@ -177,15 +194,18 @@ export async function enrollmentRuntimeSnapshot(db: object) {
       observedAt: new Date().toISOString(),
     };
   let current: string | null = null;
+  let permitSha256: string | null = null;
+  let permitReadable = true;
   try {
     current = await configurationDigest(installed.env, installed.service);
+    permitSha256 = await mountedPermitSha256(installed.env);
   } catch {
-    /* An unreadable protected source is not ACTIVE. */
+    permitReadable = false;
   }
   return {
     schema: "aivo.enrollment-runtime/v1",
     state:
-      current === installed.configSha256
+      current === installed.configSha256 && permitReadable
         ? ("ACTIVE" as const)
         : ("STALE" as const),
     observedAt: new Date().toISOString(),
@@ -197,7 +217,7 @@ export async function enrollmentRuntimeSnapshot(db: object) {
     configSha256: installed.configSha256,
     currentConfigSha256: current,
     baselineConfigSha256: installed.baselineConfigSha256,
-    certificationPermitSha256: installed.certificationPermitSha256,
+    certificationPermitSha256: permitSha256,
     service: installed.service,
   };
 }
@@ -238,6 +258,8 @@ export async function configureEnrollmentPolicy(db: object, env = process.env, o
     throw new Error(
       "Enrollment policy requires canonical P11 modules AND an approved server-owned offer/scope reader",
     );
+  if (env.AIVO_CERTIFICATION_PERMIT_FILE && !isAbsolute(env.AIVO_CERTIFICATION_PERMIT_FILE))
+    throw new Error("AIVO_CERTIFICATION_PERMIT_FILE must be absolute");
   const canonical = await import(
     /* webpackIgnore: true */ pathToFileURL(
       resolve(root, "launch-enrollment-guard.mjs"),
@@ -259,7 +281,7 @@ export async function configureEnrollmentPolicy(db: object, env = process.env, o
   )
     throw new Error("Canonical P11 enrollment reader contract missing");
   let reserveCertification = options.reserveCertification;
-  if (env.AIVO_CERTIFICATION_PERMIT && !reserveCertification) {
+  if (env.AIVO_CERTIFICATION_PERMIT_FILE && !reserveCertification) {
     if (env.AIVO_RELEASE_ENVIRONMENT !== "production" || !env.AIVO_CERTIFICATION_NONCE_REDIS_URL || new URL(env.AIVO_CERTIFICATION_NONCE_REDIS_URL).protocol !== "rediss:")
       throw new Error("Production certification requires protected TLS shared nonce storage");
     const redis = new Redis(env.AIVO_CERTIFICATION_NONCE_REDIS_URL, {
@@ -281,7 +303,7 @@ export async function configureEnrollmentPolicy(db: object, env = process.env, o
     baselineConfigSha256,
     configSha256: await configurationDigest(env, options.service),
     service: options.service,
-    certificationPermitSha256: env.AIVO_CERTIFICATION_PERMIT ? JSON.parse(await readFile(env.AIVO_CERTIFICATION_PERMIT, "utf8")).integrity?.sha256 ?? null : null,
+    certificationPermitSha256: await mountedPermitSha256(env),
     env,
     identity: {
       candidateSha: env.AIVO_RELEASE_SHA ?? null,
@@ -388,5 +410,25 @@ export async function withEnrollmentTransaction<T>(
     throw new Error(
       "Qualified enrollment requires a real database transaction",
     );
+  return run(db);
+}
+
+export async function withEnrollmentPolicyTransaction<T>(
+  db: any,
+  mutation: (tx: any) => Promise<T>,
+): Promise<T> {
+  const run = async (tx: any) => {
+    const policy = policies.get(db);
+    if (policy) policies.set(tx, policy);
+    const grant = certificationGrants.get(db);
+    if (grant) certificationGrants.set(tx, grant);
+    try {
+      return await mutation(tx);
+    } finally {
+      if (policy && tx !== db) policies.delete(tx);
+      if (grant && tx !== db) certificationGrants.delete(tx);
+    }
+  };
+  if (typeof db.transaction === "function") return db.transaction(run);
   return run(db);
 }

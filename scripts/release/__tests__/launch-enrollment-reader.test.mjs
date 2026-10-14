@@ -53,6 +53,7 @@ async function fixture(run, mutate = () => {}) {
       {
         planId: "pro",
         operations: ["checkout"],
+        paymentProviders: ["stripe"],
         scopeMode: "full-offer",
         sliceIds: ["math"],
       },

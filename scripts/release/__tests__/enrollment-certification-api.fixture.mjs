@@ -22,12 +22,19 @@ export function fixtureZip(files) {
 
 export function certificationProducerWorld({ service = "billing", runId = 43, keys = null } = {}) {
   const f = makeCertificationFixture({ now: Date.parse("2026-10-14T00:00:00Z"), keys, request: { routeId: service === "web" ? "web-checkout" : "billing-checkout" } });
+  f.keys.web = f.keys.certification;
+  f.keys.billing = `${f.keys.certification}-billing`;
+  const sourceFixture = f.plan.fixtures[0];
+  const counterpart = { ...sourceFixture, routeId: service === "web" ? "billing-checkout" : "web-checkout", operation: "checkout" };
+  f.plan = { ...f.plan, services: ["web", "billing"], fixtures: [sourceFixture, counterpart] };
+  for (const field of ["p01RunId", "p01VerdictSha256", "assessmentRunId", "assessmentSha256"]) delete f.plan[field];
+  f.planBytes = Buffer.from(JSON.stringify(f.plan));
   const repo = f.context.repository, base = `/repos/${repo}`, iso = (ms) => new Date(f.now + ms).toISOString();
-  const common = { repository: { full_name: repo }, head_repository: { full_name: repo }, head_branch: "main", head_sha: "e".repeat(40), run_attempt: 1, created_at: iso(-1000), run_started_at: iso(0), updated_at: iso(3000) };
+  const common = { repository: { full_name: repo }, head_repository: { full_name: repo }, head_branch: "main", head_sha: f.context.candidateSha, run_attempt: 1, created_at: iso(-1000), run_started_at: iso(0), updated_at: iso(3000) };
   const runs = {
     41: { ...common, id: 41, workflow_id: 41, path: ".github/workflows/deploy-production.yml", event: "workflow_dispatch", status: "completed", conclusion: "success" },
-    42: { ...common, id: 42, workflow_id: 42, path: CERTIFICATE_WORKFLOW.path, event: "workflow_run", status: "completed", conclusion: "failure" },
-    [runId]: { ...common, id: runId, workflow_id: 43, path: CERTIFICATION_WORKFLOW, event: "workflow_dispatch", status: "in_progress", conclusion: null, display_title: `Enrollment certification production ${service} candidate ${f.context.candidateSha}`, actor: { login: "fixture-dispatcher" }, triggering_actor: { login: "fixture-dispatcher" } },
+    42: { ...common, id: 42, workflow_id: 42, path: CERTIFICATE_WORKFLOW.path, event: "workflow_dispatch", status: "completed", conclusion: "success", display_title: `Production certificate candidate ${f.context.candidateSha}` },
+    [runId]: { ...common, id: runId, workflow_id: 43, path: CERTIFICATION_WORKFLOW, event: "workflow_dispatch", status: "in_progress", conclusion: null, display_title: `Enrollment certification production candidate ${f.context.candidateSha}`, actor: { login: "fixture-dispatcher" }, triggering_actor: { login: "fixture-dispatcher" } },
   };
   const jobs = {
     41: [{ id: 410, name: "prepare", status: "completed", conclusion: "success", run_attempt: 1, started_at: iso(0), completed_at: iso(3000) }],
@@ -42,6 +49,11 @@ export function certificationProducerWorld({ service = "billing", runId = 43, ke
   const client = {
     async getJson(path) {
       calls.push(path);
+      if (path.includes("/actions/workflows/") && !path.includes("/runs")) {
+        if (path.endsWith("deploy-production.yml")) return { id: 41, path: ".github/workflows/deploy-production.yml" };
+        if (path.endsWith("production-certificate.yml")) return { id: 42, path: CERTIFICATE_WORKFLOW.path };
+        if (path.endsWith("enrollment-certification-permit.yml")) return { id: 43, path: CERTIFICATION_WORKFLOW };
+      }
       if (path === `${base}/environments/${CERTIFICATION_ENVIRONMENT}`) return world.environment;
       if (path === `${base}/branches/main`) return { protected: world.protected };
       if (path === `${base}/actions/runs/${runId}/approvals`) return world.reviews;
@@ -49,12 +61,17 @@ export function certificationProducerWorld({ service = "billing", runId = 43, ke
       if (!world.runs[id]) throw new Error("API observation failed"); return world.runs[id];
     },
     async listAll(path) {
+      const workflowRuns = /\/actions\/workflows\/(\d+)\/runs/.exec(path);
+      if (workflowRuns) {
+        const workflowId = Number(workflowRuns[1]);
+        return { items: Object.values(world.runs).filter((run) => run.workflow_id === workflowId), complete: world.complete };
+      }
       const match = /\/actions\/runs\/(\d+)\/(jobs|artifacts)/.exec(path); calls.push(path);
       return { items: (match?.[2] === "jobs" ? world.jobs : world.artifacts)[match?.[1]] ?? [], complete: world.complete };
     },
     async downloadArtifactZip(_repo, id) { calls.push(`archive:${id}`); if (!world.zips[id]) throw new Error("archive missing"); return world.zips[id]; },
   };
-  const args = { ...f, client, now: f.now + 10_000, treeSha: f.context.candidateSha, env: { GITHUB_ACTIONS: "true", GITHUB_REF: "refs/heads/main", GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: String(runId), GITHUB_RUN_ATTEMPT: "1", TARGET_SERVICE: service, CANDIDATE_SHA: f.context.candidateSha, AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256: certificationDigest(f.planBytes), AIVO_OFFER_BINDINGS_HMAC_KEY: f.keys.catalog, AIVO_CERTIFICATION_PERMIT_HMAC_KEY: f.keys.certification, CANDIDATE_EVIDENCE_HMAC_KEY: f.keys.p01, PRODUCTION_CERTIFICATE_HMAC_KEY: f.keys.p11 } };
+  const args = { ...f, client, now: f.now + 10_000, treeSha: f.context.candidateSha, env: { GITHUB_ACTIONS: "true", GITHUB_REF: "refs/heads/main", GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: String(runId), GITHUB_RUN_ATTEMPT: "1", CANDIDATE_SHA: f.context.candidateSha, AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256: certificationDigest(f.planBytes), AIVO_OFFER_BINDINGS_HMAC_KEY: f.keys.catalog, AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY: f.keys.web, AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY: f.keys.billing, CANDIDATE_EVIDENCE_HMAC_KEY: f.keys.p01, PRODUCTION_CERTIFICATE_HMAC_KEY: f.keys.p11 } };
   return { f, world, args, calls };
 }
 
@@ -63,7 +80,7 @@ export async function publishedCertificationWorld(options) {
   w.world.runs[id].status = "completed"; w.world.runs[id].conclusion = "success";
   w.world.runs[id].updated_at = new Date(w.f.now + 14_000).toISOString();
   w.world.jobs[id] = [{ id: id * 10, name: "issue", status: "completed", conclusion: "success", started_at: new Date(w.f.now + 9000).toISOString(), completed_at: new Date(w.f.now + 13_000).toISOString(), run_attempt: 1 }];
-  w.world.zips[id * 10] = fixtureZip({ "certification-permit.json": JSON.stringify(permit) });
+  w.world.zips[id * 10] = fixtureZip({ "web-permit.json": JSON.stringify(permit.permits.web), "billing-permit.json": JSON.stringify(permit.permits.billing) });
   w.world.artifacts[id] = [{ id: id * 10, name: "enrollment-certification-permit", expired: false, created_at: new Date(w.f.now + 12_000).toISOString(), digest: `sha256:${certificationDigest(w.world.zips[id * 10])}`, workflow_run: { id, head_sha: w.world.runs[id].head_sha } }];
-  return { ...w, permit };
+  return { ...w, permit: permit.permits[options?.service ?? "billing"], permits: permit.permits };
 }

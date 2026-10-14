@@ -208,7 +208,7 @@ interface LedgerInsert {
 async function insertLedgerRow(db: any, args: LedgerInsert): Promise<boolean> {
   const d = args.decoded;
   if (hasEnrollmentPolicy(db) && !d.revocationDate && (d.expiresDate ?? 0) > Date.now()) {
-    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: args.tenantId, learnerId: args.learnerId, planId: args.plan });
+    await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "apple", tenantId: args.tenantId, learnerId: args.learnerId, planId: args.plan });
   }
   const inserted = await db
     .insert(appleTransactions)
@@ -298,7 +298,7 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
     if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(args.status) && (!["active", "trialing"].includes(prevStatus) || existing[0].plan !== args.plan)) {
       const ledger = await loadLedgerAttribution(db, originalTransactionId);
-      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: existing[0].tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "apple", tenantId: existing[0].tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
     }
     if (prevStatus !== args.status) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: args.status });
@@ -317,7 +317,7 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
   }
   if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(args.status)) {
     const ledger = await loadLedgerAttribution(db, originalTransactionId);
-    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: args.tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
+    await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "apple", tenantId: args.tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
   }
   await db.insert(subscriptions).values({
     tenantId: args.tenantId,
@@ -558,7 +558,7 @@ export function registerAppleIapRoutes(
     if (certification.certificationToken && decoded.environment !== "Production") throw new UnsupportedEnrollmentError();
     if (mappedAddOn) {
       const learnerId = body.learnerId!;
-      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: body.tenantId, learnerId, planId: mappedAddOn, ...certification });
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "apple", tenantId: body.tenantId, learnerId, planId: mappedAddOn, ...certification });
       const learner = await loadLearnerRow(db, learnerId);
       if (!learner || learner.tenantId !== body.tenantId) {
         appleVerifications.increment(1, { outcome: "rejected" });

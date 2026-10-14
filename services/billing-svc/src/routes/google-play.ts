@@ -193,7 +193,7 @@ interface GoogleLedgerInsert {
 async function insertGoogleLedgerRow(db: any, args: GoogleLedgerInsert): Promise<boolean> {
   const p = args.purchase;
   if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(lifecycleToStripeStatus(mapGoogleStateToLifecycle(p)))) {
-    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: args.tenantId, learnerId: args.learnerId, planId: args.plan });
+    await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "google", tenantId: args.tenantId, learnerId: args.learnerId, planId: args.plan });
   }
   const ackState =
     p.acknowledgementState === GOOGLE_ACK_STATE_ACKNOWLEDGED
@@ -368,7 +368,7 @@ async function upsertGoogleSubscription(db: any, args: GoogleSubscriptionUpsert)
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
     if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(stripeStatus) && (!["active", "trialing"].includes(prevStatus) || existing[0].plan !== args.plan)) {
       const [ledger] = await db.select().from(googlePlayTransactions).where(eq(googlePlayTransactions.purchaseToken, args.purchaseToken)).limit(1);
-      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: existing[0].tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "google", tenantId: existing[0].tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
     }
     if (prevStatus !== stripeStatus) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: stripeStatus });
@@ -398,7 +398,7 @@ async function upsertGoogleSubscription(db: any, args: GoogleSubscriptionUpsert)
   }
   if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(stripeStatus)) {
     const [ledger] = await db.select().from(googlePlayTransactions).where(eq(googlePlayTransactions.purchaseToken, args.purchaseToken)).limit(1);
-    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: args.tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
+    await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "google", tenantId: args.tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
   }
   await db.insert(subscriptions).values({
     tenantId: args.tenantId,
@@ -690,7 +690,7 @@ export function registerGooglePlayRoutes(
     const certification = certificationRequestContext(user, request.headers, "provider-assignment");
     if (certification.certificationToken && purchase.testPurchase) throw new UnsupportedEnrollmentError();
     if (mappedAddOn && body.addOnId) {
-      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: body.tenantId, learnerId: body.learnerId!, planId: mappedAddOn, ...certification });
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "google", tenantId: body.tenantId, learnerId: body.learnerId!, planId: mappedAddOn, ...certification });
       return verifyGoogleFocusAddon(reply, {
         verifier,
         purchase,

@@ -84,6 +84,7 @@ export function fixture() {
     routes: REQUIRED_ENROLLMENT_ROUTES.map((route, i) => ({
       route,
       service: [0, 3].includes(i) ? "web" : "billing",
+      ...(route === "provider-assignment" ? { paymentProvider: "apple" } : {}),
       database: { sql: "SELECT $1 AS snapshot", params: [route] },
       provider: {
         url: `https://provider.invalid/${route}`,

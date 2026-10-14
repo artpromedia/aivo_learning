@@ -75,6 +75,16 @@ export function enrollmentRouteReceiptProblems(
       file.sha256 !== receipts[0]?.reportSha256 ||
       report?.schema !== "aivo.enrollment-route-report/v1" ||
       report?.route !== route ||
+      (route.endsWith("checkout") && report?.paymentProvider !== "stripe") ||
+      (route === "provider-assignment" && ["allowed", "denied"].some((variant) => {
+        const provider = report?.[variant]?.paymentProvider, path = report?.[variant]?.requestPath;
+        return !["apple", "google"].includes(provider) || path !== `/api/billing/${provider}/verify`;
+      })) ||
+      (controlled &&
+        ((route.endsWith("checkout") &&
+          !permit?.paymentProviders?.includes("stripe")) ||
+          (route === "provider-assignment" &&
+            ["allowed", "denied"].some((variant) => !permit?.paymentProviders?.includes(report?.[variant]?.paymentProvider))))) ||
       report?.evidenceClass !== "deployed" ||
       !identityMatches(report) ||
       !current(report?.observedAt) ||
@@ -103,6 +113,18 @@ export function enrollmentRouteReceiptProblems(
       problems.push(
         `${route}: artifact-bound completed allowed/unsupported denied route with DB/provider readback unavailable`,
       );
+  }
+  if (controlled) {
+    const providers = new Set(["web", "billing"].flatMap((service) => rec.certifications?.[service]?.doc?.paymentProviders ?? []));
+    const reports = rec.provenance?.reportFiles ?? {};
+    for (const provider of providers) {
+      if (provider === "stripe") {
+        if (!["web-checkout", "billing-checkout"].every((route) => reports[routeReportFile(route)]?.doc?.paymentProvider === "stripe")) problems.push("catalog Stripe provider requires both web and billing checkout denial coverage");
+      } else if (["apple", "google"].includes(provider)) {
+        const report = reports[routeReportFile("provider-assignment")]?.doc;
+        if (!["allowed", "denied"].some((variant) => report?.[variant]?.paymentProvider === provider && report?.[variant]?.requestPath === `/api/billing/${provider}/verify`)) problems.push(`catalog ${provider} provider has no matching verification-route case`);
+      } else problems.push(`catalog advertised unsupported provider ${provider}`);
+    }
   }
   return problems;
 }
