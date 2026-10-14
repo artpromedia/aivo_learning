@@ -35,6 +35,10 @@ import {
 } from "@aivo/pedagogy";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import {
+  LESSON_INSTRUCTION_CONTRACT_VERSION, instructionContractIssues, lessonInstructionDigest,
+  type LessonInstructionContract, type LessonInstructionScope, type InstructionContractUnresolved,
+} from "@aivo/aivo-intelligence-contracts";
+import {
   decideNextSkill,
   graphsForSubject,
   type NextSkillChoice,
@@ -43,7 +47,7 @@ import {
 import { resolveGradeTargets, type GradeTargetResolution } from "./grade-target.js";
 import { scaffoldLevelFor, type ScaffoldLevels } from "./scaffold-fading.js";
 
-export const PLANNER_VERSION = "adaptive-planner/1";
+export const PLANNER_VERSION = "adaptive-planner/2";
 
 export interface PrerequisiteBridgeEntry {
   skillId: string;
@@ -52,6 +56,7 @@ export interface PrerequisiteBridgeEntry {
 }
 
 export interface PlanAdaptiveLessonInput {
+  instructionScope?: LessonInstructionScope | null;
   learnerId: string;
   tenantId: string;
   tutorSlug: string;
@@ -94,6 +99,8 @@ export interface PlanAdaptiveLessonInput {
 }
 
 export interface PlannedAdaptiveLesson {
+  instructionContract: LessonInstructionContract | null;
+  unresolved: InstructionContractUnresolved | null;
   targets: Extract<GradeTargetResolution, { ok: true }>;
   skill: NextSkillChoice | null;
   /** Workstream A7: the complete decision record behind `skill`. */
@@ -123,10 +130,13 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   if (!targets.ok) return null;
 
   const canonical = input.canonicalCurriculumTarget ?? null;
+  const instructionGrade = input.instructionScope?.curriculum.path === "authorized_modified"
+    ? canonical?.gradeTarget ?? targets.gradeTarget : targets.gradeTarget;
   const skillDecision = decideNextSkill({
+    targetOnly: true,
     subject: input.subject,
     deliveryLevel: targets.deliveryLevel,
-    gradeTarget: targets.gradeTarget,
+    gradeTarget: instructionGrade,
     masteredSkillIds: input.masteredSkillIds,
     recentSkillIds: input.recentSkillIds,
     // Canonical-target focus: sequence WITHIN the published objective's
@@ -138,25 +148,38 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   });
   const skill = skillDecision.selected;
 
-  const curriculumTarget = skill
-    ? resolveCurriculumTarget({
+  let curriculumTarget: CurriculumTarget | null = null;
+  try {
+    const targetNode = skill ?? (canonical?.objectiveId && canonical.objectiveText ? {
+      skillId: canonical.skillRefs?.[0] ?? `objective:${canonical.objectiveId}`,
+      title: canonical.objectiveText, description: canonical.objectiveText,
+      gradeBand: canonical.gradeTarget ?? targets.gradeTarget, prerequisites: [],
+      frameworkRefs: [], graphTitle: canonical.unitTitle ?? input.subject,
+      graphFramework: canonical.framework ?? "",
+    } : null);
+    curriculumTarget = targetNode ? resolveCurriculumTarget({
         subjectId: input.subject,
         enrolledGrade: targets.gradeTarget,
         schoolingMode: input.schoolingMode,
         skill: {
-          id: skill.skillId,
-          title: skill.title,
-          description: skill.description,
-          gradeBand: skill.gradeBand,
-          prerequisites: skill.prerequisites,
-          frameworkRefs: skill.frameworkRefs,
+          id: targetNode.skillId,
+          title: targetNode.title,
+          description: targetNode.description,
+          gradeBand: targetNode.gradeBand,
+          prerequisites: targetNode.prerequisites,
+          frameworkRefs: targetNode.frameworkRefs,
         },
-        graphTitle: skill.graphTitle,
-        graphFramework: skill.graphFramework,
+        graphTitle: targetNode.graphTitle,
+        graphFramework: targetNode.graphFramework,
         teacherPlan: input.teacherPlan,
         canonicalTarget: canonical,
+        authorizedModifiedTarget: input.instructionScope?.curriculum.path === "authorized_modified" && input.instructionScope.curriculum.authorization
+          ? { grade: canonical?.gradeTarget ?? targets.gradeTarget, authorizedBy: input.instructionScope.curriculum.authorization.kind } : null,
       })
     : null;
+  } catch {
+    curriculumTarget = null;
+  }
 
   // Prerequisite bridge: the target's unmastered prerequisites become
   // explicit bridge entries — taught on the way to the target, never as a
@@ -252,7 +275,38 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     });
   }
 
+  const scope = input.instructionScope;
+  let instructionContract: LessonInstructionContract | null = null;
+  const contractReasons: string[] = [];
+  if (!canonical) contractReasons.push("canonical_objective_missing");
+  if (!curriculumTarget) contractReasons.push("validated_target_missing");
+  if (!scope) contractReasons.push("instruction_scope_missing");
+  if (scope && (scope.profileRevision.id !== input.profileRevision?.id || scope.profileRevision.version !== input.profileRevision?.profileVersion)) contractReasons.push("profile_revision_mismatch");
+  if (scope && canonical && (scope.curriculum.objectiveId !== canonical.objectiveId || scope.curriculum.versionId !== canonical.curriculumVersionId || scope.curriculum.unitId !== canonical.unitId)) contractReasons.push("curriculum_scope_mismatch");
+  if (scope && curriculumTarget && contractReasons.length === 0) {
+    const body: Omit<LessonInstructionContract, "digest"> = {
+      contractVersion: LESSON_INSTRUCTION_CONTRACT_VERSION,
+      tenantId: input.tenantId, learnerId: input.learnerId, tutorSlug: input.tutorSlug, subject: input.subject, scope,
+      target: { grade: curriculumTarget.targetGrade, skillId: curriculumTarget.targetSkillId, objective: curriculumTarget.lessonObjective, standardCode: curriculumTarget.standardCode },
+      access: { readingDemand: accessPlan.readingDemand, languageComplexity: accessPlan.languageComplexity,
+        responseModes: [accessPlan.responseMode], accommodations: [...input.activeAccommodations],
+        essentialConstraints: { ...accessPlan, ...input.accessProfile } },
+      scaffold: { policy: "temporary-scaffold/1", rung: scaffoldRung, temporarySupportsOnly: true },
+      objectives: [...prerequisiteBridge.map(b => ({ role: "bridge" as const, skillId: b.skillId, objective: b.title, targetCredit: false })),
+        { role: "target", skillId: curriculumTarget.targetSkillId, objective: curriculumTarget.lessonObjective, targetCredit: true }],
+      independentChecks: [{ objectiveId: scope.curriculum.objectiveId, skillId: curriculumTarget.targetSkillId, required: true, supportsAllowed: false }],
+      measurement: { policy: "independent-target-check/1", separateSupportedEvidence: true, bridgeEarnsTargetCredit: false },
+      retention: { policy: "retention-evidence-required/1", state: "not_scheduled", dueAt: null },
+      provenance: { plannerVersion: PLANNER_VERSION, reasonCodes: skillDecision.selectionReasonCodes, evidenceIds: scope.domain.evidenceIds },
+    };
+    const candidate = { ...body, digest: lessonInstructionDigest(body) };
+    contractReasons.push(...instructionContractIssues(candidate));
+    if (!contractReasons.length) instructionContract = candidate;
+  }
   return {
+    instructionContract,
+    unresolved: instructionContract ? null : { code: "instruction_contract_unresolved", reasons: contractReasons,
+      remediation: "Resolve a complete published on-grade curriculum objective, approved profile revision and effective consent; prerequisite work cannot replace the target." },
     targets,
     skill,
     skillDecision,
@@ -317,6 +371,9 @@ export async function persistAdaptiveLessonPlan(
     readabilityBand?: string | null;
   },
 ): Promise<PersistedPlanReceipt> {
+  if (!args.plan.curriculumTarget || !args.plan.instructionContract || instructionContractIssues(args.plan.instructionContract).length) {
+    throw new Error("instruction_contract_unresolved: cannot persist an unbound plan");
+  }
   await db.insert(adaptiveLessonPlans).values({
     tenantId: args.tenantId,
     learnerId: args.learnerId,
@@ -326,24 +383,13 @@ export async function persistAdaptiveLessonPlan(
     profileVersion: args.profileVersion ?? 1,
     profileRevisionId: args.profileRevisionId ?? null,
     plannerVersion: args.plan.plannerVersion,
-    targetStandard: args.plan.curriculumTarget ?? {
-      subjectId: args.subject,
-      targetGrade: args.plan.targets.gradeTarget,
-      framework: "AIVO",
-      standardCode: "authored",
-      standardDescription: "authored template lesson",
-      unit: args.subject,
-      lessonObjective: "authored template lesson",
-      prerequisiteSkills: [],
-      targetSkillId: "authored",
-      curriculumSource: "aivo_default",
-    },
+    targetStandard: { ...args.plan.curriculumTarget, instructionContractDigest: args.plan.instructionContract.digest },
     accessPlan: args.plan.accessPlan,
     prerequisiteBridge: args.plan.prerequisiteBridge,
     scaffoldStart: args.plan.scaffoldRung,
-    masteryEvidencePlan: args.plan.skill
-      ? [{ skillId: args.plan.skill.skillId, standardCode: args.plan.curriculumTarget?.standardCode, kind: "isCheck_steps" }]
-      : [],
+    masteryEvidencePlan: args.plan.instructionContract.independentChecks.map(check => ({ ...check,
+      standardCode: args.plan.curriculumTarget?.standardCode, kind: "independent_target_check",
+      instructionContractDigest: args.plan.instructionContract!.digest })),
     adaptationsApplied: args.adaptationsApplied,
     // Content provenance (migration 0232): the reading demand the plan
     // resolved plus the measured/served facts the caller could establish.
@@ -396,7 +442,7 @@ export async function persistAdaptiveLessonPlan(
       candidateDetailTruncated: decision.candidateDetailTruncated,
       usedNearestBandFallback: decision.usedNearestBandFallback,
       deliveryLevel: args.plan.targets.deliveryLevel,
-      gradeTarget: args.plan.targets.gradeTarget,
+      gradeTarget: args.plan.curriculumTarget?.targetGrade ?? args.plan.targets.gradeTarget,
       profileVersion: args.profileVersion ?? null,
       profileRevisionId: args.profileRevisionId ?? null,
       brainStateId: args.brainStateId ?? null,

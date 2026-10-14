@@ -1,0 +1,198 @@
+{
+  "fixture": "synthetic-source-review; no production readback",
+  "databaseEffects": "none",
+  "R02": {
+    "location": "packages/pedagogy/src/adaptive/curriculum-target.ts",
+    "request": {
+      "subjectId": "math",
+      "enrolledGrade": "6",
+      "skill": {
+        "id": "math.fractions.4",
+        "title": "Equivalent fractions",
+        "gradeBand": "4",
+        "frameworkRefs": [
+          {
+            "framework": "US-CCSS",
+            "code": "4.NF.A.1"
+          }
+        ]
+      }
+    },
+    "response": {
+      "subjectId": "math",
+      "targetGrade": "6",
+      "framework": "US-CCSS",
+      "standardCode": "4.NF.A.1",
+      "standardDescription": "Equivalent fractions",
+      "unit": "math",
+      "lessonObjective": "Equivalent fractions",
+      "prerequisiteSkills": [],
+      "targetSkillId": "math.fractions.4",
+      "curriculumSource": "aivo_default"
+    }
+  },
+  "R03": {
+    "location": "services/learning-svc/src/services/lesson-script-generator.ts",
+    "request": {
+      "tutorSlug": "nova",
+      "subject": "math",
+      "skillCode": "math.fractions.4",
+      "topic": "fractions",
+      "gradeTarget": "6",
+      "deliveryLevel": "4",
+      "functioningLevel": "STANDARD",
+      "difficultyBand": "below_grade",
+      "locale": "en",
+      "accessPlanClass": "standard",
+      "curriculumVersionRef": "version-A",
+      "brainContext": {}
+    },
+    "response": {
+      "subject": "math",
+      "topic": "fractions (skill math.fractions.4)",
+      "gradeTarget": "6",
+      "deliveryLevel": "4",
+      "functioningLevel": "STANDARD",
+      "brainContext": {},
+      "contentType": "LESSON_SHELL"
+    },
+    "gate": {
+      "validatorKey": "source-integrity",
+      "version": "grounding-gates/1",
+      "verdict": "not-run",
+      "note": "no curriculum source chunks were pinned to this generation request; nothing to verify citations against"
+    },
+    "hardFailure": false
+  },
+  "R04": {
+    "location": "dbScriptStore.loadActive",
+    "requests": [
+      "version-A",
+      "version-B"
+    ],
+    "queries": [
+      {
+        "sql": "(\"generated_lesson_scripts\".\"tutor_slug\" = $1 and \"generated_lesson_scripts\".\"skill_code\" = $2 and \"generated_lesson_scripts\".\"grade_target\" = $3 and \"generated_lesson_scripts\".\"delivery_level\" = $4 and \"generated_lesson_scripts\".\"reading_demand\" is null and \"generated_lesson_scripts\".\"access_plan_class\" = $5 and \"generated_lesson_scripts\".\"locale\" = $6 and \"generated_lesson_scripts\".\"prompt_version\" = $7 and \"generated_lesson_scripts\".\"model_policy_version\" = $8 and \"generated_lesson_scripts\".\"status\" = $9 and \"generated_lesson_scripts\".\"retired_at\" is null)",
+        "params": [
+          "nova",
+          "math.fractions.4",
+          "6",
+          "4",
+          "standard",
+          "en",
+          "lesson-shell/1.1.0",
+          "lesson-model-policy/1.0.0",
+          "active"
+        ],
+        "typings": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ]
+      },
+      {
+        "sql": "(\"generated_lesson_scripts\".\"tutor_slug\" = $1 and \"generated_lesson_scripts\".\"skill_code\" = $2 and \"generated_lesson_scripts\".\"grade_target\" = $3 and \"generated_lesson_scripts\".\"delivery_level\" = $4 and \"generated_lesson_scripts\".\"reading_demand\" is null and \"generated_lesson_scripts\".\"access_plan_class\" = $5 and \"generated_lesson_scripts\".\"locale\" = $6 and \"generated_lesson_scripts\".\"prompt_version\" = $7 and \"generated_lesson_scripts\".\"model_policy_version\" = $8 and \"generated_lesson_scripts\".\"status\" = $9 and \"generated_lesson_scripts\".\"retired_at\" is null)",
+        "params": [
+          "nova",
+          "math.fractions.4",
+          "6",
+          "4",
+          "standard",
+          "en",
+          "lesson-shell/1.1.0",
+          "lesson-model-policy/1.0.0",
+          "active"
+        ],
+        "typings": [
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none",
+          "none"
+        ]
+      }
+    ],
+    "identical": true
+  },
+  "R05": {
+    "kind": "executable source probes, NOT deployed-route evidence",
+    "transportFallbackCodes": [
+      "SERVICE_UNCONFIGURED",
+      "SERVICE_UNREACHABLE",
+      "SVC_502",
+      "SVC_503"
+    ],
+    "localHasPlanner": false,
+    "profileReadFailureContinues": true,
+    "variantExceptionDefault": true
+  },
+  "R06": {
+    "location": "packages/item-bank/data/assessment-bank-v2.json",
+    "count": 321,
+    "subjects": {
+      "math": 82,
+      "reading": 81,
+      "science": 50,
+      "sel": 22,
+      "social_studies": 41,
+      "writing": 45
+    },
+    "calibrationLabelsNotVerified": {
+      "authored_provisional": 309,
+      "field_calibrated_2pl": 12
+    }
+  },
+  "R07": {
+    "location": "services/learning-svc/src/services/scaffold-fading.ts",
+    "request": [
+      {
+        "skillCode": "probe",
+        "attempted": 1,
+        "correct": 1,
+        "supports": 0
+      }
+    ],
+    "first": {
+      "next": {
+        "probe": {
+          "level": 2,
+          "streak": 1,
+          "updatedAt": "2026-10-14T00:00:00.000Z"
+        }
+      },
+      "changes": []
+    },
+    "second": {
+      "next": {
+        "probe": {
+          "level": 1,
+          "streak": 0,
+          "updatedAt": "2026-10-14T01:00:00.000Z"
+        }
+      },
+      "changes": [
+        {
+          "skillCode": "probe",
+          "from": 2,
+          "to": 1
+        }
+      ]
+    },
+    "staleMasteryShortcutPresent": true,
+    "currentEvidenceExample": {
+      "older": 95,
+      "newer": 20,
+      "anyAbove70": true
+    }
+  }
+}

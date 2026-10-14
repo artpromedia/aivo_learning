@@ -31,6 +31,7 @@
  * LESSON_PROMPT_VERSION or MODEL_POLICY_VERSION naturally invalidates cells.
  */
 import { createHash } from "node:crypto";
+import { contentInstructionKey } from "@aivo/aivo-intelligence-contracts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
 import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
@@ -89,6 +90,7 @@ export function classifyAccessPlan(plan: Pick<AccessPlan, "responseMode" | "choi
 }
 
 export interface LeveledCell {
+  instructionContract?: import("@aivo/aivo-intelligence-contracts").LessonInstructionContract;
   tutorSlug: string;
   subject: string;
   skillCode: string;
@@ -260,10 +262,12 @@ export function validateGeneratedTemplate(
 ): LessonTemplate | null {
   if (!raw || typeof raw !== "object") return null;
   const candidate = raw as Record<string, unknown>;
+  if (cell.instructionContract && (candidate.instructionKey !== contentInstructionKey(cell.instructionContract) || candidate.skillCode !== cell.instructionContract.target.skillId)) return null;
   const lessonRaw = (candidate.lesson ?? candidate) as Record<string, unknown>;
   const parsed = lessonSchema.safeParse({ ...lessonRaw, skillCode: cell.skillCode });
   if (!parsed.success) return null;
   return {
+    ...(typeof candidate.instructionKey === "string" ? { instructionKey: candidate.instructionKey } : {}),
     id: templateId(cell),
     tutorSlug: cell.tutorSlug as LessonTemplate["tutorSlug"],
     version: 1,
@@ -423,7 +427,10 @@ export async function resolveLeveledTemplate(
         gradeTarget: cell.gradeTarget,
         deliveryLevel: cell.deliveryLevel,
         functioningLevel: cell.functioningLevel,
-        brainContext: cell.brainContext,
+        brainContext: { ...cell.brainContext, ...(cell.instructionContract ? {
+          lesson_instruction_contract: cell.instructionContract,
+          required_instruction_key: contentInstructionKey(cell.instructionContract),
+        } : {}) },
         contentType: "LESSON_SHELL",
         ...(cell.currentMastery !== undefined ? { currentMastery: cell.currentMastery } : {}),
         ...(cell.masteryTrend !== undefined ? { masteryTrend: cell.masteryTrend } : {}),

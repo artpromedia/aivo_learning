@@ -71,6 +71,7 @@ export function independentMasteryEstimate(
   const scale = masteryScale(lesson as Lesson);
   let estimate = clampPct(state.masteryStart);
   for (const o of state.outcomes) {
+    if (lesson.steps.find(s => s.id === o.stepId)?.instruction?.role === "bridge") continue;
     if (isGuidedOutcome(o)) continue;
     estimate = clampPct(estimate + o.masteryDelta * scale);
   }

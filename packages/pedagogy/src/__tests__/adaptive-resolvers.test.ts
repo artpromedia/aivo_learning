@@ -45,7 +45,7 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-Math", code: "2.NBT.B.5" }],
     };
-    const target = resolveCurriculumTarget({
+    expect(() => resolveCurriculumTarget({
       subjectId: "Mathematics",
       enrolledGrade: "4",
       skill: ADDITION_SKILL,
@@ -59,13 +59,7 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
         sourceType: "school_curriculum",
         gradeTarget: "4",
       },
-    });
-    // The incomplete canonical claim is DROPPED entirely — no fractions
-    // unit/standard/source may decorate an addition lesson.
-    expect(target.curriculumSource).toBe("aivo_default");
-    expect(target.unit).not.toBe("Fractions");
-    expect(target.standardCode).toBe("2.NBT.B.5");
-    expect(target.lessonObjective).toBe("Add within 100");
+    })).toThrow(/curriculum_target_unresolved/);
     // A COMPLETE canonical objective still rules, exactly as before.
     const complete = resolveCurriculumTarget({
       subjectId: "Mathematics",
@@ -103,7 +97,7 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
     const modified = resolveCurriculumTarget({
       subjectId: "Mathematics",
       enrolledGrade: "4",
-      skill: GRADE4_FRACTIONS,
+      skill: { ...GRADE4_FRACTIONS, id: "ccss-math.2.NBT.B.5", gradeBand: "2", frameworkRefs: [{ framework: "CCSS-Math", code: "2.NBT.B.5" }] },
       authorizedModifiedTarget: { grade: "2", authorizedBy: "iep" },
     });
     expect(modified.targetGrade).toBe("2");
@@ -157,20 +151,18 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
     expect(target.framework).toBe("CCSS");
     expect(target.curriculumSource).toBe("teacher_plan");
     // The graph's contribution: skill mapping + prerequisite bridge inputs.
-    expect(target.targetSkillId).toBe(GRADE4_FRACTIONS.id);
-    expect(target.prerequisiteSkills).toEqual(["ccss-math.3.NF.A.1"]);
+    expect(target.targetSkillId).toBe("math.ratios.unit-rates");
+    expect(target.prerequisiteSkills).toEqual([]);
   });
 
-  it("an empty canonical target changes nothing (no goal = no claim)", () => {
-    const target = resolveCurriculumTarget({
+  it("an empty canonical target is explicitly unresolved (no goal = no claim)", () => {
+    expect(() => resolveCurriculumTarget({
       subjectId: "Mathematics",
       enrolledGrade: "4",
       skill: GRADE4_FRACTIONS,
       graphFramework: "CCSS-Math",
       canonicalTarget: { sourceType: "grade_level_fallback" },
-    });
-    expect(target.lessonObjective).toBe(GRADE4_FRACTIONS.title);
-    expect(target.curriculumSource).toBe("aivo_default");
+    })).toThrow(/curriculum_target_unresolved/);
   });
 
   it("unknown resolver source vocabulary never invents an authority", () => {

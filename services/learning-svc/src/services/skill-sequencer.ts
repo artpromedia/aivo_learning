@@ -68,6 +68,8 @@ function bandIndexOf(band: string): number | null {
 }
 
 export interface PickNextSkillInput {
+  /** Resolve the intended on-grade target before adding any prerequisite bridge. */
+  targetOnly?: boolean;
   subject: string;
   /** Ability band — the window floor. */
   deliveryLevel: string;
@@ -196,7 +198,8 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
     const idx = bandIndexOf(s.gradeBand);
     if (idx === null) return "unresolvable-grade-band";
     if (input.masteredSkillIds.has(s.id)) return "already-mastered";
-    if (!prereqsSatisfied(s)) return "prerequisite-not-met";
+    if (input.targetOnly && idx !== bandIndexOf(input.gradeTarget)) return "not-target-grade";
+    if (!input.targetOnly && !prereqsSatisfied(s)) return "prerequisite-not-met";
     if (!inWindow(s)) return "out-of-window";
     return null;
   };
@@ -212,7 +215,7 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
   // must still get the CLOSEST available material — foundations below the
   // window are always acceptable; above it, at most one band of overshoot.
   let usedNearestBandFallback = false;
-  if (candidates.length === 0) {
+  if (candidates.length === 0 && !input.targetOnly) {
     usedNearestBandFallback = true;
     const eligible = ordered.filter((s) => {
       const idx = bandIndexOf(s.gradeBand);
@@ -270,6 +273,9 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
     focusIds.has(s.id) || (s.frameworkRefs ?? []).some((r) => focusCodes.has(r.code));
   const hasFocus = focusIds.size > 0 || focusCodes.size > 0;
   const focusCandidates = hasFocus ? candidates.filter(matchesFocus) : [];
+  if (input.targetOnly && hasFocus && focusCandidates.length === 0) {
+    return { ...base, selected: null, selectionReasonCodes: ["canonical-target-unmapped"] };
+  }
   const pool = focusCandidates.length > 0 ? focusCandidates : candidates;
   const firstNonRecent = pool.find((s) => !recent.has(s.id));
   const pick = firstNonRecent ?? pool[0]!;

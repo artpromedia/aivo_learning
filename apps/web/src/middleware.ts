@@ -201,6 +201,13 @@ export function authHostRedirect(req: NextRequest): NextResponse | null {
   return withSecurityHeaders(res);
 }
 
+function canonicalLessonShellPath(pathname: string): string | null {
+  if (!pathname.startsWith("/api/lesson-shell/")) return null;
+  // Historical adult roll-ups and the static tutor catalog do not serve or score lessons.
+  if (/^\/api\/lesson-shell\/(?:tutors\/?|(?:summaries|ledger)\/[^/]+\/?)$/.test(pathname)) return null;
+  return pathname.replace("/api/lesson-shell/", "/api/bff/learning/api/learning/lesson-shell/");
+}
+
 function coreMiddleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
   const seg = pathname.split("/")[1] ?? "";
@@ -246,6 +253,13 @@ function coreMiddleware(req: NextRequest): NextResponse {
     );
   }
 
+  const canonicalLessonPath = canonicalLessonShellPath(pathname);
+  if (canonicalLessonPath) {
+    const url = req.nextUrl.clone();
+    url.pathname = canonicalLessonPath;
+    return withSecurityHeaders(NextResponse.rewrite(url));
+  }
+
   // A leading "/<locale>" segment (api/admin/sitemap.xml/etc. are not valid locales → skipped).
   if (isValidLocale(seg)) {
     const rest = pathname.slice(seg.length + 1) || "/";
@@ -261,7 +275,7 @@ function coreMiddleware(req: NextRequest): NextResponse {
     const requestHeaders = new Headers(req.headers);
     requestHeaders.set("x-aivo-locale", seg);
     const url = req.nextUrl.clone();
-    url.pathname = rest;
+    url.pathname = canonicalLessonShellPath(rest) ?? rest;
     const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
     res.cookies.set(LOCALE_COOKIE, seg, { path: "/", maxAge: ONE_YEAR, sameSite: "lax" });
     return withAuthNoStore(withSecurityHeaders(res), rest);

@@ -11,12 +11,14 @@ import {
   decideNextSkill,
   pickNextSkill,
   SEQUENCER_VERSION,
+  graphsForSubject,
 } from "../src/services/skill-sequencer.js";
 import {
   persistAdaptiveLessonPlan,
   planAdaptiveLesson,
 } from "../src/services/adaptive-lesson-planner.js";
 import { SELECTION_METHODS, ACTION_KINDS } from "@aivo/aivo-intelligence-contracts";
+import { boundInstructionFixture } from "../src/routes/__tests__/helpers/instruction-fixture.js";
 
 const BASE = {
   subject: "Mathematics",
@@ -76,7 +78,13 @@ test("decision vocabulary literals stay inside the frozen contract enums", () =>
 });
 
 test("planAdaptiveLesson carries the decision and persist writes it with pins", async () => {
+  const seed = boundInstructionFixture("t1", "l1");
+  const targetSkill = graphsForSubject("Mathematics").flatMap(g => g.skills).find(s => s.gradeBand === "4")!;
+  seed.plan.instructionContract!.scope.curriculum.standardCodes = [targetSkill.frameworkRefs?.[0]?.code ?? targetSkill.id];
   const plan = planAdaptiveLesson({
+    instructionScope: seed.plan.instructionContract!.scope,
+    canonicalCurriculumTarget: { curriculumVersionId: "fixture-version", unitId: "fixture-unit", objectiveId: "fixture-objective", objectiveText: "Fixture objective", gradeTarget: "4", standardCodes: seed.plan.instructionContract!.scope.curriculum.standardCodes, skillRefs: [targetSkill.id] },
+    profileRevision: { id: "fixture-revision", profileVersion: 1 },
     learnerId: "l1",
     tenantId: "t1",
     tutorSlug: "nova",

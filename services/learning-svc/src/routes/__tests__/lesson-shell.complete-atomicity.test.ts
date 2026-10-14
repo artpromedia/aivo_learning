@@ -30,6 +30,7 @@ process.env.AIVO_MASTERY_MODEL_ENABLED = "1";
 import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
+import { boundInstructionFixture } from "./helpers/instruction-fixture.js";
 import {
   composeLesson,
   deriveAdaptationProfile,
@@ -70,6 +71,7 @@ function buildShellSession() {
   });
   const selection = selectLesson({ tutorSlug: "nova", adaptation, mode: "lesson", recentTemplateIds: [] })!;
   const composed = composeLesson({ template: selection.template, adaptation, mode: "lesson" });
+  const instruction = boundInstructionFixture(TENANT_ID, LEARNER_ID, "3", composed.lesson.skillCode, composed.lesson.objective);
   const scored = composed.lesson.steps.filter((s) => ["mcq", "order", "speak", "draw", "type"].includes(s.kind));
   const state: LessonShellState = {
     ...initShellState({ now: startedAt, mode: "lesson", masteryStart: 50 }),
@@ -93,6 +95,7 @@ function buildShellSession() {
     lesson: composed.lesson,
     sessionData: {
       lessonShell: {
+        instructionContract: instruction.plan.instructionContract,
         lesson: composed.lesson,
         state,
         renderProfile: adaptation.renderProfile,
@@ -106,6 +109,7 @@ function buildShellSession() {
       },
     },
     startedAt,
+    instruction,
   };
 }
 
@@ -143,7 +147,7 @@ function makeDb(opts: {
     fallbackReason: null,
     curriculumProvenance: null,
   };
-  const brainRow = { id: "brain-1", masteryLevels: { math: 40 }, scaffoldLevels: {}, version: 1 };
+  const brainRow = { id: "brain-1", masteryLevels: { math: 40 }, scaffoldLevels: {}, version: 1, approvalStatus: "approved", learningProfileRevisionId: shell.instruction.revision.id };
   const committed: RecordedWrite[] = [];
   let failuresLeft = opts.failOutboxInserts ?? 0;
 
@@ -152,6 +156,8 @@ function makeDb(opts: {
     if (name === "learners")
       return [{ tenantId: TENANT_ID, name: "Maya Atomic", gradeLevel: "3", curriculumAlignment: {} }];
     if (name === "brain_states") return [brainRow];
+    if (name === "learner_adaptive_profiles") return [shell.instruction.revision];
+    if (name === "consents") return [shell.instruction.consentRow];
     return [];
   };
 

@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 import { ATTEMPT_KEY_INVALID_MESSAGE, ATTEMPT_KEY_MAX_LENGTH, isValidAttemptKey } from "./answer-receipt.js";
-import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
+import type { WhyLessonDescriptor, LessonInstructionReceipt } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
@@ -248,6 +248,10 @@ export const stepSchema = z.object({
   /** Show-what-you-know: first hint carries no credit penalty. */
   noHintPenalty: z.boolean().optional(),
   isCheck: z.boolean().optional(),
+  instruction: z.object({
+    role: z.enum(["bridge", "target"]), skillId: z.string().min(1),
+    objectiveId: z.string().min(1),
+  }).optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
 
@@ -605,6 +609,7 @@ export interface TutorShellIdentity {
 }
 
 export interface PrepareLessonResponse {
+  instructionContract?: LessonInstructionReceipt;
   status: PrepareStatus;
   /**
    * Server-assembled "Same goal, different path" decision payload
@@ -1023,6 +1028,8 @@ export interface SelectedLessonContext {
 }
 
 export interface LessonTemplate {
+  /** Produced by the content pipeline against contentInstructionKey; absent ≠ conformant. */
+  instructionKey?: string;
   id: string;
   tutorSlug: TutorKey | "homework";
   version: number;

@@ -108,6 +108,18 @@ export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): Cu
   const targetGrade =
     modified?.grade ?? canonicalGrade ?? input.targetGrade ?? input.enrolledGrade;
 
+  if (canonical && !canonicalUsable) {
+    throw new Error("curriculum_target_unresolved: complete the canonical objective before planning");
+  }
+  const grade = (s: string) => s.trim().replace(/^grade[ _-]*/i, "").toUpperCase();
+  if (!modified && grade(targetGrade) !== grade(input.enrolledGrade)) {
+    throw new Error("curriculum_target_unresolved: a changed grade requires an authorized modified curriculum");
+  }
+  if (!canonicalUsable && grade(input.skill.gradeBand) !== grade(targetGrade)) {
+    throw new Error("curriculum_target_unresolved: resolve an on-grade target; lower-grade skills are bridges, not target credit");
+  }
+
+  const graphMapsToTarget = canonical?.skillRefs?.includes(input.skill.id) || input.skill.frameworkRefs?.some(ref => canonical?.standardCodes?.includes(ref.code));
   const primaryRef = input.skill.frameworkRefs?.[0];
   const framework =
     (canonicalUsable ? canonical?.framework ?? null : null) ??
@@ -140,8 +152,12 @@ export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): Cu
     lessonObjective: canonicalUsable
       ? (canonical?.objectiveText ?? input.skill.title)
       : input.skill.title,
-    prerequisiteSkills: [...(input.skill.prerequisites ?? [])],
-    targetSkillId: input.skill.id,
+    prerequisiteSkills: !canonicalUsable || graphMapsToTarget ? [...(input.skill.prerequisites ?? [])] : [],
+    targetSkillId: canonicalUsable
+      ? canonical?.skillRefs?.find(id => id === input.skill.id) ??
+        (input.skill.frameworkRefs?.some(ref => canonical?.standardCodes?.includes(ref.code))
+          ? input.skill.id : canonical?.skillRefs?.[0] ?? `objective:${canonical?.objectiveId}`)
+      : input.skill.id,
     curriculumSource,
   };
 }

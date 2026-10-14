@@ -19,6 +19,8 @@
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
 import { createHash } from "node:crypto";
+import { contentInstructionKey, instructionReceipt, matchesInstructionScope, type LessonInstructionContract } from "@aivo/aivo-intelligence-contracts";
+import { loadInstructionAuthorization, loadLessonInstructionScope } from "../services/lesson-instruction-scope.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
@@ -50,6 +52,7 @@ import {
   type AnswerResult,
   classifyPracticeEvidence,
   composeLesson,
+  conformLessonToInstruction,
   deriveAdaptationProfile,
   detectHomeworkTutor,
   effectiveScaffolds,
@@ -190,6 +193,7 @@ const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 
 interface ShellSessionData {
   lessonShell: {
+    instructionContract?: LessonInstructionContract;
     lesson: Lesson;
     state: LessonShellState;
     renderProfile: RenderProfile;
@@ -397,8 +401,23 @@ async function withLockedShell<T>(
 ): Promise<T> {
   return db.transaction(async (tx: any) => {
     const [locked] = await tx.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId)).for("update");
-    return fn(tx, (locked as LockedSessionRow | undefined) ?? null, locked ? shellOf(locked) : null);
+    const shell = locked ? shellOf(locked) : null;
+    if (locked && shell && !(await storedInstructionIsCurrent(tx, locked, shell))) {
+      throw Object.assign(new Error("Start a new lesson: the instructional contract is absent, changed or no longer authorized."), { statusCode: 409, code: "instruction_contract_unresolved" });
+    }
+    return fn(tx, (locked as LockedSessionRow | undefined) ?? null, shell);
   });
+}
+
+async function storedInstructionIsCurrent(db: any, row: any, shell: ShellSessionData["lessonShell"]): Promise<boolean> {
+  const at = new Date().toISOString();
+  const auth = await loadInstructionAuthorization(db, row.tenantId, row.learnerId, at);
+  if (!shell.instructionContract || !auth) return false;
+  const [brain] = await db.select().from(brainStates).where(eq(brainStates.learnerId, row.learnerId)).orderBy(desc(brainStates.version)).limit(1);
+  if (!brain || !["approved", "amended"].includes(brain.approvalStatus) ||
+    (brain.learningProfileRevisionId !== auth.revision.id && auth.revision.revisionReason !== "recommendation_effect")) return false;
+  return matchesInstructionScope(shell.instructionContract, { tenantId: row.tenantId, learnerId: row.learnerId,
+    profileRevisionId: auth.revision.id, profileRevisionVersion: auth.revision.profileVersion, consentId: auth.consent.id }, at);
 }
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -487,7 +506,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           locale: { type: "string" },
         },
       },
-      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 503: LOOSE },
+      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const body = request.body as {
@@ -608,7 +627,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!brainRow) {
       return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
     }
-    if (brainRow.approvalStatus && brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
+    if (brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
       return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
     }
 
@@ -699,11 +718,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    const instructionAuthorization = await loadInstructionAuthorization(db, tenantId, learnerId, new Date().toISOString());
+    if (!instructionAuthorization || ((brainRow as any).learningProfileRevisionId !== instructionAuthorization.revision.id && instructionAuthorization.revision.revisionReason !== "recommendation_effect")) {
+      return reply.code(422).send({ code: "instruction_contract_unresolved", reasons: ["approved_profile_or_effective_consent_missing"], remediation: "Approve the current profile revision and record effective instruction consent before preparing or resuming." });
+    }
+
     // Resume path: an in-flight shell session for this tutor within 7 days.
     const candidates = await db
       .select()
       .from(lessonSessions)
       .where(and(
+        eq(lessonSessions.tenantId, tenantId),
         eq(lessonSessions.learnerId, learnerId),
         eq(lessonSessions.tutorSku, tutorSku),
         inArray(lessonSessions.status, ["CONTENT_READY", "IN_PROGRESS"]),
@@ -711,10 +736,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .orderBy(desc(lessonSessions.startedAt))
       .limit(5);
     const now = new Date();
-    const resumable = candidates.find((row: any) => {
+    const canResume = (row: any) => {
       const s = shellOf(row);
-      return s && s.mode === mode && isResumable(s.state, s.lesson, now);
-    });
+      return s && s.instructionContract && matchesInstructionScope(s.instructionContract, {
+        tenantId, learnerId, profileRevisionId: instructionAuthorization.revision.id,
+        profileRevisionVersion: instructionAuthorization.revision.profileVersion,
+        consentId: instructionAuthorization.consent.id,
+      }, now.toISOString()) && s.mode === mode && isResumable(s.state, s.lesson, now);
+    };
+    const resumable = candidates.find(canResume);
 
     if (body.resumeSessionId) {
       // EXACT target only (D2 deep link). The former `?? resumable` fallback
@@ -722,7 +752,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // the learner tapped: the card would say one lesson and the shell would
       // open another. An unknown id now falls through to a fresh prepare,
       // which is the honest answer to "that saved lesson is gone".
-      const row = candidates.find((r: any) => r.id === body.resumeSessionId);
+      const row = candidates.find((r: any) => r.id === body.resumeSessionId && canResume(r));
+      if (!row) return reply.code(409).send({ code: "instruction_contract_unresolved", reasons: ["resume_contract_stale_or_missing"], remediation: "Start a new lesson against the current approved profile and consent." });
       // C04: the resume write re-reads the row under the lock so it can never
       // carry the candidate list's stale copy over a concurrent answer or
       // support-event commit; a row that vanished meanwhile falls through
@@ -755,6 +786,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         }
         return state("ready", {
+          instructionContract: instructionReceipt(resumed.instructionContract!),
           sessionId: row.id,
           lesson: projectLessonForClient(resumed.lesson, resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
@@ -989,10 +1021,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         .slice(0, 3)
         .map((r: any) => shellOf(r)?.templateId)
         .filter((id: unknown): id is string => typeof id === "string");
-      selection = selectLesson({ tutorSlug, adaptation, mode, recentTemplateIds });
-      if (!selection) {
-        return state("empty_curriculum", { stateContext: { reason: "no_lesson_available", subject: identity.subject } });
-      }
 
       // Phase 3 (G4): durable mastery evidence from past sessions drives the
       // skill walk. A skill counts as mastered once a completed session
@@ -1011,43 +1039,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .filter((s): s is string => typeof s === "string"),
       );
 
-      // Phase 4 / AIVO-P1-11: the governed profile revision is an INPUT to
-      // planning, not a post-hoc stamp. Read the newest APPROVED revision
-      // BEFORE the plan resolves so its access/cognitive evidence shapes the
-      // access plan (reading demand included), and pin exactly that revision
-      // on the persisted plan. No revision → nulls, never fabricated; a read
-      // failure degrades to the same nulls rather than blocking the lesson.
-      let approvedRevision: {
-        id: string;
-        profileVersion: number;
-        accessProfile: unknown;
-        cognitiveProfile: unknown;
-      } | null = null;
-      if (mode === "lesson") {
-        try {
-          const [revisionRow] = await db
-            .select({
-              id: learnerAdaptiveProfiles.id,
-              profileVersion: learnerAdaptiveProfiles.profileVersion,
-              accessProfile: learnerAdaptiveProfiles.accessProfile,
-              cognitiveProfile: learnerAdaptiveProfiles.cognitiveProfile,
-            })
-            .from(learnerAdaptiveProfiles)
-            .where(and(
-              eq(learnerAdaptiveProfiles.learnerId, learnerId),
-              eq(learnerAdaptiveProfiles.tenantId, tenantId),
-              eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
-            ))
-            .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-            .limit(1);
-          approvedRevision = revisionRow ?? null;
-        } catch (err) {
-          request.log.warn(
-            { event: "lesson_shell.profile_revision_read_failed", err: String(err) },
-            "approved profile revision read failed; planning without access-profile evidence",
-          );
-        }
-      }
+      const approvedRevision = instructionAuthorization.revision;
 
       // ADAPTIVE PLANNER (Correction Initiative §8): the single assembly
       // point — curriculum target × access plan × mastery evidence ×
@@ -1055,8 +1047,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // no-bypass CI gate pins this call). The planner is deterministic
       // policy; generation below only writes words inside the plan.
       const brainNorm = normalizeRow(brainRow) as any;
-      if (mode === "lesson") {
+      {
+        const instructionScope = await loadLessonInstructionScope(db, {
+          tenantId, learnerId, subject: identity.subject, learnerGrade: learnerRow.gradeLevel ?? null,
+          canonical: targetBundle.canonicalForPlanner, instructionLanguage: servedLocale, targetLanguage: null,
+          alignment, authorization: instructionAuthorization, decidedAt: now.toISOString(),
+        });
         adaptivePlan = planAdaptiveLesson({
+          instructionScope,
           learnerId,
           tenantId,
           tutorSlug,
@@ -1111,6 +1109,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
 
+      if (!adaptivePlan?.instructionContract) return reply.code(422).send(adaptivePlan?.unresolved ?? {
+        code: "instruction_contract_unresolved", reasons: ["grade_context_missing"], remediation: "Resolve the enrolled grade and a published objective before selecting content.",
+      });
+      const contract = adaptivePlan.instructionContract;
+      const authored = selectLesson({ tutorSlug, adaptation, mode, recentTemplateIds,
+        instructionKey: contentInstructionKey(contract), targetSkillId: contract.target.skillId });
+      selection = authored ?? { template: null, context: {
+        skillCode: contract.target.skillId, learnerRationale: `Today: ${contract.target.objective}`,
+        rationale: `instruction contract ${contract.digest}`,
+      } };
+
       // Content source (ADR 0014 Decision 6): the deterministic planner has
       // resolved the plan; AIVO_LESSON_SCRIPT_MODE decides who writes the
       // words inside it for EVERY normal lesson plan — not only the
@@ -1131,18 +1140,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // skill is the cell.
       let template = selection.template;
       effectiveSkillCode = selection.context.skillCode;
-      if (adaptivePlan && mode === "lesson" && scriptMode !== "authored_only") {
+      if (adaptivePlan && scriptMode !== "authored_only") {
         const targets = adaptivePlan.targets;
         const nextSkill = adaptivePlan.skill;
         const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
         const generated = await resolveLeveledTemplate(
           dbScriptStore(db),
           {
+            instructionContract: contract,
             tutorSlug,
             subject: identity.subject,
             skillCode,
-            topic: nextSkill?.title ?? selection.template.lesson.title,
-            gradeTarget: targets.gradeTarget,
+            topic: contract.target.objective,
+            gradeTarget: contract.target.grade,
             deliveryLevel: targets.deliveryLevel,
             functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
             difficultyBand: adaptation.difficultyBand,
@@ -1152,7 +1162,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // clamped to English and these cells localize with it.
             locale: servedLocale,
             accessPlanClass: classifyAccessPlan(adaptivePlan.accessPlan),
-            curriculumVersionRef: adaptivePlan.curriculumTarget?.standardCode ?? null,
+            curriculumVersionRef: contract.scope.curriculum.versionId,
             // Workstream 8: the real curriculum-svc version+digest pin, when
             // reachable — binds the GroundingReceipt to an actual snapshot
             // rather than nothing.
@@ -1233,13 +1243,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               learnerId,
               tutorSlug,
               skillCode,
-              templateId: template.id,
+              templateId: template?.id ?? null,
               fallbackReason: generated.reason,
             },
             "AI leveled-script unavailable; serving authored template as authored_fallback",
           );
         }
-      } else if (adaptivePlan && mode === "lesson") {
+      }
+      if (!template || template.instructionKey !== contentInstructionKey(contract) || template.skillCode !== contract.target.skillId) {
+        return reply.code(422).send({ code: "instruction_contract_unresolved", reasons: ["conformant_content_missing"], remediation: "Publish authored or generated content for the exact curriculum, target and access policy.", contractDigest: contract.digest });
+      }
+      if (provenance.contentSource !== "generated") {
         // CERTIFIED-VARIANT GATE (authored_only, migration 0232): when the
         // plan's reading demand sits BELOW the enrolled-grade target, the
         // authored path may only serve (1) a certified variant from the
@@ -1250,7 +1264,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // authored default with null readability — the gate itself can never
         // block a learner; only a measured breach refuses.
         const readingDemand = adaptivePlan.accessPlan.readingDemand;
-        const targetGrade = adaptivePlan.targets.gradeTarget;
+        const targetGrade = contract.target.grade;
         const demandGrade = gradeNumberOf(readingDemand);
         const targetGradeNum = gradeNumberOf(targetGrade);
         if (demandGrade != null && targetGradeNum != null && demandGrade < targetGradeNum) {
@@ -1356,8 +1370,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           } catch (err) {
             request.log.warn(
               { event: "lesson_shell.variant_gate_failed", err: String(err) },
-              "certified-variant gate errored; serving authored default (gate failures never block)",
+              "certified-variant verification failed; refusing unverifiable access conformity",
             );
+            return reply.code(503).send({ code: "instruction_contract_unresolved", reasons: ["access_verification_unavailable"], remediation: "Retry access verification; do not serve the unverified default." });
           }
         }
       }
@@ -1372,6 +1387,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           adaptation.difficultyBand,
         );
 
+      template = conformLessonToInstruction(template, contract);
+      if (!template) {
+        return reply.code(422).send({ code: "instruction_contract_unresolved", reasons: ["variant_contract_mismatch"], remediation: "Certify this variant against the same instruction contract." });
+      }
       composed = composeLesson({
         template,
         adaptation,
@@ -1379,6 +1398,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         learnerRationale: selection.context.learnerRationale,
         scaffold: { level: scaffoldLevel },
       });
+      const finalTemplate = conformLessonToInstruction({ ...template, lesson: composed.lesson }, contract);
+      if (!finalTemplate) return reply.code(422).send({ code: "instruction_contract_unresolved", reasons: ["composed_contract_mismatch"], remediation: "Rebuild the lesson against the same target and access contract." });
+      composed = { ...composed, lesson: finalTemplate.lesson };
       // Generated serves reuse the cache row's hash; authored serves hash
       // the authored template — provenance is never blank.
       servedContentHash = provenance.contentHash ?? lessonContentHash(template);
@@ -1413,6 +1435,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const sessionData: ShellSessionData = {
       lessonShell: {
+        instructionContract: adaptivePlan!.instructionContract!,
         lesson: composed.lesson,
         state: shellState,
         renderProfile: adaptation.renderProfile,
@@ -1702,6 +1725,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     });
 
     return state("ready", {
+      instructionContract: instructionReceipt(adaptivePlan!.instructionContract!),
       sessionId: session.id,
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
@@ -1847,7 +1871,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           outcome,
           response: body.response,
           hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
-          skillCode: lesson.skillCode,
+          skillCode: step.instruction?.skillId ?? lesson.skillCode,
           practice,
         });
         if (applied.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
@@ -1960,6 +1984,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       });
     } catch (err) {
       if (err instanceof AnswerReject) return reply.code(err.status).send(err.body);
+      if ((err as { code?: string }).code === "instruction_contract_unresolved") return reply.code(409).send({ code: "instruction_contract_unresolved", remediation: "Prepare a new lesson against current approved profile and consent." });
       if (err instanceof ShellEventCollision) {
         // The attempt-key namespace was pre-empted (a `<key>:verdict|…` slot
         // already holds a different event): nothing was saved, and no retry
@@ -2325,6 +2350,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
     at("build_summary");
+    if (!(await storedInstructionIsCurrent(db, row, shellData))) return reply.code(409).send({ code: "instruction_contract_unresolved", remediation: "Start a lesson under the current approved revision and effective consent." });
     const alreadyCompleted = row.status === "COMPLETED";
     let holidayCompletion: { itemId: string; itemStatus: string | null; committed: boolean } | null = null;
     const now = new Date();
@@ -3027,6 +3053,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     // WhyLesson from PERSISTED provenance + the session's adaptive plan
+    if (!(await storedInstructionIsCurrent(db, row, shellData))) return reply.code(409).send({ code: "instruction_contract_unresolved", remediation: "Prepare a new contract-bound lesson." });
     // (best-effort: an unreadable plan degrades to no adaptation rows).
     let accessPlan: Record<string, unknown> | null = null;
     try {
@@ -3055,6 +3082,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return {
       sessionId: row.id,
       status: row.status,
+      instructionContract: instructionReceipt(shellData.instructionContract!),
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
       lesson: projectLessonForClient(shellData.lesson, shellData.renderProfile),

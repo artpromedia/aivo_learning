@@ -17,6 +17,8 @@ import type { LessonTemplate, SelectedLessonContext, TutorAdaptationProfile } fr
 export const SELECTOR_MODEL = { name: "lesson-selector", version: "1" } as const;
 
 export interface SelectInput {
+  instructionKey?: string;
+  targetSkillId?: string;
   tutorSlug: TutorKey;
   adaptation: TutorAdaptationProfile;
   mode: "lesson" | "homework";
@@ -48,7 +50,9 @@ export function selectLesson(input: SelectInput): SelectResult | null {
     };
   }
 
-  const templates = getTemplatesForTutor(input.tutorSlug);
+  const templates = getTemplatesForTutor(input.tutorSlug).filter(t =>
+    (!input.instructionKey || t.instructionKey === input.instructionKey) &&
+    (!input.targetSkillId || t.skillCode === input.targetSkillId));
   if (templates.length === 0) return null;
 
   const band = input.adaptation.difficultyBand;

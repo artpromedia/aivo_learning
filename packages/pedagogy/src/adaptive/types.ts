@@ -224,6 +224,10 @@ export interface LearnerVoiceEntry {
  * learner_adaptive_profiles.synthesis_profile jsonb.
  */
 export interface SynthesizedProfileExtras {
+  authorizedCurriculumModification?: {
+    curriculumVersionId: string; unitId: string; objectiveId: string; targetGrade: string;
+    actorId: string; kind: "iep" | "teacher" | "parent"; reason: string;
+  };
   communicationProfile: CommunicationProfile | null;
   strengths: string[];
   interestsAndMotivators: string[];

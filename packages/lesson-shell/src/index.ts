@@ -1,3 +1,4 @@
+export { conformLessonToInstruction } from "./instruction-conformity.js";
 export * from "./types.js";
 // Explainer contract (ADR 0017): the platform-neutral pre-lesson preview
 // types ride along so clients keep a single lesson-runtime import surface.
