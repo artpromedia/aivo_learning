@@ -32,6 +32,7 @@ from ..services.iep_drafter import (
     validate_iep_draft,
 )
 from ..services.injection_guard import detect_prompt_injection
+from ..services.instruction_evaluation import evaluate_instruction
 from ..services.instructional_context import (
     receipt_view,
     resolve_for_gate,
@@ -253,6 +254,16 @@ async def generate_content(req: ContentRequest):
 
     # The retry loop always assigns both or raises — narrow for the type system.
     assert result is not None and quality is not None
+
+    if req.content_type == "LESSON_SHELL" and (req.curriculum_context or {}).get("instructionKey"):
+        try:
+            evaluation = await evaluate_instruction(req.curriculum_context or {}, result, req.brain_context.get("tenant_id"))
+        except Exception:
+            evaluation = {"state": "unresolved", "reason": "instruction_evaluator_unavailable"}
+        quality["instructionEvaluation"] = evaluation
+        if not all(evaluation.get("verdicts", {}).get(k) == "pass" for k in
+                   ("objective", "subject", "source", "access", "language", "answers")):
+            quality["passed"] = False
 
     # Complete the routing receipt with the gate verdict (GL-A9-1).
     attach_gate_outcome(result.get("receipt_id"), quality)

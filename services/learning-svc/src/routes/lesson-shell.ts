@@ -139,6 +139,9 @@ import {
   type CompletionStage,
 } from "../lib/lesson-shell-completion.js";
 import { completionReceipt } from "../services/completion-receipt.js";
+import { fetchCurriculumGrounding } from "../services/curriculum-grounding-client.js";
+import { digest } from "../services/lesson-content-identity.js";
+import { authoredArtifactHash, verifyAuthoredInstruction } from "../services/authored-instruction-gate.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import {
@@ -1113,7 +1116,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         code: "instruction_contract_unresolved", reasons: ["grade_context_missing"], remediation: "Resolve the enrolled grade and a published objective before selecting content.",
       });
       const contract = adaptivePlan.instructionContract;
+      let groundingBundle;
+      try { groundingBundle = await fetchCurriculumGrounding(contract); }
+      catch {
+        return reply.code(422).send({ code: "instruction_contract_unresolved", reasons: ["authorized_curriculum_sources_unavailable"],
+          remediation: "Publish and authorize curriculum source material for this objective before preparing content." });
+      }
       const authored = selectLesson({ tutorSlug, adaptation, mode, recentTemplateIds,
+        instructionContract: contract,
         instructionKey: contentInstructionKey(contract), targetSkillId: contract.target.skillId });
       selection = authored ?? { template: null, context: {
         skillCode: contract.target.skillId, learnerRationale: `Today: ${contract.target.objective}`,
@@ -1170,7 +1180,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // No chunk-level curriculum retrieval is bound to this request
             // today (GAP_LEDGER row 6) — honestly empty, never fabricated;
             // the source-integrity gate reports "not-run" for it.
-            pinnedSources: [],
+            groundingBundle,
+            pinnedSources: groundingBundle.chunks.map(({ sourceId, contentHash }) => ({ sourceId, contentHash })),
             readingDemand: adaptivePlan.accessPlan.readingDemand,
             brainContext: {
               learner_id: learnerId,
@@ -1269,6 +1280,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const targetGradeNum = gradeNumberOf(targetGrade);
         if (demandGrade != null && targetGradeNum != null && demandGrade < targetGradeNum) {
           const variantKey = {
+            instructionKey: contentInstructionKey(contract),
+            sourceBundleHash: digest(groundingBundle),
             tutorSlug,
             skillCode: selection.context.skillCode,
             targetGrade,
@@ -1390,6 +1403,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       template = conformLessonToInstruction(template, contract);
       if (!template) {
         return reply.code(422).send({ code: "instruction_contract_unresolved", reasons: ["variant_contract_mismatch"], remediation: "Certify this variant against the same instruction contract." });
+      }
+      if (provenance.contentSource !== "generated") {
+        const originalReceipt = verifyAuthoredInstruction(template, contract, groundingBundle);
+        if (!originalReceipt) return reply.code(422).send({ code: "instruction_contract_unresolved", reasons: ["authored_grounding_or_review_unresolved"],
+          remediation: "Supply original authored source, subject and access review evidence for this exact instruction contract." });
+        provenance = { ...provenance, contentHash: authoredArtifactHash(template),
+          qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { groundingReceipt: originalReceipt }) };
       }
       composed = composeLesson({
         template,

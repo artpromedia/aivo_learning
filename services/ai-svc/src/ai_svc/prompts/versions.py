@@ -12,7 +12,8 @@ Format: "<family>/<date>.<n>" — date of last change plus a same-day counter.
 
 PROMPT_VERSIONS: dict[str, str] = {
     # services/prompt_builder.py — content generation + tutor chat system prompts
-    "content_generation": "content-generation/2026-07-04.1",
+    "content_generation": "content-generation/2026-10-14.1",
+    "instruction_evaluation": "instruction-evaluation/1",
     "tutor_chat": "tutor-chat/2026-07-05.1",
     # prompts/tutor_personas.py — the 14 persona blocks + functioning-level adaptations
     "tutor_personas": "tutor-personas/2026-07-04.1",

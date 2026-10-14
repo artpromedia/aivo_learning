@@ -11,12 +11,15 @@
  * adult surfaces) and a learner-safe rationale (shell copy).
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
+import { contentInstructionKey, type LessonInstructionContract } from "@aivo/aivo-intelligence-contracts";
+import { conformLessonToInstruction } from "./instruction-conformity.js";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
 import type { LessonTemplate, SelectedLessonContext, TutorAdaptationProfile } from "./types.js";
 
 export const SELECTOR_MODEL = { name: "lesson-selector", version: "1" } as const;
 
 export interface SelectInput {
+  instructionContract?: LessonInstructionContract;
   instructionKey?: string;
   targetSkillId?: string;
   tutorSlug: TutorKey;
@@ -35,6 +38,7 @@ const BAND_ORDER = ["below_grade", "approaching_grade", "on_grade", "above_grade
 
 export function selectLesson(input: SelectInput): SelectResult | null {
   if (input.mode === "homework") {
+    if (input.instructionContract && !conformLessonToInstruction(HOMEWORK_TEMPLATE, input.instructionContract)) return null;
     return {
       template: HOMEWORK_TEMPLATE,
       context: {
@@ -51,6 +55,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   }
 
   const templates = getTemplatesForTutor(input.tutorSlug).filter(t =>
+    (!input.instructionContract || (t.instructionKey === contentInstructionKey(input.instructionContract) && !!conformLessonToInstruction(t, input.instructionContract))) &&
     (!input.instructionKey || t.instructionKey === input.instructionKey) &&
     (!input.targetSkillId || t.skillCode === input.targetSkillId));
   if (templates.length === 0) return null;

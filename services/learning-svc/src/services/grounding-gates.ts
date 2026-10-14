@@ -44,7 +44,7 @@ import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-ga
  * services/learning-svc + services/curriculum-svc; packages/** lands in a
  * parallel contracts workstream.
  */
-export const GROUNDING_GATES_VERSION = "grounding-gates/1";
+export const GROUNDING_GATES_VERSION = "grounding-gates/2";
 
 export type GateVerdict = "pass" | "fail" | "not-run";
 
@@ -74,7 +74,7 @@ export function hasHardFailure(verdicts: readonly ValidatorVerdict[]): boolean {
 
 export interface ExactTargetGateInput {
   /** The pinned request target (the LeveledCell coordinates). */
-  target: { skillCode: string };
+  target: { skillCode: string; standardCode?: string };
   /** The served artifact's own skillCode, after schema validation. */
   servedSkillCode: string;
   /**
@@ -110,9 +110,8 @@ export function runExactTargetGate(input: ExactTargetGateInput): ValidatorVerdic
   const declaredSkill = typeof declared.skillCode === "string" && declared.skillCode ? declared.skillCode : null;
   const declaredStandard =
     typeof declared.standardCode === "string" && declared.standardCode ? declared.standardCode : null;
-  const mismatch = [declaredSkill, declaredStandard].find(
-    (v): v is string => v !== null && v !== input.target.skillCode,
-  );
+  const mismatch = declaredSkill && declaredSkill !== input.target.skillCode ? declaredSkill :
+    declaredStandard && declaredStandard !== (input.target.standardCode ?? input.target.skillCode) ? declaredStandard : null;
   if (mismatch) {
     return {
       validatorKey,
@@ -472,7 +471,7 @@ export function runSourceIntegrityGate(input: SourceIntegrityGateInput): Validat
 
 export interface RunGroundingGatesInput {
   lesson: Lesson;
-  target: { skillCode: string };
+  target: { skillCode: string; standardCode?: string };
   servedSkillCode: string;
   declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
   requestedReadingDemand?: string | null;
@@ -532,7 +531,7 @@ export function extractCitedSourceChunks(payload: unknown): CitedSourceChunk[] {
   if (!payload || typeof payload !== "object") return [];
   const top = payload as Record<string, unknown>;
   const lesson = top.lesson && typeof top.lesson === "object" ? (top.lesson as Record<string, unknown>) : null;
-  const raw = top.sourceChunkIds ?? top.citations ?? lesson?.sourceChunkIds ?? lesson?.citations;
+  const raw = top.sourceChunks ?? top.sourceChunkIds ?? top.citations ?? lesson?.sourceChunkIds ?? lesson?.citations;
   if (!Array.isArray(raw)) return [];
   const out: CitedSourceChunk[] = [];
   for (const entry of raw) {

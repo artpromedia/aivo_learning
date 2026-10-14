@@ -2143,6 +2143,13 @@
       "when": 1788000200071,
       "tag": "0305_classrooms_tenant_not_null",
       "breakpoints": true
+    },
+    {
+      "idx": 306,
+      "version": "7",
+      "when": 1788000200072,
+      "tag": "0306_adaptive_content_identity",
+      "breakpoints": true
     }
   ]
 }

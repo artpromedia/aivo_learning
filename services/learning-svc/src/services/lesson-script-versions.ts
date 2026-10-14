@@ -21,14 +21,14 @@
  * "content_generation" family — so the lesson-shell prompt contract is
  * versioned here at the caller until ai-svc grows a first-class family.
  */
-export const LESSON_PROMPT_VERSION = "lesson-shell/1.1.0";
+export const LESSON_PROMPT_VERSION = "lesson-shell/1.2.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson
  * scripts, and the quality/safety thresholds bound to it — see
  * docs/quality/model-thresholds.md). Sealed scorecards bind to this value.
  */
-export const MODEL_POLICY_VERSION = "lesson-model-policy/1.0.0";
+export const MODEL_POLICY_VERSION = "lesson-model-policy/1.1.0";
 
 /**
  * Version of the Lesson/Step Zod contract the shell renders

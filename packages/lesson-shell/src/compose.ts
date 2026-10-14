@@ -49,6 +49,10 @@ const DEFAULT_BRAIN_WHY = "Warm-ups start from something you've seen before.";
 
 export function composeLesson(input: ComposeInput): ComposedLesson {
   const { template, adaptation } = input;
+  // Contract-bound variants were evaluated as immutable artifacts, including
+  // their access/scaffold alternatives. Never relabel a rewritten artifact.
+  if (template.instructionKey) return { lesson: lessonSchema.parse(template.lesson), composer: COMPOSER_MODEL,
+    templateId: template.id, lessonVersion: template.version };
   const band = adaptation.difficultyBand;
   // Scaffold rung: explicit persisted level wins; legacy callers get the
   // historical band-driven behaviour (level-1 semantics).

@@ -19,6 +19,7 @@ import {
   type AuthoredVariantCertificationRow,
 } from "@aivo/db";
 import { getTemplateById, type LessonTemplate } from "@aivo/lesson-shell";
+import { digest } from "./lesson-content-identity.js";
 
 /**
  * FK grades the served text may exceed the learner's reading-demand grade
@@ -31,6 +32,8 @@ export const READING_DEMAND_TOLERANCE_FK = 1.5;
 type DbLike = any;
 
 export interface CertifiedVariantKey {
+  instructionKey?: string;
+  sourceBundleHash?: string;
   tutorSlug: string;
   skillCode: string;
   targetGrade: string;
@@ -97,6 +100,8 @@ export async function selectCertifiedVariant(
     .from(authoredVariantCertifications)
     .where(
       and(
+        ...(key.instructionKey ? [eq(authoredVariantCertifications.instructionKey, key.instructionKey),
+          eq(authoredVariantCertifications.sourceBundleHash, key.sourceBundleHash ?? "unresolved")] : []),
         eq(authoredVariantCertifications.tutorSlug, key.tutorSlug),
         eq(authoredVariantCertifications.skillCode, key.skillCode),
         eq(authoredVariantCertifications.targetGrade, key.targetGrade),
@@ -120,7 +125,7 @@ export async function selectCertifiedVariant(
 
   for (const row of covering) {
     const template = getTemplateById(row.templateId);
-    if (template) return { row, template };
+    if (template && (!key.instructionKey || (template.instructionKey === key.instructionKey && row.artifactHash === digest(template) && row.reviewedBy && row.reviewedAt && row.answerKeyPreserved))) return { row, template };
   }
   return null;
 }

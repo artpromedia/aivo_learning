@@ -108,9 +108,9 @@ test("content identity changes for objective/digest/access/language, not learner
   assert.equal(contentInstructionKey({ ...c, learnerId: "another" }), contentInstructionKey(c));
   const modified = { ...c, scope: { ...c.scope, curriculum: { ...c.scope.curriculum, path: "authorized_modified" as const,
     authorization: { id: "a1", actorId: "adult-1", kind: "parent" as const, reason: "Private authorization reason" } } } };
-  assert.equal(contentInstructionKey({ ...modified, scope: { ...modified.scope, curriculum: { ...modified.scope.curriculum,
+  assert.notEqual(contentInstructionKey({ ...modified, scope: { ...modified.scope, curriculum: { ...modified.scope.curriculum,
     authorization: { ...modified.scope.curriculum.authorization, id: "a2", actorId: "adult-2", reason: "Another private reason" } } } }), contentInstructionKey(modified));
-  for (const changed of [{ ...c, target: { ...c.target, objective: "Different objective" } },
+  for (const changed of [{ ...c, tenantId: "private-source-other-tenant" }, { ...c, target: { ...c.target, objective: "Different objective" } },
     { ...c, access: { ...c.access, responseModes: ["switch"] } },
     { ...c, scope: { ...c.scope, curriculum: { ...c.scope.curriculum, digest: "changed" } } },
     { ...c, scope: { ...c.scope, targetLanguage: "es" } }]) assert.notEqual(contentInstructionKey(changed), contentInstructionKey(c));

@@ -14,7 +14,15 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from curriculum_svc.auth import verify_auth_config_or_raise
 from curriculum_svc.error_envelopes import install_error_envelope_handlers
-from curriculum_svc.routes import authoring, crosswalks, health, jurisdictions, lookup, validate
+from curriculum_svc.routes import (
+    authoring,
+    crosswalks,
+    grounding,
+    health,
+    jurisdictions,
+    lookup,
+    validate,
+)
 
 # Fail closed at boot: in production the service refuses to start unless a
 # real credential mechanism (INTERNAL_SERVICE_TOKEN or JWT_PUBLIC_KEY) is
@@ -107,3 +115,4 @@ app.include_router(jurisdictions.router, prefix="/api/curriculum", tags=["curric
 app.include_router(validate.router, prefix="/api/curriculum", tags=["curriculum"])
 app.include_router(authoring.router, prefix="/api/curriculum", tags=["authoring"])
 app.include_router(crosswalks.router, prefix="/api/curriculum", tags=["crosswalks"])
+app.include_router(grounding.router, prefix="/api/curriculum", tags=["grounding"])

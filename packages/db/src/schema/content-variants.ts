@@ -52,6 +52,9 @@ export const authoredVariantCertifications = pgTable(
     contentVersion: text("content_version").notNull(),
     /** The lesson template this certification covers. */
     templateId: text("template_id").notNull(),
+    instructionKey: varchar("instruction_key", { length: 80 }),
+    artifactHash: varchar("artifact_hash", { length: 80 }),
+    sourceBundleHash: varchar("source_bundle_hash", { length: 80 }),
     /** MEASURED Flesch-Kincaid grade of the variant's prose (server-computed). */
     actualReadability: real("actual_readability"),
     expectedReadabilityMin: real("expected_readability_min"),

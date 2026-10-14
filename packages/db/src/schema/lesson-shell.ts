@@ -14,6 +14,7 @@
  *    rendered by parent / teacher / caregiver / therapist / district
  *    dashboards, exactly one per completed session.
  */
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -96,12 +97,15 @@ export const generatedLessonScripts = pgTable(
     curriculumVersionRef: text("curriculum_version_ref"),
     /** sha256:<hex> over the stored template. */
     contentHash: varchar("content_hash", { length: 80 }),
+    cacheKey: varchar("cache_key", { length: 80 }),
+    cacheIdentity: jsonb("cache_identity"),
     safetyGateResult: jsonb("safety_gate_result"),
     retiredAt: timestamp("retired_at"),
     retirementReason: text("retirement_reason"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
+    identityIdx: uniqueIndex("generated_lesson_scripts_identity_active_idx").on(t.cacheKey).where(sql`status = 'active' AND retired_at IS NULL`),
     cellIdx: index("generated_lesson_scripts_cell_idx").on(
       t.tutorSlug,
       t.skillCode,

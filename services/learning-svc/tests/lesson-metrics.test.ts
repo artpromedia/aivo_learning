@@ -17,6 +17,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { exportMetrics } from "@aivo/observability";
+import { contentCacheKey, contentCacheIdentity } from "../src/services/lesson-content-identity.js";
 import {
   recordAuthoredFallback,
   recordLessonServe,
@@ -189,8 +190,13 @@ test("resolver failures increment lesson_generation_failure_total{gate} per type
 
 test("latency histogram records one observation per generation attempt; cache hits record none", async () => {
   const before = snapshot();
+  let cached: any;
+  const store = makeStore({ loadActive: async () => cached ?? null, save: async (cell, row) => {
+    cached = { ...row, id: "cached-ok", createdAt: new Date(), cacheKey: contentCacheKey(cell), cacheIdentity: contentCacheIdentity(cell) };
+    return { id: cached.id };
+  } });
   // One real attempt (success) + one attempt that throws → 2 observations.
-  const ok = await resolveLeveledTemplate(makeStore(), CELL, LOG, makeGenerate());
+  const ok = await resolveLeveledTemplate(store, CELL, LOG, makeGenerate());
   assert.equal(ok.outcome, "generated");
   await resolveLeveledTemplate(makeStore(), CELL, LOG, makeGenerate({ throws: true }));
   const mid = snapshot();
@@ -201,16 +207,7 @@ test("latency histogram records one observation per generation attempt; cache hi
   );
 
   // A cache hit never calls ai-svc → no new observation.
-  const cachedTemplate = { ...VALID_LESSON, skillCode: CELL.skillCode };
-  const hit = await resolveLeveledTemplate(
-    makeStore({
-      loadActive: async () => ({
-        id: "cached-ok", template: { lesson: cachedTemplate }, model: "m",
-        qualityLog: null, safetyGateResult: null, contentHash: null, createdAt: new Date(),
-      }),
-    }),
-    CELL, LOG, makeGenerate(),
-  );
+  const hit = await resolveLeveledTemplate(store, CELL, LOG, makeGenerate());
   assert.equal(hit.outcome, "generated");
   const after = snapshot();
   assert.equal(

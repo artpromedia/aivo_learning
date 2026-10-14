@@ -1030,6 +1030,9 @@ export interface SelectedLessonContext {
 export interface LessonTemplate {
   /** Produced by the content pipeline against contentInstructionKey; absent ≠ conformant. */
   instructionKey?: string;
+  standardCode?: string;
+  /** Original checked-in authored review/grounding evidence; never synthesized on serve. */
+  instructionEvidence?: Record<string, unknown>;
   id: string;
   tutorSlug: TutorKey | "homework";
   version: number;

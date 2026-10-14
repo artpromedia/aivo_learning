@@ -7,6 +7,7 @@
  */
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { contentCacheKey, contentCacheIdentity } from "../src/services/lesson-content-identity.js";
 import {
   classifyAccessPlan,
   lessonContentHash,
@@ -152,25 +153,19 @@ test("same-grade cells generate too (Decision 6: every normal lesson plan)", asy
 });
 
 test("cache hit skips generation entirely and reports cacheHit", async () => {
-  const { store } = makeStore({
-    loadActive: async () => ({
-      id: "cached-row-id",
-      template: { lesson: VALID_LESSON },
-      model: "cached-model",
-      qualityLog: { score: 0.9 },
-      safetyGateResult: { pass: true },
-      contentHash: "sha256:deadbeef",
-      createdAt: new Date("2026-07-01T00:00:00Z"),
-    }),
-  });
+  let cached: any = null;
+  const { store } = makeStore({ loadActive: async () => cached,
+    save: async (cell, row) => { cached = { ...row, id: "cached-row-id", cacheKey: contentCacheKey(cell),
+      cacheIdentity: contentCacheIdentity(cell), createdAt: new Date() }; return { id: cached.id }; } });
+  await resolveLeveledTemplate(store, CELL, LOG, makeGenerate(VALID_LESSON).generate);
   const { generate, calls } = makeGenerate(VALID_LESSON);
   const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
   assert.equal(result.outcome, "generated");
   if (result.outcome !== "generated") return;
   assert.equal(result.cacheHit, true);
   assert.equal(result.scriptId, "cached-row-id");
-  assert.equal(result.model, "cached-model");
-  assert.equal(result.contentHash, "sha256:deadbeef");
+  assert.equal(result.model, "fake-model");
+  assert.equal(result.contentHash, lessonContentHash(result.template));
   assert.equal(calls.length, 0, "cached cell must not re-generate");
 });
 
@@ -251,15 +246,13 @@ test("store errors degrade to a typed failure, never throw into the lesson flow"
   assert.equal((result as any).reason, "ai_unreachable");
 });
 
-test("validateGeneratedTemplate forces the cell's skillCode", () => {
+test("validateGeneratedTemplate rejects rather than relabels a mismatched skillCode", () => {
   // Deliberately mismatched from CELL.skillCode ("4.NF.2") — a fresh local
   // fixture, not VALID_LESSON, so this proof of the override mechanism is
   // independent of what a REALISTIC ai-svc payload would ever contain.
   const mismatched = { ...VALID_LESSON, skillCode: "totally-different-code" };
   const template = validateGeneratedTemplate({ lesson: mismatched }, CELL);
-  assert.ok(template);
-  assert.equal(template!.skillCode, "4.NF.2");
-  assert.equal(template!.lesson.skillCode, "4.NF.2");
+  assert.equal(template, null);
 });
 
 test("lessonContentHash is stable across key order", () => {
@@ -306,6 +299,8 @@ test("a different reading demand misses the cache and regenerates", async () => 
     save: async (cell, row) => {
       const id = `id-${rows.size}`;
       rows.set(key(cell), {
+        cacheKey: contentCacheKey(cell),
+        cacheIdentity: contentCacheIdentity(cell),
         id,
         template: row.template,
         model: row.model,

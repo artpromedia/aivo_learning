@@ -18,6 +18,7 @@ import {
   type ScriptStore,
 } from "../src/services/lesson-script-generator.js";
 import type { GroundingReceipt } from "../src/services/grounding-receipt.js";
+import { contentCacheIdentity, contentCacheKey } from "../src/services/lesson-content-identity.js";
 
 const CELL: LeveledCell = {
   tutorSlug: "nova",
@@ -42,9 +43,7 @@ const ARITHMETIC_LESSON = {
   why: "Addition shows up everywhere.",
   already: ["You can count."],
   byEnd: "By the end you'll add two numbers.",
-  // No skillCode here: validateGeneratedTemplate force-pins it to the
-  // cell's target regardless of what (if anything) a real model echoes —
-  // the common case is a model that declares no target id of its own.
+  skillCode: CELL.skillCode,
   steps: [
     { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
     {
@@ -217,7 +216,7 @@ test("source-integrity gate: a citation matching a pinned chunk + digest passes 
   assert.deepEqual(result.groundingReceipt.sourceChunkIds, ["chunk-real"]);
 });
 
-test("exact-target gate: the model's own declared skillCode disagreeing with the pin BLOCKS the serve, even though the served template field is force-pinned (ai-svc's real prompt asks the model to echo skillCode verbatim — a mismatch is genuine drift)", async () => {
+test("a mismatched model target is rejected before constructing a template, never force-pinned", async () => {
   const wrongTarget = JSON.parse(JSON.stringify(ARITHMETIC_LESSON));
   wrongTarget.skillCode = "6.RP.3"; // the model believes it taught a different skill
   const { store, saved } = makeStore();
@@ -225,12 +224,11 @@ test("exact-target gate: the model's own declared skillCode disagreeing with the
   const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
   assert.equal(result.outcome, "failed");
   if (result.outcome !== "failed") return;
-  assert.equal(result.reason, "grounding_gate_failed");
-  assert.match(result.detail ?? "", /exact-target/);
+  assert.equal(result.reason, "schema_invalid");
   assert.equal(saved.length, 0);
 });
 
-test("cache hit: a previously-cached row is RE-GATED on every serve — a poisoned cache row is refused, not silently re-served", async () => {
+test("an unbound legacy cache row never acquires new receipt evidence", async () => {
   const wrongKey = JSON.parse(JSON.stringify(ARITHMETIC_LESSON));
   wrongKey.steps[1].choices = [{ t: "13", correct: true }, { t: "11" }];
   const { store } = makeStore({
@@ -250,22 +248,18 @@ test("cache hit: a previously-cached row is RE-GATED on every serve — a poison
   assert.equal(result.reason, "grounding_gate_failed");
 });
 
-test("cache hit: a correct previously-cached row still serves, with a freshly computed receipt attached", async () => {
-  const { store } = makeStore({
-    loadActive: async () => ({
-      id: "good-cache-row",
-      template: { lesson: ARITHMETIC_LESSON },
-      model: "old-model",
-      qualityLog: { safety: { pass: true } },
-      safetyGateResult: { pass: true },
-      contentHash: "sha256:" + "d".repeat(64),
-      createdAt: new Date("2026-01-01T00:00:00Z"),
-    }),
-  });
+test("cache hit: a correctly generated row still serves with its ORIGINAL checked receipt", async () => {
+  let cached: any;
+  const { store } = makeStore({ loadActive: async () => cached ?? null,
+    save: async (cell, row) => { cached = { ...row, id: "good-cache-row", cacheKey: contentCacheKey(cell), cacheIdentity: contentCacheIdentity(cell), createdAt: new Date() };
+      return { id: cached.id }; } });
+  const original = await resolveLeveledTemplate(store, CELL, LOG, makeGenerate(ARITHMETIC_LESSON).generate);
+  assert.equal(original.outcome, "generated");
   const result = await resolveLeveledTemplate(store, CELL, LOG);
   assert.equal(result.outcome, "generated");
   if (result.outcome !== "generated") return;
   assert.equal(result.cacheHit, true);
   assert.equal(result.groundingReceipt.hardFailure, false);
   assert.equal(result.groundingReceipt.servedArtifactHash, result.contentHash);
+  if (original.outcome === "generated") assert.deepEqual(result.groundingReceipt, original.groundingReceipt);
 });

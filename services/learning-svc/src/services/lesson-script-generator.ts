@@ -34,7 +34,7 @@ import { createHash } from "node:crypto";
 import { contentInstructionKey } from "@aivo/aivo-intelligence-contracts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
-import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
+import { conformLessonToInstruction, lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import type { AccessPlan } from "@aivo/pedagogy";
 import { generateLessonContent } from "./content-generator.js";
@@ -52,6 +52,8 @@ import {
   type PinnedSourceChunk,
 } from "./grounding-gates.js";
 import { buildGroundingReceipt, type GroundingReceipt } from "./grounding-receipt.js";
+import { contentCacheIdentity, contentCacheKey, digest, generationInputs, validIndependentEvaluation } from "./lesson-content-identity.js";
+import { verifyGroundingBundle, type CurriculumGroundingBundle } from "./curriculum-grounding-client.js";
 
 export { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION };
 
@@ -90,6 +92,7 @@ export function classifyAccessPlan(plan: Pick<AccessPlan, "responseMode" | "choi
 }
 
 export interface LeveledCell {
+  groundingBundle?: CurriculumGroundingBundle;
   instructionContract?: import("@aivo/aivo-intelligence-contracts").LessonInstructionContract;
   tutorSlug: string;
   subject: string;
@@ -135,6 +138,8 @@ export interface LeveledCell {
 }
 
 export interface GeneratedScriptRow {
+  cacheKey?: string | null;
+  cacheIdentity?: unknown;
   id: string;
   template: unknown;
   model: string | null;
@@ -197,10 +202,7 @@ export type ResolveLeveledOutcome =
       qualityGateResult: Record<string, unknown> | null;
       safetyGateResult: Record<string, unknown> | null;
       generatedAt: Date;
-      /** Workstream 8 — the deterministic grounding proof for THIS serve,
-       * freshly computed against the served template every time (cache hit
-       * or miss) so a cached row from before this gate chain existed still
-       * gets an honest receipt rather than none at all. */
+      /** Original generation proof. Cache hits verify and return it unchanged. */
       groundingReceipt: GroundingReceipt;
     }
   | {
@@ -264,9 +266,13 @@ export function validateGeneratedTemplate(
   const candidate = raw as Record<string, unknown>;
   if (cell.instructionContract && (candidate.instructionKey !== contentInstructionKey(cell.instructionContract) || candidate.skillCode !== cell.instructionContract.target.skillId)) return null;
   const lessonRaw = (candidate.lesson ?? candidate) as Record<string, unknown>;
-  const parsed = lessonSchema.safeParse({ ...lessonRaw, skillCode: cell.skillCode });
+  if (cell.instructionContract && (candidate.standardCode !== cell.instructionContract.target.standardCode ||
+    (lessonRaw.standardCode !== undefined && lessonRaw.standardCode !== cell.instructionContract.target.standardCode))) return null;
+  if (lessonRaw.skillCode !== cell.skillCode) return null;
+  const parsed = lessonSchema.safeParse(lessonRaw);
   if (!parsed.success) return null;
-  return {
+  const template: LessonTemplate = {
+    ...(typeof candidate.standardCode === "string" ? { standardCode: candidate.standardCode } : {}),
     ...(typeof candidate.instructionKey === "string" ? { instructionKey: candidate.instructionKey } : {}),
     id: templateId(cell),
     tutorSlug: cell.tutorSlug as LessonTemplate["tutorSlug"],
@@ -275,6 +281,9 @@ export function validateGeneratedTemplate(
     difficultyBand: cell.difficultyBand,
     lesson: parsed.data,
   };
+  if (!cell.instructionContract) return template;
+  const conformed = conformLessonToInstruction(template, cell.instructionContract);
+  return conformed && digest(conformed) === digest(template) ? template : null;
 }
 
 function extractSafetyGateResult(qualityLog: Record<string, unknown>): Record<string, unknown> | null {
@@ -286,9 +295,8 @@ function extractSafetyGateResult(qualityLog: Record<string, unknown>): Record<st
 
 /**
  * Workstream 8 — run the deterministic grounding gates over the SERVED
- * template and assemble the receipt. Computed fresh on every serve (cache
- * hit or miss) so a cache row written before this gate chain existed still
- * gets an honest receipt rather than none.
+ * template. Cache verification recomputes checks against the ORIGINAL inputs;
+ * only the persisted original receipt is returned, never a relabeled one.
  */
 function computeGroundingReceipt(
   cell: LeveledCell,
@@ -303,7 +311,7 @@ function computeGroundingReceipt(
   const pinnedSources = cell.pinnedSources ?? [];
   const { verdicts, hardFailure } = runGroundingGates({
     lesson: template.lesson,
-    target: { skillCode: cell.skillCode },
+    target: { skillCode: cell.skillCode, standardCode: cell.instructionContract?.target.standardCode },
     servedSkillCode: template.skillCode,
     declaredByModel: extras.declaredByModel ?? null,
     requestedReadingDemand: cell.readingDemand ?? null,
@@ -311,20 +319,24 @@ function computeGroundingReceipt(
     citedSourceChunkIds: extras.citedSourceChunkIds ?? [],
   });
   return buildGroundingReceipt({
-    curriculumSource: cell.curriculumVersionId ?? null,
-    curriculumVersionId: cell.curriculumVersionId ?? null,
+    curriculumSource: cell.groundingBundle?.sourceId ?? cell.curriculumVersionId ?? null,
+    curriculumVersionId: cell.instructionContract?.scope.curriculum.versionId ?? cell.curriculumVersionId ?? null,
+    unitId: cell.instructionContract?.scope.curriculum.unitId,
+    objectiveId: cell.instructionContract?.scope.curriculum.objectiveId,
+    standardRefs: cell.instructionContract?.scope.curriculum.standardCodes,
     skillRefs: [cell.skillCode],
     sourceChunkIds: pinnedSources.map((s) => s.sourceId),
     sourceDigests: Object.fromEntries(pinnedSources.map((s) => [s.sourceId, s.contentHash])),
     servedArtifactHash: contentHash,
     gradeTarget: cell.gradeTarget,
     readingDemand: cell.readingDemand ?? null,
-    modelVersion: model,
+    modelVersion: cell.instructionContract ? process.env.AIVO_LESSON_MODEL_DIGEST ?? null : model,
     promptVersion: LESSON_PROMPT_VERSION,
     policyVersion: MODEL_POLICY_VERSION,
     validatorVerdicts: verdicts,
     origin: "generated",
-    hardFailure,
+    hardFailure: hardFailure || (!!cell.instructionContract && verdicts.some(v =>
+      ["source-integrity", "exact-target", "answer-key-structure"].includes(v.validatorKey) && v.verdict !== "pass")),
   });
 }
 
@@ -333,6 +345,13 @@ function summarizeHardFailures(receipt: GroundingReceipt): string {
     .filter((v) => v.verdict === "fail")
     .map((v) => `${v.validatorKey}: ${v.note}`)
     .join("; ");
+}
+
+export function receiptMatchesOriginal(original: GroundingReceipt, checked: GroundingReceipt): boolean {
+  if (original.hardFailure || checked.hardFailure || !Number.isFinite(Date.parse(original.generatedAt))) return false;
+  const { generatedAt: _originalTime, ...a } = original;
+  const { generatedAt: _checkTime, ...b } = checked;
+  return digest(a) === digest(b);
 }
 
 /**
@@ -362,6 +381,10 @@ export async function resolveLeveledTemplate(
     );
   }
   const cell: LeveledCell = { ...requestedCell, locale: servedLocale };
+  if (cell.instructionContract && (!cell.groundingBundle || !verifyGroundingBundle(cell.instructionContract, cell.groundingBundle) ||
+    digest(cell.pinnedSources) !== digest(cell.groundingBundle.chunks.map(({ sourceId, contentHash }) => ({ sourceId, contentHash }))))) {
+    return { outcome: "failed", reason: "grounding_gate_failed", detail: "authorized source bundle unresolved" };
+  }
 
   if (lessonScriptMode() === "authored_only") {
     recordLessonGenerationFailure("flag_off");
@@ -375,15 +398,25 @@ export async function resolveLeveledTemplate(
     if (cached) {
       const template = validateGeneratedTemplate(cached.template, cell);
       if (template) {
-        const cachedContentHash = cached.contentHash ?? lessonContentHash(template);
-        const groundingReceipt = computeGroundingReceipt(cell, template, cachedContentHash, cached.model ?? null);
-        if (groundingReceipt.hardFailure) {
+        const cachedContentHash = lessonContentHash(template);
+        const original = cached.qualityLog?.originalGeneration as Record<string, unknown> | undefined;
+        const groundingReceipt = cached.qualityLog?.groundingReceipt as GroundingReceipt | undefined;
+        // Recheck the ORIGINAL payload/citations. A current request never supplies old proof.
+        const verified = original && groundingReceipt && cached.contentHash === cachedContentHash &&
+          cached.cacheKey === contentCacheKey(cell) && digest(cached.cacheIdentity) === digest(contentCacheIdentity(cell)) &&
+          digest(original.inputs) === digest(generationInputs(cell)) &&
+          validIndependentEvaluation(original.evaluation, cell, original.payload) &&
+          digest(validateGeneratedTemplate(original.payload, cell)) === digest(template) &&
+          receiptMatchesOriginal(groundingReceipt, computeGroundingReceipt(cell, template, cachedContentHash, cached.model, {
+            declaredByModel: extractModelDeclaredTarget(original.payload), citedSourceChunkIds: extractCitedSourceChunks(original.payload),
+          }));
+        if (!verified || !groundingReceipt) {
           log.warn(
             {
               event: "lesson_gen.grounding_gate_failed",
               cell: templateId(cell),
               cacheHit: true,
-              verdicts: groundingReceipt.validatorVerdicts,
+              verdicts: groundingReceipt?.validatorVerdicts,
             },
             "cached generated script failed a deterministic grounding gate; refusing to re-serve it",
           );
@@ -391,7 +424,7 @@ export async function resolveLeveledTemplate(
           return {
             outcome: "failed",
             reason: "grounding_gate_failed",
-            detail: summarizeHardFailures(groundingReceipt),
+            detail: "original generation identity or receipt invalid/unresolved",
           };
         }
         return {
@@ -421,20 +454,7 @@ export async function resolveLeveledTemplate(
     // Latency covers exactly one ai-svc generation attempt (never cache hits).
     const generationStartedAtMs = Date.now();
     try {
-      result = await generate({
-        subject: cell.subject,
-        topic: `${cell.topic} (skill ${cell.skillCode})`,
-        gradeTarget: cell.gradeTarget,
-        deliveryLevel: cell.deliveryLevel,
-        functioningLevel: cell.functioningLevel,
-        brainContext: { ...cell.brainContext, ...(cell.instructionContract ? {
-          lesson_instruction_contract: cell.instructionContract,
-          required_instruction_key: contentInstructionKey(cell.instructionContract),
-        } : {}) },
-        contentType: "LESSON_SHELL",
-        ...(cell.currentMastery !== undefined ? { currentMastery: cell.currentMastery } : {}),
-        ...(cell.masteryTrend !== undefined ? { masteryTrend: cell.masteryTrend } : {}),
-      });
+      result = await generate(generationInputs(cell));
     } catch (err) {
       recordLessonGenerationLatency(generationStartedAtMs);
       log.warn(
@@ -481,6 +501,10 @@ export async function resolveLeveledTemplate(
       return { outcome: "failed", reason: "schema_invalid" };
     }
 
+    if (!validIndependentEvaluation(result.qualityGateLog.instructionEvaluation, cell, payload)) {
+      return { outcome: "failed", reason: "grounding_gate_failed", detail: "independent instruction evaluation unresolved or failed" };
+    }
+
     const contentHash = lessonContentHash(template);
     const groundingReceipt = computeGroundingReceipt(cell, template, contentHash, result.model, {
       declaredByModel: extractModelDeclaredTarget(payload),
@@ -509,7 +533,9 @@ export async function resolveLeveledTemplate(
       subjectKey: canonicalSubjectKey(cell.subject) ?? cell.subject,
       template,
       model: result.model,
-      qualityLog: { ...result.qualityGateLog, groundingReceipt },
+      qualityLog: { ...result.qualityGateLog, groundingReceipt, originalGeneration: {
+        inputs: generationInputs(cell), payload, evaluation: result.qualityGateLog.instructionEvaluation,
+      } },
       safetyGateResult,
       contentHash,
     });
@@ -561,10 +587,13 @@ export function dbScriptStore(db: any): ScriptStore {
           safetyGateResult: generatedLessonScripts.safetyGateResult,
           contentHash: generatedLessonScripts.contentHash,
           createdAt: generatedLessonScripts.createdAt,
+          cacheKey: generatedLessonScripts.cacheKey,
+          cacheIdentity: generatedLessonScripts.cacheIdentity,
         })
         .from(generatedLessonScripts)
         .where(
           and(
+            eq(generatedLessonScripts.cacheKey, contentCacheKey(cell)),
             eq(generatedLessonScripts.tutorSlug, cell.tutorSlug),
             eq(generatedLessonScripts.skillCode, cell.skillCode),
             eq(generatedLessonScripts.gradeTarget, cell.gradeTarget),
@@ -610,6 +639,8 @@ export function dbScriptStore(db: any): ScriptStore {
           curriculumVersionRef: cell.curriculumVersionRef ?? null,
           contentHash: row.contentHash,
           safetyGateResult: row.safetyGateResult,
+          cacheKey: contentCacheKey(cell),
+          cacheIdentity: contentCacheIdentity(cell),
         })
         .returning({ id: generatedLessonScripts.id });
       return { id: inserted.id };

@@ -11,6 +11,11 @@ import { registerLessonShellRoutes } from "../src/routes/lesson-shell.js";
 import { registerAuthHook } from "../src/lib/tenant.js";
 import { loadInstructionAuthorization, loadLessonInstructionScope } from "../src/services/lesson-instruction-scope.js";
 import { planAdaptiveLesson } from "../src/services/adaptive-lesson-planner.js";
+import { createHash } from "node:crypto";
+import { digest } from "../src/services/lesson-content-identity.js";
+import { authoredArtifactHash } from "../src/services/authored-instruction-gate.js";
+import { runGroundingGates } from "../src/services/grounding-gates.js";
+import { buildGroundingReceipt } from "../src/services/grounding-receipt.js";
 
 test("approved fixture prepares, persists, resumes identical contract; revoke blocks resume and answer", { skip: !process.env.DATABASE_URL }, async () => {
   await initKeys();
@@ -21,6 +26,7 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
   const templates = getTemplatesForTutor("nova");
   const originalCount = templates.length;
   const stamp = crypto.randomUUID();
+  const originalEnv = { mode: process.env.AIVO_LESSON_SCRIPT_MODE, model: process.env.AIVO_LESSON_MODEL_DIGEST, evaluator: process.env.AIVO_LESSON_EVALUATOR_DIGEST };
   try {
     const [tenant] = await db.insert(tables.tenants).values({ name: `Contract fixture ${stamp}`, type: "B2C_FAMILY" }).returning();
     const [parent] = await db.insert(tables.users).values({ tenantId: tenant.id, name: "Fixture parent", email: `contract-${stamp}@test.invalid`, role: "PARENT" }).returning();
@@ -49,13 +55,25 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
         { id: "target-check", kind: "mcq", stage: "show", prompt: "12 books. 3 bags. How many books in each bag?", choices: [{ t: "4", correct: true }, { t: "3" }], hints: [], isCheck: true, instruction: { role: "target", skillId: skill, objectiveId: objective.id } },
         { id: "reflect", kind: "reflect", stage: "reflect", prompt: "Was it fun?", hints: [] } ],
     } };
+    const chunks = [{ sourceId: `objective:${objective.id}`, text: objective.objectiveText, kind: "published_objective",
+      contentHash: `sha256:${createHash("sha256").update(objective.objectiveText).digest("hex")}` }];
+    const bundle = { assignmentRefs: ["synthetic-assignment"], tenantId: tenant.id, learnerId: learner.id, sourceId: source.id, versionId: version.id, unitId: unit.id, objectiveId: objective.id,
+      objective: objective.objectiveText, subject: "math", grade: "6", standards: ["6.RP.A.2"], chunks };
+    const artifactHash = authoredArtifactHash(template);
+    const checks = runGroundingGates({ lesson: template.lesson, target: { skillCode: skill }, servedSkillCode: skill, pinnedSources: chunks, citedSourceChunkIds: chunks, requestedReadingDemand: "2" });
+    template.instructionEvidence = { instructionKey: contentInstructionKey(c), sourceBundleHash: digest(bundle), sourceChunks: chunks,
+      receipt: buildGroundingReceipt({ curriculumSource: source.id, curriculumVersionId: version.id, unitId: unit.id, objectiveId: objective.id, standardRefs: ["6.RP.A.2"], skillRefs: [skill], sourceChunkIds: chunks.map(x => x.sourceId),
+        sourceDigests: Object.fromEntries(chunks.map(x => [x.sourceId, x.contentHash])), servedArtifactHash: artifactHash, gradeTarget: "6", readingDemand: "2", modelVersion: null, promptVersion: null, policyVersion: null,
+        validatorVerdicts: checks.verdicts, origin: "authored", hardFailure: checks.hardFailure, operatorReviewRef: "SYNTHETIC-FIXTURE-ONLY" }),
+      review: { version: "authored-instruction-review/1", artifactHash, sourceBundleHash: digest(bundle), reviewRef: "SYNTHETIC-FIXTURE-ONLY",
+        verdicts: Object.fromEntries(["objective", "subject", "source", "access", "language", "answers"].map(k => [k, "pass"])) } };
     templates.push(template);
-    globalThis.fetch = (async (url: any) => new Response(JSON.stringify(String(url).includes("/curriculum-context") ? {
+    globalThis.fetch = (async (url: any) => new Response(JSON.stringify(String(url).includes("/grounding-bundle") ? bundle : String(url).includes("/curriculum-context") ? {
       learnerId: learner.id, tenantId: tenant.id, subject: "math", schoolingMode: "in_school", deliveryMode: "school_sync", curriculumSource: "teacher_uploaded_plan", curriculumVersionId: version.id,
       sourceStatus: "published", sourceAuthority: source.authorityName, gradeLevel: "6", framework: "US-CCSS", activeUnit: unit.title, activeUnitId: unit.id, resolutionState: "resolved", standards: ["6.RP.A.2"],
       objectiveDetails: [{ id: objective.id, text: objective.objectiveText, requirement: "required", standardCodes: ["6.RP.A.2"] }],
       provenance: { curriculumVersionId: version.id, unitId: unit.id, objectiveIds: [objective.id], effectiveDate: new Date().toISOString().slice(0, 10) },
-    } : {}), { status: String(url).includes("/curriculum-context") ? 200 : 404, headers: { "content-type": "application/json" } })) as any;
+    } : {}), { status: String(url).includes("/curriculum-context") || String(url).includes("/grounding-bundle") ? 200 : 404, headers: { "content-type": "application/json" } })) as any;
     const token = await signJWT({ sub: parent.id, tenantId: tenant.id, role: "PARENT" });
     const headers = { authorization: `Bearer ${token}` };
     const prepare = (resumeSessionId?: string) => app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers, payload: { learnerId: learner.id, tutorSlug: "nova", resumeSessionId } });
@@ -85,6 +103,36 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
     assert.deepEqual(resumed.json().instructionContract, ready.json().instructionContract);
     const read = await app.inject({ method: "GET", url: `/api/learning/lesson-shell/${sessionId}`, headers });
     assert.equal(read.statusCode, 200, read.body); assert.equal(read.json().instructionContract.digest, persisted.digest);
+    // Generated ready journeys use synthetic HTTP model/evaluator evidence, not qualification.
+    process.env.AIVO_LESSON_SCRIPT_MODE = "llm_required";
+    process.env.AIVO_LESSON_MODEL_DIGEST = `sha256:${"1".repeat(64)}`;
+    process.env.AIVO_LESSON_EVALUATOR_DIGEST = `sha256:${"2".repeat(64)}`;
+    const serviceFetch = globalThis.fetch; let generationCalls = 0;
+    globalThis.fetch = (async (url: any, options?: any) => {
+      if (!String(url).endsWith("/api/ai/generate")) return serviceFetch(url, options);
+      generationCalls++;
+      const context = JSON.parse(options.body).curriculum_context;
+      const payload = { ...template.lesson, instructionKey: context.instructionKey, standardCode: context.target.standardCode, sourceChunks: chunks };
+      return new Response(JSON.stringify({ content: JSON.stringify(payload), model: "synthetic-model", quality_gate_passed: true,
+        quality_gate_log: { instructionEvaluation: { version: "instruction-evaluation/1", instructionKey: context.instructionKey,
+          contextHash: digest(context), artifactHash: digest(payload), modelDigest: context.execution.model, evaluatorDigest: context.execution.evaluator,
+          generationReceiptId: "SYNTHETIC-GENERATION", evaluationReceiptId: "SYNTHETIC-EVALUATION", verdicts: Object.fromEntries(["objective", "subject", "source", "access", "language", "answers"].map(k => [k, "pass"])) } } }), { headers: { "content-type": "application/json" } });
+    }) as any;
+    const fresh = () => app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers, payload: { learnerId: learner.id, tutorSlug: "nova", startFresh: true } });
+    const generated = await fresh();
+    assert.equal(generated.statusCode, 200, generated.body);
+    assert.equal(generated.json().status, "ready", generated.body);
+    const [generatedSession] = await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.id, generated.json().sessionId));
+    assert.equal(generatedSession.contentSource, "generated");
+    const [script] = await db.select().from(tables.generatedLessonScripts).where(eq(tables.generatedLessonScripts.id, generatedSession.generatedScriptId!));
+    assert.ok((script.qualityLog as any).originalGeneration.evaluation.evaluationReceiptId);
+    const generatedAgain = await fresh();
+    assert.equal(generatedAgain.statusCode, 200, generatedAgain.body);
+    assert.equal(generatedAgain.json().status, "ready", generatedAgain.body);
+    assert.equal(generationCalls, 1, "same authorized inputs reuse original cache evidence");
+    const [againSession] = await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.id, generatedAgain.json().sessionId));
+    assert.equal(againSession.generatedScriptId, generatedSession.generatedScriptId);
+    assert.deepEqual((againSession.sessionData as any).lessonShell.groundingReceipt, (generatedSession.sessionData as any).lessonShell.groundingReceipt);
     await db.update(tables.consents).set({ revokedAt: new Date() }).where(eq(tables.consents.id, consent.id));
     assert.equal((await prepare(sessionId)).statusCode, 422);
     const afterRevoke = await app.inject({ method: "GET", url: `/api/learning/lesson-shell/${sessionId}`, headers });
@@ -95,6 +143,9 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
   } finally {
     templates.splice(originalCount);
     globalThis.fetch = originalFetch;
+    for (const [key, value] of [["AIVO_LESSON_SCRIPT_MODE", originalEnv.mode], ["AIVO_LESSON_MODEL_DIGEST", originalEnv.model], ["AIVO_LESSON_EVALUATOR_DIGEST", originalEnv.evaluator]]) {
+      if (value === undefined) delete process.env[key!]; else process.env[key!] = value;
+    }
     await app.close(); await tables.closeDb(db);
   }
 });

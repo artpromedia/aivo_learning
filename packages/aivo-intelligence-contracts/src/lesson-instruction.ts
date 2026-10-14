@@ -61,11 +61,11 @@ export function lessonInstructionDigest(contract: Omit<LessonInstructionContract
   return `sha256:${sha256Hex(stableStringify(body))}`;
 }
 
-/** Content identity excludes private authorization/learner data, never instructional constraints. */
+/** Tenant and curriculum authorization isolate private content; instructional constraints are exact. */
 export function contentInstructionKey(c: LessonInstructionContract): string {
-  const { authorization: _authorization, ...curriculum } = c.scope.curriculum;
+  const curriculum = c.scope.curriculum;
   return `sha256:${sha256Hex(stableStringify({ version: c.contractVersion, tutor: c.tutorSlug, subject: c.subject,
-    curriculum, target: c.target, access: c.access, scaffold: c.scaffold,
+    tenantId: c.tenantId, curriculum, target: c.target, access: c.access, scaffold: c.scaffold,
     objectives: c.objectives, checks: c.independentChecks, measurement: c.measurement,
     instructionLanguage: c.scope.instructionLanguage, targetLanguage: c.scope.targetLanguage,
     sources: c.scope.requiredSources, qualification: c.scope.qualification }))}`;
