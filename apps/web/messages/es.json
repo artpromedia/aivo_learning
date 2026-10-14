@@ -2341,6 +2341,15 @@
         "surfaceBack": "Volver a mi paso",
         "surfaceUnavailable": "Ese espacio de trabajo no está listo ahora"
       },
+      "recovery": {
+        "transport": "Se interrumpió la conexión. Reintenta para recuperar la misma lección. Tu trabajo aceptado se conserva.",
+        "policy": "Un adulto debe revisar los permisos de esta lección. Tu trabajo aceptado se conserva.",
+        "qualification": "Esta lección aún no está validada para tus necesidades. Pide a un adulto que la revise. Tu trabajo aceptado se conserva.",
+        "profile": "Tu perfil de aprendizaje aprobado necesita revisión. Reintenta o pide ayuda a un adulto. Tu trabajo aceptado se conserva.",
+        "content": "No hay contenido verificado disponible para tu lección. Reintenta o pide ayuda a un adulto. Tu trabajo aceptado se conserva.",
+        "generation": "Aún no se pudo generar tu lección. Reintenta la misma lección. Tu trabajo aceptado se conserva.",
+        "dependency": "Un servicio de aprendizaje no está disponible. Reintenta para recuperar la misma lección. Tu trabajo aceptado se conserva."
+      },
       "states": {
         "loadingTitle": "{tutor} está preparando tu lección…",
         "loadingSub": "Preparando pasos a tu medida",

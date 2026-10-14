@@ -14,6 +14,7 @@ import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/Switc
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
@@ -216,6 +217,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // (no localStorage on native): the SecureStore-backed record, so the
     // resubmission of the same work is still attempt #1 on the server.
     pendingAttemptStore,
+    prepareIntentStore: secureKeyValueStore,
     // P04: the finished lesson's completion intent, durable across a kill.
     completionIntentStore,
   });
@@ -549,7 +551,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       <View style={s.gate}>
         <Text style={s.gateTitle}>{t("states.unavailableTitle", { tutor: tutorName })}</Text>
         <Text style={s.gateBody}>
-          {session.errorCode ? t(`session.error.${session.errorCode}`) : t("states.unavailableSub", { tutor: tutorName })}
+          {session.recovery ? t(`recovery.${session.recovery.kind}`) : session.errorCode ? t(`session.error.${session.errorCode}`) : t("states.unavailableSub", { tutor: tutorName })}
         </Text>
         <ScanTarget onActivate={() => session.start()} label={t("states.unavailableCta")} radius={RADIUS.md}>
           <Pressable onPress={() => session.start()} accessibilityRole="button" style={s.gateBtn}>
@@ -804,6 +806,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
             surfaces through the shared learner.lesson.session.error.* keys.
             The answer code is carried by the sync card above whenever the
             hook describes the attempt; this line stays for a lost SAVE. */}
+        {session.recovery && session.errorCode && <Text accessibilityRole="text" accessibilityLiveRegion="polite" testID={`lesson-recovery-${session.recovery.kind}`}>{t(`recovery.${session.recovery.kind}`)}</Text>}
         {session.errorCode &&
         !(session.errorCode === "answer" && sceneOwnsAnswerFailure) &&
         !(session.errorCode === "answer" && attemptCardCoversFailure) ? (

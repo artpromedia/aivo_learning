@@ -2,11 +2,9 @@
  * Adaptive Lesson Shell client, the API layer for the structured lesson
  * experience at /learner/stage/[tutorId] and /learner/homework.
  *
- * Transport follows the platform's F-10 "real local fallback" pattern
- * (see listTutorsForLearner): try learning-svc through the BFF proxy first;
- * when that service is unconfigured/unreachable (the self-contained PGlite
- * topology, local dev, e2e) fall back to the in-process first-party routes
- * under /api/lesson-shell/*, the SAME engine, never a fixture.
+ * Learning sessions have ONE authority: learning-svc through the BFF.
+ * A lost response is retried there, never against the legacy local store.
+ * Mobile imports this same transport through its Metro alias.
  */
 import type {
   AnswerRequest,
@@ -67,6 +65,8 @@ export async function jsonCall<T>(
   method?: string,
   refTag = "LESSON",
 ): Promise<Result<T>> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 60_000);
   let res: Response;
   try {
     res = await fetch(apiUrl(path), {
@@ -77,9 +77,12 @@ export async function jsonCall<T>(
         ...authHeaders(),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      signal: controller.signal,
     });
   } catch {
     return { status: "error", error: { code: "NETWORK", message: "Network error", ref: `AIVO-${refTag}-NETWORK` } };
+  } finally {
+    clearTimeout(timeout);
   }
   const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (payload && (payload.status === "success" || payload.status === "error")) {
@@ -121,6 +124,8 @@ export async function jsonCall<T>(
  */
 export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string): Promise<Result<T>> {
   const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method);
+  // Includes reads, resume, homework, answers and queued/offline replay.
+  if (svcPath.startsWith("/api/learning/lesson-shell/")) return viaSvc;
   if (viaSvc.status === "success") return viaSvc;
   if (viaSvc.error && SETUP_CODES.has(viaSvc.error.code)) {
     const viaLocal = await jsonCall<T>(localPath, body, method);
@@ -171,6 +176,7 @@ export function prepareLessonShell(input: {
   mode?: "lesson" | "homework";
   resumeSessionId?: string;
   startFresh?: boolean;
+  prepareRequestId?: string;
   /** Syllabus-sync WS11: launch a parent-approved holiday-plan item, the
    *  server validates the plan is ACTIVE and pins the item's objective. */
   holidayPlanItemId?: string;

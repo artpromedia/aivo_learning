@@ -2341,6 +2341,15 @@
         "surfaceBack": "Zurück zu meinem Schritt",
         "surfaceUnavailable": "Dieser Arbeitsbereich ist gerade nicht bereit"
       },
+      "recovery": {
+        "transport": "Die Verbindung wurde unterbrochen. Versuche es erneut, um dieselbe Lektion fortzusetzen. Deine bestätigte Arbeit bleibt erhalten.",
+        "policy": "Eine erwachsene Person muss die Berechtigungen dieser Lektion prüfen. Deine bestätigte Arbeit bleibt erhalten.",
+        "qualification": "Diese Lektion ist noch nicht für deinen Lernbedarf freigegeben. Bitte eine erwachsene Person um Prüfung. Deine bestätigte Arbeit bleibt erhalten.",
+        "profile": "Dein genehmigtes Lernprofil muss geprüft werden. Versuche es erneut oder bitte eine erwachsene Person um Hilfe. Deine bestätigte Arbeit bleibt erhalten.",
+        "content": "Geprüfte Inhalte sind für diese Lektion nicht verfügbar. Versuche es erneut oder bitte eine erwachsene Person um Hilfe. Deine bestätigte Arbeit bleibt erhalten.",
+        "generation": "Deine Lektion konnte noch nicht erstellt werden. Versuche dieselbe Lektion erneut. Deine bestätigte Arbeit bleibt erhalten.",
+        "dependency": "Ein Lerndienst ist nicht verfügbar. Versuche es erneut, um dieselbe Lektion fortzusetzen. Deine bestätigte Arbeit bleibt erhalten."
+      },
       "states": {
         "loadingTitle": "{tutor} bereitet deine Lektion vor…",
         "loadingSub": "Wir stellen genau richtige Schritte für dich zusammen",

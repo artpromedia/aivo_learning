@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * POST /api/lesson-shell/:sessionId/event — retry-safe support-tool logging
  * (hint / break / read-aloud / chat / voice fallback). break_started and
@@ -32,6 +33,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("learn:participate");
     if (auth instanceof NextResponse) return auth;
 

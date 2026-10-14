@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * POST /api/lesson-shell/:sessionId/answer — submit a step response, scored
  * server-side with the hint ladder (scoreAnswer + applyAnswer from
@@ -56,6 +57,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("learn:participate");
     if (auth instanceof NextResponse) return auth;
 

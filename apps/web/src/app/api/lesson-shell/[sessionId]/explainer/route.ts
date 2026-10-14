@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * GET /api/lesson-shell/:sessionId/explainer — the session's pre-lesson
  * explainer descriptor from the web-local runtime (ADR 0017). Mirrors
@@ -17,6 +18,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("learn:participate");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();

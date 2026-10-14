@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * GET /api/lesson-shell/:sessionId/summary — the one-payload session summary
  * (adult surfaces). Gated on progress:read — parent / caregiver / teacher /
@@ -23,6 +24,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("progress:read");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();

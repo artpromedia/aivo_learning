@@ -531,6 +531,7 @@ export function LessonShellClient({
     return (
       <ShellStateRoot uiState={uiState}>
         <div className="mx-auto max-w-md px-4 py-16">
+          {view.recovery && <p role="status" data-recovery-kind={view.recovery.kind} className="mb-4 text-center">{t(`recovery.${view.recovery.kind}`)}</p>}
           <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.gateRetry} />
         </div>
       </ShellStateRoot>
@@ -907,6 +908,7 @@ export function LessonShellClient({
           card owns the answer whenever the hook describes the attempt AT ALL
           (`pending` renders nothing on purpose — a resend on the wire is
           never a second `role="alert"`, and never "Try again" with no button). */}
+      {view.recovery && view.errorCode && <p role="status" data-recovery-kind={view.recovery.kind}>{t(`recovery.${view.recovery.kind}`)}</p>}
       {view.errorCode &&
         !(view.errorCode === "answer" && sceneOwnsAnswerFailure) &&
         !(view.errorCode === "answer" && view.attemptSync != null) && (

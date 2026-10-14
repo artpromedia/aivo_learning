@@ -57,8 +57,8 @@ const ok = <T,>(data: T) => ({ status: "success" as const, data });
 type View = ReturnType<typeof useLessonSession>;
 let view: View;
 
-function Harness() {
-  view = useLessonSession({ learnerId: "l1", tutorSlug: "nova" });
+function Harness({ learnerId = "l1" }: { learnerId?: string }) {
+  view = useLessonSession({ learnerId, tutorSlug: "nova" });
   return null;
 }
 
@@ -74,6 +74,7 @@ const READY = {
 };
 
 beforeEach(() => {
+  api.prepareLessonShell.mockReset();
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -109,6 +110,38 @@ async function mount() {
     await Promise.resolve();
   });
 }
+
+describe("canonical prepare recovery", () => {
+  it("a timeout followed by retry reuses the persisted key and recovers the real ready journey", async () => {
+    api.prepareLessonShell.mockResolvedValueOnce({ status: "error", error: { code: "NETWORK" } }).mockResolvedValueOnce(ok(READY));
+    await mount();
+    expect(view.status).toBe("error");
+    expect(view.recovery?.kind).toBe("transport");
+    const first = api.prepareLessonShell.mock.calls[0][0];
+    expect(first.prepareRequestId).toBeTruthy();
+    await act(async () => { view.start(); });
+    expect(view.status).toBe("inStep");
+    expect(view.sessionId).toBe("sess-1");
+    expect(api.prepareLessonShell.mock.calls[1][0].prepareRequestId).toBe(first.prepareRequestId);
+    expect(view.recovery).toBeNull();
+  });
+
+  it("switching learners uses another key and ignores a late response for the previous learner", async () => {
+    let resolveFirst!: (value: unknown) => void;
+    api.prepareLessonShell.mockImplementation(({ learnerId }) => learnerId === "l1"
+      ? new Promise(resolve => { resolveFirst = resolve; })
+      : Promise.resolve(ok({ ...READY, sessionId: "sibling-session" })));
+    await mount();
+    expect(view.status).toBe("loading");
+    const first = api.prepareLessonShell.mock.calls[0][0];
+    await act(async () => { root.render(<Harness learnerId="sibling" />); });
+    expect(view.status).toBe("inStep");
+    expect(view.sessionId).toBe("sibling-session");
+    expect(api.prepareLessonShell.mock.calls[1][0].prepareRequestId).not.toBe(first.prepareRequestId);
+    await act(async () => { resolveFirst(ok(READY)); });
+    expect(view.sessionId).toBe("sibling-session");
+  });
+});
 
 describe("F06c item 1 — the open body is only what the client knows", () => {
   it("sends exactly {learnerId, tutorKey, lessonRunId}: no fabricated consents/levels", async () => {

@@ -92,6 +92,8 @@ import {
   type CompletionSyncState,
 } from "@/lib/lesson-shell/completionSync";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
+import { lessonRecovery, type LessonRecovery } from "./recovery";
+import { pendingPrepare, prepareIntentKey, webPrepareIntentStore, type PrepareIntentStore } from "./prepareIntent";
 
 export type LessonShellStatus =
   | "loading"
@@ -167,6 +169,7 @@ function readLanguageState(payload: Record<string, unknown>): LessonLanguageStat
 export type ExplainerViewState = "hidden" | "offer" | "playing" | "completed" | "settled";
 
 export interface LessonSessionView {
+  recovery: LessonRecovery | null;
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
   stateContext: Record<string, string | number | null> | null;
@@ -1045,6 +1048,7 @@ export function useLessonSession(options: {
    * store degrades to the in-memory key and never throws.
    */
   pendingAttemptStore?: PendingAttemptStore;
+  prepareIntentStore?: PrepareIntentStore;
   /**
    * D01 §1 / C04 contract note: an injected connectivity signal for a
    * runtime without `navigator.onLine` (the mobile super-app). When present
@@ -1092,6 +1096,7 @@ export function useLessonSession(options: {
     queueExplainerEvent,
     holidayPlanItemId,
     pendingAttemptStore,
+    prepareIntentStore,
     connectivity,
     completionIntentStore,
   } = options;
@@ -1187,6 +1192,9 @@ export function useLessonSession(options: {
   const [agentProfileRevision, setAgentProfileRevision] = React.useState<number | null>(null);
   const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
   const [errorCode, setErrorCode] = React.useState<LessonSessionErrorCode | null>(null);
+  const [recovery, setRecovery] = React.useState<LessonRecovery | null>(null);
+  const prepareStoreRef = React.useRef(prepareIntentStore ?? webPrepareIntentStore);
+  prepareStoreRef.current = prepareIntentStore ?? webPrepareIntentStore;
   const [responseMethod, setResponseMethodState] = React.useState<ResponseMethod | null>(null);
   const [responseMethodSaved, setResponseMethodSaved] = React.useState(true);
   const [languageState, setLanguageState] = React.useState<LessonLanguageState | null>(null);
@@ -1194,6 +1202,7 @@ export function useLessonSession(options: {
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
   const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>({});
+  const prepareScopeRef = React.useRef(prepareIntentKey(learnerId, tutorSlug, mode, holidayPlanItemId));
   /** P04: the next prepare was requested explicitly by the surface (start()). */
   const explicitStartRef = React.useRef(false);
   const stepsSinceBreakRef = React.useRef(0);
@@ -1545,6 +1554,11 @@ export function useLessonSession(options: {
     if (!enabled) return;
     let cancelled = false;
     setStatus("loading");
+    const scope = prepareIntentKey(learnerId, tutorSlug, mode, holidayPlanItemId);
+    if (prepareScopeRef.current !== scope) {
+      prepareScopeRef.current = scope;
+      startOptsRef.current = {};
+    }
     setErrorCode(null);
     setSummary(null);
     setResume(null);
@@ -1584,20 +1598,33 @@ export function useLessonSession(options: {
     setCurriculumContext(null);
     declinedBreakStepRef.current = null;
 
-    const prepareFresh = () => prepareLessonShell({
+    const prepareFresh = async () => {
+      const store = prepareStoreRef.current;
+      const key = prepareIntentKey(learnerId, tutorSlug, mode, holidayPlanItemId);
+      let intent;
+      try { intent = await pendingPrepare(store, key, startOptsRef.current, eid); }
+      catch {
+        if (!cancelled) { setStatus("error"); setErrorCode("prepare"); setRecovery(lessonRecovery({ code: "prepare_storage_unavailable" })); }
+        return;
+      }
+      if (cancelled) return;
+      setRecovery(null);
+      return prepareLessonShell({
       learnerId,
       tutorSlug,
       mode,
       ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
-      ...startOptsRef.current,
+      ...intent,
     }).then((result) => {
       if (cancelled) return;
-      startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
         setStatus("error");
         setErrorCode("prepare");
+        setRecovery(lessonRecovery(result.error));
         return;
       }
+      startOptsRef.current = {};
+      void store.removeItem(key).catch(() => {});
       const data = result.data;
       // Keep the registry-seeded skin when prepare carries no identity.
       setTutor((prev) => data.tutor ?? prev);
@@ -1608,6 +1635,7 @@ export function useLessonSession(options: {
         return;
       }
       if (data.status !== "ready") {
+        setRecovery(lessonRecovery({ code: data.status, details: data.stateContext }));
         setSystemState(data.status);
         setStatus("systemState");
         return;
@@ -1747,6 +1775,7 @@ export function useLessonSession(options: {
           .catch(() => {});
       }
     });
+    };
 
     // P04: a lesson this device FINISHED whose claim the server never
     // confirmed (the app was killed, or offline, inside the completion)
@@ -1856,6 +1885,7 @@ export function useLessonSession(options: {
       setCompletionSync(failure);
       setStatus("completeError");
       setErrorCode("save");
+      setRecovery(lessonRecovery(error));
       // A definitive refusal of the REQUEST can never succeed: drop the
       // durable intent so neither the replay nor a return to this tutor keeps
       // re-sending it. A `deferred` server failure keeps its intent (the
@@ -2157,6 +2187,7 @@ export function useLessonSession(options: {
           // A raw transport message ("Network error") is not kid-facing copy,
           // which is why only a CODE leaves this hook.
           setErrorCode("answer");
+          setRecovery(lessonRecovery(result.error));
           // C03: scene renderers read this as "no verdict landed" and show
           // the work as awaiting verification, never as a win.
           return null;
@@ -2164,6 +2195,7 @@ export function useLessonSession(options: {
         pendingAttemptRef.current = null;
         void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
         const verdict: AnswerResponse = result.data;
+        setRecovery(null);
         // D01 §1 (fix 4): a discarded attempt whose send DID land is a
         // committed attempt like any other (the server scored it); the
         // discard only ever cancels a resend, never a receipt.
@@ -2669,6 +2701,7 @@ export function useLessonSession(options: {
     // rendering surface's catalog now, keyed by errorCode.
     error: null,
     errorCode,
+    recovery,
     responseMethod,
     responseMethodSaved,
     languageState,

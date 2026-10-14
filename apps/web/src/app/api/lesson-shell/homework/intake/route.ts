@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * POST /api/lesson-shell/homework/intake — deterministic v1 homework subject
  * detection: route to the subject tutor's shell in homework mode. Mirrors
@@ -23,6 +24,7 @@ const Body = z.object({
 
 export async function POST(req: Request) {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("learn:participate");
     if (auth instanceof NextResponse) return auth;
     const parsed = await parseJson(req, Body);

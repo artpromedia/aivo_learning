@@ -129,7 +129,9 @@ let view: View;
 let storeForHarness: PendingAttemptStore | undefined;
 
 function Harness() {
-  view = useLessonSession({ learnerId: "l1", tutorSlug: "nova", pendingAttemptStore: storeForHarness });
+  view = useLessonSession({ learnerId: "l1", tutorSlug: "nova", pendingAttemptStore: storeForHarness,
+    prepareIntentStore: { async getItem() { return null; }, async setItem() {}, async removeItem() {} },
+  });
   return null;
 }
 

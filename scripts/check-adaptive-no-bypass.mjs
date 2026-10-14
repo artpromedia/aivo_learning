@@ -11,7 +11,7 @@
  * behaviour is covered by the golden-path suite; this catches the wiring
  * being deleted.
  */
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -93,6 +93,31 @@ mustContain(
   ["no input by which access evidence can lower the target", "AAC response mode never reduces"],
   "the never-lower and AAC-is-not-comprehension guarantees must stay pinned",
 );
+
+// Production entry points, not only the service's planner import.
+mustContain("apps/web/src/lib/api/lesson-shell.ts",
+  ['if (svcPath.startsWith("/api/learning/lesson-shell/")) return viaSvc;'],
+  "web and mobile must never change session authority after transport loss");
+mustContain("apps/web/src/app/api/lesson-shell/prepare/route.ts", ["canonicalPrepare(req"], "local prepare must forward to canonical planning");
+mustContain("apps/web/src/server/services/lesson-shell/local-runtime.ts", ['["development", "test"]', "canonical_learning_required"], "local runtime must explicitly prohibit production even if flags are enabled");
+function filesUnder(dir) {
+  return readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? filesUnder(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]);
+}
+for (const file of filesUnder("apps/web/src/app/api/lesson-shell")) {
+  if (file.endsWith("/route.ts") && !file.endsWith("/prepare/route.ts")) {
+    mustContain(file, ["assertLocalLessonRuntime();"], "every legacy local route must fail closed before accessing local sessions");
+  }
+}
+mustContain("apps/mobile/babel.config.js", ['"@": "../../apps/web/src"'], "mobile must resolve the shared canonical transport");
+mustContain("apps/mobile/src/screens/TutorStage.tsx", ['from "@/lib/lesson-shell/useLessonSession"', "prepareIntentStore: secureKeyValueStore", "session.recovery.kind"], "mobile must use the real recovery state machine and durable prepare identity");
+for (const file of filesUnder("apps/mobile/src").filter(file => /\.[jt]sx?$/.test(file))) {
+  const src = readFileSync(path.join(ROOT, file), "utf8");
+  if (/(?:from\s*|import\s*\()["'][^"']*(?:server\/services\/lesson-shell|adaptive-lesson-planner|derive-adaptation-profile)[^"']*["']/.test(src)) {
+    failures.push(`${file}: mobile imports a server/local planner`);
+    findings.push({ severity: "P1", file, line: 1, message: "Mobile cannot own local planning or learning evidence" });
+  }
+}
 
 const summary = { total: findings.length, p0: 0, p1: 0, p2: 0, p3: 0 };
 for (const f of findings) summary[f.severity.toLowerCase()]++;

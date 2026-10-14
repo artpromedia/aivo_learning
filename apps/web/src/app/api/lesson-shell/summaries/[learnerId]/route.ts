@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * GET /api/lesson-shell/summaries/:learnerId — recent session summaries for a
  * learner (parent / teacher / caregiver / therapist dashboards). Same
@@ -21,6 +22,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ learnerId: string }> }) {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("progress:read");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();

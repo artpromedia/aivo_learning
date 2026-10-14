@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * GET /api/lesson-shell/ledger/:learnerId — the adult-console evidence the
  * SessionSummary payload does not carry: the ADAPT/RETEACH ledger (teacher
@@ -19,6 +20,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ learnerId: string }> }) {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("progress:read");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();

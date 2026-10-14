@@ -2341,6 +2341,15 @@
         "surfaceBack": "Retour à mon étape",
         "surfaceUnavailable": "Cet espace de travail n'est pas prêt pour le moment"
       },
+      "recovery": {
+        "transport": "La connexion a été interrompue. Réessaie pour retrouver la même leçon. Ton travail accepté est conservé.",
+        "policy": "Un adulte doit vérifier les autorisations de cette leçon. Ton travail accepté est conservé.",
+        "qualification": "Cette leçon n’est pas encore validée pour tes besoins. Demande à un adulte de vérifier. Ton travail accepté est conservé.",
+        "profile": "Ton profil d’apprentissage approuvé doit être vérifié. Réessaie ou demande l’aide d’un adulte. Ton travail accepté est conservé.",
+        "content": "Le contenu vérifié de ta leçon n’est pas disponible. Réessaie ou demande l’aide d’un adulte. Ton travail accepté est conservé.",
+        "generation": "Ta leçon n’a pas encore pu être générée. Réessaie la même leçon. Ton travail accepté est conservé.",
+        "dependency": "Un service d’apprentissage est indisponible. Réessaie pour retrouver la même leçon. Ton travail accepté est conservé."
+      },
       "states": {
         "loadingTitle": "{tutor} prépare ta leçon…",
         "loadingSub": "Préparation d’étapes juste pour toi",

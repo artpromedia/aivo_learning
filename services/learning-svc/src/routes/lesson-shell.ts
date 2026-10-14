@@ -21,7 +21,7 @@
 import { createHash } from "node:crypto";
 import { contentInstructionKey, instructionReceipt, matchesInstructionScope, type LessonInstructionContract } from "@aivo/aivo-intelligence-contracts";
 import { loadInstructionAuthorization, loadLessonInstructionScope } from "../services/lesson-instruction-scope.js";
-import { FastifyInstance } from "fastify";
+import { FastifyInstance, type FastifyError, type FastifyRequest, type FastifyReply } from "fastify";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
@@ -197,6 +197,9 @@ const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 interface ShellSessionData {
   lessonShell: {
     instructionContract?: LessonInstructionContract;
+    sourceBundleHash?: string;
+    canonicalTarget?: Parameters<typeof loadLessonInstructionScope>[1]["canonical"];
+    authorizationHash?: string;
     lesson: Lesson;
     state: LessonShellState;
     renderProfile: RenderProfile;
@@ -419,15 +422,38 @@ async function storedInstructionIsCurrent(db: any, row: any, shell: ShellSession
   const [brain] = await db.select().from(brainStates).where(eq(brainStates.learnerId, row.learnerId)).orderBy(desc(brainStates.version)).limit(1);
   if (!brain || !["approved", "amended"].includes(brain.approvalStatus) ||
     (brain.learningProfileRevisionId !== auth.revision.id && auth.revision.revisionReason !== "recommendation_effect")) return false;
-  return matchesInstructionScope(shell.instructionContract, { tenantId: row.tenantId, learnerId: row.learnerId,
-    profileRevisionId: auth.revision.id, profileRevisionVersion: auth.revision.profileVersion, consentId: auth.consent.id }, at);
+  if (!matchesInstructionScope(shell.instructionContract, { tenantId: row.tenantId, learnerId: row.learnerId,
+    profileRevisionId: auth.revision.id, profileRevisionVersion: auth.revision.profileVersion, consentId: auth.consent.id }, at)) return false;
+  if (shell.authorizationHash !== digest(auth)) return false;
+  const c = shell.instructionContract;
+  const current = await resolveInstructionalTarget({ learnerId: row.learnerId, tenantId: row.tenantId,
+    strictDependencies: true,
+    subject: c.subject, supplementalRequested: false, db, ctx: { learnerId: row.learnerId } });
+  if (digest(current.canonicalForPlanner) !== digest(shell.canonicalTarget)) return false;
+  const scope = await loadLessonInstructionScope(db, { tenantId: row.tenantId, learnerId: row.learnerId,
+    subject: c.subject, learnerGrade: auth.revision.enrolledGrade, canonical: current.canonicalForPlanner,
+    instructionLanguage: c.scope.instructionLanguage, targetLanguage: c.scope.targetLanguage,
+    alignment: brain.curriculumAlignment, authorization: auth, decidedAt: at });
+  if (!scope || digest(scope.curriculum) !== digest(c.scope.curriculum) || digest(scope.requiredSources) !== digest(c.scope.requiredSources)) return false;
+  const bundle = await fetchCurriculumGrounding(c);
+  return shell.sourceBundleHash === digest(bundle);
 }
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
+function lessonRecoveryError(error: FastifyError, _request: FastifyRequest, reply: FastifyReply) {
+  if (error.code && /^(instruction_|curriculum_)/.test(error.code)) {
+    const status = error.statusCode ?? 503;
+    return reply.code(status).send({ code: error.code, retryable: status >= 500,
+      remediation: "Retry or request adult review. Existing accepted work remains recorded." });
+  }
+  throw error;
+}
+
 export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   // ---- Tutor registry (backend-authoritative shell metadata) --------------
   app.get("/api/learning/lesson-shell/tutors", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "listLessonShellTutors",
@@ -441,6 +467,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
   // ---- Homework intake (deterministic v1 subject detection) --------------
   app.post("/api/learning/lesson-shell/homework/intake", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "lessonShellHomeworkIntake",
@@ -484,6 +511,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
   // ---- Prepare -------------------------------------------------------------
   app.post("/api/learning/lesson-shell/prepare", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "prepareLessonShellSession",
@@ -500,6 +528,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           mode: { type: "string", enum: ["lesson", "homework"] },
           resumeSessionId: { type: "string" },
           startFresh: { type: "boolean" },
+          prepareRequestId: { type: "string", minLength: 8, maxLength: 100 },
           /**
            * The locale the CLIENT's chrome is rendering in. Recorded, never
            * authoritative: the lesson's language comes from the learner's
@@ -509,12 +538,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           locale: { type: "string" },
         },
       },
-      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 503: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 503: LOOSE },
     },
-  }, async (request, reply) => {
+  }, async (request, reply) => db.transaction(async (db: any) => {
     const body = request.body as {
       learnerId: string; tutorSlug: string; mode?: "lesson" | "homework";
       resumeSessionId?: string; startFresh?: boolean;
+      prepareRequestId?: string;
       /** Explicit supplemental-practice launch (WS3 rule C). */
       supplemental?: boolean;
       /** Launch a parent-approved holiday-plan item (WS3 rule F). */
@@ -538,6 +568,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
     const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
+    if (body.startFresh && !body.prepareRequestId) {
+      return reply.code(400).send({ code: "prepare_request_id_required" });
+    }
+    // Serialize launches, including two simultaneous first requests. The key
+    // and session commit together; a lost response never claims another row.
+    await db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`${tenantId}:${learnerId}:${tutorSlug}`}, 0))`);
 
     request.log.info({ event: "tutor_prepare_started", learnerId, tutorSlug, mode }, "lesson-shell prepare started");
 
@@ -739,23 +775,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .orderBy(desc(lessonSessions.startedAt))
       .limit(5);
     const now = new Date();
-    const canResume = (row: any) => {
+    const canResume = async (row: any, allowUnstarted = false) => {
       const s = shellOf(row);
+      const unstarted = allowUnstarted && s && s.state.stepIndex === 0 && !s.state.completedAt &&
+        s.lesson.steps.length > 0 && now.getTime() - Date.parse(s.state.pausedAt ?? s.state.clockAt ?? s.state.startedAt) <= 7 * 24 * 60 * 60 * 1000;
       return s && s.instructionContract && matchesInstructionScope(s.instructionContract, {
         tenantId, learnerId, profileRevisionId: instructionAuthorization.revision.id,
         profileRevisionVersion: instructionAuthorization.revision.profileVersion,
         consentId: instructionAuthorization.consent.id,
-      }, now.toISOString()) && s.mode === mode && isResumable(s.state, s.lesson, now);
+      }, now.toISOString()) && s.mode === mode && (unstarted || isResumable(s.state, s.lesson, now)) && await storedInstructionIsCurrent(db, row, s);
     };
-    const resumable = candidates.find(canResume);
+    const resumableCandidates = [];
+    for (const candidate of candidates) if (await canResume(candidate)) resumableCandidates.push(candidate);
+    const resumable = resumableCandidates[0];
+
+    if (body.prepareRequestId) {
+      const [prior] = await db.select().from(lessonSessions).where(and(
+        eq(lessonSessions.tenantId, tenantId), eq(lessonSessions.learnerId, learnerId),
+        eq(lessonSessions.tutorSku, tutorSku),
+        sql`${lessonSessions.sessionData}->>'prepareRequestId' = ${body.prepareRequestId}`,
+      )).limit(1);
+      if (prior) {
+        if ((prior.sessionData as ShellSessionData).prepareInputHash !== digest({ mode, holidayPlanItemId: body.holidayPlanItemId ?? null, supplemental: body.supplemental === true })) {
+          return reply.code(409).send({ code: "idempotency_key_reused" });
+        }
+        if (!await canResume(prior, true) || !["CONTENT_READY", "IN_PROGRESS"].includes(prior.status)) {
+          return reply.code(409).send({ code: "prepare_request_settled", retryable: false });
+        }
+        body.resumeSessionId = prior.id;
+        if (!resumableCandidates.some((candidate: any) => candidate.id === prior.id)) resumableCandidates.push(prior);
+      }
+    }
 
     if (body.resumeSessionId) {
       // EXACT target only (D2 deep link). The former `?? resumable` fallback
       // meant a stale link silently resumed a DIFFERENT session than the one
       // the learner tapped: the card would say one lesson and the shell would
-      // open another. An unknown id now falls through to a fresh prepare,
-      // which is the honest answer to "that saved lesson is gone".
-      const row = candidates.find((r: any) => r.id === body.resumeSessionId && canResume(r));
+      // open another. An unknown id must not create another session.
+      const row = resumableCandidates.find((r: any) => r.id === body.resumeSessionId);
       if (!row) return reply.code(409).send({ code: "instruction_contract_unresolved", reasons: ["resume_contract_stale_or_missing"], remediation: "Start a new lesson against the current approved profile and consent." });
       // C04: the resume write re-reads the row under the lock so it can never
       // carry the candidate list's stale copy over a concurrent answer or
@@ -800,11 +857,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
         });
       }
-      // Fall through to fresh prepare when the resume target evaporated.
-      request.log.info(
-        { event: "lesson_shell.resume_target_missing", learnerId, tutorSlug, resumeSessionId: body.resumeSessionId },
-        "requested resume session is not an active candidate; preparing a fresh lesson",
-      );
+      return reply.code(409).send({ code: "instruction_contract_unresolved", reasons: ["resume_contract_stale_or_missing"] });
     } else if (resumable && !body.startFresh) {
       const s = shellOf(resumable)!;
       return state("resume", {
@@ -814,15 +867,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           lessonTitle: s.lesson.title,
           savedAt: s.state.pausedAt ?? s.state.clockAt,
         },
-      });
-    } else if (resumable && body.startFresh) {
-      await db
-        .update(lessonSessions)
-        .set({ status: "ABANDONED" })
-        .where(eq(lessonSessions.id, resumable.id));
-      await logShellEvent(db, {
-        sessionId: resumable.id, tenantId, learnerId, tutorSlug,
-        eventType: "lesson_abandoned", payload: { reason: "start_fresh" },
       });
     }
 
@@ -848,6 +892,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // typed unavailable target persisted as degraded provenance, never a
     // silent generic lesson.
     const targetBundle: ResolvedTargetBundle = await resolveInstructionalTarget({
+      strictDependencies: true,
       learnerId,
       subject: identity.subject,
       tenantId,
@@ -989,6 +1034,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Selection + composition (deterministic; failure = tutor_unavailable, never a chat fallback).
     let composed;
     let selection;
+    let verifiedSourceBundleHash: string | undefined;
     let adaptivePlan: PlannedAdaptiveLesson | null = null;
     const scriptMode = lessonScriptMode();
     let effectiveSkillCode = "";
@@ -1118,10 +1164,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const contract = adaptivePlan.instructionContract;
       let groundingBundle;
       try { groundingBundle = await fetchCurriculumGrounding(contract); }
-      catch {
+      catch (err) {
+        if ((err as { statusCode?: number }).statusCode === 503) throw err;
         return reply.code(422).send({ code: "instruction_contract_unresolved", reasons: ["authorized_curriculum_sources_unavailable"],
           remediation: "Publish and authorize curriculum source material for this objective before preparing content." });
       }
+      verifiedSourceBundleHash = digest(groundingBundle);
       const authored = selectLesson({ tutorSlug, adaptation, mode, recentTemplateIds,
         instructionContract: contract,
         instructionKey: contentInstructionKey(contract), targetSkillId: contract.target.skillId });
@@ -1271,9 +1319,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // matrix, or (2) the default template when its MEASURED readability
         // stays within tolerance of the demand band; a measured breach with
         // no certified variant is a typed refusal + one queued request row.
-        // The curriculum target is NEVER lowered here. Gate errors serve the
-        // authored default with null readability — the gate itself can never
-        // block a learner; only a measured breach refuses.
+        // The curriculum target is NEVER lowered here. Verification errors
+        // refuse unverified content in both authored modes.
         const readingDemand = adaptivePlan.accessPlan.readingDemand;
         const targetGrade = contract.target.grade;
         const demandGrade = gradeNumberOf(readingDemand);
@@ -1430,6 +1477,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // only of a successful generation.
       provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { languageContext }) };
     } catch (err) {
+      if ((err as { statusCode?: number }).statusCode) throw err;
       request.log.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err: String(err) }, "lesson composition failed");
       return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
     }
@@ -1454,8 +1502,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const shellState = initShellState({ now, mode, masteryStart });
 
     const sessionData: ShellSessionData = {
+      prepareRequestId: body.prepareRequestId ?? null,
+      prepareInputHash: digest({ mode, holidayPlanItemId: body.holidayPlanItemId ?? null, supplemental: body.supplemental === true }),
       lessonShell: {
         instructionContract: adaptivePlan!.instructionContract!,
+        canonicalTarget: targetBundle.canonicalForPlanner,
+        sourceBundleHash: verifiedSourceBundleHash,
+        authorizationHash: digest(instructionAuthorization),
         lesson: composed.lesson,
         state: shellState,
         renderProfile: adaptation.renderProfile,
@@ -1474,6 +1527,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // row committed — an unevented serve is structurally impossible.
     const contentHash = servedContentHash;
     const session = await db.transaction(async (tx: any) => {
+      // Only retire the old lesson after all content gates succeeded. A failed
+      // fresh launch leaves its cursor and accepted work resumable.
+      if (resumable && body.startFresh) {
+        await tx.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, resumable.id));
+      }
       const [row] = await tx
         .insert(lessonSessions)
         .values({
@@ -1773,10 +1831,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
       ...(explainer ? { explainer } : {}),
     });
-  });
+  }));
 
   // ---- Answer ---------------------------------------------------------------
   app.post("/api/learning/lesson-shell/:sessionId/answer", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "answerLessonShellStep",
@@ -2051,6 +2110,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
   // ---- Support events -------------------------------------------------------
   app.post("/api/learning/lesson-shell/:sessionId/event", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "recordLessonShellEvent",
@@ -2153,6 +2213,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   // state so a resumed session comes back the way they left it, and the
   // change is logged like every other support event.
   app.post("/api/learning/lesson-shell/:sessionId/response-method", {
+    errorHandler: lessonRecoveryError,
     schema: setLessonShellResponseMethodSchema,
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -2251,6 +2312,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   // scoring ladder, mastery, stars or confidence — the explainer is not a
   // Step and these routes only read/write the explainer's own tables.
   app.get("/api/learning/lesson-shell/:sessionId/explainer", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "getLessonShellExplainer",
@@ -2278,6 +2340,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   });
 
   app.post("/api/learning/lesson-shell/:sessionId/explainer/events", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "recordLessonShellExplainerEvent",
@@ -2338,6 +2401,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // leak-free body as an aborted claim — with the stage it happened in —
     // instead of Fastify's default body carrying the raw error message.
     errorHandler: (error, request, reply) => {
+      if (error.code && /^(instruction_|curriculum_)/.test(error.code)) return lessonRecoveryError(error, request, reply);
       const status = (error as { statusCode?: number }).statusCode;
       if (typeof status === "number" && status >= 400 && status < 500) {
         // A malformed request (body parse / validation) stays a 400-class
@@ -3063,6 +3127,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
   // ---- Reads ---------------------------------------------------------------
   app.get("/api/learning/lesson-shell/:sessionId", {
+    errorHandler: lessonRecoveryError,
     schema: { tags: ["LessonShell"], operationId: "getLessonShellSession", summary: "Fetch a lesson-shell session (script + durable state)", response: { 200: LOOSE, 404: LOOSE, 409: LOOSE } },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -3122,6 +3187,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   });
 
   app.get("/api/learning/lesson-shell/:sessionId/summary", {
+    errorHandler: lessonRecoveryError,
     schema: { tags: ["LessonShell"], operationId: "getLessonShellSummary", summary: "Fetch the one-payload session summary (adult surfaces)", response: { 200: LOOSE, 404: LOOSE } },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -3140,6 +3206,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   });
 
   app.get("/api/learning/lesson-shell/summaries/:learnerId", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "listLessonShellSummaries",
@@ -3169,6 +3236,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   // so "durable completion → parent-visible progress, exactly once" is
   // checked against the server, not a screen.
   app.get("/api/learning/lesson-shell/:sessionId/completion-receipt", {
+    errorHandler: lessonRecoveryError,
     schema: {
       tags: ["LessonShell"],
       operationId: "getLessonShellCompletionReceipt",

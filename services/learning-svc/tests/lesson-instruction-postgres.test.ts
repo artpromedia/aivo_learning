@@ -76,7 +76,7 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
     } : {}), { status: String(url).includes("/curriculum-context") || String(url).includes("/grounding-bundle") ? 200 : 404, headers: { "content-type": "application/json" } })) as any;
     const token = await signJWT({ sub: parent.id, tenantId: tenant.id, role: "PARENT" });
     const headers = { authorization: `Bearer ${token}` };
-    const prepare = (resumeSessionId?: string) => app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers, payload: { learnerId: learner.id, tutorSlug: "nova", resumeSessionId } });
+    const prepare = (resumeSessionId?: string, prepareRequestId?: string) => app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers, payload: { learnerId: learner.id, tutorSlug: "nova", resumeSessionId, prepareRequestId } });
     await db.update(tables.curriculumObjectiveStandards).set({ validationStatus: "pending" }).where(eq(tables.curriculumObjectiveStandards.objectiveId, objective.id));
     const unresolved = await prepare();
     assert.equal(unresolved.statusCode, 422, unresolved.body);
@@ -84,10 +84,30 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
     assert.ok(unresolved.json().remediation);
     assert.equal((await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.learnerId, learner.id))).length, 0);
     await db.update(tables.curriculumObjectiveStandards).set({ validationStatus: "valid" }).where(eq(tables.curriculumObjectiveStandards.objectiveId, objective.id));
-    const ready = await prepare();
+    const launchKey = crypto.randomUUID();
+    const canonicalFetch = globalThis.fetch;
+    const client = await import("../../../apps/web/src/lib/api/lesson-shell.js");
+    const transportPaths: string[] = [];
+    let loseResponse = true;
+    globalThis.fetch = (async (url: any, init?: any) => {
+      if (!String(url).startsWith("/api/bff/learning/")) return canonicalFetch(url, init);
+      transportPaths.push(String(url));
+      const response = await app.inject({ method: init.method, url: String(url).replace("/api/bff/learning", ""), headers, payload: JSON.parse(init.body) });
+      if (loseResponse) { loseResponse = false; throw new DOMException("Synthetic loss AFTER commit", "TimeoutError"); }
+      return new Response(response.body, { status: response.statusCode, headers: { "content-type": "application/json" } });
+    }) as any;
+    const launch = { learnerId: learner.id, tutorSlug: "nova", prepareRequestId: launchKey };
+    assert.equal((await client.prepareLessonShell(launch)).error?.code, "NETWORK");
+    assert.equal((await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.learnerId, learner.id))).length, 1);
+    const recovered = await client.prepareLessonShell(launch);
+    assert.equal(recovered.data?.status, "ready", JSON.stringify(recovered));
+    assert.equal(transportPaths.length, 2, "no local route can become a second authority");
+    globalThis.fetch = canonicalFetch;
+    const ready = await prepare(undefined, launchKey);
     assert.equal(ready.statusCode, 200, ready.body);
     assert.equal(ready.json().status, "ready", ready.body);
     const sessionId = ready.json().sessionId;
+    assert.equal(recovered.data?.sessionId, sessionId);
     const [stored] = await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.id, sessionId));
     const persisted = (stored.sessionData as any).lessonShell.instructionContract;
     assert.equal(persisted.digest, ready.json().instructionContract.digest);
@@ -100,10 +120,79 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
     const resumed = await prepare(sessionId);
     assert.equal(resumed.statusCode, 200, resumed.body); assert.equal(resumed.json().status, "ready", resumed.body);
     assert.equal(resumed.json().sessionId, sessionId);
+    // Simulate a committed prepare whose response never reached the client.
+    // Reconnects (even simultaneous ones) recover the SAME durable cursor.
+    const reconnects = await Promise.all([prepare(undefined, launchKey), prepare(undefined, launchKey)]);
+    for (const reconnect of reconnects) {
+      assert.equal(reconnect.statusCode, 200, reconnect.body);
+      assert.equal(reconnect.json().sessionId, sessionId);
+      assert.equal(reconnect.json().stepIndex, 1);
+    }
+    assert.equal((await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.learnerId, learner.id))).length, 1);
+
+    const [foreignTenant] = await db.insert(tables.tenants).values({ name: `Foreign ${stamp}`, type: "B2C_FAMILY" }).returning();
+    const foreignToken = await signJWT({ sub: parent.id, tenantId: foreignTenant.id, role: "PARENT" });
+    const foreignRead = await app.inject({ method: "GET", url: `/api/learning/lesson-shell/${sessionId}`, headers: { authorization: `Bearer ${foreignToken}` } });
+    assert.equal(foreignRead.statusCode, 403, foreignRead.body);
+    const [siblingUser] = await db.insert(tables.users).values({ tenantId: tenant.id, name: "Sibling fixture", email: `sibling-${stamp}@test.invalid`, role: "LEARNER" }).returning();
+    const [sibling] = await db.insert(tables.learners).values({ tenantId: tenant.id, userId: siblingUser.id, parentId: parent.id, name: "Sibling fixture", gradeLevel: "6" }).returning();
+    const [siblingRevision] = await db.insert(tables.learnerAdaptiveProfiles).values({ tenantId: tenant.id, learnerId: sibling.id, enrolledGrade: "6", targetCurriculumGrade: "6", reviewStatus: "approved", reviewedBy: parent.id, accessProfile: { readingAccessLevel: "2" } } as any).returning();
+    await db.insert(tables.consents).values({ tenantId: tenant.id, subjectId: sibling.id, consentType: "child_data_collection", granted: true, grantedById: parent.id, purpose: "runtime-personalization", effectiveFrom: new Date(Date.now() - 60_000) } as any);
+    await db.insert(tables.brainStates).values({ tenantId: tenant.id, learnerId: sibling.id, version: 1, approvalStatus: "approved", learningProfileRevisionId: siblingRevision.id, curriculumAlignment: { grade_band: "6" } } as any);
+    await db.insert(tables.learnerProfiles).values({ tenantId: tenant.id, learnerId: sibling.id, baselineCompletedAt: new Date() } as any);
+    const switched = await app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers, payload: { learnerId: sibling.id, tutorSlug: "nova", resumeSessionId: sessionId, prepareRequestId: launchKey } });
+    assert.equal(switched.statusCode, 409, switched.body);
+    assert.equal((await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.learnerId, sibling.id))).length, 0);
+
+    const workingFetch = globalThis.fetch;
+    for (const status of [0, 503, 403, 404]) {
+      globalThis.fetch = (async (url: any, options?: any) => {
+        if (!String(url).includes("/curriculum-context")) return workingFetch(url, options);
+        if (status === 0) throw new Error("Synthetic resolver transport loss");
+        return new Response("{}", { status });
+      }) as any;
+      const unavailable = await prepare(sessionId);
+      assert.equal(unavailable.statusCode, status === 403 ? 403 : status === 404 ? 422 : 503, unavailable.body);
+      assert.equal(unavailable.json().code, status === 403 ? "curriculum_policy_forbidden" : status === 404 ? "curriculum_content_unavailable" : "curriculum_transport_unavailable");
+    }
+    globalThis.fetch = workingFetch;
+    globalThis.fetch = (async (url: any, options?: any) => {
+      if (String(url).includes("/grounding-bundle")) throw new Error("Synthetic transport interruption");
+      return workingFetch(url, options);
+    }) as any;
+    const disconnected = await prepare(sessionId);
+    assert.equal(disconnected.statusCode, 503, disconnected.body);
+    assert.equal(disconnected.json().code, "curriculum_transport_unavailable", disconnected.body);
+    globalThis.fetch = workingFetch;
+    assert.equal((await prepare(sessionId)).json().stepIndex, 1);
+    // In-place profile or curriculum mutations must not relabel old content.
+    await db.update(tables.learnerAdaptiveProfiles).set({ accessProfile: { readingAccessLevel: "1" } }).where(eq(tables.learnerAdaptiveProfiles.id, revision.id));
+    assert.equal((await prepare(sessionId)).statusCode, 409);
+    await db.update(tables.learnerAdaptiveProfiles).set({ accessProfile: revision.accessProfile }).where(eq(tables.learnerAdaptiveProfiles.id, revision.id));
+    await db.update(tables.curriculumUnitObjectives).set({ objectiveText: "Changed objective" } as any).where(eq(tables.curriculumUnitObjectives.id, objective.id));
+    assert.equal((await prepare(sessionId)).statusCode, 409);
+    await db.update(tables.curriculumUnitObjectives).set({ objectiveText: objective.objectiveText } as any).where(eq(tables.curriculumUnitObjectives.id, objective.id));
+    assert.equal((await prepare(sessionId)).json().stepIndex, 1);
     assert.deepEqual(resumed.json().instructionContract, ready.json().instructionContract);
     const read = await app.inject({ method: "GET", url: `/api/learning/lesson-shell/${sessionId}`, headers });
     assert.equal(read.statusCode, 200, read.body); assert.equal(read.json().instructionContract.digest, persisted.digest);
     // Generated ready journeys use synthetic HTTP model/evaluator evidence, not qualification.
+    process.env.AIVO_LESSON_SCRIPT_MODE = "llm_preferred";
+    const fallbackKey = crypto.randomUUID();
+    const fallback = await app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers,
+      payload: { learnerId: learner.id, tutorSlug: "nova", startFresh: true, prepareRequestId: fallbackKey } });
+    assert.equal(fallback.statusCode, 200, fallback.body);
+    assert.equal(fallback.json().status, "ready", fallback.body);
+    const [fallbackSession] = await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.id, fallback.json().sessionId));
+    assert.equal(fallbackSession.contentSource, "authored_fallback");
+    const validReview = template.instructionEvidence!.review;
+    template.instructionEvidence!.review = { ...validReview!, verdicts: { ...validReview!.verdicts, access: "fail" } };
+    const badFallback = await app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers,
+      payload: { learnerId: learner.id, tutorSlug: "nova", startFresh: true, prepareRequestId: crypto.randomUUID() } });
+    assert.equal(badFallback.statusCode, 422, badFallback.body);
+    const [preservedFallback] = await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.id, fallbackSession.id));
+    assert.equal(preservedFallback.status, "IN_PROGRESS", "failed fresh launch cannot abandon prior accepted work");
+    template.instructionEvidence!.review = validReview;
     process.env.AIVO_LESSON_SCRIPT_MODE = "llm_required";
     process.env.AIVO_LESSON_MODEL_DIGEST = `sha256:${"1".repeat(64)}`;
     process.env.AIVO_LESSON_EVALUATOR_DIGEST = `sha256:${"2".repeat(64)}`;
@@ -118,12 +207,16 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
           contextHash: digest(context), artifactHash: digest(payload), modelDigest: context.execution.model, evaluatorDigest: context.execution.evaluator,
           generationReceiptId: "SYNTHETIC-GENERATION", evaluationReceiptId: "SYNTHETIC-EVALUATION", verdicts: Object.fromEntries(["objective", "subject", "source", "access", "language", "answers"].map(k => [k, "pass"])) } } }), { headers: { "content-type": "application/json" } });
     }) as any;
-    const fresh = () => app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers, payload: { learnerId: learner.id, tutorSlug: "nova", startFresh: true } });
-    const generated = await fresh();
+    const fresh = (prepareRequestId = crypto.randomUUID()) => app.inject({ method: "POST", url: "/api/learning/lesson-shell/prepare", headers, payload: { learnerId: learner.id, tutorSlug: "nova", startFresh: true, prepareRequestId } });
+    const freshKey = crypto.randomUUID();
+    const generated = await fresh(freshKey);
     assert.equal(generated.statusCode, 200, generated.body);
     assert.equal(generated.json().status, "ready", generated.body);
     const [generatedSession] = await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.id, generated.json().sessionId));
     assert.equal(generatedSession.contentSource, "generated");
+    const freshReplay = await fresh(freshKey);
+    assert.equal(freshReplay.statusCode, 200, freshReplay.body);
+    assert.equal(freshReplay.json().sessionId, generatedSession.id, "lost startFresh response cannot abandon the newly created session");
     const [script] = await db.select().from(tables.generatedLessonScripts).where(eq(tables.generatedLessonScripts.id, generatedSession.generatedScriptId!));
     assert.ok((script.qualityLog as any).originalGeneration.evaluation.evaluationReceiptId);
     const generatedAgain = await fresh();

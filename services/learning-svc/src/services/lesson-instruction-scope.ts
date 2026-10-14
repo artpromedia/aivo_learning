@@ -9,6 +9,7 @@ import { canonicalSubjectKey } from "@aivo/scoring";
 type Db = any;
 
 export async function loadInstructionAuthorization(db: Db, tenantId: string, learnerId: string, at: string) {
+  try {
   const [revision] = await db.select().from(learnerAdaptiveProfiles).where(and(
     eq(learnerAdaptiveProfiles.tenantId, tenantId), eq(learnerAdaptiveProfiles.learnerId, learnerId),
     eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
@@ -28,6 +29,11 @@ export async function loadInstructionAuthorization(db: Db, tenantId: string, lea
   };
   if (!consent.granted || consent.revokedAt || consent.purpose !== "runtime-personalization" || !isPurposeActive(consent, at)) return null;
   return { revision, consent };
+  } catch {
+    throw Object.assign(new Error("Approved instruction profile/readiness is unavailable; retry without discarding progress."), {
+      statusCode: 503, code: "instruction_profile_unavailable",
+    });
+  }
 }
 
 /** Hash the actual published version tree, not an unrelated graph-service snapshot. */

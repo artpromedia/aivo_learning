@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * POST /api/lesson-shell/:sessionId/response-method sets how the learner answers
  * this session (D1). The in-process mirror of learning-svc's
@@ -42,6 +43,7 @@ function isResponseMethod(value: unknown): value is ResponseMethod {
 
 export async function POST(req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("learn:participate");
     if (auth instanceof NextResponse) return auth;
 

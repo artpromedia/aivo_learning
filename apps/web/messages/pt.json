@@ -2341,6 +2341,15 @@
         "surfaceBack": "Voltar ao meu passo",
         "surfaceUnavailable": "Esse espaço de trabalho não está pronto agora"
       },
+      "recovery": {
+        "transport": "A ligação foi interrompida. Tenta novamente para recuperar a mesma aula. O teu trabalho aceite foi guardado.",
+        "policy": "Um adulto precisa de verificar as permissões desta aula. O teu trabalho aceite foi guardado.",
+        "qualification": "Esta aula ainda não está validada para as tuas necessidades. Pede a um adulto para verificar. O teu trabalho aceite foi guardado.",
+        "profile": "O teu perfil de aprendizagem aprovado precisa de atenção. Tenta novamente ou pede ajuda a um adulto. O teu trabalho aceite foi guardado.",
+        "content": "O conteúdo verificado da aula não está disponível. Tenta novamente ou pede ajuda a um adulto. O teu trabalho aceite foi guardado.",
+        "generation": "Ainda não foi possível gerar a aula. Tenta novamente a mesma aula. O teu trabalho aceite foi guardado.",
+        "dependency": "Um serviço de aprendizagem está indisponível. Tenta novamente para recuperar a mesma aula. O teu trabalho aceite foi guardado."
+      },
       "states": {
         "loadingTitle": "{tutor} está preparando sua lição…",
         "loadingSub": "Montando passos do seu tamanho",

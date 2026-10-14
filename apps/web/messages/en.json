@@ -5736,6 +5736,15 @@
         "surfaceBack": "Back to my step",
         "surfaceUnavailable": "That workspace isn't ready right now"
       },
+      "recovery": {
+        "transport": "The connection was interrupted. Try again to recover the same lesson. Your accepted work is kept.",
+        "policy": "This lesson needs an adult to check its permissions. Your accepted work is kept.",
+        "qualification": "This lesson is not yet qualified for your learning needs. Ask an adult to check. Your accepted work is kept.",
+        "profile": "Your approved learning profile needs attention. Retry, or ask an adult to check your setup. Your accepted work is kept.",
+        "content": "Verified content for your lesson is not available. Retry, or ask an adult to check. Your accepted work is kept.",
+        "generation": "Your lesson could not be generated yet. Retry the same lesson. Your accepted work is kept.",
+        "dependency": "A learning service is unavailable. Try again to recover the same lesson. Your accepted work is kept."
+      },
       "states": {
         "loadingTitle": "{tutor} is getting your lesson ready…",
         "loadingSub": "Setting up just-right steps for you",

@@ -1,3 +1,4 @@
+import { assertLocalLessonRuntime } from "@/server/services/lesson-shell/local-runtime";
 /**
  * GET /api/lesson-shell/tutors — the 14 tutor shell definitions (+ homework
  * mode). Backend-authoritative registry metadata; mirrors learning-svc's
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   return guard(async () => {
+    assertLocalLessonRuntime();
     const auth = await authorize("learn:participate");
     if (auth instanceof NextResponse) return auth;
     return ok({ tutors: listTutorShells(), homework: HOMEWORK_SHELL });

@@ -26,15 +26,22 @@ export function verifyGroundingBundle(c: LessonInstructionContract, b: Curriculu
 /** No fallback to snapshot IDs or invented excerpts. Reauthorize even on a cache hit. */
 export async function fetchCurriculumGrounding(c: LessonInstructionContract): Promise<CurriculumGroundingBundle> {
   const base = process.env.CURRICULUM_SVC_URL ?? (process.env.NODE_ENV === "production" ? null : "http://localhost:3013");
-  if (!base) throw new Error("CURRICULUM_SVC_URL required");
+  if (!base) throw Object.assign(new Error("CURRICULUM_SVC_URL required"), { code: "curriculum_dependency_unavailable", statusCode: 503 });
   const res = await fetch(`${base}/api/curriculum/grounding-bundle`, {
     method: "POST", headers: { "Content-Type": "application/json", "X-Service-Token": process.env.INTERNAL_SERVICE_TOKEN ?? "" },
     body: JSON.stringify({ tenantId: c.tenantId, learnerId: c.learnerId,
       versionId: c.scope.curriculum.versionId, unitId: c.scope.curriculum.unitId, objectiveId: c.scope.curriculum.objectiveId }),
     signal: AbortSignal.timeout(5000),
+  }).catch(() => { throw Object.assign(new Error("Curriculum source transport unavailable"), { code: "curriculum_transport_unavailable", statusCode: 503 }); });
+  if (!res.ok) throw Object.assign(new Error(`curriculum grounding unavailable (${res.status})`), {
+    code: res.status >= 500 ? "curriculum_transport_unavailable" : "curriculum_content_unavailable",
+    statusCode: res.status >= 500 ? 503 : 422,
   });
-  if (!res.ok) throw new Error(`curriculum grounding unavailable (${res.status})`);
-  const b = await res.json() as CurriculumGroundingBundle;
-  if (!verifyGroundingBundle(c, b)) throw new Error("curriculum grounding identity mismatch");
-  return b;
+  try {
+    const b = await res.json() as CurriculumGroundingBundle;
+    if (!verifyGroundingBundle(c, b)) throw new Error("identity mismatch");
+    return b;
+  } catch {
+    throw Object.assign(new Error("Invalid curriculum grounding content"), { code: "curriculum_content_unavailable", statusCode: 422 });
+  }
 }

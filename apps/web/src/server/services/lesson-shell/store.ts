@@ -20,6 +20,7 @@
  * Every scoring/state transition goes through the shared engine's pure
  * functions so web and service backends behave identically.
  */
+import { assertLocalLessonRuntime } from "./local-runtime";
 import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import {
   composeLesson,
@@ -98,6 +99,7 @@ export async function saveShell(
   shell: ShellSessionData,
   extra?: Partial<{ status: string; completedAt: Date }>,
 ): Promise<void> {
+  assertLocalLessonRuntime();
   await db
     .update(s.webLessonShellSessions)
     .set({
@@ -127,6 +129,7 @@ export async function withLockedShell<T>(
   sessionId: string,
   fn: (tx: ShellTx, locked: s.WebLessonShellSession | null) => Promise<T>,
 ): Promise<T> {
+  assertLocalLessonRuntime();
   return db.transaction(async (tx) => {
     const [locked] = await tx
       .select()
@@ -157,6 +160,7 @@ export async function logShellEvent(
     clientEventId?: string | null;
   },
 ): Promise<void> {
+  assertLocalLessonRuntime();
   try {
     await db
       .insert(s.webLessonShellEvents)
@@ -376,6 +380,7 @@ export async function baselineStatus(
 // ---------------------------------------------------------------------------
 
 export async function getShellSession(db: Db, sessionId: string): Promise<s.WebLessonShellSession | null> {
+  assertLocalLessonRuntime();
   const [row] = await db.select().from(s.webLessonShellSessions).where(eq(s.webLessonShellSessions.id, sessionId));
   return row ?? null;
 }
@@ -441,6 +446,7 @@ export interface PrepareInput {
 }
 
 export async function prepareShellSession(db: Db, actor: Actor, input: PrepareInput): Promise<PrepareLessonResponse> {
+  assertLocalLessonRuntime();
   const { learnerId, tutorSlug, mode } = input;
   const tenantId = actor.tenantId;
   const shell = getTutorShell(tutorSlug)!;
@@ -808,6 +814,7 @@ export async function foldShellMasteryIntoBrain(
   guidedSteps: number;
   supportedSteps: number;
 } | null> {
+  assertLocalLessonRuntime();
   const graded = args.state.outcomes.filter(
     (o) => o.result === "correct" || o.result === "incorrect" || o.result === "support",
   );
@@ -884,6 +891,7 @@ export async function foldShellMasteryIntoBrain(
 
 /** Learner display name for the session summary. */
 export async function learnerName(db: Db, tenantId: string, learnerId: string): Promise<string> {
+  assertLocalLessonRuntime();
   const [row] = await db
     .select({ firstName: s.learners.firstName, lastName: s.learners.lastName })
     .from(s.learners)
@@ -893,6 +901,7 @@ export async function learnerName(db: Db, tenantId: string, learnerId: string): 
 
 /** Recent shell sessions in non-terminal states (used by tests/diagnostics). */
 export async function openShellSessions(db: Db, tenantId: string, learnerId: string): Promise<s.WebLessonShellSession[]> {
+  assertLocalLessonRuntime();
   return db
     .select()
     .from(s.webLessonShellSessions)

@@ -67,6 +67,7 @@ export async function fetchCurriculumContext(
   subject: string,
   ctx: DowntreamCallContext = {},
   on?: string | null,
+  strict = false,
 ): Promise<Record<string, unknown> | null> {
   const endpoint = "GET /api/brain/:learnerId/curriculum-context";
   const token = process.env.INTERNAL_SERVICE_TOKEN;
@@ -76,10 +77,14 @@ export async function fetchCurriculumContext(
   try {
     const res = await fetch(
       `${BRAIN_SVC_URL}/api/brain/${encodeURIComponent(learnerId)}/curriculum-context?subject=${encodeURIComponent(subject)}${onParam}`,
-      { headers },
+      { headers, ...(strict ? { signal: AbortSignal.timeout(5000) } : {}) },
     );
     if (res.ok) {
-      return (await res.json()) as Record<string, unknown>;
+      const context = await res.json().catch(() => null);
+      if (strict && (!context || typeof context !== "object" || Array.isArray(context))) {
+        throw Object.assign(new Error("Invalid canonical curriculum context"), { code: "curriculum_content_unavailable", statusCode: 422 });
+      }
+      return context as Record<string, unknown> | null;
     }
     reportDownstreamFailure({
       service: "brain-svc",
@@ -88,6 +93,10 @@ export async function fetchCurriculumContext(
       correlationId: ctx.correlationId,
       learnerId: ctx.learnerId ?? learnerId,
       tracker: ctx.tracker,
+    });
+    if (strict) throw Object.assign(new Error("Canonical curriculum context unavailable"), {
+      code: res.status >= 500 ? "curriculum_transport_unavailable" : res.status === 401 || res.status === 403 ? "curriculum_policy_forbidden" : "curriculum_content_unavailable",
+      statusCode: res.status >= 500 ? 503 : res.status === 401 || res.status === 403 ? 403 : 422,
     });
   } catch (err) {
     reportDownstreamFailure({
@@ -98,6 +107,10 @@ export async function fetchCurriculumContext(
       err,
       tracker: ctx.tracker,
     });
+    if (strict) {
+      if (typeof (err as { code?: string })?.code === "string" && (err as { code: string }).code.startsWith("curriculum_")) throw err;
+      throw Object.assign(new Error("Canonical curriculum context transport unavailable"), { code: "curriculum_transport_unavailable", statusCode: 503 });
+    }
   }
   return null;
 }
@@ -269,6 +282,7 @@ export function selectExternalFocusEntry(
 // ---------------------------------------------------------------------------
 
 export interface ResolveTargetOptions {
+  strictDependencies?: boolean;
   learnerId: string;
   subject: string;
   tenantId: string | null;
@@ -646,6 +660,7 @@ export async function resolveInstructionalTarget(
     opts.subject,
     opts.ctx ?? {},
     opts.on ?? null,
+    opts.strictDependencies === true,
   );
   let externalFocusEntry: ExternalFocusEntry | null = null;
   let focusEnabled = false;

@@ -140,7 +140,7 @@ async function prepare(fam: Family, tutorSlug: string, body: Record<string, unkn
     method: "POST",
     url: "/api/learning/lesson-shell/prepare",
     headers: { authorization: `Bearer ${fam.parentToken}` },
-    payload: { learnerId: fam.learnerId, tutorSlug, mode: "lesson", startFresh: true, ...body },
+    payload: { learnerId: fam.learnerId, tutorSlug, mode: "lesson", startFresh: true, prepareRequestId: crypto.randomUUID(), ...body },
   });
   return { status: res.statusCode, body: res.json() };
 }
