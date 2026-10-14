@@ -90,3 +90,5 @@ These legacy positive prepare/journey fixtures have not been migrated to approve
 6. **Learning outcomes/UI:** baseline calibration, measurement/progression/retention, fourteen tutors, each claimed subject/grade/language/access mode, web/mobile runtime and real outcome claims require subsequent source stages and qualification. No UI-driven testing or outcome measurement here.
 
 Parent workflow should use this cumulative branch as the next stage input, preserve upstream commits, and partition PR 2 itself. Do not use this document or a candidate scorecard as a release permit.
+
+Pre-commit reproduction: `.husky/pre-commit` initially failed because the workspace does not install Prettier. Retry the unchanged hook with `npm exec --yes --package prettier@3.6.2 --package lint-staged@16.2.6 -- .husky/pre-commit`; no repository hook or dependency policy is bypassed or changed.
