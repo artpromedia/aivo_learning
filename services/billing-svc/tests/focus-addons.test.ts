@@ -48,6 +48,7 @@ import {
 } from "../src/lib/google.js";
 import type { AppleVerifier } from "../src/lib/apple.js";
 import { makeDb, type FakeDb } from "./helpers/focus-fake-db.js";
+import { installEnrollmentPolicy } from "../src/lib/enrollment-qualification.js";
 
 const TENANT = "11111111-1111-4111-8111-111111111111";
 const OTHER_TENANT = "99999999-9999-4999-8999-999999999999";
@@ -178,6 +179,22 @@ beforeEach(async () => {
   } as any);
 });
 const authHeaders = () => ({ authorization: `Bearer ${token}` });
+
+for (const rail of ["apple", "google"] as const) for (const privateHeader of [false, true]) {
+  test(`${rail} add-on verification cannot bypass qualification or ignore authenticated certification context (${privateHeader ? "fixture" : "public"})`, async () => {
+    const db = makeDb(); seedLearner(db); const requests: any[] = [];
+    installEnrollmentPolicy(db, { resolveInput: async (_db, request) => { requests.push(request); return request; }, authorize: () => ({ allowed: false }) });
+    const app = Fastify({ logger: false }), google = googleStub();
+    if (rail === "apple") registerAppleIapRoutes(app as any, db, { verifierFactory: async () => appleStub({ txn: focusTxn({ environment: "Production" }) }) });
+    else registerGooglePlayRoutes(app as any, db, { verifierFactory: async () => google.verifier });
+    await app.ready();
+    const response = await app.inject({ method: "POST", url: `/api/billing/${rail}/verify`, headers: { ...authHeaders(), ...(privateHeader ? { "x-aivo-certification-token": "synthetic-private-fixture-token-1234567890" } : {}) }, payload: { tenantId: TENANT, addOnId: "focus", learnerId: LEARNER, ...(rail === "apple" ? { signedTransaction: "jws" } : { productId: "aivo.focus.monthly", purchaseToken: PLAY_TOKEN, termsAccepted: true }) } });
+    assert.equal(response.statusCode, 409, response.body); assert.equal(response.json().code, "UNSUPPORTED_FEATURE");
+    assert.equal(requests.length, 1); assert.equal(requests[0].actorId, USER); assert.equal(requests[0].actorTenantId, TENANT); assert.equal(requests[0].routeId, "provider-assignment"); assert.equal(requests[0].planId, "focus"); assert.equal(Boolean(requests[0].certificationToken), privateHeader);
+    assert.equal(db.rows(focusAddonSubscriptions).length, 0); assert.equal(db.rows(focusAddonEvents).length, 0); assert.equal(google.ackCalls.length, 0);
+    await app.close();
+  });
+}
 
 /* ─────────────────────────── catalog & plan purity ─────────────────────── */
 

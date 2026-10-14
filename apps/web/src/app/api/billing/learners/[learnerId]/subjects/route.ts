@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
-import { withEnrollmentTransaction, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
+import { withEnrollmentTransaction, certificationRequestContext, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
@@ -82,7 +82,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ learnerI
     }
 
     try {
-    await withEnrollmentTransaction(db, { operation: "subjects", tenantId: auth.actor.tenantId, learnerId, planId: "pro", subjects }, async (tx) => {
+    await withEnrollmentTransaction(db, { operation: "subjects", tenantId: auth.actor.tenantId, learnerId, planId: "pro", subjects, ...certificationRequestContext(auth.actor, req.headers, "subject-enrollment") }, async (tx) => {
     await tx
       .update(s.learnerPlanAssignments)
       .set({ selectedSubjects: subjects, updatedAt: new Date() })

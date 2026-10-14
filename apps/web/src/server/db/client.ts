@@ -141,7 +141,7 @@ export async function getDb(): Promise<Db> {
   if (!state.init) {
     const init = (async () => {
       const db = await connect();
-      await configureEnrollmentPolicy(db);
+      await configureEnrollmentPolicy(db, process.env, { service: "web" });
       // Demo/tenant-demo seed data must NEVER land in a production database.
       // Seed only in non-production, OR when an operator explicitly opts in via
       // AIVO_SEED_DEMO (e.g. to prime a staging/demo Postgres). A fresh prod DB

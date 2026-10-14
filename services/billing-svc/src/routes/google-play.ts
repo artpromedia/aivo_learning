@@ -88,7 +88,7 @@ import {
 import { requireAuth, ensureBillingAccess } from "./apple-iap.js";
 import { mapStripeStatusToEnum, paymentStatusFor } from "./webhooks.js";
 import { reconcileLearnerAssignment, loadLearnerRow } from "../lib/learner-assignments.js";
-import { authorizeEnrollment, hasEnrollmentPolicy } from "../lib/enrollment-qualification.js";
+import { authorizeEnrollment, hasEnrollmentPolicy, certificationRequestContext, withEnrollmentAuthorization, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import {
   googleVerifications,
@@ -687,7 +687,10 @@ export function registerGooglePlayRoutes(
 
     // ── ADD-ON verification (AIVO Focus): its own domain, never the plan
     // pipeline, never `subscriptions` / `google_play_transactions`. ──
+    const certification = certificationRequestContext(user, request.headers, "provider-assignment");
+    if (certification.certificationToken && purchase.testPurchase) throw new UnsupportedEnrollmentError();
     if (mappedAddOn && body.addOnId) {
+      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: body.tenantId, learnerId: body.learnerId!, planId: mappedAddOn, ...certification });
       return verifyGoogleFocusAddon(reply, {
         verifier,
         purchase,
@@ -755,8 +758,13 @@ export function registerGooglePlayRoutes(
     // linkedPurchaseToken: this purchase REPLACED another (upgrade/downgrade
     // or resignup). Supersede the old ledger row and carry its attribution
     // forward when the client didn't name a learner.
-    let learnerId = body.learnerId ?? null;
+    const linkedLedger = purchase.linkedPurchaseToken ? await loadLedgerByToken(db, purchase.linkedPurchaseToken) : null;
+    if (linkedLedger && linkedLedger.tenantId !== body.tenantId) return reply.code(409).send({ error: "Linked purchase belongs to another tenant", code: "cross_tenant_replay" });
+    let learnerId = body.learnerId ?? priorLedger?.learnerId ?? linkedLedger?.learnerId ?? null;
     let carriedUserId: string | null = null;
+    const verifiedBody = Object.freeze({ ...body, tenantId: body.tenantId, purchaseToken: body.purchaseToken, productId: body.productId });
+    return withEnrollmentAuthorization(db, { operation: "provider-assignment", tenantId: body.tenantId, learnerId, planId: mappedPlan, ...certification }, async (db) => {
+    const body = verifiedBody;
     if (purchase.linkedPurchaseToken) {
       const carried = await supersedeLinkedToken(
         db,
@@ -862,6 +870,7 @@ export function registerGooglePlayRoutes(
       expiresAt: googleExpiryTime(purchase)?.toISOString() ?? null,
       acknowledged,
     };
+    });
   });
 
   /**

@@ -91,6 +91,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { canonicalEnrollmentDeployments } from "./protected-observation-core.mjs";
 import { REQUIRED_ENROLLMENT_ROUTES } from "./protected-observation-core.mjs";
 import { routeReportFile } from "./enrollment-route-receipts.mjs";
+import { readCertificationGovernance, protectedCertificationSourceFile } from "./issue-enrollment-certification.mjs";
 import { canonicalJson, checkVerdictRunProvenance, evaluateCandidate, resolveScope, sha256Hex } from "../ci/candidate-evidence-core.mjs";
 import { collectSnapshot, createGitHubClient, fetchRunVerdict, normalizeArtifact, normalizeJob, normalizeRun, pickZipEntry, readZipEntries, sanitizeError } from "../ci/candidate-evidence-github.mjs";
 import { journalPathOf, loadJournal, loadManifest as loadDbManifest } from "../ci/db-certification.mjs";
@@ -526,6 +527,7 @@ export async function recordProvenance({ client, repository, doc, producer, repo
 
 /** Where each operator record kind finds its producer in the requirements. */
 export function producerFor(requirements, kind, doc) {
+  if (kind === "enrollment-certification-permit") return (requirements?.conditions ?? []).find((c) => c.observationKind === "enrollment-runtime" || c.id === "enrollment.runtime-enforcement")?.certificationProducer ?? null;
   if (kind === "enrollment-route-receipts") return (requirements?.conditions ?? []).find((c) => c.observationKind === "enrollment-runtime")?.routeProducer ?? null;
   if (kind === "protected-observation") return (requirements?.conditions ?? []).find((c) => c.kind === kind && c.observationKind === doc?.kind)?.producer ?? null;
   const ledger = (requirements?.conditions ?? []).find((c) => c.kind === "launch-evidence-ledger");
@@ -578,7 +580,49 @@ export async function loadEnrollmentRouteRun(runId, { client, repository, requir
   const pointer = { workflowRun: { id: String(runId) } };
   const provenance = await recordProvenance({ client, repository, doc: pointer, producer: producerFor(requirements, "enrollment-route-receipts", pointer), reportFiles: REQUIRED_ENROLLMENT_ROUTES.map(routeReportFile) });
   const { bytes, ...facts } = provenance;
-  return { doc: bytes ? JSON.parse(bytes.toString("utf8")) : pointer, sha256: bytes ? sha256Hex(bytes) : null, source: `run ${runId} transactional enrollment receipts (Actions API)`, provenance: facts };
+  const record = { doc: bytes ? JSON.parse(bytes.toString("utf8")) : pointer, sha256: bytes ? sha256Hex(bytes) : null, source: `run ${runId} transactional enrollment receipts (Actions API)`, provenance: facts };
+  if (record.doc.authorizationClass === "CERTIFICATION_ONLY") {
+    record.certifications = {};
+    for (const service of ["web", "billing"]) {
+      const pointer = record.doc.certifications?.[service];
+      record.certifications[service] = await loadEnrollmentCertificationRun(pointer?.workflowRun?.id, { client, repository, requirements });
+    }
+  }
+  return record;
+}
+
+/** The permit, actual independent review, and BOTH referenced authority archives are re-read, not operator booleans. */
+export async function loadEnrollmentCertificationRun(runId, { client, repository, requirements, policy: suppliedPolicy = null }) {
+  const producer = producerFor(requirements, "enrollment-certification-permit", {});
+  const record = { doc: {}, provenance: { verified: false }, source: `certification-only issuer run ${runId} (Actions API)` };
+  try {
+    const { bytes, ...facts } = await recordProvenance({ client, repository, producer, doc: { workflowRun: { id: String(runId) } } });
+    if (!bytes || !facts.content?.archiveDigest?.match(/^sha256:[a-f0-9]{64}$/)) throw new Error("actual permit producer archive missing");
+    record.doc = JSON.parse(bytes);
+    record.sha256 = sha256Hex(bytes);
+    record.provenance = facts;
+    const permit = record.doc;
+    const issueJobs = facts.run?.jobs?.filter((job) => job.name === "issue" && job.conclusion === "success") ?? [];
+    const created = Date.parse(facts.content.createdAt), started = Date.parse(issueJobs[0]?.startedAt), completed = Date.parse(issueJobs[0]?.completedAt);
+    if (issueJobs.length !== 1 || !Number.isFinite(created) || !Number.isFinite(started) || !Number.isFinite(completed) || created < started - 120_000 || created > completed + 120_000) throw new Error("current approved issuer job did not publish its artifact");
+    const governance = await readCertificationGovernance(client, { repository, runId, workflowId: producer.workflowId, candidateSha: permit.candidateSha, service: permit.service, approvedPlanSha256: permit.approvedPlanSha256, attempt: permit.issuer?.attempt });
+    if (canonicalJson(governance) !== canonicalJson(Object.fromEntries(Object.entries(permit.issuer ?? {}).filter(([name]) => !["p01", "assessment"].includes(name))))) throw new Error("signed issuer claims differ from actual main/review/run facts");
+    const { policy } = suppliedPolicy ? { policy: suppliedPolicy } : loadP01Policy();
+    const p01Run = await fetchRunVerdict({ client, policy, runId: permit.issuer.p01?.runId, phase: "pre-mutation" });
+    const p01 = checkVerdictRunProvenance({ policy, phase: "pre-mutation", run: p01Run });
+    const p11Run = await fetchCertificateRun({ client, repository, runId: permit.issuer.assessment?.runId });
+    const assessment = checkCertificateRunProvenance({ repository, run: p11Run });
+    if (!p01.ok || !assessment.ok || p01Run.status === "completed" && p01Run.conclusion !== "success" || p01Run.runAttempt !== permit.issuer.p01.attempt || p11Run.runAttempt !== permit.issuer.assessment.attempt || String(p01.verdict?.evaluator?.runAttempt) !== String(p01Run.runAttempt) || String(assessment.certificate?.evaluator?.runAttempt) !== String(p11Run.runAttempt)) throw new Error("current genuine P01/P11 source attempts missing");
+    const actualP01 = { ...await protectedCertificationSourceFile(client, repository, permit.issuer.p01.runId, policy.phases["pre-mutation"].verdictArtifact.name, policy.phases["pre-mutation"].verdictArtifact.file, p01.artifactId, p01.verdict), attempt: p01Run.runAttempt };
+    const actualAssessment = { ...await protectedCertificationSourceFile(client, repository, permit.issuer.assessment.runId, assessment.artifactName, "certificate.json", assessment.artifactId, assessment.certificate), attempt: p11Run.runAttempt };
+    if (canonicalJson(actualP01) !== canonicalJson(permit.issuer.p01) || canonicalJson(actualAssessment) !== canonicalJson(permit.issuer.assessment)) throw new Error("issuer's authority archive/digest differs from real current source");
+    record.authorities = { p01Verdict: p01.verdict, assessment: assessment.certificate };
+    record.governance = { verified: true, facts: governance };
+  } catch {
+    record.provenance.verified = false;
+    record.loadError = "actual certification-only issuer/governance/authority provenance unavailable";
+  }
+  return record;
 }
 
 /** Verify an ops drill record's producing run through the API (see loadOperatorRecord). */
@@ -784,6 +828,7 @@ async function cmdEvaluate(args, env, log, { client: injectedClient = null } = {
   const cert = evaluateCertificate({
     requirements,
     requirementsSha256,
+    certification: { key: envKey(env, "AIVO_CERTIFICATION_PERMIT_HMAC_KEY"), p11Key: envKey(env, CERT_HMAC_ENV) },
     candidate: { sha, checkoutSha: tree.sha, manifest, dbManifest: tree.dbManifest, schemaJournals: tree.schemaJournals, modelTruth: tree.modelTruth ?? null, enrollmentDeployments: tree.enrollmentDeployments, enrollmentPolicy: tree.enrollmentPolicy, authRequirementsSha256: tree.authRequirementsSha256 },
     p01,
     evidence,

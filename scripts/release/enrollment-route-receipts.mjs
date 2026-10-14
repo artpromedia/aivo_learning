@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { REQUIRED_ENROLLMENT_ROUTES } from "./protected-observation-core.mjs";
+import { CERTIFICATION_SCHEMA, enrollmentRouteService } from "./enrollment-certification-permit.mjs";
 
 export const ROUTE_RECEIPT_SCHEMA = "aivo.enrollment-route-receipts/v1";
 export const routeReportFile = (route) => `${route}-report.json`;
@@ -31,6 +32,15 @@ export function enrollmentRouteReceiptProblems(
     problems.push(
       "transactional route receipt schema, deployed identity or freshness mismatch",
     );
+  if (doc?.authorizationClass !== undefined && !["PUBLIC_GO", "CERTIFICATION_ONLY"].includes(doc.authorizationClass)) problems.push("unknown route authorization class");
+  const controlled = doc?.authorizationClass === "CERTIFICATION_ONLY";
+  if (controlled && (environment !== "production" || Object.keys(doc?.certifications ?? {}).sort().join(",") !== "billing,web")) problems.push("production controlled certification requires both service-specific permit sources");
+  if (!controlled && doc?.certifications) problems.push("public GO receipt cannot borrow certification permit metadata");
+  for (const service of controlled ? ["web", "billing"] : []) {
+    const source = rec.certifications?.[service], permit = source?.doc, pointer = doc.certifications?.[service];
+    if (permit?.schema !== CERTIFICATION_SCHEMA || permit.authorizationClass !== "CERTIFICATION_ONLY" || permit.service !== service || permit.candidateSha !== candidate.sha || permit.manifestSha256 !== candidate.manifest?.sha256 || permit.repository !== repository || permit.environment !== environment || !source?.governance?.verified || source?.provenance?.verified !== true || source.provenance?.content?.fromArtifact !== true || !DIGEST.test(source.sha256 ?? "") || !DIGEST.test(pointer?.permitSha256 ?? "") || pointer.permitSha256 !== permit.integrity?.sha256 || pointer.fileSha256 !== source.sha256 || pointer.archiveDigest !== source.provenance.content.archiveDigest || pointer.workflowRun?.id !== source.provenance.run?.id || pointer.workflowRun?.attempt !== source.provenance.run?.attempt || source.provenance.run?.workflowId !== source.governance.facts.workflowId)
+      problems.push(`${service}: signed controlled service permit is not from its approved protected API run/archive`);
+  }
   if (
     !Array.isArray(doc?.receipts) ||
     doc.receipts.length !== REQUIRED_ENROLLMENT_ROUTES.length ||
@@ -45,6 +55,7 @@ export function enrollmentRouteReceiptProblems(
     ];
   for (const route of REQUIRED_ENROLLMENT_ROUTES) {
     const receipts = doc.receipts.filter((receipt) => receipt.route === route);
+    const service = enrollmentRouteService(route), permit = rec.certifications?.[service]?.doc;
     const file = rec.provenance?.reportFiles?.[routeReportFile(route)];
     const report = file?.doc;
     const db = (result) => result?.database;
@@ -67,6 +78,9 @@ export function enrollmentRouteReceiptProblems(
       report?.evidenceClass !== "deployed" ||
       !identityMatches(report) ||
       !current(report?.observedAt) ||
+      (doc?.authorizationClass && report?.authorizationClass !== doc.authorizationClass) ||
+      (controlled && (report?.certificationPermitSha256 !== permit?.integrity?.sha256 || report?.allowed?.authorizationClass !== "CERTIFICATION_ONLY" || report?.denied?.authorizationClass !== "CERTIFICATION_ONLY" || !DIGEST.test(report?.allowed?.tokenSha256 ?? "") || !DIGEST.test(report?.denied?.tokenSha256 ?? "") || report.allowed.tokenSha256 === report.denied.tokenSha256 || ![report.allowed.tokenSha256, report.denied.tokenSha256].every((token) => permit.fixtures?.some((f) => f.routeId === route && f.tokenSha256 === token)))) ||
+      (!controlled && (report?.certificationPermitSha256 || report?.allowed?.authorizationClass === "CERTIFICATION_ONLY" || report?.denied?.authorizationClass === "CERTIFICATION_ONLY")) ||
       !DIGEST.test(report?.fixtureAuthorizationSha256 ?? "") ||
       !DIGEST.test(report?.mutationAuthoritySha256 ?? "") ||
       report?.allowed?.completed !== true ||

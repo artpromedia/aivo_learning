@@ -37,7 +37,7 @@ import {
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
 import { subscriptions, appleTransactions, appleNotificationEvents } from "@aivo/db";
-import { authorizeEnrollment, hasEnrollmentPolicy } from "../lib/enrollment-qualification.js";
+import { authorizeEnrollment, hasEnrollmentPolicy, certificationRequestContext, withEnrollmentAuthorization, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import {
   isAddOnId,
   isPlanId,
@@ -554,8 +554,11 @@ export function registerAppleIapRoutes(
 
     // ── ADD-ON verification (AIVO Focus): its own domain, never the plan
     // pipeline, never `subscriptions` / `apple_transactions` plan rows. ──
+    const certification = certificationRequestContext(user, request.headers, "provider-assignment");
+    if (certification.certificationToken && decoded.environment !== "Production") throw new UnsupportedEnrollmentError();
     if (mappedAddOn) {
       const learnerId = body.learnerId!;
+      await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: body.tenantId, learnerId, planId: mappedAddOn, ...certification });
       const learner = await loadLearnerRow(db, learnerId);
       if (!learner || learner.tenantId !== body.tenantId) {
         appleVerifications.increment(1, { outcome: "rejected" });
@@ -683,6 +686,10 @@ export function registerAppleIapRoutes(
     }
 
     const learnerId = body.learnerId ?? null;
+    const verifiedBody = Object.freeze({ ...body, tenantId: body.tenantId });
+    const verifiedTransaction = Object.freeze({ ...decoded, originalTransactionId: decoded.originalTransactionId, transactionId: decoded.transactionId, productId: decoded.productId });
+    return withEnrollmentAuthorization(db, { operation: "provider-assignment", tenantId: body.tenantId, learnerId, planId: mappedPlan, ...certification }, async (db) => {
+    const body = verifiedBody, decoded = verifiedTransaction;
     const freshLedgerRow = await insertLedgerRow(db, {
       tenantId: body.tenantId,
       userId: user.sub,
@@ -758,6 +765,7 @@ export function registerAppleIapRoutes(
       originalTransactionId: decoded.originalTransactionId,
       expiresAt: expiresDate?.toISOString() ?? null,
     };
+    });
   });
 
   /**

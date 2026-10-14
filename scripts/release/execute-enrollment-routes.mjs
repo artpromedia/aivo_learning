@@ -2,6 +2,9 @@ import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { createGitHubClient } from "../ci/candidate-evidence-github.mjs";
+import { loadEnrollmentCertificationRun } from "./production-certificate.mjs";
+import { certificationPermitProblems, certificationDigest } from "./enrollment-certification-permit.mjs";
 import {
   canonicalJson,
   sha256Hex,
@@ -86,6 +89,27 @@ const credentialHeaders = (refs, env) =>
     }),
   );
 
+export function servingOriginProblems(state, service, ctx) {
+  const currentWorker = ctx.runtime?.payload?.workers?.find((worker) => worker.service === service && worker.snapshot?.workerId === state?.workerId && worker.snapshot?.configSha256 === state?.configSha256);
+  if (!currentWorker || state?.state !== "ACTIVE" || state.service !== service || state.candidateSha !== ctx.candidate.sha || state.environment !== ctx.environment || state.repository !== ctx.repository || !DIGEST.test(state.configSha256 ?? "") || state.configSha256 !== state.currentConfigSha256 || state.policySha256 !== ctx.candidate.enrollmentPolicy.policySha256 || state.readerSha256 !== ctx.candidate.enrollmentPolicy.readerSha256 || !Number.isFinite(Date.parse(state.observedAt)) || ctx.now() - Date.parse(state.observedAt) > 300_000 || Date.parse(state.observedAt) > ctx.now()) return ["actual target origin is not an observed ACTIVE serving worker/configuration of the frozen candidate"];
+  if (ctx.certifications?.[service] && (state.baselineConfigSha256 !== currentWorker.snapshot.baselineConfigSha256 || state.certificationPermitSha256 !== ctx.certifications[service].doc?.integrity?.sha256)) return ["actual target origin does not have the current independently approved fixture permit/configuration"];
+  return [];
+}
+
+export async function loadRouteCertificationContext(plan, context, { env, client, requirementsBytes, matrixBytes }) {
+  if (plan.authorizationClass !== "CERTIFICATION_ONLY") return;
+  if (plan.environment !== "production" || context.environment !== "production" || !env.AIVO_CERTIFICATION_PERMIT_HMAC_KEY || !env.PRODUCTION_CERTIFICATE_HMAC_KEY || !env.AIVO_APPROVED_OFFER_BINDINGS) fail("controlled production source keys/catalog required");
+  const req = JSON.parse(requirementsBytes), workflowId = req.conditions?.find((c) => c.id === "enrollment.runtime-enforcement")?.certificationProducer?.workflowId;
+  if (!Number.isSafeInteger(workflowId) || workflowId <= 0 || Object.keys(plan.certificationRuns ?? {}).sort().join(",") !== "billing,web" || Object.values(plan.certificationRuns).some((id) => !/^[1-9]\d*$/.test(String(id))) || new Set(Object.values(plan.certificationRuns).map(String)).size !== 2) fail("both independently approved registered service issuers required");
+  context.certifications = {};
+  for (const service of ["web", "billing"]) {
+    const record = await loadEnrollmentCertificationRun(plan.certificationRuns[service], { client, repository: context.repository, requirements: req, policy: context.policy });
+    if (record.provenance?.verified !== true || !record.governance?.verified || record.doc?.service !== service) fail("actual signed controlled service source unavailable");
+    context.certifications[service] = record;
+  }
+  Object.assign(context, { certificationKey: env.AIVO_CERTIFICATION_PERMIT_HMAC_KEY, p11Key: env.PRODUCTION_CERTIFICATE_HMAC_KEY, approvedCatalogSha256: certificationDigest(env.AIVO_APPROVED_OFFER_BINDINGS), requirementsSha256: certificationDigest(requirementsBytes), matrixSha256: certificationDigest(matrixBytes), issuerWorkflowId: workflowId });
+}
+
 export function validateRoutePlan(plan, context) {
   if (context.approval?.verified !== true)
     fail("independent protected environment approval required");
@@ -104,6 +128,8 @@ export function validateRoutePlan(plan, context) {
     fail(
       "approved candidate-bound route plan and measured observation window required",
     );
+  if (plan.authorizationClass && !["PUBLIC_GO", "CERTIFICATION_ONLY"].includes(plan.authorizationClass)) fail("unknown enrollment authorization class");
+  if (plan.authorizationClass === "CERTIFICATION_ONLY" && plan.environment !== "production") fail("controlled certification permits are production-only");
   for (const service of ["web", "billing"])
     if (httpsUrl(plan.origins?.[service]).origin !== plan.origins[service])
       fail("exact serving origin required");
@@ -254,6 +280,29 @@ export async function executeEnrollmentRoutes(plan, context, io) {
     fail(
       "complete current ACTIVE serving inventory required before transactions",
     );
+  const controlled = plan.authorizationClass === "CERTIFICATION_ONLY";
+  const certificationChecks = {};
+  if (controlled) {
+    if (!context.certifications || !context.certificationKey || !context.p11Key || !context.approvedCatalogSha256 || !context.requirementsSha256 || !context.matrixSha256 || !context.issuerWorkflowId) fail("actual independently approved production certification sources required");
+    for (const service of ["web", "billing"]) {
+      const record = context.certifications[service], permit = record?.doc;
+      const workers = context.runtime.payload.workers.filter((worker) => worker.service === service);
+      const baselineConfigSha256 = workers[0]?.snapshot?.baselineConfigSha256;
+      if (!workers.length || !DIGEST.test(baselineConfigSha256 ?? "") || workers.some((worker) => worker.snapshot?.state !== "ACTIVE" || worker.snapshot?.service !== service || worker.snapshot?.baselineConfigSha256 !== baselineConfigSha256 || worker.snapshot?.certificationPermitSha256 !== permit?.integrity?.sha256)) fail("complete ACTIVE serving workers must have the genuine service-specific installed fixture permit");
+      if (!record?.governance?.verified || record?.provenance?.verified !== true || permit?.service !== service) fail("genuine protected service permit source required");
+      certificationChecks[service] = { service, certificationKey: context.certificationKey, p01Key: context.authorityKey, p11Key: context.p11Key, issuerWorkflowId: context.issuerWorkflowId, candidateSha: plan.candidateSha, manifestSha256: plan.manifestSha256, repository: context.repository, environment: plan.environment, policySha256: context.candidate.enrollmentPolicy.policySha256, readerSha256: context.candidate.enrollmentPolicy.readerSha256, baselineConfigSha256, catalogSha256: context.approvedCatalogSha256, requirementsSha256: context.requirementsSha256, matrixSha256: context.matrixSha256, p01Verdict: record.authorities?.p01Verdict, p01VerdictSha256: certificationDigest(canonicalJson(record.authorities?.p01Verdict ?? {})), p01Policy: context.policy, p01PolicySha256: context.policySha256, assessment: record.authorities?.assessment, assessmentSha256: record.authorities?.assessment?.integrity?.sha256 };
+      const problems = certificationPermitProblems(permit, { ...certificationChecks[service], now: context.now() });
+      if (problems.length || canonicalJson(record.authorities.p01Verdict) !== canonicalJson(context.authority)) fail("current signed authority or full qualified fixture scope is not installed across the serving service");
+    }
+    for (const entry of plan.routes) {
+      const permit = context.certifications[entry.service].doc;
+      const fixtures = ["allowed", "denied"].map((variant) => {
+        const token = credentialHeaders(entry[variant].headers, context.env)["x-aivo-certification-token"];
+        return token && permit.fixtures?.find((fixture) => fixture.routeId === entry.route && fixture.tokenSha256 === certificationDigest(token));
+      });
+      if (fixtures.some((f) => !f) || fixtures[0].tokenSha256 === fixtures[1].tokenSha256 || canonicalJson(Object.fromEntries(Object.entries(fixtures[0]).filter(([name]) => name !== "tokenSha256"))) !== canonicalJson(Object.fromEntries(Object.entries(fixtures[1]).filter(([name]) => name !== "tokenSha256")))) fail("denial must use a separate approved positive-control nonce for the same qualified fixture; invalid/replayed tokens are not scope evidence");
+    }
+  }
   const identity = {
     candidateSha: plan.candidateSha,
     manifestSha256: plan.manifestSha256,
@@ -289,17 +338,24 @@ export async function executeEnrollmentRoutes(plan, context, io) {
     };
   };
   for (const entry of plan.routes) {
+    const servicePermit = controlled ? context.certifications[entry.service].doc : null;
+    const allowedHeaders = controlled ? credentialHeaders(entry.allowed.headers, context.env) : null;
+    const allowedToken = allowedHeaders?.["x-aivo-certification-token"];
+    if (controlled && (!allowedToken || !servicePermit.fixtures?.some((f) => f.routeId === entry.route && f.tokenSha256 === certificationDigest(allowedToken)))) fail("approved route fixture must use its own authenticated single-use token");
     const report = {
       ...identity,
       schema: "aivo.enrollment-route-report/v1",
       route: entry.route,
       fixtureAuthorizationSha256: plan.fixtureAuthorizationSha256,
       mutationAuthoritySha256: plan.mutationAuthoritySha256,
+      authorizationClass: controlled ? "CERTIFICATION_ONLY" : "PUBLIC_GO",
+      ...(controlled ? { certificationPermitSha256: servicePermit.integrity.sha256 } : {}),
     };
     for (const variant of ["allowed", "denied"]) {
       const request = entry[variant];
       await io.serving(plan.origins[entry.service], entry.service, context);
       const before = await readbacks(entry);
+      if (controlled && certificationPermitProblems(servicePermit, { ...certificationChecks[entry.service], now: context.now() }).length) fail("current certification authority expired or changed before a route mutation");
       const response = await io.request(
         `${plan.origins[entry.service]}${request.path}`,
         request,
@@ -321,6 +377,8 @@ export async function executeEnrollmentRoutes(plan, context, io) {
         );
       report[variant] = {
         completed: variant === "allowed",
+        authorizationClass: controlled ? "CERTIFICATION_ONLY" : "PUBLIC_GO",
+        ...(controlled ? { tokenSha256: certificationDigest(credentialHeaders(request.headers, context.env)["x-aivo-certification-token"]) } : {}),
         httpStatus: response.status,
         ...(variant === "denied" ? { errorCode: code } : {}),
         requestSha256: sha256Hex(
@@ -356,13 +414,18 @@ export async function executeEnrollmentRoutes(plan, context, io) {
     schema: ROUTE_RECEIPT_SCHEMA,
     observedAt: new Date(context.now()).toISOString(),
     workflowRun: context.workflowRun,
+    authorizationClass: controlled ? "CERTIFICATION_ONLY" : "PUBLIC_GO",
+    ...(controlled ? { certifications: Object.fromEntries(["web", "billing"].map((service) => {
+      const record = context.certifications[service];
+      return [service, { permitSha256: record.doc.integrity.sha256, fileSha256: record.sha256, archiveDigest: record.provenance.content.archiveDigest, workflowRun: record.doc.workflowRun }];
+    })) } : {}),
     receipts: REQUIRED_ENROLLMENT_ROUTES.map((route) => ({
       route,
       reportSha256: reportFiles[routeReportFile(route)].sha256,
     })),
   };
   const problems = enrollmentRouteReceiptProblems(
-    { doc, provenance: { reportFiles } },
+    { doc, provenance: { reportFiles }, certifications: context.certifications },
     {
       candidate: context.candidate,
       repository: context.repository,
@@ -475,6 +538,7 @@ export async function main(env = process.env) {
     fail("independent required reviewers and protected ref policy required");
   context.approval = { verified: true };
   validateRoutePlan(plan, context);
+  await loadRouteCertificationContext(plan, context, { env, client: createGitHubClient({ token: env.GITHUB_TOKEN, apiUrl: env.GITHUB_API_URL || "https://api.github.com" }), requirementsBytes: readFileSync("docs/release/production-certificate-requirements.json"), matrixBytes: readFileSync("docs/release/launch-coverage-matrix.json") });
   const require = createRequire(
     join(process.cwd(), "services/billing-svc/package.json"),
   );
@@ -512,22 +576,8 @@ export async function main(env = process.env) {
           `${origin}${service === "web" ? "/api/internal/enrollment-runtime" : "/internal/enrollment-runtime"}`,
           { Authorization: `Bearer ${token}` },
         );
-        if (
-          state.state !== "ACTIVE" ||
-          state.candidateSha !== ctx.candidate.sha ||
-          state.environment !== ctx.environment ||
-          state.repository !== ctx.repository ||
-          !DIGEST.test(state.configSha256 ?? "") ||
-          state.configSha256 !== state.currentConfigSha256 ||
-          state.policySha256 !== ctx.candidate.enrollmentPolicy.policySha256 ||
-          state.readerSha256 !== ctx.candidate.enrollmentPolicy.readerSha256 ||
-          !Number.isFinite(Date.parse(state.observedAt)) ||
-          ctx.now() - Date.parse(state.observedAt) > 300_000 ||
-          Date.parse(state.observedAt) > ctx.now()
-        )
-          fail(
-            "actual target origin is not the approved ACTIVE serving candidate",
-          );
+        const problems = servingOriginProblems(state, service, ctx);
+        if (problems.length) fail(problems.join("; "));
       },
       request: async (url, request, headers) => {
         const response = await fetch(url, {

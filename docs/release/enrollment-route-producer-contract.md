@@ -10,7 +10,7 @@ artifact with independently produced route receipts through
 
 `enrollment-route-certification.yml` executes the frozen parameterized runner,
 not operator receipt JSON or synthetic real-Postgres tests. It makes real
-canonical product POSTs, observes the serving primary database in READ ONLY
+canonical product requests (PUT subjects; POST the other routes), observes the serving primary database in READ ONLY
 transactions with bound query parameters, and performs authenticated provider
 GET readbacks. It has no inferred SKU, subject, learner, fixture, or approval.
 The protected plan supplies those reviewed values; every source mutation is
@@ -90,7 +90,7 @@ SHA, exact manifest digest, environment, fixture/authority digests, exact HTTPS
 `observationWindowMs`. The bounded complete run must fit the five-minute evidence
 window; no product retry or infrastructure-labelled acceptance is allowed.
 
-Each of the six `routes` supplies its canonical service and both POST variants
+Each of the six `routes` supplies its canonical service and both method-bound variants
 `{method, path, body, headers}`. `headers` maps names to protected
 `AIVO_ROUTE_*` credential variables, never raw uploaded secrets; host/proxy
 override headers are forbidden. `allowed.expectation: {path, equals}` asserts
@@ -98,7 +98,7 @@ the actual completed product response. No default fixture body exists.
 
 Actual path bindings:
 
-| Route               | Service | Canonical POST                                                                               |
+| Route               | Service | Canonical request                                                                            |
 | ------------------- | ------- | -------------------------------------------------------------------------------------------- |
 | web-checkout        | web     | `/api/billing/checkout[/session]`                                                            |
 | billing-checkout    | billing | `/api/billing/checkout/session`                                                              |
@@ -134,30 +134,79 @@ fixtures; that is NOT evidence of deployed transactions or approved fixtures.
 Missing numeric producer registration, approved catalog/fixtures/authority, actual reports or
 current worker installation each independently preserve HOLD / deny PARTIAL_SCOPED.
 
-## Confirmed first-certificate authority cycle: decision required
+## First-certificate cycle: owner-approved production-only CODE boundary
 
-The CURRENT guard authorizes only a genuine P11 FULL_GO/PARTIAL_SCOPED bound to
-this candidate/environment and raw current requirements/matrix bytes. The P11
-runtime condition now requires genuine same-candidate allowed transactional
-receipts. The executor requires ACTIVE installation of that guard. Thus the first
-allowed receipt requires the GO that itself requires that receipt. P01 PHASE_PASS
-permits controlled mutation but is not an enrollment-reader authority. LEGACY,
-older-candidate/requirements certificates, a guessed catalog, or synthetic GO
-fixtures cannot break the cycle. This is a proven DESIGN blocker, separately
-from unavailable credentials/resources; conditional unit positives do not prove
-first-GO reachability. No authorization exception has been implemented.
+The prior guard required P11 GO for the first allowed receipt, while P11 required
+that receipt for GO. The owner approved a bounded solution and explicitly chose
+"prod only". Code implements a separate `aivo.enrollment-certification-permit/v1`
+`CERTIFICATION_ONLY` authority, NOT interim GO or a public purchasing flag.
+Ordinary requests still require genuine P11 FULL_GO/PARTIAL_SCOPED. A supplied
+private token never falls back to public GO, including after expiry/replay.
 
-Minimum decision for the owner: may the ACTIVE guard honor a separate, explicitly
-NON-PUBLIC CERTIFICATION authority for narrowly approved controlled fixtures
-before P11 GO, while ordinary/public enrollment stays P11-GO-only? A safe design
-would require independent protected issuer/reviewer and P01 mutation authority,
-separate non-GO schema/signing domain, exact candidate/manifest/current policy
-hashes, explicitly approved actor/tenant/learner/offer/provider bindings, private
-access, short expiry and one-use nonces, audited genuine DB/provider outcomes,
-and fail-closed rejection for every non-fixture/public request. P11 must explicitly
-accept and identify controlled-certification receipts; staging/sandbox fixtures
-must never be promoted into production proof. This proposal is NOT an approval,
-interim GO, new SKU/slice or permission to dispatch. Declining it preserves HOLD.
+The protected `enrollment-certification-permit.yml` issuer runs only from main,
+checks out the exact frozen candidate, refuses reruns, and checks actual main/ref
+protections and independent human environment review. The review comment must be
+exactly `CERTIFICATION_ONLY <approved-plan-sha256>`. Its protected plan pins
+repository, production, candidate, manifest, service configuration, canonical
+policy/reader bytes, full signed catalog, requirements/matrix, and the actual
+current signed P01 pre-mutation verdict and P11 assessment hashes/run IDs. It
+downloads BOTH authorities through Actions API, verifies registered producer and
+latest attempt plus archive/file digests, then verifies their separate HMACs.
+P01 must be a current five-minute production PHASE_PASS. P11 may remain signed
+HOLD/BLOCKED_REAL_ENV, but its canonical coverage must actually qualify every
+complete approved offer, selected subject and explicit scope. No guessed SKU,
+scope, learner mapping, narrowed slice list or unsigned operator assessment works.
+
+Issuance is per service (`web` or `billing`), because their actual configuration
+digests can differ. Permits bind approved authenticated actor, actor tenant, target
+test tenant/learner (or explicitly approved full-offer prelearner), operation,
+canonical route, entire offer and ALL signed subjects/scopes. The dedicated HMAC
+key is at least 32 bytes and cannot be a catalog/P01/P11 key. TTL is at most five
+minutes. Tokens are pre-approved hash-bound nonce references, never emitted in
+the artifact. Runtime reads server-owned profiles and actual JWT/session actor
+context, never actor/scope fields from request JSON. Shared Redis SET-NX plus its
+audit is atomic before any provider/DB effect; production requires protected
+`rediss:` storage. Replay/storage/audit failure denies; failed product transactions
+do not release a nonce. Public cancellation/refund flows remain unchanged.
+
+The route plan declares `authorizationClass: CERTIFICATION_ONLY` and
+`certificationRuns: {web, billing}`. The runner imports both genuine issuer API
+artifacts, compares every serving worker's ACTIVE service configuration and
+permit, and joins the HTTPS origin to an observed worker/configuration. Allowed
+and denied variants use DIFFERENT independently approved positive-control tokens
+for the same qualified fixture; an invalid or already consumed token is not
+out-of-scope proof. Actual response/readback assertions are unchanged. Receipts
+bind per-service issuer run/attempt, archive/file/permit digests and per-route
+authorization class/token hashes. P11 independently re-reads issuer approval and
+both authority archives, verifies HMAC/current identities and serving installation,
+then joins the SAME-archive route reports. It explicitly records
+`CONTROLLED_CERTIFICATION_FIXTURE`, never treating a permit as public GO or
+waiving any other launch condition. Staging permits/sandbox promotion are rejected.
+
+Real Postgres/Redis consumer tests prove the actual Free journey can commit only
+for its one-use approved fixture while P11 stays HOLD, with zero-effect public,
+actor/tenant/learner/scope/permit negatives, rollback, replay/concurrent claims and
+private capability closure. Synthetic transport/API regressions prove source and
+receipt boundaries; NONE are deployed route/provider/hardware launch evidence.
+
+### Configuration and operator transition remain HOLD
+
+No issuance, dispatch, deployment, production/provider write or public activation
+was authorized or performed. Registered numeric workflow IDs remain null until
+actually observed. Independently approved catalogs/profiles/test actors/scopes,
+protected plan/credential references, dedicated keys/TLS nonce resources, current
+signed P01/P11 sources and fresh operator approval are still required. Source
+permission is not execution authority; absent resources preserve HOLD.
+
+After future authorized controlled execution, ONLY canonical P11 may produce a
+genuine signed GO after ALL mandatory evidence passes. An independently approved
+operator must verify exact candidate/manifest/current requirements/matrix/full
+catalog scope, install that certificate with the protected reader configuration,
+and observe ALL serving workers ACTIVE on the updated configuration before any
+separately authorized public transition. Installing a new certificate changes
+the configuration digest: old fixture permits cannot follow that transition.
+Retire private permits/credentials and re-observe configuration; normal requests
+remain GO-only. No public flag, fallback or automatic activation exists here.
 
 Other observed canonical response constraint: Stripe webhook transport claims a
 durable inbox record before dispatch and converts dispatch failures to HTTP500.

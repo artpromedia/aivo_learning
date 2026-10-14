@@ -1,7 +1,7 @@
 import { audited } from "@aivo/audit-client";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { desc, eq } from "drizzle-orm";
-import { authorizeEnrollment, withEnrollmentTransaction, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
+import { authorizeEnrollment, withEnrollmentTransaction, certificationRequestContext, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import {
   verifyJWT,
   type JWTPayload,
@@ -588,7 +588,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       // before and comes back does not mint a fresh trial by cancelling and
       // re-checking-out. Any prior Stripe subscription row disqualifies.
       const hadPriorSubscription = Boolean(existing?.stripeSubscriptionId);
-      await authorizeEnrollment(db, { operation: "checkout", tenantId: body.tenantId, learnerId: body.learnerId ?? null, planId: selfServePlan, subjects: body.selectedSubjects });
+      await authorizeEnrollment(db, { operation: "checkout", tenantId: body.tenantId, learnerId: body.learnerId ?? null, planId: selfServePlan, subjects: body.selectedSubjects, ...certificationRequestContext(user, request.headers, "billing-checkout") });
       try {
         const session = await createPlanCheckoutSession({
           tenantId: body.tenantId,
@@ -949,7 +949,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
 
       const free = CANONICAL_PLANS.free;
       try {
-      await withEnrollmentTransaction(db, { operation: "free", tenantId, learnerId, planId: "free" }, async (tx) => {
+      await withEnrollmentTransaction(db, { operation: "free", tenantId, learnerId, planId: "free", ...certificationRequestContext(user, request.headers, "free-enrollment") }, async (tx) => {
       await emitBillingAudit(tx, auditLog, {
         strict: true,
         eventType: "billing.free.activated",

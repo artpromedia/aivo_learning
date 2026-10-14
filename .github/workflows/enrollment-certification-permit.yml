@@ -1,0 +1,70 @@
+name: Protected production certification-only permit
+run-name: Enrollment certification production ${{ inputs.service }} candidate ${{ inputs.candidate_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        type: string
+        required: true
+      service:
+        type: choice
+        options: [web, billing]
+        required: true
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+concurrency:
+  group: enrollment-certification-production
+  cancel-in-progress: false
+jobs:
+  issue:
+    if: github.ref == 'refs/heads/main'
+    environment: enrollment-certification-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      TARGET_SERVICE: ${{ inputs.service }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require protected frozen candidate source
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
+          git checkout --detach "$CANDIDATE_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Issue the bounded non-public certification permit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AIVO_CERTIFICATION_FIXTURE_PLAN: ${{ secrets.AIVO_CERTIFICATION_FIXTURE_PLAN }}
+          AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256: ${{ vars.AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256 }}
+          AIVO_APPROVED_OFFER_BINDINGS: ${{ secrets.AIVO_APPROVED_OFFER_BINDINGS }}
+          AIVO_OFFER_BINDINGS_HMAC_KEY: ${{ secrets.AIVO_OFFER_BINDINGS_HMAC_KEY }}
+          AIVO_CERTIFICATION_PERMIT_HMAC_KEY: ${{ secrets.AIVO_CERTIFICATION_PERMIT_HMAC_KEY }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+          PRODUCTION_CERTIFICATE_HMAC_KEY: ${{ secrets.PRODUCTION_CERTIFICATE_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p certification-input certification-artifact
+          printf '%s' "$AIVO_CERTIFICATION_FIXTURE_PLAN" > certification-input/approved-plan.json
+          printf '%s' "$AIVO_APPROVED_OFFER_BINDINGS" > certification-input/approved-offers.json
+          export CERTIFICATION_PLAN_FILE=certification-input/approved-plan.json
+          export CERTIFICATION_OFFER_FILE=certification-input/approved-offers.json
+          export CERTIFICATION_PERMIT_OUT=certification-artifact/certification-permit.json
+          node scripts/release/issue-enrollment-certification.mjs
+      - name: Upload the certification-only permit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: enrollment-certification-permit
+          path: certification-artifact/certification-permit.json
+          if-no-files-found: error
+          retention-days: 14

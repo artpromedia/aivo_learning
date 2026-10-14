@@ -95,6 +95,7 @@ import { evaluateLaunch } from "../ci/check-evidence-launch.mjs";
 import { BASELINE_LEARNING_PROFILE, COVERAGE_REASON, SLICE_STATUS, validateLaunchMatrix } from "./launch-coverage-core.mjs";
 import { protectedObservationProblems } from "./protected-observation-core.mjs";
 import { enrollmentRouteReceiptProblems } from "./enrollment-route-receipts.mjs";
+import { certificationPermitProblems, certificationDigest } from "./enrollment-certification-permit.mjs";
 
 export const CERTIFICATE_SCHEMA = "aivo.production-certificate/v1";
 export const REQUIREMENTS_SCHEMA = "aivo.production-certificate.requirements/v1";
@@ -373,6 +374,7 @@ export function validateRequirements(req, deps = {}) {
     if (!CONDITION_KINDS.has(c.kind)) p(`${c.id}: unknown kind ${c.kind}`);
     if (c.kind === "protected-observation") problems.push(...producerProblems(c.id, c, { fileExists, needArtifact: true }));
     if (c.observationKind === "enrollment-runtime") problems.push(...producerProblems(`${c.id} route receipts`, { producer: c.routeProducer, producerGap: c.routeProducerGap }, { fileExists, needArtifact: true }));
+    if (c.observationKind === "enrollment-runtime" && c.certificationProducer) problems.push(...producerProblems(`${c.id} controlled issuer`, { producer: c.certificationProducer }, { fileExists, needArtifact: true }));
     if (typeof c.waivable !== "boolean") p(`${c.id}: waivable must be true or false`);
     if (typeof c.requiresRealEnvironment !== "boolean") p(`${c.id}: requiresRealEnvironment must be true or false`);
     if (c.waivable && !SCOPEABLE_COMPONENTS.includes(c.component)) p(`${c.id}: only a ${SCOPEABLE_COMPONENTS.join("/")} component condition may be waivable (by scope)`);
@@ -1524,6 +1526,7 @@ function evalProtectedObservation(ctx, cond) {
   if (!cond.producer) return result(STATUS.UNVERIFIABLE, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, cond.producerGap ?? "protected observation producer unavailable")] });
   const parts = runBindingParts(ctx, rec, cond.producer, { observedAt: rec.doc.observedAt, label: cond.id, externalCandidate: cond.producer.candidateBinding === "record-and-title" });
   let transactionalRoutesVerified = false;
+  let enrollmentAuthorityClass = null;
   if (cond.observationKind === "enrollment-runtime") {
     const routes = ctx.evidence.enrollmentRoutes;
     if (!cond.routeProducer || !routes) parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, cond.routeProducerGap ?? "declared protected transactional route receipts unavailable")] }));
@@ -1537,6 +1540,27 @@ function evalProtectedObservation(ctx, cond) {
           !Number.isSafeInteger(routes.provenance?.run?.attempt) ||
           routes.doc?.workflowRun?.attempt !== routes.provenance?.run?.attempt)
         routeParts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.RUN_NOT_PRODUCER, "transactional route producer numeric workflow ID/main/latest attempt mismatch")] }));
+      if (routes.doc?.authorizationClass === "CERTIFICATION_ONLY") {
+        enrollmentAuthorityClass = "CONTROLLED_CERTIFICATION_FIXTURE";
+        for (const service of ["web", "billing"]) {
+          const issuer = routes.certifications?.[service], permit = issuer?.doc;
+          if (!issuer || !cond.certificationProducer) {
+            routeParts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, `${service}: no independently approved issuer is configured; permit is not a GO`)] }));
+            continue;
+          }
+          routeParts.push(...runBindingParts(ctx, issuer, cond.certificationProducer, { observedAt: permit?.issuedAt, label: `${service} controlled certification-only permit`, externalCandidate: true }));
+          const workers = rec.doc?.payload?.workers?.filter((worker) => worker.service === service) ?? [];
+          const snapshots = workers.map((worker) => worker.snapshot);
+          const baseline = snapshots[0]?.baselineConfigSha256;
+          if (!HEX64_RE.test(String(baseline ?? "")) || snapshots.length === 0 || snapshots.some((s) => s?.service !== service || s?.state !== "ACTIVE" || s?.baselineConfigSha256 !== baseline || s?.certificationPermitSha256 !== permit?.integrity?.sha256)) routeParts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.EVIDENCE_RED, `${service}: ALL actual serving workers must have the identical ACTIVE signed fixture permit and service configuration`)] }));
+          const actualP01 = issuer.authorities?.p01Verdict, actualAssessment = issuer.authorities?.assessment;
+          const latestP01 = ctx.p01?.preMutation?.verdict;
+          if (!actualP01 || !actualAssessment || certificationDigest(canonicalJson(actualP01)) !== certificationDigest(canonicalJson(latestP01 ?? {}))) routeParts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_RED, `${service}: independently observed P01 source is not the candidate's current signed pre-mutation authority`)] }));
+          try {
+            for (const p of certificationPermitProblems(permit, { now: Date.parse(routes.doc.observedAt), service, certificationKey: ctx.certification?.key, p01Key: ctx.p01?.hmacKey, p11Key: ctx.certification?.p11Key, p01Policy: ctx.p01?.policy, p01PolicySha256: ctx.p01?.policySha256, issuerWorkflowId: cond.certificationProducer.workflowId, candidateSha: ctx.sha, manifestSha256: ctx.manifestSha256, repository: ctx.p01?.policy?.repository, environment: ctx.req.targetEnvironment, policySha256: ctx.candidate.enrollmentPolicy?.policySha256, readerSha256: ctx.candidate.enrollmentPolicy?.readerSha256, baselineConfigSha256: baseline, catalogSha256: permit?.catalogSha256, requirementsSha256: ctx.requirementsSha256, matrixSha256: ctx.evidence.coverage?.sha256, p01Verdict: actualP01, p01VerdictSha256: certificationDigest(canonicalJson(actualP01 ?? {})), assessment: actualAssessment, assessmentSha256: actualAssessment?.integrity?.sha256 })) routeParts.push(result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `${service}: ${p}`)] }));
+          } catch { routeParts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${service}: signed fixture permit/source could not be verified`)] })); }
+        }
+      } else enrollmentAuthorityClass = "PUBLIC_GO_ONLY";
       routeParts.push(...enrollmentRouteReceiptProblems(routes, { candidate: ctx.candidate, repository: ctx.p01.policy.repository, environment: ctx.req.targetEnvironment, now: ctx.now }).map((problem) => result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, problem)] })));
       transactionalRoutesVerified = routeParts.length === 0;
       parts.push(...routeParts);
@@ -1544,7 +1568,7 @@ function evalProtectedObservation(ctx, cond) {
   }
   parts.push(...protectedObservationProblems(rec.doc, { kind: cond.observationKind, candidate: ctx.candidate, now: ctx.now, transactionalRoutesVerified }).map((problem) => result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, problem)] })));
   if (rec.doc.repository !== ctx.p01.policy.repository || rec.doc.environment !== ctx.req.targetEnvironment) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.ENVIRONMENT_MISMATCH, "protected observation repository/environment mismatch")] }));
-  return parts.length ? { ...worst(parts), reasons: parts.flatMap((part) => part.reasons) } : result(STATUS.SATISFIED, { realEnv: true });
+  return parts.length ? { ...worst(parts), enrollmentAuthorityClass, reasons: parts.flatMap((part) => part.reasons) } : result(STATUS.SATISFIED, { realEnv: true, enrollmentAuthorityClass });
 }
 
 const EVALUATORS = {
@@ -1602,6 +1626,8 @@ export function evaluateCertificate(input) {
     candidate: input?.candidate ?? {},
     manifestSha256: input?.candidate?.manifest?.sha256 ?? null,
     evidence: input?.evidence ?? {},
+    certification: input?.certification ?? {},
+    requirementsSha256: input?.requirementsSha256 ?? null,
     results: new Map(),
   };
   const conditions = [];
@@ -1623,7 +1649,7 @@ export function evaluateCertificate(input) {
       runPackage: r.status === STATUS.SATISFIED ? null : cond.runPackage ?? null,
       ...extra,
     };
-    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "producerRuns", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven", "profilesProven", "connectivityProven"]) {
+    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "producerRuns", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven", "profilesProven", "connectivityProven", "enrollmentAuthorityClass"]) {
       if (r[k] !== undefined) entry[k] = r[k];
     }
     conditions.push(entry);

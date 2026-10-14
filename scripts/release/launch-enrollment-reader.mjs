@@ -2,6 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { canonicalJson } from "../ci/candidate-evidence-core.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export function canonicalOfferJson(value) {
@@ -20,6 +21,10 @@ export async function createEnrollmentReader({
   policyRoot,
   loadLearnerScope = null,
   now = Date.now,
+  policySha256,
+  readerSha256,
+  baselineConfigSha256,
+  service,
 } = {}) {
   const required = [
     "AIVO_RELEASE_SHA",
@@ -41,6 +46,11 @@ export async function createEnrollmentReader({
   const maxAgeHours = Number(env.AIVO_P11_MAX_AGE_HOURS);
   if (!Number.isFinite(maxAgeHours) || maxAgeHours <= 0)
     throw new Error("Explicit P11 freshness policy required");
+  if (env.AIVO_CERTIFICATION_PERMIT) {
+    const requiredCertification = ["AIVO_CERTIFICATION_PERMIT_HMAC_KEY", "AIVO_CERTIFICATION_ISSUER_WORKFLOW_ID", "AIVO_RELEASE_MANIFEST_SHA256", "AIVO_P01_PRE_MUTATION_VERDICT", "AIVO_P01_POLICY", "CANDIDATE_EVIDENCE_HMAC_KEY"];
+    if (env.AIVO_RELEASE_ENVIRONMENT !== "production" || !["web", "billing"].includes(service) || requiredCertification.some((name) => !env[name]) || !/^[a-f0-9]{64}$/.test(env.AIVO_RELEASE_MANIFEST_SHA256) || !/^[1-9]\d*$/.test(env.AIVO_CERTIFICATION_ISSUER_WORKFLOW_ID) || ![policySha256, readerSha256, baselineConfigSha256].every((value) => /^[a-f0-9]{64}$/.test(value ?? "")) || Buffer.byteLength(env.AIVO_CERTIFICATION_PERMIT_HMAC_KEY ?? "") < 32 || [env.PRODUCTION_CERTIFICATE_HMAC_KEY, env.CANDIDATE_EVIDENCE_HMAC_KEY, env.AIVO_OFFER_BINDINGS_HMAC_KEY].includes(env.AIVO_CERTIFICATION_PERMIT_HMAC_KEY))
+      throw new Error("Certification-only requires separate protected production issuer/current identities and keys");
+  }
   if (!loadLearnerScope && env.AIVO_LEARNER_SCOPE_READER) {
     const module = await import(
       pathToFileURL(resolve(env.AIVO_LEARNER_SCOPE_READER)).href
@@ -126,7 +136,45 @@ export async function createEnrollmentReader({
         matrixBytes,
         offer: { sliceIds: offer.sliceIds },
         scope,
+        certificationRequested: Boolean(request.certificationToken),
       };
+      if (request.certificationToken && env.AIVO_CERTIFICATION_PERMIT) {
+        try {
+          const declaredIssuer = JSON.parse(requirementsBytes).conditions?.find((c) => c.id === "enrollment.runtime-enforcement")?.certificationProducer?.workflowId;
+          if (!Number.isSafeInteger(declaredIssuer) || declaredIssuer <= 0 || declaredIssuer !== Number(env.AIVO_CERTIFICATION_ISSUER_WORKFLOW_ID)) return input;
+          const [permitBytes, verdictBytes, policyBytes] = await Promise.all([env.AIVO_CERTIFICATION_PERMIT, env.AIVO_P01_PRE_MUTATION_VERDICT, env.AIVO_P01_POLICY].map((path) => readFile(path)));
+          const p01Verdict = JSON.parse(verdictBytes);
+          input.certification = {
+            permit: JSON.parse(permitBytes),
+            context: {
+              certificationKey: env.AIVO_CERTIFICATION_PERMIT_HMAC_KEY,
+              service,
+              candidateSha: env.AIVO_RELEASE_SHA,
+              manifestSha256: env.AIVO_RELEASE_MANIFEST_SHA256,
+              repository: env.AIVO_RELEASE_REPOSITORY,
+              environment: env.AIVO_RELEASE_ENVIRONMENT,
+              policySha256,
+              readerSha256,
+              baselineConfigSha256,
+              catalogSha256: hash(offerBytes),
+              requirementsSha256: hash(requirementsBytes),
+              matrixSha256: hash(matrixBytes),
+              issuerWorkflowId: declaredIssuer,
+              p01Verdict,
+              p01VerdictSha256: hash(canonicalJson(p01Verdict)),
+              p01Key: env.CANDIDATE_EVIDENCE_HMAC_KEY,
+              p01Policy: JSON.parse(policyBytes),
+              p01PolicySha256: hash(policyBytes),
+              assessment: certificate,
+              assessmentSha256: certificate.integrity?.sha256,
+              p11Key: env.PRODUCTION_CERTIFICATE_HMAC_KEY,
+            },
+            request: { ...request, token: request.certificationToken },
+          };
+        } catch {
+          // An unreadable or malformed permit never falls back to public GO.
+        }
+      }
       if (!request.subjects?.length) return input;
       if (!scope || new Set(request.subjects).size !== request.subjects.length)
         return {};

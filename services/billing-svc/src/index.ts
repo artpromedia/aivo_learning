@@ -83,7 +83,7 @@ export async function buildApp(
   db = createDb(process.env.DATABASE_URL ?? ""),
 ) {
   const app = Fastify({ logger: false });
-  const qualificationInstalled = await configureEnrollmentPolicy(db);
+const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, { service: "billing" });
   app.get("/internal/enrollment-runtime", async (request, reply) => {
     if (!enrollmentObserverAuthorized(request.headers.authorization)) return reply.code(404).send();
     reply.header("Cache-Control", "no-store");

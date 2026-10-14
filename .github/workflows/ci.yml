@@ -1547,6 +1547,15 @@ jobs:
     # heavy DB jobs (verify=55, agent-eval=45) so the whole chain completes.
     timeout-minutes: 55
     services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
       postgres:
         image: postgres:16-alpine
         env:
@@ -1562,6 +1571,7 @@ jobs:
           --health-retries 20
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
+      AIVO_CERTIFICATION_TEST_REDIS_URL: redis://127.0.0.1:6379
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1593,6 +1603,8 @@ jobs:
         run: pnpm turbo run build --filter=@aivo/audit-svc --filter=@aivo/curriculum-sync
 
       - name: Billing + entitlement + comms + LTI integration tests (DB-backed)
+        env:
+          AIVO_REQUIRE_REAL_DB: "1"
         run: |
           pnpm --filter @aivo/billing-svc test
           pnpm --filter @aivo/learning-svc test

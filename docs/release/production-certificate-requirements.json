@@ -44,6 +44,16 @@
       "title": "Protected policy installed on every serving web/billing worker with transactional route evidence",
       "kind": "protected-observation",
       "observationKind": "enrollment-runtime",
+      "certificationProducer": {
+        "workflowPath": ".github/workflows/enrollment-certification-permit.yml",
+        "workflowId": null,
+        "branches": ["main"],
+        "events": ["workflow_dispatch"],
+        "candidateBinding": "record-and-title",
+        "bindAttempt": true,
+        "requiredJobs": ["issue"],
+        "artifact": { "name": "enrollment-certification-permit", "file": "certification-permit.json" }
+      },
       "routeProducer": {
         "workflowPath": ".github/workflows/enrollment-route-certification.yml",
         "workflowId": null,

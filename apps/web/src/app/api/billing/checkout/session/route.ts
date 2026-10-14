@@ -37,7 +37,7 @@ import * as s from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
 import { encodeFocusAddonPlan } from "@/server/services/billing/focusAddons";
 import { scopeLocalLearner, loadLocalAssignment } from "@/server/services/billing/learnerPlanReads";
-import { authorizeEnrollment, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
+import { authorizeEnrollment, certificationRequestContext, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -217,7 +217,7 @@ export async function POST(req: Request) {
     const scoped = await scopeLocalLearner(db, actor as never, learnerId);
     if (!scoped) return fail("NOT_FOUND", "Learner not found", 404);
     try {
-      await authorizeEnrollment(db, { operation: "checkout", tenantId: actor.tenantId, learnerId, planId, subjects: selectedSubjects });
+      await authorizeEnrollment(db, { operation: "checkout", tenantId: actor.tenantId, learnerId, planId, subjects: selectedSubjects, ...certificationRequestContext(actor, req.headers, "web-checkout") });
     } catch (error) {
       if (error instanceof UnsupportedEnrollmentError) return fail(error.code, error.message, error.statusCode);
       throw error;
