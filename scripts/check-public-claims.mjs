@@ -68,6 +68,7 @@ import { fileURLToPath } from "node:url";
 import { compileClaimPattern, validateLaunchMatrix } from "./release/launch-coverage-core.mjs";
 import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine, surfaceOf } from "./release/public-scope-claims.mjs";
 import { blankSourceComments } from "./release/source-comments.mjs";
+import { blankSourceBindingBrackets } from "./release/source-bindings.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -99,12 +100,20 @@ const TARGET_GLOBS = [
   "apps/web/messages",
   "apps/web/src/app/(marketing)",
   "apps/web/src/components/marketing",
+  "apps/web/src/app/onboarding",
+  "apps/web/src/app/(auth)/signup",
+  "apps/web/src/components/onboarding",
+  "apps/web/src/app/parent/billing",
+  "apps/web/src/components/parent/billing",
+  "apps/web/src/lib/billing",
   "apps/web/src/lib/seo.ts",
   "apps/web/src/lib/app-stores.ts",
   "apps/help-center/src/content",
   "apps/help-center/messages",
   "apps/mobile/store",
   "packages/mobile-store-contract/src",
+  "docs/enterprise/admin-guide.md",
+  "docs/enterprise/README.md",
 ];
 
 const TARGET_EXTS = new Set([".md", ".json", ".ts", ".tsx", ".html"]);
@@ -368,7 +377,7 @@ const files = TARGET_GLOBS.flatMap(listFiles).filter(
 // Every other rule (prohibited wordings, SOC 2, emotion claims, learner caps,
 // trial drift) applies to every namespace — an authenticated surface must not
 // overclaim either.
-const PUBLIC_MESSAGE_PREFIXES = ["marketing.", "trust.", "common.footer."];
+const PUBLIC_MESSAGE_PREFIXES = ["marketing.", "trust.", "common.footer.", "onboarding.", "auth.", "parent.billing."];
 
 function messagePublicPaths(raw) {
   // Returns the set of raw line numbers whose string value lives under a
@@ -412,6 +421,7 @@ for (const file of files) {
   // remains on a line, including copy after a `{/* … */}`, is judged.
   const isSource = /\.(ts|tsx)$/.test(file);
   const codeLines = isSource ? blankSourceComments(raw, { jsx: file.endsWith(".tsx") }).split("\n") : null;
+  const draftLines = isSource ? blankSourceBindingBrackets(raw, { jsx: file.endsWith(".tsx") }).split("\n") : null;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -423,7 +433,7 @@ for (const file of files) {
 
     // Draft markers apply everywhere in public content.
     for (const [re, label] of DRAFT_MARKERS) {
-      if (re.test(norm)) add(fileRel, lineNo, "P0", `draft marker in public content: ${label}`, line.trim());
+      if (re.test(normalize(draftLines?.[i] ?? line))) add(fileRel, lineNo, "P0", `draft marker in public content: ${label}`, line.trim());
     }
     if (isProse) {
       for (const [re, label] of PROSE_DRAFT_MARKERS) {

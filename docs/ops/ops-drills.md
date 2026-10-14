@@ -52,7 +52,9 @@ ACTIVE canary/production binding with an available rollback target. Then ONE
 `model-serving:rollback` assertion; the gateway re-verifies the target's scorecard in the same
 transaction. The receipt must name exactly that binding and its target; an unreadable or refused
 answer is never reported as rolled back. The serving gate must then GO with the pool served by the
-rollback target (`serving-gate-not-on-rollback-target` otherwise). Rolling FORWARD is the reviewed
+rollback target (`serving-gate-not-on-rollback-target` otherwise), including its immutable artifact
+digest (`serving-gate-not-on-rollback-digest`). Both source and target digests must be known before
+mutation. Rolling FORWARD is the reviewed
 promotion path, not part of the drill. The drill shares the model readiness audit's concurrency
 group (`model-production-readiness-<env>`), so no audit observes a binding mid-rollback.
 
@@ -90,6 +92,21 @@ traffic activation exists.
 
 ## 3. Alert routing drill (`ops-drill-alert-routing.yml`)
 
+Dispatch requires `expected_ack_user` (the actual PagerDuty user ID) and
+`expected_escalation_policy` (the approved policy ID), in addition to `owner`.
+The provider must report exactly one incident with the exact dedup key and a complete
+log-entry history. A user reference alone is not human evidence: the acknowledgement
+must use a documented human channel (`website`, `web_trigger`, `sms`, `email`), match
+the specified owner and policy, and follow provider delivery. The owner must resolve
+the incident within the same approved window; the producer polls until both the human
+acknowledgement and a subsequent resolution exist. It records `incidentId`,
+`alertToPageSeconds`, `alertToAckSeconds`, `acknowledgedAt`, and `resolvedAt`.
+API auto-acknowledgement and unresolved incidents cannot produce a passing record.
+The `ops-drill-alert-provider` artifact retains closed-shape provider incident/history
+observations (IDs, timestamps and channel classes only, never contact details or tokens),
+including failed observations when available. Its SHA-256 is bound into the drill record
+as `providerObservationSha256`; retain the downloaded bytes with the run and latest attempt.
+
 ONE page through the production paging route: `alerts-proxy-svc` `POST /api/alerts/page`
 (severity `critical`, title `[DRILL] synthetic page — alert-routing drill run <run>.<attempt>`, no
 customer/learner/tenant data), which must report delivery to `pagerduty`. It deliberately does NOT
@@ -107,7 +124,8 @@ with `get` on services and `port-forward` on `service/alerts-proxy-svc`.
 
 ```bash
 gh workflow run ops-drill-alert-routing.yml --ref main \
-  -f environment=production -f candidate_sha=<sha> -f ack_timeout_minutes=15 -f owner=platform-oncall
+  -f environment=production -f candidate_sha=<sha> -f ack_timeout_minutes=15 -f owner=platform-oncall \
+  -f expected_ack_user=<PagerDuty-user-id> -f expected_escalation_policy=<policy-id>
 ```
 
 Expected evidence: `Ops drill alert-routing production — <sha>`; `page` job output
@@ -218,3 +236,67 @@ Open, outside this change (reported as follow-ups):
   credential from the drill's Environment.
 - **Execution.** Every run package above needs the real clusters, the paging provider, the
   Environment reviewers and (for P09) budget authority: BLOCKED_REAL_ENV here.
+
+## P09 candidate-bound execution schedule (prepared, NOT executed)
+
+Before scheduling, the release operator freezes the full candidate SHA, byte-identical
+release-manifest SHA-256 and immutable deployment/model image digests. Each canonical
+producer resolves the candidate manifest from `build-artifacts.yml` rather than accepting
+an operator-written record. Retain run ID AND latest attempt, environment, original
+artifact bytes, approval history, owner, start/end timestamps and measurements. The
+certificate's `opsDrillMaxAgeHours` currently permits 2160h; it additionally requires the
+exact candidate/manifest and the producer's environment contract. A stale/mismatched or
+failed observation stays HOLD. Never label this schedule, local fixtures or staging as
+production execution. Production resource presence is unknown without authorized access.
+
+| Order / operator | Producer / target | Approved-window actions and retained observations |
+| --- | --- | --- |
+| 1 — backup/database/platform | `backup-restore-bootstrap.yml`, `backup-restore-drill.yml` / isolated production recovery target | Consume P02 only after readback proves current PG15/WAL/backup identity, existing matching signed sentinel, provenance and approved suspended plan/apply/check/run. Preserve fresh canonical HMAC receipt; do not regenerate secrets or enable schedules without separate approval. |
+| 2 — staging release/platform | `rollback.yml` / staging, then normal forward deployment | Record both the current verified candidate and genuinely previously verified release/build run and manifest. If no historical target exists, qualify an earlier release through the normal staging pipeline first. Under the deploy lock dispatch rollback with `environment=staging`, `target=both`, `components=all` and the verified `to_run_id`; capture service health plus critical tenant-bound write/read/cleanup results. Roll forward through the normal staging producer, repeat those write/read checks, retain both manifests and all latest attempts. `undo` alone is not proof of a verified target; never manufacture historical deployments. |
+| 3 — model/platform | `ops-drill-model-rollback.yml` / staging only | After P05 proves the actual binding, approved workload grant and successful eval, name the active deployment and pool. Capture source/target digest, single rollback response and post-rollback serving gate; the served deployment AND artifact digest must equal the rollback target. Forward restoration remains separately approved normal promotion. |
+| 4 — paging owner + independent approver | `ops-drill-alert-routing.yml` / explicitly selected environment | Approve one synthetic page and owner/policy IDs, bounded acknowledgement/closure window and exact route. Human owner acknowledges through a documented human channel, then resolves it. Preserve provider incident/history, alert-to-delivery and alert-to-human-ack seconds and closure timestamp. Read-only API auto-ack is never human proof. |
+| 5 — performance/platform + budget approver | `ops-drill-capacity-cost.yml` / staging first | Run each committed profile only within approved load envelope. Profile stages now drive the actual k6 scenario, retain p95/p99/errors/request rate/observed VUs and before/after nonempty HPA/pod inventory, unchanged ceilings, restart/OOM observations and zero-VU drain. This is a BFF smoke/read surface, NOT the complete pilot workload or GPU cost certification. |
+| 6 — model/FinOps | approved `e2e/load/k6-model-concurrency.js` staging ladder and P05 canonical route/GPU producers | Only after funded authority: measure real generation bursts, provider throttling, queue age, p95/p99, timeout/error counts, GPU headroom, cost/session, measured cost ceiling, admission/retry/backpressure and drain. Enforce approved spend/time stops; use measured sustainable throughput, not license count. Prepared RunPod instructions above are NOT execution evidence. |
+| 7 — incident owners + independent mitigators | `ops-drill-incident-exercise.yml` / isolated approved target | One run each for the six canonical runbooks listed below; assign named real owners and scope before dispatch. Record observable fault/detection, reviewed mitigation and recovered-state measurements/times in the incident journal, with start and mitigation job times as approval bounds, not simulated response measurements. Repeat only under a renewed window. |
+
+The incident certificate requires all six dispatch choices, not four illustrative scenarios:
+`docs/devops/production-deployment-runbook.md`, `docs/devops/rollback-runbook.md`,
+`docs/devops/db-rollback-runbook.md`, `docs/runbooks/district-dashboard-outage.md`,
+`docs/runbooks/dsar-export-credential-exposure.md`, and
+`docs/runbooks/verification-email-not-received.md`.
+
+Incident mitigation uses a distinct protected Environment,
+`staging-incident-mitigation` or `production-incident-mitigation`. The repository operator
+must configure required reviewers and prevent self-review/bypass there before dispatch;
+an unprotected auto-created environment yields no accepted approval history and fails
+closed. Start approval remains on the original Environment. The producer requires one
+start review and one separate mitigation review, with different human IDs and neither
+the dispatcher nor rerun actor; reusing approval on the same Environment cannot pass.
+
+The full pilot workload must additionally cover concurrent lessons, baseline creation,
+SSE connections and district-roster peaks using isolated synthetic tenant fixtures and
+the actual authenticated routes. Retain route-level distributions, queue/connection
+headroom, error/timeout classifications, fixture cleanup, admission and drain results.
+No such measurements are available here, and the BFF smoke producer cannot substitute
+for them. Until those observations and funded GPU/cost evidence have an approved
+canonical producer accepted by P11, capacity acceptance stays HOLD; no synthetic cost or
+manually written producer record is allowed. P10 must wire any new declared producer to
+P11 additively, not weaken its requirements or infer authority from this document.
+
+### Current prerequisites and owner actions
+
+- Repository/platform operator: provide authorized Actions run/artifact/history reads;
+  the current read-only probe returned 403, so no latest operational attempt was refreshed.
+- Platform/release/backup operator: approved staging/production kubeconfig and scoped RBAC,
+  real frozen candidate build/manifest, verified historical rollback target and P02 receipt.
+- Model operator: P05 qualified live staging route/immutable binding and workload trust.
+- Paging owner/provider operator: approved route, read-only PagerDuty token and internal
+  route token, owner/policy IDs, approved page window and genuine acknowledgement/closure.
+- Performance/FinOps: approved synthetic load envelope, funded GPU provider access, spend
+  ceiling and budget-stop authority. No paid GPU operation was requested or performed.
+- Incident/repository owners: actual runbook owners, independent reviewers and protected
+  mitigation Environments, isolated fault plans and observable recovered-state checks.
+
+No operation in this schedule has been dispatched by this remediation. No production
+mutation, page, funded GPU work, real human drill or traffic activation is claimed.
+P11 retains GO authority and P01 controlled-rollout authority: **HOLD**.

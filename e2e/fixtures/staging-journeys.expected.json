@@ -1,6 +1,16 @@
 {
   "$comment": "Enumerated REQUIRED staging journeys per lane (Deploy — Staging journey-evidence). scripts/ci/assert-journeys-ran.mjs --expect <this file> --lane <name> fails the lane when any listed journey is missing from the Playwright JSON report (a deleted or renamed spec cannot hide behind unrelated additions), skipped, or not passed. Ids are `<spec basename>::<test title>`. `minimum` is the historical coverage floor and may only move UP. Keep in sync with e2e/tests/staging (guarded by scripts/ci/__tests__/staging-journeys-expected.test.mjs).",
   "lanes": {
+    "contract": {
+      "minimum": 5,
+      "journeys": [
+        "canonical-host.spec.ts::GET apex /signin → single 308 to the app host, allowlist carried, email stripped",
+        "canonical-host.spec.ts::GET apex /welcome → single 308 to the app host, allowlist carried, email stripped",
+        "canonical-host.spec.ts::GET apex /parent → single 308 to the app host, allowlist carried, email stripped",
+        "canonical-host.spec.ts::POST www /api/auth/clerk/session → 404, never a cross-host redirect",
+        "canonical-host.spec.ts::fuzz: no email/phone/token/subject-shaped substring in any hop's Location"
+      ]
+    },
     "core": {
       "project": "staging-chromium",
       "minimum": 10,

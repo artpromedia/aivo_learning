@@ -11,6 +11,9 @@
 // =============================================================================
 
 import { AUDIT_REPORT_KIND, summarizeDeployment, summarizeResponse } from "../../ci/model-production-readiness.mjs";
+import { summarizeProductRoute } from "../../ci/model-product-route.mjs";
+import { releaseManifest } from "../../ci/__fixtures__/candidate-evidence/fixtures.mjs";
+import { readFileSync } from "node:fs";
 
 const DAY = 86_400_000;
 const REGISTRY_TABLE = "model-serving-svc.model_deployment_bindings";
@@ -46,6 +49,16 @@ export function goModelAudit({ now, image, candidateSha, pools = ["aivo-tutor"],
     results: Object.fromEntries(KEYS.map((k) => [k, { status: "PASS", derivedStatus: "PASS", committedStatus: "PASS", reasonCodes: [], evidence: [{ name: "evidence", state: "measured", asOf: iso(-DAY) }], evidenceAsOf: iso(-DAY) }])),
     campaigns: { total: 1, completedWithReceipt: 1, eligibleCandidates: 1 },
   };
+  const manifest = releaseManifest({ commit: candidateSha });
+  const aiImage = manifest.images["ai-svc"];
+  const productDeployment = structuredClone(deployment);
+  productDeployment.spec.template.spec.containers = [{
+    name: "ai-svc", image: `${aiImage.repository}@${aiImage.digest}`,
+    env: Object.entries({
+      AIVO_FEATURE_DUAL_MODEL_ROUTING: "true", AIVO_DUAL_MODEL_ROLLOUT_STAGE: "ga",
+      AIVO_SELF_HOSTED_MODELS: "aivo-tutor", AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000",
+    }).map(([name, value]) => ({ name, value })),
+  }];
   const bindings = { observedAt: iso(), models: pools.map((modelId) => ({ modelId, servable: true, reasonCodes: [], ceiling: null, observed: { totalBindings: 3, activeTraffic: { stage: "production", rollbackDeploymentId: "dep_previous" } } })) };
   const gate = {
     kind: "aivo.model-serving.serving-gate/1", observedAt: iso(), requiredPools: pools, ledgerState: "ok", decision: "PASS",
@@ -65,6 +78,10 @@ export function goModelAudit({ now, image, candidateSha, pools = ["aivo-tutor"],
     scope: { releaseKind, requiredPools: pools },
     expected: { sourceSha: candidateSha, repository, imageDigest: digest, blockers: [] },
     deployment: summarizeDeployment(deployment),
+    productRoute: summarizeProductRoute(productDeployment, {
+      manifestText: JSON.stringify(manifest), candidateSha, namespace: "aivo-prod", summarizeDeployment,
+      components: JSON.parse(readFileSync(new URL("../../../ci/components.json", import.meta.url), "utf8")),
+    }),
     endpoints: {
       health: summarizeResponse("health", 200, { status: "ok", registryConfigured: true, authMode: "identity", sharedState: { replicaLocal: false, killSwitchStoreStatus: "ok", replayStore: "registry" } }),
       readiness: summarizeResponse("readiness", 200, readiness),

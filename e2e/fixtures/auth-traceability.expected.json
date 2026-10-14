@@ -1,0 +1,623 @@
+{
+  "schema": "aivo.auth-requirements/v1",
+  "description": "20 fixme rows, one live history row, two comment-only delegations and five deployed host checks. HERMETIC is not deployed proof; deploymentGap holds launch even when named tests pass. IDs never count comment text or skipped placeholders as execution.",
+  "requirements": [
+    {
+      "id": "never-stranded.exchange_failed",
+      "row": "exchange-contract-live.spec.ts::typed outcome for exchange_failed",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "exchange_failed (transient exhausted)"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "exchange_failed emits enum-only properties that survive sanitization"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed fault/recovery observation not produced; render/client evidence only."
+    },
+    {
+      "id": "never-stranded.identity_unreachable",
+      "row": "exchange-contract-live.spec.ts::typed outcome for identity_unreachable",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "identity_unreachable"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "identity_unreachable emits enum-only properties that survive sanitization"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed fault/recovery observation not produced; render/client evidence only."
+    },
+    {
+      "id": "never-stranded.identity_temporarily_unavailable",
+      "row": "exchange-contract-live.spec.ts::typed outcome for identity_temporarily_unavailable",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "identity_temporarily_unavailable"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "identity_temporarily_unavailable emits enum-only properties that survive sanitization"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed fault/recovery observation not produced; render/client evidence only."
+    },
+    {
+      "id": "never-stranded.rate_limited",
+      "row": "exchange-contract-live.spec.ts::typed outcome for rate_limited",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "rate_limited (single bounded auto-retry exhausted)"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "rate_limited emits enum-only properties that survive sanitization"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed fault/recovery observation not produced; render/client evidence only."
+    },
+    {
+      "id": "never-stranded.offline",
+      "row": "exchange-contract-live.spec.ts::typed outcome for offline",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "offline"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts",
+          "tests": [
+            "network failure while offline → offline state, no auto-retry burn"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": ["offline emits enum-only properties that survive sanitization"]
+        }
+      ],
+      "deploymentGap": "Isolated deployed fault/recovery observation not produced; render/client evidence only."
+    },
+    {
+      "id": "never-stranded.session_write_failed",
+      "row": "exchange-contract-live.spec.ts::typed outcome for session_write_failed",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "session_write_failed"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "session_write_failed emits enum-only properties that survive sanitization"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed fault/recovery observation not produced; render/client evidence only."
+    },
+    {
+      "id": "never-stranded.bridge_failed",
+      "row": "exchange-contract-live.spec.ts::typed outcome for bridge_failed",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "bridge_failed"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "bridge_failed emits enum-only properties that survive sanitization"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed fault/recovery observation not produced; render/client evidence only."
+    },
+    {
+      "id": "never-stranded.identity_review",
+      "row": "exchange-contract-live.spec.ts::typed outcome for identity_review",
+      "evidenceClass": "DELEGATED",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "identity_review"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "identity_review emits enum-only properties that survive sanitization"
+          ]
+        },
+        {
+          "evidenceClass": "LIVE",
+          "lane": "clerk",
+          "file": "clerk-adult-journeys.spec.ts",
+          "tests": [
+            "J11 duplicate email → identity review with IR reference, no shadow rows",
+            "J12 duplicate phone via SMS OTP → same review surface, no shadow rows",
+            "J19 staff email match never auto-links → 409 review entry, no link, no session"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "never-stranded.tenant_legacy_only",
+      "row": "exchange-contract-live.spec.ts::typed outcome for tenant_legacy_only",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "tenant_legacy_only"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "tenant_legacy_only emits enum-only properties that survive sanitization"
+          ]
+        }
+      ],
+      "deploymentGap": "Legacy-pinned Clerk tenant journey not driven by J15/J16."
+    },
+    {
+      "id": "never-stranded.account_deactivated",
+      "row": "exchange-contract-live.spec.ts::typed outcome for account_deactivated",
+      "evidenceClass": "DELEGATED",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "account_deactivated"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "account_deactivated emits enum-only properties that survive sanitization"
+          ]
+        },
+        {
+          "evidenceClass": "LIVE",
+          "lane": "clerk",
+          "file": "clerk-adult-journeys.spec.ts",
+          "tests": [
+            "J13 deactivated account → 403, deactivated card, no session"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "never-stranded.tenant_suspended",
+      "row": "exchange-contract-live.spec.ts::typed outcome for tenant_suspended",
+      "evidenceClass": "DELEGATED",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "tenant_suspended"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "tenant_suspended emits enum-only properties that survive sanitization"
+          ]
+        },
+        {
+          "evidenceClass": "LIVE",
+          "lane": "clerk",
+          "file": "clerk-adult-journeys.spec.ts",
+          "tests": [
+            "J14 suspended tenant → lifecycle card with notify-admin, no session"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deterministic-no-retry",
+      "row": "exchange-contract-live.spec.ts::exactly one request; fault card immediate; alert fired once; ref copyable",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "session_write_failed → exactly one request, immediate fault card, alert once",
+            "bridge_failed → exactly one request, immediate fault card, alert once"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/support-ref.test.ts",
+          "tests": [
+            "matches the cross-tier shared test vector"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "session_write_failed emits enum-only properties that survive sanitization",
+            "bridge_failed emits enum-only properties that survive sanitization"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed session-write/bridge fault scope required."
+    },
+    {
+      "id": "transient-backoff.success",
+      "row": "exchange-contract-live.spec.ts::3 auto-retries at 1s/2s/4s then success",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "3× 502 then 200 → auto-retries on the 1s/2s/4s clock, then replaces to the session's next"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed controlled proxy sequence not executed."
+    },
+    {
+      "id": "transient-backoff.exhaustion",
+      "row": "exchange-contract-live.spec.ts::exhaustion -> manual card with truthful attempt caption",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "4× 502 → manual card with the truthful attempt caption; retry issues exactly one more fetch"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed controlled proxy sequence not executed."
+    },
+    {
+      "id": "transient-backoff.manual",
+      "row": "exchange-contract-live.spec.ts::manual retry re-runs exchange only (Clerk session untouched)",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "4× 502 → manual card with the truthful attempt caption; retry issues exactly one more fetch"
+          ]
+        }
+      ],
+      "deploymentGap": "Isolated deployed controlled proxy sequence not executed."
+    },
+    {
+      "id": "stale-token",
+      "row": "exchange-contract-live.spec.ts::single uncounted refresh-retry on first 401; restart on second",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts",
+          "tests": [
+            "401 → refresh clerk token once, retry once, then unauthorized",
+            "401 then 200 after refresh succeeds"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "401 refresh retry goes through the Clerk token, uncached, exactly once"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-and-lifecycle.legacy",
+      "row": "exchange-contract-live.spec.ts::tenant_legacy_only renders the legacy-door card with retained note",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "tenant_legacy_only"
+          ]
+        }
+      ],
+      "deploymentGap": "Legacy-pinned Clerk tenant journey not driven by J15/J16."
+    },
+    {
+      "id": "learner-memory",
+      "row": "exchange-contract-live.spec.ts::chooser on first device; restored + note on return; revocation falls back",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/context-memory.test.ts",
+          "tests": [
+            "round-trips learnerId + tenantId under the per-adult key",
+            "stores IDs only — no name field ever lands in the value",
+            "is scoped per adult — another adult reads nothing",
+            "round-trips once, then reads null (cleared on first read)"
+          ]
+        }
+      ],
+      "deploymentGap": "Two-learner chooser/restore/revocation live seam required; storage unit tests do NOT prove revocation."
+    },
+    {
+      "id": "a11y-states",
+      "row": "exchange-contract-live.spec.ts::focus -> heading, live regions, 44px targets, axe clean per state",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "tests": [
+            "polite + busy while the exchange runs, with focus on the h1",
+            "exchange_failed (transient exhausted)",
+            "identity_unreachable",
+            "identity_temporarily_unavailable",
+            "rate_limited (single bounded auto-retry exhausted)",
+            "offline",
+            "session_write_failed",
+            "bridge_failed",
+            "identity_review",
+            "tenant_legacy_only",
+            "account_deactivated",
+            "tenant_suspended"
+          ]
+        }
+      ],
+      "deploymentGap": "Per-state browser axe and measured 44px targets not proven by jsdom focus/live-region assertions."
+    },
+    {
+      "id": "analytics-allowlist",
+      "row": "exchange-contract-live.spec.ts::all 11 states emit only allowlisted enum properties",
+      "evidenceClass": "HERMETIC",
+      "evidence": [
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts",
+          "tests": [
+            "exchange_failed emits enum-only properties that survive sanitization",
+            "offline emits enum-only properties that survive sanitization",
+            "identity_unreachable emits enum-only properties that survive sanitization",
+            "identity_temporarily_unavailable emits enum-only properties that survive sanitization",
+            "rate_limited emits enum-only properties that survive sanitization",
+            "session_write_failed emits enum-only properties that survive sanitization",
+            "bridge_failed emits enum-only properties that survive sanitization",
+            "identity_review emits enum-only properties that survive sanitization",
+            "tenant_legacy_only emits enum-only properties that survive sanitization",
+            "account_deactivated emits enum-only properties that survive sanitization",
+            "tenant_suspended emits enum-only properties that survive sanitization"
+          ]
+        },
+        {
+          "evidenceClass": "HERMETIC",
+          "lane": "auth-hermetic",
+          "file": "apps/web/src/lib/auth/__tests__/auth-analytics-fuzz.test.ts",
+          "tests": [
+            "no corpus value survives sanitization on ANY event x allowed key"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history-scrub",
+      "row": "exchange-contract-live.spec.ts::successful auth is removed from history and auth routes redirect forward",
+      "evidenceClass": "LIVE",
+      "evidence": [
+        {
+          "evidenceClass": "LIVE",
+          "lane": "clerk-exchange",
+          "file": "exchange-contract-live.spec.ts",
+          "tests": [
+            "successful auth is removed from history and auth routes redirect forward"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-and-lifecycle.review",
+      "row": "DELEGATED comment: 409 retains Clerk session and creates nothing",
+      "evidenceClass": "DELEGATED",
+      "evidence": [
+        {
+          "evidenceClass": "LIVE",
+          "lane": "clerk",
+          "file": "clerk-adult-journeys.spec.ts",
+          "tests": [
+            "J11 duplicate email → identity review with IR reference, no shadow rows",
+            "J12 duplicate phone via SMS OTP → same review surface, no shadow rows",
+            "J19 staff email match never auto-links → 409 review entry, no link, no session"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-and-lifecycle.lifecycle",
+      "row": "DELEGATED comment: each 403 renders exact lifecycle card",
+      "evidenceClass": "DELEGATED",
+      "evidence": [
+        {
+          "evidenceClass": "LIVE",
+          "lane": "clerk",
+          "file": "clerk-adult-journeys.spec.ts",
+          "tests": [
+            "J13 deactivated account → 403, deactivated card, no session",
+            "J14 suspended tenant → lifecycle card with notify-admin, no session"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canonical-host.1",
+      "row": "canonical-host.spec.ts::GET apex /signin → single 308 to the app host, allowlist carried, email stripped",
+      "evidenceClass": "LIVE",
+      "evidence": [
+        {
+          "evidenceClass": "LIVE",
+          "lane": "contract",
+          "file": "canonical-host.spec.ts",
+          "tests": [
+            "GET apex /signin → single 308 to the app host, allowlist carried, email stripped"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canonical-host.2",
+      "row": "canonical-host.spec.ts::GET apex /welcome → single 308 to the app host, allowlist carried, email stripped",
+      "evidenceClass": "LIVE",
+      "evidence": [
+        {
+          "evidenceClass": "LIVE",
+          "lane": "contract",
+          "file": "canonical-host.spec.ts",
+          "tests": [
+            "GET apex /welcome → single 308 to the app host, allowlist carried, email stripped"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canonical-host.3",
+      "row": "canonical-host.spec.ts::GET apex /parent → single 308 to the app host, allowlist carried, email stripped",
+      "evidenceClass": "LIVE",
+      "evidence": [
+        {
+          "evidenceClass": "LIVE",
+          "lane": "contract",
+          "file": "canonical-host.spec.ts",
+          "tests": [
+            "GET apex /parent → single 308 to the app host, allowlist carried, email stripped"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canonical-host.4",
+      "row": "canonical-host.spec.ts::POST www /api/auth/clerk/session → 404, never a cross-host redirect",
+      "evidenceClass": "LIVE",
+      "evidence": [
+        {
+          "evidenceClass": "LIVE",
+          "lane": "contract",
+          "file": "canonical-host.spec.ts",
+          "tests": [
+            "POST www /api/auth/clerk/session → 404, never a cross-host redirect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canonical-host.5",
+      "row": "canonical-host.spec.ts::fuzz: no email/phone/token/subject-shaped substring in any hop's Location",
+      "evidenceClass": "LIVE",
+      "evidence": [
+        {
+          "evidenceClass": "LIVE",
+          "lane": "contract",
+          "file": "canonical-host.spec.ts",
+          "tests": [
+            "fuzz: no email/phone/token/subject-shaped substring in any hop's Location"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,17 +1,17 @@
 /**
  * The actionable RTL/LTR restart prompt (unified-i18n Wave 8).
  *
- * React Native applies the native layout flip (`I18nManager.forceRTL`) only on
- * the NEXT launch. Until now the app showed inert copy ("Restart now" rendered
+ * React Native applies the native layout flip (`I18nManager.forceRTL`) only after
+ * recreating the root. Until now the app showed inert copy ("Restart now" rendered
  * as plain text); this modal makes the restart real:
  *
  *   • It renders IN THE NEW LANGUAGE — the commit already applied the locale
  *     app-wide, so `useTranslations` resolves against it by construction.
  *   • Body copy is chosen by the TARGET direction (`bodyToRtl` / `bodyToLtr`).
- *   • "Restart now": the preference is ALREADY persisted (server/SecureStore
- *     first — the commit path owns that ordering), a resume marker is written,
- *     then the guarded `Updates.reloadAsync()`. Dev bundles, disabled updates
- *     and a throwing reload all fall back to the honest `restart.dev`
+ *   • "Restart now": await the committed preference, write a resume marker,
+ *     then recreate Android's native root (or reload via Updates on iOS).
+ *     Dev bundles, disabled updates, unavailable native binaries
+ *     and a throwing restart all fall back to the honest `restart.dev`
  *     instruction — never a pretend restart.
  *   • "Later": a pending-direction flag is persisted so Settings can show the
  *     discoverable reminder (`restart.laterNote`) until the direction matches.
@@ -20,7 +20,8 @@
  * only binds it to expo-updates + SecureStore and renders it.
  */
 import * as React from "react";
-import { AccessibilityInfo, I18nManager, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, I18nManager, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { requireOptionalNativeModule } from "expo-modules-core";
 import * as SecureStore from "expo-secure-store";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useLocale, useTranslations } from "@mobile/i18n";
@@ -47,8 +48,8 @@ export function nativeIsRTL(): boolean {
 }
 
 /** Whether committing `locale` needs a relaunch to finish the layout flip. */
-export function restartNeededFor(locale: string): boolean {
-  return planRestart(locale, nativeIsRTL()).needed;
+export function restartNeededFor(locale: string, layoutDirection?: Direction): boolean {
+  return planRestart(locale, layoutDirection ? layoutDirection === "rtl" : nativeIsRTL()).needed;
 }
 
 /** Persist the "later" reminder flag. Best-effort. */
@@ -61,10 +62,11 @@ export async function markRestartPending(direction: Direction): Promise<void> {
 }
 
 /** Clear a pending flag that no longer applies (the restart happened). */
-export async function clearStaleRestartPending(): Promise<void> {
+export async function clearStaleRestartPending(layoutDirection?: Direction): Promise<void> {
   try {
     const stored = await SecureStore.getItemAsync(RESTART_PENDING_KEY);
-    if (stored && !pendingFlagStillRelevant(stored, nativeIsRTL())) {
+    const renderedRTL = layoutDirection ? layoutDirection === "rtl" : nativeIsRTL();
+    if (stored && !pendingFlagStillRelevant(stored, renderedRTL)) {
       await SecureStore.deleteItemAsync(RESTART_PENDING_KEY);
     }
   } catch {
@@ -84,7 +86,15 @@ function updatesAvailable(): boolean {
   }
 }
 
-async function reloadViaUpdates(): Promise<void> {
+async function reloadWithDirection(direction: Direction): Promise<void> {
+  if (Platform.OS === "android") {
+    const restart = requireOptionalNativeModule<{ restartAsync: (wantRTL: boolean) => Promise<void> }>(
+      "AivoLocaleRestart",
+    );
+    if (!restart) throw new Error("Native locale restart is unavailable in this binary");
+    await restart.restartAsync(direction === "rtl");
+    return;
+  }
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const Updates = require("expo-updates");
   await Updates.reloadAsync();
@@ -99,12 +109,12 @@ export function RestartPrompt({
   onDismiss: () => void;
 }) {
   const t = useTranslations("language");
-  const { locale, nativeName } = useLocale();
+  const { locale, nativeName, layoutDirection, awaitPersistedLocale } = useLocale();
   const [devNotice, setDevNotice] = React.useState(false);
   const [working, setWorking] = React.useState(false);
   const [restarting, setRestarting] = React.useState(false);
 
-  const plan = planRestart(locale, nativeIsRTL());
+  const plan = planRestart(locale, layoutDirection ? layoutDirection === "rtl" : nativeIsRTL());
   const localeLabel = nativeName(locale);
 
   const onRestartNow = React.useCallback(async () => {
@@ -115,7 +125,10 @@ export function RestartPrompt({
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
     const outcome = await performRestart({
-      reload: reloadViaUpdates,
+      reload: async () => {
+        await awaitPersistedLocale();
+        await reloadWithDirection(plan.targetDirection);
+      },
       updatesEnabled: updatesAvailable(),
       isDev: typeof __DEV__ !== "undefined" && __DEV__,
       setResumeFlag: async () => {
@@ -135,7 +148,7 @@ export function RestartPrompt({
       setRestarting(false);
     }
     setWorking(false);
-  }, [plan, t, working]);
+  }, [plan, t, working, awaitPersistedLocale]);
 
   const onLater = React.useCallback(async () => {
     await markRestartPending(pendingFlagValue(plan));

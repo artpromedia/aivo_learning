@@ -1,3 +1,5 @@
+<!-- prettier-ignore-start -->
+
 # Production certificate (P11) — runbook
 
 The production certificate is **one machine-readable record** of whether one frozen candidate may
@@ -337,3 +339,99 @@ it is made of condition references (a statement about committed copy, not an exe
 condition or check to make a certificate pass is a requirement change that needs review — the
 certificate records the requirements' sha256 and `verify` refuses a certificate evaluated under
 other requirements.
+
+
+<!-- prettier-ignore-end -->
+
+## Frozen candidate and external launch ledger
+
+Do not commit post-freeze evidence into candidate A: recording A's SHA in a tracked file
+creates B, and A's builds cannot certify B. The candidate checkout is data only and must
+remain clean. Evidence is retrieved from Actions artifacts outside that checkout; the
+workflow checks `git -C candidate status --porcelain --untracked-files=all` afterward.
+
+The evaluator supports `--launch-ledger-run <id>` for a declared aggregate producer,
+or `--launch-ledger <path>` / evaluator-ref
+`docs/release/certificate-evidence/<A>/launch-ledger.json`. That file is only a pointer:
+operator claims and hashes do not establish provenance. An aggregate's artifact replaces
+its local copy. Separately owned blocks use `blockRecords`:
+
+```json
+{
+  "blockRecords": {
+    "accessibilityMatrix": {
+      "workflowRun": { "id": "123456789", "attempt": 1 }
+    }
+  }
+}
+```
+
+Each block needs a reviewed declaration under the ledger condition's `blockProducers`:
+
+```json
+{
+  "accessibilityMatrix": {
+    "producer": {
+      "workflowPath": ".github/workflows/<producer>.yml",
+      "workflowId": 123456,
+      "branches": ["main"],
+      "events": ["workflow_dispatch"],
+      "candidateBinding": "record-and-title",
+      "requiredJobs": ["<actual qualifying job>"],
+      "artifact": { "name": "<actual artifact>", "file": "launch-ledger.json" }
+    }
+  }
+}
+```
+
+The example identities are placeholders, not enabled producers. Do not declare a workflow
+that only uploads operator assertions. Declare the actual qualification/review producer
+only after it exists, with its numeric API workflow ID and substantive artifact.
+Aggregate and per-block producers emit the same `aivo.launch-ledger/v1` envelope:
+
+- `release`: exact `gitSha`, `manifestSha256` (digest of the promoted manifest bytes),
+  `images`, `opsImages`, and `schemaJournals` (each journal's `latestTag` and `sha256`).
+  Use `launchLedgerBinding(candidate)` from the core, not a parent commit or tag.
+- `observedAt`: actual observation in the producer's current execution window.
+- `workflowRun`: numeric `id`, latest `attempt`, exact `path`.
+- Seven existing ledger blocks, or only the block the producer owns; each positive
+  block carries A's SHA and substantive `evidenceRef`. Accessibility/defect and
+  Focus-inclusive evidence additionally names an actual human `reviewer` and fresh
+  `reviewedAt`; real human/device observations must never be inferred from fixtures.
+- Focus-inclusive proof embeds `focusRequirements`; an evaluator-ref edit to the
+  unverified Focus requirements template cannot satisfy external proof.
+
+`candidateBinding: record-and-title` explicitly allows the evidence-only workflow's
+head to differ from A. It must be `workflow_dispatch`, on a declared branch, with A's
+**full** SHA in the run title; the artifact still binds A and the entire manifest/image/
+schema identity exactly. Other producer types retain their strict head-SHA check.
+API repository/head-repository, path/ID, latest run attempt, status/conclusion, required
+jobs, observation window, freshness, artifact creation window, archive digest and file
+digest are all verified. No unsigned local JSON, fork, failed rerun or modified archive
+can turn a missing block green.
+
+`--fetch-evidence` re-reads canonical P01 current producers for staging, sealed post-image
+certification and signed mobile release, including latest-run/negative-rerun policy.
+Mobile build/submission IDs and artifact bytes must match the promoted manifest. These
+three blocks alone are automatically derived; a missing/red current producer overrides
+an older positive operator claim. No automatic accessibility, learner-defect, Focus or
+analytics assertion is generated. Their declared producer gaps remain HOLD.
+
+Execution (no application rebuild for an evaluator-only evidence update):
+
+```sh
+node scripts/release/production-certificate.mjs evaluate \
+  --sha "$A" --run "$DEPLOY_RUN_ID" --fetch-evidence \
+  --candidate-root candidate --launch-ledger-run "$LEDGER_RUN_ID" \
+  --out production-certificate/certificate.json \
+  --summary-out production-certificate/certificate.md
+```
+
+Alternatively dispatch `production-certificate.yml` with `deploy_run_id` and optional
+`launch_ledger_run_id`. Its normal online path performs the artifact retrieval. Evidence
+produced after freezing A is uploaded by its producer, never copied into A. An operator
+can update just reviewed evaluator-ref block pointers and re-run P11 against the same
+deploy run. `pnpm evidence:launch -- --sha "$A" --certificate-run "$P11_RUN_ID"` reads
+the provenance-verified P11 artifact; the tracked pending template cannot issue a green
+standalone launch report. A launch-criteria pass alone is not production GO: every other
+P11 condition must also pass. No merge or production mutation is authorized by this path.

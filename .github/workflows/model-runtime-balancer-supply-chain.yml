@@ -1,0 +1,362 @@
+# Manual, main-only build/evidence producer; no deployment or learner traffic.
+# Contract probes are offline and do not qualify the production stock binding.
+name: model-runtime-balancer-supply-chain
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_digest:
+        description: >-
+          Reviewed digest of python:3.12-slim (sha256:<64 hex>; e.g. `crane digest
+          python:3.12-slim`). Falls back to repo variable
+          AIVO_BALANCER_BASE_IMAGE_DIGEST when empty.
+        required: false
+        default: ""
+      base_tag:
+        description: Human-readable tag the digest was resolved from (recorded, never used to pull).
+        required: false
+        default: "3.12-slim"
+
+permissions:
+  contents: read
+
+env:
+  SYFT_VERSION: "1.51.1"
+  SYFT_SHA256: 8fcb33017a0dc1058298c923c436d19dfa68ae93968e0b423248542e3afb9fc3
+  GRYPE_VERSION: "0.118.0"
+  GRYPE_SHA256: 1d444c5e7360471815f7158f71935fcecc68a3c417d85c7344f770854300bba2
+  GRYPE_DB_VALIDATE_AGE: "true"
+  GRYPE_DB_MAX_ALLOWED_BUILT_AGE: "120h"
+  BALANCER_IMAGE: ghcr.io/artpromedia/aivo-runtime-balancer
+  BASE_REPOSITORY: python
+
+jobs:
+  supply-chain-preflight:
+    if: github.repository == 'artpromedia/AIVO-LEARNING-ENTERPRISE-READY' && github.ref == 'refs/heads/main'
+    name: Registry + base-digest preflight (BLOCKED_REAL_ENV when absent)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      registry-available: ${{ steps.check.outputs.registry-available }}
+      base-digest: ${{ steps.check.outputs.base-digest }}
+    steps:
+      - id: check
+        env:
+          HAS_REGISTRY_TOKEN: ${{ secrets.AIVO_REGISTRY_TOKEN != '' }}
+          INPUT_DIGEST: ${{ inputs.base_digest }}
+          VAR_DIGEST: ${{ vars.AIVO_BALANCER_BASE_IMAGE_DIGEST || '' }}
+        run: |
+          ok=true
+          BASE_DIGEST="${INPUT_DIGEST:-${VAR_DIGEST}}"
+          if [ "${HAS_REGISTRY_TOKEN}" != "true" ]; then ok=false; fi
+          case "${BASE_DIGEST}" in
+            sha256:0000000000000000000000000000000000000000000000000000000000000000) ok=false; reason="placeholder base digest" ;;
+            sha256:????????????????????????????????????????????????????????????????)
+              if [[ ! "${BASE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]; then ok=false; reason="non-hex base digest"; fi ;;
+            *) ok=false; reason="base digest is not sha256:<64 hex> (input base_digest or var AIVO_BALANCER_BASE_IMAGE_DIGEST)" ;;
+          esac
+          if [ "${ok}" = "true" ]; then
+            echo "registry-available=true" >> "$GITHUB_OUTPUT"
+            echo "base-digest=${BASE_DIGEST}" >> "$GITHUB_OUTPUT"
+            echo "Registry credential and reviewed base digest present; the supply-chain lane will run."
+          else
+            echo "registry-available=false" >> "$GITHUB_OUTPUT"
+            echo "base-digest=" >> "$GITHUB_OUTPUT"
+            {
+              echo "## BLOCKED_REAL_ENV — runtime-balancer supply chain cannot run"
+              echo ""
+              echo "| dependency | present |"
+              echo "|---|---|"
+              echo "| registry token (secret AIVO_REGISTRY_TOKEN, packages:write) | ${HAS_REGISTRY_TOKEN} |"
+              echo "| reviewed base digest (input base_digest / var AIVO_BALANCER_BASE_IMAGE_DIGEST) | ${reason:-present} |"
+              echo ""
+              echo "No image is built and the runtime-balancer digests in"
+              echo "infra/runpod/balancer/*.yaml stay unchanged."
+              echo '```'
+              echo "gh secret set AIVO_REGISTRY_TOKEN     # ghcr.io token with packages:write"
+              echo "crane digest python:3.12-slim         # review the base, then dispatch with base_digest=sha256:<64 hex>"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "BLOCKED_REAL_ENV: registry credential / reviewed base digest absent — failing honestly."
+            exit 1
+          fi
+
+  runtime-balancer-supply-chain:
+    name: Build, verify the balancer contract, digest, SBOM, scan, sign + attest
+    needs: supply-chain-preflight
+    if: needs.supply-chain-preflight.outputs.registry-available == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless cosign (Fulcio/Rekor)
+    env:
+      BASE_DIGEST: ${{ needs.supply-chain-preflight.outputs.base-digest }}
+      BASE_TAG: ${{ inputs.base_tag }}
+      # No cataloger exclusions on the slim balancer image; bound (as an empty
+      # list) into the image-evidence document so the scan scope is explicit.
+      SYFT_CATALOGER_SELECTION: ""
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Registry login
+        env:
+          REGISTRY_TOKEN: ${{ secrets.AIVO_REGISTRY_TOKEN }}
+        run: echo "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build + push (base pinned by the reviewed digest)
+        id: build
+        run: |
+          TAG="${BALANCER_IMAGE}:sha-${GITHUB_SHA::12}"
+          docker buildx build --push \
+            -f infra/runpod/balancer/Dockerfile --platform linux/amd64 \
+            --build-arg "BALANCER_BASE_IMAGE=${BASE_REPOSITORY}@${BASE_DIGEST}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.base.digest=${BASE_DIGEST}" \
+            --label "org.opencontainers.image.base.name=${BASE_REPOSITORY}:${BASE_TAG}" \
+            -t "${TAG}" .
+          DIGEST="$(docker buildx imagetools inspect "${TAG}" --format '{{.Manifest.Digest}}')"
+          case "${DIGEST}" in
+            sha256:????????????????????????????????????????????????????????????????) ;;
+            *) echo "registry did not return a sha256 digest: ${DIGEST}"; exit 1 ;;
+          esac
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "ref=${BALANCER_IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
+      - name: Verify the balancer contract INSIDE the pushed image (no network)
+        id: contract
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          set -o pipefail
+          docker run --rm -i --pull always --network none \
+            --entrypoint python3 "${IMAGE_REF}" - <<'PY' | tee "$RUNNER_TEMP/balancer-contract.log"
+          import importlib.metadata as md
+          import json, os, subprocess, sys
+          problems = []
+          if os.getuid() != 10001:
+              problems.append(f"not-non-root:{os.getuid()}")
+          # stdlib-only application: nothing beyond the base image's own tooling
+          # (python:3.12-slim ships pip/setuptools, and setuptools>=80 pulls in
+          # `packaging` as a real distribution — run 35491224886 proved it).
+          third_party = sorted(
+              d.metadata["Name"] for d in md.distributions()
+              if d.metadata["Name"].lower() not in {"pip", "setuptools", "wheel", "packaging"}
+          )
+          if third_party:
+              problems.append("third-party-packages:" + ",".join(third_party))
+          fixture = {
+              "AIVO_BALANCER_EXPECTED_MODEL_ID": "aivo-tutor",
+              "AIVO_BALANCER_EXPECTED_MODEL_VERSION": "contract-test",
+              "AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST": "sha256:" + "a" * 64,
+              "AIVO_BALANCER_EXPECTED_STAGE": "shadow",
+              "AIVO_BALANCER_EXPECTED_POOL": "default",
+              "AIVO_BALANCER_UPSTREAMS": "r1=http://replica-1.offline-fixture.svc.cluster.local:8000",
+              "AIVO_BALANCER_UPSTREAM_TOKEN": "offline-contract-fixture",
+          }
+          check = subprocess.run(
+              [sys.executable, "/app/balancer.py", "--self-check"], capture_output=True, text=True, env=fixture
+          )
+          try:
+              self_check = json.loads(check.stdout.strip().splitlines()[-1])
+          except (ValueError, IndexError):
+              self_check = {"selfCheck": "unparseable", "stdout": check.stdout[-200:]}
+          if check.returncode != 0 or self_check.get("selfCheck") != "ok":
+              problems.append(f"self-check:{self_check}")
+          bad = subprocess.run(
+              [sys.executable, "/app/balancer.py", "--self-check"], capture_output=True, text=True,
+              env={**fixture, "AIVO_BALANCER_UPSTREAMS": "r1=http://public.example:8000"},
+          )
+          if bad.returncode == 0:
+              problems.append("self-check-accepted-insecure-off-cluster-upstream")
+          record = {
+              "kind": "runtime-balancer-contract",
+              "evidenceClass": "offline-image-contract-not-production-qualification",
+              "python": sys.version.split()[0],
+              "uid": os.getuid(),
+              "thirdPartyPackages": third_party,
+              "status": "FAIL" if problems else "PASS",
+              "problems": problems,
+          }
+          json.dump(record, sys.stdout, indent=2, sort_keys=True); print()
+          print("AIVO_CONTRACT_RECORD " + json.dumps(record, sort_keys=True), flush=True)
+          sys.exit(1 if problems else 0)
+          PY
+          sed -n 's/^AIVO_CONTRACT_RECORD //p' "$RUNNER_TEMP/balancer-contract.log" | tail -n 1 > "$RUNNER_TEMP/balancer-contract.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('balancer contract:', d['status']); sys.exit(0 if d.get('status')=='PASS' else 1)" "$RUNNER_TEMP/balancer-contract.json"
+      - name: Install syft + grype (release tarballs, sha256-verified; no remote script execution)
+        run: |
+          set -euo pipefail
+          install_tool() {
+            local name="$1" version="$2" expected="$3"
+            local tarball="${name}_${version}_linux_amd64.tar.gz"
+            curl -sSfL --retry 3 -o "${RUNNER_TEMP}/${tarball}" \
+              "https://github.com/anchore/${name}/releases/download/v${version}/${tarball}"
+            echo "${expected}  ${RUNNER_TEMP}/${tarball}" | sha256sum --check --strict -
+            tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}" "${name}"
+            sudo install -m 0755 "${RUNNER_TEMP}/${name}" "/usr/local/bin/${name}"
+            rm -f "${RUNNER_TEMP}/${tarball}" "${RUNNER_TEMP}/${name}"
+          }
+          install_tool syft "${SYFT_VERSION}" "${SYFT_SHA256}"
+          install_tool grype "${GRYPE_VERSION}" "${GRYPE_SHA256}"
+          syft version && grype version
+      - name: SBOM (CycloneDX) against the immutable digest
+        timeout-minutes: 10
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          set -euo pipefail
+          syft "registry:${IMAGE_REF}" --platform linux/amd64 \
+            -o "cyclonedx-json=$RUNNER_TEMP/balancer-sbom.cdx.json"
+          jq -e '.bomFormat == "CycloneDX" and ((.components // []) | length > 0)' \
+            "$RUNNER_TEMP/balancer-sbom.cdx.json" > /dev/null
+          sha256sum "$RUNNER_TEMP/balancer-sbom.cdx.json"
+          jq -r '"components: " + (.components | length | tostring)' "$RUNNER_TEMP/balancer-sbom.cdx.json"
+      - name: Upload the SBOM before scanning (evidence survives a lost runner)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: runtime-balancer-sbom
+          path: |
+            ${{ runner.temp }}/balancer-sbom.cdx.json
+            ${{ runner.temp }}/balancer-contract.json
+          if-no-files-found: error
+      - name: Vulnerability scan (grype over the SBOM; fail on high or critical)
+        timeout-minutes: 10
+        run: |
+          status=0
+          grype "sbom:$RUNNER_TEMP/balancer-sbom.cdx.json" --fail-on high -o json > "$RUNNER_TEMP/balancer-scan.json" || status=$?
+          sha256sum "$RUNNER_TEMP/balancer-scan.json"
+          jq -r '[.matches[] | select(.vulnerability.severity=="Critical")] | ("criticals: " + (length|tostring)), (.[] | "\(.vulnerability.id)  \(.artifact.name)@\(.artifact.version)  fix:\(.vulnerability.fix.versions // [] | join(",") | if .=="" then "none" else . end)")' \
+            "$RUNNER_TEMP/balancer-scan.json" | sort -u
+          exit "${status}"
+      - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+      - name: Sign + attest provenance (keyless), then verify
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          cosign sign --yes "${IMAGE_REF}"
+          python3 - "$RUNNER_TEMP/provenance.json" <<'PY'
+          import json, os, sys
+          predicate = {
+              "buildType": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/model-runtime-balancer-supply-chain",
+              "builder": {"id": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"},
+              "invocation": {"configSource": {"uri": f"git+https://github.com/{os.environ['GITHUB_REPOSITORY']}", "digest": {"sha1": os.environ["GITHUB_SHA"]}, "entryPoint": "infra/runpod/balancer/Dockerfile"}},
+              "materials": [{"uri": os.environ["BASE_REPOSITORY"], "digest": {"sha256": os.environ["BASE_DIGEST"].split(":", 1)[1]}}],
+          }
+          json.dump(predicate, open(sys.argv[1], "w"), indent=2)
+          PY
+          cosign attest --yes --type slsaprovenance --predicate "$RUNNER_TEMP/provenance.json" "${IMAGE_REF}"
+          cosign verify "${IMAGE_REF}" \
+            --certificate-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/model-runtime-balancer-supply-chain.yml@${GITHUB_REF}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          cosign verify-attestation --type slsaprovenance "${IMAGE_REF}" \
+            --certificate-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/model-runtime-balancer-supply-chain.yml@${GITHUB_REF}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+      - name: Linkage record (image ↔ base ↔ contract ↔ SBOM ↔ scan ↔ provenance ↔ source)
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import hashlib, json, os, sys
+          tmp = sys.argv[1]
+          def sha(p):
+              return "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
+          contract = json.load(open(f"{tmp}/balancer-contract.json"))
+          record = {
+              "kind": "runtime-balancer-supply-chain-linkage",
+              "image": os.environ["IMAGE_REF"],
+              "imageDigest": os.environ["IMAGE_DIGEST"],
+              "baseImage": {"ref": os.environ["BASE_REPOSITORY"], "tag": os.environ["BASE_TAG"], "digest": os.environ["BASE_DIGEST"]},
+              "sourceCommit": os.environ["GITHUB_SHA"],
+              "workflowRunId": os.environ["GITHUB_RUN_ID"],
+              "workflowRunAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "dockerfile": "infra/runpod/balancer/Dockerfile",
+              "contract": contract,
+              "sbomDigest": sha(f"{tmp}/balancer-sbom.cdx.json"),
+              "vulnerabilityScanDigest": sha(f"{tmp}/balancer-scan.json"),
+              "provenancePredicateDigest": sha(f"{tmp}/provenance.json"),
+              "signature": "cosign keyless (Fulcio) — verified in this run",
+              "recordInto": "infra/runpod/balancer/k8s.yaml + k8s-dual-model.yaml (reviewed digest pin), infra/k8s/model-serving/supply-chain-record.json runtimeBalancerImage",
+          }
+          json.dump(record, open(f"{tmp}/runtime-balancer-linkage.json", "w"), indent=2, sort_keys=True)
+          print(json.dumps(record, indent=2))
+          PY
+          {
+            echo "## Runtime-balancer image supply chain"
+            echo ""
+            echo '```json'
+            cat "$RUNNER_TEMP/runtime-balancer-linkage.json"
+            echo '```'
+            echo ""
+            echo "Review this artifact before pinning balancer k8s manifests and recording runtimeBalancerImage. This workflow does not install, activate traffic or grant production approval."
+          } >> "$GITHUB_STEP_SUMMARY"
+      # C10: the standard image-evidence document (aivo.image-evidence/1) —
+      # what the release-target compiler consumes (--image-evidence FILE)
+      # instead of digests copied by hand. It binds scan scope (the cataloger
+      # exclusions above, SBOM format, platform), the source SHA, the base
+      # digest, the runtime versions measured INSIDE the image and the
+      # SBOM/scan/provenance file hashes to THIS digest; the emitter refuses to
+      # invent anything it cannot read (no grype DB build time → no document).
+      # scripts/ci/check-image-evidence-policy.mjs validates the shape and, in
+      # the default lane, reports (never fails on) a digest the templates do
+      # not pin yet; `--release` is the compiler's fail-closed gate.
+      - name: Image evidence document (aivo.image-evidence/1 for the release-target compiler)
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          LANE: runtime-balancer
+          IMAGE_REPOSITORY: ${{ env.BALANCER_IMAGE }}
+          BASE_IMAGE: ${{ env.BASE_REPOSITORY }}
+          BASE_TAG_ARG: ${{ env.BASE_TAG }}
+          DOCKERFILE: infra/runpod/balancer/Dockerfile
+          SBOM_FILE: ${{ runner.temp }}/balancer-sbom.cdx.json
+          SCAN_FILE: ${{ runner.temp }}/balancer-scan.json
+          FLOOR_FILE: ${{ runner.temp }}/balancer-contract.json
+        run: |
+          set -euo pipefail
+          node scripts/ci/check-image-evidence-policy.mjs emit \
+            --lane "${LANE}" --image "${IMAGE_REPOSITORY}" --image-digest "${IMAGE_DIGEST}" \
+            --source-commit "${GITHUB_SHA}" \
+            --base-image "${BASE_IMAGE}" --base-tag "${BASE_TAG_ARG}" --base-digest "${BASE_DIGEST}" \
+            --platform linux/amd64 --dockerfile "${DOCKERFILE}" \
+            --sbom "${SBOM_FILE}" --syft-version "${SYFT_VERSION}" --cataloger-selection "${SYFT_CATALOGER_SELECTION}" \
+            --scan "${SCAN_FILE}" --grype-version "${GRYPE_VERSION}" \
+            --provenance "$RUNNER_TEMP/provenance.json" --floor "${FLOOR_FILE}" \
+            --signature-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/model-runtime-balancer-supply-chain.yml@${GITHUB_REF}" \
+            --oidc-issuer https://token.actions.githubusercontent.com \
+            --workflow-run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}" \
+            --out "$RUNNER_TEMP/image-evidence.json" > /dev/null
+          node --input-type=module - "$RUNNER_TEMP/image-evidence.json" <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { validateEvidence } from './scripts/ci/check-image-evidence-policy.mjs';
+          const issues = validateEvidence(JSON.parse(readFileSync(process.argv[2], 'utf8')));
+          if (issues.length) throw new Error(issues.join(', '));
+          JS
+          {
+            echo "## Image evidence (aivo.image-evidence/1) — artifact image-evidence-${LANE}"
+            echo ""
+            echo "Feed this artifact to the release-target compiler (\`--image-evidence image-evidence.json\`); the"
+            echo "release gate is \`pnpm audit:image-evidence -- --release --evidence image-evidence.json\`."
+            echo ""
+            echo '```json'
+            cat "$RUNNER_TEMP/image-evidence.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: image-evidence-runtime-balancer
+          path: ${{ runner.temp }}/image-evidence.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && steps.build.outputs.digest != ''
+        with:
+          name: runtime-balancer-supply-chain
+          path: |
+            ${{ runner.temp }}/balancer-contract.json
+            ${{ runner.temp }}/balancer-contract.log
+            ${{ runner.temp }}/balancer-sbom.cdx.json
+            ${{ runner.temp }}/balancer-scan.json
+            ${{ runner.temp }}/provenance.json
+            ${{ runner.temp }}/runtime-balancer-linkage.json
+          if-no-files-found: error

@@ -1,0 +1,94 @@
+name: Protected enrollment transactional routes
+run-name: Enrollment routes ${{ inputs.environment }} candidate ${{ inputs.candidate_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        required: true
+      candidate_sha:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+concurrency:
+  group: enrollment-route-certification-${{ inputs.environment }}
+  cancel-in-progress: false
+jobs:
+  execute:
+    if: github.ref == 'refs/heads/main'
+    environment: enrollment-routes-${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      TARGET_ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require protected frozen candidate source
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
+          git checkout --detach "$CANDIDATE_SHA"
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --filter @aivo/billing-svc... --frozen-lockfile
+      - name: Observe serving workers then execute approved transactional fixtures
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_READONLY }}
+          AIVO_NAMESPACE: ${{ vars.AIVO_NAMESPACE }}
+          AIVO_RELEASE_MANIFEST: ${{ vars.AIVO_RELEASE_MANIFEST }}
+          AIVO_SCHEMA_JOURNALS: ${{ vars.AIVO_SCHEMA_JOURNALS }}
+          AIVO_ROUTE_PLAN: ${{ secrets.AIVO_ENROLLMENT_ROUTE_PLAN }}
+          AIVO_ENROLLMENT_ROUTE_PLAN_SHA256: ${{ vars.AIVO_ENROLLMENT_ROUTE_PLAN_SHA256 }}
+          AIVO_ROUTE_DATABASE_URL: ${{ secrets.AIVO_ROUTE_DATABASE_URL }}
+          AIVO_ROUTE_WEB_AUTH: ${{ secrets.AIVO_ROUTE_WEB_AUTH }}
+          AIVO_ROUTE_BILLING_AUTH: ${{ secrets.AIVO_ROUTE_BILLING_AUTH }}
+          AIVO_ROUTE_PROVIDER_AUTH: ${{ secrets.AIVO_ROUTE_PROVIDER_AUTH }}
+          AIVO_ROUTE_PROVIDER_SIGNATURE: ${{ secrets.AIVO_ROUTE_PROVIDER_SIGNATURE }}
+          AIVO_ROUTE_EXTRA_CREDENTIALS: ${{ secrets.AIVO_ROUTE_EXTRA_CREDENTIALS }}
+          AIVO_ENROLLMENT_OBSERVER_TOKEN: ${{ secrets.AIVO_ENROLLMENT_OBSERVER_TOKEN }}
+          P01_PRE_MUTATION_VERDICT: ${{ vars.P01_PRE_MUTATION_VERDICT }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+          PRODUCTION_CERTIFICATE_HMAC_KEY: ${{ secrets.PRODUCTION_CERTIFICATE_HMAC_KEY }}
+          AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY: ${{ secrets.AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY }}
+          AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY: ${{ secrets.AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY }}
+          AIVO_APPROVED_OFFER_BINDINGS: ${{ secrets.AIVO_APPROVED_OFFER_BINDINGS }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -n "$AIVO_ROUTE_PLAN" && test -n "$AIVO_ENROLLMENT_ROUTE_PLAN_SHA256"
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+          mkdir -p observations route-receipts
+          printf '%s' "$AIVO_RELEASE_MANIFEST" > observations/manifest.json
+          printf '%s' "$AIVO_SCHEMA_JOURNALS" > observations/schema-journals.json
+          printf '%s' "$AIVO_ROUTE_PLAN" > observations/approved-plan.json
+          if [[ "$TARGET_ENVIRONMENT" == production ]]; then
+            test -n "$P01_PRE_MUTATION_VERDICT" && test -n "$CANDIDATE_EVIDENCE_HMAC_KEY"
+            printf '%s' "$P01_PRE_MUTATION_VERDICT" > observations/p01-authority.json
+            export P01_AUTHORITY_FILE=observations/p01-authority.json
+          fi
+          export RELEASE_MANIFEST_FILE=observations/manifest.json
+          export SCHEMA_JOURNALS_FILE=observations/schema-journals.json
+          export ENROLLMENT_OBSERVATION_OUT=observations/protected-observation-enrollment-runtime.json
+          export ENROLLMENT_ROUTE_PLAN_FILE=observations/approved-plan.json
+          export ENROLLMENT_ROUTE_OUT_DIR=route-receipts
+          node scripts/release/collect-serving-enrollment.mjs
+          node scripts/release/execute-enrollment-routes.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: enrollment-route-receipts
+          path: route-receipts/*.json
+          if-no-files-found: error
+          retention-days: 14

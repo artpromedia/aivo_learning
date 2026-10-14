@@ -61,7 +61,7 @@ export default function AssessmentPage() {
   const learnerId = qpLearnerId || firstOwned?.id || "";
   const name = params.get("name") || firstOwned?.firstName || "your child";
   // Optional post-submit destination for callers whose baseline is already
-  // complete (first-run checklist, Brain Clone watch) — chaining those into
+  // complete (first-run checklist, learner brain watch) — chaining those into
   // the baseline runner would mint a duplicate session. Same-origin paths
   // only; anything else falls back to the baseline chain.
   const rawReturnTo = params.get("returnTo") ?? "";

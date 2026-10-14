@@ -21,6 +21,7 @@
  * Every effect writes a FERPA audit entry.
  */
 import { and, eq } from "drizzle-orm";
+import { withEnrollmentTransaction } from "@aivo/billing-entitlements/qualification";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { appendAudit } from "../../core/audit";
@@ -93,7 +94,8 @@ async function activateLearnerPlan(db: Db, event: AivoEvent): Promise<void> {
     ? p.selectedSubjects.filter((v): v is string => typeof v === "string" && v.length > 0)
     : [];
   const now = new Date();
-  await db
+  await withEnrollmentTransaction(db, { operation: "provider-assignment", tenantId: event.tenantId, learnerId, planId, subjects: selectedSubjects }, async (tx) => {
+  await tx
     .insert(s.learnerPlanAssignments)
     .values({
       tenantId: event.tenantId,
@@ -123,9 +125,9 @@ async function activateLearnerPlan(db: Db, event: AivoEvent): Promise<void> {
       },
     });
 
-  await raiseTenantPlan(db, event.tenantId, planId);
+  await raiseTenantPlan(tx, event.tenantId, planId);
 
-  await appendAudit(db, {
+  await appendAudit(tx, {
     tenantId: event.tenantId,
     actorId: CONSUMER_ID,
     actorRole: "system",
@@ -134,6 +136,7 @@ async function activateLearnerPlan(db: Db, event: AivoEvent): Promise<void> {
     subjectId: learnerId,
     outcome: "OK",
     details: { planId, intentId: p.intentId ?? "", gatewayRef: p.gatewayRef ?? "", selectedSubjects },
+  });
   });
 }
 

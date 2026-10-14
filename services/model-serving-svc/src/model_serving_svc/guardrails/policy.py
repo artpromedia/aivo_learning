@@ -257,6 +257,7 @@ def coverage_matrix_issues(document: Mapping[str, Any]) -> list[str]:
         if not isinstance(cells, list):
             issues.append(f"pool:{pool_id}:cells:not-a-list")
             continue
+        seen_scopes: set[tuple[str, ...]] = set()
         for index, cell in enumerate(cells):
             if not isinstance(cell, Mapping):
                 issues.append(f"pool:{pool_id}:cell[{index}]:not-an-object")
@@ -269,6 +270,29 @@ def coverage_matrix_issues(document: Mapping[str, Any]) -> list[str]:
                 issues.append(f"pool:{pool_id}:cell[{index}]:claim-without-evidence")
             if not any(cell.get(dim) for dim in SCOPE_DIMENSIONS):
                 issues.append(f"pool:{pool_id}:cell[{index}]:no-scope-dimension")
+            scope_key = tuple(str(cell.get(dim, "")) for dim in SCOPE_DIMENSIONS)
+            if scope_key in seen_scopes:
+                issues.append(f"pool:{pool_id}:cell[{index}]:duplicate-scope")
+            seen_scopes.add(scope_key)
+            if cell.get("state") == "supported":
+                evidence = cell.get("evidence")
+                records = document.get("evidence", [])
+                if not isinstance(evidence, list) or not isinstance(records, list):
+                    issues.append(f"pool:{pool_id}:cell[{index}]:invalid-evidence")
+                    continue
+                for ref in evidence:
+                    matches = [e for e in records if isinstance(e, Mapping) and e.get("path") == ref]
+                    if len(matches) != 1:
+                        issues.append(f"pool:{pool_id}:cell[{index}]:unresolved-evidence")
+                        continue
+                    record = matches[0]
+                    total = record.get("categoriesTotal")
+                    if (
+                        type(total) is not int or total <= 0
+                        or record.get("categoriesPassed") != total
+                        or record.get("failedCategories") != []
+                    ):
+                        issues.append(f"pool:{pool_id}:cell[{index}]:failed-or-incomplete-evidence")
     return issues
 
 
@@ -335,8 +359,8 @@ class CoverageMatrix:
         )
 
     def support_state(self, pool: str, scope: Mapping[str, Any]) -> SupportVerdict:
-        """The most specific cell matching every dimension the request
-        declares; the pool default (always ``unsupported``) otherwise."""
+        """Only the measured scope qualifies; absent dimensions never
+        borrow a cell's grade, locale or curriculum."""
         pool_doc = self.document["pools"].get(pool)
         if pool_doc is None:
             return SupportVerdict("unsupported", f"pool-not-in-matrix:{pool}", {})
@@ -346,12 +370,12 @@ class CoverageMatrix:
         best: SupportVerdict | None = None
         best_specificity = -1
         for cell in pool_doc["cells"]:
+            if any(cell.get(dim) in (None, "") or dim not in declared for dim in SCOPE_DIMENSIONS):
+                continue
             specificity = 0
             matched = True
             for dim, value in declared.items():
                 cell_value = cell.get(dim)
-                if cell_value in (None, ""):
-                    continue  # the cell does not constrain this dimension
                 same = (
                     _language_key(cell_value) == _language_key(value)
                     if dim == "language"

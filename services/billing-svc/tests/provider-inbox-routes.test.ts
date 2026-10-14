@@ -23,6 +23,7 @@ import { stripeWebhookEvents } from "@aivo/db";
 import Stripe from "stripe";
 import { registerWebhookRoutes } from "../src/routes/webhooks.js";
 import { claimEvent, markApplied, markFailed } from "../src/lib/provider-inbox.js";
+import { UnsupportedEnrollmentError } from "../src/lib/enrollment-qualification.js";
 import { STRIPE_INBOX } from "../src/lib/provider-inbox-rails.js";
 import { makeInboxDb, type InboxFakeDb } from "./helpers/inbox-fake-db.js";
 
@@ -59,7 +60,7 @@ beforeEach(() => {
  * with the same secret the route verifies against, using the Stripe SDK's
  * own test-header helper. `dispatchCalls` counts real dispatch entries.
  */
-async function appWith(opts: { dispatchFails?: boolean } = {}) {
+async function appWith(opts: { dispatchFails?: boolean; quarantine?: boolean } = {}) {
   const app = Fastify({ logger: false });
   let dispatchCalls = 0;
   app.addHook("onRequest", async (req) => {
@@ -69,6 +70,7 @@ async function appWith(opts: { dispatchFails?: boolean } = {}) {
     dispatch: async () => {
       dispatchCalls += 1;
       if (opts.dispatchFails) throw new Error("entitlement write failed");
+      if (opts.quarantine) throw new UnsupportedEnrollmentError();
     },
   });
   await app.ready();
@@ -119,6 +121,20 @@ test("a handler failure answers 500 and leaves the row RETRYABLE", async () => {
   // then acknowledged as a duplicate — the event was lost here.
   assert.equal(row().status, "retryable");
   assert.match(row().lastError, /entitlement write failed/);
+  await h.close();
+});
+
+test("unsupported enrollment is quarantined terminally and duplicate delivery is acknowledged without redispatch", async () => {
+  const h = await appWith({ quarantine: true });
+  const first = await post(h.app);
+  assert.equal(first.statusCode, 200, first.body);
+  assert.deepEqual(first.json(), { received: true, status: "quarantined" });
+  assert.equal(row().status, "dead_letter");
+  assert.equal(row().lastError, "unsupported_enrollment");
+  const duplicate = await post(h.app);
+  assert.equal(duplicate.statusCode, 200);
+  assert.deepEqual(duplicate.json(), { received: true, status: "quarantined" });
+  assert.equal(h.calls(), 1);
   await h.close();
 });
 

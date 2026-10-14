@@ -1,5 +1,6 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { I18nManager } from "react-native";
 
 /**
  * The reusable native language picker (unified-i18n Wave 7):
@@ -189,3 +190,97 @@ test("device-locale fallback: nothing stored → device language, recorded as 'd
   expect(screen.getByText("English")).toBeTruthy();
   expect(recentLocaleDecisions().at(-1)).toMatchObject({ source: "device", locale: "en" });
 });
+
+test.each([["ar", true], ["en", false]] as const)(
+  "hydrating %s preserves the native direction on successive launches",
+  async (stored, nativeRTL) => {
+    const descriptor = Object.getOwnPropertyDescriptor(I18nManager, "isRTL")!;
+    Object.defineProperty(I18nManager, "isRTL", { configurable: true, value: nativeRTL });
+    const forceRTL = jest.spyOn(I18nManager, "forceRTL");
+    try {
+      let resolveRead!: (value: string) => void;
+      const first = render(
+        <LocaleProvider initialLocale={stored === "ar" ? "en" : "ar"}
+          getStoredLocale={() => new Promise<string>((resolve) => { resolveRead = resolve; })}>
+          <PreAuthLanguageControl />
+        </LocaleProvider>,
+      );
+      expect(forceRTL).not.toHaveBeenCalled();
+      await act(async () => { resolveRead(stored); });
+      expect(forceRTL).toHaveBeenLastCalledWith(nativeRTL);
+      expect(forceRTL.mock.calls.every(([direction]) => direction === nativeRTL)).toBe(true);
+      first.unmount();
+      forceRTL.mockClear();
+      render(
+        <LocaleProvider initialLocale="en" getStoredLocale={() => Promise.resolve(stored)}>
+          <PreAuthLanguageControl />
+        </LocaleProvider>,
+      );
+      await flush();
+      expect(forceRTL).toHaveBeenLastCalledWith(nativeRTL);
+      expect(forceRTL.mock.calls.every(([direction]) => direction === nativeRTL)).toBe(true);
+    } finally {
+      forceRTL.mockRestore();
+      Object.defineProperty(I18nManager, "isRTL", descriptor);
+    }
+  },
+);
+
+test("a delayed locale restore cannot overwrite an explicit Arabic selection", async () => {
+  let resolveRead!: (value: string) => void;
+  const setStoredLocale = jest.fn(async () => {});
+  render(
+    <LocaleProvider initialLocale="en" setStoredLocale={setStoredLocale}
+      getStoredLocale={() => new Promise<string>((resolve) => { resolveRead = resolve; })}>
+      <PreAuthLanguageControl />
+    </LocaleProvider>,
+  );
+  fireEvent.press(screen.getByTestId("preauth-language-trigger"));
+  fireEvent.press(screen.getByTestId("language-option-ar"));
+  await act(async () => { resolveRead("en"); });
+  expect(screen.getByText("العربية")).toBeTruthy();
+  expect(setStoredLocale).toHaveBeenLastCalledWith("ar");
+});
+
+test("failed locale hydration still applies the initial direction", async () => {
+  const forceRTL = jest.spyOn(I18nManager, "forceRTL");
+  try {
+    render(
+      <LocaleProvider initialLocale="ar" getStoredLocale={() => Promise.reject(new Error("unavailable"))}>
+        <PreAuthLanguageControl />
+      </LocaleProvider>,
+    );
+    await flush();
+    expect(forceRTL).toHaveBeenLastCalledWith(true);
+  } finally {
+    forceRTL.mockRestore();
+  }
+});
+
+test.each([["ar", "rtl"], ["en", "ltr"]] as const)(
+  "a hydrated %s boot overrides the retained native root, but later choices wait for restart",
+  async (stored, direction) => {
+    const descriptor = Object.getOwnPropertyDescriptor(I18nManager, "isRTL")!;
+    Object.defineProperty(I18nManager, "isRTL", { configurable: true, value: direction !== "rtl" });
+    try {
+      render(
+        <LocaleProvider initialLocale="en" getStoredLocale={() => Promise.resolve(stored)}>
+          <PreAuthLanguageControl />
+        </LocaleProvider>,
+      );
+      await flush();
+      expect(screen.getByTestId("locale-layout-root").props.style.direction).toBe(direction);
+      fireEvent.press(screen.getByTestId("preauth-language-trigger"));
+      fireEvent.press(screen.getByTestId(`language-option-${stored === "ar" ? "en" : "ar"}`));
+      await flush();
+      expect(screen.getByTestId("locale-layout-root").props.style.direction).toBe(direction);
+      expect(screen.getByTestId("restart-prompt")).toBeTruthy();
+      fireEvent.press(screen.getByTestId("restart-later"));
+      await flush();
+      expect(screen.queryByTestId("restart-prompt")).toBeNull();
+      expect(screen.getByTestId("locale-layout-root").props.style.direction).toBe(direction);
+    } finally {
+      Object.defineProperty(I18nManager, "isRTL", descriptor);
+    }
+  },
+);

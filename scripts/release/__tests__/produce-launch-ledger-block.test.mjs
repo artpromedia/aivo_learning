@@ -1,0 +1,602 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import {
+  DISTRIBUTION_BUNDLES,
+  FOCUS_APP_GROUP,
+  TARGET_STEPS,
+} from "../../focus/certification-contract.mjs";
+import { produceLaunchLedgerBlock } from "../produce-launch-ledger-block.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../../..");
+const REPOSITORY = "fixture/aivo";
+const RUN_ID = "9001";
+const RUN_ATTEMPT = 2;
+const REVIEWER = "independent-reviewer";
+const REVIEWED_AT = new Date(Date.now() - 30_000).toISOString();
+const HEX64 = (letter) => letter.repeat(64);
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+function makeWorld() {
+  const root = mkdtempSync(path.join(os.tmpdir(), "launch-ledger-block-"));
+  const paths = ["docs/release", "scripts/focus", "observations"];
+  for (const item of paths)
+    mkdirSync(path.join(root, item), { recursive: true });
+  for (const item of [
+    "scripts/focus/check-certification-evidence.mjs",
+    "scripts/focus/certification-contract.mjs",
+    "docs/release/focus-certification-evidence.json",
+  ]) {
+    copyFileSync(path.join(ROOT, item), path.join(root, item));
+  }
+  const candidateRequirements = {
+    requirements: {
+      appleFamilyControlsDistributionEntitlement: {
+        granted: true,
+        evidenceRef: "candidate://self-asserted",
+      },
+      physicalDeviceCertification: {
+        passed: true,
+        evidenceRef: "candidate://self-asserted",
+      },
+    },
+  };
+  writeFileSync(
+    path.join(root, "docs/release/focus-external-requirements.json"),
+    `${JSON.stringify(candidateRequirements, null, 2)}\n`,
+  );
+  writeFileSync(path.join(root, "candidate.txt"), "frozen candidate fixture\n");
+  execFileSync("git", ["-C", root, "init", "--quiet"]);
+  execFileSync("git", [
+    "-C",
+    root,
+    "add",
+    "candidate.txt",
+    "docs/release/focus-certification-evidence.json",
+    "docs/release/focus-external-requirements.json",
+    "scripts/focus/check-certification-evidence.mjs",
+    "scripts/focus/certification-contract.mjs",
+  ]);
+  execFileSync("git", [
+    "-C",
+    root,
+    "-c",
+    "user.name=Launch Ledger Fixture",
+    "-c",
+    "user.email=launch-ledger-fixture@example.invalid",
+    "commit",
+    "--quiet",
+    "-m",
+    "fixture candidate",
+  ]);
+  const sha = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  const manifest = {
+    commit: sha,
+    images: { api: { digest: `sha256:${HEX64("1")}` } },
+    opsImages: { worker: { digest: `sha256:${HEX64("2")}` } },
+  };
+  const manifestBytes = Buffer.from(JSON.stringify(manifest));
+  const schemaJournals = {
+    "api/db/migrations": { latestTag: "2026-10-01", sha256: HEX64("3") },
+  };
+  return {
+    root,
+    sha,
+    manifest,
+    manifestBytes,
+    manifestSha256: sha256(manifestBytes),
+    schemaJournals,
+    cleanup: () => rmSync(root, { recursive: true, force: true }),
+  };
+}
+
+function environment(world, block, overrides = {}) {
+  return {
+    GITHUB_REPOSITORY: REPOSITORY,
+    GITHUB_RUN_ID: RUN_ID,
+    GITHUB_RUN_ATTEMPT: String(RUN_ATTEMPT),
+    GITHUB_TOKEN: "fixture-token",
+    AIVO_RELEASE_MANIFEST: world.manifestBytes.toString("utf8"),
+    AIVO_SCHEMA_JOURNALS: JSON.stringify(world.schemaJournals),
+    PRODUCER_ARGS: [
+      "--block",
+      block,
+      "--sha",
+      world.sha,
+      "--out",
+      "observations/launch-ledger.json",
+    ],
+    ...overrides,
+  };
+}
+
+function clientFor(
+  world,
+  block,
+  { runPatch = {}, approvals = null, search } = {},
+) {
+  const reviewedAt = REVIEWED_AT;
+  const run = {
+    id: Number(RUN_ID),
+    repository: { full_name: REPOSITORY },
+    head_repository: { full_name: REPOSITORY },
+    path: ".github/workflows/launch-ledger-blocks.yml",
+    workflow_id: 123,
+    head_branch: "main",
+    event: "workflow_dispatch",
+    run_attempt: RUN_ATTEMPT,
+    status: "in_progress",
+    display_title: `Launch ledger ${block} production candidate ${world.sha}`,
+    head_sha: "f".repeat(40),
+    triggering_actor: { login: "dispatcher" },
+    ...runPatch,
+  };
+  const requests = [];
+  return {
+    requests,
+    async getJson(apiPath) {
+      requests.push(apiPath);
+      if (apiPath === `/repos/${REPOSITORY}/actions/runs/${RUN_ID}`) return run;
+      if (apiPath === `/repos/${REPOSITORY}/actions/runs/${RUN_ID}/approvals`) {
+        return (
+          approvals ?? [
+            {
+              state: "approved",
+              user: { type: "User", login: REVIEWER },
+              environments: [{ name: "launch-human-evidence" }],
+              submitted_at: reviewedAt,
+            },
+          ]
+        );
+      }
+      if (apiPath.startsWith(`/repos/${REPOSITORY}/labels/`))
+        return { name: decodeURIComponent(apiPath.split("/").at(-1)) };
+      if (apiPath.startsWith("/search/issues?")) {
+        const url = new URL(apiPath, "https://api.github.com");
+        const label = url.searchParams.get("q").match(/label:"([^"]+)"/)?.[1];
+        const page = Number(url.searchParams.get("page"));
+        return search
+          ? search({ label, page })
+          : { total_count: 0, incomplete_results: false, items: [] };
+      }
+      throw new Error(`unexpected API request ${apiPath}`);
+    },
+  };
+}
+
+async function produce(world, block, options = {}) {
+  const client =
+    options.client ?? clientFor(world, block, options.clientOptions);
+  const record = await produceLaunchLedgerBlock({
+    env: environment(world, block, options.env),
+    client,
+    root: world.root,
+    now: () => new Date(Date.now() + 10_000),
+    loadAccessibility: options.loadAccessibility,
+  });
+  return { record, client };
+}
+
+function makeFocusEvidence(world, { wrongSha = false } = {}) {
+  const evidence = JSON.parse(
+    readFileSync(
+      path.join(world.root, "docs/release/focus-certification-evidence.json"),
+      "utf8",
+    ),
+  );
+  const startedAt = new Date(Date.now() - 300_000).toISOString();
+  const completedAt = new Date(Date.now() - 200_000).toISOString();
+  const reviewedAt = new Date(Date.now() - 100_000).toISOString();
+  const binarySha256 = HEX64("b");
+  for (const [name, target] of Object.entries(evidence.targets)) {
+    const run = {
+      buildId: `fixture-${name}`,
+      gitSha: wrongSha ? "e".repeat(40) : world.sha,
+      deviceModel: name.includes("ios") ? "iPhone 16" : "AIVO Pad P1",
+      osVersion: "fixture-os-1",
+      capability:
+        name === "aivoPadUserBuild"
+          ? "aivoos_verified"
+          : name === "managedAndroidDeviceOwner"
+            ? "managed_android_lock_task"
+            : name === "standardAndroidPinning"
+              ? "android_screen_pinning"
+              : "ios_family_controls",
+      result: "passed",
+      startedAt,
+      completedAt,
+      evidenceRef: `fixture://physical/${name}`,
+      operator: "fixture-operator",
+      reviewer: "fixture-reviewer",
+      reviewedAt,
+      binarySha256,
+      configurationSha256: HEX64("c"),
+      manifestSha256: world.manifestSha256,
+      evidenceSha256: HEX64("d"),
+      emergencySurfaceReachable: true,
+      steps: target.requiredSteps.map((id) => ({
+        id,
+        result: "passed",
+        at: completedAt,
+      })),
+    };
+    if (name === "aivoPadUserBuild") {
+      run.posture = {
+        buildType: "user",
+        selinux: "Enforcing",
+        imageSha256: HEX64("f"),
+      };
+    }
+    if (name === "iosTestFlightDistribution") {
+      run.distributionSigning = {
+        teamId: "TESTTEAM01",
+        ipaSha256: binarySha256,
+        bundles: DISTRIBUTION_BUNDLES.map((bundleId) => ({
+          bundleId,
+          teamId: "TESTTEAM01",
+          profileType: "distribution",
+          familyControls: true,
+          appGroups: [FOCUS_APP_GROUP],
+          profileUuid: "00000000-0000-4000-8000-000000000008",
+          profileSha256: HEX64("c"),
+          entitlementsSha256: HEX64("d"),
+          signerSha256: HEX64("e"),
+          evidenceRef: `fixture://signing/${bundleId}`,
+          expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+        })),
+      };
+      target.distributionEntitlementApproval = {
+        granted: true,
+        candidateSha: world.sha,
+        manifestSha256: world.manifestSha256,
+        bundleIds: [...DISTRIBUTION_BUNDLES],
+        evidenceRef: "fixture://apple-family-controls-approval",
+        timestamp: completedAt,
+      };
+    }
+    target.run = run;
+  }
+  return evidence;
+}
+
+test("reviewer identity and review time come from the approvals API, not producer input", async () => {
+  const world = makeWorld();
+  try {
+    const { record } = await produce(world, "analytics", {
+      env: {
+        AIVO_REVIEWER: "forged-reviewer",
+        AIVO_REVIEWED_AT: "2000-01-01T00:00:00Z",
+      },
+    });
+    assert.equal(record.analytics.reviewer, REVIEWER);
+    assert.equal(record.analytics.reviewedAt, REVIEWED_AT);
+    assert.notEqual(record.analytics.reviewer, "forged-reviewer");
+    assert.notEqual(record.analytics.reviewedAt, "2000-01-01T00:00:00Z");
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("self-approval is rejected", async () => {
+  const world = makeWorld();
+  try {
+    const client = clientFor(world, "analytics", {
+      approvals: [
+        {
+          state: "approved",
+          user: { type: "User", login: "dispatcher" },
+          environments: [{ name: "launch-human-evidence" }],
+          submitted_at: REVIEWED_AT,
+        },
+      ],
+    });
+    await assert.rejects(
+      produce(world, "analytics", { client }),
+      /approved human other than the triggering actor/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("any Environment rejection in the complete approval history fails", async () => {
+  const world = makeWorld();
+  try {
+    const client = clientFor(world, "analytics", {
+      approvals: [
+        {
+          state: "approved",
+          user: { type: "User", login: REVIEWER },
+          environments: [{ name: "launch-human-evidence" }],
+          submitted_at: REVIEWED_AT,
+        },
+        {
+          state: "rejected",
+          user: { type: "User", login: "another-reviewer" },
+          environments: [{ name: "launch-human-evidence" }],
+          submitted_at: REVIEWED_AT,
+        },
+      ],
+    });
+    await assert.rejects(
+      produce(world, "analytics", { client }),
+      /approval history contains a rejection/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+for (const [description, runPatch] of [
+  ["workflow path", { path: ".github/workflows/other.yml" }],
+  [
+    "workflow title",
+    { display_title: "Launch ledger analytics production candidate other" },
+  ],
+  ["run attempt", { run_attempt: RUN_ATTEMPT - 1 }],
+  ["branch", { head_branch: "feature" }],
+]) {
+  test(`workflow ${description} mismatch is rejected`, async () => {
+    const world = makeWorld();
+    try {
+      await assert.rejects(
+        produce(world, "analytics", { clientOptions: { runPatch } }),
+        /workflow run identity\/title mismatch/,
+      );
+    } finally {
+      world.cleanup();
+    }
+  });
+}
+
+test("learner P0 counts unique open issues across configured labels", async () => {
+  const world = makeWorld();
+  try {
+    const search = ({ label }) => {
+      const issues =
+        label === "P0"
+          ? [
+              { number: 11, state: "open" },
+              { number: 12, state: "open" },
+            ]
+          : [
+              { number: 12, state: "open" },
+              { number: 13, state: "open" },
+            ];
+      return {
+        total_count: issues.length,
+        incomplete_results: false,
+        items: issues,
+      };
+    };
+    const { record, client } = await produce(world, "learnerDefects", {
+      clientOptions: { search },
+      env: { AIVO_LEARNER_P0_LABELS: "P0, blocker, P0" },
+    });
+    assert.equal(record.learnerDefects.openP0, 3);
+    assert.deepEqual(
+      JSON.parse(record.learnerDefects.evidenceRef).queriedIssueNumbers,
+      [11, 12, 13],
+    );
+    assert.ok(
+      client.requests.some((request) => request.includes("/labels/blocker")),
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("incomplete learner issue search results fail closed", async () => {
+  const world = makeWorld();
+  try {
+    const search = () => ({
+      total_count: 1,
+      incomplete_results: true,
+      items: [{ number: 11, state: "open" }],
+    });
+    await assert.rejects(
+      produce(world, "learnerDefects", {
+        clientOptions: { search },
+        env: { AIVO_LEARNER_P0_LABELS: "P0" },
+      }),
+      /issue search is incomplete/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("truncated learner issue pagination fails closed", async () => {
+  const world = makeWorld();
+  try {
+    const search = ({ page }) =>
+      page === 1
+        ? {
+            total_count: 2,
+            incomplete_results: false,
+            items: [{ number: 11, state: "open" }],
+          }
+        : { total_count: 2, incomplete_results: false, items: [] };
+    await assert.rejects(
+      produce(world, "learnerDefects", {
+        clientOptions: { search },
+        env: { AIVO_LEARNER_P0_LABELS: "P0" },
+      }),
+      /pagination is incomplete/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("empty learner label configuration is rejected", async () => {
+  const world = makeWorld();
+  try {
+    const client = clientFor(world, "learnerDefects");
+    await assert.rejects(
+      produce(world, "learnerDefects", {
+        client,
+        env: { AIVO_LEARNER_P0_LABELS: " , " },
+      }),
+      /AIVO_LEARNER_P0_LABELS is missing or empty/,
+    );
+    assert.equal(
+      client.requests.some((request) => request.includes("/labels/")),
+      false,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("incomplete accessibility coverage is rejected", async () => {
+  const world = makeWorld();
+  try {
+    await assert.rejects(
+      produce(world, "accessibilityMatrix", {
+        env: {
+          AIVO_A11Y_LAUNCH_OBSERVATIONS_JSON: JSON.stringify({
+            observations: [],
+            legacyRows: [],
+            evidenceRef: "fixture://accessibility",
+          }),
+        },
+        loadAccessibility: async () => ({
+          launchMatrixCoverage: () => ({
+            complete: false,
+            unsatisfied: [{ requirement: "screen-reader" }],
+          }),
+          produceLaunchLedger: () =>
+            assert.fail("incomplete coverage must not be produced"),
+        }),
+      }),
+      /accessibility launch matrix incomplete/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("Focus requirements and evidence are derived from imported external evidence", async () => {
+  const world = makeWorld();
+  try {
+    const evidence = makeFocusEvidence(world);
+    const { record } = await produce(world, "focus", {
+      env: { AIVO_FOCUS_EVIDENCE_JSON: JSON.stringify(evidence) },
+    });
+    assert.equal(record.focus.externalRequirementsMet, true);
+    assert.equal(
+      record.focusRequirements.requirements
+        .appleFamilyControlsDistributionEntitlement.granted,
+      true,
+    );
+    assert.equal(
+      record.focusRequirements.requirements.physicalDeviceCertification.passed,
+      true,
+    );
+    assert.equal(
+      record.focusRequirements.requirements
+        .appleFamilyControlsDistributionEntitlement.evidenceRef,
+      "fixture://apple-family-controls-approval",
+    );
+    assert.match(
+      record.focus.evidenceRef,
+      new RegExp(sha256(Buffer.from(JSON.stringify(evidence)))),
+    );
+    assert.equal(record.release.gitSha, world.sha);
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("tampered Focus entitlement bundle evidence is rejected", async () => {
+  const world = makeWorld();
+  try {
+    const evidence = makeFocusEvidence(world);
+    evidence.targets.iosTestFlightDistribution.distributionEntitlementApproval.bundleIds =
+      ["com.aivolearning.aivo"];
+    await assert.rejects(
+      produce(world, "focus", {
+        env: { AIVO_FOCUS_EVIDENCE_JSON: JSON.stringify(evidence) },
+      }),
+      /Focus evidence importer failed with exit code 3/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("Focus evidence bound to a different candidate SHA is rejected", async () => {
+  const world = makeWorld();
+  try {
+    const evidence = makeFocusEvidence(world, { wrongSha: true });
+    await assert.rejects(
+      produce(world, "focus", {
+        env: { AIVO_FOCUS_EVIDENCE_JSON: JSON.stringify(evidence) },
+      }),
+      /Focus evidence importer failed with exit code 3/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("candidate Focus requirement values alone cannot produce a passing block", async () => {
+  const world = makeWorld();
+  try {
+    await assert.rejects(
+      produce(world, "focus"),
+      /AIVO_FOCUS_EVIDENCE_JSON missing/,
+    );
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("analytics remains fail-closed and output binds release, workflow, and observation identity", async () => {
+  const world = makeWorld();
+  try {
+    const { record } = await produce(world, "analytics");
+    const written = JSON.parse(
+      readFileSync(
+        path.join(world.root, "observations/launch-ledger.json"),
+        "utf8",
+      ),
+    );
+    assert.deepEqual(record.release, {
+      gitSha: world.sha,
+      manifestSha256: world.manifestSha256,
+      images: world.manifest.images,
+      opsImages: world.manifest.opsImages,
+      schemaJournals: world.schemaJournals,
+    });
+    assert.equal(written.release.gitSha, world.sha);
+    assert.equal(written.workflowRun.id, RUN_ID);
+    assert.equal(written.workflowRun.attempt, RUN_ATTEMPT);
+    assert.equal(
+      written.workflowRun.path,
+      ".github/workflows/launch-ledger-blocks.yml",
+    );
+    assert.ok(Number.isFinite(Date.parse(written.observedAt)));
+    assert.equal(record.analytics.ingestionHealthy, false);
+    assert.equal(record.analytics.schemaVersion, null);
+    assert.match(record.analytics.evidenceRef, /^missing-input:/);
+  } finally {
+    world.cleanup();
+  }
+});

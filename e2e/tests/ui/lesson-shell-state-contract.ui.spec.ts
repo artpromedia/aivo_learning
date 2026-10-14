@@ -28,6 +28,28 @@ test.beforeAll(async ({ request }) => {
   } catch {
     appUp = false;
   }
+
+  if (appUp && !process.env.E2E_BASE_URL) {
+    // Compile local dev modules in setup, not inside the 60s state journey.
+    // GET on POST-only routes returns 405 without preparing or answering a session.
+    const routes: [string, number][] = [
+      [`/learner/stage/${TUTOR}`, 200],
+      ["/api/lesson-shell/tutors", 200],
+      ["/api/lesson-shell/prepare", 405],
+      ["/api/lesson-shell/preflight/answer", 405],
+      [`/api/learn/focus/session?learnerId=${LEARNER_ID}`, 200],
+      ["/api/learn/focus/browser-session", 405],
+      [`/api/parent/learners/${LEARNER_ID}`, 200],
+      ["/api/learner-analytics", 405],
+    ];
+    await Promise.all(routes.map(async ([route, status]) => {
+      const response = await request.get(route, {
+        headers: { cookie: mintCookie("learner", LEARNER_ID) },
+        timeout: 60_000,
+      });
+      expect(response.status(), `local module preflight: ${route}`).toBe(status);
+    }));
+  }
 });
 
 test.beforeEach(() => {
@@ -56,6 +78,7 @@ test("W1: the step counter does not exist before lesson-start, and exists after"
 
   const root = page.locator('[data-testid="lesson-shell-root"]');
   await root.waitFor({ timeout: 60_000 });
+  await page.getByTestId("lesson-root-welcome").waitFor({ timeout: 60_000 });
 
   // A relaunch of a fresh session may surface the resume offer for the
   // session minted above — that offer is a WELCOME variant and must also

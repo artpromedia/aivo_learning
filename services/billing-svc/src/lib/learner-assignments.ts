@@ -20,6 +20,7 @@
  */
 
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { authorizeEnrollment, hasEnrollmentPolicy, withEnrollmentTransaction } from "./enrollment-qualification.js";
 import {
   learnerPlanAssignments,
   learnerSubjectSelections,
@@ -80,6 +81,16 @@ export interface ReconcileAssignmentInput {
  * Pro, reconcile the additional-subject selections.
  */
 export async function reconcileLearnerAssignment(
+  db: any,
+  input: ReconcileAssignmentInput,
+): Promise<{ assignmentId: string; planId: PlanId } | null> {
+  if (hasEnrollmentPolicy(db) && ACTIVE_ASSIGNMENT_STATUSES.includes(assignmentStatusFromStripe(input.stripeStatus))) {
+    return withEnrollmentTransaction(db, { operation: "provider-assignment", tenantId: input.tenantId, learnerId: input.learnerId, planId: normalizeStoredPlan(input.plan).planId, subjects: parseSelectedSubjects(input.selectedSubjects) }, (tx) => reconcileLearnerAssignmentInTransaction(tx, input));
+  }
+  return reconcileLearnerAssignmentInTransaction(db, input);
+}
+
+async function reconcileLearnerAssignmentInTransaction(
   db: any,
   input: ReconcileAssignmentInput,
 ): Promise<{ assignmentId: string; planId: PlanId } | null> {
@@ -152,6 +163,9 @@ export async function reconcileLearnerAssignment(
   };
 
   let assignmentId: string;
+  if (ACTIVE_ASSIGNMENT_STATUSES.includes(status) && (!existing[0] || !ACTIVE_ASSIGNMENT_STATUSES.includes(existing[0].status) || existing[0].planId !== planId)) {
+    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: input.tenantId, learnerId: input.learnerId, planId, subjects: parseSelectedSubjects(input.selectedSubjects) });
+  }
   if (existing[0]) {
     await db
       .update(learnerPlanAssignments)
@@ -173,7 +187,7 @@ export async function reconcileLearnerAssignment(
 
   // Apply Pro additional-subject selections from checkout metadata.
   if (planId === "pro") {
-    const desired = parseSelectedSubjects(input.selectedSubjects);
+    const desired = ACTIVE_ASSIGNMENT_STATUSES.includes(status) ? parseSelectedSubjects(input.selectedSubjects) : [];
     await applyLearnerSubjectSelections(db, {
       learnerId: input.learnerId,
       subjectIds: desired,
@@ -233,6 +247,11 @@ export async function applyLearnerSubjectSelections(
   const desired = new Set<SubjectId>(input.subjectIds);
 
   const run = async (tx: any): Promise<ApplySelectionsResult> => {
+    if (hasEnrollmentPolicy(db) && input.subjectIds.length > 0) {
+      const [learner] = await tx.select().from(learners).where(eq(learners.id, input.learnerId)).limit(1);
+      if (!learner) throw new Error("learner_not_found");
+      await authorizeEnrollment(db, { operation: "subjects", tenantId: learner.tenantId, learnerId: input.learnerId, planId: "pro", subjects: input.subjectIds }, tx);
+    }
     const current = await tx
       .select()
       .from(learnerSubjectSelections)

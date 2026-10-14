@@ -25,7 +25,8 @@ EXPECTED_SHORT="$(short "$EXPECTED_SHA")"
 
 fetch_sha() {
   # Cache-bust so a stale edge copy cannot masquerade as the new build.
-  local url="${WEB_BASE_URL%/}/api/release?cb=$(date +%s)$RANDOM"
+  local url
+  url="${WEB_BASE_URL%/}/api/release?cb=$(date +%s)$RANDOM"
   local body
   body="$(curl -fsS --max-time 20 -H 'cache-control: no-cache' "$url" 2>/dev/null || true)"
   [ -n "$body" ] || return 1

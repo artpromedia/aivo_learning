@@ -4,3 +4,7 @@
 # equality, so these are formatted by the generator, never by prettier.
 docs/privacy/learning-analytics-data-dictionary.md
 docs/privacy/learning-analytics-privacy-inventory.md
+
+# Byte-pinned output of generate-journey-inventory.mjs; its strict drift audit
+# remains the authority for regenerated route/control tables.
+docs/completion/route-control-contract.md

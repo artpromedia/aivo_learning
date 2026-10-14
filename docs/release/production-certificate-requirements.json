@@ -29,6 +29,79 @@
   },
   "conditions": [
     {
+      "id": "auth.host-traceability",
+      "category": "journeys",
+      "title": "All canonical host and critical auth rows executed for the candidate",
+      "kind": "auth-traceability",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "P04 authTraceability and launchAuthVerdict from the CURRENT P01-accepted staging-journey-report artifact, never an operator assertion or hermetic-only launch claim.",
+      "runPackage": "Execute deploy-staging.yml for the exact candidate with all five canonical hosts and real-service auth lanes; P11 --fetch-evidence consumes the accepted producer artifact."
+    },
+    {
+      "id": "enrollment.runtime-enforcement",
+      "category": "journeys",
+      "title": "Protected policy installed on every serving web/billing worker with transactional route evidence",
+      "kind": "protected-observation",
+      "observationKind": "enrollment-runtime",
+      "certificationProducer": {
+        "workflowPath": ".github/workflows/enrollment-certification-permit.yml",
+        "workflowId": null,
+        "branches": ["main"],
+        "events": ["workflow_dispatch"],
+        "candidateBinding": "record-and-title",
+        "bindAttempt": true,
+        "requiredJobs": ["issue"],
+        "artifact": { "name": "enrollment-certification-permit", "file": "web-permit.json" }
+      },
+      "routeProducer": {
+        "workflowPath": ".github/workflows/enrollment-route-certification.yml",
+        "workflowId": null,
+        "branches": ["main"],
+        "events": ["workflow_dispatch"],
+        "candidateBinding": "record-and-title",
+        "bindAttempt": true,
+        "environmentFrom": "^Enrollment routes (staging|production) candidate [a-f0-9]{40}$",
+        "requiredJobs": ["execute"],
+        "artifact": { "name": "enrollment-route-receipts", "file": "enrollment-route-receipts.json" }
+      },
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "Read-only protected serving-process snapshots for the manifest's complete pod inventory, plus actual in-scope/out-of-scope transactional route execution reports. Runtime observation alone is never a route PASS.",
+      "runPackage": "After authorized installation, provision launch-observations-production protected inventory and read-only kubeconfig, register the observed numeric workflow ID, execute enrollment-runtime-evidence.yml; retain HOLD until actual transactional route producer reports are available.",
+      "producer": {
+        "workflowPath": ".github/workflows/enrollment-runtime-evidence.yml",
+        "workflowId": null,
+        "branches": ["main"],
+        "events": ["workflow_dispatch"],
+        "candidateBinding": "record-and-title",
+        "bindAttempt": true,
+        "requiredJobs": ["observe"],
+        "artifact": { "name": "enrollment-runtime-observation", "file": "protected-observation-enrollment-runtime.json" }
+      }
+    },
+    {
+      "id": "focus.candidate-certification",
+      "category": "accessibility",
+      "title": "Physical Focus evidence independently imported with SHA and manifest binding",
+      "kind": "protected-observation",
+      "observationKind": "focus-certification",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "Protected Focus physical verifier invocation with BOTH --sha and --manifest-sha256; physical human evidence must exist before this importer can pass.",
+      "runPackage": "Hardware/Apple/human owners provide genuine reviewed records in launch-human-evidence, register the actual numeric workflow ID and execute focus-physical-certification.yml without rebuilding the frozen candidate.",
+      "producer": {
+        "workflowPath": ".github/workflows/focus-physical-certification.yml",
+        "workflowId": null,
+        "branches": ["main"],
+        "events": ["workflow_dispatch"],
+        "candidateBinding": "record-and-title",
+        "bindAttempt": true,
+        "requiredJobs": ["import"],
+        "artifact": { "name": "focus-physical-observation", "file": "protected-observation-focus-certification.json" }
+      }
+    },
+    {
       "id": "release.identity",
       "category": "release",
       "title": "Frozen candidate: exact SHA and the Build & Publish release manifest (image digests) it deploys",
@@ -87,8 +160,60 @@
       "mobileCriteria": [
         "signed_mobile_artifacts"
       ],
-      "evidenceSource": "docs/release/launch-evidence.json judged by scripts/ci/check-evidence-launch.mjs evaluateLaunch (operator-recorded evidence bound to the SHA)",
-      "runPackage": "An operator records each block with gitSha == <sha> and a verifiable evidenceRef; pnpm evidence:launch -- --sha <sha>"
+      "recordSchema": "aivo.launch-ledger/v1",
+      "producerGap": "Reviewed block producers are declared but not registered yet; their numeric workflow IDs remain pending. P11 therefore cannot accept their records until each workflow is registered and its numeric ID is added here. Missing proof remains HOLD.",
+      "blockProducers": {
+        "learnerDefects": {
+          "producer": {
+            "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
+            "workflowId": null,
+            "branches": ["main"],
+            "events": ["workflow_dispatch"],
+            "candidateBinding": "record-and-title",
+            "bindAttempt": true,
+            "requiredJobs": ["produce"],
+            "artifact": { "name": "launch-ledger-learnerDefects", "file": "launch-ledger.json" }
+          }
+        },
+        "accessibilityMatrix": {
+          "producer": {
+            "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
+            "workflowId": null,
+            "branches": ["main"],
+            "events": ["workflow_dispatch"],
+            "candidateBinding": "record-and-title",
+            "bindAttempt": true,
+            "requiredJobs": ["produce"],
+            "artifact": { "name": "launch-ledger-accessibilityMatrix", "file": "launch-ledger.json" }
+          }
+        },
+        "focus": {
+          "producer": {
+            "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
+            "workflowId": null,
+            "branches": ["main"],
+            "events": ["workflow_dispatch"],
+            "candidateBinding": "record-and-title",
+            "bindAttempt": true,
+            "requiredJobs": ["produce"],
+            "artifact": { "name": "launch-ledger-focus", "file": "launch-ledger.json" }
+          }
+        },
+        "analytics": {
+          "producer": {
+            "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
+            "workflowId": null,
+            "branches": ["main"],
+            "events": ["workflow_dispatch"],
+            "candidateBinding": "record-and-title",
+            "bindAttempt": true,
+            "requiredJobs": ["produce"],
+            "artifact": { "name": "launch-ledger-analytics", "file": "launch-ledger.json" }
+          }
+        }
+      },
+      "evidenceSource": "External --launch-ledger-run artifact or evaluator-ref launch-ledger.json blockRecords, read through the Actions API; never positive claims from the tracked candidate template",
+      "runPackage": "Freeze candidate A; produce evidence outside A; bind schema, observedAt, release {gitSha, manifestSha256, images, opsImages, schemaJournals}, workflowRun {id, attempt, path}; dispatch P11 with deploy_run_id and optional launch_ledger_run_id. No application rebuild for evaluator-only evidence."
     },
     {
       "id": "model.production-readiness-audit",
@@ -634,7 +759,16 @@
                 "services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts"
               ],
               "requiresRealEnvironment": true,
-              "producerGap": "No workflow runs services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts with provider sandbox credentials (GC_SANDBOX_ACCESS_TOKEN / GC_SANDBOX_COURSE_ID) and publishes its vitest JSON report as an artifact, so the gated live suite skips everywhere and no operator report is evidence."
+              "producer": {
+                "workflowPath": ".github/workflows/p07-live-classroom.yml",
+                "workflowId": null,
+                "branches": ["main"],
+                "events": ["workflow_dispatch"],
+                "bindAttempt": true,
+                "requiredJobs": ["classroom-live"],
+                "artifact": { "name": "p07-live-classroom", "file": "journey-record.json" },
+                "format": "json"
+              }
             }
           ]
         },

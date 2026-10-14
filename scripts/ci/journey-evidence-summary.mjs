@@ -29,12 +29,17 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
+import { loadExecution, evaluateAuthTraceability } from "./auth-traceability.mjs";
 
 const args = process.argv.slice(2);
 const lanes = [];
 let expectFile = null;
 let out = null;
 let markdownOut = null;
+let authExpect = null;
+let hermeticReport = null;
+let hermeticExecution = null;
 for (let i = 0; i < args.length; i += 1) {
   const a = args[i];
   if (a === "--lane") {
@@ -43,6 +48,9 @@ for (let i = 0; i < args.length; i += 1) {
   } else if (a === "--expect") expectFile = args[++i];
   else if (a === "--out") out = args[++i];
   else if (a === "--markdown-out") markdownOut = args[++i];
+  else if (a === "--auth-expect") authExpect = args[++i];
+  else if (a === "--hermetic-report") hermeticReport = args[++i];
+  else if (a === "--hermetic-execution") hermeticExecution = args[++i];
 }
 if (!out) {
   console.error("usage: journey-evidence-summary.mjs --lane <name>=<summary.json> ... --out <file> [--expect <manifest>] [--markdown-out <file>]");
@@ -132,8 +140,27 @@ const record = {
   lanes: lanes.map(laneRecord),
 };
 record.requiredLanesPassed = record.lanes
-  .filter((l) => l.lane === "core" || l.lane === "fixture")
-  .every((l) => l.status === "pass");
+  .filter((l) => ["core", "fixture", "contract"].includes(l.lane))
+  .every((l) => l.status === "pass") && ["core", "fixture", "contract"].every((name) => lanes.some((l) => l.name === name));
+
+if (authExpect) {
+  const expected = { candidateSha: env.CANDIDATE_SHA, runId: env.GITHUB_RUN_ID,
+    attempt: env.GITHUB_RUN_ATTEMPT, workflowRef: env.GITHUB_WORKFLOW_REF };
+  const sources = Object.fromEntries(lanes.map(({ name, file }) => {
+    const summary = readJson(file);
+    const report = path.join(path.dirname(file), path.basename(summary?.report ?? "absent.json"));
+    return [name, loadExecution(file, report, expected, "LIVE")];
+  }));
+  sources["auth-hermetic"] = loadExecution(hermeticExecution, hermeticReport, expected, "HERMETIC");
+  const authManifest = readJson(authExpect);
+  record.authTraceability = authManifest?.requirements?.length
+    ? evaluateAuthTraceability(authManifest, sources)
+    : { schema: "aivo.auth-traceability/v1", verdict: "HOLD", rows: [], problem: "auth requirements unavailable" };
+  record.authTraceability.requirementsSha256 = fs.existsSync(authExpect) ? createHash("sha256").update(fs.readFileSync(authExpect)).digest("hex") : null;
+  record.launchAuthVerdict = record.authTraceability.verdict === "pass" &&
+    record.candidate.checkoutMatchesCandidate === true && env.DEPLOYED_HEALTH_SHA === env.CANDIDATE_SHA &&
+    record.clerk.waived === false ? "pass" : "HOLD";
+}
 
 fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
 fs.writeFileSync(out, `${JSON.stringify(record, null, 2)}\n`, "utf8");
@@ -147,6 +174,18 @@ for (const l of record.lanes) {
   md.push(`| ${l.lane} | ${l.status} | ${l.expected ?? "—"} | ${l.passed} | ${l.failed} | ${l.notRun ?? l.skipped} | ${l.missing ?? 0} |`);
 }
 md.push("");
+if (record.authTraceability) {
+  md.push("### Auth requirement traceability (not additional journey counts)");
+  md.push("");
+  md.push("| requirement | class | named execution | launch | remaining deployed gap |");
+  md.push("|---|---|---|---|---|");
+  for (const row of record.authTraceability.rows) {
+    md.push(`| ${row.requirement} | ${row.evidenceClass} | ${row.status} | ${row.launchStatus} | ${row.deploymentGap ?? "—"} |`);
+  }
+  md.push("");
+  md.push(`Auth launch verdict: **${record.launchAuthVerdict}**. Hermetic passes never imply a deployed fault or human observation.`);
+  md.push("");
+}
 md.push(`Candidate SHA: \`${record.candidate.candidateSha ?? "n/a"}\` · test checkout: \`${record.candidate.testCheckoutSha ?? "n/a"}\` · deployed /api/health: \`${record.candidate.deployedHealthSha ?? "n/a"}\``);
 if (record.candidate.checkoutMatchesCandidate === false) {
   md.push("");

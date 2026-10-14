@@ -9,6 +9,7 @@ import {
   SERVING_GATE_EVIDENCE_KIND, summarizeDeployment, summarizeResponse,
 } from "../model-production-readiness.mjs";
 import { resolveModelScope } from "../candidate-evidence-core.mjs";
+import { summarizeProductRoute } from "../model-product-route.mjs";
 
 const secret = "sensitive-value-must-never-appear";
 // Read-only cluster inventory stubs: no test ever spawns kubectl.
@@ -47,7 +48,10 @@ const READ_TOKEN = oidcToken();
 
 const manifestText = (overrides = {}, image = {}) => JSON.stringify({
   schemaVersion: 1, commit: CANDIDATE, ref: "refs/heads/main", runId: "35805408074",
-  images: { "model-serving-svc": { repository: REPOSITORY, tag: `sha-${CANDIDATE}`, digest: IMAGE_DIGEST, kind: "python-service", ...image } },
+  images: {
+    "model-serving-svc": { repository: REPOSITORY, tag: `sha-${CANDIDATE}`, digest: IMAGE_DIGEST, kind: "python-service", ...image },
+    "ai-svc": { repository: "ghcr.io/artpromedia/aivo-ai-svc", tag: `sha-${CANDIDATE}`, digest: IMAGE_DIGEST },
+  },
   ...overrides,
 });
 
@@ -70,6 +74,21 @@ const deploymentDoc = (overrides = {}) => ({
 const healthDoc = (overrides = {}) => ({
   status: "ok", registryConfigured: true, authMode: "identity",
   sharedState: { replicaLocal: false, killSwitchStoreStatus: "ok", replayStore: "registry" }, ...overrides,
+});
+const productDeployment = () => {
+  const doc = deploymentDoc();
+  doc.spec.template.spec.containers = [{
+    name: "ai-svc", image: `ghcr.io/artpromedia/aivo-ai-svc@${IMAGE_DIGEST}`,
+    env: Object.entries({
+      AIVO_FEATURE_DUAL_MODEL_ROUTING: "true", AIVO_DUAL_MODEL_ROLLOUT_STAGE: "ga",
+      AIVO_SELF_HOSTED_MODELS: "aivo-tutor", AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000",
+    }).map(([name, value]) => ({ name, value })),
+  }];
+  return doc;
+};
+const productRoute = () => summarizeProductRoute(productDeployment(), {
+  manifestText: manifestText(), candidateSha: CANDIDATE, namespace: "aivo-prod", summarizeDeployment,
+  components: JSON.parse(readFileSync(new URL("../../../ci/components.json", import.meta.url), "utf8")),
 });
 const passingReadiness = (status = "PASS") => ({
   kind: "aivo.operator-status.readiness/1", observedAt: iso(), registry: TABLE, registryError: null,
@@ -114,6 +133,7 @@ function goReport({
     scope: { releaseKind: scope, requiredPools: pools },
     expected: { sourceSha: CANDIDATE, repository: REPOSITORY, imageDigest: IMAGE_DIGEST, blockers: [] },
     deployment: summarizeDeployment(deploymentDoc()),
+    productRoute: productRoute(),
     endpoints: {
       health: summarizeResponse("health", 200, healthDoc()),
       readiness: summarizeResponse("readiness", 200, passingReadiness()),
@@ -169,7 +189,8 @@ function gateway(pools = ["aivo-educore"], bodies = {}, seen = []) {
 }
 const cluster = (deployment = deploymentDoc()) => ({
   ...offline,
-  readResource: async (_namespace, kind) => (kind === "service" ? { spec: { ports: [{ name: "http", port: 3000 }] } } : deployment),
+  readResource: async (_namespace, kind, name) => (kind === "service" ? { spec: { ports: [{ name: "http", port: 3000 }] } }
+    : name === "ai-svc" ? productDeployment() : deployment),
   openTunnel: async () => ({ baseUrl: "http://127.0.0.1:18080", close() {} }),
 });
 /** The cluster-read classes a report carries (the P02 inventory contract). */
@@ -191,6 +212,24 @@ test("HTTP success preserves HOLD and projects only permitted readiness fields",
   assert.deepEqual(result.results.productionAuthorized.reasonCodes, ["no-servable-traffic-binding"]);
   assert.equal(result.results.productionAuthorized.otherReasonCount, 1);
   assert.ok(!JSON.stringify(result).includes(secret));
+});
+
+test("an unused or unreadable learner route cannot certify a healthy approved-stock gateway", async () => {
+  const report = goReport({ scope: "approved-stock", pools: ["aivo-tutor"] });
+  delete report.productRoute;
+  assert.ok(evaluateAudit(report).blockers.includes("product-route-unobserved"));
+  report.productRoute = { ...productRoute(), tutorSelected: false };
+  assert.ok(evaluateAudit(report).blockers.includes("product-route-not-qualified:tutorSelected"));
+  const collected = await collectAudit("production", {
+    ...cluster(), ...scoped({ scope: "approved-stock", pools: "aivo-tutor" }),
+    readResource: async (_namespace, kind, name) => {
+      if (name === "ai-svc") throw new Error(secret);
+      return kind === "service" ? { spec: { ports: [{ port: 3000 }] } } : deploymentDoc();
+    },
+    request: gateway(["aivo-tutor"], { servingGate: gateDoc(["aivo-tutor"], {}, "approved_stock") }),
+  });
+  assert.ok(collected.blockers.includes("product-route-unobserved"));
+  assert.ok(!JSON.stringify(collected).includes(secret));
 });
 
 test("auth refusal, missing routes, and malformed success are not readiness proof", () => {

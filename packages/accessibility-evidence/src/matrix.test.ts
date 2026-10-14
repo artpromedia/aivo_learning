@@ -52,6 +52,21 @@ describe("matrix binding completeness", () => {
 });
 
 describe("cell coverage — absence is never a pass", () => {
+  it("a passing row cannot hide a failed or malformed same-candidate row", () => {
+    expect(cellCoverage("voiceover", "s2_learner_home", SHA, ASOF, [mrow({}), mrow({ result: "fails" })])).toBe("untested");
+    expect(cellCoverage("voiceover", "s2_learner_home", SHA, ASOF, [mrow({}), mrow({ device: "" })])).toBe("untested");
+  });
+
+  it("future and normalized invalid dates cannot qualify", () => {
+    for (const evaluatedAt of ["2026-09-01", "2026-02-30", "2099-01-01"]) {
+      expect(cellCoverage("voiceover", "s2_learner_home", SHA, ASOF, [mrow({ evaluatedAt })])).not.toBe("tested");
+    }
+  });
+
+  it("a short candidate SHA or whitespace identity is not a binding", () => {
+    expect(bindingComplete(mrow({ gitSha: "abcdef" }))).toBe(false);
+    expect(bindingComplete(mrow({ evaluator: "   " }))).toBe(false);
+  });
   it("no row at the SHA → untested", () => {
     expect(cellCoverage("voiceover", "s2_learner_home", SHA, ASOF, [])).toBe("untested");
   });

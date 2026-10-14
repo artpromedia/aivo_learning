@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 331 | 274 | 665 |
+| apps/web | 331 | 275 | 665 |
 | apps/platform-admin | 63 | 14 | 524 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 87 (87 registered) | — | 314 |
-| **Repo** | **408 + 87 screens** | **298** | **1573** |
+| **Repo** | **408 + 87 screens** | **299** | **1573** |
 
 ## apps/web
 
@@ -559,4 +559,3 @@ this contract — drift means an unreviewed surface shipped.
 | TutorStage | yes | getLearner (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | Tutors | yes | getLearner (service → services/family-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | WelcomeAccept | yes | — |
-

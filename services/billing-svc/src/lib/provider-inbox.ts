@@ -299,6 +299,38 @@ export async function markApplied(
   return updated.length > 0;
 }
 
+export async function markQuarantined(
+  db: any,
+  spec: InboxTable,
+  key: string,
+  leaseOwner: string,
+  reason = "unsupported_enrollment",
+  config: InboxConfig = {},
+): Promise<boolean> {
+  const { now } = resolve(config);
+  const c = spec.columns;
+  const updated = await db
+    .update(spec.table)
+    .set({
+      status: "dead_letter",
+      leaseOwner: null,
+      leaseExpiresAt: null,
+      nextAttemptAt: null,
+      lastError: reason,
+      error: reason,
+      processedAt: now(),
+    })
+    .where(
+      and(
+        eq(spec.keyColumn, key),
+        eq(c.status, "processing"),
+        eq(c.leaseOwner, leaseOwner),
+      ),
+    )
+    .returning({ key: spec.keyColumn });
+  return updated.length > 0;
+}
+
 export interface FailureOutcome {
   status: "retryable" | "dead_letter";
   attempt: number;

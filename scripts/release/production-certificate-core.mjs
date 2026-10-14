@@ -93,12 +93,27 @@ import { AUDIT_REPORT_KIND, SERVING_GATE_EVIDENCE_KIND, evaluateAudit } from "..
 import { verifyRestoreReceipt } from "../ci/verify-restore-receipt.mjs";
 import { evaluateLaunch } from "../ci/check-evidence-launch.mjs";
 import { BASELINE_LEARNING_PROFILE, COVERAGE_REASON, SLICE_STATUS, validateLaunchMatrix } from "./launch-coverage-core.mjs";
+import { protectedObservationProblems } from "./protected-observation-core.mjs";
+import { enrollmentRouteReceiptProblems } from "./enrollment-route-receipts.mjs";
+import { certificationPermitProblems, certificationDigest } from "./enrollment-certification-permit.mjs";
 
 export const CERTIFICATE_SCHEMA = "aivo.production-certificate/v1";
 export const REQUIREMENTS_SCHEMA = "aivo.production-certificate.requirements/v1";
 export const SCOPE_SCHEMA = "aivo.production-certificate.scope/v1";
 export const EXECUTION_SCHEMA = "aivo.journey-execution/v1";
 export const OPS_DRILL_SCHEMA = "aivo.ops-drill-record/v1";
+export const LAUNCH_LEDGER_SCHEMA = "aivo.launch-ledger/v1";
+
+/** Identity shared by external ledger producers; no commit of evidence into the candidate. */
+export function launchLedgerBinding(candidate) {
+  return {
+    gitSha: candidate?.sha ?? null,
+    manifestSha256: candidate?.manifest?.sha256 ?? null,
+    images: structuredClone(candidate?.manifest?.doc?.images ?? null),
+    opsImages: structuredClone(candidate?.manifest?.doc?.opsImages ?? null),
+    schemaJournals: structuredClone(candidate?.schemaJournals ?? null),
+  };
+}
 
 export const OUTCOME = Object.freeze({
   FULL_GO: "FULL_GO",
@@ -266,6 +281,8 @@ function freshness(observedAt, maxAgeHours, now, label) {
 // ---------------------------------------------------------------------------
 
 const CONDITION_KINDS = new Set([
+  "auth-traceability",
+  "protected-observation",
   "release-identity",
   "p01-verdict",
   "db-certification",
@@ -355,6 +372,9 @@ export function validateRequirements(req, deps = {}) {
   for (const [i, c] of asList(req.conditions).entries()) {
     check(c, `conditions[${i}]`);
     if (!CONDITION_KINDS.has(c.kind)) p(`${c.id}: unknown kind ${c.kind}`);
+    if (c.kind === "protected-observation") problems.push(...producerProblems(c.id, c, { fileExists, needArtifact: true }));
+    if (c.observationKind === "enrollment-runtime") problems.push(...producerProblems(`${c.id} route receipts`, { producer: c.routeProducer, producerGap: c.routeProducerGap }, { fileExists, needArtifact: true }));
+    if (c.observationKind === "enrollment-runtime" && c.certificationProducer) problems.push(...producerProblems(`${c.id} controlled issuer`, { producer: c.certificationProducer }, { fileExists, needArtifact: true }));
     if (typeof c.waivable !== "boolean") p(`${c.id}: waivable must be true or false`);
     if (typeof c.requiresRealEnvironment !== "boolean") p(`${c.id}: requiresRealEnvironment must be true or false`);
     if (c.waivable && !SCOPEABLE_COMPONENTS.includes(c.component)) p(`${c.id}: only a ${SCOPEABLE_COMPONENTS.join("/")} component condition may be waivable (by scope)`);
@@ -389,6 +409,24 @@ export function validateRequirements(req, deps = {}) {
     if (c.kind === "serving-gate") {
       for (const m of producerProblems(c.id, c, { fileExists, needArtifact: true })) p(m);
       if (asList(c.requiredPools).length === 0) p(`${c.id}: requiredPools must name the pools the canary must cover`);
+    }
+    if (c.kind === "launch-evidence-ledger") {
+      for (const m of producerProblems(c.id, c, { fileExists, needArtifact: true })) p(m);
+      for (const [block, owner] of Object.entries(c.blockProducers ?? {})) {
+        if (!Object.values(LEDGER_BLOCKS).includes(block)) p(`${c.id}: unknown ledger block ${block}`);
+        for (const m of producerProblems(`${c.id}.${block}`, owner, { fileExists, needArtifact: true })) p(m);
+      }
+      const ledgerProducers = [
+        ...(c.producer ? [{ producer: c.producer, block: false }] : []),
+        ...Object.values(c.blockProducers ?? {}).map((owner) => ({ producer: owner.producer, block: true })),
+      ].filter(({ producer }) => producer);
+      for (const { producer: prod, block } of ledgerProducers) {
+        if ((!Number.isInteger(prod.workflowId) || prod.workflowId <= 0) && !(block && prod.workflowId === null && /numeric workflow IDs remain pending/.test(c.producerGap ?? ""))) p(`${c.id}: ledger producer.workflowId must pin the numeric workflow identity`);
+        if (!asList(prod.requiredJobs).length) p(`${c.id}: ledger producer.requiredJobs is required`);
+        if (!Array.isArray(prod.branches) || !prod.branches.length || !prod.branches.every(nonEmpty)) p(`${c.id}: ledger producer.branches must pin allowed refs`);
+        if (!Array.isArray(prod.events) || !prod.events.length || !prod.events.every(nonEmpty)) p(`${c.id}: ledger producer.events is required`);
+        if (prod.candidateBinding !== undefined && prod.candidateBinding !== "record-and-title") p(`${c.id}: unknown ledger producer.candidateBinding`);
+      }
     }
   }
   for (const k of ["p01-verdict:post-rollout", "p01-verdict:pre-mutation", "db-certification", "coverage-matrix", "public-claims", "restore-receipt", "release-identity"]) {
@@ -637,7 +675,7 @@ function p01ContentBinding(ctx, evidenceId, artifactName, sha256) {
  * window around the record's observation, the run's inputs (its title) and
  * the jobs that performed the work. Returns the failing parts (empty = bound).
  */
-export function runBindingParts(ctx, rec, producer, { observedAt = null, label = "record" } = {}) {
+export function runBindingParts(ctx, rec, producer, { observedAt = null, label = "record", externalCandidate = false } = {}) {
   const parts = [];
   const pv = rec?.provenance;
   const run = pv?.run;
@@ -649,8 +687,18 @@ export function runBindingParts(ctx, rec, producer, { observedAt = null, label =
   const repo = ctx.p01?.policy?.repository ?? null;
   if (repo && (run.repository !== repo || (run.headRepository && run.headRepository !== repo))) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, `run ${run.id} is a ${run.headRepository ?? run.repository ?? "?"} run, not ${repo}`);
   if (run.path !== producer.workflowPath) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, `run ${run.id} is ${run.path ?? "?"}, but this evidence is produced by ${producer.workflowPath}`);
+  if (Object.hasOwn(producer, "workflowId") && (!Number.isInteger(producer.workflowId) || producer.workflowId <= 0 || run.workflowId !== producer.workflowId)) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "numeric workflow identity is missing or differs from the declared producer");
+  if (producer.branches && !producer.branches.includes(run.headBranch)) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "producer ref is not declared");
+  if (producer.events && !producer.events.includes(run.event)) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "producer event is not declared");
+  if (producer.bindAttempt === true) {
+    if (!Number.isInteger(run.attempt) || String(rec.doc?.workflowRun?.attempt) !== String(run.attempt) || String(rec.doc?.workflowRun?.id) !== String(run.id) || rec.doc?.workflowRun?.path !== run.path || !run.headRepository || run.headRepository !== repo) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "record is not the current non-fork run/attempt/path");
+    const content = pv.content;
+    if (!/^sha256:[0-9a-f]{64}$/.test(content?.archiveDigest ?? "") || toMs(content?.createdAt) < toMs(run.startedAt) - RUN_TIME_TOLERANCE_MS || toMs(content?.createdAt) > toMs(run.completedAt) + RUN_TIME_TOLERANCE_MS || !Number.isFinite(toMs(content?.createdAt))) fail(STATUS.UNVERIFIABLE, REASON.CONTENT_MISMATCH, "artifact was not published during the latest attempt with an API archive digest");
+  }
   if (run.status !== "completed" || run.conclusion !== "success") fail(STATUS.RED, REASON.EVIDENCE_RED, `run ${run.id} is ${run.status ?? "?"}/${run.conclusion ?? "?"}`);
-  if (run.headSha !== ctx.sha) fail(STATUS.MISMATCH, REASON.SHA_MISMATCH, `run ${run.id} ran ${run.headSha ?? "an unknown commit"}, not the candidate`);
+  if (externalCandidate) {
+    if (run.event !== "workflow_dispatch" || !String(run.displayTitle ?? "").includes(ctx.sha) || !SHA40_RE.test(String(run.headSha ?? ""))) fail(STATUS.MISMATCH, REASON.SHA_MISMATCH, "external ledger producer must be dispatched with the full candidate SHA in its title");
+  } else if (run.headSha !== ctx.sha) fail(STATUS.MISMATCH, REASON.SHA_MISMATCH, `run ${run.id} ran ${run.headSha ?? "an unknown commit"}, not the candidate`);
   const start = toMs(run.startedAt ?? run.createdAt);
   const end = toMs(run.completedAt);
   if (!Number.isFinite(start) || !Number.isFinite(end)) fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, `run ${run.id} has no start/completion time`);
@@ -710,6 +758,7 @@ function deriveMeasurement(run, spec, rec = null, producer = null) {
 // ---------------------------------------------------------------------------
 
 function evalReleaseIdentity(ctx) {
+  if (Object.hasOwn(ctx.candidate, "checkoutSha") && ctx.candidate.checkoutSha !== ctx.sha) return result(STATUS.MISMATCH, { reasons: [reason(REASON.SHA_MISMATCH, "candidate checkout is dirty or is not the exact frozen candidate")] });
   const m = ctx.candidate.manifest;
   if (!m || !isObject(m.doc)) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.MANIFEST_MISSING, "no Build & Publish release manifest for the candidate was supplied — image digests are unbound")] });
   const reasons = [];
@@ -770,24 +819,75 @@ const LEDGER_BLOCKS = Object.freeze({
   analytics_healthy: "analytics",
 });
 
+function ledgerRecordParts(ctx, rec, producer) {
+  const d = rec?.doc;
+  const parts = [];
+  const fail = (status, code, detail) => parts.push(result(status, { reasons: [reason(code, detail)] }));
+  if (rec?.loadError) fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, rec.loadError);
+  if (d?.schema !== LAUNCH_LEDGER_SCHEMA) fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, `not a ${LAUNCH_LEDGER_SCHEMA} producer record`);
+  if (canonicalJson(d?.release ?? null) !== canonicalJson(launchLedgerBinding(ctx.candidate))) fail(STATUS.MISMATCH, REASON.SHA_MISMATCH, "launch ledger candidate/manifest/image/schema binding differs from the frozen release");
+  const stale = freshness(d?.observedAt, ctx.req.freshness.journeyEvidenceMaxAgeHours, ctx.now, "launch ledger");
+  if (stale) parts.push(stale);
+  const pv = rec?.provenance;
+  if (pv?.via === "p01-current-source") {
+    if (pv.verified !== true || !["build", "staging", "mobile-store-release"].includes(pv.evidenceId) || pv.candidateSha !== ctx.sha || pv.manifestSha256 !== ctx.manifestSha256 || !/^sha256:[0-9a-f]{64}$/.test(String(pv.archiveDigest ?? "")) || !/^[0-9a-f]{64}$/.test(String(pv.artifactSha256 ?? "")) || !Number.isInteger(pv.artifactId) || pv.blockSha256 !== sha256Hex(canonicalJson(d?.[pv.block] ?? null))) fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, "machine-derived ledger block has no current canonical P01 artifact proof");
+    return parts;
+  }
+  if (!producer) {
+    fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, "no declared launch-ledger producer; an unsigned operator assertion is not evidence");
+    return parts;
+  }
+  parts.push(...runBindingParts(ctx, rec, producer, { observedAt: d?.observedAt, label: "launch ledger", externalCandidate: producer.candidateBinding === "record-and-title" }));
+  const run = pv?.run;
+  if (!asList(producer.branches).includes(run?.headBranch) || !asList(producer.events).includes(run?.event)) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "launch ledger producer event/ref is not declared");
+  if (run?.workflowId !== producer.workflowId) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "launch ledger numeric workflow identity does not match its declared producer");
+  if (!run?.headRepository || run.headRepository !== ctx.p01.policy.repository) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "launch ledger producer head repository is unproven or a fork");
+  if (!Number.isInteger(run?.attempt) || String(d?.workflowRun?.attempt) !== String(run.attempt) || String(d?.workflowRun?.id) !== String(run?.id) || d?.workflowRun?.path !== run?.path) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, "launch ledger is not the producer's current run/attempt/path");
+  const content = pv?.content;
+  const created = toMs(content?.createdAt);
+  if (!content?.archiveDigest || !/^sha256:[0-9a-f]{64}$/.test(content.archiveDigest) || !Number.isFinite(created) || created < toMs(run?.startedAt) - RUN_TIME_TOLERANCE_MS || created > toMs(run?.completedAt) + RUN_TIME_TOLERANCE_MS) fail(STATUS.UNVERIFIABLE, REASON.CONTENT_MISMATCH, "launch ledger artifact lacks an API digest or was not created in the latest attempt");
+  return parts;
+}
+
 function evalLaunchLedger(ctx, cond) {
   const l = ctx.evidence.launchLedger;
-  if (!l || !isObject(l.doc)) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, "docs/release/launch-evidence.json is unavailable")] });
-  const report = evaluateLaunch(l.doc, ctx.sha, { focusRequirements: l.focusRequirements ?? null });
+  if (!l || !isObject(l.doc)) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, "external launch ledger is unavailable")] });
+  const doc = { ...l.doc };
+  for (const [block, rec] of Object.entries(l.records ?? {})) doc[block] = rec.doc?.[block] ?? null;
+  const focusRecord = l.records?.focus ?? l;
+  const report = evaluateLaunch(doc, ctx.sha, { focusRequirements: focusRecord.doc?.focusRequirements ?? null });
   const parts = [];
   for (const c of report.criteria) {
-    if (c.status === "pass") continue;
     if (asList(cond.mobileCriteria).includes(c.id) && scopedComponent(ctx, "mobile")) {
       parts.push(result(STATUS.NOT_APPLICABLE, { reasons: [reason("scoped-out", `${c.id}: mobile is out of this certificate's scope`)] }));
       continue;
     }
-    const block = l.doc[LEDGER_BLOCKS[c.id]];
+    const key = LEDGER_BLOCKS[c.id];
+    const rec = l.records?.[key] ?? l;
+    if (c.status === "pass") {
+      const proof = ledgerRecordParts(ctx, rec, cond.blockProducers?.[key]?.producer ?? cond.producer);
+      if (rec.provenance?.via === "p01-current-source" && rec.provenance.block !== key) proof.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, "machine proof is for a different ledger block")] }));
+      if (!["staging", "signedMobile", "postImageCertification"].includes(key)) {
+        if (rec.provenance?.via === "p01-current-source") proof.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, "machine proof cannot attest human evidence")] }));
+        const b = doc[key];
+        if (!nonEmpty(b?.evidenceRef)) proof.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${key}: substantive evidenceRef is required`)] }));
+        if (["learnerDefects", "accessibilityMatrix"].includes(key) || (key === "focus" && b?.inclusive !== false)) {
+          if (!LOGIN_RE.test(String(b?.reviewer ?? ""))) proof.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${key}: actual human reviewer is required`)] }));
+          const reviewed = freshness(b?.reviewedAt, ctx.req.freshness.journeyEvidenceMaxAgeHours, ctx.now, `${key} review`);
+          if (reviewed) proof.push(reviewed);
+        }
+      }
+      if (proof.length) { c.status = "fail"; c.reason = proof.flatMap((p) => p.reasons).map((r) => r.detail).join("; "); }
+      parts.push(...proof);
+      continue;
+    }
+    const block = doc[key];
     const gitSha = isObject(block) ? block.gitSha ?? null : null;
     if (gitSha === null) parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `${c.id}: ${c.reason}`)] }));
     else if (gitSha !== ctx.sha) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.SHA_MISMATCH, `${c.id}: ${c.reason}`)] }));
     else parts.push(result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `${c.id}: ${c.reason}`)] }));
   }
-  const base = { sources: [l.source], evidenceClass: "record", criteria: report.criteria.map((c) => ({ id: c.id, status: c.status, reason: c.reason })) };
+  const base = { sources: [l.source, ...Object.values(l.records ?? {}).map((r) => r.source)], evidenceClass: "producer-artifact", criteria: report.criteria.map((c) => ({ id: c.id, status: c.status, reason: c.reason })), producerRuns: Object.entries(l.records ?? {}).map(([block, r]) => ({ block, runId: r.provenance?.run?.id ?? r.provenance?.runId ?? null, attempt: r.provenance?.run?.attempt ?? null, artifactSha256: r.sha256 ?? null })) };
   if (parts.length === 0) return result(STATUS.SATISFIED, base);
   const w = worst(parts);
   return { ...w, ...base, reasons: parts.flatMap((p) => p.reasons) };
@@ -1424,7 +1524,74 @@ function evalCoverage(ctx) {
 // the certificate
 // ---------------------------------------------------------------------------
 
+function evalProtectedObservation(ctx, cond) {
+  const rec = ctx.evidence.protectedObservations?.find((record) => record.doc?.kind === cond.observationKind);
+  if (!rec) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `no protected ${cond.observationKind} producer record`)] });
+  if (!cond.producer) return result(STATUS.UNVERIFIABLE, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, cond.producerGap ?? "protected observation producer unavailable")] });
+  const parts = runBindingParts(ctx, rec, cond.producer, { observedAt: rec.doc.observedAt, label: cond.id, externalCandidate: cond.producer.candidateBinding === "record-and-title" });
+  let transactionalRoutesVerified = false;
+  let enrollmentAuthorityClass = null;
+  if (cond.observationKind === "enrollment-runtime") {
+    const routes = ctx.evidence.enrollmentRoutes;
+    if (!cond.routeProducer || !routes) parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, cond.routeProducerGap ?? "declared protected transactional route receipts unavailable")] }));
+    else {
+      const routeParts = runBindingParts(ctx, routes, cond.routeProducer, { observedAt: routes.doc?.observedAt, label: "transactional enrollment routes", externalCandidate: cond.routeProducer.candidateBinding === "record-and-title" });
+      const environment = cond.routeProducer.environmentFrom ? new RegExp(cond.routeProducer.environmentFrom).exec(String(routes.provenance?.run?.displayTitle ?? ""))?.[1] : null;
+      if (!environment || environment !== ctx.req.targetEnvironment || environment !== routes.doc?.environment) routeParts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.ENVIRONMENT_MISMATCH, "transactional route producer title/environment mismatch")] }));
+      if (!Number.isSafeInteger(cond.routeProducer.workflowId) || cond.routeProducer.workflowId <= 0 ||
+          routes.provenance?.run?.workflowId !== cond.routeProducer.workflowId ||
+          routes.provenance?.run?.headBranch !== "main" ||
+          !Number.isSafeInteger(routes.provenance?.run?.attempt) ||
+          routes.doc?.workflowRun?.attempt !== routes.provenance?.run?.attempt)
+        routeParts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.RUN_NOT_PRODUCER, "transactional route producer numeric workflow ID/main/latest attempt mismatch")] }));
+      if (routes.doc?.authorizationClass === "CERTIFICATION_ONLY") {
+        enrollmentAuthorityClass = "CONTROLLED_CERTIFICATION_FIXTURE";
+        for (const service of ["web", "billing"]) {
+          const issuer = routes.certifications?.[service], permit = issuer?.doc;
+          if (!issuer || !cond.certificationProducer) {
+            routeParts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, `${service}: no independently approved issuer is configured; permit is not a GO`)] }));
+            continue;
+          }
+          const issuerWorkflowId = cond.certificationProducer.workflowId;
+          if (!Number.isSafeInteger(issuerWorkflowId) || issuerWorkflowId <= 0) {
+            routeParts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, `${service}: no registered numeric issuer workflow ID; permit is not a GO`)] }));
+            continue;
+          }
+          routeParts.push(...runBindingParts(ctx, issuer, { ...cond.certificationProducer, workflowId: issuerWorkflowId }, { observedAt: permit?.issuedAt, label: `${service} controlled certification-only permit`, externalCandidate: true }));
+          const workers = rec.doc?.payload?.workers?.filter((worker) => worker.service === service) ?? [];
+          const snapshots = workers.map((worker) => worker.snapshot);
+          const baseline = snapshots[0]?.baselineConfigSha256;
+          if (!HEX64_RE.test(String(baseline ?? "")) || snapshots.length === 0 || snapshots.some((s) => s?.service !== service || s?.state !== "ACTIVE" || s?.baselineConfigSha256 !== baseline || s?.certificationPermitSha256 !== permit?.integrity?.sha256)) routeParts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.EVIDENCE_RED, `${service}: ALL actual serving workers must have the identical ACTIVE signed fixture permit and service configuration`)] }));
+          const actualP01 = issuer.authorities?.p01Verdict, actualAssessment = issuer.authorities?.assessment;
+          const latestP01 = ctx.p01?.preMutation?.verdict;
+          if (!actualP01 || !actualAssessment || certificationDigest(canonicalJson(actualP01)) !== certificationDigest(canonicalJson(latestP01 ?? {}))) routeParts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_RED, `${service}: independently observed P01 source is not the candidate's current signed pre-mutation authority`)] }));
+          try {
+            for (const p of certificationPermitProblems(permit, { now: Date.parse(routes.doc.observedAt), service, certificationKey: ctx.certification?.keys?.[service] ?? ctx.certification?.key, p01Key: ctx.p01?.hmacKey, p11Key: ctx.certification?.p11Key, p01Policy: ctx.p01?.policy, p01PolicySha256: ctx.p01?.policySha256, issuerWorkflowId, candidateSha: ctx.sha, manifestSha256: ctx.manifestSha256, repository: ctx.p01?.policy?.repository, environment: ctx.req.targetEnvironment, policySha256: ctx.candidate.enrollmentPolicy?.policySha256, readerSha256: ctx.candidate.enrollmentPolicy?.readerSha256, baselineConfigSha256: baseline, catalogSha256: permit?.catalogSha256, requirementsSha256: ctx.requirementsSha256, matrixSha256: ctx.evidence.coverage?.sha256, p01Verdict: actualP01, p01VerdictSha256: certificationDigest(canonicalJson(actualP01 ?? {})), assessment: actualAssessment, assessmentSha256: actualAssessment?.integrity?.sha256, maxSourceAgeHours: ctx.req.freshness?.preMutationVerdictMaxAgeHours })) routeParts.push(result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `${service}: ${p}`)] }));
+          } catch { routeParts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${service}: signed fixture permit/source could not be verified`)] })); }
+        }
+      } else enrollmentAuthorityClass = "PUBLIC_GO_ONLY";
+      routeParts.push(...enrollmentRouteReceiptProblems(routes, { candidate: ctx.candidate, repository: ctx.p01.policy.repository, environment: ctx.req.targetEnvironment, now: ctx.now }).map((problem) => result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, problem)] })));
+      transactionalRoutesVerified = routeParts.length === 0;
+      parts.push(...routeParts);
+    }
+  }
+  parts.push(...protectedObservationProblems(rec.doc, { kind: cond.observationKind, candidate: ctx.candidate, now: ctx.now, transactionalRoutesVerified }).map((problem) => result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, problem)] })));
+  if (rec.doc.repository !== ctx.p01.policy.repository || rec.doc.environment !== ctx.req.targetEnvironment) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.ENVIRONMENT_MISMATCH, "protected observation repository/environment mismatch")] }));
+  return parts.length ? { ...worst(parts), enrollmentAuthorityClass, reasons: parts.flatMap((part) => part.reasons) } : result(STATUS.SATISFIED, { realEnv: true, enrollmentAuthorityClass });
+}
+
 const EVALUATORS = {
+  "auth-traceability": (ctx) => {
+    const rec = ctx.evidence.authTraceability;
+    const evidence = verdictEvidence(ctx, "staging");
+    if (!rec || rec.provenance?.via !== "p01-accepted-run" || rec.provenance?.verified !== true || String(rec.provenance.runId) !== String(evidence?.runId)) return result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, "current canonical staging auth traceability artifact unavailable")] });
+    const problems = protectedObservationProblems({ schema: "aivo.protected-launch-observation/v1", kind: "auth-traceability", candidateSha: ctx.sha, manifestSha256: ctx.manifestSha256, images: ctx.candidate.manifest?.doc?.images, schemaJournals: ctx.candidate.schemaJournals, payload: rec.doc.authTraceability }, { kind: "auth-traceability", candidate: ctx.candidate, now: ctx.now });
+    if (rec.doc.launchAuthVerdict !== "pass") problems.push("staging producer did not certify every canonical host and auth row");
+    if (!HEX64_RE.test(ctx.candidate.authRequirementsSha256 ?? "") || rec.doc.authTraceability?.requirementsSha256 !== ctx.candidate.authRequirementsSha256) problems.push("auth traceability requirements differ from the frozen canonical registry");
+    const stale = freshness(rec.doc.observedAt ?? evidence?.completedAt, ctx.req.freshness.journeyEvidenceMaxAgeHours, ctx.now, "staging auth traceability");
+    return problems.length ? result(STATUS.RED, { reasons: problems.map((problem) => reason(REASON.EVIDENCE_RED, problem)) }) : stale ?? result(STATUS.SATISFIED, { realEnv: true });
+  },
+  "protected-observation": evalProtectedObservation,
   "release-identity": evalReleaseIdentity,
   "db-certification": evalDbCertification,
   "launch-evidence-ledger": evalLaunchLedger,
@@ -1468,6 +1635,8 @@ export function evaluateCertificate(input) {
     candidate: input?.candidate ?? {},
     manifestSha256: input?.candidate?.manifest?.sha256 ?? null,
     evidence: input?.evidence ?? {},
+    certification: input?.certification ?? {},
+    requirementsSha256: input?.requirementsSha256 ?? null,
     results: new Map(),
   };
   const conditions = [];
@@ -1489,7 +1658,7 @@ export function evaluateCertificate(input) {
       runPackage: r.status === STATUS.SATISFIED ? null : cond.runPackage ?? null,
       ...extra,
     };
-    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven", "profilesProven", "connectivityProven"]) {
+    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "producerRuns", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven", "profilesProven", "connectivityProven", "enrollmentAuthorityClass"]) {
       if (r[k] !== undefined) entry[k] = r[k];
     }
     conditions.push(entry);
@@ -1547,6 +1716,10 @@ export function evaluateCertificate(input) {
   else outcome = OUTCOME.FULL_GO;
   // PARTIAL_SCOPED needs every NOT_APPLICABLE justified by a constraint and a P01 GO.
   if (outcome === OUTCOME.PARTIAL_SCOPED && !(ctx.postRollout?.status === STATUS.SATISFIED)) outcome = OUTCOME.HOLD;
+  if (outcome === OUTCOME.PARTIAL_SCOPED && ctx.results.get("enrollment.runtime-enforcement")?.status !== STATUS.SATISFIED) {
+    outcome = OUTCOME.HOLD;
+    top.push(reason(REASON.EVIDENCE_MISSING, "PARTIAL_SCOPED requires current ACTIVE enforcement on every serving worker and transactional route proof"));
+  }
 
   const verdict = ctx.postRollout?.status === STATUS.SATISFIED ? ctx.p01.postRollout.verdict : null;
   const m = ctx.candidate.manifest?.doc ?? null;
@@ -1695,6 +1868,7 @@ const OUTCOME_RANK = { [OUTCOME.FULL_GO]: 0, [OUTCOME.PARTIAL_SCOPED]: 1, [OUTCO
 export function certificateConsistencyProblems(cert) {
   const problems = [];
   const conditions = asList(cert?.conditions);
+  if (cert?.outcome === OUTCOME.PARTIAL_SCOPED && conditions.filter((condition) => condition.id === "enrollment.runtime-enforcement" && condition.status === STATUS.SATISFIED).length !== 1) problems.push("PARTIAL_SCOPED lacks exactly one satisfied serving runtime enforcement condition");
   for (const c of conditions) {
     const expected =
       c?.status === STATUS.MISSING ? [OUTCOME_CLASS.BLOCKED, OUTCOME_CLASS.HOLD] : [outcomeClassOf(c?.status)];

@@ -209,10 +209,10 @@ export function parseApprovals(raw) {
 
 /**
  * Who approved each gate of a game day. The `start` and `mitigated` jobs are
- * gated by the drill's Environment and each reads the run's review history in
+ * gated by distinct protected Environments and each reads the run's review history in
  * its first step, which GitHub runs only after that gate was approved: at
  * `start` exactly ONE approval of the Environment exists (the start gate's),
- * at `mitigated` exactly TWO (start's and mitigated's). An Environment without
+ * at `mitigated` exactly ONE in each Environment. An Environment without
  * required reviewers leaves none — the exercise is then nobody's and fails.
  * Each approval must be a PERSON (GitHub user type "User") who neither
  * dispatched nor re-ran the run (no self-review); any rejection, a re-run's
@@ -225,20 +225,22 @@ export function gateApprovals({ start, mitigated, environment, startedAt = null,
   const m = parseApprovals(mitigated);
   if (!s || !m) return { approvals: null, problems: ["approvals-unreadable"] };
   const problems = [];
-  const ofEnv = (list) => list.filter((a) => a.environments.includes(environment));
-  if ([...ofEnv(s), ...ofEnv(m)].some((a) => a.state === "rejected")) problems.push("approval-rejected");
+  const mitigationEnvironment = `${environment}-incident-mitigation`;
+  const ofEnv = (list, name = environment) => list.filter((a) => a.environments.includes(name));
+  if ([...ofEnv(s), ...ofEnv(m), ...ofEnv(m, mitigationEnvironment)].some((a) => a.state === "rejected")) problems.push("approval-rejected");
   const atStart = ofEnv(s).filter((a) => a.state === "approved");
-  const atMitigated = ofEnv(m).filter((a) => a.state === "approved");
+  const atMitigated = ofEnv(m, mitigationEnvironment).filter((a) => a.state === "approved");
   if (atStart.length === 0) problems.push("approval-missing:start");
   else if (atStart.length > 1) problems.push("approvals-ambiguous:start");
-  if (atMitigated.length < 2) problems.push("approval-missing:mitigated");
-  else if (atMitigated.length > 2) problems.push("approvals-ambiguous:mitigated");
+  if (atMitigated.length === 0) problems.push("approval-missing:mitigated");
+  else if (atMitigated.length > 1) problems.push("approvals-ambiguous:mitigated");
   if (problems.length) return { approvals: null, problems };
-  // The mitigated gate's approval: the history at `mitigated` minus the start gate's.
+  // A separate protected Environment forces a fresh mitigation review.
   const first = atStart[0];
-  const i = atMitigated.findIndex((a) => a.login === first.login && a.id === first.id);
-  if (i < 0) return { approvals: null, problems: ["approvals-inconsistent"] };
-  const second = atMitigated.find((_, j) => j !== i);
+  const retained = ofEnv(m).filter((a) => a.state === "approved");
+  if (retained.length !== 1 || retained[0].login !== first.login || retained[0].id !== first.id) return { approvals: null, problems: ["approvals-inconsistent"] };
+  const second = atMitigated[0];
+  if (second.id === first.id) problems.push("approval-not-independent");
   const dispatcher = LOGIN.test(String(dispatchedBy ?? "")) ? dispatchedBy : null;
   const rerunBy = LOGIN.test(String(triggeredBy ?? "")) ? triggeredBy : null;
   if (!dispatcher) problems.push("approval-dispatcher-unknown");
@@ -283,10 +285,12 @@ export function measurementsFor(kind, needs, { environment = null, env = {} } = 
       rolledBackAt: instant(r.rolled_back_at),
       servingGateAfterRollback: ["GO", "HOLD", "BLOCKED_REAL_ENV"].includes(g.decision) ? g.decision : null,
       servedAfterRollback: served && SAFE_ID.test(String(served.deploymentId ?? "")) ? served.deploymentId : null,
+      servedDigestAfterRollback: served && DIGEST.test(String(served.artifactDigest ?? "")) ? served.artifactDigest : null,
     };
     if (!pool || !activated || !deactivated || activated === deactivated) problems.push("rollback-facts-invalid");
     if (m.servingGateAfterRollback !== "GO") problems.push("serving-gate-after-rollback-not-go");
     if (m.servedAfterRollback !== activated) problems.push("serving-gate-not-on-rollback-target");
+    if (!m.fromDigest || !m.toDigest || m.servedDigestAfterRollback !== m.toDigest) problems.push("serving-gate-not-on-rollback-digest");
     return { measurements: m, executedAt: m.rolledBackAt, problems };
   }
   if (kind === "alert-routing") {
@@ -299,8 +303,14 @@ export function measurementsFor(kind, needs, { environment = null, env = {} } = 
       acknowledgedBy: /^user:[A-Z0-9]{2,32}$/.test(String(a.acknowledged_by ?? "")) ? a.acknowledged_by : null,
       ownerEscalationPolicy: PD_ID.test(String(a.escalation_policy ?? "")) ? a.escalation_policy : null,
       acknowledgedAt: instant(a.acknowledged_at),
+      alertToAckSeconds: count(a.alert_to_ack_seconds),
+      incidentId: PD_ID.test(String(a.incident_id ?? "")) ? a.incident_id : null,
+      resolvedAt: instant(a.resolved_at),
+      providerObservationSha256: HEX64.test(String(a.provider_observation_sha256 ?? "")) ? a.provider_observation_sha256 : null,
     };
     if (m.alertToPageSeconds === null || !m.acknowledgedBy || !m.ownerEscalationPolicy || !m.acknowledgedAt) problems.push("acknowledgement-facts-invalid");
+    if (m.alertToAckSeconds === null || !m.incidentId || !m.resolvedAt || Date.parse(m.resolvedAt) < Date.parse(m.acknowledgedAt)) problems.push("page-closure-facts-invalid");
+    if (!m.providerObservationSha256) problems.push("page-provider-observation-missing");
     return { measurements: m, executedAt: m.firedAt, problems };
   }
   if (kind === "capacity-cost") {
@@ -309,11 +319,13 @@ export function measurementsFor(kind, needs, { environment = null, env = {} } = 
     const c = l;
     const m = {
       profile: Object.hasOwn(LOAD_PROFILES, l.profile ?? "") ? l.profile : null,
+      scope: "bff-smoke-hpa-limits",
       startedAt: instant(l.started_at),
       peakLoad: {
         vusMax: count(l.vus_max),
         httpReqsPerSecond: count(l.peak_rps),
         p95Ms: count(l.p95_ms),
+        p99Ms: count(l.p99_ms),
         failedRate: count(l.failed_rate),
       },
       costCeilingRespected: c.ceiling_respected === "true" ? true : c.ceiling_respected === "false" ? false : null,
@@ -321,6 +333,9 @@ export function measurementsFor(kind, needs, { environment = null, env = {} } = 
       maxReplicasSeen: count(c.max_replicas_seen),
     };
     if (!m.profile || Object.values(m.peakLoad).some((v) => v === null)) problems.push("load-facts-invalid");
+    const expectedVus = Math.max(...String(LOAD_PROFILES[m.profile] ?? "").split(",").map((s) => Number(s.split(":")[1])));
+    if (m.peakLoad.vusMax !== expectedVus || !(m.peakLoad.httpReqsPerSecond > 0)) problems.push("load-profile-not-executed");
+    if (!(m.hpaCount > 0) || !(m.maxReplicasSeen > 0)) problems.push("limits-facts-invalid");
     if (m.costCeilingRespected !== true) problems.push("cost-ceiling-not-respected");
     return { measurements: m, executedAt: m.startedAt, problems };
   }
@@ -358,6 +373,7 @@ export function buildRecord({ kind, environment, candidateSha, manifestSha256, o
   if (!HEX64.test(String(manifestSha256 ?? ""))) problems.push("drill-manifest-sha256-invalid");
   if (!ROLE.test(String(owner ?? ""))) problems.push("drill-owner-invalid");
   if (!/^[1-9]\d{0,19}$/.test(String(env.GITHUB_RUN_ID ?? ""))) problems.push("drill-run-id-invalid");
+  if (!/^[1-9]\d{0,3}$/.test(String(env.GITHUB_RUN_ATTEMPT ?? ""))) problems.push("drill-run-attempt-invalid");
   if (problems.length) return { record: null, problems };
   const drill = DRILLS[kind];
   const jobResults = Object.fromEntries(drill.drillJobs.map((j) => [j, resultOf(needs, j)]));
@@ -406,6 +422,7 @@ export function rollbackPrecondition(page, { pool, deploymentId }) {
   if (item.active !== true || !["canary", "production"].includes(item.stage)) return { problem: "rollback-precondition:not-an-active-traffic-binding" };
   const target = isObject(item.rollback?.rollbackTarget) ? item.rollback.rollbackTarget : null;
   if (item.rollback?.rollbackAvailable !== true || !target || !SAFE_ID.test(String(target.deploymentId ?? ""))) return { problem: "rollback-precondition:no-rollback-target" };
+  if (!DIGEST.test(String(target.artifactDigest ?? "")) || !DIGEST.test(String(item.artifactDigest ?? ""))) return { problem: "rollback-precondition:digest-unknown" };
   return { target: { deploymentId: target.deploymentId, artifactDigest: DIGEST.test(String(target.artifactDigest ?? "")) ? target.artifactDigest : null }, fromDigest: DIGEST.test(String(item.artifactDigest ?? "")) ? item.artifactDigest : null };
 }
 
@@ -485,31 +502,38 @@ export async function alertPage({ baseUrl, environment, candidateSha, runId, run
 }
 
 /** From the paging provider's own records: when the page arrived and WHO (a human) acknowledged it. */
-export function acknowledgementFacts({ incident, logEntries, firedAt }) {
+export function acknowledgementFacts({ incident, logEntries, firedAt, expectedUser, expectedPolicy }) {
   if (!isObject(incident) || !PD_ID.test(String(incident.id ?? ""))) return { problem: "page-not-found" };
   const createdMs = Date.parse(incident.created_at ?? "");
   const firedMs = Date.parse(firedAt ?? "");
   if (!Number.isFinite(createdMs) || !Number.isFinite(firedMs) || createdMs < firedMs - 60_000) return { problem: "page-time-inconsistent" };
   const policy = PD_ID.test(String(incident.escalation_policy?.id ?? "")) ? incident.escalation_policy.id : null;
   if (!policy) return { problem: "page-owner-unknown" };
+  if (expectedPolicy && policy !== expectedPolicy) return { problem: "page-on-wrong-escalation-policy" };
   const ack = (Array.isArray(logEntries) ? logEntries : []).filter((e) => isObject(e) && e.type === "acknowledge_log_entry")
     .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))[0];
   if (!ack) return { pending: true, alertToPageSeconds: Math.max(0, Math.round((createdMs - firedMs) / 1000)), policy };
   // Ownership is a PERSON on the route acknowledging it — an integration or
   // an API auto-acknowledgement proves nothing about the on-call owner.
   if (ack.agent?.type !== "user_reference" || !PD_ID.test(String(ack.agent?.id ?? ""))) return { problem: "acknowledged-by-non-human" };
+  if (!["website", "web_trigger", "sms", "email"].includes(ack.channel?.type)) return { problem: "acknowledged-by-unverified-channel" };
+  if (expectedUser && ack.agent.id !== expectedUser) return { problem: "acknowledged-by-wrong-owner" };
+  const ackMs = Date.parse(ack.created_at ?? "");
+  if (!Number.isFinite(ackMs) || ackMs < createdMs) return { problem: "ack-time-inconsistent" };
   return {
     alertToPageSeconds: Math.max(0, Math.round((createdMs - firedMs) / 1000)),
     acknowledgedBy: `user:${ack.agent.id}`,
     policy,
     acknowledgedAt: iso(Date.parse(ack.created_at)),
+    alertToAckSeconds: Math.max(0, Math.round((ackMs - firedMs) / 1000)),
   };
 }
 
-export async function alertAck({ dedupKey, firedAt, timeoutMinutes, apiToken, request = fetch, now = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = 15_000 }) {
+export async function alertAck({ dedupKey, firedAt, timeoutMinutes, expectedUser, expectedPolicy, apiToken, request = fetch, now = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = 15_000 }) {
   if (!apiToken) return { exit: EXIT.BLOCKED_REAL_ENV, code: "paging-api-credential-unconfigured" };
   const minutes = Number(timeoutMinutes);
   if (!instant(firedAt) || typeof dedupKey !== "string" || dedupKey.length === 0 || dedupKey.length > 250 || !(Number.isInteger(minutes) && minutes >= 1 && minutes <= 60)) return { exit: EXIT.HOLD, code: "ack-input-invalid" };
+  if (!PD_ID.test(String(expectedUser ?? "")) || !PD_ID.test(String(expectedPolicy ?? ""))) return { exit: EXIT.HOLD, code: "ack-owner-unconfigured" };
   const headers = { authorization: `Token token=${apiToken}`, accept: "application/vnd.pagerduty+json;version=2" };
   const deadline = now() + minutes * 60_000;
   const since = iso(Date.parse(firedAt) - 60_000);
@@ -519,23 +543,42 @@ export async function alertAck({ dedupKey, firedAt, timeoutMinutes, apiToken, re
     return JSON.parse(await res.text());
   };
   let last = "page-not-found";
+  let observation = null;
   while (now() <= deadline) {
     try {
       const list = await get(`https://api.pagerduty.com/incidents?incident_key=${encodeURIComponent(dedupKey)}&since=${encodeURIComponent(since)}&time_zone=UTC&statuses%5B%5D=triggered&statuses%5B%5D=acknowledged&statuses%5B%5D=resolved`);
-      const incident = (Array.isArray(list?.incidents) ? list.incidents : [])[0];
+      const incidents = (Array.isArray(list?.incidents) ? list.incidents : []).filter((i) => i?.incident_key === dedupKey);
+      if (list?.more === true || incidents.length > 1) return { exit: EXIT.HOLD, code: "page-lookup-ambiguous" };
+      const incident = incidents[0];
       if (incident) {
-        const entries = await get(`https://api.pagerduty.com/incidents/${encodeURIComponent(incident.id)}/log_entries?is_overview=true&time_zone=UTC`);
-        const f = acknowledgementFacts({ incident, logEntries: entries?.log_entries, firedAt });
-        if (f.problem) return { exit: EXIT.HOLD, code: f.problem };
-        if (!f.pending) return { exit: EXIT.OK, facts: { alert_to_page_seconds: String(f.alertToPageSeconds), acknowledged_by: f.acknowledgedBy, escalation_policy: f.policy, acknowledged_at: f.acknowledgedAt } };
-        last = "page-not-acknowledged";
+        if (!PD_ID.test(String(incident.id ?? ""))) return { exit: EXIT.HOLD, code: "page-id-invalid" };
+        const entries = await get(`https://api.pagerduty.com/incidents/${encodeURIComponent(incident.id)}/log_entries?is_overview=false&time_zone=UTC&limit=100`);
+        observation = {
+          schema: "aivo.ops-paging-observation/v1",
+          incident: { id: incident.id, key: dedupKey, status: ["triggered", "acknowledged", "resolved"].includes(incident.status) ? incident.status : null, createdAt: instant(incident.created_at), escalationPolicyId: PD_ID.test(String(incident.escalation_policy?.id ?? "")) ? incident.escalation_policy.id : null },
+          completeHistory: entries?.more !== true,
+          events: (Array.isArray(entries?.log_entries) ? entries.log_entries : []).filter((e) => ["trigger_log_entry", "acknowledge_log_entry", "resolve_log_entry"].includes(e?.type)).map((e) => ({
+            type: e.type, createdAt: instant(e.created_at),
+            actorId: PD_ID.test(String(e.agent?.id ?? "")) ? e.agent.id : null,
+            actorType: ["user_reference", "service_reference", "integration_reference"].includes(e.agent?.type) ? e.agent.type : "unverified",
+            channel: ["website", "web_trigger", "sms", "email", "api"].includes(e.channel?.type) ? e.channel.type : "unverified",
+          })),
+        };
+        if (entries?.more === true) return { exit: EXIT.HOLD, code: "page-history-incomplete", observation };
+        const f = acknowledgementFacts({ incident, logEntries: entries?.log_entries, firedAt, expectedUser, expectedPolicy });
+        if (f.problem) return { exit: EXIT.HOLD, code: f.problem, observation };
+        if (!f.pending) {
+          const resolved = (entries?.log_entries ?? []).find((e) => e?.type === "resolve_log_entry" && instant(e.created_at) && Date.parse(e.created_at) >= Date.parse(f.acknowledgedAt));
+          if (incident.status === "resolved" && resolved) return { exit: EXIT.OK, observation, facts: { alert_to_page_seconds: String(f.alertToPageSeconds), alert_to_ack_seconds: String(f.alertToAckSeconds), acknowledged_by: f.acknowledgedBy, escalation_policy: f.policy, acknowledged_at: f.acknowledgedAt, incident_id: incident.id, resolved_at: resolved.created_at } };
+          last = "page-not-resolved";
+        } else last = "page-not-acknowledged";
       }
     } catch (e) {
       last = /^paging-api-http-\d{3}$/.test(String(e?.message)) ? e.message : "paging-api-unreachable";
     }
     await sleep(pollMs);
   }
-  return { exit: EXIT.HOLD, code: `${last}-within-${minutes}m` };
+  return { exit: EXIT.HOLD, code: `${last}-within-${minutes}m`, observation };
 }
 
 // ── capacity / cost ──────────────────────────────────────────────────────────
@@ -549,6 +592,7 @@ export function k6Facts(summary) {
     vus_max: num(m.vus_max?.max ?? m.vus_max?.value),
     peak_rps: round(num(m.http_reqs?.rate)),
     p95_ms: round(num(m.http_req_duration?.["p(95)"])),
+    p99_ms: round(num(m.http_req_duration?.["p(99)"])),
     failed_rate: round(num(m.http_req_failed?.value ?? m.http_req_failed?.rate)),
   };
 }
@@ -564,14 +608,18 @@ export function limitsFacts({ hpaBefore, hpaAfter, podsBefore, podsAfter, window
   const items = (doc) => (Array.isArray(doc?.items) ? doc.items.filter(isObject) : null);
   const [hb, ha, pb, pa] = [items(hpaBefore), items(hpaAfter), items(podsBefore), items(podsAfter)];
   if (!hb || !ha || !pb || !pa) return { problems: ["limits-observation-unreadable"], facts: null };
+  if ([hb, ha, pb, pa].some((v) => v.length === 0)) return { problems: ["limits-observation-empty"], facts: null };
   const start = Date.parse(windowStart ?? "");
   if (!Number.isFinite(start)) return { problems: ["limits-window-unknown"], facts: null };
   let maxSeen = 0;
+  const beforeNames = hb.map((h) => h.metadata?.name).sort();
+  const afterNames = ha.map((h) => h.metadata?.name).sort();
+  if (JSON.stringify(beforeNames) !== JSON.stringify(afterNames)) problems.push("limits-hpa-set-changed");
   for (const h of [...hb, ...ha]) {
     const name = String(h.metadata?.name ?? "?");
     const max = h.spec?.maxReplicas;
     const current = h.status?.currentReplicas;
-    if (!Number.isInteger(max) || !Number.isInteger(current)) {
+    if (!Number.isInteger(max) || max < 1 || !Number.isInteger(current) || current < 1) {
       problems.push(`hpa-unreadable:${name}`);
       continue;
     }
@@ -583,9 +631,11 @@ export function limitsFacts({ hpaBefore, hpaAfter, podsBefore, podsAfter, window
   const restarts = (doc) => new Map(items(doc).flatMap((p) => (p.status?.containerStatuses ?? []).map((c) => [`${p.metadata?.name}/${c.name}`, c.restartCount ?? 0])));
   const before = restarts(podsBefore);
   for (const p of pa) {
+    if (!Array.isArray(p.status?.containerStatuses) || p.status.containerStatuses.length === 0) problems.push("limits-pod-status-unreadable");
     for (const c of p.status?.containerStatuses ?? []) {
       const key = `${p.metadata?.name}/${c.name}`;
       if (before.has(key) && (c.restartCount ?? 0) > before.get(key)) problems.push(`container-restarted:${key}`);
+      if (!before.has(key) && c.restartCount > 0) problems.push(`new-container-restarted:${key}`);
       const t = c.lastState?.terminated;
       if (t?.reason === "OOMKilled" && Date.parse(t.finishedAt ?? "") >= start) problems.push(`container-oom-killed:${key}`);
     }
@@ -611,7 +661,7 @@ function readToken(path) {
 }
 function outputs(env, facts) {
   for (const [k, v] of Object.entries(facts)) {
-    if (!/^[a-z_]{1,40}$/.test(k) || /[\r\n]/.test(String(v))) throw new Error("output-invalid");
+    if (!/^[a-z][a-z0-9_]{0,39}$/.test(k) || /[\r\n]/.test(String(v))) throw new Error("output-invalid");
     if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `${k}=${v}\n`);
   }
 }
@@ -674,7 +724,14 @@ export async function main(argv = process.argv.slice(2), { env = process.env, re
       return EXIT.OK;
     }
     if (command === "alert-ack") {
-      const r = await alertAck({ dedupKey: a("--dedup-key"), firedAt: a("--fired-at"), timeoutMinutes: a("--timeout-minutes"), apiToken: env.PAGERDUTY_API_TOKEN, request, now });
+      const r = await alertAck({ dedupKey: a("--dedup-key"), firedAt: a("--fired-at"), timeoutMinutes: a("--timeout-minutes"), expectedUser: a("--expected-user"), expectedPolicy: a("--expected-policy"), apiToken: env.PAGERDUTY_API_TOKEN, request, now });
+      const path = a("--observations-out");
+      if (r.observation && path) {
+        const doc = { ...r.observation, candidateSha: env.CANDIDATE_SHA, environment: env.DRILL_ENVIRONMENT, workflowRun: { id: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT }, outcome: r.exit === EXIT.OK ? "passed" : "failed" };
+        const bytes = `${JSON.stringify(doc, null, 2)}\n`;
+        writeFileSync(path, bytes, { mode: 0o600 });
+        if (r.facts) r.facts.provider_observation_sha256 = sha256Hex(Buffer.from(bytes));
+      }
       if (r.exit !== EXIT.OK) return fail(r.exit, r.code);
       outputs(env, r.facts);
       log(`page after ${r.facts.alert_to_page_seconds}s, acknowledged by ${r.facts.acknowledged_by} (policy ${r.facts.escalation_policy})`);
@@ -685,6 +742,8 @@ export async function main(argv = process.argv.slice(2), { env = process.env, re
       if (!Object.hasOwn(LOAD_PROFILES, profile ?? "")) return fail(EXIT.HOLD, "load-profile-invalid");
       const f = k6Facts(readJson(a("--k6-summary")));
       if (Object.values(f).some((v) => v === null)) return fail(EXIT.HOLD, "k6-summary-incomplete");
+      const expectedVus = Math.max(...LOAD_PROFILES[profile].split(",").map((s) => Number(s.split(":")[1])));
+      if (f.vus_max !== expectedVus || !(f.peak_rps > 0)) return fail(EXIT.HOLD, "load-profile-not-executed");
       outputs(env, { profile, ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, String(v)])) });
       log(`peak load: ${JSON.stringify(f)}`);
       return EXIT.OK;

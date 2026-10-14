@@ -34,7 +34,7 @@ import { after, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHmac } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,11 +44,14 @@ import { journalPathOf } from "../../ci/db-certification.mjs";
 import { SERVING_GATE_EVIDENCE_KIND } from "../../ci/model-production-readiness.mjs";
 import { parseYamlLite } from "../../ci/journey-manifest-lib.mjs";
 import * as F from "../../ci/__fixtures__/candidate-evidence/fixtures.mjs";
+import { loadProtectedObservationRun } from "../production-certificate.mjs";
 import {
   CERTIFICATE_SCHEMA,
   CERTIFICATE_WORKFLOW,
   EXECUTION_SCHEMA,
   GO_SECTION_HEADING,
+  LAUNCH_LEDGER_SCHEMA,
+  launchLedgerBinding,
   OPS_DRILL_SCHEMA,
   OUTCOME,
   OUTCOME_CLASS,
@@ -69,8 +72,11 @@ import {
   validateRequirements,
   verifyCertificateIntegrity,
 } from "../production-certificate-core.mjs";
-import { fetchAcceptedEvidence, fetchCertificateRun, loadCertificateForSurface, main as cliMain, loadEvidenceDir, loadOperatorRecord, readRunFacts, runPublicClaimsAudit, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
+import { candidateTreeSha, loadCandidateTree, fetchAcceptedEvidence, fetchAutomaticLaunchBlocks, fetchCertificateRun, loadCertificateForSurface, loadLaunchLedger, loadLaunchLedgerRun, main as cliMain, loadEvidenceDir, loadOperatorRecord, readRunFacts, runPublicClaimsAudit, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
 import { goModelAudit } from "./go-model-audit.fixture.mjs";
+import { REQUIRED_ENROLLMENT_ROUTES } from "../protected-observation-core.mjs";
+import { routeReportFile } from "../enrollment-route-receipts.mjs";
+import { loadEnrollmentRouteRun } from "../production-certificate.mjs";
 import { buildRecord as buildDrillRecord, recordArtifact } from "../../ci/ops-drill.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -234,6 +240,37 @@ const DRILL_PRODUCERS = {
 };
 const SERVING_GATE_PRODUCER = { workflowPath: ".github/workflows/fixture-serving-gate.yml", artifact: { name: "serving-gate-evidence", file: "serving-gate.json" }, requiredJobs: ["gate"] };
 const LIVE_PRODUCER = { workflowPath: ".github/workflows/fixture-lms-live.yml", artifact: { name: "gc-live-report", file: "vitest.json" }, format: "vitest", requiredJobs: ["live"] };
+const FIXTURE_POLICY = { policySha256: sha256Hex(readFileSync(join(ROOT, "scripts/release/launch-enrollment-guard.mjs"))), readerSha256: sha256Hex(readFileSync(join(ROOT, "scripts/release/launch-enrollment-reader.mjs"))) };
+const FIXTURE_DEPLOYMENTS = ["web", "billing"].map((service) => ({ name: service, service, imageKey: "web-learner" }));
+const FIXTURE_AUTH_DIGEST = sha256Hex(readFileSync(join(ROOT, "e2e/fixtures/auth-traceability.expected.json")));
+const ROUTE_PRODUCER = { workflowPath: ".github/workflows/enrollment-route-certification.yml", workflowId: 96000002, branches: ["main"], events: ["workflow_dispatch"], bindAttempt: true, environmentFrom: "^Enrollment routes (staging|production) candidate [a-f0-9]{40}$", requiredJobs: ["execute"], artifact: { name: "transactional-routes", file: "receipts.json" } };
+
+function routeFixture() {
+  const identity = { candidateSha: F.SHA, manifestSha256: MANIFEST_SHA, repository: REPO, environment: "production", images: clone(CAND.manifest.doc.images), schemaJournals: clone(JOURNALS), observedAt: F.iso(0.01), evidenceClass: "deployed" };
+  const readback = (source, writeCount) => ({ source, writeCount, beforeSha256: "a".repeat(64), afterSha256: (writeCount ? "b" : "a").repeat(64) });
+  const reports = Object.fromEntries(REQUIRED_ENROLLMENT_ROUTES.map((route) => {
+    const providerAssignment = route === "provider-assignment";
+    const paymentProvider = route.endsWith("checkout") ? "stripe" : undefined;
+    const doc = { ...identity, schema: "aivo.enrollment-route-report/v1", route, ...(paymentProvider ? { paymentProvider } : {}), fixtureAuthorizationSha256: "c".repeat(64), mutationAuthoritySha256: "d".repeat(64), allowed: { ...(providerAssignment ? { paymentProvider: "apple", requestPath: "/api/billing/apple/verify" } : {}), completed: true, httpStatus: 201, requestSha256: "a".repeat(64), database: readback("serving-database", 1), provider: readback("provider-readback", 1) }, denied: { ...(providerAssignment ? { paymentProvider: "google", requestPath: "/api/billing/google/verify" } : {}), httpStatus: 409, errorCode: "UNSUPPORTED_FEATURE", requestSha256: "b".repeat(64), database: readback("serving-database", 0), provider: readback("provider-readback", 0) } };
+    return [routeReportFile(route), { doc, sha256: sha256Hex(bytesOf(doc)), fromArtifact: true }];
+  }));
+  const doc = { ...identity, schema: "aivo.enrollment-route-receipts/v1", workflowRun: { id: "96000002", path: ROUTE_PRODUCER.workflowPath, attempt: 1 }, receipts: REQUIRED_ENROLLMENT_ROUTES.map((route) => ({ route, reportSha256: reports[routeReportFile(route)].sha256 })) };
+  const hash = sha256Hex(bytesOf(doc));
+  const run = { ...runFacts({ id: "96000002", path: ROUTE_PRODUCER.workflowPath, title: `Enrollment routes production candidate ${F.SHA}`, jobs: ["execute"], startedH: 1, completedH: 0 }), workflowId: 96000002, headBranch: "main", attempt: 1 };
+  return { doc, sha256: hash, source: "synthetic-receipt-validator-fixture-only", provenance: { verified: true, run, reportFiles: reports, content: { artifact: ROUTE_PRODUCER.artifact.name, file: ROUTE_PRODUCER.artifact.file, fromArtifact: true, sha256: hash, archiveDigest: `sha256:${"b".repeat(64)}`, createdAt: F.iso(0.01) } } };
+}
+
+function protectedFixture(condition) {
+  const producer = condition.producer;
+  const doc = { schema: "aivo.protected-launch-observation/v1", kind: condition.observationKind, candidateSha: F.SHA, manifestSha256: MANIFEST_SHA, repository: REPO, environment: "production", images: clone(CAND.manifest.doc.images), schemaJournals: clone(JOURNALS), observedAt: F.iso(0.25), workflowRun: { id: "96000001", attempt: 1, path: producer.workflowPath }, payload: condition.observationKind === "focus-certification" ? { validator: "scripts/focus/check-certification-evidence.mjs", args: { sha: F.SHA, manifestSha256: MANIFEST_SHA }, exitCode: 0, evidenceSha256: "f".repeat(64) } : {
+    inventory: FIXTURE_DEPLOYMENTS.map((deployment) => ({ ...deployment, replicas: 1, podUids: [`fixture-${deployment.service}`] })),
+    workers: ["web", "billing"].map((service) => ({ deployment: service, service, imageKey: "web-learner", podUid: `fixture-${service}`, ready: true, imageId: `fixture@${CAND.manifest.doc.images["web-learner"].digest}`, snapshot: { state: "ACTIVE", workerId: `fixture-${service}`, candidateSha: F.SHA, repository: REPO, environment: "production", ...FIXTURE_POLICY, configSha256: "e".repeat(64), currentConfigSha256: "e".repeat(64), observedAt: F.iso(0.01) } })),
+    routeExecutions: ["web-checkout", "billing-checkout", "free-enrollment", "subject-enrollment", "provider-assignment", "sponsored-seat"].map((route) => ({ route, candidateSha: F.SHA, allowedInScope: true, deniedOutOfScope: true, noProviderOrDurableWritesOnDenial: true, reportSha256: "d".repeat(64), producerRunId: "96000001" })),
+  } };
+  const hash = sha256Hex(bytesOf(doc));
+  const facts = { ...runFacts({ id: "96000001", path: producer.workflowPath, title: `Fixture observation ${F.SHA}`, jobs: producer.requiredJobs, startedH: 1, completedH: 0 }), workflowId: producer.workflowId, headBranch: "main", attempt: 1 };
+  return { doc, sha256: hash, source: "synthetic-validator-fixture-only", provenance: { verified: true, run: facts, content: { ...producer.artifact, artifact: producer.artifact.name, fromArtifact: true, sha256: hash, archiveDigest: `sha256:${"b".repeat(64)}`, createdAt: F.iso(0.25) } } };
+}
 
 /**
  * What the CLI reads for a run through the Actions API (readRunFacts): the
@@ -425,17 +462,28 @@ function servingGate(over = {}, { provenance = null, run = {} } = {}) {
   const facts = runFacts({ id: 83000001, path: SERVING_GATE_PRODUCER.workflowPath, title: "Serving gate production", jobs: ["gate"], startedH: 0.15, completedH: 0.05, ...run });
   return { doc, sha256, source: "serving-gate.json", provenance: provenance ?? { verified: true, detail: "fixture: producing run read through the Actions API", run: facts, content: { artifact: SERVING_GATE_PRODUCER.artifact.name, file: SERVING_GATE_PRODUCER.artifact.file, sha256, fromArtifact: true } } };
 }
+const LEDGER_PRODUCER = { workflowPath: ".github/workflows/ci.yml", workflowId: 299163572, branches: ["main"], events: ["workflow_dispatch"], candidateBinding: "record-and-title", requiredJobs: ["ledger"], artifact: { name: "launch-ledger", file: "launch-ledger.json" } };
+const BLOCK_LEDGER_PRODUCER = { workflowPath: ".github/workflows/launch-ledger-blocks.yml", workflowId: 77777777, branches: ["main"], events: ["workflow_dispatch"], candidateBinding: "record-and-title", bindAttempt: true, requiredJobs: ["produce"], artifact: { name: "launch-ledger-learnerDefects", file: "launch-ledger.json" } };
 function ledger(over = {}) {
   return {
+    schema: LAUNCH_LEDGER_SCHEMA,
+    release: launchLedgerBinding({ ...CAND, schemaJournals: JOURNALS }),
+    observedAt: F.iso(0.3),
+    workflowRun: { id: "84000001", attempt: 1, path: LEDGER_PRODUCER.workflowPath },
     staging: { gitSha: F.SHA, status: "certified", evidenceRef: "deploy-staging run 1" },
     signedMobile: { gitSha: F.SHA, status: "pass", submitMode: "exact-id", iosBuildId: "ios-4711", androidBuildId: "android-4711", evidenceRef: "mobile-release run 2" },
     postImageCertification: { gitSha: F.SHA, status: "certified", executionMode: "post-image-http", evidenceRef: "build run 3" },
-    learnerDefects: { gitSha: F.SHA, openP0: 0, evidenceRef: "tracker query" },
-    accessibilityMatrix: { gitSha: F.SHA, requiredCombos: 4, satisfiedCombos: 4, unsatisfied: [], evidenceRef: "a11y matrix run" },
-    focus: { inclusive: false },
-    analytics: { gitSha: F.SHA, schemaVersion: 1, ingestionHealthy: true },
+    learnerDefects: { gitSha: F.SHA, openP0: 0, evidenceRef: "tracker query", reviewer: "fixture-reviewer", reviewedAt: F.iso(0.3) },
+    accessibilityMatrix: { gitSha: F.SHA, requiredCombos: 4, satisfiedCombos: 4, unsatisfied: [], evidenceRef: "a11y matrix run", reviewer: "fixture-reviewer", reviewedAt: F.iso(0.3) },
+    focus: { gitSha: F.SHA, inclusive: false, evidenceRef: "fixture: reviewed non-Focus release scope" },
+    analytics: { gitSha: F.SHA, schemaVersion: 1, ingestionHealthy: true, evidenceRef: "fixture: analytics producer" },
     ...over,
   };
+}
+function ledgerRecord(doc = ledger()) {
+  const run = { ...runFacts({ id: 84000001, path: LEDGER_PRODUCER.workflowPath, title: `Launch ledger ${F.SHA}`, jobs: ["ledger"], startedH: 0.6, completedH: 0.2 }), attempt: 1, workflowId: LEDGER_PRODUCER.workflowId, headBranch: "main", event: "workflow_dispatch", headSha: "e".repeat(40) };
+  const sha256 = sha256Hex(bytesOf(doc));
+  return { doc, sha256, source: "fixture: API launch-ledger artifact", provenance: { verified: true, run, content: { ...LEDGER_PRODUCER.artifact, artifact: LEDGER_PRODUCER.artifact.name, sha256, fromArtifact: true, archiveDigest: `sha256:${"d".repeat(64)}`, createdAt: F.iso(0.25) } } };
 }
 const claims = ({ p0 = 0, p1 = 0, sha = F.SHA, mode = "release" } = {}) => ({
   findings: { mode, summary: { total: p0 + p1, p0, p1, p2: 0, p3: 0 }, findings: [...Array(p0)].map(() => ({ severity: "P0", file: "apps/web/src/components/marketing/Probe.tsx", line: 1, message: "universal coverage claim" })) },
@@ -447,6 +495,7 @@ function supportedServing() {
   const s = clone(SERVING);
   const cell = s.pools["aivo-tutor"].cells.find((c) => c.subject === "math" && c.gradeBand === "K-2");
   Object.assign(cell, { state: "supported", reason: "fixture: every required category passed + a signed stage decision", evidence: ["fixture"] });
+  s.evidence.push({ path: "fixture", categoriesTotal: 14, categoriesPassed: 14, failedCategories: [] });
   return s;
 }
 /** One advertised slice (math / K-2 / en / US-CCSS, web), qualified by in-scope cleared rights + the supported cell of exactly that scope + the family journey executed on the web. */
@@ -463,6 +512,16 @@ function synReq() {
   const r = clone(REQ);
   // Fixture producers where the committed requirements declare a gap.
   for (const c of r.conditions) {
+    if (c.kind === "protected-observation") c.producer.workflowId = 96000001;
+    if (c.observationKind === "enrollment-runtime") {
+      delete c.routeProducerGap;
+      c.routeProducer = clone(ROUTE_PRODUCER);
+    }
+    if (c.kind === "launch-evidence-ledger") {
+      delete c.producerGap;
+      c.producer = clone(LEDGER_PRODUCER);
+      for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) c.blockProducers[block] = { producer: clone(LEDGER_PRODUCER) };
+    }
     if (c.kind === "ops-drill" && DRILL_PRODUCERS[c.drillKind]) {
       delete c.producerGap;
       c.producer = clone(DRILL_PRODUCERS[c.drillKind]);
@@ -524,7 +583,7 @@ function input({ pair = BASE, requirements = SYN_REQ } = {}) {
   return {
     requirements: clone(requirements),
     requirementsSha256: sha256Hex(bytesOf(requirements)),
-    candidate: { sha: F.SHA, manifest: { doc: clone(CAND.manifest.doc), sha256: MANIFEST_SHA, source: "release-manifest.json" }, dbManifest: F.DB_CERT, schemaJournals: clone(JOURNALS), modelTruth: truth() },
+    candidate: { sha: F.SHA, manifest: { doc: clone(CAND.manifest.doc), sha256: MANIFEST_SHA, source: "release-manifest.json" }, dbManifest: F.DB_CERT, schemaJournals: clone(JOURNALS), modelTruth: truth(), enrollmentDeployments: FIXTURE_DEPLOYMENTS, enrollmentPolicy: FIXTURE_POLICY, authRequirementsSha256: FIXTURE_AUTH_DIGEST },
     p01: {
       policy: F.policy(),
       policySha256: F.POLICY_SHA,
@@ -533,8 +592,11 @@ function input({ pair = BASE, requirements = SYN_REQ } = {}) {
       postRollout: { source: "post-rollout-verdict.json", verdict: clone(post), provenance: null },
     },
     evidence: {
+      protectedObservations: requirements.conditions.filter((c) => c.kind === "protected-observation").map(protectedFixture),
+      enrollmentRoutes: routeFixture(),
+      authTraceability: { doc: { launchAuthVerdict: "pass", authTraceability: { schema: "aivo.auth-traceability/v1", verdict: "pass", blocked: 0, requirementsSha256: FIXTURE_AUTH_DIGEST, rows: [{ launchStatus: "SATISFIED", records: [{ status: "verified", execution: { candidateSha: F.SHA, checkoutSha: F.SHA } }] }] } }, provenance: { verified: true, via: "p01-accepted-run", runId: post.evidence.find((e) => e.id === "staging").runId } },
       dbAttestation: { doc: clone(DB_ATT), sha256: sha256Hex(bytesOf(DB_ATT)), source: "db-certification-attestation.json" },
-      launchLedger: { doc: ledger(), focusRequirements: null, source: "docs/release/launch-evidence.json" },
+      launchLedger: ledgerRecord(),
       modelAudit: auditRecord(),
       servingGate: servingGate(),
       restore: restore(),
@@ -682,12 +744,15 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.deepEqual(
       notSatisfied,
       [
+        "enrollment.runtime-enforcement",
+        "focus.candidate-certification",
         "journey.curriculum-context",
         "model.serving-gate",
         "ops.alert-routing",
         "ops.capacity-cost-limits",
         "ops.incident-runbooks",
         "ops.model-rollback",
+        "release.launch-evidence-ledger",
       ],
       dump(cert),
     );
@@ -714,15 +779,15 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.equal(statusAt(blocked, "ops.capacity-cost-limits").status, STATUS.MISSING);
     // The one drill with a producer (rollback.yml) is satisfied by its bound run.
     assert.equal(statusAt(cert, "ops.deployment-rollback").status, STATUS.SATISFIED);
-    // The journey checks each HOLD on a declared producer gap (no per-suite / real-service run exists).
+    // A declared live producer rejects the fixture's other workflow, not an operator-positive file.
     const gaps = [
       "journey.curriculum-context/lms-connector-live",
     ];
     for (const path of gaps) {
       const ch = statusAt(cert, path);
-      assert.equal(ch.status, STATUS.MISSING, path);
-      assert.equal(ch.outcomeClass, OUTCOME_CLASS.HOLD, `${path}: a missing evidence PRODUCER needs no real environment — it is HOLD, not blocked`);
-      assert.ok(ch.reasons.some((r) => r.code === REASON.PRODUCER_MISSING), path);
+      assert.equal(ch.status, STATUS.RED, path);
+      assert.equal(ch.outcomeClass, OUTCOME_CLASS.HOLD, path);
+      assert.ok(ch.reasons.some((r) => r.code === REASON.RUN_NOT_PRODUCER), path);
     }
     // Every other committed check was satisfied by the fixture's evidence kinds.
     for (const j of cert.conditions.filter((c) => c.kind === "journey")) {
@@ -1050,8 +1115,8 @@ describe("identity mismatch invalidates (SHA, manifest, run, image, schema, mode
     const current = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
     const s = productionGoSection({ source: "docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json", certificate: dated, expectSha: dated.candidate.sha, requirementsSha256: current });
     assert.equal(s.outcome, OUTCOME.HOLD);
-    assert.equal(s.valid, true, s.markdown);
-    assert.match(s.markdown, /\*\*Production GO decision: HOLD\*\*/);
+    assert.equal(s.valid, false, s.markdown);
+    assert.match(s.markdown, /evaluated under requirements/);
     const stale = productionGoSection({ source: "docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json", certificate: dated, expectSha: dated.candidate.sha, requirementsSha256: "b".repeat(64) });
     assert.equal(stale.outcome, OUTCOME.HOLD);
     assert.match(stale.markdown, /certificate INVALID, treated as HOLD/);
@@ -1267,6 +1332,95 @@ const constraint = (over = {}) => ({ component: "model", justification: "model p
 const scopeDoc = (...constraints) => ({ schema: "aivo.production-certificate.scope/v1", constraints });
 
 describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict agrees with", () => {
+  test("transactional receipt adapter downloads the main record and all real-report bytes from one digest-checked API artifact", async () => {
+    const i = input(), rec = i.evidence.enrollmentRoutes, facts = rec.provenance.run;
+    const producer = i.requirements.conditions.find((c) => c.observationKind === "enrollment-runtime").routeProducer;
+    const files = { [producer.artifact.file]: bytesOf(rec.doc), ...Object.fromEntries(Object.entries(rec.provenance.reportFiles).map(([file, report]) => [file, bytesOf(report.doc)])) };
+    const zip = makeZip(files);
+    const artifact = { id: 9752, name: producer.artifact.name, digest: `sha256:${sha256Hex(zip)}`, created_at: F.iso(0.01), workflow_run: { id: Number(facts.id) } };
+    const world = { runs: { [facts.id]: apiRun(facts) }, jobs: { [facts.id]: apiJobs(facts) }, artifacts: { [facts.id]: [artifact] }, zips: { 9752: zip } };
+    const fetched = await loadEnrollmentRouteRun(facts.id, { client: fakeClient(world), repository: REPO, requirements: i.requirements });
+    assert.deepEqual(fetched.doc, rec.doc);
+    assert.deepEqual(fetched.provenance.reportFiles, rec.provenance.reportFiles);
+    i.evidence.enrollmentRoutes = fetched;
+    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO, dump(evaluateCertificate(i)));
+    world.zips[9752] = makeZip({ ...files, [routeReportFile("web-checkout")]: bytesOf({ schema: "tampered" }) });
+    const tampered = await loadEnrollmentRouteRun(facts.id, { client: fakeClient(world), repository: REPO, requirements: i.requirements });
+    assert.equal(tampered.provenance.content, null);
+    i.evidence.enrollmentRoutes = tampered;
+    assert.notEqual(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+  });
+  for (const [name, change] of [
+    ["operator JSON", (r) => { delete r.provenance; }],
+    ["old latest attempt", (r) => { r.provenance.run.attempt = 2; }],
+    ["wrong numeric workflow", (r) => { r.provenance.run.workflowId = 1; }],
+    ["wrong branch", (r) => { r.provenance.run.headBranch = "feature"; }],
+    ["wrong producer path", (r) => { r.provenance.run.path = ".github/workflows/unit-tests.yml"; }],
+    ["staging relabeled production", (r) => { r.provenance.run.displayTitle = `Enrollment routes staging candidate ${F.SHA}`; }],
+    ["missing archive digest", (r) => { r.provenance.content.archiveDigest = null; }],
+    ["main file digest mismatch", (r) => { r.sha256 = "a".repeat(64); }],
+    ["report file digest mismatch", (r) => { r.doc.receipts[0].reportSha256 = "a".repeat(64); }],
+    ["missing report file", (r) => { delete r.provenance.reportFiles[routeReportFile("web-checkout")]; }],
+    ["partial route inventory", (r) => { r.doc.receipts.pop(); }],
+    ["wrong candidate", (r) => { r.doc.candidateSha = "a".repeat(40); }],
+    ["wrong image", (r) => { r.doc.images = {}; }],
+    ["wrong schema journals", (r) => { r.doc.schemaJournals = {}; }],
+    ["synthetic report", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.evidenceClass = "synthetic"; }],
+    ["expired report", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.observedAt = F.iso(1); }],
+    ["waiting allowed", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.allowed.completed = false; }],
+    ["auth rather than scope denial", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.denied.errorCode = "UNAUTHORIZED"; }],
+    ["denied durable writes", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.denied.database.writeCount = 1; }],
+    ["denied provider writes", (r) => { r.provenance.reportFiles[routeReportFile("web-checkout")].doc.denied.provider.afterSha256 = "d".repeat(64); }],
+  ]) test(`${name} transactional proof cannot authorize scoped launch`, () => {
+    const i = input({ pair: BASE_MODEL_NA }); i.scope = scopeDoc(constraint()); change(i.evidence.enrollmentRoutes);
+    const certificate = evaluateCertificate(i);
+    assert.notEqual(certificate.outcome, OUTCOME.PARTIAL_SCOPED, dump(certificate));
+    assert.notEqual(certificate.outcome, OUTCOME.FULL_GO, dump(certificate));
+  });
+  test("protected observations are transported from declared API producer artifacts, never operator-positive JSON", async () => {
+    const i = input();
+    const rec = i.evidence.protectedObservations[0], facts = rec.provenance.run;
+    const producer = i.requirements.conditions.find((c) => c.id === "enrollment.runtime-enforcement").producer;
+    const zip = makeZip({ [producer.artifact.file]: bytesOf(rec.doc) });
+    const artifact = { id: 9751, name: producer.artifact.name, digest: `sha256:${sha256Hex(zip)}`, created_at: F.iso(0.25), workflow_run: { id: Number(facts.id) } };
+    const world = { runs: { [facts.id]: apiRun(facts) }, jobs: { [facts.id]: apiJobs(facts) }, artifacts: { [facts.id]: [artifact] }, zips: { 9751: zip } };
+    const ctx = { client: fakeClient(world), repository: REPO, requirements: i.requirements };
+    const fetched = await loadProtectedObservationRun(facts.id, "enrollment-runtime", ctx);
+    assert.deepEqual(fetched.doc, rec.doc);
+    assert.equal(fetched.provenance.content.fromArtifact, true);
+    assert.equal(fetched.provenance.content.archiveDigest, artifact.digest);
+    world.zips[9751] = makeZip({ [producer.artifact.file]: bytesOf({ ...rec.doc, payload: {} }) });
+    const tampered = await loadProtectedObservationRun(facts.id, "enrollment-runtime", ctx);
+    assert.equal(tampered.provenance.content, null);
+    assert.notDeepEqual(tampered.doc, rec.doc);
+  });
+  for (const [name, change] of [
+    ["absent runtime record", (i) => { i.evidence.protectedObservations = i.evidence.protectedObservations.filter((r) => r.doc.kind !== "enrollment-runtime"); }],
+    ["legacy worker", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.state = "LEGACY"; }],
+    ["partial inventory", (i) => { i.evidence.protectedObservations[0].doc.payload.workers.pop(); }],
+    ["stale worker", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.observedAt = F.iso(1); }],
+    ["unknown image", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].imageId = "mutable:latest"; }],
+    ["configuration drift", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.currentConfigSha256 = "1".repeat(64); }],
+    ["other policy code", (i) => { i.evidence.protectedObservations[0].doc.payload.workers[0].snapshot.policySha256 = "1".repeat(64); }],
+    ["missing real route executions", (i) => { delete i.evidence.enrollmentRoutes; }],
+    ["unknown registered workflow ID", (i) => { i.requirements.conditions.find((c) => c.id === "enrollment.runtime-enforcement").producer.workflowId = null; }],
+    ["runtime condition removed", (i) => { i.requirements.conditions = i.requirements.conditions.filter((c) => c.id !== "enrollment.runtime-enforcement"); }],
+  ]) test(`${name} cannot authorize PARTIAL_SCOPED`, () => {
+    const i = input({ pair: BASE_MODEL_NA });
+    i.scope = scopeDoc(constraint());
+    change(i);
+    const cert = evaluateCertificate(i);
+    assert.notEqual(cert.outcome, OUTCOME.PARTIAL_SCOPED, dump(cert));
+    assert.notEqual(cert.outcome, OUTCOME.FULL_GO, dump(cert));
+  });
+
+  test("a sealed legacy scoped certificate missing runtime enforcement is inconsistent", () => {
+    const i = input({ pair: BASE_MODEL_NA });
+    i.scope = scopeDoc(constraint());
+    const cert = evaluateCertificate(i);
+    cert.conditions = cert.conditions.filter((c) => c.id !== "enrollment.runtime-enforcement");
+    assert.ok(checkCertificateExpectations(cert, {}).some((p) => /serving runtime enforcement/.test(p)));
+  });
   test("model scoped out in P01 AND in the certificate (justified, ticketed, unexpired, claims constrained) => PARTIAL_SCOPED, never FULL_GO", () => {
     const i = input({ pair: BASE_MODEL_NA });
     i.scope = scopeDoc(constraint());
@@ -1355,7 +1509,7 @@ describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict 
     assert.equal(free.status, STATUS.MISSING);
     assert.ok(free.reasons.some((r) => r.code === REASON.NO_REAL_SERVICE));
     const signed = statusAt(cert, "release.launch-evidence-ledger");
-    assert.equal(signed.status, STATUS.SATISFIED);
+    assert.equal(signed.status, STATUS.NOT_APPLICABLE);
   });
 
   test("the committed scope is FULL: no constraint exists", () => {
@@ -1869,7 +2023,7 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
   /** One Environment review as the game day's gated jobs read it (gh api .../approvals | jq). */
   const review = (login, id, type = "User") => ({ state: "approved", environments: ["staging"], user: { login, id, type } });
   /** The review history at `start` (one approval) and at `mitigated` (two). */
-  const REVIEWS = { start: [review("runbook-owner-a", 5101)], mitigated: [review("runbook-owner-a", 5101), review("runbook-owner-b", 5102)] };
+  const REVIEWS = { start: [review("runbook-owner-a", 5101)], mitigated: [review("runbook-owner-a", 5101), { ...review("runbook-owner-b", 5102), environments: ["staging-incident-mitigation"] }] };
   /** The drill jobs' outputs as the producer workflow passes them to its record job (toJSON(needs)). */
   const NEEDS = {
     "model-rollback": () => ({
@@ -1879,11 +2033,11 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
     }),
     "alert-routing": () => ({
       preflight: { result: "success", outputs: {} },
-      page: { result: "success", outputs: { fired_at: F.iso(AT), alert_to_page_seconds: "42", acknowledged_by: "user:PABC123", escalation_policy: "PEP4567", acknowledged_at: F.iso(AT - 0.1) } },
+      page: { result: "success", outputs: { fired_at: F.iso(AT), alert_to_page_seconds: "42", acknowledged_by: "user:PABC123", escalation_policy: "PEP4567", acknowledged_at: F.iso(AT - 0.1), alert_to_ack_seconds: "360", incident_id: "INC123", resolved_at: F.iso(AT - 0.2), provider_observation_sha256: "c".repeat(64) } },
     }),
     "capacity-cost": () => ({
       preflight: { result: "success", outputs: {} },
-      load: { result: "success", outputs: { profile: "pilot-peak", started_at: F.iso(AT), vus_max: "50", peak_rps: "41.2", p95_ms: "312.5", failed_rate: "0", ceiling_respected: "true", hpa_count: "12", max_replicas_seen: "4" } },
+      load: { result: "success", outputs: { profile: "pilot-peak", started_at: F.iso(AT), vus_max: "50", peak_rps: "41.2", p95_ms: "312.5", p99_ms: "400", failed_rate: "0", ceiling_respected: "true", hpa_count: "12", max_replicas_seen: "4" } },
     }),
     "incident-exercise": (runbook = "docs/runbooks/district-dashboard-outage.md", history = REVIEWS) => ({
       preflight: { result: "success", outputs: {} },
@@ -2132,12 +2286,12 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.ok(claimsAudit.reasons.some((r) => /advertised claim audience-neurodivergent rests on slices that are not qualified/.test(r.detail)), JSON.stringify(claimsAudit.reasons.map((r) => r.detail.slice(0, 80))));
     // Evaluated under the ONE merged requirements document (2026-09-24.int)...
     const committedRequirements = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
-    assert.deepEqual(cert.requirements, { schema: "aivo.production-certificate.requirements/v1", version: "2026-09-24.int", sha256: committedRequirements }, "evaluated under the committed requirements");
-    assert.deepEqual(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements }), []);
+    assert.notEqual(cert.requirements.sha256, committedRequirements, "dated certificate is not current evidence after policy changes");
+    assert.match(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements }).join("\n"), /evaluated under requirements/);
     // ...and, like every dated record, never edited: once the requirements
     // change, the committed-requirements check a consumer runs (`verify`)
     // REFUSES it — a current decision needs a re-evaluation, never an edit.
-    assert.match(checkCertificateExpectations(cert, { requirementsSha256: "0".repeat(64) }).join("\n"), new RegExp(`evaluated under requirements ${committedRequirements.slice(0, 8)}\\w+, not the committed`));
+    assert.match(checkCertificateExpectations(cert, { requirementsSha256: "0".repeat(64) }).join("\n"), new RegExp(`evaluated under requirements ${cert.requirements.sha256}, not the committed`));
     for (const c of cert.conditions) if (c.outcomeClass !== OUTCOME_CLASS.OK) assert.ok(c.runPackage, `${c.id} names what produces its evidence`);
   });
 });
@@ -2257,7 +2411,7 @@ function makeZip(files) {
 }
 
 /** A read-only fake of the P01 GitHub client (listAll / downloadArtifactZip / getJson). */
-function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {} } = {}) {
+function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {}, approvals = {} } = {}) {
   const calls = [];
   return {
     calls,
@@ -2273,6 +2427,11 @@ function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {} } = {}) {
     },
     async getJson(path) {
       calls.push(path);
+      const approvalRun = /\/actions\/runs\/(\d+)\/approvals$/.exec(path);
+      if (approvalRun) {
+        if (!Object.hasOwn(approvals, approvalRun[1])) throw new Error("HTTP 404");
+        return approvals[approvalRun[1]];
+      }
       const r = runs[/\/runs\/(\d+)$/.exec(path)?.[1]];
       if (!r) throw new Error("HTTP 404");
       return r;
@@ -2281,8 +2440,349 @@ function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {} } = {}) {
 }
 
 /** The Actions API shape of a run (GET /actions/runs/{id}) for fixture run facts. */
-const apiRun = (f) => ({ id: Number(f.id), path: f.path, repository: { full_name: f.repository }, head_repository: { full_name: f.headRepository }, head_sha: f.headSha, event: f.event, display_title: f.displayTitle, status: f.status, conclusion: f.conclusion, created_at: f.createdAt, run_started_at: f.startedAt, updated_at: f.completedAt });
+const apiRun = (f) => ({ id: Number(f.id), path: f.path, repository: { full_name: f.repository }, head_repository: { full_name: f.headRepository }, head_sha: f.headSha, head_branch: f.headBranch, workflow_id: f.workflowId, run_attempt: f.attempt, event: f.event, display_title: f.displayTitle, status: f.status, conclusion: f.conclusion, created_at: f.createdAt, run_started_at: f.startedAt, updated_at: f.completedAt, actor: { login: f.actor ?? "fixture-dispatcher" }, triggering_actor: { login: f.actor ?? "fixture-dispatcher" } });
 const apiJobs = (f) => f.jobs.map((j, n) => ({ id: n + 1, name: j.name, status: "completed", conclusion: j.conclusion, started_at: j.startedAt, completed_at: j.completedAt, run_attempt: 1 }));
+
+function currentProducerWorld(candidate = CAND, { now = F.NOW, mobile = null, fail = null } = {}) {
+  const w = { runs: {}, jobs: {}, artifacts: {}, zips: {}, workflows: {} };
+  const shift = (s) => new Date(Date.parse(s) + now - F.NOW).toISOString();
+  for (const def of F.policy().evidence.filter((x) => ["build", "staging", "mobile-store-release"].includes(x.id))) {
+    const r = F.goodRun(def, { cand: candidate });
+    const raw = apiRun({ ...r, attempt: r.runAttempt, startedAt: r.createdAt, completedAt: r.updatedAt });
+    raw.head_sha = candidate.sha;
+    raw.display_title = `fixture ${candidate.sha}`;
+    for (const k of ["created_at", "run_started_at", "updated_at"]) raw[k] = shift(raw[k]);
+    if (fail === def.id) raw.conclusion = "failure";
+    w.runs[r.id] = raw; w.workflows[def.workflowId] = [raw];
+    w.jobs[r.id] = apiJobs(r).map((j) => ({ ...j, started_at: shift(j.started_at), completed_at: shift(j.completed_at) }));
+    w.artifacts[r.id] = r.artifacts.map((a, n) => {
+      const spec = def.artifacts[n];
+      const content = def.id === "mobile-store-release" && spec.content ? mobile ?? a.content : a.content;
+      const zip = makeZip({ [spec.file ?? "fixture.json"]: bytesOf(content ?? {}) });
+      w.zips[a.id] = zip;
+      return { id: a.id, name: a.name, digest: `sha256:${sha256Hex(zip)}`, created_at: shift(a.createdAt), workflow_run: { id: r.id, head_sha: candidate.sha } };
+    });
+  }
+  return w;
+}
+function producerClient(w) {
+  const base = fakeClient(w);
+  return { ...base, async listAll(path, key) {
+    const m = /\/workflows\/(\d+)\/runs/.exec(path);
+    if (m) return { items: w.workflows?.[m[1]] ?? [], complete: true };
+    return base.listAll(path, key);
+  } };
+}
+function mobileCandidate() {
+  const mobile = { track: "production", profile: "production", gitSha: F.SHA, result: "PASS", version: "1.0.0", submitMode: "exact-id", usedLatestFlag: false, builds: [{ platform: "ios", buildId: "ios-fixture-build" }, { platform: "android", buildId: "android-fixture-build" }], iosSubmissionId: "ios-fixture-submission", androidSubmissionId: "android-fixture-submission" };
+  const doc = clone(CAND.manifest.doc);
+  doc.agentCertification = { executionMode: "post-image-http" };
+  doc.mobileRelease = { gitSha: F.SHA, evidenceSha256: sha256Hex(bytesOf(mobile)), iosBuildId: mobile.builds[0].buildId, androidBuildId: mobile.builds[1].buildId, iosSubmissionId: mobile.iosSubmissionId, androidSubmissionId: mobile.androidSubmissionId };
+  return { candidate: { ...CAND, manifest: { doc, sha256: sha256Hex(bytesOf(doc)) } }, mobile };
+}
+
+describe("current machine ledger blocks use canonical P01 observation/evaluation", () => {
+  test("derives only staging, sealed post-image and exact-ID mobile from digest-checked current artifacts", async () => {
+    const { candidate, mobile } = mobileCandidate();
+    const out = await fetchAutomaticLaunchBlocks({ client: producerClient(currentProducerWorld(candidate, { mobile })), policy: F.policy(), candidate, now: F.NOW });
+    assert.deepEqual(Object.keys(out.records).sort(), ["postImageCertification", "signedMobile", "staging"]);
+    for (const [block, r] of Object.entries(out.records)) {
+      assert.ok(r.doc[block], JSON.stringify(out.errors));
+      assert.equal(r.provenance.via, "p01-current-source");
+      assert.match(r.provenance.archiveDigest, /^sha256:/);
+    }
+  });
+  for (const [name, patch] of [
+    ["failed latest staging run", (w) => { const r = w.workflows[F.policy().evidence.find((d) => d.id === "staging").workflowId][0]; r.conclusion = "failure"; }],
+    ["tampered build archive", (w) => { const r = w.workflows[302784704][0]; w.zips[w.artifacts[r.id][0].id] = makeZip({ "release-manifest.json": bytesOf({ commit: F.SHA }) }); }],
+  ]) test(name + " cannot be replaced by older positive ledger claims", async () => {
+    const { candidate, mobile } = mobileCandidate(), w = currentProducerWorld(candidate, { mobile }); patch(w);
+    const out = await fetchAutomaticLaunchBlocks({ client: producerClient(w), policy: F.policy(), candidate, now: F.NOW });
+    assert.ok(Object.values(out.records).some((r) => r.loadError));
+  });
+});
+
+test("online workflow inputs freeze A, consume post-freeze external evidence, keep A clean and reject B", async () => {
+  const dir = tmp(), root = join(dir, "candidate"), out = join(dir, "certificate.json");
+  mkdirSync(root);
+  const put = (rel, value) => { const file = join(root, rel); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, bytesOf(value)); };
+  put("docs/release/launch-evidence.json", { schema: LAUNCH_LEDGER_SCHEMA, observedAt: null, release: { gitSha: null } });
+  put("scripts/ci/db-certification-manifest.json", F.DB_CERT.manifest);
+  for (const journal of Object.keys(JOURNALS)) put(journal, JSON.parse(readFileSync(join(ROOT, journal))));
+  const git = (...args) => {
+    const p = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+    assert.equal(p.status, 0, p.stderr); return p.stdout.trim();
+  };
+  git("init"); git("add", "."); git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "freeze candidate source");
+  const A = git("rev-parse", "HEAD"), tree = loadCandidateTree(root, { requirements: SYN_REQ });
+  const before = Object.fromEntries(["docs/release/launch-evidence.json", "scripts/ci/db-certification-manifest.json", ...Object.keys(JOURNALS)].map((rel) => [rel, sha256Hex(readFileSync(join(root, rel)))]));
+  const now = Date.now(), shift = (s) => new Date(Date.parse(s) + now - F.NOW).toISOString();
+  const { candidate: c0, mobile: m0 } = mobileCandidate();
+  const mobile = { ...m0, gitSha: A };
+  const manifest = JSON.parse(JSON.stringify(c0.manifest.doc).replaceAll(F.SHA, A));
+  manifest.builtAt = shift(manifest.builtAt); manifest.mobileRelease.evidenceSha256 = sha256Hex(bytesOf(mobile));
+  const candidate = { sha: A, manifest: { doc: manifest, sha256: sha256Hex(bytesOf(manifest)) }, schemaJournals: tree.schemaJournals };
+  const w = currentProducerWorld(candidate, { now, mobile });
+  w.artifacts[F.CURRENT_RUN.id] = [{ id: 889, name: "release-manifest", workflow_run: { id: F.CURRENT_RUN.id }, digest: `sha256:${sha256Hex(makeZip({ "release-manifest.json": bytesOf(manifest) }))}` }];
+  w.zips[889] = makeZip({ "release-manifest.json": bytesOf(manifest) });
+  const doc = JSON.parse(JSON.stringify(ledger()).replaceAll(F.SHA, A));
+  doc.release = launchLedgerBinding(candidate);
+  for (const block of Object.values(doc).filter((v) => v && typeof v === "object")) if (block.reviewedAt) block.reviewedAt = shift(block.reviewedAt);
+  for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) {
+    doc[block].reviewer ??= "fixture-human";
+    doc[block].reviewedAt ??= shift(F.iso(0.25));
+  }
+  doc.observedAt = shift(doc.observedAt);
+  const rec = ledgerRecord();
+  const run = { ...rec.provenance.run, headSha: "e".repeat(40), displayTitle: `qualify frozen ${A}`, createdAt: shift(F.iso(0.5)), startedAt: shift(F.iso(0.5)), completedAt: shift(F.iso(0)), jobs: rec.provenance.run.jobs.map((j) => ({ ...j, startedAt: shift(j.startedAt), completedAt: shift(j.completedAt) })) };
+  w.runs[run.id] = apiRun(run); w.jobs[run.id] = apiJobs(run);
+  const zip = makeZip({ "launch-ledger.json": bytesOf(doc) });
+  w.artifacts[run.id] = [{ id: 888, name: "launch-ledger", digest: `sha256:${sha256Hex(zip)}`, workflow_run: { id: Number(run.id) }, created_at: shift(F.iso(0.25)) }]; w.zips[888] = zip;
+  w.approvals ??= {};
+  w.approvals[run.id] = ["learnerDefects", "accessibilityMatrix", "focus", "analytics"].map((block) => ({
+    state: "approved",
+    user: { type: "User", login: doc[block].reviewer },
+    environments: [{ id: 44, name: "launch-human-evidence" }],
+    submitted_at: doc[block].reviewedAt,
+  }));
+  const blockRunId = "84000002";
+  const blockRun = {
+    id: blockRunId,
+    repository: REPO,
+    headRepository: REPO,
+    headSha: "e".repeat(40),
+    headBranch: "main",
+    event: "workflow_dispatch",
+    workflowId: BLOCK_LEDGER_PRODUCER.workflowId,
+    path: BLOCK_LEDGER_PRODUCER.workflowPath,
+    displayTitle: `Launch ledger learnerDefects production candidate ${A}`,
+    status: "completed",
+    conclusion: "success",
+    attempt: 1,
+    actor: "fixture-dispatcher",
+    createdAt: shift(F.iso(0.6)),
+    startedAt: shift(F.iso(0.5)),
+    completedAt: shift(F.iso(0.1)),
+    jobs: [{ name: "produce", conclusion: "success", startedAt: shift(F.iso(0.5)), completedAt: shift(F.iso(0.2)) }],
+  };
+  const blockDoc = {
+    schema: LAUNCH_LEDGER_SCHEMA,
+    release: launchLedgerBinding(candidate),
+    observedAt: shift(F.iso(0.3)),
+    workflowRun: { id: blockRunId, attempt: 1, path: BLOCK_LEDGER_PRODUCER.workflowPath },
+    learnerDefects: { ...doc.learnerDefects },
+  };
+  const blockZip = makeZip({ "launch-ledger.json": bytesOf(blockDoc) });
+  w.runs[blockRunId] = apiRun(blockRun);
+  w.jobs[blockRunId] = apiJobs(blockRun);
+  w.artifacts[blockRunId] = [{ id: 887, name: BLOCK_LEDGER_PRODUCER.artifact.name, digest: `sha256:${sha256Hex(blockZip)}`, workflow_run: { id: Number(blockRunId) }, created_at: shift(F.iso(0.25)) }];
+  w.zips[887] = blockZip;
+  w.approvals ??= {};
+  w.approvals[blockRunId] = [{
+    state: "approved",
+    user: { type: "User", login: blockDoc.learnerDefects.reviewer },
+    environments: [{ id: 44, name: "launch-human-evidence" }],
+    submitted_at: blockDoc.learnerDefects.reviewedAt,
+  }];
+  const reqPath = join(dir, "requirements.json"), evidenceDir = join(dir, "evaluator-evidence");
+  const req = clone(REQ); req.conditions.find((c) => c.kind === "launch-evidence-ledger").producer = clone(LEDGER_PRODUCER);
+  for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers[block] = { producer: clone(LEDGER_PRODUCER) };
+  writeFileSync(reqPath, bytesOf(req)); mkdirSync(evidenceDir);
+  const pointer = join(evidenceDir, "launch-ledger.json");
+  writeFileSync(pointer, bytesOf({ workflowRun: { id: run.id } }));
+  const env = { GITHUB_ACTIONS: "true", GITHUB_REPOSITORY: REPO, GITHUB_RUN_ID: "999900001", GITHUB_RUN_ATTEMPT: "1", GITHUB_WORKFLOW_REF: `${REPO}/${CERTIFICATE_WORKFLOW.path}@refs/heads/main`, GITHUB_WORKFLOW_SHA: "e".repeat(40) };
+  const evaluate = async (extra = [], sha = A) => {
+    const code = await cliMain(["evaluate", "--sha", sha, "--run", String(F.CURRENT_RUN.id), "--fetch-evidence", "--candidate-root", root, "--requirements", reqPath, "--out", out, ...extra], env, () => {}, { client: producerClient(w) });
+    assert.equal(code, 1, "all unrelated missing real proofs correctly keep this CLI integration fixture HOLD");
+    return JSON.parse(readFileSync(out));
+  };
+  const aggregate = await evaluate(["--launch-ledger-run", run.id]);
+  assert.equal(aggregate.evaluator.mode, "online");
+  assert.equal(aggregate.candidate.sha, A);
+  assert.equal(statusAt(aggregate, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(aggregate));
+  assert.equal(candidateTreeSha(root), A);
+  assert.equal(git("status", "--porcelain", "--untracked-files=all"), "");
+  for (const [rel, digest] of Object.entries(before)) assert.equal(sha256Hex(readFileSync(join(root, rel))), digest);
+  // An evaluator-only pointer update takes the same built/deployed A, without rebuilding it.
+  writeFileSync(pointer, bytesOf({ blockRecords: Object.fromEntries(["learnerDefects", "accessibilityMatrix", "focus", "analytics"].map((block) => [block, { workflowRun: { id: block === "learnerDefects" ? blockRunId : run.id, attempt: 1 } }])) }));
+  for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) {
+    const owner = req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers[block];
+    if (!owner?.producer) req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers[block] = { producer: clone(LEDGER_PRODUCER) };
+  }
+  req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers.learnerDefects = { producer: clone(BLOCK_LEDGER_PRODUCER) };
+  writeFileSync(reqPath, bytesOf(req));
+  const pointers = await evaluate(["--evidence-dir", evidenceDir]);
+  assert.equal(statusAt(pointers, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(pointers));
+  assert.equal(candidateTreeSha(root), A);
+  const buildId = String(w.workflows[302784704][0].id);
+  // Reproduce the old tracked-ledger cycle with the same full workflow inputs.
+  put("docs/release/launch-evidence.json", doc); git("add", "."); git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "commit post-freeze ledger (invalidates candidate)");
+  const B = git("rev-parse", "HEAD"); assert.notEqual(B, A);
+  const changed = await evaluate(["--launch-ledger-run", run.id], B);
+  assert.notEqual(statusAt(changed, "release.launch-evidence-ledger").status, STATUS.SATISFIED);
+  assert.equal(candidateTreeSha(root), B);
+  console.log(`P01 execution trace (fixture only): frozen A=${A}; post-freeze API producer=${run.id}/1 artifact=888 archive=sha256:${sha256Hex(zip)}; online launch condition=SATISFIED; evaluator-only block pointers=SATISFIED; reused build=${buildId}; A clean + source byte hashes unchanged; tracked-ledger commit B=${B} -> ${statusAt(changed, "release.launch-evidence-ledger").status}; overall certificate HOLD (other substantive proof missing).`);
+});
+
+describe("external launch ledger: producer artifact and exact frozen identity", () => {
+  function world(doc = ledger()) {
+    const rec = ledgerRecord(doc), run = rec.provenance.run;
+    const zip = makeZip({ "launch-ledger.json": bytesOf(doc) });
+    return { runs: { [run.id]: apiRun(run) }, jobs: { [run.id]: apiJobs(run) }, artifacts: { [run.id]: [{ id: 884, name: "launch-ledger", digest: `sha256:${sha256Hex(zip)}`, created_at: F.iso(0.25), workflow_run: { id: Number(run.id) } }] }, zips: { 884: zip } };
+  }
+  const context = (w) => ({ client: fakeClient(w), repository: REPO, requirements: SYN_REQ });
+  test("fetches online artifact bytes, not operator positives, and certifies the exact candidate", async () => {
+    const i = input();
+    i.evidence.launchLedger = await loadLaunchLedgerRun("84000001", context(world()));
+    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+    const d = tmp(), pointer = join(d, "ledger.json");
+    writeFileSync(pointer, bytesOf({ workflowRun: { id: "84000001" }, analytics: { ingestionHealthy: false } }));
+    i.evidence.launchLedger = await loadLaunchLedger(pointer, context(world()));
+    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO, "only downloaded producer claims count");
+  });
+  for (const [name, change] of [
+    ["modified archive", (w) => { w.zips[884] = makeZip({ "launch-ledger.json": bytesOf(ledger({ analytics: { ingestionHealthy: false } })) }); }],
+    ["fork producer", (w) => { w.runs[84000001].head_repository.full_name = "fork/aivo"; }],
+    ["wrong numeric workflow", (w) => { w.runs[84000001].workflow_id++; }],
+    ["failed latest attempt", (w) => { w.runs[84000001].run_attempt = 2; w.runs[84000001].conclusion = "failure"; }],
+    ["successful rerun carrying old artifact", (w) => { w.runs[84000001].run_attempt = 2; w.runs[84000001].run_started_at = F.iso(0.1); w.runs[84000001].updated_at = F.iso(0); }],
+    ["missing API archive digest", (w) => { delete w.artifacts[84000001][0].digest; }],
+    ["undeclared ref", (w) => { w.runs[84000001].head_branch = "untrusted"; }],
+  ]) test(`${name} fails closed`, async () => {
+    const w = world(); change(w);
+    const i = input(); i.evidence.launchLedger = await loadLaunchLedgerRun("84000001", context(w));
+    assert.notEqual(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+  });
+  for (const [name, mutate] of [
+    ["candidate B", (d) => { d.release.gitSha = F.OTHER_SHA; }],
+    ["wrong manifest", (d) => { d.release.manifestSha256 = "f".repeat(64); }],
+    ["wrong image", (d) => { d.release.images[Object.keys(d.release.images)[0]] = `sha256:${"f".repeat(64)}`; }],
+    ["stale observation", (d) => { d.observedAt = F.iso(300); }],
+    ["missing human reviewer", (d) => { delete d.accessibilityMatrix.reviewer; }],
+    ["missing substantive evidence", (d) => { d.learnerDefects.openP0 = null; }],
+  ]) test(`${name} fails closed even in a genuine producer artifact`, async () => {
+    const d = ledger(); mutate(d);
+    const i = input(); i.evidence.launchLedger = await loadLaunchLedgerRun("84000001", context(world(d)));
+    assert.notEqual(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+  });
+  test("unsigned/hash-only operator assertions fail closed", () => {
+    const i = input(); i.evidence.launchLedger = { doc: ledger(), sha256: sha256Hex(bytesOf(ledger())), source: "operator disk" };
+    const c = statusAt(evaluateCertificate(i), "release.launch-evidence-ledger");
+    assert.notEqual(c.status, STATUS.SATISFIED);
+    assert.ok(c.reasons.some((r) => r.code === REASON.EVIDENCE_UNVERIFIABLE));
+  });
+});
+
+describe("external launch-ledger block: frozen candidate and actual Environment approval", () => {
+  const BLOCK_RUN_ID = "84000002";
+  const REVIEWED_AT = F.iso(0.3);
+  function blockDocument(over = {}) {
+    return {
+      schema: LAUNCH_LEDGER_SCHEMA,
+      release: launchLedgerBinding({ ...CAND, schemaJournals: JOURNALS }),
+      observedAt: F.iso(0.3),
+      workflowRun: { id: BLOCK_RUN_ID, attempt: 1, path: BLOCK_LEDGER_PRODUCER.workflowPath },
+      learnerDefects: {
+        gitSha: F.SHA,
+        openP0: 0,
+        evidenceRef: `https://github.com/${REPO}/issues?q=is%3Aissue+is%3Aopen+label%3Alearner-p0`,
+        reviewer: "fixture-reviewer",
+        reviewedAt: REVIEWED_AT,
+      },
+      ...over,
+    };
+  }
+  function blockWorld({ doc = blockDocument(), run = {}, approval = {}, tamperArchive = false } = {}) {
+    const facts = {
+      id: BLOCK_RUN_ID,
+      repository: REPO,
+      headRepository: REPO,
+      headSha: "e".repeat(40),
+      headBranch: "main",
+      event: "workflow_dispatch",
+      workflowId: BLOCK_LEDGER_PRODUCER.workflowId,
+      path: BLOCK_LEDGER_PRODUCER.workflowPath,
+      displayTitle: `Launch ledger learnerDefects production candidate ${F.SHA}`,
+      status: "completed",
+      conclusion: "success",
+      attempt: 1,
+      actor: "fixture-dispatcher",
+      createdAt: F.iso(0.6),
+      startedAt: F.iso(0.5),
+      completedAt: F.iso(0.1),
+      jobs: [{ name: "produce", conclusion: "success", startedAt: F.iso(0.5), completedAt: F.iso(0.2) }],
+      ...run,
+    };
+    const zip = makeZip({ "launch-ledger.json": bytesOf(doc) });
+    const review = {
+      state: "approved",
+      user: { type: "User", login: doc.learnerDefects?.reviewer ?? "fixture-reviewer" },
+      environments: [{ id: 44, name: "launch-human-evidence" }],
+      submitted_at: doc.learnerDefects?.reviewedAt ?? REVIEWED_AT,
+      ...approval,
+    };
+    const world = {
+      runs: { [BLOCK_RUN_ID]: apiRun(facts) },
+      jobs: { [BLOCK_RUN_ID]: apiJobs(facts) },
+      artifacts: {
+        [BLOCK_RUN_ID]: [{
+          id: 885,
+          name: BLOCK_LEDGER_PRODUCER.artifact.name,
+          digest: `sha256:${sha256Hex(zip)}`,
+          created_at: F.iso(0.25),
+          workflow_run: { id: Number(BLOCK_RUN_ID) },
+        }],
+      },
+      zips: { 885: tamperArchive ? makeZip({ "launch-ledger.json": bytesOf({ ...doc, learnerDefects: { ...doc.learnerDefects, openP0: 1 } }) }) : zip },
+      approvals: { [BLOCK_RUN_ID]: [review] },
+    };
+    return { world, doc, facts };
+  }
+  function blockRequirements() {
+    const requirements = clone(SYN_REQ);
+    const condition = requirements.conditions.find((item) => item.kind === "launch-evidence-ledger");
+    condition.blockProducers.learnerDefects = { producer: clone(BLOCK_LEDGER_PRODUCER) };
+    return requirements;
+  }
+  async function fetchedCase(options = {}) {
+    const { world, doc } = blockWorld(options);
+    const record = await loadLaunchLedgerRun(BLOCK_RUN_ID, {
+      client: fakeClient(world),
+      repository: REPO,
+      requirements: blockRequirements(),
+    }, "launch-block:learnerDefects");
+    const i = input({ requirements: blockRequirements() });
+    i.evidence.launchLedger.records = { learnerDefects: record };
+    return { certificate: evaluateCertificate(i), record, doc };
+  }
+  test("reads a reviewed post-freeze block from its latest artifact without changing the candidate", async () => {
+    const { certificate, record } = await fetchedCase();
+    assert.equal(record.provenance.verified, true);
+    assert.equal(record.provenance.content.fromArtifact, true);
+    assert.match(record.provenance.content.archiveDigest, /^sha256:[a-f0-9]{64}$/);
+    assert.equal(statusAt(certificate, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(certificate));
+  });
+  for (const [name, options] of [
+    ["wrong candidate SHA", { doc: blockDocument({ learnerDefects: { ...blockDocument().learnerDefects, gitSha: F.OTHER_SHA } }) }],
+    ["wrong manifest", { doc: blockDocument({ release: { ...launchLedgerBinding({ ...CAND, schemaJournals: JOURNALS }), manifestSha256: "f".repeat(64) } }) }],
+    ["forged reviewer", { doc: blockDocument({ learnerDefects: { ...blockDocument().learnerDefects, reviewer: "forged-reviewer" } }), approval: { user: { type: "User", login: "fixture-reviewer" } } }],
+    ["self reviewer", { run: { actor: "fixture-reviewer" } }],
+    ["wrong producer path", { run: { path: ".github/workflows/other.yml" } }],
+    ["wrong numeric workflow ID", { run: { workflowId: BLOCK_LEDGER_PRODUCER.workflowId + 1 } }],
+    ["fork head repository", { run: { headRepository: "fork/AIVO-LEARNING-ENTERPRISE-READY" } }],
+    ["stale record", { doc: blockDocument({ observedAt: F.iso(300) }) }],
+    ["failed latest rerun", { run: { attempt: 2, conclusion: "failure" } }],
+    ["non-latest rerun", { run: { attempt: 2 } }],
+    ["tampered artifact archive", { tamperArchive: true }],
+    ["missing evidenceRef", { doc: blockDocument({ learnerDefects: { ...blockDocument().learnerDefects, evidenceRef: "" } }) }],
+    ["missing substantive block data", { doc: blockDocument({ learnerDefects: { ...blockDocument().learnerDefects, openP0: null } }) }],
+    ["approval timestamp mismatch", { approval: { submitted_at: F.iso(0.2) } }],
+  ]) test(`${name} fails closed in online block retrieval`, async () => {
+    const { certificate, record } = await fetchedCase(options);
+    assert.notEqual(statusAt(certificate, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(certificate));
+    if (["forged reviewer", "self reviewer", "approval timestamp mismatch"].includes(name)) assert.ok(record.loadError);
+  });
+});
 
 describe("fetch layer: only the artifacts of the runs the post-rollout verdict accepted", () => {
   const post = BASE.post;
@@ -2386,10 +2886,10 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     const facts = drill("deployment-rollback").provenance.run;
     const client = fakeClient({ runs: { 81000001: apiRun(facts) }, jobs: { 81000001: apiJobs(facts) } });
     const read = await readRunFacts({ client, repository: REPO, runId: "81000001" });
-    assert.deepEqual(read, facts);
+    assert.deepEqual(read, { ...facts, attempt: null, workflowId: null, headBranch: null });
     const pv = await verifyOpsDrillRun({ client, repository: REPO, record: drill("deployment-rollback").doc, requirements: REQ });
     assert.equal(pv.verified, true);
-    assert.deepEqual(pv.run, facts);
+    assert.deepEqual(pv.run, { ...facts, attempt: null, workflowId: null, headBranch: null });
     // A drill kind no workflow performs is never looked up at all (a declared
     // producer gap; g2 closed the committed ones, so a copy re-opens one).
     const gapReq = clone(REQ);
@@ -2451,7 +2951,7 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     assert.equal(offline.opsDrills[0].provenance.verified, false);
     assert.equal(offline.journeyExecutions[0].provenance.verified, false);
     const none = await loadEvidenceDir(join(d, "absent"), { client, repository: REPO, requirements: SYN_REQ });
-    assert.deepEqual(none, { servingGate: null, opsDrills: [], journeyExecutions: [] });
+    assert.deepEqual(none, { servingGate: null, opsDrills: [], journeyExecutions: [], launchLedger: null, protectedObservations: [] });
   });
 
   test("the review's forgery: hand-written drill and execution records naming the REAL green CI run are never evidence", async () => {
@@ -2593,6 +3093,6 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
       assert.equal(cert.conditions.find((c) => c.id === id).status, STATUS.RED, id);
     }
     const committedRequirements = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
-    assert.deepEqual(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements, expectSha: "e940c7a6f7835071b407a1e468256fe4f071f925" }), []);
+    assert.match(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements, expectSha: "e940c7a6f7835071b407a1e468256fe4f071f925" }).join("\n"), /evaluated under requirements/);
   });
 });

@@ -108,6 +108,7 @@
   "evaluations": {
     "eval:serving/aivo-tutor/math/3-5/en/us/us-ccss": { "kind": "serving-matrix-cell", "pool": "aivo-tutor", "subject": "math", "gradeBand": "3-5", "language": "en", "jurisdiction": "US", "curriculum": "us-ccss" },
     "eval:serving/aivo-tutor/math/k-2/en/us/us-ccss": { "kind": "serving-matrix-cell", "pool": "aivo-tutor", "subject": "math", "gradeBand": "K-2", "language": "en", "jurisdiction": "US", "curriculum": "us-ccss" },
+    "eval:serving/aivo-tutor/math/k-2/en/us/aivo-authored": { "kind": "serving-matrix-cell", "pool": "aivo-tutor", "subject": "math", "gradeBand": "K-2", "language": "en", "jurisdiction": "US", "curriculum": "aivo-authored" },
     "eval:serving/aivo-tutor/math/6-8/en/us/us-ccss": { "kind": "serving-matrix-cell", "pool": "aivo-tutor", "subject": "math", "gradeBand": "6-8", "language": "en", "jurisdiction": "US", "curriculum": "us-ccss" },
     "eval:serving/aivo-tutor/default": { "kind": "serving-matrix-default", "pool": "aivo-tutor" }
   },
@@ -123,7 +124,7 @@
       "id": "math-k-2-en-authored-web",
       "dimensions": { "curriculum": ["aivo-authored"], "subject": ["math"], "gradeBand": ["K-2"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
       "advertised": true,
-      "links": { "rights": "rights:aivo-packs-k2-core", "evaluation": "eval:serving/aivo-tutor/math/k-2/en/us/us-ccss", "journey": "journey.family-learning" },
+      "links": { "rights": "rights:aivo-packs-k2-core", "evaluation": "eval:serving/aivo-tutor/math/k-2/en/us/aivo-authored", "journey": "journey.family-learning" },
       "notes": "Authored packs exist; no K-2 serving probe set has executed."
     },
     {
@@ -241,10 +242,10 @@
       "state": "advertised",
       "dimensions": ["subject"],
       "surfaces": ["web"],
-      "patterns": ["\\b16\\s+subjects\\b"],
+      "patterns": ["\\b16\\s+subjects\\b", "\\b2 subjects you choose\\b"],
       "slices": ["math-3-5-en-us-ccss-web", "math-k-2-en-authored-web", "math-6-8-en-us-ccss-web", "reading-writing-k-8-en-us-ccss-web", "other-subjects-prek-8-en-web"],
-      "where": "marketing tutors and FAQ answers (registry claims tutor-count, subject-count)",
-      "notes": "The registry verifies the catalogue count (16 subjects across 14 tutors), not qualified coverage of any subject."
+      "where": "marketing tutors and FAQ answers (registry claims tutor-count, subject-count), onboarding Pro subject choice and Premium catalogue access",
+      "notes": "The registry verifies the catalogue count (16 subjects across 14 tutors), not qualified coverage of any subject. Selling a choice from the catalogue also requires coverage; the Pro allowance is not qualification evidence."
     },
     {
       "id": "functioning-levels",

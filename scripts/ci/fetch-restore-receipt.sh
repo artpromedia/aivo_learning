@@ -16,9 +16,8 @@
 #     [--cronjob backup-restore-verify]
 #
 # Output files in <dir>: receipt.json, receipt.sha256, receipt.hmac (when
-# present), receipt.hmac-key-id (when present), live-image-digest (may be
-# empty when the CronJob is not deployed — the verifier then binds to the
-# manifest pin only).
+# present), receipt.hmac-key-id (when present), live-image-digest. The
+# installed CronJob must be readable and pinned to a nonzero backup-dr digest.
 #
 # Fail closed: no ConfigMap / no receipt.json key == exit 1 (no evidence).
 # Only `kubectl get` is used — this script never mutates the cluster.
@@ -44,14 +43,36 @@ done
 command -v kubectl >/dev/null 2>&1 || { echo "ERROR: kubectl is required" >&2; exit 1; }
 command -v jq >/dev/null 2>&1 || { echo "ERROR: jq is required" >&2; exit 1; }
 
+umask 077
 mkdir -p "$OUT"
+rm -f -- "$OUT/receipt.json" "$OUT/receipt.sha256" "$OUT/receipt.hmac" \
+  "$OUT/receipt.hmac-key-id" "$OUT/live-image-digest"
 cm_json="$(mktemp)"
 trap 'rm -f "$cm_json"' EXIT
 
-if ! kubectl -n "$NAMESPACE" get configmap "$CONFIGMAP" -o json >"$cm_json" 2>/dev/null; then
-  echo "::error title=No restore drill receipt::configmap/${CONFIGMAP} not found in ${NAMESPACE} — the backup-restore-verify drill has never published a receipt to this cluster. Deploy the backup-dr component, let the CronJob run (or trigger it: kubectl -n ${NAMESPACE} create job --from=cronjob/${CRONJOB} restore-drill-manual), then re-run." >&2
+if ! kubectl --request-timeout=30s -n "$NAMESPACE" get configmap "$CONFIGMAP" --ignore-not-found -o json >"$cm_json" 2>/dev/null; then
+  echo "::error title=Restore receipt access unavailable::Cannot read configmap/${CONFIGMAP} in ${NAMESPACE}; check credentials, RBAC and API availability. Absence has not been established." >&2
   exit 1
 fi
+if [ ! -s "$cm_json" ]; then
+  echo "::error title=No restore drill receipt::configmap/${CONFIGMAP} not found in ${NAMESPACE}. Use the approved bootstrap plan/apply and drill check/run workflows; do not waive the promotion gate." >&2
+  exit 1
+fi
+if ! jq -e --arg ns "$NAMESPACE" --arg name "$CONFIGMAP" '.kind == "ConfigMap" and .metadata.namespace == $ns and .metadata.name == $name' "$cm_json" >/dev/null 2>&1; then
+  echo "::error title=Restore receipt identity invalid::Unexpected or malformed ConfigMap identity; receipt contents suppressed." >&2
+  exit 1
+fi
+if ! img="$(kubectl --request-timeout=30s -n "$NAMESPACE" get cronjob "$CRONJOB" --ignore-not-found \
+      -o 'jsonpath={.spec.jobTemplate.spec.template.spec.containers[0].image}' 2>/dev/null)"; then
+  echo "::error title=Restore image access unavailable::Cannot read cronjob/${CRONJOB} in ${NAMESPACE}; absence has not been established." >&2
+  exit 1
+fi
+if [[ ! "$img" =~ ^ghcr.io/artpromedia/aivo-pgbackrest@sha256:[0-9a-f]{64}$ ]] ||
+   [[ "$img" == *"@sha256:$(printf '%064d' 0)" ]]; then
+  echo "::error title=Restore image invalid::cronjob/${CRONJOB} is absent or lacks a nonzero immutable backup-dr image; refusing unknown live identity." >&2
+  exit 1
+fi
+live="${img##*@}"
 
 receipt="$(jq -r '.data["receipt.json"] // empty' "$cm_json")"
 if [ -z "$receipt" ]; then
@@ -69,19 +90,7 @@ else
   rm -f "$OUT/receipt.hmac" "$OUT/receipt.hmac-key-id"
 fi
 
-# The image the CronJob currently runs (empty when not deployed).
-live=""
-if img="$(kubectl -n "$NAMESPACE" get cronjob "$CRONJOB" \
-      -o 'jsonpath={.spec.jobTemplate.spec.template.spec.containers[0].image}' 2>/dev/null)"; then
-  case "$img" in
-    *@sha256:*) live="sha256:${img##*@sha256:}" ;;
-  esac
-fi
 printf '%s' "$live" >"$OUT/live-image-digest"
 
-echo "receipt fetched from configmap/${CONFIGMAP} (${NAMESPACE}) → ${OUT}/receipt.json (sha256 $(cat "$OUT/receipt.sha256"))"
-if [ -n "$live" ]; then
-  echo "cronjob/${CRONJOB} runs image digest ${live}"
-else
-  echo "::warning title=CronJob image unknown::cronjob/${CRONJOB} not found in ${NAMESPACE} (or not digest-pinned) — the receipt will be bound to the release manifest pin only."
-fi
+echo "receipt fetched from configmap/${CONFIGMAP} (${NAMESPACE}) → ${OUT}/receipt.json"
+echo "cronjob/${CRONJOB} runs image digest ${live}"

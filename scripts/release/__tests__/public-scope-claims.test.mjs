@@ -106,6 +106,23 @@ describe("the launch-scope rules still bite", () => {
 });
 
 describe("the real public-claims gate refuses planted overclaims", () => {
+  for (const surface of [
+    "apps/web/src/app/onboarding/Claim.tsx",
+    "apps/web/src/app/(auth)/signup/Claim.tsx",
+    "apps/web/src/components/onboarding/Claim.tsx",
+    "apps/web/src/app/parent/billing/Claim.tsx",
+    "apps/web/src/components/parent/billing/Claim.tsx",
+    "apps/web/src/lib/billing/Claim.ts",
+    "docs/enterprise/admin-guide.md",
+    "docs/enterprise/README.md",
+  ]) {
+    test(`enrollment and purchase copy cannot bypass the gate: ${surface}`, () => {
+      const root = fixtureRoot({ plant: { [surface]: 'export const claim = "AIVO supports every curriculum worldwide.";\n' } });
+      const r = runGate(root);
+      assert.notEqual(r.code, 0);
+      assert.ok(r.report.findings.some((f) => f.file === surface && /universal coverage claim/.test(f.message)), JSON.stringify(r.report));
+    });
+  }
   test("baseline: the fixture tree with no probe passes the per-change gate, which LISTS every advertised claim resting on unqualified slices", () => {
     const { code, report } = runGate(fixtureRoot());
     assert.equal(code, 0, JSON.stringify(report?.findings?.slice(0, 5)));
@@ -247,6 +264,7 @@ describe("the real public-claims gate refuses planted overclaims", () => {
     const serving = JSON.parse(readFileSync(join(root, "ml/evals/coverage/supported-matrix.json"), "utf8"));
     const cell = serving.pools["aivo-tutor"].cells.find((c) => c.subject === "math" && c.gradeBand === "K-2");
     Object.assign(cell, { state: "supported", reason: "fixture", evidence: ["fixture"] });
+    serving.evidence.push({ path: "fixture", categoriesTotal: 14, categoriesPassed: 14, failedCategories: [] });
     Object.assign(s, { dimensions: { ...s.dimensions, curriculum: ["us-ccss"] }, links: { rights: "rights:us-ccss-k8-standards", evaluation: "eval:serving/aivo-tutor/math/k-2/en/us/us-ccss", journey: "journey.family-learning" } });
     writeFileSync(join(root, "docs/release/launch-coverage-matrix.json"), JSON.stringify(m, null, 2));
     writeFileSync(join(root, "ml/evals/coverage/supported-matrix.json"), JSON.stringify(serving, null, 2));

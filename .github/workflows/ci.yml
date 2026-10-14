@@ -271,11 +271,7 @@ jobs:
       # else; the P01 verdict remains the production gate.
       - name: Production certificate, launch coverage and public-scope rules (P11)
         run: |
-          node --test \
-            scripts/release/__tests__/production-certificate.test.mjs \
-            scripts/release/__tests__/launch-coverage.test.mjs \
-            scripts/release/__tests__/public-scope-claims.test.mjs \
-            scripts/release/__tests__/source-comments.test.mjs
+          node --test scripts/release/__tests__/*.test.mjs
           node scripts/release/production-certificate.mjs validate
 
       # A reusable workflow's job may never request more GITHUB_TOKEN scope
@@ -971,7 +967,15 @@ jobs:
   # verifier to bind to. always(): a skipped or cancelled leg is a FAIL here,
   # never a silently passing required check.
   db-certification:
-    needs: [db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification-assessment]
+    needs:
+      [
+        db-certification-family,
+        db-certification-iep,
+        db-certification-web,
+        db-certification-learning,
+        db-certification-integration,
+        db-certification-assessment,
+      ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1041,7 +1045,20 @@ jobs:
   # suites — including the audited-read regressions that may not skip — are
   # otherwise only a red job no required context depends on.
   verify:
-    needs: [verify-static, verify-test, verify-build, db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification-assessment, db-certification, model-program-integration]
+    needs:
+      [
+        verify-static,
+        verify-test,
+        verify-build,
+        db-certification-family,
+        db-certification-iep,
+        db-certification-web,
+        db-certification-learning,
+        db-certification-integration,
+        db-certification-assessment,
+        db-certification,
+        model-program-integration,
+      ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1150,7 +1167,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [ai-svc, brain-svc, curriculum-svc, mastery-svc, model-serving-svc]
+        service:
+          [ai-svc, brain-svc, curriculum-svc, mastery-svc, model-serving-svc]
         include:
           # mastery-svc also installs the DKT extra (CPU torch) so the DKT
           # acceptance tests run for real instead of import-skipping.
@@ -1529,6 +1547,15 @@ jobs:
     # heavy DB jobs (verify=55, agent-eval=45) so the whole chain completes.
     timeout-minutes: 55
     services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
       postgres:
         image: postgres:16-alpine
         env:
@@ -1544,6 +1571,7 @@ jobs:
           --health-retries 20
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
+      AIVO_CERTIFICATION_TEST_REDIS_URL: redis://127.0.0.1:6379
     steps:
       - uses: actions/checkout@v4
         with:
@@ -1575,6 +1603,8 @@ jobs:
         run: pnpm turbo run build --filter=@aivo/audit-svc --filter=@aivo/curriculum-sync
 
       - name: Billing + entitlement + comms + LTI integration tests (DB-backed)
+        env:
+          AIVO_REQUIRE_REAL_DB: "1"
         run: |
           pnpm --filter @aivo/billing-svc test
           pnpm --filter @aivo/learning-svc test

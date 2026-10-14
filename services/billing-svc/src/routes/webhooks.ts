@@ -43,6 +43,11 @@ import {
   loadFocusAddonRowByIdentity,
 } from "../lib/focus-addons.js";
 import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
+import {
+  authorizeEnrollment,
+  UnsupportedEnrollmentError,
+  withEnrollmentPolicyTransaction,
+} from "../lib/enrollment-qualification.js";
 import { reconcileHouseholdSubscriptionFromProvider } from "../lib/household-billing.js";
 import {
   webhookEventsReceived,
@@ -64,7 +69,7 @@ import {
   enqueuePaymentMethodAdded,
 } from "../lib/subscription-emails.js";
 import { stripeWebhookSchema } from "./schemas.js";
-import { claimEvent, markApplied, markFailed } from "../lib/provider-inbox.js";
+import { claimEvent, markApplied, markFailed, markQuarantined } from "../lib/provider-inbox.js";
 import { STRIPE_INBOX } from "../lib/provider-inbox-rails.js";
 
 /**
@@ -175,6 +180,10 @@ export function registerWebhookRoutes(
           .send({ error: "Event is being processed by another worker — retry" });
       }
       if (claim.decision === "dead_letter") {
+        if (claim.existing?.lastError === "unsupported_enrollment") {
+          webhookEventsDuplicate.increment(1, { type: event.type });
+          return reply.code(200).send({ received: true, status: "quarantined" });
+        }
         // Redelivery cannot fix this and hammering the endpoint helps
         // nobody; the row is visible to operators via the inbox report.
         app.log.error(
@@ -185,7 +194,9 @@ export function registerWebhookRoutes(
       }
 
       try {
-        await dispatch(db, event, app.log);
+        await withEnrollmentPolicyTransaction(db, (tx: any) =>
+          dispatch(tx, event, app.log),
+        );
         webhookEventsProcessed.increment(1, { type: event.type, outcome: "ok" });
         const recorded = await markApplied(db, STRIPE_INBOX, event.id, claim.leaseOwner);
         if (!recorded) {
@@ -198,6 +209,27 @@ export function registerWebhookRoutes(
           );
         }
       } catch (err: any) {
+        if (err instanceof UnsupportedEnrollmentError) {
+          const quarantined = await markQuarantined(
+            db,
+            STRIPE_INBOX,
+            event.id,
+            claim.leaseOwner,
+          );
+          if (!quarantined) {
+            app.log.warn(
+              { eventId: event.id, eventType: event.type },
+              "Unsupported Stripe event lost its inbox lease before quarantine",
+            );
+            return reply.code(500).send({ error: "Webhook inbox unavailable — retry" });
+          }
+          webhookEventsProcessed.increment(1, { type: event.type, outcome: "quarantined" });
+          app.log.warn(
+            { eventId: event.id, eventType: event.type, reason: "unsupported_enrollment" },
+            "Stripe event quarantined by enrollment guard",
+          );
+          return reply.code(200).send({ received: true, status: "quarantined" });
+        }
         webhookEventsProcessed.increment(1, { type: event.type, outcome: "error" });
         app.log.error(
           {
@@ -509,6 +541,7 @@ async function handleCheckoutCompleted(
   // "active"/"paid", since nothing has been charged — keeps the linkage
   // row truthful if the two events race.
   const consentAt = session.metadata?.[STRIPE_METADATA_CONSENT_AT_KEY];
+  await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId, learnerId: session.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
   const consentVersion = session.metadata?.[STRIPE_METADATA_CONSENT_VERSION_KEY];
   await db.insert(subscriptions).values({
     tenantId,
@@ -592,6 +625,7 @@ async function handleSubscriptionUpsert(
     .limit(1);
 
   if (existing.length === 0) {
+    if (["active", "trialing"].includes(stripeStatus)) await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
     if (!tenantId) {
       log.warn("subscription.upsert: missing tenant metadata; cannot create row", {
         subId: sub.id,
@@ -672,6 +706,9 @@ async function handleSubscriptionUpsert(
     }
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
     const prevPlan = (existing[0].plan as string | null) ?? null;
+    if (["active", "trialing"].includes(stripeStatus) && (!["active", "trialing"].includes(prevStatus) || prevPlan !== plan)) {
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId: existing[0].tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
+    }
     if (prevStatus !== stripeStatus) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: stripeStatus });
     }

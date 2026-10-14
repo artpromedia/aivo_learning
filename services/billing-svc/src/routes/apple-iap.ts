@@ -37,6 +37,7 @@ import {
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
 import { subscriptions, appleTransactions, appleNotificationEvents } from "@aivo/db";
+import { authorizeEnrollment, hasEnrollmentPolicy, certificationRequestContext, withEnrollmentAuthorization, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import {
   isAddOnId,
   isPlanId,
@@ -206,6 +207,9 @@ interface LedgerInsert {
  */
 async function insertLedgerRow(db: any, args: LedgerInsert): Promise<boolean> {
   const d = args.decoded;
+  if (hasEnrollmentPolicy(db) && !d.revocationDate && (d.expiresDate ?? 0) > Date.now()) {
+    await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "apple", tenantId: args.tenantId, learnerId: args.learnerId, planId: args.plan });
+  }
   const inserted = await db
     .insert(appleTransactions)
     .values({
@@ -292,6 +296,10 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
       return false;
     }
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
+    if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(args.status) && (!["active", "trialing"].includes(prevStatus) || existing[0].plan !== args.plan)) {
+      const ledger = await loadLedgerAttribution(db, originalTransactionId);
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "apple", tenantId: existing[0].tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
+    }
     if (prevStatus !== args.status) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: args.status });
     }
@@ -306,6 +314,10 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
   if (!args.tenantId || !args.userId) {
     log.warn("apple subscription upsert: no attribution for new row", { originalTransactionId });
     return false;
+  }
+  if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(args.status)) {
+    const ledger = await loadLedgerAttribution(db, originalTransactionId);
+    await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "apple", tenantId: args.tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
   }
   await db.insert(subscriptions).values({
     tenantId: args.tenantId,
@@ -373,6 +385,7 @@ async function reconcileLearner(
       learnerId: args.learnerId,
       err: err?.message ?? String(err),
     });
+    if (hasEnrollmentPolicy(db)) throw err;
   }
 }
 
@@ -541,8 +554,11 @@ export function registerAppleIapRoutes(
 
     // ── ADD-ON verification (AIVO Focus): its own domain, never the plan
     // pipeline, never `subscriptions` / `apple_transactions` plan rows. ──
+    const certification = certificationRequestContext(user, request.headers, "provider-assignment");
+    if (certification.certificationToken && decoded.environment !== "Production") throw new UnsupportedEnrollmentError();
     if (mappedAddOn) {
       const learnerId = body.learnerId!;
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "apple", tenantId: body.tenantId, learnerId, planId: mappedAddOn, ...certification });
       const learner = await loadLearnerRow(db, learnerId);
       if (!learner || learner.tenantId !== body.tenantId) {
         appleVerifications.increment(1, { outcome: "rejected" });
@@ -670,6 +686,10 @@ export function registerAppleIapRoutes(
     }
 
     const learnerId = body.learnerId ?? null;
+    const verifiedBody = Object.freeze({ ...body, tenantId: body.tenantId });
+    const verifiedTransaction = Object.freeze({ ...decoded, originalTransactionId: decoded.originalTransactionId, transactionId: decoded.transactionId, productId: decoded.productId });
+    return withEnrollmentAuthorization(db, { operation: "provider-assignment", tenantId: body.tenantId, learnerId, planId: mappedPlan, ...certification }, async (db) => {
+    const body = verifiedBody, decoded = verifiedTransaction;
     const freshLedgerRow = await insertLedgerRow(db, {
       tenantId: body.tenantId,
       userId: user.sub,
@@ -745,6 +765,7 @@ export function registerAppleIapRoutes(
       originalTransactionId: decoded.originalTransactionId,
       expiresAt: expiresDate?.toISOString() ?? null,
     };
+    });
   });
 
   /**

@@ -35,9 +35,9 @@ name: Production Certificate (P11)
 #   4. upload    — certificate.json + certificate.md (rendered from it).
 #
 # Permissions: contents:read (checkout) + actions:read (runs, jobs,
-# artifacts). GET requests only; no secrets beyond the job token; the
-# certificate is hash-sealed (its provenance is this run's artifact, read
-# back through the API — the P01 --run convention).
+# artifacts). GET requests only; protected signing keys are bound to the
+# production-certificate Environment. The signed certificate's provenance
+# is this run's artifact, read back through the API — the P01 --run convention.
 #
 # zizmor flags workflow_run as a dangerous trigger. It is safe here because
 # (a) "Deploy — Production" runs only on workflow_dispatch by users with
@@ -54,6 +54,22 @@ on: # zizmor: ignore[dangerous-triggers]
       deploy_run_id:
         description: "Deploy — Production run id whose candidate to certify"
         required: true
+        type: string
+      launch_ledger_run_id:
+        description: "Optional declared external launch-ledger producer run (API artifact; not operator JSON)"
+        required: false
+        type: string
+      enrollment_runtime_run_id:
+        description: "Protected serving runtime producer run; observations alone are not route proof"
+        required: false
+        type: string
+      focus_certification_run_id:
+        description: "Protected physical Focus importer producer run"
+        required: false
+        type: string
+      enrollment_route_run_id:
+        description: "Declared genuine transactional receipt producer run; not observer booleans or operator JSON"
+        required: false
         type: string
 
 permissions:
@@ -72,12 +88,17 @@ jobs:
            (github.event.workflow_run.event == 'workflow_dispatch' &&
             github.event.workflow_run.repository.full_name == github.repository)) }}
     runs-on: ubuntu-latest
+    environment: production-certificate
     timeout-minutes: 30
     permissions:
       contents: read
       actions: read
     env:
       DEPLOY_RUN_ID: ${{ github.event.workflow_run.id || inputs.deploy_run_id }}
+      LAUNCH_LEDGER_RUN_ID: ${{ inputs.launch_ledger_run_id }}
+      ENROLLMENT_RUNTIME_RUN_ID: ${{ inputs.enrollment_runtime_run_id }}
+      FOCUS_CERTIFICATION_RUN_ID: ${{ inputs.focus_certification_run_id }}
+      ENROLLMENT_ROUTE_RUN_ID: ${{ inputs.enrollment_route_run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -108,15 +129,42 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           CANDIDATE_SHA: ${{ steps.resolve.outputs.sha }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+          PRODUCTION_CERTIFICATE_HMAC_KEY: ${{ secrets.PRODUCTION_CERTIFICATE_HMAC_KEY }}
+          AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY: ${{ secrets.AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY }}
+          AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY: ${{ secrets.AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY }}
         run: |
+          ledger_args=()
+          if [[ -n "${LAUNCH_LEDGER_RUN_ID}" ]]; then
+            [[ "${LAUNCH_LEDGER_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
+            ledger_args+=(--launch-ledger-run "${LAUNCH_LEDGER_RUN_ID}")
+          fi
+          if [[ -n "${ENROLLMENT_RUNTIME_RUN_ID}" ]]; then
+            [[ "${ENROLLMENT_RUNTIME_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
+            ledger_args+=(--enrollment-runtime-run "${ENROLLMENT_RUNTIME_RUN_ID}")
+          fi
+          if [[ -n "${FOCUS_CERTIFICATION_RUN_ID}" ]]; then
+            [[ "${FOCUS_CERTIFICATION_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
+            ledger_args+=(--focus-certification-run "${FOCUS_CERTIFICATION_RUN_ID}")
+          fi
+          if [[ -n "${ENROLLMENT_ROUTE_RUN_ID}" ]]; then
+            [[ "${ENROLLMENT_ROUTE_RUN_ID}" =~ ^[1-9][0-9]*$ ]] || exit 1
+            ledger_args+=(--enrollment-route-run "${ENROLLMENT_ROUTE_RUN_ID}")
+          fi
           node scripts/release/production-certificate.mjs evaluate \
             --sha "${CANDIDATE_SHA}" \
             --run "${DEPLOY_RUN_ID}" \
             --fetch-evidence \
             --candidate-root candidate \
+            "${ledger_args[@]}" \
             --evidence-dir "docs/release/certificate-evidence/${CANDIDATE_SHA}" \
             --out production-certificate/certificate.json \
             --summary-out production-certificate/certificate.md
+
+      - name: Frozen candidate remains byte-for-byte clean
+        if: ${{ !cancelled() && steps.resolve.outputs.sha != '' }}
+        run: |
+          test -z "$(git -C candidate status --porcelain --untracked-files=all)"
 
       - name: Verify the certificate as a consumer would
         if: ${{ !cancelled() && steps.resolve.outputs.sha != '' }}

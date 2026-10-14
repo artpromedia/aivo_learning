@@ -187,7 +187,7 @@ export function verifyRestoreReceipt({
   try {
     receipt = JSON.parse(receiptBytes.toString("utf8"));
   } catch (e) {
-    err(`restore receipt is not valid JSON: ${e.message}`);
+    err("restore receipt is not valid JSON (contents suppressed)");
     return { ok: false, errors, warnings, receipt: null };
   }
   if (!receipt || typeof receipt !== "object" || Array.isArray(receipt)) {
@@ -199,7 +199,7 @@ export function verifyRestoreReceipt({
 
   // --- outcome --------------------------------------------------------------
   if (receipt.outcome !== "passed") {
-    err(`restore drill outcome is ${JSON.stringify(receipt.outcome)} (${receipt.detail ?? "no detail"}) — only a PASSED drill is promotion evidence`);
+    err(`restore drill outcome is ${JSON.stringify(receipt.outcome)} (detail suppressed) — only a PASSED drill is promotion evidence`);
   }
 
   // --- freshness ------------------------------------------------------------
@@ -351,11 +351,11 @@ export function verifyRestoreReceipt({
   const sentinels = Array.isArray(checks.sentinels) ? checks.sentinels : [];
   if (sentinels.length === 0) err("receipt.checks.sentinels is empty — a drill without a REQUIRED sentinel proves nothing about which data came back");
   for (const s of sentinels) {
-    if (!s || s.found !== true || !(typeof s.rows === "number" && s.rows > 0)) err(`required sentinel ${JSON.stringify(s?.table)}.${JSON.stringify(s?.column)}=${JSON.stringify(s?.value)} not found after restore`);
+    if (!s || s.found !== true || !(typeof s.rows === "number" && s.rows > 0)) err("required sentinel not found after restore (identity suppressed)");
   }
   const absent = Array.isArray(checks.sentinelsAbsent) ? checks.sentinelsAbsent : [];
   for (const s of absent) {
-    if (!s || s.found !== false || s.rows !== 0) err(`must-be-absent sentinel ${JSON.stringify(s?.table)}.${JSON.stringify(s?.column)}=${JSON.stringify(s?.value)} is present — recovery overshot the target`);
+    if (!s || s.found !== false || s.rows !== 0) err("must-be-absent sentinel is present — recovery overshot the target (identity suppressed)");
   }
   if (checks.orphanLearners !== 0) err(`receipt.checks.orphanLearners is ${JSON.stringify(checks.orphanLearners)} (expected 0)`);
   if (checks.auditChainGaps !== 0) err(`receipt.checks.auditChainGaps is ${JSON.stringify(checks.auditChainGaps)} (expected 0)`);

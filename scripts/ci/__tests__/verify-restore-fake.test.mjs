@@ -960,7 +960,8 @@ test("a sentinel that did not survive fails the drill (never a sentinel-less pas
   try {
     const r = run(base, { RESTORE_SENTINEL: "tenants:id:missing-row" });
     assert.equal(r.status, 1, r.stderr);
-    assert.match(r.stderr, /REQUIRED sentinel not found after restore: tenants.id=missing-row/);
+    assert.match(r.stderr, /REQUIRED sentinel not found after restore/);
+    assert.doesNotMatch(r.stdout + r.stderr, /missing-row/);
     assert.equal(latestReceipt(base).json.outcome, "failed");
     assert.ok(!existsSync(join(base, "scratch", "drill-older-run")) || true);
     assert.deepEqual(readdirSync(join(base, "scratch")), [], "drill dir removed");

@@ -96,6 +96,18 @@ beforeEach(() => {
 });
 
 describe("exchange analytics stay inside the closed allowlist for every state", () => {
+  it("offline emits enum-only properties that survive sanitization", async () => {
+    await runContextExchange({}, {
+      ...fastDeps,
+      isOnline: () => false,
+      fetchImpl: (async () => { throw new TypeError("offline"); }) as typeof fetch,
+    });
+    const failed = tracked.filter((t) => t.event === "auth_context_exchange_failed");
+    expect(failed).toHaveLength(1);
+    expect(failed[0]!.payload).toMatchObject({ reason: "offline", class: "transient", retry_count: 0 });
+    expect(sanitizeAuthEvent("auth_context_exchange_failed", failed[0]!.payload).payload).toEqual(failed[0]!.payload);
+  });
+
   for (const [label, status, body] of STATE_ROWS) {
     it(`${label} emits enum-only properties that survive sanitization`, async () => {
       await runContextExchange({}, { ...fastDeps, fetchImpl: envelope(status, body) });

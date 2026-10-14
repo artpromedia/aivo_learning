@@ -1,0 +1,21 @@
+{
+  "schema": "aivo.journey-producers/v1",
+  "producers": [
+    {
+      "checkId": "lms-connector-live",
+      "source": "live-provider:google-classroom",
+      "workflowPath": ".github/workflows/p07-live-classroom.yml",
+      "workflowId": null,
+      "branches": ["main"],
+      "events": ["workflow_dispatch"],
+      "requiredJobs": ["classroom-live"],
+      "artifact": {"name": "p07-live-classroom", "file": "journey-record.json"},
+      "cases": [
+        {"spec": "services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts", "title": "Google Classroom live sandbox (gated) probes the live API successfully"},
+        {"spec": "services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts", "title": "Google Classroom live sandbox (gated) lists real courses in canonical shape"},
+        {"spec": "services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts", "title": "Google Classroom live sandbox (gated) pulls a complete course delta with sanitized fields and source links"}
+      ],
+      "status": "IMPLEMENTED; numeric workflow identity and real exact-candidate provider execution not yet observed"
+    }
+  ]
+}

@@ -30,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Environment the exercise targets (its reviewers approve start and mitigation)"
+        description: "Target environment; configure its protected -incident-mitigation environment separately"
         type: choice
         options: [staging, production]
         default: staging
@@ -143,7 +143,7 @@ jobs:
   mitigated:
     needs: start
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
+    environment: ${{ format('{0}-incident-mitigation', inputs.environment) }}
     timeout-minutes: 5
     # Read-only: this run's Environment review history (who approved this gate).
     permissions:

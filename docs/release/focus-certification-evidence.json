@@ -1,35 +1,106 @@
 {
-  "$comment": "AIVO Focus PHYSICAL certification evidence ledger — validated by scripts/focus/check-certification-evidence.mjs (pnpm focus:certification). FAIL-CLOSED by construction: every target ships result:null with no evidence, so certification renders PENDING until a human release owner records a REAL run on REAL hardware with an evidenceRef another human can verify (CI run URL, signed run record, video/artifact hash). Emulator and Cuttlefish runs are NOT this evidence (Cuttlefish smoke has its own ledger: os/aivoos/release-evidence.json). Recording a run here does NOT flip docs/release/focus-external-requirements.json: that ledger stays with the human release owner, who may cite a green run here as the evidenceRef for physicalDeviceCertification. The executable procedure for each target lives in docs/focus/certification.md and is printed by `pnpm focus:certification --runbook <target>`; the step ids recorded per run MUST match the procedure's step ids exactly - a run with a skipped step never passes.",
+  "$comment": "AIVO Focus PHYSICAL certification evidence ledger — validated by scripts/focus/check-certification-evidence.mjs (pnpm focus:certification). FAIL-CLOSED by construction: every target ships result:null with no evidence, so certification renders PENDING until a human release owner records a REAL run on REAL hardware with an evidenceRef another human can verify (CI run URL, signed run record, video/artifact hash). Emulator and Cuttlefish runs are NOT this evidence (Cuttlefish smoke has its own ledger: os/aivoos/release-evidence.json). The iOS TestFlight target also requires distributionEntitlementApproval with granted:true, an evidenceRef, the exact candidateSha and manifestSha256, and all four bundleIds. Recording evidence here does NOT flip docs/release/focus-external-requirements.json: that ledger stays with the human release owner. The executable procedure for each target lives in docs/focus/certification.md and is printed by `pnpm focus:certification --runbook <target>`; the step ids recorded per run MUST match the procedure's step ids exactly - a run with a skipped step never passes.",
   "schemaVersion": 1,
   "targets": {
     "aivoPadUserBuild": {
       "description": "AIVO Pad USER build, SELinux Enforcing: engage aivoos_verified, 6-way escape denial, adult release, verified settlement",
       "procedure": "docs/focus/certification.md#aivo-pad-user-build",
-      "requiredSteps": ["build_flash", "selinux_enforcing", "engage_verified", "escape_home", "escape_recents", "escape_notifications", "escape_relaunch", "escape_restart", "adult_release_verified", "settlement_row_verified"],
+      "requiredSteps": [
+        "build_flash",
+        "selinux_enforcing",
+        "engage_verified",
+        "escape_home",
+        "escape_recents",
+        "escape_notifications",
+        "escape_relaunch",
+        "escape_restart",
+        "orphan_lock_after_deadline",
+        "native_deadline_no_js",
+        "adult_release_verified",
+        "settlement_row_verified"
+      ],
       "run": null
     },
     "managedAndroidDeviceOwner": {
       "description": "Managed Android Device Owner tablet: managed_android_lock_task engage, 6-test lock-task suite, remote + local release, recovery drill",
       "procedure": "docs/focus/certification.md#managed-android-device-owner",
-      "requiredSteps": ["provision_device_owner", "engage_lock_task", "escape_home", "escape_recents", "escape_notifications", "escape_relaunch", "escape_restart", "remote_release_verified", "local_release_verified", "recovery_drill_unverified_release"],
+      "requiredSteps": [
+        "provision_device_owner",
+        "engage_lock_task",
+        "escape_home",
+        "escape_recents",
+        "escape_notifications",
+        "escape_relaunch",
+        "escape_restart",
+        "remote_release_verified",
+        "local_release_verified",
+        "recovery_drill_unverified_release"
+      ],
       "run": null
     },
     "standardAndroidPinning": {
       "description": "Standard Android phone/tablet: android_screen_pinning engage with the OS confirmation, honest pinning labels, gesture exit detected as degradation, verified settlement",
-      "requiredSteps": ["engage_pinning_confirmed", "pinning_label_honest", "pinning_cancel_no_claim", "gesture_exit_degrades", "exit_and_save_verified", "settlement_row_verified"],
+      "requiredSteps": [
+        "engage_pinning_confirmed",
+        "pinning_label_honest",
+        "pinning_cancel_no_claim",
+        "gesture_exit_degrades",
+        "escape_home",
+        "escape_recents",
+        "escape_notifications",
+        "escape_relaunch",
+        "escape_restart",
+        "exit_and_save_verified",
+        "settlement_row_verified"
+      ],
       "procedure": "docs/focus/certification.md#standard-android-pinning",
       "run": null
     },
     "iosFamilyControlsDev": {
       "description": "iOS device with the DEVELOPMENT Family Controls entitlement: authorization, shield engage verified by read-back, extension marker, clear verified, revocation drill",
       "procedure": "docs/focus/certification.md#ios-family-controls-development",
-      "requiredSteps": ["authorization_granted", "selection_counts_only", "shield_engage_verified", "extension_marker_written", "shield_clear_verified", "authorization_revoked_drill", "settlement_row_verified"],
+      "requiredSteps": [
+        "authorization_granted",
+        "selection_counts_only",
+        "shield_engage_verified",
+        "extension_marker_written",
+        "shield_clear_verified",
+        "force_quit_after_test",
+        "stale_callback_no_reshield",
+        "authorization_revoked_drill",
+        "short_deadline_limit_honest",
+        "escape_home",
+        "escape_recents",
+        "escape_notifications",
+        "escape_relaunch",
+        "escape_restart",
+        "settlement_row_verified"
+      ],
       "run": null
     },
     "iosTestFlightDistribution": {
       "description": "iOS TestFlight build signed with the DISTRIBUTION Family Controls entitlement (app + all 3 extensions): install via TestFlight, full shield cycle on hardware",
       "procedure": "docs/focus/certification.md#ios-testflight-distribution",
-      "requiredSteps": ["distribution_entitlement_present", "testflight_install", "shield_engage_verified", "shield_clear_verified", "settlement_row_verified"],
+      "requiredSteps": [
+        "distribution_entitlement_present",
+        "testflight_install",
+        "shield_engage_verified",
+        "shield_clear_verified",
+        "escape_home",
+        "escape_recents",
+        "escape_notifications",
+        "escape_relaunch",
+        "escape_restart",
+        "settlement_row_verified"
+      ],
+      "distributionEntitlementApproval": {
+        "granted": false,
+        "candidateSha": null,
+        "manifestSha256": null,
+        "bundleIds": [],
+        "evidenceRef": null,
+        "timestamp": null
+      },
       "run": null
     }
   }

@@ -40,7 +40,9 @@ beforeAll(async () => {
   const { getDb } = await import("../db/client");
   const { DEFAULT_TENANT_ID } = await import("../core/rbac");
   T = DEFAULT_TENANT_ID;
-  await getDb();
+  const db = await getDb();
+  const { learners } = await import("../db/schema");
+  await db.insert(learners).values(["learner-9", "learner-fail", "learner-x"].map((id) => ({ id, tenantId: T, firstName: "Checkout fixture", lastName: id, guardianIds: ["parent-1"] })));
   const { sealSession } = await import("../../lib/auth/cookie-crypto");
   // A parent authorized to manage billing (session-supplied additive permission).
   currentCookie = await sealSession({ userId: "parent-1", role: "parent", tenantId: T, permissions: ["billing:manage"] });
@@ -58,6 +60,27 @@ afterEach(() => {
 });
 
 describe("F-34 BFF checkout session route", () => {
+  it("refuses an unapproved release offer before Stripe or a durable payment intent", async () => {
+    const { installEnrollmentPolicy } = await import("@aivo/billing-entitlements/qualification");
+    const { getDb } = await import("../db/client");
+    const db = await getDb();
+    const { paymentIntents } = await import("../db/schema");
+    const before = await db.select().from(paymentIntents);
+    const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    const restore = installEnrollmentPolicy(db, { resolveInput: async (_db, request) => request, authorize: () => ({ allowed: false }) });
+    try {
+      const response = await POST(req({ tenantId: T, planId: "pro", learnerId: "learner-9", termsAccepted: true }));
+      expect(response.status).toBe(409); expect((await json(response)).error?.code).toBe("UNSUPPORTED_FEATURE");
+      expect(fetch).not.toHaveBeenCalled(); expect(await db.select().from(paymentIntents)).toEqual(before);
+    } finally { restore(); }
+  });
+  it("refuses an unrelated learner before constructing a provider request", async () => {
+    const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    const response = await POST(req({ tenantId: T, planId: "pro", learnerId: "liam", termsAccepted: true }));
+    expect(response.status).toBe(404); expect(fetch).not.toHaveBeenCalled();
+  });
   it("creates a real Stripe Checkout Session and persists a pending intent", async () => {
     const calls: { url: string; init?: RequestInit }[] = [];
     vi.stubGlobal(

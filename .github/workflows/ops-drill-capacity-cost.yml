@@ -104,6 +104,7 @@ jobs:
       vus_max: ${{ steps.summary.outputs.vus_max }}
       peak_rps: ${{ steps.summary.outputs.peak_rps }}
       p95_ms: ${{ steps.summary.outputs.p95_ms }}
+      p99_ms: ${{ steps.summary.outputs.p99_ms }}
       failed_rate: ${{ steps.summary.outputs.failed_rate }}
       ceiling_respected: ${{ steps.limits.outputs.ceiling_respected }}
       hpa_count: ${{ steps.limits.outputs.hpa_count }}
@@ -178,7 +179,7 @@ jobs:
           printf 'started_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - name: Run the platform load profile against the deployed candidate
-        run: k6 run --quiet --stage "$DRILL_STAGES" --summary-export "$OBS/k6-summary.json" e2e/load/k6-smoke.js
+        run: k6 run --quiet --summary-export "$OBS/k6-summary.json" e2e/load/ops-capacity.js
 
       - name: Summarize the peak load
         id: summary

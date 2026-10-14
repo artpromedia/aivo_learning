@@ -43,6 +43,7 @@ def scoped(prompt, references=None, **scope):
             "gradeBand": "3-5",
             "language": "en",
             "jurisdiction": "US",
+            "curriculum": "us-ccss",
             **scope,
         },
     }

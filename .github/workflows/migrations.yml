@@ -53,7 +53,15 @@ on:
       action:
         description: "Migration action (backfill-journal[-heal]: one-time evidence-based journal remediation for a long-lived DB whose drizzle bookkeeping is behind — see reusable-db-migrate.yml)"
         type: choice
-        options: [status, validate, dry-run, migrate, backfill-journal, backfill-journal-heal]
+        options:
+          [
+            status,
+            validate,
+            dry-run,
+            migrate,
+            backfill-journal,
+            backfill-journal-heal,
+          ]
         required: true
 
 concurrency:
@@ -76,6 +84,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
       postgres:
         image: postgres:16-alpine
         env:
@@ -195,6 +212,8 @@ jobs:
       - name: "Post-cycle: DB-backed service suites (billing, identity) on the cycled DB"
         env:
           DATABASE_URL: ${{ env.CYCLE_DB_URL }}
+          AIVO_REQUIRE_REAL_DB: "1"
+          AIVO_CERTIFICATION_TEST_REDIS_URL: redis://127.0.0.1:6379
         run: |
           set -euo pipefail
           pnpm --filter @aivo/billing-svc test

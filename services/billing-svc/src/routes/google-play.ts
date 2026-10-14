@@ -88,6 +88,7 @@ import {
 import { requireAuth, ensureBillingAccess } from "./apple-iap.js";
 import { mapStripeStatusToEnum, paymentStatusFor } from "./webhooks.js";
 import { reconcileLearnerAssignment, loadLearnerRow } from "../lib/learner-assignments.js";
+import { authorizeEnrollment, hasEnrollmentPolicy, certificationRequestContext, withEnrollmentAuthorization, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import {
   googleVerifications,
@@ -191,6 +192,9 @@ interface GoogleLedgerInsert {
  */
 async function insertGoogleLedgerRow(db: any, args: GoogleLedgerInsert): Promise<boolean> {
   const p = args.purchase;
+  if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(lifecycleToStripeStatus(mapGoogleStateToLifecycle(p)))) {
+    await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "google", tenantId: args.tenantId, learnerId: args.learnerId, planId: args.plan });
+  }
   const ackState =
     p.acknowledgementState === GOOGLE_ACK_STATE_ACKNOWLEDGED
       ? "acknowledged"
@@ -362,6 +366,10 @@ async function upsertGoogleSubscription(db: any, args: GoogleSubscriptionUpsert)
       return false;
     }
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
+    if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(stripeStatus) && (!["active", "trialing"].includes(prevStatus) || existing[0].plan !== args.plan)) {
+      const [ledger] = await db.select().from(googlePlayTransactions).where(eq(googlePlayTransactions.purchaseToken, args.purchaseToken)).limit(1);
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "google", tenantId: existing[0].tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
+    }
     if (prevStatus !== stripeStatus) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: stripeStatus });
     }
@@ -387,6 +395,10 @@ async function upsertGoogleSubscription(db: any, args: GoogleSubscriptionUpsert)
       purchaseTokenSuffix: args.purchaseToken.slice(-8),
     });
     return false;
+  }
+  if (hasEnrollmentPolicy(db) && ["active", "trialing"].includes(stripeStatus)) {
+    const [ledger] = await db.select().from(googlePlayTransactions).where(eq(googlePlayTransactions.purchaseToken, args.purchaseToken)).limit(1);
+    await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "google", tenantId: args.tenantId, learnerId: ledger?.learnerId ?? null, planId: args.plan });
   }
   await db.insert(subscriptions).values({
     tenantId: args.tenantId,
@@ -434,6 +446,7 @@ async function reconcileLearner(
       learnerId: args.learnerId,
       err: err?.message ?? String(err),
     });
+    if (hasEnrollmentPolicy(db)) throw err;
   }
 }
 
@@ -674,7 +687,10 @@ export function registerGooglePlayRoutes(
 
     // ── ADD-ON verification (AIVO Focus): its own domain, never the plan
     // pipeline, never `subscriptions` / `google_play_transactions`. ──
+    const certification = certificationRequestContext(user, request.headers, "provider-assignment");
+    if (certification.certificationToken && purchase.testPurchase) throw new UnsupportedEnrollmentError();
     if (mappedAddOn && body.addOnId) {
+      await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "google", tenantId: body.tenantId, learnerId: body.learnerId!, planId: mappedAddOn, ...certification });
       return verifyGoogleFocusAddon(reply, {
         verifier,
         purchase,
@@ -742,8 +758,13 @@ export function registerGooglePlayRoutes(
     // linkedPurchaseToken: this purchase REPLACED another (upgrade/downgrade
     // or resignup). Supersede the old ledger row and carry its attribution
     // forward when the client didn't name a learner.
-    let learnerId = body.learnerId ?? null;
+    const linkedLedger = purchase.linkedPurchaseToken ? await loadLedgerByToken(db, purchase.linkedPurchaseToken) : null;
+    if (linkedLedger && linkedLedger.tenantId !== body.tenantId) return reply.code(409).send({ error: "Linked purchase belongs to another tenant", code: "cross_tenant_replay" });
+    let learnerId = body.learnerId ?? priorLedger?.learnerId ?? linkedLedger?.learnerId ?? null;
     let carriedUserId: string | null = null;
+    const verifiedBody = Object.freeze({ ...body, tenantId: body.tenantId, purchaseToken: body.purchaseToken, productId: body.productId });
+    return withEnrollmentAuthorization(db, { operation: "provider-assignment", tenantId: body.tenantId, learnerId, planId: mappedPlan, ...certification }, async (db) => {
+    const body = verifiedBody;
     if (purchase.linkedPurchaseToken) {
       const carried = await supersedeLinkedToken(
         db,
@@ -849,6 +870,7 @@ export function registerGooglePlayRoutes(
       expiresAt: googleExpiryTime(purchase)?.toISOString() ?? null,
       acknowledged,
     };
+    });
   });
 
   /**

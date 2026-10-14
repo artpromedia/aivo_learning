@@ -1,6 +1,7 @@
 import { audited } from "@aivo/audit-client";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { desc, eq } from "drizzle-orm";
+import { authorizeEnrollment, withEnrollmentTransaction, certificationRequestContext, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import {
   verifyJWT,
   type JWTPayload,
@@ -587,6 +588,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       // before and comes back does not mint a fresh trial by cancelling and
       // re-checking-out. Any prior Stripe subscription row disqualifies.
       const hadPriorSubscription = Boolean(existing?.stripeSubscriptionId);
+      await authorizeEnrollment(db, { operation: "checkout", tenantId: body.tenantId, learnerId: body.learnerId ?? null, planId: selfServePlan, subjects: body.selectedSubjects, ...certificationRequestContext(user, request.headers, "billing-checkout") });
       try {
         const session = await createPlanCheckoutSession({
           tenantId: body.tenantId,
@@ -790,6 +792,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         return reply.code(400).send({ error: `Subscription is already on the ${planId} plan` });
       }
       try {
+        await authorizeEnrollment(db, { operation: "checkout", tenantId, learnerId: null, planId });
         const updated = await changeSubscriptionPlan({
           stripeSubscriptionId: row.stripeSubscriptionId,
           newPriceId: getPriceIdForPlan(planId),
@@ -945,7 +948,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       }
 
       const free = CANONICAL_PLANS.free;
-      await emitBillingAudit(db, auditLog, {
+      try {
+      await withEnrollmentTransaction(db, { operation: "free", tenantId, learnerId, planId: "free", ...certificationRequestContext(user, request.headers, "free-enrollment") }, async (tx) => {
+      await emitBillingAudit(tx, auditLog, {
+        strict: true,
         eventType: "billing.free.activated",
         tenantId,
         userId: user.sub,
@@ -956,12 +962,17 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           weeklyInstructionMinutes: free.weeklyInstructionMinutes,
         },
       });
-      await enqueueFreeActivated(db, {
+      await enqueueFreeActivated(tx, {
         tenantId,
         userId: user.sub,
         includedTutors: free.includedTutors,
         weeklyMinutes: free.weeklyInstructionMinutes ?? 60,
       });
+      });
+      } catch (error) {
+        if (error instanceof UnsupportedEnrollmentError) return reply.code(409).send({ error: error.message, code: error.code, plan: "free", status: "denied", source: "release" });
+        throw error;
+      }
       return {
         status: "activated",
         tenantId,

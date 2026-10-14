@@ -39,6 +39,59 @@ store declarations), `docs/release/store-submission-checklist.md`
 
 ## Kill-switch semantics (read before any flip)
 
+### P08 scoped-release proposal — UNAPPROVED, not an evidence waiver
+
+Every advertised inclusive/device tier remains HOLD while its human,
+physical, Apple and exact-candidate proof is absent. A proposed narrower
+release must be approved as a new product scope by product/legal/accessibility,
+evaluated by P11, then enforced by P01's controlled rollout. Do not merely
+change `inclusive=false`, relabel browser guard as OS lockdown, or treat this
+paragraph as approval. Accessibility requirements for any still-offered
+learner/device/profile are NOT removed by excluding a Focus protection tier.
+
+The existing mobile-store-contract `initial` profile is the concrete
+no-native-Focus proposal: use its canonical EAS/build flags, with
+`AIVO_FOCUS_IOS` and JS Focus enablement both off. The Focus plugin must exclude
+the native module/extensions/entitlements from the actual archive, not leave
+dormant Family Controls code. Verify the resulting signed binary identities
+and existing release-scope drift tests. The actual inclusive contract remains
+unchanged unless the product and launch authorities approve a distinct scope.
+
+For a browser/guard-only pilot proposal, keep all new-device-tier flags off:
+`AIVO_FEATURE_FOCUS_IOS_SHIELDS`, `AIVO_FEATURE_FOCUS_ANDROID_PINNING`,
+`AIVO_FEATURE_FOCUS_MANAGED_ANDROID`. Scope master
+`AIVO_FEATURE_FOCUS_SESSIONS` to approved internal/qualified tenant slices
+only through the existing resolver; no global activation. Read back both
+mounted configmaps and tenant overrides/kills, plus client/native verdicts.
+Do not claim the default values prove the effective deployed configuration.
+Billing/catalog/native-store and enrollment owners must prevent purchase or
+entitlement of excluded tiers BEFORE provider or persistence side effects;
+P06/P07/P10 must supply exact approved SKU-to-scope mapping and negative-path
+integration tests. No unsupported-purchase prevention is asserted here.
+
+The operator acceptance record must include frozen candidate/manifest,
+deployed images/schema/model identities, approved public and translated
+protection claims, effective flag read-backs, actual qualifying browser/AT
+journeys, denied excluded-tier checkout/starts, and preserved existing-session
+release/recovery behavior. Do not flag-gate AAC, breaks, emergency assistance
+or release of already-active sessions. Hardware tiers graduate separately:
+AIVO Pad user/SELinux proof → `aivoos_verified`; actual Device Owner lock task
+→ `managed_android_lock_task`; user-confirmed standard pinning →
+`android_screen_pinning` (exitable, NOT lockdown); actual iOS read-back →
+`ios_family_controls` (selected-app shielding, NOT full-device lockdown).
+An unqualified verdict must never be promoted because a flag is enabled.
+
+**Specific blocked owners/actions:** Accessibility QA/product freeze the exact
+device/OS/AT/profile configuration and perform independent human sign-off;
+device QA run all five physical certification targets including escape,
+restart/deadline and adult-release/server-settlement observations; Apple
+Account Holder obtain the per-ID distribution grant and provision/sign all
+four actual bundles, then provide physical TestFlight evidence; billing/product
+approve scope and enforce excluded-tier denial; release operator/P10 declare
+verified latest-attempt artifact producers; P11 decide GO and P01 alone operate
+the approved flags/rollout. No flag, ledger approval or deployment is changed
+by this proposal.
+
 **A kill blocks NEW Focus session starts. It NEVER strands active
 sessions.** Sessions already running keep their pinned policy and settle
 through their idempotent terminal path: completion, verified adult release

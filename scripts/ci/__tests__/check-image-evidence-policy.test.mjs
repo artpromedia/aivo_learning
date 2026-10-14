@@ -43,6 +43,18 @@ test("the self-test passes (planted shapes detected, clean control clean)", () =
   assert.ok(self.ok);
 });
 
+test("balancer lane accepts the canonical Dockerfile but cannot qualify an unrecorded or unsigned image", () => {
+  const record = syntheticRecord();
+  const doc = { ...syntheticEvidence(record), lane: "runtime-balancer", image: "ghcr.io/artpromedia/aivo-runtime-balancer",
+    dockerfile: "infra/runpod/balancer/Dockerfile" };
+  assert.deepEqual(validateEvidence(doc), []);
+  assert.ok(validateEvidence({ ...doc, dockerfile: "infra/untrusted/Dockerfile" }).includes("dockerfile:required"));
+  assert.ok(validateEvidence({ ...doc, lane: "runtime-proxy" }).includes("dockerfile:required"));
+  assert.ok(validateEvidence({ ...doc, signature: { ...doc.signature, verifiedInRun: false } }).length > 0);
+  const findings = evaluateAll({ record, templates: syntheticTemplates(record), evidenceDocs: [{ doc, source: "offline-test" }], now: NOW, release: true });
+  assert.ok(failing(findings).some((f) => f.code === "EVIDENCE-UNKNOWN-IMAGE"));
+});
+
 test("ageDays and instant parsing accept RFC3339 and bare dates, refuse junk", () => {
   assert.equal(Math.round(ageDays("2026-09-12T06:27:25Z", NOW) * 10) / 10, 9.7);
   assert.equal(ageDays("2026-09-08", NOW), 14);
@@ -161,6 +173,12 @@ test("emit binds scope, source, base digest and runtime versions; refuses to inv
     const written = JSON.parse(readFileSync(out, "utf8"));
     assert.deepEqual(validateEvidence(written), []);
     assert.equal(written.scan.digest, doc.scan.digest);
+    execFileSync(process.execPath, [SCRIPT, "emit", "--lane", "runtime-balancer", "--image", "ghcr.io/example/balancer", "--image-digest", H("b"), "--source-commit", "b".repeat(40), "--base-image", "python", "--base-digest", H("c"), "--platform", "linux/amd64", "--dockerfile", "infra/runpod/balancer/Dockerfile", "--sbom", path.join(dir, "sbom.json"), "--syft-version", "1.51.1", "--scan", scan, "--provenance", path.join(dir, "prov.json"), "--floor", path.join(dir, "floor.json"), "--signature-identity", "https://github.com/example/repo/.github/workflows/model-runtime-balancer-supply-chain.yml@refs/heads/main", "--oidc-issuer", "https://token.actions.githubusercontent.com", "--built-at", "2026-09-20T07:00:00Z", "--out", out], { stdio: ["ignore", "pipe", "pipe"] });
+    const balancer = JSON.parse(readFileSync(out, "utf8"));
+    assert.deepEqual(validateEvidence(balancer), []);
+    assert.equal(balancer.lane, "runtime-balancer");
+    assert.equal(balancer.scan.digest, written.scan.digest);
+    assert.deepEqual(balancer.sbom.catalogerExclusions, []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

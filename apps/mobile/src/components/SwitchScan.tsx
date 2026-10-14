@@ -1,4 +1,5 @@
 import * as React from "react";
+import { switchScanKeyboardAction } from "./switchScanKeyboard";
 import { View, Text, Pressable, Platform, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -110,9 +111,10 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
   // what each pathway covers.
   React.useEffect(() => {
     if (!scanning || Platform.OS !== "web" || typeof window === "undefined") return;
-    const h = (e: any) => {
-      if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); select(); }
-      else if (e.code === "ArrowRight" || e.code === "Tab") { e.preventDefault(); next(); }
+    const h = (e: KeyboardEvent) => {
+      const action = switchScanKeyboardAction(e);
+      if (action === "select") { e.preventDefault(); select(); }
+      else if (action === "next") { e.preventDefault(); next(); }
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
