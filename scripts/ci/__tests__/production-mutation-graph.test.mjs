@@ -946,7 +946,12 @@ describe("every production-reaching workflow is classified and behind its barrie
     }
     const issuer = loadWorkflow(".github/workflows/enrollment-certification-permit.yml");
     assert.match(runText(issuer.jobs.issue), /test "\$GITHUB_RUN_ATTEMPT" = 1/);
-    assert.deepEqual(issuer.on.workflow_dispatch.inputs.service.options, ["web", "billing"]);
+    assert.deepEqual(Object.keys(issuer.on.workflow_dispatch.inputs), ["candidate_sha"]);
+    assert.deepEqual(Object.keys(issuer.jobs), ["issue"]);
+    const permitArtifact = issuer.jobs.issue.steps.find((step) => step.name === "Upload both certification-only permits");
+    assert.ok(permitArtifact);
+    assert.equal(permitArtifact.with.name, "enrollment-certification-permit");
+    assert.equal(permitArtifact.with.path, "certification-artifact/*.json");
   });
 
   test("P11 signing authority is Environment-approved, read-only and never a deployment", () => {
