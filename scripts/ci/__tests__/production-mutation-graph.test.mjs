@@ -927,6 +927,55 @@ describe("every production-reaching workflow is classified and behind its barrie
     assert.equal(email.environment, "${{ inputs.environment }}");
   });
 
+  test("certification issuance and route execution retain protected operator boundaries", () => {
+    for (const [file, jobId, environment] of [
+      [".github/workflows/enrollment-certification-permit.yml", "issue", "enrollment-certification-production"],
+      [".github/workflows/enrollment-route-certification.yml", "execute", "enrollment-routes-${{ inputs.environment }}"],
+    ]) {
+      assert.equal(INVENTORY.workflows[file].class, "operator-maintenance");
+      const wf = loadWorkflow(file), job = wf.jobs[jobId];
+      assert.deepEqual(Object.keys(wf.on), ["workflow_dispatch"]);
+      assert.equal(job.environment, environment);
+      assert.equal(job.if, "github.ref == 'refs/heads/main'");
+      assert.deepEqual(wf.permissions, { contents: "read", actions: "read", deployments: "read" });
+      assert.equal(wf.concurrency["cancel-in-progress"], false);
+      assert.ok(wf.concurrency.group.includes("certification"));
+      assert.ok(!JSON.stringify(job).includes("continue-on-error"));
+      assert.match(runText(job), /git merge-base --is-ancestor/);
+      assert.match(runText(job), /git checkout --detach "\$CANDIDATE_SHA"/);
+    }
+    const issuer = loadWorkflow(".github/workflows/enrollment-certification-permit.yml");
+    assert.match(runText(issuer.jobs.issue), /test "\$GITHUB_RUN_ATTEMPT" = 1/);
+    assert.deepEqual(issuer.on.workflow_dispatch.inputs.service.options, ["web", "billing"]);
+  });
+
+  test("P11 signing authority is Environment-approved, read-only and never a deployment", () => {
+    const file = ".github/workflows/production-certificate.yml", wf = loadWorkflow(file);
+    assert.equal(INVENTORY.workflows[file].class, "certificate-authority");
+    assert.deepEqual(Object.keys(wf.on).sort(), ["workflow_dispatch", "workflow_run"]);
+    assert.deepEqual(wf.on.workflow_run, { workflows: ["Deploy — Production"], types: ["completed"] });
+    const job = wf.jobs.certificate;
+    assert.equal(job.environment, "production-certificate");
+    assert.deepEqual(job.permissions, { contents: "read", actions: "read" });
+    assert.match(job.if, /github\.event\.workflow_run\.event == 'workflow_dispatch'/);
+    assert.match(job.if, /github\.event\.workflow_run\.repository\.full_name == github\.repository/);
+    for (const re of MUTATING_SHELL) assert.doesNotMatch(runText(job), re);
+    assert.deepEqual(mutationReasons(job), []);
+    assert.ok(!JSON.stringify(job).includes("continue-on-error"));
+  });
+
+  test("migration-cycle billing consumer uses real mandatory Postgres and health-checked Redis", () => {
+    const job = loadWorkflow(".github/workflows/migrations.yml").jobs["migration-cycle"];
+    assert.equal(job.services.redis.image, "redis:7-alpine");
+    assert.deepEqual(job.services.redis.ports, ["6379:6379"]);
+    assert.match(job.services.redis.options, /--health-cmd "redis-cli ping"/);
+    const step = job.steps.find((s) => /pnpm --filter @aivo\/billing-svc test/.test(s.run ?? ""));
+    assert.equal(step.env.DATABASE_URL, "${{ env.CYCLE_DB_URL }}");
+    assert.equal(step.env.AIVO_REQUIRE_REAL_DB, "1");
+    assert.equal(step.env.AIVO_CERTIFICATION_TEST_REDIS_URL, "redis://127.0.0.1:6379");
+    assert.equal(step["continue-on-error"], undefined);
+  });
+
   // ── g2: the serving-gate verification reusable and the P11 ops drills ──────
   const TRAFFIC_SCOPE_RE = /model-serving:(promote|kill-switch|binding\.register|program\.govern|campaign\.run|internal-eval)\b/;
   // g2 round 2: these jobs can hold id-token: write, a kubeconfig or a paging

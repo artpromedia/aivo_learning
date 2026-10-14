@@ -35,9 +35,9 @@ name: Production Certificate (P11)
 #   4. upload    — certificate.json + certificate.md (rendered from it).
 #
 # Permissions: contents:read (checkout) + actions:read (runs, jobs,
-# artifacts). GET requests only; no secrets beyond the job token; the
-# certificate is hash-sealed (its provenance is this run's artifact, read
-# back through the API — the P01 --run convention).
+# artifacts). GET requests only; protected signing keys are bound to the
+# production-certificate Environment. The signed certificate's provenance
+# is this run's artifact, read back through the API — the P01 --run convention.
 #
 # zizmor flags workflow_run as a dangerous trigger. It is safe here because
 # (a) "Deploy — Production" runs only on workflow_dispatch by users with
@@ -88,6 +88,7 @@ jobs:
            (github.event.workflow_run.event == 'workflow_dispatch' &&
             github.event.workflow_run.repository.full_name == github.repository)) }}
     runs-on: ubuntu-latest
+    environment: production-certificate
     timeout-minutes: 30
     permissions:
       contents: read
