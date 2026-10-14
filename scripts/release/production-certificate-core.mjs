@@ -416,8 +416,12 @@ export function validateRequirements(req, deps = {}) {
         if (!Object.values(LEDGER_BLOCKS).includes(block)) p(`${c.id}: unknown ledger block ${block}`);
         for (const m of producerProblems(`${c.id}.${block}`, owner, { fileExists, needArtifact: true })) p(m);
       }
-      for (const prod of [c.producer, ...Object.values(c.blockProducers ?? {}).map((x) => x.producer)].filter(Boolean)) {
-        if (!Number.isInteger(prod.workflowId) || prod.workflowId <= 0) p(`${c.id}: ledger producer.workflowId must pin the numeric workflow identity`);
+      const ledgerProducers = [
+        ...(c.producer ? [{ producer: c.producer, block: false }] : []),
+        ...Object.values(c.blockProducers ?? {}).map((owner) => ({ producer: owner.producer, block: true })),
+      ].filter(({ producer }) => producer);
+      for (const { producer: prod, block } of ledgerProducers) {
+        if ((!Number.isInteger(prod.workflowId) || prod.workflowId <= 0) && !(block && prod.workflowId === null && /numeric workflow IDs remain pending/.test(c.producerGap ?? ""))) p(`${c.id}: ledger producer.workflowId must pin the numeric workflow identity`);
         if (!asList(prod.requiredJobs).length) p(`${c.id}: ledger producer.requiredJobs is required`);
         if (!Array.isArray(prod.branches) || !prod.branches.length || !prod.branches.every(nonEmpty)) p(`${c.id}: ledger producer.branches must pin allowed refs`);
         if (!Array.isArray(prod.events) || !prod.events.length || !prod.events.every(nonEmpty)) p(`${c.id}: ledger producer.events is required`);

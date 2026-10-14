@@ -161,8 +161,57 @@
         "signed_mobile_artifacts"
       ],
       "recordSchema": "aivo.launch-ledger/v1",
-      "producerGap": "No aggregate launch-ledger producer is declared. Trusted current P01 build/staging/mobile artifacts populate only their three machine blocks. Human accessibility, learner-defect, Focus and analytics records require reviewed blockProducers with path, numeric workflowId, branches, events, requiredJobs and artifact name/file. Missing proof remains HOLD.",
-      "blockProducers": {},
+      "producerGap": "Reviewed block producers are declared but not registered yet; their numeric workflow IDs remain pending. P11 therefore cannot accept their records until each workflow is registered and its numeric ID is added here. Missing proof remains HOLD.",
+      "blockProducers": {
+        "learnerDefects": {
+          "producer": {
+            "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
+            "workflowId": null,
+            "branches": ["main"],
+            "events": ["workflow_dispatch"],
+            "candidateBinding": "record-and-title",
+            "bindAttempt": true,
+            "requiredJobs": ["produce"],
+            "artifact": { "name": "launch-ledger-learnerDefects", "file": "launch-ledger.json" }
+          }
+        },
+        "accessibilityMatrix": {
+          "producer": {
+            "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
+            "workflowId": null,
+            "branches": ["main"],
+            "events": ["workflow_dispatch"],
+            "candidateBinding": "record-and-title",
+            "bindAttempt": true,
+            "requiredJobs": ["produce"],
+            "artifact": { "name": "launch-ledger-accessibilityMatrix", "file": "launch-ledger.json" }
+          }
+        },
+        "focus": {
+          "producer": {
+            "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
+            "workflowId": null,
+            "branches": ["main"],
+            "events": ["workflow_dispatch"],
+            "candidateBinding": "record-and-title",
+            "bindAttempt": true,
+            "requiredJobs": ["produce"],
+            "artifact": { "name": "launch-ledger-focus", "file": "launch-ledger.json" }
+          }
+        },
+        "analytics": {
+          "producer": {
+            "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
+            "workflowId": null,
+            "branches": ["main"],
+            "events": ["workflow_dispatch"],
+            "candidateBinding": "record-and-title",
+            "bindAttempt": true,
+            "requiredJobs": ["produce"],
+            "artifact": { "name": "launch-ledger-analytics", "file": "launch-ledger.json" }
+          }
+        }
+      },
       "evidenceSource": "External --launch-ledger-run artifact or evaluator-ref launch-ledger.json blockRecords, read through the Actions API; never positive claims from the tracked candidate template",
       "runPackage": "Freeze candidate A; produce evidence outside A; bind schema, observedAt, release {gitSha, manifestSha256, images, opsImages, schemaJournals}, workflowRun {id, attempt, path}; dispatch P11 with deploy_run_id and optional launch_ledger_run_id. No application rebuild for evaluator-only evidence."
     },

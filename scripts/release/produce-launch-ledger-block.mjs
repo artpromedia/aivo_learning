@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { createGitHubClient } from "../ci/candidate-evidence-github.mjs";
+import { launchLedgerBinding } from "./production-certificate-core.mjs";
+import { candidateTreeSha } from "./production-certificate.mjs";
+import { importFocusCertification } from "./import-focus-certification.mjs";
+
+const WORKFLOW_PATH = ".github/workflows/launch-ledger-blocks.yml";
+const ENVIRONMENT = "launch-human-evidence";
+const BLOCKS = new Set(["learnerDefects", "accessibilityMatrix", "focus", "analytics"]);
+const digest = (value) => createHash("sha256").update(value).digest("hex");
+const fail = (message) => { throw new Error(message); };
+
+function parseArgs(argv) {
+  const args = Object.fromEntries(argv.reduce((pairs, value, index) => {
+    if (value.startsWith("--")) pairs.push([value.slice(2), argv[index + 1]]);
+    return pairs;
+  }, []));
+  if (!BLOCKS.has(args.block) || !/^[a-f0-9]{40}$/.test(args.sha ?? "") || !args.out) {
+    fail("usage: produce-launch-ledger-block.mjs --block <learnerDefects|accessibilityMatrix|focus|analytics> --sha <40-hex> --out <file>");
+  }
+  return args;
+}
+
+function parseJson(text, name) {
+  if (typeof text !== "string" || !text.trim()) fail(`${name} missing`);
+  try {
+    return JSON.parse(text);
+  } catch {
+    fail(`${name} is not valid JSON`);
+  }
+}
+
+function requiredString(value, name) {
+  if (typeof value !== "string" || !value.trim()) fail(`${name} missing`);
+  return value.trim();
+}
+
+async function readApprovedReviewer(client, { repository, runId, block, sha, env }) {
+  const [run, approvals] = await Promise.all([
+    client.getJson(`/repos/${repository}/actions/runs/${runId}`),
+    client.getJson(`/repos/${repository}/actions/runs/${runId}/approvals`),
+  ]);
+  const attempt = Number(env.GITHUB_RUN_ATTEMPT);
+  const title = `Launch ledger ${block} production candidate ${sha}`;
+  if (
+    run.id !== Number(runId) ||
+    run.repository?.full_name !== repository ||
+    run.head_repository?.full_name !== repository ||
+    run.path !== WORKFLOW_PATH ||
+    !Number.isSafeInteger(run.workflow_id) ||
+    run.workflow_id <= 0 ||
+    run.head_branch !== "main" ||
+    run.event !== "workflow_dispatch" ||
+    run.run_attempt !== attempt ||
+    run.status !== "in_progress" ||
+    run.display_title !== title ||
+    !/^[a-f0-9]{40}$/.test(run.head_sha ?? "")
+  ) fail("actual protected main workflow run identity/title mismatch");
+  if (!Array.isArray(approvals) || approvals.length >= 100) fail("complete Environment approval history required");
+  const actor = run.triggering_actor?.login ?? run.actor?.login;
+  const qualified = approvals.filter((approval) =>
+    approval.state === "approved" &&
+    approval.user?.type === "User" &&
+    /^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(approval.user.login ?? "") &&
+    approval.user.login !== actor &&
+    approval.environments?.some((environment) => environment.name === ENVIRONMENT)
+  );
+  const reviewer = qualified.at(-1);
+  const reviewedAt = reviewer?.submitted_at ?? reviewer?.reviewed_at ?? reviewer?.created_at ?? reviewer?.updated_at;
+  if (!actor || !reviewer || !Number.isFinite(Date.parse(reviewedAt)) || Date.parse(reviewedAt) > Date.now()) {
+    fail("an approved human other than the triggering actor, with an actual Environment review time, is required");
+  }
+  if (approvals.some((approval) =>
+    approval.state === "rejected" &&
+    approval.environments?.some((environment) => environment.name === ENVIRONMENT)
+  )) fail("Environment approval history contains a rejection");
+  return { reviewer: reviewer.user.login, reviewedAt: new Date(reviewedAt).toISOString(), run };
+}
+
+async function learnerDefects({ client, repository, sha, reviewer, reviewedAt, env }) {
+  const labels = [...new Set(String(env.AIVO_LEARNER_P0_LABELS ?? "").split(",").map((label) => label.trim()).filter(Boolean))];
+  if (labels.length === 0) fail("AIVO_LEARNER_P0_LABELS is missing or empty");
+  const queries = [];
+  const numbers = new Set();
+  for (const label of labels) {
+    await client.getJson(`/repos/${repository}/labels/${encodeURIComponent(label)}`);
+    const query = `repo:${repository} is:issue is:open label:"${label.replaceAll('"', '\\"')}"`;
+    const apiPath = `/search/issues?q=${encodeURIComponent(query)}`;
+    const found = [];
+    let total = null;
+    for (let page = 1; page <= 10; page++) {
+      const data = await client.getJson(`${apiPath}&per_page=100&page=${page}`);
+      if (data.incomplete_results === true || !Number.isInteger(data.total_count) || !Array.isArray(data.items)) {
+        fail(`GitHub issue search is incomplete for learner P0 label ${label}`);
+      }
+      if (total === null) total = data.total_count;
+      if (data.total_count !== total) fail(`GitHub issue search total changed during pagination for label ${label}`);
+      found.push(...data.items);
+      if (found.length >= total) break;
+      if (page === 10 || data.items.length === 0) fail(`GitHub issue search pagination is incomplete for label ${label}`);
+    }
+    for (const issue of found) {
+      if (!Number.isSafeInteger(issue.number) || issue.state !== "open" || issue.pull_request) fail(`GitHub issue search returned an invalid open issue for label ${label}`);
+      numbers.add(issue.number);
+    }
+    queries.push({
+      label,
+      searchUrl: `https://github.com/${repository}/issues?q=${encodeURIComponent(query)}`,
+      apiUrl: `https://api.github.com${apiPath}`,
+      issueNumbers: found.map((issue) => issue.number).sort((a, b) => a - b),
+      totalCount: total,
+    });
+  }
+  return {
+    gitSha: sha,
+    openP0: numbers.size,
+    evidenceRef: JSON.stringify({ queries, queriedIssueNumbers: [...numbers].sort((a, b) => a - b) }),
+    reviewer,
+    reviewedAt,
+  };
+}
+
+async function accessibilityMatrix({ release, run, sha, reviewer, reviewedAt, env, root }) {
+  const input = parseJson(env.AIVO_A11Y_LAUNCH_OBSERVATIONS_JSON, "AIVO_A11Y_LAUNCH_OBSERVATIONS_JSON");
+  if (!Array.isArray(input.observations) || !Array.isArray(input.legacyRows)) fail("accessibility observations and legacyRows arrays are required");
+  const evidenceRef = requiredString(input.evidenceRef, "accessibility evidenceRef");
+  const { launchMatrixCoverage, produceLaunchLedger } = await import("../../packages/accessibility-evidence/dist/launchMatrix.js");
+  const observedAt = new Date().toISOString();
+  const coverage = launchMatrixCoverage(sha, release.manifestSha256, observedAt, input.observations, input.legacyRows);
+  if (!coverage.complete) fail(`accessibility launch matrix incomplete: ${JSON.stringify(coverage.unsatisfied)}`);
+  const record = produceLaunchLedger({
+    release,
+    observations: input.observations,
+    legacyRows: input.legacyRows,
+    reviewer,
+    reviewedAt,
+    evidenceRef,
+  }, run, observedAt);
+  if (!record.accessibilityMatrix.complete) fail("accessibility launch matrix producer returned incomplete coverage");
+  return record.accessibilityMatrix;
+}
+
+function focus({ release, sha, reviewer, reviewedAt, root, env }) {
+  const evidence = resolve(root, "observations/focus-evidence.json");
+  mkdirSync(dirname(evidence), { recursive: true });
+  const evidenceBytes = Buffer.from(requiredString(env.AIVO_FOCUS_EVIDENCE_JSON, "AIVO_FOCUS_EVIDENCE_JSON"));
+  writeFileSync(evidence, evidenceBytes);
+  const result = importFocusCertification({ evidence, sha, manifestSha256: release.manifestSha256, root });
+  if (result.exitCode !== 0) fail(`Focus evidence importer failed with exit code ${result.exitCode}`);
+  const requirementsPath = resolve(root, "docs/release/focus-external-requirements.json");
+  const requirementsBytes = readFileSync(requirementsPath);
+  const requirements = JSON.parse(requirementsBytes);
+  const entitlement = requirements.requirements?.appleFamilyControlsDistributionEntitlement;
+  const physical = requirements.requirements?.physicalDeviceCertification;
+  const externalRequirementsMet = entitlement?.granted === true && physical?.passed === true;
+  if (!externalRequirementsMet) fail("Focus external requirements are not met in the frozen candidate requirements ledger");
+  const entitlementRef = requiredString(entitlement.evidenceRef, "Focus entitlement evidenceRef");
+  const physicalRef = requiredString(physical.evidenceRef, "Focus physical certification evidenceRef");
+  return {
+    gitSha: sha,
+    inclusive: true,
+    externalRequirementsMet: result.exitCode === 0 && entitlement.granted === true && physical.passed === true,
+    evidenceRef: JSON.stringify({
+      importer: result.validator,
+      importedEvidenceSha256: result.evidenceSha256,
+      externalRequirementsPath: "docs/release/focus-external-requirements.json",
+      externalRequirementsSha256: digest(requirementsBytes),
+      entitlementEvidenceRef: entitlementRef,
+      physicalCertificationEvidenceRef: physicalRef,
+    }),
+    reviewer,
+    reviewedAt,
+  };
+}
+
+function analytics({ sha, reviewer, reviewedAt }) {
+  return {
+    gitSha: sha,
+    schemaVersion: null,
+    ingestionHealthy: false,
+    evidenceRef: "missing-input: no approved read-only or fixture-backed deployed analytics intake path currently exposes schema version, health, whole-batch rejection, and deduplication behavior",
+    reviewer,
+    reviewedAt,
+  };
+}
+
+export async function produceLaunchLedgerBlock({ env = process.env, client = null, root = process.cwd(), now = () => new Date() } = {}) {
+  const argv = Array.isArray(env.PRODUCER_ARGS) ? env.PRODUCER_ARGS : JSON.parse(env.PRODUCER_ARGS ?? "[]");
+  const { block, sha, out } = parseArgs(argv);
+  const repository = requiredString(env.GITHUB_REPOSITORY, "GITHUB_REPOSITORY");
+  const runId = requiredString(env.GITHUB_RUN_ID, "GITHUB_RUN_ID");
+  if (!/^[1-9]\d*$/.test(runId) || candidateTreeSha(root) !== sha) fail("workflow must run against the exact frozen candidate checkout");
+  const api = client ?? createGitHubClient({ token: env.GITHUB_TOKEN });
+  const { reviewer, reviewedAt, run: runFacts } = await readApprovedReviewer(api, { repository, runId, block, sha, env });
+  const manifestBytes = Buffer.from(requiredString(env.AIVO_RELEASE_MANIFEST, "AIVO_RELEASE_MANIFEST"));
+  const manifest = parseJson(manifestBytes.toString("utf8"), "AIVO_RELEASE_MANIFEST");
+  if (manifest.commit !== sha) fail("release manifest does not bind the frozen candidate SHA");
+  const schemaJournals = parseJson(env.AIVO_SCHEMA_JOURNALS, "AIVO_SCHEMA_JOURNALS");
+  if (!schemaJournals || typeof schemaJournals !== "object" || Array.isArray(schemaJournals)) fail("AIVO_SCHEMA_JOURNALS must be an object");
+  const release = launchLedgerBinding({ sha, manifest: { doc: manifest, sha256: digest(manifestBytes) }, schemaJournals });
+  const workflowRun = { id: runId, attempt: Number(env.GITHUB_RUN_ATTEMPT), path: WORKFLOW_PATH };
+  const run = { id: Number(runId), attempt: workflowRun.attempt, path: WORKFLOW_PATH };
+  let value;
+  if (block === "learnerDefects") value = await learnerDefects({ client: api, repository, sha, reviewer, reviewedAt, env });
+  else if (block === "accessibilityMatrix") value = await accessibilityMatrix({ release, run, sha, reviewer, reviewedAt, env, root });
+  else if (block === "focus") value = focus({ release, sha, reviewer, reviewedAt, root, env });
+  else value = analytics({ sha, reviewer, reviewedAt });
+  const observedAt = now().toISOString();
+  if (Date.parse(observedAt) < Date.parse(reviewedAt)) fail("Environment approval is later than the observation time");
+  if (runFacts.run_attempt !== workflowRun.attempt || runFacts.path !== workflowRun.path) fail("current workflow run attempt/path changed during production");
+  const record = { schema: "aivo.launch-ledger/v1", release, observedAt, workflowRun, [block]: value };
+  const output = resolve(root, out);
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, `${JSON.stringify(record, null, 2)}\n`);
+  return record;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const env = { ...process.env, PRODUCER_ARGS: JSON.stringify(process.argv.slice(2)) };
+  produceLaunchLedgerBlock({ env }).catch((error) => {
+    process.stderr.write(`${error?.message ?? error}\n`);
+    process.exitCode = 1;
+  });
+}

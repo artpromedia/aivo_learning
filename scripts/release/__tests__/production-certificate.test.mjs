@@ -461,6 +461,7 @@ function servingGate(over = {}, { provenance = null, run = {} } = {}) {
   return { doc, sha256, source: "serving-gate.json", provenance: provenance ?? { verified: true, detail: "fixture: producing run read through the Actions API", run: facts, content: { artifact: SERVING_GATE_PRODUCER.artifact.name, file: SERVING_GATE_PRODUCER.artifact.file, sha256, fromArtifact: true } } };
 }
 const LEDGER_PRODUCER = { workflowPath: ".github/workflows/ci.yml", workflowId: 299163572, branches: ["main"], events: ["workflow_dispatch"], candidateBinding: "record-and-title", requiredJobs: ["ledger"], artifact: { name: "launch-ledger", file: "launch-ledger.json" } };
+const BLOCK_LEDGER_PRODUCER = { workflowPath: ".github/workflows/launch-ledger-blocks.yml", workflowId: 77777777, branches: ["main"], events: ["workflow_dispatch"], candidateBinding: "record-and-title", bindAttempt: true, requiredJobs: ["produce"], artifact: { name: "launch-ledger-learnerDefects", file: "launch-ledger.json" } };
 function ledger(over = {}) {
   return {
     schema: LAUNCH_LEDGER_SCHEMA,
@@ -517,6 +518,7 @@ function synReq() {
     if (c.kind === "launch-evidence-ledger") {
       delete c.producerGap;
       c.producer = clone(LEDGER_PRODUCER);
+      for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) c.blockProducers[block] = { producer: clone(LEDGER_PRODUCER) };
     }
     if (c.kind === "ops-drill" && DRILL_PRODUCERS[c.drillKind]) {
       delete c.producerGap;
@@ -2407,7 +2409,7 @@ function makeZip(files) {
 }
 
 /** A read-only fake of the P01 GitHub client (listAll / downloadArtifactZip / getJson). */
-function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {} } = {}) {
+function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {}, approvals = {} } = {}) {
   const calls = [];
   return {
     calls,
@@ -2423,6 +2425,11 @@ function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {} } = {}) {
     },
     async getJson(path) {
       calls.push(path);
+      const approvalRun = /\/actions\/runs\/(\d+)\/approvals$/.exec(path);
+      if (approvalRun) {
+        if (!Object.hasOwn(approvals, approvalRun[1])) throw new Error("HTTP 404");
+        return approvals[approvalRun[1]];
+      }
       const r = runs[/\/runs\/(\d+)$/.exec(path)?.[1]];
       if (!r) throw new Error("HTTP 404");
       return r;
@@ -2431,7 +2438,7 @@ function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {} } = {}) {
 }
 
 /** The Actions API shape of a run (GET /actions/runs/{id}) for fixture run facts. */
-const apiRun = (f) => ({ id: Number(f.id), path: f.path, repository: { full_name: f.repository }, head_repository: { full_name: f.headRepository }, head_sha: f.headSha, head_branch: f.headBranch, workflow_id: f.workflowId, run_attempt: f.attempt, event: f.event, display_title: f.displayTitle, status: f.status, conclusion: f.conclusion, created_at: f.createdAt, run_started_at: f.startedAt, updated_at: f.completedAt });
+const apiRun = (f) => ({ id: Number(f.id), path: f.path, repository: { full_name: f.repository }, head_repository: { full_name: f.headRepository }, head_sha: f.headSha, head_branch: f.headBranch, workflow_id: f.workflowId, run_attempt: f.attempt, event: f.event, display_title: f.displayTitle, status: f.status, conclusion: f.conclusion, created_at: f.createdAt, run_started_at: f.startedAt, updated_at: f.completedAt, actor: { login: f.actor ?? "fixture-dispatcher" }, triggering_actor: { login: f.actor ?? "fixture-dispatcher" } });
 const apiJobs = (f) => f.jobs.map((j, n) => ({ id: n + 1, name: j.name, status: "completed", conclusion: j.conclusion, started_at: j.startedAt, completed_at: j.completedAt, run_attempt: 1 }));
 
 function currentProducerWorld(candidate = CAND, { now = F.NOW, mobile = null, fail = null } = {}) {
@@ -2519,14 +2526,65 @@ test("online workflow inputs freeze A, consume post-freeze external evidence, ke
   const doc = JSON.parse(JSON.stringify(ledger()).replaceAll(F.SHA, A));
   doc.release = launchLedgerBinding(candidate);
   for (const block of Object.values(doc).filter((v) => v && typeof v === "object")) if (block.reviewedAt) block.reviewedAt = shift(block.reviewedAt);
+  for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) {
+    doc[block].reviewer ??= "fixture-human";
+    doc[block].reviewedAt ??= shift(F.iso(0.25));
+  }
   doc.observedAt = shift(doc.observedAt);
   const rec = ledgerRecord();
   const run = { ...rec.provenance.run, headSha: "e".repeat(40), displayTitle: `qualify frozen ${A}`, createdAt: shift(F.iso(0.5)), startedAt: shift(F.iso(0.5)), completedAt: shift(F.iso(0)), jobs: rec.provenance.run.jobs.map((j) => ({ ...j, startedAt: shift(j.startedAt), completedAt: shift(j.completedAt) })) };
   w.runs[run.id] = apiRun(run); w.jobs[run.id] = apiJobs(run);
   const zip = makeZip({ "launch-ledger.json": bytesOf(doc) });
   w.artifacts[run.id] = [{ id: 888, name: "launch-ledger", digest: `sha256:${sha256Hex(zip)}`, workflow_run: { id: Number(run.id) }, created_at: shift(F.iso(0.25)) }]; w.zips[888] = zip;
+  w.approvals ??= {};
+  w.approvals[run.id] = ["learnerDefects", "accessibilityMatrix", "focus", "analytics"].map((block) => ({
+    state: "approved",
+    user: { type: "User", login: doc[block].reviewer },
+    environments: [{ id: 44, name: "launch-human-evidence" }],
+    submitted_at: doc[block].reviewedAt,
+  }));
+  const blockRunId = "84000002";
+  const blockRun = {
+    id: blockRunId,
+    repository: REPO,
+    headRepository: REPO,
+    headSha: "e".repeat(40),
+    headBranch: "main",
+    event: "workflow_dispatch",
+    workflowId: BLOCK_LEDGER_PRODUCER.workflowId,
+    path: BLOCK_LEDGER_PRODUCER.workflowPath,
+    displayTitle: `Launch ledger learnerDefects production candidate ${A}`,
+    status: "completed",
+    conclusion: "success",
+    attempt: 1,
+    actor: "fixture-dispatcher",
+    createdAt: shift(F.iso(0.6)),
+    startedAt: shift(F.iso(0.5)),
+    completedAt: shift(F.iso(0.1)),
+    jobs: [{ name: "produce", conclusion: "success", startedAt: shift(F.iso(0.5)), completedAt: shift(F.iso(0.2)) }],
+  };
+  const blockDoc = {
+    schema: LAUNCH_LEDGER_SCHEMA,
+    release: launchLedgerBinding(candidate),
+    observedAt: shift(F.iso(0.3)),
+    workflowRun: { id: blockRunId, attempt: 1, path: BLOCK_LEDGER_PRODUCER.workflowPath },
+    learnerDefects: { ...doc.learnerDefects },
+  };
+  const blockZip = makeZip({ "launch-ledger.json": bytesOf(blockDoc) });
+  w.runs[blockRunId] = apiRun(blockRun);
+  w.jobs[blockRunId] = apiJobs(blockRun);
+  w.artifacts[blockRunId] = [{ id: 887, name: BLOCK_LEDGER_PRODUCER.artifact.name, digest: `sha256:${sha256Hex(blockZip)}`, workflow_run: { id: Number(blockRunId) }, created_at: shift(F.iso(0.25)) }];
+  w.zips[887] = blockZip;
+  w.approvals ??= {};
+  w.approvals[blockRunId] = [{
+    state: "approved",
+    user: { type: "User", login: blockDoc.learnerDefects.reviewer },
+    environments: [{ id: 44, name: "launch-human-evidence" }],
+    submitted_at: blockDoc.learnerDefects.reviewedAt,
+  }];
   const reqPath = join(dir, "requirements.json"), evidenceDir = join(dir, "evaluator-evidence");
   const req = clone(REQ); req.conditions.find((c) => c.kind === "launch-evidence-ledger").producer = clone(LEDGER_PRODUCER);
+  for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers[block] = { producer: clone(LEDGER_PRODUCER) };
   writeFileSync(reqPath, bytesOf(req)); mkdirSync(evidenceDir);
   const pointer = join(evidenceDir, "launch-ledger.json");
   writeFileSync(pointer, bytesOf({ workflowRun: { id: run.id } }));
@@ -2544,8 +2602,12 @@ test("online workflow inputs freeze A, consume post-freeze external evidence, ke
   assert.equal(git("status", "--porcelain", "--untracked-files=all"), "");
   for (const [rel, digest] of Object.entries(before)) assert.equal(sha256Hex(readFileSync(join(root, rel))), digest);
   // An evaluator-only pointer update takes the same built/deployed A, without rebuilding it.
-  writeFileSync(pointer, bytesOf({ blockRecords: Object.fromEntries(["learnerDefects", "accessibilityMatrix", "focus", "analytics"].map((block) => [block, { workflowRun: { id: run.id, attempt: 1 } }])) }));
-  for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers[block] = { producer: clone(LEDGER_PRODUCER) };
+  writeFileSync(pointer, bytesOf({ blockRecords: Object.fromEntries(["learnerDefects", "accessibilityMatrix", "focus", "analytics"].map((block) => [block, { workflowRun: { id: block === "learnerDefects" ? blockRunId : run.id, attempt: 1 } }])) }));
+  for (const block of ["learnerDefects", "accessibilityMatrix", "focus", "analytics"]) {
+    const owner = req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers[block];
+    if (!owner?.producer) req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers[block] = { producer: clone(LEDGER_PRODUCER) };
+  }
+  req.conditions.find((c) => c.kind === "launch-evidence-ledger").blockProducers.learnerDefects = { producer: clone(BLOCK_LEDGER_PRODUCER) };
   writeFileSync(reqPath, bytesOf(req));
   const pointers = await evaluate(["--evidence-dir", evidenceDir]);
   assert.equal(statusAt(pointers, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(pointers));
@@ -2606,6 +2668,117 @@ describe("external launch ledger: producer artifact and exact frozen identity", 
     const c = statusAt(evaluateCertificate(i), "release.launch-evidence-ledger");
     assert.notEqual(c.status, STATUS.SATISFIED);
     assert.ok(c.reasons.some((r) => r.code === REASON.EVIDENCE_UNVERIFIABLE));
+  });
+});
+
+describe("external launch-ledger block: frozen candidate and actual Environment approval", () => {
+  const BLOCK_RUN_ID = "84000002";
+  const REVIEWED_AT = F.iso(0.3);
+  function blockDocument(over = {}) {
+    return {
+      schema: LAUNCH_LEDGER_SCHEMA,
+      release: launchLedgerBinding({ ...CAND, schemaJournals: JOURNALS }),
+      observedAt: F.iso(0.3),
+      workflowRun: { id: BLOCK_RUN_ID, attempt: 1, path: BLOCK_LEDGER_PRODUCER.workflowPath },
+      learnerDefects: {
+        gitSha: F.SHA,
+        openP0: 0,
+        evidenceRef: `https://github.com/${REPO}/issues?q=is%3Aissue+is%3Aopen+label%3Alearner-p0`,
+        reviewer: "fixture-reviewer",
+        reviewedAt: REVIEWED_AT,
+      },
+      ...over,
+    };
+  }
+  function blockWorld({ doc = blockDocument(), run = {}, approval = {}, tamperArchive = false } = {}) {
+    const facts = {
+      id: BLOCK_RUN_ID,
+      repository: REPO,
+      headRepository: REPO,
+      headSha: "e".repeat(40),
+      headBranch: "main",
+      event: "workflow_dispatch",
+      workflowId: BLOCK_LEDGER_PRODUCER.workflowId,
+      path: BLOCK_LEDGER_PRODUCER.workflowPath,
+      displayTitle: `Launch ledger learnerDefects production candidate ${F.SHA}`,
+      status: "completed",
+      conclusion: "success",
+      attempt: 1,
+      actor: "fixture-dispatcher",
+      createdAt: F.iso(0.6),
+      startedAt: F.iso(0.5),
+      completedAt: F.iso(0.1),
+      jobs: [{ name: "produce", conclusion: "success", startedAt: F.iso(0.5), completedAt: F.iso(0.2) }],
+      ...run,
+    };
+    const zip = makeZip({ "launch-ledger.json": bytesOf(doc) });
+    const review = {
+      state: "approved",
+      user: { type: "User", login: doc.learnerDefects?.reviewer ?? "fixture-reviewer" },
+      environments: [{ id: 44, name: "launch-human-evidence" }],
+      submitted_at: doc.learnerDefects?.reviewedAt ?? REVIEWED_AT,
+      ...approval,
+    };
+    const world = {
+      runs: { [BLOCK_RUN_ID]: apiRun(facts) },
+      jobs: { [BLOCK_RUN_ID]: apiJobs(facts) },
+      artifacts: {
+        [BLOCK_RUN_ID]: [{
+          id: 885,
+          name: BLOCK_LEDGER_PRODUCER.artifact.name,
+          digest: `sha256:${sha256Hex(zip)}`,
+          created_at: F.iso(0.25),
+          workflow_run: { id: Number(BLOCK_RUN_ID) },
+        }],
+      },
+      zips: { 885: tamperArchive ? makeZip({ "launch-ledger.json": bytesOf({ ...doc, learnerDefects: { ...doc.learnerDefects, openP0: 1 } }) }) : zip },
+      approvals: { [BLOCK_RUN_ID]: [review] },
+    };
+    return { world, doc, facts };
+  }
+  function blockRequirements() {
+    const requirements = clone(SYN_REQ);
+    const condition = requirements.conditions.find((item) => item.kind === "launch-evidence-ledger");
+    condition.blockProducers.learnerDefects = { producer: clone(BLOCK_LEDGER_PRODUCER) };
+    return requirements;
+  }
+  async function fetchedCase(options = {}) {
+    const { world, doc } = blockWorld(options);
+    const record = await loadLaunchLedgerRun(BLOCK_RUN_ID, {
+      client: fakeClient(world),
+      repository: REPO,
+      requirements: blockRequirements(),
+    }, "launch-block:learnerDefects");
+    const i = input({ requirements: blockRequirements() });
+    i.evidence.launchLedger.records = { learnerDefects: record };
+    return { certificate: evaluateCertificate(i), record, doc };
+  }
+  test("reads a reviewed post-freeze block from its latest artifact without changing the candidate", async () => {
+    const { certificate, record } = await fetchedCase();
+    assert.equal(record.provenance.verified, true);
+    assert.equal(record.provenance.content.fromArtifact, true);
+    assert.match(record.provenance.content.archiveDigest, /^sha256:[a-f0-9]{64}$/);
+    assert.equal(statusAt(certificate, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(certificate));
+  });
+  for (const [name, options] of [
+    ["wrong candidate SHA", { doc: blockDocument({ learnerDefects: { ...blockDocument().learnerDefects, gitSha: F.OTHER_SHA } }) }],
+    ["wrong manifest", { doc: blockDocument({ release: { ...launchLedgerBinding({ ...CAND, schemaJournals: JOURNALS }), manifestSha256: "f".repeat(64) } }) }],
+    ["forged reviewer", { doc: blockDocument({ learnerDefects: { ...blockDocument().learnerDefects, reviewer: "forged-reviewer" } }), approval: { user: { type: "User", login: "fixture-reviewer" } } }],
+    ["self reviewer", { run: { actor: "fixture-reviewer" } }],
+    ["wrong producer path", { run: { path: ".github/workflows/other.yml" } }],
+    ["wrong numeric workflow ID", { run: { workflowId: BLOCK_LEDGER_PRODUCER.workflowId + 1 } }],
+    ["fork head repository", { run: { headRepository: "fork/AIVO-LEARNING-ENTERPRISE-READY" } }],
+    ["stale record", { doc: blockDocument({ observedAt: F.iso(300) }) }],
+    ["failed latest rerun", { run: { attempt: 2, conclusion: "failure" } }],
+    ["non-latest rerun", { run: { attempt: 2 } }],
+    ["tampered artifact archive", { tamperArchive: true }],
+    ["missing evidenceRef", { doc: blockDocument({ learnerDefects: { ...blockDocument().learnerDefects, evidenceRef: "" } }) }],
+    ["missing substantive block data", { doc: blockDocument({ learnerDefects: { ...blockDocument().learnerDefects, openP0: null } }) }],
+    ["approval timestamp mismatch", { approval: { submitted_at: F.iso(0.2) } }],
+  ]) test(`${name} fails closed in online block retrieval`, async () => {
+    const { certificate, record } = await fetchedCase(options);
+    assert.notEqual(statusAt(certificate, "release.launch-evidence-ledger").status, STATUS.SATISFIED, dump(certificate));
+    if (["forged reviewer", "self reviewer", "approval timestamp mismatch"].includes(name)) assert.ok(record.loadError);
   });
 });
 

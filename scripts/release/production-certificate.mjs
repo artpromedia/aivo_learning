@@ -642,8 +642,39 @@ export async function loadLaunchLedgerRun(runId, context, kind = "launch-ledger"
   const { bytes, ...provenance } = await recordProvenance({ ...context, doc: { workflowRun: { id: String(runId) } }, producer });
   const source = provenance.content?.source ?? `launch ledger run ${runId}`;
   if (!bytes) return { doc: {}, provenance, source, loadError: provenance.detail };
-  try { return { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), provenance, source }; }
-  catch (e) { return { doc: {}, provenance, source, loadError: sanitizeError(e) }; }
+  try {
+    const doc = JSON.parse(bytes.toString("utf8"));
+    const record = { doc, sha256: sha256Hex(bytes), provenance, source };
+    if (kind.startsWith("launch-block:")) {
+      const block = kind.slice("launch-block:".length);
+      const value = doc?.[block];
+      if (!value || typeof value !== "object") record.loadError = `producer artifact has no ${block} block`;
+      else {
+        try {
+          const [run, approvals] = await Promise.all([
+            context.client.getJson(`/repos/${context.repository}/actions/runs/${runId}`),
+            context.client.getJson(`/repos/${context.repository}/actions/runs/${runId}/approvals`),
+          ]);
+          const actor = run.triggering_actor?.login ?? run.actor?.login;
+          const matching = Array.isArray(approvals) && approvals.filter((approval) =>
+            approval.state === "approved" &&
+            approval.user?.type === "User" &&
+            approval.user.login === value.reviewer &&
+            approval.user.login !== actor &&
+            approval.environments?.some((environment) => environment.name === "launch-human-evidence") &&
+            new Date(approval.submitted_at ?? approval.reviewed_at ?? approval.created_at ?? approval.updated_at).toISOString() === new Date(value.reviewedAt).toISOString()
+          );
+          if (!actor || !Array.isArray(approvals) || approvals.length >= 100 || !matching?.length ||
+              approvals.some((approval) => approval.state === "rejected" && approval.environments?.some((environment) => environment.name === "launch-human-evidence"))) {
+            record.loadError = `${block} reviewer/time does not match an independent actual launch-human-evidence Environment approval`;
+          }
+        } catch {
+          record.loadError = `${block} reviewer/time could not be verified against the Actions Environment approval API`;
+        }
+      }
+    }
+    return record;
+  } catch (e) { return { doc: {}, sha256: sha256Hex(bytes), provenance, source, loadError: sanitizeError(e) }; }
 }
 
 export async function loadLaunchLedger(path, context) {

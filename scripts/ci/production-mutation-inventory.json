@@ -2,6 +2,10 @@
   "schema": "aivo.production-mutation-inventory/v1",
   "description": "Every workflow that can reach production (production credentials, the production/mobile-production GitHub Environment, the aivo-prod namespace, or an off-cluster production channel: EAS OTA to the production branch, store submission, store APIs) with the barrier that governs it. scripts/ci/__tests__/production-mutation-graph.test.mjs discovers such workflows from source and FAILS on any workflow missing here, and graph-checks each class rule. Adding a production path means classifying it here in a reviewed change.",
   "workflows": {
+    ".github/workflows/launch-ledger-blocks.yml": {
+      "class": "read-only-audit",
+      "barrier": "Main-only workflow_dispatch with the launch-human-evidence Environment approval. Reads reviewed release evidence and GitHub issues through read-only APIs and publishes one candidate-bound artifact; no product, cluster or public-traffic mutation."
+    },
     ".github/workflows/enrollment-certification-permit.yml": {
       "class": "operator-maintenance",
       "barrier": "Main-only workflow_dispatch, first attempt only, serialized in enrollment-certification-production and bound to its protected Environment. The issuer independently verifies plan-digest-specific human approval, current protected signed P01 production PHASE_PASS and genuine signed P11 HOLD full-offer coverage before issuing a separately signed five-minute one-use CERTIFICATION_ONLY fixture permit. No production route/provider mutation, public GO, deployment or traffic activation; runtime consumers separately enforce exact authenticated fixture identities, candidate/service/configuration/scope and atomic nonce audit. Missing registration, approval or protected evidence fails closed."

@@ -1,0 +1,70 @@
+name: Protected launch ledger block producer
+run-name: Launch ledger ${{ inputs.block }} production candidate ${{ inputs.candidate_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        type: string
+        required: true
+      block:
+        type: choice
+        required: true
+        options:
+          - learnerDefects
+          - accessibilityMatrix
+          - focus
+          - analytics
+permissions:
+  actions: read
+  contents: read
+  issues: read
+jobs:
+  produce:
+    if: github.ref == 'refs/heads/main'
+    environment: launch-human-evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      LEDGER_BLOCK: ${{ inputs.block }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      AIVO_RELEASE_MANIFEST: ${{ vars.AIVO_RELEASE_MANIFEST }}
+      AIVO_SCHEMA_JOURNALS: ${{ vars.AIVO_SCHEMA_JOURNALS }}
+      AIVO_LEARNER_P0_LABELS: ${{ vars.AIVO_LEARNER_P0_LABELS }}
+      AIVO_A11Y_LAUNCH_OBSERVATIONS_JSON: ${{ vars.AIVO_A11Y_LAUNCH_OBSERVATIONS_JSON }}
+      AIVO_FOCUS_EVIDENCE_JSON: ${{ vars.AIVO_FOCUS_EVIDENCE_JSON }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a protected-main candidate and use its frozen source
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          git merge-base --is-ancestor "$CANDIDATE_SHA" HEAD
+          git checkout --detach "$CANDIDATE_SHA"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Build accessibility evidence producer
+        if: inputs.block == 'accessibilityMatrix'
+        run: |
+          set -euo pipefail
+          corepack enable
+          pnpm install --frozen-lockfile --filter @aivo/accessibility-evidence...
+          pnpm --filter @aivo/accessibility-evidence build
+      - name: Produce the selected reviewed block
+        run: |
+          set -euo pipefail
+          mkdir -p observations
+          node scripts/release/produce-launch-ledger-block.mjs \
+            --block "$LEDGER_BLOCK" \
+            --sha "$CANDIDATE_SHA" \
+            --out observations/launch-ledger.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ success() }}
+        with:
+          name: launch-ledger-${{ inputs.block }}
+          path: observations/launch-ledger.json
+          if-no-files-found: error
