@@ -25,22 +25,24 @@ use distinct web and billing keys.
 |                 0:30 | P11 produces qualified full-coverage `HOLD`                             | Fresh  |
 |                 0:40 | One protected issuer re-evaluates live evidence and issues both permits | Fresh  |
 |                 1:40 | Mounted secrets synchronize to workers (~60 seconds)                    | Fresh  |
-|                 1:40 | 12 allowed/denied requests; source age is measured from `issuedAt`      | Pass   |
-|                 1:40 | Route receipts are collected and bound to both permits                  | Pass   |
-|                 1:40 | Final P11 consumes the complete receipt set                             | HOLD   |
+|            1:40–1:51 | 12 synthetic allowed/denied requests, one per second                    | Pass   |
+|            1:40–1:51 | P11 timestamp checks run alongside each synthetic request               | HOLD   |
+|        Not simulated | Complete route-receipt collection and final P11 over that receipt set   | —      |
 | 4:59.999 after issue | Permit request-time expiry check                                        | Fresh  |
 | 5:00.000 after issue | First permit-expiry check                                               | HOLD   |
 
 The exact maximum integer latency that passes is **299,999 ms**. At
 **300,000 ms**, the first failing check is
 `certification window expired, future or too long` (the permit's exclusive
-expiry boundary). P01 and P11 age checks still allow an age of exactly five
-minutes; the permit expiry check fails first.
+expiry boundary). P01 and P11 source freshness is checked separately against
+`freshness.preMutationVerdictMaxAgeHours`, measured at permit `issuedAt`; it
+does not define the five-minute request-time boundary.
 
 The P11 fixture exercises the enrollment-runtime consumer's signed-permit
 timestamp and route-receipt freshness branches, but intentionally omits the
-canonical route report inventory. The realistic sequence fits inside the
-five-minute permit window; the simulated result is still not a satisfied P11
+canonical route report inventory. It does not simulate complete receipt
+collection or a final P11 over a receipt set. The simulated requests fit
+inside the five-minute permit window; the result is still not a satisfied P11
 condition or a certificate GO.
 
 ## Required failure boundaries

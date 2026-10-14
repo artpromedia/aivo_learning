@@ -20,7 +20,6 @@ for (const [name, mutate] of [
   ["operator-only execution", (w) => { w.args.env.GITHUB_ACTIONS = "false"; }],
   ["unfrozen checkout", (w) => { w.args.treeSha = "f".repeat(40); }],
   ["plan changed after approval", (w) => { w.args.env.AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256 = "f".repeat(64); }],
-  ["unregistered issuer", (w) => { const req = JSON.parse(w.args.requirementsBytes); req.conditions[0].certificationProducer.workflowId = null; w.args.requirementsBytes = Buffer.from(JSON.stringify(req)); }],
   ["unprotected main", (w) => { w.world.protected = false; }],
   ["no independent review protection", (w) => { w.world.environment.protection_rules = []; }],
   ["self review allowed", (w) => { w.world.environment.protection_rules[0].prevent_self_review = false; }],
@@ -52,6 +51,22 @@ for (const [name, mutate] of [
   await assert.rejects(issueEnrollmentCertification(w.args));
 });
 
+test("issuer denies a null registered workflow ID even when Actions reports its own ID", async () => {
+  const w = certificationProducerWorld();
+  const requirements = JSON.parse(w.args.requirementsBytes);
+  requirements.conditions[0].certificationProducer.workflowId = null;
+  w.args.requirementsBytes = Buffer.from(JSON.stringify(requirements));
+  const plan = JSON.parse(w.args.planBytes);
+  plan.requirementsSha256 = certificationDigest(w.args.requirementsBytes);
+  w.args.planBytes = Buffer.from(JSON.stringify(plan));
+  w.args.env.AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256 = certificationDigest(w.args.planBytes);
+  w.world.reviews[0].comment = `CERTIFICATION_ONLY ${w.args.env.AIVO_CERTIFICATION_FIXTURE_PLAN_SHA256}`;
+  await assert.rejects(
+    issueEnrollmentCertification(w.args),
+    /registered numeric certification issuer workflow id required/,
+  );
+});
+
 async function importedIssuer() {
   const w = certificationProducerWorld(), result = await issueEnrollmentCertification(w.args), permit = result.permits.billing;
   w.world.runs[43].status = "completed"; w.world.runs[43].conclusion = "success";
@@ -72,6 +87,16 @@ test("P11 importer re-reads signed permit and genuine current P01/P11 source doc
   assert.deepEqual(rec.authorities.p01Verdict, w.f.p01Verdict);
   assert.deepEqual(rec.authorities.assessment, w.f.assessment);
   assert.ok(w.calls.includes("archive:430"));
+});
+
+test("P11 importer rejects a permit's self-asserted workflow ID when registration is null", async () => {
+  const w = await importedIssuer();
+  const requirements = JSON.parse(w.f.requirementsBytes);
+  requirements.conditions[0].certificationProducer.workflowId = null;
+  w.f.requirementsBytes = Buffer.from(JSON.stringify(requirements));
+  const record = await w.fetch();
+  assert.equal(record.provenance.verified, false);
+  assert.match(record.loadError, /registered numeric issuer workflow ID required/);
 });
 
 for (const [name, mutate] of [

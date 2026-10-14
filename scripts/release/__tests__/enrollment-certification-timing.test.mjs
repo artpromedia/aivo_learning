@@ -26,7 +26,7 @@ function routeAt(f, at) {
   };
 }
 
-function p11At({ billing, web }, observedAt, now) {
+function p11At({ billing, web }, observedAt, now, declaredIssuerWorkflowId = 43) {
   const repository = billing.context.repository;
   const candidateSha = billing.context.candidateSha;
   const manifestSha256 = billing.context.manifestSha256;
@@ -84,7 +84,7 @@ function p11At({ billing, web }, observedAt, now) {
   };
   const issuerProducer = {
     workflowPath: CERTIFICATION_WORKFLOW,
-    workflowId: 43,
+    workflowId: declaredIssuerWorkflowId,
     branches: ["main"],
     events: ["workflow_dispatch"],
     candidateBinding: "record-and-title",
@@ -352,4 +352,7 @@ test("simulated clock proves the enrollment certification timing boundary", () =
   const lateRuntime = checkRequest(f, issueAt + FIVE_MINUTES, false, p11Context);
   assert.ok(lateRuntime.problems.includes("certification window expired, future or too long"));
   assert.ok(!lateRuntime.problems.some((problem) => /P01|P11/.test(problem)));
+  const unregisteredIssuer = p11At(p11Context, issueAt + 60_000, issueAt + 60_000, null);
+  assert.notEqual(unregisteredIssuer.status, "satisfied");
+  assert.ok(unregisteredIssuer.reasons.some((reason) => reason.code === "evidence-producer-missing"));
 });

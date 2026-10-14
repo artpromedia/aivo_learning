@@ -1552,7 +1552,11 @@ function evalProtectedObservation(ctx, cond) {
             routeParts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, `${service}: no independently approved issuer is configured; permit is not a GO`)] }));
             continue;
           }
-          const issuerWorkflowId = cond.certificationProducer.workflowId ?? permit?.issuer?.workflowId;
+          const issuerWorkflowId = cond.certificationProducer.workflowId;
+          if (!Number.isSafeInteger(issuerWorkflowId) || issuerWorkflowId <= 0) {
+            routeParts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PRODUCER_MISSING, `${service}: no registered numeric issuer workflow ID; permit is not a GO`)] }));
+            continue;
+          }
           routeParts.push(...runBindingParts(ctx, issuer, { ...cond.certificationProducer, workflowId: issuerWorkflowId }, { observedAt: permit?.issuedAt, label: `${service} controlled certification-only permit`, externalCandidate: true }));
           const workers = rec.doc?.payload?.workers?.filter((worker) => worker.service === service) ?? [];
           const snapshots = workers.map((worker) => worker.snapshot);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import {
   createEnrollmentReader,
   canonicalOfferJson,
@@ -27,7 +27,15 @@ const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 async function fixture(run, mutate = () => {}) {
   const dir = await mkdtemp(join(tmpdir(), "p07-reader-")),
     key = randomBytes(32).toString("hex");
-  const requirements = JSON.stringify({ journeys: [] });
+  const requirements = JSON.stringify({
+    journeys: [],
+    conditions: [
+      {
+        id: "enrollment.runtime-enforcement",
+        certificationProducer: { workflowId: null },
+      },
+    ],
+  });
   const matrix = JSON.stringify({
     schema: "aivo.launch-coverage/v1",
     slices: [
@@ -174,6 +182,25 @@ test("reader binds exact protected bytes and explicitly approved full-offer prel
     assert.deepEqual(input.scope, scope);
     assert.equal(input.authority.expectSha, sha);
     assert.deepEqual(input.authority.certificate, {}); // A reader is not P11 GO authority.
+  }));
+test("reader denies a certification permit when the issuer workflow ID is unregistered", async () =>
+  fixture(async ({ reader, env }) => {
+    const permitPath = join(dirname(env.AIVO_P11_CERTIFICATE), "permit.json");
+    const verdictPath = join(dirname(env.AIVO_P11_CERTIFICATE), "verdict.json");
+    const policyPath = join(dirname(env.AIVO_P11_CERTIFICATE), "policy.json");
+    env.AIVO_CERTIFICATION_PERMIT_FILE = permitPath;
+    env.AIVO_P01_PRE_MUTATION_VERDICT = verdictPath;
+    env.AIVO_P01_POLICY = policyPath;
+    await Promise.all([
+      writeFile(permitPath, JSON.stringify({ service: "web", issuer: { workflowId: 43 } })),
+      writeFile(verdictPath, "{}"),
+      writeFile(policyPath, "{}"),
+    ]);
+    const input = await reader.resolveInput(
+      {},
+      { ...request, certificationToken: "x".repeat(43) },
+    );
+    assert.equal(Object.hasOwn(input, "certification"), false);
   }));
 test("unknown plan/operation and ambiguous duplicate offers cannot select release scope", async () => {
   await fixture(async ({ reader }) => {

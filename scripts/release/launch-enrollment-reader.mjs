@@ -165,8 +165,8 @@ export async function createEnrollmentReader({
             if (!permit || typeof permit !== "object" || permit.service !== service) throw new Error("Mounted permit service mismatch");
             cachedPermit = { mtimeMs: fileStats.mtimeMs, digest: permitDigest, permit };
           }
-          const issuerWorkflowId = Number(cachedPermit.permit.issuer?.workflowId);
-          if (!Number.isSafeInteger(issuerWorkflowId) || issuerWorkflowId <= 0 || (declaredIssuer != null && declaredIssuer !== issuerWorkflowId)) return input;
+          const issuerWorkflowId = cachedPermit.permit.issuer?.workflowId;
+          if (!Number.isSafeInteger(declaredIssuer) || declaredIssuer <= 0 || !Number.isSafeInteger(issuerWorkflowId) || issuerWorkflowId <= 0 || declaredIssuer !== issuerWorkflowId) return input;
           const p01Verdict = JSON.parse(verdictBytes);
           input.certification = {
             permit: cachedPermit.permit,

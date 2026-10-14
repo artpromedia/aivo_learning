@@ -100,6 +100,7 @@ export async function loadRouteCertificationContext(plan, context, { env, client
   if (plan.authorizationClass !== "CERTIFICATION_ONLY") return;
   if (plan.environment !== "production" || context.environment !== "production" || !env.AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY || !env.AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY || !env.PRODUCTION_CERTIFICATE_HMAC_KEY || !env.AIVO_APPROVED_OFFER_BINDINGS) fail("controlled production source keys/catalog required");
   const req = JSON.parse(requirementsBytes), workflowId = req.conditions?.find((c) => c.id === "enrollment.runtime-enforcement")?.certificationProducer?.workflowId;
+  if (!Number.isSafeInteger(workflowId) || workflowId <= 0) fail("registered numeric issuer workflow ID required");
   if (Object.keys(plan.certificationRuns ?? {}).sort().join(",") !== "billing,web" || Object.values(plan.certificationRuns).some((id) => !/^[1-9]\d*$/.test(String(id))) || new Set(Object.values(plan.certificationRuns).map(String)).size !== 1) fail("both service permits must come from one approved issuer run");
   context.certifications = {};
   for (const service of ["web", "billing"]) {
@@ -108,7 +109,7 @@ export async function loadRouteCertificationContext(plan, context, { env, client
     context.certifications[service] = record;
   }
   const issuerWorkflowId = context.certifications.web.doc.issuer?.workflowId;
-  if (!Number.isSafeInteger(issuerWorkflowId) || issuerWorkflowId <= 0 || context.certifications.billing.doc.issuer?.workflowId !== issuerWorkflowId || (workflowId != null && workflowId !== issuerWorkflowId)) fail("registered numeric issuer workflow identity mismatch");
+  if (!Number.isSafeInteger(issuerWorkflowId) || issuerWorkflowId <= 0 || issuerWorkflowId !== workflowId || context.certifications.billing.doc.issuer?.workflowId !== workflowId) fail("registered numeric issuer workflow identity mismatch");
   Object.assign(context, { certificationKeys: { web: env.AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY, billing: env.AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY }, p11Key: env.PRODUCTION_CERTIFICATE_HMAC_KEY, approvedCatalogSha256: certificationDigest(env.AIVO_APPROVED_OFFER_BINDINGS), requirementsSha256: certificationDigest(requirementsBytes), matrixSha256: certificationDigest(matrixBytes), issuerWorkflowId, maxSourceAgeHours: req.freshness?.preMutationVerdictMaxAgeHours });
 }
 

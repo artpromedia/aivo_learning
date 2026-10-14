@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   executeEnrollmentRoutes,
+  loadRouteCertificationContext,
   validateRoutePlan,
 } from "../execute-enrollment-routes.mjs";
 import { REQUIRED_ENROLLMENT_ROUTES } from "../protected-observation-core.mjs";
@@ -14,6 +15,35 @@ import {
 } from "../../ci/candidate-evidence-core.mjs";
 
 import { fixture } from "./enrollment-route-executor.fixture.mjs";
+
+test("route certification rejects a null registered issuer workflow ID", async () => {
+  const requirementsBytes = Buffer.from(JSON.stringify({
+    conditions: [
+      {
+        id: "enrollment.runtime-enforcement",
+        certificationProducer: { workflowId: null },
+      },
+    ],
+  }));
+  await assert.rejects(
+    loadRouteCertificationContext(
+      { authorizationClass: "CERTIFICATION_ONLY", environment: "production" },
+      { environment: "production" },
+      {
+        env: {
+          AIVO_CERTIFICATION_WEB_PERMIT_HMAC_KEY: "web",
+          AIVO_CERTIFICATION_BILLING_PERMIT_HMAC_KEY: "billing",
+          PRODUCTION_CERTIFICATE_HMAC_KEY: "p11",
+          AIVO_APPROVED_OFFER_BINDINGS: "catalog",
+        },
+        client: {},
+        requirementsBytes,
+        matrixBytes: Buffer.from("{}"),
+      },
+    ),
+    /registered numeric issuer workflow ID required/,
+  );
+});
 
 test("parameterized executor executes all six actual route paths once per variant and measures readbacks", async () => {
   const f = fixture(),

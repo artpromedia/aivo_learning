@@ -597,10 +597,9 @@ export async function loadEnrollmentCertificationRun(runId, { client, repository
   const record = { doc: {}, provenance: { verified: false }, source: `certification-only issuer run ${runId} (Actions API)` };
   try {
     if (!["web", "billing"].includes(service)) throw new Error("service-specific permit is required");
-    const sourceRun = await client.getJson(`/repos/${repository}/actions/runs/${runId}`);
+    if (!Number.isSafeInteger(configuredProducer?.workflowId) || configuredProducer.workflowId <= 0) throw new Error("registered numeric issuer workflow ID required");
     const producer = {
       ...configuredProducer,
-      workflowId: configuredProducer?.workflowId ?? sourceRun.workflow_id,
       artifact: { ...configuredProducer?.artifact, file: `${service}-permit.json` },
     };
     const { bytes, ...facts } = await recordProvenance({ client, repository, producer, doc: { workflowRun: { id: String(runId) } } });

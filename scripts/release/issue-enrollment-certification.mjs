@@ -70,7 +70,7 @@ export async function issueEnrollmentCertification({ env, client, planBytes, off
   const fixturesByService = Object.fromEntries(plan.services.map((service) => [service, plan.fixtures?.filter((fixture) => enrollmentRouteService(fixture.routeId) === service) ?? []]));
   if (!Array.isArray(plan.fixtures) || plan.fixtures.some((fixture) => !["web", "billing"].includes(enrollmentRouteService(fixture.routeId))) || plan.services.some((service) => fixturesByService[service].length === 0)) fail("approved fixture plan must cover both web and billing services");
   const issuerWorkflow = await client.getJson(`/repos/${policy.repository}/actions/workflows/${CERTIFICATION_WORKFLOW.split("/").at(-1)}`);
-  if (!Number.isSafeInteger(issuerWorkflow.id) || issuerWorkflow.path !== CERTIFICATION_WORKFLOW || declared.workflowId && declared.workflowId !== issuerWorkflow.id) fail("registered numeric certification issuer workflow id required");
+  if (!Number.isSafeInteger(declared?.workflowId) || declared.workflowId <= 0 || !Number.isSafeInteger(issuerWorkflow.id) || issuerWorkflow.path !== CERTIFICATION_WORKFLOW || declared.workflowId !== issuerWorkflow.id) fail("registered numeric certification issuer workflow id required");
   const issuer = await readCertificationGovernance(client, { repository: policy.repository, runId: env.GITHUB_RUN_ID, attempt: Number(env.GITHUB_RUN_ATTEMPT), workflowId: issuerWorkflow.id, candidateSha: treeSha, approvedPlanSha256: certificationDigest(planBytes), issuing: true });
   const p01WorkflowId = policy.phases?.["pre-mutation"]?.evaluatorWorkflow?.id;
   if (!Number.isSafeInteger(p01WorkflowId) || p01WorkflowId <= 0) fail("registered numeric P01 workflow id required");
