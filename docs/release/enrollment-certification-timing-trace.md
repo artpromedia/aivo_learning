@@ -15,14 +15,19 @@ approval, deployment, issuer, worker, or public-traffic observation.
 |                             0:00 | Permit installed on every worker                       | Fresh  |
 |                             0:00 | Runtime observation begins                             | Fresh  |
 |                             0:00 | 12 allowed/denied requests; each checks P01/P11 age    | Pass   |
-|                         4:59.999 | Final P11 route-receipt assessment                     | Pass   |
-|                         5:00.000 | First request after the boundary                       | HOLD   |
+|                         4:59.999 | P11 permit and route-timestamp freshness checks        | Fresh  |
+|                         5:00.000 | First permit-expiry check                              | HOLD   |
 
 The exact maximum integer latency that passes is **299,999 ms**. At
 **300,000 ms**, the first failing check is
 `certification window expired, future or too long` (the permit's exclusive
 expiry boundary). P01 and P11 age checks still allow an age of exactly five
 minutes; the permit expiry check fails first.
+
+The P11 fixture exercises the enrollment-runtime consumer's signed-permit
+timestamp and route-receipt freshness branches, but intentionally omits the
+canonical route report inventory. The simulated freshness result is not a
+satisfied P11 condition or a certificate GO.
 
 ## Realistic latency runs
 
