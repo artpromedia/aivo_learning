@@ -53,7 +53,15 @@ on:
       action:
         description: "Migration action (backfill-journal[-heal]: one-time evidence-based journal remediation for a long-lived DB whose drizzle bookkeeping is behind — see reusable-db-migrate.yml)"
         type: choice
-        options: [status, validate, dry-run, migrate, backfill-journal, backfill-journal-heal]
+        options:
+          [
+            status,
+            validate,
+            dry-run,
+            migrate,
+            backfill-journal,
+            backfill-journal-heal,
+          ]
         required: true
 
 concurrency:
