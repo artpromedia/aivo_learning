@@ -1,3 +1,4 @@
+import { withCurrentMeasurementClaims } from "../services/current-measurement-claims.js";
 /**
  * Learner-adaptive-profile revisions (ADR 0009 §§2–3) — the HTTP surface over
  * the evidence ledger + deterministic synthesizer:
@@ -124,6 +125,7 @@ function revisionSummary(row: any) {
     revisionReason: row.revisionReason,
     reviewStatus: row.reviewStatus,
     synthesisVersion: row.synthesisVersion,
+    proposedUpdate: row.synthesisProfile?.proposedUpdate ?? null,
     bundleSnapshotId: row.bundleSnapshotId,
     reviewedBy: row.reviewedBy,
     reviewedAt: row.reviewedAt,
@@ -313,7 +315,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
           .limit(1);
         snapshot = snap ?? null;
       }
-      return reply.send({ revision: rawRevisionWire(row), bundleSnapshot: snapshot });
+      return reply.send({ revision: rawRevisionWire(await withCurrentMeasurementClaims(db, row, learner.gradeLevel ?? null)), bundleSnapshot: snapshot });
     },
   );
 

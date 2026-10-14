@@ -35,6 +35,7 @@ import {
   learnerAdaptiveProfiles,
   learnerProfiles,
   learners,
+  selectGoverningRevision,
   parentAssessments,
   teacherAssessments,
   therapistAssessments,
@@ -52,6 +53,7 @@ import {
   synthesizeProfileRevision,
   type PersistedEvidence,
 } from "./profile-synthesizer.js";
+import { profileUpdateProposal } from "./profile-update-proposal.js";
 
 interface SelectedSources {
   parentRows: any[];
@@ -366,6 +368,8 @@ async function synthesizeInTransaction(
     now: now.toISOString(),
   });
 
+  const governing = await selectGoverningRevision(db, args);
+  const proposedUpdate = profileUpdateProposal(governing, synthesis, evidence.map((e) => e.id));
   const [snapshot] = await db
     .insert(assessmentBundleSnapshots)
     .values({
@@ -404,7 +408,7 @@ async function synthesizeInTransaction(
       bundleSnapshotId: snapshot.id,
       synthesisVersion: SYNTHESIS_VERSION,
       fieldProvenance: synthesis.fieldProvenance,
-      synthesisProfile: synthesis.synthesisProfile,
+      synthesisProfile: { ...synthesis.synthesisProfile, proposedUpdate },
       reviewStatus: "pending_review",
       ...measurementFactsFrom(sources.baselineRevision),
     })

@@ -1,3 +1,4 @@
+import { withCurrentMeasurementClaims } from "../services/current-measurement-claims.js";
 /**
  * Family-facing canonical learning profile (WS5) — the guardian's view of the
  * EXACT learner_adaptive_profiles revision that governs instruction, plus the
@@ -495,7 +496,7 @@ export async function registerFamilyLearningProfileRoutes(app: FastifyInstance) 
         logger.warn(event, { revisionId: governing.id, ...(subjectKey ? { subjectKey } : {}), issues });
       const view = projectFamilyLearningProfile(
         {
-          revision: governing,
+          revision: await withCurrentMeasurementClaims(db, governing, learner.gradeLevel ?? null),
           measuredFrom,
           learner: { id: learner.id, gradeLevel: learner.gradeLevel ?? null },
           acknowledgement: latestAck

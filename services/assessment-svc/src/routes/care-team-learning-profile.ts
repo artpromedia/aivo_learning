@@ -1,3 +1,4 @@
+import { withCurrentMeasurementClaims } from "../services/current-measurement-claims.js";
 /**
  * Care-team learning profile (four-area Discovery contract §2.4, §7) — the
  * role-scoped projection of the SAME governing revision the family view
@@ -222,7 +223,8 @@ export async function registerCareTeamLearningProfileRoutes(app: FastifyInstance
         { tenantId: learner.tenantId, learnerId: learner.id },
         governing,
       );
-      const summary = projectCareTeamView(governing, { name: row.name ?? null }, decision, now, {
+      const current = await withCurrentMeasurementClaims(db, governing, row.gradeLevel ?? null, now);
+      const summary = projectCareTeamView(current, { name: row.name ?? null }, decision, now, {
         measuredFrom,
         // A persisted coverage or stored section that fails the contracts
         // schema is drift, not a legacy row: say so (paths and codes only)

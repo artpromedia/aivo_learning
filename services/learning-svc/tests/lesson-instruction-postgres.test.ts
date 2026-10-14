@@ -45,6 +45,19 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
     const canonical = { curriculumVersionId: version.id, unitId: unit.id, unitTitle: unit.title, objectiveId: objective.id, objectiveText: objective.objectiveText, gradeTarget: "6", framework: "US-CCSS", sourceType: "teacher_uploaded_plan", standardCodes: ["6.RP.A.2"], skillRefs: [] };
     const authorization = (await loadInstructionAuthorization(db, tenant.id, learner.id, new Date().toISOString()))!;
     const scope = await loadLessonInstructionScope(db, { tenantId: tenant.id, learnerId: learner.id, subject: "Math", learnerGrade: "6", canonical, instructionLanguage: "en", targetLanguage: null, alignment: { grade_band: "6" }, authorization, decidedAt: new Date().toISOString() });
+    const [entry] = await db.insert(tables.assessmentAttempts).values({ tenantId: tenant.id, learnerId: learner.id,
+      type: "SUBJECT_ENTRY", status: "COMPLETED", completedAt: new Date(), curriculumVersionId: version.id,
+      metadata: { version: "subject-entry/1", descriptor: { subject: "math" }, profileRevisionId: revision.id,
+        consentId: consent.id, submittedEvidenceKind: "direct_task_performance" } }).returning();
+    const refresh = () => loadLessonInstructionScope(db, { tenantId: tenant.id, learnerId: learner.id, subject: "Math", learnerGrade: "6", canonical, instructionLanguage: "en", targetLanguage: null, alignment: { grade_band: "6" }, authorization, decidedAt: new Date().toISOString() });
+    try {
+      const withEntry = await refresh();
+      assert.deepEqual(withEntry!.domain.evidenceIds, [entry.id]);
+      assert.deepEqual(withEntry!.domain.academic, scope!.domain.academic);
+      assert.equal(withEntry!.domain.estimate, null); assert.equal(withEntry!.domain.uncertainty, null);
+      await db.update(tables.assessmentAttempts).set({ metadata: { ...entry.metadata as any, submittedEvidenceKind: "adult_report" } }).where(eq(tables.assessmentAttempts.id, entry.id));
+      assert.deepEqual((await refresh())!.domain.evidenceIds, [], "adult reports never masquerade as direct task lineage");
+    } finally { await db.delete(tables.assessmentAttempts).where(eq(tables.assessmentAttempts.id, entry.id)); }
     const plan = planAdaptiveLesson({ tenantId: tenant.id, learnerId: learner.id, tutorSlug: "nova", subject: "Math", learnerGradeLevel: "6", alignment: { grade_band: "6" }, functioningLevel: "STANDARD", activeAccommodations: [], scaffoldLevels: null, masteredSkillIds: new Set(), recentSkillIds: new Set(), accessProfile: revision.accessProfile as any, cognitiveProfile: revision.cognitiveProfile as any, baseline: { modalityOrder: [], frustrationTolerance: "moderate" }, profileRevision: { id: revision.id, profileVersion: 1 }, canonicalCurriculumTarget: canonical, instructionScope: scope } as any)!;
     assert.ok(plan.instructionContract, JSON.stringify(plan.unresolved));
     const c = plan.instructionContract!;

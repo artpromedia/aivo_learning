@@ -1,0 +1,725 @@
+{
+  "inventoryVersion": "bank-inventory/1",
+  "source": {
+    "kind": "file",
+    "path": "../../packages/item-bank/data/assessment-bank-v2.json"
+  },
+  "bankId": "baseline-core",
+  "versions": [],
+  "winning": {
+    "production": null,
+    "nonProduction": null
+  },
+  "versionOrdering": null,
+  "inspected": {
+    "version": "v2.0.0",
+    "reviewState": "file",
+    "frozen": false,
+    "selectedBy": "file"
+  },
+  "integrity": {
+    "storedContentHash": null,
+    "recomputedContentHash": "sha256:3e29d98d49f1f03414f16fdaac48ee54c3e510c64b787052c167b6b2b23d94aa",
+    "contentHashMatches": null,
+    "servingDigest": "sha256:ce2e7ebbbbb15f5640ba08cece09b1d259fa950b461b840a28ebacd1a0a6117e"
+  },
+  "blueprint": {
+    "version": "discovery-coverage/1",
+    "hash": "sha256:61e5c9dc5dbb577284b103beb70f5c690115ad0937d606045a3c2cfcedeb58c5",
+    "provisionalPolicy": {
+      "blueprintVersion": "discovery-coverage/1",
+      "signOff": "IMPLEMENTATION-CONTRACT §9 Q4 (product + psychometrics)",
+      "constants": {
+        "DISCOVERY_V1_MATH_ITEM_CAP": 8,
+        "DISCOVERY_V1_READING_ITEM_CAP": 8,
+        "DISCOVERY_V1_WRITING_ITEM_CAP": 6,
+        "DISCOVERY_V1_SEL_MIN_TASKS": 4,
+        "DISCOVERY_V1_PREREQUISITE_DEPTH": 4
+      }
+    }
+  },
+  "items": {
+    "total": 321,
+    "bySubject": {
+      "math": 82,
+      "reading": 81,
+      "science": 50,
+      "sel": 22,
+      "social_studies": 41,
+      "writing": 45
+    },
+    "bySectionGrade": {
+      "math": {
+        "1": 7,
+        "2": 6,
+        "3": 7,
+        "4": 6,
+        "5": 7,
+        "6": 6,
+        "7": 6,
+        "8": 6,
+        "9": 6,
+        "10": 6,
+        "11": 6,
+        "12": 6,
+        "K": 7
+      },
+      "ela.reading": {
+        "1": 6,
+        "2": 7,
+        "3": 6,
+        "4": 6,
+        "5": 6,
+        "6": 7,
+        "7": 6,
+        "8": 6,
+        "9": 6,
+        "10": 6,
+        "11": 6,
+        "12": 6,
+        "K": 7
+      },
+      "ela.writing": {
+        "2": 4,
+        "3": 4,
+        "4": 5,
+        "5": 4,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4
+      },
+      "sel": {
+        "1": 3,
+        "2": 4,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 3,
+        "K": 3
+      },
+      "speech": {}
+    },
+    "excludedBySubjectGrade": {
+      "science": {
+        "1": 4,
+        "2": 4,
+        "3": 5,
+        "4": 4,
+        "5": 5,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4
+      },
+      "social_studies": {
+        "3": 4,
+        "4": 5,
+        "5": 4,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4
+      }
+    },
+    "withoutIrt": 0
+  },
+  "surfaces": {
+    "multiple_choice": 321
+  },
+  "contentColumns": {
+    "measure": {
+      "unrecorded": 321
+    },
+    "contentLanguage": {
+      "unrecorded": 321
+    },
+    "responseModes": {
+      "unrecorded": 321
+    },
+    "withRubric": 0,
+    "notServedAsScoredAcademic": 0
+  },
+  "accessPaths": {
+    "lightReading": 93,
+    "modalities": {
+      "visual": 63,
+      "auditory": 50,
+      "kinesthetic": 1,
+      "reading": 273
+    },
+    "auditoryBySection": {
+      "math": 10,
+      "ela.reading": 19,
+      "ela.writing": 1,
+      "sel": 10,
+      "speech": 0
+    }
+  },
+  "calibration": {
+    "byMethod": {
+      "authored_provisional": {
+        "items": 309,
+        "sampleSizeMin": 0,
+        "sampleSizeMax": 0,
+        "zeroSample": 309
+      },
+      "field_calibrated_2pl": {
+        "items": 12,
+        "sampleSizeMin": 590,
+        "sampleSizeMax": 1105,
+        "zeroSample": 0
+      }
+    },
+    "runIds": []
+  },
+  "servingClamp": {
+    "maxAbsDifficulty": 3,
+    "outside": 74,
+    "bySubjectGrade": {
+      "math": {
+        "9": 2,
+        "10": 5,
+        "11": 6,
+        "12": 6
+      },
+      "reading": {
+        "9": 2,
+        "10": 5,
+        "11": 6,
+        "12": 6
+      },
+      "science": {
+        "9": 1,
+        "10": 3,
+        "11": 4,
+        "12": 4
+      },
+      "social_studies": {
+        "9": 1,
+        "10": 3,
+        "11": 4,
+        "12": 4
+      },
+      "writing": {
+        "9": 1,
+        "10": 3,
+        "11": 4,
+        "12": 4
+      }
+    }
+  },
+  "gradeCoverage": [
+    {
+      "grade": "K",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 27,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 26,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 8,
+          "ladderMissing": []
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 13,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "1",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 33,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 32,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "thin",
+          "reason": "no_items_for_grade",
+          "inWindow": 13,
+          "ladderMissing": [
+            "K"
+          ]
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 16,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "2",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 40,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 38,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "thin",
+          "reason": "no_items_for_grade",
+          "inWindow": 17,
+          "ladderMissing": [
+            "1",
+            "K"
+          ]
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 19,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "3",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 46,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 45,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "thin",
+          "reason": "no_items_for_grade",
+          "inWindow": 21,
+          "ladderMissing": [
+            "1",
+            "K"
+          ]
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 22,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "4",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 45,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 44,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "thin",
+          "reason": "no_items_for_grade",
+          "inWindow": 25,
+          "ladderMissing": [
+            "1",
+            "K"
+          ]
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 19,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "5",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 44,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 44,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "thin",
+          "reason": "no_items_for_grade",
+          "inWindow": 29,
+          "ladderMissing": [
+            "1"
+          ]
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 16,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "6",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 44,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 43,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 29,
+          "ladderMissing": []
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 12,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "7",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 43,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 43,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 29,
+          "ladderMissing": []
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 9,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "8",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 43,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 43,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 28,
+          "ladderMissing": []
+        },
+        "sel": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 6,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "9",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 42,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 43,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 28,
+          "ladderMissing": []
+        },
+        "sel": {
+          "availability": "thin",
+          "reason": "no_age_appropriate_sel_tasks",
+          "inWindow": 3,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "10",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 36,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 36,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 24,
+          "ladderMissing": []
+        },
+        "sel": {
+          "availability": "unsupported",
+          "reason": "no_age_appropriate_sel_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "11",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 30,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 30,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 20,
+          "ladderMissing": []
+        },
+        "sel": {
+          "availability": "unsupported",
+          "reason": "no_age_appropriate_sel_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    },
+    {
+      "grade": "12",
+      "adequate": true,
+      "sections": {
+        "math": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 24,
+          "ladderMissing": []
+        },
+        "ela.reading": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 24,
+          "ladderMissing": []
+        },
+        "ela.writing": {
+          "availability": "available",
+          "reason": null,
+          "inWindow": 16,
+          "ladderMissing": []
+        },
+        "sel": {
+          "availability": "unsupported",
+          "reason": "no_age_appropriate_sel_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        },
+        "speech": {
+          "availability": "unsupported",
+          "reason": "no_reviewed_speech_tasks",
+          "inWindow": 0,
+          "ladderMissing": []
+        }
+      },
+      "blockers": []
+    }
+  ],
+  "gaps": [
+    "ela.writing: thin at grade(s) 1-5 (no_items_for_grade: fewer than 4 in-window items or a prerequisite-ladder grade missing)",
+    "sel: unsupported at grade(s) 10-12 (no_age_appropriate_sel_tasks: no in-window item(s))",
+    "sel: thin at grade(s) 9 (no_age_appropriate_sel_tasks: fewer than 4 in-window item(s))",
+    "speech: unsupported at grade(s) K-12 (no_reviewed_speech_tasks: no learner tasks in discovery-coverage/1; governed external evidence only)",
+    "serving clamp: 74 item(s) have authored |b| > 3 and are served flattened to ±3 (estimates at the clamp are floor/ceiling-bound)",
+    "calibration: 309 of 321 item(s) are authored_provisional with sample size 0 (not field-calibrated)"
+  ]
+}

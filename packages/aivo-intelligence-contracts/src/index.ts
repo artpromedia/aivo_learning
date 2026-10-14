@@ -1,4 +1,5 @@
 export * from "./lesson-instruction.js";
+export * from "./subject-entry-diagnostic.js";
 /**
  * @aivo/aivo-intelligence-contracts — frozen V1 machine contracts for the
  * AIVO Adaptive Intelligence Engine.

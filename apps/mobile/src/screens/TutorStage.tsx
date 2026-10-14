@@ -39,6 +39,7 @@ import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
+import { SubjectEntryDiagnostic } from "@mobile/components/SubjectEntryDiagnostic";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
@@ -775,7 +776,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onVoiceUnsupported={session.voiceFallback}
         onLearnerEvent={session.stageEvent}
         onStuck={session.stuck}
-        explainerSlot={explainerSlot}
+        explainerSlot={<>{step.kind === "welcome" && session.sessionId && <SubjectEntryDiagnostic key={session.sessionId} sessionId={session.sessionId} />}{explainerSlot}</>}
         promptInCard={!promptCard}
         online={!offline}
         hostVerdict={session.lastAnswer}

@@ -115,6 +115,7 @@ import {
   type DiscoverySectionKey,
 } from "@aivo/aivo-intelligence-contracts";
 import { rawRevisionWire, readLatestAdaptiveProfile } from "../services/adaptive-profile-writer.js";
+import { withCurrentMeasurementClaims } from "../services/current-measurement-claims.js";
 import { isOneInProgressViolation } from "../services/baseline-one-in-progress.js";
 import {
   finalizeBaselineSession,
@@ -1966,7 +1967,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         tenantId: learner.tenantId,
       });
       if (!row) return reply.status(404).send({ error: "No adaptive profile yet" });
-      return reply.send({ profile: rawRevisionWire(row) });
+      return reply.send({ profile: rawRevisionWire(await withCurrentMeasurementClaims(db, row, learner.gradeLevel ?? null)) });
     },
   );
 

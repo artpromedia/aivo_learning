@@ -763,6 +763,10 @@ test("synthesis inherits assessed_at from the baseline revision; approval and a 
   assert.ok(!("error" in out), JSON.stringify(out));
   const [synth] = await rows(sql`SELECT * FROM learner_adaptive_profiles WHERE id = ${out.revision.id}`);
   assert.equal(synth.review_status, "pending_review");
+  assert.equal(synth.synthesis_profile.proposedUpdate.basedOnRevisionId, baseline.id);
+  assert.equal(synth.synthesis_profile.proposedUpdate.requiresReview, true);
+  assert.ok(synth.synthesis_profile.proposedUpdate.affectedFields.length > 0);
+  assert.ok(!synth.synthesis_profile.proposedUpdate.affectedFields.some((f: string) => f.startsWith("academicPlacements")));
   assert.equal(synth.measured_from_revision_id, baseline.id);
   assert.equal(new Date(synth.assessed_at).getTime(), new Date(baseline.assessed_at).getTime());
   assert.equal(new Date(synth.assessment_started_at).getTime(), new Date(baseline.assessment_started_at).getTime());

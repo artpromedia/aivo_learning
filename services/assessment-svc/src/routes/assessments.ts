@@ -67,10 +67,11 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
       },
       preHandler: authenticate,
     },
-    async (req) => {
+    async (req, reply) => {
       const db = (app as any).db;
       const user = (req as any).user;
       const body = req.body as any;
+      if (body.type === "SUBJECT_ENTRY") return reply.code(409).send({ error: "use_subject_entry_contract" });
 
       const [attempt] = await db
         .insert(assessmentAttempts)
@@ -120,10 +121,12 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
       },
       preHandler: authenticate,
     },
-    async (req) => {
+    async (req, reply) => {
       const db = (app as any).db;
       const { id } = req.params as any;
       const body = req.body as any;
+      const [owned] = await db.select().from(assessmentAttempts).where(eq(assessmentAttempts.id, id)).limit(1);
+      if (owned?.type === "SUBJECT_ENTRY") return reply.code(409).send({ error: "use_subject_entry_contract" });
 
       const [resp] = await db
         .insert(assessmentResponses)
@@ -166,10 +169,12 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
       schema: { tags: ["Assessments"], security: [{ bearerAuth: [] }] },
       preHandler: authenticate,
     },
-    async (req) => {
+    async (req, reply) => {
       const db = (app as any).db;
       const { id } = req.params as any;
 
+      const [owned] = await db.select().from(assessmentAttempts).where(eq(assessmentAttempts.id, id)).limit(1);
+      if (owned?.type === "SUBJECT_ENTRY") return reply.code(409).send({ error: "use_subject_entry_contract" });
       const responses = await db
         .select()
         .from(assessmentResponses)

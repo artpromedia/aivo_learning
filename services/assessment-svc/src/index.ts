@@ -20,6 +20,7 @@ import { registerParentInsightRoutes } from "./routes/parent-insights.js";
 import { registerTeacherAssessmentRoutes } from "./routes/teacher-assessment.js";
 import { registerTherapistAssessmentRoutes } from "./routes/therapist-assessment.js";
 import { registerAssessmentRoutes } from "./routes/assessments.js";
+import { registerSubjectEntryDiagnosticRoutes } from "./routes/subject-entry-diagnostic.js";
 import { registerIepRoutes } from "./routes/iep.js";
 import { registerLegacyIepWriteGate } from "./lib/iep-cutover.js";
 import { registerIepDocumentRoutes } from "./routes/iep-documents.js";
@@ -137,6 +138,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerTeacherAssessmentRoutes(app);
   await registerTherapistAssessmentRoutes(app);
   await registerAssessmentRoutes(app);
+  await registerSubjectEntryDiagnosticRoutes(app);
   // Design handoff S8 / red-team P0-09: once a tenant has cut over to the
   // canonical plane, every legacy IEP WRITER below (drafts, goals, services,
   // team, comments, revisions, signatures, notes, reports, amendments, parent
@@ -199,7 +201,7 @@ async function start() {
   const app = await buildApp(db);
 
   // Calibration-artifact pins (AIVO_SCALE_ARTIFACT_PINS, contract §5.8):
-  // loaded, digest-verified and validated once per process; the boot line
+  // loaded, digest-verified and validated at boot and at every claim; the boot line
   // names each pin and the reason codes of any refusal (configuration only,
   // no learner data). A refused / absent pin means band output, never a
   // failed boot or a failed baseline.

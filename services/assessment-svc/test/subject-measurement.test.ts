@@ -170,18 +170,18 @@ test("a pin loaded before its artifact's validFrom is refused only until then: t
     const early = await loadPinnedScaleArtifacts(fakeDb, env, { now: new Date(validFrom - 60_000) });
     assert.equal(early.bySubject.size, 0);
     assert.ok(early.refused[0]?.reasons.includes("not_yet_valid"), JSON.stringify(early.refused));
-    // Still before the window: the cached refusal is served (no re-read).
+    // Governance is re-read even before activation (withdrawal needs no restart).
     const stillEarly = await loadPinnedScaleArtifacts(fakeDb, env, { now: new Date(validFrom - 1_000) });
     assert.equal(stillEarly.bySubject.size, 0);
-    assert.equal(reads, 1);
+    assert.equal(reads, 2);
     // The window opened: re-read, re-validated, and the pin now backs claims.
     const open = await loadPinnedScaleArtifacts(fakeDb, env, { now: new Date(validFrom) });
     assert.deepEqual([...open.bySubject.keys()], ["math"]);
     assert.deepEqual(open.refused, []);
-    assert.equal(reads, 2);
-    // A loaded pin stays cached.
+    assert.equal(reads, 3);
+    // A loaded pin is also checked against mutable governance on every read.
     await loadPinnedScaleArtifacts(fakeDb, env, { now: new Date(validFrom + 60_000) });
-    assert.equal(reads, 2);
+    assert.equal(reads, 4);
   } finally {
     resetPinnedScaleArtifactsCache();
   }

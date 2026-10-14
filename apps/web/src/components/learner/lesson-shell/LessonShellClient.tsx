@@ -51,6 +51,7 @@ import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
+import { SubjectEntryDiagnostic } from "./SubjectEntryDiagnostic";
 import { StepVisualView } from "./StepVisualView";
 import { ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
@@ -796,6 +797,7 @@ export function LessonShellClient({
 
   const canvas = (
     <div className="rounded-[28px] border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
+      {step.kind === "welcome" && view.sessionId && <SubjectEntryDiagnostic key={view.sessionId} sessionId={view.sessionId} />}
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-pill px-3 py-1 text-[11.5px] font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
           {t(`stages.${step.stage}`)}

@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { consents, curriculumSources, curriculumVersions, curriculumVersionUnits,
-  curriculumUnitObjectives, curriculumObjectiveStandards, learnerAdaptiveProfiles } from "@aivo/db";
+  curriculumUnitObjectives, curriculumObjectiveStandards, learnerAdaptiveProfiles, assessmentAttempts } from "@aivo/db";
 import { isPurposeActive, purposesForConsentType, sha256Hex, stableStringify,
   type LessonInstructionScope } from "@aivo/aivo-intelligence-contracts";
 import { resolveSubjectInstructionalContext, type CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
@@ -76,6 +76,24 @@ export async function loadLessonInstructionScope(db: Db, args: {
   const context = resolveSubjectInstructionalContext({ requestedSubject: args.subject,
     learnerGradeLevel: args.learnerGrade, curriculumAlignment: args.alignment,
     governingRevision: args.authorization.revision });
+  // Assessment-owned work samples are lineage, never theta or mastery.
+  const entries = await db.select().from(assessmentAttempts).where(and(
+    eq(assessmentAttempts.tenantId, args.tenantId), eq(assessmentAttempts.learnerId, args.learnerId),
+    eq(assessmentAttempts.type, "SUBJECT_ENTRY"), eq(assessmentAttempts.status, "COMPLETED"),
+    eq(assessmentAttempts.curriculumVersionId, version.id),
+    sql`${assessmentAttempts.metadata}->>'version' = 'subject-entry/1'`,
+    sql`${assessmentAttempts.metadata}->'descriptor'->>'subject' = ${canonicalSubjectKey(args.subject)}`,
+    sql`${assessmentAttempts.metadata}->>'profileRevisionId' = ${args.authorization.revision.id}`,
+    sql`${assessmentAttempts.metadata}->>'consentId' = ${args.authorization.consent.id}`,
+    sql`${assessmentAttempts.metadata}->>'submittedEvidenceKind' = 'direct_task_performance'`,
+    sql`${assessmentAttempts.completedAt} BETWEEN ${new Date(Date.parse(args.decidedAt) - 30 * 24 * 60 * 60 * 1000).toISOString()}::timestamp AND ${args.decidedAt}::timestamp`,
+  )).orderBy(desc(assessmentAttempts.completedAt)).limit(1);
+  const entry = entries.find((e: any) => e.metadata?.version === "subject-entry/1" &&
+    e.metadata?.descriptor?.subject === canonicalSubjectKey(args.subject) &&
+    e.metadata?.profileRevisionId === args.authorization.revision.id &&
+    e.metadata?.consentId === args.authorization.consent.id &&
+    e.completedAt && Date.parse(args.decidedAt) - e.completedAt.getTime() >= 0 &&
+    Date.parse(args.decidedAt) - e.completedAt.getTime() <= 30 * 24 * 60 * 60 * 1000);
   const digest = `sha256:${sha256Hex(stableStringify(JSON.parse(JSON.stringify({ source, version, units, objectives, standards }))))}`;
   return {
     profileRevision: { id: args.authorization.revision.id, version: args.authorization.revision.profileVersion },
@@ -84,7 +102,7 @@ export async function loadLessonInstructionScope(db: Db, args: {
       unitId: c.unitId, objectiveId: c.objectiveId, standardCodes: codes, path: authorization ? "authorized_modified" : "enrolled", authorization },
     instructionLanguage: args.instructionLanguage, targetLanguage: args.targetLanguage ?? (typeof version.provenance?.targetLanguage === "string" ? version.provenance.targetLanguage : null),
     domain: { state: context.academic.state, academic: context.academic, estimate: null, uncertainty: null, sufficiency: context.academic.sufficiency,
-      observedAt: context.academic.assessedAt, freshness: "unknown", evidenceIds: [] },
+      observedAt: context.academic.assessedAt, freshness: "unknown", evidenceIds: entry ? [entry.id] : [] },
     requiredSources: [{ id: source.id, digest, authority: source.authorityName }],
     qualification: { scope: `${args.subject}:${c.gradeTarget}:${args.instructionLanguage}`, status: "unqualified", evidenceId: null },
     decidedAt: args.decidedAt,

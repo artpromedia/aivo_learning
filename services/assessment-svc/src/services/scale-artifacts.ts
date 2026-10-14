@@ -20,19 +20,9 @@
  * (`no_artifact`) and the baseline finalizes as it always has. Refusals are
  * reported by pin and reason code only (configuration, never learner data).
  *
- * Cached per process, keyed by the pin string and the environment class: a
- * pin change or a withdrawal takes effect on the next deploy / restart (the
- * same lifecycle as the env pin itself). EXPIRY is not frozen by the cache:
- * every claim re-checks the artifact's validity window against the
- * finalize's own clock (@aivo/scoring `isArtifactApplicable`), so an artifact
- * that expires while the process runs stops backing claims at that instant.
- * ACTIVATION is not frozen either: a pin refused only because its artifact's
- * `validFrom` is still ahead (`not_yet_valid`) is cached only until that
- * instant — the first load at or after it re-reads and re-validates the pin,
- * so a pin deployed ahead of its window starts backing claims when the window
- * opens, without a restart. A load that could not read the table is NOT
- * cached, so a transient database error at boot does not disable calibration
- * for the life of the process.
+ * Governance is re-read on every claim: withdrawal, expiry and activation
+ * take effect without restarting a service. Immutable document validation
+ * never substitutes for the mutable withdrawal decision.
  */
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
@@ -95,25 +85,12 @@ function iso(value: unknown): string | null {
   return Number.isFinite(d.getTime()) ? d.toISOString() : null;
 }
 
-interface CacheEntry {
-  result: Promise<PinnedScaleArtifacts>;
-  /**
-   * The earliest `validFrom` of a pin refused as `not_yet_valid` — the cached
-   * refusal goes stale at that instant. Null: nothing activates later.
-   */
-  revalidateAt: number | null;
-}
-
-const cache = new Map<string, CacheEntry>();
-
-/** Drop the per-process cache (tests that change the pins or the table). */
+/** Retained for callers that reset the former process-lifetime cache. */
 export function resetPinnedScaleArtifactsCache(): void {
-  cache.clear();
 }
 
 /**
- * The pinned, validated artifacts for this process (cached — see the module
- * note). Never throws: every failure is a refusal and the subject falls back
+ * The currently pinned, validated artifacts. Never throws: every failure is a refusal and the subject falls back
  * to band output.
  */
 export function loadPinnedScaleArtifacts(
@@ -123,21 +100,9 @@ export function loadPinnedScaleArtifacts(
 ): Promise<PinnedScaleArtifacts> {
   const raw = env[SCALE_ARTIFACT_PINS_ENV] ?? "";
   const production = isProductionEnv(env);
-  const cacheKey = `${production ? "prod" : "nonprod"}|${raw}`;
   const now = opts.now ?? new Date();
-  const hit = cache.get(cacheKey);
-  if (hit && (hit.revalidateAt === null || now.getTime() < hit.revalidateAt)) return hit.result;
-  const entry = { revalidateAt: null } as CacheEntry;
-  entry.result = loadUncached(db, raw, production, now).then(({ result, activatesAt }) => {
-    // A table that could not be read is retried on the next call.
-    if (result.refused.some((r) => r.reasons.includes("artifact_table_unreadable"))) {
-      if (cache.get(cacheKey) === entry) cache.delete(cacheKey);
-    }
-    entry.revalidateAt = activatesAt;
-    return result;
-  });
-  cache.set(cacheKey, entry);
-  return entry.result;
+  // Withdrawal is mutable governance state, unlike the pinned document.
+  return loadUncached(db, raw, production, now).then(({ result }) => result);
 }
 
 async function loadUncached(
