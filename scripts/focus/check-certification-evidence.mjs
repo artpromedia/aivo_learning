@@ -62,14 +62,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TARGET_STEPS, signingProblems } from "./certification-contract.mjs";
+import {
+  TARGET_STEPS,
+  distributionEntitlementProblems,
+  signingProblems,
+} from "./certification-contract.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__filename), "..", "..");
 
 const LEDGER_REL = "docs/release/focus-certification-evidence.json";
 const evidenceAt = process.argv.indexOf("--evidence");
-const LEDGER_FILE = evidenceAt >= 0 ? path.resolve(process.argv[evidenceAt + 1] ?? "") : path.join(ROOT, LEDGER_REL);
+const LEDGER_FILE =
+  evidenceAt >= 0
+    ? path.resolve(process.argv[evidenceAt + 1] ?? "")
+    : path.join(ROOT, LEDGER_REL);
 const PROCEDURE_REL = "docs/focus/certification.md";
 const SCRIPT_NAME = "focus-certification";
 const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
@@ -89,26 +96,41 @@ const runbookAt = args.indexOf("--runbook");
 
 /** Candidate binding (audit F12): --sha wins over env; empty = unbound. */
 const shaAt = args.indexOf("--sha");
-const CANDIDATE_SHA = (shaAt >= 0 ? args[shaAt + 1] : process.env.AIVO_CANDIDATE_SHA ?? "").trim();
+const CANDIDATE_SHA = (
+  shaAt >= 0 ? args[shaAt + 1] : (process.env.AIVO_CANDIDATE_SHA ?? "")
+).trim();
 const manifestAt = args.indexOf("--manifest-sha256");
-const CANDIDATE_MANIFEST = (manifestAt >= 0 ? args[manifestAt + 1] : process.env.AIVO_CANDIDATE_MANIFEST_SHA256 ?? "").trim();
+const CANDIDATE_MANIFEST = (
+  manifestAt >= 0
+    ? args[manifestAt + 1]
+    : (process.env.AIVO_CANDIDATE_MANIFEST_SHA256 ?? "")
+).trim();
 
 /** Freshness policy (audit F12): hardware evidence ages out. */
 const maxAgeAt = args.indexOf("--max-age-days");
 const MAX_AGE_DAYS = Number.parseFloat(
-  (maxAgeAt >= 0 ? args[maxAgeAt + 1] : process.env.AIVO_EVIDENCE_MAX_AGE_DAYS ?? "30") ?? "30",
+  (maxAgeAt >= 0
+    ? args[maxAgeAt + 1]
+    : (process.env.AIVO_EVIDENCE_MAX_AGE_DAYS ?? "30")) ?? "30",
 );
 
 const findings = [];
 const gap = (message, severity = "P1") =>
-  findings.push({ severity, file: LEDGER_REL, line: 1, message, evidence: null });
+  findings.push({
+    severity,
+    file: LEDGER_REL,
+    line: 1,
+    message,
+    evidence: null,
+  });
 
 function fail(code, summary) {
   try {
     fs.mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true });
     fs.writeFileSync(
       FINDINGS_FILE,
-      JSON.stringify({ script: SCRIPT_NAME, findings, summary }, null, 2) + "\n",
+      JSON.stringify({ script: SCRIPT_NAME, findings, summary }, null, 2) +
+        "\n",
     );
   } catch {
     /* findings file is best-effort; the exit code is the contract */
@@ -131,12 +153,16 @@ if (runbookAt >= 0) {
   };
   const anchor = anchors[target];
   if (!anchor) {
-    console.error(`unknown target "${target}". Targets: ${Object.keys(anchors).join(", ")}`);
+    console.error(
+      `unknown target "${target}". Targets: ${Object.keys(anchors).join(", ")}`,
+    );
     process.exit(1);
   }
   const start = doc.indexOf(anchor);
   if (start < 0) {
-    console.error(`procedure anchor missing from ${PROCEDURE_REL} — the doc and this script drifted`);
+    console.error(
+      `procedure anchor missing from ${PROCEDURE_REL} — the doc and this script drifted`,
+    );
     process.exit(1);
   }
   const next = doc.indexOf("\n## ", start + anchor.length);
@@ -160,16 +186,25 @@ try {
   gap(`${LEDGER_REL} is unparseable: ${error.message}`, "P0");
   fail(1, `${LEDGER_REL} unparseable`);
 }
-if (!ledger || typeof ledger !== "object" || typeof ledger.targets !== "object" || ledger.targets === null) {
+if (
+  !ledger ||
+  typeof ledger !== "object" ||
+  typeof ledger.targets !== "object" ||
+  ledger.targets === null
+) {
   gap(`${LEDGER_REL} has no "targets" object`, "P0");
   fail(1, "schema invalid");
 }
 
 const HEX40 = /^[0-9a-f]{40}$/i;
-const iso = (value) => typeof value === "string" && Number.isFinite(Date.parse(value));
+const iso = (value) =>
+  typeof value === "string" && Number.isFinite(Date.parse(value));
 
 if (CANDIDATE_SHA && !HEX40.test(CANDIDATE_SHA)) {
-  gap(`--sha/AIVO_CANDIDATE_SHA "${CANDIDATE_SHA}" is not a full 40-hex commit`, "P0");
+  gap(
+    `--sha/AIVO_CANDIDATE_SHA "${CANDIDATE_SHA}" is not a full 40-hex commit`,
+    "P0",
+  );
   fail(1, "candidate sha invalid");
 }
 if (CANDIDATE_MANIFEST && !/^[0-9a-f]{64}$/.test(CANDIDATE_MANIFEST)) {
@@ -177,7 +212,10 @@ if (CANDIDATE_MANIFEST && !/^[0-9a-f]{64}$/.test(CANDIDATE_MANIFEST)) {
   fail(1, "candidate manifest invalid");
 }
 if (!Number.isFinite(MAX_AGE_DAYS) || MAX_AGE_DAYS <= 0) {
-  gap(`--max-age-days must be a positive number (got ${JSON.stringify(MAX_AGE_DAYS)})`, "P0");
+  gap(
+    `--max-age-days must be a positive number (got ${JSON.stringify(MAX_AGE_DAYS)})`,
+    "P0",
+  );
   fail(1, "max-age policy invalid");
 }
 
@@ -192,14 +230,24 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
     continue;
   }
   const required = TARGET_STEPS[name];
-  if (!Array.isArray(target.requiredSteps) || target.requiredSteps.length !== required.length || new Set(target.requiredSteps).size !== required.length || required.some((id) => !target.requiredSteps.includes(id))) {
-    gap(`target "${name}" requiredSteps differs from the canonical certification procedure — the ledger cannot reduce its own requirements`, "P0");
+  if (
+    !Array.isArray(target.requiredSteps) ||
+    target.requiredSteps.length !== required.length ||
+    new Set(target.requiredSteps).size !== required.length ||
+    required.some((id) => !target.requiredSteps.includes(id))
+  ) {
+    gap(
+      `target "${name}" requiredSteps differs from the canonical certification procedure — the ledger cannot reduce its own requirements`,
+      "P0",
+    );
     broken += 1;
     continue;
   }
   const run = target.run;
   if (run === null || run === undefined) {
-    gap(`target "${name}": no certification run recorded (result pending) — ${target.description ?? ""}`);
+    gap(
+      `target "${name}": no certification run recorded (result pending) — ${target.description ?? ""}`,
+    );
     pending += 1;
     continue;
   }
@@ -211,43 +259,107 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
 
   const problems = [];
   const digest = (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
-  for (const key of ["binarySha256", "configurationSha256", "manifestSha256", "evidenceSha256"]) if (!digest(run[key])) problems.push(`${key} required`);
-  if (CANDIDATE_MANIFEST && run.manifestSha256 !== CANDIDATE_MANIFEST) problems.push("run manifest digest differs from frozen candidate manifest");
-  if (typeof run.reviewer !== "string" || !run.reviewer.trim() || run.reviewer === run.operator || /\[bot\]|^bot$|^pending$/i.test(run.reviewer)) problems.push("independent human reviewer required");
-  if (!iso(run.reviewedAt) || Date.parse(run.reviewedAt) < Date.parse(run.completedAt) || Date.parse(run.reviewedAt) > Date.now()) problems.push("actual review time required after completion, not in future");
-  if (run.emergencySurfaceReachable !== true) problems.push("emergency assistance must stay reachable throughout every escape test");
-  if (name === "aivoPadUserBuild" && (run.posture?.buildType !== "user" || run.posture?.selinux !== "Enforcing" || !digest(run.posture?.imageSha256))) problems.push("AIVO Pad requires measured user-build image and SELinux Enforcing posture");
+  for (const key of [
+    "binarySha256",
+    "configurationSha256",
+    "manifestSha256",
+    "evidenceSha256",
+  ])
+    if (!digest(run[key])) problems.push(`${key} required`);
+  if (CANDIDATE_MANIFEST && run.manifestSha256 !== CANDIDATE_MANIFEST)
+    problems.push("run manifest digest differs from frozen candidate manifest");
+  if (
+    typeof run.reviewer !== "string" ||
+    !run.reviewer.trim() ||
+    run.reviewer === run.operator ||
+    /\[bot\]|^bot$|^pending$/i.test(run.reviewer)
+  )
+    problems.push("independent human reviewer required");
+  if (
+    !iso(run.reviewedAt) ||
+    Date.parse(run.reviewedAt) < Date.parse(run.completedAt) ||
+    Date.parse(run.reviewedAt) > Date.now()
+  )
+    problems.push(
+      "actual review time required after completion, not in future",
+    );
+  if (run.emergencySurfaceReachable !== true)
+    problems.push(
+      "emergency assistance must stay reachable throughout every escape test",
+    );
+  if (
+    name === "aivoPadUserBuild" &&
+    (run.posture?.buildType !== "user" ||
+      run.posture?.selinux !== "Enforcing" ||
+      !digest(run.posture?.imageSha256))
+  )
+    problems.push(
+      "AIVO Pad requires measured user-build image and SELinux Enforcing posture",
+    );
   if (name === "iosTestFlightDistribution") {
     problems.push(...signingProblems(run.distributionSigning));
-    try {
-      const external = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/release/focus-external-requirements.json"), "utf8"));
-      const approval = external.appleFamilyControlsDistributionEntitlement;
-      if (approval?.granted !== true || typeof approval.evidenceRef !== "string" || !approval.evidenceRef.trim() || !iso(approval.timestamp) || Date.parse(approval.timestamp) > Date.now()) problems.push("actual Apple distribution entitlement approval missing");
-    } catch { problems.push("Apple approval record absent/unreadable"); }
-    if (run.distributionSigning?.ipaSha256 !== run.binarySha256) problems.push("distribution IPA digest differs from tested binary");
+    problems.push(
+      ...distributionEntitlementProblems(
+        target.distributionEntitlementApproval,
+        {
+          candidateSha: run.gitSha,
+          manifestSha256: run.manifestSha256,
+        },
+      ),
+    );
+    if (run.distributionSigning?.ipaSha256 !== run.binarySha256)
+      problems.push("distribution IPA digest differs from tested binary");
   }
-  if (typeof run.buildId !== "string" || run.buildId.length === 0 || run.buildId === "latest") {
+  if (
+    typeof run.buildId !== "string" ||
+    run.buildId.length === 0 ||
+    run.buildId === "latest"
+  ) {
     problems.push("buildId must name the exact build under test");
   }
-  if (typeof run.gitSha !== "string" || !HEX40.test(run.gitSha)) problems.push("gitSha must be a full 40-hex commit");
-  if (typeof run.deviceModel !== "string" || run.deviceModel.length === 0) problems.push("deviceModel required");
+  if (typeof run.gitSha !== "string" || !HEX40.test(run.gitSha))
+    problems.push("gitSha must be a full 40-hex commit");
+  if (typeof run.deviceModel !== "string" || run.deviceModel.length === 0)
+    problems.push("deviceModel required");
   if (/emulator|cuttlefish|simulator/i.test(String(run.deviceModel))) {
-    problems.push("deviceModel names an emulator/simulator — physical certification requires REAL hardware");
+    problems.push(
+      "deviceModel names an emulator/simulator — physical certification requires REAL hardware",
+    );
   }
-  if (typeof run.osVersion !== "string" || run.osVersion.length === 0) problems.push("osVersion required");
+  if (typeof run.osVersion !== "string" || run.osVersion.length === 0)
+    problems.push("osVersion required");
   if (run.capability !== expectedCapability) {
-    problems.push(`capability must be "${expectedCapability}" for this target (got ${JSON.stringify(run.capability)})`);
+    problems.push(
+      `capability must be "${expectedCapability}" for this target (got ${JSON.stringify(run.capability)})`,
+    );
   }
-  if (run.result !== "passed") problems.push(`result is ${JSON.stringify(run.result)} — only "passed" passes`);
-  if (!iso(run.startedAt) || !iso(run.completedAt)) problems.push("startedAt/completedAt must be ISO-8601");
-  else if (Date.parse(run.completedAt) < Date.parse(run.startedAt)) problems.push("completedAt precedes startedAt");
+  if (run.result !== "passed")
+    problems.push(
+      `result is ${JSON.stringify(run.result)} — only "passed" passes`,
+    );
+  if (!iso(run.startedAt) || !iso(run.completedAt))
+    problems.push("startedAt/completedAt must be ISO-8601");
+  else if (Date.parse(run.completedAt) < Date.parse(run.startedAt))
+    problems.push("completedAt precedes startedAt");
   if (typeof run.evidenceRef !== "string" || run.evidenceRef.length === 0) {
-    problems.push("evidenceRef required — a claim a human cannot verify is not evidence");
+    problems.push(
+      "evidenceRef required — a claim a human cannot verify is not evidence",
+    );
   }
-  if (typeof run.operator !== "string" || !run.operator.trim() || /\[bot\]|^bot$|^pending$/i.test(run.operator)) problems.push("actual human operator required");
+  if (
+    typeof run.operator !== "string" ||
+    !run.operator.trim() ||
+    /\[bot\]|^bot$|^pending$/i.test(run.operator)
+  )
+    problems.push("actual human operator required");
 
   // Candidate binding: proof is only proof FOR the release it certifies.
-  if (CANDIDATE_SHA && typeof run.gitSha === "string" && HEX40.test(run.gitSha) && run.gitSha.toLowerCase() !== CANDIDATE_SHA.toLowerCase()) {
+  if (
+    CANDIDATE_SHA &&
+    typeof run.gitSha === "string" &&
+    HEX40.test(run.gitSha) &&
+    run.gitSha.toLowerCase() !== CANDIDATE_SHA.toLowerCase()
+  ) {
     problems.push(
       `run certifies ${run.gitSha} but the candidate under review is ${CANDIDATE_SHA} — stale/mismatched proof is not evidence for this release`,
     );
@@ -266,30 +378,59 @@ for (const [name, expectedCapability] of Object.entries(EXPECTED_TARGETS)) {
   const steps = Array.isArray(run.steps) ? run.steps : [];
   const byId = new Map();
   for (const step of steps) {
-    if (!step || typeof step.id !== "string") { problems.push("malformed step"); continue; }
-    if (byId.has(step.id)) problems.push(`duplicate step "${step.id}" cannot mask a failure`);
+    if (!step || typeof step.id !== "string") {
+      problems.push("malformed step");
+      continue;
+    }
+    if (byId.has(step.id))
+      problems.push(`duplicate step "${step.id}" cannot mask a failure`);
     byId.set(step.id, step);
   }
   for (const id of required) {
     const step = byId.get(id);
-    if (!step) problems.push(`step "${id}" was not recorded — certification cannot pass with a skipped step`);
-    else if (step.result !== "passed") problems.push(`step "${id}" recorded as ${JSON.stringify(step.result)}`);
-    else if (!iso(step.at)) problems.push(`step "${id}" has no ISO-8601 timestamp`);
-    else if (Date.parse(step.at) < Date.parse(run.startedAt) || Date.parse(step.at) > Date.parse(run.completedAt)) problems.push(`step "${id}" falls outside the actual run interval`);
+    if (!step)
+      problems.push(
+        `step "${id}" was not recorded — certification cannot pass with a skipped step`,
+      );
+    else if (step.result !== "passed")
+      problems.push(`step "${id}" recorded as ${JSON.stringify(step.result)}`);
+    else if (!iso(step.at))
+      problems.push(`step "${id}" has no ISO-8601 timestamp`);
+    else if (
+      Date.parse(step.at) < Date.parse(run.startedAt) ||
+      Date.parse(step.at) > Date.parse(run.completedAt)
+    )
+      problems.push(`step "${id}" falls outside the actual run interval`);
   }
   for (const id of byId.keys()) {
-    if (!required.includes(id)) problems.push(`step "${id}" is not in requiredSteps — the run and the procedure drifted`);
+    if (!required.includes(id))
+      problems.push(
+        `step "${id}" is not in requiredSteps — the run and the procedure drifted`,
+      );
   }
 
   if (problems.length > 0) {
     for (const p of problems) gap(`target "${name}": ${p}`);
     pending += 1;
   } else if (!QUIET) {
-    console.log(`${name}: certified — ${run.deviceModel} / ${run.osVersion} / build ${run.buildId} (${run.evidenceRef})`);
+    console.log(
+      `${name}: certified — ${run.deviceModel} / ${run.osVersion} / build ${run.buildId} (${run.evidenceRef})`,
+    );
   }
 }
 
-if (broken > 0) fail(1, `${broken} target(s) structurally broken — fix ${LEDGER_REL}, do not bypass`);
-if (pending > 0) fail(3, `FAILED CLOSED: ${pending} of ${Object.keys(EXPECTED_TARGETS).length} certification targets without complete evidence (expected until hardware runs land)`);
+if (broken > 0)
+  fail(
+    1,
+    `${broken} target(s) structurally broken — fix ${LEDGER_REL}, do not bypass`,
+  );
+if (pending > 0)
+  fail(
+    3,
+    `FAILED CLOSED: ${pending} of ${Object.keys(EXPECTED_TARGETS).length} certification targets without complete evidence (expected until hardware runs land)`,
+  );
 
-fail(0, "physical certification COMPLETE — every target certified on real hardware");
+fail(
+  0,
+  "physical certification COMPLETE — every target certified on real hardware",
+);
