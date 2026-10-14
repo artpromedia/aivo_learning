@@ -36,6 +36,7 @@ infra
 !infra/runpod/aivo_runpod/**
 !infra/runpod/scripts
 !infra/runpod/scripts/**
+!infra/runpod/balancer/balancer.py
 # …and the sidecar source Dockerfile.runtime-proxy bakes in (CC-39)
 !infra/runtime-proxy
 !infra/runtime-proxy/**
@@ -47,6 +48,8 @@ infra
 design_handoff_aivo_lms
 frontend-starter
 apps/mobile
+!apps/mobile/scripts/e2e-test-plan.mjs
+# Web and service release/CI evidence scripts import the shared mobile E2E plan.
 **/*.md
 !apps/web/README.md
 !apps/web/src/content/legal/*.md

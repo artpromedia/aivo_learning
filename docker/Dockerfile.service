@@ -32,6 +32,9 @@ RUN mkdir -p /app/services/${SERVICE_NAME}/eval/scorecards /app/services/${SERVI
 # Also copy audit-svc since several services import @aivo/audit-svc as a workspace dependency.
 # This is a tiny TS-only package; pnpm deploy in the prod stage will prune unused code.
 COPY services/audit-svc/ ./services/audit-svc/
+COPY scripts/release/ ./scripts/release/
+COPY scripts/ci/ ./scripts/ci/
+COPY apps/mobile/scripts/e2e-test-plan.mjs ./apps/mobile/scripts/e2e-test-plan.mjs
 
 # Prepare entrypoint (fallback if service script is missing)
 RUN if [ -f "services/${SERVICE_NAME}/scripts/docker-entrypoint.sh" ]; then \

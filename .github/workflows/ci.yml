@@ -70,6 +70,11 @@ jobs:
           node-version-file: ".nvmrc"
           cache: pnpm
 
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Verify tracked Dockerfile build contexts
+        run: node scripts/ci/check-docker-build-context.mjs
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per
