@@ -139,7 +139,7 @@ const s = StyleSheet.create({
   trackTxt: { fontSize: 13, fontWeight: "700", color: C.slate },
   swap: { borderRadius: 12, backgroundColor: TC.warnWashAmber, paddingHorizontal: 12, paddingVertical: 8 },
   swapTxt: { fontSize: 12.5, fontWeight: "700", color: TC.warnInk },
-  generic: { borderRadius: 12, borderWidth: 1, borderColor: TC.slateBorder, backgroundColor: TC.slateWash, padding: 14 },
+  generic: { borderRadius: 12, borderWidth: 1, borderColor: TC.slateBorder, backgroundColor: TC.slateSurface, padding: 14 },
   genericTxt: { fontSize: 13, fontWeight: "700", color: C.slate },
   prompt: { fontSize: 14, fontWeight: "800", color: C.ink },
   note: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 4 },
