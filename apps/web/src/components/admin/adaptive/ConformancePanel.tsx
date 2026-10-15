@@ -25,7 +25,7 @@ export function ConformancePanel({ days = 7 }: { days?: number }) {
   return (
     <section aria-labelledby="conformance-heading" className="rounded-[22px] border border-[#E8E6F1] bg-white p-5 shadow-sm">
       <h2 id="conformance-heading" className="font-heading text-[16px] font-bold text-[#1B1A22]">Contract &amp; cache conformance · last {days} days</h2>
-      <p className="text-[12px] text-[#5E5A6E]">The operator's proof that no silent path exists. Counts of persisted serve facts; never a claim beyond what learning-svc stored.</p>
+      <p className="text-[12px] text-[#5E5A6E]">The operator&rsquo;s proof that no silent path exists. Counts of persisted serve facts; never a claim beyond what learning-svc stored.</p>
       {r.status === "loading" ? (
         <div className="mt-3 h-32 animate-pulse rounded-xl bg-slate-100" aria-hidden />
       ) : r.status === "error" || !r.data ? (
