@@ -82,6 +82,10 @@ const ORPHAN_API_ALLOWLIST = new Set([
   // the live site is the intended SHA — ops tooling outside this auditor's
   // app-source scope by design, never app UI.
   "/api/release",
+  // Deployed auth-capability preflight: read by
+  // scripts/ci/deployed-capability-preflight.mjs (deploy-staging.yml,
+  // seed-clerk-vault.yml convergence) and the e2e SMS helper diagnostic.
+  "/api/auth/capabilities",
   // Protected read-only observer; scripts/release/collect-serving-enrollment.mjs
   // addresses each frozen serving pod directly, never through an app UI.
   "/api/internal/enrollment-runtime",
