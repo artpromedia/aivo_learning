@@ -556,10 +556,7 @@
     "Code: {code}",
     "App Store",
     "{planA} + {planB}",
-    "ABC123",
-    "{authority}",
-    "{unit}",
-    "{n} min"
+    "ABC123"
   ],
   "tutorNames": [
     "Nova",
