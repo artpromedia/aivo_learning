@@ -12,6 +12,8 @@ import { homeworkCapturePresentation, isOpenHomework } from "@/components/home/c
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
+import { useLocale } from "@mobile/i18n";
+import { AssignedToYou } from "@mobile/components/assignedToYou";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
@@ -96,6 +98,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
   const { t, msg } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
+  const tFull = useTranslations();
+  const { locale } = useLocale();
   const errorText = useErrorText();
   const learnerId = useSessionUserId();
 
@@ -395,6 +399,27 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               assignments={past.data ?? []}
               ctaHeight={pres.vars.ctaHeight}
               onOpen={openWorkspace}
+            />
+
+            {/* D05: teacher assignments reuse the same list as learner home. */}
+            <AssignedToYou
+              learnerId={learnerId}
+              locale={locale}
+              t={tFull}
+              onStart={(a, slug) =>
+                navigate("stage", {
+                  intent: navIntent({
+                    canonicalPath: `/learner/stage/${slug}?mode=homework&assignmentId=${a.id}&assignmentVersion=${a.version}`,
+                    role: "learner",
+                    screen: "stage",
+                    params: { tutorId: slug, assignmentId: a.id, assignmentVersion: String(a.version) },
+                    query: { mode: "homework" },
+                    mode: "homework",
+                    parentDestination: "homework",
+                  }),
+                  stageTutor: slug,
+                })
+              }
             />
 
             {/* §5.1 capture choice · composition from the shared contract. */}

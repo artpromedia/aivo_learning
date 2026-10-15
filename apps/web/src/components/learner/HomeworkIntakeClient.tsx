@@ -40,6 +40,7 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import { StateBanner, UnavailableCard } from "@aivo/learner-ui";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { confirmHomeworkIntake, lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -415,6 +416,9 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
                 section simply isn't there rather than promising work that
                 can't be reopened. */}
             <ContinueAssignments learnerId={learnerId} vars={pres.vars} />
+
+            {/* D05: teacher assignments live alongside the resume list. */}
+            <AssignedToYou learnerId={learnerId} />
 
             {/* §5.1 capture choice, composition from the shared contract. */}
             <h2 className="mt-5 font-heading font-semibold text-ink" style={{ fontSize: pres.vars.h2 }}>

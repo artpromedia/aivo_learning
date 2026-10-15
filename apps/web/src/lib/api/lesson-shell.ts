@@ -178,6 +178,52 @@ export interface LearnerAssignment {
   withdrawnAt: string | null;
   objectiveSnapshot: Record<string, unknown> | null;
   learnerIds: string[];
+  /** Joined on the learner list so the card can name the teacher (D05). */
+  teacher?: { id: string; displayName: string | null };
+}
+
+export interface AssignmentDetail {
+  id: string;
+  version: number;
+  status: string;
+  teacher: { id: string; displayName: string | null };
+  objectiveSnapshot: Record<string, unknown> | null;
+  dueAt: string | null;
+  tz: string | null;
+  returnTo: string;
+  priorVersions: { version: number; changeReason: string | null; createdAt: string }[];
+}
+
+export function getAssignment(assignmentId: string): Promise<Result<AssignmentDetail>> {
+  return dual<AssignmentDetail>(
+    `/api/learning/assignments/${encodeURIComponent(assignmentId)}`,
+    `/api/assignments/${encodeURIComponent(assignmentId)}`,
+  );
+}
+
+export function patchAssignment(
+  assignmentId: string,
+  body: { objectiveSnapshot?: Record<string, unknown>; dueAt?: string | null; dueTz?: string | null; changeReason?: string },
+): Promise<Result<LearnerAssignment>> {
+  return dual<LearnerAssignment>(
+    `/api/learning/assignments/${encodeURIComponent(assignmentId)}`,
+    `/api/assignments/${encodeURIComponent(assignmentId)}`,
+    body,
+    "PATCH",
+  );
+}
+
+export function withdrawAssignment(assignmentId: string): Promise<Result<LearnerAssignment>> {
+  return dual<LearnerAssignment>(
+    `/api/learning/assignments/${encodeURIComponent(assignmentId)}/withdraw`,
+    `/api/assignments/${encodeURIComponent(assignmentId)}/withdraw`,
+    {},
+  );
+}
+
+/** Teacher's own adaptive assignments list (D05 teacher surface). */
+export function listTeacherAssignments(): Promise<Result<LearnerAssignment[]>> {
+  return dual<LearnerAssignment[]>("/api/learning/assignments", "/api/assignments");
 }
 
 export function listLearnerAssignments(learnerId: string): Promise<Result<LearnerAssignment[]>> {

@@ -2714,7 +2714,8 @@
           "prepare": "تعذّر علينا فتح هذا الدرس. حاول مرة أخرى.",
           "save": "لم نستطع حفظ هذا الدرس بعد. حاول مرة أخرى.",
           "answer": "لم يُحفظ ذلك. حاول مرة أخرى."
-        }
+        },
+        "errorRetry": "ابدأ"
       },
       "feedbackOkTitle": "فكّرت ووصلت إلى الحل!",
       "feedbackRetryTitle": "أحسنت التفكير — لم تصل بعد",
@@ -2884,7 +2885,14 @@
           "visuals": "الصور",
           "small_steps": "خطوات صغيرة"
         }
-      }
+      },
+      "entryWarmup": "إحماء: {skill}",
+      "entryAssignmentCount": "الواجب {answered} من {total}",
+      "entryChangedTitle": "حدّث معلمك هذا الواجب",
+      "entryChangedBody": "النسخة التي فتحتها قديمة. ابدأ أحدث نسخة.",
+      "entryChangedRestart": "ابدأ أحدث نسخة",
+      "entryWithdrawnTitle": "أُزيل هذا الواجب",
+      "entryWithdrawnBody": "استرجع معلمك هذا الواجب — لا يوجد شيء مستحق."
     },
     "scratchPad": {
       "toolbarLabel": "أدوات الرسم",
@@ -3749,6 +3757,16 @@
       "keepGoing": "متابعة",
       "takeBreak": "خذ استراحة",
       "aacHint": "يمكنك استخدام الصور أو جهاز التواصل الخاص بك في جزء الكلام."
+    },
+    "assignments": {
+      "section": "مكلفة لك",
+      "fromTeacher": "واجب من {teacher}",
+      "fromSchool": "واجب لك",
+      "due": "يستحق {date}",
+      "noDue": "لا يوجد موعد",
+      "start": "ابدأ",
+      "withdrawn": "لا يوجد شيء مستحق — أزال معلمك هذا",
+      "nothingDue": "لا يوجد مستحق"
     }
   },
   "parent": {
@@ -8077,6 +8095,21 @@
         "conflictRetry": "تغيّرت هذه الخطة في تبويب آخر — أعد التحميل وحاول مجددًا.",
         "failed": "لم يُحفظ التصحيح. لم يتغيّر شيء — حاول مجددًا."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "الواجبات التكيفية",
+      "version": "الإصدار {v}",
+      "versions": "سجل الإصدارات",
+      "edit": "تحرير",
+      "withdraw": "سحب",
+      "withdrawConfirm": "سحب هذا الواجب؟ يحتفظ المتعلمون بأعمالهم المنجزة؛ تتوقف الروابط المفتوحة.",
+      "changeReason": "سبب التغيير (اختياري)",
+      "dueAt": "تاريخ الاستحقاق",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "empty": "لا توجد واجبات تكيفية بعد.",
+      "withdrawn": "مسحوب",
+      "changedBy": "بواسطة {teacher}"
     }
   },
   "marketing": {

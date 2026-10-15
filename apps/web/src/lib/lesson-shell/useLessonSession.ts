@@ -171,6 +171,12 @@ export interface LessonSessionView {
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
   stateContext: Record<string, string | number | null> | null;
+  /** D05 §16 progress rows + 409 entry error for the banner. */
+  entryProgress: {
+    warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null;
+    assignment: { answered: number; total: number } | null;
+  } | null;
+  entryError: { code: string; currentVersion?: number } | null;
   tutor: TutorShellIdentity | null;
   lesson: Lesson | null;
   /** Persisted serve provenance when the prepare payload carries it (else null, never invented). */
@@ -1113,6 +1119,12 @@ export function useLessonSession(options: {
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
   const [systemState, setSystemState] = React.useState<PrepareLessonResponse["status"] | null>(null);
   const [stateContext, setStateContext] = React.useState<Record<string, string | number | null> | null>(null);
+  /** D05 entry provenance progress + entry-resolution error (§16). */
+  const [entryProgress, setEntryProgress] = React.useState<{
+    warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null;
+    assignment: { answered: number; total: number } | null;
+  } | null>(null);
+  const [entryError, setEntryError] = React.useState<{ code: string; currentVersion?: number } | null>(null);
   const [tutor, setTutor] = React.useState<TutorShellIdentity | null>(null);
   const [lesson, setLesson] = React.useState<Lesson | null>(null);
   const [contentProvenance, setContentProvenance] = React.useState<ContentProvenance | null>(null);
@@ -1611,6 +1623,11 @@ export function useLessonSession(options: {
       if (result.status !== "success" || !result.data) {
         setStatus("error");
         setErrorCode("prepare");
+        const d = result.error?.details as { code?: string; error?: { code?: string; currentVersion?: number }; currentVersion?: number } | undefined;
+        const code = d?.code ?? d?.error?.code;
+        if (code === "assignment_changed" || code === "assignment_withdrawn") {
+          setEntryError({ code, currentVersion: d?.currentVersion ?? d?.error?.currentVersion });
+        }
         return;
       }
       const data = result.data;
@@ -1646,6 +1663,8 @@ export function useLessonSession(options: {
       // server said nothing, so neither does the shell.
       setCurriculumContext(deriveCurriculumContext(data.curriculum));
       setLesson(data.lesson ?? null);
+      setEntryError(null);
+      setEntryProgress(data.progress ?? null);
       setRenderProfile(data.renderProfile ?? null);
       setStepIndex(data.stepIndex ?? 0);
       setStars(data.shellState?.stars ?? 0);
@@ -2194,6 +2213,9 @@ export function useLessonSession(options: {
         setLastAnswer({ attemptKey: clientEventId, verdict, ...(restored ? { restored: true } : {}) });
         setStars(verdict.stars);
         setMasteryEst(verdict.masteryEst);
+        // D05 §16: the verdict's progress rows replace the prepare snapshot.
+        const verdictProgress = (verdict as unknown as { progress?: typeof entryProgress }).progress;
+        if (verdictProgress) setEntryProgress(verdictProgress);
         if (verdict.usage) {
           setUsage((prev) => ({
             remainingSeconds: verdict.usage!.remainingSeconds,
@@ -2644,6 +2666,8 @@ export function useLessonSession(options: {
     status,
     systemState,
     stateContext,
+    entryProgress,
+    entryError,
     tutor,
     lesson,
     contentProvenance,

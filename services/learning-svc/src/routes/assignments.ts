@@ -190,10 +190,19 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
       )
       .orderBy(desc(teacherLessonAssignments.createdAt))
       .limit(100);
-    // Active first, withdrawn read-only.
+    // Active first, withdrawn read-only. `teacher.displayName` is joined so
+    // the learner card can say "Your assignment from {teacher}" (§19).
+    const teacherIds = [...new Set(rows.map((r: any) => r.teacherId))];
+    const teacherRows = teacherIds.length
+      ? await db.select({ id: users.id, name: users.name }).from(users).where(sql`${users.id} = any(${teacherIds})`)
+      : [];
+    const teacherById = new Map(teacherRows.map((u: any) => [u.id, u.name]));
     return rows
       .filter((r: any) => r.status === "active" || r.status === "withdrawn")
-      .map(rowView);
+      .map((r: any) => ({
+        ...rowView(r),
+        teacher: { id: r.teacherId, displayName: teacherById.get(r.teacherId) ?? null },
+      }));
   });
 
   app.patch("/api/learning/assignments/:assignmentId", async (request, reply) => {

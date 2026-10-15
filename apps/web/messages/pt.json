@@ -2714,7 +2714,8 @@
           "prepare": "Não conseguimos abrir esta aula. Tente de novo.",
           "save": "Ainda não conseguimos salvar esta aula. Tente de novo.",
           "answer": "Isso não foi salvo. Tente de novo."
-        }
+        },
+        "errorRetry": "Começar"
       },
       "feedbackOkTitle": "Você raciocinou e conseguiu!",
       "feedbackRetryTitle": "Bem pensado — ainda não é isso",
@@ -2884,7 +2885,14 @@
           "visuals": "Imagens",
           "small_steps": "Passos pequenos"
         }
-      }
+      },
+      "entryWarmup": "Aquecimento: {skill}",
+      "entryAssignmentCount": "Tarefa {answered} de {total}",
+      "entryChangedTitle": "Seu professor atualizou esta tarefa",
+      "entryChangedBody": "A versão que você abriu está desatualizada. Comece a mais recente.",
+      "entryChangedRestart": "Começar a versão mais recente",
+      "entryWithdrawnTitle": "Esta tarefa foi removida",
+      "entryWithdrawnBody": "Seu professor retomou esta tarefa — nada está pendente."
     },
     "scratchPad": {
       "toolbarLabel": "Ferramentas de desenho",
@@ -3749,6 +3757,16 @@
       "keepGoing": "Continuar",
       "takeBreak": "Fazer uma pausa",
       "aacHint": "Você pode usar imagens ou seu comunicador na parte de falar."
+    },
+    "assignments": {
+      "section": "Atribuído a você",
+      "fromTeacher": "Sua tarefa de {teacher}",
+      "fromSchool": "Uma tarefa para você",
+      "due": "Vence {date}",
+      "noDue": "Sem prazo",
+      "start": "Começar",
+      "withdrawn": "Nada a entregar — seu professor removeu isto",
+      "nothingDue": "Nada a entregar"
     }
   },
   "parent": {
@@ -8077,6 +8095,21 @@
         "conflictRetry": "Este plano mudou em outra aba — recarregue e tente de novo.",
         "failed": "A correção não foi salva. Nada mudou — tente de novo."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "Tarefas adaptativas",
+      "version": "Versão {v}",
+      "versions": "Histórico de versões",
+      "edit": "Editar",
+      "withdraw": "Retirar",
+      "withdrawConfirm": "Retirar esta tarefa? Os alunos mantêm o trabalho concluído; links abertos param de funcionar.",
+      "changeReason": "Motivo da alteração (opcional)",
+      "dueAt": "Data de vencimento",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "empty": "Ainda não há tarefas adaptativas.",
+      "withdrawn": "Retirada",
+      "changedBy": "por {teacher}"
     }
   },
   "marketing": {

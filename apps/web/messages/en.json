@@ -6109,7 +6109,8 @@
           "prepare": "We could not open this lesson. Try again.",
           "save": "We could not save this lesson yet. Try again.",
           "answer": "That did not save. Try again."
-        }
+        },
+        "errorRetry": "Let’s try that again"
       },
       "feedbackOkTitle": "You reasoned it out!",
       "feedbackRetryTitle": "Good thinking, not there yet",
@@ -6279,7 +6280,14 @@
           "visuals": "Pictures",
           "small_steps": "Small steps"
         }
-      }
+      },
+      "entryWarmup": "Warm-up: {skill}",
+      "entryAssignmentCount": "Assignment {answered} of {total}",
+      "entryChangedTitle": "Your teacher updated this assignment",
+      "entryChangedBody": "The version you opened is out of date. Start the latest version instead.",
+      "entryChangedRestart": "Start the latest version",
+      "entryWithdrawnTitle": "This assignment was removed",
+      "entryWithdrawnBody": "Your teacher took this assignment back — nothing is due."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
@@ -7144,6 +7152,16 @@
       "keepGoing": "Keep going",
       "takeBreak": "Take a break",
       "aacHint": "You can use pictures or your talker for the talking part."
+    },
+    "assignments": {
+      "section": "Assigned to you",
+      "fromTeacher": "Your assignment from {teacher}",
+      "fromSchool": "An assignment for you",
+      "due": "Due {date}",
+      "noDue": "No due date",
+      "start": "Start",
+      "withdrawn": "Nothing due — your teacher removed this",
+      "nothingDue": "Nothing due"
     }
   },
   "lesson": {
@@ -8420,6 +8438,21 @@
         "conflictRetry": "This plan changed in another tab — reload and try again.",
         "failed": "The correction didn't save. Nothing changed — try again."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "Adaptive assignments",
+      "version": "v{v}",
+      "versions": "Version history",
+      "edit": "Edit",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "Withdraw this assignment? Learners keep their finished work; open links stop working.",
+      "changeReason": "Change reason (optional)",
+      "dueAt": "Due date",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "No adaptive assignments yet.",
+      "withdrawn": "Withdrawn",
+      "changedBy": "by {teacher}"
     }
   },
   "therapist": {

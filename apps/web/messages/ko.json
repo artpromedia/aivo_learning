@@ -2714,7 +2714,8 @@
           "prepare": "이 수업을 열지 못했어요. 다시 해 보세요.",
           "save": "이 수업을 아직 저장하지 못했어요. 다시 해 보세요.",
           "answer": "저장되지 않았어요. 다시 해 보세요."
-        }
+        },
+        "errorRetry": "시작"
       },
       "feedbackOkTitle": "스스로 생각해서 풀었네요!",
       "feedbackRetryTitle": "잘 생각했어요 — 조금만 더",
@@ -2884,7 +2885,14 @@
           "visuals": "그림",
           "small_steps": "작은 단계"
         }
-      }
+      },
+      "entryWarmup": "워밍업: {skill}",
+      "entryAssignmentCount": "과제 {answered}/{total}",
+      "entryChangedTitle": "선생님이 이 과제를 바꿨어요",
+      "entryChangedBody": "연 버전이 오래됐어요. 최신 버전을 시작하세요.",
+      "entryChangedRestart": "최신 버전 시작",
+      "entryWithdrawnTitle": "이 과제는 취소됐어요",
+      "entryWithdrawnBody": "선생님이 이 과제를 회수했어요 — 낼 게 없어요."
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",
@@ -3749,6 +3757,16 @@
       "keepGoing": "계속하기",
       "takeBreak": "잠깐 쉬기",
       "aacHint": "말하기 파트에서는 그림이나 너의 토커를 사용해도 돼요."
+    },
+    "assignments": {
+      "section": "내게 배정된 과제",
+      "fromTeacher": "{teacher} 선생님의 과제",
+      "fromSchool": "너를 위한 과제",
+      "due": "마감 {date}",
+      "noDue": "마감일 없음",
+      "start": "시작",
+      "withdrawn": "낼 것 없음 — 선생님이 이 과제를 취소했어요",
+      "nothingDue": "낼 것 없음"
     }
   },
   "parent": {
@@ -8077,6 +8095,21 @@
         "conflictRetry": "이 계획이 다른 탭에서 변경되었습니다 — 새로고침 후 다시 시도하세요.",
         "failed": "수정이 저장되지 않았습니다. 아무것도 바뀌지 않았습니다 — 다시 시도하세요."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "적응형 과제",
+      "version": "버전 {v}",
+      "versions": "버전 기록",
+      "edit": "편집",
+      "withdraw": "취소",
+      "withdrawConfirm": "이 과제를 취소할까요? 학습자의 완료한 작업은 유지되고 열린 링크는 작동하지 않습니다.",
+      "changeReason": "변경 사유 (선택)",
+      "dueAt": "마감일",
+      "save": "저장",
+      "cancel": "취소",
+      "empty": "아직 적응형 과제가 없어요.",
+      "withdrawn": "취소됨",
+      "changedBy": "{teacher} 님"
     }
   },
   "marketing": {

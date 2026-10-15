@@ -2714,7 +2714,8 @@
           "prepare": "Nous n'avons pas pu ouvrir cette leçon. Réessaie.",
           "save": "Nous n'avons pas encore pu enregistrer cette leçon. Réessaie.",
           "answer": "Ça ne s'est pas enregistré. Réessaie."
-        }
+        },
+        "errorRetry": "Commencer"
       },
       "feedbackOkTitle": "Tu as trouvé en raisonnant !",
       "feedbackRetryTitle": "Bonne réflexion — pas encore ça",
@@ -2884,7 +2885,14 @@
           "visuals": "Images",
           "small_steps": "Petites étapes"
         }
-      }
+      },
+      "entryWarmup": "Échauffement : {skill}",
+      "entryAssignmentCount": "Devoir {answered} sur {total}",
+      "entryChangedTitle": "Ton enseignant a modifié ce devoir",
+      "entryChangedBody": "La version ouverte est obsolète. Lance la dernière version.",
+      "entryChangedRestart": "Lancer la dernière version",
+      "entryWithdrawnTitle": "Ce devoir a été retiré",
+      "entryWithdrawnBody": "Ton enseignant a repris ce devoir — rien n’est à rendre."
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",
@@ -3749,6 +3757,16 @@
       "keepGoing": "Continuer",
       "takeBreak": "Faire une pause",
       "aacHint": "Tu peux utiliser des images ou ton appareil de communication pour la partie où l'on parle."
+    },
+    "assignments": {
+      "section": "Pour toi",
+      "fromTeacher": "Ton devoir de {teacher}",
+      "fromSchool": "Un devoir pour toi",
+      "due": "À rendre {date}",
+      "noDue": "Pas de date limite",
+      "start": "Commencer",
+      "withdrawn": "Rien à rendre — ton enseignant l’a retiré",
+      "nothingDue": "Rien à rendre"
     }
   },
   "parent": {
@@ -8077,6 +8095,21 @@
         "conflictRetry": "Ce plan a été modifié dans un autre onglet — rechargez et réessayez.",
         "failed": "La correction n'a pas été enregistrée. Rien n'a changé — réessayez."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "Devoirs adaptatifs",
+      "version": "Version {v}",
+      "versions": "Historique des versions",
+      "edit": "Modifier",
+      "withdraw": "Retirer",
+      "withdrawConfirm": "Retirer ce devoir ? Les élèves gardent le travail terminé ; les liens ouverts cessent de fonctionner.",
+      "changeReason": "Motif du changement (facultatif)",
+      "dueAt": "Date d’échéance",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "empty": "Pas encore de devoirs adaptatifs.",
+      "withdrawn": "Retiré",
+      "changedBy": "par {teacher}"
     }
   },
   "marketing": {

@@ -2714,7 +2714,8 @@
           "prepare": "这节课没能打开。再试一次吧。",
           "save": "这节课还没保存上。再试一次吧。",
           "answer": "刚才没保存上。再试一次吧。"
-        }
+        },
+        "errorRetry": "这节课没能打开。再试一次吧。"
       },
       "feedbackOkTitle": "你靠自己想出来了！",
       "feedbackRetryTitle": "想得很好 — 还差一点",
@@ -2884,7 +2885,14 @@
           "visuals": "图片",
           "small_steps": "小步骤"
         }
-      }
+      },
+      "entryWarmup": "热身：{skill}",
+      "entryAssignmentCount": "作业 {answered}/{total}",
+      "entryChangedTitle": "你的老师更新了这份作业",
+      "entryChangedBody": "你打开的版本已经过时。改为开始最新版本吧。",
+      "entryChangedRestart": "开始最新版本",
+      "entryWithdrawnTitle": "这份作业已被收回",
+      "entryWithdrawnBody": "你的老师收回了这份作业 — 没有要交的东西。"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -3749,6 +3757,16 @@
       "keepGoing": "继续",
       "takeBreak": "休息一下",
       "aacHint": "说话的部分你可以用图片或你的沟通器。"
+    },
+    "assignments": {
+      "section": "分配给你的",
+      "fromTeacher": "{teacher} 给你的作业",
+      "fromSchool": "一份给你的作业",
+      "due": "{date} 截止",
+      "noDue": "没有截止日期",
+      "start": "开始",
+      "withdrawn": "没有要交的 — 你的老师取消了这项",
+      "nothingDue": "没有要交的"
     }
   },
   "parent": {
@@ -8077,6 +8095,21 @@
         "conflictRetry": "这个计划在另一个标签页被改动了 — 请刷新后重试。",
         "failed": "更正没有保存。一切未变 — 请重试。"
       }
+    },
+    "adaptiveAssignments": {
+      "section": "自适应作业",
+      "version": "版本 {v}",
+      "versions": "版本历史",
+      "edit": "编辑",
+      "withdraw": "收回",
+      "withdrawConfirm": "收回这份作业吗？学生保留已完成的作业，但已打开的链接将停止工作。",
+      "changeReason": "修改原因（可选）",
+      "dueAt": "截止日期",
+      "save": "保存",
+      "cancel": "取消",
+      "empty": "还没有自适应作业。",
+      "withdrawn": "已收回",
+      "changedBy": "由 {teacher}"
     }
   },
   "marketing": {

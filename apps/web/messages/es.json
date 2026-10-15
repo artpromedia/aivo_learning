@@ -2714,7 +2714,8 @@
           "prepare": "No pudimos abrir esta lección. Inténtalo de nuevo.",
           "save": "No pudimos guardar esta lección todavía. Inténtalo de nuevo.",
           "answer": "Eso no se guardó. Inténtalo de nuevo."
-        }
+        },
+        "errorRetry": "Empezar"
       },
       "feedbackOkTitle": "¡Lo razonaste muy bien!",
       "feedbackRetryTitle": "Bien pensado — todavía no está",
@@ -2884,7 +2885,14 @@
           "visuals": "Imágenes",
           "small_steps": "Pasos pequeños"
         }
-      }
+      },
+      "entryWarmup": "Calentamiento: {skill}",
+      "entryAssignmentCount": "Tarea {answered} de {total}",
+      "entryChangedTitle": "Tu docente actualizó esta tarea",
+      "entryChangedBody": "La versión que abriste está desactualizada. Empieza la más reciente.",
+      "entryChangedRestart": "Empezar la versión más reciente",
+      "entryWithdrawnTitle": "Esta tarea fue retirada",
+      "entryWithdrawnBody": "Tu docente retiró esta tarea — nada está pendiente."
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",
@@ -3749,6 +3757,16 @@
       "keepGoing": "Seguir",
       "takeBreak": "Tomar un descanso",
       "aacHint": "Puedes usar imágenes o tu comunicador para la parte de hablar."
+    },
+    "assignments": {
+      "section": "Asignadas para ti",
+      "fromTeacher": "Tu tarea de {teacher}",
+      "fromSchool": "Una tarea para ti",
+      "due": "Vence {date}",
+      "noDue": "Sin fecha límite",
+      "start": "Empezar",
+      "withdrawn": "Nada pendiente — tu docente retiró esto",
+      "nothingDue": "Nada pendiente"
     }
   },
   "parent": {
@@ -8077,6 +8095,21 @@
         "conflictRetry": "Este plan cambió en otra pestaña — recarga e inténtalo de nuevo.",
         "failed": "La corrección no se guardó. Nada cambió — inténtalo de nuevo."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "Tareas adaptativas",
+      "version": "Versión {v}",
+      "versions": "Historial de versiones",
+      "edit": "Editar",
+      "withdraw": "Retirar",
+      "withdrawConfirm": "¿Retirar esta tarea? Los estudiantes conservan el trabajo terminado; los enlaces abiertos dejan de funcionar.",
+      "changeReason": "Motivo del cambio (opcional)",
+      "dueAt": "Fecha de vencimiento",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "empty": "Aún no hay tareas adaptativas.",
+      "withdrawn": "Retirada",
+      "changedBy": "por {teacher}"
     }
   },
   "marketing": {

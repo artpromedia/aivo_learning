@@ -2714,7 +2714,8 @@
           "prepare": "このレッスンを開けませんでした。もういちどやってみてね。",
           "save": "このレッスンはまだ保存できていません。もういちどやってみてね。",
           "answer": "これは保存できませんでした。もういちどやってみてね。"
-        }
+        },
+        "errorRetry": "はじめる"
       },
       "feedbackOkTitle": "じぶんで考えて解けたね！",
       "feedbackRetryTitle": "よく考えたね — あと少し",
@@ -2884,7 +2885,14 @@
           "visuals": "絵",
           "small_steps": "小さなステップ"
         }
-      }
+      },
+      "entryWarmup": "ウォームアップ：{skill}",
+      "entryAssignmentCount": "課題 {answered}/{total}",
+      "entryChangedTitle": "先生がこの課題を更新しました",
+      "entryChangedBody": "開いたバージョンは古くなっています。最新のバージョンをはじめましょう。",
+      "entryChangedRestart": "最新バージョンを始める",
+      "entryWithdrawnTitle": "この課題は取り下げられました",
+      "entryWithdrawnBody": "先生がこの課題を取り下げました — 出すものはありません。"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -3749,6 +3757,16 @@
       "keepGoing": "つづける",
       "takeBreak": "休けいする",
       "aacHint": "話すパートでは、絵カードやトーカーを使ってもいいよ。"
+    },
+    "assignments": {
+      "section": "割り当てられた課題",
+      "fromTeacher": "{teacher}さんからの課題",
+      "fromSchool": "あなたへの課題",
+      "due": "{date}期限",
+      "noDue": "期限なし",
+      "start": "はじめる",
+      "withdrawn": "出すものはありません — 先生が取り下げました",
+      "nothingDue": "出すものはありません"
     }
   },
   "parent": {
@@ -8077,6 +8095,21 @@
         "conflictRetry": "このプランは別のタブで変更されました — 再読み込みしてやり直してください。",
         "failed": "修正は保存されませんでした。何も変わっていません — もう一度お試しください。"
       }
+    },
+    "adaptiveAssignments": {
+      "section": "アダプティブ課題",
+      "version": "バージョン {v}",
+      "versions": "バージョン履歴",
+      "edit": "編集",
+      "withdraw": "取り下げ",
+      "withdrawConfirm": "この課題を取り下げますか？完了済みの作業は残りますが、開いているリンクは無効になります。",
+      "changeReason": "変更理由（任意）",
+      "dueAt": "期限",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "empty": "アダプティブ課題はまだありません。",
+      "withdrawn": "取り下げ済み",
+      "changedBy": "変更者：{teacher}"
     }
   },
   "marketing": {

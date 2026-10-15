@@ -2714,7 +2714,8 @@
           "prepare": "Wir konnten diese Lektion nicht öffnen. Versuch es noch mal.",
           "save": "Wir konnten diese Lektion noch nicht speichern. Versuch es noch mal.",
           "answer": "Das wurde nicht gespeichert. Versuch es noch mal."
-        }
+        },
+        "errorRetry": "Starten"
       },
       "feedbackOkTitle": "Du hast es rausgetüftelt!",
       "feedbackRetryTitle": "Gut gedacht — noch nicht ganz",
@@ -2884,7 +2885,14 @@
           "visuals": "Bilder",
           "small_steps": "Kleine Schritte"
         }
-      }
+      },
+      "entryWarmup": "Aufwärmen: {skill}",
+      "entryAssignmentCount": "Aufgabe {answered} von {total}",
+      "entryChangedTitle": "Deine Lehrkraft hat diese Aufgabe geändert",
+      "entryChangedBody": "Die geöffnete Version ist veraltet. Starte die neueste Version.",
+      "entryChangedRestart": "Neueste Version starten",
+      "entryWithdrawnTitle": "Diese Aufgabe wurde zurückgezogen",
+      "entryWithdrawnBody": "Deine Lehrkraft hat diese Aufgabe zurückgezogen — nichts ist fällig."
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",
@@ -3749,6 +3757,16 @@
       "keepGoing": "Weitermachen",
       "takeBreak": "Pause machen",
       "aacHint": "Für den Sprech-Teil kannst du Bilder oder deinen Talker benutzen."
+    },
+    "assignments": {
+      "section": "Für dich zugewiesen",
+      "fromTeacher": "Deine Aufgabe von {teacher}",
+      "fromSchool": "Eine Aufgabe für dich",
+      "due": "Fällig {date}",
+      "noDue": "Kein Termin",
+      "start": "Starten",
+      "withdrawn": "Nichts fällig — deine Lehrkraft hat dies zurückgezogen",
+      "nothingDue": "Nichts fällig"
     }
   },
   "parent": {
@@ -8077,6 +8095,21 @@
         "conflictRetry": "Dieser Plan wurde in einem anderen Tab geändert — neu laden und erneut versuchen.",
         "failed": "Die Korrektur wurde nicht gespeichert. Nichts hat sich geändert — versuchen Sie es erneut."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "Adaptive Aufgaben",
+      "version": "Version {v}",
+      "versions": "Versionsverlauf",
+      "edit": "Bearbeiten",
+      "withdraw": "Zurückziehen",
+      "withdrawConfirm": "Diese Aufgabe zurückziehen? Lernende behalten fertige Arbeiten; offene Links funktionieren nicht mehr.",
+      "changeReason": "Änderungsgrund (optional)",
+      "dueAt": "Fälligkeitsdatum",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "empty": "Noch keine adaptiven Aufgaben.",
+      "withdrawn": "Zurückgezogen",
+      "changedBy": "von {teacher}"
     }
   },
   "marketing": {

@@ -49,6 +49,8 @@ import { DomainSurfaceSlot } from "./DomainSurfaceSlot";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
 import { LessonHeader } from "./LessonHeader";
+import { AssignmentProgress } from "./AssignmentProgress";
+import { AssignmentChangedBanner } from "./AssignmentChangedBanner";
 import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
@@ -525,6 +527,29 @@ export function LessonShellClient({
     // Prepare failed with no connection → the designed offline gate card
     // (spec §2). This is NOT the mid-lesson state: once a lesson is on
     // stage, offline keeps the banner + the working lesson, never a gate.
+    // D05: a 409 entry resolution (assignment_changed / assignment_withdrawn)
+    // is an entry error, not a generic prepare failure — the banner restarts
+    // on the server's currentVersion, or explains the withdrawn assignment.
+    if (view.entryError) {
+      return (
+        <ShellStateRoot uiState={uiState}>
+          <div className="mx-auto max-w-md px-4 py-16">
+            <AssignmentChangedBanner
+              error={view.entryError}
+              tutorSlug={tutorSlug}
+              assignmentId={assignmentId ?? null}
+            />
+            <button
+              type="button"
+              onClick={() => view.start()}
+              className="mt-3 text-[13px] font-bold text-slate-600 underline"
+            >
+              {t("session.errorRetry")}
+            </button>
+          </div>
+        </ShellStateRoot>
+      );
+    }
     if (!view.online) {
       return (
         <ShellStateRoot uiState={uiState}>
@@ -1018,6 +1043,7 @@ export function LessonShellClient({
         onToggleSound={sound.toggle}
         focusSession={focusSession}
       />
+      <AssignmentProgress progress={view.entryProgress} />
       {offlineBanner}
       {resumedBanner}
 

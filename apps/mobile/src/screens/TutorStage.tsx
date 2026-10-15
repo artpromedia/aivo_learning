@@ -25,6 +25,8 @@ import {
   setAsideLessonShellCompletion,
 } from "@/lib/offline/offlineOutbox";
 import { completionDiagnosticToken } from "@/lib/lesson-shell/completionSync";
+import { AssignmentChangedBanner, AssignmentProgress } from "@mobile/components/assignedToYou";
+import { navIntent } from "@mobile/routeParity";
 import { lessonShellPresentation, type LearnerPresentationMode } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
@@ -124,12 +126,19 @@ function newClientEventId(): string {
  *  - system states surface their real gate reason with a real way forward.
  */
 export function TutorStage({ tablet }: { tablet?: boolean }) {
-  const { setScreen, currentUser, stageTutor } = useApp();
+  const { setScreen, currentUser, stageTutor, navigate } = useApp();
   // /learner/stage/[tutorId]?mode=homework (ADR 0021): the intent's mode is
   // consumed here, the SAME useLessonSession mode switch the web stage page
   // drives from its query string, so a homework-mode link opens homework mode.
   const intent = useRouteIntent("stage");
   const sessionMode: "lesson" | "homework" = intent?.mode === "homework" ? "homework" : "lesson";
+  // D05 assigned / homework entry: the deep link carries the entry
+  // provenance; the server validates and binds.
+  const intakeId = (intent?.params?.intakeId ?? intent?.query?.intakeId) as string | undefined;
+  const assignmentId = (intent?.params?.assignmentId ?? intent?.query?.assignmentId) as string | undefined;
+  const assignmentVersionRaw = (intent?.params?.assignmentVersion ?? intent?.query?.assignmentVersion) as string | undefined;
+  const assignmentVersion = assignmentVersionRaw ? Number(assignmentVersionRaw) : undefined;
+  const entrySource = intakeId ? "homework_upload" as const : assignmentId ? "teacher_assigned" as const : undefined;
   // Syllabus-sync WS11: a holiday-card launch carries ?holidayItem=<id>, 
   // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
@@ -199,6 +208,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     tutorSlug: stageTutor,
     mode: sessionMode,
     holidayPlanItemId,
+    entrySource,
+    assignmentId,
+    assignmentVersion,
+    intakeId,
     enabled: Boolean(learnerId),
     speak,
     // D01 §1: the screen's honest connectivity signal IS the hook's `online`
@@ -545,6 +558,37 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // The hook reports a CODE, never a string (transport prose is not
     // learner copy and an English literal is not translatable), map it to
     // the shared learner.lesson.session.error.* catalog, web parity.
+    // D05: a 409 entry resolution gets its own banner — restart lands on the
+    // server's currentVersion, never a guess.
+    if (session.entryError) {
+      body = (
+        <AssignmentChangedBanner
+          error={session.entryError}
+          t={t}
+          onRestart={
+            session.entryError.code === "assignment_changed" && session.entryError.currentVersion != null && assignmentId
+              ? () =>
+                  navigate("stage", {
+                    intent: navIntent({
+                      canonicalPath: `/learner/stage/${stageTutor}?mode=homework&assignmentId=${assignmentId}&assignmentVersion=${session.entryError!.currentVersion}`,
+                      role: "learner",
+                      screen: "stage",
+                      params: {
+                        tutorId: stageTutor,
+                        assignmentId,
+                        assignmentVersion: String(session.entryError!.currentVersion),
+                      },
+                      query: { mode: "homework" },
+                      mode: "homework",
+                      parentDestination: "homework",
+                    }),
+                    stageTutor,
+                  })
+              : undefined
+          }
+        />
+      );
+    } else
     body = (
       <View style={s.gate}>
         <Text style={s.gateTitle}>{t("states.unavailableTitle", { tutor: tutorName })}</Text>
@@ -1060,6 +1104,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
       {header}
+      {/* D05 §16 progress rows (warm-up / assignment n of m), server values. */}
+      <AssignmentProgress progress={session.entryProgress} t={t} />
       {/* Honest language state (D9): the server tells prepare which locale it
           ASKED for and the one it actually served. When those differ we say
           so plainly. We never label content with another language's name,

@@ -15,6 +15,7 @@ import { ScanTarget } from "@mobile/components/SwitchScan";
 import { HolidayTodayCard } from "@mobile/components/HolidayTodayCard";
 import { speak } from "@mobile/speak";
 import { TutorTileBox } from "@mobile/components/TutorTile";
+import { AssignedToYou } from "@mobile/components/assignedToYou";
 import { Skeleton } from "@mobile/components/StateKit";
 import {
   isOpenHomework,
@@ -51,6 +52,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const { navigate, logout } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
   const t = useTranslations("learner.home");
+  const tFull = useTranslations();
   const ts = useTranslations("learner.safeUnknown");
   const tt = useTranslations("tutors");
   const tm = useTranslations("mobile.pages.learnerHome");
@@ -253,6 +255,28 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
               onNew={() => navigate("homework")}
             />
           ) : null}
+
+          {/* D05: teacher assignments — deep link runs prepare with
+              entrySource=teacher_assigned + the version the card showed. */}
+          <AssignedToYou
+            learnerId={learnerId}
+            locale={locale}
+            t={tFull}
+            onStart={(a, slug) =>
+              navigate("stage", {
+                intent: navIntent({
+                  canonicalPath: `/learner/stage/${slug}?mode=homework&assignmentId=${a.id}&assignmentVersion=${a.version}`,
+                  role: "learner",
+                  screen: "stage",
+                  params: { tutorId: slug, assignmentId: a.id, assignmentVersion: String(a.version) },
+                  query: { mode: "homework" },
+                  mode: "homework",
+                  parentDestination: "home",
+                }),
+                stageTutor: slug,
+              })
+            }
+          />
 
           {/* Made for you · real READY runs; why = the tutor's registry
               promise. Recommendation content renders ONLY when the profile is
