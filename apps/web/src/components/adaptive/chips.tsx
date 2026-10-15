@@ -27,7 +27,7 @@ const EVIDENCE_STYLE: Record<EvidenceClass, { icon: React.ElementType; tone: str
   reported: { icon: BookOpenCheck, tone: "bg-violet-50 text-violet-700 border-violet-100" },
   inferred: { icon: CircleDashed, tone: "bg-slate-50 text-slate-600 border-dashed border-slate-300" },
   provisional: { icon: FlaskConical, tone: "bg-amber-50 text-amber-700 border-amber-100" },
-  not_assessed: { icon: HelpCircle, tone: "bg-slate-100 text-slate-500 border-slate-200" },
+  not_assessed: { icon: HelpCircle, tone: "bg-slate-100 text-slate-600 border-slate-200" },
 };
 
 export function EvidenceClassChip({ cls, detail }: { cls: EvidenceClass; detail?: string | null }) {
@@ -90,18 +90,21 @@ export function ConfidenceTierChip({ tier }: { tier: ConfidenceTier }) {
  * items on the bound skills; the denominator is the policy's confident-
  * estimate threshold. Both numbers are shown so the bar is never decorative.
  */
-export function EvidenceVolumeMeter({ items, required }: { items: number; required: number }) {
+export function EvidenceVolumeMeter({ items, required, domain, policyVersion }: { items: number; required: number; domain?: string | null; policyVersion?: string | null }) {
   const t = useTranslations("adaptive.volume");
   const pct = required > 0 ? Math.max(0, Math.min(100, Math.round((items / required) * 100))) : 0;
+  // R7: the required count is set by THIS domain's evidence policy — never a
+  // hard-coded number in the client, always named with the policy version.
+  const label = domain ? t("label", { domain }) : t("label");
   return (
     <div>
       <div className="flex items-center justify-between text-[11.5px] font-bold text-muted">
-        <span>{t("label")}</span>
+        <span>{label}{policyVersion ? ` · ${policyVersion}` : ""}</span>
         <span className="tabular-nums">{t("count", { items, required })}</span>
       </div>
       <div
         role="meter"
-        aria-label={t("label")}
+        aria-label={label}
         aria-valuemin={0}
         aria-valuemax={required}
         aria-valuenow={Math.min(items, required)}
