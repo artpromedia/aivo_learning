@@ -20,6 +20,7 @@ labels:
     includeSelectors: false
 
 patches:
+  - path: web-learner-hosts-patch.yaml
   - target: { kind: Deployment, name: web-learner }
     patch: "- { op: replace, path: /spec/replicas, value: 1 }"
   - target: { kind: Deployment, name: web-help-center }
