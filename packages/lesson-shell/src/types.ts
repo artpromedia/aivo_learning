@@ -958,7 +958,6 @@ export const SHELL_EVENT_TYPES = [
   "lesson_started",
   "stage_started",
   "response_submitted",
-  "response_recorded",
   "hint_requested",
   "read_aloud_requested",
   "explain_again_requested",
@@ -1003,6 +1002,9 @@ export const SHELL_EVENT_TYPES = [
   // the lesson. Bucketed elapsed only, never a raw timer the learner sees.
   "regulation_tool_used",
   "regulation_returned",
+  // D02/D03: the verdict row for a domain response the runtime has no
+  // scorer for — recorded, never graded (result "recorded", delta 0).
+  "response_recorded",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 
