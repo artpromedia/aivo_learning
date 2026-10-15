@@ -383,7 +383,7 @@ function NotationChoiceTask({ task, busy, onSubmit }: { task: ChoiceTask; busy: 
             }}
             onClick={() => setChoice(o.id)}
           >
-            <NotePattern pattern={o.pattern} labels={{ q: t("task.quarter"), h: t("task.half"), w: t("task.whole") }} />
+            <NotePattern pattern={o.pattern} labels={{ q: t("quarter"), h: t("half"), w: t("whole") }} />
           </button>
         ))}
       </div>
