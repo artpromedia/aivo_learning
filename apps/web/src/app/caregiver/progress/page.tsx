@@ -23,15 +23,17 @@ export default function CaregiverProgressPage() {
   const scope = useCaregiverScope();
   const { activeLearnerId, activeLearner, invitingParentName, nameFor } = scope;
   const learnerId = activeLearnerId ?? "";
-  // D04: a revoked grant must never read as a generic empty page.
-  const ended = endedAccessDecision({ learners: scope.learners, endedGrants: scope.endedGrants, selectedLearnerId: learnerId || null });
-  if (ended.kind === "ended") {
-    return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
-  }
   // Resolved name, or a localized stand-in — an id fragment is not a child.
   const learnerName = (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner");
   const inviterName = invitingParentName ?? tc("aLearner");
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
+
+  // D04: a revoked grant must never read as a generic empty page. (After
+  // the hooks — early returns above a hook break hook order.)
+  const ended = endedAccessDecision({ learners: scope.learners, endedGrants: scope.endedGrants, selectedLearnerId: learnerId || null });
+  if (ended.kind === "ended") {
+    return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
+  }
 
   return (
     <div>
