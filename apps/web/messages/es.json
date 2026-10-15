@@ -27283,7 +27283,79 @@
     "genericFallback": "La actividad propia de este tutor aún no está lista — esto es práctica general.",
     "continue": "Continuar",
     "check": "Comprobar",
-    "cellAria": "Fila {row}, columna {col}"
+    "cellAria": "Fila {row}, columna {col}",
+    "unscoredNote": "Tu trabajo está guardado — aquí no hay correcto ni incorrecto.",
+    "send": "Enviar",
+    "share": "Compartir",
+    "undo": "Deshacer",
+    "moveUp": "Subir {item}",
+    "moveDown": "Bajar {item}",
+    "sage": {
+      "construct": {
+        "decoding": "Decodificación",
+        "flu": "Fluidez",
+        "fluency": "Fluidez",
+        "comp": "Comprensión",
+        "comprehension": "Comprensión",
+        "wri": "Escritura",
+        "writing": "Escritura"
+      },
+      "answerAria": "Tu respuesta"
+    },
+    "echo": {
+      "boardAria": "Tablero de comunicación"
+    },
+    "pixel": {
+      "codeAria": "Editor de código",
+      "runUnavailable": "Ejecutar no está disponible aquí — tu código se guarda igualmente."
+    },
+    "muse": {
+      "workLabel": "Describe o crea tu pieza",
+      "reflectLabel": "¿Cómo te fue? (no se califica)"
+    },
+    "spark": {
+      "predict": "1. Predice: ¿qué crees que pasará?",
+      "observe": "2. Observa: ¿qué notaste?",
+      "explain": "3. Explica: ¿por qué pasó?",
+      "noted": "Lo que notaste",
+      "obsAria": "Observación de la fila {row}"
+    },
+    "chrono": {
+      "seqHint": "Ordénalos — usa las flechas (botones o teclado).",
+      "compareLabel": "¿En qué coinciden o difieren las fuentes?"
+    },
+    "atlas": {
+      "textAlt": "Pasos en texto (sin mapa)"
+    },
+    "cadence": {
+      "beatPrompt": "Toca {count} veces al ritmo",
+      "bpm": "{bpm} pulsos por minuto",
+      "tap": "Tocar",
+      "tapCount": "{done} de {total} toques",
+      "notePrompt": "Elige las notas que oyes o ves",
+      "noteAria": "Opciones de notas"
+    },
+    "vigor": {
+      "choiceAria": "Opciones",
+      "noteLabel": "¿Qué harías? (solo participación, sin nota)"
+    },
+    "forge": {
+      "outlineLabel": "1. Arma tu esquema",
+      "buildLabel": "1. Constrúyelo",
+      "testLabel": "2. Prueba: ¿funciona / se sostiene?",
+      "reviseLabel": "3. Revisa: ¿qué cambiarías?"
+    },
+    "compass": {
+      "hint": "Toca las tarjetas en el orden correcto",
+      "cardsAria": "Tarjetas de pasos",
+      "placedAria": "Pasos colocados"
+    },
+    "harmony": {
+      "prompt": "¿Cuáles de estas emociones aparecen aquí? Elige todas las que apliquen.",
+      "itemsAria": "Opciones de emociones",
+      "shareSkip": "Compartir siempre es opcional — nunca es obligatorio.",
+      "share": "Quiero hablar con alguien"
+    }
   },
   "lingua": {
     "pairAria": "Idiomas de la lección",

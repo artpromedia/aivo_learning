@@ -27283,7 +27283,79 @@
     "genericFallback": "A atividade própria deste tutor ainda não está pronta — esta é prática geral.",
     "continue": "Continuar",
     "check": "Verificar",
-    "cellAria": "Linha {row}, coluna {col}"
+    "cellAria": "Linha {row}, coluna {col}",
+    "unscoredNote": "Seu trabalho foi salvo — aqui não existe certo nem errado.",
+    "send": "Enviar",
+    "share": "Partilhar",
+    "undo": "Desfazer",
+    "moveUp": "Subir {item}",
+    "moveDown": "Descer {item}",
+    "sage": {
+      "construct": {
+        "decoding": "Decodificação",
+        "flu": "Fluência",
+        "fluency": "Fluência",
+        "comp": "Compreensão",
+        "comprehension": "Compreensão",
+        "wri": "Escrita",
+        "writing": "Escrita"
+      },
+      "answerAria": "A sua resposta"
+    },
+    "echo": {
+      "boardAria": "Quadro de comunicação"
+    },
+    "pixel": {
+      "codeAria": "Editor de código",
+      "runUnavailable": "Executar não está disponível aqui — o seu código fica guardado na mesma."
+    },
+    "muse": {
+      "workLabel": "Descreva ou crie a sua peça",
+      "reflectLabel": "Como correu? (não é avaliado)"
+    },
+    "spark": {
+      "predict": "1. Preveja: o que acha que vai acontecer?",
+      "observe": "2. Observe: o que reparou?",
+      "explain": "3. Explique: por que aconteceu?",
+      "noted": "O que notou",
+      "obsAria": "Observação da linha {row}"
+    },
+    "chrono": {
+      "seqHint": "Ordene — use as setas (botões ou teclado).",
+      "compareLabel": "Em que as fontes concordam ou diferem?"
+    },
+    "atlas": {
+      "textAlt": "Passos em texto (sem mapa)"
+    },
+    "cadence": {
+      "beatPrompt": "Toque {count} vezes no ritmo",
+      "bpm": "{bpm} batidas por minuto",
+      "tap": "Tocar",
+      "tapCount": "{done} de {total} toques",
+      "notePrompt": "Escolha as notas que ouve ou vê",
+      "noteAria": "Opções de notas"
+    },
+    "vigor": {
+      "choiceAria": "Opções",
+      "noteLabel": "O que faria? (só participação, sem nota)"
+    },
+    "forge": {
+      "outlineLabel": "1. Monte o seu esquema",
+      "buildLabel": "1. Construa",
+      "testLabel": "2. Teste: funciona / aguenta?",
+      "reviseLabel": "3. Revise: o que mudaria?"
+    },
+    "compass": {
+      "hint": "Toque nas cartas pela ordem certa",
+      "cardsAria": "Cartas de passos",
+      "placedAria": "Passos colocados"
+    },
+    "harmony": {
+      "prompt": "Quais destes sentimentos aparecem aqui? Escolha todos os que servirem.",
+      "itemsAria": "Opções de sentimentos",
+      "shareSkip": "Partilhar é sempre opcional — nunca é obrigatório.",
+      "share": "Quero falar com alguém"
+    }
   },
   "lingua": {
     "pairAria": "Idiomas da lição",

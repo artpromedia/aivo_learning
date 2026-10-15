@@ -27283,7 +27283,79 @@
     "genericFallback": "这位导师的专属活动还没准备好 — 这是一般练习。",
     "continue": "继续",
     "check": "检查",
-    "cellAria": "第{row}行第{col}列"
+    "cellAria": "第{row}行第{col}列",
+    "unscoredNote": "这里不分对错。",
+    "send": "发送",
+    "share": "分享",
+    "undo": "撤销",
+    "moveUp": "把{item}上移",
+    "moveDown": "把{item}下移",
+    "sage": {
+      "construct": {
+        "decoding": "解码",
+        "flu": "流畅度",
+        "fluency": "流畅度",
+        "comp": "理解",
+        "comprehension": "理解",
+        "wri": "写作",
+        "writing": "写作"
+      },
+      "answerAria": "你的答案"
+    },
+    "echo": {
+      "boardAria": "沟通板"
+    },
+    "pixel": {
+      "codeAria": "代码编辑器",
+      "runUnavailable": "——。"
+    },
+    "muse": {
+      "workLabel": "描述或创作你的作品",
+      "reflectLabel": "感觉怎么样？（不计分）"
+    },
+    "spark": {
+      "predict": "1. 预测：你觉得会发生什么？",
+      "observe": "2. 观察：你注意到了什么？",
+      "explain": "3. 解释：为什么会这样？",
+      "noted": "你的观察",
+      "obsAria": "第{row}行的观察"
+    },
+    "chrono": {
+      "seqHint": "按顺序排列——用箭头（按钮或键盘）。",
+      "compareLabel": "两个来源哪里一致、哪里不同？"
+    },
+    "atlas": {
+      "textAlt": "文字步骤（不需要地图）"
+    },
+    "cadence": {
+      "beatPrompt": "跟着节拍点{count}次",
+      "bpm": "每分钟{bpm}拍",
+      "tap": "点",
+      "tapCount": "{total}次中的{done}次",
+      "notePrompt": "选出你听到或看到的音符",
+      "noteAria": "音符选项"
+    },
+    "vigor": {
+      "choiceAria": "选项",
+      "noteLabel": "你会怎么做？（只算参与，不计分）"
+    },
+    "forge": {
+      "outlineLabel": "1. 搭建你的大纲",
+      "buildLabel": "1. 动手做",
+      "testLabel": "2. 测试：能用吗 / 搭得稳吗？",
+      "reviseLabel": "3. 修改：你想改什么？"
+    },
+    "compass": {
+      "hint": "按正确顺序点卡片",
+      "cardsAria": "步骤卡片",
+      "placedAria": "已放好的步骤"
+    },
+    "harmony": {
+      "prompt": "这里出现了哪些感受？选所有合适的。",
+      "itemsAria": "感受选项",
+      "shareSkip": "分享永远是可选的——你可以不分享。",
+      "share": "我想找人聊聊"
+    }
   },
   "lingua": {
     "pairAria": "课程语言",

@@ -1,0 +1,483 @@
+/**
+ * D03 mobile tutor domain surfaces — parity with web
+ * components/learner/lesson-shell/domain/surfaces.tsx. Each submits
+ * answer.domainResponse {schema, value}; unscored renders "not marked wrong";
+ * everything is Pressable/TextInput (switch + keyboard, no drag-only).
+ */
+import * as React from "react";
+import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import type { DomainTaskCtx } from "./lessonShellDomain";
+
+type T = (k: string, v?: Record<string, string | number>) => string;
+type Props = DomainTaskCtx & { t: T };
+
+const C = { ink: "#1F1B16", soft: "#6B6459", slate: "#475569", emerald: "#059669", emeraldBg: "#ECFDF5", sky: "#0369A1", skyBg: "#E0F2FE", pink: "#BE185D", pinkBg: "#FDF2F8" };
+
+function UnscoredNote({ t }: { t: T }) {
+  return <Text testID="domain-unscored" accessibilityRole="text" style={s.note}>{t("domain.unscoredNote")}</Text>;
+}
+
+export function RatioTableSurface({ step, onRespond, t }: Props) {
+  const p = step.domainTask!.payload as { rows: { cells: (string | number | null)[] }[]; prompt?: string };
+  const [cells, setCells] = React.useState<Record<string, string>>({});
+  return (
+    <View testID="nova-ratio" style={s.card}>
+      {p.prompt ? <Text style={s.prompt}>{p.prompt}</Text> : null}
+      {p.rows.map((row, ri) => (
+        <View key={ri} style={s.rowWrap}>
+          {row.cells.map((c, ci) => (
+            c == null ? (
+              <TextInput
+                key={ci}
+                accessibilityLabel={t("domain.cellAria", { row: ri + 1, col: ci + 1 })}
+                value={cells[`${ri}:${ci}`] ?? ""}
+                onChangeText={(v) => setCells((x) => ({ ...x, [`${ri}:${ci}`]: v }))}
+                style={[s.input, { width: 60, textAlign: "center" }]}
+              />
+            ) : (
+              <View key={ci} style={s.word}><Text style={s.wordTxt}>{String(c)}</Text></View>
+            )
+          ))}
+        </View>
+      ))}
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ cells })}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function SageSurface({ step, onRespond, t }: Props) {
+  const dt = step.domainTask!;
+  const p = dt.payload as Record<string, unknown>;
+  const key = dt.schema === "SAGE-DEC@v1" ? "decoding" : dt.schema === "SAGE-FLU@v1" ? "fluency" : dt.schema === "SAGE-COMP@v1" ? "comprehension" : "writing";
+  const [text, setText] = React.useState("");
+  const [picked, setPicked] = React.useState<Record<number, string>>({});
+  const questions = (p.questions as { q: string; choices?: string[] }[] | undefined) ?? [];
+  return (
+    <View testID={`sage-${key}`} style={s.card}>
+      <View style={s.chipWrap}><Text testID="sage-construct" style={s.chip}>{t(`domain.sage.construct.${key}`)}</Text></View>
+      {typeof p.target === "string" && <Text style={s.prompt}>{p.target}</Text>}
+      {Array.isArray(p.words) && (
+        <View style={s.rowWrap}>
+          {(p.words as string[]).map((w) => <View key={w} style={s.word}><Text style={s.wordTxt}>{w}</Text></View>)}
+        </View>
+      )}
+      {typeof p.passage === "string" && <Text style={s.passage}>{p.passage}</Text>}
+      {typeof p.prompt === "string" && <Text style={s.prompt}>{p.prompt}</Text>}
+      {questions.map((q, i) => (
+        <View key={i} style={s.q}>
+          <Text style={s.qTxt}>{q.q}</Text>
+          {(q.choices ?? []).map((c) => (
+            <Pressable key={c} accessibilityRole="button" onPress={() => setPicked((x) => ({ ...x, [i]: c }))} style={[s.choice, picked[i] === c && s.choiceOn]}>
+              <Text style={s.choiceTxt}>{c}</Text>
+            </Pressable>
+          ))}
+          {!q.choices && <TextInput value={picked[i] ?? ""} onChangeText={(v) => setPicked((x) => ({ ...x, [i]: v }))} accessibilityLabel={q.q} style={s.input} />}
+        </View>
+      ))}
+      {(questions.length === 0 || dt.schema !== "SAGE-COMP@v1") && (
+        <TextInput value={text} onChangeText={setText} accessibilityLabel={t("domain.sage.answerAria")} style={[s.input, s.ta]} multiline />
+      )}
+      {!dt.scored && <UnscoredNote t={t} />}
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: { ...picked, text } })}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function EchoCommSurface({ step, onRespond, t }: Props) {
+  const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
+  const symbols = p.aacBoard ?? p.choices ?? [];
+  const [picked, setPicked] = React.useState<string[]>([]);
+  return (
+    <View testID="echo-comm" style={s.card}>
+      {p.prompt && <Text style={s.prompt}>{p.prompt}</Text>}
+      <View accessibilityLabel={t("domain.echo.boardAria")} style={s.rowWrap}>
+        {symbols.map((sym) => (
+          <Pressable
+            key={sym}
+            accessibilityRole="button"
+            accessibilityState={{ selected: picked.includes(sym) }}
+            onPress={() => setPicked((x) => (x.includes(sym) ? x.filter((y) => y !== sym) : [...x, sym]))}
+            style={[s.symbol, picked.includes(sym) && s.symbolOn]}
+          >
+            <Text style={s.symbolTxt}>{sym}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text accessibilityLiveRegion="polite" style={s.note}>{picked.join(" ")}</Text>
+      {!step.domainTask!.scored && <UnscoredNote t={t} />}
+      <Pressable accessibilityRole="button" disabled={picked.length === 0} onPress={() => onRespond({ message: picked.join(" ") })} style={[s.btn, picked.length === 0 && s.dim]}>
+        <Text style={s.btnTxt}>{t("domain.send")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function PixelCodeSurface({ step, onRespond, t }: Props) {
+  const p = step.domainTask!.payload as { program?: string; goal?: string; execution?: { status?: string; stdout?: string; error?: string } };
+  const [code, setCode] = React.useState(p.program ?? "");
+  return (
+    <View testID="pixel-code" style={s.card}>
+      {p.goal && <Text style={s.prompt}>{p.goal}</Text>}
+      <TextInput testID="pixel-editor" value={code} onChangeText={setCode} accessibilityLabel={t("domain.pixel.codeAria")} multiline style={[s.input, s.ta, s.mono]} />
+      {p.execution ? (
+        <View testID="pixel-run-result" style={[s.out, p.execution.status === "error" && s.outErr]}>
+          <Text style={s.mono}>{p.execution.stdout || p.execution.error || ""}</Text>
+        </View>
+      ) : (
+        <Text testID="pixel-run-unavailable" style={s.note}>{t("domain.pixel.runUnavailable")}</Text>
+      )}
+      {!step.domainTask!.scored && <UnscoredNote t={t} />}
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ program: code })}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function MuseProcessSurface({ step, onRespond, t }: Props) {
+  const p = step.domainTask!.payload as { medium?: string; prompt: string; unscoredReflection?: boolean };
+  const [work, setWork] = React.useState("");
+  const [reflection, setReflection] = React.useState("");
+  return (
+    <View testID="muse-proc" style={s.card}>
+      {p.medium && <View style={s.chipWrap}><Text style={s.chip}>{p.medium}</Text></View>}
+      <Text style={s.prompt}>{p.prompt}</Text>
+      <Text style={s.label}>{t("domain.muse.workLabel")}</Text>
+      <TextInput testID="muse-work" value={work} onChangeText={setWork} multiline style={[s.input, s.ta]} />
+      <Text style={s.label}>{t("domain.muse.reflectLabel")}</Text>
+      <TextInput testID="muse-reflection" value={reflection} onChangeText={setReflection} multiline style={[s.input, s.ta]} />
+      <UnscoredNote t={t} />
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ work, reflection })}>
+        <Text style={s.btnTxt}>{t("domain.share")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function SparkPoeSurface({ step, onRespond, t }: Props) {
+  const p = step.domainTask!.payload as { prediction?: string; observationRows?: Record<string, unknown>[]; explanation?: string };
+  const rows = p.observationRows ?? [];
+  const [prediction, setPrediction] = React.useState(p.prediction ?? "");
+  const [obs, setObs] = React.useState<Record<number, string>>({});
+  const [explanation, setExplanation] = React.useState(p.explanation ?? "");
+  return (
+    <View testID="spark-poe" style={s.card}>
+      <Text style={s.label}>{t("domain.spark.predict")}</Text>
+      <TextInput testID="spark-prediction" value={prediction} onChangeText={setPrediction} style={s.input} />
+      {rows.length > 0 && <Text style={s.label}>{t("domain.spark.observe")}</Text>}
+      {rows.map((r, i) => (
+        <View key={i} style={s.obsRow}>
+          <Text style={s.obsTxt}>{Object.values(r).map(String).join(" · ")}</Text>
+          <TextInput value={obs[i] ?? ""} onChangeText={(v) => setObs((x) => ({ ...x, [i]: v }))} accessibilityLabel={t("domain.spark.obsAria", { row: i + 1 })} style={s.input} />
+        </View>
+      ))}
+      <Text style={s.label}>{t("domain.spark.explain")}</Text>
+      <TextInput testID="spark-explanation" value={explanation} onChangeText={setExplanation} multiline style={[s.input, s.ta]} />
+      {!step.domainTask!.scored && <UnscoredNote t={t} />}
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ prediction, observations: obs, explanation })}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function ChronoSequenceSurface({ step, onRespond, t }: Props) {
+  const [order, setOrder] = React.useState<string[]>([...(step.domainTask!.payload as { events: string[] }).events]);
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= order.length) return;
+    setOrder((x) => { const n = [...x]; [n[i], n[j]] = [n[j], n[i]]; return n; });
+  };
+  return (
+    <View testID="chrono-seq" style={s.card}>
+      <Text style={s.note}>{t("domain.chrono.seqHint")}</Text>
+      {order.map((ev, i) => (
+        <View key={ev} style={s.seqRow}>
+          <Text style={s.seqNum}>{i + 1}</Text>
+          <Text style={s.seqTxt}>{ev}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("domain.moveUp", { item: ev })} disabled={i === 0} onPress={() => move(i, -1)} style={s.seqBtn}>
+            <Text>↑</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("domain.moveDown", { item: ev })} disabled={i === order.length - 1} onPress={() => move(i, 1)} style={s.seqBtn}>
+            <Text>↓</Text>
+          </Pressable>
+        </View>
+      ))}
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ order })}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function ChronoSourceSurface({ step, onRespond, t }: Props) {
+  const { sources } = step.domainTask!.payload as { sources: { id: string; title: string; snippet?: string }[] };
+  const [note, setNote] = React.useState("");
+  return (
+    <View testID="chrono-src" style={s.card}>
+      {sources.map((src) => (
+        <View key={src.id} testID={`chrono-src-${src.id}`} style={s.src}>
+          <Text style={s.srcTitle}>{src.title}</Text>
+          {src.snippet && <Text style={s.srcSnip}>{src.snippet}</Text>}
+        </View>
+      ))}
+      <Text style={s.label}>{t("domain.chrono.compareLabel")}</Text>
+      <TextInput testID="chrono-src-note" value={note} onChangeText={setNote} multiline style={[s.input, s.ta]} />
+      {!step.domainTask!.scored && <UnscoredNote t={t} />}
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ comparison: note, sourceIds: sources.map((x) => x.id) })}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function AtlasMapSurface({ step, onRespond, t }: Props) {
+  const p = step.domainTask!.payload as { routeNodes?: { id: string; label: string }[]; textSteps?: string[] };
+  const nodes = p.routeNodes ?? [];
+  const [order, setOrder] = React.useState<string[]>(nodes.map((n) => n.id));
+  const labelOf = (id: string) => nodes.find((n) => n.id === id)?.label ?? id;
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= order.length) return;
+    setOrder((x) => { const n = [...x]; [n[i], n[j]] = [n[j], n[i]]; return n; });
+  };
+  return (
+    <View testID="atlas-map" style={s.card}>
+      {order.map((id, i) => (
+        <View key={id} style={s.seqRow}>
+          <Text style={s.seqNum}>{i + 1}</Text>
+          <Text style={s.seqTxt}>{labelOf(id)}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("domain.moveUp", { item: labelOf(id) })} disabled={i === 0} onPress={() => move(i, -1)} style={s.seqBtn}>
+            <Text>↑</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("domain.moveDown", { item: labelOf(id) })} disabled={i === order.length - 1} onPress={() => move(i, 1)} style={s.seqBtn}>
+            <Text>↓</Text>
+          </Pressable>
+        </View>
+      ))}
+      {p.textSteps && p.textSteps.length > 0 && (
+        <View testID="atlas-text-steps">
+          <Text style={s.note}>{t("domain.atlas.textAlt")}</Text>
+          {p.textSteps.map((x, i) => <Text key={x} style={s.seqTxt}>{i + 1}. {x}</Text>)}
+        </View>
+      )}
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ route: order })}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function CadenceBeatSurface({ step, onRespond, t }: Props) {
+  const { beats, bpm } = step.domainTask!.payload as { beats: number; bpm?: number };
+  const [taps, setTaps] = React.useState<number[]>([]);
+  return (
+    <View testID="cadence-beat" style={s.card}>
+      <Text style={s.prompt}>{t("domain.cadence.beatPrompt", { count: beats })}</Text>
+      {bpm ? <Text style={s.note}>{t("domain.cadence.bpm", { bpm })}</Text> : null}
+      <Pressable
+        testID="cadence-tap"
+        accessibilityRole="button"
+        disabled={taps.length >= beats}
+        onPress={() => setTaps((x) => [...x, Date.now()])}
+        style={s.tapBtn}
+      >
+        <Text style={s.tapTxt}>{t("domain.cadence.tap")}</Text>
+      </Pressable>
+      <Text accessibilityLiveRegion="polite" style={s.note}>{t("domain.cadence.tapCount", { done: taps.length, total: beats })}</Text>
+      <Pressable accessibilityRole="button" disabled={taps.length < beats} onPress={() => onRespond({ tapOffsetsMs: taps.map((t0, i) => (i === 0 ? 0 : t0 - taps[0])) })} style={[s.btn, taps.length < beats && s.dim]}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function CadenceNoteSurface({ step, onRespond, t }: Props) {
+  const { notes } = step.domainTask!.payload as { notes: string[] };
+  const [picked, setPicked] = React.useState<string[]>([]);
+  return (
+    <View testID="cadence-note" style={s.card}>
+      <Text style={s.prompt}>{t("domain.cadence.notePrompt")}</Text>
+      <View accessibilityLabel={t("domain.cadence.noteAria")} style={s.rowWrap}>
+        {notes.map((n) => (
+          <Pressable
+            key={n}
+            accessibilityRole="button"
+            accessibilityState={{ selected: picked.includes(n) }}
+            onPress={() => setPicked((x) => (x.includes(n) ? x.filter((y) => y !== n) : [...x, n]))}
+            style={[s.symbol, picked.includes(n) && s.symbolOn]}
+          >
+            <Text style={s.symbolTxt}>{n}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Pressable accessibilityRole="button" disabled={picked.length === 0} onPress={() => onRespond({ notes: picked })} style={[s.btn, picked.length === 0 && s.dim]}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function VigorHealthSurface({ step, onRespond, t }: Props) {
+  const p = step.domainTask!.payload as { topic?: string; choices?: string[]; unscoredParticipation?: boolean };
+  const [choice, setChoice] = React.useState<string | null>(null);
+  const [note, setNote] = React.useState("");
+  return (
+    <View testID="vigor-health" style={s.card}>
+      {p.topic && <Text style={s.prompt}>{p.topic}</Text>}
+      {(p.choices ?? []).map((c) => (
+        <Pressable key={c} accessibilityRole="button" accessibilityState={{ selected: choice === c }} onPress={() => setChoice(c)} style={[s.choice, choice === c && s.choiceOn]}>
+          <Text style={s.choiceTxt}>{c}</Text>
+        </Pressable>
+      ))}
+      <Text style={s.label}>{t("domain.vigor.noteLabel")}</Text>
+      <TextInput value={note} onChangeText={setNote} multiline style={[s.input, s.ta]} />
+      <UnscoredNote t={t} />
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ choice, note, participation: true })}>
+        <Text style={s.btnTxt}>{t("domain.share")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function ForgeSurface({ step, onRespond, t }: Props) {
+  const p = step.domainTask!.payload as { sections?: string[]; steps?: string[] };
+  const items = p.sections ?? p.steps ?? [];
+  const isOutline = step.domainTask!.schema === "FRG-OUT@v1";
+  const [build, setBuild] = React.useState<Record<string, string>>({});
+  const [testNote, setTestNote] = React.useState("");
+  const [revise, setRevise] = React.useState("");
+  return (
+    <View testID="forge" style={s.card}>
+      <Text style={s.label}>{isOutline ? t("domain.forge.outlineLabel") : t("domain.forge.buildLabel")}</Text>
+      {items.map((it) => (
+        <View key={it}>
+          <Text style={s.note}>{it}</Text>
+          <TextInput value={build[it] ?? ""} onChangeText={(v) => setBuild((x) => ({ ...x, [it]: v }))} style={s.input} />
+        </View>
+      ))}
+      <Text style={s.label}>{t("domain.forge.testLabel")}</Text>
+      <TextInput testID="forge-test" value={testNote} onChangeText={setTestNote} multiline style={[s.input, s.ta]} />
+      <Text style={s.label}>{t("domain.forge.reviseLabel")}</Text>
+      <TextInput testID="forge-revise" value={revise} onChangeText={setRevise} multiline style={[s.input, s.ta]} />
+      {!step.domainTask!.scored && <UnscoredNote t={t} />}
+      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ build, testNote, revise })}>
+        <Text style={s.btnTxt}>{t("domain.check")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function CompassSeqSurface({ step, onRespond, t }: Props) {
+  const { steps } = step.domainTask!.payload as { steps: string[] };
+  const [placed, setPlaced] = React.useState<string[]>([]);
+  const remaining = steps.filter((x) => !placed.includes(x));
+  return (
+    <View testID="compass-seq" style={s.card}>
+      <Text style={s.note}>{t("domain.compass.hint")}</Text>
+      <View testID="compass-placed" accessibilityLiveRegion="polite" style={s.placed}>
+        {placed.map((x, i) => <Text key={x} style={s.placedTxt}>{i + 1}. {x}</Text>)}
+      </View>
+      <View accessibilityLabel={t("domain.compass.cardsAria")} style={s.rowWrap}>
+        {remaining.map((x) => (
+          <Pressable key={x} accessibilityRole="button" onPress={() => setPlaced((y) => [...y, x])} style={s.cardChip}>
+            <Text style={s.cardChipTxt}>{x}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={s.rowWrap}>
+        <Pressable testID="compass-undo" accessibilityRole="button" disabled={placed.length === 0} onPress={() => setPlaced((y) => y.slice(0, -1))} style={[s.btnSm, placed.length === 0 && s.dim]}>
+          <Text style={s.btnSmTxt}>{t("domain.undo")}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" disabled={remaining.length > 0} onPress={() => onRespond({ order: placed })} style={[s.btn, remaining.length > 0 && s.dim]}>
+          <Text style={s.btnTxt}>{t("domain.check")}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+export function HarmonyFeelingsSurface({ step, onRespond, t }: Props) {
+  const { items } = step.domainTask!.payload as { items: { id: string; label: string }[]; multiAnswer: true; shareSkippable: true };
+  const [picked, setPicked] = React.useState<string[]>([]);
+  return (
+    <View testID="harmony-feelings" style={s.card}>
+      <Text style={s.prompt}>{t("domain.harmony.prompt")}</Text>
+      <View accessibilityLabel={t("domain.harmony.itemsAria")} style={s.rowWrap}>
+        {items.map((it) => (
+          <Pressable
+            key={it.id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: picked.includes(it.id) }}
+            onPress={() => setPicked((x) => (x.includes(it.id) ? x.filter((y) => y !== it.id) : [...x, it.id]))}
+            style={[s.symbol, picked.includes(it.id) && s.symbolOnPink]}
+          >
+            <Text style={[s.symbolTxt, { color: C.pink }]}>{it.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={s.note}>{t("domain.harmony.shareSkip")}</Text>
+      <View style={s.rowWrap}>
+        {/* Share is optional and opens the existing safety flow (calm screen). */}
+        <Pressable testID="harmony-share" accessibilityRole="button" onPress={() => onRespond({ shareRequested: true, selected: picked })} style={s.btnSm}>
+          <Text style={s.btnSmTxt}>{t("domain.harmony.share")}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" disabled={picked.length === 0} onPress={() => onRespond({ selected: picked })} style={[s.btn, picked.length === 0 && s.dim]}>
+          <Text style={s.btnTxt}>{t("domain.check")}</Text>
+        </Pressable>
+      </View>
+      {!step.domainTask!.scored && <UnscoredNote t={t} />}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  card: { borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#F8FAFC", padding: 14 },
+  prompt: { fontSize: 14, fontWeight: "800", color: C.ink, marginTop: 6 },
+  passage: { fontSize: 14, lineHeight: 22, color: "#334155", marginTop: 6 },
+  note: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 6 },
+  label: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 10 },
+  input: { marginTop: 6, borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: "#fff", color: C.ink },
+  ta: { minHeight: 56, textAlignVertical: "top" },
+  mono: { fontFamily: "monospace", fontSize: 12 },
+  btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.slate, paddingHorizontal: 16, paddingVertical: 9 },
+  btnTxt: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  btnSm: { marginTop: 10, borderRadius: 999, borderWidth: 1, borderColor: "#CBD5E1", paddingHorizontal: 14, paddingVertical: 6 },
+  btnSmTxt: { fontSize: 12, fontWeight: "700", color: C.slate },
+  dim: { opacity: 0.45 },
+  rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  chipWrap: { flexDirection: "row" },
+  chip: { borderRadius: 999, backgroundColor: "#EDE9FE", color: "#6D28D9", paddingHorizontal: 8, paddingVertical: 2, fontSize: 11, fontWeight: "800" },
+  word: { borderRadius: 8, backgroundColor: "#fff", paddingHorizontal: 12, paddingVertical: 6 },
+  wordTxt: { fontSize: 15, fontWeight: "700", color: C.ink },
+  q: { marginTop: 10 },
+  qTxt: { fontSize: 13, fontWeight: "700", color: "#334155" },
+  choice: { marginTop: 4, borderRadius: 8, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#fff", paddingHorizontal: 10, paddingVertical: 7 },
+  choiceOn: { borderColor: C.sky, backgroundColor: C.skyBg },
+  choiceTxt: { fontSize: 13, fontWeight: "700", color: "#334155" },
+  symbol: { borderRadius: 10, borderWidth: 2, borderColor: "#BAE6FD", backgroundColor: "#fff", paddingHorizontal: 14, paddingVertical: 10 },
+  symbolOn: { borderColor: C.sky, backgroundColor: C.skyBg },
+  symbolOnPink: { borderColor: C.pink, backgroundColor: C.pinkBg },
+  symbolTxt: { fontSize: 14, fontWeight: "700", color: C.sky },
+  out: { marginTop: 8, borderRadius: 8, backgroundColor: C.emeraldBg, padding: 10 },
+  outErr: { backgroundColor: "#FFF1F2" },
+  obsRow: { marginTop: 6 },
+  obsTxt: { fontSize: 13, fontWeight: "700", color: "#334155" },
+  seqRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, borderRadius: 8, backgroundColor: "#fff", paddingHorizontal: 8, paddingVertical: 6 },
+  seqNum: { width: 18, textAlign: "center", fontSize: 12, fontWeight: "800", color: C.soft },
+  seqTxt: { flex: 1, fontSize: 13, fontWeight: "700", color: C.ink },
+  seqBtn: { padding: 6 },
+  src: { marginTop: 8, borderRadius: 8, backgroundColor: "#fff", padding: 10 },
+  srcTitle: { fontSize: 13, fontWeight: "800", color: C.ink },
+  srcSnip: { marginTop: 4, fontSize: 12.5, lineHeight: 19, color: "#334155" },
+  tapBtn: { marginTop: 12, height: 64, width: 64, borderRadius: 32, backgroundColor: "#E11D48", alignItems: "center", justifyContent: "center" },
+  tapTxt: { color: "#fff", fontWeight: "800" },
+  placed: { marginTop: 8, minHeight: 34, borderRadius: 8, backgroundColor: "#fff", padding: 8 },
+  placedTxt: { fontSize: 13, fontWeight: "800", color: C.emerald },
+  cardChip: { borderRadius: 10, borderWidth: 2, borderColor: "#FDE68A", backgroundColor: "#fff", paddingHorizontal: 14, paddingVertical: 10 },
+  cardChipTxt: { fontSize: 14, fontWeight: "700", color: "#B45309" },
+});

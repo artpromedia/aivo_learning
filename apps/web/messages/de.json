@@ -27283,7 +27283,79 @@
     "genericFallback": "Die eigene Aktivität dieses Tutors ist noch nicht bereit — dies ist allgemeine Übung.",
     "continue": "Weiter",
     "check": "Prüfen",
-    "cellAria": "Zeile {row}, Spalte {col}"
+    "cellAria": "Zeile {row}, Spalte {col}",
+    "unscoredNote": "Deine Arbeit ist gespeichert — hier gibt es kein Richtig oder Falsch.",
+    "send": "Senden",
+    "share": "Teilen",
+    "undo": "Rückgängig",
+    "moveUp": "{item} nach oben",
+    "moveDown": "{item} nach unten",
+    "sage": {
+      "construct": {
+        "decoding": "Decodieren",
+        "flu": "Flüssigkeit",
+        "fluency": "Flüssigkeit",
+        "comp": "Verstehen",
+        "comprehension": "Verstehen",
+        "wri": "Schreiben",
+        "writing": "Schreiben"
+      },
+      "answerAria": "Deine Antwort"
+    },
+    "echo": {
+      "boardAria": "Kommunikationstafel"
+    },
+    "pixel": {
+      "codeAria": "Code-Editor",
+      "runUnavailable": "Ausführen ist hier nicht möglich — dein Code bleibt gespeichert."
+    },
+    "muse": {
+      "workLabel": "Beschreibe oder gestalte dein Werk",
+      "reflectLabel": "Wie lief es? (wird nicht bewertet)"
+    },
+    "spark": {
+      "predict": "1. Vorhersagen: Was wird passieren?",
+      "observe": "2. Beobachten: Was hast du bemerkt?",
+      "explain": "3. Erklären: Warum ist es passiert?",
+      "noted": "Deine Beobachtung",
+      "obsAria": "Beobachtung für Zeile {row}"
+    },
+    "chrono": {
+      "seqHint": "Bringe das in die Reihenfolge — mit den Pfeilen (Tasten oder Tastatur).",
+      "compareLabel": "Worin stimmen die Quellen überein, worin nicht?"
+    },
+    "atlas": {
+      "textAlt": "Textschritte (ohne Karte)"
+    },
+    "cadence": {
+      "beatPrompt": "Tippe {count}-mal im Takt",
+      "bpm": "{bpm} Schläge pro Minute",
+      "tap": "Tippen",
+      "tapCount": "{done} von {total} Tipps",
+      "notePrompt": "Wähle die Noten, die du hörst oder siehst",
+      "noteAria": "Notenauswahl"
+    },
+    "vigor": {
+      "choiceAria": "Optionen",
+      "noteLabel": "Was würdest du tun? (nur Teilnahme, unbewertet)"
+    },
+    "forge": {
+      "outlineLabel": "1. Baue deine Gliederung",
+      "buildLabel": "1. Baue es",
+      "testLabel": "2. Teste: funktioniert es / hält es zusammen?",
+      "reviseLabel": "3. Überarbeite: was würdest du ändern?"
+    },
+    "compass": {
+      "hint": "Tippe die Karten in der richtigen Reihenfolge an",
+      "cardsAria": "Schrittkarten",
+      "placedAria": "Platzierte Schritte"
+    },
+    "harmony": {
+      "prompt": "Welche dieser Gefühle kommen hier vor? Wähle alle passenden.",
+      "itemsAria": "Gefühlsauswahl",
+      "shareSkip": "Teilen ist immer freiwillig — du musst nie.",
+      "share": "Ich möchte mit jemandem sprechen"
+    }
   },
   "lingua": {
     "pairAria": "Sprachen der Lektion",

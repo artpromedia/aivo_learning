@@ -6,6 +6,12 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import type { Step } from "@aivo/lesson-shell";
+import {
+  SageSurface, EchoCommSurface, PixelCodeSurface, MuseProcessSurface,
+  SparkPoeSurface, ChronoSequenceSurface, ChronoSourceSurface, AtlasMapSurface,
+  CadenceBeatSurface, CadenceNoteSurface, VigorHealthSurface, ForgeSurface,
+  CompassSeqSurface, HarmonyFeelingsSurface, RatioTableSurface,
+} from "./lessonShellDomainSurfaces";
 
 export interface DomainTaskCtx {
   step: Step;
@@ -96,6 +102,25 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
   "LING-R@v1": LinguaSurface,
   "LING-S@v1": LinguaSurface,
   "LING-W@v1": LinguaSurface,
+  "NOVA-RATIO@v1": RatioTableSurface,
+  "SAGE-DEC@v1": SageSurface,
+  "SAGE-FLU@v1": SageSurface,
+  "SAGE-COMP@v1": SageSurface,
+  "SAGE-WRI@v1": SageSurface,
+  "ECHO-COMM@v1": EchoCommSurface,
+  "PIXEL-CODE@v1": PixelCodeSurface,
+  "MUSE-PROC@v1": MuseProcessSurface,
+  "SPARK-POE@v1": SparkPoeSurface,
+  "CHR-SEQ@v1": ChronoSequenceSurface,
+  "CHR-SRC@v1": ChronoSourceSurface,
+  "ATL-MAP@v1": AtlasMapSurface,
+  "CAD-BEAT@v1": CadenceBeatSurface,
+  "CAD-NOTE@v1": CadenceNoteSurface,
+  "VIG-HLTH@v1": VigorHealthSurface,
+  "FRG-OUT@v1": ForgeSurface,
+  "FRG-PROC@v1": ForgeSurface,
+  "COMP-SEQ@v1": CompassSeqSurface,
+  "HAR-ID@v1": HarmonyFeelingsSurface,
 };
 
 export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => string }) {

@@ -27281,7 +27281,79 @@
     "genericFallback": "This tutor's own activity isn't ready yet — this is general practice.",
     "continue": "Continue",
     "check": "Check",
-    "cellAria": "Row {row}, column {col}"
+    "cellAria": "Row {row}, column {col}",
+    "unscoredNote": "Your work is saved — this one isn't marked right or wrong.",
+    "send": "Send",
+    "share": "Share",
+    "undo": "Undo",
+    "moveUp": "Move {item} up",
+    "moveDown": "Move {item} down",
+    "sage": {
+      "construct": {
+        "decoding": "Decoding",
+        "flu": "Fluency",
+        "fluency": "Fluency",
+        "comp": "Comprehension",
+        "comprehension": "Comprehension",
+        "wri": "Writing",
+        "writing": "Writing"
+      },
+      "answerAria": "Your answer"
+    },
+    "echo": {
+      "boardAria": "Communication board"
+    },
+    "pixel": {
+      "codeAria": "Code editor",
+      "runUnavailable": "Run isn't available here — your code is still saved."
+    },
+    "muse": {
+      "workLabel": "Describe or make your piece",
+      "reflectLabel": "How did it go? (not graded)"
+    },
+    "spark": {
+      "predict": "1. Predict: what do you think will happen?",
+      "observe": "2. Observe: what did you notice?",
+      "explain": "3. Explain: why did it happen?",
+      "noted": "What you noticed",
+      "obsAria": "Observation for row {row}"
+    },
+    "chrono": {
+      "seqHint": "Put these in order — use the arrows (buttons or keyboard).",
+      "compareLabel": "What do the sources agree or disagree on?"
+    },
+    "atlas": {
+      "textAlt": "Text steps (no map needed)"
+    },
+    "cadence": {
+      "beatPrompt": "Tap {count} times on the beat",
+      "bpm": "{bpm} beats per minute",
+      "tap": "Tap",
+      "tapCount": "{done} of {total} taps",
+      "notePrompt": "Pick the notes you hear or see",
+      "noteAria": "Note choices"
+    },
+    "vigor": {
+      "choiceAria": "Choices",
+      "noteLabel": "What would you do? (participation only, not graded)"
+    },
+    "forge": {
+      "outlineLabel": "1. Build your outline",
+      "buildLabel": "1. Build it",
+      "testLabel": "2. Test: does it work / hold together?",
+      "reviseLabel": "3. Revise: what would you change?"
+    },
+    "compass": {
+      "hint": "Tap the cards in the right order",
+      "cardsAria": "Step cards",
+      "placedAria": "Steps you've placed"
+    },
+    "harmony": {
+      "prompt": "Which of these feelings show up here? Pick all that fit.",
+      "itemsAria": "Feeling choices",
+      "shareSkip": "Sharing is always optional — you never have to.",
+      "share": "I want to talk to someone"
+    }
   },
   "lingua": {
     "pairAria": "Lesson languages",

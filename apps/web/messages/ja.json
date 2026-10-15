@@ -27283,7 +27283,79 @@
     "genericFallback": "このチューターの専用アクティビティはまだ用意できていません — 一般的な練習です。",
     "continue": "続ける",
     "check": "チェック",
-    "cellAria": "{row}行目、{col}列目"
+    "cellAria": "{row}行目、{col}列目",
+    "unscoredNote": "こたえはほぞんされました — ここではせいかい・まちがいはつきません。",
+    "send": "おくる",
+    "share": "きょうゆうする",
+    "undo": "もとにもどす",
+    "moveUp": "{item}をうえへ",
+    "moveDown": "{item}をしたへ",
+    "sage": {
+      "construct": {
+        "decoding": "デコーディング",
+        "flu": "りゅうちょうさ",
+        "fluency": "りゅうちょうさ",
+        "comp": "りかい",
+        "comprehension": "りかい",
+        "wri": "ライティング",
+        "writing": "ライティング"
+      },
+      "answerAria": "あなたのこたえ"
+    },
+    "echo": {
+      "boardAria": "コミュニケーションボード"
+    },
+    "pixel": {
+      "codeAria": "コードエディター",
+      "runUnavailable": "ここではじっこうできません — コードはほぞんされます。"
+    },
+    "muse": {
+      "workLabel": "さくひんをせつめいするかつくろう",
+      "reflectLabel": "どうだった？（ひょうかなし）"
+    },
+    "spark": {
+      "predict": "1. よそく：なにがおこるとおもう？",
+      "observe": "2. かんさつ：なににきづいた？",
+      "explain": "3. せつめい：なぜおこった？",
+      "noted": "きづいたこと",
+      "obsAria": "{row}ぎょうめのかんさつ"
+    },
+    "chrono": {
+      "seqHint": "じゅんばんにならべよう — やじるし（ボタンかキーボード）をつかいます。",
+      "compareLabel": "2つのしりょうはどこでいっちし、どこでちがう？"
+    },
+    "atlas": {
+      "textAlt": "テキストのてじゅん（ちずなし）"
+    },
+    "cadence": {
+      "beatPrompt": "リズムにあわせて{count}かいタップ",
+      "bpm": "1ぷんあたり{bpm}ビート",
+      "tap": "タップ",
+      "tapCount": "{total}かいちゅう{done}かい",
+      "notePrompt": "きこえる・みえるおんぷをえらぼう",
+      "noteAria": "おんぷのせんたくし"
+    },
+    "vigor": {
+      "choiceAria": "せんたくし",
+      "noteLabel": "あなたならどうする？（さんかのみ・ひょうかなし）"
+    },
+    "forge": {
+      "outlineLabel": "1. アウトラインをつくる",
+      "buildLabel": "1. つくる",
+      "testLabel": "2. ためす：うごく？つながる？",
+      "reviseLabel": "3. なおす：なにをかえる？"
+    },
+    "compass": {
+      "hint": "カードをただしいじゅんばんでタップ",
+      "cardsAria": "ステップカード",
+      "placedAria": "おいたステップ"
+    },
+    "harmony": {
+      "prompt": "ここにあらわれるきもちはどれ？あてはまるものをすべてえらぼう。",
+      "itemsAria": "きもちのせんたくし",
+      "shareSkip": "きょうゆうはいつでもにんいです — しなくてもだいじょうぶ。",
+      "share": "だれかとはなしたい"
+    }
   },
   "lingua": {
     "pairAria": "レッスンの言語",

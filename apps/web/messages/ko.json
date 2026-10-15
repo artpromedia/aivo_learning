@@ -27283,7 +27283,79 @@
     "genericFallback": "이 튜터의 전용 활동은 아직 준비되지 않았어요 — 일반 연습입니다.",
     "continue": "계속",
     "check": "확인",
-    "cellAria": "{row}행 {col}열"
+    "cellAria": "{row}행 {col}열",
+    "unscoredNote": "네 활동이 저장됐어 — 여기서는 맞고 틀림이 없어.",
+    "send": "보내기",
+    "share": "공유",
+    "undo": "실행 취소",
+    "moveUp": "{item} 위로",
+    "moveDown": "{item} 아래로",
+    "sage": {
+      "construct": {
+        "decoding": "해독",
+        "flu": "유창성",
+        "fluency": "유창성",
+        "comp": "이해",
+        "comprehension": "이해",
+        "wri": "쓰기",
+        "writing": "쓰기"
+      },
+      "answerAria": "네 답"
+    },
+    "echo": {
+      "boardAria": "의사소통 보드"
+    },
+    "pixel": {
+      "codeAria": "코드 편집기",
+      "runUnavailable": "여기서는 실행할 수 없어 — 코드는 그래도 저장돼."
+    },
+    "muse": {
+      "workLabel": "작품을 설명하거나 만들어 봐",
+      "reflectLabel": "어땠어? (채점 안 함)"
+    },
+    "spark": {
+      "predict": "1. 예측: 무슨 일이 일어날까?",
+      "observe": "2. 관찰: 뭘 눈치챘어?",
+      "explain": "3. 설명: 왜 그런 일이?",
+      "noted": "네가 본 것",
+      "obsAria": "{row}행 관찰"
+    },
+    "chrono": {
+      "seqHint": "순서대로 정렬해 — 화살표(버튼이나 키보드)를 써.",
+      "compareLabel": "두 자료가 어디서 같고 어디서 달라?"
+    },
+    "atlas": {
+      "textAlt": "글 단계 (지도 없이)"
+    },
+    "cadence": {
+      "beatPrompt": "박자에 맞춰 {count}번 탭 해",
+      "bpm": "분당 {bpm}박",
+      "tap": "탭",
+      "tapCount": "{total}번 중 {done}번",
+      "notePrompt": "들리거나 보이는 음을 골라",
+      "noteAria": "음 선택지"
+    },
+    "vigor": {
+      "choiceAria": "선택지",
+      "noteLabel": "너라면 뭘 할래? (참여만, 채점 안 함)"
+    },
+    "forge": {
+      "outlineLabel": "1. 개요를 만들어",
+      "buildLabel": "1. 만들어 봐",
+      "testLabel": "2. 시험해 봐: 잘 돼 / 엮여?",
+      "reviseLabel": "3. 고쳐 봐: 뭘 바꿀까?"
+    },
+    "compass": {
+      "hint": "카드를 올바른 순서로 탭 해",
+      "cardsAria": "단계 카드",
+      "placedAria": "놓은 단계"
+    },
+    "harmony": {
+      "prompt": "여기 나오는 감정이 뭐야? 맞는 걸 모두 골라.",
+      "itemsAria": "감정 선택지",
+      "shareSkip": "공유는 언제나 선택이야 — 꼭 할 필요 없어.",
+      "share": "누군가와 이야기하고 싶어"
+    }
   },
   "lingua": {
     "pairAria": "수업 언어",

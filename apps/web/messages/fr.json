@@ -27283,7 +27283,79 @@
     "genericFallback": "L'activité propre de ce tuteur n'est pas encore prête — ceci est un exercice général.",
     "continue": "Continuer",
     "check": "Vérifier",
-    "cellAria": "Ligne {row}, colonne {col}"
+    "cellAria": "Ligne {row}, colonne {col}",
+    "unscoredNote": "Ton travail est enregistré — ici il n'y a ni bonne ni mauvaise réponse.",
+    "send": "Envoyer",
+    "share": "Partager",
+    "undo": "Annuler",
+    "moveUp": "Monter {item}",
+    "moveDown": "Descendre {item}",
+    "sage": {
+      "construct": {
+        "decoding": "Décodage",
+        "flu": "Fluidité",
+        "fluency": "Fluidité",
+        "comp": "Compréhension",
+        "comprehension": "Compréhension",
+        "wri": "Écriture",
+        "writing": "Écriture"
+      },
+      "answerAria": "Ta réponse"
+    },
+    "echo": {
+      "boardAria": "Tableau de communication"
+    },
+    "pixel": {
+      "codeAria": "Éditeur de code",
+      "runUnavailable": "L'exécution n'est pas disponible ici — ton code est quand même enregistré."
+    },
+    "muse": {
+      "workLabel": "Décris ou crée ta pièce",
+      "reflectLabel": "Comment ça s'est passé ? (non noté)"
+    },
+    "spark": {
+      "predict": "1. Prédire : que va-t-il se passer ?",
+      "observe": "2. Observer : qu'as-tu remarqué ?",
+      "explain": "3. Expliquer : pourquoi c'est arrivé ?",
+      "noted": "Ce que tu as noté",
+      "obsAria": "Observation de la ligne {row}"
+    },
+    "chrono": {
+      "seqHint": "Mets-les dans l'ordre — avec les flèches (boutons ou clavier).",
+      "compareLabel": "Sur quoi les sources sont-elles d'accord ou pas ?"
+    },
+    "atlas": {
+      "textAlt": "Étapes en texte (sans carte)"
+    },
+    "cadence": {
+      "beatPrompt": "Tape {count} fois en rythme",
+      "bpm": "{bpm} battements par minute",
+      "tap": "Taper",
+      "tapCount": "{done} sur {total} taps",
+      "notePrompt": "Choisis les notes que tu entends ou vois",
+      "noteAria": "Choix de notes"
+    },
+    "vigor": {
+      "choiceAria": "Choix",
+      "noteLabel": "Que ferais-tu ? (participation seulement, pas noté)"
+    },
+    "forge": {
+      "outlineLabel": "1. Construis ton plan",
+      "buildLabel": "1. Construis-le",
+      "testLabel": "2. Teste : est-ce que ça marche / tient ?",
+      "reviseLabel": "3. Révise : que changerais-tu ?"
+    },
+    "compass": {
+      "hint": "Touche les cartes dans le bon ordre",
+      "cardsAria": "Cartes d'étapes",
+      "placedAria": "Étapes placées"
+    },
+    "harmony": {
+      "prompt": "Quelles émotions apparaissent ici ? Choisis toutes celles qui conviennent.",
+      "itemsAria": "Choix d'émotions",
+      "shareSkip": "Partager est toujours facultatif — jamais obligatoire.",
+      "share": "Je veux parler à quelqu'un"
+    }
   },
   "lingua": {
     "pairAria": "Langues de la leçon",
