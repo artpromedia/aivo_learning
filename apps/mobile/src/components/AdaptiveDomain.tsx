@@ -51,8 +51,21 @@ function TargetTag({ status }: { status: AdaptiveDomainSummary["targetStatus"] }
   return <Tag label={t(status)} tone={status === "validated" ? "ok" : "warn"} />;
 }
 
+// P6 item 1: mobile twin of the web EvidenceFreshnessBadge -- server date +
+// the shared policy windows (24h fresh / 7d aging); when the server publishes
+// no freshness policy the badge shows the date only (unknown window, never
+// a fabricated one).
+function freshnessLabel(locale: string, lastAt: string): string {
+  const ageMs = Date.now() - new Date(lastAt).getTime();
+  const FRESH_H = 24, AGING_D = 7;
+  if (ageMs < FRESH_H * 3_600_000) return formatDate(locale, lastAt) + " \u00b7 fresh";
+  if (ageMs < AGING_D * 86_400_000) return formatDate(locale, lastAt) + " \u00b7 aging";
+  return formatDate(locale, lastAt) + " \u00b7 stale";
+}
+
 function SkillRow({ tile }: { tile: AdaptiveSkillTile }) {
   const t = useTranslations("adaptive.domain.tiles");
+  const { locale } = useLocale();
   const tr = useTranslations("adaptive.role");
   return (
     <View style={s.skillRow} testID={`adaptive-skill-${tile.skillId}`}>
@@ -63,6 +76,13 @@ function SkillRow({ tile }: { tile: AdaptiveSkillTile }) {
         </Text>
         {tile.evidence?.status === "regressed" ? <Text style={s.skillWarn}>{t("regressed")}</Text> : null}
         {tile.evidence?.needsRetentionCheck ? <Text style={s.skillWarn}>{t("retentionDue")}</Text> : null}
+        {/* P6 §16 D: evidence freshness per tile — the same server dates +
+            shared policy windows the web EvidenceFreshnessBadge uses. */}
+        {tile.lastAt ? (
+          <Text testID={`evidence-freshness-${tile.skillId}`} style={s.skillMeta}>
+            {freshnessLabel(locale, tile.lastAt)}
+          </Text>
+        ) : null}
       </View>
       <Tag label={tile.isBridge ? tr("bridge") : tr("target")} tone={tile.isBridge ? "warn" : "ok"} />
     </View>
@@ -133,6 +153,20 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
                 {tv("label", { domain: d.subject })} · {tv("count", { items: d.estimate.volume.independentItems, required: d.estimate.volume.required })}
               </Text>
               <Text style={s.note}>{t("estimate.noExactGrade")}</Text>
+              {/* R6: the server-classified external-evidence provenance —
+                  verbatim class, never client-derived. */}
+              {d.externalEvidence ? (
+                <Text testID="external-evidence-chip" style={s.meta}>
+                  {d.externalEvidence.evidenceClass === "measured"
+                    ? t("externalEvidence.measured", {
+                        instrument: d.externalEvidence.instrument === "slp_record" ? t("externalEvidence.slpRecord") : (d.externalEvidence.instrument ?? t("externalEvidence.externalRecord")),
+                        date: d.externalEvidence.measuredAt ? formatDate(locale, d.externalEvidence.measuredAt) : t("externalEvidence.noDate"),
+                      })
+                    : t("externalEvidence.reported", {
+                        instrument: d.externalEvidence.instrument === "slp_record" ? t("externalEvidence.slpRecord") : (d.externalEvidence.instrument ?? t("externalEvidence.externalRecord")),
+                      })}
+                </Text>
+              ) : null}
             </View>
 
             {d.summary?.entryCheck?.sessionId ? (

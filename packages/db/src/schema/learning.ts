@@ -626,6 +626,27 @@ export const teacherLessonAssignments = pgTable("teacher_lesson_assignments", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/** Admin 3 (migration 0309): the durable teacher pin on a learner's current
+ *  target objective — one active pin per learner+domain. */
+export const teacherObjectivePins = pgTable(
+  "teacher_objective_pins",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").references(() => tenants.id).notNull(),
+    learnerId: uuid("learner_id").references(() => learners.id).notNull(),
+    tutorSlug: varchar("tutor_slug", { length: 40 }).notNull(),
+    objectiveId: text("objective_id").notNull(),
+    objectiveSnapshot: jsonb("objective_snapshot"),
+    pinnedBy: uuid("pinned_by").references(() => users.id).notNull(),
+    pinnedAt: timestamp("pinned_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("teacher_objective_pins_learner_tutor_uq").on(t.learnerId, t.tutorSlug),
+    index("teacher_objective_pins_tenant_idx").on(t.tenantId, t.learnerId),
+  ],
+);
+
 /** D05: immutable assignment versions — insert-only, v1 written at create. */
 export const teacherAssignmentVersions = pgTable(
   "teacher_assignment_versions",

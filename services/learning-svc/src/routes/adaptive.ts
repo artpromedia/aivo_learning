@@ -32,10 +32,13 @@ import {
   learners,
   learnerProfiles,
   lessonSessions,
+  therapistAssessments,
+  teacherObjectivePins,
 } from "@aivo/db";
 import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
 import { resolveSubjectInstructionalContext, type LessonConformanceResult, type LessonInstructionContract } from "@aivo/pedagogy";
 import { extractAuth } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 import {
   buildDomainDetail,
   buildDomainSummary,
@@ -685,6 +688,47 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     lessonSessionId: r.lessonSessionId ?? null,
   });
 
+  /** R6 wiring: the governed external measurement for a domain. Only the
+   *  speech (echo) domain has a governed external evidence source today —
+   *  the SLP therapist assessment (`therapy_discipline='speech'`). Any row
+   *  serves as REPORTED; a completed, instrumented run is MEASURED —
+   *  the platform never upgrades a raw upload. */
+  async function loadExternalEvidence(
+    access: { tenantId: string },
+    learnerId: string,
+    tutorKey: TutorKey,
+    subjectKey: string | null,
+  ): Promise<{ instrument: string | null; measuredAt: string | null; verified: boolean } | null> {
+    if (subjectKey !== "speech" && tutorKey !== "echo") return null;
+    try {
+      const [row] = await db
+        .select({
+          instrumentVersion: therapistAssessments.instrumentVersion,
+          completedAt: therapistAssessments.completedAt,
+          createdAt: therapistAssessments.createdAt,
+        })
+        .from(therapistAssessments)
+        .where(and(
+          eq(therapistAssessments.learnerId, learnerId),
+          eq(therapistAssessments.tenantId, access.tenantId),
+          eq(therapistAssessments.therapyDiscipline, "speech"),
+        ))
+        .orderBy(desc(therapistAssessments.createdAt))
+        .limit(1);
+      if (!row) return null;
+      const measuredAt = row.completedAt ? toIso(row.completedAt) : null;
+      return {
+        instrument: row.instrumentVersion ? "slp_record" : null,
+        measuredAt,
+        // Governed source: served through the verified therapist-assessment
+        // pipeline. A row with no instrument or no completion is a report.
+        verified: Boolean(row.instrumentVersion && measuredAt),
+      };
+    } catch {
+      return null;
+    }
+  }
+
   async function loadDomainInputs(
     access: { tenantId: string },
     learnerId: string,
@@ -822,6 +866,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
         session: ecSession,
         evidence: ecEvidence,
       },
+      externalEvidence: await loadExternalEvidence(access, learnerId, tutorKey, subjectKey ?? null),
       revisions:
         revision || proposed
           ? {
@@ -1078,6 +1123,125 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       tenantScope: tenantId || "platform",
       generatedAt: new Date().toISOString(),
       counts: summarizeConformance(rows as any[], days),
+    };
+  });
+
+  // ---- Admin 3: teacher objective pin/unpin on the learner's domain ----
+  // Server-side gate (D04 projection): the caller must be a teacher (or
+  // district authority) whose brain-lens capability for `curriculum.pin`
+  // is `edit`. District-managed targets report a lock — a pin there is a
+  // 403 district_managed_lock, never a silent write.
+  app.post("/api/learning/learners/:learnerId/adaptive/domains/:tutorSlug/objective-pin", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "pinTeacherObjective",
+      summary: "Pin the learner's current target objective for a domain (teacher)",
+      response: { 200: LOOSE, 400: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE },
+    },
+  }, async (request, reply) => {
+    const learnerId = (request.params as any).learnerId;
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const auth = (request as any).auth ?? {};
+    const role = String(auth.role ?? "");
+    const isTeacher = role === "TEACHER" || role === "teacher";
+    const isDistrictAuthority = role === "DISTRICT_ADMIN" || role === "SCHOOL_ADMIN" || role === "PLATFORM_ADMIN" || role === "service";
+    if (!isTeacher && !isDistrictAuthority) {
+      return reply.code(403).send({ error: "Forbidden", code: "pin_not_permitted" });
+    }
+    const tutorSlug = (request.params as any).tutorSlug;
+    const body = (request.body ?? {}) as { objectiveId?: string; objectiveSnapshot?: Record<string, unknown>; districtManaged?: boolean };
+    if (typeof body.objectiveId !== "string" || !body.objectiveId) {
+      return reply.code(400).send({ error: "Bad request", code: "objective_required" });
+    }
+    // District-managed lock: a district-authored objective may not be
+    // overridden by a class-teacher pin.
+    if (body.districtManaged === true && !isDistrictAuthority) {
+      return reply.code(403).send({ error: "Forbidden", code: "district_managed_lock" });
+    }
+    const [row] = await db
+      .insert(teacherObjectivePins)
+      .values({
+        tenantId: access.tenantId,
+        learnerId,
+        tutorSlug,
+        objectiveId: body.objectiveId,
+        objectiveSnapshot: body.objectiveSnapshot ?? null,
+        pinnedBy: auth.sub,
+      })
+      .onConflictDoUpdate({
+        target: [teacherObjectivePins.learnerId, teacherObjectivePins.tutorSlug],
+        set: {
+          objectiveId: body.objectiveId,
+          objectiveSnapshot: body.objectiveSnapshot ?? null,
+          pinnedBy: auth.sub,
+          pinnedAt: new Date(),
+        },
+      })
+      .returning({ id: teacherObjectivePins.id, pinnedAt: teacherObjectivePins.pinnedAt });
+    await emitLessonAudit({
+      db, request, eventType: "TEACHER_OBJECTIVE_PINNED", tenantId: access.tenantId,
+      learnerId, sessionId: null,
+      details: { tutorSlug, objectiveId: body.objectiveId, pinId: row.id },
+    });
+    return { pin: { id: row.id, tutorSlug, objectiveId: body.objectiveId, pinnedAt: row.pinnedAt.toISOString() } };
+  });
+
+  app.delete("/api/learning/learners/:learnerId/adaptive/domains/:tutorSlug/objective-pin", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "unpinTeacherObjective",
+      summary: "Remove the teacher pin for a learner domain",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE },
+    },
+  }, async (request, reply) => {
+    const learnerId = (request.params as any).learnerId;
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const auth = (request as any).auth ?? {};
+    const role = String(auth.role ?? "");
+    const isTeacher = role === "TEACHER" || role === "teacher";
+    const isDistrictAuthority = role === "DISTRICT_ADMIN" || role === "SCHOOL_ADMIN" || role === "PLATFORM_ADMIN" || role === "service";
+    if (!isTeacher && !isDistrictAuthority) {
+      return reply.code(403).send({ error: "Forbidden", code: "pin_not_permitted" });
+    }
+    const tutorSlug = (request.params as any).tutorSlug;
+    await db
+      .delete(teacherObjectivePins)
+      .where(and(
+        eq(teacherObjectivePins.learnerId, learnerId),
+        eq(teacherObjectivePins.tutorSlug, tutorSlug),
+      ));
+    await emitLessonAudit({
+      db, request, eventType: "TEACHER_OBJECTIVE_UNPINNED", tenantId: access.tenantId,
+      learnerId, sessionId: null,
+      details: { tutorSlug },
+    });
+    return { ok: true };
+  });
+
+  app.get("/api/learning/learners/:learnerId/adaptive/objective-pins", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "listTeacherObjectivePins",
+      summary: "List the learner's active teacher objective pins",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE },
+    },
+  }, async (request, reply) => {
+    const learnerId = (request.params as any).learnerId;
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const rows = await db
+      .select({
+        tutorSlug: teacherObjectivePins.tutorSlug,
+        objectiveId: teacherObjectivePins.objectiveId,
+        pinnedAt: teacherObjectivePins.pinnedAt,
+        pinnedBy: teacherObjectivePins.pinnedBy,
+      })
+      .from(teacherObjectivePins)
+      .where(eq(teacherObjectivePins.learnerId, learnerId));
+    return {
+      pins: rows.map((r: any) => ({ ...r, pinnedAt: r.pinnedAt?.toISOString?.() ?? r.pinnedAt })),
     };
   });
 

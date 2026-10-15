@@ -22,6 +22,7 @@ import { HonestState } from "@/components/brain/state-kit";
 import {
   DomainList,
   EstimateCard,
+  ExternalEvidenceChip,
   NextChecksList,
   SkillTilesPanel,
   TargetObjectiveCard,
@@ -128,6 +129,7 @@ function DomainDetailView({ learnerId, detail }: { learnerId: string; detail: Ad
 
       <div className="grid gap-4 md:grid-cols-2">
         <EstimateCard estimate={d.estimate} domain={d.subject} />
+        <ExternalEvidenceChip evidence={d.externalEvidence} />
         <NextChecksList checks={d.nextChecks} />
       </div>
 

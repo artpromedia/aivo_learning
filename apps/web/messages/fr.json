@@ -27049,6 +27049,15 @@
       "revision": {
         "active": "Rév. active {n}",
         "proposed": "Rév. proposée {n} · en révision"
+      },
+      "externalEvidence": {
+        "measured": "Mesuré · externe · {instrument} · {date}",
+        "reported": "Déclaré · {instrument} (téléversement non vérifié)",
+        "slpRecord": "bilan orthophonique",
+        "externalRecord": "document externe",
+        "noDate": "pas de date",
+        "scaleExpiredNotice": "Affirmation d'échelle exacte retirée le {date} : l'échelle a expiré. L'intervalle pédagogique reste affiché.",
+        "freshnessUnknown": "Fenêtre de preuves inconnue — le serveur n'a pas publié la politique de fraîcheur du domaine."
       }
     },
     "progress": {
@@ -27111,6 +27120,16 @@
       },
       "bridgeWarmup": "Cette leçon commence par un court rappel de prérequis ; il ne crédite jamais le niveau visé.",
       "bridgeFoundation": "Un bloc de prérequis d'environ {plannedSessions} séances est prévu avant {target} ; il ne crédite jamais le niveau visé."
+    },
+    "objectivePin": {
+      "heading": "Épingles d'objectif de l'enseignant",
+      "pin": "Épingler l'objectif",
+      "unpin": "Désépingler",
+      "pinned": "Épinglé · {objective}",
+      "unpinned": "Objectif actuel · {objective}",
+      "noObjective": "Aucun objectif actuel",
+      "districtLock": "Géré par le district — l'épingle de l'enseignant est verrouillée",
+      "pinFailed": "L'épingle n'a pas été enregistrée — réessayez"
     }
   },
   "bridge": {

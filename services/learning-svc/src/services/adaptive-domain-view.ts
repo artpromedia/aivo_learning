@@ -150,6 +150,10 @@ export interface DomainInputs {
     session: { id: string; status: string } | null;
     evidence: { constructId: string; evidenceClass: "provisional" | "not_assessed"; createdAt: string | null }[];
   };
+  /** R6 wiring: the governed external measurement for this domain, when the
+   *  domain's evidence source serves one (speech/SLP governed assessment).
+   *  Absent → no external-evidence row is rendered at all. */
+  externalEvidence?: ExternalEvidenceLike | null;
   now: Date;
   policy?: ProgressionPolicy;
 }
@@ -470,6 +474,10 @@ export interface DomainDetail {
     contractDigest: string | null;
   }>;
   explanations: Array<Pick<ExplanationRowLike, "id" | "decision" | "parentFacingSummary" | "teacherFacingSummary" | "createdAt" | "lessonSessionId">>;
+  /** R6: provenance of the governed external measurement for this domain —
+   *  classified ONCE server-side; null means no external source, not a
+   *  downgrade. Clients render the class verbatim, never re-derive it. */
+  externalEvidence: ExternalEvidenceClass | null;
   policyVersion: string;
 }
 
@@ -630,6 +638,7 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
       createdAt: e.createdAt,
       lessonSessionId: e.lessonSessionId,
     })),
+    externalEvidence: input.externalEvidence ? classifyExternalEvidence(input.externalEvidence) : null,
     policyVersion: policy.version,
   };
 }

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import {C, FONT, RADIUS, shadow, useSizeClass} from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } from "@mobile/shared";
 import type { BaselineReadiness, BaselineReadinessEntry } from "@/lib/api";
@@ -38,7 +38,12 @@ const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
  * the invite-and-require saga so required/optional and the due date are
  * anchored in the same composition the web uses.
  */
-export function CareTeam({ tablet }: { tablet?: boolean }) {
+export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: "compact" | "regular" | "expanded" }) {
+  // D06: regular (600-1023) and expanded (>=1024) both use the wide layout;
+  // compact (<600) stacks. The legacy `tablet` prop stays for callers that
+  // only pass the 820px boolean.
+  const derived = useSizeClass();
+  tablet = sizeClass ? sizeClass !== "compact" : (tablet ?? derived !== "compact");
   const { detail, activeLearnerId, setScreen, navigate } = useApp();
   const tc = useTranslations("common");
   const t = useTranslations("mobile.pages.careTeam");

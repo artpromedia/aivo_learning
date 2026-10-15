@@ -27047,6 +27047,15 @@
       "revision": {
         "active": "Active rev {n}",
         "proposed": "Proposed rev {n} · under review"
+      },
+      "externalEvidence": {
+        "measured": "Measured · external · {instrument} · {date}",
+        "reported": "Reported · {instrument} (unverified upload)",
+        "slpRecord": "SLP record",
+        "externalRecord": "external record",
+        "noDate": "no date",
+        "scaleExpiredNotice": "Exact-scale claim removed {date}: the pinned scale expired. Instructional range is still shown.",
+        "freshnessUnknown": "Evidence window unknown — the server didn't publish the domain's freshness policy."
       }
     },
     "progress": {
@@ -27109,6 +27118,16 @@
       },
       "bridgeWarmup": "This lesson starts with a short prerequisite warm-up; it never credits the target grade.",
       "bridgeFoundation": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade."
+    },
+    "objectivePin": {
+      "heading": "Teacher objective pins",
+      "pin": "Pin objective",
+      "unpin": "Unpin",
+      "pinned": "Pinned · {objective}",
+      "unpinned": "Current objective · {objective}",
+      "noObjective": "No current objective",
+      "districtLock": "District-managed — teacher pinning is locked",
+      "pinFailed": "Pin didn't save — try again"
     }
   },
   "bridge": {

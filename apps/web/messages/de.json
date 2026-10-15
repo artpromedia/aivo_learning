@@ -27049,6 +27049,15 @@
       "revision": {
         "active": "Aktive Rev. {n}",
         "proposed": "Vorgeschlagene Rev. {n} · in Prüfung"
+      },
+      "externalEvidence": {
+        "measured": "Gemessen · extern · {instrument} · {date}",
+        "reported": "Berichtet · {instrument} (unverifizierter Upload)",
+        "slpRecord": "Logopädie-Befund",
+        "externalRecord": "externer Befund",
+        "noDate": "kein Datum",
+        "scaleExpiredNotice": "Exakte Skalenaussage am {date} entfernt: die Skala ist abgelaufen. Der Instruktionsbereich bleibt sichtbar.",
+        "freshnessUnknown": "Evidenzfenster unbekannt — der Server hat keine Aktualitätsrichtlinie für diese Domäne veröffentlicht."
       }
     },
     "progress": {
@@ -27111,6 +27120,16 @@
       },
       "bridgeWarmup": "Diese Lektion beginnt mit einer kurzen Voraussetzungs-Aufwärmung; sie zählt nie zum Zielniveau.",
       "bridgeFoundation": "Vor {target} ist ein Voraussetzungsblock von etwa {plannedSessions} Sitzungen geplant; er zählt nie zum Zielniveau."
+    },
+    "objectivePin": {
+      "heading": "Lehrer-Objektiv-Pins",
+      "pin": "Ziel anheften",
+      "unpin": "Lösen",
+      "pinned": "Angeheftet · {objective}",
+      "unpinned": "Aktuelles Ziel · {objective}",
+      "noObjective": "Kein aktuelles Ziel",
+      "districtLock": "Bezirksverwaltet — Lehrer-Pin ist gesperrt",
+      "pinFailed": "Pin wurde nicht gespeichert — erneut versuchen"
     }
   },
   "bridge": {

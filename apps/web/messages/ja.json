@@ -27049,6 +27049,15 @@
       "revision": {
         "active": "ていようちゅう rev {n}",
         "proposed": "ていあん rev {n}・レビューちゅう"
+      },
+      "externalEvidence": {
+        "measured": "測定済み・外部・{instrument}・{date}",
+        "reported": "報告・{instrument}（未検証のアップロード）",
+        "slpRecord": "言語聴覚士の記録",
+        "externalRecord": "外部記録",
+        "noDate": "日付なし",
+        "scaleExpiredNotice": "正確なスケールの主張を{date}に取り下げました：スケールが期限切れです。指導範囲は引き続き表示されます。",
+        "freshnessUnknown": "エビデンスの期間が不明です — サーバーがこのドメインの鮮度ポリシーを公開していません。"
       }
     },
     "progress": {
@@ -27111,6 +27120,16 @@
       },
       "bridgeWarmup": "このレッスンはぜんていスキルのみじかいウォームアップからはじまります。ターゲットのねんきゅうにはカウントされません。",
       "bridgeFoundation": "{target}のまえに{plannedSessions}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。"
+    },
+    "objectivePin": {
+      "heading": "教師の目標ピン",
+      "pin": "目標をピン留め",
+      "unpin": "ピンを外す",
+      "pinned": "ピン留め済み · {objective}",
+      "unpinned": "現在の目標 · {objective}",
+      "noObjective": "現在の目標なし",
+      "districtLock": "ディストリクト管理 — 教師のピン留めはロックされています",
+      "pinFailed": "ピンが保存されませんでした — もう一度お試しください"
     }
   },
   "bridge": {

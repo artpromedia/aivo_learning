@@ -27049,6 +27049,15 @@
       "revision": {
         "active": "Rev. ativa {n}",
         "proposed": "Rev. proposta {n} · em revisão"
+      },
+      "externalEvidence": {
+        "measured": "Medido · externo · {instrument} · {date}",
+        "reported": "Relatado · {instrument} (carregamento não verificado)",
+        "slpRecord": "registo de fonoaudiologia",
+        "externalRecord": "registo externo",
+        "noDate": "sem data",
+        "scaleExpiredNotice": "Afirmação de escala exata removida em {date}: a escala expirou. O intervalo instrucional continua visível.",
+        "freshnessUnknown": "Janela de evidência desconhecida — o servidor não publicou a política de atualidade do domínio."
       }
     },
     "progress": {
@@ -27111,6 +27120,16 @@
       },
       "bridgeWarmup": "Esta lição começa com um breve aquecimento de pré-requisitos; nunca credita o nível-alvo.",
       "bridgeFoundation": "Está planeado um bloco de pré-requisitos de cerca de {plannedSessions} sessões antes de {target}; nunca credita o nível-alvo."
+    },
+    "objectivePin": {
+      "heading": "Fixações de objetivo do professor",
+      "pin": "Fixar objetivo",
+      "unpin": "Desafixar",
+      "pinned": "Fixado · {objective}",
+      "unpinned": "Objetivo atual · {objective}",
+      "noObjective": "Sem objetivo atual",
+      "districtLock": "Gerido pelo distrito — a fixação do professor está bloqueada",
+      "pinFailed": "A fixação não foi guardada — tente novamente"
     }
   },
   "bridge": {

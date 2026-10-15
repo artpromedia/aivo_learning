@@ -27049,6 +27049,15 @@
       "revision": {
         "active": "当前版本 {n}",
         "proposed": "提议版本 {n} · 审核中"
+      },
+      "externalEvidence": {
+        "measured": "已测量 · 外部 · {instrument} · {date}",
+        "reported": "已报告 · {instrument}（未经验证的上传）",
+        "slpRecord": "言语治疗师记录",
+        "externalRecord": "外部记录",
+        "noDate": "无日期",
+        "scaleExpiredNotice": "已于{date}移除精确量表声明：量表已过期。仍显示指导范围。",
+        "freshnessUnknown": "证据期限未知 — 服务器未发布此领域的新鲜度策略。"
       }
     },
     "progress": {
@@ -27111,6 +27120,16 @@
       },
       "bridgeWarmup": "本课程以简短的前置热身开始；永远不计入目标年级。",
       "bridgeFoundation": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。"
+    },
+    "objectivePin": {
+      "heading": "教师目标置顶",
+      "pin": "置顶目标",
+      "unpin": "取消置顶",
+      "pinned": "已置顶 · {objective}",
+      "unpinned": "当前目标 · {objective}",
+      "noObjective": "无当前目标",
+      "districtLock": "区管理 — 教师置顶已锁定",
+      "pinFailed": "置顶未保存 — 请重试"
     }
   },
   "bridge": {

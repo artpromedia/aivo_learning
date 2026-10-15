@@ -13,7 +13,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type {
   AdaptiveDomainDetail,
   AdaptiveDomainSummary,
@@ -240,6 +240,24 @@ export function EstimateCard({ estimate, domain }: { estimate: AdaptiveDomainDet
       </div>
       <p className="mt-2 text-[11.5px] text-muted">{t("noExactGrade")}</p>
     </Card>
+  );
+}
+
+/** R6: the server-classified external-evidence provenance line. Renders the
+ *  class verbatim — "Measured · external · SLP record · {date}" only for a
+ *  governed record, else "Reported". Never re-derived client-side. */
+export function ExternalEvidenceChip({ evidence }: { evidence: AdaptiveDomainDetail["externalEvidence"] }) {
+  const t = useTranslations("adaptive.domain.externalEvidence");
+  const format = useFormatter();
+  if (!evidence) return null;
+  const label = evidence.instrument === "slp_record" ? t("slpRecord") : (evidence.instrument ?? t("externalRecord"));
+  const date = evidence.measuredAt ? format.dateTime(new Date(evidence.measuredAt), { dateStyle: "medium" }) : null;
+  return (
+    <p data-testid="external-evidence-chip" className="mt-2 text-[11.5px] font-semibold text-muted">
+      {evidence.evidenceClass === "measured"
+        ? t("measured", { instrument: label, date: date ?? t("noDate") })
+        : t("reported", { instrument: label })}
+    </p>
   );
 }
 

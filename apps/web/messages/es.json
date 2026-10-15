@@ -27049,6 +27049,15 @@
       "revision": {
         "active": "Rev. activa {n}",
         "proposed": "Rev. propuesta {n} · en revisión"
+      },
+      "externalEvidence": {
+        "measured": "Medido · externo · {instrument} · {date}",
+        "reported": "Reportado · {instrument} (carga sin verificar)",
+        "slpRecord": "informe de logopedia",
+        "externalRecord": "registro externo",
+        "noDate": "sin fecha",
+        "scaleExpiredNotice": "Afirmación de escala exacta retirada el {date}: la escala expiró. El rango instruccional sigue visible.",
+        "freshnessUnknown": "Ventana de evidencia desconocida — el servidor no publicó la política de vigencia del dominio."
       }
     },
     "progress": {
@@ -27111,6 +27120,16 @@
       },
       "bridgeWarmup": "Esta lección empieza con un breve repaso de prerrequisitos; nunca acredita el grado objetivo.",
       "bridgeFoundation": "Se planea un bloque de prerrequisitos de unas {plannedSessions} sesiones antes de {target}; nunca acredita el grado objetivo."
+    },
+    "objectivePin": {
+      "heading": "Fijaciones de objetivos del docente",
+      "pin": "Fijar objetivo",
+      "unpin": "Desfijar",
+      "pinned": "Fijado · {objective}",
+      "unpinned": "Objetivo actual · {objective}",
+      "noObjective": "Sin objetivo actual",
+      "districtLock": "Gestionado por el distrito — la fijación del docente está bloqueada",
+      "pinFailed": "La fijación no se guardó — inténtalo de nuevo"
     }
   },
   "bridge": {
