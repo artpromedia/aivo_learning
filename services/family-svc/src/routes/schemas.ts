@@ -1926,6 +1926,8 @@ export const postLearnersByLearnerIdBrainCorrectionsSchema = {
     400: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    // P3: a denied queued write (X-Aivo-Queued-At) is 409 reauthorization_failed.
+    409: errorResponse,
   },
 } as const;
 
