@@ -11,11 +11,10 @@
  *   level 1  challenge steps softened only (the historical default)
  *   level 0  no extra supports — the learner works the script as authored
  *
- * Fade rule (down = independence): a session on the skill with >= 80%
- * unaided-correct and NO solve-together advances the streak; two such
- * sessions in a row step the level down one rung. Any solve-together
- * ("support" outcome) restores one rung immediately and resets the streak —
- * support returns fast, fades slow.
+ * Candidate-policy-v2 has no educational-owner approval. Success holds
+ * temporary instruction steady; support/guidance/regression restores it.
+ * Session counts alone (including two one-item successes) never authorize
+ * fading. Current evidence sufficiency is evaluated by @aivo/scoring.
  *
  * IEP accommodations are a legal/clinical contract and are NEVER touched by
  * this ladder; only learning scaffolds fade.
@@ -73,7 +72,7 @@ export function applyScaffoldEvidence(
   const nowIso = opts.now.toISOString();
 
   for (const e of evidence) {
-    if (e.attempted === 0) continue;
+    if (e.attempted === 0 && e.supports === 0 && !e.guided) continue;
     const prev = next[e.skillCode] ?? {
       level: initialScaffoldLevel(opts.difficultyBand),
       streak: 0,
@@ -83,18 +82,13 @@ export function applyScaffoldEvidence(
     let level = prev.level;
     let streak = prev.streak;
 
-    if (e.supports > 0) {
+    if (e.supports > 0 || (e.guided ?? 0) > 0 || (e.attempted > 0 && e.correct / e.attempted < FADE_MIN_RATIO)) {
       // Support returns fast: one struggling session restores a rung.
       level = Math.min(SCAFFOLD_MAX_LEVEL, level + 1);
       streak = 0;
-    } else if (e.correct / e.attempted >= FADE_MIN_RATIO) {
-      streak += 1;
-      if (streak >= FADE_STREAK && level > 0) {
-        level -= 1;
-        streak = 0;
-      }
     } else {
-      // Mixed session: neither fades nor restores; streak resets.
+      // Candidate-policy-v2 has no educational-owner approval. Aggregate
+      // session counts cannot authorize a fade, however large the streak.
       streak = 0;
     }
 

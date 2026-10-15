@@ -75,10 +75,12 @@ export interface PickNextSkillInput {
   deliveryLevel: string;
   /** Enrolled band — the window ceiling. */
   gradeTarget: string;
-  /** Skills with durable mastery evidence (session masteryAfter ≥ threshold). */
+  /** Skills qualified by current independent evidence and approved policy. */
   masteredSkillIds: ReadonlySet<string>;
   /** Recently-taught skills to rotate away from (soft constraint). */
   recentSkillIds?: ReadonlySet<string>;
+  /** Credible current regression; only inside the authorized candidate pool. */
+  revisitSkillIds?: ReadonlySet<string>;
   /**
    * Canonical-target focus (syllabus-sync WS3 rule D): skill ids the
    * published objective maps onto (objective skillRefs). Eligible candidates
@@ -278,8 +280,10 @@ export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecisi
   }
   const pool = focusCandidates.length > 0 ? focusCandidates : candidates;
   const firstNonRecent = pool.find((s) => !recent.has(s.id));
-  const pick = firstNonRecent ?? pool[0]!;
+  const revisit = pool.find((s) => input.revisitSkillIds?.has(s.id));
+  const pick = revisit ?? firstNonRecent ?? pool[0]!;
   const selectionReasonCodes = [
+    ...(revisit ? ["current-evidence-regression"] : []),
     ...(focusCandidates.length > 0
       ? ["canonical-target-focus"]
       : hasFocus

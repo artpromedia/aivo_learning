@@ -239,6 +239,27 @@ test("approved fixture prepares, persists, resumes identical contract; revoke bl
     const [againSession] = await db.select().from(tables.lessonSessions).where(eq(tables.lessonSessions.id, generatedAgain.json().sessionId));
     assert.equal(againSession.generatedScriptId, generatedSession.generatedScriptId);
     assert.deepEqual((againSession.sessionData as any).lessonShell.groundingReceipt, (generatedSession.sessionData as any).lessonShell.groundingReceipt);
+    const answer = (stepId: string, clientEventId: string, response: object) => app.inject({ method: "POST", url: `/api/learning/lesson-shell/${againSession.id}/answer`, headers,
+      payload: { stepId, clientEventId, response, inputMode: "tap", hintsUsed: 0 } });
+    assert.equal((await answer("welcome", `generated-welcome-${stamp}`, {})).statusCode, 200);
+    await db.insert(tables.lessonShellEvents).values({ tenantId: tenant.id, learnerId: learner.id, lessonSessionId: againSession.id,
+      tutorSlug: "nova", eventType: "stage_idle", stepId: "target-check", clientEventId: `idle-${stamp}`, payload: { fixture: "SYNTHETIC-TEST-ONLY" } });
+    const barrier = await answer("target-check", `barrier-${stamp}`, { choiceIndex: 0 });
+    assert.equal(barrier.statusCode, 200, barrier.body);
+    const academicKey = `independent-${stamp}`;
+    const committedAnswer = await answer("target-check", academicKey, { choiceIndex: 0 });
+    assert.equal(committedAnswer.statusCode, 200, committedAnswer.body);
+    const answerReplays = await Promise.all([answer("target-check", academicKey, { choiceIndex: 0 }), answer("target-check", academicKey, { choiceIndex: 0 })]);
+    for (const replay of answerReplays) assert.equal(replay.statusCode, 200, replay.body);
+    const responseRows = await db.select().from(tables.learningResponseEvidence).where(eq(tables.learningResponseEvidence.sessionId, againSession.id));
+    assert.equal(responseRows.filter(e => e.eventKey === academicKey).length, 1);
+    assert.equal(responseRows.find(e => e.eventKey === academicKey)?.independent, true, "a barrier does not consume an academic attempt");
+    assert.equal(responseRows.find(e => e.eventKey === `barrier-${stamp}`)?.independent, false);
+    assert.equal(responseRows.find(e => e.eventKey === `barrier-${stamp}`)?.barrier, "timeout");
+    assert.equal((await answer("reflect", `reflect-${stamp}`, {})).statusCode, 200);
+    const completed = await app.inject({ method: "POST", url: `/api/learning/lesson-shell/${againSession.id}/complete`, headers, payload: {} });
+    assert.equal(completed.statusCode, 200, completed.body);
+    assert.equal(completed.json().summary.progression.approvedForPromotion, false);
     await db.update(tables.consents).set({ revokedAt: new Date() }).where(eq(tables.consents.id, consent.id));
     assert.equal((await prepare(sessionId)).statusCode, 422);
     const afterRevoke = await app.inject({ method: "GET", url: `/api/learning/lesson-shell/${sessionId}`, headers });

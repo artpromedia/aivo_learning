@@ -14,6 +14,7 @@
  */
 import type { Result } from "@/lib/contracts/types";
 import { viaService } from "./wire/transport";
+import type { CurrentSkillEvidence } from "@aivo/scoring";
 
 const SVC = "learning";
 
@@ -57,6 +58,8 @@ export interface ProgressToGradeLevel {
   learnerId: string;
   gradeBand: string | null;
   subjects: Record<string, SubjectProgress>;
+  evidencePolicy?: { evidenceVersion: string; qualification: string; ownerApprovalRef: string | null };
+  currentSkillEvidence?: Array<CurrentSkillEvidence & { readiness: { sufficient: boolean; regression: boolean; approvedForPromotion: boolean; approvedForFade: boolean } }>;
 }
 
 function ok<T>(data: T): Promise<Result<T>> {
@@ -83,7 +86,7 @@ export function getProgressToGradeLevel(
   return viaService<ProgressToGradeLevel, ProgressToGradeLevel | null>(
     SVC,
     `/api/learning/learners/${encodeURIComponent(learnerId)}/progress-to-grade-level`,
-    (w) => (w && typeof w === "object" && w.subjects ? w : null),
+    (w) => (w && typeof w === "object" && w.subjects && w.evidencePolicy?.evidenceVersion === "current-skill-evidence/1" && Array.isArray(w.currentSkillEvidence) ? w : null),
     () => ok<ProgressToGradeLevel | null>(null),
   );
 }

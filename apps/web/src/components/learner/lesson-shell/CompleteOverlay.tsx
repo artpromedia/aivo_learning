@@ -163,7 +163,7 @@ export function CompleteOverlay({
           ))}
         </div>
 
-        <div className="mt-5">
+        {(summary.progression?.approvedForPromotion === true || meterKind === "homework" || meterKind === "feeling") && (<div className="mt-5">
           <div className="flex items-center justify-between text-[12px] font-extrabold text-muted">
             <span>{meterLabel}</span>
             <span>
@@ -192,6 +192,8 @@ export function CompleteOverlay({
             />
           </div>
         </div>
+
+        )}
 
         {summary.confidence.start && summary.confidence.end && (
           // Both ends or neither. The line reads "how it felt: {start} to

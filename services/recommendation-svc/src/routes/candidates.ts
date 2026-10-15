@@ -12,7 +12,8 @@
  */
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
-import { learners } from "@aivo/db";
+import { learners, readCurrentSkillEvidence } from "@aivo/db";
+import { type CurrentSkillEvidence, progressionReadiness, PROGRESSION_POLICY } from "@aivo/scoring";
 import {
   generateRecommendations,
   type GenerateCandidatesInput,
@@ -171,6 +172,20 @@ export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRou
       }
       if (!tenantId) {
         return reply.code(400).send({ error: "tenant scope unresolvable for learner" });
+      }
+
+      // Never trust caller snapshots as current mastery (including an old
+      // outbox replay). Rehydrate the learning-owned evidence on each delivery.
+      if (deps.db && typeof (deps.db as any).execute === "function") {
+        const current = await readCurrentSkillEvidence(deps.db as any, tenantId, body.learnerId) as unknown as CurrentSkillEvidence[];
+        body.signals = body.signals.filter((s) => s.metric !== "mastery_signal");
+        body.signals.push(...current.filter((e) => e.currentScore !== null).map((e) => ({
+          source: "lesson" as const, metric: "mastery_signal", value: e.currentScore!,
+          summary: `Current independent response evidence on ${e.skillId}; candidate policy, not efficacy approval.`,
+          metadata: { kind: "snapshot", skillId: e.skillId, subjectId: e.subjectKey, subjectKey: e.subjectKey,
+            after: e.currentScore, before: e.windowScore, levelAfter: e.currentScore! >= 0.85 ? "stretching" : "on_grade_level",
+            currentEvidence: e, readiness: progressionReadiness(e), policyQualification: PROGRESSION_POLICY.qualification },
+        })));
       }
 
       // Static support candidates + dynamic progression candidates, deduped

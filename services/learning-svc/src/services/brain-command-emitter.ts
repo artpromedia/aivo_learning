@@ -85,7 +85,7 @@ export async function enqueueScaffoldEvidenceCommand(
     correlationId?: string;
   },
 ): Promise<BrainCommandReceipt> {
-  const evidence = input.evidence.filter((e) => e.attempted > 0);
+  const evidence = input.evidence.filter((e) => e.attempted > 0 || e.supports > 0 || (e.guided ?? 0) > 0);
   if (evidence.length === 0) {
     return {
       enqueued: false,
@@ -107,7 +107,7 @@ export async function enqueueScaffoldEvidenceCommand(
         skillCode: e.skillCode,
         attempted: e.attempted,
         correct: e.correct,
-        supports: e.supports,
+        supports: e.supports + (e.guided ?? 0),
       })),
       ...(input.proposedNext ? { proposedNext: input.proposedNext } : {}),
       sessionId: input.sessionId,

@@ -19,6 +19,7 @@
     "i18n:check": "tsx scripts/i18n-mt.ts --check"
   },
   "dependencies": {
+    "@aivo/scoring": "workspace:*",
     "@aivo/aac-bridge": "workspace:*",
     "@aivo/accessibility-contract": "workspace:*",
     "@aivo/accessibility-evidence": "workspace:*",

@@ -18,6 +18,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { TenantRole } from "@aivo/enterprise-core";
+import { PROGRESSION_POLICY } from "@aivo/scoring";
 import { and, asc, eq } from "drizzle-orm";
 import {
   RECOMMENDATION_ENGAGEMENT_KINDS,
@@ -712,6 +713,9 @@ export function registerRecommendationRoutes(
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (recommendation.policyVersion === PROGRESSION_POLICY.policyVersion && recommendation.type === "delivery_level_change" && !PROGRESSION_POLICY.ownerApprovalRef) {
+        return reply.code(409).send({ error: "progression_policy_pending_owner_review", policyVersion: PROGRESSION_POLICY.policyVersion });
+      }
       if (answerDecidedState(reply, recommendation, actor, "accept", "APPROVED")) return;
       const fromStatus = recommendation.status;
       const outcome = await applyDecision(request, recommendation, actor, "APPROVED", fromStatus);
@@ -732,6 +736,9 @@ export function registerRecommendationRoutes(
       }
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (recommendation.policyVersion === PROGRESSION_POLICY.policyVersion && recommendation.type === "delivery_level_change" && !PROGRESSION_POLICY.ownerApprovalRef) {
+        return reply.code(409).send({ error: "progression_policy_pending_owner_review", policyVersion: PROGRESSION_POLICY.policyVersion });
+      }
       const amendedValue = request.body.amendedValue;
       if (answerDecidedState(reply, recommendation, actor, "amend", "AMENDED", amendedValue)) {
         return;

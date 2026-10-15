@@ -24,7 +24,7 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
   // Spec 4: audience-trimmed payloads (server-side RBAC) may lack graded
   // numbers and itemized observation strings — absent fields render nothing,
   // never NaN or a crash. Full payloads render exactly as before.
-  const hasMastery = typeof summary.masteryFrom === "number" && typeof summary.masteryTo === "number";
+  const hasMastery = summary.progression?.approvedForPromotion === true && typeof summary.masteryFrom === "number" && typeof summary.masteryTo === "number";
   const masteryFrom = hasMastery ? Math.round(summary.masteryFrom) : 0;
   const masteryTo = hasMastery ? Math.round(summary.masteryTo) : 0;
   const flagsUsed = summary.flagsUsed ?? [];

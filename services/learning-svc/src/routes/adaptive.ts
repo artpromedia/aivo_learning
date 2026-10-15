@@ -29,6 +29,7 @@ import {
   learners,
   learnerProfiles,
   lessonSessions,
+  readCurrentSkillEvidence,
 } from "@aivo/db";
 import { getTutorShell } from "@aivo/lesson-shell";
 import {
@@ -41,6 +42,7 @@ import {
   gradeBandIndex,
   normalizeGradeBand,
   type GradeBand,
+  progressionReadiness, PROGRESSION_POLICY, type CurrentSkillEvidence,
 } from "@aivo/scoring";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { buildAdaptationExplanation } from "../services/adaptation-explanation.js";
@@ -262,22 +264,10 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       }
     }
 
-    // Evidence, oldest → newest so the LAST write per (subject, skill) wins:
-    // the aggregate reflects each skill's current honest status, never a
-    // double count of its history.
-    const evidence = await db
-      .select({
-        subjectKey: adaptiveMasteryEvidence.subjectKey,
-        skillId: adaptiveMasteryEvidence.skillId,
-        outcome: adaptiveMasteryEvidence.outcome,
-        createdAt: adaptiveMasteryEvidence.createdAt,
-      })
-      .from(adaptiveMasteryEvidence)
-      .where(and(
-        eq(adaptiveMasteryEvidence.learnerId, learnerId),
-        eq(adaptiveMasteryEvidence.tenantId, access.tenantId),
-      ))
-      .orderBy(asc(adaptiveMasteryEvidence.createdAt), asc(adaptiveMasteryEvidence.id));
+    const currentEvidence = await readCurrentSkillEvidence(db, access.tenantId, learnerId) as unknown as CurrentSkillEvidence[];
+    const evidence = currentEvidence.map((e) => ({ ...e, createdAt: e.observedAt,
+      outcome: e.barrier ? "access_barrier" : progressionReadiness(e).approvedForPromotion ? "mastered_independent"
+        : e.independentCount > 0 ? "emerging" : "not_assessed" }));
     const latestOutcomeBySubject = new Map<string, Map<string, string>>();
     const lastEvidenceAt = new Map<string, string | null>();
     for (const row of evidence as Array<{ subjectKey: string; skillId: string; outcome: string; createdAt: unknown }>) {
@@ -346,7 +336,9 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       };
     }
 
-    return { learnerId, gradeBand: gradeBand ?? null, subjects };
+    return { learnerId, gradeBand: gradeBand ?? null, subjects,
+      evidencePolicy: PROGRESSION_POLICY,
+      currentSkillEvidence: currentEvidence.map((e) => ({ ...e, readiness: progressionReadiness(e) })) };
   });
 
   // ---- Current access plan (resolved live through the planner) -------------
@@ -409,12 +401,8 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       ))
       .orderBy(desc(lessonSessions.completedAt))
       .limit(50);
-    const masteredSkillIds = new Set<string>();
-    for (const r of recent as Array<{ masteryAfter: unknown }>) {
-      for (const [skill, score] of Object.entries((r.masteryAfter ?? {}) as Record<string, number>)) {
-        if (typeof score === "number" && score >= 70) masteredSkillIds.add(skill);
-      }
-    }
+    const currentEvidence = await readCurrentSkillEvidence(db, access.tenantId, learnerId) as unknown as CurrentSkillEvidence[];
+    const masteredSkillIds = new Set(currentEvidence.filter((e) => progressionReadiness(e).approvedForPromotion).map((e) => e.skillId));
     const recentSkillIds = new Set(
       (recent as Array<{ sessionData: unknown }>)
         .slice(0, 3)
@@ -428,6 +416,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       tenantId: access.tenantId,
       tutorSlug,
       subject: shell.subject,
+      revisitSkillIds: new Set(currentEvidence.filter((e) => progressionReadiness(e).regression).map((e) => e.skillId)),
       alignment,
       learnerGradeLevel: learnerRow.gradeLevel ?? null,
       functioningLevel:

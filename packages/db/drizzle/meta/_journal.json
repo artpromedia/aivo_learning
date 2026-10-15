@@ -2150,6 +2150,13 @@
       "when": 1788000200072,
       "tag": "0306_adaptive_content_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 307,
+      "version": "7",
+      "when": 1788000200073,
+      "tag": "0307_current_progression_evidence",
+      "breakpoints": true
     }
   ]
 }

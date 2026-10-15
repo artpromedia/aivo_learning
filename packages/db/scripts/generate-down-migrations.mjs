@@ -1320,6 +1320,12 @@ function printRegistry() {
 // Hand-reviewed overrides (see review notes in docs/devops/db-rollback-runbook.md)
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
+  "0307_current_progression_evidence": `
+-- Export learning_response_evidence before rollback: observations cannot be recreated from scores.
+DROP VIEW IF EXISTS learning_current_skill_evidence;
+DROP TABLE IF EXISTS learning_response_evidence;
+DROP FUNCTION IF EXISTS enforce_learning_evidence_owner();
+`,
   // ---------------------------------------------------------------------------
   // Reviewed 2026-09-20 (F10/F11). The generated reverse restored NOT NULL on
   // sped_goal_observations.value_raw unconditionally, which fails closed the

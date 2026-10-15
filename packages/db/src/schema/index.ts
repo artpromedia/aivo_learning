@@ -132,3 +132,4 @@ export * from "./role-task-requests.js";
 export * from "./weekly-plans.js";
 export * from "./integration-provider-registry.js";
 export * from "./tutor-agent-decisions.js";
+export * from "./progression.js";

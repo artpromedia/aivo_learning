@@ -24,13 +24,13 @@ test("below-grade learners start at level 2, others at level 1", () => {
   assert.equal(initialScaffoldLevel("on_grade"), 1);
 });
 
-test("two consecutive independent sessions fade one rung — one is not enough", () => {
+test("success alone cannot authorize fade while candidate policy lacks owner review", () => {
   const one = applyScaffoldEvidence({}, session("s", { correct: 5, attempted: 5 }), OPTS);
   assert.equal(one.next["s"]!.level, 2);
   assert.equal(one.changes.length, 0);
   const two = applyScaffoldEvidence(one.next, session("s", { correct: 4, attempted: 5 }), OPTS);
-  assert.equal(two.next["s"]!.level, 1);
-  assert.deepEqual(two.changes, [{ skillCode: "s", from: 2, to: 1 }]);
+  assert.equal(two.next["s"]!.level, 2);
+  assert.deepEqual(two.changes, []);
 });
 
 test("a support outcome restores a rung immediately and resets the streak", () => {
@@ -45,12 +45,12 @@ test("a support outcome restores a rung immediately and resets the streak", () =
   assert.deepEqual(changes, [{ skillCode: "s", from: 1, to: 2 }]);
 });
 
-test("a mixed session (below the fade bar, no supports) just resets the streak", () => {
+test("credible struggle restores a rung even without a support click", () => {
   const state: ScaffoldLevels = { s: { level: 2, streak: 1, updatedAt: NOW.toISOString() } };
   const { next, changes } = applyScaffoldEvidence(state, session("s", { correct: 2, attempted: 4 }), OPTS);
-  assert.equal(next["s"]!.level, 2);
+  assert.equal(next["s"]!.level, 3);
   assert.equal(next["s"]!.streak, 0);
-  assert.equal(changes.length, 0);
+  assert.deepEqual(changes, [{ skillCode: "s", from: 2, to: 3 }]);
 });
 
 test("level never fades below 0 and never restores above 3", () => {

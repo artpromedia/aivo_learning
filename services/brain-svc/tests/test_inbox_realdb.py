@@ -395,8 +395,8 @@ def test_out_of_order_scaffold_evidence_converges_to_observed_order(rows):
     v2 = adjudicate_command(db, s2)
     assert v2["result"]["outOfOrder"] is True and v2["result"]["replayed"] == 3
     final = _brain(db, brain_id)
-    # Observed order: fade to 0 after two successes, then support restores → 1/streak 0.
-    assert final["scaffold_levels"]["s1"]["level"] == 1
+    # Candidate successes hold; support restores the temporary rung. No approval fabricated.
+    assert final["scaffold_levels"]["s1"]["level"] == 2
     assert final["scaffold_levels"]["s1"]["streak"] == 0
     assert final["state_seq"] == 3
     # Reproducible: the after-state recorded on the last applied command IS the row.
@@ -411,6 +411,59 @@ def test_out_of_order_scaffold_evidence_converges_to_observed_order(rows):
     )
     assert last["after"]["scaffoldLevels"] == final["scaffold_levels"]
     assert last["baseline"] == {"scaffoldLevels": {}}
+
+
+def test_learning_current_regression_supersedes_historical_mastery_and_late_highs(rows):
+    """Synthetic SQL fixtures exercise the migrated learning view and brain owner, not efficacy."""
+    db, brain_id = rows["db"], rows["brain"]
+    sessions = [str(uuid.uuid4()) for _ in range(3)]
+    try:
+        for session in sessions:
+            db.execute(text("""INSERT INTO lesson_sessions (id, tenant_id, learner_id, tutor_sku, subject)
+                VALUES (:sid, :tid, :lid, 'TUTOR_NOVA', 'math')"""),
+                {"sid": session, "tid": rows["tenant"], "lid": rows["learner"]})
+        db.execute(text("""INSERT INTO learner_skill_mastery (learner_id, tenant_id, skill_id, subject, p_mastery, theta)
+            VALUES (:lid, :tid, 'SYNTHETIC-current', 'math', 0.98, 0)"""),
+            {"lid": rows["learner"], "tid": rows["tenant"]})
+
+        def evidence(session, correct, observed):
+            db.execute(text("""INSERT INTO learning_response_evidence
+                (tenant_id, learner_id, session_id, event_key, subject_key, skill_id, objective_id,
+                 curriculum_version_id, profile_revision_id, item_id, item_fingerprint, form_id, context_id,
+                 independent, correct, hints, revealed, attempts, language, rubric_version, source_surface,
+                 input_mode, observed_at, provenance)
+                VALUES (:tid, :lid, :sid, 'SYNTHETIC-event', 'math', 'SYNTHETIC-current', 'SYNTHETIC-objective',
+                 'SYNTHETIC-curriculum', 'SYNTHETIC-profile', :sid, :sid, 'SYNTHETIC-form', 'mcq',
+                 true, :correct, 0, false, 1, 'en', 'SYNTHETIC-rubric', 'lesson_shell', 'tap', :observed,
+                 '{"fixture":"SYNTHETIC-TEST-ONLY"}'::jsonb)"""),
+                {"tid": rows["tenant"], "lid": rows["learner"], "sid": session, "correct": correct, "observed": observed})
+            db.commit()
+
+        def fold(key):
+            return adjudicate_command(db, {"commandType": "brain.mastery_projection.fold", "idempotencyKey": key,
+                "tenantId": rows["tenant"], "learnerId": rows["learner"], "sourceService": "learning-svc",
+                "observedAt": "2026-10-14T10:00:00Z", "payload": {"subjectKey": "math", "attempted": 1,
+                "correct": 1, "source": "server_verified", "proposedSubjectAfter": 99.0}})
+
+        evidence(sessions[0], True, "2026-10-12T10:00:00Z")
+        high = fold("SYNTHETIC-current-high")
+        assert high["result"]["projectionSource"] == "learning_current_evidence"
+        assert _brain(db, brain_id)["mastery_levels"]["math"] == 1.0
+        evidence(sessions[1], False, "2026-10-13T10:00:00Z")
+        regression = fold("SYNTHETIC-current-regression")
+        assert regression["status"] == "superseded"
+        assert _brain(db, brain_id)["mastery_levels"]["math"] == 0.0
+        assert fold("SYNTHETIC-current-regression")["status"] == "duplicate"
+        assert _brain(db, brain_id)["state_seq"] == 2
+        evidence(sessions[2], True, "2026-10-11T10:00:00Z")
+        fold("SYNTHETIC-late-high")
+        assert _brain(db, brain_id)["mastery_levels"]["math"] == 0.0
+        assert _brain(db, brain_id)["active_accommodations"] == ["extra_time"]
+    finally:
+        db.rollback()
+        for session in sessions:
+            db.execute(text("DELETE FROM lesson_sessions WHERE id = :sid"), {"sid": session})
+        db.commit()
 
 
 def test_session_fold_is_superseded_by_canonical_mastery_rows(rows):

@@ -50,6 +50,14 @@ from brain_svc.services.regression import assess_skill_regression
 
 logger = logging.getLogger("brain-svc.routes.brain")
 
+
+def _current_learning_evidence(db: Session, learner_id: str) -> list[dict[str, Any]]:
+    """Read the same learning-owned projection as planning/recommendations, never a best-ever fold."""
+    rows = db.execute(text("""SELECT e.* FROM learning_current_skill_evidence e
+        JOIN learners l ON l.id = e.learner_id AND l.tenant_id = e.tenant_id
+        WHERE e.learner_id = :lid ORDER BY e.subject_key, e.skill_id"""), {"lid": learner_id}).mappings().all()
+    return [_to_camel_case(dict(r)) for r in rows]
+
 LEARNING_SVC_URL = os.environ.get("LEARNING_SVC_URL", "http://localhost:3005")
 RECOMMENDATION_SVC_URL = os.environ.get(
     "RECOMMENDATION_SVC_URL", "http://localhost:3066"
@@ -590,7 +598,10 @@ async def get_approved_brain_state(learner_id: str, db: Session = Depends(get_db
         auth, learner_id, surface="brain-svc:GET /api/brain/{learner_id}/approved", data_class="brain_state"
     )
 
-    return _to_camel_case(dict(result))
+    response = _to_camel_case(dict(result))
+    response["currentSkillEvidence"] = _current_learning_evidence(db, learner_id)
+    response["progressionPolicyQualification"] = "pending_owner_review"
+    return response
 
 @router.get("/{learner_id}")
 async def get_brain_state(
@@ -1399,6 +1410,8 @@ async def get_brain_context(learner_id: str, db: Session = Depends(get_db), auth
         "activeTutors": brain_dict.get("active_tutors", []),
         "activeAccommodations": brain_dict.get("active_accommodations", []),
         "masteryLevels": brain_dict.get("mastery_levels", {}),
+        "currentSkillEvidence": _current_learning_evidence(db, learner_id),
+        "progressionPolicyQualification": "pending_owner_review",
         "episodicMemory": brain_dict.get("episodic_memory", []),
     }
 

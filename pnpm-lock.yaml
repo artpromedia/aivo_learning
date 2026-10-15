@@ -277,6 +277,9 @@ importers:
       '@aivo/role-tasks':
         specifier: workspace:*
         version: link:../../packages/role-tasks
+      '@aivo/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       '@aivo/scratch-pad':
         specifier: workspace:*
         version: link:../../packages/scratch-pad

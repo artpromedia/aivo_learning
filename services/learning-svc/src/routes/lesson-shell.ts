@@ -34,6 +34,8 @@ import {
   lessonSessions,
   lessonShellEvents,
   lessonSessionSummaries,
+  readCurrentSkillEvidence,
+  learningResponseEvidence,
 } from "@aivo/db";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
 import {
@@ -142,7 +144,8 @@ import { completionReceipt } from "../services/completion-receipt.js";
 import { fetchCurriculumGrounding } from "../services/curriculum-grounding-client.js";
 import { digest } from "../services/lesson-content-identity.js";
 import { authoredArtifactHash, verifyAuthoredInstruction } from "../services/authored-instruction-gate.js";
-import { canonicalSubjectKey } from "@aivo/scoring";
+import { canonicalSubjectKey, progressionReadiness, PROGRESSION_POLICY, type CurrentSkillEvidence } from "@aivo/scoring";
+import { recordResponseEvidence, resolveResponseCapture } from "../services/response-evidence.js";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import {
   authoredServeDecision,
@@ -1071,22 +1074,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         .map((r: any) => shellOf(r)?.templateId)
         .filter((id: unknown): id is string => typeof id === "string");
 
-      // Phase 3 (G4): durable mastery evidence from past sessions drives the
-      // skill walk. A skill counts as mastered once a completed session
-      // recorded masteryAfter >= 70 on it; the last few skills rotate out so
-      // sessions vary.
-      const masteredSkillIds = new Set<string>();
-      for (const r of recent as Array<{ masteryAfter: unknown }>) {
-        for (const [skill, score] of Object.entries((r.masteryAfter ?? {}) as Record<string, number>)) {
-          if (typeof score === "number" && score >= 70) masteredSkillIds.add(skill);
-        }
-      }
+      const currentEvidence = await readCurrentSkillEvidence(db, tenantId, learnerId) as unknown as CurrentSkillEvidence[];
+      const subjectEvidence = currentEvidence.filter((e) => e.subjectKey === canonicalSubjectKey(identity.subject));
+      const masteredSkillIds = new Set(subjectEvidence.filter((e) => progressionReadiness(e, now).approvedForPromotion).map((e) => e.skillId));
       const recentSkillIds = new Set(
         (recent as Array<{ sessionData: unknown }>)
           .slice(0, 3)
           .map((r) => shellOf(r as never)?.lesson.skillCode)
           .filter((s): s is string => typeof s === "string"),
       );
+      // Regression returns to practice instead of being rotated out behind an old high.
+      for (const e of subjectEvidence) if (progressionReadiness(e, now).regression) recentSkillIds.delete(e.skillId);
 
       const approvedRevision = instructionAuthorization.revision;
 
@@ -1155,6 +1153,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : null,
           masteredSkillIds,
           recentSkillIds,
+          revisitSkillIds: new Set(subjectEvidence.filter((e) => progressionReadiness(e, now).regression).map((e) => e.skillId)),
         });
       }
 
@@ -1930,7 +1929,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
         // 3. A genuinely new attempt: score + apply (pure), plan the continuation.
         const shellDef = getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!;
-        const outcome = scoreAnswer({
+        const capture = await resolveResponseCapture(tx, { ...scope, stepId: step.id, nonAcademicReason: body.response.nonAcademicReason });
+        const outcome = capture.barrier ? {
+          result: "accepted" as const, masteryDelta: 0, starsDelta: 0, revealHint: null,
+          revealAnotherWay: null, advance: false,
+          feedback: "Take the time or support you need. This response was not counted as an academic error.",
+        } : scoreAnswer({
           step,
           shell: shellDef,
           answer: body.response as never,
@@ -1941,7 +1945,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // stamped on the durable outcome AND (D01 §1) carried on the verdict
         // + its receipt snapshot, so no client derives mastery credit alone.
         const practice = await practiceEvidenceFor(tx, sessionId, lesson, step);
-        const applied = applyAnswer({
+        const applied = capture.barrier ? { state: prior, duplicate: false, completedLesson: false, nextStepIndex: prior.stepIndex } : applyAnswer({
           state: prior,
           lesson,
           step,
@@ -1984,6 +1988,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           payload: { result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest },
         });
         await answerFaultPoint("after_attempt_event");
+
+        const contract = current.instructionContract!;
+        await recordResponseEvidence(tx, {
+          tenantId: scope.tenantId, learnerId: locked.learnerId, sessionId, eventKey: attemptKey,
+          subjectKey: canonicalSubjectKey(row.subject) ?? row.subject, step, outcome,
+          guided: practice?.mode === "guided", hints: Math.max(prior.hintLevel, body.hintsUsed),
+          revealed: prior.hintLevel >= 3 || outcome.result === "support", attempts: prior.attempts + 1,
+          curriculumVersionId: contract.scope.curriculum.versionId, profileRevisionId: contract.scope.profileRevision.id,
+          formId: current.templateId, language: contract.scope.instructionLanguage,
+          sourceSurface: request.headers["x-aivo-surface"] === "mobile" ? "mobile_lesson_shell" : "lesson_shell",
+          inputMode: body.inputMode, latencyMs: body.clientMs, observedAt: new Date(),
+          nonAcademicReason: body.response.nonAcademicReason,
+          capture,
+          provenance: { skillId: step.instruction?.skillId ?? lesson.skillCode,
+            objectiveId: step.instruction?.objectiveId ?? contract.scope.curriculum.objectiveId,
+            contractDigest: contract.digest, sourceBundleHash: current.sourceBundleHash,
+            requiredAccommodations: contract.access.accommodations, scaffold: contract.scaffold,
+            practice, inputDigest, observedAtSource: "server_scorer", latencySource: "client_elapsed_ms" },
+        });
 
         // The verdict receipt: the row the tutor agent's decision record and
         // every replay resolve. Its payload snapshots the verdict so a lost
@@ -2547,7 +2570,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // (`foldShellMasteryIntoBrain`) and as the summary's solo/supported
       // split does; the guided count travels beside the support count.
       const evidence = splitIndependentEvidence(state.outcomes);
-      const { graded, independent, correct } = evidence;
+      const { graded } = evidence;
+      const sessionResponses = await db.select().from(learningResponseEvidence).where(and(
+        eq(learningResponseEvidence.tenantId, row.tenantId), eq(learningResponseEvidence.learnerId, row.learnerId),
+        eq(learningResponseEvidence.sessionId, sessionId)));
+      // Unknown legacy provenance stays unknown; final hinted/revealed retries
+      // cannot turn the first independent miss into an independent success.
+      const independent = sessionResponses.filter((r: any) => r.independent);
+      const correct = independent.filter((r: any) => r.correct).length;
       const familyKey = familySubjectKey(row.subject);
       const subjectKey = canonicalSubjectKey(row.subject) ?? undefined;
 
@@ -2574,66 +2604,42 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // distinct skills), snapshot peers for the subject's other
       // known-strong skills, and the REAL placement profile — an empty
       // currentProfile made every upward/stretch trigger unreachable.
-      const savedMastery = (shellData.adaptation?.masteryBySkill ?? {}) as Record<string, number>;
-      const perSkill = new Map<string, { correct: number; n: number; guided: number }>();
-      for (const o of graded) {
-        const key = o.skillCode || shellData.lesson.skillCode;
-        const cur = perSkill.get(key) ?? { correct: 0, n: 0, guided: 0 };
-        if (o.practice === "guided") {
-          cur.guided += 1; // scaffolded work: counted, never credited
+      const perSkill = new Map<string, { correct: number; n: number; guided: number; supports: number }>();
+      for (const o of sessionResponses) {
+        const key = o.skillId;
+        const cur = perSkill.get(key) ?? { correct: 0, n: 0, guided: 0, supports: 0 };
+        if (o.barrier) continue;
+        if (!o.independent) {
+          if ((o.provenance as any)?.guided) cur.guided += 1;
+          else if (o.hints > 0 || o.revealed || o.attempts > 1) cur.supports += 1;
         } else {
           cur.n += 1;
-          if (o.result === "correct") cur.correct += 1;
+          if (o.correct) cur.correct += 1;
         }
         perSkill.set(key, cur);
       }
       // A skill whose only work this session was guided moves nothing.
-      const signalMovements: MasteryMovement[] = [...perSkill.entries()].filter(([, s]) => s.n > 0).map(([skill, s]) => {
-        const beforeSkill = (savedMastery[skill] ?? state.masteryStart) / 100;
-        return {
-          skillId: skill,
-          subjectId: row.subject,
-          subjectKey,
-          before: beforeSkill,
-          after: foldSubjectMastery(beforeSkill, s.correct / s.n),
-        };
-      });
-      const sessionSkills = new Set(perSkill.keys());
+      const signalMovements: MasteryMovement[] = [];
       const scaffoldEvidence: SessionSkillEvidence[] = [...perSkill.entries()].map(
         ([skillCode, s]) => ({
           skillCode,
           attempted: s.n,
           correct: s.correct,
-          supports: independent.filter(
-            (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
-          ).length,
+          supports: s.supports,
           guided: s.guided,
         }),
       );
-      // Snapshot peers from durable session evidence: the best masteryAfter
-      // each PREVIOUSLY-taught skill reached (same source the sequencer
-      // trusts). Three sessions on three skills → the third completion
-      // carries 1 movement + 2 snapshots = the 3 distinct skills the upward
-      // rule requires.
-      const pastSessions = await db
-        .select({ masteryAfter: lessonSessions.masteryAfter })
-        .from(lessonSessions)
-        .where(and(
-          eq(lessonSessions.learnerId, row.learnerId),
-          eq(lessonSessions.tutorSku, row.tutorSku),
-          eq(lessonSessions.status, "COMPLETED"),
-        ))
-        .orderBy(desc(lessonSessions.completedAt))
-        .limit(25);
-      const bestBySkill = new Map<string, number>();
-      for (const p of pastSessions as Array<{ masteryAfter: unknown }>) {
-        for (const [skill, score] of Object.entries((p.masteryAfter ?? {}) as Record<string, number>)) {
-          if (typeof score === "number") bestBySkill.set(skill, Math.max(bestBySkill.get(skill) ?? 0, score));
-        }
-      }
-      const snapshots = [...bestBySkill.entries()]
-        .filter(([skill, score]) => !sessionSkills.has(skill) && score / 100 >= 0.65)
-        .map(([skillId, score]) => ({ skillId, score: Math.min(1, score / 100) }));
+      const canonicalEvidence = await readCurrentSkillEvidence(db, row.tenantId, row.learnerId) as unknown as CurrentSkillEvidence[];
+      const currentSubjectEvidence = canonicalEvidence.filter((e) => e.subjectKey === subjectKey);
+      summary.progression = { evidenceVersion: PROGRESSION_POLICY.evidenceVersion, policyVersion: PROGRESSION_POLICY.policyVersion,
+        qualification: PROGRESSION_POLICY.qualification,
+        approvedForPromotion: currentSubjectEvidence.length > 0 && currentSubjectEvidence.every((e) => progressionReadiness(e, now).approvedForPromotion) };
+      const snapshots = currentSubjectEvidence.filter((e) => !perSkill.has(e.skillId) && e.currentScore !== null)
+        .map((e) => ({ skillId: e.skillId, score: e.currentScore! }));
+      // No EWMA/best-ever value is emitted as current skill evidence.
+      signalMovements.splice(0, signalMovements.length, ...currentSubjectEvidence
+        .filter((e) => perSkill.has(e.skillId) && e.currentScore !== null)
+        .map((e) => ({ skillId: e.skillId, subjectId: row.subject, subjectKey, before: e.windowScore ?? e.currentScore!, after: e.currentScore! })));
 
       const alignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
       const [profileNow] = await db
@@ -2767,10 +2773,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             status: "COMPLETED",
             completedAt: now,
             durationSeconds,
-            // Durable progress evidence (the sequencer's snapshot peers read
-            // it): the estimate replayed over INDEPENDENT outcomes only. The
-            // learner-facing `state.masteryEst` (credited live by the
-            // verdicts, guided pass included) stays in the shell state.
+            // Historical session display only; sequencing reads the learning-owned current view.
             masteryAfter: { [shellData.lesson.skillCode]: independentMasteryEstimate(shellData.lesson, state) },
             xpEarned: state.stars * 10,
             sessionData: { ...(lockedRow.sessionData as Record<string, unknown>), lessonShell: { ...lockedShell, state: finalState } },
@@ -2817,7 +2820,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           lessonSessionId: sessionId,
           decisionId: decision?.id ?? null,
           outcomeKind: "completed",
-          rewardSignals: independent.length > 0 ? [{ kind: "mastery-gain", value: Math.max(-1, Math.min(1, after - before)) }] : [],
+          rewardSignals: [],
           evidence: {
             graded: graded.length,
             independent: independent.length,
@@ -2826,6 +2829,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             skillCode: shellData.lesson.skillCode,
             masteryBefore: before,
             masteryAfter: after,
+            progressionQualification: PROGRESSION_POLICY.qualification,
           },
           policyVersion: decision?.sequencerVersion ?? "deterministic-scorer/unpinned",
         });
@@ -2838,7 +2842,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           after: skillAfter as number,
         }));
         at("web_mastery");
-        await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
+        await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId,
+          updates: Object.fromEntries(currentSubjectEvidence.filter(e => e.currentScore !== null).map(e => [e.skillId, e.currentScore!])),
+          currentEvidence: currentSubjectEvidence });
         request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
 
         // Durable evidence hops (ADR 0011): both emitters enqueue
@@ -2852,10 +2858,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           tenantId: row.tenantId,
           learnerId: row.learnerId,
           sessionId,
-          movements:
-            signalMovements.length > 0
-              ? signalMovements
-              : movements.map((m) => ({ ...m, subjectKey })),
+          movements: signalMovements,
           snapshots,
           currentProfile: {
             gradeBand:
@@ -2882,13 +2885,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // signal BKT is calibrated for ("support" = needed the answer shown,
           // so it counts as not-yet-known, not as correct).
           subject: subjectKey ?? row.subject,
-          steps: graded.map((o) => ({
-            stepId: o.stepId,
-            skillId: o.skillCode || shellData.lesson.skillCode,
-            correct: o.result === "correct",
+          steps: sessionResponses.filter((o: any) => !o.barrier && (o.independent || o.hints > 0 || o.revealed || (o.provenance as any)?.guided)).map((o: any) => ({
+            stepId: o.id,
+            skillId: o.skillId,
+            correct: o.correct,
             // C03: guided practice (the explainer narrated this step's
             // answer) is a supported observation, never independent mastery.
-            supported: o.result === "support" || o.practice === "guided",
+            supported: !o.independent,
           })),
         });
 

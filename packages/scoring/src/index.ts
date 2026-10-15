@@ -462,3 +462,4 @@ export * from "./grade-precision.js";
 export * from "./scale-artifact.js";
 export * from "./grade-scheme.js";
 export * from "./mastery.js";
+export * from "./progression.js";

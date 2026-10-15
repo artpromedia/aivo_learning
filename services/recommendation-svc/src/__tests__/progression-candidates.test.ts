@@ -2,7 +2,7 @@
  * Fire / don't-fire matrices for the Sprint 4 progression rules: upward
  * delivery_level_change and rebaseline_request, plus PENDING dedup.
  */
-import { BASELINE_EVIDENCE_MAX_AGE_DAYS } from "@aivo/scoring";
+import { BASELINE_EVIDENCE_MAX_AGE_DAYS, PROGRESSION_POLICY } from "@aivo/scoring";
 import { describe, expect, it, vi } from "vitest";
 import type { LearnerSignal } from "../services/recommendation-evidence-builder.js";
 import type { GenerateCandidatesInput } from "../services/recommendation-generator.js";
@@ -28,16 +28,22 @@ function masterySignal(opts: {
   return {
     source: "lesson",
     metric: "mastery_signal",
-    value: opts.after ?? 0.7,
+    value: opts.after ?? 0.9,
     summary: `mastery ${opts.skillId}`,
     metadata: {
       skillId: opts.skillId,
       subjectId: opts.subjectId ?? "sub-math",
       before: opts.before ?? 0.5,
-      after: opts.after ?? 0.7,
+      after: opts.after ?? 0.9,
       levelBefore: opts.levelBefore ?? "approaching",
       levelAfter: opts.levelAfter ?? "on_grade_level",
       confidence: opts.confidence ?? 0.7,
+      currentEvidence: { tenantId: "SYNTHETIC", learnerId: "lrn-1", subjectKey: "math", skillId: opts.skillId,
+        objectiveId: "SYNTHETIC", curriculumVersionId: "SYNTHETIC", profileRevisionId: "SYNTHETIC", language: "en", rubricVersion: "SYNTHETIC",
+        observedAt: new Date().toISOString(), lastIndependentAt: new Date().toISOString(), barrier: null, exposure: 1,
+        latestIndependent: true, latestSessionId: "SYNTHETIC", independentCount: 8, distinctItems: 8,
+        distinctForms: 3, distinctSessions: 3, distinctContexts: 2, retention: true,
+        currentScore: opts.after ?? 0.9, windowScore: opts.after ?? 0.9, confidenceLowerBound: opts.confidence ?? 0.7 },
     },
   };
 }
@@ -95,7 +101,7 @@ describe("buildUpwardDeliveryCandidates", () => {
     const recs = buildUpwardDeliveryCandidates(
       input(
         [
-          masterySignal({ skillId: "a", confidence: 0.59 }),
+          masterySignal({ skillId: "a", confidence: PROGRESSION_POLICY.minConfidenceLowerBound - 0.01 }),
           masterySignal({ skillId: "b" }),
           masterySignal({ skillId: "c" }),
         ],
@@ -314,11 +320,21 @@ describe("snapshot evidence (single-skill web lessons)", () => {
     },
   });
 
-  it("one real movement + two snapshot peers fire the upward rule", () => {
+  it("legacy scalar snapshots cannot authorize upward candidates", () => {
     const recs = buildUpwardDeliveryCandidates(
       input([masterySignal({ skillId: "a" }), snapshot("b"), snapshot("c")], belowGrade),
     );
+    expect(recs).toHaveLength(0);
+  });
+
+  it("canonical current snapshots can propose review without claiming approved mastery", () => {
+    const recs = buildUpwardDeliveryCandidates(input(["a", "b", "c"].map((skillId) => {
+      const signal = masterySignal({ skillId });
+      return { ...signal, metadata: { ...signal.metadata, kind: "snapshot" } };
+    }), belowGrade));
     expect(recs).toHaveLength(1);
+    expect(recs[0]!.parentSummary).toContain("unapproved candidate thresholds");
+    expect(recs[0]!.confidence).toBe(0.7);
   });
 
   it("snapshots never count toward the rebaseline level-shift rule", () => {

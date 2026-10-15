@@ -3,10 +3,10 @@
  *
  * Proves the product promise end to end through the canonical stores:
  *
- *   A. PROGRESS — grade-4 learner at delivery level 2; sustained on-grade
- *      evidence → upward recommendation → durable care-team task → parent
- *      approval → new governed profile version + alignment write the next
- *      lesson reads + outbox events + applied receipt.
+ *   A. PROGRESS — legacy scalars cannot qualify; canonical current learning
+ *      observations → review candidate + durable care-team task. Parent
+ *      acceptance/amendment cannot grant the missing policy-owner approval.
+ *      Approved-policy effect persistence is covered in apply-persistence.
  *   B. REGRESSION — one bad session produces NOTHING; sustained multi-
  *      session decline produces ONE deduplicated sustained_regression
  *      finding + one recommendation; re-evaluation does not duplicate;
@@ -28,6 +28,8 @@ import {
   learnerAdaptiveProfiles,
   learnerObservedStateCheckpoints,
   learnerSkillMastery,
+  learningResponseEvidence,
+  lessonSessions,
   learners,
   mainBrainFindings,
   notificationTasks,
@@ -159,6 +161,7 @@ describeDb("Main Brain closed loop (Postgres)", () => {
       learnerSkillMastery,
       learnerAdaptiveProfiles,
       brainStates,
+      lessonSessions,
     ] as const) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await db.delete(table as any).where(eq((table as any).learnerId, learnerId));
@@ -179,9 +182,8 @@ describeDb("Main Brain closed loop (Postgres)", () => {
     "x-tenant-id": tenantId,
   });
 
-  it("A. sustained progress → upward recommendation → parent approval → new profile version + changed lesson context", async () => {
-    // Three distinct grade-4 target skills demonstrated at on-grade level
-    // while delivery sits at 2 — the upward rule's qualifying evidence.
+  it("A. canonical current responses create a review candidate, but neither scalars nor a parent click authorize unapproved policy", async () => {
+    // SYNTHETIC-TEST-ONLY: scalar claims are deliberately not qualifying evidence.
     const signals = ["nf.a.1", "nf.a.2", "nf.b.3"].map((skill, i) => ({
       source: "lesson",
       metric: "mastery_signal",
@@ -198,7 +200,7 @@ describeDb("Main Brain closed loop (Postgres)", () => {
         confidence: 0.8,
       },
     }));
-    const gen = await app.inject({
+    const request = {
       method: "POST",
       url: "/api/recommendations/candidates",
       headers: { ...serviceHeaders, "x-tenant-id": tenantId },
@@ -207,11 +209,33 @@ describeDb("Main Brain closed loop (Postgres)", () => {
         signals,
         currentProfile: { gradeBand: "4", deliveryLevels: { math: "2" }, deliveryLevel: "2" },
       },
-    });
+    } as const;
+    const legacy = await app.inject(request);
+    expect(legacy.statusCode).toBe(200);
+    expect(legacy.json().recommendations.some((r: { type: string }) => r.type === "delivery_level_change")).toBe(false);
+
+    // Synthetic learning-owned observations exercise the real projection,
+    // not caller-supplied currentEvidence or invented policy-owner approval.
+    const sessions = await db.insert(lessonSessions).values(Array.from({ length: 4 }, () => ({
+      tenantId, learnerId, tutorSku: "TUTOR_NOVA", subject: "math",
+    }))).returning();
+    await db.insert(learningResponseEvidence).values(signals.flatMap((signal) => sessions.map((session, i) => ({
+      tenantId, learnerId, sessionId: session.id, eventKey: signal.metadata.skillId,
+      subjectKey: "math", skillId: signal.metadata.skillId, objectiveId: `SYNTHETIC-${signal.metadata.skillId}`,
+      curriculumVersionId: "SYNTHETIC-curriculum", profileRevisionId: "SYNTHETIC-profile",
+      itemId: `item-${i}`, itemFingerprint: `${signal.metadata.skillId}-distinct-content-${i}`,
+      formId: `SYNTHETIC-form-${i}`, contextId: i % 2 ? "number-line" : "mcq",
+      independent: true, correct: true, hints: 0, revealed: false, attempts: 1,
+      language: "en", rubricVersion: "SYNTHETIC-rubric", sourceSurface: "lesson_shell", inputMode: "aac",
+      observedAt: new Date(Date.now() - (4 - i) * 86_400_000), provenance: { fixture: "SYNTHETIC-TEST-ONLY" },
+    }))));
+    const gen = await app.inject(request);
+    expect(gen.statusCode).toBe(200);
     expect(gen.statusCode).toBe(200);
     const upward = (gen.json() as { recommendations: Array<Record<string, unknown>> })
       .recommendations.find((r) => r.type === "delivery_level_change");
-    expect(upward, "upward delivery recommendation must be generated").toBeDefined();
+    expect(upward, "canonical current evidence produces a review candidate").toBeDefined();
+    expect(upward!.parentSummary).toContain("unapproved candidate thresholds");
     const recId = upward!.id as string;
 
     // The store populated authoritative scope; the care-team task is durable.
@@ -227,40 +251,40 @@ describeDb("Main Brain closed loop (Postgres)", () => {
     expect(tasks.length).toBeGreaterThanOrEqual(1);
     expect(tasks.some((t) => t.audienceUserId === parentId)).toBe(true);
 
-    // Parent approves through the real route (verified context, relationship
-    // resolved against the real learner row).
+    // Existing human authorization is necessary but cannot approve the
+    // educational policy itself. Both mutation paths fail closed.
     const accepted = await app.inject({
       method: "POST",
       url: `/api/recommendations/${recId}/accept`,
       headers: parentHeaders(),
       payload: {},
     });
-    expect(accepted.statusCode).toBe(200);
-    const decided = (accepted.json() as { recommendation: { status: string; appliedReceipt: unknown } })
-      .recommendation;
-    expect(decided.status).toBe("APPLIED");
-    expect(decided.appliedReceipt).toBeTruthy();
+    expect(accepted.statusCode).toBe(409);
+    expect(accepted.json().error).toBe("progression_policy_pending_owner_review");
+    const amended = await app.inject({ method: "POST", url: `/api/recommendations/${recId}/amend`,
+      headers: parentHeaders(), payload: { amendedValue: { to: "3" } } });
+    expect(amended.statusCode).toBe(409);
+    expect(amended.json().error).toBe("progression_policy_pending_owner_review");
 
-    // Durable consequences: subject band raised, governed profile v2, outbox.
+    // No unauthorized profile, alignment, or applied event is manufactured.
     const [learnerRow] = await db.select().from(learners).where(eq(learners.id, learnerId));
     const alignment = learnerRow.curriculumAlignment as {
       delivery_levels?: Record<string, string>;
     };
-    expect(alignment.delivery_levels?.math).toBe("3");
+    expect(alignment.delivery_levels?.math).toBe("2");
     const [profile] = await db
       .select()
       .from(learnerAdaptiveProfiles)
       .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
       .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
       .limit(1);
-    expect(profile.profileVersion).toBe(2);
-    expect(profile.revisionReason).toBe("recommendation_effect");
+    expect(profile.profileVersion).toBe(1);
     const outbox = await db
       .select()
       .from(adaptiveEventOutbox)
       .where(eq(adaptiveEventOutbox.learnerId, learnerId));
-    expect(outbox.some((o) => o.eventType === "recommendation.applied")).toBe(true);
-    expect(outbox.some((o) => o.eventType === "profile.version.created")).toBe(true);
+    expect(outbox.some((o) => o.eventType === "recommendation.applied")).toBe(false);
+    expect(outbox.some((o) => o.eventType === "profile.version.created")).toBe(false);
   });
 
   it("B. one bad session creates nothing; sustained decline creates ONE finding + ONE recommendation; recovery resolves it", async () => {

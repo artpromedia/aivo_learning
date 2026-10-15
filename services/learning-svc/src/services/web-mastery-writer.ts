@@ -25,6 +25,7 @@ import {
   masteryLevelFromScore,
   moveMasteryScore,
 } from "@aivo/scoring";
+import { progressionReadiness, PROGRESSION_POLICY, type CurrentSkillEvidence } from "@aivo/scoring";
 
 interface LogLike {
   info: (obj: object, msg?: string) => void;
@@ -90,6 +91,7 @@ export async function writeMasteryToWebStore(
     learnerId: string;
     /** Raw masteryUpdates from session completion (key → score). */
     updates: Record<string, number>;
+    currentEvidence?: CurrentSkillEvidence[];
   },
 ): Promise<WebMasteryMovement[]> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -127,7 +129,9 @@ export async function writeMasteryToWebStore(
       continue;
     }
 
-    const target = normalizeMasteryScore(rawScore);
+    const canonical = input.currentEvidence?.find((e) => e.skillId === key);
+    if (input.currentEvidence && (!canonical || canonical.currentScore === null)) continue;
+    const target = canonical ? canonical.currentScore! : normalizeMasteryScore(rawScore);
     const [existingRow] = await db
       .select({ id: webSkillMasteries.id, data: webSkillMasteries.data })
       .from(webSkillMasteries)
@@ -143,7 +147,7 @@ export async function writeMasteryToWebStore(
       | { score: number; confidence: number; subjectId: string }
       | undefined;
     const before = existing?.score ?? 0;
-    const after = moveMasteryScore(before, target);
+    const after = canonical ? target : moveMasteryScore(before, target);
 
     const nextRow = {
       learnerId,
@@ -151,8 +155,9 @@ export async function writeMasteryToWebStore(
       skillId: skillRow.id,
       subjectId: existing?.subjectId ?? skillRow.subjectId ?? "unknown",
       score: after,
-      level: masteryLevelFromScore(after),
-      confidence: existing ? Math.min(1, existing.confidence + 0.05) : 0.6,
+      level: canonical && !progressionReadiness(canonical, new Date(now)).approvedForPromotion ? "emerging" : masteryLevelFromScore(after),
+      confidence: canonical ? canonical.confidenceLowerBound : existing ? Math.min(1, existing.confidence + 0.05) : 0.6,
+      ...(canonical ? { evidenceVersion: PROGRESSION_POLICY.evidenceVersion, qualification: PROGRESSION_POLICY.qualification, currentEvidence: canonical } : {}),
       needsReview: target < 0.5,
       lastEvaluatedAt: now,
     };

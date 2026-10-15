@@ -180,7 +180,7 @@ def apply_scaffold_evidence(
     changes: list[dict[str, Any]] = []
     for e in evidence:
         attempted = int(e["attempted"])
-        if attempted == 0:
+        if attempted == 0 and not int(e["supports"]):
             continue
         skill = str(e["skillCode"])
         prev = nxt.get(skill) or {
@@ -190,15 +190,12 @@ def apply_scaffold_evidence(
         }
         level = int(prev.get("level", initial_scaffold_level(difficulty_band)))
         streak = int(prev.get("streak", 0))
-        if int(e["supports"]) > 0:
+        if int(e["supports"]) > 0 or (attempted > 0 and int(e["correct"]) / attempted < FADE_MIN_RATIO):
             level = min(SCAFFOLD_MAX_LEVEL, level + 1)
             streak = 0
-        elif int(e["correct"]) / attempted >= FADE_MIN_RATIO:
-            streak += 1
-            if streak >= FADE_STREAK and level > 0:
-                level -= 1
-                streak = 0
         else:
+            # Candidate thresholds are not educational-owner approval.
+            # Producer aggregates or a proposed ladder cannot authorize fading.
             streak = 0
         if level != int(prev.get("level", 0)):
             changes.append({"skillCode": skill, "from": int(prev.get("level", 0)), "to": level})
@@ -662,13 +659,13 @@ _CANONICAL_MEAN_SQL = """SELECT AVG(p_mastery) AS mean_p, COUNT(*) AS n
        FROM learner_skill_mastery
        WHERE learner_id = :lid AND subject = :subject"""
 
-CANONICAL_LOOKUP_STATES: frozenset[str] = frozenset({"found", "no_rows", "unavailable"})
+CANONICAL_LOOKUP_STATES: frozenset[str] = frozenset({"learning_current", "found", "no_rows", "unavailable"})
 
 
 def _canonical_subject_mean(
     db: Session, learner_id: str, subject_key: str
 ) -> tuple[float | None, str]:
-    """Mean BKT posterior over mastery-svc's canonical rows (read-only).
+    """Current learning-owned response projection, then mastery-svc fallback (read-only).
 
     Runs inside a SAVEPOINT: the caller holds ``FOR UPDATE`` on the brain row
     and a failing SELECT here (``learner_skill_mastery`` absent in a topology
@@ -679,6 +676,18 @@ def _canonical_subject_mean(
     verdict. Returns ``(mean, lookup)`` with ``lookup`` in
     ``CANONICAL_LOOKUP_STATES``.
     """
+    try:
+        with db.begin_nested():
+            current = db.execute(text("""SELECT count(*) AS n, avg(current_score) AS mean_p
+                FROM learning_current_skill_evidence
+                WHERE learner_id = :lid AND subject_key = :subject
+                AND tenant_id = (SELECT tenant_id FROM learners WHERE id = :lid)
+                AND current_score IS NOT NULL"""), {"lid": learner_id, "subject": subject_key}).mappings().first()
+            if current and current["n"]:
+                return round(float(current["mean_p"]), 4), "learning_current"
+    except Exception as exc:
+        logger.warning(json.dumps({"event": "brain_inbox.learning_lookup_unavailable", "learnerId": learner_id,
+            "subjectKey": subject_key, "error": exc.__class__.__name__}))
     try:
         with db.begin_nested():
             row = (
@@ -876,8 +885,7 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
                 db, env["learnerId"], canonical_subject
             )
             if canonical_mean is not None:
-                # Precedence: mastery-svc's canonical per-skill rows OWN the
-                # projection for this subject; the session heuristic yields.
+                # Current canonical evidence owns this projection; the session heuristic yields.
                 status = "superseded"
                 after_levels = dict(current_levels)
                 after_levels[subject] = canonical_mean
@@ -894,7 +902,7 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
                     },
                 )
                 result = {
-                    "projectionSource": "mastery_svc_canonical",
+                    "projectionSource": "learning_current_evidence" if canonical_lookup == "learning_current" else "mastery_svc_canonical",
                     "canonicalMean": canonical_mean,
                     "canonicalLookup": canonical_lookup,
                     "before": {"masteryLevels": current_levels},

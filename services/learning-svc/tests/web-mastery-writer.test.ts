@@ -5,6 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { type CurrentSkillEvidence } from "@aivo/scoring";
 import { webSkills, webSkillMasteries, webMasteryMaps, webLearnerProfiles } from "@aivo/db";
 import {
   normalizeMasteryScore,
@@ -12,6 +13,33 @@ import {
 } from "../src/services/web-mastery-writer.js";
 
 const log = { info: () => {}, warn: () => {} };
+
+test("canonical regression replaces a historical high without EWMA or an approved mastery label", async () => {
+  const fake = fakeDb({
+    skills: [{ id: "skl-1", subjectId: "sub-1", data: { slug: "s" } }],
+    masteries: [{ id: "old", data: { score: 0.95, confidence: 0.9, subjectId: "sub-1" } }], maps: [],
+  });
+  fake.setKey("skl-1");
+  const evidence: CurrentSkillEvidence = {
+    tenantId: "t-1", learnerId: "lrn-1", subjectKey: "math", skillId: "skl-1", objectiveId: "SYNTHETIC-objective",
+    curriculumVersionId: "SYNTHETIC-curriculum", profileRevisionId: "SYNTHETIC-profile", language: "en", rubricVersion: "SYNTHETIC-rubric",
+    observedAt: new Date().toISOString(), lastIndependentAt: new Date().toISOString(), barrier: null,
+    exposure: 1, latestIndependent: true, latestSessionId: "SYNTHETIC-session", independentCount: 4,
+    distinctItems: 4, distinctForms: 3, distinctSessions: 3, distinctContexts: 2, retention: true,
+    windowScore: 0.75, currentScore: 0, confidenceLowerBound: 0.3,
+  };
+  const movements = await writeMasteryToWebStore(fake.db as never, log, {
+    tenantId: "t-1", learnerId: "lrn-1", updates: { "skl-1": 100 }, currentEvidence: [evidence],
+  });
+  assert.equal(movements[0]!.before, 0.95);
+  assert.equal(movements[0]!.after, 0);
+  const row = fake.inserted.find((i) => i.table === webSkillMasteries)!.values.data as Record<string, unknown>;
+  assert.equal(row.score, 0);
+  assert.equal(row.level, "emerging");
+  assert.equal(row.confidence, 0.3);
+  assert.equal(row.qualification, "pending_owner_review");
+  assert.equal(row.evidenceVersion, "current-skill-evidence/1");
+});
 
 interface FakeState {
   skills: Array<{ id: string; subjectId: string | null; data: Record<string, unknown> }>;

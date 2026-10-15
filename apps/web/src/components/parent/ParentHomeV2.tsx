@@ -786,6 +786,7 @@ function ProgressStoryCard({
   // latest outcome). Absent data → no bars; shares are never invented and
   // never derived from overall mastery.
   const split = React.useMemo(() => {
+    if (!progress?.evidencePolicy?.ownerApprovalRef) return null;
     let independent = 0;
     let withSupport = 0;
     let assessed = 0;

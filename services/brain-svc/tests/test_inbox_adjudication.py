@@ -98,7 +98,7 @@ def test_envelope_normalizes_observed_at_to_naive_utc():
 # ── Scaffold fold — exact port of scaffold-fading.ts ────────────────────
 
 
-def test_scaffold_fold_fades_after_two_independent_sessions_and_restores_on_support():
+def test_scaffold_success_does_not_authorize_fade_and_support_restores():
     now = "2026-03-01T10:00:00Z"
     levels, changes = apply_scaffold_evidence(
         {},
@@ -106,30 +106,31 @@ def test_scaffold_fold_fades_after_two_independent_sessions_and_restores_on_supp
         difficulty_band="on_grade",
         now_iso=now,
     )
-    assert levels["s1"] == {"level": 1, "streak": 1, "updatedAt": now} and changes == []
+    assert levels["s1"] == {"level": 1, "streak": 0, "updatedAt": now} and changes == []
     levels, changes = apply_scaffold_evidence(
         levels,
         [{"skillCode": "s1", "attempted": 5, "correct": 4, "supports": 0}],
         difficulty_band="on_grade",
         now_iso=now,
     )
-    assert levels["s1"]["level"] == 0 and changes == [{"skillCode": "s1", "from": 1, "to": 0}]
+    assert levels["s1"]["level"] == 1 and changes == []
     levels, changes = apply_scaffold_evidence(
         levels,
         [{"skillCode": "s1", "attempted": 3, "correct": 1, "supports": 2}],
         difficulty_band="on_grade",
         now_iso=now,
     )
-    assert levels["s1"]["level"] == 1 and levels["s1"]["streak"] == 0
-    assert changes == [{"skillCode": "s1", "from": 0, "to": 1}]
-    # below_grade starts at rung 2; a mixed session resets the streak only.
+    assert levels["s1"]["level"] == 2 and levels["s1"]["streak"] == 0
+    assert changes == [{"skillCode": "s1", "from": 1, "to": 2}]
+    # below_grade starts at rung 2; credible struggle restores a rung.
     levels, changes = apply_scaffold_evidence(
         {},
         [{"skillCode": "s2", "attempted": 4, "correct": 2, "supports": 0}],
         difficulty_band="below_grade",
         now_iso=now,
     )
-    assert levels["s2"] == {"level": 2, "streak": 0, "updatedAt": now} and changes == []
+    assert levels["s2"] == {"level": 3, "streak": 0, "updatedAt": now}
+    assert changes == [{"skillCode": "s2", "from": 2, "to": 3}]
     # Zero-attempt evidence is ignored; the cap is rung 3.
     levels, _ = apply_scaffold_evidence(
         {"s3": {"level": 3, "streak": 0, "updatedAt": now}},
@@ -280,13 +281,13 @@ def test_canonical_lookup_runs_in_a_savepoint_and_a_failing_select_is_a_closed_o
     transaction) and answer ``unavailable`` so the fold still lands, instead
     of leaving Postgres in the aborted state where the next UPDATE raises
     InFailedSqlTransaction (a 500 with no recorded verdict)."""
-    assert frozenset({"found", "no_rows", "unavailable"}) == CANONICAL_LOOKUP_STATES
+    assert frozenset({"learning_current", "found", "no_rows", "unavailable"}) == CANONICAL_LOOKUP_STATES
     failing = _SavepointSession(fail=True, row=None)
     assert _canonical_subject_mean(failing, LEARNER, "reading") == (None, "unavailable")
-    assert failing.events == ["savepoint", "execute", "rollback_to_savepoint"]
+    assert failing.events == ["savepoint", "execute", "rollback_to_savepoint"] * 2
 
     found = _SavepointSession(fail=False, row={"mean_p": 0.70004, "n": 2})
-    assert _canonical_subject_mean(found, LEARNER, "reading") == (0.7, "found")
+    assert _canonical_subject_mean(found, LEARNER, "reading") == (0.7, "learning_current")
     assert found.events == ["savepoint", "execute", "release"]
 
     empty = _SavepointSession(fail=False, row={"mean_p": None, "n": 0})
@@ -513,11 +514,7 @@ def test_replay_converges_for_every_delivery_order(fold):
         assert replay_fold(baseline, shuffled, fold) == canonical
 
 
-def test_out_of_order_arrival_differs_from_naive_apply_but_replay_fixes_it():
-    # Naively folding in ARRIVAL order (support first, then two successes)
-    # fades the rung; replaying in OBSERVED order (successes first, then the
-    # struggle) restores it — the ledger replay is what makes the owner's
-    # state independent of delivery order.
+def test_out_of_order_arrival_cannot_turn_candidate_successes_into_a_fade():
     payloads = [
         {
             "difficultyBand": "on_grade",
@@ -538,6 +535,6 @@ def test_out_of_order_arrival_differs_from_naive_apply_but_replay_fixes_it():
     for e in arrival:
         naive = _scaffold_fold(naive, e["payload"])
     replayed = replay_fold({}, arrival, _scaffold_fold)
-    assert naive["s1"]["level"] == 1 and naive["s1"]["streak"] == 0  # support → 2, then fade → 1
-    assert replayed["s1"]["level"] == 1 and replayed["s1"]["streak"] == 0  # fade → 0, support → 1
+    assert naive["s1"]["level"] == 2 and naive["s1"]["streak"] == 0
+    assert replayed["s1"]["level"] == 2 and replayed["s1"]["streak"] == 0
     assert replayed == replay_fold({}, entries, _scaffold_fold)

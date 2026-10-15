@@ -77,3 +77,4 @@ export * from "./holiday-learning.js";
 export * from "./tenant-context.js";
 export * from "./audit-chain-verify.js";
 export * from "./test-helpers.js";
+export * from "./current-skill-evidence.js";

@@ -175,8 +175,8 @@ test("adaptation-explainability: newest first, full shape, limit clamped 1..100"
   assert.equal(junk.body.events.length, 3);
 });
 
-test("progress-to-grade-level: latest-outcome aggregates, gapBands, latest target standard", { skip: SKIP }, async () => {
-  const { learners, adaptiveMasteryEvidence, adaptiveLessonPlans } = await import("@aivo/db");
+test("progress-to-grade-level: canonical current evidence, never historical mastery buckets", { skip: SKIP }, async () => {
+  const { learners, adaptiveMasteryEvidence, adaptiveLessonPlans, lessonSessions, learningResponseEvidence } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const fam = await seedFamily();
   // Enrolled grade 3; global delivery grade 2; math specifically at grade 1.
@@ -196,6 +196,17 @@ test("progress-to-grade-level: latest-outcome aggregates, gapBands, latest targe
     { tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: sessionId, subjectKey: "reading", skillId: "reading.r1", supportLevel: 1, attempted: 3, correct: 2, outcome: "emerging", createdAt: new Date(t0 + 4000) },
     { tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: sessionId, subjectKey: "reading", skillId: "reading.r2", supportLevel: 3, attempted: 3, correct: 0, outcome: "access_barrier", createdAt: new Date(t0 + 5000) },
   ]);
+  // Old aggregate labels above remain history, not progression truth.
+  await db.insert(lessonSessions).values({ id: sessionId, tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSku: "TUTOR_NOVA", subject: "math" });
+  await db.insert(learningResponseEvidence).values([
+    ["math", "math.m1", null], ["math", "math.m2", null], ["math", "math.m3", null],
+    ["reading", "reading.r1", null], ["reading", "reading.r2", "access_barrier"],
+  ].map(([subjectKey, skillId, barrier], i) => ({
+    tenantId: fam.tenantId, learnerId: fam.learnerId, sessionId, eventKey: `canonical-${i}`, subjectKey: subjectKey!, skillId: skillId!,
+    objectiveId: "SYNTHETIC", curriculumVersionId: "SYNTHETIC", profileRevisionId: "SYNTHETIC", itemId: `SYNTHETIC-${i}`, itemFingerprint: `SYNTHETIC-${i}`,
+    formId: "SYNTHETIC", contextId: "mcq", independent: !barrier, correct: !barrier, hints: 0, revealed: false, attempts: 1,
+    barrier, language: "en", rubricVersion: "SYNTHETIC", sourceSurface: "lesson_shell", inputMode: "tap", observedAt: new Date(t0 + i * 1000), provenance: { fixture: "SYNTHETIC-TEST-ONLY" },
+  })));
   await db.insert(adaptiveLessonPlans).values([
     { tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: randomUUID(), subjectId: "Mathematics", tutorKey: "nova", plannerVersion: "test/1", targetStandard: { standardCode: "AIVO.MATH.3.NF.1", targetGrade: "3", lessonObjective: "old objective" }, accessPlan: {}, scaffoldStart: 1, createdAt: new Date(t0) },
     { tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: sessionId, subjectId: "Mathematics", tutorKey: "nova", plannerVersion: "test/1", targetStandard: { standardCode: "AIVO.MATH.3.NF.2", targetGrade: "3", lessonObjective: "compare fractions" }, accessPlan: {}, scaffoldStart: 2, createdAt: new Date(t0 + 2000) },
@@ -212,14 +223,17 @@ test("progress-to-grade-level: latest-outcome aggregates, gapBands, latest targe
   assert.equal(math.deliveryLevel, "1", "per-subject band beats the global delivery level");
   assert.equal(math.gapBands, 2, "grade 3 taught, presented at grade 1 → 2 bands");
   assert.deepEqual(math.counts, {
-    masteredIndependent: 1,
-    masteredWithSupport: 1,
-    emerging: 0, // m2 moved on — latest outcome wins
-    prerequisiteGap: 1,
+    masteredIndependent: 0,
+    masteredWithSupport: 0,
+    emerging: 3,
+    prerequisiteGap: 0,
     accessBarrier: 0,
     notAssessed: 0,
   });
   assert.equal(math.distinctSkills, 3);
+  assert.equal(body.evidencePolicy.qualification, "pending_owner_review");
+  assert.equal(body.currentSkillEvidence.length, 5);
+  assert.ok(body.currentSkillEvidence.every((e: any) => e.readiness.approvedForPromotion === false));
   assert.equal(math.latestTargetStandard.standardCode, "AIVO.MATH.3.NF.2", "latest plan's target wins");
   assert.ok(typeof math.lastEvidenceAt === "string");
 

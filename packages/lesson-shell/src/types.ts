@@ -963,6 +963,10 @@ export const sessionSummarySchema = z.object({
   stars: z.number(),
   masteryFrom: z.number(),
   masteryTo: z.number(),
+  progression: z.object({
+    evidenceVersion: z.string(), policyVersion: z.string(), qualification: z.string(),
+    approvedForPromotion: z.boolean(),
+  }).optional(),
   confidence: z.object({ start: z.string().optional(), end: z.string().optional() }),
   /** Human-readable observations ("Used fraction bars", "Asked for another way once"). */
   flagsUsed: z.array(z.string()),

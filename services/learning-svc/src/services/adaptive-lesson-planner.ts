@@ -87,6 +87,7 @@ export interface PlanAdaptiveLessonInput {
   } | null;
   masteredSkillIds: ReadonlySet<string>;
   recentSkillIds: ReadonlySet<string>;
+  revisitSkillIds?: ReadonlySet<string>;
   schoolingMode?: "in_school" | "homeschool" | "hybrid" | "not_in_school";
   teacherPlan?: { title?: string; topics?: readonly string[]; standards?: readonly string[] } | null;
   /**
@@ -139,6 +140,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     gradeTarget: instructionGrade,
     masteredSkillIds: input.masteredSkillIds,
     recentSkillIds: input.recentSkillIds,
+    revisitSkillIds: input.revisitSkillIds,
     // Canonical-target focus: sequence WITHIN the published objective's
     // skill refs / validated standards instead of the generic next skill.
     focusSkillIds: canonical?.skillRefs?.length ? new Set(canonical.skillRefs) : undefined,
@@ -472,8 +474,8 @@ export function classifyMasteryOutcome(args: {
 }): MasteryEvidenceOutcome {
   if (args.attempted === 0) return "not_assessed";
   const ratio = args.correct / args.attempted;
-  if (ratio >= 0.8 && args.supports === 0 && args.scaffoldRung <= 1) return "mastered_independent";
-  if (ratio >= 0.8) return "mastered_with_support";
+  // Per-session summaries are not mastery qualification. Current response
+  // evidence + reviewed policy govern promotion (current-skill-evidence/1).
   if (ratio < 0.4 && args.accessibilityFallbackEvents > 0) return "access_barrier";
   if (ratio < 0.4 && args.isBridgeSkill) return "prerequisite_gap";
   return "emerging";

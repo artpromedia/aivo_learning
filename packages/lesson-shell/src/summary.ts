@@ -178,7 +178,7 @@ const TEACHER_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks", "stars", "masteryFrom", "masteryTo",
   "confidence", "flagsUsed", "supportsActive", "nextUp", "homeworkTie",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "progression", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 
@@ -192,7 +192,7 @@ const THERAPIST_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks",
   "confidence", "supportsActive",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "progression", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 
@@ -207,7 +207,7 @@ const DISTRICT_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks", "stars", "masteryFrom", "masteryTo",
   "supportsActive", "nextUp", "homeworkTie",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "progression", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 

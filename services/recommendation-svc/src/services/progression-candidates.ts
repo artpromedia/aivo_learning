@@ -28,6 +28,7 @@ import {
   GRADE_BANDS,
   gradeBandIndex,
   normalizeGradeBand,
+  progressionReadiness, PROGRESSION_POLICY, type CurrentSkillEvidence,
   type GradeBand,
 } from "@aivo/scoring";
 import { buildEvidenceFromSignals, type LearnerSignal } from "./recommendation-evidence-builder.js";
@@ -93,6 +94,7 @@ interface MasterySignalMeta {
   before?: number;
   after?: number;
   confidence?: number;
+  currentEvidence?: CurrentSkillEvidence;
   /**
    * "snapshot" marks current-state evidence the emitter includes alongside a
    * real movement (e.g. the subject's other on-grade skills) so the upward
@@ -131,7 +133,9 @@ function newRecommendation(
     districtCategory: fields.type,
     currentValue: fields.currentValue,
     proposedValue: fields.proposedValue,
-    confidence: calibratedConfidence(fields.evidence),
+    confidence: fields.type === "delivery_level_change"
+      ? Math.min(...fields.evidence.map((e) => Number((e.metadata?.currentEvidence as CurrentSkillEvidence | undefined)?.confidenceLowerBound ?? 0)))
+      : calibratedConfidence(fields.evidence),
     evidenceSufficiency: classifyEvidenceSufficiency(fields.evidence),
     severity: "notice",
     evidence: fields.evidence,
@@ -165,9 +169,10 @@ export function buildUpwardDeliveryCandidates(
 
   const qualifying = masterySignals(input.signals).filter(
     (s) =>
+      Boolean(s.meta.currentEvidence && progressionReadiness(s.meta.currentEvidence).sufficient) &&
       (s.value as number) >= UPWARD_MIN_SCORE &&
       ON_GRADE_LEVELS.has(s.meta.levelAfter ?? "") &&
-      (s.meta.confidence ?? UPWARD_MIN_CONFIDENCE) >= UPWARD_MIN_CONFIDENCE,
+      (s.meta.currentEvidence?.confidenceLowerBound ?? 0) >= PROGRESSION_POLICY.minConfidenceLowerBound,
   );
 
   // Wave C (G1): group by the canonical subject key when the emitter tagged
@@ -209,12 +214,11 @@ export function buildUpwardDeliveryCandidates(
       out.push(
         newRecommendation(input, {
           type: "delivery_level_change",
-          title: "Offer stretch material — one grade ahead",
+          title: "Review candidate for stretch material",
           parentSummary:
-            `Your learner is consistently exceeding grade-level expectations on ` +
-            `${stretchSkills.size} skills in this subject. We recommend offering material one ` +
-            `grade ahead (grade ${stretchBand}) in this subject so they stay challenged. ` +
-            `Their enrolled grade does not change, and this is easy to reverse.`,
+            `Current independent responses across ${stretchSkills.size} skills meet unapproved candidate thresholds. ` +
+            `A proposed grade ${stretchBand} access change requires policy-owner review and existing human approval. ` +
+            `This is not calibrated grade-level mastery or approved efficacy evidence; the enrolled grade does not change.`,
           currentValue: deliveryBand,
           proposedValue: {
             subjectId,
@@ -242,11 +246,11 @@ export function buildUpwardDeliveryCandidates(
     out.push(
       newRecommendation(input, {
         type: "delivery_level_change",
-        title: "Raise delivery level — sustained mastery",
+        title: "Review candidate delivery-level change",
         parentSummary:
-          `Your learner has mastered ${distinctSkills.size} skills at grade level in this subject ` +
-          `while working below their enrolled grade. We recommend raising the delivery level one ` +
-          `band (toward grade ${gradeBand}) so the material keeps pace with them.`,
+          `Current independent responses across ${distinctSkills.size} skills meet unapproved candidate thresholds. ` +
+          `A one-band access change toward grade ${gradeBand} requires policy-owner review and existing human approval. ` +
+          `These response scores do not establish calibrated grade-level mastery or approved efficacy.`,
         currentValue: deliveryBand,
         proposedValue: {
           subjectId,
