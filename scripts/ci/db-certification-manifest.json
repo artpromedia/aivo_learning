@@ -82,6 +82,10 @@
           "minCases": 12
         },
         {
+          "file": "test/access-learners-ended.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/accommodation-requests.test.ts",
           "minCases": 7
         },
