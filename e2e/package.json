@@ -2,7 +2,7 @@
   "name": "@aivo/e2e",
   "version": "0.0.0",
   "private": true,
-  "description": "Black-box API E2E suite (Playwright) for apps/web. Standalone — intentionally OUTSIDE the pnpm workspace (pnpm-workspace.yaml globs apps/web, packages/*, services/*) so the root lockfile and `pnpm install --frozen-lockfile` CI stay untouched.",
+  "description": "Black-box API E2E suite (Playwright) for apps/web. Standalone \u2014 intentionally OUTSIDE the pnpm workspace (pnpm-workspace.yaml globs apps/web, packages/*, services/*) so the root lockfile and `pnpm install --frozen-lockfile` CI stay untouched.",
   "scripts": {
     "test": "playwright test",
     "typecheck": "tsc --noEmit -p tsconfig.json && node typecheck-guards.mjs",
@@ -14,10 +14,11 @@
     "test:golden-journey": "playwright test --config=playwright.golden.config.ts"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.10.0",
+    "@axe-core/playwright": "4.12.1",
     "@clerk/testing": "^2.2.28",
     "@playwright/test": "^1.48.0",
     "@types/node": "^22.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "axe-core": "4.12.1"
   }
 }
