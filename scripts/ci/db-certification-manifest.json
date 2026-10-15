@@ -412,6 +412,10 @@
         {
           "file": "test/weekly-plans.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "test/brain-lens.test.ts",
+          "minCases": 3
         }
       ]
     },
@@ -914,6 +918,22 @@
         {
           "file": "tests/weekly-plan-target.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "tests/d02-domain-response.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/d05-assignment-entry.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/entry-check.integration.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/p6-objective-pin.test.ts",
+          "minCases": 1
         }
       ]
     },
