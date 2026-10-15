@@ -27203,5 +27203,45 @@
         "not_assessed": "Not assessed yet"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "Parent / guardian",
+      "family_authority": "Family authority",
+      "caregiver": "Caregiver",
+      "district_therapist": "Therapist",
+      "parent_invited_therapist": "Therapist",
+      "district_teacher": "Teacher",
+      "parent_invited_teacher": "Teacher"
+    },
+    "policy": {
+      "default": "Default sharing policy",
+      "district": "District policy",
+      "family": "Family policy"
+    },
+    "seeSummary": "You can see {fields} fields; {editable} allow a request or edit. {hidden} fields aren't shared with you.",
+    "fieldsTitle": "What you can see",
+    "cap": {
+      "view": "View",
+      "request": "Request a change",
+      "edit": "Edit",
+      "hidden": "Not shared"
+    },
+    "hiddenCount": "{n} field(s) aren't shared with you.",
+    "notShared": {
+      "title": "{owner}'s answers about {field} aren't shared with you.",
+      "body": "You can see that this field was touched and by whom. If you need the detail, ask {owner} to share it — AIVO can't grant that for them.",
+      "ok": "OK"
+    },
+    "accessEnded": {
+      "title": "Your access to {learner}'s profile ended on {date}.",
+      "body": "Anything you added before {date} stays in {learner}'s history for people who are still authorized; you won't see it here any more."
+    },
+    "queuedRejected": {
+      "title": "A correction you saved offline couldn't be sent.",
+      "body": "Your access changed before it synced, so it was checked again and not applied. Nothing about {learner}'s profile changed.",
+      "keep": "Keep for me",
+      "discard": "Discard"
+    }
   }
 }

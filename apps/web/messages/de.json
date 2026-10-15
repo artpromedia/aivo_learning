@@ -27205,5 +27205,45 @@
         "not_assessed": "Noch nicht bewertet"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "Elternteil / Vormund",
+      "family_authority": "Familiäre Autorität",
+      "caregiver": "Betreuungsperson",
+      "district_therapist": "Therapeut",
+      "parent_invited_therapist": "Therapeut",
+      "district_teacher": "Lehrkraft",
+      "parent_invited_teacher": "Lehrkraft"
+    },
+    "policy": {
+      "default": "Standard-Freigaberichtlinie",
+      "district": "Bezirksrichtlinie",
+      "family": "Familienrichtlinie"
+    },
+    "seeSummary": "Sie sehen {fields} Felder; {editable} erlauben eine Anfrage oder Bearbeitung. {hidden} Felder werden nicht geteilt.",
+    "fieldsTitle": "Was Sie sehen können",
+    "cap": {
+      "view": "Ansehen",
+      "request": "Änderung anfragen",
+      "edit": "Bearbeiten",
+      "hidden": "Nicht geteilt"
+    },
+    "hiddenCount": "{n} Feld(er) werden nicht mit Ihnen geteilt.",
+    "notShared": {
+      "title": "{owner}s Antworten zu {field} werden nicht mit Ihnen geteilt.",
+      "body": "Sie sehen, dass das Feld bearbeitet wurde und von wem. Wenn Sie Details brauchen, bitten Sie {owner} um Freigabe — AIVO kann das nicht für sie gewähren.",
+      "ok": "OK"
+    },
+    "accessEnded": {
+      "title": "Ihr Zugriff auf {learner}s Profil endete am {date}.",
+      "body": "Alles, was Sie vor dem {date} hinzugefügt haben, bleibt in {learner}s Verlauf für weiterhin Berechtigte; Sie sehen es hier nicht mehr."
+    },
+    "queuedRejected": {
+      "title": "Eine offline gespeicherte Korrektur konnte nicht gesendet werden.",
+      "body": "Ihr Zugriff hat sich vor der Synchronisation geändert; sie wurde erneut geprüft und nicht angewendet. Nichts am Profil von {learner} hat sich geändert.",
+      "keep": "Aufbewahren",
+      "discard": "Verwerfen"
+    }
   }
 }

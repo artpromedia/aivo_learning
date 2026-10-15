@@ -27205,5 +27205,45 @@
         "not_assessed": "まだひょうかしていない"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "> / ",
+      "family_authority": "u5bb6u5eadu306eu6a29u9650",
+      "caregiver": "u30b1u30a2u30aeu30d0u30fc",
+      "district_therapist": "u30bbu30e9u30d4u30b9u30c8",
+      "parent_invited_therapist": "u30bbu30e9u30d4u30b9u30c8",
+      "district_teacher": "u6559u5e2b",
+      "parent_invited_teacher": "u6559u5e2b"
+    },
+    "policy": {
+      "default": "u30c7u30d5u30a9u30ebu30c8u306eu5171u6709u30ddu30eau30b7u30fc",
+      "district": "u5b66u533au306eu30ddu30eau30b7u30fc",
+      "family": "u5bb6u5eadu306eu30ddu30eau30b7u30fc"
+    },
+    "seeSummary": "{fields}u500bu306eu30d5u30a3u30fcu30ebu30c9u304cu898bu3048u307eu3059u3002{editable}u500bu306fu30eau30afu30a8u30b9u30c8u3084u7de8u96c6u304cu3067u304du307eu3059u3002{hidden}u500bu306fu5171u6709u3055u308cu3066u3044u307eu305bu3093u3002",
+    "fieldsTitle": "u898bu3089u308cu308bu5185u5bb9",
+    "cap": {
+      "view": "u95b2u89a7",
+      "request": "u5909u66f4u3092u30eau30afu30a8u30b9u30c8",
+      "edit": "u7de8u96c6",
+      "hidden": "u5171u6709u306au3057"
+    },
+    "hiddenCount": "{n}u500bu306eu30d5u30a3u30fcu30ebu30c9u306fu5171u6709u3055u308cu3066u3044u307eu305bu3093u3002",
+    "notShared": {
+      "title": "{field}u306bu3064u3044u3066u306e{owner}u306eu56deu7b54u306fu5171u6709u3055u308cu3066u3044u307eu305bu3093u3002",
+      "body": "u305du306eu30d5u30a3u30fcu30ebu30c9u304cu66f4u65b0u3055u308cu305fu3053u3068u3068u8ab0u304cu66f4u65b0u3057u305fu304bu306fu898bu3048u307eu3059u3002u8a73u3057u304fu77e5u308au305fu3044u3068u304du306f{owner}u306bu5171u6709u3057u3066u3082u3089u3063u3066u304fu3060u3055u3044 u2014 AIVOu304cu4ee3u308fu308au306bu8a31u53efu3059u308bu3053u3068u306fu3067u304du307eu305bu3093u3002",
+      "ok": "OK"
+    },
+    "accessEnded": {
+      "title": "{learner}u306eu30d7u30edu30d5u30a3u30fcu30ebu3078u306eu30a2u30afu30bbu30b9u306f{date}u306bu7d42u4e86u3057u307eu3057u305fu3002",
+      "body": "{date}u307eu3067u306bu8ffdu52a0u3057u305fu5185u5bb9u306fu3001u5f15u304du7d9au304du6a29u9650u306eu3042u308bu4ebau306e{learner}u306eu5c65u6b74u306bu6b8bu308au307eu3059u304cu3001u3053u3053u3067u306fu898bu3048u306au304fu306au308au307eu3059u3002"
+    },
+    "queuedRejected": {
+      "title": "u30aau30d5u30e9u30a4u30f3u3067u4fddu5b58u3057u305fu4feeu6b63u3092u9001u4fe1u3067u304du307eu305bu3093u3067u3057u305fu3002",
+      "body": "u540cu671fu306eu524du306bu30a2u30afu30bbu30b9u304cu5909u308fu3063u305fu305fu3081u3001u518du78bau8a8du3055u308cu3066u9069u7528u3055u308cu307eu305bu3093u3067u3057u305fu3002{learner}u306eu30d7u30edu30d5u30a3u30fcu30ebu306fu5909u308fu3063u3066u3044u307eu305bu3093u3002",
+      "keep": "u4fddu5b58u3059u308b",
+      "discard": "u524au9664"
+    }
   }
 }

@@ -27205,5 +27205,45 @@
         "not_assessed": "Pas encore évalué"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "Parent / tuteur",
+      "family_authority": "Autorité familiale",
+      "caregiver": "Aidant",
+      "district_therapist": "Thérapeute",
+      "parent_invited_therapist": "Thérapeute",
+      "district_teacher": "Enseignant",
+      "parent_invited_teacher": "Enseignant"
+    },
+    "policy": {
+      "default": "Politique de partage par défaut",
+      "district": "Politique du district",
+      "family": "Politique familiale"
+    },
+    "seeSummary": "Vous voyez {fields} champs ; {editable} permettent une demande ou modification. {hidden} champs ne vous sont pas partagés.",
+    "fieldsTitle": "Ce que vous voyez",
+    "cap": {
+      "view": "Voir",
+      "request": "Demander un changement",
+      "edit": "Modifier",
+      "hidden": "Non partagé"
+    },
+    "hiddenCount": "{n} champ(s) ne vous sont pas partagés.",
+    "notShared": {
+      "title": "Les réponses de {owner} sur {field} ne vous sont pas partagées.",
+      "body": "Vous voyez que ce champ a été modifié et par qui. Pour le détail, demandez à {owner} de le partager — AIVO ne peut pas l'accorder à sa place.",
+      "ok": "OK"
+    },
+    "accessEnded": {
+      "title": "Votre accès au profil de {learner} s'est terminé le {date}.",
+      "body": "Ce que vous avez ajouté avant le {date} reste dans l'historique de {learner} pour les personnes toujours autorisées ; vous ne le verrez plus ici."
+    },
+    "queuedRejected": {
+      "title": "Une correction enregistrée hors ligne n'a pas pu être envoyée.",
+      "body": "Votre accès a changé avant la synchronisation ; elle a été revérifiée et non appliquée. Rien n'a changé dans le profil de {learner}.",
+      "keep": "La garder",
+      "discard": "Supprimer"
+    }
   }
 }

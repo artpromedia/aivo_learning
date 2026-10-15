@@ -27205,5 +27205,45 @@
         "not_assessed": "아직 평가 안 함"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "학부모 / 보호자",
+      "family_authority": "가정 권한자",
+      "caregiver": "돌봄 제공자",
+      "district_therapist": "치료사",
+      "parent_invited_therapist": "치료사",
+      "district_teacher": "교사",
+      "parent_invited_teacher": "교사"
+    },
+    "policy": {
+      "default": "기본 공유 정책",
+      "district": "교육구 정책",
+      "family": "가정 정책"
+    },
+    "seeSummary": "{fields}개 필드를 볼 수 있고 {editable}개는 요청·수정이 가능합니다. {hidden}개 필드는 공유되지 않습니다.",
+    "fieldsTitle": "볼 수 있는 항목",
+    "cap": {
+      "view": "보기",
+      "request": "변경 요청",
+      "edit": "수정",
+      "hidden": "비공유"
+    },
+    "hiddenCount": "{n}개 필드는 공유되지 않습니다.",
+    "notShared": {
+      "title": "{field}에 대한 {owner}의 답변은 공유되지 않았습니다.",
+      "body": "해당 필드가 변경됐고 누가 했는지는 볼 수 있습니다. 자세한 내용은 {owner}에게 공유를 요청하세요 — AIVO가 대신 허용할 수 없습니다.",
+      "ok": "확인"
+    },
+    "accessEnded": {
+      "title": "{learner}의 프로필에 대한 접근이 {date}에 종료됐습니다.",
+      "body": "{date} 이전에 추가한 내용은 여전히 권한이 있는 사람의 {learner} 기록에 남아 있지만 여기서는 더 이상 보이지 않습니다."
+    },
+    "queuedRejected": {
+      "title": "오프라인으로 저장한 수정을 보낼 수 없었습니다.",
+      "body": "동기화 전에 접근 권한이 바뀌어 다시 확인 후 적용되지 않았습니다. {learner}의 프로필은 바뀌지 않았습니다.",
+      "keep": "보관",
+      "discard": "삭제"
+    }
   }
 }

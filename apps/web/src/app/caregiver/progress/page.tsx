@@ -9,6 +9,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
+import { RoleLensHeader } from "@/components/brain/lens/RoleLens";
 
 const SUBJECT_COLOR: Record<string, string> = {
   ela: "#0EA5E9", math: "#10B981", science: "#10B981", creative: "#D97706",
@@ -29,6 +30,8 @@ export default function CaregiverProgressPage() {
     <div>
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: learnerName, inviter: inviterName })}</p>
+      {/* D04: server lens projection drives the capability header. */}
+      {learnerId ? <RoleLensHeader learnerId={learnerId} /> : null}
 
       <div className="mt-4">
         {mastery.status === "loading" && <Loading label={tc("states.loading")} />}

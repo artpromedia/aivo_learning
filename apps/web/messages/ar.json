@@ -27205,5 +27205,45 @@
         "not_assessed": "لم يُقيَّم بعد"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "الوالد / الوصي",
+      "family_authority": "السلطة الأسرية",
+      "caregiver": "مقدّم الرعاية",
+      "district_therapist": "المعالج",
+      "parent_invited_therapist": "المعالج",
+      "district_teacher": "المعلم",
+      "parent_invited_teacher": "المعلم"
+    },
+    "policy": {
+      "default": "سياسة المشاركة الافتراضية",
+      "district": "سياسة المنطقة",
+      "family": "السياسة الأسرية"
+    },
+    "seeSummary": "يمكنك رؤية {fields} حقلاً؛ {editable} تسمح بطلب أو تعديل. {hidden} حقلاً غير مشاركة معك.",
+    "fieldsTitle": "ما يمكنك رؤيته",
+    "cap": {
+      "view": "عرض",
+      "request": "طلب تغيير",
+      "edit": "تعديل",
+      "hidden": "غير مشارك"
+    },
+    "hiddenCount": "{n} حقلاً غير مشاركة معك.",
+    "notShared": {
+      "title": "إجابات {owner} عن {field} غير مشاركة معك.",
+      "body": "يمكنك رؤية أن الحقل تم تعديله ومن قام بذلك. إذا احتجت التفاصيل، اطلب من {owner} مشاركتها — لا يمكن لـAIVO منحها عنهم.",
+      "ok": "حسنًا"
+    },
+    "accessEnded": {
+      "title": "انتهى وصولك إلى ملف {learner} في {date}.",
+      "body": "كل ما أضفته قبل {date} يبقى في سجل {learner} لمن لا يزالون مخولين؛ لن تراه هنا بعد الآن."
+    },
+    "queuedRejected": {
+      "title": "تعذّر إرسال تصحيح حفظته دون اتصال.",
+      "body": "تغيّر وصولك قبل المزامنة، فأعيد التحقق ولم يُطبق. لم يتغير شيء في ملف {learner}.",
+      "keep": "احتفظ به",
+      "discard": "تجاهل"
+    }
   }
 }

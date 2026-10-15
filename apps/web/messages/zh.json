@@ -27205,5 +27205,45 @@
         "not_assessed": "尚未评估"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "u5bb6u957f / u76d1u62a4u4eba",
+      "family_authority": "u5bb6u5eadu6743u9650u4eba",
+      "caregiver": "u7167u62a4u4eba",
+      "district_therapist": "u6cbbu7597u5e08",
+      "parent_invited_therapist": "u6cbbu7597u5e08",
+      "district_teacher": "u6559u5e08",
+      "parent_invited_teacher": "u6559u5e08"
+    },
+    "policy": {
+      "default": "u9ed8u8ba4u5171u4eabfu653fu7b56",
+      "district": "u5b66u533au653fu7b56",
+      "family": "u5bb6u5eadu653fu7b56"
+    },
+    "seeSummary": "u60a8u53efu4ee5u67e5u770b {fields} u4e2au5b57u6bb5uff1b{editable} u4e2au5141u8bb8u8bf7u6c42u6216u7f16u8f91u3002{hidden} u4e2au5b57u6bb5u672au4e0eu60a8u5171u4eabfu3002",
+    "fieldsTitle": "u60a8u53efu4ee5u67e5u770bu7684u5185u5bb9",
+    "cap": {
+      "view": "u67e5u770b",
+      "request": "u8bf7u6c42u66f4u6539",
+      "edit": "u7f16u8f91",
+      "hidden": "u672au5171u4eab"
+    },
+    "hiddenCount": "u6709 {n} u4e2au5b57u6bb5u672au4e0eu60a8u5171u4eabfu3002",
+    "notShared": {
+      "title": "{owner} u5173u4e8e {field} u7684u56deu7b54u672au4e0eu60a8u5171u4eabfu3002",
+      "body": "u60a8u53efu4ee5u770bu5230u8be5u5b57u6bb5u5df2u88abu66f4u65b0u4ee5u53cau7531u8c01u66f4u65b0u3002u5982u9700u8be6u60c5uff0cu8bf7u8ba9 {owner} u5206u4eabu2014u2014AIVO u4e0du80fdu4ee3u5176u6388u6743u3002",
+      "ok": "u597du7684"
+    },
+    "accessEnded": {
+      "title": "u60a8u5bf9 {learner} u8d44u6599u7684u8bbfu95eeu4e8e {date} u7ec8u6b62u3002",
+      "body": "u60a8u5728 {date} u4e4bu524du6dfbu52a0u7684u5185u5bb9u4ecd4fddu7559u5728 {learner} u7684u8bb0u5f55u4e2du4f9bu4ecd6709u6743u9650u7684u4ebau5458u67e5u770buff1bu4f46u60a8u5728u6b64u5904u4e0du518du80fdu770bu5230u3002"
+    },
+    "queuedRejected": {
+      "title": "u60a8u79bbu7ebfu4fddu5b58u7684u4feeu6b63u65e0u6cd5u53d1u9001u3002",
+      "body": "u540cu6b65u524du60a8u7684u8bbfu95eeu6743u9650u5df2u53d8u66f4uff0cu56e0u6b64u7ecf8u8fc7u91cdu65b0u9a8cu8bc1u672au4e88u5e94u7528u3002{learner} u7684u8d44u6599u672au53d8u66f4u3002",
+      "keep": "u4fddu7559",
+      "discard": "u5220u9664"
+    }
   }
 }

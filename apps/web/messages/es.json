@@ -27205,5 +27205,45 @@
         "not_assessed": "Aún no evaluado"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "Padre / tutor",
+      "family_authority": "Autoridad familiar",
+      "caregiver": "Cuidador",
+      "district_therapist": "Terapeuta",
+      "parent_invited_therapist": "Terapeuta",
+      "district_teacher": "Docente",
+      "parent_invited_teacher": "Docente"
+    },
+    "policy": {
+      "default": "Política de compartición predeterminada",
+      "district": "Política del distrito",
+      "family": "Política familiar"
+    },
+    "seeSummary": "Puedes ver {fields} campos; {editable} permiten una solicitud o edición. {hidden} campos no se comparten contigo.",
+    "fieldsTitle": "Lo que puedes ver",
+    "cap": {
+      "view": "Ver",
+      "request": "Solicitar un cambio",
+      "edit": "Editar",
+      "hidden": "No compartido"
+    },
+    "hiddenCount": "{n} campo(s) no se comparten contigo.",
+    "notShared": {
+      "title": "Las respuestas de {owner} sobre {field} no se comparten contigo.",
+      "body": "Puedes ver que el campo fue tocado y por quién. Si necesitas el detalle, pide a {owner} que lo comparta — AIVO no puede concederlo por ellos.",
+      "ok": "Aceptar"
+    },
+    "accessEnded": {
+      "title": "Tu acceso al perfil de {learner} terminó el {date}.",
+      "body": "Todo lo que agregaste antes del {date} queda en el historial de {learner} para quienes aún están autorizados; ya no lo verás aquí."
+    },
+    "queuedRejected": {
+      "title": "Una corrección guardada sin conexión no pudo enviarse.",
+      "body": "Tu acceso cambió antes de sincronizar, así que se volvió a verificar y no se aplicó. Nada del perfil de {learner} cambió.",
+      "keep": "Conservarla",
+      "discard": "Descartar"
+    }
   }
 }

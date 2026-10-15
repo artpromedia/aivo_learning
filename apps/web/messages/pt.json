@@ -27205,5 +27205,45 @@
         "not_assessed": "Ainda não avaliado"
       }
     }
+  },
+  "lens": {
+    "role": {
+      "guardian": "Pai / responsável",
+      "family_authority": "Autoridade familiar",
+      "caregiver": "Cuidador",
+      "district_therapist": "Terapeuta",
+      "parent_invited_therapist": "Terapeuta",
+      "district_teacher": "Professor",
+      "parent_invited_teacher": "Professor"
+    },
+    "policy": {
+      "default": "Política de partilha padrão",
+      "district": "Política do distrito",
+      "family": "Política familiar"
+    },
+    "seeSummary": "Pode ver {fields} campos; {editable} permitem um pedido ou edição. {hidden} campos não são partilhados consigo.",
+    "fieldsTitle": "O que pode ver",
+    "cap": {
+      "view": "Ver",
+      "request": "Pedir alteração",
+      "edit": "Editar",
+      "hidden": "Não partilhado"
+    },
+    "hiddenCount": "{n} campo(s) não são partilhados consigo.",
+    "notShared": {
+      "title": "As respostas de {owner} sobre {field} não são partilhadas consigo.",
+      "body": "Pode ver que o campo foi alterado e por quem. Se precisar do detalhe, peça a {owner} que o partilhe — a AIVO não pode conceder isso por eles.",
+      "ok": "OK"
+    },
+    "accessEnded": {
+      "title": "O seu acesso ao perfil de {learner} terminou em {date}.",
+      "body": "Tudo o que adicionou antes de {date} fica no histórico de {learner} para quem ainda tem autorização; já não o verá aqui."
+    },
+    "queuedRejected": {
+      "title": "Uma correção guardada offline não pôde ser enviada.",
+      "body": "O seu acesso mudou antes da sincronização, por isso foi verificada de novo e não foi aplicada. Nada no perfil de {learner} mudou.",
+      "keep": "Guardar",
+      "discard": "Descartar"
+    }
   }
 }

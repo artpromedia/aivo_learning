@@ -35,7 +35,8 @@ import {
   type CorrectableFieldPath,
 } from "@mobile/lib/brainProfileControl";
 import { brainCorrectionOutbox, flushBrainCorrections, startOutboxAutoFlush } from "@mobile/lib/offline";
-import type { QueuedBrainCorrection } from "@mobile/lib/brainCorrectionOutbox";
+import type { QueuedBrainCorrection, BrainCorrectionDeadLetter } from "@mobile/lib/brainCorrectionOutbox";
+import { RejectedQueuedWriteBanner, AccessEndedGate } from "@mobile/components/brainLens";
 
 /**
  * ParentBrainProfile — the mobile Virtual Brain Control Center (design
@@ -184,9 +185,11 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   // Device-queued corrections (durable outbox) for THIS learner. The armed
   // foreground auto-flush is what makes the "will sync" promise true.
   const [queuedRows, setQueuedRows] = React.useState<QueuedBrainCorrection[]>([]);
+  const [rejectedRows, setRejectedRows] = React.useState<BrainCorrectionDeadLetter[]>([]);
   const refreshQueued = React.useCallback(() => {
     if (!learnerId) return;
     void brainCorrectionOutbox.pendingForLearner(learnerId).then(setQueuedRows).catch(() => {});
+    void brainCorrectionOutbox.deadLetters().then(setRejectedRows).catch(() => {});
   }, [learnerId]);
   React.useEffect(() => {
     startOutboxAutoFlush();
@@ -405,6 +408,17 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
 
       {/* Offline queue (durable): the promise below is armed above. */}
       {queuedRows.length > 0 ? <OfflineBanner queued={queuedRows.length} onSyncNow={syncNow} /> : null}
+      {/* P3: a queued correction the server re-authorized as denied (409)
+          dead-letters — keep the device copy or discard it, never pretend. */}
+      {rejectedRows.filter((d) => d.learnerId === learnerId).map((d, i) => (
+        <RejectedQueuedWriteBanner
+          key={`${d.learnerId}-${d.fieldPath}-${d.queuedAt}-${i}`}
+          learnerName={name}
+          date={new Date(d.queuedAt).toLocaleDateString()}
+          onKeep={() => void brainCorrectionOutbox.discardDeadLetter(d.fieldPath, learnerId).then(refreshQueued).catch(() => {})}
+          onDiscard={() => void brainCorrectionOutbox.discardDeadLetter(d.fieldPath, learnerId).then(refreshQueued).catch(() => {})}
+        />
+      ))}
 
       {/* The invariant, stated to the parent, whenever the write path is live. */}
       {correctionsServed ? <Text style={st.explainer}>{t("correction.reviewExplainer", { name })}</Text> : null}
