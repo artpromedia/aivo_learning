@@ -663,6 +663,25 @@ jobs:
         working-directory: e2e
         run: node ../scripts/ci/auth-traceability.mjs --record-hermetic journey-results.auth-hermetic.json journey-summary.auth-hermetic.json
 
+      - name: Deployed capability preflight (every replica, same resolver as /signin)
+        id: capability_preflight
+        # Collection must not hide the other lanes' evidence, so this step
+        # records its verdict and the final "Enforce deployed capability
+        # preflight" step fails the job on it. Run 38675319380 is why: the
+        # provider gate was green while the pod resolved every optional method
+        # stale_certification, and J3/J12 spent their budgets on hidden controls.
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_EXPECT_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          node ../scripts/ci/deployed-capability-preflight.mjs \
+            --base-url "${E2E_BASE_URL}" --environment staging \
+            --expected-sha "${E2E_EXPECT_SHA}" --samples 8 \
+            --out capability-preflight.staging.json
+
       - name: Run exact-SHA journeys against staging
         working-directory: e2e
         env:
@@ -1035,8 +1054,17 @@ jobs:
             e2e/journey-summary.*.json
             e2e/journey-evidence-summary.json
             e2e/journey-evidence-summary.md
+            e2e/capability-preflight.staging.json
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Enforce deployed capability preflight
+        if: ${{ !cancelled() && steps.capability_preflight.outcome != 'success' }}
+        env:
+          PREFLIGHT_OUTCOME: ${{ steps.capability_preflight.outcome }}
+        run: |
+          echo "::error title=Deployed capability preflight ${PREFLIGHT_OUTCOME}::The deployed web pods do not resolve every promised auth method from one verified CLERK_METHOD_CAPABILITIES manifest (see e2e/capability-preflight.staging.json in staging-journey-report). Refresh: seed-clerk-vault.yml mode=refresh-capabilities (docs/auth/clerk-method-capabilities.md)."
+          exit 1
 
   # ---------------------------------------------------------------------------
   # verify-candidate-ci (P01): the staging-certified marker is what production

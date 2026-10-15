@@ -19,6 +19,8 @@
  */
 
 import { resolveAuthCapabilities, type AuthCapabilities } from "./capabilities";
+import { diagnoseCapabilityManifest, type ManifestDiagnosis } from "./capability-diagnostics";
+import { deriveClerkFrontendApiHost } from "./clerk-csp";
 
 export type AuthProviderMode = "legacy" | "dual" | "clerk";
 
@@ -92,6 +94,18 @@ export function serverAuthCapabilities(env: NodeJS.ProcessEnv = process.env): Au
     socialFlag: clerkSocialEnabled(env),
     manifestJson: env.CLERK_METHOD_CAPABILITIES ?? null,
     maxAgeHours: parseMaxAgeHours(env.CLERK_CAPABILITIES_MAX_AGE_HOURS),
+  });
+}
+
+/**
+ * Nonsecret diagnosis of the SAME env input serverAuthCapabilities() resolves
+ * for /signin, bound to the instance this process's publishable key targets.
+ */
+export function serverCapabilityDiagnosis(env: NodeJS.ProcessEnv = process.env): ManifestDiagnosis {
+  return diagnoseCapabilityManifest({
+    manifestJson: env.CLERK_METHOD_CAPABILITIES ?? null,
+    maxAgeHours: parseMaxAgeHours(env.CLERK_CAPABILITIES_MAX_AGE_HOURS),
+    expectedFrontendApi: deriveClerkFrontendApiHost(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY),
   });
 }
 

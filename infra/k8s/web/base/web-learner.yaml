@@ -13,6 +13,13 @@ metadata:
   labels:
     app.kubernetes.io/name: web-learner
     app.kubernetes.io/part-of: aivo-web
+  annotations:
+    # aivo-common-env is consumed as ENV, so a refreshed Vault value (e.g.
+    # CLERK_METHOD_CAPABILITIES from seed-clerk-vault.yml) never reaches a
+    # running process on its own. Stakater Reloader (same mechanism as the
+    # Helm services' -external secrets) performs a rolling restart on the
+    # SAME image digest when the Secret's data changes.
+    secret.reloader.stakater.com/reload: "aivo-common-env"
 spec:
   replicas: 2
   selector:
