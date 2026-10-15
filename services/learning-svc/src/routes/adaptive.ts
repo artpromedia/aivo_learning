@@ -754,6 +754,24 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
           .limit(30)
       : [];
     const revision = opts.revision === undefined ? await loadApprovedRevision(learnerId, access.tenantId) : opts.revision;
+    // R7: any PROPOSED revision under review — labelled separately from the
+    // approved active one, never blended. Unreachable → null.
+    let proposed: { profileVersion: number; revisionId: string | null } | null = null;
+    try {
+      const [row] = await db
+        .select({ id: learnerAdaptiveProfiles.id, profileVersion: learnerAdaptiveProfiles.profileVersion })
+        .from(learnerAdaptiveProfiles)
+        .where(and(
+          eq(learnerAdaptiveProfiles.learnerId, learnerId),
+          eq(learnerAdaptiveProfiles.tenantId, access.tenantId),
+          eq(learnerAdaptiveProfiles.reviewStatus, "pending_review"),
+        ))
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(1);
+      if (row) proposed = { profileVersion: row.profileVersion, revisionId: row.id };
+    } catch {
+      proposed = null;
+    }
     return {
       tutorSlug: tutorKey,
       subject: shell.subject,
@@ -765,6 +783,13 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       academic: academicFor(revision, shell.subject, opts.learnerGradeLevel ?? null),
       sessions: (sessions as any[]).map(sessionRow),
       explanations: (explanations as any[]).map(explanationRow),
+      revisions:
+        revision || proposed
+          ? {
+              active: revision ? { profileVersion: revision.profileVersion, revisionId: revision.id } : null,
+              proposed,
+            }
+          : null,
       now,
     };
   }

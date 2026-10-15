@@ -494,10 +494,15 @@ export function classifyMasteryOutcome(args: {
   scaffoldRung: number;
   isBridgeSkill: boolean;
   accessibilityFallbackEvents: number;
+  /** Per-skill hint total (R2): a hinted response is SUPPORTED evidence —
+   *  never independent. Accommodations (read-aloud, AAC, switch scanning,
+   *  extended time, large text) are not part of this function's inputs:
+   *  they are access, never support, and callers must not feed them here. */
+  hints?: number;
 }): MasteryEvidenceOutcome {
   if (args.attempted === 0) return "not_assessed";
   const ratio = args.correct / args.attempted;
-  if (ratio >= 0.8 && args.supports === 0 && args.scaffoldRung <= 1) return "mastered_independent";
+  if (ratio >= 0.8 && args.supports === 0 && (args.hints ?? 0) === 0 && args.scaffoldRung <= 1) return "mastered_independent";
   if (ratio >= 0.8) return "mastered_with_support";
   if (ratio < 0.4 && args.accessibilityFallbackEvents > 0) return "access_barrier";
   if (ratio < 0.4 && args.isBridgeSkill) return "prerequisite_gap";
@@ -557,6 +562,7 @@ export async function persistMasteryEvidence(
       correct: s.correct,
       attempted: s.n,
       supports: s.supports,
+      hints: s.hints,
       scaffoldRung: args.scaffoldRung,
       isBridgeSkill: args.bridgeSkillIds.has(skillId),
       accessibilityFallbackEvents: args.accessibilityFallbackEvents,

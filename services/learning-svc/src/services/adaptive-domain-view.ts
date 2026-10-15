@@ -24,6 +24,44 @@ import type { SkillEvidenceState } from "./skill-evidence-state.js";
 
 export type EvidenceClass = "measured" | "reported" | "inferred" | "provisional" | "not_assessed";
 
+/* -------------------- R6 · external-evidence provenance ------------------ */
+
+/**
+ * The ONE server-side provenance classifier for external evidence (R6).
+ *
+ * A governed, VERIFIED external measurement — instrument + measurement date
+ * + a governed/verified flag all present — is `measured` with basis
+ * `external` (e.g. a governed SLP record). A raw uploaded clinical report
+ * with none of those anchors is `reported`. The platform never upgrades a
+ * document by where it was uploaded: the class comes only from what the
+ * record itself carries.
+ */
+export interface ExternalEvidenceLike {
+  /** The measuring instrument (e.g. "slp_record", a named scale); absent on raw uploads. */
+  instrument: string | null;
+  /** When the measurement was taken; absent on raw uploads. */
+  measuredAt: string | null;
+  /** The record is governed + verified (served through the governed source). */
+  verified: boolean;
+}
+
+export interface ExternalEvidenceClass {
+  evidenceClass: EvidenceClass;
+  basis: "external" | "external_report";
+  instrument: string | null;
+  measuredAt: string | null;
+}
+
+export function classifyExternalEvidence(e: ExternalEvidenceLike): ExternalEvidenceClass {
+  const measured = e.verified && e.instrument != null && e.measuredAt != null;
+  return {
+    evidenceClass: measured ? "measured" : "reported",
+    basis: measured ? "external" : "external_report",
+    instrument: e.instrument,
+    measuredAt: e.measuredAt,
+  };
+}
+
 export type SixState =
   | "mastered_independent"
   | "mastered_with_support"
@@ -98,6 +136,11 @@ export interface DomainInputs {
   academic: AcademicContextLike | null;
   sessions: SessionRowLike[];
   explanations: ExplanationRowLike[];
+  /** R7: profile revision facts, when a revision source is reachable. */
+  revisions?: {
+    active: { profileVersion: number; revisionId: string | null } | null;
+    proposed: { profileVersion: number; revisionId: string | null } | null;
+  } | null;
   now: Date;
   policy?: ProgressionPolicy;
 }
@@ -328,6 +371,13 @@ export interface DomainDetail {
     profileVersion: number | null;
     reviewStatus: "approved" | null;
   };
+  /** R7: the active approved revision plus any proposed one under review —
+   *  named separately, never blended. null when no revision source is
+   *  reachable (renders nothing). */
+  revisions: {
+    active: { profileVersion: number; revisionId: string | null } | null;
+    proposed: { profileVersion: number; revisionId: string | null } | null;
+  } | null;
   target: {
     targetStatus: LessonInstructionContract["curriculum"]["targetStatus"];
     creditsTargetGrade: boolean;
@@ -365,6 +415,18 @@ export interface DomainDetail {
     standardCode: string | null;
     isBridge: boolean;
     independent: boolean;
+    /** R2 three-way observation semantics, server-derived from stored
+     *  fields only: hints/scaffold rung → supported; a supported outcome
+     *  without them → guided (worked-example practice); else independent
+     *  (a wrong answer can still be an INDEPENDENT observation). */
+    independence: "independent" | "guided" | "supported";
+    /** valid | access_barrier | unscored — inconclusive is not yet produced
+     *  by the stored rows, so it is never claimed. */
+    validity: "valid" | "access_barrier" | "unscored";
+    /** valid && independent && on the target (a bridge never credits it). */
+    countsTowardMastery: boolean;
+    /** Stable reason when the row does not count (null when it does). */
+    reasonCode: "access_barrier" | "hint_or_scaffold" | "guided_practice" | "unscored" | "bridge" | null;
     hintsUsed: number | null;
     supportLevel: number | null;
     attempted: number;
@@ -510,6 +572,7 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
     supported,
     estimate,
     nextChecks,
+    revisions: input.revisions ?? null,
     ledger: [...input.masteryRows]
       .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
       .map((r) => ({
@@ -518,6 +581,7 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
         standardCode: r.standardCode,
         isBridge: r.standardCode === null,
         independent: rowIsIndependent(r),
+        ...ledgerSemantics(r, input.scoringMode),
         hintsUsed: r.hintsUsed,
         supportLevel: r.supportLevel,
         attempted: r.attempted,
@@ -548,6 +612,49 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
   };
 }
 
+/** R2 ledger semantics from stored fields ONLY (§15 E response record).
+ *  Never infers beyond what a row carries: accommodation-served rows keep
+ *  independence; hints/scaffold rung mark supported; a supported outcome
+ *  without them is guided practice; access barriers and unscored
+ *  (reflective-mode) rows carry their validity, and only a valid,
+ *  independent, on-target row counts toward mastery. */
+function ledgerSemantics(
+  r: MasteryEvidenceRowLike,
+  scoringMode: DomainInputs["scoringMode"],
+): Pick<
+  DomainDetail["ledger"][number],
+  "independence" | "validity" | "countsTowardMastery" | "reasonCode"
+> {
+  const isBridge = r.standardCode === null;
+  const outcome = sixStateOf(r.outcome);
+  const validity: "valid" | "access_barrier" | "unscored" =
+    outcome === "access_barrier"
+      ? "access_barrier"
+      : scoringMode !== "graded" || outcome === "not_assessed"
+        ? "unscored"
+        : "valid";
+  const hinted = (r.hintsUsed ?? 0) > 0 || (r.supportLevel ?? 0) > 1;
+  const independence: "independent" | "guided" | "supported" =
+    hinted
+      ? "supported"
+      : outcome === "mastered_with_support"
+        ? "guided"
+        : "independent";
+  const countsTowardMastery = validity === "valid" && independence === "independent" && !isBridge;
+  const reasonCode = countsTowardMastery
+    ? null
+    : validity === "access_barrier"
+      ? "access_barrier"
+      : validity === "unscored"
+        ? "unscored"
+        : isBridge
+          ? "bridge"
+          : hinted
+            ? "hint_or_scaffold"
+            : "guided_practice";
+  return { independence, validity, countsTowardMastery, reasonCode };
+}
+
 /* --------------------------- session summary (F) ------------------------ */
 
 export type NextChangeKind = "keep" | "fade_reversible" | "restore" | "check" | "unchanged";
@@ -574,6 +681,11 @@ export interface SessionAdaptiveSummary {
     authority: string | null;
     curriculumVersionId: string | null;
   } | null;
+  /** D08: server-derived bridge naming — warmup (one bridge skill),
+   *  foundation (the planner spans more than one), never emitted as
+   *  modified_curriculum (no contract field marks an approved modified
+   *  curriculum today). null when no bridge work was planned. */
+  bridge: { kind: "warmup" | "foundation"; plannedSessions: number } | null;
   conformance: { servedRole: string; fullyVerified: boolean; hardFailure: boolean; checks: LessonConformanceResult["checks"] } | null;
   independent: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number }>;
   supported: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number; hintsUsed: number | null; supportLevel: number | null; outcome: SixState; reason: "hint_or_scaffold" | "access_barrier" | "prerequisite_gap" | "emerging" }>;
@@ -715,6 +827,13 @@ export function buildSessionAdaptiveSummary(args: {
           curriculumVersionId: contract.curriculum.curriculumVersionId,
         }
       : null,
+    bridge:
+      contract && contract.skills.bridgeSkills.length > 0
+        ? {
+            kind: contract.skills.bridgeSkills.length > 1 ? "foundation" : "warmup",
+            plannedSessions: contract.skills.bridgeSkills.length,
+          }
+        : null,
     conformance: conformance
       ? { servedRole: conformance.servedRole, fullyVerified: conformance.fullyVerified, hardFailure: conformance.hardFailure, checks: conformance.checks }
       : null,

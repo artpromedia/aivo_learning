@@ -1694,6 +1694,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         warmUp: warmUps.length ? warmUps.join(" · ") : null,
         role: contractConformance?.servedRole ?? null,
         supports,
+        // D08: a multi-skill bridge is foundation practice (the planner spans
+        // more than the session); a single warm-up bridge stays "warmup".
+        // "modified_curriculum" is never emitted — no contract field today
+        // marks an approved modified curriculum, and inventing one is worse
+        // than saying nothing (Closure Pack D08).
+        bridgeKind: warmUps.length > 1 ? "foundation" : warmUps.length === 1 ? "warmup" : null,
+        plannedSessions: warmUps.length > 1 ? warmUps.length : null,
       };
     }
 

@@ -26,6 +26,52 @@ import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
 export const LESSON_STAGES = ["ready", "learn", "guided", "practice", "show", "reflect"] as const;
 export type LessonStage = (typeof LESSON_STAGES)[number];
 
+// ---------------------------------------------------------------------------
+// Decision-closure shared vocabulary (design handoff rev 2, Part 3 §15–§16).
+// All OPTIONAL everywhere — payloads persisted/served before these fields
+// existed keep parsing byte-identical, and an absent field renders nothing,
+// never a guessed value.
+// ---------------------------------------------------------------------------
+
+/** What a step is FOR in evidence terms; the stage list is presentation order. */
+export const TASK_PURPOSES = [
+  "entry_check",
+  "teaching",
+  "practice",
+  "independent_check",
+  "retention",
+  "transfer",
+  "reflection",
+] as const;
+export type TaskPurpose = (typeof TASK_PURPOSES)[number];
+
+/** How much of an observation is the learner's own work (R2). */
+export const OBSERVATION_INDEPENDENCE = ["independent", "guided", "supported"] as const;
+export type ObservationIndependence = (typeof OBSERVATION_INDEPENDENCE)[number];
+
+/** Whether the result is evidence at all, and why not when it is not (R2). */
+export const RESULT_VALIDITY = ["valid", "inconclusive", "access_barrier", "unscored"] as const;
+export type ResultValidity = (typeof RESULT_VALIDITY)[number];
+
+/** Target vs bridge on immutable objective terms — a bridge never credits the target. */
+export type ObjectiveRole = "target" | "bridge";
+
+/** How the learner entered this session (D05); affects attribution copy only. */
+export const ENTRY_SOURCES = ["self", "teacher_assigned", "homework_upload", "parent_assigned"] as const;
+export type EntrySource = (typeof ENTRY_SOURCES)[number];
+
+/**
+ * The four language axes (D02). Switching `uiLocale` NEVER alters the
+ * objective, the target language or the response language; a null target/
+ * response language means the domain has none.
+ */
+export interface LessonLanguages {
+  uiLocale: string;
+  instructionLanguage: string;
+  targetLanguage: string | null;
+  responseLanguage: string | null;
+}
+
 export const STEP_KINDS = [
   "welcome",
   "checkin",
@@ -248,6 +294,12 @@ export const stepSchema = z.object({
   /** Show-what-you-know: first hint carries no credit penalty. */
   noHintPenalty: z.boolean().optional(),
   isCheck: z.boolean().optional(),
+  /** Evidence purpose of the step (§15); absent on lessons authored before it. */
+  purpose: z.enum(TASK_PURPOSES).optional(),
+  /** The measured construct this step claims to observe (D01/D02). */
+  constructId: z.string().optional(),
+  /** Whether the step works the target or a prerequisite bridge. */
+  objectiveRole: z.enum(["target", "bridge"]).optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
 
@@ -619,6 +671,15 @@ export interface LessonGoal {
   role: "target" | "bridge" | "unbound" | null;
   /** Learner-safe support chips in force (read_aloud · visuals · small_steps). */
   supports: Array<"read_aloud" | "visuals" | "small_steps">;
+  /**
+   * D08: what kind of bridge work the warm-up IS (server-derived, immutable
+   * with the objective role): "warmup" a short one-off, "foundation" a
+   * multi-session prerequisite block, "modified_curriculum" an authorized
+   * different target set — never inferred by clients. Absent = warmup wording.
+   */
+  bridgeKind?: "warmup" | "foundation" | "modified_curriculum" | null;
+  /** Sessions the planner expects the foundation bridge to span; null/0 = unknown. */
+  plannedSessions?: number | null;
 }
 
 export interface PrepareLessonResponse {
@@ -646,6 +707,8 @@ export interface PrepareLessonResponse {
   sessionId?: string;
   /** The PROJECTED script (`projectLessonForClient`): no answer key, no scene scoring rule. */
   lesson?: ClientLesson;
+  /** The four language axes in force for this lesson (D02); absent = monolingual. */
+  languages?: LessonLanguages | null;
   /** Index of the first not-yet-answered step (resume support). */
   stepIndex?: number;
   stageIndex?: number;
@@ -812,6 +875,16 @@ export interface AnswerResponse {
    * on the wire either).
    */
   practice?: PracticeEvidence | null;
+  // ---- R2 observation semantics (§15 E). Server-derived only; all optional
+  // so verdicts persisted/served before the split existed keep parsing.
+  /** independent | guided | supported — accommodations never lower it. */
+  independence?: ObservationIndependence | null;
+  /** valid | inconclusive | access_barrier | unscored. */
+  validity?: ResultValidity | null;
+  /** Whether this observation feeds the domain's sufficiency policy. */
+  countsTowardMastery?: boolean;
+  /** Stable machine-readable reason when not counted (never free text UI). */
+  reasonCode?: string | null;
 }
 
 /**
