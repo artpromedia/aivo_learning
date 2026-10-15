@@ -117,15 +117,38 @@ function withAdminNoindex(res: NextResponse, pathname: string): NextResponse {
  */
 export const CANONICAL_PUBLIC_HOST = "aivolearning.com";
 const WWW_HOST = `www.${CANONICAL_PUBLIC_HOST}`;
+const HOST_LABEL = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
+const HOSTNAME = new RegExp(`^${HOST_LABEL}(?:\\.${HOST_LABEL})*$`);
+
+function runtimeHost(value: string | undefined, fallback: string): string {
+  const host = value?.toLowerCase();
+  return host && host.length <= 253 && HOSTNAME.test(host) ? host : fallback;
+}
 
 /**
- * Canonical AUTH + authenticated host (design contract 02, workstream 4):
+ * Canonical AUTH + authenticated host default (design contract 02, workstream 4):
  * app.aivolearning.com owns all adult auth, callback, exchange, welcome,
- * context, invitation and authenticated role routes; the apex (+www) is
- * marketing only. Overridable for staging via NEXT_PUBLIC_APP_HOST.
+ * context, invitation and authenticated role routes. Keep this exported
+ * build-time override for non-middleware callers; middleware host routing
+ * resolves AIVO_APP_HOST at request time.
  */
 export const CANONICAL_APP_HOST =
   process.env.NEXT_PUBLIC_APP_HOST || `app.${CANONICAL_PUBLIC_HOST}`;
+
+function middlewareHosts() {
+  const appDefault = runtimeHost(
+    CANONICAL_APP_HOST,
+    `app.${CANONICAL_PUBLIC_HOST}`,
+  );
+  return {
+    publicHost: runtimeHost(
+      process.env.AIVO_PUBLIC_HOST,
+      CANONICAL_PUBLIC_HOST,
+    ),
+    wwwHost: runtimeHost(process.env.AIVO_PUBLIC_WWW_HOST, WWW_HOST),
+    appHost: runtimeHost(process.env.AIVO_APP_HOST, appDefault),
+  };
+}
 
 /** First path segments that belong to the app host (auth + role surfaces). */
 const APP_HOST_SEGMENTS = new Set([
@@ -168,8 +191,9 @@ const APP_REDIRECT_QUERY_ALLOWLIST = ["returnTo", "plan", "invite", "invitation"
  */
 export function authHostRedirect(req: NextRequest): NextResponse | null {
   if (req.method !== "GET" && req.method !== "HEAD") return null;
+  const hosts = middlewareHosts();
   const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
-  if (host !== CANONICAL_PUBLIC_HOST && host !== WWW_HOST) return null;
+  if (host !== hosts.publicHost && host !== hosts.wwwHost) return null;
 
   const { pathname, searchParams } = req.nextUrl;
   const seg = pathname.split("/")[1] ?? "";
@@ -179,7 +203,7 @@ export function authHostRedirect(req: NextRequest): NextResponse | null {
   if (!APP_HOST_SEGMENTS.has(firstSeg)) return null;
 
   const url = req.nextUrl.clone();
-  url.host = CANONICAL_APP_HOST;
+  url.host = hosts.appHost;
   url.port = "";
   url.protocol = "https:";
   const carried = new URLSearchParams();
@@ -197,7 +221,10 @@ export function authHostRedirect(req: NextRequest): NextResponse | null {
   url.search = carried.toString() ? `?${carried.toString()}` : "";
   const res = NextResponse.redirect(url, 308);
   // Testability marker (E2E id auth-host-canonical) + analytics contract 08.
-  res.headers.set("x-auth-host-redirect", host === WWW_HOST ? "www" : "apex");
+  res.headers.set(
+    "x-auth-host-redirect",
+    host === hosts.wwwHost ? "www" : "apex",
+  );
   return withSecurityHeaders(res);
 }
 
@@ -210,8 +237,12 @@ function coreMiddleware(req: NextRequest): NextResponse {
   const appRedirect = authHostRedirect(req);
   if (appRedirect) return appRedirect;
 
+  const hosts = middlewareHosts();
   const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
-  if ((host === CANONICAL_PUBLIC_HOST || host === WWW_HOST) && pathname.startsWith("/api/auth/")) {
+  if (
+    (host === hosts.publicHost || host === hosts.wwwHost) &&
+    pathname.startsWith("/api/auth/")
+  ) {
     return withSecurityHeaders(
       new NextResponse(JSON.stringify({ error: "not_found" }), {
         status: 404,
@@ -219,12 +250,12 @@ function coreMiddleware(req: NextRequest): NextResponse {
       }),
     );
   }
-  if (host === WWW_HOST) {
+  if (host === hosts.wwwHost) {
     // Never forward a credential POST across hosts (contract 02): the auth
     // API exists only on the app host, and a method-preserving 308 on
     // /api/auth/** would be a downgrade path. Marketing alias answers 404.
     const url = req.nextUrl.clone();
-    url.host = CANONICAL_PUBLIC_HOST;
+    url.host = hosts.publicHost;
     url.port = "";
     url.protocol = "https:";
     return withSecurityHeaders(NextResponse.redirect(url, 308));

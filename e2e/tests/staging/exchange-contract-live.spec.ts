@@ -22,10 +22,11 @@ import {
  *               the row's failure signal and the fixme reads as a pointer,
  *               never a hole.
  *
- * This spec runs in the staging-contract-chromium project (e2e/playwright
- * .config.ts) — deliberately OUTSIDE the zero-skip ran-count gates, because
- * Playwright reports fixme as skipped; the deploy step still fails on any
- * real failure via the exit code.
+ * This spec runs in the staging-clerk-exchange-chromium project
+ * (e2e/playwright.config.ts), separate from the provider-independent
+ * staging-contract-chromium project. It is deliberately OUTSIDE the zero-skip
+ * ran-count gates because Playwright reports fixme as skipped; the deploy
+ * step still fails on any real failure via the exit code.
  */
 
 const BASE = process.env.E2E_BASE_URL;
@@ -112,8 +113,9 @@ test.describe("never-stranded", () => {
 
 test.describe("canonical-host", () => {
   // DELEGATED — all three rows are asserted LIVE, redirects disabled, in
-  // e2e/tests/staging/canonical-host.spec.ts (same staging-contract project,
-  // gated on E2E_APEX_URL until apex DNS exists):
+  // e2e/tests/staging/canonical-host.spec.ts (the separate
+  // staging-contract-chromium project, gated on E2E_APEX_URL until apex DNS
+  // exists):
   //   "apex /signin 308s to app host preserving allowlist"  → its per-path
   //     308 tests (/signin, /welcome, /parent; plan+locale carried, email
   //     stripped, path preserved);
