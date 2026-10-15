@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { teacherAssignmentVersions, teacherLessonAssignments, users } from "@aivo/db";
 import { requireLearnerAccess, resolveTenantId } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
@@ -194,7 +194,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
     // the learner card can say "Your assignment from {teacher}" (§19).
     const teacherIds = [...new Set(rows.map((r: any) => r.teacherId))];
     const teacherRows = teacherIds.length
-      ? await db.select({ id: users.id, name: users.name }).from(users).where(sql`${users.id} = any(${teacherIds})`)
+      ? await db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, teacherIds))
       : [];
     const teacherById = new Map(teacherRows.map((u: any) => [u.id, u.name]));
     return rows
