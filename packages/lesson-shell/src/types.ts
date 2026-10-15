@@ -709,6 +709,21 @@ export interface PrepareLessonResponse {
   lesson?: ClientLesson;
   /** The four language axes in force for this lesson (D02); absent = monolingual. */
   languages?: LessonLanguages | null;
+  /** D05: entry provenance (teacher_assigned | homework_upload) the serve was
+   * bound under — the server validates version/status; the client displays. */
+  entry?: {
+    entrySource: "teacher_assigned" | "homework_upload";
+    assignmentId: string | null;
+    assignmentVersion: number | null;
+    intakeId: string | null;
+    objective: Record<string, unknown> | null;
+  } | null;
+  /** D05 progress rows (§16): warm-up + assignment n of m (target-role steps
+   * only — bridge/warm-up work never increments it). */
+  progress?: {
+    warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null;
+    assignment: { answered: number; total: number } | null;
+  } | null;
   /** Index of the first not-yet-answered step (resume support). */
   stepIndex?: number;
   stageIndex?: number;

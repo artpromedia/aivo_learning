@@ -2157,6 +2157,13 @@
       "when": 1788000200073,
       "tag": "0307_entry_check_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 308,
+      "version": "7",
+      "when": 1788000200074,
+      "tag": "0308_assignment_entry",
+      "breakpoints": true
     }
   ]
 }

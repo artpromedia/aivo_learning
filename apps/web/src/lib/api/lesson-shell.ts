@@ -159,10 +159,52 @@ export function listLessonShellTutors(): Promise<
 }
 
 export interface HomeworkIntakeResult {
+  intakeId: string | null;
   tutorSlug: string;
   detectedSubject: string;
   confidence: "chip" | "keyword" | "fallback";
+  objectiveGuess?: Record<string, unknown> | null;
   banner: string;
+}
+
+export interface LearnerAssignment {
+  id: string;
+  title: string;
+  subject: string;
+  status: "active" | "withdrawn" | "archived" | string;
+  version: number;
+  dueAt: string | null;
+  dueTz: string | null;
+  withdrawnAt: string | null;
+  objectiveSnapshot: Record<string, unknown> | null;
+  learnerIds: string[];
+}
+
+export function listLearnerAssignments(learnerId: string): Promise<Result<LearnerAssignment[]>> {
+  return dual<LearnerAssignment[]>(
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/assignments`,
+    "/api/homework/assignments",
+    undefined,
+  );
+}
+
+export function confirmHomeworkIntake(
+  intakeId: string,
+  objective?: Record<string, unknown>,
+): Promise<Result<{ intakeId: string; status: string; objective: Record<string, unknown> | null; tutorSlug: string | null }>> {
+  return dual(
+    `/api/learning/lesson-shell/homework/intake/${encodeURIComponent(intakeId)}/confirm`,
+    `/api/lesson-shell/homework/intake/${encodeURIComponent(intakeId)}/confirm`,
+    { objective: objective ?? null },
+  );
+}
+
+export function rejectHomeworkIntake(intakeId: string): Promise<Result<{ intakeId: string; status: string }>> {
+  return dual(
+    `/api/learning/lesson-shell/homework/intake/${encodeURIComponent(intakeId)}/reject`,
+    `/api/lesson-shell/homework/intake/${encodeURIComponent(intakeId)}/reject`,
+    {},
+  );
 }
 
 export function prepareLessonShell(input: {
@@ -174,6 +216,11 @@ export function prepareLessonShell(input: {
   /** Syllabus-sync WS11: launch a parent-approved holiday-plan item, the
    *  server validates the plan is ACTIVE and pins the item's objective. */
   holidayPlanItemId?: string;
+  /** D05 assigned / homework entry (§15) — server-validated. */
+  entrySource?: "teacher_assigned" | "homework_upload";
+  assignmentId?: string;
+  assignmentVersion?: number;
+  intakeId?: string;
 }): Promise<Result<PrepareLessonResponse>> {
   return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
 }

@@ -23,8 +23,10 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
+  assignmentCompletionLedger,
   brainStates,
   enqueueAdaptiveEvent,
+  homeworkIntakes,
   learnerAccessibilityPrefs,
   learnerAdaptiveProfiles,
   learners,
@@ -33,6 +35,7 @@ import {
   lessonShellEvents,
   lessonSessionSummaries,
 } from "@aivo/db";
+import { resolveAssignmentEntry } from "../services/assignment-entry.js";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
 import {
   ANSWER_KEY_COLLISION,
@@ -220,12 +223,48 @@ interface ShellSessionData {
     /** How the served template relates to the contract's objective. */
     objectiveBinding?: string | null;
     servedRole?: "target" | "bridge" | "unbound" | null;
+    /** D05: the entry provenance (teacher_assigned | homework_upload) the
+     * serve was bound under — persisted with the session so a deep-link
+     * replay resolves it and the completion ledger cites the version. */
+    entry?: {
+      entrySource: "teacher_assigned" | "homework_upload";
+      assignmentId: string | null;
+      assignmentVersion: number | null;
+      intakeId: string | null;
+      objective: Record<string, unknown> | null;
+    } | null;
   };
   [key: string]: unknown;
 }
 
 function isTutorKey(value: string): value is TutorKey {
   return (ALL_TUTOR_KEYS as readonly string[]).includes(value);
+}
+
+/**
+ * D05 progress rows (§16): `assignment.answered/total` counts ONLY
+ * target-role steps — bridge/warm-up work never increments it. `warmup`
+ * names the bridge skill and its state; null when no bridge is on the plan.
+ */
+function progressFor(
+  shell: ShellSessionData["lessonShell"],
+): { warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null; assignment: { answered: number; total: number } | null } {
+  const steps = (shell.lesson.steps ?? []) as Array<{ id: string; objectiveRole?: string; bridgeSkillId?: string | null; skillId?: string | null; stage?: string }>;
+  const outcomes = (shell.state.outcomes ?? []) as Array<{ stepId?: string }>;
+  const answeredIds = new Set(outcomes.map((o) => o.stepId).filter(Boolean));
+  const target = steps.filter((s) => (s.objectiveRole ?? "target") === "target" && s.stage !== "ready" && s.stage !== "wrapup");
+  const bridge = steps.filter((s) => s.objectiveRole === "bridge");
+  const bridgeDone = bridge.length > 0 && bridge.every((s) => answeredIds.has(s.id));
+  const bridgeStarted = bridge.some((s) => answeredIds.has(s.id));
+  const skill = bridge[0]?.bridgeSkillId ?? bridge[0]?.skillId ?? null;
+  return {
+    warmup: bridge.length
+      ? { skill: skill ?? "warmup", state: bridgeDone ? "done" : bridgeStarted ? "in_progress" : "not_started" }
+      : null,
+    assignment: shell.entry?.entrySource === "teacher_assigned" && target.length
+      ? { answered: target.filter((s) => answeredIds.has(s.id)).length, total: target.length }
+      : null,
+  };
 }
 
 /**
@@ -461,23 +500,92 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const detection = detectHomeworkTutor({ subject: subject ?? null, text: text ?? null });
     const shell = getTutorShell(detection.tutorSlug)!;
+    // D05: the intake is PERSISTED as pending — no objective binds until the
+    // learner confirms it below (confirm/reject).
+    const [intake] = await db
+      .insert(homeworkIntakes)
+      .values({
+        tenantId: access.tenantId,
+        learnerId,
+        detectedSubject: detection.detectedSubject,
+        tutorSlug: detection.tutorSlug,
+        objectiveGuess: { subject: detection.detectedSubject, tutorSlug: detection.tutorSlug },
+        // Confidence is a label in the detector ("low"|"medium"|"high"|…);
+        // the column is numeric — non-numeric labels persist as NULL and
+        // travel verbatim in objectiveGuess.confidence for the client.
+        confidence: typeof detection.confidence === "number" ? String(detection.confidence) : null,
+        status: "pending",
+      })
+      .returning();
     await logShellEvent(db, {
       sessionId: "00000000-0000-0000-0000-000000000000",
       tenantId: access.tenantId,
       learnerId,
       tutorSlug: detection.tutorSlug,
       eventType: "chat_message",
-      payload: { kind: "homework_intake", detectedSubject: detection.detectedSubject, confidence: detection.confidence },
+      payload: { kind: "homework_intake", intakeId: intake.id, detectedSubject: detection.detectedSubject, confidence: detection.confidence },
     }).catch(() => {});
     return {
+      intakeId: intake.id,
       tutorSlug: detection.tutorSlug,
       detectedSubject: detection.detectedSubject,
       confidence: detection.confidence,
+      objectiveGuess: intake.objectiveGuess,
       // No "Found it:" prefix here — the client's i18n template
       // (learner.lesson.homework.detected = "Found it: {banner}") supplies a
       // localized prefix; baking one in doubled it on screen.
       banner: `${detection.detectedSubject} · matches ${shell.name}'s shelf`,
     };
+  });
+
+  // ---- Homework intake confirm / reject (D05) ------------------------------
+  app.post("/api/learning/lesson-shell/homework/intake/:intakeId/confirm", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "confirmHomeworkIntake",
+      summary: "Confirm the detected homework objective — binds the lesson objective",
+      body: LOOSE,
+      response: { 200: LOOSE, 404: LOOSE, 409: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { intakeId } = request.params as { intakeId: string };
+    const body = (request.body ?? {}) as { objective?: Record<string, unknown> };
+    const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
+    if (!intake) return reply.code(404).send({ error: "not found" });
+    const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
+    if (!access) return;
+    const [confirmed] = await db
+      .update(homeworkIntakes)
+      .set({
+        status: "confirmed",
+        confirmedObjective: body.objective ?? intake.objectiveGuess,
+        confirmedBy: (request as any).auth?.sub ?? null,
+        confirmedAt: new Date(),
+      })
+      .where(eq(homeworkIntakes.id, intakeId))
+      .returning();
+    return { intakeId: confirmed.id, status: confirmed.status, objective: confirmed.confirmedObjective, tutorSlug: confirmed.tutorSlug };
+  });
+
+  app.post("/api/learning/lesson-shell/homework/intake/:intakeId/reject", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "rejectHomeworkIntake",
+      summary: "Reject the detected homework objective — nothing binds",
+      response: { 200: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { intakeId } = request.params as { intakeId: string };
+    const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
+    if (!intake) return reply.code(404).send({ error: "not found" });
+    const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
+    if (!access) return;
+    const [rejected] = await db
+      .update(homeworkIntakes)
+      .set({ status: "rejected", confirmedAt: new Date() })
+      .where(eq(homeworkIntakes.id, intakeId))
+      .returning();
+    return { intakeId: rejected.id, status: rejected.status };
   });
 
   // ---- Prepare -------------------------------------------------------------
@@ -498,6 +606,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           mode: { type: "string", enum: ["lesson", "homework"] },
           resumeSessionId: { type: "string" },
           startFresh: { type: "boolean" },
+          entrySource: { type: "string", enum: ["teacher_assigned", "homework_upload"] },
+          assignmentId: { type: "string" },
+          assignmentVersion: { type: "number" },
+          intakeId: { type: "string" },
           /**
            * The locale the CLIENT's chrome is rendering in. Recorded, never
            * authoritative: the lesson's language comes from the learner's
@@ -519,6 +631,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       holidayPlanItemId?: string;
       /** Client chrome locale hint (requirement 9); never steers instruction. */
       locale?: string;
+      /** D05 assigned / homework entry (§15). A teacher-assigned start names
+       * the assignment + the version the client displayed; a homework upload
+       * names the CONFIRMED intake. The server binds the objective — never
+       * the client's copy. */
+      entrySource?: "teacher_assigned" | "homework_upload";
+      assignmentId?: string;
+      assignmentVersion?: number;
+      intakeId?: string;
     };
     const mode = body.mode === "homework" ? "homework" : "lesson";
 
@@ -536,6 +656,59 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
     const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
+
+    // ---- D05 entry source (additive) ---------------------------------------
+    // Resolved BEFORE the gate chain: a withdrawn or re-versioned assignment
+    // and an unconfirmed upload deny the start outright.
+    let assignmentEntry: {
+      entrySource: "teacher_assigned" | "homework_upload";
+      assignmentId: string | null;
+      assignmentVersion: number | null;
+      intakeId: string | null;
+      objective: Record<string, unknown> | null;
+    } | null = null;
+    if (body.entrySource === "teacher_assigned" || body.entrySource === "homework_upload") {
+      const resolution = await resolveAssignmentEntry(db, {
+        learnerId,
+        tenantId,
+        entrySource: body.entrySource,
+        assignmentId: body.assignmentId,
+        assignmentVersion: body.assignmentVersion,
+        intakeId: body.intakeId,
+      });
+      if (!resolution.ok) {
+        return reply.code(resolution.status).send(resolution.body);
+      }
+      // Deep-link replay / cross-device resume: an OPEN session under this
+      // assignment+version is returned, never duplicated.
+      let replaySession: { id: string; shell: ShellSessionData["lessonShell"] } | null = null;
+      if (resolution.resumeSessionId) {
+        const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, resolution.resumeSessionId));
+        const existingShell = existing ? shellOf(existing) : null;
+        if (existing && existingShell) replaySession = { id: existing.id, shell: existingShell };
+      }
+      if (replaySession) {
+        // The replay path returns the stored session's own progress — never
+        // a rebuilt one (state() is not yet defined at this point in the route).
+        return {
+          status: "ready" as const,
+          sessionId: replaySession.id,
+          lesson: projectLessonForClient(replaySession.shell.lesson, replaySession.shell.renderProfile),
+          renderProfile: replaySession.shell.renderProfile,
+          shellState: pickShellState(replaySession.shell.state),
+          entry: replaySession.shell.entry ?? null,
+          progress: progressFor(replaySession.shell),
+          stepIndex: replaySession.shell.state.stepIndex ?? 0,
+        };
+      }
+      assignmentEntry = {
+        entrySource: body.entrySource,
+        assignmentId: resolution.assignmentId ?? null,
+        assignmentVersion: resolution.assignmentVersion ?? null,
+        intakeId: body.intakeId ?? null,
+        objective: (resolution.objective as Record<string, unknown> | null) ?? null,
+      };
+    }
 
     request.log.info({ event: "tutor_prepare_started", learnerId, tutorSlug, mode }, "lesson-shell prepare started");
 
@@ -1723,6 +1896,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         instructionContractDigest: instructionContract?.digest ?? null,
         objectiveBinding: selection.context.objectiveBinding ?? null,
         servedRole: contractConformance?.servedRole ?? null,
+        entry: assignmentEntry,
       },
     };
 
@@ -2026,6 +2200,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       shellState: pickShellState(shellState),
       usage,
       whyLesson,
+      // D05: entry provenance + progress rows (warm-up / assignment n of m;
+      // target-role steps only — bridge work never increments it).
+      entry: assignmentEntry,
+      progress: progressFor(sessionData.lessonShell),
       // WS8 E: learner-safe goal + warm-up chip (null when no plan was built).
       lessonGoal,
       curriculum: {
@@ -2315,7 +2493,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       });
     }
 
-    return { ...committed.response, usage: committed.fresh ? usageSnapshot : committed.response.usage };
+    const freshShell = shellOf((await db.select({ sessionData: lessonSessions.sessionData }).from(lessonSessions).where(eq(lessonSessions.id, sessionId)).limit(1))[0] ?? { sessionData: null });
+    return { ...committed.response, progress: freshShell ? progressFor(freshShell) : null, usage: committed.fresh ? usageSnapshot : committed.response.usage };
   });
 
   // ---- Support events -------------------------------------------------------
@@ -3247,6 +3426,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .onConflictDoNothing();
         request.log.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
 
+        // D05: the durable completion ledger — one row when every TARGET-role
+        // step was answered under this assignment+version. Bridge-only
+        // completion never writes it; the unique key makes a replay of
+        // complete return the same evidence row.
+        const progress = progressFor(lockedShell);
+        if (progress.assignment && progress.assignment.answered === progress.assignment.total && lockedShell.entry?.assignmentId) {
+          await tx
+            .insert(assignmentCompletionLedger)
+            .values({
+              tenantId: row.tenantId,
+              assignmentId: lockedShell.entry.assignmentId,
+              assignmentVersion: lockedShell.entry.assignmentVersion ?? 1,
+              learnerId: row.learnerId,
+              sessionId,
+              answered: progress.assignment.answered,
+              total: progress.assignment.total,
+            })
+            .onConflictDoNothing();
+        }
+
         at("completed_event");
         await logShellEventInTransaction(tx, {
           sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
@@ -3385,6 +3584,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       curriculumProvenance:
         ((row as any).curriculumProvenance as Record<string, unknown> | null) ?? null,
       whyLesson,
+      entry: shellData.entry ?? null,
+      progress: progressFor(shellData),
     };
   });
 

@@ -7,7 +7,7 @@ import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell";
 import type { TutorKey } from "@aivo/billing-entitlements";
-import { lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { confirmHomeworkIntake, lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import { homeworkCapturePresentation, isOpenHomework } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
@@ -207,18 +207,30 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     }
   };
 
-  const startShell = () => {
+  const startShell = async () => {
     if (!detected) return;
+    // D05: the detected objective binds only after the learner confirms —
+    // confirm the persisted intake, then carry intakeId in the RouteIntent so
+    // the stage's prepare resolves entrySource=homework_upload.
+    let intakeId = "";
+    if (detected.intakeId) {
+      const confirmed = await confirmHomeworkIntake(detected.intakeId);
+      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+        setInlineError(errorText(confirmed.error, t("uploadError")));
+        return;
+      }
+      intakeId = detected.intakeId;
+    }
     // The SAME RouteIntent a /learner/stage/<tutorId>?mode=homework deep link
     // produces (ADR 0021) · TutorStage consumes intent.mode and prepares its
     // own durable shell session (ADR 0004); nothing is opened here.
     navigate("stage", {
       intent: navIntent({
-        canonicalPath: `/learner/stage/${detected.tutorSlug}?mode=homework`,
+        canonicalPath: `/learner/stage/${detected.tutorSlug}?mode=homework${intakeId ? `&intakeId=${intakeId}` : ""}`,
         role: "learner",
         screen: "stage",
-        params: { tutorId: detected.tutorSlug },
-        query: { mode: "homework" },
+        params: { tutorId: detected.tutorSlug, ...(intakeId ? { intakeId } : {}) },
+        query: intakeId ? { mode: "homework", intakeId } : { mode: "homework" },
         mode: "homework",
         parentDestination: "homework",
       }),

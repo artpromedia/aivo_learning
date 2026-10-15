@@ -39,7 +39,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { StateBanner, UnavailableCard } from "@aivo/learner-ui";
 import { getTutorShell } from "@aivo/lesson-shell";
-import { lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { confirmHomeworkIntake, lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -237,8 +237,20 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
     }
   };
 
-  const startShell = () => {
+  const startShell = async () => {
     if (!detected) return;
+    // D05: the detected objective binds ONLY after the learner confirms —
+    // "Looks right" confirms the persisted intake; the stage opens with
+    // entrySource=homework_upload + intakeId so the server binds it.
+    if (detected.intakeId) {
+      const confirmed = await confirmHomeworkIntake(detected.intakeId);
+      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+        setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
+        return;
+      }
+      router.push(`/learner/stage/${encodeURIComponent(detected.tutorSlug)}?mode=homework&intakeId=${encodeURIComponent(detected.intakeId)}`);
+      return;
+    }
     router.push(`/learner/stage/${encodeURIComponent(detected.tutorSlug)}?mode=homework`);
   };
 

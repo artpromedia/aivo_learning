@@ -1032,6 +1032,12 @@ export function useLessonSession(options: {
    * the item durably before the celebration renders.
    */
   holidayPlanItemId?: string;
+  /** D05 assigned / homework entry (§15) — forwarded to prepare; the server
+   * validates cohort/status/version and binds the objective. */
+  entrySource?: "teacher_assigned" | "homework_upload";
+  assignmentId?: string;
+  assignmentVersion?: number;
+  intakeId?: string;
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
@@ -1094,6 +1100,10 @@ export function useLessonSession(options: {
     explainerSurface = "web",
     queueExplainerEvent,
     holidayPlanItemId,
+    entrySource,
+    assignmentId,
+    assignmentVersion,
+    intakeId,
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
@@ -1593,6 +1603,7 @@ export function useLessonSession(options: {
       tutorSlug,
       mode,
       ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
+      ...(entrySource ? { entrySource, assignmentId, assignmentVersion, intakeId } : {}),
       ...startOptsRef.current,
     }).then((result) => {
       if (cancelled) return;

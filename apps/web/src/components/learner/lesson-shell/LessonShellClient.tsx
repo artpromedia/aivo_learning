@@ -145,6 +145,11 @@ export interface LessonShellClientProps {
   whyLessonPanel?: boolean;
   /** Syllabus-sync WS11: launch this parent-approved holiday-plan item. */
   holidayPlanItemId?: string;
+  /** D05 assigned / homework entry — server-validated. */
+  entrySource?: "teacher_assigned" | "homework_upload";
+  assignmentId?: string;
+  assignmentVersion?: number;
+  intakeId?: string;
   /**
    * D01 §1: mount the infrastructure diagnostic (session / attempt /
    * receipt / outbox identifiers). The SERVER page decides this from the
@@ -161,6 +166,10 @@ export function LessonShellClient({
   realSpeechCapture = false,
   whyLessonPanel = false,
   holidayPlanItemId,
+  entrySource,
+  assignmentId,
+  assignmentVersion,
+  intakeId,
   infrastructureDiagnostics = false,
 }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
@@ -168,7 +177,7 @@ export function LessonShellClient({
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
   // consent), the agent applier refuses capture-type surfaces without it.
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId });
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId });
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
