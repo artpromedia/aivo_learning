@@ -85,10 +85,36 @@ middleware's apex/www auth-API refusal only protects requests reaching this
 app; it does not fix an external origin. Do not point staging evidence at
 production apex hosts to make the lane green.
 
+For the staging canonical-host lane, reserve these staging-only marketing
+origins; do not substitute production apex or www hosts:
+
+- Apex stand-in: `staging-marketing.aivolearning.com`
+- WWW stand-in: `staging-www.aivolearning.com`
+
+Create proxied Cloudflare DNS records for both names using the same record
+type, target, and proxy mode as the existing `staging.aivolearning.com` record.
+The `cloudflare-origin-tls` certificate in `aivo-staging` must include both
+hostnames as SANs. The staging Ingress routes both to `web-learner:3000`.
+
+Set these GitHub repository variables exactly:
+
+- `STAGING_APEX_URL=https://staging-marketing.aivolearning.com`
+- `STAGING_APEX_WWW_URL=https://staging-www.aivolearning.com`
+
+The staging `web-learner` Deployment receives these runtime-only values:
+
+- `AIVO_PUBLIC_HOST=staging-marketing.aivolearning.com`
+- `AIVO_PUBLIC_WWW_HOST=staging-www.aivolearning.com`
+- `AIVO_APP_HOST=staging.aivolearning.com`
+
+They are deliberately not `NEXT_PUBLIC_*` build-time values: the same image
+is promoted to production, whose Deployment must receive none of these
+overrides and retain the production host defaults.
+
 The approved edge owner and e2e-platform operator must:
 
-1. Provision disposable/staging marketing apex and www origins, intended app
-   origin and TLS/SAN/DNS; verify the registry's one-hop 308 paths at the true edge.
+1. Confirm the staging-only origins above, intended app origin and TLS/SAN/DNS;
+   verify the registry's one-hop 308 paths at the true edge.
 2. Set `STAGING_APEX_URL`, `STAGING_APEX_WWW_URL` and matching
    `STAGING_BASE_URL` only after owner approval. Routes must preserve benign
    allowlisted context, drop email/phone/token/subject fields on every hop, and

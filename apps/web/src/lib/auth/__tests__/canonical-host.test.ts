@@ -7,7 +7,7 @@
  * and www /api/auth/** answers 404 through the full middleware rather than
  * forwarding a credential POST.
  */
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { NextRequest, type NextResponse } from "next/server";
 import { authHostRedirect, middleware, CANONICAL_APP_HOST } from "@/middleware";
 
@@ -26,6 +26,26 @@ const locationOf = (res: NextResponse | null): URL => {
 // the clerkMiddleware wrapper otherwise — both take one request in practice.
 const runMiddleware = async (r: NextRequest): Promise<NextResponse> =>
   (middleware as unknown as (r: NextRequest) => NextResponse | Promise<NextResponse>)(r);
+
+const RUNTIME_HOST_ENV = [
+  "AIVO_PUBLIC_HOST",
+  "AIVO_PUBLIC_WWW_HOST",
+  "AIVO_APP_HOST",
+] as const;
+
+beforeEach(() => {
+  for (const name of RUNTIME_HOST_ENV) vi.stubEnv(name, undefined);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+function useStagingHosts() {
+  vi.stubEnv("AIVO_PUBLIC_HOST", "staging-marketing.aivolearning.com");
+  vi.stubEnv("AIVO_PUBLIC_WWW_HOST", "staging-www.aivolearning.com");
+  vi.stubEnv("AIVO_APP_HOST", "staging.aivolearning.com");
+}
 
 describe("authHostRedirect — apex auth paths hop to the app host", () => {
   it.each(["signin", "signup", "welcome", "context", "invite", "signout", "parent", "teacher"])(
@@ -127,5 +147,122 @@ describe("full middleware — www /api/auth/** never forwards", () => {
     expect(url.host).toBe(CANONICAL_APP_HOST);
     expect(url.searchParams.get("plan")).toBe("pro");
     expect(url.searchParams.has("email")).toBe(false);
+  });
+});
+
+describe("runtime host overrides", () => {
+  it("routes the staging apex auth path to the staging app with only allowlisted query", () => {
+    useStagingHosts();
+    const res = authHostRedirect(
+      req(
+        "https://staging-marketing.aivolearning.com/signin?plan=pro&locale=es&email=a%40b.c",
+      ),
+    );
+    const url = locationOf(res);
+
+    expect(url.host).toBe("staging.aivolearning.com");
+    expect(url.pathname).toBe("/signin");
+    expect(url.searchParams.get("plan")).toBe("pro");
+    expect(url.searchParams.get("locale")).toBe("es");
+    expect(url.searchParams.has("email")).toBe(false);
+    expect(res!.headers.get("x-auth-host-redirect")).toBe("apex");
+  });
+
+  it("marks a staging www auth redirect as www", () => {
+    useStagingHosts();
+    const res = authHostRedirect(
+      req("https://staging-www.aivolearning.com/signin?plan=pro"),
+    );
+    const url = locationOf(res);
+
+    expect(url.host).toBe("staging.aivolearning.com");
+    expect(res!.headers.get("x-auth-host-redirect")).toBe("www");
+  });
+
+  it("redirects the staging www marketing host to the staging apex", async () => {
+    useStagingHosts();
+    const res = await runMiddleware(
+      req("https://staging-www.aivolearning.com/pricing"),
+    );
+
+    expect(res.status).toBe(308);
+    expect(new URL(res.headers.get("location")!).host).toBe(
+      "staging-marketing.aivolearning.com",
+    );
+  });
+
+  it("refuses POST /api/auth on the staging www host without a redirect", async () => {
+    useStagingHosts();
+    const res = await runMiddleware(
+      req("https://staging-www.aivolearning.com/api/auth/clerk/session", {
+        method: "POST",
+      }),
+    );
+
+    expect(res.status).toBe(404);
+    expect(res.headers.get("location")).toBeNull();
+    expect(await res.json()).toEqual({ error: "not_found" });
+  });
+
+  it("does not treat production hosts as marketing when staging overrides are set", async () => {
+    useStagingHosts();
+
+    expect(authHostRedirect(req("https://aivolearning.com/signin"))).toBeNull();
+    expect(
+      authHostRedirect(req("https://www.aivolearning.com/signin")),
+    ).toBeNull();
+
+    const res = await runMiddleware(
+      req("https://www.aivolearning.com/pricing"),
+    );
+    expect(res.status).not.toBe(308);
+    expect(res.headers.get("location")).toBeNull();
+  });
+
+  it("keeps the production host defaults when runtime overrides are unset", async () => {
+    const apexRedirect = locationOf(
+      authHostRedirect(req("https://aivolearning.com/signin?plan=pro")),
+    );
+    expect(apexRedirect.host).toBe(CANONICAL_APP_HOST);
+
+    const wwwMarketing = await runMiddleware(
+      req("https://www.aivolearning.com/pricing"),
+    );
+    expect(wwwMarketing.status).toBe(308);
+    expect(new URL(wwwMarketing.headers.get("location")!).host).toBe(
+      "aivolearning.com",
+    );
+  });
+
+  it("normalizes runtime host overrides to lowercase", async () => {
+    vi.stubEnv("AIVO_PUBLIC_HOST", "STAGING-MARKETING.AIVOLEARNING.COM");
+    vi.stubEnv("AIVO_PUBLIC_WWW_HOST", "STAGING-WWW.AIVOLEARNING.COM");
+    vi.stubEnv("AIVO_APP_HOST", "STAGING.AIVOLEARNING.COM");
+
+    const authRedirect = authHostRedirect(
+      req("https://staging-marketing.aivolearning.com/signin"),
+    );
+    expect(locationOf(authRedirect).host).toBe("staging.aivolearning.com");
+
+    const marketingRedirect = await runMiddleware(
+      req("https://staging-www.aivolearning.com/pricing"),
+    );
+    expect(new URL(marketingRedirect.headers.get("location")!).host).toBe(
+      "staging-marketing.aivolearning.com",
+    );
+  });
+
+  it("falls back to defaults when runtime host overrides contain schemes, ports, or paths", () => {
+    vi.stubEnv(
+      "AIVO_PUBLIC_HOST",
+      "https://staging-marketing.aivolearning.com",
+    );
+    vi.stubEnv("AIVO_PUBLIC_WWW_HOST", "staging-www.aivolearning.com:443");
+    vi.stubEnv("AIVO_APP_HOST", "staging.aivolearning.com/path");
+
+    const res = authHostRedirect(
+      req("https://aivolearning.com/signin?plan=pro"),
+    );
+    expect(locationOf(res).host).toBe(CANONICAL_APP_HOST);
   });
 });
