@@ -13,7 +13,7 @@ import { tutorCardEntitlementTestId } from "@mobile/lib/tutorEntitlement";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
-import { TutorTile } from "@mobile/components/TutorTile";
+import { TutorTileBox } from "@mobile/components/TutorTile";
 import { EmptyState } from "@mobile/components/StateKit";
 import { learnerHomePresentation } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
@@ -251,7 +251,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                 testID="tutors-continue"
                 style={[s.card, s.continueCard, { borderRadius: p.vars.radius }]}
               >
-                <TutorTile tutorId={inProgress.tutorId} size={56} />
+                <TutorTileBox tutorKey={inProgress.tutorId} size={56} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={s.continueTitle} numberOfLines={2}>
                     {getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId} · {inProgress.title}
@@ -280,7 +280,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                       testID={`tutors-made-${run.tutorId}`}
                       style={[s.card, s.madeCard, { borderRadius: p.vars.radius, width: tablet ? "31%" : "100%" }]}
                     >
-                      <TutorTile tutorId={run.tutorId} size={52} />
+                      <TutorTileBox tutorKey={run.tutorId} size={52} />
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.madeTitle} numberOfLines={2}>{run.title}</Text>
                         <Text style={s.madeWhy} numberOfLines={2}>{promiseFor(run.tutorId)}</Text>
@@ -309,7 +309,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                       accessibilityRole="button"
                       style={s.recentPill}
                     >
-                      <TutorTile tutorId={run.tutorId} size={36} />
+                      <TutorTileBox tutorKey={run.tutorId} size={36} />
                       <Text style={s.recentName}>{getTutorShell(run.tutorId)?.name ?? run.tutorId}</Text>
                       {when ? <Text style={s.recentWhen}>{when}</Text> : null}
                     </Pressable>
@@ -392,7 +392,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         locked && { backgroundColor: C.warmSoftBg },
                       ]}
                     >
-                      <TutorTile tutorId={tut.id} size={56} locked={locked} />
+                      <TutorTileBox tutorKey={tut.id} size={56} locked={locked} />
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <View style={s.tutorNameRow}>
                           <Text style={s.tutorName}>{tut.name}</Text>

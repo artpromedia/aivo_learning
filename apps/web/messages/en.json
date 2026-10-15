@@ -9134,7 +9134,8 @@
       "access": {
         "active": "Access active",
         "revoked": "Access revoked",
-        "withdrawn": "Access withdrawn"
+        "withdrawn": "Access withdrawn",
+        "suspended": "Access paused"
       },
       "submission": {
         "invited": "Invited",

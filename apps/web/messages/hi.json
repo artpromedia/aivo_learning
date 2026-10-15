@@ -14524,7 +14524,8 @@
       "access": {
         "active": "पहुँच सक्रिय",
         "revoked": "पहुँच रद्द",
-        "withdrawn": "पहुँच वापस"
+        "withdrawn": "पहुँच वापस",
+        "suspended": "पहुँच रुकी हुई"
       },
       "submission": {
         "invited": "आमंत्रित",

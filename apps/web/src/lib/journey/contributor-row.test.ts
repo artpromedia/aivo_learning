@@ -43,10 +43,26 @@ describe("mapContributorRow (R3)", () => {
     expect(row.submission).toBeUndefined();
   });
 
-  it("a live relationship plus a dead invite is named a conflict, not hidden", () => {
-    const row = mapContributorRow({ inviteStatus: "expired", relationshipStatus: "active" });
-    expect(row.access).toBe("active");
-    expect(row.conflicts.length).toBeGreaterThan(0);
+  it("a suspended relationship is 'suspended' — never 'withdrawn'", () => {
+    const row = mapContributorRow({ inviteStatus: "accepted", relationshipStatus: "suspended" });
+    expect(row.access).toBe("suspended");
+  });
+
+  it("'withdrawn' only appears when a source says the contributor withdrew", () => {
+    expect(mapContributorRow({ selfWithdrawn: true, inviteStatus: "accepted" }).access).toBe("withdrawn");
+    expect(mapContributorRow({ inviteStatus: "expired" }).access).not.toBe("withdrawn");
+  });
+
+  it("touchedFields are the learner-profile fields the input touched, [] when none", () => {
+    expect(mapContributorRow({ touchedFields: ["communication", "sensory"] }).touchedFields).toEqual(["communication", "sensory"]);
+    expect(mapContributorRow({ inviteStatus: "pending" }).touchedFields).toEqual([]);
+  });
+
+  it("conflicts are per-field informant value conflicts from real data, [] otherwise", () => {
+    const conflict = { field: "communication", values: [{ informant: "parent", sharedWithViewer: true, value: "aac" }, { informant: "teacher", sharedWithViewer: false }] };
+    expect(mapContributorRow({ informantConflicts: [conflict] }).conflicts).toEqual([conflict]);
+    // A live relationship plus a dead invite is a data note, NOT a conflict.
+    expect(mapContributorRow({ inviteStatus: "expired", relationshipStatus: "active" }).conflicts).toEqual([]);
   });
 });
 

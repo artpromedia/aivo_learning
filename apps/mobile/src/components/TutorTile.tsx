@@ -163,3 +163,39 @@ const tc = StyleSheet.create({
   subject: { fontSize: 12, fontWeight: "600", color: C.muted },
   bar: { width: 6, height: 32, borderRadius: 3 },
 });
+
+/**
+ * The manifest's reserved art box alone — decorative; the parent surface
+ * supplies name/subject text. art → initial-on-tint fallback, art load error
+ * falls back the same way. `locked` dims the box (entitlement state stays
+ * with the surrounding card).
+ */
+export function TutorTileBox({ tutorKey, size = 52, locked = false }: { tutorKey: string; size?: number; locked?: boolean }) {
+  const tile = TUTOR_TILES[tutorKey as TutorKey];
+  const name = tile?.name ?? getTutorShell(tutorKey)?.name ?? tutorKey;
+  const color = tile?.color ?? getTutorShell(tutorKey)?.color ?? C.primary;
+  const [artFailed, setArtFailed] = React.useState(false);
+  const showArt = !!tile?.art && !artFailed;
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        tb.box,
+        { width: size, height: size, borderRadius: Math.round(size * 0.27), borderColor: `${color}55` },
+        showArt ? { backgroundColor: "transparent" } : { backgroundColor: `${color}22` },
+        locked && { opacity: 0.55 },
+      ]}
+    >
+      {showArt ? (
+        <Image source={{ uri: tile!.art! }} style={{ width: size, height: size }} onError={() => setArtFailed(true)} />
+      ) : (
+        <Text style={{ fontSize: Math.round(size * 0.42), fontWeight: "800", color }}>{name.slice(0, 1).toUpperCase()}</Text>
+      )}
+    </View>
+  );
+}
+
+const tb = StyleSheet.create({
+  box: { borderWidth: 1.5, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+});

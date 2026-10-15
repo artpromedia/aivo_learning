@@ -13,7 +13,10 @@
  */
 import { inviteStateFor, type InviteState, type InviteStateInput } from "./invite-states";
 
-export type ContributorAccess = "active" | "revoked" | "withdrawn";
+/** Access lifecycle: active | revoked (staff removed) | suspended (access
+ *  PAUSED — the pill says "Access paused") | withdrawn (the contributor
+ *  withdrew THEMSELVES — only ever set when a source says so). */
+export type ContributorAccess = "active" | "revoked" | "suspended" | "withdrawn";
 export type ContributorSubmissionState = "invited" | "started" | "submitted" | "declined" | "expired";
 export type ContributorPolicy = "required" | "recommended" | "optional";
 export type ContributorReviewState = "none" | "under_review" | "reviewed" | "returned";
@@ -35,10 +38,23 @@ export interface ContributorRow {
   policy?: ContributorPolicy;
   /** Staff review of the submitted input; absent when no review read exists. */
   review?: { state: ContributorReviewState; rev?: number | null };
-  /** Conflicting values between two source rows, named not hidden. */
-  conflicts: string[];
-  /** Fields that real inputs touched (for diagnostics, never for display). */
+  /**
+   * Informant-value conflicts on learner-profile fields — different
+   * contributors saying different things about the SAME field. Only from
+   * real data the caller passes in; never inferred, never a plumbing note.
+   */
+  conflicts: ContributorConflict[];
+  /**
+   * The learner-profile fields this contributor's submitted input touched
+   * (e.g. communication, sensory) — from data the caller's read already
+   * carries, [] when it carries none.
+   */
   touchedFields: string[];
+}
+
+export interface ContributorConflict {
+  field: string;
+  values: Array<{ informant: string; sharedWithViewer: boolean; value?: unknown }>;
 }
 
 export interface ContributorRowInput extends InviteStateInput {
@@ -55,6 +71,12 @@ export interface ContributorRowInput extends InviteStateInput {
   inviteExpiresAt?: string | null;
   submittedAt?: string | null;
   instrumentVersion?: string | null;
+  /** Learner-profile fields this contributor's input touched, when the read carries them. */
+  touchedFields?: string[];
+  /** Per-field informant value conflicts, when the read carries them. */
+  informantConflicts?: ContributorConflict[];
+  /** True only when a source says the contributor withdrew THEMSELVES. */
+  selfWithdrawn?: boolean;
 }
 
 /** Map a 15-state invite matrix row onto the 5-field contributor row. */
@@ -87,10 +109,13 @@ function submissionFor(state: InviteState, input: ContributorRowInput): Contribu
   }
 }
 
-function accessFor(state: InviteState, relationshipStatus: string | null | undefined): ContributorAccess | undefined {
-  const rel = (relationshipStatus ?? "").trim().toLowerCase();
+function accessFor(state: InviteState, input: ContributorRowInput): ContributorAccess | undefined {
+  const rel = (input.relationshipStatus ?? "").trim().toLowerCase();
   if (rel === "revoked" || state === "revoked") return "revoked";
-  if (rel === "suspended" || state === "suspended") return "withdrawn";
+  // A paused relationship is "suspended", its own pill — never "withdrawn",
+  // which means the contributor chose to leave and needs a source saying so.
+  if (rel === "suspended" || state === "suspended") return "suspended";
+  if (input.selfWithdrawn) return "withdrawn";
   if (rel === "active") return "active";
   // An accepted invite without an explicit relationship row is still access.
   if (state === "complete" || state === "submitted_confirming" || state === "in_progress" || state === "accepted") return "active";
@@ -99,23 +124,7 @@ function accessFor(state: InviteState, relationshipStatus: string | null | undef
 
 export function mapContributorRow(input: ContributorRowInput): ContributorRow {
   const state = inviteStateFor(input);
-  const touchedFields: string[] = [];
-  const conflicts: string[] = [];
-
-  if (input.inviteStatus != null) touchedFields.push("inviteStatus");
-  if (input.relationshipStatus != null) touchedFields.push("relationshipStatus");
-  if (input.assessmentStatus != null) touchedFields.push("assessmentStatus");
-  if (input.required != null) touchedFields.push("policy");
-  if (input.reviewState != null) touchedFields.push("review");
-
-  // A relationship said active while the invite ended — name the conflict
-  // instead of letting one row silently win.
-  const rel = (input.relationshipStatus ?? "").trim().toLowerCase();
-  if (rel === "active" && (state === "expired" || state === "declined")) {
-    conflicts.push(`relationship active but invite ${state}`);
-  }
-
-  const access = accessFor(state, input.relationshipStatus);
+  const access = accessFor(state, input);
   const submission = submissionFor(state, input);
   return {
     ...(access ? { access } : {}),
@@ -124,8 +133,8 @@ export function mapContributorRow(input: ContributorRowInput): ContributorRow {
     ...(input.reviewState
       ? { review: { state: input.reviewState, rev: input.reviewRev ?? null } }
       : {}),
-    conflicts,
-    touchedFields,
+    conflicts: input.informantConflicts ?? [],
+    touchedFields: input.touchedFields ?? [],
   };
 }
 

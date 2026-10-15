@@ -681,11 +681,12 @@ export interface SessionAdaptiveSummary {
     authority: string | null;
     curriculumVersionId: string | null;
   } | null;
-  /** D08: server-derived bridge naming — warmup (one bridge skill),
-   *  foundation (the planner spans more than one), never emitted as
-   *  modified_curriculum (no contract field marks an approved modified
-   *  curriculum today). null when no bridge work was planned. */
-  bridge: { kind: "warmup" | "foundation"; plannedSessions: number } | null;
+  /** D08: server-derived bridge naming. "foundation" is emitted ONLY when
+   *  a real planner field says the bridge work spans more than one session —
+   *  none exists on adaptive_lesson_plans today, so kind is always "warmup"
+   *  and plannedSessions stays null (a skill count is not a session count).
+   *  null when no bridge work was planned. */
+  bridge: { kind: "warmup" | "foundation"; plannedSessions: number | null } | null;
   conformance: { servedRole: string; fullyVerified: boolean; hardFailure: boolean; checks: LessonConformanceResult["checks"] } | null;
   independent: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number }>;
   supported: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number; hintsUsed: number | null; supportLevel: number | null; outcome: SixState; reason: "hint_or_scaffold" | "access_barrier" | "prerequisite_gap" | "emerging" }>;
@@ -829,10 +830,7 @@ export function buildSessionAdaptiveSummary(args: {
       : null,
     bridge:
       contract && contract.skills.bridgeSkills.length > 0
-        ? {
-            kind: contract.skills.bridgeSkills.length > 1 ? "foundation" : "warmup",
-            plannedSessions: contract.skills.bridgeSkills.length,
-          }
+        ? { kind: "warmup", plannedSessions: null }
         : null,
     conformance: conformance
       ? { servedRole: conformance.servedRole, fullyVerified: conformance.fullyVerified, hardFailure: conformance.hardFailure, checks: conformance.checks }

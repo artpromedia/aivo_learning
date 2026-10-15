@@ -41,10 +41,10 @@ describe("bridge variant from the server field (D08)", () => {
     assert.equal(s.bridge?.kind, "warmup");
     assert.equal(s.conformance?.servedRole, "bridge");
   });
-  it("more than one planned bridge skill => foundation with plannedSessions", () => {
-    const s = buildSessionAdaptiveSummary({ ...base, plan: planWithBridges(3) });
-    assert.equal(s.bridge?.kind, "foundation");
-    assert.equal(s.bridge?.plannedSessions, 3);
+  it("2 bridge skills with no multi-session plan field => warmup, no invented count", () => {
+    const s = buildSessionAdaptiveSummary({ ...base, plan: planWithBridges(2) });
+    assert.equal(s.bridge?.kind, "warmup");
+    assert.equal(s.bridge?.plannedSessions, null);
   });
   it("no bridge skills => null bridge (renders nothing)", () => {
     const s = buildSessionAdaptiveSummary({ ...base, plan: planWithBridges(0) });

@@ -14524,7 +14524,8 @@
       "access": {
         "active": "접근 활성",
         "revoked": "접근 취소",
-        "withdrawn": "접근 회수"
+        "withdrawn": "접근 회수",
+        "suspended": "접근 일시중지"
       },
       "submission": {
         "invited": "초대됨",

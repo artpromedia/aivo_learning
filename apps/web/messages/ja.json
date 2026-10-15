@@ -14524,7 +14524,8 @@
       "access": {
         "active": "アクセスゆうこう",
         "revoked": "アクセスとりけし",
-        "withdrawn": "アクセスてっかい"
+        "withdrawn": "アクセスてっかい",
+        "suspended": "アクセスいちじていし"
       },
       "submission": {
         "invited": "しょうたいずみ",

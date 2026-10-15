@@ -13,6 +13,38 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { TUTOR_TILES, getTutorShell, type TutorKey } from "@aivo/lesson-shell";
 
+/** The manifest's reserved art box alone (art → initial-on-tint fallback;
+ *  a broken image falls back the same way). Decorative — the parent surface
+ *  supplies the name/subject text beside it. */
+export function TutorTileBox({ tutorKey, size = 52, locked = false }: { tutorKey: TutorKey | string; size?: number; locked?: boolean }) {
+  const tile = TUTOR_TILES[tutorKey as TutorKey];
+  const shell = getTutorShell(tutorKey);
+  const name = tile?.name ?? shell?.name ?? String(tutorKey);
+  const color = tile?.color ?? shell?.color ?? "#7C3AED";
+  const [artFailed, setArtFailed] = React.useState(false);
+  const showArt = tile?.art && !artFailed;
+  return (
+    <span
+      aria-hidden
+      className="grid shrink-0 place-items-center overflow-hidden rounded-2xl font-heading font-extrabold"
+      style={{
+        width: size,
+        height: size,
+        background: showArt ? "transparent" : `color-mix(in srgb, ${color} 18%, #fff)`,
+        border: `1.5px solid ${color}55`,
+        opacity: locked ? 0.55 : undefined,
+      }}
+    >
+      {showArt ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={tile.art!} alt="" width={size} height={size} onError={() => setArtFailed(true)} />
+      ) : (
+        <span style={{ color, fontSize: Math.round(size * 0.42) }}>{name.slice(0, 1).toUpperCase()}</span>
+      )}
+    </span>
+  );
+}
+
 export function TutorTile({
   tutorKey,
   selected = false,

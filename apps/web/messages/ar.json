@@ -14524,7 +14524,8 @@
       "access": {
         "active": "الوصول نشط",
         "revoked": "الوصول ملغى",
-        "withdrawn": "الوصول مسحوب"
+        "withdrawn": "الوصول مسحوب",
+        "suspended": "الوصول متوقف مؤقتاً"
       },
       "submission": {
         "invited": "مدعو",

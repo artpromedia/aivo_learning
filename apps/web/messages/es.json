@@ -14524,7 +14524,8 @@
       "access": {
         "active": "Acceso activo",
         "revoked": "Acceso revocado",
-        "withdrawn": "Acceso retirado"
+        "withdrawn": "Acceso retirado",
+        "suspended": "Acceso en pausa"
       },
       "submission": {
         "invited": "Invitado",

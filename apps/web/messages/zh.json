@@ -14524,7 +14524,8 @@
       "access": {
         "active": "访问活跃",
         "revoked": "访问已撤销",
-        "withdrawn": "访问已收回"
+        "withdrawn": "访问已收回",
+        "suspended": "访问已暂停"
       },
       "submission": {
         "invited": "已邀请",
