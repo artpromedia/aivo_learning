@@ -68,3 +68,98 @@ const s = StyleSheet.create({
     ...shadow(2),
   },
 });
+
+import { TUTOR_TILES } from "@aivo/lesson-shell";
+import type { TutorKey } from "@aivo/billing-entitlements";
+import { Image, Pressable } from "react-native";
+import { useTranslations } from "@mobile/i18n";
+
+/**
+ * D07 — the manifest-driven tutor tile card: reserved 52px art box (art is
+ * null everywhere today → the initial-on-tint fallback paints; an art error
+ * falls back the same way), name + subject text and the colour bar always.
+ * Emoji stays decorative elsewhere — here identity is name/subject/colour.
+ */
+export function TutorTileCard({
+  tutorKey,
+  selected = false,
+  onSelect,
+  compact = false,
+}: {
+  tutorKey: TutorKey | string;
+  selected?: boolean;
+  onSelect?: () => void;
+  compact?: boolean;
+}) {
+  const t = useTranslations("tutorTile");
+  const tile = TUTOR_TILES[tutorKey as TutorKey];
+  const name = tile?.name ?? getTutorShell(tutorKey)?.name ?? String(tutorKey);
+  const subject = tile?.subject ?? "";
+  const color = tile?.color ?? getTutorShell(tutorKey)?.color ?? C.primary;
+  const [artFailed, setArtFailed] = React.useState(false);
+  const showArt = !!tile?.art && !artFailed;
+  const accessibleName = t("accessibleName", { name, subject });
+
+  const box = (
+    <View
+      style={[
+        tc.artBox,
+        { backgroundColor: showArt ? "transparent" : `${color}22`, borderColor: `${color}55` },
+      ]}
+    >
+      {showArt ? (
+        <Image
+          source={{ uri: tile!.art! }}
+          style={{ width: 52, height: 52 }}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          onError={() => setArtFailed(true)}
+        />
+      ) : (
+        <Text style={[tc.initial, { color }]} importantForAccessibility="no">{name.slice(0, 1).toUpperCase()}</Text>
+      )}
+    </View>
+  );
+
+  const body = (
+    <View style={tc.inner}>
+      {box}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={tc.name} numberOfLines={1}>{name}</Text>
+        {!compact ? <Text style={tc.subject} numberOfLines={1}>{subject}</Text> : null}
+      </View>
+      <View style={[tc.bar, { backgroundColor: color }]} />
+    </View>
+  );
+
+  if (onSelect) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibleName}
+        accessibilityState={{ selected }}
+        onPress={onSelect}
+        testID={`tutor-tile-${tutorKey}`}
+        style={[tc.card, selected && tc.cardSelected]}
+      >
+        {body}
+      </Pressable>
+    );
+  }
+  return (
+    <View accessibilityLabel={accessibleName} testID={`tutor-tile-${tutorKey}`} style={tc.card}>
+      {body}
+    </View>
+  );
+}
+
+const tc = StyleSheet.create({
+  card: { borderWidth: 1, borderColor: C.border, borderRadius: 16, backgroundColor: C.card, paddingHorizontal: 12, paddingVertical: 8 },
+  cardSelected: { borderColor: C.primary, borderWidth: 2 },
+  inner: { flexDirection: "row", alignItems: "center", gap: 10 },
+  artBox: { width: 52, height: 52, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  initial: { fontSize: 22, fontWeight: "800" },
+  name: { fontSize: 14, fontWeight: "800", color: C.ink },
+  subject: { fontSize: 12, fontWeight: "600", color: C.muted },
+  bar: { width: 6, height: 32, borderRadius: 3 },
+});

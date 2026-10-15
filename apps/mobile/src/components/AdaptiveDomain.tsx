@@ -14,7 +14,8 @@ import type {
   SessionAdaptiveSummary,
 } from "@/lib/api/adaptive-learning";
 import { useData } from "@mobile/useData";
-import { useTranslations } from "@mobile/i18n";
+import { useTranslations, useLocale } from "@mobile/i18n";
+import { formatDate } from "@mobile/i18n-format";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 
@@ -38,7 +39,7 @@ function tutorLabel(slug: string): string {
 
 function EvidenceTag({ evidenceClass }: { evidenceClass: AdaptiveDomainSummary["evidenceClass"] }) {
   const t = useTranslations("adaptive.evidenceClass");
-  const tone = evidenceClass === "measured" ? "ok" : evidenceClass === "not_assessed" ? undefined : "info";
+  const tone = evidenceClass === "measured" ? "ok" : evidenceClass === "not_assessed" ? "neutral" : "info";
   return <Tag label={t(evidenceClass)} tone={tone} />;
 }
 
@@ -71,6 +72,7 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
   const t = useTranslations("adaptive.domain");
   const tc = useTranslations("adaptive.confidence");
   const tv = useTranslations("adaptive.volume");
+  const { locale } = useLocale();
   const r = useData<AdaptiveDomainDetail | null>(() => getAdaptiveDomain(learnerId, tutorSlug), [learnerId, tutorSlug], null);
   return (
     <DataState<AdaptiveDomainDetail | null> r={r} isEmpty={(d) => !d}>
@@ -79,6 +81,13 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
         const target = d.target;
         return (
           <View style={{ gap: 10, marginTop: 10 }} testID={`adaptive-domain-detail-${tutorSlug}`}>
+            {d.revisions ? (
+              <Text style={s.meta}>
+                {d.revisions.active ? t("revision.active", { n: d.revisions.active.profileVersion }) : null}
+                {d.revisions.active && d.revisions.proposed ? " · " : null}
+                {d.revisions.proposed ? t("revision.proposed", { n: d.revisions.proposed.profileVersion }) : null}
+              </Text>
+            ) : null}
             <View>
               <Text style={s.h}>{target ? t("target.heading", { grade: target.targetGrade }) : t("page.noTargetHeading")}</Text>
               {target ? (
@@ -119,7 +128,7 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
               <Text style={s.body}>{d.estimate.text}</Text>
               <Text style={s.meta}>{tc(d.estimate.confidenceTier)}</Text>
               <Text style={s.meta}>
-                {tv("label")} · {tv("count", { items: d.estimate.volume.independentItems, required: d.estimate.volume.required })}
+                {tv("label", { domain: d.subject })} · {tv("count", { items: d.estimate.volume.independentItems, required: d.estimate.volume.required })}
               </Text>
               <Text style={s.note}>{t("estimate.noExactGrade")}</Text>
             </View>
@@ -131,7 +140,7 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
               ) : (
                 d.nextChecks.map((c, i) => (
                   <Text key={`${c.kind}-${c.skillId ?? i}`} style={s.body}>
-                    {t(`nextChecks.${c.kind}`)} · {c.label} · {c.dueAt ? t("nextChecks.dueAfter", { date: c.dueAt.slice(0, 10) }) : t("nextChecks.noDate")}
+                    {t(`nextChecks.${c.kind}`)} · {c.label} · {c.dueAt ? t("nextChecks.dueAfter", { date: formatDate(locale, c.dueAt) }) : t("nextChecks.noDate")}
                   </Text>
                 ))
               )}
@@ -142,6 +151,22 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
               <Text style={s.h}>{t("why.heading")}</Text>
               <Text style={s.meta}>{t("why.sub", { n: d.ledger.length })}</Text>
               {d.ledger.length === 0 ? <Text style={s.meta}>{t("why.empty")}</Text> : null}
+              {/* R2: the three semantics are separate columns, never blended. */}
+              {d.ledger.map((row) => (
+                <View key={row.id} style={s.skillRow} testID={`adaptive-ledger-${row.id}`}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.skillName}>{row.standardCode ?? row.skillId}</Text>
+                    <Text style={s.skillMeta}>{row.correct}/{row.attempted} · {t(`why.outcome.${row.outcome}`)}</Text>
+                  </View>
+                  <View style={{ alignItems: "flex-end", gap: 2 }}>
+                    <Tag label={t(`why.independence.${row.independence}`)} tone={row.independence === "independent" ? "ok" : "info"} />
+                    <Tag label={t(`why.validity.${row.validity}`)} tone={row.validity === "valid" ? "ok" : row.validity === "unscored" ? "neutral" : "warn"} />
+                    {!row.countsTowardMastery ? (
+                      <Text style={s.skillMeta}>{row.reasonCode ? t(`why.reason.${row.reasonCode}`) : t("why.notCounted")}</Text>
+                    ) : null}
+                  </View>
+                </View>
+              ))}
               <Text style={s.note}>{t("why.rule", { policy: d.policyVersion })}</Text>
             </View>
           </View>
@@ -226,6 +251,14 @@ export function LatestSessionEvidenceSection({ learnerId }: { learnerId: string 
                 <Tag label={tr(role)} tone={role === "target" ? "ok" : role === "bridge" ? "warn" : "info"} />
                 {d.durationMinutes != null ? <Tag label={t("minutes", { n: d.durationMinutes })} /> : null}
               </View>
+              {/* D08: server-derived bridge naming, parent words (§19). */}
+              {d.bridge ? (
+                <Text style={s.body} testID="adaptive-session-bridge">
+                  {d.bridge.kind === "foundation"
+                    ? t("bridgeFoundation", { plannedSessions: d.bridge.plannedSessions })
+                    : t("bridgeWarmup")}
+                </Text>
+              ) : null}
               <Text style={s.body}>{d.contract?.objectiveText ?? t("noObjectiveText")}</Text>
               {d.contract && d.contract.bridgeSkills.length > 0 ? (
                 <Text style={s.meta}>{t("bridge", { list: d.contract.bridgeSkills.map((b) => b.title).join(", ") })}</Text>

@@ -14519,6 +14519,33 @@
       "accepted": "已在团队中",
       "contributed": "已贡献",
       "invited": "已邀请"
+    },
+    "pill": {
+      "access": {
+        "active": "访问活跃",
+        "revoked": "访问已撤销",
+        "withdrawn": "访问已收回"
+      },
+      "submission": {
+        "invited": "已邀请",
+        "started": "已开始输入",
+        "submitted": "已提交输入",
+        "declined": "已拒绝",
+        "expired": "邀请已过期"
+      },
+      "expiresOn": "{date} 过期",
+      "policy": {
+        "required": "必需",
+        "recommended": "推荐",
+        "optional": "可选"
+      },
+      "review": {
+        "none": "尚未审核",
+        "under_review": "审核中",
+        "reviewed": "已审核",
+        "returned": "退回修改"
+      },
+      "conflict": "记录冲突"
     }
   },
   "admin": {
@@ -26851,7 +26878,7 @@
       "high": "置信度：高"
     },
     "volume": {
-      "label": "证据量 · 不是掌握百分比",
+      "label": "证据量 · 所需数量由 {domain} 证据策略设定",
       "count": "可靠估计需要独立题目 {items} / {required}"
     },
     "source": {
@@ -26925,14 +26952,44 @@
           "independent": "独立？",
           "supports": "使用的支持",
           "result": "结果",
-          "source": "来源 · 时间"
+          "source": "来源 · 时间",
+          "independence": "独立性",
+          "validity": "有效性",
+          "counted": "计入"
         },
         "independent": "独立",
         "supported": "有支持",
         "hints": "{n} 次提示",
         "rung": "支持等级 {n}",
         "empty": "尚未记录观察。",
-        "rule": "{policy} · 重复题目、揭示答案和使用提示的作答绝不计为独立掌握。随后较弱的结果可能降低估计。"
+        "rule": "{policy} · 重复题目、揭示答案和使用提示的作答绝不计为独立掌握。随后较弱的结果可能降低估计。",
+        "independence": {
+          "independent": "独立",
+          "guided": "引导",
+          "supported": "支持"
+        },
+        "validity": {
+          "valid": "有效",
+          "access_barrier": "访问障碍",
+          "unscored": "未评分"
+        },
+        "outcome": {
+          "mastered_independent": "独立掌握",
+          "mastered_with_support": "在支持下掌握",
+          "emerging": "发展中",
+          "prerequisite_gap": "前置技能缺口",
+          "access_barrier": "访问障碍",
+          "not_assessed": "未评估"
+        },
+        "counts": "计入掌握",
+        "notCounted": "不计入",
+        "reason": {
+          "access_barrier": "访问障碍 — 不是能力不足",
+          "hint_or_scaffold": "使用了提示或脚手架",
+          "guided_practice": "引导练习",
+          "unscored": "未评分观察",
+          "bridge": "桥接学习 — 不计入目标"
+        }
       },
       "page": {
         "title": "大脑档案 · 按领域",
@@ -26951,7 +27008,13 @@
         "noPlanYet": "尚未为 {subject} 创建课程计划。",
         "recentSessions": "最近课程",
         "servedAs": "以 {role} 身份提供",
-        "whyThisLesson": "为什么是这节课？ →"
+        "whyThisLesson": "为什么是这节课？ →",
+        "revisionActive": "当前版本 {n}",
+        "revisionProposed": "提议版本 {n} · 审核中"
+      },
+      "revision": {
+        "active": "当前版本 {n}",
+        "proposed": "提议版本 {n} · 审核中"
       }
     },
     "progress": {
@@ -27011,7 +27074,44 @@
         "measured": "已测量的表现 · 只读",
         "measuredBody": "技能状态、估计和证据只能通过新证据或经审核的更正请求改变——绝不通过编辑。",
         "measuredCta": "建议更正 →"
+      },
+      "bridgeWarmup": "本课程以简短的前置热身开始；永远不计入目标年级。",
+      "bridgeFoundation": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。"
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "先做个小热身",
+        "body": "为了准备好的短练习 — 不会改变你的水平。"
+      },
+      "foundation": {
+        "title": "先打好基础",
+        "body": "在主要目标前大约需要 {plannedSessions} 个课时。"
+      },
+      "foundationNoCount": "在主要目标前需要几个课时。"
+    },
+    "parent": {
+      "warmup": {
+        "body": "本课程以简短的前置热身开始；永远不计入目标年级。"
+      },
+      "foundation": {
+        "body": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。",
+        "bodyNoCount": "在目标前计划了多个课时的前置模块；永远不计入目标年级。"
+      }
+    },
+    "staff": {
+      "label": "前置技能"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "正在按照 {authorisedBy} 于 {date} 批准的修订课程学习，{reviewAt} 前复审。"
+        }
       }
     }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}，{subject} 导师"
   }
 }

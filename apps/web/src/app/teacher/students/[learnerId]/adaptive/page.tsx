@@ -23,6 +23,22 @@ import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { TeacherRecommendationDecisions } from "@/components/brain/TeacherRecommendationDecisions";
 import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
 import { RoleScopedPlacementSummary } from "@/components/care-team/RoleScopedPlacementSummary";
+import { BridgeCopy } from "@/components/adaptive/BridgeCopy";
+import { useResult } from "@/lib/api/useResult";
+import { getLatestSessionAdaptiveSummary } from "@/lib/api/adaptive-learning";
+
+/** D08 staff surface: when the latest lesson carried planned bridge work,
+ *  name it as a prerequisite — wording never changes scoring. */
+function StaffBridgeLabel({ learnerId }: { learnerId: string }) {
+  const latest = useResult(() => getLatestSessionAdaptiveSummary(learnerId), [learnerId]);
+  const bridge = latest.status === "success" ? latest.data?.bridge : null;
+  if (!bridge) return null;
+  return (
+    <div>
+      <BridgeCopy kind={bridge.kind} audience="staff" plannedSessions={bridge.plannedSessions} />
+    </div>
+  );
+}
 
 export default function TeacherAdaptivePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -40,6 +56,7 @@ export default function TeacherAdaptivePage() {
       {/* Role-scoped subject placement summary (D01 1h; care-team-view). Fed by
           the live server allowlist projection — omitted groups render as locked
           rows, never client-filtered from a wider payload. */}
+      <StaffBridgeLabel learnerId={learnerId} />
       <RoleScopedPlacementSummary
         learnerId={learnerId}
         role="teacher"

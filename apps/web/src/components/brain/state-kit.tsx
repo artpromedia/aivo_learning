@@ -234,6 +234,50 @@ export function MetricCell({ value }: { value: number | null | undefined }) {
   return <span className="tabular-nums font-semibold">{value}</span>;
 }
 
+/**
+ * R3 — the five contributor-status fields, each its own pill (§15 D-row).
+ * A field that has no source in the read is simply not rendered — never a
+ * guessed pill. Icon + text, keys under `team.pill.*`.
+ */
+export function ContributorStatusPills({ row }: { row: import("@/lib/journey/contributor-row").ContributorRow }) {
+  const t = useTranslations("team.pill");
+  const pill = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold";
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1" data-testid="contributor-status-pills">
+      {row.access ? (
+        <span className={`${pill} ${row.access === "active" ? "border-emerald-100 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-100 text-slate-600"}`}>
+          {row.access === "active" ? <Plug className="h-3 w-3" aria-hidden /> : <CircleSlash className="h-3 w-3" aria-hidden />}
+          {t(`access.${row.access}`)}
+        </span>
+      ) : null}
+      {row.submission ? (
+        <span className={`${pill} ${row.submission.state === "submitted" ? "border-emerald-100 bg-emerald-50 text-emerald-700" : row.submission.state === "invited" || row.submission.state === "started" ? "border-sky-100 bg-sky-50 text-sky-700" : "border-slate-200 bg-slate-100 text-slate-600"}`}>
+          <Clock className="h-3 w-3" aria-hidden />
+          {t(`submission.${row.submission.state}`)}
+          {row.submission.expiresAt ? <span className="opacity-80">· {t("expiresOn", { date: new Date(row.submission.expiresAt).toLocaleDateString() })}</span> : null}
+        </span>
+      ) : null}
+      {row.policy ? (
+        <span className={`${pill} ${row.policy === "required" ? "border-violet-200 bg-violet-50 text-violet-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
+          {t(`policy.${row.policy}`)}
+        </span>
+      ) : null}
+      {row.review ? (
+        <span className={`${pill} border-amber-100 bg-amber-50 text-amber-800`}>
+          {t(`review.${row.review.state}`)}
+          {row.review.rev ? <span className="opacity-80">· r{row.review.rev}</span> : null}
+        </span>
+      ) : null}
+      {row.conflicts.length ? (
+        <span className={`${pill} border-rose-200 bg-rose-50 text-rose-700`}>
+          <AlertTriangle className="h-3 w-3" aria-hidden />
+          {t("conflict")}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 /** Doc-20 confidence tiers — words as the primary message. */
 export function ConfidencePhrase({ confidence }: { confidence: number }) {
   const t = useTranslations("brain.confidence");

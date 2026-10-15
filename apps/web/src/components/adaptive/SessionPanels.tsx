@@ -22,6 +22,7 @@ import { SixStateChip } from "@/components/brain/state-kit";
 import { Card } from "@/components/primitives/Card";
 import { ContentSourceChip, EvidenceClassChip, LessonRoleChip, TargetStatusChip } from "./chips";
 import { tutorLabel } from "./DomainPanels";
+import { BridgeCopy } from "./BridgeCopy";
 
 export function SessionHeader({ s, learnerId }: { s: SessionAdaptiveSummary; learnerId: string }) {
   const t = useTranslations("adaptive.progress");
@@ -45,6 +46,12 @@ export function SessionHeader({ s, learnerId }: { s: SessionAdaptiveSummary; lea
           .filter(Boolean)
           .join(" · ")}
       </p>
+      {/* D08: the server's bridge naming, in parent words (§19). */}
+      {s.bridge ? (
+        <div className="mt-2">
+          <BridgeCopy kind={s.bridge.kind} audience="parent" plannedSessions={s.bridge.plannedSessions} target={s.contract?.objectiveText ?? null} />
+        </div>
+      ) : null}
       {s.contract ? (
         <p className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-muted">
           <TargetStatusChip status={s.contract.targetStatus} />

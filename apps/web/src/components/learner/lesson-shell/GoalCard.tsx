@@ -10,6 +10,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { LessonGoal, TutorShellIdentity } from "@aivo/lesson-shell";
+import { BridgeCopy } from "@/components/adaptive/BridgeCopy";
 
 const SUPPORT_ICON: Record<LessonGoal["supports"][number], string> = {
   read_aloud: "🔊",
@@ -34,6 +35,8 @@ export function GoalCard({ goal, tutor, largeText }: { goal: LessonGoal | null |
           ✦ {t("warmUp", { skill: goal.warmUp })}
         </p>
       ) : null}
+      {/* D08: the server's bridgeKind names WHAT the bridge is; role stays bridge. */}
+      <BridgeCopy kind={goal.bridgeKind} audience="learner" plannedSessions={goal.plannedSessions} />
       {goal.supports.length ? (
         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t("supportsLabel")}>
           {goal.supports.map((s) => (

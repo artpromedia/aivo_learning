@@ -163,6 +163,11 @@ export interface AdaptiveDomainDetail {
   scoringMode: AdaptiveDomainSummary["scoringMode"];
   summary: AdaptiveDomainSummary;
   profile: { revisionId: string | null; profileVersion: number | null; reviewStatus: "approved" | null };
+  /** R7: active vs proposed revision, when the source is reachable (null → render nothing). */
+  revisions: {
+    active: { profileVersion: number; revisionId: string | null } | null;
+    proposed: { profileVersion: number; revisionId: string | null } | null;
+  } | null;
   target: {
     targetStatus: TargetStatus;
     creditsTargetGrade: boolean;
@@ -212,6 +217,10 @@ export interface AdaptiveDomainDetail {
     standardCode: string | null;
     isBridge: boolean;
     independent: boolean;
+    independence: "independent" | "guided" | "supported";
+    validity: "valid" | "access_barrier" | "unscored";
+    countsTowardMastery: boolean;
+    reasonCode: "access_barrier" | "hint_or_scaffold" | "guided_practice" | "unscored" | "bridge" | null;
     hintsUsed: number | null;
     supportLevel: number | null;
     attempted: number;
@@ -250,6 +259,8 @@ export interface SessionAdaptiveSummary {
     authority: string | null;
     curriculumVersionId: string | null;
   } | null;
+  /** D08 server-derived bridge naming (null = no bridge work planned). */
+  bridge: { kind: "warmup" | "foundation"; plannedSessions: number } | null;
   conformance: { servedRole: ServedRole; fullyVerified: boolean; hardFailure: boolean; checks: Array<{ check: string; verdict: string; note: string }> } | null;
   independent: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number }>;
   supported: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number; hintsUsed: number | null; supportLevel: number | null; outcome: AdaptiveSixState; reason: "hint_or_scaffold" | "access_barrier" | "prerequisite_gap" | "emerging" }>;

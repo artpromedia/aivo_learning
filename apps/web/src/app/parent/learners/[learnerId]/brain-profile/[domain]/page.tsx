@@ -85,6 +85,13 @@ function DomainDetailView({ learnerId, detail }: { learnerId: string; detail: Ad
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">{t(`scoring.${d.scoringMode}`)}</span>
           ) : null}
         </div>
+        {/* R7: active vs proposed revision, separately named (§16 E). */}
+        {d.revisions ? (
+          <p className="mt-1 flex flex-wrap gap-x-2 text-[12.5px] font-bold text-ink">
+            {d.revisions.active ? <span>{t("revisionActive", { n: d.revisions.active.profileVersion })}</span> : null}
+            {d.revisions.proposed ? <span className="text-muted">{t("revisionProposed", { n: d.revisions.proposed.profileVersion })}</span> : null}
+          </p>
+        ) : null}
         <p className="mt-1 text-[12.5px] text-muted">
           {d.profile.revisionId
             ? t("revisionLine", { version: d.profile.profileVersion ?? "?", status: d.profile.reviewStatus ?? "—" })
@@ -114,7 +121,7 @@ function DomainDetailView({ learnerId, detail }: { learnerId: string; detail: Ad
       <SkillTilesPanel independent={d.independent} supported={d.supported} evidenceClass={d.summary.evidenceClass} />
 
       <div className="grid gap-4 md:grid-cols-2">
-        <EstimateCard estimate={d.estimate} />
+        <EstimateCard estimate={d.estimate} domain={d.subject} />
         <NextChecksList checks={d.nextChecks} />
       </div>
 

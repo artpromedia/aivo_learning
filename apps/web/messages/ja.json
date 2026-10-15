@@ -14519,6 +14519,33 @@
       "accepted": "チームに参加中",
       "contributed": "貢献済み",
       "invited": "招待済み"
+    },
+    "pill": {
+      "access": {
+        "active": "アクセスゆうこう",
+        "revoked": "アクセスとりけし",
+        "withdrawn": "アクセスてっかい"
+      },
+      "submission": {
+        "invited": "しょうたいずみ",
+        "started": "にゅうりょくかいし",
+        "submitted": "にゅうりょくそうしんずみ",
+        "declined": "ことわった",
+        "expired": "しょうたいきげんぎれ"
+      },
+      "expiresOn": "{date}にきげんぎれ",
+      "policy": {
+        "required": "ひっす",
+        "recommended": "おすすめ",
+        "optional": "にんい"
+      },
+      "review": {
+        "none": "レビューまえ",
+        "under_review": "レビューちゅう",
+        "reviewed": "レビューずみ",
+        "returned": "さしもどし"
+      },
+      "conflict": "きろくのふいっち"
     }
   },
   "admin": {
@@ -26851,7 +26878,7 @@
       "high": "確信度：高"
     },
     "volume": {
-      "label": "証拠の量 · 習熟度の%ではありません",
+      "label": "エビデンスのりょう · ひつようなかずは{domain}のエビデンスポリシーできまります",
       "count": "確かな推定に必要な自力の項目 {items} / {required}"
     },
     "source": {
@@ -26925,14 +26952,44 @@
           "independent": "自力？",
           "supports": "使用した支援",
           "result": "結果",
-          "source": "出典 · 日時"
+          "source": "出典 · 日時",
+          "independence": "どくりつせい",
+          "validity": "ゆうこうせい",
+          "counted": "カウント"
         },
         "independent": "自力",
         "supported": "支援あり",
         "hints": "ヒント {n} 回",
         "rung": "支援段階 {n}",
         "empty": "観察はまだ記録されていません。",
-        "rule": "{policy} · 繰り返しの項目、解答を表示した回答、ヒント付きの回答は自力での習熟に数えられません。その後の低い結果により推定が下がることがあります。"
+        "rule": "{policy} · 繰り返しの項目、解答を表示した回答、ヒント付きの回答は自力での習熟に数えられません。その後の低い結果により推定が下がることがあります。",
+        "independence": {
+          "independent": "どくりつ",
+          "guided": "ガイドあり",
+          "supported": "サポートあり"
+        },
+        "validity": {
+          "valid": "ゆうこう",
+          "access_barrier": "アクセスしょうへき",
+          "unscored": "みさいてん"
+        },
+        "outcome": {
+          "mastered_independent": "どくりつしてマスター",
+          "mastered_with_support": "サポートありでマスター",
+          "emerging": "のびつつある",
+          "prerequisite_gap": "ぜんていスキルのギャップ",
+          "access_barrier": "アクセスしょうへき",
+          "not_assessed": "みひょうか"
+        },
+        "counts": "マスターにカウント",
+        "notCounted": "カウントしない",
+        "reason": {
+          "access_barrier": "アクセスしょうへき — のうりょくのもんだいではない",
+          "hint_or_scaffold": "ヒント・てだすけをつかった",
+          "guided_practice": "ガイドつきれんしゅう",
+          "unscored": "さいてんなしのかんさつ",
+          "bridge": "ブリッジのがくしゅう — ターゲットにはカウントしない"
+        }
       },
       "page": {
         "title": "ブレインプロファイル · 領域別",
@@ -26951,7 +27008,13 @@
         "noPlanYet": "{subject}のレッスン計画はまだ作成されていません。",
         "recentSessions": "最近のレッスン",
         "servedAs": "{role} として提供",
-        "whyThisLesson": "なぜこのレッスン？ →"
+        "whyThisLesson": "なぜこのレッスン？ →",
+        "revisionActive": "ていようちゅう rev {n}",
+        "revisionProposed": "ていあん rev {n}・レビューちゅう"
+      },
+      "revision": {
+        "active": "ていようちゅう rev {n}",
+        "proposed": "ていあん rev {n}・レビューちゅう"
       }
     },
     "progress": {
@@ -27011,7 +27074,44 @@
         "measured": "測定された成果 · 読み取り専用",
         "measuredBody": "スキルの状態、推定、証拠は、新しい証拠またはレビュー済みの修正依頼によってのみ変わります — 編集では変わりません。",
         "measuredCta": "修正を提案 →"
+      },
+      "bridgeWarmup": "このレッスンはぜんていスキルのみじかいウォームアップからはじまります。ターゲットのねんきゅうにはカウントされません。",
+      "bridgeFoundation": "{target}のまえに{plannedSessions}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。"
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "まずちょっとウォームアップ",
+        "body": "じゅんびのためのみじかいれんしゅうだよ — レベルはかわらないよ。"
+      },
+      "foundation": {
+        "title": "まずきそをつくるよ",
+        "body": "メインのもくひょうのまえに{plannedSessions}セッションかかるよ。"
+      },
+      "foundationNoCount": "メインのもくひょうのまえにすうセッションかかるよ。"
+    },
+    "parent": {
+      "warmup": {
+        "body": "このレッスンはぜんていスキルのみじかいウォームアップからはじまります。ターゲットのねんきゅうにはカウントされません。"
+      },
+      "foundation": {
+        "body": "{target}のまえに{plannedSessions}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。",
+        "bodyNoCount": "もくひょうのまえにすうセッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。"
+      }
+    },
+    "staff": {
+      "label": "ぜんていスキル"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "{authorisedBy}が{date}にしょうにんしたしゅうせいカリキュラムにとりくんでいます。{reviewAt}までにみなおします。"
+        }
       }
     }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}、{subject}チューター"
   }
 }

@@ -269,6 +269,7 @@ function promptFor(step: Step, renderProfile: RenderProfile | null): string {
 function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const tg = useTranslations("learner.lesson.goal");
+  const tb = useTranslations("bridge");
   const start = () => {
     if (awaitingNext) return;
     void onAnswer({ acknowledged: true }, "tap").then(onNext);
@@ -284,6 +285,14 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
           <Text style={s.goalLabel}>{tg("label")}</Text>
           <Text style={s.goalText}>{lessonGoal.goal}</Text>
           {lessonGoal.warmUp ? <Text style={s.goalWarmUp} testID="lesson-warmup-chip">✦ {tg("warmUp", { skill: lessonGoal.warmUp })}</Text> : null}
+          {/* D08: the server's bridgeKind names what the bridge IS (learner words). */}
+          {lessonGoal.bridgeKind === "foundation" ? (
+            <Text style={s.goalWarmUp} testID="lesson-bridge-foundation">
+              {tb("learner.foundation.title")} {lessonGoal.plannedSessions ? tb("learner.foundation.body", { plannedSessions: lessonGoal.plannedSessions }) : null}
+            </Text>
+          ) : lessonGoal.bridgeKind === "warmup" ? (
+            <Text style={s.goalWarmUp} testID="lesson-bridge-warmup">{tb("learner.warmup.body")}</Text>
+          ) : null}
           {lessonGoal.supports.length ? (
             <Text style={s.goalSupports}>{lessonGoal.supports.map((k) => tg(`supports.${k}`)).join(" · ")}</Text>
           ) : null}

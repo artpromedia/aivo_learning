@@ -215,7 +215,7 @@ export function SkillTilesPanel({ independent, supported, evidenceClass }: { ind
   );
 }
 
-export function EstimateCard({ estimate }: { estimate: AdaptiveDomainDetail["estimate"] }) {
+export function EstimateCard({ estimate, domain }: { estimate: AdaptiveDomainDetail["estimate"]; domain?: string | null }) {
   const t = useTranslations("adaptive.domain.estimate");
   return (
     <Card padding="md">
@@ -236,7 +236,7 @@ export function EstimateCard({ estimate }: { estimate: AdaptiveDomainDetail["est
         </p>
       ) : null}
       <div className="mt-3">
-        <EvidenceVolumeMeter items={estimate.volume.independentItems} required={estimate.volume.required} />
+        <EvidenceVolumeMeter items={estimate.volume.independentItems} required={estimate.volume.required} domain={domain} policyVersion={estimate.volume.policyVersion} />
       </div>
       <p className="mt-2 text-[11.5px] text-muted">{t("noExactGrade")}</p>
     </Card>
@@ -286,9 +286,11 @@ export function WhyPanel({ ledger, policyVersion }: { ledger: AdaptiveDomainDeta
                 <tr className="border-b border-subtle text-left text-[10.5px] uppercase tracking-wide text-muted-faint">
                   <th className="py-1.5 pr-3">{t("cols.item")}</th>
                   <th className="py-1.5 pr-3">{t("cols.objective")}</th>
-                  <th className="py-1.5 pr-3">{t("cols.independent")}</th>
+                  <th className="py-1.5 pr-3">{t("cols.independence")}</th>
+                  <th className="py-1.5 pr-3">{t("cols.validity")}</th>
                   <th className="py-1.5 pr-3">{t("cols.supports")}</th>
                   <th className="py-1.5 pr-3">{t("cols.result")}</th>
+                  <th className="py-1.5 pr-3">{t("cols.counted")}</th>
                   <th className="py-1.5 pr-3">{t("cols.source")}</th>
                 </tr>
               </thead>
@@ -300,12 +302,17 @@ export function WhyPanel({ ledger, policyVersion }: { ledger: AdaptiveDomainDeta
                       <span className="font-mono">{row.standardCode ?? row.skillId}</span>
                       {row.isBridge ? <span className="ml-1"><LessonRoleChip role="bridge" /></span> : null}
                     </td>
-                    <td className="py-1.5 pr-3">{row.independent ? t("independent") : t("supported")}</td>
+                    <td className="py-1.5 pr-3">{t(`independence.${row.independence}`)}</td>
+                    <td className="py-1.5 pr-3">{t(`validity.${row.validity}`)}</td>
                     <td className="py-1.5 pr-3 text-muted">
                       {[row.hintsUsed ? t("hints", { n: row.hintsUsed }) : null, row.supportLevel != null ? t("rung", { n: row.supportLevel }) : null, row.inputMode].filter(Boolean).join(" · ") || "—"}
                     </td>
                     <td className="py-1.5 pr-3">
                       <span className="tabular-nums">{row.correct}/{row.attempted}</span> <SixStateChip state={row.outcome} />
+                    </td>
+                    {/* Not-counted rows stay visible, labelled why (R2). */}
+                    <td className="py-1.5 pr-3 text-muted">
+                      {row.countsTowardMastery ? t("counts") : t(row.reasonCode ? `reason.${row.reasonCode}` : "notCounted")}
                     </td>
                     <td className="py-1.5 pr-3 text-muted">
                       <span className="font-mono text-[11px]">{row.sessionId.slice(0, 8)}</span> · {row.at ? new Date(row.at).toLocaleDateString() : "—"}

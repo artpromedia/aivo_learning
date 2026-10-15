@@ -9129,6 +9129,33 @@
       "revokedTitle": "Invitation no longer available",
       "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
       "usedNote": "The invitation is now used."
+    },
+    "pill": {
+      "access": {
+        "active": "Access active",
+        "revoked": "Access revoked",
+        "withdrawn": "Access withdrawn"
+      },
+      "submission": {
+        "invited": "Invited",
+        "started": "Input started",
+        "submitted": "Input submitted",
+        "declined": "Declined",
+        "expired": "Invite expired"
+      },
+      "expiresOn": "expires {date}",
+      "policy": {
+        "required": "Required",
+        "recommended": "Recommended",
+        "optional": "Optional"
+      },
+      "review": {
+        "none": "No review yet",
+        "under_review": "Under review",
+        "reviewed": "Reviewed",
+        "returned": "Returned for changes"
+      },
+      "conflict": "Conflicting records"
     }
   },
   "admin": {
@@ -26849,7 +26876,7 @@
       "high": "Confidence: high"
     },
     "volume": {
-      "label": "Evidence volume · not a mastery %",
+      "label": "Evidence volume · required count set by the {domain} evidence policy",
       "count": "{items} / {required} independent items for a confident estimate"
     },
     "source": {
@@ -26923,14 +26950,44 @@
           "independent": "Independent?",
           "supports": "Supports used",
           "result": "Result",
-          "source": "Source · when"
+          "source": "Source · when",
+          "independence": "Independence",
+          "validity": "Validity",
+          "counted": "Counted"
         },
         "independent": "Independent",
         "supported": "Supported",
         "hints": "{n} hint(s)",
         "rung": "support rung {n}",
         "empty": "No observations recorded yet.",
-        "rule": "{policy} · Repeated items, revealed answers and hinted responses never count as independent mastery. A later weaker result can lower the estimate."
+        "rule": "{policy} · Repeated items, revealed answers and hinted responses never count as independent mastery. A later weaker result can lower the estimate.",
+        "independence": {
+          "independent": "Independent",
+          "guided": "Guided",
+          "supported": "Supported"
+        },
+        "validity": {
+          "valid": "Valid",
+          "access_barrier": "Access barrier",
+          "unscored": "Unscored"
+        },
+        "outcome": {
+          "mastered_independent": "Mastered independently",
+          "mastered_with_support": "Mastered with support",
+          "emerging": "Emerging",
+          "prerequisite_gap": "Prerequisite gap",
+          "access_barrier": "Access barrier",
+          "not_assessed": "Not assessed"
+        },
+        "counts": "Counts toward mastery",
+        "notCounted": "Not counted",
+        "reason": {
+          "access_barrier": "Access barrier — not low ability",
+          "hint_or_scaffold": "Hint or scaffold used",
+          "guided_practice": "Guided practice",
+          "unscored": "Unscored observation",
+          "bridge": "Bridge work — never credits the target"
+        }
       },
       "page": {
         "title": "Brain profile · by domain",
@@ -26949,7 +27006,13 @@
         "noPlanYet": "No lesson plan has been built for {subject} yet.",
         "recentSessions": "Recent lessons",
         "servedAs": "served as {role}",
-        "whyThisLesson": "Why this lesson? →"
+        "whyThisLesson": "Why this lesson? →",
+        "revisionActive": "Active rev {n}",
+        "revisionProposed": "Proposed rev {n} · under review"
+      },
+      "revision": {
+        "active": "Active rev {n}",
+        "proposed": "Proposed rev {n} · under review"
       }
     },
     "progress": {
@@ -27009,7 +27072,44 @@
         "measured": "Measured performance · read-only",
         "measuredBody": "Skill states, estimates and evidence change only through new evidence or a reviewed correction request — never an edit.",
         "measuredCta": "Suggest a correction →"
+      },
+      "bridgeWarmup": "This lesson starts with a short prerequisite warm-up; it never credits the target grade.",
+      "bridgeFoundation": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade."
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "Quick warm-up first",
+        "body": "A short practice to get ready — it does not change your level."
+      },
+      "foundation": {
+        "title": "Building the foundation first",
+        "body": "This takes about {plannedSessions} sessions before the main goal."
+      },
+      "foundationNoCount": "This takes a few sessions before the main goal."
+    },
+    "parent": {
+      "warmup": {
+        "body": "This lesson starts with a short prerequisite warm-up; it never credits the target grade."
+      },
+      "foundation": {
+        "body": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade.",
+        "bodyNoCount": "A multi-session prerequisite block is planned before the target; it never credits the target grade."
+      }
+    },
+    "staff": {
+      "label": "Prerequisite"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "Working toward a modified curriculum authorised by {authorisedBy} on {date}, reviewed again by {reviewAt}."
+        }
       }
     }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}, {subject} tutor"
   }
 }

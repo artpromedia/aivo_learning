@@ -304,3 +304,87 @@ const s = StyleSheet.create({
   restrictedTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
   conflict: { borderWidth: 1, borderColor: C.warnBorderTan, backgroundColor: C.warnWash, borderRadius: RADIUS.lg, padding: 16 },
 });
+
+/**
+ * R3 — the five contributor-status fields as separate pills (§15 D-row);
+ * a field with no source is not rendered, never guessed. Keys `team.pill.*`.
+ */
+import type { ContributorRow } from "@/lib/journey/contributor-row";
+
+export function ContributorStatusPills({ row }: { row: ContributorRow }) {
+  const t = useTranslations("team.pill");
+  const pill = (
+    label: string,
+    opts: { ok?: boolean; info?: boolean; warn?: boolean; danger?: boolean; extra?: string | null } = {},
+  ) => (
+    <View
+      key={label}
+      style={[
+        cs.pill,
+        opts.ok && cs.pillOk,
+        opts.info && cs.pillInfo,
+        opts.warn && cs.pillWarn,
+        opts.danger && cs.pillDanger,
+        !(opts.ok || opts.info || opts.warn || opts.danger) && cs.pillMuted,
+      ]}
+    >
+      <Text
+        style={[
+          cs.pillText,
+          opts.ok && cs.textOk,
+          opts.info && cs.textInfo,
+          opts.warn && cs.textWarn,
+          opts.danger && cs.textDanger,
+          !(opts.ok || opts.info || opts.warn || opts.danger) && cs.textMuted,
+        ]}
+      >
+        {label}
+        {opts.extra ? ` · ${opts.extra}` : ""}
+      </Text>
+    </View>
+  );
+  const pills: React.ReactNode[] = [];
+  if (row.access) pills.push(pill(t(`access.${row.access}`), { ok: row.access === "active" }));
+  if (row.submission) {
+    pills.push(
+      pill(t(`submission.${row.submission.state}`), {
+        ok: row.submission.state === "submitted",
+        info: row.submission.state === "invited" || row.submission.state === "started",
+        extra:
+          row.submission.expiresAt
+            ? t("expiresOn", { date: formatDate(useLocaleDate(), row.submission.expiresAt) })
+            : null,
+      }),
+    );
+  }
+  if (row.policy) pills.push(pill(t(`policy.${row.policy}`), { info: row.policy === "required" }));
+  if (row.review) pills.push(pill(t(`review.${row.review.state}`), { warn: true, extra: row.review.rev ? `r${row.review.rev}` : null }));
+  if (row.conflicts.length) pills.push(pill(t("conflict"), { danger: true }));
+  if (!pills.length) return null;
+  return <View style={cs.row} testID="contributor-status-pills">{pills}</View>;
+}
+
+// Locale hook is declared above via useTranslations' module; reuse it so the
+// expiry date honours the learner's locale instead of slicing an ISO string.
+import { useLocale } from "@mobile/i18n";
+import { formatDate } from "@mobile/i18n-format";
+function useLocaleDate(): string {
+  const { locale } = useLocale();
+  return locale;
+}
+
+const cs = StyleSheet.create({
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  pill: { borderWidth: 1, borderRadius: 9999, paddingHorizontal: 8, paddingVertical: 3 },
+  pillOk: { borderColor: "#A7F3D0", backgroundColor: "#ECFDF5" },
+  pillInfo: { borderColor: "#BAE6FD", backgroundColor: "#F0F9FF" },
+  pillWarn: { borderColor: "#FDE68A", backgroundColor: "#FFFBEB" },
+  pillDanger: { borderColor: "#FECACA", backgroundColor: "#FEF2F2" },
+  pillMuted: { borderColor: C.border, backgroundColor: C.divider },
+  pillText: { fontSize: 11.5, fontWeight: "800" },
+  textOk: { color: "#047857" },
+  textInfo: { color: "#0369A1" },
+  textWarn: { color: "#B45309" },
+  textDanger: { color: "#B91C1C" },
+  textMuted: { color: C.muted },
+});

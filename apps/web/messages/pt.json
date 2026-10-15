@@ -14519,6 +14519,33 @@
       "accepted": "Na equipe",
       "contributed": "Contribuiu",
       "invited": "Convidado"
+    },
+    "pill": {
+      "access": {
+        "active": "Acesso ativo",
+        "revoked": "Acesso revogado",
+        "withdrawn": "Acesso retirado"
+      },
+      "submission": {
+        "invited": "Convidado",
+        "started": "Contribuição iniciada",
+        "submitted": "Contribuição enviada",
+        "declined": "Recusado",
+        "expired": "Convite expirado"
+      },
+      "expiresOn": "expira em {date}",
+      "policy": {
+        "required": "Obrigatório",
+        "recommended": "Recomendado",
+        "optional": "Opcional"
+      },
+      "review": {
+        "none": "Sem revisão",
+        "under_review": "Em revisão",
+        "reviewed": "Revisado",
+        "returned": "Devolvido para ajustes"
+      },
+      "conflict": "Registos em conflito"
     }
   },
   "admin": {
@@ -26851,7 +26878,7 @@
       "high": "Confiança: alta"
     },
     "volume": {
-      "label": "Volume de evidências · não é um % de domínio",
+      "label": "Volume de evidências · quantidade exigida pela política de evidências de {domain}",
       "count": "{items} / {required} itens independentes para uma estimativa confiável"
     },
     "source": {
@@ -26925,14 +26952,44 @@
           "independent": "Independente?",
           "supports": "Apoios usados",
           "result": "Resultado",
-          "source": "Fonte · quando"
+          "source": "Fonte · quando",
+          "independence": "Independência",
+          "validity": "Validade",
+          "counted": "Conta"
         },
         "independent": "Independente",
         "supported": "Com apoio",
         "hints": "{n} dica(s)",
         "rung": "degrau de apoio {n}",
         "empty": "Nenhuma observação registrada ainda.",
-        "rule": "{policy} · Itens repetidos, respostas reveladas e respostas com dica nunca contam como domínio independente. Um resultado posterior mais fraco pode reduzir a estimativa."
+        "rule": "{policy} · Itens repetidos, respostas reveladas e respostas com dica nunca contam como domínio independente. Um resultado posterior mais fraco pode reduzir a estimativa.",
+        "independence": {
+          "independent": "Independente",
+          "guided": "Guiado",
+          "supported": "Com apoio"
+        },
+        "validity": {
+          "valid": "Válida",
+          "access_barrier": "Barreira de acesso",
+          "unscored": "Sem pontuação"
+        },
+        "outcome": {
+          "mastered_independent": "Dominado de forma independente",
+          "mastered_with_support": "Dominado com apoio",
+          "emerging": "Emergente",
+          "prerequisite_gap": "Lacuna de pré-requisito",
+          "access_barrier": "Barreira de acesso",
+          "not_assessed": "Não avaliado"
+        },
+        "counts": "Conta para o domínio",
+        "notCounted": "Não conta",
+        "reason": {
+          "access_barrier": "Barreira de acesso — não é baixa habilidade",
+          "hint_or_scaffold": "Dica ou apoio usado",
+          "guided_practice": "Prática guiada",
+          "unscored": "Observação sem pontuação",
+          "bridge": "Trabalho-ponte — nunca credita o objetivo"
+        }
       },
       "page": {
         "title": "Perfil cerebral · por domínio",
@@ -26951,7 +27008,13 @@
         "noPlanYet": "Nenhum plano de lição foi criado para {subject} ainda.",
         "recentSessions": "Lições recentes",
         "servedAs": "servida como {role}",
-        "whyThisLesson": "Por que esta lição? →"
+        "whyThisLesson": "Por que esta lição? →",
+        "revisionActive": "Rev. ativa {n}",
+        "revisionProposed": "Rev. proposta {n} · em revisão"
+      },
+      "revision": {
+        "active": "Rev. ativa {n}",
+        "proposed": "Rev. proposta {n} · em revisão"
       }
     },
     "progress": {
@@ -27011,7 +27074,44 @@
         "measured": "Desempenho medido · somente leitura",
         "measuredBody": "Estados de habilidade, estimativas e evidências só mudam com novas evidências ou com uma solicitação de correção revisada — nunca com uma edição.",
         "measuredCta": "Sugerir uma correção →"
+      },
+      "bridgeWarmup": "Esta lição começa com um breve aquecimento de pré-requisitos; nunca credita o nível-alvo.",
+      "bridgeFoundation": "Está planeado um bloco de pré-requisitos de cerca de {plannedSessions} sessões antes de {target}; nunca credita o nível-alvo."
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "Primeiro um aquecimento rápido",
+        "body": "Um exercício curto para te preparares — não muda o teu nível."
+      },
+      "foundation": {
+        "title": "Primeiro construímos a base",
+        "body": "Isto demora cerca de {plannedSessions} sessões antes do objetivo principal."
+      },
+      "foundationNoCount": "Isto demora algumas sessões antes do objetivo principal."
+    },
+    "parent": {
+      "warmup": {
+        "body": "Esta lição começa com um breve aquecimento de pré-requisitos; nunca credita o nível-alvo."
+      },
+      "foundation": {
+        "body": "Está planeado um bloco de pré-requisitos de cerca de {plannedSessions} sessões antes de {target}; nunca credita o nível-alvo.",
+        "bodyNoCount": "Está planeado um bloco de pré-requisitos de várias sessões antes do objetivo; nunca credita o nível-alvo."
+      }
+    },
+    "staff": {
+      "label": "Pré-requisito"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "A trabalhar para um currículo modificado autorizado por {authorisedBy} em {date}, com revisão até {reviewAt}."
+        }
       }
     }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}, tutor de {subject}"
   }
 }

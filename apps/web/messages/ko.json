@@ -14519,6 +14519,33 @@
       "accepted": "팀에 소속됨",
       "contributed": "기여함",
       "invited": "초대됨"
+    },
+    "pill": {
+      "access": {
+        "active": "접근 활성",
+        "revoked": "접근 취소",
+        "withdrawn": "접근 회수"
+      },
+      "submission": {
+        "invited": "초대됨",
+        "started": "입력 시작",
+        "submitted": "입력 제출됨",
+        "declined": "거절",
+        "expired": "초대 만료"
+      },
+      "expiresOn": "{date} 만료",
+      "policy": {
+        "required": "필수",
+        "recommended": "권장",
+        "optional": "선택"
+      },
+      "review": {
+        "none": "검토 전",
+        "under_review": "검토 중",
+        "reviewed": "검토 완료",
+        "returned": "수정 요청"
+      },
+      "conflict": "기록 불일치"
     }
   },
   "admin": {
@@ -26851,7 +26878,7 @@
       "high": "신뢰도: 높음"
     },
     "volume": {
-      "label": "증거의 양 · 숙달 %가 아님",
+      "label": "증거 양 · 필요 개수는 {domain} 증거 정책이 정합니다",
       "count": "신뢰할 수 있는 추정에 필요한 독립 문항 {items} / {required}"
     },
     "source": {
@@ -26925,14 +26952,44 @@
           "independent": "독립?",
           "supports": "사용한 지원",
           "result": "결과",
-          "source": "출처 · 시점"
+          "source": "출처 · 시점",
+          "independence": "독립성",
+          "validity": "유효성",
+          "counted": "산정"
         },
         "independent": "독립",
         "supported": "지원 받음",
         "hints": "힌트 {n}회",
         "rung": "지원 단계 {n}",
         "empty": "아직 기록된 관찰이 없습니다.",
-        "rule": "{policy} · 반복 문항, 정답이 공개된 답, 힌트를 받은 답은 독립 숙달로 집계되지 않습니다. 이후의 더 낮은 결과는 추정을 낮출 수 있습니다."
+        "rule": "{policy} · 반복 문항, 정답이 공개된 답, 힌트를 받은 답은 독립 숙달로 집계되지 않습니다. 이후의 더 낮은 결과는 추정을 낮출 수 있습니다.",
+        "independence": {
+          "independent": "독립적",
+          "guided": "유도됨",
+          "supported": "지원됨"
+        },
+        "validity": {
+          "valid": "유효",
+          "access_barrier": "접근 장벽",
+          "unscored": "채점 안 함"
+        },
+        "outcome": {
+          "mastered_independent": "독립적으로 숙달",
+          "mastered_with_support": "지원으로 숙달",
+          "emerging": "발전 중",
+          "prerequisite_gap": "선수학습 격차",
+          "access_barrier": "접근 장벽",
+          "not_assessed": "평가 안 함"
+        },
+        "counts": "숙달에 산정",
+        "notCounted": "산정 안 함",
+        "reason": {
+          "access_barrier": "접근 장벽 — 능력 부족 아님",
+          "hint_or_scaffold": "힌트/발판 사용",
+          "guided_practice": "유도 연습",
+          "unscored": "채점 안 한 관찰",
+          "bridge": "브리지 학습 — 목표에 산정 안 함"
+        }
       },
       "page": {
         "title": "브레인 프로필 · 영역별",
@@ -26951,7 +27008,13 @@
         "noPlanYet": "{subject}의 수업 계획이 아직 없습니다.",
         "recentSessions": "최근 수업",
         "servedAs": "{role}(으)로 제공됨",
-        "whyThisLesson": "왜 이 수업인가요? →"
+        "whyThisLesson": "왜 이 수업인가요? →",
+        "revisionActive": "적용 중 rev {n}",
+        "revisionProposed": "제안 rev {n} · 검토 중"
+      },
+      "revision": {
+        "active": "적용 중 rev {n}",
+        "proposed": "제안 rev {n} · 검토 중"
       }
     },
     "progress": {
@@ -27011,7 +27074,44 @@
         "measured": "측정된 수행 · 읽기 전용",
         "measuredBody": "기술 상태, 추정, 증거는 새로운 증거나 검토된 수정 요청으로만 바뀝니다 — 편집으로는 바뀌지 않습니다.",
         "measuredCta": "수정 제안 →"
+      },
+      "bridgeWarmup": "이 수업은 짧은 선수학습 워밍업으로 시작합니다. 목표 학년 평가에는 절대 산정되지 않습니다.",
+      "bridgeFoundation": "{target} 전에 약 {plannedSessions}개 세션의 선수학습 블록이 계획되어 있습니다. 목표 학년 평가에는 절대 산정되지 않습니다."
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "먼저 짧은 워밍업",
+        "body": "준비를 위한 짧은 연습이야 — 네 수준은 바뀌지 않아."
+      },
+      "foundation": {
+        "title": "먼저 기초를 다져요",
+        "body": "주 목표 전에 약 {plannedSessions}개 세션이 필요해요."
+      },
+      "foundationNoCount": "주 목표 전에 몇 개 세션이 필요해요."
+    },
+    "parent": {
+      "warmup": {
+        "body": "이 수업은 짧은 선수학습 워밍업으로 시작합니다. 목표 학년 평가에는 절대 산정되지 않습니다."
+      },
+      "foundation": {
+        "body": "{target} 전에 약 {plannedSessions}개 세션의 선수학습 블록이 계획되어 있습니다. 목표 학년 평가에는 절대 산정되지 않습니다.",
+        "bodyNoCount": "목표 전에 여러 세션의 선수학습 블록이 계획되어 있습니다. 목표 학년 평가에는 절대 산정되지 않습니다."
+      }
+    },
+    "staff": {
+      "label": "선수학습"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "{authorisedBy}님이 {date}에 승인한 수정 교육과정으로 학습 중이며 {reviewAt}까지 재검토됩니다."
+        }
       }
     }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}, {subject} 튜터"
   }
 }

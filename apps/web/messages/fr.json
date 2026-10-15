@@ -14519,6 +14519,33 @@
       "accepted": "Dans l'équipe",
       "contributed": "A contribué",
       "invited": "Invité"
+    },
+    "pill": {
+      "access": {
+        "active": "Accès actif",
+        "revoked": "Accès révoqué",
+        "withdrawn": "Accès retiré"
+      },
+      "submission": {
+        "invited": "Invité",
+        "started": "Contribution commencée",
+        "submitted": "Contribution envoyée",
+        "declined": "Refusé",
+        "expired": "Invitation expirée"
+      },
+      "expiresOn": "expire le {date}",
+      "policy": {
+        "required": "Obligatoire",
+        "recommended": "Recommandé",
+        "optional": "Facultatif"
+      },
+      "review": {
+        "none": "Pas encore relu",
+        "under_review": "En cours de relecture",
+        "reviewed": "Relu",
+        "returned": "Renvoyé pour correction"
+      },
+      "conflict": "Dossiers contradictoires"
     }
   },
   "admin": {
@@ -26851,7 +26878,7 @@
       "high": "Confiance : élevée"
     },
     "volume": {
-      "label": "Volume de preuves · pas un % de maîtrise",
+      "label": "Volume de preuves · nombre requis fixé par la politique de preuves de {domain}",
       "count": "{items} / {required} items autonomes pour une estimation fiable"
     },
     "source": {
@@ -26925,14 +26952,44 @@
           "independent": "Autonome ?",
           "supports": "Aides utilisées",
           "result": "Résultat",
-          "source": "Source · quand"
+          "source": "Source · quand",
+          "independence": "Indépendance",
+          "validity": "Validité",
+          "counted": "Comptabilisé"
         },
         "independent": "Autonome",
         "supported": "Avec aide",
         "hints": "{n} indice(s)",
         "rung": "palier d'aide {n}",
         "empty": "Aucune observation enregistrée pour l'instant.",
-        "rule": "{policy} · Les items répétés, les réponses révélées et les réponses avec indice ne comptent jamais comme maîtrise autonome. Un résultat ultérieur plus faible peut abaisser l'estimation."
+        "rule": "{policy} · Les items répétés, les réponses révélées et les réponses avec indice ne comptent jamais comme maîtrise autonome. Un résultat ultérieur plus faible peut abaisser l'estimation.",
+        "independence": {
+          "independent": "Indépendant",
+          "guided": "Guidé",
+          "supported": "Accompagné"
+        },
+        "validity": {
+          "valid": "Valide",
+          "access_barrier": "Barrière d'accès",
+          "unscored": "Non noté"
+        },
+        "outcome": {
+          "mastered_independent": "Maîtrisé en autonomie",
+          "mastered_with_support": "Maîtrisé avec aide",
+          "emerging": "En émergence",
+          "prerequisite_gap": "Lacune de prérequis",
+          "access_barrier": "Barrière d'accès",
+          "not_assessed": "Non évalué"
+        },
+        "counts": "Compte pour la maîtrise",
+        "notCounted": "Non comptabilisé",
+        "reason": {
+          "access_barrier": "Barrière d'accès — pas une faiblesse",
+          "hint_or_scaffold": "Indice ou étayage utilisé",
+          "guided_practice": "Pratique guidée",
+          "unscored": "Observation non notée",
+          "bridge": "Travail passerelle — ne crédite jamais l'objectif"
+        }
       },
       "page": {
         "title": "Profil cérébral · par domaine",
@@ -26951,7 +27008,13 @@
         "noPlanYet": "Aucun plan de leçon n'a encore été construit pour {subject}.",
         "recentSessions": "Leçons récentes",
         "servedAs": "servie comme {role}",
-        "whyThisLesson": "Pourquoi cette leçon ? →"
+        "whyThisLesson": "Pourquoi cette leçon ? →",
+        "revisionActive": "Rév. active {n}",
+        "revisionProposed": "Rév. proposée {n} · en révision"
+      },
+      "revision": {
+        "active": "Rév. active {n}",
+        "proposed": "Rév. proposée {n} · en révision"
       }
     },
     "progress": {
@@ -27011,7 +27074,44 @@
         "measured": "Performance mesurée · lecture seule",
         "measuredBody": "Les états de compétence, les estimations et les preuves ne changent que par de nouvelles preuves ou une demande de correction examinée — jamais par une modification.",
         "measuredCta": "Proposer une correction →"
+      },
+      "bridgeWarmup": "Cette leçon commence par un court rappel de prérequis ; il ne crédite jamais le niveau visé.",
+      "bridgeFoundation": "Un bloc de prérequis d'environ {plannedSessions} séances est prévu avant {target} ; il ne crédite jamais le niveau visé."
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "Un petit échauffement d'abord",
+        "body": "Un court exercice pour te préparer — il ne change pas ton niveau."
+      },
+      "foundation": {
+        "title": "On construit d'abord les bases",
+        "body": "Cela prend environ {plannedSessions} séances avant l'objectif principal."
+      },
+      "foundationNoCount": "Cela prend quelques séances avant l'objectif principal."
+    },
+    "parent": {
+      "warmup": {
+        "body": "Cette leçon commence par un court rappel de prérequis ; il ne crédite jamais le niveau visé."
+      },
+      "foundation": {
+        "body": "Un bloc de prérequis d'environ {plannedSessions} séances est prévu avant {target} ; il ne crédite jamais le niveau visé.",
+        "bodyNoCount": "Un bloc de prérequis de plusieurs séances est prévu avant l'objectif ; il ne crédite jamais le niveau visé."
+      }
+    },
+    "staff": {
+      "label": "Prérequis"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "Travail vers un programme modifié autorisé par {authorisedBy} le {date}, avec révision avant le {reviewAt}."
+        }
       }
     }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}, tuteur de {subject}"
   }
 }

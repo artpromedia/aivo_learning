@@ -6,7 +6,8 @@ import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } fro
 import type { BaselineReadiness, BaselineReadinessEntry } from "@/lib/api";
 import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { DataState } from "@mobile/components/StateKit";
+import { DataState, ContributorStatusPills } from "@mobile/components/StateKit";
+import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
 import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
@@ -314,6 +315,14 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                           </View>
                           {reqInfo ? <RequirementChip entry={reqInfo.entry} required={reqInfo.required} /> : null}
                         </View>
+                        {/* R3: the five contributor-status fields as separate
+                            pills — a field with no source renders no pill. */}
+                        <ContributorStatusPills
+                          row={mapContributorRow({
+                            ...memberStatusInputs(m.status),
+                            required: reqInfo ? (reqInfo.required ? "required" : "optional") : null,
+                          })}
+                        />
                         {/* Requirement rows show the canonical evidence claim;
                             unknown server status falls back to the raw value
                             rather than a guessed translation. */}

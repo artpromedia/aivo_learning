@@ -6,6 +6,7 @@
  * qualification. Admin console bodies are English-first (internal surface).
  */
 import * as React from "react";
+import { TutorTile } from "@/components/learner/TutorTile";
 import { COVERAGE_MATRIX, MODEL_PROGRAM_TRUTH, coverageCounts, coverageRowsForTutors, type TutorCoverageRow } from "@aivo/serving-coverage";
 
 const TUTORS: ReadonlyArray<{ slug: string; name: string; emoji: string; subject: string; subjectKey: string }> = [
@@ -70,7 +71,7 @@ export function CoverageMatrix({ selectedTutor }: { selectedTutor?: string | nul
             {rows.map((r) => (
               <tr key={r.tutorSlug} className={`border-b border-[#F0EEF6] align-top ${selectedTutor === r.tutorSlug ? "bg-[#F6F5FB]" : ""}`}>
                 <td className="py-2.5 pr-3 font-bold text-[#1B1A22]">
-                  <span aria-hidden>{emojiOf.get(r.tutorSlug)}</span> {r.name} <span className="font-normal text-[#5E5A6E]">· {r.subject}</span>
+                  <TutorTile tutorKey={r.tutorSlug} compact />
                 </td>
                 <td className="py-2.5 pr-3 text-[#34313F]">{r.scopeOnFile}</td>
                 <td className="py-2.5 pr-3">
@@ -121,10 +122,10 @@ export function CellEvidenceDetail({ tutorSlug }: { tutorSlug: string }) {
           </div>
         </dl>
       ) : (
-        <p className="mt-3 text-[12.5px] text-[#34313F]">No served-path evaluation evidence exists for this tutor's scope.</p>
+        <p className="mt-3 text-[12.5px] text-[#34313F]">No served-path evaluation evidence exists for this tutor&apos;s scope.</p>
       )}
       <p className="mt-3 text-[11.5px] text-[#5E5A6E]">
-        What would move this cell: a new sealed scorecard from the actual gateway → guardrail → runtime path with every category passing, bound to weights, prompt/schema/evaluator versions and curriculum digests, plus signed reviewer authorization for a traffic stage. The recorded evaluation is not assumed to describe today's deployment.
+        What would move this cell: a new sealed scorecard from the actual gateway → guardrail → runtime path with every category passing, bound to weights, prompt/schema/evaluator versions and curriculum digests, plus signed reviewer authorization for a traffic stage. The recorded evaluation is not assumed to describe today&apos;s deployment.
       </p>
     </section>
   );

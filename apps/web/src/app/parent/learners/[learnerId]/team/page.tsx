@@ -16,6 +16,8 @@ import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { TeamSeatUsage } from "@/components/parent/TeamSeatUsage";
 import type { BaselineReadiness } from "@/lib/api";
 import { contributorRows, entryForMember } from "@/lib/readiness/model";
+import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
+import { ContributorStatusPills } from "@/components/brain/state-kit";
 import { RequirementChip } from "@/components/parent/readiness/RequirementChip";
 import { EvidenceStateBadge } from "@/components/parent/readiness/EvidenceStateBadge";
 import { TwoSwitchesPanel } from "@/components/parent/readiness/TwoSwitchesPanel";
@@ -313,6 +315,15 @@ export default function TeamHubPage() {
                     </span>
                   )}
                   {reqInfo && <RequirementChip entry={reqInfo.entry} required={reqInfo.required} />}
+                  {/* R3: the five contributor-status fields as separate
+                      pills — a field with no source renders no pill, and an
+                      optional policy never blocks readiness. */}
+                  <ContributorStatusPills
+                    row={mapContributorRow({
+                      ...memberStatusInputs(m.status),
+                      required: reqInfo ? (reqInfo.required ? "required" : "optional") : null,
+                    })}
+                  />
                 </div>
                 <div className="min-w-0">
                   <div className="text-[14.5px] font-extrabold text-ink">{m.name}</div>

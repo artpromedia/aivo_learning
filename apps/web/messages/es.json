@@ -14519,6 +14519,33 @@
       "accepted": "En el equipo",
       "contributed": "Aportó",
       "invited": "Invitado"
+    },
+    "pill": {
+      "access": {
+        "active": "Acceso activo",
+        "revoked": "Acceso revocado",
+        "withdrawn": "Acceso retirado"
+      },
+      "submission": {
+        "invited": "Invitado",
+        "started": "Entrada iniciada",
+        "submitted": "Entrada enviada",
+        "declined": "Rechazado",
+        "expired": "Invitación caducada"
+      },
+      "expiresOn": "caduca el {date}",
+      "policy": {
+        "required": "Obligatorio",
+        "recommended": "Recomendado",
+        "optional": "Opcional"
+      },
+      "review": {
+        "none": "Sin revisión",
+        "under_review": "En revisión",
+        "reviewed": "Revisado",
+        "returned": "Devuelto para cambios"
+      },
+      "conflict": "Registros en conflicto"
     }
   },
   "admin": {
@@ -26851,7 +26878,7 @@
       "high": "Confianza: alta"
     },
     "volume": {
-      "label": "Volumen de evidencia · no es un % de dominio",
+      "label": "Volumen de evidencia · cantidad requerida por la política de evidencia de {domain}",
       "count": "{items} / {required} ítems independientes para una estimación fiable"
     },
     "source": {
@@ -26925,14 +26952,44 @@
           "independent": "¿Independiente?",
           "supports": "Apoyos usados",
           "result": "Resultado",
-          "source": "Fuente · cuándo"
+          "source": "Fuente · cuándo",
+          "independence": "Independencia",
+          "validity": "Validez",
+          "counted": "Cuenta"
         },
         "independent": "Independiente",
         "supported": "Con apoyo",
         "hints": "{n} pista(s)",
         "rung": "peldaño de apoyo {n}",
         "empty": "Aún no hay observaciones registradas.",
-        "rule": "{policy} · Los ítems repetidos, las respuestas reveladas y las respuestas con pista nunca cuentan como dominio independiente. Un resultado posterior más débil puede bajar la estimación."
+        "rule": "{policy} · Los ítems repetidos, las respuestas reveladas y las respuestas con pista nunca cuentan como dominio independiente. Un resultado posterior más débil puede bajar la estimación.",
+        "independence": {
+          "independent": "Independiente",
+          "guided": "Guiado",
+          "supported": "Con apoyo"
+        },
+        "validity": {
+          "valid": "Válida",
+          "access_barrier": "Barrera de acceso",
+          "unscored": "Sin puntuar"
+        },
+        "outcome": {
+          "mastered_independent": "Dominado de forma independiente",
+          "mastered_with_support": "Dominado con apoyo",
+          "emerging": "Emergente",
+          "prerequisite_gap": "Brecha de prerrequisito",
+          "access_barrier": "Barrera de acceso",
+          "not_assessed": "Sin evaluar"
+        },
+        "counts": "Cuenta para el dominio",
+        "notCounted": "No cuenta",
+        "reason": {
+          "access_barrier": "Barrera de acceso — no es baja habilidad",
+          "hint_or_scaffold": "Se usó pista o andamiaje",
+          "guided_practice": "Práctica guiada",
+          "unscored": "Observación sin puntuar",
+          "bridge": "Trabajo puente — nunca acredita el objetivo"
+        }
       },
       "page": {
         "title": "Perfil cerebral · por dominio",
@@ -26951,7 +27008,13 @@
         "noPlanYet": "Aún no se ha creado un plan de lección para {subject}.",
         "recentSessions": "Lecciones recientes",
         "servedAs": "servida como {role}",
-        "whyThisLesson": "¿Por qué esta lección? →"
+        "whyThisLesson": "¿Por qué esta lección? →",
+        "revisionActive": "Rev. activa {n}",
+        "revisionProposed": "Rev. propuesta {n} · en revisión"
+      },
+      "revision": {
+        "active": "Rev. activa {n}",
+        "proposed": "Rev. propuesta {n} · en revisión"
       }
     },
     "progress": {
@@ -27011,7 +27074,44 @@
         "measured": "Desempeño medido · solo lectura",
         "measuredBody": "Los estados de habilidad, las estimaciones y la evidencia solo cambian con nueva evidencia o una solicitud de corrección revisada — nunca con una edición.",
         "measuredCta": "Sugerir una corrección →"
+      },
+      "bridgeWarmup": "Esta lección empieza con un breve repaso de prerrequisitos; nunca acredita el grado objetivo.",
+      "bridgeFoundation": "Se planea un bloque de prerrequisitos de unas {plannedSessions} sesiones antes de {target}; nunca acredita el grado objetivo."
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "Primero un repaso corto",
+        "body": "Una práctica breve para prepararte — no cambia tu nivel."
+      },
+      "foundation": {
+        "title": "Primero construimos la base",
+        "body": "Esto toma unas {plannedSessions} sesiones antes del objetivo principal."
+      },
+      "foundationNoCount": "Esto toma unas sesiones antes del objetivo principal."
+    },
+    "parent": {
+      "warmup": {
+        "body": "Esta lección empieza con un breve repaso de prerrequisitos; nunca acredita el grado objetivo."
+      },
+      "foundation": {
+        "body": "Se planea un bloque de prerrequisitos de unas {plannedSessions} sesiones antes de {target}; nunca acredita el grado objetivo.",
+        "bodyNoCount": "Se planea un bloque de prerrequisitos de varias sesiones antes del objetivo; nunca acredita el grado objetivo."
+      }
+    },
+    "staff": {
+      "label": "Prerrequisito"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "Trabajando hacia un currículo modificado autorizado por {authorisedBy} el {date}, con revisión antes del {reviewAt}."
+        }
       }
     }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}, tutor de {subject}"
   }
 }

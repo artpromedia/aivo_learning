@@ -14519,6 +14519,33 @@
       "accepted": "Im Team",
       "contributed": "Beigetragen",
       "invited": "Eingeladen"
+    },
+    "pill": {
+      "access": {
+        "active": "Zugriff aktiv",
+        "revoked": "Zugriff widerrufen",
+        "withdrawn": "Zugriff entzogen"
+      },
+      "submission": {
+        "invited": "Eingeladen",
+        "started": "Beitrag begonnen",
+        "submitted": "Beitrag gesendet",
+        "declined": "Abgelehnt",
+        "expired": "Einladung abgelaufen"
+      },
+      "expiresOn": "läuft ab am {date}",
+      "policy": {
+        "required": "Erforderlich",
+        "recommended": "Empfohlen",
+        "optional": "Optional"
+      },
+      "review": {
+        "none": "Noch keine Prüfung",
+        "under_review": "In Prüfung",
+        "reviewed": "Geprüft",
+        "returned": "Zur Überarbeitung zurück"
+      },
+      "conflict": "Widersprüchliche Angaben"
     }
   },
   "admin": {
@@ -26851,7 +26878,7 @@
       "high": "Sicherheit: hoch"
     },
     "volume": {
-      "label": "Belegumfang · kein Beherrschungs-%",
+      "label": "Evidenzumfang · erforderliche Anzahl laut {domain}-Evidenzrichtlinie",
       "count": "{items} / {required} eigenständige Aufgaben für eine belastbare Einschätzung"
     },
     "source": {
@@ -26925,14 +26952,44 @@
           "independent": "Eigenständig?",
           "supports": "Genutzte Hilfen",
           "result": "Ergebnis",
-          "source": "Quelle · wann"
+          "source": "Quelle · wann",
+          "independence": "Selbstständigkeit",
+          "validity": "Gültigkeit",
+          "counted": "Zählt"
         },
         "independent": "Eigenständig",
         "supported": "Mit Hilfe",
         "hints": "{n} Hinweis(e)",
         "rung": "Hilfestufe {n}",
         "empty": "Noch keine Beobachtungen erfasst.",
-        "rule": "{policy} · Wiederholte Aufgaben, aufgedeckte Lösungen und Antworten mit Hinweis zählen nie als eigenständige Beherrschung. Ein späteres schwächeres Ergebnis kann die Einschätzung senken."
+        "rule": "{policy} · Wiederholte Aufgaben, aufgedeckte Lösungen und Antworten mit Hinweis zählen nie als eigenständige Beherrschung. Ein späteres schwächeres Ergebnis kann die Einschätzung senken.",
+        "independence": {
+          "independent": "Selbstständig",
+          "guided": "Geführt",
+          "supported": "Unterstützt"
+        },
+        "validity": {
+          "valid": "Gültig",
+          "access_barrier": "Zugangsbarriere",
+          "unscored": "Unbewertet"
+        },
+        "outcome": {
+          "mastered_independent": "Selbstständig gemeistert",
+          "mastered_with_support": "Mit Unterstützung gemeistert",
+          "emerging": "Im Aufbau",
+          "prerequisite_gap": "Voraussetzungslücke",
+          "access_barrier": "Zugangsbarriere",
+          "not_assessed": "Nicht beurteilt"
+        },
+        "counts": "Zählt zur Meisterschaft",
+        "notCounted": "Zählt nicht",
+        "reason": {
+          "access_barrier": "Zugangsbarriere — keine Schwäche",
+          "hint_or_scaffold": "Hinweis oder Stütze genutzt",
+          "guided_practice": "Geführte Übung",
+          "unscored": "Unbewertete Beobachtung",
+          "bridge": "Brückenarbeit — zählt nie zum Ziel"
+        }
       },
       "page": {
         "title": "Lernprofil · nach Bereich",
@@ -26951,7 +27008,13 @@
         "noPlanYet": "Für {subject} wurde noch kein Lektionsplan erstellt.",
         "recentSessions": "Letzte Lektionen",
         "servedAs": "ausgeliefert als {role}",
-        "whyThisLesson": "Warum diese Lektion? →"
+        "whyThisLesson": "Warum diese Lektion? →",
+        "revisionActive": "Aktive Rev. {n}",
+        "revisionProposed": "Vorgeschlagene Rev. {n} · in Prüfung"
+      },
+      "revision": {
+        "active": "Aktive Rev. {n}",
+        "proposed": "Vorgeschlagene Rev. {n} · in Prüfung"
       }
     },
     "progress": {
@@ -27011,7 +27074,44 @@
         "measured": "Gemessene Leistung · nur lesen",
         "measuredBody": "Kompetenzstände, Einschätzungen und Belege ändern sich nur durch neue Belege oder eine geprüfte Korrekturanfrage — nie durch eine Bearbeitung.",
         "measuredCta": "Korrektur vorschlagen →"
+      },
+      "bridgeWarmup": "Diese Lektion beginnt mit einer kurzen Voraussetzungs-Aufwärmung; sie zählt nie zum Zielniveau.",
+      "bridgeFoundation": "Vor {target} ist ein Voraussetzungsblock von etwa {plannedSessions} Sitzungen geplant; er zählt nie zum Zielniveau."
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "Erst ein kurzes Aufwärmen",
+        "body": "Eine kurze Übung zur Vorbereitung — sie ändert nicht dein Niveau."
+      },
+      "foundation": {
+        "title": "Wir bauen zuerst die Grundlagen",
+        "body": "Das dauert etwa {plannedSessions} Sitzungen vor dem Hauptziel."
+      },
+      "foundationNoCount": "Das dauert einige Sitzungen vor dem Hauptziel."
+    },
+    "parent": {
+      "warmup": {
+        "body": "Diese Lektion beginnt mit einer kurzen Voraussetzungs-Aufwärmung; sie zählt nie zum Zielniveau."
+      },
+      "foundation": {
+        "body": "Vor {target} ist ein Voraussetzungsblock von etwa {plannedSessions} Sitzungen geplant; er zählt nie zum Zielniveau.",
+        "bodyNoCount": "Vor dem Ziel ist ein mehrere Sitzungen umfassender Voraussetzungsblock geplant; er zählt nie zum Zielniveau."
+      }
+    },
+    "staff": {
+      "label": "Voraussetzung"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "Arbeit an einem angepassten Lehrplan, genehmigt von {authorisedBy} am {date}, Überprüfung bis {reviewAt}."
+        }
       }
     }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}, {subject}-Tutor"
   }
 }
