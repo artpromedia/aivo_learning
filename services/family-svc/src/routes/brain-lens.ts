@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { learners } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { projectLensFor } from "../lib/brain-lens.js";
+import { getLearnersByLearnerIdBrainLensSchema } from "./schemas.js";
 
 /**
  * D04 role lens (brief P3): the single projection every Brain/progress
@@ -22,7 +23,7 @@ import { projectLensFor } from "../lib/brain-lens.js";
 export async function registerBrainLensRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
-  app.get("/api/family/learners/:learnerId/brain/lens", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/brain/lens", { schema: getLearnersByLearnerIdBrainLensSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };

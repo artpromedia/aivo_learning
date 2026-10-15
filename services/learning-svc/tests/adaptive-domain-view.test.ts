@@ -101,12 +101,15 @@ test("D: a domain with no baseline, no plan and no evidence is not assessed — 
   const s = buildDomainSummary(empty);
   assert.equal(s.evidenceClass, "not_assessed");
   assert.equal(s.evidenceBasis, "none");
-  assert.equal(s.entryCheck, "planned_not_available");
+  // entryCheck is an availability object (P2): no registered policy for a
+  // non-covered domain → available:false, reason 'no_policy' — never a guess.
+  assert.deepEqual(s.entryCheck, { available: false, reason: "no_policy", sessionId: null, status: null });
   const d = buildDomainDetail(empty);
   assert.equal(d.estimate.confidenceTier, "none");
   assert.match(d.estimate.text, /No lesson plan/);
-  assert.equal(d.nextChecks[0]!.kind, "entry_check");
-  assert.equal(d.nextChecks[0]!.scheduled, false);
+  // A no-policy domain has no runnable entry check — it must never appear in
+  // nextChecks as if it were startable.
+  assert.equal(d.nextChecks.some((c) => c.kind === "entry_check"), false);
 });
 
 test("D: next checks come from the policy retention plan and are explicitly NOT scheduled", () => {

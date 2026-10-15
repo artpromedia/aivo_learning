@@ -101,7 +101,9 @@ describe("learning-svc teacher assignments", () => {
     assert.equal(body.subject, "Math");
     assert.equal(body.status, "active");
     assert.equal(body.dueDate, "2026-02-01");
-    assert.equal(db._rows.length, 1);
+    // D05: create also persists a v1 teacher_assignment_versions row — the
+    // assertion targets the assignment row itself.
+    assert.equal(db._rows.filter((r) => r.title).length, 1);
     assert.equal(db._rows[0].teacherId, TEACHER);
     assert.equal(db._rows[0].tenantId, TENANT);
   });

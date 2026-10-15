@@ -2672,3 +2672,16 @@ export const resolveAccessInvitationSchema = {
     404: { type: "object", additionalProperties: true, properties: { error: { type: "string" } } },
   },
 } as const;
+
+export const getLearnersByLearnerIdBrainLensSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdBrainLens",
+  summary: "GET /api/family/learners/:learnerId/brain/lens",
+  params: {
+    type: "object",
+    required: ["learnerId"],
+    additionalProperties: true,
+    properties: { learnerId: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse },
+} as const;
