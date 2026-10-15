@@ -27313,7 +27313,9 @@
     },
     "accessEnded": {
       "title": "O seu acesso ao perfil de {learner} terminou em {date}.",
-      "body": "Tudo o que adicionou antes de {date} fica no histórico de {learner} para quem ainda tem autorização; já não o verá aqui."
+      "body": "Tudo o que adicionou antes de {date} fica no histórico de {learner} para quem ainda tem autorização; já não o verá aqui.",
+      "titleNoName": "O seu acesso ao perfil deste aluno terminou em {date}.",
+      "bodyNoName": "Tudo o que adicionou antes de {date} fica no histórico deste aluno para quem ainda tem autorização; já não o verá aqui."
     },
     "queuedRejected": {
       "title": "Uma correção guardada offline não pôde ser enviada.",

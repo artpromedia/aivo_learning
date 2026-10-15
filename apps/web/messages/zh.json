@@ -27313,7 +27313,9 @@
     },
     "accessEnded": {
       "title": "u60a8u5bf9 {learner} u8d44u6599u7684u8bbfu95eeu4e8e {date} u7ec8u6b62u3002",
-      "body": "u60a8u5728 {date} u4e4bu524du6dfbu52a0u7684u5185u5bb9u4ecd4fddu7559u5728 {learner} u7684u8bb0u5f55u4e2du4f9bu4ecd6709u6743u9650u7684u4ebau5458u67e5u770buff1bu4f46u60a8u5728u6b64u5904u4e0du518du80fdu770bu5230u3002"
+      "body": "u60a8u5728 {date} u4e4bu524du6dfbu52a0u7684u5185u5bb9u4ecd4fddu7559u5728 {learner} u7684u8bb0u5f55u4e2du4f9bu4ecd6709u6743u9650u7684u4ebau5458u67e5u770buff1bu4f46u60a8u5728u6b64u5904u4e0du518du80fdu770bu5230u3002",
+      "titleNoName": "\u60a8\u5bf9\u8be5\u5b66\u5458\u8d44\u6599\u7684\u8bbf\u95ee\u4e8e {date} \u7ec8\u6b62\u3002",
+      "bodyNoName": "\u60a8\u5728 {date} \u4e4b\u524d\u6dfb\u52a0\u7684\u5185\u5bb9\u4ecd\u4fdd\u7559\u5728\u8be5\u5b66\u5458\u7684\u8bb0\u5f55\u4e2d\u4f9b\u4ecd\u6709\u6743\u9650\u7684\u4eba\u5458\u67e5\u770b\uff1b\u4f46\u60a8\u5728\u6b64\u5904\u4e0d\u518d\u80fd\u770b\u5230\u3002"
     },
     "queuedRejected": {
       "title": "u60a8u79bbu7ebfu4fddu5b58u7684u4feeu6b63u65e0u6cd5u53d1u9001u3002",

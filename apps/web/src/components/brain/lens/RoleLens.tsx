@@ -6,9 +6,10 @@
  * fields are counted, never named, for non-guardian roles.
  */
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useResult } from "@/lib/api/useResult";
 import { getBrainLens, type BrainLens } from "@/lib/api/brain-lens";
+import { formatDateTime } from "@/lib/time";
 
 export function useBrainLens(learnerId: string | null) {
   return useResult<BrainLens | null>(
@@ -92,6 +93,14 @@ export function NotSharedDialog({ fieldLabel, ownerLabel, visibleLabels, onClose
  */
 export function AccessEndedGate({ learnerId, learnerName, endedAt }: { learnerId: string; learnerName: string; endedAt: string | null }) {
   const t = useTranslations("lens");
+  const locale = useLocale();
+  // endedGrants deliberately carries no profile data — render name-less
+  // variants rather than an empty possessive, and format the date for the
+  // locale rather than leaking the raw ISO timestamp.
+  const dateLabel = endedAt ? formatDateTime(endedAt, locale) : "—";
+  const named = learnerName.trim().length > 0;
+  const title = named ? t("accessEnded.title", { learner: learnerName, date: dateLabel }) : t("accessEnded.titleNoName", { date: dateLabel });
+  const body = named ? t("accessEnded.body", { learner: learnerName, date: dateLabel }) : t("accessEnded.bodyNoName", { date: dateLabel });
   React.useEffect(() => {
     try {
       for (const store of [window.sessionStorage, window.localStorage]) {
@@ -108,8 +117,8 @@ export function AccessEndedGate({ learnerId, learnerName, endedAt }: { learnerId
   }, [learnerId]);
   return (
     <div data-testid="access-ended-gate" className="flex min-h-[40vh] flex-col items-center justify-center p-8 text-center">
-      <h1 className="text-xl font-extrabold">{t("accessEnded.title", { learner: learnerName, date: endedAt ?? "—" })}</h1>
-      <p className="mt-3 max-w-md text-sm text-muted-foreground">{t("accessEnded.body", { learner: learnerName, date: endedAt ?? "—" })}</p>
+      <h1 className="text-xl font-extrabold">{title}</h1>
+      <p className="mt-3 max-w-md text-sm text-muted-foreground">{body}</p>
     </div>
   );
 }

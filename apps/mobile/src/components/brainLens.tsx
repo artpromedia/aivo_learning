@@ -2,7 +2,8 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import { useTranslations } from "@mobile/i18n";
+import { useTranslations, useLocale } from "@mobile/i18n";
+import { formatDateTime } from "@/lib/time";
 import { useData } from "@mobile/useData";
 import type { Result } from "@/lib/contracts/types";
 import { getBrainLens } from "@/lib/api/brain-lens";
@@ -86,6 +87,14 @@ export function RejectedQueuedWriteBanner({ learnerName, date, onKeep, onDiscard
  */
 export function AccessEndedGate({ learnerId, learnerName, endedAt }: { learnerId: string; learnerName: string; endedAt: string | null }) {
   const t = useTranslations("lens");
+  const { locale } = useLocale();
+  // endedGrants deliberately carries no profile data — render name-less
+  // variants rather than an empty possessive, and format the date for the
+  // locale rather than leaking the raw ISO timestamp.
+  const dateLabel = endedAt ? formatDateTime(endedAt, locale) : "—";
+  const named = learnerName.trim().length > 0;
+  const title = named ? t("accessEnded.title", { learner: learnerName, date: dateLabel }) : t("accessEnded.titleNoName", { date: dateLabel });
+  const body = named ? t("accessEnded.body", { learner: learnerName, date: dateLabel }) : t("accessEnded.bodyNoName", { date: dateLabel });
   React.useEffect(() => {
     void (async () => {
       try {
@@ -99,8 +108,8 @@ export function AccessEndedGate({ learnerId, learnerName, endedAt }: { learnerId
   }, [learnerId]);
   return (
     <View testID="access-ended-gate" style={s.gate}>
-      <Text style={s.gateTitle}>{t("accessEnded.title", { learner: learnerName, date: endedAt ?? "—" })}</Text>
-      <Text style={s.gateBody}>{t("accessEnded.body", { learner: learnerName, date: endedAt ?? "—" })}</Text>
+      <Text style={s.gateTitle}>{title}</Text>
+      <Text style={s.gateBody}>{body}</Text>
     </View>
   );
 }

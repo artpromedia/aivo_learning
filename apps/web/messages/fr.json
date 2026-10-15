@@ -27313,7 +27313,9 @@
     },
     "accessEnded": {
       "title": "Votre accès au profil de {learner} s'est terminé le {date}.",
-      "body": "Ce que vous avez ajouté avant le {date} reste dans l'historique de {learner} pour les personnes toujours autorisées ; vous ne le verrez plus ici."
+      "body": "Ce que vous avez ajouté avant le {date} reste dans l'historique de {learner} pour les personnes toujours autorisées ; vous ne le verrez plus ici.",
+      "titleNoName": "Votre accès au profil de cet élève s'est terminé le {date}.",
+      "bodyNoName": "Ce que vous avez ajouté avant le {date} reste dans l'historique de cet élève pour les personnes toujours autorisées ; vous ne le verrez plus ici."
     },
     "queuedRejected": {
       "title": "Une correction enregistrée hors ligne n'a pas pu être envoyée.",

@@ -27311,7 +27311,9 @@
     },
     "accessEnded": {
       "title": "Your access to {learner}'s profile ended on {date}.",
-      "body": "Anything you added before {date} stays in {learner}'s history for people who are still authorized; you won't see it here any more."
+      "body": "Anything you added before {date} stays in {learner}'s history for people who are still authorized; you won't see it here any more.",
+      "titleNoName": "Your access to this learner\u0027s profile ended on {date}.",
+      "bodyNoName": "Anything you added before {date} stays in this learner\u0027s history for people who are still authorized; you won\u0027t see it here any more."
     },
     "queuedRejected": {
       "title": "A correction you saved offline couldn't be sent.",

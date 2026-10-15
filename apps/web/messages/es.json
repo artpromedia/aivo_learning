@@ -27313,7 +27313,9 @@
     },
     "accessEnded": {
       "title": "Tu acceso al perfil de {learner} terminó el {date}.",
-      "body": "Todo lo que agregaste antes del {date} queda en el historial de {learner} para quienes aún están autorizados; ya no lo verás aquí."
+      "body": "Todo lo que agregaste antes del {date} queda en el historial de {learner} para quienes aún están autorizados; ya no lo verás aquí.",
+      "titleNoName": "Tu acceso al perfil de este alumno terminó el {date}.",
+      "bodyNoName": "Todo lo que agregaste antes del {date} queda en el historial de este alumno para quienes aún están autorizados; ya no lo verás aquí."
     },
     "queuedRejected": {
       "title": "Una corrección guardada sin conexión no pudo enviarse.",

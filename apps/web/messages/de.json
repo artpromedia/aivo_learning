@@ -27313,7 +27313,9 @@
     },
     "accessEnded": {
       "title": "Ihr Zugriff auf {learner}s Profil endete am {date}.",
-      "body": "Alles, was Sie vor dem {date} hinzugefügt haben, bleibt in {learner}s Verlauf für weiterhin Berechtigte; Sie sehen es hier nicht mehr."
+      "body": "Alles, was Sie vor dem {date} hinzugefügt haben, bleibt in {learner}s Verlauf für weiterhin Berechtigte; Sie sehen es hier nicht mehr.",
+      "titleNoName": "Ihr Zugriff auf das Profil dieses Lerners endete am {date}.",
+      "bodyNoName": "Alles, was Sie vor dem {date} hinzugefügt haben, bleibt im Verlauf dieses Lerners für weiterhin Berechtigte; Sie sehen es hier nicht mehr."
     },
     "queuedRejected": {
       "title": "Eine offline gespeicherte Korrektur konnte nicht gesendet werden.",
