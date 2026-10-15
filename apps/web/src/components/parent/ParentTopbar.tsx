@@ -142,7 +142,7 @@ export function ParentTopbar({ user }: { user: User }) {
           {/* User menu */}
           <Popover
             buttonClassName="flex items-center gap-2.5 rounded-pill p-0.5 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            buttonAriaLabel={user.name}
+            buttonAriaLabel={`${user.name} ${t("roleLabel")} ${user.initials}`}
             button={
               <>
                 <div className="mr-0.5 hidden text-right leading-tight sm:block">

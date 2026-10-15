@@ -120,7 +120,7 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
             {!inSession ? <LanguageSwitcher variant="light" compact /> : null}
             <Popover
               buttonClassName="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1 pl-1 pr-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              buttonAriaLabel={user.name}
+              buttonAriaLabel={`${user.initials} ${user.name}`}
               button={
                 <>
                   <Avatar src={user.avatarUrl} initials={user.initials} alt="" size="xs" />
