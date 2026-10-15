@@ -35,7 +35,8 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
 import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
-import type { AccessPlan } from "@aivo/pedagogy";
+import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
+import type { AccessPlan, LessonInstructionContract } from "@aivo/pedagogy";
 import { generateLessonContent } from "./content-generator.js";
 import {
   recordLessonGenerationFailure,
@@ -43,8 +44,9 @@ import {
 } from "../lib/metrics.js";
 import { lessonScriptMode } from "./lesson-script-mode.js";
 import { INSTRUCTIONAL_CONTENT_LOCALES } from "./instructional-locale.js";
-import { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
+import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import {
+  GROUNDING_GATES_VERSION,
   extractCitedSourceChunks,
   extractModelDeclaredTarget,
   runGroundingGates,
@@ -130,6 +132,46 @@ export interface LeveledCell {
   brainContext: Record<string, unknown>;
   currentMastery?: number;
   masteryTrend?: string;
+  /**
+   * Devin mission WS1/WS3 — the LessonInstructionContract built BEFORE
+   * content selection. When present it is THE source of the canonical
+   * objective/standards/prerequisite plan/access constraints forwarded to
+   * ai-svc (R03), and of the grounding key the cache binds to (R04). A
+   * cell without it keys on the legacy coordinates plus whatever
+   * curriculum pins it carries, and forwards no curriculum context — the
+   * prepare route always supplies one for lesson mode.
+   */
+  instructionContract?: LessonInstructionContract | null;
+}
+
+/**
+ * The exact inputs a cached script was generated FROM — persisted beside the
+ * row so a cache hit can be verified against the CURRENT contract instead
+ * of re-minting a receipt that implies the cached words were grounded in
+ * whatever the current request says (R04).
+ */
+export interface GenerationInputsRecord {
+  groundingKey: string;
+  instructionContractVersion: string | null;
+  instructionContractDigest: string | null;
+  curriculumVersionId: string | null;
+  curriculumDigest: string | null;
+  objectiveId: string | null;
+  objectiveText: string | null;
+  standardCodes: string[];
+  targetGrade: string;
+  deliveryLevel: string;
+  readingDemand: string | null;
+  languagePair: string | null;
+  accessPolicyFingerprint: string | null;
+  authorizationScope: string;
+  pinnedSources: PinnedSourceChunk[];
+  curriculumContextSent: Record<string, unknown> | null;
+  promptVersion: string;
+  modelPolicyVersion: string;
+  schemaVersion: string;
+  groundingGatesVersion: string;
+  generatedAt: string;
 }
 
 export interface GeneratedScriptRow {
@@ -140,6 +182,8 @@ export interface GeneratedScriptRow {
   safetyGateResult: Record<string, unknown> | null;
   contentHash: string | null;
   createdAt: Date | null;
+  /** The original generation inputs (R04); null on legacy rows. */
+  generationInputs?: GenerationInputsRecord | null;
 }
 
 /** Injectable persistence + generation, so the orchestration is unit-testable. */
@@ -152,6 +196,9 @@ export interface ScriptStore {
     qualityLog: Record<string, unknown>;
     safetyGateResult: Record<string, unknown> | null;
     contentHash: string;
+    /** R04: computed by the store from the cell when a caller omits them. */
+    groundingKey?: string;
+    generationInputs?: GenerationInputsRecord;
   }): Promise<{ id: string }>;
 }
 
@@ -178,7 +225,20 @@ export type LessonGenerationFailureReason =
    * deterministic) gates now catches — mirroring the existing
    * `cached_invalid` precedent for schema failures on cached rows.
    */
-  | "grounding_gate_failed";
+  | "grounding_gate_failed"
+  /**
+   * R03 — the instruction contract requires authoritative source material
+   * for this cell and none was pinned to the request. Generating from
+   * nothing and stamping a curriculum id on it would be fabrication; the
+   * cell refuses instead.
+   */
+  | "required_sources_missing"
+  /**
+   * R04 — a cached row's original generation inputs do not match the
+   * current contract's grounding bundle (a key collision or a row written
+   * under an older key policy). Never re-served under a fresh receipt.
+   */
+  | "cached_inputs_mismatch";
 
 export type ResolveLeveledOutcome =
   | {
@@ -253,6 +313,145 @@ function sortKeysDeep(value: unknown): unknown {
   return value;
 }
 
+/**
+ * R04 — the ONE grounding key the cross-learner cache binds to. It commits
+ * to the immutable curriculum/objective/source bundle, the content-relevant
+ * access fingerprint, the language pair, every version that changes the
+ * words or their evaluation, and the authorization scope of the sources —
+ * and to NOTHING that identifies a learner. Two learners whose contracts
+ * share this bundle share the cell; a changed objective, curriculum
+ * version, source digest, access need or language pair is a different cell.
+ */
+export function scriptGroundingKey(cell: LeveledCell): string {
+  const c = cell.instructionContract ?? null;
+  const pinned = (cell.pinnedSources ?? c?.sources.pinned ?? [])
+    .map((p) => ({ sourceId: p.sourceId, contentHash: p.contentHash }))
+    .sort((a, b) => a.sourceId.localeCompare(b.sourceId));
+  const authorizationScope = c?.sources.authorizationScope ?? "global";
+  const bundle = {
+    keyVersion: "script-grounding-key/1",
+    tutorSlug: cell.tutorSlug,
+    subjectKey: canonicalSubjectKey(cell.subject) ?? cell.subject,
+    skillCode: cell.skillCode,
+    gradeTarget: cell.gradeTarget,
+    deliveryLevel: cell.deliveryLevel,
+    readingDemand: cell.readingDemand ?? null,
+    locale: cell.locale,
+    functioningLevel: cell.functioningLevel,
+    curriculum: c
+      ? {
+          authority: c.curriculum.authority,
+          curriculumVersionId: c.curriculum.curriculumVersionId,
+          curriculumDigest: c.curriculum.curriculumDigest,
+          unitId: c.curriculum.unitId,
+          objectiveId: c.curriculum.objectiveId,
+          objectiveText: c.curriculum.objectiveText,
+          standardCodes: c.curriculum.standardCodes,
+          targetGrade: c.curriculum.targetGrade,
+          objectiveGradeBand: c.curriculum.objectiveGradeBand,
+          targetStatus: c.curriculum.targetStatus,
+          bridgeSkillIds: c.skills.bridgeSkills.map((b) => b.id),
+        }
+      : {
+          curriculumVersionRef: cell.curriculumVersionRef ?? null,
+          curriculumVersionId: cell.curriculumVersionId ?? null,
+        },
+    access: c ? c.access.accessPolicyFingerprint : cell.accessPlanClass,
+    languagePair: c?.language.languagePair ?? `${cell.locale}->none`,
+    sources: { pinned, authorizationScope, tenantScope: authorizationScope === "global" ? null : c?.scope.tenantId ?? null },
+    versions: {
+      contract: c?.contractVersion ?? null,
+      prompt: LESSON_PROMPT_VERSION,
+      modelPolicy: MODEL_POLICY_VERSION,
+      schema: LESSON_SCHEMA_VERSION,
+      groundingGates: GROUNDING_GATES_VERSION,
+    },
+  };
+  return `sha256:${sha256Hex(stableStringify(bundle))}`;
+}
+
+/**
+ * R03 — the curriculum grounding block forwarded to ai-svc's prompt builder
+ * (`curriculum_context`): the canonical objective verbatim, validated
+ * standards, the class grade, the prerequisite bridge, the access
+ * constraints and the pinned authoritative chunks. Built ONLY from the
+ * contract — a numeric grade argument or a skill-code stamp is not an
+ * enforceable objective.
+ */
+export function curriculumContextFor(cell: LeveledCell): Record<string, unknown> | null {
+  const c = cell.instructionContract ?? null;
+  if (!c) return null;
+  const target = c.skills.targetSkill;
+  const objectives = c.sequence.objectives
+    .filter((o) => o.kind === "target")
+    .map((o) => ({ id: c.curriculum.objectiveId, text: o.text, standardCodes: o.standardCode ? [o.standardCode] : [], gradeBand: o.gradeBand }));
+  return {
+    instructionContractVersion: c.contractVersion,
+    instructionContractDigest: c.digest,
+    curriculumSource: c.curriculum.authority,
+    sourceStatus: c.curriculum.targetStatus,
+    curriculumVersionId: c.curriculum.curriculumVersionId,
+    curriculumDigest: c.curriculum.curriculumDigest,
+    activeUnit: c.curriculum.unitTitle ? { id: c.curriculum.unitId, title: c.curriculum.unitTitle } : null,
+    objectives,
+    standards: c.curriculum.standardCodes,
+    framework: c.curriculum.framework,
+    gradeTarget: c.curriculum.targetGrade,
+    objectiveGradeBand: c.curriculum.objectiveGradeBand,
+    targetStatus: c.curriculum.targetStatus,
+    targetSkill: target ? { id: target.id, title: target.title, standardCode: target.standardCode } : null,
+    prerequisiteBridge: c.skills.bridgeSkills.map((b) => ({ skillId: b.id, title: b.title, gradeBand: b.gradeBand, reason: b.reason })),
+    accessConstraints: {
+      readingDemand: c.access.readingDemand,
+      languageComplexity: c.access.languageComplexity,
+      responseModes: c.access.responseModes,
+      audioSupport: c.access.audioSupport,
+      visualSupport: c.access.visualSupport,
+      choiceCount: c.access.choiceCount,
+      stepSize: c.access.stepSize,
+      examplesRequired: c.access.examplesRequired,
+      hintPolicy: c.access.hintPolicy,
+      requiredAccommodations: c.access.requiredAccommodations,
+    },
+    instructionLanguage: c.language.instructionLanguage,
+    targetLanguage: c.language.targetLanguage,
+    pinnedSources: (cell.pinnedSources ?? c.sources.pinned).map((p) => ({ sourceId: p.sourceId, contentHash: p.contentHash })),
+    sourcesRequired: c.sources.required,
+  };
+}
+
+function generationInputsFor(
+  cell: LeveledCell,
+  groundingKey: string,
+  curriculumContextSent: Record<string, unknown> | null,
+  now: Date,
+): GenerationInputsRecord {
+  const c = cell.instructionContract ?? null;
+  return {
+    groundingKey,
+    instructionContractVersion: c?.contractVersion ?? null,
+    instructionContractDigest: c?.digest ?? null,
+    curriculumVersionId: c?.curriculum.curriculumVersionId ?? cell.curriculumVersionId ?? null,
+    curriculumDigest: c?.curriculum.curriculumDigest ?? null,
+    objectiveId: c?.curriculum.objectiveId ?? null,
+    objectiveText: c?.curriculum.objectiveText ?? null,
+    standardCodes: c?.curriculum.standardCodes ?? [],
+    targetGrade: cell.gradeTarget,
+    deliveryLevel: cell.deliveryLevel,
+    readingDemand: cell.readingDemand ?? null,
+    languagePair: c?.language.languagePair ?? null,
+    accessPolicyFingerprint: c?.access.accessPolicyFingerprint ?? null,
+    authorizationScope: c?.sources.authorizationScope ?? "global",
+    pinnedSources: [...(cell.pinnedSources ?? c?.sources.pinned ?? [])],
+    curriculumContextSent,
+    promptVersion: LESSON_PROMPT_VERSION,
+    modelPolicyVersion: MODEL_POLICY_VERSION,
+    schemaVersion: LESSON_SCHEMA_VERSION,
+    groundingGatesVersion: GROUNDING_GATES_VERSION,
+    generatedAt: now.toISOString(),
+  };
+}
+
 /** Validate an untrusted template payload into a shell-safe LessonTemplate. */
 export function validateGeneratedTemplate(
   raw: unknown,
@@ -294,9 +493,24 @@ function computeGroundingReceipt(
   extras: {
     declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
     citedSourceChunkIds?: ReturnType<typeof extractCitedSourceChunks>;
+    /** R04: on a cache hit, the ORIGINAL inputs the words were generated from. */
+    original?: GenerationInputsRecord | null;
+    cachedScriptId?: string | null;
   } = {},
 ): GroundingReceipt {
-  const pinnedSources = cell.pinnedSources ?? [];
+  const contract = cell.instructionContract ?? null;
+  // On a cache hit the receipt cites what the words were ACTUALLY grounded
+  // in (the original inputs), never the current request's pins.
+  // Legacy-tolerant reads: a stored inputs record is jsonb and may predate a
+  // field; a missing field reads as "unknown", never as the current request.
+  const pinnedSources = extras.original
+    ? (extras.original.pinnedSources ?? [])
+    : (cell.pinnedSources ?? contract?.sources.pinned ?? []);
+  const curriculumVersionId = extras.original
+    ? (extras.original.curriculumVersionId ?? null)
+    : (contract?.curriculum.curriculumVersionId ?? cell.curriculumVersionId ?? null);
+  const objectiveId = extras.original ? (extras.original.objectiveId ?? null) : (contract?.curriculum.objectiveId ?? null);
+  const standardRefs = extras.original ? (extras.original.standardCodes ?? []) : (contract?.curriculum.standardCodes ?? []);
   const { verdicts, hardFailure } = runGroundingGates({
     lesson: template.lesson,
     target: { skillCode: cell.skillCode },
@@ -307,8 +521,11 @@ function computeGroundingReceipt(
     citedSourceChunkIds: extras.citedSourceChunkIds ?? [],
   });
   return buildGroundingReceipt({
-    curriculumSource: cell.curriculumVersionId ?? null,
-    curriculumVersionId: cell.curriculumVersionId ?? null,
+    curriculumSource: curriculumVersionId,
+    curriculumVersionId,
+    unitId: extras.original ? null : (contract?.curriculum.unitId ?? null),
+    objectiveId,
+    standardRefs,
     skillRefs: [cell.skillCode],
     sourceChunkIds: pinnedSources.map((s) => s.sourceId),
     sourceDigests: Object.fromEntries(pinnedSources.map((s) => [s.sourceId, s.contentHash])),
@@ -316,11 +533,21 @@ function computeGroundingReceipt(
     gradeTarget: cell.gradeTarget,
     readingDemand: cell.readingDemand ?? null,
     modelVersion: model,
-    promptVersion: LESSON_PROMPT_VERSION,
-    policyVersion: MODEL_POLICY_VERSION,
+    promptVersion: extras.original?.promptVersion ?? LESSON_PROMPT_VERSION,
+    policyVersion: extras.original?.modelPolicyVersion ?? MODEL_POLICY_VERSION,
     validatorVerdicts: verdicts,
     origin: "generated",
     hardFailure,
+    instructionContractDigest: contract?.digest ?? null,
+    cacheProvenance: extras.original
+      ? {
+          cachedScriptId: extras.cachedScriptId ?? null,
+          generatedAt: extras.original.generatedAt ?? null,
+          groundingKey: extras.original.groundingKey,
+          contractDigestAtGeneration: extras.original.instructionContractDigest ?? null,
+          verifiedAgainstCurrentContract: true,
+        }
+      : null,
   });
 }
 
@@ -366,13 +593,53 @@ export async function resolveLeveledTemplate(
   // Cell policy (which cells warrant generation) lives in the prepare route;
   // this module generates whatever cell it is asked for.
 
+  // R03: a cell whose contract REQUIRES authoritative material with nothing
+  // pinned is refused before any model call — never generated from nothing
+  // and stamped with a curriculum id.
+  const contract = cell.instructionContract ?? null;
+  const pinnedNow = cell.pinnedSources ?? contract?.sources.pinned ?? [];
+  if (contract?.sources.required && pinnedNow.length === 0) {
+    log.warn(
+      { event: "lesson_gen.required_sources_missing", cell: templateId(cell), contractDigest: contract.digest },
+      "instruction contract requires authoritative sources; none pinned — refusing to generate",
+    );
+    recordLessonGenerationFailure("required_sources_missing");
+    return {
+      outcome: "failed",
+      reason: "required_sources_missing",
+      detail: "contract.sources.required with no pinned source chunks",
+    };
+  }
+  const groundingKey = scriptGroundingKey(cell);
+
   try {
     const cached = await store.loadActive(cell);
     if (cached) {
       const template = validateGeneratedTemplate(cached.template, cell);
       if (template) {
+        // R04: a cached row is re-served ONLY when its original generation
+        // inputs are the current grounding bundle. A row without recorded
+        // inputs predates the key policy and is never trusted silently.
+        const original = cached.generationInputs ?? null;
+        if (!original || original.groundingKey !== groundingKey) {
+          log.warn(
+            {
+              event: "lesson_gen.cached_inputs_mismatch",
+              cell: templateId(cell),
+              cachedScriptId: cached.id,
+              cachedKey: original?.groundingKey ?? null,
+              currentKey: groundingKey,
+            },
+            "cached generated script's original inputs do not match the current contract bundle; not re-served",
+          );
+          recordLessonGenerationFailure("cached_inputs_mismatch");
+          return { outcome: "failed", reason: "cached_inputs_mismatch" };
+        }
         const cachedContentHash = cached.contentHash ?? lessonContentHash(template);
-        const groundingReceipt = computeGroundingReceipt(cell, template, cachedContentHash, cached.model ?? null);
+        const groundingReceipt = computeGroundingReceipt(cell, template, cachedContentHash, cached.model ?? null, {
+          original,
+          cachedScriptId: cached.id,
+        });
         if (groundingReceipt.hardFailure) {
           log.warn(
             {
@@ -414,6 +681,9 @@ export async function resolveLeveledTemplate(
     }
 
     let result: Awaited<ReturnType<Generate>>;
+    // R03: the canonical objective/standards/bridge/access constraints ride
+    // to ai-svc as the enforceable grounding block, built from the contract.
+    const curriculumContext = curriculumContextFor(cell);
     // Latency covers exactly one ai-svc generation attempt (never cache hits).
     const generationStartedAtMs = Date.now();
     try {
@@ -427,6 +697,7 @@ export async function resolveLeveledTemplate(
         contentType: "LESSON_SHELL",
         ...(cell.currentMastery !== undefined ? { currentMastery: cell.currentMastery } : {}),
         ...(cell.masteryTrend !== undefined ? { masteryTrend: cell.masteryTrend } : {}),
+        ...(curriculumContext ? { curriculumContext } : {}),
       });
     } catch (err) {
       recordLessonGenerationLatency(generationStartedAtMs);
@@ -498,6 +769,7 @@ export async function resolveLeveledTemplate(
     }
 
     const safetyGateResult = extractSafetyGateResult(result.qualityGateLog);
+    const generationInputs = generationInputsFor(cell, groundingKey, curriculumContext, new Date());
     const saved = await store.save(cell, {
       subjectKey: canonicalSubjectKey(cell.subject) ?? cell.subject,
       template,
@@ -505,6 +777,8 @@ export async function resolveLeveledTemplate(
       qualityLog: { ...result.qualityGateLog, groundingReceipt },
       safetyGateResult,
       contentHash,
+      groundingKey,
+      generationInputs,
     });
     log.info?.(
       { event: "lesson_gen.generated", cell: templateId(cell), model: result.model, scriptId: saved.id },
@@ -545,6 +819,10 @@ export function dbScriptStore(db: any): ScriptStore {
       // class, locale, and the version pins — a prompt or model-policy bump
       // never serves stale cells. Retired scripts (status flip OR retired_at
       // stamp) never serve again.
+      // R04: the grounding key IS the identity of the curriculum/objective/
+      // source/access/language bundle (scriptGroundingKey). The legacy
+      // coordinates stay in the predicate for index locality; a legacy row
+      // (NULL key) never matches, so it regenerates honestly.
       const [row] = await db
         .select({
           id: generatedLessonScripts.id,
@@ -554,10 +832,12 @@ export function dbScriptStore(db: any): ScriptStore {
           safetyGateResult: generatedLessonScripts.safetyGateResult,
           contentHash: generatedLessonScripts.contentHash,
           createdAt: generatedLessonScripts.createdAt,
+          generationInputs: generatedLessonScripts.generationInputs,
         })
         .from(generatedLessonScripts)
         .where(
           and(
+            eq(generatedLessonScripts.groundingKey, scriptGroundingKey(cell)),
             eq(generatedLessonScripts.tutorSlug, cell.tutorSlug),
             eq(generatedLessonScripts.skillCode, cell.skillCode),
             eq(generatedLessonScripts.gradeTarget, cell.gradeTarget),
@@ -583,6 +863,11 @@ export function dbScriptStore(db: any): ScriptStore {
       return row ?? null;
     },
     async save(cell, row) {
+      // R04: every row written through this store carries its grounding key
+      // and original inputs — a direct caller that omits them still gets a
+      // row the keyed lookup can find and verify.
+      const groundingKey = row.groundingKey ?? scriptGroundingKey(cell);
+      const generationInputs = row.generationInputs ?? generationInputsFor(cell, groundingKey, curriculumContextFor(cell), new Date());
       const [inserted] = await db
         .insert(generatedLessonScripts)
         .values({
@@ -603,6 +888,8 @@ export function dbScriptStore(db: any): ScriptStore {
           curriculumVersionRef: cell.curriculumVersionRef ?? null,
           contentHash: row.contentHash,
           safetyGateResult: row.safetyGateResult,
+          groundingKey,
+          generationInputs,
         })
         .returning({ id: generatedLessonScripts.id });
       return { id: inserted.id };

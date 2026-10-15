@@ -1009,6 +1009,14 @@ export type SummaryAudience = (typeof SUMMARY_AUDIENCES)[number];
 // Selection
 // ---------------------------------------------------------------------------
 
+/**
+ * How the selected template relates to the instruction contract's objective
+ * (Devin mission WS3): it teaches the bound TARGET, a BRIDGE prerequisite,
+ * NEITHER (unbound — band selection only, honestly labelled), or no
+ * contract was supplied (legacy/homework path).
+ */
+export type ObjectiveBinding = "target" | "bridge" | "unbound" | "no_contract";
+
 export interface SelectedLessonContext {
   tutorSlug: TutorKey;
   subject: string;
@@ -1016,6 +1024,7 @@ export interface SelectedLessonContext {
   templateId: string;
   lessonVersion: number;
   difficultyBand: DifficultyBand;
+  objectiveBinding: ObjectiveBinding;
   /** Internal rationale (logs/adult surfaces). */
   rationale: string;
   /** Learner-safe rationale rendered in the shell. */

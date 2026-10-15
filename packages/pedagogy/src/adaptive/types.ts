@@ -261,6 +261,32 @@ export type CurriculumSource =
   | "homeschool_curriculum"
   | "aivo_default";
 
+/**
+ * Whether the objective the resolver carries IS the validated target, or
+ * only a below-target bridge toward it (R02, red-team review Oct 2026).
+ *
+ *   validated   — the carried objective is anchored at the target grade
+ *                 (a complete canonical objective, an on-grade graph skill,
+ *                 or an authorized modified-curriculum target). Mastery of
+ *                 it credits the target.
+ *   bridge_only — the skill walk supplied a LOWER-grade skill and no
+ *                 canonical objective was pinned. The target grade is still
+ *                 the enrolled grade, but the carried standard/objective is
+ *                 a prerequisite bridge. It may be taught; it must never be
+ *                 credited as the target-grade objective, and adults must be
+ *                 told it is a bridge.
+ *   unresolved  — no objective at the target grade can be established and
+ *                 the carried skill is not a prerequisite either (e.g. above
+ *                 the target with no stretch authorization). The caller must
+ *                 surface a truthful state and the remediation.
+ */
+export type CurriculumTargetStatus = "validated" | "bridge_only" | "unresolved";
+
+export type CurriculumTargetRemediation =
+  | "pin_canonical_objective_or_sequence_on_grade_skill"
+  | "authorize_stretch_or_sequence_on_grade_skill"
+  | "unresolvable_objective_grade_band";
+
 export interface CurriculumTarget {
   subjectId: string;
   /** The grade the OBJECTIVE is anchored to — never silently lowered. */
@@ -273,6 +299,19 @@ export interface CurriculumTarget {
   prerequisiteSkills: string[];
   targetSkillId: string;
   curriculumSource: CurriculumSource;
+  /**
+   * The grade band the CARRIED objective/standard actually belongs to
+   * (canonical gradeTarget, or the walked skill's own band). Equal to
+   * `targetGrade` iff the objective is on target. Null when unparseable.
+   */
+  objectiveGradeBand: string | null;
+  /** See CurriculumTargetStatus. */
+  targetStatus: CurriculumTargetStatus;
+  /** True iff demonstrated mastery of the carried objective credits the
+   *  target grade. Always false for a bridge. */
+  creditsTargetGrade: boolean;
+  /** Operator/teacher action when the status is not `validated`. */
+  remediation: CurriculumTargetRemediation | null;
 }
 
 // ---------------------------------------------------------------------------

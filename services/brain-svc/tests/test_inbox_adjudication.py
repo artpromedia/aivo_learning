@@ -98,6 +98,31 @@ def test_envelope_normalizes_observed_at_to_naive_utc():
 # ── Scaffold fold — exact port of scaffold-fading.ts ────────────────────
 
 
+def test_scaffold_fold_r07_one_item_sessions_are_not_evidence_of_independence():
+    """R07 (red-team review Oct 2026): two one-item all-correct sessions must
+    not fade a rung; an insufficient session neither advances nor resets an
+    earned streak. Mirrors learning-svc tests/r07-scaffold-minimum-evidence."""
+    now = "2026-10-15T10:00:00Z"
+    tiny = [{"skillCode": "s", "attempted": 1, "correct": 1, "supports": 0}]
+    levels, changes = apply_scaffold_evidence({}, tiny, difficulty_band="below_grade", now_iso=now)
+    levels, changes = apply_scaffold_evidence(levels, tiny, difficulty_band="below_grade", now_iso=now)
+    assert levels["s"]["level"] == 2 and changes == []
+    earned, _ = apply_scaffold_evidence(
+        {}, [{"skillCode": "s", "attempted": 5, "correct": 5, "supports": 0}], difficulty_band="below_grade", now_iso=now
+    )
+    assert earned["s"]["streak"] == 1
+    after_tiny, _ = apply_scaffold_evidence(earned, tiny, difficulty_band="below_grade", now_iso=now)
+    assert after_tiny["s"]["streak"] == 1 and after_tiny["s"]["level"] == 2
+    # Support still restores immediately whatever the item count.
+    restored, changes = apply_scaffold_evidence(
+        {"s": {"level": 1, "streak": 1, "updatedAt": now}},
+        [{"skillCode": "s", "attempted": 1, "correct": 0, "supports": 1}],
+        difficulty_band="below_grade",
+        now_iso=now,
+    )
+    assert restored["s"]["level"] == 2 and changes == [{"skillCode": "s", "from": 1, "to": 2}]
+
+
 def test_scaffold_fold_fades_after_two_independent_sessions_and_restores_on_support():
     now = "2026-03-01T10:00:00Z"
     levels, changes = apply_scaffold_evidence(
@@ -106,7 +131,7 @@ def test_scaffold_fold_fades_after_two_independent_sessions_and_restores_on_supp
         difficulty_band="on_grade",
         now_iso=now,
     )
-    assert levels["s1"] == {"level": 1, "streak": 1, "updatedAt": now} and changes == []
+    assert levels["s1"] == {"level": 1, "streak": 1, "streakItems": 5, "updatedAt": now} and changes == []
     levels, changes = apply_scaffold_evidence(
         levels,
         [{"skillCode": "s1", "attempted": 5, "correct": 4, "supports": 0}],
@@ -129,7 +154,7 @@ def test_scaffold_fold_fades_after_two_independent_sessions_and_restores_on_supp
         difficulty_band="below_grade",
         now_iso=now,
     )
-    assert levels["s2"] == {"level": 2, "streak": 0, "updatedAt": now} and changes == []
+    assert levels["s2"] == {"level": 2, "streak": 0, "streakItems": 0, "updatedAt": now} and changes == []
     # Zero-attempt evidence is ignored; the cap is rung 3.
     levels, _ = apply_scaffold_evidence(
         {"s3": {"level": 3, "streak": 0, "updatedAt": now}},

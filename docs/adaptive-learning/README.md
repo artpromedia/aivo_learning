@@ -22,3 +22,7 @@ lessons.** "The LLM will adapt it" is not an implementation.
 | [mastery-model.md](./mastery-model.md) | The six honest states, support-level evidence, aggregation |
 | [tutor-agent-contract.md](./tutor-agent-contract.md) | What every tutor receives; what the LLM can never decide |
 | [e2e-certification.md](./e2e-certification.md) | What was executed, on what, with what verified results |
+| [promise-traceability-matrix.md](./promise-traceability-matrix.md) | Oct 2026 Workstream 0: tutor → curriculum → content → scoring → qualification inventory, entry routes, runtime flags |
+| [lesson-instruction-contract.md](./lesson-instruction-contract.md) | Workstream 1: the ONE versioned LessonInstructionContract every serve proves conformity to; target vs bridge |
+| [redteam-oct-2026-reproductions.md](./redteam-oct-2026-reproductions.md) | R02–R07 reproductions (before/after), classification, DB effects |
+| [operator-handoff-pr1.md](./operator-handoff-pr1.md) | What is implemented / integration-tested / serving-qualified / production-authorized / outcome-measured — kept separate |

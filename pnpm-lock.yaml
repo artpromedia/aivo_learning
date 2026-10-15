@@ -946,6 +946,9 @@ importers:
       '@aivo/lesson-media':
         specifier: workspace:*
         version: link:../lesson-media
+      '@aivo/pedagogy':
+        specifier: workspace:*
+        version: link:../pedagogy
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../scoring
