@@ -1,0 +1,417 @@
+{
+ "$comment": "Trimmed replay of Deploy - Staging run 38675319380 job 116237591545 journey-results.clerk.json (titles + statuses only; error text removed).",
+ "config": {},
+ "suites": [
+  {
+   "title": "staging/clerk-adult-journeys.spec.ts",
+   "file": "staging/clerk-adult-journeys.spec.ts",
+   "suites": [
+    {
+     "title": "WS-6 Clerk adult journeys (deployed target)",
+     "file": "staging/clerk-adult-journeys.spec.ts",
+     "specs": [
+      {
+       "title": "J1 pre-Clerk parent, imported password \u2192 same UUID, no new rows",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J2 pre-Clerk parent, email OTP \u2192 JIT link, same UUID, family visible",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J3 social OAuth: certified provider inventory renders on /signin",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "unexpected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "failed",
+           "retry": 0
+          },
+          {
+           "status": "failed",
+           "retry": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J4 unsupported-hash parent recovers via email OTP \u2192 same UUID, no duplicate",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J5 existing Clerk user reconciled via migration ledger \u2192 same UUID",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J6 new-parent bootstrap \u2192 exactly one user + one tenant, /welcome",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J7 invited teacher accepts and gets the invite's role",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J8 invited caregiver accepts and gets the invite's role",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J9 invited therapist accepts and gets the invite's role",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J10 district staff via controlled pre-link; SSO discovery door renders",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J11 duplicate email \u2192 identity review with IR reference, no shadow rows",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J12 duplicate phone via SMS OTP \u2192 same review surface, no shadow rows",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "unexpected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "timedOut",
+           "retry": 0
+          },
+          {
+           "status": "timedOut",
+           "retry": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J13 deactivated account \u2192 403, deactivated card, no session",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J14 suspended tenant \u2192 lifecycle card with notify-admin, no session",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J15 legacy-pinned tenant: password login still succeeds on /signin/legacy",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J16 clerk-pinned tenant: legacy door refuses even the correct password",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J17 mobile/web parity: exactly one link, and it is the seeded UUID",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "unexpected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "failed",
+           "retry": 0
+          },
+          {
+           "status": "failed",
+           "retry": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J18 Clerk parent session is refused district surfaces with no leakage",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J19 staff email match never auto-links \u2192 409 review entry, no link, no session",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J20 unlinked platform admin on the customer app \u2192 403 platform_surface_required, zero links, handoff card",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "title": "J21 district password form never mints a customer session for a platform admin",
+       "file": "staging/clerk-adult-journeys.spec.ts",
+       "tests": [
+        {
+         "projectName": "staging-clerk-chromium",
+         "status": "expected",
+         "expectedStatus": "passed",
+         "annotations": [],
+         "results": [
+          {
+           "status": "passed",
+           "retry": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "errors": [],
+ "stats": {
+  "startTime": "2026-10-15T04:01:04.399Z",
+  "duration": 652584.877,
+  "expected": 18,
+  "skipped": 0,
+  "unexpected": 3,
+  "flaky": 0
+ }
+}
