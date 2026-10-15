@@ -2370,7 +2370,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         await recordShellEventStrict(tx, {
           ...scope,
           eventType: "response_submitted", stepId: step.id, clientEventId: attemptKey,
-          payload: { result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest },
+          // D02/D03: a domain surface's structured response is persisted on
+          // the attempt verbatim (never graded here).
+          payload: { result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest, domainResponse: body.domainResponse ?? null },
         });
         await answerFaultPoint("after_attempt_event");
 
@@ -2435,11 +2437,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         await answerFaultPoint("before_commit");
 
+        // D02/D03: a domain response the runtime has no scorer for stays
+        // UNSCORED — scorer pending (Claude Code owns the scorers), never
+        // counted toward mastery and never marked wrong.
+        const domainUnscored = body.domainResponse != null;
         return {
           fresh: true,
           state: applied.state,
           response: {
             ...verdictSnapshot,
+            ...(domainUnscored
+              ? { validity: "unscored" as const, reasonCode: "scorer_pending", countsTowardMastery: false }
+              : {}),
             // The only way a renderer learns the right answer: a solve-together
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,

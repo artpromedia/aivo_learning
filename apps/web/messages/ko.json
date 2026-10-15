@@ -27278,5 +27278,40 @@
       "keep": "보관",
       "discard": "삭제"
     }
+  },
+  "domain": {
+    "genericFallback": "이 튜터의 전용 활동은 아직 준비되지 않았어요 — 일반 연습입니다.",
+    "continue": "계속",
+    "check": "확인",
+    "cellAria": "{row}행 {col}열"
+  },
+  "lingua": {
+    "pairAria": "수업 언어",
+    "instructionsIn": "안내: {lang}",
+    "practisingIn": "연습: {lang}",
+    "tracksAria": "언어 능력 진행",
+    "track": {
+      "listen": "듣기",
+      "read": "읽기",
+      "speak": "말하기",
+      "write": "쓰기"
+    },
+    "trackNone": "아직 없음",
+    "constructSwap": "타이핑은 {to} 연습이에요 — {from}는 다음에.",
+    "readNoAloud": "직접 읽어 보세요 — 이번엔 읽어주지 않아요.",
+    "speakRubric": "소리 내어 말해 보세요; 연습 중인 소리를 들어요.",
+    "prompt": {
+      "listen": "듣고 무엇을 들었는지 말해 주세요.",
+      "read": "읽고 무슨 내용인지 말해 주세요.",
+      "speak": "소리 내어 말해 보세요.",
+      "write": "자신의 말로 써 보세요."
+    },
+    "answerAria": {
+      "listen": "들은 것에 대한 답",
+      "read": "읽은 것에 대한 답",
+      "speak": "말한 내용을 입력",
+      "write": "내 글"
+    },
+    "check": "확인"
   }
 }

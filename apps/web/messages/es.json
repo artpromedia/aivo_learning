@@ -27278,5 +27278,40 @@
       "keep": "Conservarla",
       "discard": "Descartar"
     }
+  },
+  "domain": {
+    "genericFallback": "La actividad propia de este tutor aún no está lista — esto es práctica general.",
+    "continue": "Continuar",
+    "check": "Comprobar",
+    "cellAria": "Fila {row}, columna {col}"
+  },
+  "lingua": {
+    "pairAria": "Idiomas de la lección",
+    "instructionsIn": "Instrucciones: {lang}",
+    "practisingIn": "Practicando: {lang}",
+    "tracksAria": "Progreso de habilidades lingüísticas",
+    "track": {
+      "listen": "Escuchar",
+      "read": "Leer",
+      "speak": "Hablar",
+      "write": "Escribir"
+    },
+    "trackNone": "Aún no",
+    "constructSwap": "Escribir practica {to} — {from} queda para otra vez.",
+    "readNoAloud": "Lee esto tú mismo — sin lectura en voz alta esta vez.",
+    "speakRubric": "Dilo en voz alta; escuchamos los sonidos que practicas.",
+    "prompt": {
+      "listen": "Escucha y dime lo que oíste.",
+      "read": "Lee esto y dime qué dice.",
+      "speak": "Dilo en voz alta.",
+      "write": "Escríbelo con tus palabras."
+    },
+    "answerAria": {
+      "listen": "Tu respuesta sobre lo que oíste",
+      "read": "Tu respuesta sobre lo que leíste",
+      "speak": "Escribe lo que dijiste",
+      "write": "Tu texto"
+    },
+    "check": "Comprobar"
   }
 }

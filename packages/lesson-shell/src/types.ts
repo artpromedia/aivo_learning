@@ -300,8 +300,27 @@ export const stepSchema = z.object({
   constructId: z.string().optional(),
   /** Whether the step works the target or a prerequisite bridge. */
   objectiveRole: z.enum(["target", "bridge"]).optional(),
+  /**
+   * D02/D03: the versioned domain activity this step runs (§15/§16). The
+   * surface registry keys on `domainTask.schema`; absent → general practice.
+   */
+  domainTask: z
+    .object({
+      schema: z.string().min(1),
+      construct: z.string().min(1),
+      scored: z.boolean(),
+      payload: z.record(z.unknown()),
+    })
+    .optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
+
+/** Answer bodies may carry the domain surface's response (§16 D02/D03) —
+ *  persisted server-side; unscored when no scorer exists for the schema. */
+export const domainResponseBodySchema = z
+  .object({ schema: z.string().min(1), value: z.unknown() })
+  .optional();
+export type DomainResponseBody = z.infer<typeof domainResponseBodySchema>;
 
 export const lessonSchema = z
   .object({
@@ -823,6 +842,12 @@ export const answerRequestSchema = z.object({
    * reserved for the runtime's `<key>:verdict|scaffold|stage|adjust` rows.
    */
   clientEventId: z.string().min(1).max(ATTEMPT_KEY_MAX_LENGTH).refine(isValidAttemptKey, { message: ATTEMPT_KEY_INVALID_MESSAGE }),
+  /**
+   * D02/D03: a domain surface's structured response ({schema, value}). The
+   * server persists it on the attempt; when no scorer exists for that
+   * schema the verdict is `unscored` / `scorer_pending`, never graded here.
+   */
+  domainResponse: domainResponseBodySchema,
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 

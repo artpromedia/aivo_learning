@@ -27278,5 +27278,40 @@
       "keep": "Aufbewahren",
       "discard": "Verwerfen"
     }
+  },
+  "domain": {
+    "genericFallback": "Die eigene Aktivität dieses Tutors ist noch nicht bereit — dies ist allgemeine Übung.",
+    "continue": "Weiter",
+    "check": "Prüfen",
+    "cellAria": "Zeile {row}, Spalte {col}"
+  },
+  "lingua": {
+    "pairAria": "Sprachen der Lektion",
+    "instructionsIn": "Anleitung: {lang}",
+    "practisingIn": "Übung: {lang}",
+    "tracksAria": "Fortschritt der Sprachfertigkeiten",
+    "track": {
+      "listen": "Hören",
+      "read": "Lesen",
+      "speak": "Sprechen",
+      "write": "Schreiben"
+    },
+    "trackNone": "Noch nicht",
+    "constructSwap": "Tippen übt {to} — {from} ein andermal.",
+    "readNoAloud": "Lies das selbst — diesmal kein Vorlesen.",
+    "speakRubric": "Sag es laut; wir hören auf die Laute, die du übst.",
+    "prompt": {
+      "listen": "Hör zu und sag mir, was du gehört hast.",
+      "read": "Lies das und sag mir, was es sagt.",
+      "speak": "Sag es laut.",
+      "write": "Schreib es in eigenen Worten."
+    },
+    "answerAria": {
+      "listen": "Deine Antwort zum Gehörten",
+      "read": "Deine Antwort zum Gelesenen",
+      "speak": "Tippe, was du gesagt hast",
+      "write": "Dein Text"
+    },
+    "check": "Prüfen"
   }
 }

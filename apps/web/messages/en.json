@@ -27276,5 +27276,40 @@
       "keep": "Keep for me",
       "discard": "Discard"
     }
+  },
+  "domain": {
+    "genericFallback": "This tutor's own activity isn't ready yet — this is general practice.",
+    "continue": "Continue",
+    "check": "Check",
+    "cellAria": "Row {row}, column {col}"
+  },
+  "lingua": {
+    "pairAria": "Lesson languages",
+    "instructionsIn": "Instructions: {lang}",
+    "practisingIn": "Practising: {lang}",
+    "tracksAria": "Language skills progress",
+    "track": {
+      "listen": "Listening",
+      "read": "Reading",
+      "speak": "Speaking",
+      "write": "Writing"
+    },
+    "trackNone": "Not yet",
+    "constructSwap": "Typing practises {to} — {from} stays for another time.",
+    "readNoAloud": "Read this yourself — no read-aloud this time.",
+    "speakRubric": "Say it out loud; we listen for the sounds you're practising.",
+    "prompt": {
+      "listen": "Listen and tell me what you heard.",
+      "read": "Read this and tell me what it says.",
+      "speak": "Say it out loud.",
+      "write": "Write it in your own words."
+    },
+    "answerAria": {
+      "listen": "Your answer about what you heard",
+      "read": "Your answer about what you read",
+      "speak": "Type what you said",
+      "write": "Your writing"
+    },
+    "check": "Check"
   }
 }

@@ -1,0 +1,126 @@
+/**
+ * D02/D03 domain-task contract (§15/§16): the versioned, per-tutor activity
+ * payload a step may carry as `step.domainTask`. Schemas are named
+ * {TUTOR}-{CONSTRUCT}@v{major}; clients render them through the
+ * DomainSurfaceSlot registry keyed by `schema`, and send their work back as
+ * `answer.domainResponse = {schema, value}` — never graded client-side.
+ */
+import { z } from "zod";
+
+export const DOMAIN_TASK_SCHEMAS = [
+  "NOVA-RATIO@v1",
+  "SAGE-DEC@v1",
+  "SAGE-FLU@v1",
+  "SAGE-COMP@v1",
+  "SAGE-WRI@v1",
+  "ECHO-COMM@v1",
+  "PIXEL-CODE@v1",
+  "MUSE-PROC@v1",
+  "SPARK-POE@v1",
+  "CHR-SEQ@v1",
+  "CHR-SRC@v1",
+  "ATL-MAP@v1",
+  "CAD-BEAT@v1",
+  "CAD-NOTE@v1",
+  "VIG-HLTH@v1",
+  "LING-L@v1",
+  "LING-R@v1",
+  "LING-S@v1",
+  "LING-W@v1",
+  "FRG-OUT@v1",
+  "FRG-PROC@v1",
+  "COMP-SEQ@v1",
+  "HAR-ID@v1",
+] as const;
+export type DomainTaskSchema = (typeof DOMAIN_TASK_SCHEMAS)[number];
+
+const base = z.object({
+  /** The measured construct this task claims to observe. */
+  construct: z.string().min(1),
+  /** Whether the runtime's scorer credits the response; unscored kinds are
+   *  participation/reflection and never count toward mastery either way. */
+  scored: z.boolean(),
+  payload: z.record(z.unknown()),
+});
+
+/** Per-schema payload contracts. Loose where the runtime is the author. */
+const payloads: Record<DomainTaskSchema, z.ZodTypeAny> = {
+  "NOVA-RATIO@v1": z.object({
+    rows: z.array(z.object({ cells: z.array(z.union([z.string(), z.number(), z.null()])) })).min(1),
+    prompt: z.string().optional(),
+  }),
+  "SAGE-DEC@v1": z.object({ words: z.array(z.string()).min(1), target: z.string().optional() }),
+  "SAGE-FLU@v1": z.object({ passage: z.string().min(1), wordCount: z.number().optional() }),
+  "SAGE-COMP@v1": z.object({ passage: z.string().min(1), questions: z.array(z.object({ q: z.string(), choices: z.array(z.string()).optional() })).min(1) }),
+  "SAGE-WRI@v1": z.object({ prompt: z.string().min(1), minWords: z.number().optional() }),
+  "ECHO-COMM@v1": z.object({ prompt: z.string().optional(), choices: z.array(z.string()).optional(), aacBoard: z.array(z.string()).optional() }),
+  "PIXEL-CODE@v1": z.object({
+    program: z.string().optional(),
+    /** The existing isolated-execution result shape (sandboxed run output). */
+    execution: z
+      .object({
+        status: z.enum(["ok", "error", "timeout"]).optional(),
+        stdout: z.string().optional(),
+        error: z.string().optional(),
+      })
+      .optional(),
+    goal: z.string().optional(),
+  }),
+  "MUSE-PROC@v1": z.object({ medium: z.string().optional(), prompt: z.string().min(1), unscoredReflection: z.boolean().optional() }),
+  "SPARK-POE@v1": z.object({
+    prediction: z.string().optional(),
+    observationRows: z.array(z.record(z.unknown())).optional(),
+    explanation: z.string().optional(),
+  }),
+  "CHR-SEQ@v1": z.object({ events: z.array(z.string()).min(1) }),
+  "CHR-SRC@v1": z.object({ sources: z.array(z.object({ id: z.string(), title: z.string(), snippet: z.string().optional() })).min(1) }),
+  "ATL-MAP@v1": z.object({
+    routeNodes: z.array(z.object({ id: z.string(), label: z.string() })).optional(),
+    /** The text-steps alternative when map rendering isn't reachable. */
+    textSteps: z.array(z.string()).optional(),
+  }),
+  "CAD-BEAT@v1": z.object({ beats: z.number().int().min(2), bpm: z.number().optional() }),
+  "CAD-NOTE@v1": z.object({ notes: z.array(z.string()).min(1) }),
+  "VIG-HLTH@v1": z.object({ topic: z.string().optional(), choices: z.array(z.string()).optional(), unscoredParticipation: z.boolean().optional() }),
+  "LING-L@v1": z.object({ audioScript: z.string().optional(), prompt: z.string().optional() }),
+  "LING-R@v1": z.object({ passage: z.string().min(1), /** read-aloud is OFF for the read variant (§17). */ readAloudOff: z.literal(true).optional() }),
+  "LING-S@v1": z.object({ prompt: z.string().min(1), targetUtterance: z.string().optional(), rubricNote: z.string().optional() }),
+  "LING-W@v1": z.object({ prompt: z.string().min(1) }),
+  "FRG-OUT@v1": z.object({ sections: z.array(z.string()).min(1) }),
+  "FRG-PROC@v1": z.object({ steps: z.array(z.string()).min(1) }),
+  "COMP-SEQ@v1": z.object({ steps: z.array(z.string()).min(1) }),
+  "HAR-ID@v1": z.object({
+    /** Multi-answer identification; `share` is skippable and routes to the
+     *  existing safety flow — never a required disclosure. */
+    items: z.array(z.object({ id: z.string(), label: z.string() })).min(1),
+    multiAnswer: z.literal(true),
+    shareSkippable: z.literal(true),
+  }),
+};
+
+export const domainTaskSchema = (schema: DomainTaskSchema) =>
+  base.extend({ schema: z.literal(schema), payload: payloads[schema] });
+
+export const domainTaskUnionSchema = z.discriminatedUnion(
+  "schema",
+  DOMAIN_TASK_SCHEMAS.map((s) => domainTaskSchema(s)) as unknown as [
+    z.ZodDiscriminatedUnionOption<"schema">,
+    ...z.ZodDiscriminatedUnionOption<"schema">[],
+  ],
+);
+export type DomainTask = z.infer<typeof domainTaskUnionSchema>;
+
+/** The wire response a surface sends back inside the answer body. */
+export const domainResponseSchema = z.object({
+  schema: z.string().min(1),
+  value: z.unknown(),
+});
+export type DomainResponse = z.infer<typeof domainResponseSchema>;
+
+/** Lingua lesson languages on the step's domainTask context (§16 D02). */
+export const lessonLanguagesSchema = z.object({
+  uiLocale: z.string().min(1),
+  instructionLanguage: z.string().min(1),
+  targetLanguage: z.string().nullable(),
+  responseLanguage: z.string().nullable(),
+});

@@ -27278,5 +27278,40 @@
       "keep": "La garder",
       "discard": "Supprimer"
     }
+  },
+  "domain": {
+    "genericFallback": "L'activité propre de ce tuteur n'est pas encore prête — ceci est un exercice général.",
+    "continue": "Continuer",
+    "check": "Vérifier",
+    "cellAria": "Ligne {row}, colonne {col}"
+  },
+  "lingua": {
+    "pairAria": "Langues de la leçon",
+    "instructionsIn": "Consignes : {lang}",
+    "practisingIn": "Pratique : {lang}",
+    "tracksAria": "Progression des compétences",
+    "track": {
+      "listen": "Écouter",
+      "read": "Lire",
+      "speak": "Parler",
+      "write": "Écrire"
+    },
+    "trackNone": "Pas encore",
+    "constructSwap": "Écrire entraîne {to} — {from} une autre fois.",
+    "readNoAloud": "Lis ceci toi-même — pas de lecture à voix haute cette fois.",
+    "speakRubric": "Dis-le à voix haute ; nous écoutons les sons que tu pratiques.",
+    "prompt": {
+      "listen": "Écoute et dis-moi ce que tu as entendu.",
+      "read": "Lis ceci et dis-moi ce que ça dit.",
+      "speak": "Dis-le à voix haute.",
+      "write": "Écris-le avec tes mots."
+    },
+    "answerAria": {
+      "listen": "Ta réponse sur ce que tu as entendu",
+      "read": "Ta réponse sur ce que tu as lu",
+      "speak": "Écris ce que tu as dit",
+      "write": "Ton texte"
+    },
+    "check": "Vérifier"
   }
 }

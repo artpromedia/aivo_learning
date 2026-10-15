@@ -50,6 +50,7 @@ import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
 import { LessonHeader } from "./LessonHeader";
 import { AssignmentProgress } from "./AssignmentProgress";
+import { DomainTaskPanel } from "./domain";
 import { AssignmentChangedBanner } from "./AssignmentChangedBanner";
 import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
@@ -891,6 +892,16 @@ export function LessonShellClient({
       {!visualsLead && visualBlock}
 
       <div className="mt-5">
+        {/* D02/D03: the step's versioned domain activity (registry-keyed,
+            honest "general practice" note for an unknown schema). */}
+        {step.domainTask ? (
+          <DomainTaskPanel
+            step={step}
+            onRespond={(value) =>
+              void view.answer({}, "tap", { domainResponse: { schema: step.domainTask!.schema, value } })
+            }
+          />
+        ) : null}
         <StepActivity
           key={step.id}
           step={step}

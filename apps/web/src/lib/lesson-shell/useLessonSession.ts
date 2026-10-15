@@ -369,7 +369,7 @@ export interface LessonSessionActions {
      * and a local literal union here is what used to refuse them.
      */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number },
+    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown } },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Choose how to answer this session. Adding or switching is ALWAYS allowed
@@ -2054,7 +2054,7 @@ export function useLessonSession(options: {
   }, [finishLesson, renderProfile?.breakReminders, sessionId]);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown } }) => {
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
       const hookResend = hookResendRef.current;
@@ -2142,6 +2142,9 @@ export function useLessonSession(options: {
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
           inputMode,
           clientEventId,
+          // D02/D03: a domain surface's structured response — persisted
+          // verbatim; unscored while the schema has no scorer.
+          ...(opts?.domainResponse ? { domainResponse: opts.domainResponse } : {}),
         });
         if (result.status !== "success" || !result.data) {
           // D01 §1 (fix 4): the learner discarded THIS attempt while it was

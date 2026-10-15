@@ -27278,5 +27278,40 @@
       "keep": "u4fddu7559",
       "discard": "u5220u9664"
     }
+  },
+  "domain": {
+    "genericFallback": "这位导师的专属活动还没准备好 — 这是一般练习。",
+    "continue": "继续",
+    "check": "检查",
+    "cellAria": "第{row}行第{col}列"
+  },
+  "lingua": {
+    "pairAria": "课程语言",
+    "instructionsIn": "指令: {lang}",
+    "practisingIn": "练习: {lang}",
+    "tracksAria": "语言技能进度",
+    "track": {
+      "listen": "听",
+      "read": "读",
+      "speak": "说",
+      "write": "写"
+    },
+    "trackNone": "还没有",
+    "constructSwap": "输入练习的是{to} — {from}下次再练。",
+    "readNoAloud": "自己读一读 — 这次不朗读。",
+    "speakRubric": "大声说出来；我们会听你正在练习的音。",
+    "prompt": {
+      "listen": "听一听，告诉我你听到了什么。",
+      "read": "读一读，告诉我它说了什么。",
+      "speak": "大声说出来。",
+      "write": "用你自己的话写出来。"
+    },
+    "answerAria": {
+      "listen": "关于你听到内容的回答",
+      "read": "关于你读到内容的回答",
+      "speak": "把你说的输入",
+      "write": "你的作文"
+    },
+    "check": "检查"
   }
 }

@@ -27278,5 +27278,40 @@
       "keep": "u4fddu5b58u3059u308b",
       "discard": "u524au9664"
     }
+  },
+  "domain": {
+    "genericFallback": "このチューターの専用アクティビティはまだ用意できていません — 一般的な練習です。",
+    "continue": "続ける",
+    "check": "チェック",
+    "cellAria": "{row}行目、{col}列目"
+  },
+  "lingua": {
+    "pairAria": "レッスンの言語",
+    "instructionsIn": "指示: {lang}",
+    "practisingIn": "練習: {lang}",
+    "tracksAria": "言語スキルの進捇",
+    "track": {
+      "listen": "聞く",
+      "read": "読む",
+      "speak": "話す",
+      "write": "書く"
+    },
+    "trackNone": "まだ",
+    "constructSwap": "入力は{to}の練習です — {from}はまた今度。",
+    "readNoAloud": "自分で読んでみて — 今回は音読なしです。",
+    "speakRubric": "声に出して言ってみて。練習中の音を聞きます。",
+    "prompt": {
+      "listen": "聞いて、何を聞いたか教えて。",
+      "read": "読んで、何と書いてあるか教えて。",
+      "speak": "声に出して言ってみて。",
+      "write": "自分の言葉で書いてみて。"
+    },
+    "answerAria": {
+      "listen": "聞いたことへの答え",
+      "read": "読んだことへの答え",
+      "speak": "言ったことを入力",
+      "write": "あなたの文章"
+    },
+    "check": "チェック"
   }
 }
