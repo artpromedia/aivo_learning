@@ -39,7 +39,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { StateBanner, UnavailableCard } from "@aivo/learner-ui";
 import { getTutorShell } from "@aivo/lesson-shell";
-import { confirmHomeworkIntake, lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -236,6 +236,13 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
     } else {
       setInlineError(result.error?.message ?? msg("uploadError", "That upload didn't go through. Try again, or tell me about it below."));
     }
+  };
+
+  // ObjectiveConfirmCard action: the guess is wrong — reject the intake so
+  // nothing binds, then let the learner pick again.
+  const notThis = async () => {
+    if (detected?.intakeId) await rejectHomeworkIntake(detected.intakeId).catch(() => {});
+    setDetected(null);
   };
 
   const startShell = async () => {
@@ -557,6 +564,13 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
                 <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
                   {msg("detectedEyebrow", "Sounds like")}
                 </p>
+                {/* D05 ObjectiveConfirmCard: the objective guess + confidence
+                    render on EVERY intake path before binding (typed + upload). */}
+                <p className="mt-1 text-[13px] font-bold" style={{ color: "#6B6459" }}>
+                  {t("objective", { subject: String((detected.objectiveGuess as { subject?: unknown } | null)?.subject ?? detected.detectedSubject) })}
+                  {" · "}
+                  {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
+                </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
                   <p className="text-[15px] font-extrabold text-ink">{t("detected", { banner: detected.banner })}</p>
                   {getTutorShell(detected.tutorSlug) && (
@@ -589,7 +603,15 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
                     onClick={() => setDetected(null)}
                     className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-white px-4 text-[13.5px] font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   >
-                    <RotateCcw className="size-3.5" aria-hidden /> {t("startOver")}
+                    <RotateCcw className="size-3.5" aria-hidden /> {t("changeSubject")}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="objective-not-this"
+                    onClick={() => void notThis()}
+                    className={`inline-flex min-h-12 items-center rounded-pill px-4 text-[13.5px] font-extrabold text-muted underline ${FOCUS_RING}`}
+                  >
+                    {t("notThis")}
                   </button>
                 </div>
               </div>

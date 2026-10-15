@@ -12,22 +12,30 @@ import { getEntryCheck, type EntryCheckEvidenceRow, type EntryCheckSession } fro
 
 export function AdultEntryCheckSummary({ learnerId, sessionId }: { learnerId: string; sessionId: string }) {
   const t = useTranslations("entryCheck.adult");
-  const [data, setData] = useState<{ session: EntryCheckSession; evidence: EntryCheckEvidenceRow[] } | null>(null);
+  const [data, setData] = useState<{ session: EntryCheckSession; evidence: EntryCheckEvidenceRow[]; resolvedOpportunities?: number; attemptCount?: number } | null>(null);
   useEffect(() => {
     let live = true;
     void getEntryCheck(learnerId, sessionId).then((r) => {
-      if (live && r.status === "success" && r.data) setData({ session: r.data.session, evidence: r.data.evidence });
+      if (live && r.status === "success" && r.data) {
+        const d = r.data as any;
+        setData({ session: d.session, evidence: d.evidence, resolvedOpportunities: d.resolvedOpportunities, attemptCount: d.attemptCount });
+      }
     });
     return () => { live = false; };
   }, [learnerId, sessionId]);
   if (!data) return null;
   const { session, evidence } = data;
+  // Progress counts RESOLVED opportunities, never attempt rows; retries are
+  // reported separately ("2 retries"), not folded into the counter.
+  const resolved = data.resolvedOpportunities ?? 0;
+  const retries = Math.max(0, (data.attemptCount ?? 0) - resolved);
   return (
     <section data-testid="adult-entry-check" aria-label={t("title", { domain: session.domain })} className="rounded-card border p-4" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)" }}>
       <h3 className="font-heading text-base font-semibold">{t("title", { domain: session.domain })}</h3>
       <p className="mt-1 text-sm">{t("what", { version: session.policyVersion })}</p>
       <p className="text-xs" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
-        {t(`status.${session.status}`)} · {t("progress", { n: session.position, bound: session.bound })}
+        {t(`status.${session.status}`)} · {t("progress", { n: resolved, bound: session.bound })}
+        {retries > 0 ? ` · ${t("retries", { n: retries })}` : ""}
       </p>
       {evidence.length > 0 ? (
         <ul className="mt-2 flex flex-col gap-1.5">

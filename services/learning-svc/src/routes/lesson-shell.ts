@@ -2319,13 +2319,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
         // 3. A genuinely new attempt: score + apply (pure), plan the continuation.
         const shellDef = getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!;
-        const outcome = scoreAnswer({
-          step,
-          shell: shellDef,
-          answer: body.response as never,
-          priorAttempts: prior.attempts,
-          hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
-        });
+        // D02/D03: a domain response the runtime has no scorer for is
+        // RECORDED, never graded — no correct/incorrect/support verdict, no
+        // mastery/stars delta, no hint reveal. It advances like a non-graded
+        // (accepted) step.
+        const domainUnscored = body.domainResponse != null;
+        const outcome = domainUnscored
+          ? { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
+          : scoreAnswer({
+              step,
+              shell: shellDef,
+              answer: body.response as never,
+              priorAttempts: prior.attempts,
+              hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
+            });
         // C03: the server's own practice classification of this attempt —
         // stamped on the durable outcome AND (D01 §1) carried on the verdict
         // + its receipt snapshot, so no client derives mastery credit alone.
@@ -2440,7 +2447,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // D02/D03: a domain response the runtime has no scorer for stays
         // UNSCORED — scorer pending (Claude Code owns the scorers), never
         // counted toward mastery and never marked wrong.
-        const domainUnscored = body.domainResponse != null;
         return {
           fresh: true,
           state: applied.state,

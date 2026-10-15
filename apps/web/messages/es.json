@@ -2486,7 +2486,16 @@
         "continueSection": "Sigue donde lo dejaste",
         "continueItem": "{subject} · {count} problemas",
         "continueInProgress": "Ya empezaste esta — retómala",
-        "continueReady": "Lista cuando tú lo estés"
+        "continueReady": "Lista cuando tú lo estés",
+        "objective": "Sobre: {subject}",
+        "confidence": "Confianza: {level}",
+        "notThis": "No es esto",
+        "changeSubject": "Cambiar materia",
+        "confLabel": {
+          "chip": "elegido por ti",
+          "keyword": "según lo que escribiste",
+          "fallback": "mi mejor suposición"
+        }
       },
       "a11y": {
         "progressMeter": "Progreso del dominio de la habilidad",
@@ -27239,6 +27248,7 @@
       },
       "quarter": "negra",
       "half": "blanca",
+      "whole": "redonda",
       "cantPlay": "No puedo escucharlo"
     },
     "adult": {
@@ -27267,7 +27277,8 @@
       "class": {
         "provisional": "Primera mirada (provisional)",
         "not_assessed": "Aún no evaluado"
-      }
+      },
+      "retries": "{n} reintentos"
     },
     "accessOk": "Mi sonido funciona"
   },

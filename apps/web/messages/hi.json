@@ -2486,7 +2486,16 @@
         "continueSection": "जहाँ छोड़ा था वहीं से आगे बढ़ो",
         "continueItem": "{subject} · {count} सवाल",
         "continueInProgress": "यह तुमने शुरू किया था — फिर से उठाओ",
-        "continueReady": "जब तुम तैयार हो, यह तैयार है"
+        "continueReady": "जब तुम तैयार हो, यह तैयार है",
+        "objective": "विषय: {subject}",
+        "confidence": "विश्वास: {level}",
+        "notThis": "यह नहीं",
+        "changeSubject": "विषय बदलें",
+        "confLabel": {
+          "chip": "आपने चुना",
+          "keyword": "आपके लिखे से",
+          "fallback": "मेरा सबसे अच्छा अनुमान"
+        }
       },
       "a11y": {
         "progressMeter": "कौशल पर पकड़ की प्रगति",
@@ -27239,6 +27248,7 @@
       },
       "quarter": "चौथाई",
       "half": "आधा",
+      "whole": "पूरा स्वर",
       "cantPlay": "मैं नहीं सुन सकता/सकती"
     },
     "adult": {
@@ -27267,7 +27277,8 @@
       "class": {
         "provisional": "शुरुआती दृश्य (अस्थायी)",
         "not_assessed": "अभी मूल्यांकन नहीं"
-      }
+      },
+      "retries": "{n} पुनः प्रयास"
     },
     "accessOk": "मेरी ध्वनि काम करती है"
   },

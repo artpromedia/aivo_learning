@@ -62,15 +62,51 @@ test("domainResponse with no scorer → unscored / scorer_pending / not counted"
   // Answer the step the server is currently expecting (step_out_of_order otherwise).
   const currentIndex = (srow.sessionData as any).lessonShell.stepIndex ?? 0;
   const step = steps[currentIndex] ?? steps.find((s) => ["mcq", "order", "speak", "draw", "type", "choice", "check"].includes(s.kind)) ?? steps[0];
-  const ans = await call("POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
-    stepId: step.id,
-    response: { choiceIndex: 0 },
-    hintsUsed: 0,
-    clientEventId: `d02-${randomUUID()}`,
-    domainResponse: { schema: "LING-W@v1", value: { text: "hola" } },
-  }, token);
+  const masteryBefore = (await db.select().from(brainStates).where(eq(brainStates.learnerId, learner.id)))[0];
+  const profileBefore = (await db.select().from(learnerProfiles).where(eq(learnerProfiles.learnerId, learner.id)))[0];
+
+  const submit = (key: string) =>
+    call("POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: step.id,
+      response: { choiceIndex: 0 },
+      hintsUsed: 0,
+      clientEventId: `d02-${key}`,
+      domainResponse: { schema: "LING-W@v1", value: { text: "hola" } },
+    }, token);
+
+  const ans = await submit(randomUUID());
   assert.equal(ans.status, 200, JSON.stringify(ans.body));
   assert.equal(ans.body.validity, "unscored");
   assert.equal(ans.body.reasonCode, "scorer_pending");
   assert.equal(ans.body.countsTowardMastery, false);
+  // Unscored is NEVER graded: no correct/incorrect/support verdict, delta 0.
+  assert.equal(ans.body.result, "recorded");
+  assert.ok(!["correct", "incorrect", "support"].includes(ans.body.result));
+  assert.equal(ans.body.masteryDelta, 0);
+  assert.equal(ans.body.advance, true);
+
+  // A second attempt the same way stays recorded (never correct/incorrect/support).
+  const [srow2] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  const step2 = ((srow2.sessionData as any).lessonShell.lesson.steps as any[])[(srow2.sessionData as any).lessonShell.stepIndex] ?? step;
+  const ans2 = await call("POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+    stepId: step2.id, response: { text: "intento" }, hintsUsed: 0,
+    clientEventId: `d02-${randomUUID()}`,
+    domainResponse: { schema: "LING-S@v1", value: { transcript: "hola" } },
+  }, token);
+  assert.equal(ans2.status, 200, JSON.stringify(ans2.body));
+  assert.ok(!["correct", "incorrect", "support"].includes(ans2.body.result));
+  assert.equal(ans2.body.masteryDelta, 0);
+
+  // The durable receipt rows name response_recorded, never answer_correct/incorrect.
+  const { lessonShellEvents } = await import("@aivo/db");
+  const verdictRows = (await db.select().from(lessonShellEvents).where(eq(lessonShellEvents.lessonSessionId, sessionId)))
+    .filter((r: any) => String(r.clientEventId ?? "").includes(":verdict"));
+  assert.ok(verdictRows.length >= 1, `expected verdict rows: ${JSON.stringify(verdictRows.map((r: any) => r.eventType))}`);
+  assert.ok(verdictRows.every((r: any) => r.eventType === "response_recorded"), `unexpected verdict types: ${JSON.stringify(verdictRows.map((r: any) => r.eventType))}`);
+
+  // No mastery/brain rows changed by an unscored response.
+  const masteryAfter = (await db.select().from(brainStates).where(eq(brainStates.learnerId, learner.id)))[0];
+  const profileAfter = (await db.select().from(learnerProfiles).where(eq(learnerProfiles.learnerId, learner.id)))[0];
+  assert.deepEqual(masteryAfter.masteryLevels, masteryBefore.masteryLevels);
+  assert.equal((profileAfter as any).thetaPlacement, (profileBefore as any).thetaPlacement);
 });

@@ -819,7 +819,7 @@ export interface PrepareLessonResponse {
   };
 }
 
-export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted"] as const;
+export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted", "recorded"] as const;
 export type AnswerResult = (typeof ANSWER_RESULTS)[number];
 
 export const answerRequestSchema = z.object({
@@ -958,6 +958,7 @@ export const SHELL_EVENT_TYPES = [
   "lesson_started",
   "stage_started",
   "response_submitted",
+  "response_recorded",
   "hint_requested",
   "read_aloud_requested",
   "explain_again_requested",
@@ -1024,6 +1025,7 @@ export const RUNTIME_OWNED_SHELL_EVENT_TYPES = [
   "lesson_started",
   "stage_started",
   "response_submitted",
+  "response_recorded",
   "answer_correct",
   "answer_incorrect",
   "scaffold_applied",

@@ -2486,7 +2486,16 @@
         "continueSection": "つづきから やろう",
         "continueItem": "{subject}・もんだい {count} こ",
         "continueInProgress": "はじめてあるよ — つづきから どうぞ",
-        "continueReady": "いつでも はじめられるよ"
+        "continueReady": "いつでも はじめられるよ",
+        "objective": "： {subject}",
+        "confidence": "かくにんど: {level}",
+        "notThis": "ちがうよ",
+        "changeSubject": "かもくを かえる",
+        "confLabel": {
+          "chip": "あなたがえらんだ",
+          "keyword": "かきこみから",
+          "fallback": "いちばんちかいおう"
+        }
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",
@@ -27239,6 +27248,7 @@
       },
       "quarter": "しぶおんぷ",
       "half": "にぶおんぷ",
+      "whole": "まるおんぷ",
       "cantPlay": "きこえない"
     },
     "adult": {
@@ -27267,7 +27277,8 @@
       "class": {
         "provisional": "さきどりのようす（かり）",
         "not_assessed": "まだひょうかしていない"
-      }
+      },
+      "retries": "{n} かい リトライ"
     },
     "accessOk": "音が聞こえます"
   },

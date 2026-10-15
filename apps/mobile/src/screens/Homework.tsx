@@ -7,7 +7,7 @@ import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell";
 import type { TutorKey } from "@aivo/billing-entitlements";
-import { confirmHomeworkIntake, lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import { homeworkCapturePresentation, isOpenHomework } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
@@ -514,6 +514,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             {detected && !detecting ? (
               <View style={[s.card, s.detectedCard, { borderRadius: pres.vars.radius }]} accessibilityLiveRegion="polite" testID="homework-detected">
                 <Text style={s.eyebrow}>{t("detectedEyebrow")}</Text>
+                {/* D05 ObjectiveConfirmCard: objective guess + confidence on
+                    EVERY intake path (typed + upload) before binding. */}
+                <Text style={s.objectiveNote}>
+                  {t("objective", { subject: String((detected.objectiveGuess as { subject?: unknown } | null)?.subject ?? detected.detectedSubject) })}
+                  {" · "}
+                  {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
+                </Text>
                 <View style={s.detectedRow}>
                   <Text style={s.detectedText}>{t("detected", { banner: detected.banner })}</Text>
                   {getTutorShell(detected.tutorSlug) ? (
@@ -529,7 +536,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   </LinearGradient>
                 </Pressable>
                 <Pressable onPress={() => setDetected(null)} accessibilityRole="button" style={[s.softBtn, { minHeight: 48 }]}>
-                  <Text style={s.softBtnText}>{t("startOver")}</Text>
+                  <Text style={s.softBtnText}>{t("changeSubject")}</Text>
+                </Pressable>
+                <Pressable testID="objective-not-this" accessibilityRole="button" onPress={() => {
+                  if (detected.intakeId) void rejectHomeworkIntake(detected.intakeId).catch(() => {});
+                  setDetected(null);
+                }} style={{ minHeight: 44, justifyContent: "center" }}>
+                  <Text style={s.link}>{t("notThis")}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -842,6 +855,8 @@ const s = StyleSheet.create({
   eyebrow: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", color: C.warmInkSoft, fontFamily: FONT.body },
   detectedRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
   detectedText: { fontSize: 15, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  objectiveNote: { fontSize: 12.5, fontWeight: "700", color: C.warmInkSoft, marginTop: 6, fontFamily: FONT.body },
+  link: { fontSize: 13.5, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },
   tutorChip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.primaryWashDeep, borderRadius: RADIUS.pill, paddingLeft: 4, paddingRight: 10, paddingVertical: 3 },
   tutorChipText: { fontSize: 13, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
 

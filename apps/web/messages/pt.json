@@ -2486,7 +2486,16 @@
         "continueSection": "Continue de onde parou",
         "continueItem": "{subject} · {count} problemas",
         "continueInProgress": "Você já começou esta — retome",
-        "continueReady": "Pronta quando você estiver"
+        "continueReady": "Pronta quando você estiver",
+        "objective": "Sobre: {subject}",
+        "confidence": "Confiança: {level}",
+        "notThis": "Não é isso",
+        "changeSubject": "Mudar matéria",
+        "confLabel": {
+          "chip": "escolhido por você",
+          "keyword": "pelo que você escreveu",
+          "fallback": "meu melhor palpite"
+        }
       },
       "a11y": {
         "progressMeter": "Progresso do domínio da habilidade",
@@ -27239,6 +27248,7 @@
       },
       "quarter": "semínima",
       "half": "mínima",
+      "whole": "semibreve",
       "cantPlay": "Não consigo ouvir"
     },
     "adult": {
@@ -27267,7 +27277,8 @@
       "class": {
         "provisional": "Primeira olhada (provisório)",
         "not_assessed": "Ainda não avaliado"
-      }
+      },
+      "retries": "{n} novas tentativas"
     },
     "accessOk": "O meu som funciona"
   },

@@ -2486,7 +2486,16 @@
         "continueSection": "接着上次继续",
         "continueItem": "{subject} · {count} 道题",
         "continueInProgress": "你已经开始了这份 — 接着做吧",
-        "continueReady": "你准备好就可以开始"
+        "continueReady": "你准备好就可以开始",
+        "objective": "关于：{subject}",
+        "confidence": "确信度：{level}",
+        "notThis": "不是这个",
+        "changeSubject": "换科目",
+        "confLabel": {
+          "chip": "你自己选的",
+          "keyword": "根据你写的",
+          "fallback": "最接近的猜测"
+        }
       },
       "a11y": {
         "progressMeter": "技能掌握进度",
@@ -27239,6 +27248,7 @@
       },
       "quarter": "四分音符",
       "half": "二分音符",
+      "whole": "全音符",
       "cantPlay": "我听不到"
     },
     "adult": {
@@ -27267,7 +27277,8 @@
       "class": {
         "provisional": "初步了解（暂定）",
         "not_assessed": "尚未评估"
-      }
+      },
+      "retries": "{n} 次重试"
     },
     "accessOk": "我的声音正常"
   },

@@ -91,15 +91,41 @@ async function progressFor(db: any, row: any) {
     (policy != null && attemptCount(taskId) > policy.maxInconclusiveRetriesPerOpportunity);
   const currentTask = seq.find((t) => !resolved(t.taskId)) ?? null;
   const retriesUsed = currentTask ? attemptCount(currentTask.taskId) : 0;
+  // Progress is the RESOLVED-opportunity index, not the attempt-row count:
+  // inconclusive retries stay inside the same opportunity, so "Activity n of
+  // up to {bound}" counts opportunities, never attempt rows.
+  const resolvedOpportunities = seq.filter((t) => resolved(t.taskId)).length;
+  const position = Math.min(resolvedOpportunities + 1, row.bound);
   return {
     scoredCount: scored,
     bound: row.bound,
-    position: row.position,
+    position,
+    resolvedOpportunities,
+    attemptCount: attempts.length,
     inconclusiveRetriesLeft: currentTask && policy
       ? Math.max(0, policy.maxInconclusiveRetriesPerOpportunity + 1 - retriesUsed)
       : null,
     currentTask: projectTask(currentTask ?? undefined),
   };
+}
+
+async function sessionEnvelope(db: any, row: any) {
+  const attempts = await db
+    .select({
+      taskId: entryCheckAttempts.taskId,
+      constructId: entryCheckAttempts.constructId,
+      modality: entryCheckAttempts.modality,
+      result: entryCheckAttempts.result,
+      retryIndex: entryCheckAttempts.retryIndex,
+      createdAt: entryCheckAttempts.createdAt,
+    })
+    .from(entryCheckAttempts)
+    .where(eq(entryCheckAttempts.sessionId, row.id));
+  const evidence = await db
+    .select()
+    .from(entryCheckEvidence)
+    .where(eq(entryCheckEvidence.sessionId, row.id));
+  return { session: publicSession(row), attempts, evidence, ...(await progressFor(db, row)) };
 }
 
 export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
@@ -373,7 +399,9 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       .where(eq(entryCheckSessions.id, row.id))
       .returning();
     await emitLessonAudit({ db, request, eventType, tenantId: row.tenantId, learnerId: row.learnerId, sessionId: row.id, details: { from: row.status, to } });
-    return reply.send({ session: publicSession(updated), ...(await progressFor(db, updated)) });
+    // Same envelope as GET: the client replaces state wholesale, so a
+    // transition that omitted attempts would blank them out.
+    return reply.send(await sessionEnvelope(db, updated));
   };
 
   app.post(`${base}/:sessionId/pause`, async (request, reply) => {

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Ellipse, Line } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   completeEntryCheck,
@@ -42,6 +43,24 @@ async function keyFor(sessionId: string, taskRetry: string): Promise<string> {
   } catch {
     return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
+}
+
+/** Inline SVG note icons (q quarter, h half, w whole) — font notation
+ * glyphs render as missing boxes on many devices. */
+function NoteGlyph({ kind }: { kind: string }) {
+  if (kind === "w") {
+    return (
+      <Svg viewBox="0 0 20 14" width={20} height={14}>
+        <Ellipse cx={10} cy={7} rx={6.5} ry={4.5} fill="none" stroke={C.ink} strokeWidth={2} rotation={-15} origin="10,7" />
+      </Svg>
+    );
+  }
+  return (
+    <Svg viewBox="0 0 14 30" width={11} height={24}>
+      <Line x1={12} y1={3} x2={12} y2={22} stroke={C.ink} strokeWidth={2} strokeLinecap="round" />
+      <Ellipse cx={7} cy={23} rx={5.5} ry={4} fill={kind === "h" ? "none" : C.ink} stroke={C.ink} strokeWidth={1.75} rotation={-20} origin="7,23" />
+    </Svg>
+  );
 }
 
 function Rail({ position, bound }: { position: number; bound: number }) {
@@ -212,9 +231,11 @@ export function EntryCheck() {
               {current.options.map((o) => (
                 <Pressable key={o.id} testID={`choice-${o.id}`} accessibilityRole="button" accessibilityState={{ selected: choice === o.id }}
                   onPress={() => setChoice(o.id)} style={[s.option, choice === o.id && s.optionOn]}>
-                  <Text style={s.optionGlyph} accessibilityElementsHidden>
-                    {o.pattern.map((p) => (p === "h" ? "𝅗𝅥" : "♩")).join(" ")}
-                  </Text>
+                  <View style={{ alignItems: "center", justifyContent: "center", minHeight: 30 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                      {o.pattern.map((p, i) => <NoteGlyph key={i} kind={p} />)}
+                    </View>
+                  </View>
                   <Text style={s.optionName}>{o.pattern.map((p) => (p === "h" ? t("entryCheck.task.half") : t("entryCheck.task.quarter"))).join(", ")}</Text>
                 </Pressable>
               ))}

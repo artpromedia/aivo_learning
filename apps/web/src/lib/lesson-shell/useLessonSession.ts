@@ -1609,6 +1609,9 @@ export function useLessonSession(options: {
     setAgentProfileRevision(null);
     setCurriculumContext(null);
     declinedBreakStepRef.current = null;
+    // D05: a re-prepare (e.g. "Start the latest version" bumps
+    // assignmentVersion) clears the changed/withdrawn banner.
+    setEntryError(null);
 
     const prepareFresh = () => prepareLessonShell({
       learnerId,
@@ -1824,7 +1827,7 @@ export function useLessonSession(options: {
     return () => {
       cancelled = true;
     };
-  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId]);
 
   // Auto read-aloud accommodation: speak each new step's prompt. This ONE
   // effect is also the auditory switch_modality mechanic (spec §2): an

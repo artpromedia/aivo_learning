@@ -2486,7 +2486,16 @@
         "continueSection": "Reprends là où tu t'étais arrêté",
         "continueItem": "{subject} · {count} problèmes",
         "continueInProgress": "Tu l'avais commencée — reprends-la",
-        "continueReady": "Prête quand tu l'es"
+        "continueReady": "Prête quand tu l'es",
+        "objective": "À propos de : {subject}",
+        "confidence": "Confiance : {level}",
+        "notThis": "Pas ça",
+        "changeSubject": "Changer de matière",
+        "confLabel": {
+          "chip": "choisi par toi",
+          "keyword": "d’après ton texte",
+          "fallback": "ma meilleure estimation"
+        }
       },
       "a11y": {
         "progressMeter": "Progression de la maîtrise de la compétence",
@@ -27239,6 +27248,7 @@
       },
       "quarter": "noire",
       "half": "blanche",
+      "whole": "ronde",
       "cantPlay": "Je ne peux pas l'entendre"
     },
     "adult": {
@@ -27267,7 +27277,8 @@
       "class": {
         "provisional": "Premier aperçu (provisoire)",
         "not_assessed": "Pas encore évalué"
-      }
+      },
+      "retries": "{n} nouvelles tentatives"
     },
     "accessOk": "Mon son fonctionne"
   },

@@ -2486,7 +2486,16 @@
         "continueSection": "تابِع من حيث توقفت",
         "continueItem": "{subject} · {count} مسائل",
         "continueInProgress": "بدأت هذه من قبل — تابِعها",
-        "continueReady": "جاهزة متى كنت جاهزًا"
+        "continueReady": "جاهزة متى كنت جاهزًا",
+        "objective": "الموضوع: {subject}",
+        "confidence": "الثقة: {level}",
+        "notThis": "ليس هذا",
+        "changeSubject": "تغيير المادة",
+        "confLabel": {
+          "chip": "اخترته بنفسك",
+          "keyword": "مما كتبت",
+          "fallback": "أفضل تخمين لدي"
+        }
       },
       "a11y": {
         "progressMeter": "تقدّم إتقان المهارة",
@@ -27239,6 +27248,7 @@
       },
       "quarter": "ربع",
       "half": "نصف",
+      "whole": "نغمة كاملة",
       "cantPlay": "لا أستطيع سماعه"
     },
     "adult": {
@@ -27267,7 +27277,8 @@
       "class": {
         "provisional": "نظرة أولى (مؤقتة)",
         "not_assessed": "لم يُقيَّم بعد"
-      }
+      },
+      "retries": "{n} محاولات"
     },
     "accessOk": "الصوت يعمل لدي"
   },

@@ -62,12 +62,38 @@ export function ActivityRail({ position, bound }: { position: number; bound: num
   );
 }
 
-/** Notation glyphs for a pulse pattern: q quarter, h half. */
-function glyphsFor(pattern: string[]): string {
-  return pattern.map((p) => (p === "h" ? "𝅗𝅥" : "♩")).join(" ");
+/** Inline SVG note icons for a pulse pattern: q quarter, h half, w whole.
+ * Font-supplied notation glyphs render as missing boxes on many devices. */
+function NoteGlyph({ kind }: { kind: "q" | "h" | "w" }) {
+  if (kind === "w") {
+    return (
+      <svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true" focusable="false">
+        <ellipse cx="10" cy="7" rx="6.5" ry="4.5" fill="none" stroke="currentColor" strokeWidth="2" transform="rotate(-15 10 7)" />
+      </svg>
+    );
+  }
+  const open = kind === "h";
+  return (
+    <svg viewBox="0 0 14 30" width="11" height="24" aria-hidden="true" focusable="false">
+      <line x1="12" y1="3" x2="12" y2="22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <ellipse cx="7" cy="23" rx="5.5" ry="4" fill={open ? "none" : "currentColor"} stroke="currentColor" strokeWidth="1.75" transform="rotate(-20 7 23)" />
+    </svg>
+  );
 }
+
+function NotePattern({ pattern, labels }: { pattern: string[]; labels: Record<string, string> }) {
+  return (
+    <span className="inline-flex items-center gap-1.5" aria-hidden="true">
+      {pattern.map((p, i) => (
+        <NoteGlyph key={i} kind={p === "w" ? "w" : p === "h" ? "h" : "q"} />
+      ))}
+      <span className="sr-only">{pattern.map((p) => labels[p] ?? p).join(", ")}</span>
+    </span>
+  );
+}
+
 function namesFor(pattern: string[]): string {
-  return pattern.map((p) => (p === "h" ? "half" : "quarter")).join(", ");
+  return pattern.map((p) => (p === "h" ? "half" : p === "w" ? "whole" : "quarter")).join(", ");
 }
 
 interface ClientState {
@@ -88,15 +114,18 @@ export function EntryCheckClient({ learnerId, sessionId }: { learnerId: string; 
   const merge = (patch: Partial<ClientState>) => setSt((s) => ({ ...s, ...patch }));
 
   const applyResponse = useCallback((data: any, attempts?: EntryCheckAttemptRow[]) => {
-    merge({
+    setSt((s) => ({
+      ...s,
       session: data.session ?? null,
       progress: data.currentTask !== undefined ? {
         scoredCount: data.scoredCount, bound: data.bound, position: data.position,
         inconclusiveRetriesLeft: data.inconclusiveRetriesLeft ?? null, currentTask: data.currentTask ?? null,
       } : null,
-      attempts: attempts ?? undefined,
+      // Transition responses may omit attempts — keep the previous list
+      // rather than blanking it (Submit relies on it for the retry index).
+      attempts: attempts ?? data.attempts ?? s.attempts,
       error: null,
-    } as any);
+    } as any));
   }, []);
 
   const load = useCallback(async () => {
@@ -354,7 +383,7 @@ function NotationChoiceTask({ task, busy, onSubmit }: { task: ChoiceTask; busy: 
             }}
             onClick={() => setChoice(o.id)}
           >
-            <span aria-hidden="true">{glyphsFor(o.pattern)}</span>
+            <NotePattern pattern={o.pattern} labels={{ q: t("task.quarter"), h: t("task.half"), w: t("task.whole") }} />
           </button>
         ))}
       </div>

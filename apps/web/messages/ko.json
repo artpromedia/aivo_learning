@@ -2486,7 +2486,16 @@
         "continueSection": "멈춘 곳에서 이어서 해요",
         "continueItem": "{subject} · 문제 {count}개",
         "continueInProgress": "시작해 둔 숙제예요 — 이어서 해요",
-        "continueReady": "준비되면 시작해요"
+        "continueReady": "준비되면 시작해요",
+        "objective": "과목: {subject}",
+        "confidence": "확신도: {level}",
+        "notThis": "아니에요",
+        "changeSubject": "과목 바꾸기",
+        "confLabel": {
+          "chip": "직접 선택",
+          "keyword": "입력 내용으로",
+          "fallback": "가장 근접한 추측"
+        }
       },
       "a11y": {
         "progressMeter": "실력 익히기 진행 상황",
@@ -27239,6 +27248,7 @@
       },
       "quarter": "4분음표",
       "half": "2분음표",
+      "whole": "온음표",
       "cantPlay": "들리지 않아요"
     },
     "adult": {
@@ -27267,7 +27277,8 @@
       "class": {
         "provisional": "첫 살펴보기 (잠정)",
         "not_assessed": "아직 평가 안 함"
-      }
+      },
+      "retries": "{n}회 재시도"
     },
     "accessOk": "소리가 작동합니다"
   },

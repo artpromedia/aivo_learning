@@ -5881,7 +5881,16 @@
         "continueSection": "Continue where you left off",
         "continueItem": "{subject} · {count} problems",
         "continueInProgress": "You started this one, pick it back up",
-        "continueReady": "Ready when you are"
+        "continueReady": "Ready when you are",
+        "objective": "About: {subject}",
+        "confidence": "Confidence: {level}",
+        "notThis": "Not this",
+        "changeSubject": "Change subject",
+        "confLabel": {
+          "chip": "picked by you",
+          "keyword": "matched from what you wrote",
+          "fallback": "my best guess"
+        }
       },
       "a11y": {
         "progressMeter": "Skill mastery progress",
@@ -27237,6 +27246,7 @@
       },
       "quarter": "quarter",
       "half": "half",
+      "whole": "whole",
       "cantPlay": "I can't hear it"
     },
     "adult": {
@@ -27265,7 +27275,8 @@
       "class": {
         "provisional": "Early look (provisional)",
         "not_assessed": "Not assessed yet"
-      }
+      },
+      "retries": "{n} retries"
     },
     "accessOk": "My sound works"
   },
