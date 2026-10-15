@@ -14565,7 +14565,13 @@
         "started": "にゅうりょくかいし",
         "submitted": "にゅうりょくそうしんずみ",
         "declined": "ことわった",
-        "expired": "しょうたいきげんぎれ"
+        "expired": "しょうたいきげんぎれ",
+        "mastered_independent": "独立して習得",
+        "mastered_with_support": "サポートで習得",
+        "emerging": "出現中",
+        "prerequisite_gap": "前提条件のギャップ",
+        "access_barrier": "アクセス障壁",
+        "not_assessed": "未評価"
       },
       "expiresOn": "{date}にきげんぎれ",
       "policy": {
@@ -14577,7 +14583,13 @@
         "none": "レビューまえ",
         "under_review": "レビューちゅう",
         "reviewed": "レビューずみ",
-        "returned": "さしもどし"
+        "returned": "さしもどし",
+        "mastered_independent": "独立して習得",
+        "mastered_with_support": "サポートで習得",
+        "emerging": "出現中",
+        "prerequisite_gap": "前提条件のギャップ",
+        "access_barrier": "アクセス障壁",
+        "not_assessed": "未評価"
       },
       "conflict": "きろくのふいっち"
     }
@@ -27256,7 +27268,8 @@
         "provisional": "さきどりのようす（かり）",
         "not_assessed": "まだひょうかしていない"
       }
-    }
+    },
+    "accessOk": "音が聞こえます"
   },
   "lens": {
     "role": {

@@ -95,7 +95,7 @@ export function EvidenceVolumeMeter({ items, required, domain, policyVersion }: 
   const pct = required > 0 ? Math.max(0, Math.min(100, Math.round((items / required) * 100))) : 0;
   // R7: the required count is set by THIS domain's evidence policy — never a
   // hard-coded number in the client, always named with the policy version.
-  const label = domain ? t("label", { domain }) : t("label");
+  const label = t("label", { domain: domain ?? "—" });
   return (
     <div>
       <div className="flex items-center justify-between text-[11.5px] font-bold text-muted">

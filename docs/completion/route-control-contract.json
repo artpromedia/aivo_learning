@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 331,
+        "routes": 333,
         "apis": 275,
         "controls": 665
       },
@@ -19,15 +19,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 87,
-        "registered": 87,
+        "screens": 88,
+        "registered": 88,
         "controls": 314
       }
     },
     "repo": {
-      "routes": 408,
+      "routes": 410,
       "apis": 299,
-      "screens": 87,
+      "screens": 88,
       "controls": 1573
     }
   },
@@ -2480,6 +2480,12 @@
           "controls": []
         },
         {
+          "route": "/learner/entry-check/[sessionId]",
+          "file": "apps/web/src/app/learner/(app)/entry-check/[sessionId]/page.tsx",
+          "persona": "learner",
+          "controls": []
+        },
+        {
           "route": "/learner/exit",
           "file": "apps/web/src/app/learner/exit/page.tsx",
           "persona": "learner",
@@ -4242,6 +4248,12 @@
               "auditWired": false
             }
           ]
+        },
+        {
+          "route": "/parent/learners/[learnerId]/brain-profile/[domain]",
+          "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/[domain]/page.tsx",
+          "persona": "parent",
+          "controls": []
         },
         {
           "route": "/parent/learners/[learnerId]/classwork",
@@ -14439,6 +14451,12 @@
               "path": "/api/users/learners/${encodeURIComponent(id)}"
             }
           ]
+        },
+        {
+          "screen": "EntryCheck",
+          "file": "apps/mobile/src/screens/EntryCheck.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "FocusDeviceSetup",

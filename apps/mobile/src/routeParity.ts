@@ -82,7 +82,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },
     // ?mode=homework re-enters the tutor stage in homework mode; the query is
     // preserved in the intent and consumed by TutorStage.
-    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem"] },
+    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion"] },
     // Tutor discovery (Aivo redesign W1 §7.3). ?all=1 is the always-open
     // full-catalog view — the query travels in the intent and Tutors uses it
     // to bypass the profile-gated collapse, exactly like the web route.

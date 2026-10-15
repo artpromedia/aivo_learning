@@ -14565,7 +14565,13 @@
         "started": "Entrada iniciada",
         "submitted": "Entrada enviada",
         "declined": "Rechazado",
-        "expired": "Invitación caducada"
+        "expired": "Invitación caducada",
+        "mastered_independent": "Dominado de forma independiente",
+        "mastered_with_support": "Dominado con apoyo",
+        "emerging": "Emergente",
+        "prerequisite_gap": "Brecha de prerrequisitos",
+        "access_barrier": "Barrera de acceso",
+        "not_assessed": "No evaluado"
       },
       "expiresOn": "caduca el {date}",
       "policy": {
@@ -14577,7 +14583,13 @@
         "none": "Sin revisión",
         "under_review": "En revisión",
         "reviewed": "Revisado",
-        "returned": "Devuelto para cambios"
+        "returned": "Devuelto para cambios",
+        "mastered_independent": "Dominado de forma independiente",
+        "mastered_with_support": "Dominado con apoyo",
+        "emerging": "Emergente",
+        "prerequisite_gap": "Brecha de prerrequisitos",
+        "access_barrier": "Barrera de acceso",
+        "not_assessed": "No evaluado"
       },
       "conflict": "Registros en conflicto"
     }
@@ -27256,7 +27268,8 @@
         "provisional": "Primera mirada (provisional)",
         "not_assessed": "Aún no evaluado"
       }
-    }
+    },
+    "accessOk": "Mi sonido funciona"
   },
   "lens": {
     "role": {

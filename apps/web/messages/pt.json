@@ -14565,7 +14565,13 @@
         "started": "Contribuição iniciada",
         "submitted": "Contribuição enviada",
         "declined": "Recusado",
-        "expired": "Convite expirado"
+        "expired": "Convite expirado",
+        "mastered_independent": "Dominado de forma independente",
+        "mastered_with_support": "Dominado com apoio",
+        "emerging": "Emergente",
+        "prerequisite_gap": "Lacuna de pré-requisitos",
+        "access_barrier": "Barreira de acesso",
+        "not_assessed": "Não avaliado"
       },
       "expiresOn": "expira em {date}",
       "policy": {
@@ -14577,7 +14583,13 @@
         "none": "Sem revisão",
         "under_review": "Em revisão",
         "reviewed": "Revisado",
-        "returned": "Devolvido para ajustes"
+        "returned": "Devolvido para ajustes",
+        "mastered_independent": "Dominado de forma independente",
+        "mastered_with_support": "Dominado com apoio",
+        "emerging": "Emergente",
+        "prerequisite_gap": "Lacuna de pré-requisitos",
+        "access_barrier": "Barreira de acesso",
+        "not_assessed": "Não avaliado"
       },
       "conflict": "Registos em conflito"
     }
@@ -27256,7 +27268,8 @@
         "provisional": "Primeira olhada (provisório)",
         "not_assessed": "Ainda não avaliado"
       }
-    }
+    },
+    "accessOk": "O meu som funciona"
   },
   "lens": {
     "role": {

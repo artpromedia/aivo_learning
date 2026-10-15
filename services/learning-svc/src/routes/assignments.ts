@@ -192,7 +192,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
       .limit(100);
     // Active first, withdrawn read-only. `teacher.displayName` is joined so
     // the learner card can say "Your assignment from {teacher}" (§19).
-    const teacherIds = [...new Set(rows.map((r: any) => r.teacherId))];
+    const teacherIds = [...new Set(rows.map((r: any) => r.teacherId as string))] as string[];
     const teacherRows = teacherIds.length
       ? await db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, teacherIds))
       : [];

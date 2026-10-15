@@ -14565,7 +14565,13 @@
         "started": "بدأ الإدخال",
         "submitted": "أُرسل الإدخال",
         "declined": "رفض",
-        "expired": "انتهت صلاحية الدعوة"
+        "expired": "انتهت صلاحية الدعوة",
+        "mastered_independent": "أتقن بشكل مستقل",
+        "mastered_with_support": "أتقن بدعم",
+        "emerging": "ناشئ",
+        "prerequisite_gap": "فجوة في المتطلبات المسبقة",
+        "access_barrier": "حاجز وصول",
+        "not_assessed": "لم يُقيَّم"
       },
       "expiresOn": "تنتهي في {date}",
       "policy": {
@@ -14577,7 +14583,13 @@
         "none": "لا مراجعة بعد",
         "under_review": "قيد المراجعة",
         "reviewed": "تمت المراجعة",
-        "returned": "أُعيد للتعديل"
+        "returned": "أُعيد للتعديل",
+        "mastered_independent": "أتقن بشكل مستقل",
+        "mastered_with_support": "أتقن بدعم",
+        "emerging": "ناشئ",
+        "prerequisite_gap": "فجوة في المتطلبات المسبقة",
+        "access_barrier": "حاجز وصول",
+        "not_assessed": "لم يُقيَّم"
       },
       "conflict": "سجلات متعارضة"
     }
@@ -27256,7 +27268,8 @@
         "provisional": "نظرة أولى (مؤقتة)",
         "not_assessed": "لم يُقيَّم بعد"
       }
-    }
+    },
+    "accessOk": "الصوت يعمل لدي"
   },
   "lens": {
     "role": {

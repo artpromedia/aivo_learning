@@ -36,6 +36,7 @@ import { FastifyInstance } from "fastify";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { entryCheckAttempts, entryCheckEvidence, entryCheckSessions } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 import {
   choiceKeyFor,
   constructForTask,
@@ -232,6 +233,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       } as any)
       .where(eq(entryCheckSessions.id, row.id))
       .returning();
+    await emitLessonAudit({ db, request, eventType: "ENTRY_CHECK_ACCESS_CHECK", tenantId: row.tenantId, learnerId: row.learnerId, sessionId: row.id, details: { audio, taskSet } });
     return reply.send({ session: publicSession(updated), ...(await progressFor(db, updated)) });
   });
 
@@ -348,6 +350,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       .where(eq(entryCheckSessions.id, row.id))
       .returning();
 
+    await emitLessonAudit({ db, request, eventType: "ENTRY_CHECK_ATTEMPT_RECORDED", tenantId: row.tenantId, learnerId: row.learnerId, sessionId: row.id, details: { attemptKey: inserted.attemptKey, result: inserted.result, retryIndex: inserted.retryIndex } });
     const exhausted = result === "inconclusive" && retryIndex >= policy.maxInconclusiveRetriesPerOpportunity;
     return reply.code(201).send({
       attempt: { attemptKey: inserted.attemptKey, result: inserted.result, retryIndex: inserted.retryIndex },
@@ -356,24 +359,32 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
     });
   });
 
-  const transition = (from: string[], to: string) =>
-    async (request: any, reply: any) => {
-      const row = await loadSession(request, reply, db);
-      if (!row) return;
-      if (!from.includes(row.status)) {
-        return reply.code(409).send({ error: `cannot move a '${row.status}' session to '${to}'` });
-      }
-      const [updated] = await db
-        .update(entryCheckSessions)
-        .set({ status: to, updatedAt: new Date() } as any)
-        .where(eq(entryCheckSessions.id, row.id))
-        .returning();
-      return reply.send({ session: publicSession(updated), ...(await progressFor(db, updated)) });
-    };
+  // Session-state transitions — explicit handlers so every mutation's audit
+  // event is visible to the audit-trail gate (a shared factory hid it).
+  const transitionTo = async (request: any, reply: any, from: string[], to: string, eventType: "ENTRY_CHECK_PAUSED" | "ENTRY_CHECK_RESUMED" | "ENTRY_CHECK_SKIPPED") => {
+    const row = await loadSession(request, reply, db);
+    if (!row) return;
+    if (!from.includes(row.status)) {
+      return reply.code(409).send({ error: `cannot move a '${row.status}' session to '${to}'` });
+    }
+    const [updated] = await db
+      .update(entryCheckSessions)
+      .set({ status: to, updatedAt: new Date() } as any)
+      .where(eq(entryCheckSessions.id, row.id))
+      .returning();
+    await emitLessonAudit({ db, request, eventType, tenantId: row.tenantId, learnerId: row.learnerId, sessionId: row.id, details: { from: row.status, to } });
+    return reply.send({ session: publicSession(updated), ...(await progressFor(db, updated)) });
+  };
 
-  app.post(`${base}/:sessionId/pause`, transition(["active", "access_setup"], "paused"));
-  app.post(`${base}/:sessionId/resume`, transition(["paused"], "active"));
-  app.post(`${base}/:sessionId/skip`, transition([...OPEN_STATUSES], "skipped"));
+  app.post(`${base}/:sessionId/pause`, async (request, reply) => {
+    return transitionTo(request, reply, ["active", "access_setup"], "paused", "ENTRY_CHECK_PAUSED");
+  });
+  app.post(`${base}/:sessionId/resume`, async (request, reply) => {
+    return transitionTo(request, reply, ["paused"], "active", "ENTRY_CHECK_RESUMED");
+  });
+  app.post(`${base}/:sessionId/skip`, async (request, reply) => {
+    return transitionTo(request, reply, [...OPEN_STATUSES], "skipped", "ENTRY_CHECK_SKIPPED");
+  });
 
   app.post(`${base}/:sessionId/complete`, async (request, reply) => {
     const row = await loadSession(request, reply, db);
@@ -430,6 +441,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       .select()
       .from(entryCheckEvidence)
       .where(eq(entryCheckEvidence.sessionId, row.id));
+    await emitLessonAudit({ db, request, eventType: "ENTRY_CHECK_COMPLETED", tenantId: row.tenantId, learnerId: row.learnerId, sessionId: row.id, details: { finalStatus, evidenceCount: evidence.length } });
     return reply.send({ session: publicSession(updated), evidence, ...(await progressFor(db, updated)) });
   });
 }

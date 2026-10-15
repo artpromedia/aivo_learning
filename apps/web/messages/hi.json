@@ -14565,7 +14565,13 @@
         "started": "इनपुट शुरू",
         "submitted": "इनपुट जमा",
         "declined": "अस्वीकृत",
-        "expired": "निमंत्रण समाप्त"
+        "expired": "निमंत्रण समाप्त",
+        "mastered_independent": "स्वतंत्र रूप से निपुण",
+        "mastered_with_support": "सहायता के साथ निपुण",
+        "emerging": "उभरता हुआ",
+        "prerequisite_gap": "पूर्वापेक्षा अंतर",
+        "access_barrier": "पहुँच बाधा",
+        "not_assessed": "मूल्यांकित नहीं"
       },
       "expiresOn": "{date} को समाप्त",
       "policy": {
@@ -14577,7 +14583,13 @@
         "none": "अभी कोई समीक्षा नहीं",
         "under_review": "समीक्षाधीन",
         "reviewed": "समीक्षित",
-        "returned": "सुधार हेतु लौटाया"
+        "returned": "सुधार हेतु लौटाया",
+        "mastered_independent": "स्वतंत्र रूप से निपुण",
+        "mastered_with_support": "सहायता के साथ निपुण",
+        "emerging": "उभरता हुआ",
+        "prerequisite_gap": "पूर्वापेक्षा अंतर",
+        "access_barrier": "पहुँच बाधा",
+        "not_assessed": "मूल्यांकित नहीं"
       },
       "conflict": "विरोधी रिकॉर्ड"
     }
@@ -27256,7 +27268,8 @@
         "provisional": "शुरुआती दृश्य (अस्थायी)",
         "not_assessed": "अभी मूल्यांकन नहीं"
       }
-    }
+    },
+    "accessOk": "मेरी ध्वनि काम करती है"
   },
   "lens": {
     "role": {

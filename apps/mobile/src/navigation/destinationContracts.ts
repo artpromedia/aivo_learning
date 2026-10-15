@@ -118,10 +118,10 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     consumes: ["tutorId"],
     // ?holidayItem=<id> (syllabus-sync WS11): a holiday-card launch threads
     // the plan item into the Lesson Shell prepare call.
-    optionalQuery: ["mode", "holidayItem"],
+    optionalQuery: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion"],
     fragments: [],
     subviews: [],
-    evidence: ["stageTutor", "intent?.mode", "holidayItem"],
+    evidence: ["stageTutor", "intent?.mode", "holidayItem", "intent?.query?.intakeId", "intent?.query?.assignmentId", "intent?.query?.assignmentVersion"],
   },
   {
     // Tutor discovery (Aivo redesign W1 §7.3): ?all=1 opens the full catalog

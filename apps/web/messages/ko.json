@@ -14565,7 +14565,13 @@
         "started": "입력 시작",
         "submitted": "입력 제출됨",
         "declined": "거절",
-        "expired": "초대 만료"
+        "expired": "초대 만료",
+        "mastered_independent": "독립적으로 숙달",
+        "mastered_with_support": "지원과 함께 숙달",
+        "emerging": "발달 중",
+        "prerequisite_gap": "선행 요건 격차",
+        "access_barrier": "접근 장벽",
+        "not_assessed": "평가되지 않음"
       },
       "expiresOn": "{date} 만료",
       "policy": {
@@ -14577,7 +14583,13 @@
         "none": "검토 전",
         "under_review": "검토 중",
         "reviewed": "검토 완료",
-        "returned": "수정 요청"
+        "returned": "수정 요청",
+        "mastered_independent": "독립적으로 숙달",
+        "mastered_with_support": "지원과 함께 숙달",
+        "emerging": "발달 중",
+        "prerequisite_gap": "선행 요건 격차",
+        "access_barrier": "접근 장벽",
+        "not_assessed": "평가되지 않음"
       },
       "conflict": "기록 불일치"
     }
@@ -27256,7 +27268,8 @@
         "provisional": "첫 살펴보기 (잠정)",
         "not_assessed": "아직 평가 안 함"
       }
-    }
+    },
+    "accessOk": "소리가 작동합니다"
   },
   "lens": {
     "role": {

@@ -273,7 +273,7 @@ export default function AssessmentPage() {
       className="mx-auto mb-4 max-w-2xl rounded-2xl border border-violet-100 bg-violet-50/60 px-4 py-3 text-[13px] leading-relaxed text-ink"
     >
       <p>{t("split.body", { name })}</p>
-      <p className="mt-1 text-[12px] text-muted">{t("split.reportedNote")}</p>
+      <p className="mt-1 text-[12px] text-muted">{t("split.reportedNote", { name })}</p>
     </section>
   );
 

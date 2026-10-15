@@ -1,4 +1,6 @@
 import { FastifyInstance } from "fastify";
+import { and, eq } from "drizzle-orm";
+import { learners } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { projectLensFor } from "../lib/brain-lens.js";
 
@@ -25,6 +27,19 @@ export async function registerBrainLensRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
     if (!learnerId) return reply.code(400).send({ error: "Missing learnerId" });
+
+    // RBAC audit: the scoped id is caller input — the learner must exist in
+    // THIS caller's tenant before the lens projection runs. No cross-tenant
+    // read, ever.
+    const tenantId = String(claims.tenantId ?? "");
+    const [learnerRow] = await db
+      .select({ id: learners.id })
+      .from(learners)
+      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)))
+      .limit(1);
+    if (!learnerRow) {
+      return reply.code(403).send({ error: "Access denied", code: "learner_not_permitted" });
+    }
 
     const { decision, projection, provenance } = await projectLensFor(
       db,

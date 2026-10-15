@@ -5782,11 +5782,11 @@
         "voiceSub": "No problem, you can tap or type everything instead.",
         "voiceCta": "Continue with tap & type",
         "objectiveUnverifiedTitle": "{tutor} is waiting for the right lesson",
-        "objectiveUnverifiedSub": "A lesson that matches your class goal isn't ready yet. We won't hand you a different lesson instead — your goal stays the same.",
+        "objectiveUnverifiedSub": "A lesson that matches your class goal isn't ready yet. We won't hand you a different lesson instead, your goal stays the same.",
         "objectiveUnverifiedCta": "Try again",
         "objectiveUnverifiedCta2": "Back to my stages",
         "serviceUnavailableTitle": "{tutor} can't reach your lesson right now",
-        "serviceUnavailableSub": "Nothing has changed and nothing is lost — your supports and your progress are saved. Try again in a little while."
+        "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
       },
       "unavailable": {
         "padTitle": "Saving isn't ready right now",
@@ -6287,7 +6287,7 @@
       "entryChangedBody": "The version you opened is out of date. Start the latest version instead.",
       "entryChangedRestart": "Start the latest version",
       "entryWithdrawnTitle": "This assignment was removed",
-      "entryWithdrawnBody": "Your teacher took this assignment back — nothing is due."
+      "entryWithdrawnBody": "Your teacher took this assignment back, nothing is due."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
@@ -7160,7 +7160,7 @@
       "due": "Due {date}",
       "noDue": "No due date",
       "start": "Start",
-      "withdrawn": "Nothing due — your teacher removed this",
+      "withdrawn": "Nothing due · your teacher removed this",
       "nothingDue": "Nothing due"
     }
   },
@@ -9175,7 +9175,13 @@
         "started": "Input started",
         "submitted": "Input submitted",
         "declined": "Declined",
-        "expired": "Invite expired"
+        "expired": "Invite expired",
+        "mastered_independent": "Mastered independently",
+        "mastered_with_support": "Mastered with support",
+        "emerging": "Emerging",
+        "prerequisite_gap": "Prerequisite gap",
+        "access_barrier": "Access barrier",
+        "not_assessed": "Not assessed"
       },
       "expiresOn": "expires {date}",
       "policy": {
@@ -9187,7 +9193,13 @@
         "none": "No review yet",
         "under_review": "Under review",
         "reviewed": "Reviewed",
-        "returned": "Returned for changes"
+        "returned": "Returned for changes",
+        "mastered_independent": "Mastered independently",
+        "mastered_with_support": "Mastered with support",
+        "emerging": "Emerging",
+        "prerequisite_gap": "Prerequisite gap",
+        "access_barrier": "Access barrier",
+        "not_assessed": "Not assessed"
       },
       "conflict": "Conflicting records"
     }
@@ -27036,7 +27048,7 @@
         "reviewHistory": "Review history",
         "suggestCorrection": "Suggest a correction",
         "noTargetHeading": "Target objective",
-        "notAssessedNotGuessed": "Not assessed yet — and not guessed. AIVO does not infer a {subject} starting point from other domains. A short entry check is planned for when this tutor starts; it is not available yet.",
+        "notAssessedNotGuessed": "Not assessed — and not guessed. AIVO does not infer a {subject} starting point from other domains. A short entry check is planned for when this tutor starts.",
         "noPlanYet": "No lesson plan has been built for {subject} yet.",
         "recentSessions": "Recent lessons",
         "servedAs": "served as {role}",
@@ -27254,7 +27266,8 @@
         "provisional": "Early look (provisional)",
         "not_assessed": "Not assessed yet"
       }
-    }
+    },
+    "accessOk": "My sound works"
   },
   "lens": {
     "role": {

@@ -14565,7 +14565,13 @@
         "started": "Contribution commencée",
         "submitted": "Contribution envoyée",
         "declined": "Refusé",
-        "expired": "Invitation expirée"
+        "expired": "Invitation expirée",
+        "mastered_independent": "Maîtrisé de façon autonome",
+        "mastered_with_support": "Maîtrisé avec aide",
+        "emerging": "En émergence",
+        "prerequisite_gap": "Écart de prérequis",
+        "access_barrier": "Barrière d'accès",
+        "not_assessed": "Non évalué"
       },
       "expiresOn": "expire le {date}",
       "policy": {
@@ -14577,7 +14583,13 @@
         "none": "Pas encore relu",
         "under_review": "En cours de relecture",
         "reviewed": "Relu",
-        "returned": "Renvoyé pour correction"
+        "returned": "Renvoyé pour correction",
+        "mastered_independent": "Maîtrisé de façon autonome",
+        "mastered_with_support": "Maîtrisé avec aide",
+        "emerging": "En émergence",
+        "prerequisite_gap": "Écart de prérequis",
+        "access_barrier": "Barrière d'accès",
+        "not_assessed": "Non évalué"
       },
       "conflict": "Dossiers contradictoires"
     }
@@ -27256,7 +27268,8 @@
         "provisional": "Premier aperçu (provisoire)",
         "not_assessed": "Pas encore évalué"
       }
-    }
+    },
+    "accessOk": "Mon son fonctionne"
   },
   "lens": {
     "role": {

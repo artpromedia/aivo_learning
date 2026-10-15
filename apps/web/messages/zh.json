@@ -14565,7 +14565,13 @@
         "started": "已开始输入",
         "submitted": "已提交输入",
         "declined": "已拒绝",
-        "expired": "邀请已过期"
+        "expired": "邀请已过期",
+        "mastered_independent": "独立掌握",
+        "mastered_with_support": "在支持下掌握",
+        "emerging": "发展中",
+        "prerequisite_gap": "先决条件缺口",
+        "access_barrier": "访问障碍",
+        "not_assessed": "未评估"
       },
       "expiresOn": "{date} 过期",
       "policy": {
@@ -14577,7 +14583,13 @@
         "none": "尚未审核",
         "under_review": "审核中",
         "reviewed": "已审核",
-        "returned": "退回修改"
+        "returned": "退回修改",
+        "mastered_independent": "独立掌握",
+        "mastered_with_support": "在支持下掌握",
+        "emerging": "发展中",
+        "prerequisite_gap": "先决条件缺口",
+        "access_barrier": "访问障碍",
+        "not_assessed": "未评估"
       },
       "conflict": "记录冲突"
     }
@@ -27256,7 +27268,8 @@
         "provisional": "初步了解（暂定）",
         "not_assessed": "尚未评估"
       }
-    }
+    },
+    "accessOk": "我的声音正常"
   },
   "lens": {
     "role": {
