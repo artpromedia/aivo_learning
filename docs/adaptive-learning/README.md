@@ -26,3 +26,4 @@ lessons.** "The LLM will adapt it" is not an implementation.
 | [lesson-instruction-contract.md](./lesson-instruction-contract.md) | Workstream 1: the ONE versioned LessonInstructionContract every serve proves conformity to; target vs bridge |
 | [redteam-oct-2026-reproductions.md](./redteam-oct-2026-reproductions.md) | R02–R07 reproductions (before/after), classification, DB effects |
 | [operator-handoff-pr1.md](./operator-handoff-pr1.md) | What is implemented / integration-tested / serving-qualified / production-authorized / outcome-measured — kept separate |
+| [ws8-design-implementation.md](./ws8-design-implementation.md) | Workstream 8: design handoff → route → component → stored read model map (web, mobile, admin), deferred items, verification run |

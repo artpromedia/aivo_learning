@@ -47,6 +47,13 @@ export interface ProgressionPolicy {
   masteryFreshnessDays: number;
   /** Delayed retention/transfer check offset for the contract's retention plan. */
   retentionCheckAfterDays: number;
+  /**
+   * Evidence-volume tiers for the instructional ESTIMATE shown to adults
+   * (WS8 D "confidence: early | moderate | high"): independent items on the
+   * bound skill set. Labelled as volume, never as a mastery percentage.
+   */
+  estimateModerateMinIndependentItems: number;
+  estimateConfidentMinIndependentItems: number;
   approval: {
     status: "pending_owner_approval" | "approved";
     /** Named role that must sign: educational measurement + product owner. */
@@ -67,6 +74,8 @@ export const PROGRESSION_POLICY: ProgressionPolicy = Object.freeze({
   regressionScoreThreshold: 60,
   masteryFreshnessDays: 45,
   retentionCheckAfterDays: 7,
+  estimateModerateMinIndependentItems: 10,
+  estimateConfidentMinIndependentItems: 20,
   approval: Object.freeze({
     status: "pending_owner_approval" as const,
     requiredApprovers: Object.freeze(["educational_measurement_owner", "product_owner"]),

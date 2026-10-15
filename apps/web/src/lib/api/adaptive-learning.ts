@@ -87,3 +87,253 @@ export function getProgressToGradeLevel(
     () => ok<ProgressToGradeLevel | null>(null),
   );
 }
+
+/* ------------------------------------------------------------------------ */
+/* Workstream 8 — adult read models (D per-domain view, F session summary,  */
+/* Admin 2 conformance). Wire shapes mirror                                   */
+/* services/learning-svc/src/services/adaptive-domain-view.ts exactly.        */
+/* ------------------------------------------------------------------------ */
+
+export type EvidenceClass = "measured" | "reported" | "inferred" | "provisional" | "not_assessed";
+export type AdaptiveSixState =
+  | "mastered_independent"
+  | "mastered_with_support"
+  | "emerging"
+  | "prerequisite_gap"
+  | "access_barrier"
+  | "not_assessed";
+export type TargetStatus = "validated" | "bridge_only" | "unresolved";
+export type ServedRole = "target" | "bridge" | "unbound";
+
+export interface AdaptiveDomainSummary {
+  tutorSlug: string;
+  subject: string;
+  subjectKey: string | null;
+  scoringMode: "graded" | "gentle" | "unscored_reflective";
+  evidenceClass: EvidenceClass;
+  evidenceBasis: "baseline_measured" | "baseline_provisional" | "baseline_legacy" | "lesson_evidence" | "none";
+  lastEvidenceAt: string | null;
+  independentSkills: number;
+  supportedSkills: number;
+  targetStatus: TargetStatus | null;
+  targetGrade: string | null;
+  objectiveGradeBand: string | null;
+  entryCheck: "not_applicable" | "planned_not_available";
+}
+
+export interface AdaptiveDomainsResponse {
+  learnerId: string;
+  profile: { revisionId: string; profileVersion: number; reviewStatus: "approved" } | null;
+  domains: AdaptiveDomainSummary[];
+  invariants: { noGlobalLevel: true; noMentalAge: true; noMasteryPercent: true; exactGradeEquivalent: string };
+}
+
+export interface AdaptiveSkillTile {
+  skillId: string;
+  standardCode: string | null;
+  isBridge: boolean;
+  state: AdaptiveSixState;
+  independentItems: number;
+  supportedItems: number;
+  unhintedItems: number;
+  lastAt: string | null;
+  evidence: {
+    latestScore: number;
+    bestScore: number;
+    observations: number;
+    status: "mastered_current" | "mastered_stale" | "regressed" | "emerging" | "not_demonstrated";
+    masteredCurrent: boolean;
+    recencyDays: number | null;
+    needsRetentionCheck: boolean;
+  } | null;
+}
+
+export interface AdaptiveNextCheck {
+  kind: "retention" | "transfer" | "entry_check";
+  skillId: string | null;
+  label: string;
+  dueAt: string | null;
+  scheduled: false;
+}
+
+export interface AdaptiveDomainDetail {
+  tutorSlug: string;
+  subject: string;
+  subjectKey: string | null;
+  scoringMode: AdaptiveDomainSummary["scoringMode"];
+  summary: AdaptiveDomainSummary;
+  profile: { revisionId: string | null; profileVersion: number | null; reviewStatus: "approved" | null };
+  target: {
+    targetStatus: TargetStatus;
+    creditsTargetGrade: boolean;
+    targetGrade: string;
+    enrolledGrade: string;
+    objectiveGradeBand: string | null;
+    authority: string | null;
+    sourceType: string | null;
+    curriculumVersionId: string | null;
+    unitTitle: string | null;
+    objectiveText: string | null;
+    standardCodes: string[];
+    framework: string | null;
+    plannerTargetSource: string | null;
+    remediation: string | null;
+    bridgeSkills: Array<{ id: string; title: string; gradeBand: string; standardCode: string | null; reason: string }>;
+    boundSkill: { id: string; title: string; gradeBand: string; standardCode: string | null } | null;
+    readingDemand: string;
+    requiredAccommodations: string[];
+    instructionLanguage: string;
+    contractDigest: string;
+    contractVersion: string;
+    builtAt: string;
+    servedRole: ServedRole | null;
+    contentSource: string | null;
+    lessonSessionId: string;
+  } | null;
+  independent: AdaptiveSkillTile[];
+  supported: AdaptiveSkillTile[];
+  estimate: {
+    evidenceClass: EvidenceClass;
+    academicState: string;
+    independentBand: string | null;
+    supportedBand: string | null;
+    instructionalBand: string | null;
+    sufficiency: string | null;
+    assessedAt: string | null;
+    text: string;
+    confidenceTier: "none" | "early" | "moderate" | "high";
+    volume: { independentItems: number; required: number; policyVersion: string };
+    exactGradeEquivalent: { shown: false; reason: string };
+  };
+  nextChecks: AdaptiveNextCheck[];
+  ledger: Array<{
+    id: string;
+    skillId: string;
+    standardCode: string | null;
+    isBridge: boolean;
+    independent: boolean;
+    hintsUsed: number | null;
+    supportLevel: number | null;
+    attempted: number;
+    correct: number;
+    outcome: AdaptiveSixState;
+    inputMode: string | null;
+    sessionId: string;
+    at: string | null;
+    rubricVersion: string | null;
+    counted: true;
+  }>;
+  sessions: Array<{ id: string; completedAt: string | null; contentSource: string | null; fallbackReason: string | null; servedRole: string | null; targetStatus: string | null; contractDigest: string | null }>;
+  explanations: Array<{ id: string; decision: string; parentFacingSummary: string; teacherFacingSummary: string; createdAt: string | null; lessonSessionId: string | null }>;
+  policyVersion: string;
+}
+
+export interface SessionAdaptiveSummary {
+  sessionId: string;
+  tutorSlug: string;
+  subject: string;
+  completedAt: string | null;
+  durationMinutes: number | null;
+  contentSource: string | null;
+  fallbackReason: string | null;
+  contract: {
+    targetStatus: TargetStatus;
+    targetGrade: string;
+    objectiveGradeBand: string | null;
+    objectiveText: string | null;
+    standardCodes: string[];
+    bridgeSkills: Array<{ id: string; title: string }>;
+    readingDemand: string;
+    requiredAccommodations: string[];
+    instructionLanguage: string;
+    digest: string;
+    authority: string | null;
+    curriculumVersionId: string | null;
+  } | null;
+  conformance: { servedRole: ServedRole; fullyVerified: boolean; hardFailure: boolean; checks: Array<{ check: string; verdict: string; note: string }> } | null;
+  independent: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number }>;
+  supported: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number; hintsUsed: number | null; supportLevel: number | null; outcome: AdaptiveSixState; reason: "hint_or_scaffold" | "access_barrier" | "prerequisite_gap" | "emerging" }>;
+  uncertain: Array<{ skillId: string; observations: number; required: number; status: string; latestScore: number; reason: string }>;
+  nextChanges: Array<{ kind: "keep" | "fade_reversible" | "restore" | "check" | "unchanged"; what: string; why: string }>;
+  lastingVsDone: {
+    sessionsCompleted: number;
+    retentionChecks: { tracked: false; note: string };
+    transferChecks: { tracked: false; note: string };
+  };
+  recentChanges: Array<{ at: string | null; text: string; kind: "decision" | "regression" }>;
+  policyVersion: string;
+}
+
+export interface AdaptiveConformance {
+  tenantScope: string;
+  generatedAt: string;
+  counts: {
+    windowDays: number;
+    sessionsServed: number;
+    contractBound: number;
+    servedRoleTarget: number;
+    servedRoleBridge: number;
+    servedRoleUnbound: number;
+    fullyVerified: number;
+    hardFailures: number;
+    bySource: Record<string, number>;
+    byFallbackReason: Record<string, number>;
+    cacheHitsWithOriginalReceipt: number;
+    webLocalPrepareUses: { observable: false; note: string };
+    crossTenantCacheReads: { byConstruction: 0; note: string };
+  };
+}
+
+const unavailable = <T,>(): Promise<Result<T>> =>
+  Promise.resolve({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "learning-svc is not configured here" } } as Result<T>);
+
+/** D: every tutor domain with its evidence class and target status. */
+export function listAdaptiveDomains(learnerId: string): Promise<Result<AdaptiveDomainsResponse>> {
+  return viaService<AdaptiveDomainsResponse, AdaptiveDomainsResponse>(
+    SVC,
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains`,
+    (w) => w,
+    () => unavailable<AdaptiveDomainsResponse>(),
+  );
+}
+
+/** D: one domain in full. */
+export function getAdaptiveDomain(learnerId: string, tutorSlug: string): Promise<Result<AdaptiveDomainDetail>> {
+  return viaService<AdaptiveDomainDetail, AdaptiveDomainDetail>(
+    SVC,
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains/${encodeURIComponent(tutorSlug)}`,
+    (w) => w,
+    () => unavailable<AdaptiveDomainDetail>(),
+  );
+}
+
+/** F: the latest completed session's adult summary (404 → error result, rendered as honest absence). */
+export function getLatestSessionAdaptiveSummary(learnerId: string, tutorSlug?: string): Promise<Result<SessionAdaptiveSummary>> {
+  const q = tutorSlug ? `?tutor=${encodeURIComponent(tutorSlug)}` : "";
+  return viaService<SessionAdaptiveSummary, SessionAdaptiveSummary>(
+    SVC,
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/sessions/latest-summary${q}`,
+    (w) => w,
+    () => unavailable<SessionAdaptiveSummary>(),
+  );
+}
+
+/** F / E sidecar: one session's adult summary. */
+export function getSessionAdaptiveSummary(learnerId: string, sessionId: string): Promise<Result<SessionAdaptiveSummary>> {
+  return viaService<SessionAdaptiveSummary, SessionAdaptiveSummary>(
+    SVC,
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/sessions/${encodeURIComponent(sessionId)}/adaptive-summary`,
+    (w) => w,
+    () => unavailable<SessionAdaptiveSummary>(),
+  );
+}
+
+/** Admin 2: tenant-scoped contract & cache conformance counts. */
+export function getAdaptiveConformance(days = 7): Promise<Result<AdaptiveConformance>> {
+  return viaService<AdaptiveConformance, AdaptiveConformance>(
+    SVC,
+    `/api/learning/admin/adaptive/conformance?days=${days}`,
+    (w) => w,
+    () => unavailable<AdaptiveConformance>(),
+  );
+}

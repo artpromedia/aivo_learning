@@ -604,6 +604,23 @@ export interface TutorShellIdentity {
   shellName?: string;
 }
 
+/**
+ * Learner-safe goal card (Workstream 8 E): the target in learner words and,
+ * when the plan bridges a prerequisite, the ONE learner-visible trace of it
+ * (“quick warm-up first”). Never a grade label, never "below level", never a
+ * comparison. Adults see the full contract through the why-lesson path.
+ */
+export interface LessonGoal {
+  /** The objective in learner words (contract lessonObjective or lesson title). */
+  goal: string;
+  /** Prerequisite warm-up skill title(s) when a bridge precedes the target; null = none. */
+  warmUp: string | null;
+  /** How the served lesson relates to the bound objective; null = no contract. */
+  role: "target" | "bridge" | "unbound" | null;
+  /** Learner-safe support chips in force (read_aloud · visuals · small_steps). */
+  supports: Array<"read_aloud" | "visuals" | "small_steps">;
+}
+
 export interface PrepareLessonResponse {
   status: PrepareStatus;
   /**
@@ -612,6 +629,8 @@ export interface PrepareLessonResponse {
    * inference; null/absent → the chip renders its legacy single sentence.
    */
   whyLesson?: WhyLessonDescriptor | null;
+  /** WS8 E: learner-safe goal + warm-up chip. Absent when no plan was built. */
+  lessonGoal?: LessonGoal | null;
   /**
    * Canonical instructional-target truth for this serve: resolution state,
    * delivery mode, source, and typed degradation. Server-persisted values,

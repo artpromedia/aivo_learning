@@ -9,6 +9,7 @@ import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { DataState } from "@mobile/components/StateKit";
 import { MasteryView } from "@mobile/components/RoleBits";
+import { LatestSessionEvidenceSection } from "@mobile/components/AdaptiveDomain";
 
 /** Guardian (parent/caregiver) progress — REAL: the first learner's getMasteryMap. */
 export function GuardianProgress() {
@@ -31,7 +32,13 @@ export function GuardianProgress() {
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="progress">
         <DataState<MasteryMap | undefined> r={r} isEmpty={(d) => !d}>
-          {(m) => <MasteryView mastery={m!} />}
+          {(m) => (
+            <View style={{ gap: 14 }}>
+              {/* WS8 design F: what the last lesson showed, before the mastery grid. */}
+              {learner ? <LatestSessionEvidenceSection learnerId={learner.id} /> : null}
+              <MasteryView mastery={m!} />
+            </View>
+          )}
         </DataState>
       </ScopeGate>
     </View>

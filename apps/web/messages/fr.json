@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "Aller à la première section incomplète",
       "submitFailedTitle": "L'envoi n'a pas abouti",
       "submitFailedBody": "Vos réponses sont enregistrées en brouillon — rien n'est perdu. Veuillez réessayer d'envoyer.",
-      "submitFailedRetry": "Réessayer"
+      "submitFailedRetry": "Réessayer",
+      "split": {
+        "label": "Deux choses différentes",
+        "body": "Deux choses différentes : ce à quoi {name} est inscrit·e, et ce que vous avez remarqué sur la façon dont {name} apprend. La première définit le programme. La seconde façonne la présentation des leçons — elle n'abaisse jamais l'objectif.",
+        "reportedNote": "Enregistré exactement comme vous l'avez rapporté — jamais comme un score, un niveau ou un diagnostic. C'est le travail de {name} pendant les activités de point de départ qui mesure les compétences."
+      }
     },
     "baseline": {
       "coachTag": "J’apprendrai ce qui est le mieux pour toi",
@@ -2380,7 +2385,13 @@
         "offlineCta": "Continuer d’essayer",
         "voiceTitle": "Je ne t’entends pas sur cet appareil",
         "voiceSub": "Pas de souci — tu peux tout faire en touchant ou en écrivant.",
-        "voiceCta": "Continuer en touchant et en écrivant"
+        "voiceCta": "Continuer en touchant et en écrivant",
+        "objectiveUnverifiedTitle": "{tutor} attend la bonne leçon",
+        "objectiveUnverifiedSub": "Une leçon qui correspond à l'objectif de ta classe n'est pas encore prête. Nous ne te donnerons pas une autre leçon à la place — ton objectif reste le même.",
+        "objectiveUnverifiedCta": "Réessayer",
+        "objectiveUnverifiedCta2": "Retour à mes étapes",
+        "serviceUnavailableTitle": "{tutor} n'arrive pas à ouvrir ta leçon pour le moment",
+        "serviceUnavailableSub": "Rien n'a changé et rien n'est perdu — tes aides et ta progression sont enregistrées. Réessaie dans un petit moment."
       },
       "unavailable": {
         "padTitle": "L’enregistrement n’est pas prêt pour l’instant",
@@ -2862,6 +2873,16 @@
             "label": "Regarder ou choisir",
             "sub": "De grandes cibles. Peu importe comment tu en atteins une, ça compte."
           }
+        }
+      },
+      "goal": {
+        "label": "L'objectif du jour",
+        "warmUp": "D'abord un petit échauffement : {skill}",
+        "supportsLabel": "Aides activées",
+        "supports": {
+          "read_aloud": "Lecture à voix haute",
+          "visuals": "Images",
+          "small_steps": "Petites étapes"
         }
       }
     },
@@ -14408,7 +14429,9 @@
       "subtitle": "Invitez les personnes qui soutiennent {learner}. Chacun ne voit que ce que vous autorisez.",
       "theirRole": "Son rôle",
       "title": "Équipe d'accompagnement de {learner}",
-      "deliveryWarnMsg": "Invitation à {email} enregistrée, mais l'e-mail n'a pas pu être envoyé. Vous pouvez la renvoyer."
+      "deliveryWarnMsg": "Invitation à {email} enregistrée, mais l'e-mail n'a pas pu être envoyé. Vous pouvez la renvoyer.",
+      "didNotWait": "Rien pour l'instant — le point de départ de {name} n'a pas attendu cela. Quand cela arrivera, vous le réviserez comme une mise à jour proposée.",
+      "privacyRule": "Vous voyez le statut de chaque personne et les champs touchés par sa contribution — jamais ses réponses, sauf si elle a choisi de les partager avec vous. La même règle s'applique à ce qu'elle voit des vôtres."
     },
     "seats": {
       "title": "Accès de l’équipe",
@@ -26800,6 +26823,195 @@
       "unavailable": "Nous n'avons pas pu confirmer votre accès à cet avis pour le moment ; rien de son contenu n'est donc affiché. C'est généralement passager — veuillez réessayer dans un instant.",
       "unavailableRetry": "Réessayer",
       "unavailableEmergency": "Si un enfant est en danger immédiat, appelez tout de suite le numéro d'urgence de votre région."
+    }
+  },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "Mesuré",
+      "reported": "Rapporté",
+      "inferred": "Déduit",
+      "provisional": "Provisoire",
+      "not_assessed": "Non évalué"
+    },
+    "role": {
+      "target": "Cible",
+      "bridge": "Passerelle",
+      "unbound": "Non rattaché",
+      "no_contract": "Sans contrat"
+    },
+    "targetStatus": {
+      "validated": "Cible validée",
+      "bridge_only": "Passerelle seule · aucun objectif de niveau épinglé",
+      "unresolved": "Cible non résolue"
+    },
+    "confidence": {
+      "none": "Confiance : pas encore de preuve autonome",
+      "early": "Confiance : débutante",
+      "moderate": "Confiance : modérée",
+      "high": "Confiance : élevée"
+    },
+    "volume": {
+      "label": "Volume de preuves · pas un % de maîtrise",
+      "count": "{items} / {required} items autonomes pour une estimation fiable"
+    },
+    "source": {
+      "generated": "Généré par IA · relu",
+      "authored": "Rédigé",
+      "authored_variant": "Rédigé · variante certifiée",
+      "authored_fallback": "Repli rédigé",
+      "unknown": "Source non enregistrée"
+    },
+    "domain": {
+      "listLabel": "Profil cérébral par domaine",
+      "lessonEvidence": "issu des leçons",
+      "legacy": "non calibré",
+      "entryCheckPlanned": "Vérification d'entrée prévue · pas encore disponible",
+      "showFewer": "Afficher moins",
+      "moreDomains": "{n} domaines de plus",
+      "noGlobalLevel": "Absent de cette page, volontairement : aucun niveau global, aucun âge mental, aucun pourcentage unique de maîtrise. Chaque domaine repose sur ses propres preuves.",
+      "target": {
+        "heading": "Objectif cible · Niveau {grade}",
+        "noValidatedObjective": "Aucun objectif validé de niveau {grade} n'est encore rattaché",
+        "authority": "{authority}",
+        "version": "Version {version}",
+        "unit": "{unit}",
+        "pinnedBy": "épinglé via {source}",
+        "aivoDefault": "Séquence AIVO par défaut · pas encore épinglée par un enseignant",
+        "bridgeOnlyNote": "La leçon enseignée est une brique de base de niveau {objectiveGrade}. C'est une passerelle vers l'objectif de niveau {grade} et elle ne compte pas pour celui-ci.",
+        "unresolvedNote": "AIVO n'a pas encore pu confirmer un objectif de niveau {grade} pour ce domaine ; l'épinglage du programme est signalé pour révision.",
+        "bridgeGrade": "niveau {grade}",
+        "bridgeNeverCredits": "Une passerelle ne crédite jamais la cible. L'apprenant voit un échauffement ; les adultes voient la passerelle et l'objectif qu'elle sert.",
+        "readingDemand": "Exigence de lecture : texte de niveau {band} (distincte de la cible)",
+        "language": "Enseignement : {lang}",
+        "required": "Aides obligatoires : {list}",
+        "changeHint": "Les enseignants modifient l'objectif ; vous pouvez demander un changement. Un programme alternatif ou modifié est une voie distincte et auditée.",
+        "changeLink": "Programme →"
+      },
+      "tiles": {
+        "independentItems": "{n} items autonomes",
+        "supportedItems": "{n} items avec aide",
+        "regressed": "résultat ultérieur plus faible",
+        "retentionDue": "vérification de rétention à faire",
+        "independent": "Démontré en autonomie",
+        "supported": "Performance avec aide",
+        "noneIndependent": "Rien n'est encore démontré en autonomie.",
+        "noneSupported": "Aucun travail avec aide enregistré pour l'instant.",
+        "supportedNote": "Les réponses avec indice, révélées ou étayées comptent ici, jamais comme maîtrise autonome."
+      },
+      "estimate": {
+        "heading": "Estimation pédagogique actuelle",
+        "bands": "Niveau autonome {independent} · niveau avec aide {supported} · niveau d'enseignement {instructional}",
+        "sufficiency": "preuves {level}",
+        "noExactGrade": "Aucun équivalent de niveau exact n'est affiché : aucune échelle validée applicable n'est épinglée pour ce domaine."
+      },
+      "nextChecks": {
+        "heading": "Prochaines vérifications",
+        "retention": "Rétention",
+        "transfer": "Transfert",
+        "entry_check": "Vérification d'entrée",
+        "dueAfter": "à partir du {date}",
+        "noDate": "pas encore de date",
+        "none": "Aucune vérification prévue pour l'instant.",
+        "notScheduledNote": "Prévu par la politique ; les vérifications différées ne sont pas encore planifiées automatiquement par le séquenceur."
+      },
+      "why": {
+        "heading": "Pourquoi AIVO pense-t-il cela ?",
+        "sub": "Chaque observation derrière l'estimation, avec sa source ({n})",
+        "collapse": "Réduire ▴",
+        "expand": "Développer ▾",
+        "cols": {
+          "item": "Élément",
+          "objective": "Objectif",
+          "independent": "Autonome ?",
+          "supports": "Aides utilisées",
+          "result": "Résultat",
+          "source": "Source · quand"
+        },
+        "independent": "Autonome",
+        "supported": "Avec aide",
+        "hints": "{n} indice(s)",
+        "rung": "palier d'aide {n}",
+        "empty": "Aucune observation enregistrée pour l'instant.",
+        "rule": "{policy} · Les items répétés, les réponses révélées et les réponses avec indice ne comptent jamais comme maîtrise autonome. Un résultat ultérieur plus faible peut abaisser l'estimation."
+      },
+      "page": {
+        "title": "Profil cérébral · par domaine",
+        "subtitle": "Chaque valeur est étiquetée selon ce qu'elle est.",
+        "backToProfile": "← Profil d'apprentissage, corrections et historique de révision",
+        "scoring": {
+          "gentle": "Basé sur la participation · non noté pour la maîtrise",
+          "unscored_reflective": "Réflexif · non noté"
+        },
+        "revisionLine": "Profil rév. {version} · {status}",
+        "noRevision": "Aucune révision de profil approuvée enregistrée",
+        "reviewHistory": "Historique de révision",
+        "suggestCorrection": "Proposer une correction",
+        "noTargetHeading": "Objectif cible",
+        "notAssessedNotGuessed": "Pas encore évalué — et pas deviné. AIVO ne déduit pas un point de départ en {subject} à partir d'autres domaines. Une courte vérification d'entrée est prévue au démarrage de ce tuteur ; elle n'est pas encore disponible.",
+        "noPlanYet": "Aucun plan de leçon n'a encore été construit pour {subject}.",
+        "recentSessions": "Leçons récentes",
+        "servedAs": "servie comme {role}",
+        "whyThisLesson": "Pourquoi cette leçon ? →"
+      }
+    },
+    "progress": {
+      "sessionTitle": "{subject} avec {tutor} · dernière leçon",
+      "minutes": "{n} min",
+      "sessionId": "séance {id}",
+      "target": "cible {code}",
+      "bridge": "passerelle {list}",
+      "noObjectiveText": "Aucun texte d'objectif sur le contrat",
+      "whyThisLesson": "Pourquoi cette leçon ? →",
+      "noneYet": "Aucune leçon terminée pour l'instant — rien à résumer.",
+      "triad": {
+        "independent": "Fait en autonomie",
+        "independentSub": "nouvelles vérifications, sans indice",
+        "supported": "Avec aide",
+        "supportedSub": "éléments",
+        "reason": {
+          "hint_or_scaffold": "indice ou exemple résolu utilisé ({hints})",
+          "access_barrier": "obstacle d'accès — pas une mauvaise réponse",
+          "prerequisite_gap": "lacune sur une brique de base",
+          "emerging": "en émergence"
+        },
+        "accommodationNote": "Toujours actifs et jamais comptés comme aide : {list}.",
+        "supportedNote": "Compté comme avec aide, pas en autonomie.",
+        "uncertain": "Encore incertain",
+        "noneUncertain": "Rien de cette leçon n'est signalé comme incertain."
+      },
+      "next": {
+        "heading": "Ce qu'AIVO changera ensuite — et pourquoi",
+        "keep": "Conserver",
+        "fade_reversible": "Retirer · réversible",
+        "restore": "Rétablir",
+        "check": "Vérifier",
+        "unchanged": "Inchangé",
+        "none": "Aucun changement enregistré pour cette leçon."
+      },
+      "lasting": {
+        "heading": "Ce qui reste vs. ce qui est fait",
+        "completed": "Séances terminées",
+        "retention": "Rétention · vérifications à 7 jours",
+        "transfer": "Transfert · nouveau contexte",
+        "notTracked": "pas encore suivi",
+        "note": "Terminer une leçon n'est pas la même chose que la retenir. Ces éléments sont suivis séparément, à dessein."
+      },
+      "recent": {
+        "heading": "Changements récents du plan"
+      },
+      "lanes": {
+        "heading": "Les décisions que vous pouvez prendre — et ce que vous ne pouvez pas modifier",
+        "curriculum": "Programme · rôles autorisés",
+        "curriculumBody": "Objectif cible {code}. Les enseignants le modifient ; vous pouvez demander un changement. Un programme alternatif ou modifié est une voie distincte et auditée.",
+        "curriculumNone": "Aucun objectif n'est encore épinglé. Les enseignants épinglent les objectifs ; vous pouvez en demander un.",
+        "curriculumCta": "Demander un changement →",
+        "preferences": "Préférences · modifier maintenant",
+        "preferencesBody": "Motivations, type de pause, voix du tuteur. Appliquées à la prochaine leçon. Elles ne réécrivent jamais la performance mesurée.",
+        "preferencesCta": "Modifier les préférences →",
+        "measured": "Performance mesurée · lecture seule",
+        "measuredBody": "Les états de compétence, les estimations et les preuves ne changent que par de nouvelles preuves ou une demande de correction examinée — jamais par une modification.",
+        "measuredCta": "Proposer une correction →"
+      }
     }
   }
 }

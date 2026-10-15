@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "첫 번째 미완료 섹션으로 이동",
       "submitFailedTitle": "제출이 완료되지 않았어요",
       "submitFailedBody": "답변은 임시 저장되어 있어요 — 잃어버린 내용은 없어요. 다시 제출해 주세요.",
-      "submitFailedRetry": "다시 시도"
+      "submitFailedRetry": "다시 시도",
+      "split": {
+        "label": "서로 다른 두 가지",
+        "body": "서로 다른 두 가지입니다: {name}이(가) 등록된 과정과, {name}의 학습 방식에 대해 당신이 알아차린 것. 전자는 교육과정을 정하고, 후자는 수업이 제시되는 방식을 정합니다 — 목표를 낮추지는 않습니다.",
+        "reportedNote": "보고하신 그대로 저장됩니다 — 점수, 수준, 진단으로는 절대 저장되지 않습니다. 기술을 측정하는 것은 출발점 활동에서 {name}이(가) 직접 한 작업입니다."
+      }
     },
     "baseline": {
       "coachTag": "너에게 가장 잘 맞는 것을 배울게",
@@ -2380,7 +2385,13 @@
         "offlineCta": "계속 해 보기",
         "voiceTitle": "이 기기에서는 목소리가 안 들려요",
         "voiceSub": "괜찮아요 — 전부 누르거나 입력해서 할 수 있어요.",
-        "voiceCta": "누르기와 입력으로 계속하기"
+        "voiceCta": "누르기와 입력으로 계속하기",
+        "objectiveUnverifiedTitle": "{tutor}이(가) 딱 맞는 수업을 기다리고 있어요",
+        "objectiveUnverifiedSub": "학급 목표에 맞는 수업이 아직 준비되지 않았어요. 대신 다른 수업을 주지는 않을게요 — 목표는 그대로예요.",
+        "objectiveUnverifiedCta": "다시 시도",
+        "objectiveUnverifiedCta2": "내 단계로 돌아가기",
+        "serviceUnavailableTitle": "{tutor}이(가) 지금 수업에 연결할 수 없어요",
+        "serviceUnavailableSub": "바뀐 것도, 잃은 것도 없어요 — 도움과 진행 상황은 저장되어 있어요. 잠시 후 다시 시도해 보세요."
       },
       "unavailable": {
         "padTitle": "저장이 아직 준비되지 않았어요",
@@ -2862,6 +2873,16 @@
             "label": "바라보거나 고르기",
             "sub": "큰 목표예요. 어떤 방법으로 닿아도 인정돼요."
           }
+        }
+      },
+      "goal": {
+        "label": "오늘의 목표",
+        "warmUp": "먼저 가벼운 워밍업: {skill}",
+        "supportsLabel": "켜져 있는 도움",
+        "supports": {
+          "read_aloud": "소리 내어 읽기",
+          "visuals": "그림",
+          "small_steps": "작은 단계"
         }
       }
     },
@@ -14408,7 +14429,9 @@
       "subtitle": "{learner}을(를) 지원하는 사람들을 초대하세요. 모두 귀하가 허용한 것만 볼 수 있습니다.",
       "theirRole": "역할",
       "title": "{learner}의 케어 팀",
-      "deliveryWarnMsg": "{email} 님에 대한 초대가 기록되었지만 이메일을 전송하지 못했습니다. 다시 보낼 수 있습니다."
+      "deliveryWarnMsg": "{email} 님에 대한 초대가 기록되었지만 이메일을 전송하지 못했습니다. 다시 보낼 수 있습니다.",
+      "didNotWait": "아직 없음 — {name}의 출발점은 이것을 기다리지 않았습니다. 도착하면 제안된 업데이트로 검토하게 됩니다.",
+      "privacyRule": "각 사람의 상태와 그 입력이 영향을 준 항목은 볼 수 있지만, 본인이 공유를 선택하지 않는 한 답변 자체는 볼 수 없습니다. 상대가 내 답변을 보는 경우에도 같은 규칙이 적용됩니다."
     },
     "seats": {
       "title": "팀 액세스",
@@ -26800,6 +26823,195 @@
       "unavailable": "지금은 이 알림에 대한 접근 권한을 확인할 수 없어 아무 내용도 표시하지 않습니다. 보통 잠시 후 해결되니 조금 뒤에 다시 시도해 주세요.",
       "unavailableRetry": "다시 시도",
       "unavailableEmergency": "아이에게 즉각적인 위험이 있다면 지금 바로 지역 긴급 전화번호로 전화하세요."
+    }
+  },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "측정됨",
+      "reported": "보고됨",
+      "inferred": "추정됨",
+      "provisional": "잠정",
+      "not_assessed": "미평가"
+    },
+    "role": {
+      "target": "목표",
+      "bridge": "브리지",
+      "unbound": "미연결",
+      "no_contract": "계약 없음"
+    },
+    "targetStatus": {
+      "validated": "검증된 목표",
+      "bridge_only": "브리지만 · 학년 수준 목표 미지정",
+      "unresolved": "목표 미해결"
+    },
+    "confidence": {
+      "none": "신뢰도: 아직 독립적 증거 없음",
+      "early": "신뢰도: 초기",
+      "moderate": "신뢰도: 보통",
+      "high": "신뢰도: 높음"
+    },
+    "volume": {
+      "label": "증거의 양 · 숙달 %가 아님",
+      "count": "신뢰할 수 있는 추정에 필요한 독립 문항 {items} / {required}"
+    },
+    "source": {
+      "generated": "AI 생성 · 검토됨",
+      "authored": "저작",
+      "authored_variant": "저작 · 인증된 변형",
+      "authored_fallback": "저작 대체본",
+      "unknown": "출처 미기록"
+    },
+    "domain": {
+      "listLabel": "영역별 브레인 프로필",
+      "lessonEvidence": "수업에서",
+      "legacy": "미보정",
+      "entryCheckPlanned": "진입 점검 예정 · 아직 이용 불가",
+      "showFewer": "간략히 보기",
+      "moreDomains": "영역 {n}개 더",
+      "noGlobalLevel": "이 페이지에 의도적으로 없는 것: 전체 수준, 정신 연령, 단일 숙달 퍼센트. 각 영역은 자체 증거로만 판단합니다.",
+      "target": {
+        "heading": "목표 · {grade}학년",
+        "noValidatedObjective": "{grade}학년의 검증된 목표가 아직 연결되지 않았습니다",
+        "authority": "{authority}",
+        "version": "버전 {version}",
+        "unit": "{unit}",
+        "pinnedBy": "{source}을(를) 통해 지정",
+        "aivoDefault": "AIVO 기본 순서 · 아직 교사가 지정하지 않음",
+        "bridgeOnlyNote": "가르치는 수업은 {objectiveGrade}학년의 기초 단원입니다. {grade}학년 목표로 가는 브리지이며 그 목표에 반영되지 않습니다.",
+        "unresolvedNote": "AIVO가 이 영역의 {grade}학년 목표를 아직 확인하지 못했습니다. 교육과정 지정이 검토 대상으로 표시되었습니다.",
+        "bridgeGrade": "{grade}학년",
+        "bridgeNeverCredits": "브리지는 절대 목표에 반영되지 않습니다. 학습자에게는 워밍업으로, 어른에게는 브리지와 그것이 돕는 목표로 보입니다.",
+        "readingDemand": "읽기 요구 수준: {band}학년 텍스트 (목표와 별개)",
+        "language": "수업 언어: {lang}",
+        "required": "필수 지원: {list}",
+        "changeHint": "목표 변경은 교사가 하며, 보호자는 변경을 요청할 수 있습니다. 대체·수정 교육과정은 별도의 감사된 경로입니다.",
+        "changeLink": "교육과정 →"
+      },
+      "tiles": {
+        "independentItems": "독립 문항 {n}개",
+        "supportedItems": "지원 문항 {n}개",
+        "regressed": "이후 더 낮은 결과",
+        "retentionDue": "유지 점검 예정",
+        "independent": "독립적으로 입증",
+        "supported": "지원 받은 수행",
+        "noneIndependent": "아직 독립적으로 입증된 것이 없습니다.",
+        "noneSupported": "아직 지원 받은 학습 기록이 없습니다.",
+        "supportedNote": "힌트·정답 공개·비계가 있는 답은 여기에 집계되며, 독립 숙달로는 절대 집계되지 않습니다."
+      },
+      "estimate": {
+        "heading": "현재 수업 추정",
+        "bands": "독립 수준 {independent} · 지원 수준 {supported} · 수업 수준 {instructional}",
+        "sufficiency": "증거 {level}",
+        "noExactGrade": "정확한 학년 환산값은 표시하지 않습니다. 이 영역에 적용 가능한 검증된 척도가 지정되어 있지 않기 때문입니다."
+      },
+      "nextChecks": {
+        "heading": "다음 점검",
+        "retention": "유지",
+        "transfer": "전이",
+        "entry_check": "진입 점검",
+        "dueAfter": "{date}부터",
+        "noDate": "날짜 미정",
+        "none": "아직 예정된 점검이 없습니다.",
+        "notScheduledNote": "정책에 따라 계획되었지만, 지연 점검은 아직 시퀀서가 자동으로 일정에 넣지 않습니다."
+      },
+      "why": {
+        "heading": "AIVO는 왜 그렇게 판단할까요?",
+        "sub": "추정의 근거가 된 모든 관찰과 출처 ({n})",
+        "collapse": "접기 ▴",
+        "expand": "펼치기 ▾",
+        "cols": {
+          "item": "문항",
+          "objective": "목표",
+          "independent": "독립?",
+          "supports": "사용한 지원",
+          "result": "결과",
+          "source": "출처 · 시점"
+        },
+        "independent": "독립",
+        "supported": "지원 받음",
+        "hints": "힌트 {n}회",
+        "rung": "지원 단계 {n}",
+        "empty": "아직 기록된 관찰이 없습니다.",
+        "rule": "{policy} · 반복 문항, 정답이 공개된 답, 힌트를 받은 답은 독립 숙달로 집계되지 않습니다. 이후의 더 낮은 결과는 추정을 낮출 수 있습니다."
+      },
+      "page": {
+        "title": "브레인 프로필 · 영역별",
+        "subtitle": "모든 값에 그것이 무엇인지 표시되어 있습니다.",
+        "backToProfile": "← 학습 프로필, 수정, 검토 이력",
+        "scoring": {
+          "gentle": "참여 기반 · 숙달 점수 없음",
+          "unscored_reflective": "성찰형 · 채점 없음"
+        },
+        "revisionLine": "프로필 개정 {version} · {status}",
+        "noRevision": "승인된 프로필 개정이 없습니다",
+        "reviewHistory": "검토 이력",
+        "suggestCorrection": "수정 제안",
+        "noTargetHeading": "목표",
+        "notAssessedNotGuessed": "아직 평가되지 않았고, 추측하지도 않았습니다. AIVO는 다른 영역에서 {subject}의 출발점을 추정하지 않습니다. 이 튜터를 시작할 때 짧은 진입 점검이 예정되어 있으나 아직 이용할 수 없습니다.",
+        "noPlanYet": "{subject}의 수업 계획이 아직 없습니다.",
+        "recentSessions": "최근 수업",
+        "servedAs": "{role}(으)로 제공됨",
+        "whyThisLesson": "왜 이 수업인가요? →"
+      }
+    },
+    "progress": {
+      "sessionTitle": "{tutor}와(과) {subject} · 최근 수업",
+      "minutes": "{n}분",
+      "sessionId": "세션 {id}",
+      "target": "목표 {code}",
+      "bridge": "브리지 {list}",
+      "noObjectiveText": "계약에 목표 텍스트가 없습니다",
+      "whyThisLesson": "왜 이 수업인가요? →",
+      "noneYet": "완료된 수업이 아직 없어 요약할 내용이 없습니다.",
+      "triad": {
+        "independent": "독립적으로 해냄",
+        "independentSub": "새 점검, 힌트 없음",
+        "supported": "지원 받음",
+        "supportedSub": "문항",
+        "reason": {
+          "hint_or_scaffold": "힌트 또는 풀이 예시 사용 ({hints})",
+          "access_barrier": "접근 장벽 — 오답이 아님",
+          "prerequisite_gap": "기초 단원 결손",
+          "emerging": "형성 중"
+        },
+        "accommodationNote": "항상 켜져 있으며 지원으로 집계되지 않음: {list}.",
+        "supportedNote": "지원 받음으로 집계되며 독립으로는 집계되지 않습니다.",
+        "uncertain": "아직 불확실",
+        "noneUncertain": "이 수업에서 불확실로 표시된 항목이 없습니다."
+      },
+      "next": {
+        "heading": "AIVO가 다음에 바꿀 것 — 그리고 그 이유",
+        "keep": "유지",
+        "fade_reversible": "줄이기 · 되돌릴 수 있음",
+        "restore": "복원",
+        "check": "점검",
+        "unchanged": "변경 없음",
+        "none": "이 수업에 기록된 변경이 없습니다."
+      },
+      "lasting": {
+        "heading": "오래 남는 것 vs. 끝낸 것",
+        "completed": "완료한 세션",
+        "retention": "유지 · 7일 점검",
+        "transfer": "전이 · 새로운 맥락",
+        "notTracked": "아직 추적 안 함",
+        "note": "수업을 끝내는 것과 그것을 간직하는 것은 다릅니다. 의도적으로 따로 추적합니다."
+      },
+      "recent": {
+        "heading": "최근 계획 변경"
+      },
+      "lanes": {
+        "heading": "결정할 수 있는 것 — 그리고 편집할 수 없는 것",
+        "curriculum": "교육과정 · 권한 있는 역할",
+        "curriculumBody": "목표 {code}. 변경은 교사가 하며, 보호자는 변경을 요청할 수 있습니다. 대체·수정 교육과정은 별도의 감사된 경로입니다.",
+        "curriculumNone": "아직 지정된 목표가 없습니다. 교사가 목표를 지정하며, 보호자는 요청할 수 있습니다.",
+        "curriculumCta": "변경 요청 →",
+        "preferences": "선호 설정 · 지금 편집",
+        "preferencesBody": "동기 요소, 휴식 방식, 튜터 목소리. 다음 수업에 적용됩니다. 측정된 수행을 덮어쓰지 않습니다.",
+        "preferencesCta": "선호 설정 편집 →",
+        "measured": "측정된 수행 · 읽기 전용",
+        "measuredBody": "기술 상태, 추정, 증거는 새로운 증거나 검토된 수정 요청으로만 바뀝니다 — 편집으로는 바뀌지 않습니다.",
+        "measuredCta": "수정 제안 →"
+      }
     }
   }
 }

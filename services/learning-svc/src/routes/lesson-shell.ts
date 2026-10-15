@@ -1675,6 +1675,28 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    // WS8 E — the learner-safe goal card: the objective in learner words and
+    // the ONE learner-visible trace of a bridge ("quick warm-up first").
+    // Never a grade label, never "below level". Absent when no plan exists.
+    let lessonGoal: PrepareLessonResponse["lessonGoal"] = null;
+    if (adaptivePlan && instructionContract) {
+      const ct = adaptivePlan.curriculumTarget;
+      const boundId = adaptivePlan.skill?.skillId ?? null;
+      const warmUps = adaptivePlan.prerequisiteBridge
+        .filter((b) => b.skillId !== boundId)
+        .map((b) => b.title);
+      const supports: NonNullable<PrepareLessonResponse["lessonGoal"]>["supports"] = [];
+      if (adaptivePlan.accessPlan.audioSupport) supports.push("read_aloud");
+      if (adaptivePlan.accessPlan.visualSupport !== "none") supports.push("visuals");
+      if (adaptivePlan.accessPlan.stepSize !== "standard") supports.push("small_steps");
+      lessonGoal = {
+        goal: ct?.lessonObjective ?? composed.lesson.title,
+        warmUp: warmUps.length ? warmUps.join(" · ") : null,
+        role: contractConformance?.servedRole ?? null,
+        supports,
+      };
+    }
+
     const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
     const shellState = initShellState({ now, mode, masteryStart });
 
@@ -1996,6 +2018,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       shellState: pickShellState(shellState),
       usage,
       whyLesson,
+      // WS8 E: learner-safe goal + warm-up chip (null when no plan was built).
+      lessonGoal,
       curriculum: {
         schoolingMode: targetBundle.provenance.schoolingMode,
         deliveryMode: targetBundle.provenance.deliveryMode,

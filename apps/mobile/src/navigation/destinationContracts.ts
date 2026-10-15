@@ -200,12 +200,14 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     // Virtual Brain Control Center (design AIVO-TR-004): the learner is the
     // record; ?change highlights the named profile-change row (web parity).
+    // WS8 design D: /brain-profile/[domain] lands in the same control center
+    // and opens THAT tutor domain's detail in place (params.domain).
     component: "ParentBrainProfile",
-    consumes: ["learnerId"],
+    consumes: ["learnerId", "domain"],
     optionalQuery: ["change"],
     fragments: [],
-    subviews: [],
-    evidence: ["useRouteIntent(", "params.learnerId", "query.change"],
+    subviews: ["domain"],
+    evidence: ["useRouteIntent(", "params.learnerId", "query.change", "params.domain"],
   },
   {
     // Station J family learning-profile (assessment-svc family-view; D01). The

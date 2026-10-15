@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "Ir a la primera sección pendiente",
       "submitFailedTitle": "El envío no se completó",
       "submitFailedBody": "Sus respuestas quedaron guardadas como borrador — no se pierde nada. Intente enviar de nuevo.",
-      "submitFailedRetry": "Intentar de nuevo"
+      "submitFailedRetry": "Intentar de nuevo",
+      "split": {
+        "label": "Dos cosas distintas",
+        "body": "Dos cosas distintas: en qué está inscrito {name} y lo que has notado sobre cómo aprende {name}. Lo primero define el currículo. Lo segundo da forma a cómo se presentan las lecciones — nunca baja la meta.",
+        "reportedNote": "Se guarda exactamente como lo reportaste — nunca como una puntuación, un nivel o un diagnóstico. El trabajo propio de {name} en las actividades de punto de partida es lo que mide las habilidades."
+      }
     },
     "baseline": {
       "coachTag": "Aprenderé qué es lo mejor para ti",
@@ -2380,7 +2385,13 @@
         "offlineCta": "Seguir intentando",
         "voiceTitle": "No puedo oírte en este dispositivo",
         "voiceSub": "No pasa nada — puedes tocar o escribir todo.",
-        "voiceCta": "Continuar tocando y escribiendo"
+        "voiceCta": "Continuar tocando y escribiendo",
+        "objectiveUnverifiedTitle": "{tutor} está esperando la lección correcta",
+        "objectiveUnverifiedSub": "Todavía no está lista una lección que coincida con la meta de tu clase. No te daremos otra lección en su lugar — tu meta sigue siendo la misma.",
+        "objectiveUnverifiedCta": "Intentar de nuevo",
+        "objectiveUnverifiedCta2": "Volver a mis etapas",
+        "serviceUnavailableTitle": "{tutor} no puede abrir tu lección ahora mismo",
+        "serviceUnavailableSub": "Nada ha cambiado y nada se ha perdido — tus apoyos y tu progreso están guardados. Inténtalo de nuevo en un ratito."
       },
       "unavailable": {
         "padTitle": "Guardar no está listo ahora mismo",
@@ -2862,6 +2873,16 @@
             "label": "Mira o elige",
             "sub": "Objetivos grandes. Cualquier forma de llegar a uno cuenta."
           }
+        }
+      },
+      "goal": {
+        "label": "La meta de hoy",
+        "warmUp": "Primero un calentamiento rápido: {skill}",
+        "supportsLabel": "Ayudas activadas",
+        "supports": {
+          "read_aloud": "Leer en voz alta",
+          "visuals": "Imágenes",
+          "small_steps": "Pasos pequeños"
         }
       }
     },
@@ -14408,7 +14429,9 @@
       "subtitle": "Invita a las personas que apoyan a {learner}. Cada una solo ve lo que permitas.",
       "theirRole": "Su función",
       "title": "Equipo de apoyo de {learner}",
-      "deliveryWarnMsg": "Invitación a {email} registrada, pero no se pudo enviar el correo. Puedes reenviarla."
+      "deliveryWarnMsg": "Invitación a {email} registrada, pero no se pudo enviar el correo. Puedes reenviarla.",
+      "didNotWait": "Nada todavía — el punto de partida de {name} no esperó a esto. Cuando llegue, lo revisarás como una actualización propuesta.",
+      "privacyRule": "Ves el estado de cada persona y qué campos tocó su aporte — nunca sus respuestas, salvo que eligieran compartirlas contigo. La misma regla aplica a lo que ellos ven de las tuyas."
     },
     "seats": {
       "title": "Acceso del equipo",
@@ -26800,6 +26823,195 @@
       "unavailable": "No pudimos confirmar tu acceso a este aviso en este momento, así que no se muestra nada de su contenido. Suele ser algo breve: inténtalo de nuevo en un momento.",
       "unavailableRetry": "Intentar de nuevo",
       "unavailableEmergency": "Si un menor corre peligro inmediato, llama ahora al número de emergencias de tu zona."
+    }
+  },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "Medido",
+      "reported": "Reportado",
+      "inferred": "Inferido",
+      "provisional": "Preliminar",
+      "not_assessed": "Sin evaluar"
+    },
+    "role": {
+      "target": "Objetivo",
+      "bridge": "Puente",
+      "unbound": "Sin vincular",
+      "no_contract": "Sin contrato"
+    },
+    "targetStatus": {
+      "validated": "Objetivo validado",
+      "bridge_only": "Solo puente · sin objetivo de grado fijado",
+      "unresolved": "Objetivo sin resolver"
+    },
+    "confidence": {
+      "none": "Confianza: aún sin evidencia independiente",
+      "early": "Confianza: inicial",
+      "moderate": "Confianza: moderada",
+      "high": "Confianza: alta"
+    },
+    "volume": {
+      "label": "Volumen de evidencia · no es un % de dominio",
+      "count": "{items} / {required} ítems independientes para una estimación fiable"
+    },
+    "source": {
+      "generated": "Generado por IA · revisado",
+      "authored": "Autoría propia",
+      "authored_variant": "Autoría · variante certificada",
+      "authored_fallback": "Respaldo de autoría",
+      "unknown": "Fuente no registrada"
+    },
+    "domain": {
+      "listLabel": "Perfil cerebral por dominio",
+      "lessonEvidence": "de lecciones",
+      "legacy": "sin calibrar",
+      "entryCheckPlanned": "Prueba de entrada planificada · aún no disponible",
+      "showFewer": "Mostrar menos",
+      "moreDomains": "{n} dominios más",
+      "noGlobalLevel": "No está en esta página, a propósito: ningún nivel global, ninguna edad mental, ningún porcentaje único de dominio. Cada dominio se sostiene en su propia evidencia.",
+      "target": {
+        "heading": "Objetivo meta · Grado {grade}",
+        "noValidatedObjective": "Aún no hay un objetivo validado de grado {grade} vinculado",
+        "authority": "{authority}",
+        "version": "versión {version}",
+        "unit": "{unit}",
+        "pinnedBy": "fijado vía {source}",
+        "aivoDefault": "Secuencia predeterminada de AIVO · aún no fijada por un docente",
+        "bridgeOnlyNote": "La lección que se enseña es un bloque básico de grado {objectiveGrade}. Es un puente hacia la meta de grado {grade} y no cuenta para ella.",
+        "unresolvedNote": "AIVO aún no pudo confirmar un objetivo de grado {grade} para este dominio; la fijación curricular está marcada para revisión.",
+        "bridgeGrade": "grado {grade}",
+        "bridgeNeverCredits": "Un puente nunca acredita la meta. El alumno ve un calentamiento; los adultos ven el puente y el objetivo al que sirve.",
+        "readingDemand": "Demanda de lectura: texto de grado {band} (independiente de la meta)",
+        "language": "Instrucción: {lang}",
+        "required": "Apoyos requeridos: {list}",
+        "changeHint": "Los docentes cambian el objetivo; tú puedes solicitar un cambio. El currículo alternativo o modificado es una vía aparte y auditada.",
+        "changeLink": "Currículo →"
+      },
+      "tiles": {
+        "independentItems": "{n} ítems independientes",
+        "supportedItems": "{n} ítems con apoyo",
+        "regressed": "resultado posterior más débil",
+        "retentionDue": "verificación de retención pendiente",
+        "independent": "Demostrado de forma independiente",
+        "supported": "Desempeño con apoyo",
+        "noneIndependent": "Aún nada demostrado de forma independiente.",
+        "noneSupported": "Aún no hay trabajo con apoyo registrado.",
+        "supportedNote": "Las respuestas con pista, reveladas o con andamiaje cuentan aquí, nunca como dominio independiente."
+      },
+      "estimate": {
+        "heading": "Estimación instruccional actual",
+        "bands": "Banda independiente {independent} · banda con apoyo {supported} · banda instruccional {instructional}",
+        "sufficiency": "evidencia {level}",
+        "noExactGrade": "No se muestra un equivalente de grado exacto: no hay una escala validada aplicable fijada para este dominio."
+      },
+      "nextChecks": {
+        "heading": "Próximas verificaciones",
+        "retention": "Retención",
+        "transfer": "Transferencia",
+        "entry_check": "Prueba de entrada",
+        "dueAfter": "desde {date}",
+        "noDate": "sin fecha aún",
+        "none": "Aún no hay verificaciones planificadas.",
+        "notScheduledNote": "Planificado por política; el secuenciador aún no programa automáticamente las verificaciones diferidas."
+      },
+      "why": {
+        "heading": "¿Por qué AIVO piensa esto?",
+        "sub": "Cada observación detrás de la estimación, con su fuente ({n})",
+        "collapse": "Contraer ▴",
+        "expand": "Expandir ▾",
+        "cols": {
+          "item": "Ítem",
+          "objective": "Objetivo",
+          "independent": "¿Independiente?",
+          "supports": "Apoyos usados",
+          "result": "Resultado",
+          "source": "Fuente · cuándo"
+        },
+        "independent": "Independiente",
+        "supported": "Con apoyo",
+        "hints": "{n} pista(s)",
+        "rung": "peldaño de apoyo {n}",
+        "empty": "Aún no hay observaciones registradas.",
+        "rule": "{policy} · Los ítems repetidos, las respuestas reveladas y las respuestas con pista nunca cuentan como dominio independiente. Un resultado posterior más débil puede bajar la estimación."
+      },
+      "page": {
+        "title": "Perfil cerebral · por dominio",
+        "subtitle": "Cada valor está etiquetado según lo que es.",
+        "backToProfile": "← Perfil de aprendizaje, correcciones e historial de revisión",
+        "scoring": {
+          "gentle": "Basado en participación · no se califica para dominio",
+          "unscored_reflective": "Reflexivo · sin calificar"
+        },
+        "revisionLine": "Rev. de perfil {version} · {status}",
+        "noRevision": "No hay una revisión de perfil aprobada registrada",
+        "reviewHistory": "Historial de revisión",
+        "suggestCorrection": "Sugerir una corrección",
+        "noTargetHeading": "Objetivo meta",
+        "notAssessedNotGuessed": "Aún sin evaluar — y sin adivinar. AIVO no infiere un punto de partida en {subject} a partir de otros dominios. Hay una breve prueba de entrada planificada para cuando empiece este tutor; aún no está disponible.",
+        "noPlanYet": "Aún no se ha creado un plan de lección para {subject}.",
+        "recentSessions": "Lecciones recientes",
+        "servedAs": "servida como {role}",
+        "whyThisLesson": "¿Por qué esta lección? →"
+      }
+    },
+    "progress": {
+      "sessionTitle": "{subject} con {tutor} · última lección",
+      "minutes": "{n} min",
+      "sessionId": "sesión {id}",
+      "target": "meta {code}",
+      "bridge": "puente {list}",
+      "noObjectiveText": "Sin texto de objetivo en el contrato",
+      "whyThisLesson": "¿Por qué esta lección? →",
+      "noneYet": "Aún no hay una lección completada — no hay nada que resumir.",
+      "triad": {
+        "independent": "Hecho de forma independiente",
+        "independentSub": "verificaciones nuevas, sin pistas",
+        "supported": "Con apoyo",
+        "supportedSub": "ítems",
+        "reason": {
+          "hint_or_scaffold": "se usó pista o ejemplo resuelto ({hints})",
+          "access_barrier": "barrera de acceso — no es una respuesta incorrecta",
+          "prerequisite_gap": "brecha en un bloque básico",
+          "emerging": "en desarrollo"
+        },
+        "accommodationNote": "Siempre activos y nunca contados como apoyo: {list}.",
+        "supportedNote": "Cuenta como con apoyo, no como independiente.",
+        "uncertain": "Aún incierto",
+        "noneUncertain": "Nada de esta lección está marcado como incierto."
+      },
+      "next": {
+        "heading": "Qué cambiará AIVO a continuación — y por qué",
+        "keep": "Mantener",
+        "fade_reversible": "Retirar · reversible",
+        "restore": "Restaurar",
+        "check": "Verificar",
+        "unchanged": "Sin cambios",
+        "none": "No se registraron cambios para esta lección."
+      },
+      "lasting": {
+        "heading": "Lo que perdura vs. lo terminado",
+        "completed": "Sesiones completadas",
+        "retention": "Retención · verificaciones a 7 días",
+        "transfer": "Transferencia · contexto nuevo",
+        "notTracked": "aún no se registra",
+        "note": "Terminar una lección no es lo mismo que conservarla. Se registran por separado a propósito."
+      },
+      "recent": {
+        "heading": "Cambios recientes en el plan"
+      },
+      "lanes": {
+        "heading": "Decisiones que puedes tomar — y lo que no puedes editar",
+        "curriculum": "Currículo · roles autorizados",
+        "curriculumBody": "Objetivo meta {code}. Los docentes lo cambian; tú puedes solicitar un cambio. El currículo alternativo o modificado es una vía aparte y auditada.",
+        "curriculumNone": "Aún no hay un objetivo fijado. Los docentes fijan objetivos; tú puedes solicitar uno.",
+        "curriculumCta": "Solicitar un cambio →",
+        "preferences": "Preferencias · editar ahora",
+        "preferencesBody": "Motivadores, tipo de descanso, voz del tutor. Se aplican a la próxima lección. Nunca reescriben el desempeño medido.",
+        "preferencesCta": "Editar preferencias →",
+        "measured": "Desempeño medido · solo lectura",
+        "measuredBody": "Los estados de habilidad, las estimaciones y la evidencia solo cambian con nueva evidencia o una solicitud de corrección revisada — nunca con una edición.",
+        "measuredCta": "Sugerir una corrección →"
+      }
     }
   }
 }

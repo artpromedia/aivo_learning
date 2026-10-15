@@ -13,6 +13,7 @@
  */
 import * as React from "react";
 import {
+  type LessonGoal,
   AGENT_ACTION_STATUS_KEYS,
   ANSWER_KEY_COLLISION,
   ANSWER_KEY_REUSED,
@@ -316,6 +317,8 @@ export interface LessonSessionView {
   explainer: LessonExplainerDescriptor | null;
   /** Presentation state for the ready-stage explainer surfaces. */
   explainerView: ExplainerViewState;
+  /** WS8 E: the server's learner-safe goal + warm-up chip. Null = no plan. */
+  lessonGoal: LessonGoal | null;
   /**
    * Agentic coach utterance (Phase 9): the latest accepted `say` action from
    * the server-advertised agent session, or null. Null whenever the server
@@ -1191,6 +1194,7 @@ export function useLessonSession(options: {
   const [responseMethodSaved, setResponseMethodSaved] = React.useState(true);
   const [languageState, setLanguageState] = React.useState<LessonLanguageState | null>(null);
   const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
+  const [lessonGoal, setLessonGoal] = React.useState<LessonGoal | null>(null);
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
   const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>({});
@@ -1656,6 +1660,7 @@ export function useLessonSession(options: {
       // re-offered but keeps watch-again reachable via the settled line.
       const ex = data.explainer ?? null;
       setExplainer(ex);
+      setLessonGoal(data.lessonGoal ?? null);
       const atWelcome = (data.stepIndex ?? 0) === 0;
       if (!ex) {
         setExplainerView("hidden");
@@ -2674,6 +2679,7 @@ export function useLessonSession(options: {
     languageState,
     explainer,
     explainerView,
+    lessonGoal,
     agentSay,
     agentStatus,
     agentBreakOffer,

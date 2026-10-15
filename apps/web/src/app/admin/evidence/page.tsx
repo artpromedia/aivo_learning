@@ -23,6 +23,7 @@ import {
   type MetricRowVM,
 } from "@/server/services/analytics/evidenceDashboard";
 import { matrixCoverageForSha } from "@aivo/accessibility-evidence";
+import { ReleaseEvidencePanel } from "@/components/admin/adaptive/ReleaseEvidencePanel";
 
 export const dynamic = "force-dynamic";
 
@@ -217,6 +218,9 @@ export default async function EvidenceDashboardPage({
         Source: {vm.provenance.source}. k-anonymity floor k={vm.provenance.kAnonymity}; raw events retained{" "}
         {vm.provenance.retentionDays} days; aggregates only.
       </footer>
+      {/* WS8 Admin 4 — ?program=adaptive-promise: five independent release
+          labels, dependencies, flag inventory; never an aggregate badge. */}
+      {params.program === "adaptive-promise" ? <ReleaseEvidencePanel /> : null}
     </main>
   );
 }

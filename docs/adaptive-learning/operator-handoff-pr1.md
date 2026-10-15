@@ -6,8 +6,9 @@ also carries the pure-logic parts of PR 2 (curriculum-grounded selection,
 cache binding, evidence preservation), PR 3 (web-local fallback restriction)
 and PR 5 (canonical evidence state, scaffold evidence floor) because they
 share the same resolver/planner/generator files and splitting them would
-have duplicated the contract. Workstream 8 (experience design) is
-deliberately absent: the design side is being supplied separately.
+have duplicated the contract. Workstream 8 (experience design) landed in
+the follow-up commit on the same branch once the design handoff arrived; see
+[ws8-design-implementation.md](./ws8-design-implementation.md).
 
 The five states below are kept separate on purpose. Nothing here collapses
 them into "ready".

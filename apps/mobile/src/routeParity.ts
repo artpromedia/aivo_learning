@@ -139,6 +139,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // correction flow (review requests, never edits). ?change highlights the
     // named brain-profile change record (web parity).
     "learners/[learnerId]/brain-profile": { mobileScreen: "brain-profile", component: "ParentBrainProfile", queryKeys: ["change"] },
+    // WS8 design D: the per-domain Virtual Brain page. Mobile renders the same
+    // learning-svc domain read model inside the brain control center ("by
+    // domain" section); [domain] is consumed as intent.params.domain and opens
+    // THAT tutor's detail in place, so the param is never decorative.
+    "learners/[learnerId]/brain-profile/[domain]": { mobileScreen: "brain-profile", component: "ParentBrainProfile", subview: "domain" },
     // GEN-ED Curriculum hub (ADR 0013): deterministic entry into the
     // Curriculum tab of the learner profile — the same getCurriculumHub +
     // listCurriculumRequests reads as the web page (P-04).

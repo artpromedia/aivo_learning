@@ -8,6 +8,8 @@
  * view and calls its actions.
  */
 import * as React from "react";
+import { GoalCard } from "./GoalCard";
+import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
@@ -820,6 +822,10 @@ export function LessonShellClient({
         )}
       </div>
 
+      {/* WS8 E — today's goal in learner words; the warm-up chip is the only
+          learner-visible trace of a prerequisite bridge. Server-provided. */}
+      <GoalCard goal={view.lessonGoal} tutor={tutor} largeText={largeText} />
+
       {/* Applied switch_modality (spec §2): one polite SR line per applied
           re-presentation of this step, same idea, new way, named plainly.
           Keyed on step + modality so re-renders never re-announce. */}
@@ -888,6 +894,9 @@ export function LessonShellClient({
           the native stage). The scene renderers (C03) keep the offline
           awaiting state for their scenes; a definitive refusal always lands
           here with the shell's save-and-leave path as the only exit. */}
+      {/* WS8 E dev/QA overlay — never in a production build. */}
+      {contractSidecarEnabled() && view.sessionId ? <ContractSidecar learnerId={learnerId} sessionId={view.sessionId} /> : null}
+
       <AttemptSyncStatus
         className="mt-4"
         state={view.attemptSync}

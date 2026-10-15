@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "前往第一个未完成的部分",
       "submitFailedTitle": "提交未成功",
       "submitFailedBody": "您的回答已保存为草稿——不会丢失任何内容。请再试一次。",
-      "submitFailedRetry": "再试一次"
+      "submitFailedRetry": "再试一次",
+      "split": {
+        "label": "两件不同的事",
+        "body": "两件不同的事：{name} 注册的课程，以及您注意到的 {name} 的学习方式。前者决定课程，后者决定课程的呈现方式——它绝不会降低目标。",
+        "reportedNote": "按您报告的原样存储——绝不作为分数、水平或诊断。衡量技能的是 {name} 在起点活动中的亲自作答。"
+      }
     },
     "baseline": {
       "coachTag": "我会了解最适合你的方式",
@@ -2380,7 +2385,13 @@
         "offlineCta": "继续尝试",
         "voiceTitle": "这台设备上我听不到你的声音",
         "voiceSub": "没关系 — 你可以用点按和打字完成所有内容。",
-        "voiceCta": "用点按和打字继续"
+        "voiceCta": "用点按和打字继续",
+        "objectiveUnverifiedTitle": "{tutor} 正在等待合适的课",
+        "objectiveUnverifiedSub": "符合你班级目标的课还没准备好。我们不会换一节别的课给你——你的目标不变。",
+        "objectiveUnverifiedCta": "再试一次",
+        "objectiveUnverifiedCta2": "回到我的关卡",
+        "serviceUnavailableTitle": "{tutor} 现在连不上你的课",
+        "serviceUnavailableSub": "什么都没变，也什么都没丢——你的帮助和进度都保存着。过一会儿再试试。"
       },
       "unavailable": {
         "padTitle": "保存功能现在还没准备好",
@@ -2862,6 +2873,16 @@
             "label": "看一看来选",
             "sub": "大大的目标。不管怎么碰到都算。"
           }
+        }
+      },
+      "goal": {
+        "label": "今天的目标",
+        "warmUp": "先来个快速热身：{skill}",
+        "supportsLabel": "已开启的帮助",
+        "supports": {
+          "read_aloud": "朗读",
+          "visuals": "图片",
+          "small_steps": "小步骤"
         }
       }
     },
@@ -14408,7 +14429,9 @@
       "subtitle": "邀请支持 {learner} 的人。每个人只能看到您允许的内容。",
       "theirRole": "其角色",
       "title": "{learner} 的关护团队",
-      "deliveryWarnMsg": "已记录发送给 {email} 的邀请，但邮件未能送达。您可以重新发送。"
+      "deliveryWarnMsg": "已记录发送给 {email} 的邀请，但邮件未能送达。您可以重新发送。",
+      "didNotWait": "还没有——{name} 的起点没有等待这项内容。到达后，您将以建议更新的形式审核它。",
+      "privacyRule": "您能看到每个人的状态以及其输入涉及的字段——但看不到他们的回答，除非他们选择与您分享。同样的规则也适用于他们看到您的内容。"
     },
     "seats": {
       "title": "团队访问权限",
@@ -26800,6 +26823,195 @@
       "unavailable": "我们暂时无法确认您对此通知的访问权限，因此不会显示其中的任何内容。这种情况通常很短暂，请稍后重试。",
       "unavailableRetry": "重试",
       "unavailableEmergency": "如有儿童面临紧急危险，请立即拨打当地急救电话。"
+    }
+  },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "已测量",
+      "reported": "已报告",
+      "inferred": "推断",
+      "provisional": "暂定",
+      "not_assessed": "未评估"
+    },
+    "role": {
+      "target": "目标",
+      "bridge": "桥接",
+      "unbound": "未绑定",
+      "no_contract": "无契约"
+    },
+    "targetStatus": {
+      "validated": "已验证的目标",
+      "bridge_only": "仅桥接 · 未固定年级目标",
+      "unresolved": "目标未确定"
+    },
+    "confidence": {
+      "none": "置信度：尚无独立证据",
+      "early": "置信度：初期",
+      "moderate": "置信度：中等",
+      "high": "置信度：高"
+    },
+    "volume": {
+      "label": "证据量 · 不是掌握百分比",
+      "count": "可靠估计需要独立题目 {items} / {required}"
+    },
+    "source": {
+      "generated": "AI 生成 · 已审核",
+      "authored": "人工编写",
+      "authored_variant": "人工编写 · 认证变体",
+      "authored_fallback": "人工编写回退",
+      "unknown": "来源未记录"
+    },
+    "domain": {
+      "listLabel": "按领域查看大脑档案",
+      "lessonEvidence": "来自课程",
+      "legacy": "未校准",
+      "entryCheckPlanned": "已计划入门检查 · 尚不可用",
+      "showFewer": "收起",
+      "moreDomains": "还有 {n} 个领域",
+      "noGlobalLevel": "本页特意不显示：没有总体水平、没有心理年龄、没有单一的掌握百分比。每个领域都基于自身的证据。",
+      "target": {
+        "heading": "目标 · {grade} 年级",
+        "noValidatedObjective": "尚未绑定经验证的 {grade} 年级目标",
+        "authority": "{authority}",
+        "version": "版本 {version}",
+        "unit": "{unit}",
+        "pinnedBy": "通过 {source} 固定",
+        "aivoDefault": "AIVO 默认序列 · 教师尚未固定",
+        "bridgeOnlyNote": "正在教授的课程是 {objectiveGrade} 年级的基础模块。它是通往 {grade} 年级目标的桥接，不计入该目标。",
+        "unresolvedNote": "AIVO 尚未能确认该领域的 {grade} 年级目标；课程固定已标记为待审核。",
+        "bridgeGrade": "{grade} 年级",
+        "bridgeNeverCredits": "桥接永远不计入目标。学习者看到的是热身；成人看到的是桥接及其服务的目标。",
+        "readingDemand": "阅读要求：{band} 年级文本（与目标分开）",
+        "language": "授课语言：{lang}",
+        "required": "必需支持：{list}",
+        "changeHint": "目标由教师更改；您可以申请更改。替代或修改课程是单独的、受审计的路径。",
+        "changeLink": "课程 →"
+      },
+      "tiles": {
+        "independentItems": "{n} 道独立题目",
+        "supportedItems": "{n} 道支持下完成的题目",
+        "regressed": "随后结果较弱",
+        "retentionDue": "保持性检查待做",
+        "independent": "独立展示",
+        "supported": "支持下的表现",
+        "noneIndependent": "尚无独立展示的内容。",
+        "noneSupported": "尚未记录支持下的学习。",
+        "supportedNote": "使用提示、揭示答案或支架完成的作答计入此处，绝不计为独立掌握。"
+      },
+      "estimate": {
+        "heading": "当前教学估计",
+        "bands": "独立水平 {independent} · 支持水平 {supported} · 教学水平 {instructional}",
+        "sufficiency": "证据 {level}",
+        "noExactGrade": "不显示精确的年级等效值：该领域没有固定适用的已验证量表。"
+      },
+      "nextChecks": {
+        "heading": "下一步检查",
+        "retention": "保持",
+        "transfer": "迁移",
+        "entry_check": "入门检查",
+        "dueAfter": "自 {date} 起",
+        "noDate": "尚无日期",
+        "none": "尚未计划检查。",
+        "notScheduledNote": "按策略计划；延迟检查尚未由排序器自动安排。"
+      },
+      "why": {
+        "heading": "AIVO 为什么这样认为？",
+        "sub": "估计背后的每一条观察及其来源（{n}）",
+        "collapse": "收起 ▴",
+        "expand": "展开 ▾",
+        "cols": {
+          "item": "题目",
+          "objective": "目标",
+          "independent": "独立？",
+          "supports": "使用的支持",
+          "result": "结果",
+          "source": "来源 · 时间"
+        },
+        "independent": "独立",
+        "supported": "有支持",
+        "hints": "{n} 次提示",
+        "rung": "支持等级 {n}",
+        "empty": "尚未记录观察。",
+        "rule": "{policy} · 重复题目、揭示答案和使用提示的作答绝不计为独立掌握。随后较弱的结果可能降低估计。"
+      },
+      "page": {
+        "title": "大脑档案 · 按领域",
+        "subtitle": "每个值都标明了它的性质。",
+        "backToProfile": "← 学习档案、更正与审核历史",
+        "scoring": {
+          "gentle": "基于参与 · 不按掌握程度计分",
+          "unscored_reflective": "反思型 · 不计分"
+        },
+        "revisionLine": "档案修订 {version} · {status}",
+        "noRevision": "没有已批准的档案修订记录",
+        "reviewHistory": "审核历史",
+        "suggestCorrection": "建议更正",
+        "noTargetHeading": "目标",
+        "notAssessedNotGuessed": "尚未评估——也未猜测。AIVO 不会从其他领域推断 {subject} 的起点。该导师启动时计划进行简短的入门检查；目前尚不可用。",
+        "noPlanYet": "尚未为 {subject} 创建课程计划。",
+        "recentSessions": "最近课程",
+        "servedAs": "以 {role} 身份提供",
+        "whyThisLesson": "为什么是这节课？ →"
+      }
+    },
+    "progress": {
+      "sessionTitle": "与 {tutor} 一起学 {subject} · 最近一课",
+      "minutes": "{n} 分钟",
+      "sessionId": "会话 {id}",
+      "target": "目标 {code}",
+      "bridge": "桥接 {list}",
+      "noObjectiveText": "契约中没有目标文本",
+      "whyThisLesson": "为什么是这节课？ →",
+      "noneYet": "尚无已完成的课程——没有可总结的内容。",
+      "triad": {
+        "independent": "独立完成",
+        "independentSub": "新检查，无提示",
+        "supported": "有支持",
+        "supportedSub": "题目",
+        "reason": {
+          "hint_or_scaffold": "使用了提示或例题（{hints}）",
+          "access_barrier": "无障碍障碍——不是错误答案",
+          "prerequisite_gap": "基础模块缺口",
+          "emerging": "正在形成"
+        },
+        "accommodationNote": "始终开启且不计为支持：{list}。",
+        "supportedNote": "计为有支持，不计为独立。",
+        "uncertain": "仍不确定",
+        "noneUncertain": "本课没有标记为不确定的内容。"
+      },
+      "next": {
+        "heading": "AIVO 接下来会改变什么——以及原因",
+        "keep": "保持",
+        "fade_reversible": "淡出 · 可逆",
+        "restore": "恢复",
+        "check": "检查",
+        "unchanged": "不变",
+        "none": "本课未记录任何更改。"
+      },
+      "lasting": {
+        "heading": "持久 vs. 完成",
+        "completed": "已完成会话",
+        "retention": "保持 · 7 天检查",
+        "transfer": "迁移 · 新情境",
+        "notTracked": "尚未跟踪",
+        "note": "完成一课不等于记住它。两者特意分开跟踪。"
+      },
+      "recent": {
+        "heading": "计划的最近更改"
+      },
+      "lanes": {
+        "heading": "您可以做的决定——以及不能编辑的内容",
+        "curriculum": "课程 · 授权角色",
+        "curriculumBody": "目标 {code}。由教师更改；您可以申请更改。替代或修改课程是单独的、受审计的路径。",
+        "curriculumNone": "尚未固定目标。教师固定目标；您可以申请。",
+        "curriculumCta": "申请更改 →",
+        "preferences": "偏好 · 立即编辑",
+        "preferencesBody": "激励方式、休息风格、导师语音。应用于下一课。这些绝不会改写已测量的表现。",
+        "preferencesCta": "编辑偏好 →",
+        "measured": "已测量的表现 · 只读",
+        "measuredBody": "技能状态、估计和证据只能通过新证据或经审核的更正请求改变——绝不通过编辑。",
+        "measuredCta": "建议更正 →"
+      }
     }
   }
 }

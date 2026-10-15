@@ -774,6 +774,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onLearnerEvent={session.stageEvent}
         onStuck={session.stuck}
         explainerSlot={explainerSlot}
+        lessonGoal={session.lessonGoal}
         promptInCard={!promptCard}
         online={!offline}
         hostVerdict={session.lastAnswer}

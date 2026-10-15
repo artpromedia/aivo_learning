@@ -23,6 +23,7 @@ import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState, EmptyState, PermissionDenied, OfflineBanner, SyncPendingBadge } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
+import { AdaptiveDomainSection } from "@mobile/components/AdaptiveDomain";
 import {
   CORRECTABLE_FIELD_LABEL_KEYS,
   FIELD_DECISION_IDS,
@@ -407,6 +408,9 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
 
       {/* The invariant, stated to the parent, whenever the write path is live. */}
       {correctionsServed ? <Text style={st.explainer}>{t("correction.reviewExplainer", { name })}</Text> : null}
+
+      {/* WS8 design D: per-domain evidence, target status and estimate — stored truth only. */}
+      <AdaptiveDomainSection learnerId={learnerId} initialOpen={intent?.params.domain ?? null} />
 
       <Section titleText={t("sensory")} paths={["sensory.pattern", "sensory.sensitivities"]} />
       <Section

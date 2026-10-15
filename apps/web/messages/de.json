@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "Zum ersten fehlenden Abschnitt",
       "submitFailedTitle": "Die Übermittlung hat nicht geklappt",
       "submitFailedBody": "Ihre Antworten sind als Entwurf gespeichert — nichts geht verloren. Bitte versuchen Sie die Übermittlung erneut.",
-      "submitFailedRetry": "Erneut versuchen"
+      "submitFailedRetry": "Erneut versuchen",
+      "split": {
+        "label": "Zwei verschiedene Dinge",
+        "body": "Zwei verschiedene Dinge: worin {name} eingeschrieben ist, und was Ihnen dazu aufgefallen ist, wie {name} lernt. Das Erste legt den Lehrplan fest. Das Zweite prägt, wie Lektionen dargeboten werden — es senkt nie das Ziel.",
+        "reportedNote": "Genau so gespeichert, wie Sie es berichtet haben — nie als Punktzahl, Niveau oder Diagnose. Die eigene Arbeit von {name} in den Einstiegsaktivitäten misst die Fähigkeiten."
+      }
     },
     "baseline": {
       "coachTag": "Ich finde heraus, was am besten zu dir passt",
@@ -2380,7 +2385,13 @@
         "offlineCta": "Weiter versuchen",
         "voiceTitle": "Ich kann dich auf diesem Gerät nicht hören",
         "voiceSub": "Kein Problem — du kannst alles antippen oder tippen.",
-        "voiceCta": "Mit Tippen weitermachen"
+        "voiceCta": "Mit Tippen weitermachen",
+        "objectiveUnverifiedTitle": "{tutor} wartet auf die richtige Lektion",
+        "objectiveUnverifiedSub": "Eine Lektion, die zu deinem Klassenziel passt, ist noch nicht fertig. Wir geben dir keine andere Lektion stattdessen — dein Ziel bleibt dasselbe.",
+        "objectiveUnverifiedCta": "Noch einmal versuchen",
+        "objectiveUnverifiedCta2": "Zurück zu meinen Stationen",
+        "serviceUnavailableTitle": "{tutor} kommt gerade nicht an deine Lektion",
+        "serviceUnavailableSub": "Nichts hat sich geändert und nichts ist verloren — deine Hilfen und dein Fortschritt sind gespeichert. Versuch es gleich noch einmal."
       },
       "unavailable": {
         "padTitle": "Das Speichern ist gerade nicht bereit",
@@ -2862,6 +2873,16 @@
             "label": "Schauen oder wählen",
             "sub": "Große Felder. Egal wie du eins erreichst, es zählt."
           }
+        }
+      },
+      "goal": {
+        "label": "Ziel für heute",
+        "warmUp": "Erst ein kurzes Aufwärmen: {skill}",
+        "supportsLabel": "Eingeschaltete Hilfen",
+        "supports": {
+          "read_aloud": "Vorlesen",
+          "visuals": "Bilder",
+          "small_steps": "Kleine Schritte"
         }
       }
     },
@@ -14408,7 +14429,9 @@
       "subtitle": "Laden Sie die Personen ein, die {learner} unterstützen. Jeder sieht nur, was Sie erlauben.",
       "theirRole": "Ihre Rolle",
       "title": "Betreuungsteam von {learner}",
-      "deliveryWarnMsg": "Einladung an {email} gespeichert, aber die E-Mail konnte nicht zugestellt werden. Sie können sie erneut senden."
+      "deliveryWarnMsg": "Einladung an {email} gespeichert, aber die E-Mail konnte nicht zugestellt werden. Sie können sie erneut senden.",
+      "didNotWait": "Noch nichts — der Ausgangspunkt von {name} hat darauf nicht gewartet. Wenn es eintrifft, prüfen Sie es als vorgeschlagene Aktualisierung.",
+      "privacyRule": "Sie sehen den Status jeder Person und welche Felder ihr Beitrag berührt hat — nie ihre Antworten, es sei denn, sie hat sie mit Ihnen geteilt. Dieselbe Regel gilt dafür, was sie von Ihren sieht."
     },
     "seats": {
       "title": "Team-Zugriff",
@@ -26800,6 +26823,195 @@
       "unavailable": "Wir konnten Ihren Zugriff auf diese Mitteilung gerade nicht bestätigen, daher wird nichts daraus angezeigt. Das dauert meist nur kurz – bitte versuchen Sie es gleich noch einmal.",
       "unavailableRetry": "Erneut versuchen",
       "unavailableEmergency": "Wenn ein Kind in unmittelbarer Gefahr ist, rufen Sie jetzt die örtliche Notrufnummer an."
+    }
+  },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "Gemessen",
+      "reported": "Berichtet",
+      "inferred": "Abgeleitet",
+      "provisional": "Vorläufig",
+      "not_assessed": "Nicht erfasst"
+    },
+    "role": {
+      "target": "Ziel",
+      "bridge": "Brücke",
+      "unbound": "Nicht gebunden",
+      "no_contract": "Kein Vertrag"
+    },
+    "targetStatus": {
+      "validated": "Validiertes Ziel",
+      "bridge_only": "Nur Brücke · kein Jahrgangsziel festgelegt",
+      "unresolved": "Ziel ungeklärt"
+    },
+    "confidence": {
+      "none": "Sicherheit: noch keine eigenständigen Belege",
+      "early": "Sicherheit: früh",
+      "moderate": "Sicherheit: mittel",
+      "high": "Sicherheit: hoch"
+    },
+    "volume": {
+      "label": "Belegumfang · kein Beherrschungs-%",
+      "count": "{items} / {required} eigenständige Aufgaben für eine belastbare Einschätzung"
+    },
+    "source": {
+      "generated": "KI-generiert · geprüft",
+      "authored": "Redaktionell",
+      "authored_variant": "Redaktionell · zertifizierte Variante",
+      "authored_fallback": "Redaktioneller Ersatz",
+      "unknown": "Quelle nicht erfasst"
+    },
+    "domain": {
+      "listLabel": "Lernprofil nach Bereich",
+      "lessonEvidence": "aus Lektionen",
+      "legacy": "nicht kalibriert",
+      "entryCheckPlanned": "Einstiegscheck geplant · noch nicht verfügbar",
+      "showFewer": "Weniger anzeigen",
+      "moreDomains": "{n} weitere Bereiche",
+      "noGlobalLevel": "Bewusst nicht auf dieser Seite: kein Gesamtniveau, kein geistiges Alter, kein einzelner Beherrschungs-Prozentwert. Jeder Bereich steht auf seinen eigenen Belegen.",
+      "target": {
+        "heading": "Zielvorgabe · Klasse {grade}",
+        "noValidatedObjective": "Noch kein validiertes Ziel für Klasse {grade} gebunden",
+        "authority": "{authority}",
+        "version": "Version {version}",
+        "unit": "{unit}",
+        "pinnedBy": "festgelegt über {source}",
+        "aivoDefault": "AIVO-Standardabfolge · noch nicht von einer Lehrkraft festgelegt",
+        "bridgeOnlyNote": "Die unterrichtete Lektion ist ein Grundbaustein der Klasse {objectiveGrade}. Sie ist eine Brücke zum Ziel der Klasse {grade} und zählt nicht dafür.",
+        "unresolvedNote": "AIVO konnte für diesen Bereich noch kein Ziel der Klasse {grade} bestätigen; die Lehrplan-Festlegung ist zur Prüfung markiert.",
+        "bridgeGrade": "Klasse {grade}",
+        "bridgeNeverCredits": "Eine Brücke wird nie dem Ziel angerechnet. Das Kind sieht ein Aufwärmen; Erwachsene sehen die Brücke und das Ziel, dem sie dient.",
+        "readingDemand": "Leseanforderung: Text der Klasse {band} (getrennt vom Ziel)",
+        "language": "Unterricht: {lang}",
+        "required": "Erforderliche Hilfen: {list}",
+        "changeHint": "Lehrkräfte ändern das Ziel; Sie können eine Änderung anfragen. Ein alternativer oder angepasster Lehrplan ist ein eigener, geprüfter Weg.",
+        "changeLink": "Lehrplan →"
+      },
+      "tiles": {
+        "independentItems": "{n} eigenständige Aufgaben",
+        "supportedItems": "{n} Aufgaben mit Hilfe",
+        "regressed": "späteres schwächeres Ergebnis",
+        "retentionDue": "Behaltenscheck fällig",
+        "independent": "Eigenständig gezeigt",
+        "supported": "Leistung mit Hilfe",
+        "noneIndependent": "Noch nichts eigenständig gezeigt.",
+        "noneSupported": "Noch keine Arbeit mit Hilfe erfasst.",
+        "supportedNote": "Antworten mit Hinweis, aufgedeckter Lösung oder Gerüst zählen hier, nie als eigenständige Beherrschung."
+      },
+      "estimate": {
+        "heading": "Aktuelle unterrichtliche Einschätzung",
+        "bands": "Eigenständiges Niveau {independent} · Niveau mit Hilfe {supported} · Unterrichtsniveau {instructional}",
+        "sufficiency": "Belege {level}",
+        "noExactGrade": "Kein exaktes Klassenstufen-Äquivalent wird angezeigt: für diesen Bereich ist keine anwendbare validierte Skala festgelegt."
+      },
+      "nextChecks": {
+        "heading": "Nächste Checks",
+        "retention": "Behalten",
+        "transfer": "Übertragung",
+        "entry_check": "Einstiegscheck",
+        "dueAfter": "ab {date}",
+        "noDate": "noch kein Datum",
+        "none": "Noch keine Checks geplant.",
+        "notScheduledNote": "Von der Richtlinie vorgesehen; verzögerte Checks werden vom Sequenzer noch nicht automatisch eingeplant."
+      },
+      "why": {
+        "heading": "Warum denkt AIVO das?",
+        "sub": "Jede Beobachtung hinter der Einschätzung, mit Quelle ({n})",
+        "collapse": "Einklappen ▴",
+        "expand": "Ausklappen ▾",
+        "cols": {
+          "item": "Aufgabe",
+          "objective": "Ziel",
+          "independent": "Eigenständig?",
+          "supports": "Genutzte Hilfen",
+          "result": "Ergebnis",
+          "source": "Quelle · wann"
+        },
+        "independent": "Eigenständig",
+        "supported": "Mit Hilfe",
+        "hints": "{n} Hinweis(e)",
+        "rung": "Hilfestufe {n}",
+        "empty": "Noch keine Beobachtungen erfasst.",
+        "rule": "{policy} · Wiederholte Aufgaben, aufgedeckte Lösungen und Antworten mit Hinweis zählen nie als eigenständige Beherrschung. Ein späteres schwächeres Ergebnis kann die Einschätzung senken."
+      },
+      "page": {
+        "title": "Lernprofil · nach Bereich",
+        "subtitle": "Jeder Wert ist danach gekennzeichnet, was er ist.",
+        "backToProfile": "← Lernprofil, Korrekturen und Prüfverlauf",
+        "scoring": {
+          "gentle": "Teilnahmebasiert · nicht auf Beherrschung bewertet",
+          "unscored_reflective": "Reflektierend · unbewertet"
+        },
+        "revisionLine": "Profil-Rev. {version} · {status}",
+        "noRevision": "Keine genehmigte Profilrevision hinterlegt",
+        "reviewHistory": "Prüfverlauf",
+        "suggestCorrection": "Korrektur vorschlagen",
+        "noTargetHeading": "Zielvorgabe",
+        "notAssessedNotGuessed": "Noch nicht erfasst — und nicht geraten. AIVO leitet keinen Ausgangspunkt in {subject} aus anderen Bereichen ab. Ein kurzer Einstiegscheck ist für den Start dieses Tutors geplant; er ist noch nicht verfügbar.",
+        "noPlanYet": "Für {subject} wurde noch kein Lektionsplan erstellt.",
+        "recentSessions": "Letzte Lektionen",
+        "servedAs": "ausgeliefert als {role}",
+        "whyThisLesson": "Warum diese Lektion? →"
+      }
+    },
+    "progress": {
+      "sessionTitle": "{subject} mit {tutor} · letzte Lektion",
+      "minutes": "{n} Min.",
+      "sessionId": "Sitzung {id}",
+      "target": "Ziel {code}",
+      "bridge": "Brücke {list}",
+      "noObjectiveText": "Kein Zieltext im Vertrag",
+      "whyThisLesson": "Warum diese Lektion? →",
+      "noneYet": "Noch keine abgeschlossene Lektion — nichts zusammenzufassen.",
+      "triad": {
+        "independent": "Eigenständig geschafft",
+        "independentSub": "neue Checks, ohne Hinweise",
+        "supported": "Mit Hilfe",
+        "supportedSub": "Aufgaben",
+        "reason": {
+          "hint_or_scaffold": "Hinweis oder Lösungsbeispiel genutzt ({hints})",
+          "access_barrier": "Zugangshürde — keine falsche Antwort",
+          "prerequisite_gap": "Lücke bei einem Grundbaustein",
+          "emerging": "im Entstehen"
+        },
+        "accommodationNote": "Immer aktiv und nie als Hilfe gezählt: {list}.",
+        "supportedNote": "Zählt als mit Hilfe, nicht als eigenständig.",
+        "uncertain": "Noch unsicher",
+        "noneUncertain": "Nichts aus dieser Lektion ist als unsicher markiert."
+      },
+      "next": {
+        "heading": "Was AIVO als Nächstes ändert — und warum",
+        "keep": "Beibehalten",
+        "fade_reversible": "Ausblenden · umkehrbar",
+        "restore": "Wiederherstellen",
+        "check": "Prüfen",
+        "unchanged": "Unverändert",
+        "none": "Für diese Lektion wurden keine Änderungen erfasst."
+      },
+      "lasting": {
+        "heading": "Bleibend vs. erledigt",
+        "completed": "Abgeschlossene Sitzungen",
+        "retention": "Behalten · 7-Tage-Checks",
+        "transfer": "Transfer · neuer Kontext",
+        "notTracked": "noch nicht erfasst",
+        "note": "Eine Lektion abzuschließen ist nicht dasselbe, wie sie zu behalten. Beides wird bewusst getrennt erfasst."
+      },
+      "recent": {
+        "heading": "Letzte Änderungen am Plan"
+      },
+      "lanes": {
+        "heading": "Entscheidungen, die Sie treffen können — und was Sie nicht bearbeiten können",
+        "curriculum": "Lehrplan · berechtigte Rollen",
+        "curriculumBody": "Zielvorgabe {code}. Lehrkräfte ändern sie; Sie können eine Änderung anfragen. Ein alternativer oder angepasster Lehrplan ist ein eigener, geprüfter Weg.",
+        "curriculumNone": "Noch kein Ziel festgelegt. Lehrkräfte legen Ziele fest; Sie können eines anfragen.",
+        "curriculumCta": "Änderung anfragen →",
+        "preferences": "Einstellungen · jetzt bearbeiten",
+        "preferencesBody": "Motivatoren, Pausenart, Tutorstimme. Gelten für die nächste Lektion. Sie überschreiben nie gemessene Leistung.",
+        "preferencesCta": "Einstellungen bearbeiten →",
+        "measured": "Gemessene Leistung · nur lesen",
+        "measuredBody": "Kompetenzstände, Einschätzungen und Belege ändern sich nur durch neue Belege oder eine geprüfte Korrekturanfrage — nie durch eine Bearbeitung.",
+        "measuredCta": "Korrektur vorschlagen →"
+      }
     }
   }
 }

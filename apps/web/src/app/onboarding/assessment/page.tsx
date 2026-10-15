@@ -262,31 +262,52 @@ export default function AssessmentPage() {
     ? isLegacyDraft((draft.data?.answers as Record<string, unknown> | undefined) ?? null)
     : true; // no learner → the legacy runner renders the "add a learner first" state
 
+  // WS8 A — two different things, said once before the questions: what the
+  // learner is ENROLLED in (sets the curriculum) and what the adult has
+  // NOTICED (shapes presentation; never lowers the goal; stored as reported,
+  // never as a score, a level or a diagnosis).
+  const splitNote = (
+    <section
+      role="note"
+      aria-label={t("split.label")}
+      className="mx-auto mb-4 max-w-2xl rounded-2xl border border-violet-100 bg-violet-50/60 px-4 py-3 text-[13px] leading-relaxed text-ink"
+    >
+      <p>{t("split.body", { name })}</p>
+      <p className="mt-1 text-[12px] text-muted">{t("split.reportedNote")}</p>
+    </section>
+  );
+
   if (!legacy) {
     // Role instrument: the runner owns sections → review → attest → gated
     // submit (422 jumps back; sync_failed blocks with retry on its submitted
     // panel). Continue is explicit and carries the honest sync status.
     return (
-      <RoleAssessmentRunner
-        learnerId={learnerId}
-        learnerName={name}
-        role="parent"
-        saveExitHref="/parent/home"
-        onContinue={() => void routeAfterSubmit()}
-      />
+      <>
+        {splitNote}
+        <RoleAssessmentRunner
+          learnerId={learnerId}
+          learnerName={name}
+          role="parent"
+          saveExitHref="/parent/home"
+          onContinue={() => void routeAfterSubmit()}
+        />
+      </>
     );
   }
 
   return (
-    <AssessmentRunner
-      key={runnerKey}
-      learnerId={learnerId}
-      name={name}
-      initialStep={runnerStep ?? initialStep}
-      onStepChange={syncStep}
-      saveExitHref="/parent/home"
-      finalCtaKey="startDiscovery"
-      onComplete={() => void submitNow()}
-    />
+    <>
+      {splitNote}
+      <AssessmentRunner
+        key={runnerKey}
+        learnerId={learnerId}
+        name={name}
+        initialStep={runnerStep ?? initialStep}
+        onStepChange={syncStep}
+        saveExitHref="/parent/home"
+        finalCtaKey="startDiscovery"
+        onComplete={() => void submitNow()}
+      />
+    </>
   );
 }

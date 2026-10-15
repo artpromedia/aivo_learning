@@ -272,6 +272,11 @@ export default function TeamHubPage() {
         </div>
       )}
       {team.status === "success" && list.length > 0 && (
+        <p className="mb-3 rounded-xl border border-subtle bg-slate-50 px-3 py-2 text-[12px] text-muted" role="note">
+          🔒 {t("privacyRule")}
+        </p>
+      )}
+      {team.status === "success" && list.length > 0 && (
         <div className="grid gap-3.5 sm:grid-cols-2">
           {list.map((m) => {
             const roleMeta = ROLE_META[m.teamRole as TeamRole];
@@ -317,6 +322,11 @@ export default function TeamHubPage() {
                     <div className="mt-1.5">
                       <EvidenceStateBadge entry={reqInfo.entry} />
                     </div>
+                  )}
+                  {/* WS8 B: an OPTIONAL contributor who has not answered yet
+                      never delays the learner's start — say so, not a warning. */}
+                  {reqInfo && !reqInfo.required && m.status === "invited" && (
+                    <div className="mt-1.5 text-xs text-muted">{t("didNotWait", { name })}</div>
                   )}
                 </div>
                 {reqInfo && readiness && (
