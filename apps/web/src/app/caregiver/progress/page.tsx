@@ -9,7 +9,8 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
-import { RoleLensHeader } from "@/components/brain/lens/RoleLens";
+import { RoleLensHeader, AccessEndedGate } from "@/components/brain/lens/RoleLens";
+import { endedAccessDecision } from "@/lib/ended-grants";
 
 const SUBJECT_COLOR: Record<string, string> = {
   ela: "#0EA5E9", math: "#10B981", science: "#10B981", creative: "#D97706",
@@ -19,8 +20,14 @@ export default function CaregiverProgressPage() {
   const t = useTranslations("caregiver.progress");
   const ts = useTranslations("tutors.subjects");
   const tc = useTranslations("common");
-  const { activeLearnerId, activeLearner, invitingParentName, nameFor } = useCaregiverScope();
+  const scope = useCaregiverScope();
+  const { activeLearnerId, activeLearner, invitingParentName, nameFor } = scope;
   const learnerId = activeLearnerId ?? "";
+  // D04: a revoked grant must never read as a generic empty page.
+  const ended = endedAccessDecision({ learners: scope.learners, endedGrants: scope.endedGrants, selectedLearnerId: learnerId || null });
+  if (ended.kind === "ended") {
+    return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
+  }
   // Resolved name, or a localized stand-in — an id fragment is not a child.
   const learnerName = (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner");
   const inviterName = invitingParentName ?? tc("aLearner");

@@ -19,6 +19,7 @@ import { displayName } from "@aivo/identity-display";
 import * as api from "@/lib/api";
 import {
   listAccessibleLearners,
+  type EndedGrantRef,
   getEffectivePermissions,
   type PermissionCatalogueDef,
   type PermissionPresetRow,
@@ -30,6 +31,7 @@ import type {
   RelationshipKind,
 } from "@/lib/contracts/learner-permissions";
 import { hasPermission as catalogueHasPermission } from "@/lib/contracts/learner-permissions";
+import { purgeEndedGrantStorage } from "@/lib/ended-grants";
 
 interface AccessibleLearner {
   learnerId: string;
@@ -40,6 +42,9 @@ interface AccessibleLearner {
 interface CaregiverScopeValue {
   status: "loading" | "ready" | "no-access" | "error";
   learners: AccessibleLearner[];
+  /** D04: grants that ended for this caller in the last 30 days (revoked /
+   * expired). Drives AccessEndedGate vs the generic empty state. */
+  endedGrants: EndedGrantRef[];
   activeLearner: AccessibleLearner | null;
   activeLearnerId: string | null;
   setActiveLearnerId: (id: string) => void;
@@ -98,6 +103,7 @@ export function useCaregiverGrantedKeys(keys: readonly string[]): string[] {
 
 export function CaregiverScopeProvider({ children }: { children: React.ReactNode }) {
   const [learners, setLearners] = React.useState<AccessibleLearner[]>([]);
+  const [endedGrants, setEndedGrants] = React.useState<EndedGrantRef[]>([]);
   const [activeLearnerId, setActiveLearnerId] = React.useState<string | null>(null);
   const [effective, setEffective] = React.useState<EffectivePermissionResult | null>(null);
   const [status, setStatus] = React.useState<CaregiverScopeValue["status"]>("loading");
@@ -108,8 +114,9 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
     let cancelled = false;
     setStatus("loading");
     listAccessibleLearners()
-      .then(({ learners }) => {
+      .then(({ learners, endedGrants }) => {
         if (cancelled) return;
+        setEndedGrants(endedGrants ?? []);
         const onlyCaregiver = learners.filter((l) => l.relationship === "caregiver");
         setLearners(onlyCaregiver);
         if (onlyCaregiver.length === 0) {
@@ -223,10 +230,17 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
     [effective],
   );
 
+  // D04: an ended grant means the learner is GONE, not missing — purge the
+  // learner-scoped caches so a stale selection can't shadow the gate.
+  React.useEffect(() => {
+    if (endedGrants.length > 0) purgeEndedGrantStorage(endedGrants);
+  }, [endedGrants]);
+
   const value = React.useMemo<CaregiverScopeValue>(
     () => ({
       status,
       learners,
+      endedGrants,
       activeLearner,
       activeLearnerId,
       setActiveLearnerId: (id: string) => setActiveLearnerId(id),
@@ -238,7 +252,7 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
       has: (key: string) => catalogueHasPermission(effective ?? undefined, key),
       reload: () => setVersion((v) => v + 1),
     }),
-    [status, learners, activeLearner, activeLearnerId, effective, invitingParentName, nameFor, suspended, revoked],
+    [status, learners, endedGrants, activeLearner, activeLearnerId, effective, invitingParentName, nameFor, suspended, revoked],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

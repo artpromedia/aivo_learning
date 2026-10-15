@@ -16,6 +16,7 @@ import { HandHeart } from "lucide-react";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
 import { CareTeamRecommendationList } from "@/components/brain/CareTeamRecommendationList";
 import { RoleLensHeader, FieldCapabilityTable, AccessEndedGate, useBrainLens } from "@/components/brain/lens/RoleLens";
+import { endedAccessDecision } from "@/lib/ended-grants";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { HonestState } from "@/components/brain/state-kit";
@@ -30,6 +31,12 @@ export default function CaregiverBrainPage() {
   const lensDenied = lens.status === "error" ? (lens.error as { code?: string } | undefined)?.code : null;
   if (lensDenied === "access_revoked") {
     return <AccessEndedGate learnerId={learnerId!} learnerName={scope.nameFor(learnerId!) ?? ""} endedAt={null} />;
+  }
+  // D04: the access-list itself proves access ended — the lens call never
+  // runs without a learner, so the ended grant drives the gate here.
+  const ended = endedAccessDecision({ learners: scope.learners, endedGrants: scope.endedGrants, selectedLearnerId: learnerId });
+  if (ended.kind === "ended") {
+    return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={scope.nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
   }
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
