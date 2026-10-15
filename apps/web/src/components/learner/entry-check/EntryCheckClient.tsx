@@ -1,11 +1,11 @@
 "use client";
 /**
- * D01 bounded entry check — the learner-facing flow (design handoff §15/§16).
- *
- * The SERVER scores every attempt and owns every status transition — this
- * component submits tap offsets / choices and renders the returned result
- * only as ✓/– on the ActivityRail (no correctness, no levels). A failed
- * write renders an honest retry state; it never marks an attempt itself.
+ * D01 bounded entry check — the learner-facing flow (design handoff §15/§16,
+ * brief P2b). The SERVER owns the task bank, scoring and every status
+ * transition: this component renders `currentTask` projections, submits tap
+ * offsets / choice ids, and shows results only as ✓/– progress (never
+ * correctness, never levels). Attempt keys persist in sessionStorage so a
+ * reload re-sends the SAME key (server-side idempotency).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -18,153 +18,352 @@ import {
   resumeEntryCheck,
   skipEntryCheck,
   type EntryCheckAttemptRow,
+  type EntryCheckProgress,
   type EntryCheckSession,
+  type EntryCheckTask,
 } from "@/lib/api/entry-check";
+import { offsetsForTaps, runSoundCheck, scheduleTimingTask } from "./use-entry-check-audio";
+import { BreakOfferDialog } from "@/components/learner/lesson-shell/BreakOfferDialog";
 
-type Task = { taskId: string; constructId: string; modality: string; kind: "timing" | "choice" | "pitch" };
+type TimingTask = Extract<EntryCheckTask, { kind: "timing" }>;
+type ChoiceTask = Extract<EntryCheckTask, { kind: "choice" }>;
 
-/** EC-MUSIC@v1 packaged opportunities, in cadence order. */
-const TASKS: Task[] = [
-  { taskId: "timing-taps-1", constructId: "rhythm_timing", modality: "auditory", kind: "timing" },
-  { taskId: "notation-choice-1", constructId: "rhythm_notation", modality: "visual", kind: "choice" },
-  { taskId: "timing-taps-2", constructId: "rhythm_timing", modality: "auditory", kind: "timing" },
-  { taskId: "pitch-disc-1", constructId: "pitch_discrimination", modality: "auditory", kind: "pitch" },
-  { taskId: "pitch-disc-2", constructId: "pitch_discrimination", modality: "auditory", kind: "pitch" },
-];
+const storageKey = (sessionId: string) => `aivo.entryCheck.${sessionId}`;
 
+function loadKeys(sessionId: string): Record<string, string> {
+  try { return JSON.parse(sessionStorage.getItem(storageKey(sessionId)) ?? "{}"); } catch { return {}; }
+}
+function saveKey(sessionId: string, taskRetry: string, key: string) {
+  const all = loadKeys(sessionId);
+  all[taskRetry] = key;
+  try { sessionStorage.setItem(storageKey(sessionId), JSON.stringify(all)); } catch { /* noop */ }
+}
 function uuid() {
   return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-/** ✓ / – per recorded attempt — never correctness. */
-export function ActivityRail({ attempts, bound }: { attempts: EntryCheckAttemptRow[]; bound: number }) {
+/** ✓ attempted / – not yet: the rail never shows correctness. */
+export function ActivityRail({ position, bound }: { position: number; bound: number }) {
   return (
     <div data-testid="entry-check-rail" aria-hidden="true" className="flex gap-1.5">
       {Array.from({ length: bound }, (_, i) => (
-        <span key={i} className={`h-2.5 w-2.5 rounded-full ${i < attempts.length ? "bg-[var(--primary,#6C5CE7)]" : "bg-slate-200"}`} />
+        <span
+          key={i}
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold"
+          style={{
+            background: i < position ? "var(--aivo-primary, #7C3AED)" : "var(--learner-warm-chip, #F3EEE8)",
+            color: i < position ? "#fff" : "var(--learner-warm-ink-faint, #9B8F7E)",
+          }}
+        >
+          {i < position ? "✓" : "–"}
+        </span>
       ))}
     </div>
   );
 }
 
+/** Notation glyphs for a pulse pattern: q quarter, h half. */
+function glyphsFor(pattern: string[]): string {
+  return pattern.map((p) => (p === "h" ? "𝅗𝅥" : "♩")).join(" ");
+}
+function namesFor(pattern: string[]): string {
+  return pattern.map((p) => (p === "h" ? "half" : "quarter")).join(", ");
+}
+
+interface ClientState {
+  session: EntryCheckSession | null;
+  attempts: EntryCheckAttemptRow[];
+  progress: EntryCheckProgress | null;
+  error: string | null;
+  uncertain: boolean;
+  breakOffer: boolean;
+}
+
+const initial: ClientState = { session: null, attempts: [], progress: null, error: null, uncertain: false, breakOffer: false };
+
 export function EntryCheckClient({ learnerId, sessionId }: { learnerId: string; sessionId: string }) {
   const t = useTranslations("entryCheck");
-  const [session, setSession] = useState<EntryCheckSession | null>(null);
-  const [attempts, setAttempts] = useState<EntryCheckAttemptRow[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [taps, setTaps] = useState<number[]>([]);
-  const beatAt = useRef<number | null>(null);
-  const attemptKeys = useRef(new Map<string, string>());
+  const [st, setSt] = useState<ClientState>(initial);
+  const [busy, setBusy] = useState(false);
+  const merge = (patch: Partial<ClientState>) => setSt((s) => ({ ...s, ...patch }));
+
+  const applyResponse = useCallback((data: any, attempts?: EntryCheckAttemptRow[]) => {
+    merge({
+      session: data.session ?? null,
+      progress: data.currentTask !== undefined ? {
+        scoredCount: data.scoredCount, bound: data.bound, position: data.position,
+        inconclusiveRetriesLeft: data.inconclusiveRetriesLeft ?? null, currentTask: data.currentTask ?? null,
+      } : null,
+      attempts: attempts ?? undefined,
+      error: null,
+    } as any);
+  }, []);
 
   const load = useCallback(async () => {
     const r = await getEntryCheck(learnerId, sessionId);
-    if (r.status === "success" && r.data) {
-      setSession(r.data.session);
-      setAttempts(r.data.attempts);
-    } else setError(r.error?.message ?? t("unavailable"));
-  }, [learnerId, sessionId, t]);
+    if (r.status === "success" && r.data) applyResponse(r.data, r.data.attempts);
+    else merge({ error: r.error?.message ?? t("unavailable") });
+  }, [learnerId, sessionId, applyResponse, t]);
 
   useEffect(() => { void load(); }, [load]);
 
-  const current = TASKS.find((tk) => !attempts.some((a) => a.taskId === tk.taskId));
-
-  const keyFor = (taskId: string, retry: number) => {
+  const attemptKeyFor = (taskId: string, retry: number) => {
     const k = `${taskId}:${retry}`;
-    if (!attemptKeys.current.has(k)) attemptKeys.current.set(k, uuid());
-    return attemptKeys.current.get(k)!;
+    const all = loadKeys(sessionId);
+    if (!all[k]) { all[k] = uuid(); saveKey(sessionId, k, all[k]); }
+    return all[k];
   };
 
-  const submit = async (task: Task, input: { tapOffsetsMs?: number[]; deviceLatencyMs?: number | null; playbackFailed?: boolean }) => {
-    setSubmitting(true);
-    const retry = attempts.filter((a) => a.taskId === task.taskId).length;
-    const r = await postEntryCheckAttempt(learnerId, sessionId, {
-      attemptKey: keyFor(task.taskId, retry),
-      taskId: task.taskId,
-      modality: task.modality,
-      ...input,
-    });
-    setSubmitting(false);
-    if (r.status !== "success") { setError(r.error?.message ?? t("unavailable")); return; }
+  const submit = async (task: EntryCheckTask, input: { tapOffsetsMs?: number[]; choiceId?: string; playbackFailed?: boolean }) => {
+    setBusy(true);
+    const retry = st.attempts.filter((a) => a.taskId === task.taskId).length;
+    const r = await postEntryCheckAttempt(learnerId, sessionId, { attemptKey: attemptKeyFor(task.taskId, retry), taskId: task.taskId, ...input });
+    setBusy(false);
+    if (r.status !== "success" || !r.data) { merge({ error: r.error?.message ?? t("unavailable") }); return; }
+    merge({ uncertain: r.data.result === "inconclusive" });
     await load();
   };
 
-  const act = async (fn: () => Promise<{ status: string; data?: { session: EntryCheckSession }; error?: { message: string } }>) => {
-    const r = await fn() as any;
-    if (r.status === "success" && r.data) setSession(r.data.session); else setError(r.error?.message ?? t("unavailable"));
+  const act = async (fn: Promise<any>) => {
+    const r = await fn;
+    if (r.status === "success" && r.data) applyResponse(r.data);
+    else merge({ error: r.error?.message ?? t("unavailable") });
   };
 
-  if (error && !session) return <p role="alert">{t("unavailable")}</p>;
-  if (!session) return <p>{t("loading")}</p>;
+  if (st.error && !st.session) {
+    return (
+      <div role="alert" className="mx-auto max-w-md rounded-card border p-5 text-center" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)" }}>
+        <p className="font-heading text-lg font-semibold">{t("unavailable")}</p>
+        <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-pill px-5 text-sm font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={() => { merge({ error: null }); void load(); }}>
+          {t("retry")}
+        </button>
+      </div>
+    );
+  }
+  if (!st.session) return <p className="p-6 text-center" aria-live="polite">{t("loading")}</p>;
 
+  const { session, progress } = st;
+  const current = progress?.currentTask ?? null;
   const done = session.status === "completed" || session.status === "skipped";
 
   return (
     <section data-testid="entry-check" className="mx-auto max-w-md">
-      <h1 className="text-xl font-extrabold">{t("title", { domain: session.domain })}</h1>
-      <ActivityRail attempts={attempts} bound={session.bound} />
+      <header className="mb-4">
+        <span data-testid="entry-check-pill" className="inline-flex items-center rounded-pill px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ background: "var(--learner-warm-chip, #F3EEE8)", color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          {t("headerPill")}
+        </span>
+        <h1 className="mt-2 font-heading text-2xl font-semibold">{t("title", { domain: session.domain })}</h1>
+        <p aria-live="polite" className="mt-1 text-sm" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          {t("progressText", { n: progress?.position ?? 0, bound: session.bound })}
+        </p>
+        <ActivityRail position={progress?.position ?? 0} bound={session.bound} />
+      </header>
 
       {session.status === "offered" || session.status === "access_setup" ? (
-        <div className="mt-4 flex flex-col gap-3">
-          <p>{t("accessPrompt")}</p>
-          <button disabled={submitting} onClick={async () => { setSubmitting(true); const r = await entryCheckAccessCheck(learnerId, sessionId, "auditory"); setSubmitting(false); if (r.status === "success" && r.data) setSession(r.data); else setError(r.error?.message ?? t("unavailable")); }}>
-            {t("accessOk")}
-          </button>
-          <button disabled={submitting} onClick={async () => { setSubmitting(true); const r = await entryCheckAccessCheck(learnerId, sessionId, "visual", ["no_audio_output"]); setSubmitting(false); if (r.status === "success" && r.data) setSession(r.data); else setError(r.error?.message ?? t("unavailable")); }}>
-            {t("accessNoSound")}
-          </button>
-        </div>
-      ) : null}
-
-      {session.status === "paused" ? (
-        <button className="mt-4" onClick={() => act(() => resumeEntryCheck(learnerId, sessionId))}>{t("resume")}</button>
+        <AccessSetupCard busy={busy} onDone={async (audio, latency) => {
+          setBusy(true);
+          const r = await entryCheckAccessCheck(learnerId, sessionId, audio, latency);
+          setBusy(false);
+          if (r.status === "success" && r.data) applyResponse(r.data);
+          else merge({ error: r.error?.message ?? t("unavailable") });
+        }} />
       ) : null}
 
       {session.status === "active" && current ? (
-        <div className="mt-4 flex flex-col gap-3" data-testid={`task-${current.taskId}`}>
+        <div className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)", background: "var(--learner-warm-card, #FFF)" }}>
           {current.kind === "timing" ? (
-            <>
-              <p>{t("tapPrompt")}</p>
-              <button
-                disabled={submitting}
-                onClick={() => {
-                  const now = performance.now();
-                  if (beatAt.current == null) { beatAt.current = now; setTaps([]); return; }
-                  setTaps((prev) => [...prev, Math.round(now - beatAt.current!)]);
-                }}
-              >
-                {t("tapButton", { count: taps.length })}
-              </button>
-              <button disabled={submitting || taps.length === 0} onClick={() => { void submit(current, { tapOffsetsMs: taps, deviceLatencyMs: 0 }); setTaps([]); beatAt.current = null; }}>
-                {t("tapSubmit")}
-              </button>
-            </>
+            <RhythmTapTask task={current} busy={busy} onSubmit={(offsets, failed) => void submit(current, failed ? { playbackFailed: true } : { tapOffsetsMs: offsets })} />
           ) : (
-            <>
-              <p>{current.kind === "pitch" ? t("pitchPrompt") : t("choicePrompt")}</p>
-              <button disabled={submitting} onClick={() => void submit(current, {})}>{t("choiceA")}</button>
-              <button disabled={submitting} onClick={() => void submit(current, {})}>{t("choiceB")}</button>
-            </>
+            <NotationChoiceTask task={current} busy={busy} onSubmit={(choiceId, failed) => void submit(current, failed ? { playbackFailed: true } : { choiceId })} />
           )}
-          <button className="text-sm underline" disabled={submitting} onClick={() => void submit(current, { playbackFailed: true })}>
-            {t("cantPlay")}
-          </button>
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => merge({ breakOffer: true })}>
+              {t("pause")}
+            </button>
+            <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => void act(skipEntryCheck(learnerId, sessionId))}>
+              {t("skip")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {st.uncertain ? (
+        <div role="status" className="mt-3 rounded-card p-4" style={{ background: "var(--learner-warm-chip, #F3EEE8)" }}>
+          <p className="font-heading font-semibold">{t("uncertain.title")}</p>
+          <p className="mt-1 text-sm">{t("uncertain.body")}</p>
+          <span className="mt-2 inline-flex rounded-pill px-3 py-1 text-[11px] font-extrabold" style={{ background: "var(--learner-warm-card, #FFF)" }}>{t("uncertain.chip")}</span>
         </div>
       ) : null}
 
       {session.status === "active" && !current ? (
-        <button className="mt-4" disabled={submitting} onClick={() => act(() => completeEntryCheck(learnerId, sessionId))}>{t("finish")}</button>
+        <button type="button" disabled={busy} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={() => void act(completeEntryCheck(learnerId, sessionId))}>
+          {t("finish")}
+        </button>
       ) : null}
 
-      {done ? <p className="mt-4" data-testid="entry-check-done">{t(session.status === "skipped" ? "skipped" : "done")}</p> : null}
-      {error ? <p role="alert" className="mt-2 text-sm">{error} <button onClick={() => { setError(null); void load(); }}>{t("retry")}</button></p> : null}
-
-      {session.status === "active" ? (
-        <div className="mt-6 flex gap-4 text-sm">
-          <button onClick={() => act(() => pauseEntryCheck(learnerId, sessionId))}>{t("pause")}</button>
-          <button onClick={() => act(() => skipEntryCheck(learnerId, sessionId))}>{t("skip")}</button>
+      {session.status === "paused" ? (
+        <div className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)" }}>
+          <p className="font-heading font-semibold">{t("pausedTitle")}</p>
+          <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-pill px-5 text-sm font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={() => void act(resumeEntryCheck(learnerId, sessionId))}>
+            {t("resume")}
+          </button>
         </div>
       ) : null}
+
+      {done ? (
+        <div data-testid="entry-check-done" className="rounded-card border p-5 text-center" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)" }}>
+          <p className="font-heading text-lg font-semibold">{t(session.status === "skipped" ? "skipped.title" : "complete.title")}</p>
+          <p className="mt-1 text-sm">{t(session.status === "skipped" ? "skipped.body" : "complete.body", { n: progress?.position ?? 0 })}</p>
+          {session.status === "completed" ? <p className="mt-1 text-xs" style={{ color: "var(--learner-warm-ink-faint, #9B8F7E)" }}>{t("complete.notAssessed")}</p> : null}
+        </div>
+      ) : null}
+
+      {st.error && st.session ? <p role="alert" className="mt-2 text-sm">{st.error}</p> : null}
+      {st.breakOffer ? <BreakOfferDialog onAccept={() => { merge({ breakOffer: false }); void act(pauseEntryCheck(learnerId, sessionId)); }} onDecline={() => merge({ breakOffer: false })} /> : null}
     </section>
+  );
+}
+
+/* ------------------------------ task parts ------------------------------ */
+
+function AccessSetupCard({ busy, onDone }: { busy: boolean; onDone: (audio: "ok" | "failed" | "declined", latency?: number) => Promise<void> }) {
+  const t = useTranslations("entryCheck.access");
+  const [phase, setPhase] = useState<"idle" | "playing" | "heard" | "done">("idle");
+  const taps = useRef<number[]>([]);
+  const [beat, setBeat] = useState(-1);
+  return (
+    <div data-testid="access-setup" className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)", background: "var(--learner-warm-card, #FFF)" }}>
+      <p className="font-heading font-semibold">{t("title")}</p>
+      <p className="mt-1 text-sm">{t("body")}</p>
+      {phase === "idle" ? (
+        <button type="button" disabled={busy} data-testid="sound-check-play" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }}
+          onClick={async () => {
+            setPhase("playing");
+            taps.current = [];
+            const latency = await runSoundCheck(setBeat, taps.current);
+            setPhase(latency == null ? "idle" : "heard");
+            if (latency == null) await onDone("failed");
+            else await onDone("ok", Math.abs(latency));
+          }}>
+          {t("play")}
+        </button>
+      ) : (
+        <div className="mt-4">
+          <p aria-live="polite" className="text-sm">{t("tapAlong", { beat: Math.max(0, beat + 1) })}</p>
+          <button type="button" data-testid="sound-check-tap" className="mt-2 flex min-h-20 w-full items-center justify-center rounded-card text-lg font-extrabold text-white" style={{ background: beat >= 0 ? "var(--aivo-primary, #7C3AED)" : "var(--learner-warm-ink-soft, #6B6459)" }}
+            onClick={() => taps.current.push(performance.now())}>
+            {t("tap")}
+          </button>
+        </div>
+      )}
+      <div className="mt-3 flex gap-3 text-sm">
+        <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => void onDone("failed")}>{t("noSound")}</button>
+        <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => void onDone("declined")}>{t("skipSound")}</button>
+      </div>
+      <p className="mt-2 text-xs" style={{ color: "var(--learner-warm-ink-faint, #9B8F7E)" }}>{t("visualNote")}</p>
+    </div>
+  );
+}
+
+function RhythmTapTask({ task, busy, onSubmit }: { task: TimingTask; busy: boolean; onSubmit: (offsets: number[], playbackFailed: boolean) => void }) {
+  const t = useTranslations("entryCheck.task");
+  const [beat, setBeat] = useState(-1);
+  const [running, setRunning] = useState(false);
+  const taps = useRef<number[]>([]);
+  const sched = useRef<{ beatTimes: number[]; stop: () => void } | null>(null);
+  const reduceMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+  const start = () => {
+    taps.current = [];
+    const s = scheduleTimingTask({ bpm: task.bpm, leadInBeats: task.leadInBeats, tapBeats: task.tapBeats, auditory: task.modality === "auditory" }, (i) => setBeat(i));
+    setRunning(true);
+    sched.current = s;
+    if (!s) onSubmit([], true); // audio scheduling failed → access_barrier
+  };
+  const tap = () => { if (sched.current) taps.current.push(performance.now()); };
+  const finish = () => {
+    const s = sched.current;
+    sched.current = null;
+    setRunning(false);
+    if (!s) return;
+    onSubmit(offsetsForTaps(taps.current, s.beatTimes, task.leadInBeats), false);
+  };
+  useEffect(() => () => sched.current?.stop(), []);
+
+  return (
+    <div data-testid={`task-${task.taskId}`}>
+      <p className="font-heading font-semibold">{t("timing.title")}</p>
+      <p className="mt-1 text-sm">{task.modality === "visual_pulse" ? t("timing.visualBody") : t("timing.body")}</p>
+      {!running ? (
+        <button type="button" disabled={busy} data-testid="timing-start" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={start}>
+          {t("timing.start")}
+        </button>
+      ) : (
+        <div className="mt-4">
+          <div data-testid="pulse-ring" aria-hidden="true" className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full text-lg font-extrabold"
+            style={{
+              background: beat >= task.leadInBeats ? "var(--aivo-primary, #7C3AED)" : "var(--learner-warm-chip, #F3EEE8)",
+              color: beat >= task.leadInBeats ? "#fff" : "var(--learner-warm-ink-soft, #6B6459)",
+              transform: !reduceMotion && beat >= 0 ? "scale(1.05)" : "scale(1)",
+              transition: reduceMotion ? "none" : "transform 120ms",
+            }}>
+            {beat >= 0 ? beat + 1 : ""}
+          </div>
+          <p aria-live="polite" className="text-center text-sm">{beat < task.leadInBeats ? t("timing.leadIn") : t("timing.tapNow")}</p>
+          <button type="button" data-testid="timing-tap" aria-keyshortcuts="Space Enter" className="mt-2 flex min-h-24 w-full items-center justify-center rounded-card text-xl font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={tap}>
+            {t("timing.tap", { count: taps.current.length })}
+          </button>
+          <button type="button" disabled={busy || taps.current.length === 0} data-testid="timing-submit" className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-pill text-sm font-extrabold" style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)" }} onClick={finish}>
+            {t("timing.submit")}
+          </button>
+        </div>
+      )}
+      <button type="button" className="mt-3 text-sm underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => onSubmit([], true)}>
+        {t("cantPlay")}
+      </button>
+    </div>
+  );
+}
+
+function NotationChoiceTask({ task, busy, onSubmit }: { task: ChoiceTask; busy: boolean; onSubmit: (choiceId: string, playbackFailed: boolean) => void }) {
+  const t = useTranslations("entryCheck.task");
+  const [choice, setChoice] = useState<string | null>(null);
+  return (
+    <div data-testid={`task-${task.taskId}`}>
+      <p className="font-heading font-semibold">{t("choice.title")}</p>
+      <p className="mt-1 text-sm">{t("choice.body")}</p>
+      <div aria-label={t("choice.pulse")} className="mt-3 flex gap-1">
+        {task.pulse.map((p, i) => (
+          <span key={i} aria-hidden="true" className="inline-block rounded-sm" style={{ width: p >= 2 ? 36 : 18, height: 10, background: "var(--aivo-primary, #7C3AED)" }} />
+        ))}
+        <span className="sr-only">{task.pulse.join(", ")}</span>
+      </div>
+      <div role="radiogroup" aria-label={t("choice.options")} className="mt-4 flex flex-col gap-2">
+        {task.options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={choice === o.id}
+            aria-label={namesFor(o.pattern)}
+            data-testid={`choice-${o.id}`}
+            className="flex min-h-14 items-center justify-center rounded-card text-2xl tracking-widest"
+            style={{
+              border: choice === o.id ? "2.5px solid var(--aivo-primary, #7C3AED)" : "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+              background: "var(--learner-warm-card, #FFF)",
+            }}
+            onClick={() => setChoice(o.id)}
+          >
+            <span aria-hidden="true">{glyphsFor(o.pattern)}</span>
+          </button>
+        ))}
+      </div>
+      <button type="button" disabled={busy || !choice} data-testid="choice-submit" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)", opacity: choice ? 1 : 0.5 }} onClick={() => choice && onSubmit(choice, false)}>
+        {t("choice.submit")}
+      </button>
+      <button type="button" className="mt-3 text-sm underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => onSubmit("", true)}>
+        {t("cantPlay")}
+      </button>
+    </div>
   );
 }

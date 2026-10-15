@@ -27116,32 +27116,76 @@
     "accessibleName": "{name}, {subject}-Tutor"
   },
   "entryCheck": {
-    "title": "{domain}-Einstiegscheck",
+    "title": "Einstiegscheck für {domain}",
+    "body": "Ein paar kurze Aufgaben, damit wir am richtigen Punkt starten.",
+    "sub": "Etwa 2 Minuten. Es zählt nie gegen dich.",
+    "start": "Check starten",
+    "notNow": "Nicht jetzt",
+    "headerPill": "Den richtigen Startpunkt finden",
     "loading": "Dein Check wird vorbereitet…",
     "unavailable": "Dieser Check ist gerade nicht verfügbar.",
-    "accessPrompt": "Erst ein kurzer Test — kannst du auf diesem Gerät Ton hören?",
-    "accessOk": "Ja, ich kann hören",
-    "accessNoSound": "Kein Ton / ich schaue lieber",
+    "retry": "Erneut versuchen",
     "resume": "Weitermachen",
-    "pause": "Pause machen",
+    "pause": "Eine Pause machen",
     "skip": "Vorerst überspringen",
-    "finish": "Fertig",
-    "done": "Gut gemacht — das war der ganze Check.",
-    "skipped": "Kein Problem — wir können später weitermachen.",
-    "retry": "Nochmal versuchen",
-    "tapPrompt": "Tippe im Takt, den du hörst.",
-    "tapButton": "Tippen ({count})",
-    "tapSubmit": "Das ist mein Rhythmus",
-    "choicePrompt": "Welches passt zu dem, was du gehört hast?",
-    "pitchPrompt": "Sind diese Töne gleich oder verschieden?",
-    "choiceA": "Option A",
-    "choiceB": "Option B",
-    "cantPlay": "Ich kann es nicht hören",
+    "finish": "Geschafft",
+    "pausedTitle": "Pausenzeit — dein Platz ist gespeichert.",
+    "progressText": "Aktivität {n} von bis zu {bound}",
+    "uncertain": {
+      "title": "Die war schwer zu lesen",
+      "body": "Macht nichts — wir zählen sie einfach nicht.",
+      "chip": "Nicht als falsch markiert"
+    },
+    "skipped": {
+      "title": "Kein Problem",
+      "body": "Wir können jederzeit zurückkommen."
+    },
+    "complete": {
+      "title": "Gut gemacht",
+      "body": "Du hast {n} Aktivitäten versucht — das war der ganze Check.",
+      "notAssessed": "Tonhöhe bleibt vorerst unbewertet — wir markieren nur, was wir prüfen konnten."
+    },
+    "access": {
+      "title": "Kurzer Soundcheck",
+      "body": "Du hörst 4 Klicks — tippe mit.",
+      "play": "Klicks abspielen",
+      "tapAlong": "Schlag {beat} — tippe!",
+      "tap": "TIPPEN",
+      "noSound": "Ich kann es nicht hören",
+      "skipSound": "Ton überspringen",
+      "visualNote": "Kein Ton? Du bekommst die Schau-und-Tipp-Version."
+    },
+    "task": {
+      "timing": {
+        "title": "Tippe im Takt",
+        "body": "Hör auf den Einzähler, dann tippe auf jeden Schlag.",
+        "visualBody": "Sieh dem Ring beim Zählen zu, dann tippe auf jeden Schlag.",
+        "start": "Takt abspielen",
+        "leadIn": "Fertig machen…",
+        "tapNow": "Tippe auf den Schlag!",
+        "tap": "TIPPEN ({count})",
+        "submit": "Das ist mein Rhythmus"
+      },
+      "choice": {
+        "title": "Welchen Rhythmus hast du gehört?",
+        "body": "Wähle das passende Muster.",
+        "pulse": "Der gehörte Puls",
+        "options": "Rhythmus-Optionen",
+        "submit": "Die ist es"
+      },
+      "quarter": "Viertel",
+      "half": "Halbe",
+      "cantPlay": "Ich kann es nicht hören"
+    },
     "adult": {
-      "title": "{domain}-Einstiegscheck",
+      "title": "Einstiegscheck für {domain}",
+      "what": "Ein kurzer Einstufungscheck (Version {version}), den der Lernende vor den Lektionen gemacht hat.",
       "progress": "{n} von {bound} Aufgaben versucht",
-      "policy": "Check-Version {version}",
+      "policy": "Checkversion {version}",
       "validCount": "{n} Aufgaben abgeschlossen",
+      "notAssessedWhy": "Manche Bereiche bleiben unbewertet — nicht in dieser Version oder durch eine Barriere blockiert.",
+      "whatChanged": "Die nächste Lektion startet mit diesem Bild statt mit einer Vermutung.",
+      "offerPending": "Ein Check wurde angeboten und noch nicht gemacht.",
       "status": {
         "offered": "Angeboten",
         "access_setup": "Einrichtung",

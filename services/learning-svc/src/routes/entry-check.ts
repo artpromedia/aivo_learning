@@ -1,29 +1,33 @@
 /**
- * D01 bounded entry check routes (design handoff §15/§16, Closure Pack D01).
+ * D01 bounded entry check routes (design handoff §15/§16, briefs P2/P2b).
  *
  *   POST /api/learning/learners/:learnerId/entry-check
  *       offer a check for {domain}: the registered policy yields an 'offered'
- *       session; a domain with no policy answers 200 {status:'unavailable',
- *       reason} — never a fabricated check. A second offer returns the
- *       existing open session (partial unique index on open status).
+ *       session; a domain with no policy answers {status:'unavailable',
+ *       reason}. A second offer returns the existing open session (partial
+ *       unique index on open status).
  *   GET  /api/learning/learners/:learnerId/entry-check/:sessionId
- *       session + attempt ledger. Carries NO correctness fields — scoring
- *       stays server-side until evidence is written at completion.
- *   POST .../entry-check/:sessionId/access-check
- *       records taskSet + accessBarriers and activates the check.
+ *       session + attempt ledger + currentTask (the server-owned projection
+ *       of the next task — answer keys never leave the server) + progress.
+ *   PATCH .../entry-check/:sessionId/access-check
+ *       {audio:'ok'|'failed'|'declined', calibratedLatencyMs?} — the SERVER
+ *       decides taskSet (ok→auditory, failed/declined→visual) and
+ *       accessBarriers (['audio_unavailable'] on failed/declined) and stores
+ *       the measured latency for later scoring.
  *   POST .../entry-check/:sessionId/attempts
- *       append-only, idempotent on (session, attemptKey): a replay returns
- *       the stored row, never a second count. Rhythm timing is scored
- *       server-side (median |offset - latency| <= 120ms, >= 3 taps); a
- *       missing latency or <3 taps lands 'inconclusive'; playback failure is
- *       'access_barrier'. Retries per opportunity cap at the policy's
- *       maxInconclusiveRetriesPerOpportunity; exhausted means no more.
- *   POST .../entry-check/:sessionId/pause | /resume | /skip
- *   POST .../entry-check/:sessionId/complete
- *       writes entry_check_evidence per construct — provisional when >=1
- *       valid attempt, otherwise not_assessed — and never upgrades later.
- *       Idempotent: ON CONFLICT keeps the first write (a skipped session
- *       completing for evidence gets status 'skipped', not 'completed').
+ *       timing  {attemptKey, taskId, tapOffsetsMs[], deviceLatencyMs?}
+ *               — scored against the session's calibrated latency (attempt
+ *               override allowed); missing calibration on an auditory
+ *               timing task => inconclusive.
+ *       choice  {attemptKey, taskId, choiceId} — scored against the
+ *               server-side key: valid + correct/incorrect; missing or
+ *               unknown choiceId => 400.
+ *       {playbackFailed:true} => access_barrier. Idempotent on
+ *       (session, attempt_key): a replay returns the stored row.
+ *   POST .../entry-check/:sessionId/pause | /resume | /skip | /complete
+ *       complete writes entry_check_evidence per construct — provisional
+ *       when >=1 valid attempt on a qualified construct, not_assessed
+ *       otherwise (pitch_discrimination is never served in v1).
  *
  * Every route is learner-scoped via requireLearnerAccess — the same helper
  * the lesson-shell pause/answer routes use.
@@ -32,7 +36,14 @@ import { FastifyInstance } from "fastify";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { entryCheckAttempts, entryCheckEvidence, entryCheckSessions } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
-import { entryCheckPolicyFor, scoreRhythmTiming } from "../services/entry-check/policy.js";
+import {
+  choiceKeyFor,
+  constructForTask,
+  entryCheckPolicyFor,
+  scoreRhythmTiming,
+  taskSequence,
+  type EntryCheckTask,
+} from "../services/entry-check/policy.js";
 
 const OPEN_STATUSES = ["offered", "access_setup", "active", "paused"] as const;
 
@@ -50,6 +61,36 @@ function publicSession(row: any) {
     position: row.position,
     createdAt: row.createdAt,
     completedAt: row.completedAt,
+  };
+}
+
+/** Client projection of a task — NEVER carries an answer key. */
+function projectTask(task: EntryCheckTask | undefined) {
+  if (!task) return null;
+  return task.kind === "timing"
+    ? { taskId: task.taskId, kind: "timing", modality: task.modality, bpm: task.bpm, leadInBeats: task.leadInBeats, tapBeats: task.tapBeats }
+    : { taskId: task.taskId, kind: "choice", modality: task.modality, pulse: task.pulse, options: task.options };
+}
+
+/** Progress + next-task block attached to every read/mutation response. */
+async function progressFor(db: any, row: any) {
+  const seq = row.taskSet ? taskSequence(row.taskSet) : [];
+  const attempts = await db
+    .select({ taskId: entryCheckAttempts.taskId, result: entryCheckAttempts.result })
+    .from(entryCheckAttempts)
+    .where(eq(entryCheckAttempts.sessionId, row.id));
+  const scored = new Set(attempts.filter((a: any) => a.result === "valid").map((a: any) => a.taskId)).size;
+  const currentTask = seq.find((t) => !attempts.some((a: any) => a.taskId === t.taskId)) ?? null;
+  const retriesUsed = currentTask ? attempts.filter((a: any) => a.taskId === currentTask.taskId).length : 0;
+  const policy = entryCheckPolicyFor(row.domain);
+  return {
+    scoredCount: scored,
+    bound: row.bound,
+    position: row.position,
+    inconclusiveRetriesLeft: currentTask && policy
+      ? Math.max(0, policy.maxInconclusiveRetriesPerOpportunity + 1 - retriesUsed)
+      : null,
+    currentTask: projectTask(currentTask ?? undefined),
   };
 }
 
@@ -80,7 +121,9 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
         ),
       )
       .limit(1);
-    if (existing) return reply.send({ session: publicSession(existing) });
+    if (existing) {
+      return reply.send({ session: publicSession(existing), ...(await progressFor(db, existing)) });
+    }
 
     const auth = (request as any).auth;
     const [row] = await db
@@ -111,9 +154,9 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
           ),
         )
         .limit(1);
-      return reply.send({ session: publicSession(again) });
+      return reply.send({ session: publicSession(again), ...(await progressFor(db, again)) });
     }
-    return reply.code(201).send({ session: publicSession(row) });
+    return reply.code(201).send({ session: publicSession(row), ...(await progressFor(db, row)) });
   });
 
   const loadSession = async (request: any, reply: any, db: any) => {
@@ -148,25 +191,41 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       })
       .from(entryCheckAttempts)
       .where(eq(entryCheckAttempts.sessionId, row.id));
-    return reply.send({ session: publicSession(row), attempts });
+    // Durable evidence is an adult-facing fact once written (provisional
+    // class + counts + stable id — never per-attempt correctness).
+    const evidence = await db
+      .select()
+      .from(entryCheckEvidence)
+      .where(eq(entryCheckEvidence.sessionId, row.id));
+    return reply.send({ session: publicSession(row), attempts, evidence, ...(await progressFor(db, row)) });
   });
 
-  app.post(`${base}/:sessionId/access-check`, async (request, reply) => {
+  app.patch(`${base}/:sessionId/access-check`, async (request, reply) => {
     const row = await loadSession(request, reply, db);
     if (!row) return;
-    const { taskSet, accessBarriers } = request.body as { taskSet: string; accessBarriers?: string[] };
-    if (!taskSet || !["auditory", "visual"].includes(taskSet)) {
-      return reply.code(400).send({ error: "taskSet must be 'auditory' or 'visual'" });
+    const { audio, calibratedLatencyMs } = request.body as { audio: string; calibratedLatencyMs?: number };
+    if (!audio || !["ok", "failed", "declined"].includes(audio)) {
+      return reply.code(400).send({ error: "audio must be 'ok', 'failed' or 'declined'" });
     }
     if (!["offered", "access_setup", "active", "paused"].includes(row.status)) {
       return reply.code(409).send({ error: `cannot run access check on a '${row.status}' session` });
     }
+    // The SERVER decides the task set and barriers — the client only
+    // reports the audio outcome and its measured latency.
+    const taskSet = audio === "ok" ? "auditory" : "visual";
+    const accessBarriers = audio === "ok" ? [] : ["audio_unavailable"];
     const [updated] = await db
       .update(entryCheckSessions)
-      .set({ taskSet, accessBarriers: accessBarriers ?? [], status: "active", updatedAt: new Date() } as any)
+      .set({
+        taskSet,
+        accessBarriers,
+        calibratedLatencyMs: audio === "ok" ? calibratedLatencyMs ?? null : null,
+        status: "active",
+        updatedAt: new Date(),
+      } as any)
       .where(eq(entryCheckSessions.id, row.id))
       .returning();
-    return reply.send({ session: publicSession(updated) });
+    return reply.send({ session: publicSession(updated), ...(await progressFor(db, updated)) });
   });
 
   app.post(`${base}/:sessionId/attempts`, async (request, reply) => {
@@ -178,23 +237,19 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
     const body = request.body as {
       attemptKey: string;
       taskId: string;
-      modality: string;
       tapOffsetsMs?: number[];
       deviceLatencyMs?: number | null;
+      choiceId?: string;
       playbackFailed?: boolean;
-      retryIndex?: number;
     };
     if (!body.attemptKey || !body.taskId) {
       return reply.code(400).send({ error: "attemptKey and taskId are required" });
     }
     const policy = entryCheckPolicyFor(row.domain);
     if (!policy) return reply.code(409).send({ error: "session domain has no registered policy" });
-    const construct = policy.constructs.find((c) => c.taskIds.includes(body.taskId));
-    if (!construct) return reply.code(422).send({ error: `task '${body.taskId}' is not in the ${policy.version} package` });
-
-    const opportunityIndex = policy.constructs.indexOf(construct) === -1
-      ? 0
-      : policy.constructs.flatMap((c) => c.taskIds).indexOf(body.taskId);
+    const seq = taskSequence(row.taskSet ?? "visual");
+    const task = seq.find((t) => t.taskId === body.taskId);
+    if (!task) return reply.code(422).send({ error: `task '${body.taskId}' is not in the ${policy.version} ${row.taskSet} sequence` });
 
     // Idempotency: the unique (session, attempt_key) row wins — a replay
     // returns the stored verdict and never double-counts.
@@ -204,50 +259,65 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       .where(and(eq(entryCheckAttempts.sessionId, row.id), eq(entryCheckAttempts.attemptKey, body.attemptKey)))
       .limit(1);
     if (existing) {
-      return reply.send({ attempt: { attemptKey: existing.attemptKey, result: existing.result, retryIndex: existing.retryIndex }, replayed: true });
+      return reply.send({ attempt: { attemptKey: existing.attemptKey, result: existing.result, retryIndex: existing.retryIndex }, replayed: true, ...(await progressFor(db, row)) });
     }
 
-    // Retry cap per opportunity: inconclusive retries beyond the policy
-    // bound exhaust the opportunity instead of stacking attempts.
+    // Retry cap per opportunity (retries = attempts already recorded on
+    // this task): beyond the policy bound the opportunity is exhausted.
     const prior = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(entryCheckAttempts)
       .where(and(eq(entryCheckAttempts.sessionId, row.id), eq(entryCheckAttempts.taskId, body.taskId)));
     const retryIndex = prior[0]?.count ?? 0;
     if (retryIndex > policy.maxInconclusiveRetriesPerOpportunity) {
-      return reply.code(409).send({ error: "opportunity exhausted", opportunityExhausted: true });
+      return reply.code(409).send({ error: "opportunity exhausted", opportunityExhausted: true, ...(await progressFor(db, row)) });
     }
 
     let result: "valid" | "inconclusive" | "access_barrier";
     let scoreCorrect: boolean | null = null;
+    let latencyUsed: number | null = null;
     if (body.playbackFailed) {
       result = "access_barrier";
-    } else if (construct.constructId === "rhythm_timing") {
-      const scored = scoreRhythmTiming(body.tapOffsetsMs ?? [], body.deviceLatencyMs ?? null);
-      if (scored === null) result = "inconclusive";
-      else {
-        result = "valid";
-        scoreCorrect = scored;
+    } else if (task.kind === "timing") {
+      // Server applies the session's calibrated latency; an explicit
+      // attempt override is honoured. Auditory timing without calibration
+      // is inconclusive (spec).
+      const latency = body.deviceLatencyMs ?? row.calibratedLatencyMs;
+      latencyUsed = latency ?? null;
+      if (task.modality === "auditory" && latency == null) {
+        result = "inconclusive";
+      } else {
+        const scored = scoreRhythmTiming(body.tapOffsetsMs ?? [], latency ?? null);
+        if (scored === null) result = "inconclusive";
+        else {
+          result = "valid";
+          scoreCorrect = scored;
+        }
       }
     } else {
-      // Visual choice / packaged non-timing tasks record what the client
-      // presented; correctness is not decided by the client either — v1
-      // treats a rendered choice as valid evidence of exposure.
+      // Choice: scored against the server-side key. Missing/unknown
+      // choiceId is a client error, never a silent 'valid'.
+      if (typeof body.choiceId !== "string" || !task.options.some((o) => o.id === body.choiceId)) {
+        return reply.code(400).send({ error: "choiceId must be one of the task's option ids" });
+      }
       result = "valid";
+      scoreCorrect = body.choiceId === choiceKeyFor(body.taskId);
     }
 
+    const constructId = constructForTask(body.taskId)!;
+    const opportunityIndex = seq.indexOf(task);
     const [inserted] = await db
       .insert(entryCheckAttempts)
       .values({
         sessionId: row.id,
         attemptKey: body.attemptKey,
         opportunityIndex,
-        constructId: construct.constructId,
+        constructId,
         taskId: body.taskId,
-        modality: body.modality ?? construct.modality,
+        modality: task.modality,
         result,
         scoreCorrect,
-        deviceLatencyMs: body.deviceLatencyMs ?? null,
+        deviceLatencyMs: latencyUsed,
         retryIndex,
       } as any)
       .onConflictDoNothing()
@@ -258,23 +328,24 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
         .from(entryCheckAttempts)
         .where(and(eq(entryCheckAttempts.sessionId, row.id), eq(entryCheckAttempts.attemptKey, body.attemptKey)))
         .limit(1);
-      return reply.send({ attempt: { attemptKey: won.attemptKey, result: won.result, retryIndex: won.retryIndex }, replayed: true });
+      return reply.send({ attempt: { attemptKey: won.attemptKey, result: won.result, retryIndex: won.retryIndex }, replayed: true, ...(await progressFor(db, row)) });
     }
 
     const total = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(entryCheckAttempts)
       .where(eq(entryCheckAttempts.sessionId, row.id));
-    await db
+    const [updated] = await db
       .update(entryCheckSessions)
       .set({ position: total[0]?.count ?? 0, updatedAt: new Date() } as any)
-      .where(eq(entryCheckSessions.id, row.id));
+      .where(eq(entryCheckSessions.id, row.id))
+      .returning();
 
     const exhausted = result === "inconclusive" && retryIndex >= policy.maxInconclusiveRetriesPerOpportunity;
     return reply.code(201).send({
       attempt: { attemptKey: inserted.attemptKey, result: inserted.result, retryIndex: inserted.retryIndex },
       opportunityExhausted: exhausted,
-      position: total[0]?.count ?? 0,
+      ...(await progressFor(db, updated)),
     });
   });
 
@@ -290,7 +361,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
         .set({ status: to, updatedAt: new Date() } as any)
         .where(eq(entryCheckSessions.id, row.id))
         .returning();
-      return reply.send({ session: publicSession(updated) });
+      return reply.send({ session: publicSession(updated), ...(await progressFor(db, updated)) });
     };
 
   app.post(`${base}/:sessionId/pause`, transition(["active", "access_setup"], "paused"));
@@ -305,10 +376,7 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
         .select()
         .from(entryCheckEvidence)
         .where(eq(entryCheckEvidence.sessionId, row.id));
-      return reply.send({ session: publicSession(row), evidence });
-    }
-    if (!["active", "paused", "skipped", "access_setup", "offered"].includes(row.status)) {
-      return reply.code(409).send({ error: `cannot complete a '${row.status}' session` });
+      return reply.send({ session: publicSession(row), evidence, ...(await progressFor(db, row)) });
     }
 
     const policy = entryCheckPolicyFor(row.domain);
@@ -317,11 +385,19 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       .from(entryCheckAttempts)
       .where(eq(entryCheckAttempts.sessionId, row.id));
 
+    const audioFailed = (row.accessBarriers ?? []).includes("audio_unavailable");
     const evidenceRows = (policy?.constructs ?? []).map((c) => {
       const mine = attempts.filter((a: any) => a.constructId === c.constructId);
       const valid = mine.filter((a: any) => a.result === "valid");
       const correct = valid.filter((a: any) => a.scoreCorrect === true);
       const assessed = c.qualified && valid.length > 0;
+      // Why a construct ended not_assessed — an honest reason, never a
+      // fabricated measurement.
+      const notAssessedReason = assessed
+        ? null
+        : !c.qualified
+          ? audioFailed && c.constructId === "pitch_discrimination" ? "access_barrier" : "not_qualified"
+          : mine.some((a: any) => a.result === "access_barrier") ? "access_barrier" : "no_valid_attempts";
       return {
         sessionId: row.id,
         tenantId: row.tenantId,
@@ -347,6 +423,6 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
       .select()
       .from(entryCheckEvidence)
       .where(eq(entryCheckEvidence.sessionId, row.id));
-    return reply.send({ session: publicSession(updated), evidence });
+    return reply.send({ session: publicSession(updated), evidence, ...(await progressFor(db, updated)) });
   });
 }

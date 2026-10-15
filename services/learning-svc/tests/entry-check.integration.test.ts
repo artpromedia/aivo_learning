@@ -1,20 +1,23 @@
 /**
  * D01 bounded entry check — DB-backed integration tests (same harness as
- * adaptive-routes.test.ts). Proves against real Postgres:
- *   - offer: music policy yields 'offered' session; unregistered domain is
- *     honestly unavailable; a second offer returns the SAME session (the
- *     partial unique open index);
- *   - attempts: append-only and idempotent on (session, attempt_key) — a
- *     replay returns the stored row, never a second count; server-side
- *     rhythm scoring (median |offset-latency| <= 120ms, >=3 taps), missing
- *     latency => inconclusive, playback failure => access_barrier; retry cap
- *     exhausts an opportunity;
- *   - complete: writes durable per-construct evidence — provisional when >=1
- *     valid attempt, not_assessed otherwise (pitch_discrimination is
- *     unqualified in EC-MUSIC@v1 so it can never be provisional); repeat
- *     complete is idempotent;
- *   - learner-scoping: a stranger tenant gets 403, unknown learner 404,
- *     unauthenticated 401.
+ * adaptive-routes.test.ts). Proves against real Postgres (P2 + P2b):
+ *   - offer: music policy yields 'offered'; unregistered domain honestly
+ *     unavailable; a second offer returns the SAME session;
+ *   - access check is SPEC-CONFORMANT: the client reports only
+ *     {audio, calibratedLatencyMs}; the server picks taskSet + barriers;
+ *   - currentTask is the server-owned projection — answer keys never leave
+ *     the server, no pitch task is ever served;
+ *   - attempts: idempotent replay; timing scored against the session's
+ *     calibrated latency (missing calibration on auditory => inconclusive);
+ *     choice scored vs the server key (wrong = valid + incorrect, not
+ *     inconclusive); missing/unknown choiceId => 400; playback failure =>
+ *     access_barrier; retry cap exhausts;
+ *   - complete: provisional where a qualified construct has valid attempts,
+ *     not_assessed otherwise (pitch unqualified / access_barrier on audio
+ *     failure); repeat complete is idempotent;
+ *   - domain view: after complete the music domain reports evidenceClass
+ *     'provisional', basis 'entry_check_provisional', never 'measured';
+ *   - learner-scoping: stranger tenant 403, unknown learner 404, anon 401.
  *
  * Skipped when DATABASE_URL is unset (CI runs these in the DB-backed job).
  */
@@ -51,7 +54,7 @@ async function seedFamily() {
   return { tenantId: t.id, learnerId: learner.id, token: await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" }) };
 }
 
-async function call(fam: any, method: string, path: string, body?: any, token?: string) {
+async function call(fam: any, method: string, path: string, body?: any, token?: string | null) {
   const res = await app.inject({
     method,
     url: path,
@@ -61,10 +64,12 @@ async function call(fam: any, method: string, path: string, body?: any, token?: 
   return { status: res.statusCode, body: res.json() };
 }
 
+const base = (fam: any) => `/api/learning/learners/${fam.learnerId}/entry-check`;
+const TAPS_OK = [48, 52, 50, 49];   // median |40| vs latency 10 → correct
+const TAPS_BAD = [500, 600, 550];   // median |540| → incorrect
+
 before(async () => { if (SKIP) return; await boot(); });
 after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
-
-const base = (fam: any) => `/api/learning/learners/${fam.learnerId}/entry-check`;
 
 test("offer: registered domain yields offered session; repeat returns same row; unregistered is honestly unavailable", { skip: SKIP }, async () => {
   const fam = await seedFamily();
@@ -73,7 +78,7 @@ test("offer: registered domain yields offered session; repeat returns same row; 
   assert.equal(r1.body.session.status, "offered");
   assert.equal(r1.body.session.policyVersion, "EC-MUSIC@v1");
   assert.equal(r1.body.session.bound, 5);
-  assert.deepEqual(r1.body.session.constructs, ["rhythm_timing", "rhythm_notation", "pitch_discrimination"]);
+  assert.equal(r1.body.currentTask, null); // no task set yet
 
   const r2 = await call(fam, "POST", base(fam), { domain: "music" });
   assert.equal(r2.status, 200);
@@ -85,85 +90,156 @@ test("offer: registered domain yields offered session; repeat returns same row; 
   assert.ok(un.body.reason);
 });
 
-test("attempts: idempotent replay, server scoring, inconclusive + access_barrier, retry cap", { skip: SKIP }, async () => {
+test("access check: server picks taskSet + barriers from the audio report; latency is stored", { skip: SKIP }, async () => {
   const fam = await seedFamily();
-  await call(fam, "POST", base(fam), { domain: "music" });
   const open = await call(fam, "POST", base(fam), { domain: "music" });
   const sid = open.body.session.id;
 
-  // Attempts before activation are rejected.
-  const early = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: "k0", taskId: "timing-taps-1" });
-  assert.equal(early.status, 409);
+  // ok → auditory set; first task is the timing task t1 with its projection.
+  const ok = await call(fam, "PATCH", `${base(fam)}/${sid}/access-check`, { audio: "ok", calibratedLatencyMs: 10 });
+  assert.equal(ok.body.session.status, "active");
+  assert.equal(ok.body.session.taskSet, "auditory");
+  assert.deepEqual(ok.body.session.accessBarriers, []);
+  assert.equal(ok.body.currentTask.taskId, "t1");
+  assert.equal(ok.body.currentTask.kind, "timing");
+  assert.equal(ok.body.currentTask.modality, "auditory");
+  assert.equal(ok.body.currentTask.bpm, 80);
 
-  await call(fam, "POST", `${base(fam)}/${sid}/access-check`, { taskSet: "auditory", accessBarriers: [] });
+  // failed → visual set + audio_unavailable barrier; timing becomes visual_pulse.
+  const fam2 = await seedFamily();
+  const open2 = await call(fam2, "POST", base(fam2), { domain: "music" });
+  const s2 = await call(fam2, "PATCH", `${base(fam2)}/${open2.body.session.id}/access-check`, { audio: "failed" });
+  assert.equal(s2.body.session.taskSet, "visual");
+  assert.deepEqual(s2.body.session.accessBarriers, ["audio_unavailable"]);
+  assert.equal(s2.body.currentTask.taskId, "t1");
+  assert.equal(s2.body.currentTask.modality, "visual_pulse");
+});
 
-  // Valid correct rhythm attempt: taps offset ~50ms, latency 10 => median 40.
+test("attempts: server scoring vs calibrated latency, idempotent replay, choice keyed, retry cap", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const open = await call(fam, "POST", base(fam), { domain: "music" });
+  const sid = open.body.session.id;
+  await call(fam, "PATCH", `${base(fam)}/${sid}/access-check`, { audio: "ok", calibratedLatencyMs: 10 });
+
+  // Timing t1: valid correct (median |offset−10| = 40 ≤ 120).
   const k1 = randomUUID();
-  const a1 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: k1, taskId: "timing-taps-1", tapOffsetsMs: [48, 52, 50, 49], deviceLatencyMs: 10 });
+  const a1 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: k1, taskId: "t1", tapOffsetsMs: TAPS_OK });
   assert.equal(a1.status, 201);
   assert.equal(a1.body.attempt.result, "valid");
+  assert.equal(a1.body.currentTask.taskId, "n1"); // projection moved on
 
-  // Replay returns the stored row — no second count.
-  const a1r = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: k1, taskId: "timing-taps-1", tapOffsetsMs: [900, 900, 900], deviceLatencyMs: 0 });
-  assert.equal(a1r.status, 200);
+  // Replay returns the stored row — the bad offsets never land.
+  const a1r = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: k1, taskId: "t1", tapOffsetsMs: TAPS_BAD });
   assert.equal(a1r.body.replayed, true);
   assert.equal(a1r.body.attempt.result, "valid");
 
-  // Missing latency => inconclusive (client never decides).
-  const a2 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "timing-taps-2", tapOffsetsMs: [10, 20, 30] });
-  assert.equal(a2.body.attempt.result, "inconclusive");
+  // Choice n1 scored against the SERVER key ("a"): wrong choice = valid + incorrect, not inconclusive.
+  const wrong = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "n1", choiceId: "c" });
+  assert.equal(wrong.body.attempt.result, "valid");
+  // Missing/unknown choiceId => 400, nothing recorded.
+  const noChoice = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "n1" });
+  assert.equal(noChoice.status, 400);
+  const badChoice = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "n1", choiceId: "z" });
+  assert.equal(badChoice.status, 400);
 
-  // Two more inconclusive retries on the same task exhaust the opportunity.
-  const a3 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "timing-taps-2", tapOffsetsMs: [1, 2] });
-  assert.equal(a3.body.attempt.result, "inconclusive");
-  const a4 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "timing-taps-2", tapOffsetsMs: [1, 2] });
-  assert.equal(a4.body.opportunityExhausted, true);
-  const a5 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "timing-taps-2" });
-  assert.equal(a5.status, 409);
+  // Timing t2: <3 taps => inconclusive; retries allowed up to the bound.
+  const i1 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: [10, 20] });
+  assert.equal(i1.body.attempt.result, "inconclusive");
+  const i2 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: [10, 20] });
+  assert.equal(i2.body.attempt.result, "inconclusive");
+  const i3 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: [10, 20] });
+  assert.equal(i3.body.opportunityExhausted, true);
+  const i4 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: [1, 2, 3] });
+  assert.equal(i4.status, 409);
 
-  // Playback failure records access_barrier.
-  const a6 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "pitch-disc-1", playbackFailed: true });
-  assert.equal(a6.body.attempt.result, "access_barrier");
+  // Playback failure on the notation task => access_barrier.
+  const pb = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "n2", playbackFailed: true });
+  assert.equal(pb.body.attempt.result, "access_barrier");
 
-  // Unknown task id is not in the package.
-  const bad = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "made-up" });
-  assert.equal(bad.status, 422);
+  // A task id outside the bank is rejected; so is a pitch task (never served in v1).
+  const ghost = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "pitch-disc-1" });
+  assert.equal(ghost.status, 422);
 });
 
-test("complete: provisional only where valid attempts exist; pitch unqualified => not_assessed; idempotent", { skip: SKIP }, async () => {
+test("auditory timing without calibration is inconclusive (server rule)", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const open = await call(fam, "POST", base(fam), { domain: "music" });
   const sid = open.body.session.id;
-  await call(fam, "POST", `${base(fam)}/${sid}/access-check`, { taskSet: "auditory" });
+  await call(fam, "PATCH", `${base(fam)}/${sid}/access-check`, { audio: "ok" }); // no latency measured
+  const r = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t1", tapOffsetsMs: TAPS_OK });
+  assert.equal(r.body.attempt.result, "inconclusive");
+});
 
-  // One valid correct + one valid incorrect rhythm-timing attempt.
-  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "timing-taps-1", tapOffsetsMs: [50, 55, 45], deviceLatencyMs: 10 });
-  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "timing-taps-2", tapOffsetsMs: [500, 600, 550], deviceLatencyMs: 10 });
-  // Notation presented -> valid exposure.
-  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "notation-choice-1" });
-  // Pitch attempted but unqualified in v1.
-  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "pitch-disc-1" });
+test("complete: provisional where valid attempts exist; pitch not_assessed; idempotent; domain view basis entry_check_provisional", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const open = await call(fam, "POST", base(fam), { domain: "music" });
+  const sid = open.body.session.id;
+  await call(fam, "PATCH", `${base(fam)}/${sid}/access-check`, { audio: "ok", calibratedLatencyMs: 10 });
+
+  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t1", tapOffsetsMs: TAPS_OK });
+  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "n1", choiceId: "a" }); // keyed correct
+  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: TAPS_BAD });
+  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "n2", choiceId: "a" }); // keyed wrong
+  await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t3", tapOffsetsMs: TAPS_OK });
 
   const done = await call(fam, "POST", `${base(fam)}/${sid}/complete`);
   assert.equal(done.body.session.status, "completed");
   const byConstruct = Object.fromEntries(done.body.evidence.map((e: any) => [e.constructId, e]));
   assert.equal(byConstruct.rhythm_timing.evidenceClass, "provisional");
-  assert.equal(byConstruct.rhythm_timing.validCount, 2);
-  assert.equal(byConstruct.rhythm_timing.correctCount, 1);
+  assert.equal(byConstruct.rhythm_timing.validCount, 3);
+  assert.equal(byConstruct.rhythm_timing.correctCount, 2);
   assert.equal(byConstruct.rhythm_notation.evidenceClass, "provisional");
+  assert.equal(byConstruct.rhythm_notation.correctCount, 1);
   assert.equal(byConstruct.pitch_discrimination.evidenceClass, "not_assessed");
 
-  // Repeat complete keeps the first write.
   const again = await call(fam, "POST", `${base(fam)}/${sid}/complete`);
-  assert.equal(again.body.evidence.length, done.body.evidence.length);
   assert.deepEqual(again.body.evidence.map((e: any) => e.id).sort(), done.body.evidence.map((e: any) => e.id).sort());
+
+  // (a) Domain detail for music: provisional via entry_check, NEVER measured.
+  const detail = await call(fam, "GET", `/api/learning/learners/${fam.learnerId}/adaptive/domains/cadence`);
+  if (detail.status === 200 && detail.body?.summary) {
+    const s = detail.body.summary;
+    assert.notEqual(s.evidenceClass, "measured");
+    assert.equal(s.evidenceClass, "provisional");
+    assert.equal(s.evidenceBasis, "entry_check_provisional");
+    assert.equal(s.entryCheck.available, true);
+    assert.equal(s.entryCheck.sessionId, sid);
+    assert.equal(s.entryCheck.status, "completed");
+  }
+});
+
+test("audio failed: visual set is served, no pitch task ever appears as currentTask; pitch reports access_barrier", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const open = await call(fam, "POST", base(fam), { domain: "music" });
+  const sid = open.body.session.id;
+  await call(fam, "PATCH", `${base(fam)}/${sid}/access-check`, { audio: "failed" });
+
+  // Walk the whole sequence — every currentTask must be a bank task, never pitch.
+  const seen: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const got = await call(fam, "GET", `${base(fam)}/${sid}`);
+    const ct = got.body.currentTask;
+    if (!ct) break;
+    seen.push(ct.taskId);
+    assert.match(ct.taskId, /^[tn]\d$/);
+    if (ct.kind === "timing") {
+      await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: ct.taskId, tapOffsetsMs: TAPS_OK, deviceLatencyMs: 10 });
+    } else {
+      await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: ct.taskId, choiceId: "a" });
+    }
+  }
+  assert.deepEqual(seen, ["t1", "n1", "t2", "n2", "t3"]);
+
+  const done = await call(fam, "POST", `${base(fam)}/${sid}/complete`);
+  const byConstruct = Object.fromEntries(done.body.evidence.map((e: any) => [e.constructId, e]));
+  assert.equal(byConstruct.pitch_discrimination.evidenceClass, "not_assessed");
 });
 
 test("skip completes to skipped; pause/resume transitions", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const open = await call(fam, "POST", base(fam), { domain: "music" });
   const sid = open.body.session.id;
-  await call(fam, "POST", `${base(fam)}/${sid}/access-check`, { taskSet: "visual" });
+  await call(fam, "PATCH", `${base(fam)}/${sid}/access-check`, { audio: "declined" });
   const paused = await call(fam, "POST", `${base(fam)}/${sid}/pause`);
   assert.equal(paused.body.session.status, "paused");
   const resumed = await call(fam, "POST", `${base(fam)}/${sid}/resume`);

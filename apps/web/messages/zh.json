@@ -27117,31 +27117,75 @@
   },
   "entryCheck": {
     "title": "{domain} 入门检查",
+    "body": "几个短任务，帮我们从正确的地方开始。",
+    "sub": "大约2分钟。永远不会对你不利。",
+    "start": "开始检查",
+    "notNow": "稍后再说",
+    "headerPill": "正在寻找起点",
     "loading": "正在准备你的检查…",
     "unavailable": "这个检查现在不可用。",
-    "accessPrompt": "先做一个快速检查 — 你能在这台设备上听到声音吗？",
-    "accessOk": "是的，我能听到",
-    "accessNoSound": "没有声音 / 我更想看图片",
+    "retry": "再试一次",
     "resume": "继续",
     "pause": "休息一下",
     "skip": "暂时跳过",
     "finish": "完成了",
-    "done": "做得好 — 检查全部完成了。",
-    "skipped": "没关系 — 我们可以稍后再来。",
-    "retry": "再试一次",
-    "tapPrompt": "跟着你听到的节拍轻点。",
-    "tapButton": "点击 ({count})",
-    "tapSubmit": "这就是我的节奏",
-    "choicePrompt": "哪个和你听到的一样？",
-    "pitchPrompt": "这些声音是相同的还是不同的？",
-    "choiceA": "选项 A",
-    "choiceB": "选项 B",
-    "cantPlay": "我听不到",
+    "pausedTitle": "休息时间—你的进度已保存。",
+    "progressText": "活动 {n} / 最多 {bound}",
+    "uncertain": {
+      "title": "这个比较难读",
+      "body": "没关系—我们不会计算它。",
+      "chip": "不会标记为错误"
+    },
+    "skipped": {
+      "title": "没问题",
+      "body": "我们可以随时回来。"
+    },
+    "complete": {
+      "title": "做得好",
+      "body": "你尝试了 {n} 个活动—检查全部完成了。",
+      "notAssessed": "音高听力暂不评估—我们只标记能检查到的内容。"
+    },
+    "access": {
+      "title": "快速声音检查",
+      "body": "你会听到4个点击声—跟着它们轻点。",
+      "play": "播放点击声",
+      "tapAlong": "第 {beat} 拍—轻点!",
+      "tap": "点击",
+      "noSound": "我听不到",
+      "skipSound": "跳过声音",
+      "visualNote": "没有声音？你会得到看图轻点的版本。"
+    },
+    "task": {
+      "timing": {
+        "title": "跟着节拍轻点",
+        "body": "听倒数，然后在每一拍轻点。",
+        "visualBody": "看着圆圈倒数，然后在每一拍轻点。",
+        "start": "播放节拍",
+        "leadIn": "准备…",
+        "tapNow": "在拍点上轻点!",
+        "tap": "点击 ({count})",
+        "submit": "这就是我的节奏"
+      },
+      "choice": {
+        "title": "你听到的是哪个节奏？",
+        "body": "选择匹配的图案。",
+        "pulse": "你听到的节拍",
+        "options": "节奏选项",
+        "submit": "就是这个"
+      },
+      "quarter": "四分音符",
+      "half": "二分音符",
+      "cantPlay": "我听不到"
+    },
     "adult": {
       "title": "{domain} 入门检查",
+      "what": "学员在课程开始前做的短检查（版本 {version}）。",
       "progress": "已尝试 {bound} 个任务中的 {n} 个",
       "policy": "检查版本 {version}",
       "validCount": "{n} 个任务已完成",
+      "notAssessedWhy": "部分领域仍未评估—要么不在本检查版本内，要么被障碍阻止。",
+      "whatChanged": "下一课从这个读数开始，而不是猜测。",
+      "offerPending": "已提供检查，尚未完成。",
       "status": {
         "offered": "已提供",
         "access_setup": "准备中",

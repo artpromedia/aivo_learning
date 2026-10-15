@@ -13,6 +13,8 @@ import type {
   AdaptiveSkillTile,
   SessionAdaptiveSummary,
 } from "@/lib/api/adaptive-learning";
+import { getEntryCheck, offerEntryCheck } from "@/lib/api/entry-check";
+import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { formatDate } from "@mobile/i18n-format";
@@ -133,6 +135,10 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
               <Text style={s.note}>{t("estimate.noExactGrade")}</Text>
             </View>
 
+            {d.summary?.entryCheck?.sessionId ? (
+              <MobileEntryCheckSummary learnerId={learnerId} sessionId={d.summary.entryCheck.sessionId} />
+            ) : null}
+
             <View>
               <Text style={s.h}>{t("nextChecks.heading")}</Text>
               {d.nextChecks.length === 0 ? (
@@ -176,6 +182,79 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
   );
 }
 
+/**
+ * D01 offer CTA (brief P2b). When the domain summary says a check is
+ * available, Start offers the session server-side and routes to the runner.
+ * An already-open session jumps straight in.
+ */
+function EntryCheckCta({ learnerId, sessionId }: { learnerId: string; sessionId?: string | null }) {
+  const t = useTranslations("entryCheck");
+  const { navigate } = useApp();
+  const [busy, setBusy] = React.useState(false);
+  const go = async () => {
+    setBusy(true);
+    let sid = sessionId ?? null;
+    if (!sid) {
+      const r = await offerEntryCheck(learnerId, "music");
+      sid = r.status === "success" ? r.data?.session?.id ?? null : null;
+    }
+    setBusy(false);
+    if (sid) {
+      navigate("entry-check", {
+        intent: {
+          v: 1,
+          canonicalPath: `/learner/entry-check/${sid}`,
+          role: "learner",
+          screen: "entry-check",
+          params: { sessionId: sid },
+          query: {},
+          fragment: null,
+          subview: null,
+          mode: null,
+          learnerContext: learnerId,
+          parentDestination: "home",
+          source: "nav",
+          receivedAt: new Date().toISOString(),
+        },
+      });
+    }
+  };
+  return (
+    <Pressable testID="entry-check-cta" accessibilityRole="button" disabled={busy} onPress={() => void go()} style={s.entryCta}>
+      <Text style={s.entryCtaText}>{sessionId ? t("resume") : t("start")}</Text>
+    </Pressable>
+  );
+}
+
+/** Adult entry-check evidence card — native twin of AdultEntryCheckSummary. */
+function MobileEntryCheckSummary({ learnerId, sessionId }: { learnerId: string; sessionId: string }) {
+  const t = useTranslations("entryCheck.adult");
+  const r = useData(() => getEntryCheck(learnerId, sessionId), [learnerId, sessionId], null);
+  if (r.status !== "success" || !r.data) return null;
+  const { session, evidence } = r.data;
+  return (
+    <View style={{ gap: 6 }} testID={`entry-check-summary-${sessionId}`}>
+      <Text style={s.h}>{t("title", { domain: session.domain })}</Text>
+      <Text style={s.meta}>
+        {t(`status.${session.status}`)} · {t("policy", { version: session.taskSet })}
+      </Text>
+      {(evidence ?? []).map((e) => (
+        <View key={e.id} style={s.skillRow}>
+          <Text style={s.skillName}>{t(`construct.${e.constructId}`)}</Text>
+          <Text style={s.skillMeta}>
+            {t(`class.${e.evidenceClass}`)}
+            {e.evidenceClass === "provisional" ? ` · ${t("validCount", { n: e.validCount })}` : ""}
+          </Text>
+        </View>
+      ))}
+      {(evidence ?? []).some((e) => e.evidenceClass === "not_assessed") ? (
+        <Text style={s.note}>{t("notAssessedWhy")}</Text>
+      ) : null}
+      <Text style={s.note}>{t("whatChanged")}</Text>
+    </View>
+  );
+}
+
 /** Design D on mobile: the per-domain list, one tile per tutor, expand-in-place detail. */
 export function AdaptiveDomainSection({ learnerId, initialOpen = null }: { learnerId: string; initialOpen?: string | null }) {
   const t = useTranslations("adaptive.domain");
@@ -207,7 +286,9 @@ export function AdaptiveDomainSection({ learnerId, initialOpen = null }: { learn
                         {dom.evidenceBasis === "lesson_evidence" ? ` · ${t("lessonEvidence")}` : ""}
                         {dom.evidenceBasis === "baseline_legacy" ? ` · ${t("legacy")}` : ""}
                       </Text>
-                      {dom.evidenceClass === "not_assessed" && dom.entryCheck?.available ? <Text style={s.note}>{t("entryCheckPlanned")}</Text> : null}
+                      {dom.evidenceClass === "not_assessed" && dom.entryCheck?.available ? (
+                        <EntryCheckCta learnerId={learnerId} sessionId={dom.entryCheck.sessionId} />
+                      ) : null}
                     </View>
                     <View style={{ gap: 4, alignItems: "flex-end" }}>
                       <EvidenceTag evidenceClass={dom.evidenceClass} />
@@ -331,4 +412,6 @@ const s = StyleSheet.create({
   skillName: { fontWeight: "600", fontSize: 13, color: C.ink },
   skillMeta: { fontSize: 12, color: C.muted },
   skillWarn: { fontSize: 12, color: C.warnInk },
+  entryCta: { marginTop: 6, alignSelf: "flex-start", backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 8 },
+  entryCtaText: { fontFamily: FONT.bodyBold, fontSize: 13, color: "#fff" },
 });

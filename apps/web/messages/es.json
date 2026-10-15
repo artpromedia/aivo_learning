@@ -27116,32 +27116,76 @@
     "accessibleName": "{name}, tutor de {subject}"
   },
   "entryCheck": {
-    "title": "Chequeo de entrada de {domain}",
+    "title": "Chequeo inicial de {domain}",
+    "body": "Unas tareas cortas para empezar en el lugar correcto.",
+    "sub": "Unos 2 minutos. Nunca cuenta en tu contra.",
+    "start": "Empezar el chequeo",
+    "notNow": "Ahora no",
+    "headerPill": "Buscando un punto de partida",
     "loading": "Preparando tu chequeo…",
     "unavailable": "Este chequeo no está disponible ahora.",
-    "accessPrompt": "Primero una prueba rápida — ¿puedes escuchar el sonido en este dispositivo?",
-    "accessOk": "Sí, puedo escuchar",
-    "accessNoSound": "Sin sonido / prefiero mirar",
-    "resume": "Continuar",
+    "retry": "Intentar de nuevo",
+    "resume": "Seguir",
     "pause": "Tomar un descanso",
     "skip": "Saltar por ahora",
-    "finish": "Terminé",
-    "done": "Buen trabajo — ese era todo el chequeo.",
-    "skipped": "No pasa nada — podemos volver después.",
-    "retry": "Intentar de nuevo",
-    "tapPrompt": "Toca al ritmo que escuchas.",
-    "tapButton": "Toca ({count})",
-    "tapSubmit": "Ese es mi ritmo",
-    "choicePrompt": "¿Cuál coincide con lo que escuchaste?",
-    "pitchPrompt": "¿Estos sonidos son iguales o diferentes?",
-    "choiceA": "Opción A",
-    "choiceB": "Opción B",
-    "cantPlay": "No puedo escucharlo",
+    "finish": "Listo",
+    "pausedTitle": "Hora del descanso — tu lugar está guardado.",
+    "progressText": "Actividad {n} de hasta {bound}",
+    "uncertain": {
+      "title": "Esa fue difícil de leer",
+      "body": "No pasa nada — simplemente no la contamos.",
+      "chip": "No marcada como error"
+    },
+    "skipped": {
+      "title": "Sin problema",
+      "body": "Podemos volver en cualquier momento."
+    },
+    "complete": {
+      "title": "Buen trabajo",
+      "body": "Probaste {n} actividades — ese era todo el chequeo.",
+      "notAssessed": "Escuchar el tono queda sin evaluar por ahora — solo marcamos lo que pudimos comprobar."
+    },
+    "access": {
+      "title": "Prueba rápida de sonido",
+      "body": "Escucharás 4 clics — toca junto con ellos.",
+      "play": "Reproducir los clics",
+      "tapAlong": "Tiempo {beat} — ¡toca!",
+      "tap": "TOCA",
+      "noSound": "No puedo escucharlo",
+      "skipSound": "Saltar el sonido",
+      "visualNote": "¿Sin sonido? Tendrás la versión de mirar y tocar."
+    },
+    "task": {
+      "timing": {
+        "title": "Toca con el ritmo",
+        "body": "Escucha la entrada, luego toca en cada tiempo.",
+        "visualBody": "Mira el círculo contar, luego toca en cada tiempo.",
+        "start": "Reproducir el ritmo",
+        "leadIn": "Prepárate…",
+        "tapNow": "¡Toca en el tiempo!",
+        "tap": "TOCA ({count})",
+        "submit": "Ese es mi ritmo"
+      },
+      "choice": {
+        "title": "¿Qué ritmo escuchaste?",
+        "body": "Elige el patrón que coincide.",
+        "pulse": "El pulso que escuchaste",
+        "options": "Opciones de ritmo",
+        "submit": "Esa es"
+      },
+      "quarter": "negra",
+      "half": "blanca",
+      "cantPlay": "No puedo escucharlo"
+    },
     "adult": {
-      "title": "Chequeo de entrada de {domain}",
+      "title": "Chequeo inicial de {domain}",
+      "what": "Un chequeo corto de ubicación (versión {version}) que el alumno hizo antes de empezar las lecciones.",
       "progress": "{n} de {bound} tareas intentadas",
       "policy": "Versión del chequeo {version}",
       "validCount": "{n} tareas completadas",
+      "notAssessedWhy": "Algunas áreas quedaron sin evaluar — o no forman parte de esta versión o una barrera las bloqueó.",
+      "whatChanged": "La siguiente lección parte de esta lectura, no de una suposición.",
+      "offerPending": "Se ofreció un chequeo y aún no se ha hecho.",
       "status": {
         "offered": "Ofrecido",
         "access_setup": "Preparando",

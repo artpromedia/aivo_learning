@@ -27115,31 +27115,75 @@
   },
   "entryCheck": {
     "title": "{domain} entry check",
+    "body": "A few short tasks so we start in the right place.",
+    "sub": "About 2 minutes. It never counts against you.",
+    "start": "Start the check",
+    "notNow": "Not now",
+    "headerPill": "Finding a starting point",
     "loading": "Getting your check ready…",
     "unavailable": "This check isn't available right now.",
-    "accessPrompt": "Quick check first — can you hear sound on this device?",
-    "accessOk": "Yes, I can hear",
-    "accessNoSound": "No sound / I'd rather look",
+    "retry": "Try again",
     "resume": "Keep going",
     "pause": "Take a break",
     "skip": "Skip for now",
     "finish": "All done",
-    "done": "Nice work — that's the whole check.",
-    "skipped": "No problem — we can come back to it.",
-    "retry": "Try again",
-    "tapPrompt": "Tap along with the beat you hear.",
-    "tapButton": "Tap ({count})",
-    "tapSubmit": "That's my rhythm",
-    "choicePrompt": "Which one matches what you heard?",
-    "pitchPrompt": "Are these sounds the same or different?",
-    "choiceA": "Choice A",
-    "choiceB": "Choice B",
-    "cantPlay": "I can't hear it",
+    "pausedTitle": "Break time — your place is saved.",
+    "progressText": "Activity {n} of up to {bound}",
+    "uncertain": {
+      "title": "That one was hard to read",
+      "body": "That's okay — we just won't count it.",
+      "chip": "Not marked wrong"
+    },
+    "skipped": {
+      "title": "No problem",
+      "body": "We can come back to it any time."
+    },
+    "complete": {
+      "title": "Nice work",
+      "body": "You tried {n} activities — that's the whole check.",
+      "notAssessed": "Pitch hearing stays not assessed for now — we only mark what we could check."
+    },
+    "access": {
+      "title": "Quick sound check",
+      "body": "You'll hear 4 clicks — tap along with them.",
+      "play": "Play the clicks",
+      "tapAlong": "Beat {beat} — tap!",
+      "tap": "TAP",
+      "noSound": "I can't hear it",
+      "skipSound": "Skip sound",
+      "visualNote": "No sound? You'll get the watch-and-tap version instead."
+    },
+    "task": {
+      "timing": {
+        "title": "Tap with the beat",
+        "body": "Listen for the count-in, then tap on every beat.",
+        "visualBody": "Watch the ring count in, then tap on every beat.",
+        "start": "Play the beat",
+        "leadIn": "Get ready…",
+        "tapNow": "Tap on the beat!",
+        "tap": "TAP ({count})",
+        "submit": "That's my rhythm"
+      },
+      "choice": {
+        "title": "Which rhythm did you hear?",
+        "body": "Pick the pattern that matches.",
+        "pulse": "The pulse you heard",
+        "options": "Rhythm options",
+        "submit": "That's the one"
+      },
+      "quarter": "quarter",
+      "half": "half",
+      "cantPlay": "I can't hear it"
+    },
     "adult": {
       "title": "{domain} entry check",
+      "what": "A short placement check (version {version}) the learner took before lessons start.",
       "progress": "{n} of {bound} tasks tried",
       "policy": "Check version {version}",
       "validCount": "{n} tasks completed",
+      "notAssessedWhy": "Some areas stayed not assessed — either they aren't part of this check version or a barrier blocked them.",
+      "whatChanged": "The next lesson starts from this read instead of a guess.",
+      "offerPending": "An entry check is offered and hasn't been taken yet.",
       "status": {
         "offered": "Offered",
         "access_setup": "Setting up",

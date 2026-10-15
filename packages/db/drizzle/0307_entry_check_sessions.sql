@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS "entry_check_sessions" (
   "status" text NOT NULL DEFAULT 'offered',
   "task_set" text,
   "access_barriers" text[] NOT NULL DEFAULT ARRAY[]::text[],
+  "calibrated_latency_ms" integer,
   "bound" integer NOT NULL,
   "position" integer NOT NULL DEFAULT 0,
   "created_by_user_id" uuid NOT NULL,

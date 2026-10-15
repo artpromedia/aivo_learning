@@ -27116,32 +27116,76 @@
     "accessibleName": "{name}, tuteur de {subject}"
   },
   "entryCheck": {
-    "title": "Vérification d'entrée en {domain}",
+    "title": "Vérification initiale de {domain}",
+    "body": "Quelques tâches courtes pour partir du bon endroit.",
+    "sub": "Environ 2 minutes. Ça ne compte jamais contre toi.",
+    "start": "Commencer la vérification",
+    "notNow": "Pas maintenant",
+    "headerPill": "À la recherche du bon départ",
     "loading": "Préparation de la vérification…",
-    "unavailable": "Cette vérification n'est pas disponible pour le moment.",
-    "accessPrompt": "Un test rapide d'abord — entends-tu le son sur cet appareil ?",
-    "accessOk": "Oui, j'entends",
-    "accessNoSound": "Pas de son / je préfère regarder",
+    "unavailable": "Cette vérification n'est pas disponible pour l'instant.",
+    "retry": "Réessayer",
     "resume": "Continuer",
     "pause": "Faire une pause",
     "skip": "Passer pour l'instant",
     "finish": "Terminé",
-    "done": "Beau travail — c'était toute la vérification.",
-    "skipped": "Pas de souci — on pourra y revenir.",
-    "retry": "Réessayer",
-    "tapPrompt": "Tape en suivant le rythme que tu entends.",
-    "tapButton": "Tape ({count})",
-    "tapSubmit": "C'est mon rythme",
-    "choicePrompt": "Lequel correspond à ce que tu as entendu ?",
-    "pitchPrompt": "Ces sons sont-ils identiques ou différents ?",
-    "choiceA": "Choix A",
-    "choiceB": "Choix B",
-    "cantPlay": "Je ne peux pas l'entendre",
+    "pausedTitle": "Pause — ta place est gardée.",
+    "progressText": "Activité {n} sur {bound} max",
+    "uncertain": {
+      "title": "Celle-là était difficile à lire",
+      "body": "Pas grave — on ne la compte pas.",
+      "chip": "Pas marquée faux"
+    },
+    "skipped": {
+      "title": "Pas de souci",
+      "body": "On pourra y revenir à tout moment."
+    },
+    "complete": {
+      "title": "Beau travail",
+      "body": "Tu as essayé {n} activités — c'était toute la vérification.",
+      "notAssessed": "L'écoute de la hauteur reste non évaluée pour l'instant — on ne marque que ce qu'on a pu vérifier."
+    },
+    "access": {
+      "title": "Petit test de son",
+      "body": "Tu vas entendre 4 clics — tape en suivant.",
+      "play": "Jouer les clics",
+      "tapAlong": "Temps {beat} — tape !",
+      "tap": "TAPE",
+      "noSound": "Je ne l'entends pas",
+      "skipSound": "Passer le son",
+      "visualNote": "Pas de son ? Tu auras la version à regarder et taper."
+    },
+    "task": {
+      "timing": {
+        "title": "Tape en suivant le rythme",
+        "body": "Écoute le compte, puis tape sur chaque temps.",
+        "visualBody": "Regarde l'anneau compter, puis tape sur chaque temps.",
+        "start": "Jouer le rythme",
+        "leadIn": "Prêt·e…",
+        "tapNow": "Tape sur le temps !",
+        "tap": "TAPE ({count})",
+        "submit": "C'est mon rythme"
+      },
+      "choice": {
+        "title": "Quel rythme as-tu entendu ?",
+        "body": "Choisis le motif qui correspond.",
+        "pulse": "Le rythme entendu",
+        "options": "Options de rythme",
+        "submit": "C'est celle-là"
+      },
+      "quarter": "noire",
+      "half": "blanche",
+      "cantPlay": "Je ne peux pas l'entendre"
+    },
     "adult": {
-      "title": "Vérification d'entrée en {domain}",
-      "progress": "{n} tâches sur {bound} essayées",
+      "title": "Vérification initiale de {domain}",
+      "what": "Une courte vérification de placement (version {version}) que l'élève a faite avant les leçons.",
+      "progress": "{n} tâches essayées sur {bound}",
       "policy": "Version de la vérification {version}",
-      "validCount": "{n} tâches complétées",
+      "validCount": "{n} tâches terminées",
+      "notAssessedWhy": "Certains domaines restent non évalués — hors de cette version ou bloqués par une barrière.",
+      "whatChanged": "La prochaine leçon part de ce constat, pas d'une supposition.",
+      "offerPending": "Une vérification est proposée et n'a pas encore été faite.",
       "status": {
         "offered": "Proposée",
         "access_setup": "Mise en place",

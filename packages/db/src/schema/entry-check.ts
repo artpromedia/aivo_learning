@@ -52,6 +52,9 @@ export const entryCheckSessions = pgTable(
     status: text("status", { enum: ENTRY_CHECK_STATUSES }).notNull().default("offered"),
     taskSet: text("task_set", { enum: ENTRY_CHECK_TASK_SETS }),
     accessBarriers: text("access_barriers").array().notNull().default(sql`ARRAY[]::text[]`),
+    /** Server-stored audio calibration measured by the access check;
+     *  applied to every timing attempt. NULL on the visual set. */
+    calibratedLatencyMs: integer("calibrated_latency_ms"),
     bound: integer("bound").notNull(),
     position: integer("position").notNull().default(0),
     createdByUserId: uuid("created_by_user_id").notNull(),

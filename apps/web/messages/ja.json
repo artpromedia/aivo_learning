@@ -27116,32 +27116,76 @@
     "accessibleName": "{name}、{subject}チューター"
   },
   "entryCheck": {
-    "title": "{domain} エントリーチェック",
+    "title": "{domain}のスタートチェック",
+    "body": "ちいさなタスクで、いいスタートちてんをみつけよう。",
+    "sub": "だいたい2ふん。きらいにならないよ。",
+    "start": "チェックをはじめる",
+    "notNow": "あとで",
+    "headerPill": "スタートちてんをさがしています",
     "loading": "チェックをよういしています…",
-    "unavailable": "このチェックはいま つかえません。",
-    "accessPrompt": "まず かんたんなテスト — このデバイスで おとが きこえますか？",
-    "accessOk": "はい、きこえます",
-    "accessNoSound": "おとがない / みるほうがいい",
+    "unavailable": "いまはこのチェックはできません。",
+    "retry": "もういちど",
     "resume": "つづける",
     "pause": "ひとやすみ",
     "skip": "いまはスキップ",
     "finish": "おわったよ",
-    "done": "よくできました — これでチェックはぜんぶです。",
-    "skipped": "だいじょうぶ — あとでもどってこれるよ。",
-    "retry": "もういちど",
-    "tapPrompt": "きこえるリズムにあわせてタップしてね。",
-    "tapButton": "タップ ({count})",
-    "tapSubmit": "これがぼくのリズム",
-    "choicePrompt": "きこえたものにあうのは どれ？",
-    "pitchPrompt": "このおとは おなじ？ちがう？",
-    "choiceA": "せんたく A",
-    "choiceB": "せんたく B",
-    "cantPlay": "きこえない",
+    "pausedTitle": "ひとやすみ — ばしょはほぞんされています。",
+    "progressText": "アクティビティ {n} / さいだい {bound}",
+    "uncertain": {
+      "title": "これはよみにくかったね",
+      "body": "だいじょうぶ — かぞえないだけだよ。",
+      "chip": "まちがいにしない"
+    },
+    "skipped": {
+      "title": "だいじょうぶ",
+      "body": "いつでももどってこれるよ。"
+    },
+    "complete": {
+      "title": "よくできました",
+      "body": "{n} このアクティビティにちょうせん — これでぜんぶです。",
+      "notAssessed": "おとのたかさはまだひょうかしていません — チェックできたものだけマークします。"
+    },
+    "access": {
+      "title": "おとのかんたんチェック",
+      "body": "4つのクリックがきこえるよ — あわせてタップしてね。",
+      "play": "クリックをならす",
+      "tapAlong": "ビート {beat} — タップ!",
+      "tap": "タップ",
+      "noSound": "きこえない",
+      "skipSound": "おとなしでやる",
+      "visualNote": "おとがなくても、みてタップするバージョンになるよ。"
+    },
+    "task": {
+      "timing": {
+        "title": "リズムにあわせてタップ",
+        "body": "かぞえをきいて、ビートごとにタップしてね。",
+        "visualBody": "リングがかぞえるのをみて、ビートごとにタップしてね。",
+        "start": "リズムをならす",
+        "leadIn": "ようい…",
+        "tapNow": "ビートにあわせてタップ!",
+        "tap": "タップ ({count})",
+        "submit": "これがぼくのリズム"
+      },
+      "choice": {
+        "title": "どのリズムがきこえた?",
+        "body": "あうパターンをえらんでね。",
+        "pulse": "きこえたパルス",
+        "options": "リズムのこたえ",
+        "submit": "これだ"
+      },
+      "quarter": "しぶおんぷ",
+      "half": "にぶおんぷ",
+      "cantPlay": "きこえない"
+    },
     "adult": {
-      "title": "{domain} エントリーチェック",
-      "progress": "{bound} こうもくのうち {n} こうをした",
+      "title": "{domain}のスタートチェック",
+      "what": "レッスンのまえにがくしゅうしゃがやった、みじかいチェック（バージョン {version}）です。",
+      "progress": "{bound}こちゅう {n}このタスクにちょうせん",
       "policy": "チェックのバージョン {version}",
-      "validCount": "{n} こう",
+      "validCount": "{n}このタスクがかんりょう",
+      "notAssessedWhy": "ひょうかできなかったぶぶんがのこりました — このバージョンにないか、しょうがいでとまったからです。",
+      "whatChanged": "つぎのレッスンは、あてずっぽうではなく このよみからはじまります。",
+      "offerPending": "チェックがていあんされていて、まだおこなわれていません。",
       "status": {
         "offered": "していずみ",
         "access_setup": "せっていちゅう",

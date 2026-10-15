@@ -27116,32 +27116,76 @@
     "accessibleName": "{name}, {subject} 튜터"
   },
   "entryCheck": {
-    "title": "{domain} 시작 점검",
-    "loading": "점검을 준비하고 있어요…",
-    "unavailable": "이 점검은 지금 이용할 수 없어요.",
-    "accessPrompt": "먼저 빠른 확인 — 이 기기에서 소리가 들리나요?",
-    "accessOk": "네, 들려요",
-    "accessNoSound": "소리가 안 나요 / 보는 게 좋아요",
+    "title": "{domain} 입문 점검",
+    "body": "짧은 과제 몇 개로 알맞은 시작점을 찾아요.",
+    "sub": "약 2분이 걸려요. 절대 불이익이 없어요.",
+    "start": "점검 시작하기",
+    "notNow": "지금은 아니에요",
+    "headerPill": "시작점 찾는 중",
+    "loading": "점검을 준비하는 중…",
+    "unavailable": "이 점검은 지금 사용할 수 없어요.",
+    "retry": "다시 시도",
     "resume": "계속하기",
     "pause": "쉬었다가 하기",
     "skip": "지금은 건너뛰기",
     "finish": "다 했어요",
-    "done": "잘했어요 — 점검이 끝났어요.",
-    "skipped": "괜찮아요 — 나중에 다시 할 수 있어요.",
-    "retry": "다시 시도",
-    "tapPrompt": "들리는 박자에 맞춰 눌러 보세요.",
-    "tapButton": "누르기 ({count})",
-    "tapSubmit": "이게 내 리듬이에요",
-    "choicePrompt": "들은 것과 맞는 것은?",
-    "pitchPrompt": "이 소리들은 같을까요, 다를까요?",
-    "choiceA": "선택 A",
-    "choiceB": "선택 B",
-    "cantPlay": "들리지 않아요",
+    "pausedTitle": "쉬는 시간 — 자리가 저장됐어요.",
+    "progressText": "활동 {n} / 최대 {bound}",
+    "uncertain": {
+      "title": "이건 읽기 어려웠어요",
+      "body": "괜찮아요 — 세지 않을게요.",
+      "chip": "틀린 것으로 표시 안 함"
+    },
+    "skipped": {
+      "title": "괜찮아요",
+      "body": "언제든 다시 할 수 있어요."
+    },
+    "complete": {
+      "title": "잘했어요",
+      "body": "{n}개 활동을 해 봤어요 — 점검이 끝났어요.",
+      "notAssessed": "음높이 듣기는 아직 평가하지 않아요 — 확인할 수 있는 것만 표시해요."
+    },
+    "access": {
+      "title": "빠른 소리 확인",
+      "body": "클릭 4번이 들려요 — 맞춰서 눌러 보세요.",
+      "play": "클릭 재생",
+      "tapAlong": "박자 {beat} — 누르기!",
+      "tap": "누르기",
+      "noSound": "들리지 않아요",
+      "skipSound": "소리 건너뛰기",
+      "visualNote": "소리가 없나요? 보고 누르는 버전으로 바뀌어요."
+    },
+    "task": {
+      "timing": {
+        "title": "박자에 맞춰 누르기",
+        "body": "세는 소리를 듣고 박자마다 눌러요.",
+        "visualBody": "링이 세는 걸 보고 박자마다 눌러요.",
+        "start": "박자 재생",
+        "leadIn": "준비…",
+        "tapNow": "박자에 맞춰 누르기!",
+        "tap": "누르기 ({count})",
+        "submit": "이게 내 리듬이에요"
+      },
+      "choice": {
+        "title": "어떤 리듬이 들렸나요?",
+        "body": "맞는 패턴을 골라 보세요.",
+        "pulse": "들은 박자",
+        "options": "리듬 선택지",
+        "submit": "이거예요"
+      },
+      "quarter": "4분음표",
+      "half": "2분음표",
+      "cantPlay": "들리지 않아요"
+    },
     "adult": {
-      "title": "{domain} 시작 점검",
+      "title": "{domain} 입문 점검",
+      "what": "수업 시작 전 학습자가 한 짧은 배치 점검(버전 {version})입니다.",
       "progress": "{bound}개 중 {n}개 과제 시도",
       "policy": "점검 버전 {version}",
       "validCount": "{n}개 과제 완료",
+      "notAssessedWhy": "일부 영역은 평가되지 않은 채 남았습니다 — 이 버전에 없거나 장벽으로 막혔습니다.",
+      "whatChanged": "다음 수업은 추측이 아니라 이 판독에서 시작합니다.",
+      "offerPending": "점검이 제안됐지만 아직 하지 않았습니다.",
       "status": {
         "offered": "제안됨",
         "access_setup": "설정 중",

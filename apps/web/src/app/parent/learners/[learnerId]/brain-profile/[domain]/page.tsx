@@ -28,6 +28,7 @@ import {
   WhyPanel,
   tutorLabel,
 } from "@/components/adaptive/DomainPanels";
+import { AdultEntryCheckSummary } from "@/components/learner/entry-check/AdultEntryCheckSummary";
 import { ContentSourceChip, EvidenceClassChip } from "@/components/adaptive/chips";
 
 export default function BrainProfileDomainPage() {
@@ -119,6 +120,11 @@ function DomainDetailView({ learnerId, detail }: { learnerId: string; detail: Ad
       )}
 
       <SkillTilesPanel independent={d.independent} supported={d.supported} evidenceClass={d.summary.evidenceClass} />
+
+      {/* D01: the check's durable evidence, when a session exists. */}
+      {d.summary.entryCheck.sessionId ? (
+        <AdultEntryCheckSummary learnerId={learnerId} sessionId={d.summary.entryCheck.sessionId} />
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
         <EstimateCard estimate={d.estimate} domain={d.subject} />
