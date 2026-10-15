@@ -27114,5 +27114,52 @@
   },
   "tutorTile": {
     "accessibleName": "{name}، مدرّس {subject}"
+  },
+  "entryCheck": {
+    "title": "فحص دخول {domain}",
+    "loading": "نجهّز الفحص…",
+    "unavailable": "هذا الفحص غير متاح الآن.",
+    "accessPrompt": "اختبار سريع أولاً — هل تستطيع سماع الصوت على هذا الجهاز؟",
+    "accessOk": "نعم، أستطيع السماع",
+    "accessNoSound": "لا يوجد صوت / أفضل المشاهدة",
+    "resume": "متابعة",
+    "pause": "أخذ استراحة",
+    "skip": "تخطي الآن",
+    "finish": "انتهيت",
+    "done": "أحسنت — كان ذلك الفحص كله.",
+    "skipped": "لا بأس — يمكننا العودة إليه.",
+    "retry": "حاول مرة أخرى",
+    "tapPrompt": "انقر مع الإيقاع الذي تسمعه.",
+    "tapButton": "انقر ({count})",
+    "tapSubmit": "هذا إيقاعي",
+    "choicePrompt": "أيّها يطابق ما سمعته؟",
+    "pitchPrompt": "هل هذه الأصوات متشابهة أم مختلفة؟",
+    "choiceA": "الخيار أ",
+    "choiceB": "الخيار ب",
+    "cantPlay": "لا أستطيع سماعه",
+    "adult": {
+      "title": "فحص دخول {domain}",
+      "progress": "تمت محاولة {n} من {bound} مهام",
+      "policy": "إصدار الفحص {version}",
+      "validCount": "أُنجزت {n} مهام",
+      "status": {
+        "offered": "مُقترح",
+        "access_setup": "جارٍ الإعداد",
+        "active": "جارٍ",
+        "paused": "متوقف مؤقتًا",
+        "skipped": "تم التخطي",
+        "completed": "مكتمل",
+        "unavailable": "غير متاح"
+      },
+      "construct": {
+        "rhythm_timing": "إتقان الإيقاع",
+        "rhythm_notation": "قراءة الإيقاع",
+        "pitch_discrimination": "سماع طبقة الصوت"
+      },
+      "class": {
+        "provisional": "نظرة أولى (مؤقتة)",
+        "not_assessed": "لم يُقيَّم بعد"
+      }
+    }
   }
 }

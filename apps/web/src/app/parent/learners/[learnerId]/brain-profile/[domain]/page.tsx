@@ -113,7 +113,7 @@ function DomainDetailView({ learnerId, detail }: { learnerId: string; detail: Ad
         <Card padding="md">
           <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("noTargetHeading")}</h3>
           <p className="mt-1 text-[13px] text-ink">
-            {d.summary.entryCheck === "planned_not_available" ? t("notAssessedNotGuessed", { subject: d.subject }) : t("noPlanYet", { subject: d.subject })}
+            {d.summary.evidenceClass === "not_assessed" && d.summary.entryCheck.available ? t("notAssessedNotGuessed", { subject: d.subject }) : t("noPlanYet", { subject: d.subject })}
           </p>
         </Card>
       )}

@@ -141,6 +141,15 @@ export interface DomainInputs {
     active: { profileVersion: number; revisionId: string | null } | null;
     proposed: { profileVersion: number; revisionId: string | null } | null;
   } | null;
+  /** D01: entry-check facts from the durable tables, when the domain's
+   *  policy registry covers it. policyVersion is the ONLY gate: a domain
+   *  with no registered policy gets available:false + reason, never a
+   *  fabricated check. */
+  entryCheck?: {
+    policyVersion: string | null;
+    session: { id: string; status: string } | null;
+    evidence: { constructId: string; evidenceClass: "provisional" | "not_assessed"; createdAt: string | null }[];
+  };
   now: Date;
   policy?: ProgressionPolicy;
 }
@@ -186,16 +195,21 @@ export interface DomainSummary {
   scoringMode: DomainInputs["scoringMode"];
   evidenceClass: EvidenceClass;
   /** Why that class: baseline_measured | baseline_provisional | lesson_evidence | none. */
-  evidenceBasis: "baseline_measured" | "baseline_provisional" | "baseline_legacy" | "lesson_evidence" | "none";
+  evidenceBasis: "baseline_measured" | "baseline_provisional" | "baseline_legacy" | "lesson_evidence" | "entry_check_provisional" | "none";
   lastEvidenceAt: string | null;
   independentSkills: number;
   supportedSkills: number;
   targetStatus: LessonInstructionContract["curriculum"]["targetStatus"] | null;
   targetGrade: string | null;
   objectiveGradeBand: string | null;
-  /** Non-Discovery domains: nothing is inferred; an entry check is the
-   *  designed next step and is NOT implemented yet (HANDOFF §12.1). */
-  entryCheck: "not_applicable" | "planned_not_available";
+  /** D01 entry-check facts: available when a policy covers the domain;
+   *  sessionId/status when a session exists. Never a fabricated check. */
+  entryCheck: {
+    available: boolean;
+    reason: string | null;
+    sessionId: string | null;
+    status: string | null;
+  };
 }
 
 export function buildDomainSummary(input: DomainInputs): DomainSummary {
@@ -217,6 +231,11 @@ export function buildDomainSummary(input: DomainInputs): DomainSummary {
     // (never a grade equivalent), labelled so.
     evidenceClass = input.scoringMode === "graded" ? "measured" : "reported";
     basis = "lesson_evidence";
+  } else if (input.entryCheck?.evidence.some((e) => e.evidenceClass === "provisional")) {
+    // D01: durable entry-check evidence is provisional in its own terms —
+    // labelled, never upgraded to measured.
+    evidenceClass = "provisional";
+    basis = "entry_check_provisional";
   }
   const contract = input.latestPlan?.contract ?? null;
   return {
@@ -235,10 +254,11 @@ export function buildDomainSummary(input: DomainInputs): DomainSummary {
     targetStatus: contract?.curriculum.targetStatus ?? null,
     targetGrade: contract?.curriculum.targetGrade ?? null,
     objectiveGradeBand: contract?.curriculum.objectiveGradeBand ?? null,
-    entryCheck:
-      evidenceClass === "not_assessed" && academic?.state !== "measured" && academic?.state !== "provisional"
-        ? "planned_not_available"
-        : "not_applicable",
+    entryCheck: (() => {
+      const ec = input.entryCheck;
+      if (!ec?.policyVersion) return { available: false, reason: "no_policy", sessionId: null, status: null };
+      return { available: true, reason: null, sessionId: ec.session?.id ?? null, status: ec.session?.status ?? null };
+    })(),
   };
 }
 
@@ -501,11 +521,13 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
       });
     }
   }
-  if (summary.entryCheck === "planned_not_available") {
+  if (summary.evidenceClass === "not_assessed" && summary.entryCheck.available) {
     nextChecks.push({
       kind: "entry_check",
       skillId: null,
-      label: `Entry check for ${input.subject} — planned; not yet available`,
+      label: summary.entryCheck.sessionId
+        ? `Entry check for ${input.subject}`
+        : `Entry check for ${input.subject} — ready when you are`,
       dueAt: null,
       scheduled: false,
     });

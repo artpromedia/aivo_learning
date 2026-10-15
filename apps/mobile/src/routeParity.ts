@@ -64,6 +64,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // web /learner/review/[checkId]). The check-SPECIFIC screen consumes the
     // checkId — a review link never lands on the generic Today plan.
     "review/[checkId]": { mobileScreen: "review", component: "ReviewCheck" },
+    // D01 bounded entry check (web /learner/entry-check/[sessionId]) — the
+    // session-SPECIFIC runner consumes the sessionId; the server owns every
+    // status transition, the screen only renders ✓/– progress.
+    "entry-check/[sessionId]": { mobileScreen: "entry-check", component: "EntryCheck" },
     // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
     // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
     // by consuming intent.params.id.

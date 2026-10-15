@@ -27114,5 +27114,52 @@
   },
   "tutorTile": {
     "accessibleName": "{name}, tuteur de {subject}"
+  },
+  "entryCheck": {
+    "title": "Vérification d'entrée en {domain}",
+    "loading": "Préparation de la vérification…",
+    "unavailable": "Cette vérification n'est pas disponible pour le moment.",
+    "accessPrompt": "Un test rapide d'abord — entends-tu le son sur cet appareil ?",
+    "accessOk": "Oui, j'entends",
+    "accessNoSound": "Pas de son / je préfère regarder",
+    "resume": "Continuer",
+    "pause": "Faire une pause",
+    "skip": "Passer pour l'instant",
+    "finish": "Terminé",
+    "done": "Beau travail — c'était toute la vérification.",
+    "skipped": "Pas de souci — on pourra y revenir.",
+    "retry": "Réessayer",
+    "tapPrompt": "Tape en suivant le rythme que tu entends.",
+    "tapButton": "Tape ({count})",
+    "tapSubmit": "C'est mon rythme",
+    "choicePrompt": "Lequel correspond à ce que tu as entendu ?",
+    "pitchPrompt": "Ces sons sont-ils identiques ou différents ?",
+    "choiceA": "Choix A",
+    "choiceB": "Choix B",
+    "cantPlay": "Je ne peux pas l'entendre",
+    "adult": {
+      "title": "Vérification d'entrée en {domain}",
+      "progress": "{n} tâches sur {bound} essayées",
+      "policy": "Version de la vérification {version}",
+      "validCount": "{n} tâches complétées",
+      "status": {
+        "offered": "Proposée",
+        "access_setup": "Mise en place",
+        "active": "En cours",
+        "paused": "En pause",
+        "skipped": "Passée",
+        "completed": "Terminée",
+        "unavailable": "Indisponible"
+      },
+      "construct": {
+        "rhythm_timing": "Suivre le rythme",
+        "rhythm_notation": "Lire le rythme",
+        "pitch_discrimination": "Entendre la hauteur"
+      },
+      "class": {
+        "provisional": "Premier aperçu (provisoire)",
+        "not_assessed": "Pas encore évalué"
+      }
+    }
   }
 }

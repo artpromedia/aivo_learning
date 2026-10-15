@@ -27114,5 +27114,52 @@
   },
   "tutorTile": {
     "accessibleName": "{name}, {subject} ट्यूटर"
+  },
+  "entryCheck": {
+    "title": "{domain} प्रवेश जाँच",
+    "loading": "आपकी जाँच तैयार हो रही है…",
+    "unavailable": "यह जाँच अभी उपलब्ध नहीं है।",
+    "accessPrompt": "पहले एक छोटी जाँच — क्या आप इस डिवाइस पर आवाज़ सुन सकते हैं?",
+    "accessOk": "हाँ, सुन सकता/सकती हूँ",
+    "accessNoSound": "आवाज़ नहीं / मैं देखना पसंद करूँगा",
+    "resume": "जारी रखें",
+    "pause": "विश्राम लें",
+    "skip": "अभी छोड़ें",
+    "finish": "हो गया",
+    "done": "शाबाश — यही पूरी जाँच थी।",
+    "skipped": "कोई बात नहीं — हम वापस आ सकते हैं।",
+    "retry": "फिर कोशिश करें",
+    "tapPrompt": "सुनाई दे रही ताल के साथ टैप करें।",
+    "tapButton": "टैप ({count})",
+    "tapSubmit": "यही मेरी ताल है",
+    "choicePrompt": "आपने जो सुना, उससे कौन मेल खाता है?",
+    "pitchPrompt": "क्या ये आवाज़ें एक जैसी हैं या अलग?",
+    "choiceA": "विकल्प A",
+    "choiceB": "विकल्प B",
+    "cantPlay": "मैं नहीं सुन सकता/सकती",
+    "adult": {
+      "title": "{domain} प्रवेश जाँच",
+      "progress": "{bound} में से {n} कार्य आज़माए",
+      "policy": "जाँच संस्करण {version}",
+      "validCount": "{n} कार्य पूरे हुए",
+      "status": {
+        "offered": "ऑफ़र किया गया",
+        "access_setup": "सेटअप जारी",
+        "active": "जारी",
+        "paused": "रुका हुआ",
+        "skipped": "छोड़ा गया",
+        "completed": "पूरा",
+        "unavailable": "अनुपलब्ध"
+      },
+      "construct": {
+        "rhythm_timing": "ताल बजाना",
+        "rhythm_notation": "ताल पढ़ना",
+        "pitch_discrimination": "सुर सुनना"
+      },
+      "class": {
+        "provisional": "शुरुआती दृश्य (अस्थायी)",
+        "not_assessed": "अभी मूल्यांकन नहीं"
+      }
+    }
   }
 }

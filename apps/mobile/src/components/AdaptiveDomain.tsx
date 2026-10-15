@@ -207,7 +207,7 @@ export function AdaptiveDomainSection({ learnerId, initialOpen = null }: { learn
                         {dom.evidenceBasis === "lesson_evidence" ? ` · ${t("lessonEvidence")}` : ""}
                         {dom.evidenceBasis === "baseline_legacy" ? ` · ${t("legacy")}` : ""}
                       </Text>
-                      {dom.entryCheck === "planned_not_available" ? <Text style={s.note}>{t("entryCheckPlanned")}</Text> : null}
+                      {dom.evidenceClass === "not_assessed" && dom.entryCheck?.available ? <Text style={s.note}>{t("entryCheckPlanned")}</Text> : null}
                     </View>
                     <View style={{ gap: 4, alignItems: "flex-end" }}>
                       <EvidenceTag evidenceClass={dom.evidenceClass} />

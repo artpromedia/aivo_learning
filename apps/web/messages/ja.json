@@ -27114,5 +27114,52 @@
   },
   "tutorTile": {
     "accessibleName": "{name}、{subject}チューター"
+  },
+  "entryCheck": {
+    "title": "{domain} エントリーチェック",
+    "loading": "チェックをよういしています…",
+    "unavailable": "このチェックはいま つかえません。",
+    "accessPrompt": "まず かんたんなテスト — このデバイスで おとが きこえますか？",
+    "accessOk": "はい、きこえます",
+    "accessNoSound": "おとがない / みるほうがいい",
+    "resume": "つづける",
+    "pause": "ひとやすみ",
+    "skip": "いまはスキップ",
+    "finish": "おわったよ",
+    "done": "よくできました — これでチェックはぜんぶです。",
+    "skipped": "だいじょうぶ — あとでもどってこれるよ。",
+    "retry": "もういちど",
+    "tapPrompt": "きこえるリズムにあわせてタップしてね。",
+    "tapButton": "タップ ({count})",
+    "tapSubmit": "これがぼくのリズム",
+    "choicePrompt": "きこえたものにあうのは どれ？",
+    "pitchPrompt": "このおとは おなじ？ちがう？",
+    "choiceA": "せんたく A",
+    "choiceB": "せんたく B",
+    "cantPlay": "きこえない",
+    "adult": {
+      "title": "{domain} エントリーチェック",
+      "progress": "{bound} こうもくのうち {n} こうをした",
+      "policy": "チェックのバージョン {version}",
+      "validCount": "{n} こう",
+      "status": {
+        "offered": "していずみ",
+        "access_setup": "せっていちゅう",
+        "active": "しんこうちゅう",
+        "paused": "いちじていし",
+        "skipped": "スキップずみ",
+        "completed": "かんりょう",
+        "unavailable": "りようふのう"
+      },
+      "construct": {
+        "rhythm_timing": "リズムをとる",
+        "rhythm_notation": "リズムをよむ",
+        "pitch_discrimination": "おとのたかさをききわける"
+      },
+      "class": {
+        "provisional": "さきどりのようす（かり）",
+        "not_assessed": "まだひょうかしていない"
+      }
+    }
   }
 }

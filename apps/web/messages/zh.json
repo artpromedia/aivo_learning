@@ -27114,5 +27114,52 @@
   },
   "tutorTile": {
     "accessibleName": "{name}，{subject} 导师"
+  },
+  "entryCheck": {
+    "title": "{domain} 入门检查",
+    "loading": "正在准备你的检查…",
+    "unavailable": "这个检查现在不可用。",
+    "accessPrompt": "先做一个快速检查 — 你能在这台设备上听到声音吗？",
+    "accessOk": "是的，我能听到",
+    "accessNoSound": "没有声音 / 我更想看图片",
+    "resume": "继续",
+    "pause": "休息一下",
+    "skip": "暂时跳过",
+    "finish": "完成了",
+    "done": "做得好 — 检查全部完成了。",
+    "skipped": "没关系 — 我们可以稍后再来。",
+    "retry": "再试一次",
+    "tapPrompt": "跟着你听到的节拍轻点。",
+    "tapButton": "点击 ({count})",
+    "tapSubmit": "这就是我的节奏",
+    "choicePrompt": "哪个和你听到的一样？",
+    "pitchPrompt": "这些声音是相同的还是不同的？",
+    "choiceA": "选项 A",
+    "choiceB": "选项 B",
+    "cantPlay": "我听不到",
+    "adult": {
+      "title": "{domain} 入门检查",
+      "progress": "已尝试 {bound} 个任务中的 {n} 个",
+      "policy": "检查版本 {version}",
+      "validCount": "{n} 个任务已完成",
+      "status": {
+        "offered": "已提供",
+        "access_setup": "准备中",
+        "active": "进行中",
+        "paused": "已暂停",
+        "skipped": "已跳过",
+        "completed": "已完成",
+        "unavailable": "不可用"
+      },
+      "construct": {
+        "rhythm_timing": "跟上节拍",
+        "rhythm_notation": "读节奏",
+        "pitch_discrimination": "辨别音高"
+      },
+      "class": {
+        "provisional": "初步了解（暂定）",
+        "not_assessed": "尚未评估"
+      }
+    }
   }
 }

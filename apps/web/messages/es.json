@@ -27114,5 +27114,52 @@
   },
   "tutorTile": {
     "accessibleName": "{name}, tutor de {subject}"
+  },
+  "entryCheck": {
+    "title": "Chequeo de entrada de {domain}",
+    "loading": "Preparando tu chequeo…",
+    "unavailable": "Este chequeo no está disponible ahora.",
+    "accessPrompt": "Primero una prueba rápida — ¿puedes escuchar el sonido en este dispositivo?",
+    "accessOk": "Sí, puedo escuchar",
+    "accessNoSound": "Sin sonido / prefiero mirar",
+    "resume": "Continuar",
+    "pause": "Tomar un descanso",
+    "skip": "Saltar por ahora",
+    "finish": "Terminé",
+    "done": "Buen trabajo — ese era todo el chequeo.",
+    "skipped": "No pasa nada — podemos volver después.",
+    "retry": "Intentar de nuevo",
+    "tapPrompt": "Toca al ritmo que escuchas.",
+    "tapButton": "Toca ({count})",
+    "tapSubmit": "Ese es mi ritmo",
+    "choicePrompt": "¿Cuál coincide con lo que escuchaste?",
+    "pitchPrompt": "¿Estos sonidos son iguales o diferentes?",
+    "choiceA": "Opción A",
+    "choiceB": "Opción B",
+    "cantPlay": "No puedo escucharlo",
+    "adult": {
+      "title": "Chequeo de entrada de {domain}",
+      "progress": "{n} de {bound} tareas intentadas",
+      "policy": "Versión del chequeo {version}",
+      "validCount": "{n} tareas completadas",
+      "status": {
+        "offered": "Ofrecido",
+        "access_setup": "Preparando",
+        "active": "En curso",
+        "paused": "En pausa",
+        "skipped": "Omitido",
+        "completed": "Completado",
+        "unavailable": "No disponible"
+      },
+      "construct": {
+        "rhythm_timing": "Llevar el ritmo",
+        "rhythm_notation": "Leer ritmo",
+        "pitch_discrimination": "Oír el tono"
+      },
+      "class": {
+        "provisional": "Primera mirada (provisional)",
+        "not_assessed": "Aún no evaluado"
+      }
+    }
   }
 }

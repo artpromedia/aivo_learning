@@ -85,6 +85,16 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.checkId"],
   },
   {
+    // D01 bounded entry check: a session link opens THAT session; the server
+    // owns every status transition and the screen renders progress only.
+    component: "EntryCheck",
+    consumes: ["sessionId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params?.sessionId", "app.activeLearnerId"],
+  },
+  {
     // Parent read-only classwork mirror (ADR 0044) — learner-scoped read.
     component: "ParentClasswork",
     consumes: ["learnerId"],

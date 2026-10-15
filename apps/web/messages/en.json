@@ -27112,5 +27112,52 @@
   },
   "tutorTile": {
     "accessibleName": "{name}, {subject} tutor"
+  },
+  "entryCheck": {
+    "title": "{domain} entry check",
+    "loading": "Getting your check ready…",
+    "unavailable": "This check isn't available right now.",
+    "accessPrompt": "Quick check first — can you hear sound on this device?",
+    "accessOk": "Yes, I can hear",
+    "accessNoSound": "No sound / I'd rather look",
+    "resume": "Keep going",
+    "pause": "Take a break",
+    "skip": "Skip for now",
+    "finish": "All done",
+    "done": "Nice work — that's the whole check.",
+    "skipped": "No problem — we can come back to it.",
+    "retry": "Try again",
+    "tapPrompt": "Tap along with the beat you hear.",
+    "tapButton": "Tap ({count})",
+    "tapSubmit": "That's my rhythm",
+    "choicePrompt": "Which one matches what you heard?",
+    "pitchPrompt": "Are these sounds the same or different?",
+    "choiceA": "Choice A",
+    "choiceB": "Choice B",
+    "cantPlay": "I can't hear it",
+    "adult": {
+      "title": "{domain} entry check",
+      "progress": "{n} of {bound} tasks tried",
+      "policy": "Check version {version}",
+      "validCount": "{n} tasks completed",
+      "status": {
+        "offered": "Offered",
+        "access_setup": "Setting up",
+        "active": "In progress",
+        "paused": "Paused",
+        "skipped": "Skipped",
+        "completed": "Completed",
+        "unavailable": "Not available"
+      },
+      "construct": {
+        "rhythm_timing": "Keeping a beat",
+        "rhythm_notation": "Reading rhythm",
+        "pitch_discrimination": "Hearing pitch"
+      },
+      "class": {
+        "provisional": "Early look (provisional)",
+        "not_assessed": "Not assessed yet"
+      }
+    }
   }
 }

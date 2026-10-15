@@ -27114,5 +27114,52 @@
   },
   "tutorTile": {
     "accessibleName": "{name}, {subject}-Tutor"
+  },
+  "entryCheck": {
+    "title": "{domain}-Einstiegscheck",
+    "loading": "Dein Check wird vorbereitet…",
+    "unavailable": "Dieser Check ist gerade nicht verfügbar.",
+    "accessPrompt": "Erst ein kurzer Test — kannst du auf diesem Gerät Ton hören?",
+    "accessOk": "Ja, ich kann hören",
+    "accessNoSound": "Kein Ton / ich schaue lieber",
+    "resume": "Weitermachen",
+    "pause": "Pause machen",
+    "skip": "Vorerst überspringen",
+    "finish": "Fertig",
+    "done": "Gut gemacht — das war der ganze Check.",
+    "skipped": "Kein Problem — wir können später weitermachen.",
+    "retry": "Nochmal versuchen",
+    "tapPrompt": "Tippe im Takt, den du hörst.",
+    "tapButton": "Tippen ({count})",
+    "tapSubmit": "Das ist mein Rhythmus",
+    "choicePrompt": "Welches passt zu dem, was du gehört hast?",
+    "pitchPrompt": "Sind diese Töne gleich oder verschieden?",
+    "choiceA": "Option A",
+    "choiceB": "Option B",
+    "cantPlay": "Ich kann es nicht hören",
+    "adult": {
+      "title": "{domain}-Einstiegscheck",
+      "progress": "{n} von {bound} Aufgaben versucht",
+      "policy": "Check-Version {version}",
+      "validCount": "{n} Aufgaben abgeschlossen",
+      "status": {
+        "offered": "Angeboten",
+        "access_setup": "Einrichtung",
+        "active": "Läuft",
+        "paused": "Pausiert",
+        "skipped": "Übersprungen",
+        "completed": "Abgeschlossen",
+        "unavailable": "Nicht verfügbar"
+      },
+      "construct": {
+        "rhythm_timing": "Takt halten",
+        "rhythm_notation": "Rhythmus lesen",
+        "pitch_discrimination": "Tonhöhe hören"
+      },
+      "class": {
+        "provisional": "Erster Eindruck (vorläufig)",
+        "not_assessed": "Noch nicht bewertet"
+      }
+    }
   }
 }

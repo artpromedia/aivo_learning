@@ -26,11 +26,14 @@ import {
   adaptiveMasteryEvidence,
   adaptiveNextActionDecisions,
   brainStates,
+  entryCheckEvidence,
+  entryCheckSessions,
   learnerAdaptiveProfiles,
   learners,
   learnerProfiles,
   lessonSessions,
 } from "@aivo/db";
+import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
 import { resolveSubjectInstructionalContext, type LessonConformanceResult, type LessonInstructionContract } from "@aivo/pedagogy";
 import { extractAuth } from "../lib/tenant.js";
 import {
@@ -772,6 +775,37 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     } catch {
       proposed = null;
     }
+    // D01: the open (or latest) entry-check session + durable evidence for
+    // this domain — the policy registry decides availability; absent rows
+    // stay honest (session null, evidence []).
+    const ecPolicy = entryCheckPolicyFor(subjectKey);
+    let ecSession: { id: string; status: string } | null = null;
+    let ecEvidence: { constructId: string; evidenceClass: "provisional" | "not_assessed"; createdAt: string | null }[] = [];
+    if (ecPolicy) {
+      const [sess] = await db
+        .select({ id: entryCheckSessions.id, status: entryCheckSessions.status })
+        .from(entryCheckSessions)
+        .where(and(
+          eq(entryCheckSessions.learnerId, learnerId),
+          eq(entryCheckSessions.tenantId, access.tenantId),
+          eq(entryCheckSessions.domain, subjectKey),
+        ))
+        .orderBy(desc(entryCheckSessions.createdAt))
+        .limit(1);
+      if (sess) ecSession = sess;
+      ecEvidence = (await db
+        .select({
+          constructId: entryCheckEvidence.constructId,
+          evidenceClass: entryCheckEvidence.evidenceClass,
+          createdAt: entryCheckEvidence.createdAt,
+        })
+        .from(entryCheckEvidence)
+        .where(and(
+          eq(entryCheckEvidence.learnerId, learnerId),
+          eq(entryCheckEvidence.tenantId, access.tenantId),
+          eq(entryCheckEvidence.domain, subjectKey),
+        ))).map((e: any) => ({ ...e, createdAt: e.createdAt?.toISOString?.() ?? e.createdAt ?? null }));
+    }
     return {
       tutorSlug: tutorKey,
       subject: shell.subject,
@@ -783,6 +817,11 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       academic: academicFor(revision, shell.subject, opts.learnerGradeLevel ?? null),
       sessions: (sessions as any[]).map(sessionRow),
       explanations: (explanations as any[]).map(explanationRow),
+      entryCheck: {
+        policyVersion: ecPolicy?.version ?? null,
+        session: ecSession,
+        evidence: ecEvidence,
+      },
       revisions:
         revision || proposed
           ? {

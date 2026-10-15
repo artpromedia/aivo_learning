@@ -77,7 +77,7 @@ export function DomainList({
               </span>
               <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
                 <EvidenceClassChip cls={d.evidenceClass} detail={d.evidenceBasis === "lesson_evidence" ? t("lessonEvidence") : d.evidenceBasis === "baseline_legacy" ? t("legacy") : null} />
-                {d.entryCheck === "planned_not_available" ? (
+                {d.evidenceClass === "not_assessed" && d.entryCheck.available ? (
                   <span className="text-[10.5px] font-bold text-slate-500">{t("entryCheckPlanned")}</span>
                 ) : null}
               </span>

@@ -118,7 +118,12 @@ export interface AdaptiveDomainSummary {
   targetStatus: TargetStatus | null;
   targetGrade: string | null;
   objectiveGradeBand: string | null;
-  entryCheck: "not_applicable" | "planned_not_available";
+  entryCheck: {
+    available: boolean;
+    reason: string | null;
+    sessionId: string | null;
+    status: string | null;
+  };
 }
 
 export interface AdaptiveDomainsResponse {
