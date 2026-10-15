@@ -114,7 +114,7 @@ const s = StyleSheet.create({
   rowLabel: { fontFamily: FONT.body, fontSize: 13, color: C.ink },
   rowCap: { fontFamily: FONT.bodyBold, fontSize: 11, color: C.muted },
   hidden: { fontFamily: FONT.body, fontSize: 11, color: C.muted, fontStyle: "italic", marginTop: 4 },
-  rejected: { backgroundColor: "#FEF3C7", borderRadius: RADIUS.md, padding: 12, marginTop: 8 },
+  rejected: { backgroundColor: C.warnWashAmber, borderRadius: RADIUS.md, padding: 12, marginTop: 8 },
   rejectedTitle: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.ink },
   rejectedBody: { fontFamily: FONT.body, fontSize: 12, color: C.ink, marginTop: 2 },
   keepBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 8 },

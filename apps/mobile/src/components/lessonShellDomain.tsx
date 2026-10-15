@@ -12,18 +12,19 @@ import {
   CadenceBeatSurface, CadenceNoteSurface, VigorHealthSurface, ForgeSurface,
   CompassSeqSurface, HarmonyFeelingsSurface, RatioTableSurface,
 } from "./lessonShellDomainSurfaces";
+import { C as TC } from "@mobile/theme";
 
 export interface DomainTaskCtx {
   step: Step;
   onRespond: (value: unknown) => void;
 }
 
-const C = { ink: "#1F1B16", soft: "#6B6459", emerald: "#059669", emeraldBg: "#ECFDF5", indigo: "#4F46E5", slate: "#475569" };
+const C = { ink: TC.warmInk, soft: TC.warmInkSoft, emerald: TC.successInk, emeraldBg: TC.successWash, indigo: TC.indigoMid, slate: TC.slateInkMid };
 
 export function LanguagePairChips({ instruction, target, t }: { instruction: string; target: string | null; t: (k: string, v?: Record<string, string>) => string }) {
   return (
     <View style={s.chips} accessibilityRole="none" testID="lingua-pair-chips">
-      <View style={[s.chip, { backgroundColor: "#E0F2FE" }]}>
+      <View style={[s.chip, { backgroundColor: TC.infoWashSky }]}>
         <Text style={s.chipTxt}>{t("lingua.instructionsIn", { lang: instruction })}</Text>
       </View>
       {target ? (
@@ -74,7 +75,7 @@ function LinguaSurface({ step, onRespond, t }: DomainTaskCtx & { t: (k: string) 
     : step.domainTask!.schema === "LING-S@v1" ? "speak" : "write";
   const [text, setText] = React.useState("");
   return (
-    <View testID="lingua-surface" style={[s.generic, { borderColor: "#6EE7B7", backgroundColor: C.emeraldBg }]}>
+    <View testID="lingua-surface" style={[s.generic, { borderColor: TC.successAccentMint, backgroundColor: C.emeraldBg }]}>
       <Text style={s.prompt}>{p.prompt ?? t(`lingua.prompt.${track}`)}</Text>
       {track === "read" ? <Text style={s.note}>{t("lingua.readNoAloud")}</Text> : null}
       {track === "speak" ? <Text style={s.note}>{p.rubricNote ?? t("lingua.speakRubric")}</Text> : null}
@@ -133,16 +134,16 @@ export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => strin
 const s = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
-  chipTxt: { fontSize: 12, fontWeight: "800", color: "#075985" },
+  chipTxt: { fontSize: 12, fontWeight: "800", color: TC.infoInkSky },
   trackRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 },
   trackTxt: { fontSize: 13, fontWeight: "700", color: C.slate },
-  swap: { borderRadius: 12, backgroundColor: "#FEF3C7", paddingHorizontal: 12, paddingVertical: 8 },
-  swapTxt: { fontSize: 12.5, fontWeight: "700", color: "#B45309" },
-  generic: { borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#F8FAFC", padding: 14 },
+  swap: { borderRadius: 12, backgroundColor: TC.warnWashAmber, paddingHorizontal: 12, paddingVertical: 8 },
+  swapTxt: { fontSize: 12.5, fontWeight: "700", color: TC.warnInk },
+  generic: { borderRadius: 12, borderWidth: 1, borderColor: TC.slateBorder, backgroundColor: TC.slateWash, padding: 14 },
   genericTxt: { fontSize: 13, fontWeight: "700", color: C.slate },
   prompt: { fontSize: 14, fontWeight: "800", color: C.ink },
   note: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 4 },
-  input: { marginTop: 8, borderWidth: 1, borderColor: "#6EE7B7", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: "#fff" },
+  input: { marginTop: 8, borderWidth: 1, borderColor: TC.successAccentMint, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: "#fff" },
   btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.slate, paddingHorizontal: 16, paddingVertical: 9 },
   btnTxt: { color: "#fff", fontWeight: "800", fontSize: 13 },
 });

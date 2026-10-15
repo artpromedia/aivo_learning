@@ -7,11 +7,12 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
 import type { DomainTaskCtx } from "./lessonShellDomain";
+import { C as TC } from "@mobile/theme";
 
 type T = (k: string, v?: Record<string, string | number>) => string;
 type Props = DomainTaskCtx & { t: T };
 
-const C = { ink: "#1F1B16", soft: "#6B6459", slate: "#475569", emerald: "#059669", emeraldBg: "#ECFDF5", sky: "#0369A1", skyBg: "#E0F2FE", pink: "#BE185D", pinkBg: "#FDF2F8" };
+const C = { ink: TC.warmInk, soft: TC.warmInkSoft, slate: TC.slateInkMid, emerald: TC.successInk, emeraldBg: TC.successWash, sky: TC.infoInkOcean, skyBg: TC.infoWashSky, pink: TC.dangerInkPink, pinkBg: TC.dangerWashPink };
 
 function UnscoredNote({ t }: { t: T }) {
   return <Text testID="domain-unscored" accessibilityRole="text" style={s.note}>{t("domain.unscoredNote")}</Text>;
@@ -436,48 +437,48 @@ export function HarmonyFeelingsSurface({ step, onRespond, t }: Props) {
 }
 
 const s = StyleSheet.create({
-  card: { borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#F8FAFC", padding: 14 },
+  card: { borderRadius: 12, borderWidth: 1, borderColor: TC.slateBorder, backgroundColor: TC.slateWash, padding: 14 },
   prompt: { fontSize: 14, fontWeight: "800", color: C.ink, marginTop: 6 },
-  passage: { fontSize: 14, lineHeight: 22, color: "#334155", marginTop: 6 },
+  passage: { fontSize: 14, lineHeight: 22, color: TC.slateInk, marginTop: 6 },
   note: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 6 },
   label: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 10 },
-  input: { marginTop: 6, borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: "#fff", color: C.ink },
+  input: { marginTop: 6, borderWidth: 1, borderColor: TC.slateBorderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: "#fff", color: C.ink },
   ta: { minHeight: 56, textAlignVertical: "top" },
   mono: { fontFamily: "monospace", fontSize: 12 },
   btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.slate, paddingHorizontal: 16, paddingVertical: 9 },
   btnTxt: { color: "#fff", fontWeight: "800", fontSize: 13 },
-  btnSm: { marginTop: 10, borderRadius: 999, borderWidth: 1, borderColor: "#CBD5E1", paddingHorizontal: 14, paddingVertical: 6 },
+  btnSm: { marginTop: 10, borderRadius: 999, borderWidth: 1, borderColor: TC.slateBorderStrong, paddingHorizontal: 14, paddingVertical: 6 },
   btnSmTxt: { fontSize: 12, fontWeight: "700", color: C.slate },
   dim: { opacity: 0.45 },
   rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   chipWrap: { flexDirection: "row" },
-  chip: { borderRadius: 999, backgroundColor: "#EDE9FE", color: "#6D28D9", paddingHorizontal: 8, paddingVertical: 2, fontSize: 11, fontWeight: "800" },
+  chip: { borderRadius: 999, backgroundColor: TC.primaryWashDeep, color: TC.primaryDeep, paddingHorizontal: 8, paddingVertical: 2, fontSize: 11, fontWeight: "800" },
   word: { borderRadius: 8, backgroundColor: "#fff", paddingHorizontal: 12, paddingVertical: 6 },
   wordTxt: { fontSize: 15, fontWeight: "700", color: C.ink },
   q: { marginTop: 10 },
-  qTxt: { fontSize: 13, fontWeight: "700", color: "#334155" },
-  choice: { marginTop: 4, borderRadius: 8, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#fff", paddingHorizontal: 10, paddingVertical: 7 },
+  qTxt: { fontSize: 13, fontWeight: "700", color: TC.slateInk },
+  choice: { marginTop: 4, borderRadius: 8, borderWidth: 1, borderColor: TC.slateBorderStrong, backgroundColor: "#fff", paddingHorizontal: 10, paddingVertical: 7 },
   choiceOn: { borderColor: C.sky, backgroundColor: C.skyBg },
-  choiceTxt: { fontSize: 13, fontWeight: "700", color: "#334155" },
-  symbol: { borderRadius: 10, borderWidth: 2, borderColor: "#BAE6FD", backgroundColor: "#fff", paddingHorizontal: 14, paddingVertical: 10 },
+  choiceTxt: { fontSize: 13, fontWeight: "700", color: TC.slateInk },
+  symbol: { borderRadius: 10, borderWidth: 2, borderColor: TC.infoBorderBright, backgroundColor: "#fff", paddingHorizontal: 14, paddingVertical: 10 },
   symbolOn: { borderColor: C.sky, backgroundColor: C.skyBg },
   symbolOnPink: { borderColor: C.pink, backgroundColor: C.pinkBg },
   symbolTxt: { fontSize: 14, fontWeight: "700", color: C.sky },
   out: { marginTop: 8, borderRadius: 8, backgroundColor: C.emeraldBg, padding: 10 },
-  outErr: { backgroundColor: "#FFF1F2" },
+  outErr: { backgroundColor: TC.dangerWashRoseLight },
   obsRow: { marginTop: 6 },
-  obsTxt: { fontSize: 13, fontWeight: "700", color: "#334155" },
+  obsTxt: { fontSize: 13, fontWeight: "700", color: TC.slateInk },
   seqRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, borderRadius: 8, backgroundColor: "#fff", paddingHorizontal: 8, paddingVertical: 6 },
   seqNum: { width: 18, textAlign: "center", fontSize: 12, fontWeight: "800", color: C.soft },
   seqTxt: { flex: 1, fontSize: 13, fontWeight: "700", color: C.ink },
   seqBtn: { padding: 6 },
   src: { marginTop: 8, borderRadius: 8, backgroundColor: "#fff", padding: 10 },
   srcTitle: { fontSize: 13, fontWeight: "800", color: C.ink },
-  srcSnip: { marginTop: 4, fontSize: 12.5, lineHeight: 19, color: "#334155" },
-  tapBtn: { marginTop: 12, height: 64, width: 64, borderRadius: 32, backgroundColor: "#E11D48", alignItems: "center", justifyContent: "center" },
+  srcSnip: { marginTop: 4, fontSize: 12.5, lineHeight: 19, color: TC.slateInk },
+  tapBtn: { marginTop: 12, height: 64, width: 64, borderRadius: 32, backgroundColor: TC.dangerInkRose, alignItems: "center", justifyContent: "center" },
   tapTxt: { color: "#fff", fontWeight: "800" },
   placed: { marginTop: 8, minHeight: 34, borderRadius: 8, backgroundColor: "#fff", padding: 8 },
   placedTxt: { fontSize: 13, fontWeight: "800", color: C.emerald },
-  cardChip: { borderRadius: 10, borderWidth: 2, borderColor: "#FDE68A", backgroundColor: "#fff", paddingHorizontal: 14, paddingVertical: 10 },
-  cardChipTxt: { fontSize: 14, fontWeight: "700", color: "#B45309" },
+  cardChip: { borderRadius: 10, borderWidth: 2, borderColor: TC.warnBorder, backgroundColor: "#fff", paddingHorizontal: 14, paddingVertical: 10 },
+  cardChipTxt: { fontSize: 14, fontWeight: "700", color: TC.warnInk },
 });

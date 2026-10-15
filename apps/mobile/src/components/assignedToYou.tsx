@@ -10,8 +10,9 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useData } from "@mobile/useData";
 import { listLearnerAssignments, type LearnerAssignment } from "@/lib/api/lesson-shell";
 import { formatDate } from "../i18n-format";
+import { C as TC } from "@mobile/theme";
 
-const C = { ink: "#1F1B16", soft: "#6B6459", cardBg: "#FFFFFF", acc: "#4F46E5", accSoft: "#EEF0FE", amber: "#B45309", amberBg: "#FEF3C7" };
+const C = { ink: TC.warmInk, soft: TC.warmInkSoft, cardBg: TC.slateBg, acc: TC.indigoMid, accSoft: TC.indigoWash, amber: TC.warnInk, amberBg: TC.warnWashAmber };
 
 export function assignmentTutorSlug(a: LearnerAssignment): string {
   const snap = a.objectiveSnapshot as { tutorSlug?: string } | null;
@@ -131,18 +132,18 @@ export function AssignmentChangedBanner({
 }
 
 const s = StyleSheet.create({
-  section: { marginTop: 12, borderRadius: 18, borderWidth: 2, borderColor: "#C7D2FE", backgroundColor: C.accSoft, padding: 14 },
+  section: { marginTop: 12, borderRadius: 18, borderWidth: 2, borderColor: TC.indigoBorder, backgroundColor: C.accSoft, padding: 14 },
   h2: { fontSize: 13, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, color: C.acc, marginBottom: 8 },
-  card: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, borderWidth: 1, borderColor: "#C7D2FE", backgroundColor: C.cardBg, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 8 },
+  card: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, borderWidth: 1, borderColor: TC.indigoBorder, backgroundColor: C.cardBg, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 8 },
   title: { fontSize: 14, fontWeight: "800", color: C.ink },
   sub: { fontSize: 13, fontWeight: "700", color: C.soft },
   meta: { fontSize: 12, fontWeight: "700", color: C.soft },
   pill: { borderRadius: 999, backgroundColor: C.acc, paddingHorizontal: 16, paddingVertical: 9 },
   pillTxt: { color: "#fff", fontWeight: "800", fontSize: 13 },
-  pillOff: { borderRadius: 999, backgroundColor: "#E5E7EB", paddingHorizontal: 12, paddingVertical: 7 },
+  pillOff: { borderRadius: 999, backgroundColor: TC.slateLine, paddingHorizontal: 12, paddingVertical: 7 },
   pillOffTxt: { color: C.soft, fontWeight: "800", fontSize: 12 },
   progress: { flexDirection: "column", gap: 2, paddingHorizontal: 16, paddingTop: 4 },
-  banner: { borderRadius: 14, borderWidth: 2, borderColor: "#FCD34D", backgroundColor: C.amberBg, padding: 14, margin: 16 },
+  banner: { borderRadius: 14, borderWidth: 2, borderColor: TC.warnBorderBright, backgroundColor: C.amberBg, padding: 14, margin: 16 },
   bannerTitle: { fontSize: 14, fontWeight: "800", color: C.amber },
   bannerBody: { fontSize: 13, fontWeight: "700", color: C.amber, marginTop: 4 },
   bannerBtn: { marginTop: 8, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.amber, paddingHorizontal: 16, paddingVertical: 8 },
