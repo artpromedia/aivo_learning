@@ -20,7 +20,24 @@ labels:
     includeSelectors: false
 
 patches:
-  - path: web-learner-hosts-patch.yaml
+  - target: { kind: Deployment, name: web-learner }
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: web-learner
+      spec:
+        template:
+          spec:
+            containers:
+              - name: app
+                env:
+                  - name: AIVO_PUBLIC_HOST
+                    value: staging-marketing.aivolearning.com
+                  - name: AIVO_PUBLIC_WWW_HOST
+                    value: staging-www.aivolearning.com
+                  - name: AIVO_APP_HOST
+                    value: staging.aivolearning.com
   - target: { kind: Deployment, name: web-learner }
     patch: "- { op: replace, path: /spec/replicas, value: 1 }"
   - target: { kind: Deployment, name: web-help-center }
