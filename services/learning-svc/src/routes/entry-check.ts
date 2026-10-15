@@ -80,9 +80,16 @@ async function progressFor(db: any, row: any) {
     .from(entryCheckAttempts)
     .where(eq(entryCheckAttempts.sessionId, row.id));
   const scored = new Set(attempts.filter((a: any) => a.result === "valid").map((a: any) => a.taskId)).size;
-  const currentTask = seq.find((t) => !attempts.some((a: any) => a.taskId === t.taskId)) ?? null;
-  const retriesUsed = currentTask ? attempts.filter((a: any) => a.taskId === currentTask.taskId).length : 0;
   const policy = entryCheckPolicyFor(row.domain);
+  // A task stays CURRENT while its latest result is inconclusive and retries
+  // remain: the opportunity advances only on a definitive result (valid or
+  // access_barrier) or when the inconclusive retry budget is exhausted.
+  const attemptCount = (taskId: string) => attempts.filter((a: any) => a.taskId === taskId).length;
+  const resolved = (taskId: string) =>
+    attempts.some((a: any) => a.taskId === taskId && a.result !== "inconclusive") ||
+    (policy != null && attemptCount(taskId) > policy.maxInconclusiveRetriesPerOpportunity);
+  const currentTask = seq.find((t) => !resolved(t.taskId)) ?? null;
+  const retriesUsed = currentTask ? attemptCount(currentTask.taskId) : 0;
   return {
     scoredCount: scored,
     bound: row.bound,

@@ -5,6 +5,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { useData } from "@mobile/useData";
 import type { Result } from "@/lib/contracts/types";
+import { getBrainLens } from "@/lib/api/brain-lens";
 
 /**
  * D04 role lens — mobile twins of components/brain/lens/RoleLens.tsx
@@ -21,9 +22,12 @@ export interface BrainLens {
   provenance: { policy: "default" | "district" | "family"; grantId: string | null; grantedAt: string | null };
 }
 
-const API = "https://aivo-api.example.invalid"; // resolved via fetch impl in AppContext — same convention as brainCorrectionOutbox deps
-
-export function useBrainLens(learnerId: string | null, fetchLens: (id: string) => Promise<Result<BrainLens | null>>) {
+/** Real transport: the shared web `/api/bff/family` client already resolves
+ * apiUrl()/authHeaders() on native (same convention as entry-check calls). */
+export function useBrainLens(
+  learnerId: string | null,
+  fetchLens: (id: string) => Promise<Result<BrainLens | null>> = getBrainLens,
+) {
   return useData<BrainLens | null>(
     () => (learnerId ? fetchLens(learnerId) : Promise.resolve({ status: "success", data: null })),
     [learnerId],

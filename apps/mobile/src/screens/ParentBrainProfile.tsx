@@ -36,7 +36,7 @@ import {
 } from "@mobile/lib/brainProfileControl";
 import { brainCorrectionOutbox, flushBrainCorrections, startOutboxAutoFlush } from "@mobile/lib/offline";
 import type { QueuedBrainCorrection, BrainCorrectionDeadLetter } from "@mobile/lib/brainCorrectionOutbox";
-import { RejectedQueuedWriteBanner, AccessEndedGate } from "@mobile/components/brainLens";
+import { RejectedQueuedWriteBanner, AccessEndedGate, RoleLensBadge, FieldCapabilityList, useBrainLens } from "@mobile/components/brainLens";
 
 /**
  * ParentBrainProfile — the mobile Virtual Brain Control Center (design
@@ -181,6 +181,9 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   );
   const revisions = useData<ProfileRevisionSummary[]>(() => listProfileRevisions(learnerId), [learnerId], []);
   const progress = useData<ProgressToGradeLevel | null>(() => getProgressToGradeLevel(learnerId), [learnerId], null);
+  // D04: the server role lens — identity badge + what-this-role-sees and the
+  // access_revoked full gate (purges learner caches, never renders the profile).
+  const lens = useBrainLens(learnerId);
 
   // Device-queued corrections (durable outbox) for THIS learner. The armed
   // foreground auto-flush is what makes the "will sync" promise true.
@@ -393,6 +396,10 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   const progressSubjects = Object.values(progress.data?.subjects ?? {});
   const revisionRows = revisions.data ?? [];
   const changeRows = changes.data ?? [];
+  const lensRevoked = lens.status === "error" && (lens.error as { code?: string } | undefined)?.code === "access_revoked";
+  if (lensRevoked) {
+    return <AccessEndedGate learnerId={learnerId} learnerName={name} endedAt={null} />;
+  }
 
   return (
     <ScrollView contentContainerStyle={st.scroll}>
@@ -404,7 +411,9 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
         <Text style={st.title}>{t("learningProfile")}</Text>
         {/* Parent-lens state line: every segment is REAL or absent. */}
         <Text style={st.stateLine}>{stateLine.join(" · ")}</Text>
+        {lens.status === "success" && lens.data ? <RoleLensBadge lens={lens.data} /> : null}
       </View>
+      {lens.status === "success" && lens.data ? <FieldCapabilityList lens={lens.data} /> : null}
 
       {/* Offline queue (durable): the promise below is armed above. */}
       {queuedRows.length > 0 ? <OfflineBanner queued={queuedRows.length} onSyncNow={syncNow} /> : null}

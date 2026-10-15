@@ -21,11 +21,17 @@ import { RecommendationApprovalsCard } from "@/components/parent/RecommendationA
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
+import { RoleLensHeader, FieldCapabilityTable, AccessEndedGate, useBrainLens } from "@/components/brain/lens/RoleLens";
 
 export default function ParentBrainPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("brain.parent");
+  const lens = useBrainLens(learnerId ?? null);
   if (!learnerId) return null;
+  const denied = lens.status === "error" ? (lens.error as { code?: string } | undefined)?.code : null;
+  if (denied === "access_revoked") {
+    return <AccessEndedGate learnerId={learnerId} learnerName={t("title")} endedAt={null} />;
+  }
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
       <header className="flex items-center gap-2">
@@ -35,6 +41,8 @@ export default function ParentBrainPage() {
           <p className="text-[12px] text-muted">{t("subtitle")}</p>
         </div>
       </header>
+      <RoleLensHeader learnerId={learnerId} />
+      <FieldCapabilityTable learnerId={learnerId} />
       <TaskCenterCard />
       <RecommendationApprovalsCard learnerId={learnerId} />
       <FindingsFeed learnerId={learnerId} />

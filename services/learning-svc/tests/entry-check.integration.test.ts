@@ -145,10 +145,17 @@ test("attempts: server scoring vs calibrated latency, idempotent replay, choice 
   // Timing t2: <3 taps => inconclusive; retries allowed up to the bound.
   const i1 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: [10, 20] });
   assert.equal(i1.body.attempt.result, "inconclusive");
+  // An inconclusive attempt keeps the task current while retries remain.
+  assert.equal(i1.body.currentTask.taskId, "t2");
+  assert.equal(i1.body.inconclusiveRetriesLeft, 2);
   const i2 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: [10, 20] });
   assert.equal(i2.body.attempt.result, "inconclusive");
+  assert.equal(i2.body.currentTask.taskId, "t2");
+  assert.equal(i2.body.inconclusiveRetriesLeft, 1);
   const i3 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: [10, 20] });
   assert.equal(i3.body.opportunityExhausted, true);
+  // Exhausted retries advance the projection past the opportunity.
+  assert.equal(i3.body.currentTask.taskId, "n2");
   const i4 = await call(fam, "POST", `${base(fam)}/${sid}/attempts`, { attemptKey: randomUUID(), taskId: "t2", tapOffsetsMs: [1, 2, 3] });
   assert.equal(i4.status, 409);
 
