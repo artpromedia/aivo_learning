@@ -32,6 +32,8 @@ export type {
   CognitiveLearningProfile,
   CurriculumSource,
   CurriculumTarget,
+  CurriculumTargetRemediation,
+  CurriculumTargetStatus,
   DomainPlacement,
   EvidenceSource,
   LearnerAdaptiveProfile,
@@ -73,3 +75,39 @@ export {
   READABILITY_BANDS,
   type ReadabilityBand,
 } from "./adaptive/readability.js";
+
+// Devin mission WS1/WS5 — the ONE enforceable instruction contract every
+// serving path proves conformity to, and the shared progression policy.
+export {
+  buildLessonInstructionContract,
+  checkLessonConformance,
+  contentAccessFingerprint,
+  lessonInstructionContractDigest,
+  normalizeSkillCode,
+  skillCodeMatchesSkill,
+  LESSON_INSTRUCTION_CONTRACT_VERSION,
+  type BuildLessonInstructionContractInput,
+  type ConformanceCheck,
+  type ConformanceVerdict,
+  type ContractAccess,
+  type ContractBridgeSkillRef,
+  type ContractCurriculum,
+  type ContractKnowledge,
+  type ContractLanguage,
+  type ContractObjective,
+  type ContractProvenance,
+  type ContractScope,
+  type ContractSequence,
+  type ContractSkillRef,
+  type ContractSkills,
+  type ContractSources,
+  type KnowledgeEstimateState,
+  type LessonConformanceResult,
+  type LessonInstructionContract,
+  type ServedLessonFacts,
+} from "./adaptive/instruction-contract.js";
+export {
+  PROGRESSION_POLICY,
+  PROGRESSION_POLICY_VERSION,
+  type ProgressionPolicy,
+} from "./adaptive/progression-policy.js";

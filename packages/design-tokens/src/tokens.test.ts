@@ -41,7 +41,7 @@ describe("web ↔ native parity", () => {
     bgRadial: "#EEE9FB",
     ink: "#1C1733",
     ink2: "#5B5470",
-    muted: "#8A82A0",
+    muted: "#6B6384",
     muted2: "#5B5470",
     headerName: "#3A352E",
     card: "#FFFFFF",

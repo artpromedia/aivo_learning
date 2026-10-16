@@ -23,6 +23,50 @@ import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { TeacherRecommendationDecisions } from "@/components/brain/TeacherRecommendationDecisions";
 import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
 import { RoleScopedPlacementSummary } from "@/components/care-team/RoleScopedPlacementSummary";
+import { BridgeCopy } from "@/components/adaptive/BridgeCopy";
+import { useResult } from "@/lib/api/useResult";
+import { getLatestSessionAdaptiveSummary, listAdaptiveDomains } from "@/lib/api/adaptive-learning";
+import { AdultEntryCheckSummary } from "@/components/learner/entry-check/AdultEntryCheckSummary";
+import { ObjectivePinSection } from "@/components/adaptive/ObjectivePinSection";
+
+/** D08 staff surface: when the latest lesson carried planned bridge work,
+ *  name it as a prerequisite — wording never changes scoring. */
+function StaffBridgeLabel({ learnerId }: { learnerId: string }) {
+  const latest = useResult(() => getLatestSessionAdaptiveSummary(learnerId), [learnerId]);
+  const bridge = latest.status === "success" ? latest.data?.bridge : null;
+  if (!bridge) return null;
+  return (
+    <div>
+      <BridgeCopy kind={bridge.kind} audience="staff" plannedSessions={bridge.plannedSessions} />
+    </div>
+  );
+}
+
+/** Admin 3: the teacher's objective pins across this learner's domains. */
+function TeacherObjectivePins({ learnerId }: { learnerId: string }) {
+  const domains = useResult(() => listAdaptiveDomains(learnerId), [learnerId]);
+  if (domains.status !== "success" || !domains.data) return null;
+  const slugs = domains.data.domains.map((d) => d.tutorSlug);
+  const districtManaged = domains.data.domains.some(
+    (d) => (d as { authority?: string | null }).authority === "district",
+  );
+  return <ObjectivePinSection learnerId={learnerId} tutorSlugs={slugs} districtManaged={districtManaged} />;
+}
+
+/** D01: entry-check evidence cards for every domain with a check session. */
+function StaffEntryCheckSummaries({ learnerId }: { learnerId: string }) {
+  const domains = useResult(() => listAdaptiveDomains(learnerId), [learnerId]);
+  if (domains.status !== "success" || !domains.data) return null;
+  const withChecks = domains.data.domains.filter((d) => d.entryCheck?.sessionId);
+  if (withChecks.length === 0) return null;
+  return (
+    <>
+      {withChecks.map((d) => (
+        <AdultEntryCheckSummary key={d.tutorSlug} learnerId={learnerId} sessionId={d.entryCheck.sessionId!} />
+      ))}
+    </>
+  );
+}
 
 export default function TeacherAdaptivePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -40,6 +84,9 @@ export default function TeacherAdaptivePage() {
       {/* Role-scoped subject placement summary (D01 1h; care-team-view). Fed by
           the live server allowlist projection — omitted groups render as locked
           rows, never client-filtered from a wider payload. */}
+      <StaffBridgeLabel learnerId={learnerId} />
+      <StaffEntryCheckSummaries learnerId={learnerId} />
+      <TeacherObjectivePins learnerId={learnerId} />
       <RoleScopedPlacementSummary
         learnerId={learnerId}
         role="teacher"

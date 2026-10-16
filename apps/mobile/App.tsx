@@ -63,6 +63,7 @@ import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { TodayGate } from "@mobile/components/today/TodayGate";
 import { ReviewCheck } from "@mobile/screens/ReviewCheck";
+import { EntryCheck } from "@mobile/screens/EntryCheck";
 // "My work" merged feed (D10) + My Learning Setup (D4): the two new learner
 // destinations of the Aivo redesign, wired through routeParity ("work",
 // "setup") and the nav registry.
@@ -255,6 +256,9 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     // Keep-It-Fresh delayed retrieval (LEARNER-RETENTION-03) — consumes the
     // checkId from the RouteIntent, same convention as classwork-item.
     case "review": body = <ReviewCheck />; break;
+    // D01 bounded entry check (design handoff §15/§16) — consumes the
+    // sessionId from the RouteIntent, same convention as review.
+    case "entry-check": body = <EntryCheck />; break;
     // MOBILE-PARITY-01: the Day-One Today plan gate layers on top of the
     // EXISTING learner home (TodayGate falls back to it honestly when no
     // servable plan envelope exists) — the home itself is unchanged.

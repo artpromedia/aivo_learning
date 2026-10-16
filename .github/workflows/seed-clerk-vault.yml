@@ -47,9 +47,24 @@
 # only as a generic "session expired" or "we couldn't load your account
 # details" screen with no cause on it. Run with mode=check any time; it writes
 # nothing.
+#
+# mode=refresh-capabilities (also the SCHEDULED staging run) re-certifies the
+# method manifest against the live instance with the SAME verifier and keys,
+# then writes ONLY CLERK_METHOD_CAPABILITIES — credentials are verified, never
+# rewritten or rotated. The resolver withdraws every optional method once the
+# manifest is older than CLERK_CAPABILITIES_MAX_AGE_HOURS (default 168h);
+# staging had never been refreshed after its first seed, so Deploy — Staging
+# run 38675319380 found phone/passkey/social stale_certification on the pod.
+# Owner: platform/auth on-call (docs/auth/clerk-method-capabilities.md
+# §Renewal). Interval: every 3 days (<=72h gap), well inside 168h. After the
+# write it proves convergence: every sampled web replica must hold the exact
+# published digest (ExternalSecret 5m refresh + Reloader rolling restart on
+# the same image) and pass the deployed capability preflight.
 name: Seed Clerk secrets to Vault
 
 on:
+  schedule:
+    - cron: "17 6 */3 * *" # staging refresh-capabilities (inputs empty → defaults below)
   workflow_dispatch:
     inputs:
       environment:
@@ -58,22 +73,27 @@ on:
         options: [staging, production]
         required: true
       mode:
-        description: "seed writes to Vault; check only reports FOUND/MISSING"
+        description: "seed writes the credential bundle + manifest; refresh-capabilities writes ONLY the re-certified manifest; check writes nothing"
         type: choice
-        options: [seed, check]
+        options: [seed, refresh-capabilities, check]
         default: seed
 
 permissions:
   contents: read
 
+concurrency:
+  group: seed-clerk-vault-${{ inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
 jobs:
   seed:
-    name: "Seed Clerk → Vault (${{ inputs.environment }})"
+    name: "Seed Clerk → Vault (${{ inputs.environment || 'staging' }}, ${{ inputs.mode || 'refresh-capabilities' }})"
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
+    environment: ${{ inputs.environment || 'staging' }}
     env:
-      TARGET_ENVIRONMENT: ${{ inputs.environment }}
-      SEED_MODE: ${{ inputs.mode }}
+      TARGET_ENVIRONMENT: ${{ inputs.environment || 'staging' }}
+      SEED_MODE: ${{ inputs.mode || 'refresh-capabilities' }}
+      APP_BASE_URL: ${{ (inputs.environment || 'staging') == 'staging' && (vars.STAGING_BASE_URL || 'https://staging.aivolearning.com') || 'https://app.aivolearning.com' }}
       VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
       CLERK_SEED_SSH_KEY: ${{ secrets.CLERK_SEED_SSH_KEY }}
       AIVO_SECRET_CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
@@ -164,10 +184,40 @@ jobs:
             --capabilities-out=clerk-method-capabilities.json
           echo "AIVO_SECRET_CLERK_METHOD_CAPABILITIES=$(python3 -c 'import json;print(json.dumps(json.load(open("clerk-method-capabilities.json")),separators=(",",":")))')" >> "${GITHUB_ENV}"
 
+      - name: Validate manifest provenance before publication
+        run: |
+          set -euo pipefail
+          # The manifest may only be published if it was produced just now,
+          # by the verifier, for the instance these keys belong to, and every
+          # method this environment promises (e2e/fixtures/
+          # auth-method-inventory.expected.json) certified ok. Metadata only.
+          python3 - <<'PY'
+          import datetime, json, os, sys
+          m = json.load(open("clerk-method-capabilities.json"))
+          issuer_host = os.environ["AIVO_SECRET_CLERK_ISSUER"].removeprefix("https://")
+          inv = json.load(open("e2e/fixtures/auth-method-inventory.expected.json"))["environments"].get(os.environ["TARGET_ENVIRONMENT"], {})
+          errors = []
+          if m.get("schema") != 1 or not isinstance(m.get("methods"), dict):
+              errors.append("manifest is not schema 1 with a methods object")
+          if m.get("frontendApi") != issuer_host:
+              errors.append(f"manifest frontendApi {m.get('frontendApi')} != instance {issuer_host}")
+          gen = datetime.datetime.fromisoformat(str(m.get("generatedAt", "")).replace("Z", "+00:00"))
+          age = (datetime.datetime.now(datetime.timezone.utc) - gen).total_seconds()
+          if not (-60 <= age <= 900):
+              errors.append(f"generatedAt {m.get('generatedAt')} is not from this verification run (age {age:.0f}s)")
+          for method in inv.get("requiredAvailable", []):
+              if m.get("methods", {}).get(method) != "ok":
+                  errors.append(f"promised method {method} certified {m.get('methods', {}).get(method, 'missing')}")
+          print(f"generatedAt={m.get('generatedAt')} frontendApi={m.get('frontendApi')} " + " ".join(f"{k}={v}" for k, v in sorted(m.get("methods", {}).items())))
+          for e in errors:
+              print(f"::error title=Manifest not publishable::{e}")
+          sys.exit(1 if errors else 0)
+          PY
+
       - name: Upload the capability manifest (names/status only — no secrets)
         uses: actions/upload-artifact@v4
         with:
-          name: clerk-method-capabilities-${{ inputs.environment }}
+          name: clerk-method-capabilities-${{ inputs.environment || 'staging' }}
           path: clerk-method-capabilities.json
           retention-days: 90
 
@@ -189,7 +239,7 @@ jobs:
           import json, os
           mode = os.environ["SEED_MODE"]
           req = {
-              "mode": mode,
+              "mode": "check" if mode == "check" else "seed",
               "environment": os.environ["TARGET_ENVIRONMENT"],
               "token": os.environ["VAULT_TOKEN"],
           }
@@ -202,12 +252,47 @@ jobs:
                   "CLERK_ISSUER": os.environ["AIVO_SECRET_CLERK_ISSUER"],
                   "CLERK_METHOD_CAPABILITIES": os.environ["AIVO_SECRET_CLERK_METHOD_CAPABILITIES"],
               }
+          elif mode == "refresh-capabilities":
+              req["fields"] = {
+                  "CLERK_METHOD_CAPABILITIES": os.environ["AIVO_SECRET_CLERK_METHOD_CAPABILITIES"],
+              }
           print(json.dumps(req))
           PY
 
       - name: Remove the bridge key
         if: always()
         run: rm -f "$HOME/.ssh/clerk_seed_key" "$HOME/.ssh/clerk_seed_known_hosts"
+
+      - name: Prove every web replica received the published manifest
+        if: env.SEED_MODE != 'check' && env.TARGET_ENVIRONMENT == 'staging'
+        run: |
+          set -uo pipefail
+          # Env-consumed config: the Vault write proves nothing about running
+          # processes. Poll (ExternalSecret refreshInterval 5m + Reloader
+          # rolling restart) until every sampled replica holds the exact
+          # published digest and resolves every promised method.
+          digest="sha256:$(printf '%s' "${AIVO_SECRET_CLERK_METHOD_CAPABILITIES}" | sha256sum | cut -d' ' -f1)"
+          echo "Published manifest digest: ${digest}"
+          for attempt in $(seq 1 20); do
+            if node scripts/ci/deployed-capability-preflight.mjs --base-url "${APP_BASE_URL}" \
+                --environment "${TARGET_ENVIRONMENT}" --expect-digest "${digest}" --samples 8 \
+                --out capability-convergence.json; then
+              exit 0
+            fi
+            echo "Not converged yet (attempt ${attempt}/20); retrying in 60s"
+            sleep 60
+          done
+          echo "::error title=Manifest did not converge::Vault holds ${digest} but the serving replicas did not converge within 20 minutes — check ExternalSecret aivo-common-env status and the Reloader rollout (docs/auth/clerk-method-capabilities.md §Renewal)."
+          exit 1
+
+      - name: Upload convergence evidence
+        if: always() && env.SEED_MODE != 'check' && env.TARGET_ENVIRONMENT == 'staging'
+        uses: actions/upload-artifact@v4
+        with:
+          name: clerk-capability-convergence-${{ inputs.environment || 'staging' }}
+          path: capability-convergence.json
+          retention-days: 90
+          if-no-files-found: warn
 
       - name: Summary
         run: |
@@ -216,8 +301,12 @@ jobs:
             echo "## Clerk → Vault (${TARGET_ENVIRONMENT}, ${SEED_MODE})"
             echo ""
             echo "Fields handled (names only — values never leave the runner):"
-            echo '- CLERK_SECRET_KEY, CLERK_JWT_KEY, CLERK_WEBHOOK_SIGNING_SECRET'
-            echo '- CLERK_ISSUER (derived from the publishable key), NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY'
+            if [ "${SEED_MODE}" = "refresh-capabilities" ]; then
+              echo '- CLERK_METHOD_CAPABILITIES only (credentials verified, NOT rewritten)'
+            else
+              echo '- CLERK_SECRET_KEY, CLERK_JWT_KEY, CLERK_WEBHOOK_SIGNING_SECRET'
+              echo '- CLERK_ISSUER (derived from the publishable key), NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY'
+            fi
             echo ""
             echo "Instance consistency: VERIFIED against Clerk (Frontend API JWKS ≡ Backend API"
             echo "JWKS, and the seeded JWT key is one of them) — this job fails closed otherwise."

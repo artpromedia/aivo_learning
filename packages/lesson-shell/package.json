@@ -14,6 +14,7 @@
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/lesson-media": "workspace:*",
+    "@aivo/pedagogy": "workspace:*",
     "zod": "^3.24.1",
     "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/scoring": "workspace:*"
