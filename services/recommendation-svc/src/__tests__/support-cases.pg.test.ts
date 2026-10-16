@@ -27,11 +27,13 @@ import {
   notificationTasks,
   profileRecommendationSnapshots,
   profileRecommendationsV2,
+  resolveLearnerAccess,
   schoolAdminAssignments,
   schools,
   supportReviewerAvailability,
   tenants,
   users,
+  type LearnerAccessInput,
   type Database,
 } from "@aivo/db";
 import { buildApp } from "../server.js";
@@ -58,6 +60,7 @@ describeDb("F5 — human case resolution (Postgres)", () => {
   let learnerId: string;
   let emptyLearnerId: string;
   let emptyLearnerUserId: string;
+  let resolveAccessSpy: ReturnType<typeof vi.fn>;
 
   const serviceHeaders = (service = "learning-svc") => ({
     "x-service-token": process.env.INTERNAL_SERVICE_TOKEN ?? "aivo-internal-dev-token",
@@ -124,7 +127,8 @@ describeDb("F5 — human case resolution (Postgres)", () => {
     await db.insert(brainStates).values({ tenantId, learnerId, curriculumAlignment: { grade_band: "4", delivery_level: "2" }, masteryLevels: { math: 0.6 } });
     await db.insert(learnerAdaptiveProfiles).values({ tenantId, learnerId, profileVersion: 1, enrolledGrade: "4", targetCurriculumGrade: "4", reviewStatus: "approved" });
 
-    app = await buildApp({ skipJobs: true });
+    resolveAccessSpy = vi.fn((input: LearnerAccessInput) => resolveLearnerAccess(db, input));
+    app = await buildApp({ skipJobs: true, supportCaseResolveAccess: resolveAccessSpy });
     await app.ready();
   });
 
@@ -276,6 +280,35 @@ describeDb("F5 — human case resolution (Postgres)", () => {
     });
     expect(empty.statusCode).toBe(200);
     expect(empty.json().cases).toEqual([]);
+
+    for (const skillId of ["ccss-math.4.nbt.b.5", "ccss-math.4.nbt.b.6"]) {
+      const created = await app.inject({
+        method: "POST",
+        url: "/api/support-cases/signals",
+        headers: serviceHeaders(),
+        payload: { ...signal(randomUUID(), skillId), learnerId: emptyLearnerId },
+      });
+      expect(created.statusCode).toBe(201);
+    }
+    resolveAccessSpy.mockClear();
+    const twoCases = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${emptyLearnerId}`,
+      headers: human("parent", parentId),
+    });
+    expect(twoCases.statusCode).toBe(200);
+    expect(twoCases.json().cases).toHaveLength(2);
+    expect(resolveAccessSpy).toHaveBeenCalledTimes(1);
+
+    resolveAccessSpy.mockClear();
+    const caseAdminList = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${learnerId}`,
+      headers: human("sped_lead", spedLeadId),
+    });
+    expect(caseAdminList.statusCode).toBe(200);
+    expect(resolveAccessSpy).toHaveBeenCalledTimes(1);
+    expect(resolveAccessSpy).toHaveBeenCalledWith(expect.objectContaining({ supportReason: `support_case_list:${learnerId}` }));
 
     const unknown = await app.inject({
       method: "GET",

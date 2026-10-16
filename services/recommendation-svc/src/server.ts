@@ -15,7 +15,7 @@ import { registerCandidateRoutes } from "./routes/candidates.js";
 import { registerProposeRoute } from "./routes/propose.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerInternalEvidenceCorrectionRoutes } from "./routes/internal-evidence-corrections.js";
-import { registerSupportCaseRoutes } from "./routes/support-cases.js";
+import { registerSupportCaseRoutes, type SupportCaseRouteDeps } from "./routes/support-cases.js";
 import { runSupportCaseSweepOnce } from "./services/support-cases/sweep.js";
 import { DrizzleRecommendationStore } from "./services/drizzle-recommendation-store.js";
 import { ProfileStore, type RecommendationStore } from "./services/recommendation-store.js";
@@ -30,6 +30,7 @@ const SERVICE_NAME = "recommendation-svc";
 
 export interface BuildAppOptions {
   skipAuth?: boolean;
+  supportCaseResolveAccess?: SupportCaseRouteDeps["resolveAccess"];
   /** Inject a store (tests). Defaults to Postgres when DATABASE_URL is set,
    *  else the in-memory default shared by the route modules. */
   store?: RecommendationStore;
@@ -124,6 +125,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // in-memory store only without DATABASE_URL (dev/tests).
   registerSupportCaseRoutes(app, {
     ...(db ? { db } : {}),
+    ...(options.supportCaseResolveAccess ? { resolveAccess: options.supportCaseResolveAccess } : {}),
     ...(store ? { recommendationStore: store } : {}),
   });
 

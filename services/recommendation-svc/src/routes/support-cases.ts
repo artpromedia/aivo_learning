@@ -212,6 +212,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
     learnerId: string,
     tenantId?: string,
     caseRecord?: SupportCaseRecord,
+    fallbackSupportReason?: string,
   ): Promise<CaseScope | null> {
     const ctx = req.enterpriseContext;
     if (!ctx?.actorId || !ctx.actorRole) {
@@ -246,7 +247,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
         typeof req.headers["x-support-reason"] === "string"
           ? (req.headers["x-support-reason"] as string)
           : CASE_ADMIN_ROLES.has(ctx.actorRole)
-            ? `support_case:${caseRecord?.id ?? learnerId}`
+            ? (fallbackSupportReason ?? `support_case:${caseRecord?.id ?? learnerId}`)
             : undefined;
       const decision = await resolveAccess({
         actorId: ctx.actorId,
@@ -413,7 +414,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
     if (!UUID_RE.test(learnerId)) {
       return reply.code(400).send({ error: { code: "VALIDATION_FAILED", message: "learnerId must be a UUID", retryable: false } });
     }
-    const baseScope = await learnerScope(req, reply, learnerId);
+    const baseScope = await learnerScope(req, reply, learnerId, undefined, undefined, `support_case_list:${learnerId}`);
     if (!baseScope) return;
     if (baseScope.isService) return forbidden(reply, "a learner relationship is required");
 
@@ -424,8 +425,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
     const rows = await store.listCases({ tenantId, learnerId, limit: 50 });
     const cases: unknown[] = [];
     for (const c of rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())) {
-      const scope = await scopeFor(req, reply, c);
-      if (!scope) continue;
+      const scope = { ...baseScope, isOwner: c.ownerUserId === baseScope.actor.actorId };
       if (!(scope.isOwner || scope.isAdmin || scope.isService || scope.relationships.some((r) => RELATIONSHIP_HOLDERS.has(r)))) continue;
       cases.push(projectCase(c, scope));
     }
