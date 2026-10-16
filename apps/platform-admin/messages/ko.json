@@ -515,7 +515,7 @@
   },
   "schoolDeployments": {
     "title": "학교 배포",
-    "subtitle": "구현 계획, 마일스톤 및 갱신 결정.",
+    "subtitle": "구현 계획, 주요 단계 및 갱신 결정.",
     "newDeployment": "새 배포",
     "loading": "로드 중...",
     "emptyBody": "사용 가능한 학교 배포가 없습니다.",
@@ -541,7 +541,7 @@
     "status": "상태",
     "signals": "제품 관측 신호",
     "refreshSignals": "신호 새로 고침",
-    "milestones": "마일스톤",
+    "milestones": "주요 단계",
     "observation": "제품 관측",
     "attestation": "사람 확인",
     "attest": "확인",
@@ -562,7 +562,7 @@
     "previewBefore": "이전",
     "previewAfter": "이후",
     "learnersAffected": "영향받은 학습자(수)",
-    "digest": "미리보기 다이제스트",
+    "digest": "미리보기 검증값",
     "noPreview": "검토를 제출하기 전에 미리보기를 실행하세요.",
     "execute": "실행: 학교 권한이 변경됩니다",
     "executeConfirm": "확인: 학교 권한이 변경됩니다.",
@@ -572,7 +572,7 @@
     "contractId": "기업 계약 ID",
     "subscriptionId": "구독 ID",
     "objectives": "목표(JSON 배열)",
-    "milestonePlan": "마일스톤 계획(JSON 객체)",
+    "milestonePlan": "주요 단계 계획(JSON 객체)",
     "reviewSchedule": "검토 일정(JSON 배열)",
     "validation": "JSON 값과 필수 입력 항목을 확인하세요.",
     "allStatuses": "모든 상태",
@@ -585,7 +585,7 @@
     "renewal": "갱신",
     "errorValidation": "요청이 배포 계약과 일치하지 않습니다.",
     "errorDeploymentNotFound": "학교 배포를 찾을 수 없습니다.",
-    "errorMilestoneNotFound": "마일스톤을 찾을 수 없습니다.",
+    "errorMilestoneNotFound": "주요 단계를 찾을 수 없습니다.",
     "errorTaskNotFound": "작업을 찾을 수 없습니다.",
     "errorIllegalTransition": "이 작업 또는 검토는 요청한 상태로 변경할 수 없습니다.",
     "errorPreviewRequired": "검토를 제출하기 전에 최신 권한 미리보기를 실행하세요.",
@@ -617,6 +617,6 @@
     "revisedStatus": "수정됨",
     "extendedStatus": "연장됨",
     "pausedStatus": "일시 중지",
-    "errorMilestoneState": "현재 마일스톤 상태에서는 이 작업을 수행할 수 없습니다."
+    "errorMilestoneState": "현재 주요 단계 상태에서는 이 작업을 수행할 수 없습니다."
   }
 }

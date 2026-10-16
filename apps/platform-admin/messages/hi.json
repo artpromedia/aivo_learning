@@ -562,7 +562,7 @@
     "previewBefore": "पहले",
     "previewAfter": "बाद",
     "learnersAffected": "प्रभावित शिक्षार्थी (संख्या)",
-    "digest": "पूर्वावलोकन डाइजेस्ट",
+    "digest": "पूर्वावलोकन सत्यापन मान",
     "noPreview": "समीक्षा भेजने से पहले पूर्वावलोकन चलाएं.",
     "execute": "चलाएं: इससे स्कूल का अधिकार बदलेगा",
     "executeConfirm": "पुष्टि करें: इससे स्कूल का अधिकार बदलेगा.",
@@ -585,7 +585,7 @@
     "renewal": "नवीनीकरण",
     "errorValidation": "अनुरोध परिनियोजन अनुबंध से मेल नहीं खाता.",
     "errorDeploymentNotFound": "यह स्कूल परिनियोजन नहीं मिला.",
-    "errorMilestoneNotFound": "यह माइलस्टोन नहीं मिला.",
+    "errorMilestoneNotFound": "यह मुख्य चरण नहीं मिला.",
     "errorTaskNotFound": "यह कार्य नहीं मिला.",
     "errorIllegalTransition": "यह कार्य या समीक्षा अनुरोधित स्थिति में नहीं जा सकती.",
     "errorPreviewRequired": "यह समीक्षा सबमिट करने से पहले नवीनतम पात्रता पूर्वावलोकन चलाएँ.",
@@ -617,6 +617,6 @@
     "revisedStatus": "संशोधित",
     "extendedStatus": "बढ़ाया गया",
     "pausedStatus": "रुका हुआ",
-    "errorMilestoneState": "इस माइलस्टोन की स्थिति में यह कार्रवाई अनुमत नहीं है."
+    "errorMilestoneState": "इस मुख्य चरण की स्थिति में यह कार्रवाई अनुमत नहीं है."
   }
 }
