@@ -22,8 +22,9 @@ Status vocabulary (strictly separate): `IMPLEMENTED` (code merged on the branch)
 | F5 | Case owner | case queue UI | frontend | — | HOLD (Devin) |
 | F6 | Finance operator | billing-svc service-cost API + read model | backend | F6-B1, F6-B2, F6-B3, F6-B4, F6-B5, F6-B6 | VERIFIED LOCALLY/CI |
 | F6 | — | provider billing exports for a real month | external | — | HOLD (operator import) |
-| F7 | AIVO deployment owner | admin-svc deployments API + billing entitlement preview | backend | F7-B1…F7-B5 | IMPLEMENTED (pending report) |
+| F7 | AIVO deployment owner | admin-svc deployments API + billing entitlement preview | backend | F7-B1…F7-B5 (+ 8 preview cases) | VERIFIED LOCALLY/CI · live admin-svc→billing-svc hops HOLD (staging) |
+| F7 | AIVO deployment owner | executed `pause` / `end` entitlement changes | backend (billing owner) | — | HOLD (no idempotent entitlement-ending billing write without human step-up; recorded as skipped receipts) |
 | F7 | AIVO deployment owner | Deployments console | frontend | — | HOLD (Devin) |
 | All | — | staging execution, operational qualification | external (deploy + humans) | — | HOLD (staging run + policy decisions) |
 
-Rows marked "pending report" are updated from the implementing slice's executed results before merge; nothing is promoted on a report alone — the executed command output is linked from the verification report.
+Every backend row was promoted from executed results recorded in the verification report; nothing is promoted on a report alone. `VERIFIED IN STAGING` and `OPERATIONALLY QUALIFIED` are not claimed for any row.

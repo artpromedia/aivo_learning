@@ -28,7 +28,7 @@ Frontend adapters may add thin BFF proxies that forward the contract unchanged. 
 | F4 | research-svc routes (in progress); observation producers (mastery-svc / assessment-svc) call the service route — producer wiring is a follow-on | contract v1 ready for UI |
 | F5 | recommendation-svc routes + monitor wiring (in progress) | contract v1 ready for UI |
 | F6 | billing-svc routes (in progress); provider billing exports are imported by an operator (no automatic provider pull) | contract v1 ready for UI |
-| F7 | admin-svc routes + billing-svc entitlement preview (queued after F3 in the same service) | contract v1 ready for UI |
+| F7 | admin-svc routes (done), billing-svc entitlement preview (done), executed reviews reuse billing `POST /api/billing/internal/pilots/provision` (done; `pause`/`end` are recorded, not executed) | contract v1 ready for UI |
 
 ## Runnable commands
 
@@ -52,12 +52,29 @@ node scripts/ci/db-certification.mjs check-manifest
 cd services/family-svc && DATABASE_URL=postgres://… INTERNAL_SERVICE_TOKEN=test-internal-token npx tsx --test test/f2-learner-continuity.test.ts
 cd services/family-svc && npx tsx --test test/f2-continuity-transport.test.ts
 cd services/billing-svc && node --test --import tsx tests/household-billing.test.ts
+
+# F3 / F5 / F6 (see verification-report for the per-suite commands)
+cd services/admin-svc && DATABASE_URL=postgres://… node --test --import tsx tests/content-sufficiency-engine.test.ts tests/content-sufficiency-routes.test.ts
+cd services/recommendation-svc && pnpm exec vitest run src/__tests__/support-cases.test.ts && DATABASE_URL=postgres://… pnpm exec vitest run src/__tests__/support-cases.pg.test.ts
+cd services/billing-svc && node --test --import tsx tests/service-cost-read-model.test.ts && DATABASE_URL=postgres://… node --test --import tsx tests/service-cost-routes.postgres.test.ts
+
+# F4
+cd services/research-svc && pnpm exec vitest run
+
+# F7
+cd services/billing-svc && node --test --import tsx tests/entitlement-preview.test.ts
+cd services/admin-svc && DATABASE_URL=postgres://… INTERNAL_SERVICE_TOKEN=test-internal-token node --test --import tsx tests/school-deployments.test.ts
+
+# whole-service regressions (billing needs a local Redis on 6379 for enrollment-certification-transactions)
+cd services/admin-svc && DATABASE_URL=postgres://… node --test --import tsx tests/*.test.ts
+cd services/billing-svc && DATABASE_URL=postgres://… node --test --import tsx tests/*.test.ts
 ```
 
-Per-feature commands for F2–F7 are appended to this file by the implementing slice when it lands.
 
 ## Handoff notes (append-only)
 
 - 2026-10-16 · contract v1 published; migrations 0306–0312 journaled and verified reversible; F1 backend complete (learning-svc, mastery-svc, recommendation-svc) with real-Postgres acceptance cases F1-B1…B5 and owner replay cases F1-A1…A6. UI may start on every feature against the contract; F1 mutations are live.
 - 2026-10-16 · F1 response fixtures for UI work: `docs/product-success/fixtures/f1/*.json` (incident, impact preview/records, quarantine, revalidate, job, receipts, explanation, content status, stale-version error). Typed client helpers in `packages/api-client/src/learning` are Devin's to add (the schema-pinning test there belongs to the client).
 - 2026-10-16 · F2 backend complete and verified locally (F2-B1…B9 on real Postgres). Transport interface for the three external effects is `ContinuityTransport` in `services/family-svc/src/services/continuity/transport.ts` (`payerTransition` live via billing-svc; `updateAffiliation` / `routeReassessment` answer `unavailable` until identity-svc / recommendation-svc expose a service-caller path — the UI must render the receipt's `outcome`/`detail.status`, never assume the school affiliation changed). billing-svc `POST /api/billing/learners/:learnerId/provider-transition` now admits `x-internal-service: family-svc` with audience `billing-svc` and the learner's `x-tenant-id`; a retried commit gets 409 `TRANSITION_NOOP`, which family-svc records as applied.
+- 2026-10-16 · F7 backend complete and verified locally (F7-B1…B5 on real Postgres; 8 pure preview cases). Routes live under `/api/admin-svc/platform/deployments` (platform namespace; reads `tenants.read`, writes `tenants.manage`); every GET /:id returns deployment + milestones (observed vs attested, `devices_ready` always `unavailable`) + tasks + reviews + signals (counts only). Reviews: `POST /:id/reviews/preview` stores a 24h entitlement preview (digest) and `POST /:id/reviews` requires its digest for `pause`/`end`, seat reductions, destructive previews or `execute: true` (409 `PREVIEW_REQUIRED`). The UI must render `billingReceipt.status` (`applied | skipped_already_applied | skipped | failed`) verbatim — a skipped receipt means billing was NOT changed. Transport for admin-svc → billing-svc is `BillingTransport` in `services/admin-svc/src/lib/school-deployments/billing.ts` (URL from `BILLING_SVC_URL`).
+- 2026-10-16 · Final verification pass: all backend repo gates green on the branch head; `ui:backend-values` and `iep:canonical` fail identically on `origin/main` (frontend / IEP owner work, untouched here). The identity-svc and iep-svc OpenAPI dumps in `packages/api-client` were already stale on `main`; only the family-svc dump was regenerated.

@@ -95,9 +95,34 @@ Defect found and fixed during verification: duplicate discovery applied its 50-r
 
 Effect availability recorded by the receipts (truthfully): `plan_assignment_transitioned` is live (billing-svc owner route, service identity); `affiliation_updated` and `reassessment_routed` are recorded `not_compensable` with status `unavailable` and the reason string — identity-svc exposes no internal affiliation path for service callers and recommendation-svc has no service-caller input that routes a reassessment. family-svc never writes `learners.school_id` or fakes a candidate; the transition still completes with the receipt showing exactly which effect did not run. Closing both is identity-svc / recommendation-svc owner work (see Honest gaps).
 
-### F7
+### F7 — school implementation and renewal (admin-svc + billing-svc)
 
-Appended when its slice lands (see below).
+| Suite | Cases | Command | Result |
+|---|---|---|---|
+| billing-svc entitlement preview (pure, no db) | expand / extend (incl. expired restart) / revise with seat reduction flagged destructive / pause / end previews over fake entitlement rows · contract fallback · `learnersAffected` is a count · digest determinism · the computation performs no writes · envelope validation | `cd services/billing-svc && node --test --import tsx tests/entitlement-preview.test.ts` | 8 passed |
+| admin-svc deployment routes (real Postgres) | F7-B1 synthetic pilot → create (one active per tenant/school, replay) → refresh-signals observes roster / first assignment / first completed learning from telemetry counts, leaves `guardians_onboarded` not started with a task, reads `devices_ready` as `unavailable` → attest → block → preview (stubbed billing) → extend review with `execute` stores ONE billing receipt; replay with the same reviewId never calls billing again · F7-B2 refusals (PARENT / DISTRICT_ADMIN 403 in the platform namespace, SUPPORT reads but cannot write, anonymous 401) · F7-B3 billing write fails ⇒ review recorded with a failed receipt, deployment status and version unchanged · F7-B4 refresh twice opens a blocker task once, telemetry task auto-closes when the condition clears, manual tasks survive · F7-B5 409 `STALE_VERSION`; `end` without a preview, wrong digest, seat reduction and outcome mismatch ⇒ 409 `PREVIEW_REQUIRED`; evidence with learner ids refused and absent from stored evidence | `cd services/admin-svc && DATABASE_URL=… INTERNAL_SERVICE_TOKEN=test-internal-token node --test --import tsx tests/school-deployments.test.ts` | 6 passed, 0 failed |
+| admin-svc regression (whole service, real Postgres) | all suites incl. F3 and platform capability authz | `cd services/admin-svc && DATABASE_URL=… node --test --import tsx tests/*.test.ts` | 325 passed, 0 failed (after the F3 route suite was made independent of shared-database state, see below) |
+| billing-svc regression (whole service, real Postgres + local Redis) | all suites incl. household billing (F2 service caller), service cost (F6), entitlement preview (F7) | `cd services/billing-svc && DATABASE_URL=… node --test --import tsx tests/*.test.ts` | 389 cases: 373 passed in the first run with 16 failures all `Connection is closed` from `enrollment-certification-transactions.test.ts` (needs Redis on 6379); with a local Redis that suite passes 15/15 — no billing failure remains |
+| Typecheck | `cd services/admin-svc && npx tsc --noEmit -p tsconfig.json`; `cd services/billing-svc && npx tsc --noEmit -p tsconfig.json` | exit 0 / exit 0 |
+
+Billing write reused for an executed review: `POST /api/billing/internal/pilots/provision` (service-token route, idempotent on `(tenantId, couponCode)`, shares `provisionTenantEntitlement` with the coupon path). admin-svc derives `couponCode = REVIEW-<reviewId>`, duration and seat limit from the previewed `after`, and sends the review id as the idempotency key. `pause` / `end` with `execute: true` are **not executable**: no existing idempotent billing write ends a tenant entitlement (plan cancel is Stripe/self-serve; seat-limit and suspension require a human step-up token). Those outcomes are recorded with `billingReceipt.status = "skipped"` and the reason; access ends at period end (read-time expiry) or through the existing suspension tools. The entitlement preview is read-only (tenant seat limit, latest ACTIVE subscription, active enterprise contract, seat-pool usage) and is required before any destructive or executed review (`PREVIEW_REQUIRED` unless a preview for the same outcome was stored on the deployment within 24h and its digest is cited).
+
+Observed milestones are counts only (classroom enrollments / staff assignments / SIS-rostered schools, accepted teacher invites with ≥1 lesson assignment, accepted guardian invitations, first assignment, first completed learning); `devices_ready` is always `unavailable` with a reason because the web app's database carries no device signal. Nothing in F7 reads `users.last_login_at` or claims a first-login milestone.
+
+### Regression fixes made during final verification
+
+| Finding | Fix | Evidence |
+|---|---|---|
+| F3 route suite asserted `@aivo/item-bank` is not linked and inventory tables are empty — both environment facts, not code facts (the F3 slice links the package; other admin-svc suites leave rows) | unlinked path exercised through the injected loader; per-run skill id; global source counts asserted as deltas against a baseline forecast | suite 5/5 alone, admin-svc 325/325 together |
+| `rbac:audit` P1 ×7: F5 mutation handlers delegated the actor check to `scopeFor` and never referenced the actor at the route | handlers read `req.enterpriseContext.actorId` and pass it to `loadCase`, which refuses an absent actor with 401 | `pnpm rbac:audit` PASS (0 findings); support-cases 7/7 + 4/4 |
+| `billing:audit` P1: F6 status-rank map entry `allocated: 1` read as a hardcoded seat metric | ranking expressed as an ordered list | `pnpm billing:audit` PASS; read-model 3/3, routes 4/4 |
+| F2-B7 answered `ambiguous` on a populated database | discovery orders matches by signal strength before its row cap | F2 9/9 |
+
+### Repository gates (final head)
+
+PASS: `admin:separation`, `adaptive:no-bypass`, `main-brain:invariants`, `ports:contract`, `check:no-coming-soon`, `source:hygiene`, `persistence:stubs`, `prod:no-demo`, `backend:parity`, `mastery:write-authority`, `platform-admin:no-fixtures`, `no-fabricated-read-fallbacks`, `no-placeholder-exports`, `no-not-wired-exports`, `ci:flag-parity`, `admin:platform-scope`, `rbac:audit`, `route:audit`, `audit:public-claims`, `journeys:inventory`, `billing:audit`, `rostering:audit`, `audit-trail:audit`, `learner:safety`, `caregiver:scope-runtime`, `curriculum:state-claims`, `db:check:down`, `check:curriculum-authority`, `education-context:non-duplication`, `curriculum-target:no-bypass`, `planning-assistant:no-unbounded-actions`, `db-certification check-manifest`, `@aivo/db check:schema-drift` (716 tables).
+
+Failing on this branch AND on `origin/main` (this branch changes no file under `apps/`): `ui:backend-values` (18 new RAW_ENUM findings in platform-admin / help-center components) and `iep:canonical` (P0: `apps/web/src/components/iep-canonical/AmendmentChangeCard.tsx` references a `sped_*` table outside iep-svc). Both are frontend/IEP owner work and are reported, not fixed, here.
 
 ## 3. Integration (cross-service, real services)
 
@@ -107,6 +132,7 @@ Appended when its slice lands (see below).
 | F1 owner HTTP hop (learning-svc → mastery-svc) | HOLD (staging) — see note above |
 | F2 payer change (family-svc → billing-svc provider-transition) | both sides executed locally against the same header/body/error contract (transport contract test + billing route test); the live HTTP hop HOLD (staging) |
 | F2 affiliation / reassessment effects | not wired (no owner-side service path); receipts record `unavailable` — HOLD (identity-svc, recommendation-svc owner work) |
+| F7 review execute (admin-svc → billing-svc pilot provision) and entitlement preview (admin-svc → billing-svc) | both routes executed locally against the same contract with the transport stubbed on the admin side; the live HTTP hops HOLD (staging) |
 | Browser / native verification | HOLD (no frontend surface implemented in this slice; Devin owns UI journeys) |
 
 ## 4. Deployed execution (staging)
@@ -118,6 +144,9 @@ HOLD. Required: deploy the candidate to staging, run the F1 lifecycle against re
 HOLD. Required humans/policies: content authority decision on who may adjudicate evidence (today PLATFORM_ADMIN/`content:manage` + tenant admins for their own tenant); review of the adult explanation wording; confirmation that quarantined-content completions count as "saved work" for engagement metrics (implemented) — a product decision to record.
 
 ## Honest gaps
+
+- F7 `pause` / `end` reviews cannot be executed against billing (no idempotent entitlement-ending write exists without a human step-up); they are recorded with a skipped receipt and access ends at period end or via the existing suspension tools.
+- F7 `devices_ready` is never observed (no device signal in the web app's database); it can only be attested.
 
 - F2 `affiliation_updated` (same-tenant school change) and `reassessment_routed` (framework change) are recorded `unavailable` by the default transport: identity-svc's affiliation routes authenticate human JWTs only and recommendation-svc derives `rebaseline_request` internally. Both are owner-side additions (an internal affiliation path for verified service callers; a reassessment-request input) and are not faked.
 - F2 duplicate discovery compares caller-supplied sha256 signals against hashes computed from live rows in SQL; it is a full scan over `learners` bounded by the 50-row cap. Acceptable for review-time use; an expression index is the follow-on if discovery becomes a hot path.
