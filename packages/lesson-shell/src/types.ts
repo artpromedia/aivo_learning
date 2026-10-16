@@ -310,6 +310,18 @@ export const stepSchema = z.object({
       construct: z.string().min(1),
       scored: z.boolean(),
       payload: z.record(z.unknown()),
+      /**
+       * abc-design §A: a banked item reference ({itemKey, version}). The
+       * server hydrates `payload` from the approved bank row at serve time
+       * and resolves the server-held answer key at score time — the key
+       * itself is never placed on the step or the client projection.
+       */
+      itemRef: z
+        .object({
+          itemKey: z.string().min(1),
+          version: z.number().int().min(1),
+        })
+        .optional(),
     })
     .optional(),
 });
