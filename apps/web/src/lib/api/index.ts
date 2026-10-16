@@ -41,7 +41,6 @@ import type {
   CorrectionIncidentList,
 } from "../contracts/corrections";
 import type {
-||||||| 3f914eb2d
   ContinuityDecisionInput,
   ContinuityEnvelope,
   ContinuityLinksResponse,
