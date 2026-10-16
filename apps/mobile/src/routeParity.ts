@@ -284,6 +284,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "implementation/[learnerId]": { mobileScreen: "implementation", component: "TeacherImplementation" },
     "learners/provision": { mobileScreen: "provision", component: "ProvisionLearner" },
     messages: { mobileScreen: "messages", component: "Messages" },
+    // abc-design §A: the adult-review queue is a web console; its deep
+    // link lands on the SAME per-learner class context natively
+    // (TeacherImplementation reads intent.params.learnerId), which carries
+    // the working handoff back to the web queue — never a dead end.
+    "review-queue": { mobileScreen: "implementation", component: "TeacherImplementation" }, // parity-collapse-ok: web-only review console for banked open-ended responses; a dedicated native queue replaces this row when it ships.
     quizzes: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
     // Exact quiz workspace by id (P-09): TeacherQuizzes consumes intent.params
     // .id to open THAT quiz's editor/results — never just the list.
