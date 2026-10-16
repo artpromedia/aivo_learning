@@ -18,6 +18,7 @@ import { PinGate } from "@mobile/screens/PinGate";
 import { Icon } from "@mobile/icons";
 import { initialsFor } from "@mobile/presentation";
 import { learnerMetaLine } from "@mobile/learnerMeta";
+import { MeasurementParticipationCard } from "@mobile/components/MeasurementParticipationCard";
 
 type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team" | "homework" | "gradebook";
 const TAB_IDS: readonly TabId[] = ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"];
@@ -233,7 +234,12 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   );
                 }
                 const main =
-                  tab === "overview" ? (tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />) :
+                  tab === "overview" ? (
+                    <View style={{ gap: 14 }}>
+                      {tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />}
+                      {role === "parent" ? <MeasurementParticipationCard learnerId={id} /> : null}
+                    </View>
+                  ) :
                   tab === "goals" ? <Goals iep={iep.data} /> :
                   tab === "progress" ? (
                     <>

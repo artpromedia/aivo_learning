@@ -12,6 +12,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { RecommendationApprovalsCard } from "@/components/parent/RecommendationApprovalsCard";
 import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExplainabilityCard";
+import { GuardianParticipationCard } from "@/components/measurement/GuardianParticipationCard";
 
 export default function OverviewTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -60,6 +61,7 @@ export default function OverviewTab() {
       {/* Parent-approval-gated adaptive-learning candidates (recommendation-svc).
           Renders nothing when the service isn't wired in this topology. */}
       <RecommendationApprovalsCard learnerId={learnerId} />
+      <GuardianParticipationCard learnerId={learnerId} />
       {/* Quiet entry to the tutor-memories review surface (Design: AIVO
           Parent Educator Review spec §1) — the page itself explains and
           honestly empties when the service isn't wired. */}

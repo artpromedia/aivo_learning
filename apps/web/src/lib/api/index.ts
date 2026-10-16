@@ -73,6 +73,26 @@ import { typedSessionNoteRefusal } from "./wire/session-notes";
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
 export type {
+  MeasurementDenominators,
+  MeasurementExport,
+  MeasurementObservationCount,
+  MeasurementParticipation,
+  MeasurementParticipationList,
+  MeasurementProtocolDetail,
+  MeasurementProtocolList,
+  MeasurementProtocolListItem,
+  MeasurementProtocolPurpose,
+  MeasurementProtocolStatus,
+} from "./measurement";
+import type {
+  MeasurementExport,
+  MeasurementParticipationList,
+  MeasurementProtocolDetail,
+  MeasurementProtocolList,
+  MeasurementProtocolPurpose,
+  MeasurementProtocolStatus,
+} from "./measurement";
+export type {
   MainBrainFinding, FindingsReport, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
   DistrictAdaptiveDaily, DistrictAdaptiveRow,
 } from "./main-brain";
@@ -128,6 +148,81 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
 function unavailable<T>(code: string, message: string, ref: string): Promise<Result<T>> {
   return Promise.resolve({ status: "error", error: { code, message, ref } });
 }
+
+export const getMeasurementProtocols = (filters: {
+  status?: MeasurementProtocolStatus;
+  purpose?: MeasurementProtocolPurpose;
+} = {}) => {
+  const query = new URLSearchParams();
+  if (filters.status) query.set("status", filters.status);
+  if (filters.purpose) query.set("purpose", filters.purpose);
+  const suffix = query.size ? `?${query.toString()}` : "";
+  return viaService<MeasurementProtocolList, MeasurementProtocolList>(
+    "research",
+    `/api/research/measurement/protocols${suffix}`,
+    (wire) => wire,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "Measurement protocols are unavailable.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+};
+
+export const getMeasurementProtocol = (protocolId: string) =>
+  viaService<MeasurementProtocolDetail, MeasurementProtocolDetail>(
+    "research",
+    `/api/research/measurement/protocols/${encodeURIComponent(protocolId)}`,
+    (wire) => wire,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "The measurement protocol is unavailable.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+
+export const getMeasurementProtocolExport = (protocolId: string, exportId: string) =>
+  viaService<{ export: MeasurementExport }, MeasurementExport>(
+    "research",
+    `/api/research/measurement/protocols/${encodeURIComponent(protocolId)}/exports/${encodeURIComponent(exportId)}`,
+    (wire) => wire.export,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "The aggregate export is unavailable.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+
+export const getLearnerMeasurementParticipation = (learnerId: string) =>
+  viaService<MeasurementParticipationList, MeasurementParticipationList>(
+    "research",
+    `/api/research/measurement/learners/${encodeURIComponent(learnerId)}/participation`,
+    (wire) => wire,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "Participation information is unavailable.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+
+export const withdrawLearnerMeasurementParticipation = (
+  learnerId: string,
+  participantId: string,
+) =>
+  viaServiceWrite<
+    { participant: Record<string, unknown> },
+    { participant: Record<string, unknown> }
+  >(
+    "research",
+    `/api/research/measurement/learners/${encodeURIComponent(learnerId)}/participation/${encodeURIComponent(participantId)}/withdraw`,
+    { method: "POST", body: {} },
+    (wire) => wire,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "Withdrawal could not be recorded.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
 
 function adminBackendUnavailable<T>(): Promise<Result<T>> {
   return unavailable<T>("ADMIN_BACKEND_UNAVAILABLE", "Admin backend is unavailable.", "AIVO-ADMIN-503");
