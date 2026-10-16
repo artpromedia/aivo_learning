@@ -268,7 +268,7 @@ export function ContributorStatusPills({ row }: { row: import("@/lib/journey/con
           {row.review.rev ? <span className="opacity-80">· r{row.review.rev}</span> : null}
         </span>
       ) : null}
-      {row.conflicts.length ? (
+      {(row.conflicts?.length ?? 0) > 0 ? (
         <span className={`${pill} border-rose-200 bg-rose-50 text-rose-700`}>
           <AlertTriangle className="h-3 w-3" aria-hidden />
           {t("conflict")}

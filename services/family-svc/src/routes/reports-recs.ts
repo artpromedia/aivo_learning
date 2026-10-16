@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { eq, and, desc, gte } from "drizzle-orm";
+import { recordSubmissionInsertVersion, nextSubmissionVersion, recordSubmissionVersion } from "@aivo/db";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership } from "../auth.js";
 import {
@@ -355,7 +356,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   app.get("/api/family/learners/:learnerId/assessment", { schema: getLearnersByLearnerIdAssessmentSchema }, async (request, reply) => {
     const learnerId = await authLearner(request, reply);
     if (!learnerId) return;
-    const [row] = await db.select().from(parentAssessments).where(eq(parentAssessments.learnerId, learnerId)).limit(1);
+    const [row] = await db.select().from(parentAssessments).where(eq(parentAssessments.learnerId, learnerId)).orderBy(desc(parentAssessments.completedAt), desc(parentAssessments.createdAt)).limit(1);
     if (!row) return { learnerId, answers: {}, completedSections: [], submitted: false };
     const responses = { ...((row.responses ?? {}) as Record<string, unknown>) };
     const completedSections = (responses.__completedSections as string[]) ?? [];
@@ -379,9 +380,37 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     for (const [k, v] of Object.entries(data)) prev[`${sectionId}.${k}`] = v;
     prev.__completedSections = [...completed];
     if (existing) {
-      await db.update(parentAssessments).set({ responses: prev }).where(eq(parentAssessments.id, existing.id));
+      // Touched fields = the section keys whose value actually changed vs
+      // the previous responses, plus __completedSections when it grew.
+      const before = (existing.responses ?? {}) as Record<string, unknown>;
+      const touched = Object.keys(prev).filter((k) => JSON.stringify(prev[k]) !== JSON.stringify(before[k]));
+      await db.transaction(async (tx) => {
+        const version = await nextSubmissionVersion(tx, "parent_assessment", "parent_assessments", existing.id);
+        const [u] = await tx.update(parentAssessments).set({ responses: prev }).where(eq(parentAssessments.id, existing.id)).returning();
+        await recordSubmissionVersion(tx, {
+          tenantId: existing.tenantId,
+          learnerId,
+          sourceKind: "parent_assessment",
+          sourceId: existing.id,
+          submittedBy: u.submittedBy,
+          version,
+          snapshot: u as unknown as Record<string, unknown>,
+          touchedFields: touched,
+        });
+      });
     } else {
-      await db.insert(parentAssessments).values({ tenantId: claims.tenantId, learnerId, submittedBy: claims.sub, responses: prev } as never);
+      await db.transaction(async (tx) => {
+        const [u] = await tx.insert(parentAssessments).values({ tenantId: claims.tenantId, learnerId, submittedBy: claims.sub, responses: prev } as never).returning();
+        await recordSubmissionInsertVersion(tx, {
+          tenantId: claims.tenantId,
+          learnerId,
+          sourceKind: "parent_assessment",
+          sourceId: (u as { id: string }).id,
+          submittedBy: claims.sub,
+          snapshot: u as unknown as Record<string, unknown>,
+          touchedFields: Object.keys(prev),
+        });
+      });
     }
     return { saved: true };
   });

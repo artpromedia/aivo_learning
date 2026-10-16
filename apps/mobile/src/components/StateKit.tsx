@@ -359,7 +359,7 @@ export function ContributorStatusPills({ row }: { row: ContributorRow }) {
   }
   if (row.policy) pills.push(pill(t(`policy.${row.policy}`), { info: row.policy === "required" }));
   if (row.review) pills.push(pill(t(`review.${row.review.state}`), { warn: true, extra: row.review.rev ? `r${row.review.rev}` : null }));
-  if (row.conflicts.length) pills.push(pill(t("conflict"), { danger: true }));
+  if ((row.conflicts?.length ?? 0) > 0) pills.push(pill(t("conflict"), { danger: true }));
   if (!pills.length) return null;
   return <View style={cs.row} testID="contributor-status-pills">{pills}</View>;
 }

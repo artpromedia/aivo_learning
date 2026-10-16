@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
-import { therapistAssessments, learners, learnerTherapists } from "@aivo/db";
+import { therapistAssessments, learners, learnerTherapists , recordSubmissionInsertVersion } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
@@ -240,9 +240,10 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
         }
       }
 
-      const [assessment] = await db
-        .insert(therapistAssessments)
-        .values({
+      const [assessment] = await db.transaction(async (tx: any) => {
+        const [row] = await tx
+          .insert(therapistAssessments)
+          .values({
           tenantId,
           learnerId: body.learnerId,
           submittedBy: isUuid(claims.sub) ? claims.sub : null,
@@ -268,6 +269,17 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
           updatedAt: new Date(),
         })
         .returning();
+        await recordSubmissionInsertVersion(tx, {
+          tenantId,
+          learnerId: body.learnerId,
+          sourceKind: "therapist_assessment",
+          sourceId: row.id,
+          submittedBy: row.submittedBy,
+          snapshot: row as unknown as Record<string, unknown>,
+          touchedFields: Object.keys(body).filter((k) => body[k as keyof typeof body] !== undefined),
+        });
+        return [row];
+      });
 
       // Sync outcome + lag to the canonical row (ADR 0014 phase 10 metrics).
       assessmentSubmissionSyncTotal.increment(1, {

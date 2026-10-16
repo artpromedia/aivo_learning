@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
-import { teacherAssessments, learners, learnerTeachers } from "@aivo/db";
+import { teacherAssessments, learners, learnerTeachers , recordSubmissionInsertVersion } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
@@ -239,12 +239,13 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
         }
       }
 
-      const [assessment] = await db
-        .insert(teacherAssessments)
-        .values({
-          tenantId,
-          learnerId: body.learnerId,
-          submittedBy: isUuid(claims.sub) ? claims.sub : null,
+      const [assessment] = await db.transaction(async (tx: any) => {
+        const [row] = await tx
+          .insert(teacherAssessments)
+          .values({
+            tenantId,
+            learnerId: body.learnerId,
+            submittedBy: isUuid(claims.sub) ? claims.sub : null,
           clientAssessmentId: body.clientAssessmentId ?? null,
           instrumentVersion: body.instrumentVersion ?? null,
           sourcePlatform: body.sourcePlatform ?? null,
@@ -259,11 +260,22 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
           recommendedFocusAreas: Array.isArray(body.recommendedFocusAreas)
             ? body.recommendedFocusAreas
             : [],
-          responses: body.additionalResponses || {},
-          completedAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .returning();
+            responses: body.additionalResponses || {},
+            completedAt: new Date(),
+            updatedAt: new Date(),
+          })
+          .returning();
+        await recordSubmissionInsertVersion(tx, {
+          tenantId,
+          learnerId: body.learnerId,
+          sourceKind: "teacher_assessment",
+          sourceId: row.id,
+          submittedBy: row.submittedBy,
+          snapshot: row as unknown as Record<string, unknown>,
+          touchedFields: Object.keys(body).filter((k) => body[k as keyof typeof body] !== undefined),
+        });
+        return [row];
+      });
 
       // Sync outcome + lag to the canonical row (ADR 0014 phase 10 metrics).
       assessmentSubmissionSyncTotal.increment(1, {

@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, inArray, isNull, sql } from "drizzle-orm";
+import { desc, eq, and, inArray, isNull, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import {
   learnerParents,
@@ -18,7 +18,7 @@ import {
   therapistAssessments,
   caregiverObservations,
   parentAssessments,
-  contributionAcknowledgements,
+  contributionAcknowledgements, contributionSubmissionVersions,
   classrooms,
   classroomEnrollments,
   schools,
@@ -558,22 +558,99 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // parent_assessments — a co-parent's completion credits their seat.
       const [teacherRows, therapistRows, observationRows, parentAssessmentRows] = await Promise.all([
         db
-          .select({ submittedBy: teacherAssessments.submittedBy, completedAt: teacherAssessments.completedAt })
+          .select({ id: teacherAssessments.id, submittedBy: teacherAssessments.submittedBy, completedAt: teacherAssessments.completedAt, gradeLevel: teacherAssessments.gradeLevel, subjectArea: teacherAssessments.subjectArea })
           .from(teacherAssessments)
           .where(eq(teacherAssessments.learnerId, learnerId)),
         db
-          .select({ submittedBy: therapistAssessments.submittedBy, completedAt: therapistAssessments.completedAt })
+          .select({ id: therapistAssessments.id, submittedBy: therapistAssessments.submittedBy, completedAt: therapistAssessments.completedAt, therapyDiscipline: therapistAssessments.therapyDiscipline })
           .from(therapistAssessments)
           .where(eq(therapistAssessments.learnerId, learnerId)),
         db
-          .select({ submittedBy: caregiverObservations.submittedBy, date: caregiverObservations.date })
+          .select({ id: caregiverObservations.id, submittedBy: caregiverObservations.submittedBy, date: caregiverObservations.date })
           .from(caregiverObservations)
           .where(eq(caregiverObservations.learnerId, learnerId)),
         db
-          .select({ submittedBy: parentAssessments.submittedBy, completedAt: parentAssessments.completedAt })
+          .select({ id: parentAssessments.id, submittedBy: parentAssessments.submittedBy, completedAt: parentAssessments.completedAt, communicationMode: parentAssessments.communicationMode, deviceInteraction: parentAssessments.deviceInteraction, responseMethod: parentAssessments.responseMethod, attentionSpan: parentAssessments.attentionSpan })
           .from(parentAssessments)
           .where(eq(parentAssessments.learnerId, learnerId)),
       ]);
+
+      // WS3 — retained versions: metadata per source row (snapshot bodies stay
+      // server-side). Grouped by (sourceKind, sourceId), newest first.
+      const versionRows = await db
+        .select({
+          sourceKind: contributionSubmissionVersions.sourceKind,
+          sourceId: contributionSubmissionVersions.sourceId,
+          submittedBy: contributionSubmissionVersions.submittedBy,
+          version: contributionSubmissionVersions.version,
+          touchedFields: contributionSubmissionVersions.touchedFields,
+          createdAt: contributionSubmissionVersions.createdAt,
+        })
+        .from(contributionSubmissionVersions)
+        .where(eq(contributionSubmissionVersions.learnerId, learnerId))
+        .orderBy(desc(contributionSubmissionVersions.createdAt), desc(contributionSubmissionVersions.version));
+      const versionsBySource = new Map<string, { version: number; createdAt: string; touchedFields: string[] }[]>();
+      for (const v of versionRows) {
+        const key = `${v.sourceKind}:${v.sourceId}`;
+        const list = versionsBySource.get(key) ?? [];
+        list.push({ version: v.version, createdAt: (v.createdAt as Date).toISOString(), touchedFields: v.touchedFields ?? [] });
+        versionsBySource.set(key, list);
+      }
+      // Latest completed submission row per submitter per instrument, plus
+      // per-instrument fixed-field conflict comparison across ≥2 submitters.
+      const sourceRowsByMemberKey = new Map<string, { sourceKind: string; sourceId: string; latestAt: number }>();
+      const remember = (memberUserId: string | null, kind: string, sourceKind: string, sourceId: string, at: Date | null) => {
+        if (!memberUserId) return;
+        const k = `${kind}:${memberUserId}`;
+        const t2 = at ? at.getTime() : 0;
+        const prev = sourceRowsByMemberKey.get(k);
+        if (!prev || t2 >= prev.latestAt) sourceRowsByMemberKey.set(k, { sourceKind, sourceId, latestAt: t2 });
+      };
+      for (const r of parentAssessmentRows.filter((r) => r.completedAt)) remember(r.submittedBy, "parent", "parent_assessment", r.id, r.completedAt);
+      for (const r of teacherRows.filter((r) => r.completedAt)) remember(r.submittedBy, "teacher", "teacher_assessment", r.id, r.completedAt);
+      for (const r of therapistRows.filter((r) => r.completedAt)) remember(r.submittedBy, "therapist", "therapist_assessment", r.id, r.completedAt);
+      for (const r of observationRows) remember(r.submittedBy, "caregiver", "caregiver_observation", r.id, r.date as Date | null);
+
+      type InformantConflict = { field: string; submitters: { submittedBy: string | null; sharedWithViewer: boolean; value?: unknown }[] };
+      const latestBySubmitter = <T extends { submittedBy: string | null; completedAt?: Date | null }>(rows: T[]): T[] => {
+        const done = rows.filter((r) => r.completedAt !== undefined ? !!r.completedAt : true);
+        const by = new Map<string, T>();
+        for (const r of done) {
+          const k = r.submittedBy ?? "__anon__";
+          const prev = by.get(k);
+          const at = (r.completedAt as Date | null)?.getTime() ?? 0;
+          if (!prev || at >= ((prev.completedAt as Date | null)?.getTime() ?? 0)) by.set(k, r);
+        }
+        return [...by.values()];
+      };
+      const canViewValues = isParent || claims.role === "PLATFORM_ADMIN";
+      const conflictsFor = <T extends { submittedBy: string | null }>(latest: T[], fields: (keyof T)[]): InformantConflict[] | null => {
+        if (latest.length < 2) return null;
+        const out: InformantConflict[] = [];
+        for (const field of fields) {
+          const vals = new Set(latest.map((r) => JSON.stringify(r[field] ?? null)));
+          if (vals.size > 1) {
+            out.push({
+              field: String(field),
+              submitters: latest.map((r) => canViewValues
+                ? { submittedBy: r.submittedBy, sharedWithViewer: true, value: r[field] ?? null }
+                : { submittedBy: r.submittedBy, sharedWithViewer: false }),
+            });
+          }
+        }
+        return out;
+      };
+      const conflictsByKind = new Map<string, InformantConflict[] | null>([
+        ["parent", conflictsFor(latestBySubmitter(parentAssessmentRows), ["communicationMode", "deviceInteraction", "responseMethod", "attentionSpan"])],
+        ["teacher", conflictsFor(latestBySubmitter(teacherRows), ["gradeLevel", "subjectArea"])],
+        ["therapist", conflictsFor(latestBySubmitter(therapistRows), ["therapyDiscipline"])],
+      ]);
+      const memberVersionMeta = (m: { memberUserId?: string | null; kind: string }) => {
+        const src = m.memberUserId ? sourceRowsByMemberKey.get(`${m.kind}:${m.memberUserId}`) : undefined;
+        if (!src) return { touchedFields: null, versions: [] };
+        const vs = versionsBySource.get(`${src.sourceKind}:${src.sourceId}`) ?? [];
+        return { touchedFields: vs.length > 0 ? vs[0]!.touchedFields : null, versions: vs };
+      };
 
       const signals: ContributionSignal[] = [
         ...teacherRows
@@ -612,8 +689,16 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       }
 
       const statuses = deriveContributionStatus(members, signals, acknowledgedAtByEmail);
+      const enriched = statuses.map((s) => {
+        const member = members.find((m) => m.id === s.id);
+        return {
+          ...s,
+          ...memberVersionMeta(member ?? { kind: s.kind }),
+          informantConflicts: conflictsByKind.get(s.kind) ?? null,
+        };
+      });
       const voices = summariseVoices(statuses);
-      return { members: statuses, voices };
+      return { members: enriched, voices };
     },
   );
 
