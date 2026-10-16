@@ -1,12 +1,13 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import {C, FONT, RADIUS, shadow, useSizeClass} from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } from "@mobile/shared";
 import type { BaselineReadiness, BaselineReadinessEntry } from "@/lib/api";
 import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { DataState } from "@mobile/components/StateKit";
+import { DataState, ContributorStatusPills } from "@mobile/components/StateKit";
+import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
 import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
@@ -37,7 +38,12 @@ const ACTIVE_STATUS = ["invited", "accepted", "contributed"];
  * the invite-and-require saga so required/optional and the due date are
  * anchored in the same composition the web uses.
  */
-export function CareTeam({ tablet }: { tablet?: boolean }) {
+export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: "compact" | "regular" | "expanded" }) {
+  // D06: regular (600-1023) and expanded (>=1024) both use the wide layout;
+  // compact (<600) stacks. The legacy `tablet` prop stays for callers that
+  // only pass the 820px boolean.
+  const derived = useSizeClass();
+  tablet = sizeClass ? sizeClass !== "compact" : (tablet ?? derived !== "compact");
   const { detail, activeLearnerId, setScreen, navigate } = useApp();
   const tc = useTranslations("common");
   const t = useTranslations("mobile.pages.careTeam");
@@ -314,6 +320,14 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                           </View>
                           {reqInfo ? <RequirementChip entry={reqInfo.entry} required={reqInfo.required} /> : null}
                         </View>
+                        {/* R3: the five contributor-status fields as separate
+                            pills — a field with no source renders no pill. */}
+                        <ContributorStatusPills
+                          row={mapContributorRow({
+                            ...memberStatusInputs(m.status),
+                            required: reqInfo ? (reqInfo.required ? "required" : "optional") : null,
+                          })}
+                        />
                         {/* Requirement rows show the canonical evidence claim;
                             unknown server status falls back to the raw value
                             rather than a guessed translation. */}

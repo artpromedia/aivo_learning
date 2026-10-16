@@ -73,7 +73,9 @@ export function verdictEventTypeFor(result: AnswerResult): string {
       ? "scaffold_applied"
       : result === "incorrect"
         ? "answer_incorrect"
-        : "response_submitted";
+        : result === "recorded"
+          ? "response_recorded"
+          : "response_submitted";
 }
 
 /**
@@ -85,7 +87,7 @@ export function verdictEventTypeFor(result: AnswerResult): string {
  * (409 attempt_key_collision), never answer a retryable 500 that no retry
  * of the same key can satisfy (C04 fix 2).
  */
-export const VERDICT_EVENT_TYPES: ReadonlySet<string> = new Set(["answer_correct", "answer_incorrect", "scaffold_applied", "response_submitted"]);
+export const VERDICT_EVENT_TYPES: ReadonlySet<string> = new Set(["answer_correct", "answer_incorrect", "scaffold_applied", "response_submitted", "response_recorded"]);
 export const ATTEMPT_EVENT_TYPE = "response_submitted";
 /** The only event the runtime writes under `<attemptKey>:adjust` (a planned continuation). */
 export const ADJUST_EVENT_TYPE = "difficulty_adjusted";
@@ -97,7 +99,7 @@ export function isVerdictEventType(eventType: string): boolean {
 /** The scoring result a verdict row's type + snapshot encodes. */
 export function resultForVerdictRow(row: { eventType: string; payload: unknown }): AnswerResult {
   const snap = (row.payload ?? {}) as { result?: unknown };
-  if (snap.result === "correct" || snap.result === "incorrect" || snap.result === "support" || snap.result === "accepted") {
+  if (snap.result === "correct" || snap.result === "incorrect" || snap.result === "support" || snap.result === "accepted" || snap.result === "recorded") {
     return snap.result;
   }
   return row.eventType === "answer_correct"

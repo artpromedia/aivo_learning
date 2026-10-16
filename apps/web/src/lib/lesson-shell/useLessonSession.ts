@@ -13,6 +13,7 @@
  */
 import * as React from "react";
 import {
+  type LessonGoal,
   AGENT_ACTION_STATUS_KEYS,
   ANSWER_KEY_COLLISION,
   ANSWER_KEY_REUSED,
@@ -170,6 +171,12 @@ export interface LessonSessionView {
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
   stateContext: Record<string, string | number | null> | null;
+  /** D05 §16 progress rows + 409 entry error for the banner. */
+  entryProgress: {
+    warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null;
+    assignment: { answered: number; total: number } | null;
+  } | null;
+  entryError: { code: string; currentVersion?: number } | null;
   tutor: TutorShellIdentity | null;
   lesson: Lesson | null;
   /** Persisted serve provenance when the prepare payload carries it (else null, never invented). */
@@ -316,6 +323,8 @@ export interface LessonSessionView {
   explainer: LessonExplainerDescriptor | null;
   /** Presentation state for the ready-stage explainer surfaces. */
   explainerView: ExplainerViewState;
+  /** WS8 E: the server's learner-safe goal + warm-up chip. Null = no plan. */
+  lessonGoal: LessonGoal | null;
   /**
    * Agentic coach utterance (Phase 9): the latest accepted `say` action from
    * the server-advertised agent session, or null. Null whenever the server
@@ -360,7 +369,7 @@ export interface LessonSessionActions {
      * and a local literal union here is what used to refuse them.
      */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number },
+    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown } },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Choose how to answer this session. Adding or switching is ALWAYS allowed
@@ -1029,6 +1038,12 @@ export function useLessonSession(options: {
    * the item durably before the celebration renders.
    */
   holidayPlanItemId?: string;
+  /** D05 assigned / homework entry (§15) — forwarded to prepare; the server
+   * validates cohort/status/version and binds the objective. */
+  entrySource?: "teacher_assigned" | "homework_upload";
+  assignmentId?: string;
+  assignmentVersion?: number;
+  intakeId?: string;
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
@@ -1091,6 +1106,10 @@ export function useLessonSession(options: {
     explainerSurface = "web",
     queueExplainerEvent,
     holidayPlanItemId,
+    entrySource,
+    assignmentId,
+    assignmentVersion,
+    intakeId,
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
@@ -1100,6 +1119,12 @@ export function useLessonSession(options: {
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
   const [systemState, setSystemState] = React.useState<PrepareLessonResponse["status"] | null>(null);
   const [stateContext, setStateContext] = React.useState<Record<string, string | number | null> | null>(null);
+  /** D05 entry provenance progress + entry-resolution error (§16). */
+  const [entryProgress, setEntryProgress] = React.useState<{
+    warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null;
+    assignment: { answered: number; total: number } | null;
+  } | null>(null);
+  const [entryError, setEntryError] = React.useState<{ code: string; currentVersion?: number } | null>(null);
   const [tutor, setTutor] = React.useState<TutorShellIdentity | null>(null);
   const [lesson, setLesson] = React.useState<Lesson | null>(null);
   const [contentProvenance, setContentProvenance] = React.useState<ContentProvenance | null>(null);
@@ -1191,6 +1216,7 @@ export function useLessonSession(options: {
   const [responseMethodSaved, setResponseMethodSaved] = React.useState(true);
   const [languageState, setLanguageState] = React.useState<LessonLanguageState | null>(null);
   const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
+  const [lessonGoal, setLessonGoal] = React.useState<LessonGoal | null>(null);
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
   const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>({});
@@ -1583,12 +1609,16 @@ export function useLessonSession(options: {
     setAgentProfileRevision(null);
     setCurriculumContext(null);
     declinedBreakStepRef.current = null;
+    // D05: a re-prepare (e.g. "Start the latest version" bumps
+    // assignmentVersion) clears the changed/withdrawn banner.
+    setEntryError(null);
 
     const prepareFresh = () => prepareLessonShell({
       learnerId,
       tutorSlug,
       mode,
       ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
+      ...(entrySource ? { entrySource, assignmentId, assignmentVersion, intakeId } : {}),
       ...startOptsRef.current,
     }).then((result) => {
       if (cancelled) return;
@@ -1596,6 +1626,11 @@ export function useLessonSession(options: {
       if (result.status !== "success" || !result.data) {
         setStatus("error");
         setErrorCode("prepare");
+        const d = result.error?.details as { code?: string; error?: { code?: string; currentVersion?: number }; currentVersion?: number } | undefined;
+        const code = d?.code ?? d?.error?.code;
+        if (code === "assignment_changed" || code === "assignment_withdrawn") {
+          setEntryError({ code, currentVersion: d?.currentVersion ?? d?.error?.currentVersion });
+        }
         return;
       }
       const data = result.data;
@@ -1631,6 +1666,8 @@ export function useLessonSession(options: {
       // server said nothing, so neither does the shell.
       setCurriculumContext(deriveCurriculumContext(data.curriculum));
       setLesson(data.lesson ?? null);
+      setEntryError(null);
+      setEntryProgress(data.progress ?? null);
       setRenderProfile(data.renderProfile ?? null);
       setStepIndex(data.stepIndex ?? 0);
       setStars(data.shellState?.stars ?? 0);
@@ -1656,6 +1693,7 @@ export function useLessonSession(options: {
       // re-offered but keeps watch-again reachable via the settled line.
       const ex = data.explainer ?? null;
       setExplainer(ex);
+      setLessonGoal(data.lessonGoal ?? null);
       const atWelcome = (data.stepIndex ?? 0) === 0;
       if (!ex) {
         setExplainerView("hidden");
@@ -1789,7 +1827,7 @@ export function useLessonSession(options: {
     return () => {
       cancelled = true;
     };
-  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId]);
 
   // Auto read-aloud accommodation: speak each new step's prompt. This ONE
   // effect is also the auditory switch_modality mechanic (spec §2): an
@@ -2019,7 +2057,7 @@ export function useLessonSession(options: {
   }, [finishLesson, renderProfile?.breakReminders, sessionId]);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown } }) => {
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
       const hookResend = hookResendRef.current;
@@ -2107,6 +2145,9 @@ export function useLessonSession(options: {
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
           inputMode,
           clientEventId,
+          // D02/D03: a domain surface's structured response — persisted
+          // verbatim; unscored while the schema has no scorer.
+          ...(opts?.domainResponse ? { domainResponse: opts.domainResponse } : {}),
         });
         if (result.status !== "success" || !result.data) {
           // D01 §1 (fix 4): the learner discarded THIS attempt while it was
@@ -2178,6 +2219,9 @@ export function useLessonSession(options: {
         setLastAnswer({ attemptKey: clientEventId, verdict, ...(restored ? { restored: true } : {}) });
         setStars(verdict.stars);
         setMasteryEst(verdict.masteryEst);
+        // D05 §16: the verdict's progress rows replace the prepare snapshot.
+        const verdictProgress = (verdict as unknown as { progress?: typeof entryProgress }).progress;
+        if (verdictProgress) setEntryProgress(verdictProgress);
         if (verdict.usage) {
           setUsage((prev) => ({
             remainingSeconds: verdict.usage!.remainingSeconds,
@@ -2628,6 +2672,8 @@ export function useLessonSession(options: {
     status,
     systemState,
     stateContext,
+    entryProgress,
+    entryError,
     tutor,
     lesson,
     contentProvenance,
@@ -2674,6 +2720,7 @@ export function useLessonSession(options: {
     languageState,
     explainer,
     explainerView,
+    lessonGoal,
     agentSay,
     agentStatus,
     agentBreakOffer,

@@ -23,6 +23,7 @@ import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState, EmptyState, PermissionDenied, OfflineBanner, SyncPendingBadge } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
+import { AdaptiveDomainSection } from "@mobile/components/AdaptiveDomain";
 import {
   CORRECTABLE_FIELD_LABEL_KEYS,
   FIELD_DECISION_IDS,
@@ -34,7 +35,8 @@ import {
   type CorrectableFieldPath,
 } from "@mobile/lib/brainProfileControl";
 import { brainCorrectionOutbox, flushBrainCorrections, startOutboxAutoFlush } from "@mobile/lib/offline";
-import type { QueuedBrainCorrection } from "@mobile/lib/brainCorrectionOutbox";
+import type { QueuedBrainCorrection, BrainCorrectionDeadLetter } from "@mobile/lib/brainCorrectionOutbox";
+import { RejectedQueuedWriteBanner, AccessEndedGate, RoleLensBadge, FieldCapabilityList, useBrainLens } from "@mobile/components/brainLens";
 
 /**
  * ParentBrainProfile — the mobile Virtual Brain Control Center (design
@@ -179,13 +181,18 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   );
   const revisions = useData<ProfileRevisionSummary[]>(() => listProfileRevisions(learnerId), [learnerId], []);
   const progress = useData<ProgressToGradeLevel | null>(() => getProgressToGradeLevel(learnerId), [learnerId], null);
+  // D04: the server role lens — identity badge + what-this-role-sees and the
+  // access_revoked full gate (purges learner caches, never renders the profile).
+  const lens = useBrainLens(learnerId);
 
   // Device-queued corrections (durable outbox) for THIS learner. The armed
   // foreground auto-flush is what makes the "will sync" promise true.
   const [queuedRows, setQueuedRows] = React.useState<QueuedBrainCorrection[]>([]);
+  const [rejectedRows, setRejectedRows] = React.useState<BrainCorrectionDeadLetter[]>([]);
   const refreshQueued = React.useCallback(() => {
     if (!learnerId) return;
     void brainCorrectionOutbox.pendingForLearner(learnerId).then(setQueuedRows).catch(() => {});
+    void brainCorrectionOutbox.deadLetters().then(setRejectedRows).catch(() => {});
   }, [learnerId]);
   React.useEffect(() => {
     startOutboxAutoFlush();
@@ -389,6 +396,10 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   const progressSubjects = Object.values(progress.data?.subjects ?? {});
   const revisionRows = revisions.data ?? [];
   const changeRows = changes.data ?? [];
+  const lensRevoked = lens.status === "error" && (lens.error as { code?: string } | undefined)?.code === "access_revoked";
+  if (lensRevoked) {
+    return <AccessEndedGate learnerId={learnerId} learnerName={name} endedAt={null} />;
+  }
 
   return (
     <ScrollView contentContainerStyle={st.scroll}>
@@ -400,13 +411,29 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
         <Text style={st.title}>{t("learningProfile")}</Text>
         {/* Parent-lens state line: every segment is REAL or absent. */}
         <Text style={st.stateLine}>{stateLine.join(" · ")}</Text>
+        {lens.status === "success" && lens.data ? <RoleLensBadge lens={lens.data} /> : null}
       </View>
+      {lens.status === "success" && lens.data ? <FieldCapabilityList lens={lens.data} /> : null}
 
       {/* Offline queue (durable): the promise below is armed above. */}
       {queuedRows.length > 0 ? <OfflineBanner queued={queuedRows.length} onSyncNow={syncNow} /> : null}
+      {/* P3: a queued correction the server re-authorized as denied (409)
+          dead-letters — keep the device copy or discard it, never pretend. */}
+      {rejectedRows.filter((d) => d.learnerId === learnerId).map((d, i) => (
+        <RejectedQueuedWriteBanner
+          key={`${d.learnerId}-${d.fieldPath}-${d.queuedAt}-${i}`}
+          learnerName={name}
+          date={new Date(d.queuedAt).toLocaleDateString()}
+          onKeep={() => void brainCorrectionOutbox.discardDeadLetter(d.fieldPath, learnerId).then(refreshQueued).catch(() => {})}
+          onDiscard={() => void brainCorrectionOutbox.discardDeadLetter(d.fieldPath, learnerId).then(refreshQueued).catch(() => {})}
+        />
+      ))}
 
       {/* The invariant, stated to the parent, whenever the write path is live. */}
       {correctionsServed ? <Text style={st.explainer}>{t("correction.reviewExplainer", { name })}</Text> : null}
+
+      {/* WS8 design D: per-domain evidence, target status and estimate — stored truth only. */}
+      <AdaptiveDomainSection learnerId={learnerId} initialOpen={intent?.params.domain ?? null} />
 
       <Section titleText={t("sensory")} paths={["sensory.pattern", "sensory.sensitivities"]} />
       <Section

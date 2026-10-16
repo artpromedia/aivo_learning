@@ -8,6 +8,8 @@
  * view and calls its actions.
  */
 import * as React from "react";
+import { GoalCard } from "./GoalCard";
+import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
@@ -47,6 +49,9 @@ import { DomainSurfaceSlot } from "./DomainSurfaceSlot";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
 import { LessonHeader } from "./LessonHeader";
+import { AssignmentProgress } from "./AssignmentProgress";
+import { DomainTaskPanel } from "./domain";
+import { AssignmentChangedBanner } from "./AssignmentChangedBanner";
 import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
@@ -143,6 +148,11 @@ export interface LessonShellClientProps {
   whyLessonPanel?: boolean;
   /** Syllabus-sync WS11: launch this parent-approved holiday-plan item. */
   holidayPlanItemId?: string;
+  /** D05 assigned / homework entry — server-validated. */
+  entrySource?: "teacher_assigned" | "homework_upload";
+  assignmentId?: string;
+  assignmentVersion?: number;
+  intakeId?: string;
   /**
    * D01 §1: mount the infrastructure diagnostic (session / attempt /
    * receipt / outbox identifiers). The SERVER page decides this from the
@@ -159,6 +169,10 @@ export function LessonShellClient({
   realSpeechCapture = false,
   whyLessonPanel = false,
   holidayPlanItemId,
+  entrySource,
+  assignmentId,
+  assignmentVersion,
+  intakeId,
   infrastructureDiagnostics = false,
 }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
@@ -166,7 +180,7 @@ export function LessonShellClient({
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
   // consent), the agent applier refuses capture-type surfaces without it.
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId });
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId });
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -514,6 +528,29 @@ export function LessonShellClient({
     // Prepare failed with no connection → the designed offline gate card
     // (spec §2). This is NOT the mid-lesson state: once a lesson is on
     // stage, offline keeps the banner + the working lesson, never a gate.
+    // D05: a 409 entry resolution (assignment_changed / assignment_withdrawn)
+    // is an entry error, not a generic prepare failure — the banner restarts
+    // on the server's currentVersion, or explains the withdrawn assignment.
+    if (view.entryError) {
+      return (
+        <ShellStateRoot uiState={uiState}>
+          <div className="mx-auto max-w-md px-4 py-16">
+            <AssignmentChangedBanner
+              error={view.entryError}
+              tutorSlug={tutorSlug}
+              assignmentId={assignmentId ?? null}
+            />
+            <button
+              type="button"
+              onClick={() => view.start()}
+              className="mt-3 text-[13px] font-bold text-slate-600 underline"
+            >
+              {t("session.errorRetry")}
+            </button>
+          </div>
+        </ShellStateRoot>
+      );
+    }
     if (!view.online) {
       return (
         <ShellStateRoot uiState={uiState}>
@@ -820,6 +857,10 @@ export function LessonShellClient({
         )}
       </div>
 
+      {/* WS8 E — today's goal in learner words; the warm-up chip is the only
+          learner-visible trace of a prerequisite bridge. Server-provided. */}
+      <GoalCard goal={view.lessonGoal} tutor={tutor} largeText={largeText} />
+
       {/* Applied switch_modality (spec §2): one polite SR line per applied
           re-presentation of this step, same idea, new way, named plainly.
           Keyed on step + modality so re-renders never re-announce. */}
@@ -851,6 +892,16 @@ export function LessonShellClient({
       {!visualsLead && visualBlock}
 
       <div className="mt-5">
+        {/* D02/D03: the step's versioned domain activity (registry-keyed,
+            honest "general practice" note for an unknown schema). */}
+        {step.domainTask ? (
+          <DomainTaskPanel
+            step={step}
+            onRespond={(value) =>
+              void view.answer({}, "tap", { domainResponse: { schema: step.domainTask!.schema, value } })
+            }
+          />
+        ) : null}
         <StepActivity
           key={step.id}
           step={step}
@@ -888,6 +939,9 @@ export function LessonShellClient({
           the native stage). The scene renderers (C03) keep the offline
           awaiting state for their scenes; a definitive refusal always lands
           here with the shell's save-and-leave path as the only exit. */}
+      {/* WS8 E dev/QA overlay — never in a production build. */}
+      {contractSidecarEnabled() && view.sessionId ? <ContractSidecar learnerId={learnerId} sessionId={view.sessionId} /> : null}
+
       <AttemptSyncStatus
         className="mt-4"
         state={view.attemptSync}
@@ -1000,6 +1054,7 @@ export function LessonShellClient({
         onToggleSound={sound.toggle}
         focusSession={focusSession}
       />
+      <AssignmentProgress progress={view.entryProgress} />
       {offlineBanner}
       {resumedBanner}
 

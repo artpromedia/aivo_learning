@@ -85,6 +85,16 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.checkId"],
   },
   {
+    // D01 bounded entry check: a session link opens THAT session; the server
+    // owns every status transition and the screen renders progress only.
+    component: "EntryCheck",
+    consumes: ["sessionId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params?.sessionId", "app.activeLearnerId"],
+  },
+  {
     // Parent read-only classwork mirror (ADR 0044) — learner-scoped read.
     component: "ParentClasswork",
     consumes: ["learnerId"],
@@ -120,10 +130,10 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     consumes: ["tutorId"],
     // ?holidayItem=<id> (syllabus-sync WS11): a holiday-card launch threads
     // the plan item into the Lesson Shell prepare call.
-    optionalQuery: ["mode", "holidayItem"],
+    optionalQuery: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion"],
     fragments: [],
     subviews: [],
-    evidence: ["stageTutor", "intent?.mode", "holidayItem"],
+    evidence: ["stageTutor", "intent?.mode", "holidayItem", "intent?.query?.intakeId", "intent?.query?.assignmentId", "intent?.query?.assignmentVersion"],
   },
   {
     // Tutor discovery (Aivo redesign W1 §7.3): ?all=1 opens the full catalog
@@ -212,12 +222,14 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     // Virtual Brain Control Center (design AIVO-TR-004): the learner is the
     // record; ?change highlights the named profile-change row (web parity).
+    // WS8 design D: /brain-profile/[domain] lands in the same control center
+    // and opens THAT tutor domain's detail in place (params.domain).
     component: "ParentBrainProfile",
-    consumes: ["learnerId"],
+    consumes: ["learnerId", "domain"],
     optionalQuery: ["change"],
     fragments: [],
-    subviews: [],
-    evidence: ["useRouteIntent(", "params.learnerId", "query.change"],
+    subviews: ["domain"],
+    evidence: ["useRouteIntent(", "params.learnerId", "query.change", "params.domain"],
   },
   {
     // Station J family learning-profile (assessment-svc family-view; D01). The

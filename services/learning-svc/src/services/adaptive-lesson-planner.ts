@@ -31,6 +31,8 @@ import {
   type CanonicalCurriculumTargetLike,
   type CognitiveLearningProfile,
   type CurriculumTarget,
+  type LessonConformanceResult,
+  type LessonInstructionContract,
   type MasteryEvidenceOutcome,
 } from "@aivo/pedagogy";
 import { canonicalSubjectKey } from "@aivo/scoring";
@@ -49,6 +51,10 @@ export interface PrerequisiteBridgeEntry {
   skillId: string;
   title: string;
   reason: string;
+  /** Grade band of the bridge skill (its own, never the target's). */
+  gradeBand: string | null;
+  /** Standard code of the bridge skill, when the graph anchors one. */
+  standardCode: string | null;
 }
 
 export interface PlanAdaptiveLessonInput {
@@ -162,6 +168,20 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   // explicit bridge entries — taught on the way to the target, never as a
   // detour that replaces it.
   const prerequisiteBridge: PrerequisiteBridgeEntry[] = [];
+  // R02: when the resolver reports the walked skill sits BELOW the target
+  // grade with no canonical objective pinned, the walked skill is itself a
+  // bridge. It is taught, labelled as a bridge everywhere (plan row, mastery
+  // evidence, adult explanations), and never credited as the target.
+  const boundSkillIsBridge = curriculumTarget?.targetStatus === "bridge_only";
+  if (skill && boundSkillIsBridge) {
+    prerequisiteBridge.push({
+      skillId: skill.skillId,
+      title: skill.title,
+      reason: `below-target skill walk: grade ${curriculumTarget!.objectiveGradeBand ?? skill.gradeBand} skill under the grade ${curriculumTarget!.targetGrade} target; no canonical on-grade objective pinned`,
+      gradeBand: skill.gradeBand,
+      standardCode: skill.frameworkRefs[0]?.code ?? null,
+    });
+  }
   if (skill) {
     const graphSkills = new Map(
       graphsForSubject(input.subject).flatMap((g) => g.skills.map((s) => [s.id, s] as const)),
@@ -174,8 +194,10 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
         skillId: prereqId,
         title: node.title,
         reason: `needed for ${skill.title}`,
+        gradeBand: node.gradeBand ?? null,
+        standardCode: node.frameworkRefs?.[0]?.code ?? null,
       });
-      if (prerequisiteBridge.length >= 2) break; // a bridge, not a detour
+      if (prerequisiteBridge.length >= (boundSkillIsBridge ? 3 : 2)) break; // a bridge, not a detour
     }
   }
 
@@ -222,7 +244,34 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     });
   }
 
-  if (curriculumTarget) {
+  if (curriculumTarget && curriculumTarget.targetStatus === "bridge_only") {
+    // R02: the adult explanation must say this is a bridge and must NOT
+    // credit the higher-grade objective for it.
+    const objGrade = curriculumTarget.objectiveGradeBand ?? "?";
+    explanations.unshift({
+      decision: `prerequisite bridge lesson: grade ${objGrade} skill ${curriculumTarget.standardCode} toward the grade ${curriculumTarget.targetGrade} target`,
+      reason: `the learner is enrolled in grade ${curriculumTarget.targetGrade}; no published grade-${curriculumTarget.targetGrade} objective is pinned for this subject, so the sequencer is teaching a grade-${objGrade} prerequisite as a BRIDGE. It is not the grade-${curriculumTarget.targetGrade} objective and does not count as it (remediation: ${curriculumTarget.remediation})`,
+      evidenceSources: [
+        { source: "baseline", detail: `curriculum_alignment (source: ${targets.source}); target status bridge_only`, at: new Date().toISOString() },
+      ],
+      confidence: 0.85,
+      learnerFacingSummary: `Today we're building a stepping stone: ${curriculumTarget.lessonObjective}.`,
+      parentFacingSummary: `This lesson is a warm-up on a grade-${objGrade} building block (“${curriculumTarget.lessonObjective}”, ${curriculumTarget.framework} ${curriculumTarget.standardCode}). The grade-${curriculumTarget.targetGrade} goal is unchanged; this bridge does not count toward it. AIVO will teach the grade-${curriculumTarget.targetGrade} objective once one is pinned from the curriculum.`,
+      teacherFacingSummary: `BRIDGE (not target): ${curriculumTarget.framework} ${curriculumTarget.standardCode} (grade ${objGrade}) under a grade-${curriculumTarget.targetGrade} target; delivery band ${targets.deliveryLevel}; no canonical on-grade objective pinned — ${curriculumTarget.remediation}.`,
+    });
+  } else if (curriculumTarget && curriculumTarget.targetStatus === "unresolved") {
+    explanations.unshift({
+      decision: `curriculum target unresolved: ${curriculumTarget.standardCode} (grade ${curriculumTarget.objectiveGradeBand ?? "?"}) vs target grade ${curriculumTarget.targetGrade}`,
+      reason: `no validated grade-${curriculumTarget.targetGrade} objective could be established for this subject (remediation: ${curriculumTarget.remediation})`,
+      evidenceSources: [
+        { source: "system", detail: `target status unresolved; ${curriculumTarget.remediation}`, at: new Date().toISOString() },
+      ],
+      confidence: 0.6,
+      learnerFacingSummary: `Today we're working on: ${curriculumTarget.lessonObjective}.`,
+      parentFacingSummary: `AIVO could not confirm a grade-${curriculumTarget.targetGrade} objective for this lesson yet; it is teaching “${curriculumTarget.lessonObjective}” and has flagged the curriculum pin for review.`,
+      teacherFacingSummary: `UNRESOLVED target: ${curriculumTarget.framework} ${curriculumTarget.standardCode}; target grade ${curriculumTarget.targetGrade}; ${curriculumTarget.remediation}.`,
+    });
+  } else if (curriculumTarget) {
     explanations.unshift({
       decision: `curriculum target: grade ${curriculumTarget.targetGrade} standard ${curriculumTarget.standardCode}`,
       reason:
@@ -238,7 +287,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
       teacherFacingSummary: `Target: ${curriculumTarget.framework} ${curriculumTarget.standardCode} (grade ${curriculumTarget.targetGrade}); delivery band ${targets.deliveryLevel}; source ${curriculumTarget.curriculumSource}.`,
     });
   }
-  if (prerequisiteBridge.length > 0) {
+  if (prerequisiteBridge.length > (boundSkillIsBridge ? 1 : 0)) {
     explanations.push({
       decision: "prerequisite bridge added",
       reason: `${prerequisiteBridge.length} prerequisite(s) of the target skill lack mastery evidence — they are bridged inside this lesson, not substituted for the target`,
@@ -306,6 +355,13 @@ export async function persistAdaptiveLessonPlan(
     accessPlanVersion?: string | null;
     observedStateVersion?: number | null;
     /**
+     * Devin mission WS1 (migration 0306): the LessonInstructionContract the
+     * plan was bound to, its digest, and the served content's conformance
+     * verdicts. Null = legacy caller.
+     */
+    instructionContract?: LessonInstructionContract | null;
+    contractConformance?: LessonConformanceResult | null;
+    /**
      * Content provenance (migration 0232). Nullable = honestly unknown —
      * a failed readability measurement persists null, never a guess.
      * readingDemand itself always comes from the plan's access plan.
@@ -337,13 +393,28 @@ export async function persistAdaptiveLessonPlan(
       prerequisiteSkills: [],
       targetSkillId: "authored",
       curriculumSource: "aivo_default",
+      objectiveGradeBand: null,
+      targetStatus: "unresolved",
+      creditsTargetGrade: false,
+      remediation: "pin_canonical_objective_or_sequence_on_grade_skill",
     },
     accessPlan: args.plan.accessPlan,
     prerequisiteBridge: args.plan.prerequisiteBridge,
     scaffoldStart: args.plan.scaffoldRung,
     masteryEvidencePlan: args.plan.skill
-      ? [{ skillId: args.plan.skill.skillId, standardCode: args.plan.curriculumTarget?.standardCode, kind: "isCheck_steps" }]
+      ? [
+          {
+            skillId: args.plan.skill.skillId,
+            // A bridge never credits the target standard (R02).
+            standardCode: args.plan.curriculumTarget?.creditsTargetGrade ? args.plan.curriculumTarget.standardCode : null,
+            kind: args.plan.curriculumTarget?.targetStatus === "bridge_only" ? "bridge_steps" : "isCheck_steps",
+            creditsTarget: args.plan.curriculumTarget?.creditsTargetGrade ?? false,
+          },
+        ]
       : [],
+    instructionContract: args.instructionContract ?? null,
+    contractDigest: args.instructionContract?.digest ?? null,
+    contractConformance: args.contractConformance ?? null,
     adaptationsApplied: args.adaptationsApplied,
     // Content provenance (migration 0232): the reading demand the plan
     // resolved plus the measured/served facts the caller could establish.
@@ -423,10 +494,15 @@ export function classifyMasteryOutcome(args: {
   scaffoldRung: number;
   isBridgeSkill: boolean;
   accessibilityFallbackEvents: number;
+  /** Per-skill hint total (R2): a hinted response is SUPPORTED evidence —
+   *  never independent. Accommodations (read-aloud, AAC, switch scanning,
+   *  extended time, large text) are not part of this function's inputs:
+   *  they are access, never support, and callers must not feed them here. */
+  hints?: number;
 }): MasteryEvidenceOutcome {
   if (args.attempted === 0) return "not_assessed";
   const ratio = args.correct / args.attempted;
-  if (ratio >= 0.8 && args.supports === 0 && args.scaffoldRung <= 1) return "mastered_independent";
+  if (ratio >= 0.8 && args.supports === 0 && (args.hints ?? 0) === 0 && args.scaffoldRung <= 1) return "mastered_independent";
   if (ratio >= 0.8) return "mastered_with_support";
   if (ratio < 0.4 && args.accessibilityFallbackEvents > 0) return "access_barrier";
   if (ratio < 0.4 && args.isBridgeSkill) return "prerequisite_gap";
@@ -486,6 +562,7 @@ export async function persistMasteryEvidence(
       correct: s.correct,
       attempted: s.n,
       supports: s.supports,
+      hints: s.hints,
       scaffoldRung: args.scaffoldRung,
       isBridgeSkill: args.bridgeSkillIds.has(skillId),
       accessibilityFallbackEvents: args.accessibilityFallbackEvents,

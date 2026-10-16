@@ -1274,6 +1274,11 @@
         "motivation": "Motivation",
         "frustration": "Frustration",
         "independent": "Independent"
+      },
+      "split": {
+        "label": "Two different things",
+        "body": "Two different things: what {name} is enrolled in, and what you've noticed about how {name} learns. The first sets the curriculum. The second shapes how lessons are presented — it never lowers the goal.",
+        "reportedNote": "Stored exactly as reported by you — never as a score, a level or a diagnosis. {name}'s own work during the starting-point activities is what measures skills."
       }
     },
     "baseline": {
@@ -5785,7 +5790,13 @@
         "offlineCta": "Keep trying",
         "voiceTitle": "I can't hear you on this device",
         "voiceSub": "No problem, you can tap or type everything instead.",
-        "voiceCta": "Continue with tap & type"
+        "voiceCta": "Continue with tap & type",
+        "objectiveUnverifiedTitle": "{tutor} is waiting for the right lesson",
+        "objectiveUnverifiedSub": "A lesson that matches your class goal isn't ready yet. We won't hand you a different lesson instead, your goal stays the same.",
+        "objectiveUnverifiedCta": "Try again",
+        "objectiveUnverifiedCta2": "Back to my stages",
+        "serviceUnavailableTitle": "{tutor} can't reach your lesson right now",
+        "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
       },
       "unavailable": {
         "padTitle": "Saving isn't ready right now",
@@ -5880,7 +5891,16 @@
         "continueSection": "Continue where you left off",
         "continueItem": "{subject} · {count} problems",
         "continueInProgress": "You started this one, pick it back up",
-        "continueReady": "Ready when you are"
+        "continueReady": "Ready when you are",
+        "objective": "About: {subject}",
+        "confidence": "Confidence: {level}",
+        "notThis": "Not this",
+        "changeSubject": "Change subject",
+        "confLabel": {
+          "chip": "picked by you",
+          "keyword": "matched from what you wrote",
+          "fallback": "my best guess"
+        }
       },
       "a11y": {
         "progressMeter": "Skill mastery progress",
@@ -6108,7 +6128,8 @@
           "prepare": "We could not open this lesson. Try again.",
           "save": "We could not save this lesson yet. Try again.",
           "answer": "That did not save. Try again."
-        }
+        },
+        "errorRetry": "Let’s try that again"
       },
       "feedbackOkTitle": "You reasoned it out!",
       "feedbackRetryTitle": "Good thinking, not there yet",
@@ -6268,7 +6289,24 @@
             "sub": "Big targets. Any way you reach one counts."
           }
         }
-      }
+      },
+      "goal": {
+        "label": "Today's goal",
+        "warmUp": "Quick warm-up first: {skill}",
+        "supportsLabel": "Helps that are on",
+        "supports": {
+          "read_aloud": "Read aloud",
+          "visuals": "Pictures",
+          "small_steps": "Small steps"
+        }
+      },
+      "entryWarmup": "Warm-up: {skill}",
+      "entryAssignmentCount": "Assignment {answered} of {total}",
+      "entryChangedTitle": "Your teacher updated this assignment",
+      "entryChangedBody": "The version you opened is out of date. Start the latest version instead.",
+      "entryChangedRestart": "Start the latest version",
+      "entryWithdrawnTitle": "This assignment was removed",
+      "entryWithdrawnBody": "Your teacher took this assignment back, nothing is due."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
@@ -7133,6 +7171,16 @@
       "keepGoing": "Keep going",
       "takeBreak": "Take a break",
       "aacHint": "You can use pictures or your talker for the talking part."
+    },
+    "assignments": {
+      "section": "Assigned to you",
+      "fromTeacher": "Your assignment from {teacher}",
+      "fromSchool": "An assignment for you",
+      "due": "Due {date}",
+      "noDue": "No due date",
+      "start": "Start",
+      "withdrawn": "Nothing due · your teacher removed this",
+      "nothingDue": "Nothing due"
     }
   },
   "lesson": {
@@ -8409,6 +8457,21 @@
         "conflictRetry": "This plan changed in another tab — reload and try again.",
         "failed": "The correction didn't save. Nothing changed — try again."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "Adaptive assignments",
+      "version": "v{v}",
+      "versions": "Version history",
+      "edit": "Edit",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "Withdraw this assignment? Learners keep their finished work; open links stop working.",
+      "changeReason": "Change reason (optional)",
+      "dueAt": "Due date",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "No adaptive assignments yet.",
+      "withdrawn": "Withdrawn",
+      "changedBy": "by {teacher}"
     }
   },
   "therapist": {
@@ -9058,7 +9121,9 @@
       "removeConfirm": "Remove",
       "errorTitle": "We couldn’t load the care team",
       "invalidEmail": "Please enter a valid email address.",
-      "deliveryWarnMsg": "Invitation to {email} recorded, but the email could not be delivered. You can resend it."
+      "deliveryWarnMsg": "Invitation to {email} recorded, but the email could not be delivered. You can resend it.",
+      "didNotWait": "Nothing yet — {name}'s starting point did not wait for this. When it arrives, you'll review it as a proposed update.",
+      "privacyRule": "You see each person's status and which fields their input touched — never their answers, unless they chose to share them with you. The same rule applies to what they see of yours."
     },
     "accept": {
       "secure": "Secure invitation",
@@ -9116,6 +9181,46 @@
       "revokedTitle": "Invitation no longer available",
       "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
       "usedNote": "The invitation is now used."
+    },
+    "pill": {
+      "access": {
+        "active": "Access active",
+        "revoked": "Access revoked",
+        "withdrawn": "Access withdrawn",
+        "suspended": "Access paused"
+      },
+      "submission": {
+        "invited": "Invited",
+        "started": "Input started",
+        "submitted": "Input submitted",
+        "declined": "Declined",
+        "expired": "Invite expired",
+        "mastered_independent": "Mastered independently",
+        "mastered_with_support": "Mastered with support",
+        "emerging": "Emerging",
+        "prerequisite_gap": "Prerequisite gap",
+        "access_barrier": "Access barrier",
+        "not_assessed": "Not assessed"
+      },
+      "expiresOn": "expires {date}",
+      "policy": {
+        "required": "Required",
+        "recommended": "Recommended",
+        "optional": "Optional"
+      },
+      "review": {
+        "none": "No review yet",
+        "under_review": "Under review",
+        "reviewed": "Reviewed",
+        "returned": "Returned for changes",
+        "mastered_independent": "Mastered independently",
+        "mastered_with_support": "Mastered with support",
+        "emerging": "Emerging",
+        "prerequisite_gap": "Prerequisite gap",
+        "access_barrier": "Access barrier",
+        "not_assessed": "Not assessed"
+      },
+      "conflict": "Conflicting records"
     }
   },
   "admin": {
@@ -26876,6 +26981,530 @@
       "unavailableRetry": "Try again",
       "unavailableEmergency": "If a child is in immediate danger, call your local emergency number now."
     }
+  },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "Measured",
+      "reported": "Reported",
+      "inferred": "Inferred",
+      "provisional": "Provisional",
+      "not_assessed": "Not assessed"
+    },
+    "role": {
+      "target": "Target",
+      "bridge": "Bridge",
+      "unbound": "Unbound",
+      "no_contract": "No contract"
+    },
+    "targetStatus": {
+      "validated": "Validated target",
+      "bridge_only": "Bridge only · no on-grade objective pinned",
+      "unresolved": "Target unresolved"
+    },
+    "confidence": {
+      "none": "Confidence: no independent evidence yet",
+      "early": "Confidence: early",
+      "moderate": "Confidence: moderate",
+      "high": "Confidence: high"
+    },
+    "volume": {
+      "label": "Evidence volume · required count set by the {domain} evidence policy",
+      "count": "{items} / {required} independent items for a confident estimate"
+    },
+    "source": {
+      "generated": "AI-generated · reviewed",
+      "authored": "Authored",
+      "authored_variant": "Authored · certified variant",
+      "authored_fallback": "Authored fallback",
+      "unknown": "Source not recorded"
+    },
+    "domain": {
+      "listLabel": "Brain profile by domain",
+      "lessonEvidence": "from lessons",
+      "legacy": "uncalibrated",
+      "entryCheckPlanned": "Entry check planned · not yet available",
+      "showFewer": "Show fewer",
+      "moreDomains": "{n} more domains",
+      "noGlobalLevel": "Not on this page, on purpose: no overall level, no mental age, no single mastery percentage. Each domain stands on its own evidence.",
+      "target": {
+        "heading": "Target objective · Grade {grade}",
+        "noValidatedObjective": "No validated grade-{grade} objective is bound yet",
+        "authority": "{authority}",
+        "version": "version {version}",
+        "unit": "{unit}",
+        "pinnedBy": "pinned via {source}",
+        "aivoDefault": "AIVO default sequence · not yet pinned by a teacher",
+        "bridgeOnlyNote": "The lesson being taught is a grade-{objectiveGrade} building block. It is a bridge toward the grade-{grade} goal and does not count toward it.",
+        "unresolvedNote": "AIVO could not confirm a grade-{grade} objective for this domain yet; the curriculum pin is flagged for review.",
+        "bridgeGrade": "grade {grade}",
+        "bridgeNeverCredits": "A bridge never credits the target. The learner sees a warm-up; adults see the bridge and the objective it serves.",
+        "readingDemand": "Reading demand: grade-{band} text (separate from the target)",
+        "language": "Instruction: {lang}",
+        "required": "Required supports: {list}",
+        "changeHint": "Teachers change the objective; you can request a change. Alternate or modified curriculum is a separate, audited path.",
+        "changeLink": "Curriculum →"
+      },
+      "tiles": {
+        "independentItems": "{n} independent items",
+        "supportedItems": "{n} supported items",
+        "regressed": "later weaker result",
+        "retentionDue": "retention check due",
+        "independent": "Demonstrated independently",
+        "supported": "Supported performance",
+        "noneIndependent": "Nothing demonstrated independently yet.",
+        "noneSupported": "No supported work recorded yet.",
+        "supportedNote": "Hinted, revealed and scaffolded answers count here, never as independent mastery."
+      },
+      "estimate": {
+        "heading": "Current instructional estimate",
+        "bands": "Independent band {independent} · supported band {supported} · instructional band {instructional}",
+        "sufficiency": "evidence {level}",
+        "noExactGrade": "No exact grade-equivalent is shown: no applicable validated scale is pinned for this domain."
+      },
+      "nextChecks": {
+        "heading": "Next checks",
+        "retention": "Retention",
+        "transfer": "Transfer",
+        "entry_check": "Entry check",
+        "dueAfter": "from {date}",
+        "noDate": "no date yet",
+        "none": "No checks planned yet.",
+        "notScheduledNote": "Planned by policy; delayed checks are not yet scheduled automatically by the sequencer."
+      },
+      "why": {
+        "heading": "Why does AIVO think this?",
+        "sub": "Every observation behind the estimate, with its source ({n})",
+        "collapse": "Collapse ▴",
+        "expand": "Expand ▾",
+        "cols": {
+          "item": "Item",
+          "objective": "Objective",
+          "independent": "Independent?",
+          "supports": "Supports used",
+          "result": "Result",
+          "source": "Source · when",
+          "independence": "Independence",
+          "validity": "Validity",
+          "counted": "Counted"
+        },
+        "independent": "Independent",
+        "supported": "Supported",
+        "hints": "{n} hint(s)",
+        "rung": "support rung {n}",
+        "empty": "No observations recorded yet.",
+        "rule": "{policy} · Repeated items, revealed answers and hinted responses never count as independent mastery. A later weaker result can lower the estimate.",
+        "independence": {
+          "independent": "Independent",
+          "guided": "Guided",
+          "supported": "Supported"
+        },
+        "validity": {
+          "valid": "Valid",
+          "access_barrier": "Access barrier",
+          "unscored": "Unscored"
+        },
+        "outcome": {
+          "mastered_independent": "Mastered independently",
+          "mastered_with_support": "Mastered with support",
+          "emerging": "Emerging",
+          "prerequisite_gap": "Prerequisite gap",
+          "access_barrier": "Access barrier",
+          "not_assessed": "Not assessed"
+        },
+        "counts": "Counts toward mastery",
+        "notCounted": "Not counted",
+        "reason": {
+          "access_barrier": "Access barrier — not low ability",
+          "hint_or_scaffold": "Hint or scaffold used",
+          "guided_practice": "Guided practice",
+          "unscored": "Unscored observation",
+          "bridge": "Bridge work — never credits the target"
+        }
+      },
+      "page": {
+        "title": "Brain profile · by domain",
+        "subtitle": "Every value is labelled by what it is.",
+        "backToProfile": "← Learning profile, corrections and review history",
+        "scoring": {
+          "gentle": "Participation-based · not scored for mastery",
+          "unscored_reflective": "Reflective · unscored"
+        },
+        "revisionLine": "Profile rev {version} · {status}",
+        "noRevision": "No approved profile revision on file",
+        "reviewHistory": "Review history",
+        "suggestCorrection": "Suggest a correction",
+        "noTargetHeading": "Target objective",
+        "notAssessedNotGuessed": "Not assessed — and not guessed. AIVO does not infer a {subject} starting point from other domains. A short entry check is planned for when this tutor starts.",
+        "noPlanYet": "No lesson plan has been built for {subject} yet.",
+        "recentSessions": "Recent lessons",
+        "servedAs": "served as {role}",
+        "whyThisLesson": "Why this lesson? →",
+        "revisionActive": "Active rev {n}",
+        "revisionProposed": "Proposed rev {n} · under review"
+      },
+      "revision": {
+        "active": "Active rev {n}",
+        "proposed": "Proposed rev {n} · under review"
+      },
+      "externalEvidence": {
+        "measured": "Measured · external · {instrument} · {date}",
+        "reported": "Reported · {instrument} (unverified upload)",
+        "slpRecord": "SLP record",
+        "externalRecord": "external record",
+        "noDate": "no date",
+        "scaleExpiredNotice": "Exact-scale claim removed {date}: the pinned scale expired. Instructional range is still shown.",
+        "freshnessUnknown": "Evidence window unknown — the server didn't publish the domain's freshness policy."
+      }
+    },
+    "progress": {
+      "sessionTitle": "{subject} with {tutor} · last lesson",
+      "minutes": "{n} min",
+      "sessionId": "session {id}",
+      "target": "target {code}",
+      "bridge": "bridge {list}",
+      "noObjectiveText": "No objective text on the contract",
+      "whyThisLesson": "Why this lesson? →",
+      "noneYet": "No completed lesson yet — there is nothing to summarize.",
+      "triad": {
+        "independent": "Did independently",
+        "independentSub": "new checks, no hints",
+        "supported": "With support",
+        "supportedSub": "items",
+        "reason": {
+          "hint_or_scaffold": "hint or worked example used ({hints})",
+          "access_barrier": "access barrier — not a wrong answer",
+          "prerequisite_gap": "building-block gap",
+          "emerging": "emerging"
+        },
+        "accommodationNote": "Always on and never counted as support: {list}.",
+        "supportedNote": "Counted as supported, not independent.",
+        "uncertain": "Still uncertain",
+        "noneUncertain": "Nothing is flagged uncertain from this lesson."
+      },
+      "next": {
+        "heading": "What AIVO will change next — and why",
+        "keep": "Keep",
+        "fade_reversible": "Fade · reversible",
+        "restore": "Restore",
+        "check": "Check",
+        "unchanged": "Unchanged",
+        "none": "No changes recorded for this lesson."
+      },
+      "lasting": {
+        "heading": "Lasting vs. done",
+        "completed": "Sessions completed",
+        "retention": "Retention · 7-day checks",
+        "transfer": "Transfer · new context",
+        "notTracked": "not tracked yet",
+        "note": "Finishing a lesson is not the same as keeping it. These are tracked apart on purpose."
+      },
+      "recent": {
+        "heading": "Recent changes to the plan"
+      },
+      "lanes": {
+        "heading": "Decisions you can make — and what you can't edit",
+        "curriculum": "Curriculum · authorized roles",
+        "curriculumBody": "Target objective {code}. Teachers change it; you can request a change. Alternate or modified curriculum is a separate, audited path.",
+        "curriculumNone": "No objective is pinned yet. Teachers pin objectives; you can request one.",
+        "curriculumCta": "Request a change →",
+        "preferences": "Preferences · edit now",
+        "preferencesBody": "Motivators, break style, tutor voice. Applied to the next lesson. These never rewrite measured performance.",
+        "preferencesCta": "Edit preferences →",
+        "measured": "Measured performance · read-only",
+        "measuredBody": "Skill states, estimates and evidence change only through new evidence or a reviewed correction request — never an edit.",
+        "measuredCta": "Suggest a correction →"
+      },
+      "bridgeWarmup": "This lesson starts with a short prerequisite warm-up; it never credits the target grade.",
+      "bridgeFoundation": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade."
+    },
+    "objectivePin": {
+      "heading": "Teacher objective pins",
+      "pin": "Pin objective",
+      "unpin": "Unpin",
+      "pinned": "Pinned · {objective}",
+      "unpinned": "Current objective · {objective}",
+      "noObjective": "No current objective",
+      "districtLock": "District-managed — teacher pinning is locked",
+      "pinFailed": "Pin didn't save — try again"
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "Quick warm-up first",
+        "body": "A short practice to get ready — it does not change your level."
+      },
+      "foundation": {
+        "title": "Building the foundation first",
+        "body": "This takes about {plannedSessions} sessions before the main goal."
+      },
+      "foundationNoCount": "This takes a few sessions before the main goal."
+    },
+    "parent": {
+      "warmup": {
+        "body": "This lesson starts with a short prerequisite warm-up; it never credits the target grade."
+      },
+      "foundation": {
+        "body": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade.",
+        "bodyNoCount": "A multi-session prerequisite block is planned before the target; it never credits the target grade."
+      }
+    },
+    "staff": {
+      "label": "Prerequisite"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "Working toward a modified curriculum authorised by {authorisedBy} on {date}, reviewed again by {reviewAt}."
+        }
+      }
+    }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}, {subject} tutor"
+  },
+  "entryCheck": {
+    "title": "{domain} entry check",
+    "body": "A few short tasks so we start in the right place.",
+    "sub": "About 2 minutes. It never counts against you.",
+    "start": "Start the check",
+    "notNow": "Not now",
+    "headerPill": "Finding a starting point",
+    "loading": "Getting your check ready…",
+    "unavailable": "This check isn't available right now.",
+    "retry": "Try again",
+    "resume": "Keep going",
+    "pause": "Take a break",
+    "skip": "Skip for now",
+    "finish": "All done",
+    "pausedTitle": "Break time — your place is saved.",
+    "progressText": "Activity {n} of up to {bound}",
+    "uncertain": {
+      "title": "That one was hard to read",
+      "body": "That's okay — we just won't count it.",
+      "chip": "Not marked wrong"
+    },
+    "skipped": {
+      "title": "No problem",
+      "body": "We can come back to it any time."
+    },
+    "complete": {
+      "title": "Nice work",
+      "body": "You tried {n} activities — that's the whole check.",
+      "notAssessed": "Pitch hearing stays not assessed for now — we only mark what we could check."
+    },
+    "access": {
+      "title": "Quick sound check",
+      "body": "You'll hear 4 clicks — tap along with them.",
+      "play": "Play the clicks",
+      "tapAlong": "Beat {beat} — tap!",
+      "tap": "TAP",
+      "noSound": "I can't hear it",
+      "skipSound": "Skip sound",
+      "visualNote": "No sound? You'll get the watch-and-tap version instead."
+    },
+    "task": {
+      "timing": {
+        "title": "Tap with the beat",
+        "body": "Listen for the count-in, then tap on every beat.",
+        "visualBody": "Watch the ring count in, then tap on every beat.",
+        "start": "Play the beat",
+        "leadIn": "Get ready…",
+        "tapNow": "Tap on the beat!",
+        "tap": "TAP ({count})",
+        "submit": "That's my rhythm"
+      },
+      "choice": {
+        "title": "Which rhythm did you hear?",
+        "body": "Pick the pattern that matches.",
+        "pulse": "The pulse you heard",
+        "options": "Rhythm options",
+        "submit": "That's the one"
+      },
+      "quarter": "quarter",
+      "half": "half",
+      "whole": "whole",
+      "cantPlay": "I can't hear it"
+    },
+    "adult": {
+      "title": "{domain} entry check",
+      "what": "A short placement check (version {version}) the learner took before lessons start.",
+      "progress": "{n} of {bound} tasks tried",
+      "policy": "Check version {version}",
+      "validCount": "{n} tasks completed",
+      "notAssessedWhy": "Some areas stayed not assessed — either they aren't part of this check version or a barrier blocked them.",
+      "whatChanged": "The next lesson starts from this read instead of a guess.",
+      "offerPending": "An entry check is offered and hasn't been taken yet.",
+      "status": {
+        "offered": "Offered",
+        "access_setup": "Setting up",
+        "active": "In progress",
+        "paused": "Paused",
+        "skipped": "Skipped",
+        "completed": "Completed",
+        "unavailable": "Not available"
+      },
+      "construct": {
+        "rhythm_timing": "Keeping a beat",
+        "rhythm_notation": "Reading rhythm",
+        "pitch_discrimination": "Hearing pitch"
+      },
+      "class": {
+        "provisional": "Early look (provisional)",
+        "not_assessed": "Not assessed yet"
+      },
+      "retries": "{n} retries"
+    },
+    "accessOk": "My sound works"
+  },
+  "lens": {
+    "role": {
+      "guardian": "Parent / guardian",
+      "family_authority": "Family authority",
+      "caregiver": "Caregiver",
+      "district_therapist": "Therapist",
+      "parent_invited_therapist": "Therapist",
+      "district_teacher": "Teacher",
+      "parent_invited_teacher": "Teacher"
+    },
+    "policy": {
+      "default": "Default sharing policy",
+      "district": "District policy",
+      "family": "Family policy"
+    },
+    "seeSummary": "You can see {fields} fields; {editable} allow a request or edit. {hidden} fields aren't shared with you.",
+    "fieldsTitle": "What you can see",
+    "cap": {
+      "view": "View",
+      "request": "Request a change",
+      "edit": "Edit",
+      "hidden": "Not shared"
+    },
+    "hiddenCount": "{n} field(s) aren't shared with you.",
+    "notShared": {
+      "title": "{owner}'s answers about {field} aren't shared with you.",
+      "body": "You can see that this field was touched and by whom. If you need the detail, ask {owner} to share it — AIVO can't grant that for them.",
+      "ok": "OK"
+    },
+    "accessEnded": {
+      "title": "Your access to {learner}'s profile ended on {date}.",
+      "body": "Anything you added before {date} stays in {learner}'s history for people who are still authorized; you won't see it here any more.",
+      "titleNoName": "Your access to this learner's profile ended on {date}.",
+      "bodyNoName": "Anything you added before {date} stays in this learner's history for people who are still authorized; you won't see it here any more."
+    },
+    "queuedRejected": {
+      "title": "A correction you saved offline couldn't be sent.",
+      "body": "Your access changed before it synced, so it was checked again and not applied. Nothing about {learner}'s profile changed.",
+      "keep": "Keep for me",
+      "discard": "Discard"
+    }
+  },
+  "domain": {
+    "genericFallback": "This tutor's own activity isn't ready yet — this is general practice.",
+    "continue": "Continue",
+    "check": "Check",
+    "cellAria": "Row {row}, column {col}",
+    "unscoredNote": "Your work is saved — this one isn't marked right or wrong.",
+    "send": "Send",
+    "share": "Share",
+    "undo": "Undo",
+    "moveUp": "Move {item} up",
+    "moveDown": "Move {item} down",
+    "sage": {
+      "construct": {
+        "decoding": "Decoding",
+        "flu": "Fluency",
+        "fluency": "Fluency",
+        "comp": "Comprehension",
+        "comprehension": "Comprehension",
+        "wri": "Writing",
+        "writing": "Writing"
+      },
+      "answerAria": "Your answer"
+    },
+    "echo": {
+      "boardAria": "Communication board"
+    },
+    "pixel": {
+      "codeAria": "Code editor",
+      "runUnavailable": "Run isn't available here — your code is still saved."
+    },
+    "muse": {
+      "workLabel": "Describe or make your piece",
+      "reflectLabel": "How did it go? (not graded)"
+    },
+    "spark": {
+      "predict": "1. Predict: what do you think will happen?",
+      "observe": "2. Observe: what did you notice?",
+      "explain": "3. Explain: why did it happen?",
+      "noted": "What you noticed",
+      "obsAria": "Observation for row {row}"
+    },
+    "chrono": {
+      "seqHint": "Put these in order — use the arrows (buttons or keyboard).",
+      "compareLabel": "What do the sources agree or disagree on?"
+    },
+    "atlas": {
+      "textAlt": "Text steps (no map needed)"
+    },
+    "cadence": {
+      "beatPrompt": "Tap {count} times on the beat",
+      "bpm": "{bpm} beats per minute",
+      "tap": "Tap",
+      "tapCount": "{done} of {total} taps",
+      "notePrompt": "Pick the notes you hear or see",
+      "noteAria": "Note choices"
+    },
+    "vigor": {
+      "choiceAria": "Choices",
+      "noteLabel": "What would you do? (participation only, not graded)"
+    },
+    "forge": {
+      "outlineLabel": "1. Build your outline",
+      "buildLabel": "1. Build it",
+      "testLabel": "2. Test: does it work / hold together?",
+      "reviseLabel": "3. Revise: what would you change?"
+    },
+    "compass": {
+      "hint": "Tap the cards in the right order",
+      "cardsAria": "Step cards",
+      "placedAria": "Steps you've placed"
+    },
+    "harmony": {
+      "prompt": "Which of these feelings show up here? Pick all that fit.",
+      "itemsAria": "Feeling choices",
+      "shareSkip": "Sharing is always optional — you never have to.",
+      "share": "I want to talk to someone"
+    }
+  },
+  "lingua": {
+    "pairAria": "Lesson languages",
+    "instructionsIn": "Instructions: {lang}",
+    "practisingIn": "Practising: {lang}",
+    "tracksAria": "Language skills progress",
+    "track": {
+      "listen": "Listening",
+      "read": "Reading",
+      "speak": "Speaking",
+      "write": "Writing"
+    },
+    "trackNone": "Not yet",
+    "constructSwap": "Typing practises {to} — {from} stays for another time.",
+    "readNoAloud": "Read this yourself — no read-aloud this time.",
+    "speakRubric": "Say it out loud; we listen for the sounds you're practising.",
+    "prompt": {
+      "listen": "Listen and tell me what you heard.",
+      "read": "Read this and tell me what it says.",
+      "speak": "Say it out loud.",
+      "write": "Write it in your own words."
+    },
+    "answerAria": {
+      "listen": "Your answer about what you heard",
+      "read": "Your answer about what you read",
+      "speak": "Type what you said",
+      "write": "Your writing"
+    },
+    "check": "Check"
   },
   "correctionNotice": {
     "eyebrow": "Learning support",

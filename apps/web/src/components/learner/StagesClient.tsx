@@ -37,6 +37,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTutorShell } from "@aivo/lesson-shell";
+import { TutorTileBox } from "@/components/learner/TutorTile";
 import { TutorAvatar } from "@aivo/learner-ui";
 import type { LessonRun, Result, Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -448,12 +449,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                   className="flex w-full items-center gap-4 bg-white p-4 shadow-[0_6px_18px_rgba(124,58,237,0.10)] hover:border-[#C4B5FD]"
                   style={{ borderRadius: p.vars.radius, border: "1.5px solid #DDD1FB" }}
                 >
-                  <TutorAvatar
-                    name={getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId}
-                    src={tutorAvatarSrc(inProgress.tutorId)}
-                    tintColor={tutorTint(inProgress.tutorId)}
-                    size={60}
-                  />
+                  <TutorTileBox tutorKey={inProgress.tutorId} size={60} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[16px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
                       {getTutorShell(inProgress.tutorId)?.name} · {inProgress.title}
@@ -540,13 +536,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                         color: "var(--learner-warm-ink, #1F1B16)",
                       }}
                     >
-                      <TutorAvatar
-                        name={getTutorShell(run.tutorId)?.name ?? run.tutorId}
-                        src={tutorAvatarSrc(run.tutorId)}
-                        tintColor={tutorTint(run.tutorId)}
-                        size={36}
-                        shape="circle"
-                      />
+                      <TutorTileBox tutorKey={run.tutorId} size={36} />
                       {getTutorShell(run.tutorId)?.name}
                       <span className="text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} data-visual-mask>
                         {relativeDay(run.completedAt ?? run.startedAt)}
@@ -736,12 +726,7 @@ function MadeForYouCard({
         </button>
       )}
 
-      <TutorAvatar
-        name={tutorName}
-        src={tutorAvatarSrc(run.tutorId)}
-        tintColor={tutorTint(run.tutorId)}
-        size={46}
-      />
+      <TutorTileBox tutorKey={run.tutorId} size={46} />
 
       <div className="min-w-0 flex-1 pr-9">
         <h4 className="text-[14.5px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
@@ -826,14 +811,9 @@ function TutorCard({
         background: locked ? "#FDFBF8" : "#FFFFFF",
       }}
     >
-      <TutorAvatar
-        name={tutor.name}
-        src={tutorAvatarSrc(tutor.id)}
-        tintColor={tutorTint(tutor.id)}
-        size={56}
-        locked={locked}
-        lockBadgeLabel={locked ? t("badgeAskUnlock") : undefined}
-      />
+      {/* D07: the manifest's art box — reserved box, initial-on-tint
+          fallback, never the emoji as identity. locked dims it. */}
+      <TutorTileBox tutorKey={tutor.id} size={56} locked={locked} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className="text-[15px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>

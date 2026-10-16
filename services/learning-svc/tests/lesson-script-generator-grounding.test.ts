@@ -16,6 +16,7 @@ import {
   MODEL_POLICY_VERSION,
   type LeveledCell,
   type ScriptStore,
+  scriptGroundingKey,
 } from "../src/services/lesson-script-generator.js";
 import type { GroundingReceipt } from "../src/services/grounding-receipt.js";
 
@@ -242,6 +243,7 @@ test("cache hit: a previously-cached row is RE-GATED on every serve — a poison
       safetyGateResult: { pass: true },
       contentHash: "sha256:" + "c".repeat(64),
       createdAt: new Date("2026-01-01T00:00:00Z"),
+      generationInputs: { groundingKey: scriptGroundingKey(CELL) } as never,
     }),
   });
   const result = await resolveLeveledTemplate(store, CELL, LOG);
@@ -260,6 +262,7 @@ test("cache hit: a correct previously-cached row still serves, with a freshly co
       safetyGateResult: { pass: true },
       contentHash: "sha256:" + "d".repeat(64),
       createdAt: new Date("2026-01-01T00:00:00Z"),
+      generationInputs: { groundingKey: scriptGroundingKey(CELL) } as never,
     }),
   });
   const result = await resolveLeveledTemplate(store, CELL, LOG);
