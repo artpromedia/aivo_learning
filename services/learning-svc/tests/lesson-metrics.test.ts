@@ -23,6 +23,7 @@ import {
 } from "../src/lib/metrics.js";
 import {
   resolveLeveledTemplate,
+  scriptGroundingKey,
   type LeveledCell,
   type ScriptStore,
 } from "../src/services/lesson-script-generator.js";
@@ -207,6 +208,9 @@ test("latency histogram records one observation per generation attempt; cache hi
       loadActive: async () => ({
         id: "cached-ok", template: { lesson: cachedTemplate }, model: "m",
         qualityLog: null, safetyGateResult: null, contentHash: null, createdAt: new Date(),
+        // R04: a cached row re-serves only with its original inputs under
+        // the CURRENT grounding key.
+        generationInputs: { groundingKey: scriptGroundingKey(CELL) } as never,
       }),
     }),
     CELL, LOG, makeGenerate(),

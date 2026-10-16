@@ -47,6 +47,8 @@ jest.mock("@mobile/lib/offline", () => ({
   brainCorrectionOutbox: {
     enqueue: (...args: unknown[]) => mockEnqueue(...args),
     pendingForLearner: (...args: unknown[]) => mockPendingForLearner(...args),
+    deadLetters: jest.fn(async () => []),
+    discardDeadLetter: jest.fn(async () => undefined),
   },
   flushBrainCorrections: jest.fn(() => Promise.resolve()),
   startOutboxAutoFlush: jest.fn(),

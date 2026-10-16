@@ -215,6 +215,15 @@ export const adaptiveLessonPlans = pgTable(
     contentSource: text("content_source"),
     contentVersion: text("content_version"),
     contentLocale: text("content_locale"),
+    /**
+     * Devin mission WS1 (migration 0306): the LessonInstructionContract
+     * (@aivo/pedagogy) built BEFORE content selection, its digest, and the
+     * conformance verdicts of the content actually served against it.
+     * Nullable = legacy plan written before the contract existed.
+     */
+    instructionContract: jsonb("instruction_contract"),
+    contractDigest: varchar("contract_digest", { length: 80 }),
+    contractConformance: jsonb("contract_conformance"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     completedAt: timestamp("completed_at"),
   },

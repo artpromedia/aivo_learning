@@ -580,12 +580,51 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
  * E.164 Clerk test number (+1XXX55501XX); the national digits are typed into
  * the country-aware field (US default).
  */
+/** Short budget for an entry control to RENDER — not for OTP/exchange work. */
+const METHOD_ENTRY_BUDGET_MS = 10_000;
+
+/**
+ * Bounded capability check before clicking a method's entry control. /signin
+ * renders only methods the server resolves `available`, so a missing control
+ * is a capability fault (stale/absent manifest, flag off, provider outage),
+ * not a slow page. Fail fast with the resolved state from the deployed
+ * capability endpoint instead of spending the OTP budget on a click timeout
+ * (run 38675319380: J12 burned its whole budget on a withdrawn phone control).
+ */
+export async function expectMethodOffered(page: Page, method: string, testId: string): Promise<void> {
+  const control = page.getByTestId(testId);
+  try {
+    await control.waitFor({ state: "visible", timeout: METHOD_ENTRY_BUDGET_MS });
+    return;
+  } catch {
+    // fall through to the diagnostic
+  }
+  let diagnostic = "GET /api/auth/capabilities unavailable on this build";
+  try {
+    const res = await page.request.get("/api/auth/capabilities", { timeout: 10_000 });
+    if (res.ok()) {
+      const data = (await res.json())?.data ?? {};
+      diagnostic =
+        `resolved ${method}=${data.capabilities?.methods?.[method] ?? "missing"}; ` +
+        `manifest status=${data.manifest?.status} generatedAt=${data.manifest?.generatedAt} ` +
+        `age=${data.manifest?.ageHours}h/${data.manifest?.maxAgeHours}h pod=${data.pod}`;
+    }
+  } catch {
+    // keep the default diagnostic
+  }
+  throw new Error(
+    `[capability] /signin does not offer ${method} (data-testid=${testId}) within ${METHOD_ENTRY_BUDGET_MS}ms — ${diagnostic}. ` +
+      "Refresh the manifest (seed-clerk-vault.yml mode=refresh-capabilities); do not waive the journey.",
+  );
+}
+
 export async function signInWithClerkSmsCode(page: Page, phone: string): Promise<ExchangeCapture> {
   requireTestModeIdentifier("phone", phone);
   assertOtpBudgetFits();
   await assertPasswordlessInstancePolicy();
   await armClerkTestingToken(page);
   await page.goto("/signin");
+  await expectMethodOffered(page, "phone_code", "auth-clerk-phone-method");
   await page.getByTestId("auth-clerk-phone-method").click();
   await page.waitForURL(/\/signin\/phone/);
   const national = phone.startsWith("+1") ? phone.slice(2) : phone.replace(/^\+/, "");

@@ -1926,6 +1926,8 @@ export const postLearnersByLearnerIdBrainCorrectionsSchema = {
     400: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    // P3: a denied queued write (X-Aivo-Queued-At) is 409 reauthorization_failed.
+    409: errorResponse,
   },
 } as const;
 
@@ -2669,4 +2671,17 @@ export const resolveAccessInvitationSchema = {
     401: { type: "object", additionalProperties: true, properties: { error: { type: "string" } } },
     404: { type: "object", additionalProperties: true, properties: { error: { type: "string" } } },
   },
+} as const;
+
+export const getLearnersByLearnerIdBrainLensSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdBrainLens",
+  summary: "GET /api/family/learners/:learnerId/brain/lens",
+  params: {
+    type: "object",
+    required: ["learnerId"],
+    additionalProperties: true,
+    properties: { learnerId: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse },
 } as const;

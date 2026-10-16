@@ -47,6 +47,7 @@
     "@aivo/role-tasks": "workspace:*",
     "@aivo/scratch-pad": "workspace:*",
     "@aivo/security": "workspace:*",
+    "@aivo/serving-coverage": "workspace:*",
     "@aivo/stage-engine": "workspace:*",
     "@aivo/state-contract": "workspace:*",
     "@aivo/ui-state-contracts": "workspace:*",

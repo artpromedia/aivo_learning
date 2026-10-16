@@ -59,6 +59,20 @@ export interface GroundingReceipt {
    * receipt with hardFailure=true is never attached to a serve. */
   hardFailure: boolean;
   generatedAt: string;
+  /** Devin WS1: digest of the LessonInstructionContract this serve was bound to. */
+  instructionContractDigest: string | null;
+  /**
+   * R04: present ONLY on a cache hit — proves the words were generated
+   * earlier under the SAME grounding bundle, and names when. A receipt
+   * never implies cached words were generated against the current request.
+   */
+  cacheProvenance: {
+    cachedScriptId: string | null;
+    generatedAt: string | null;
+    groundingKey: string;
+    contractDigestAtGeneration: string | null;
+    verifiedAgainstCurrentContract: boolean;
+  } | null;
 }
 
 export interface BuildGroundingReceiptInput {
@@ -83,6 +97,8 @@ export interface BuildGroundingReceiptInput {
   operatorReviewRef?: string | null;
   hardFailure: boolean;
   now?: Date;
+  instructionContractDigest?: string | null;
+  cacheProvenance?: GroundingReceipt["cacheProvenance"];
 }
 
 export function buildGroundingReceipt(input: BuildGroundingReceiptInput): GroundingReceipt {
@@ -109,5 +125,7 @@ export function buildGroundingReceipt(input: BuildGroundingReceiptInput): Ground
     operatorReviewRef: input.operatorReviewRef ?? null,
     hardFailure: input.hardFailure,
     generatedAt: (input.now ?? new Date()).toISOString(),
+    instructionContractDigest: input.instructionContractDigest ?? null,
+    cacheProvenance: input.cacheProvenance ?? null,
   };
 }

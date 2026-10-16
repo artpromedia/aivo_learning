@@ -52,7 +52,7 @@
   --role-caregiver-wash: #FBEFD9;
   --role-learner: #0D9488;
   --role-learner-wash: #E4F6F0;
-  --status-ok-fg: #0D7E72;
+  --status-ok-fg: #0B6B61;
   --status-ok-bg: #E4F6F0;
   --status-warn-fg: #B45309;
   --status-warn-bg: #FEF7E6;
@@ -148,7 +148,7 @@
   --learner-warm-page: #FAF7F4;
   --learner-warm-ink: #1F1B16;
   --learner-warm-ink-soft: #6B6459;
-  --learner-warm-ink-faint: #8A8378;
+  --learner-warm-ink-faint: #6F685C;
   --learner-warm-card-border: #EFE8DF;
   --learner-warm-control-border: #E4DCD2;
   --learner-warm-divider: #EDE7DF;
@@ -486,7 +486,7 @@
   --fg-1: #1C1733;
   --fg-2: #2A2540;
   --fg-3: #5B5470;
-  --fg-4: #8A82A0;
+  --fg-4: #6B6384;
   --border-subtle: #ECE7F6;
   --border-default: #E2DCF0;
   --card: #FFFFFF;
