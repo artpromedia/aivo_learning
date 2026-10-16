@@ -12,15 +12,15 @@ Status vocabulary (strictly separate): `IMPLEMENTED` (code merged on the branch)
 | F1 | Platform operator | Corrections console (platform-admin) | frontend | UI journey tests (Devin) | HOLD (Devin) |
 | F2 | Guardian, school/district admin, platform reviewer | family-svc continuity API | backend | F2-B1…F2-B7 | IMPLEMENTED (pending report) |
 | F2 | Guardian / admin | link / exit / payer / recovery flows | frontend | — | HOLD (Devin) |
-| F3 | Content operator | admin-svc sufficiency API + engine | backend | F3-B1…F3-B5 | IMPLEMENTED (pending report) |
+| F3 | Content operator | admin-svc sufficiency API + engine | backend | F3-B1, F3-B2, F3-B3, F3-B4, F3-B5 | VERIFIED LOCALLY/CI |
 | F3 | Content operator | Content sufficiency console | frontend | — | HOLD (Devin) |
-| F4 | Platform / district research operator, reviewer | research-svc measurement API + export | backend | F4-B1…F4-B5 | IMPLEMENTED (pending report) |
+| F4 | Platform / district research operator, reviewer | research-svc measurement API + export | backend | F4-B1, F4-B2, F4-B3, F4-B4, F4-B5 | VERIFIED LOCALLY/CI |
 | F4 | — | efficacy evidence | external | — | HOLD (external_report; `efficacy-metrics` stays withdrawn) |
-| F5 | SPED lead / school admin / case owner | recommendation-svc support-case API + sweep | backend | F5-B1…F5-B7 | IMPLEMENTED (pending report) |
+| F5 | SPED lead / school admin / case owner | recommendation-svc support-case API + sweep + monitor wiring | backend | F5-B1…F5-B7 | VERIFIED LOCALLY/CI |
 | F5 | Case owner | case queue UI | frontend | — | HOLD (Devin) |
-| F6 | Finance operator | billing-svc service-cost API + read model | backend | F6-B1…F6-B6 | IMPLEMENTED (pending report) |
+| F6 | Finance operator | billing-svc service-cost API + read model | backend | F6-B1, F6-B2, F6-B3, F6-B4, F6-B5, F6-B6 | VERIFIED LOCALLY/CI |
 | F6 | — | provider billing exports for a real month | external | — | HOLD (operator import) |
-| F7 | AIVO deployment owner | admin-svc deployments API + billing entitlement preview | backend | F7-B1…F7-B5 | queued (after F3 in admin-svc) |
+| F7 | AIVO deployment owner | admin-svc deployments API + billing entitlement preview | backend | F7-B1…F7-B5 | IMPLEMENTED (pending report) |
 | F7 | AIVO deployment owner | Deployments console | frontend | — | HOLD (Devin) |
 | All | — | staging execution, operational qualification | external (deploy + humans) | — | HOLD (staging run + policy decisions) |
 

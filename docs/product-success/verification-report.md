@@ -39,9 +39,50 @@ All commands were executed on the branch; counts are the runner's own summary li
 
 **Not proven locally (truthfully):** the real HTTP hop learning-svc → mastery-svc runs through `callInternalService` with the shared token; locally the learning-svc job uses a test double that mirrors the verdict shape the FastAPI contract test pins on the Python side (same envelope: `{ error: { code, details: { reasonCode } } }` on refusal, verdict body on success). The staging run is the first place both processes execute together.
 
-### F2 — F7
+### F3 — content sufficiency (admin-svc)
 
-Filled in from the implementing slices' executed results (see sections appended below as each lands). Until then the rows in [delivery-matrix.md](delivery-matrix.md) stay at `IMPLEMENTED (pending report)` or `queued`.
+| Suite | Cases | Command | Result |
+|---|---|---|---|
+| engine (pure) | F3-B1 seeded shortage at teaching/day 30 and practice/day 59; exclusions `license_expired`, `quarantined`, `unreviewed_generation`; language / response-mode / accommodation gating; approved replenishment shifts the first shortage (30→33) as a declared assumption, eligible unchanged · F3-B3 partial coverage + `prerequisite_band_unresolved` · F3-B4 determinism (order and asOf invariance, change sensitivity) | `cd services/admin-svc && node --test --import tsx tests/content-sufficiency-engine.test.ts` | 7 passed |
+| routes (real Postgres) | F3-B1 end-to-end create → replay → run 1 opens 4 tasks → run 2 confirms 4 / opens 0 → approve → run 3 recovers cell with assumption → fulfil → run 4 reopens 1; seeded rows: published pack counted, draft ignored, bank item `license_unknown`, generated script `unreviewed_generation` · F3-B2 refusals (401 anon; 403 PARENT/DISTRICT_ADMIN/SCHOOL_ADMIN/TEACHER; SUPPORT without `curriculum.read`; ENGINEERING reads but cannot write; revoked bag / impersonation refused) · F3-B5 stale PATCH 409, pinned old scope version 409, archived scope 409 | `cd services/admin-svc && DATABASE_URL=… node --test --import tsx tests/content-sufficiency-routes.test.ts` | 5 passed (re-run by the integration owner after linking `@aivo/item-bank` + `@aivo/skill-graphs`: 12/12 incl. engine) |
+| regression | `tests/platform-capability-authz.test.ts tests/content-cms.test.ts` | 27 passed |
+| typecheck | `cd services/admin-svc && npx tsc --noEmit` | exit 0 |
+
+Inventory sources today: REAL reads — assessment bank (approved+frozen), content packs (`published`), certified authored variants, active generated scripts, F1 quarantine registry, item bank and skill graphs (workspace links added). Honest consequences: assessment-bank items, certified variants and item-bank fixtures carry no license attribution and are excluded as `license_unknown` (reported as `license_attribution_absent` in every forecast); generated scripts have no human-review marker and are `unreviewed_generation`; packs have no language field (declared assumption `pack_language_undeclared`).
+
+### F4 — learning-outcome measurement (research-svc)
+
+| Suite | Cases | Command | Result |
+|---|---|---|---|
+| export engine (pure) | F4-B1 denominators incl. `invited: "unknown"`, k / minimum-observation suppression never drops cells, insufficient exposure + attrition next to every result, correction listed, claim withdrawn, no per-learner value / pseudonym / efficacy field · F4-B3 all-missing measure reports missingness, no mean · F4-B4 digest determinism | `cd services/research-svc && pnpm exec vitest run tests/measurement-export.test.ts` | passed (vitest) |
+| routes (real Postgres) | F4-B1 end-to-end protocol → activate (digest frozen) → participants (pseudonyms) → service-identity observations (idempotent) → reviewer / analyst assignment → export with exposure from `lesson_sessions` → HMAC-signed attributed review (tamper fails) → correction supersession · F4-B2 refusals (parent 403, anon 401, foreign district admin 404 / 403, `GOVERNANCE_REFS_REQUIRED`, `NOT_A_HUMAN_REVIEWER` for model/tutor/service ids, unassigned reviewer 403, service identity on protocol routes 403, wrong secret/audience 401, no keyring 503) · F4-B5 stale version 409, direct edit `AMENDMENT_REQUIRED`, amendment row auditable | `cd services/research-svc && DATABASE_URL=… pnpm exec vitest run tests/measurement-routes.test.ts` | 21 passed |
+| whole service on Postgres (integration owner re-run) | all research-svc suites | `pnpm exec vitest run` with `DATABASE_URL` | 5 files, 39 passed |
+| typecheck | `npx tsc --noEmit` | exit 0 |
+
+Analytics stub literals removed: engagement duration / sessions-per-week / completion rate are computed from `tutor_sessions` / `lesson_sessions` or `null` + `unavailable`; mastery growth is always `unavailable` (growth is efficacy-shaped and only measured under a protocol).
+
+### F5 — human case resolution (recommendation-svc)
+
+| Suite | Cases | Command | Result |
+|---|---|---|---|
+| in-memory store | F5-B1…F5-B7 (lifecycle with real receipt and outcome; refusals incl. assignee without access; revoked relationship; reviewer unavailable + safe policy recorded; sweep idempotency; stale/illegal 409; reopen only on new evidence) | `cd services/recommendation-svc && pnpm exec vitest run src/__tests__/support-cases.test.ts` | 7 passed |
+| real Postgres | F5-B1 (+B6, +B7) through the real app, resolver and unique index · F5-B2/B3 learner 403, unlinked teacher 403, parent projection, owner's `learner_teachers` row deleted → 403 + sweep escalates · F5-B4/B5 sweep twice → one escalation event, one task under the DB dedupe index; route exhausted → `reviewer_unavailable` + `safePolicyApplied` · monitor wiring: a `sustained_regression` finding raises exactly one `repeated_uncertainty` case; re-evaluation merges, no duplicate | `DATABASE_URL=… pnpm exec vitest run src/__tests__/support-cases.pg.test.ts` | 4 passed |
+| whole service on Postgres (integration owner re-run) | all recommendation-svc suites | `pnpm exec vitest run` with `DATABASE_URL` | 24 files, 187 passed |
+| typecheck | `npx tsc --noEmit` (after `pnpm --filter @aivo/audit-svc build`) | exit 0 |
+
+### F6 — full service cost (billing-svc)
+
+| Suite | Cases | Command | Result |
+|---|---|---|---|
+| read model (pure) | F6-B1 seeded month with retries, fallback, shared allocation, refunds unavailable, missing provider data and a currency conversion: totals by status, margin `null` with reasons while anything is pending/unavailable, numeric once all known, estimates stay labelled · F6-B3 one source unavailable ⇒ completeness shows it, nothing becomes zero · F6-B4 determinism | `cd services/billing-svc && node --test --import tsx tests/service-cost-read-model.test.ts` | 3 passed |
+| routes (real Postgres) | F6-B1 end-to-end period → collect → labelled components → revenue → reconcile (variance → matched after provider record) → read model → close refused while pending → close after FX declaration + provider record · F6-B2 refusals (SUPPORT/DISTRICT_ADMIN/SALES 403, anon 401) · F6-B5 stale version 409 · F6-B6 no learner-level keys in any response | `DATABASE_URL=… node --test --import tsx tests/service-cost-routes.postgres.test.ts` | 4 passed (integration owner re-run with `internal-reports` + `plans-rbac`: 13 passed) |
+| typecheck | `npx tsc --noEmit` | exit 0 |
+
+Cost truth today: inference / speech / vision / fallback-retry are REAL reads of `ai_routing_receipts` but labelled **estimated** (ai-svc's `cost_cents` is an internal rate card, not a provider-billed amount; a receipt becomes `actual` only when its route carries `pricing.source ∈ {provider_invoice, provider_ledger, provider_billing}`, which no writer sets yet); storage / other variable only from imported provider records; onboarding / support / content review manual records only; shared infrastructure allocated from provider-record lines under a declared policy; revenue gross invoices and household discounts REAL; coupon amounts, refunds, credits and fees `unavailable` (no ledgers exist — `charge.refunded` only revokes the Focus add-on). Consequence recorded by the tests: contribution margin stays `null` until a refund/credit ledger exists.
+
+### F2 and F7
+
+Appended when their slices land (see below).
 
 ## 3. Integration (cross-service, real services)
 
