@@ -3055,6 +3055,60 @@ export const listContinuityTransitionsSchema = {
   },
 } as const;
 
+export const listContinuityInboxSchema = {
+  tags: ["Continuity"],
+  operationId: "listContinuityInbox",
+  summary: "GET /api/family/continuity/inbox",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      status: {
+        type: "string",
+        enum: ["previewed", "awaiting_decisions", "authorized", "committed", "cancelled"],
+      },
+      kind: { type: "string" },
+      limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["transitions", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        transitions: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["transition", "decisions", "receipts", "pendingDecision", "requestedAt"],
+            additionalProperties: true,
+            properties: {
+              transition: continuityTransitionView,
+              decisions: { type: "array", items: continuityDecisionView },
+              receipts: { type: "array", items: continuityReceiptView },
+              pendingDecision: {
+                anyOf: [
+                  {
+                    type: "object",
+                    required: ["party", "role"],
+                    properties: { party: { type: "string" }, role: { type: "string" } },
+                  },
+                  { type: "null" },
+                ],
+              },
+              requestedAt: { type: "string" },
+            },
+          },
+        },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
 export const listContinuityLinksSchema = {
   tags: ["Continuity"],
   operationId: "listContinuityLinks",

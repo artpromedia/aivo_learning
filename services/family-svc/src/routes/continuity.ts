@@ -17,12 +17,14 @@
  * input, resolves authority, drives the machine and audits every mutation.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import {
   learnerContinuityDecisions,
   learnerContinuityTransitions,
   learnerDuplicateCandidates,
   learnerRecordLinks,
+  notificationTasks,
+  users,
   type LearnerContinuityTransition,
   type LearnerContinuityTransitionKind,
   type LearnerContinuityTransitionStatus,
@@ -37,6 +39,7 @@ import {
   decideContinuityTransitionSchema,
   discoverContinuityDuplicatesSchema,
   getContinuityTransitionSchema,
+  listContinuityInboxSchema,
   listContinuityLinksSchema,
   listContinuityTransitionsSchema,
   previewContinuityTransitionSchema,
@@ -99,7 +102,7 @@ type Candidate = typeof learnerDuplicateCandidates.$inferSelect;
 const PROVIDER_OWNERSHIP_RE = /^(aivo:household|sponsor:[a-z][a-z0-9_-]{1,40})$/;
 const MAX_STAFF = 50;
 
-function json<T>(row: T): T {
+  function json<T>(row: T): T {
   return JSON.parse(JSON.stringify(row)) as T;
 }
 
@@ -290,14 +293,85 @@ export async function registerContinuityRoutes(
       await tx
         .delete(learnerContinuityDecisions)
         .where(eq(learnerContinuityDecisions.transitionId, loaded.transition.id));
-      return updateGuarded(tx, loaded.transition.id, expectedVersion, {
+      const updated = await updateGuarded(tx, loaded.transition.id, expectedVersion, {
         status: nextStatus,
         preview: preview as unknown as Record<string, unknown>,
         previewVersion: loaded.transition.previewVersion + 1,
         requiredDecisions: required as unknown as Record<string, unknown>[],
       });
+      await enqueueDestinationAdminNotifications(tx, updated);
+      return updated;
     });
     return { transition, preview };
+  }
+
+  function decisionStillPending(
+    required: RequiredDecision[],
+    decisions: Array<Pick<Decision, "party" | "decision" | "previewVersion">>,
+    previewVersion: number,
+    party: ContinuityParty,
+  ): boolean {
+    const approved = new Set(
+      decisions
+        .filter((decision) => decision.previewVersion === previewVersion && decision.decision === "approve")
+        .map((decision) => decision.party as ContinuityParty),
+    );
+    return required.some((requirement) => {
+      const candidates = [requirement.party, ...(requirement.alternatives ?? [])];
+      return (
+        candidates.includes(party) &&
+        !candidates.some((candidate) => approved.has(candidate)) &&
+        (!requirement.satisfiedBy || !candidates.includes(requirement.satisfiedBy))
+      );
+    });
+  }
+
+  async function enqueueDestinationAdminNotifications(tx: Db, transition: Transition): Promise<void> {
+    if (!transition.destinationTenantId || transition.previewVersion < 1) return;
+    const required = (transition.requiredDecisions ?? []) as unknown as RequiredDecision[];
+    const decisions: Decision[] = await tx
+      .select()
+      .from(learnerContinuityDecisions)
+      .where(eq(learnerContinuityDecisions.transitionId, transition.id));
+    if (
+      !decisionStillPending(
+        required,
+        decisions,
+        transition.previewVersion,
+        "destination_admin",
+      )
+    ) {
+      return;
+    }
+
+    const admins: Array<{ id: string; role: string }> = await tx
+      .select({ id: users.id, role: users.role })
+      .from(users)
+      .where(
+        and(
+          eq(users.tenantId, transition.destinationTenantId),
+          inArray(users.role, ["DISTRICT_ADMIN", "SCHOOL_ADMIN"]),
+          isNull(users.deactivatedAt),
+        ),
+      );
+    if (admins.length === 0) return;
+
+    await tx
+      .insert(notificationTasks)
+      .values(
+        admins.map((admin) => ({
+          tenantId: transition.destinationTenantId!,
+          learnerId: transition.learnerId,
+          audienceUserId: admin.id,
+          audienceRole: admin.role,
+          kind: "continuity_decision_required",
+          title: "Family school link requested",
+          body: "A family has requested a school link. Review the request.",
+          deepLink: `/admin/continuity/${transition.id}`,
+          dedupeKey: `continuity:${transition.id}:v${transition.previewVersion}:${admin.id}`,
+        })),
+      )
+      .onConflictDoNothing();
   }
 
   // ── POST /transitions ──────────────────────────────────────────────────
@@ -670,6 +744,7 @@ export async function registerContinuityRoutes(
             verification: { ...(t.verification as Record<string, unknown>), [party]: { method: verification.method, ref: verification.ref } },
             ...(evaluated.status === "cancelled" ? { cancelledBy: claims.sub, cancelReason: `rejected_by_${party}` } : {}),
           });
+          await enqueueDestinationAdminNotifications(tx, transition);
           return { transition, decisions };
         });
         await audit(request, "CONTINUITY_TRANSITION_DECIDED", claims, loaded.learner.tenantId, loaded.learner.id, t.id, {
@@ -960,6 +1035,91 @@ export async function registerContinuityRoutes(
         if (err instanceof ContinuityError) return sendError(reply, err);
         throw err;
       }
+    },
+  );
+
+  // ── GET /inbox ─────────────────────────────────────────────────────────
+  app.get(
+    "/api/family/continuity/inbox",
+    { schema: listContinuityInboxSchema },
+    async (request, reply) => {
+      const claims = await authenticateRequest(request, reply);
+      if (!claims) return;
+      const query = request.query as { status?: LearnerContinuityTransitionStatus; kind?: string; limit?: number };
+      const role = normalizeRole(claims.role);
+      const live = await loadActorUser(db, claims.sub);
+      const liveRole = live && !live.deactivatedAt ? normalizeRole(live.role) : "";
+      const isPlatformReviewer = PLATFORM_ROLES.has(role) && PLATFORM_ROLES.has(liveRole);
+      const isTenantAdmin =
+        ADMIN_ROLES.has(role) &&
+        ADMIN_ROLES.has(liveRole) &&
+        !!live?.tenantId &&
+        live.tenantId === claims.tenantId;
+
+      if (!isPlatformReviewer && !isTenantAdmin) {
+        return sendError(reply, new ContinuityError(403, "FORBIDDEN", "Only live tenant admins and platform admins can read this inbox"));
+      }
+      if (query.kind && !isTransitionKind(query.kind)) {
+        return sendError(reply, new ContinuityError(400, "VALIDATION_FAILED", "Unknown transition kind"));
+      }
+
+      const historyStatuses = new Set(["authorized", "committed", "cancelled"]);
+      const requestedStatuses = query.status ? [query.status] : ["previewed", "awaiting_decisions"];
+      const conditions = [
+        inArray(learnerContinuityTransitions.status, requestedStatuses as LearnerContinuityTransitionStatus[]),
+      ];
+      if (query.kind) conditions.push(eq(learnerContinuityTransitions.kind, query.kind as LearnerContinuityTransitionKind));
+      if (isTenantAdmin) {
+        conditions.push(eq(learnerContinuityTransitions.destinationTenantId, live!.tenantId!));
+      } else {
+        conditions.push(
+          inArray(learnerContinuityTransitions.kind, ["account_manager_recovery", "duplicate_review"]),
+        );
+      }
+
+      const rows: Transition[] = await db
+        .select()
+        .from(learnerContinuityTransitions)
+        .where(and(...conditions))
+        .orderBy(asc(learnerContinuityTransitions.createdAt));
+      const decisions = rows.length
+        ? await db
+            .select()
+            .from(learnerContinuityDecisions)
+            .where(inArray(learnerContinuityDecisions.transitionId, rows.map((row) => row.id)))
+        : [];
+      const decisionsByTransition = new Map<string, Decision[]>();
+      for (const decision of decisions) {
+        const list = decisionsByTransition.get(decision.transitionId) ?? [];
+        list.push(decision);
+        decisionsByTransition.set(decision.transitionId, list);
+      }
+
+      const includeHistory = isTenantAdmin && !!query.status && historyStatuses.has(query.status);
+      const pendingParty: ContinuityParty = isPlatformReviewer ? "platform_reviewer" : "destination_admin";
+      const transitions = [];
+      for (const transition of rows) {
+        const rowDecisions = decisionsByTransition.get(transition.id) ?? [];
+        const pending = decisionStillPending(
+          (transition.requiredDecisions ?? []) as unknown as RequiredDecision[],
+          rowDecisions,
+          transition.previewVersion,
+          pendingParty,
+        );
+        if (!pending && !includeHistory) continue;
+        if (isPlatformReviewer && !pending) continue;
+        transitions.push({
+          transition: json(transition),
+          decisions: json(rowDecisions),
+          receipts: json(await listReceipts(db, transition.id)),
+          pendingDecision: pending ? { party: pendingParty, role: liveRole } : null,
+          requestedAt: transition.createdAt,
+        });
+        if (transitions.length >= Math.min(100, Math.max(1, Number(query.limit) || 50))) break;
+      }
+
+      reply.header("cache-control", "private, no-store");
+      return reply.send(envelope({ transitions }));
     },
   );
 
