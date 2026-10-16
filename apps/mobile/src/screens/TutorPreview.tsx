@@ -5,8 +5,10 @@ import { getTutorShell } from "@aivo/lesson-shell";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LessonRun, Tutor } from "@mobile/shared";
-import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
+import { useApp, useLearnerApiId, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
+import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
+import { offerEntryCheck } from "@/lib/api/entry-check";
 import { useData } from "@mobile/useData";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
@@ -35,6 +37,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const tc = useTranslations("common");
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
+  const learnerApiId = useLearnerApiId();
 
   // The tutorId IS the record (destination contract): a deep link's
   // intent.params.tutorId wins; in-app taps travel the same intent shape
@@ -42,6 +45,24 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("tutor-preview");
   const tutorId = intent?.params.tutorId ?? stageTutor;
   const shell = getTutorShell(tutorId);
+
+  // D01 entry-check offer (web parity): only where a policy covers the
+  // domain (music ⇔ cadence) does the domain read get fetched — a tutor
+  // with no registered policy never pays the request.
+  const domains = useData(
+    () => (tutorId === "cadence" && learnerApiId ? listAdaptiveDomains(learnerApiId) : Promise.resolve({ status: "success" as const, data: null })),
+    [learnerApiId, tutorId],
+    null,
+  );
+  const entryCheck = tutorId === "cadence"
+    ? (domains.data?.domains ?? []).find((d) => d.tutorSlug === tutorId)?.entryCheck
+    : undefined;
+  // A completed or skipped check never re-offers — available + open only.
+  const entryCheckAvailable = tutorId === "cadence"
+    && domains.status === "success"
+    && !!entryCheck?.available
+    && entryCheck?.status !== "completed"
+    && entryCheck?.status !== "skipped";
 
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
@@ -233,6 +254,8 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
             <CapabilityTile emoji="💡" title={t("capAnotherTitle")} body={t("capAnotherBody")} grow={tablet} />
           </View>
 
+          {entryCheckAvailable && entryCheck ? <EntryCheckOfferCard entryCheck={entryCheck} /> : null}
+
           <View style={[s.btnRow, { justifyContent: "flex-start" }]}>
             <Pressable
               onPress={startLesson}
@@ -256,6 +279,81 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
           <Text style={s.footnote}>{t("picksUp")}</Text>
         </View>
       </View>
+    </View>
+  );
+}
+
+/**
+ * D01 entry-check offer (native twin of web EntryCheckOffer). Shown on the
+ * unlocked tutor preview when the domain read says a check is available:
+ * "start" offers the session server-side and opens the runner; an already
+ * open session resumes instead of creating anything; a failed offer surfaces
+ * a localized, retryable error. "Not now" dismisses — never a fabricated
+ * session id, never a check offered outside a policy domain.
+ */
+function EntryCheckOfferCard({ entryCheck }: { entryCheck: { sessionId: string | null; status: string | null } }) {
+  const t = useTranslations("entryCheck");
+  const { navigate } = useApp();
+  const learnerId = useLearnerApiId();
+  const [busy, setBusy] = React.useState(false);
+  const [dismissed, setDismissed] = React.useState(false);
+  const [err, setErr] = React.useState(false);
+  if (dismissed) return null;
+  // An existing session that is not finished resumes; anything else starts
+  // through the real offer call (server decides the session).
+  const inProgress = !!entryCheck.sessionId
+    && entryCheck.status !== "completed" && entryCheck.status !== "skipped";
+
+  const open = (sid: string) =>
+    navigate("entry-check", {
+      intent: navIntent({
+        canonicalPath: `/learner/entry-check/${sid}`,
+        role: "learner",
+        screen: "entry-check",
+        params: { sessionId: sid },
+        learnerContext: learnerId,
+        parentDestination: "home",
+      }),
+    });
+  const go = async () => {
+    if (!learnerId) return;
+    if (inProgress && entryCheck.sessionId) { open(entryCheck.sessionId); return; }
+    setBusy(true);
+    setErr(false);
+    const r = await offerEntryCheck(learnerId, "music");
+    setBusy(false);
+    const sid = r.status === "success" ? r.data?.session?.id ?? null : null;
+    if (sid) open(sid);
+    else setErr(true);
+  };
+
+  return (
+    <View style={s.offerCard} testID="entry-check-offer">
+      <Text style={s.offerTitle}>{t("title", { domain: "music" })}</Text>
+      <Text style={s.offerBody}>{t("body")}</Text>
+      <Text style={s.offerSub}>{t("sub")}</Text>
+      <View style={[s.btnRow, { justifyContent: "flex-start" }]}>
+        <Pressable
+          testID="entry-check-offer-start"
+          accessibilityRole="button"
+          disabled={busy}
+          onPress={() => void go()}
+          style={s.solidBtn}
+        >
+          <Text style={s.solidBtnText}>{inProgress ? t("resume") : t("start")}</Text>
+        </Pressable>
+        <Pressable onPress={() => setDismissed(true)} accessibilityRole="button" style={s.outlineBtn}>
+          <Text style={s.outlineBtnText}>{t("notNow")}</Text>
+        </Pressable>
+      </View>
+      {err ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Text accessibilityRole="alert" style={s.offerErr}>{t("unavailable")}</Text>
+          <Pressable onPress={() => void go()} accessibilityRole="button" testID="entry-check-offer-retry">
+            <Text style={s.offerRetry}>{t("retry")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -308,4 +406,10 @@ const s = StyleSheet.create({
   lockBody: { fontSize: 15, fontWeight: "600", color: C.warmInkSoft, textAlign: "center", lineHeight: 22, maxWidth: 400, marginTop: 6, fontFamily: FONT.body },
   sendingBar: { height: 12, width: 180, borderRadius: RADIUS.pill, backgroundColor: C.warmStageIdle, marginTop: 10, opacity: 0.7 },
   footnote: { fontSize: 12.5, fontWeight: "600", color: C.warmInkFaint, fontFamily: FONT.body },
+  offerCard: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: RADIUS.lg, padding: 16, gap: 6 },
+  offerTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18, color: C.warmInk },
+  offerBody: { fontSize: 14, fontWeight: "600", color: C.warmInkSoft, fontFamily: FONT.body },
+  offerSub: { fontSize: 12.5, fontWeight: "600", color: C.warmInkFaint, fontFamily: FONT.body },
+  offerErr: { fontSize: 13, fontWeight: "700", color: C.sessionSavingFg, fontFamily: FONT.body },
+  offerRetry: { fontSize: 13, fontWeight: "800", color: C.primary, fontFamily: FONT.body },
 });

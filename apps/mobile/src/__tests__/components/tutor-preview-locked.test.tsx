@@ -25,6 +25,7 @@ jest.mock("@mobile/AppContext", () => ({
   useRouteIntent: (screenId: string) =>
     mockIntent && (mockIntent as { screen: string }).screen === screenId ? mockIntent : null,
   useSessionUserId: () => "l-1",
+  useLearnerApiId: () => "l-1",
 }));
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
