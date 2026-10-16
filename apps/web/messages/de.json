@@ -15831,7 +15831,8 @@
       "sso": "Single Sign-On",
       "scim": "SCIM-Bereitstellung",
       "baselinePolicies": "Baseline-Richtlinien",
-      "schoolLearners": "Lernende"
+      "schoolLearners": "Lernende",
+      "supportCases": "Supportfälle"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -26800,6 +26801,50 @@
       "unavailable": "Wir konnten Ihren Zugriff auf diese Mitteilung gerade nicht bestätigen, daher wird nichts daraus angezeigt. Das dauert meist nur kurz – bitte versuchen Sie es gleich noch einmal.",
       "unavailableRetry": "Erneut versuchen",
       "unavailableEmergency": "Wenn ein Kind in unmittelbarer Gefahr ist, rufen Sie jetzt die örtliche Notrufnummer an."
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {"access_failure": "Zugriffsproblem", "instructional_plateau": "Lernfortschritt stagniert", "repeated_uncertainty": "Wiederholte Unsicherheit", "unresolved_conflict": "Ungelöster Konflikt", "nonclinical_support_need": "Nichtklinischer Unterstützungsbedarf"},
+      "statuses": {"open": "Offen", "assigned": "Zugewiesen", "acknowledged": "Bestätigt", "in_progress": "In Bearbeitung", "awaiting_outcome": "Wartet auf Ergebnis", "escalated": "Weitergeleitet", "reviewer_unavailable": "Prüfperson nicht verfügbar", "resolved": "Gelöst", "closed": "Geschlossen"},
+      "urgencies": {"routine": "Regulär", "elevated": "Erhöht", "urgent": "Dringend"},
+      "actionKinds": {"recommendation_applied": "Empfehlung angewendet", "accommodation_requested": "Anpassung angefordert", "instructional_adjustment": "Unterrichtsanpassung", "human_session": "Gespräch mit einer Person", "access_fix": "Zugriffskorrektur", "referral_nonclinical": "Nichtklinische Überweisung"},
+      "outcomeVerdicts": {"improved": "Verbessert", "unchanged": "Unverändert", "worsened": "Verschlechtert", "insufficient_evidence": "Unzureichende Belege"},
+      "closureReasons": {"resolved_with_evidence": "Mit Belegen gelöst", "no_longer_applicable": "Nicht mehr zutreffend", "duplicate_of": "Duplikat von", "safeguarding_handoff": "Übergabe zum Schutz", "learner_left": "Lernende Person hat die Schule verlassen"},
+      "roles": {"teacher": "Lehrkraft", "therapist": "Therapeut", "case_manager": "Fallmanager", "sped_lead": "Leitung Sonderpädagogik", "school_admin": "Schulverwaltung", "district_admin": "Bezirksverwaltung"},
+      "availabilityStatuses": {"available": "Verfügbar", "on_leave": "Abwesend"}
+    },
+    "title": "Supportfälle", "intro": "Prüfen und koordinieren Sie nichtklinische Unterstützungsfälle. Details zeigen Kennungen und Aktionen, keine Erzählungen über Lernende.",
+    "queueTitle": "Fallwarteschlange", "filterStatus": "Status", "all": "Alle", "filterOwner": "Zuständig", "allOwners": "Alle", "mine": "Meine", "specificOwner": "Nach Kennung",
+    "ownerUserId": "Benutzerkennung der zuständigen Person", "learnerId": "Lernendenkennung", "applyFilters": "Filter anwenden", "loading": "Fälle werden geladen...", "forbidden": "Sie haben keinen Zugriff auf diese Fallwarteschlange.",
+    "unavailable": "Supportfälle sind derzeit nicht verfügbar.", "empty": "Keine Fälle entsprechen diesen Filtern.", "caseId": "Fallkennung", "category": "Kategorie", "status": "Status",
+    "urgency": "Dringlichkeit", "owner": "Zuständig", "sla": "Nächste Frist", "unassigned": "Nicht zugewiesen", "noDeadline": "Keine Frist angegeben", "backToQueue": "Zurück zur Fallwarteschlange",
+    "notFound": "Dieser Supportfall wurde nicht gefunden.", "stale": "Der Fall wurde seit dem Öffnen geändert. Laden Sie den neuesten Stand, bevor Sie fortfahren.", "reload": "Neueste Daten laden",
+    "saved": "Änderungen gespeichert.", "pending": "Wird gespeichert...", "timeline": "Verlauf", "noEvents": "Keine Ereignisse verfügbar.", "actionsTitle": "Aktionen für Mitarbeitende",
+    "assign": "Zuweisen", "acknowledge": "Bestätigen", "recordAction": "Ausgeführte Aktion erfassen", "recordOutcome": "Ergebnis erfassen", "handoff": "Übergeben", "resolve": "Lösen", "close": "Schließen", "reopen": "Wieder öffnen",
+    "noAvailableActions": "Für Ihre Rolle und diesen Fallstatus sind keine Aktionen verfügbar.", "availabilityTitle": "Meine Verfügbarkeit", "availabilityNote": "Legen Sie Ihre Verfügbarkeit für die Fallprüfung fest. Der aktuelle Status ist auf dieser Seite nicht abrufbar.",
+    "availabilitySaved": "Verfügbarkeit gespeichert.", "actionHistory": "Ausgeführte Aktionen und Ergebnisse", "noActions": "Keine ausgeführten Aktionen erfasst.", "appliedAt": "Ausgeführt am", "outcomeDueAt": "Ergebnisprüfung fällig",
+    "receipt": "Beleg", "outcome": "Ergebnis", "notRecorded": "Nicht erfasst", "submit": "Absenden", "version": "Version", "ownerRole": "Rolle der zuständigen Person", "toUserId": "Empfänger-ID", "toRole": "Empfängerrolle", "nextAction": "Nächste Aktion",
+    "nextActionDueAt": "Frist für die nächste Aktion", "actionKind": "Aktionstyp", "recommendationId": "Empfehlungskennung", "sessionRef": "Sitzungsreferenz", "requestId": "Anforderungskennung",
+    "evidenceIds": "Nachweiskennungen, durch Kommas getrennt", "observedAt": "Beobachtet am", "verdict": "Bewertung", "actionId": "Aktionskennung", "reason": "Grund", "duplicateOf": "Kennung des doppelten Falls",
+    "safeguardingRef": "Schutzreferenz", "setAvailability": "Verfügbarkeit speichern", "availabilityStatus": "Verfügbarkeitsstatus", "from": "Von", "until": "Bis", "backupUserId": "Benutzerkennung der Vertretung",
+    "errors": {
+      "NOT_FOUND": "Der Fall wurde in Ihrem Berechtigungsbereich nicht gefunden.",
+      "STALE_VERSION": "Der Fall hat sich seit dem letzten Lesen geändert. Laden Sie den neuesten Stand; der Vorgang wurde nicht wiederholt.",
+      "ILLEGAL_TRANSITION": "Dieser Übergang ist im aktuellen Fallstatus nicht zulässig.",
+      "CLOSURE_CRITERIA_UNMET": "Der Fall erfüllt die erforderlichen Abschlusskriterien nicht.",
+      "ASSIGNEE_HAS_NO_ACCESS": "Die vorgeschlagene zuständige Person hat keinen aktiven Zugriff auf diesen Lernenden.",
+      "RECEIPT_REQUIRED": "Ein gültiger Beleg für eine ausgeführte Aktion ist erforderlich.",
+      "VALIDATION_FAILED": "Mindestens ein übermitteltes Feld ist ungültig.",
+      "FORBIDDEN": "Ihre Rolle oder aktive Beziehung erlaubt diese Aktion nicht.",
+      "UNAUTHENTICATED": "Ihre Sitzung ist nicht mehr verfügbar. Melden Sie sich erneut an.",
+      "SERVICE_UNREACHABLE": "Der Supportdienst ist nicht erreichbar. Es wurde keine Änderung bestätigt."
+    },
+    "validationErrors": {
+      "backupUserId": "Wählen Sie eine andere Person als Vertretung.",
+      "from": "Geben Sie ein gültiges Startdatum und eine gültige Startzeit ein.",
+      "until": "Geben Sie ein gültiges Enddatum und eine gültige Endzeit ein.",
+      "dateRange": "Die Endzeit muss nach der Startzeit liegen."
     }
   }
 }

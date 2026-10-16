@@ -15831,7 +15831,8 @@
       "sso": "Authentification unique",
       "scim": "Provisionnement SCIM",
       "baselinePolicies": "Politiques de bilan initial",
-      "schoolLearners": "Élèves"
+      "schoolLearners": "Élèves",
+      "supportCases": "Dossiers d'assistance"
     },
     "overview": {
       "activeLearners": "Apprenants actifs",
@@ -26800,6 +26801,50 @@
       "unavailable": "Nous n'avons pas pu confirmer votre accès à cet avis pour le moment ; rien de son contenu n'est donc affiché. C'est généralement passager — veuillez réessayer dans un instant.",
       "unavailableRetry": "Réessayer",
       "unavailableEmergency": "Si un enfant est en danger immédiat, appelez tout de suite le numéro d'urgence de votre région."
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {"access_failure": "Problème d'accès", "instructional_plateau": "Progression de l'apprentissage au point mort", "repeated_uncertainty": "Incertitude répétée", "unresolved_conflict": "Conflit non résolu", "nonclinical_support_need": "Besoin de soutien non clinique"},
+      "statuses": {"open": "Ouvert", "assigned": "Attribué", "acknowledged": "Prise en charge confirmée", "in_progress": "En cours", "awaiting_outcome": "En attente du résultat", "escalated": "Transmis à un niveau supérieur", "reviewer_unavailable": "Évaluateur indisponible", "resolved": "Résolu", "closed": "Clos"},
+      "urgencies": {"routine": "Courante", "elevated": "Élevée", "urgent": "Urgente"},
+      "actionKinds": {"recommendation_applied": "Recommandation appliquée", "accommodation_requested": "Aménagement demandé", "instructional_adjustment": "Ajustement pédagogique", "human_session": "Séance avec une personne", "access_fix": "Correction d'accès", "referral_nonclinical": "Orientation non clinique"},
+      "outcomeVerdicts": {"improved": "Amélioré", "unchanged": "Inchangé", "worsened": "Aggravé", "insufficient_evidence": "Preuves insuffisantes"},
+      "closureReasons": {"resolved_with_evidence": "Résolu avec preuves", "no_longer_applicable": "Ne s'applique plus", "duplicate_of": "Doublon de", "safeguarding_handoff": "Relais de protection", "learner_left": "L'apprenant est parti"},
+      "roles": {"teacher": "Enseignant", "therapist": "Thérapeute", "case_manager": "Gestionnaire de cas", "sped_lead": "Responsable de l'éducation spécialisée", "school_admin": "Administrateur scolaire", "district_admin": "Administrateur du district"},
+      "availabilityStatuses": {"available": "Disponible", "on_leave": "En congé"}
+    },
+    "title": "Dossiers d'assistance", "intro": "Examinez et coordonnez les besoins d'assistance non cliniques. Les détails affichent des identifiants et des actions, sans récit sur l'élève.",
+    "queueTitle": "File des dossiers", "filterStatus": "État", "all": "Tous", "filterOwner": "Responsable", "allOwners": "Tous", "mine": "Les miens", "specificOwner": "Par identifiant",
+    "ownerUserId": "Identifiant du responsable", "learnerId": "Identifiant de l'élève", "applyFilters": "Appliquer les filtres", "loading": "Chargement des dossiers...", "forbidden": "Vous n'avez pas accès à cette file.",
+    "unavailable": "Les dossiers d'assistance sont indisponibles pour le moment.", "empty": "Aucun dossier ne correspond à ces filtres.", "caseId": "Identifiant du dossier", "category": "Catégorie", "status": "État",
+    "urgency": "Urgence", "owner": "Responsable", "sla": "Prochaine échéance", "unassigned": "Non attribué", "noDeadline": "Aucune échéance fournie", "backToQueue": "Retour à la file",
+    "notFound": "Ce dossier d'assistance est introuvable.", "stale": "Le dossier a changé depuis son ouverture. Rechargez les dernières données avant de continuer.", "reload": "Recharger les dernières données",
+    "saved": "Modifications enregistrées.", "pending": "Enregistrement...", "timeline": "Chronologie", "noEvents": "Aucun événement disponible.", "actionsTitle": "Actions de l'équipe",
+    "assign": "Attribuer", "acknowledge": "Accuser réception", "recordAction": "Enregistrer l'action appliquée", "recordOutcome": "Enregistrer le résultat", "handoff": "Transférer", "resolve": "Résoudre", "close": "Clore", "reopen": "Rouvrir",
+    "noAvailableActions": "Aucune action n'est disponible pour votre rôle et cet état.", "availabilityTitle": "Ma disponibilité", "availabilityNote": "Définissez votre disponibilité pour l'examen des dossiers. Cette page ne peut pas lire l'état actuel.",
+    "availabilitySaved": "Disponibilité enregistrée.", "actionHistory": "Actions appliquées et résultats", "noActions": "Aucune action appliquée n'est enregistrée.", "appliedAt": "Appliquée le", "outcomeDueAt": "Résultat attendu le",
+    "receipt": "Justificatif", "outcome": "Résultat", "notRecorded": "Non enregistré", "submit": "Envoyer", "version": "Version", "ownerRole": "Rôle du responsable", "toUserId": "ID utilisateur destinataire", "toRole": "Rôle du destinataire", "nextAction": "Prochaine action",
+    "nextActionDueAt": "Échéance de la prochaine action", "actionKind": "Type d'action", "recommendationId": "Identifiant de recommandation", "sessionRef": "Référence de session", "requestId": "Identifiant de demande",
+    "evidenceIds": "Identifiants des preuves, séparés par des virgules", "observedAt": "Date d'observation", "verdict": "Conclusion", "actionId": "Identifiant de l'action", "reason": "Motif", "duplicateOf": "Identifiant du dossier en double",
+    "safeguardingRef": "Référence de protection", "setAvailability": "Enregistrer la disponibilité", "availabilityStatus": "État de disponibilité", "from": "À partir de", "until": "Jusqu'au", "backupUserId": "Identifiant du remplaçant",
+    "errors": {
+      "NOT_FOUND": "Le dossier est introuvable dans votre périmètre autorisé.",
+      "STALE_VERSION": "Le dossier a changé depuis la dernière lecture. Rechargez les dernières données; aucune nouvelle tentative n'a été faite.",
+      "ILLEGAL_TRANSITION": "Cette transition est interdite depuis l'état actuel.",
+      "CLOSURE_CRITERIA_UNMET": "Le dossier ne respecte pas les critères de clôture requis.",
+      "ASSIGNEE_HAS_NO_ACCESS": "Le responsable proposé n'a pas d'accès actif à cet élève.",
+      "RECEIPT_REQUIRED": "Un justificatif valide d'action appliquée est requis.",
+      "VALIDATION_FAILED": "Un ou plusieurs champs envoyés ne sont pas valides.",
+      "FORBIDDEN": "Votre rôle ou votre relation active ne permet pas cette action.",
+      "UNAUTHENTICATED": "Votre session n'est plus disponible. Reconnectez-vous.",
+      "SERVICE_UNREACHABLE": "Le service d'assistance est injoignable. Aucun changement n'est confirmé."
+    },
+    "validationErrors": {
+      "backupUserId": "Choisissez une autre personne comme remplaçant.",
+      "from": "Saisissez une date et une heure de début valides.",
+      "until": "Saisissez une date et une heure de fin valides.",
+      "dateRange": "L'heure de fin doit suivre l'heure de début."
     }
   }
 }

@@ -15831,7 +15831,8 @@
       "sso": "シングルサインオン",
       "scim": "SCIM プロビジョニング",
       "baselinePolicies": "ベースラインポリシー",
-      "schoolLearners": "学習者"
+      "schoolLearners": "学習者",
+      "supportCases": "サポートケース"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -26800,6 +26801,50 @@
       "unavailable": "現在、このお知らせへのアクセス権を確認できなかったため、内容は表示されていません。通常はすぐに解消されます。しばらくしてからもう一度お試しください。",
       "unavailableRetry": "もう一度試す",
       "unavailableEmergency": "子どもに差し迫った危険がある場合は、すぐにお住まいの地域の緊急番号に電話してください。"
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {"access_failure": "アクセスの問題", "instructional_plateau": "学習の進展が停滞", "repeated_uncertainty": "繰り返しの不確かさ", "unresolved_conflict": "未解決の対立", "nonclinical_support_need": "非臨床的な支援ニーズ"},
+      "statuses": {"open": "未対応", "assigned": "割り当て済み", "acknowledged": "受付済み", "in_progress": "対応中", "awaiting_outcome": "結果待ち", "escalated": "上位に引き継ぎ済み", "reviewer_unavailable": "レビュー担当者が不在", "resolved": "解決済み", "closed": "終了"},
+      "urgencies": {"routine": "通常", "elevated": "高め", "urgent": "緊急"},
+      "actionKinds": {"recommendation_applied": "推奨事項を適用", "accommodation_requested": "配慮を依頼", "instructional_adjustment": "指導の調整", "human_session": "人によるセッション", "access_fix": "アクセス修正", "referral_nonclinical": "非臨床的な紹介"},
+      "outcomeVerdicts": {"improved": "改善", "unchanged": "変化なし", "worsened": "悪化", "insufficient_evidence": "証拠不十分"},
+      "closureReasons": {"resolved_with_evidence": "証拠を伴う解決", "no_longer_applicable": "該当しなくなった", "duplicate_of": "次の重複", "safeguarding_handoff": "保護担当への引き継ぎ", "learner_left": "学習者が離れた"},
+      "roles": {"teacher": "教師", "therapist": "セラピスト", "case_manager": "ケースマネージャー", "sped_lead": "特別支援教育責任者", "school_admin": "学校管理者", "district_admin": "学区管理者"},
+      "availabilityStatuses": {"available": "対応可能", "on_leave": "休暇中"}
+    },
+    "title": "サポートケース", "intro": "非臨床のサポートケースを確認し, 調整します. 詳細には識別子と対応記録のみを表示し, 学習者の語りは表示しません.",
+    "queueTitle": "ケース一覧", "filterStatus": "状態", "all": "すべて", "filterOwner": "担当者", "allOwners": "すべて", "mine": "自分の担当", "specificOwner": "担当者 ID で指定",
+    "ownerUserId": "担当者ユーザー ID", "learnerId": "学習者 ID", "applyFilters": "絞り込みを適用", "loading": "ケースを読み込み中...", "forbidden": "このケース一覧へのアクセス権がありません.",
+    "unavailable": "サポートケースは現在利用できません.", "empty": "条件に一致するケースはありません.", "caseId": "ケース ID", "category": "カテゴリ", "status": "状態",
+    "urgency": "緊急度", "owner": "担当者", "sla": "次の期限", "unassigned": "未割り当て", "noDeadline": "期限はありません", "backToQueue": "ケース一覧に戻る",
+    "notFound": "このサポートケースは見つかりません.", "stale": "ケースは表示後に変更されました. 続行する前に最新の内容を再読み込みしてください.", "reload": "最新の内容を再読み込み",
+    "saved": "変更を保存しました.", "pending": "保存中...", "timeline": "タイムライン", "noEvents": "イベントはありません.", "actionsTitle": "スタッフの対応",
+    "assign": "割り当て", "acknowledge": "確認", "recordAction": "実施した対応を記録", "recordOutcome": "対応結果を記録", "handoff": "引き継ぎ", "resolve": "解決", "close": "終了", "reopen": "再開",
+    "noAvailableActions": "この役割とケース状態で利用できる操作はありません.", "availabilityTitle": "自分の対応可能状況", "availabilityNote": "ケース確認の対応可能状況を設定します. この画面では現在の設定を読み取れません.",
+    "availabilitySaved": "対応可能状況を保存しました.", "actionHistory": "実施した対応と結果", "noActions": "実施した対応は記録されていません.", "appliedAt": "実施日時", "outcomeDueAt": "結果確認期限",
+    "receipt": "証跡", "outcome": "結果", "notRecorded": "未記録", "submit": "送信", "version": "バージョン", "ownerRole": "担当者の役割", "toUserId": "引き継ぎ先のユーザー ID", "toRole": "引き継ぎ先の役割", "nextAction": "次の対応",
+    "nextActionDueAt": "次の対応期限", "actionKind": "対応の種類", "recommendationId": "推奨 ID", "sessionRef": "セッション参照", "requestId": "リクエスト ID",
+    "evidenceIds": "証拠 ID (カンマ区切り)", "observedAt": "確認日時", "verdict": "判定", "actionId": "対応 ID", "reason": "理由", "duplicateOf": "重複ケース ID",
+    "safeguardingRef": "保護対応の参照", "setAvailability": "対応可能状況を保存", "availabilityStatus": "対応可能状況", "from": "開始", "until": "終了", "backupUserId": "代理担当者ユーザー ID",
+    "errors": {
+      "NOT_FOUND": "許可された範囲内でケースが見つかりません.",
+      "STALE_VERSION": "最後の読み取り後にケースが変更されました. 最新の内容を再読み込みしてください. 変更は再試行されていません.",
+      "ILLEGAL_TRANSITION": "現在のケース状態からこの遷移はできません.",
+      "CLOSURE_CRITERIA_UNMET": "ケースが必要な終了条件を満たしていません.",
+      "ASSIGNEE_HAS_NO_ACCESS": "指定された担当者はこの学習者への有効なアクセス権がありません.",
+      "RECEIPT_REQUIRED": "有効な実施済み対応の証跡が必要です.",
+      "VALIDATION_FAILED": "送信されたフィールドのいずれかが無効です.",
+      "FORBIDDEN": "役割または有効な関係により, この操作は許可されていません.",
+      "UNAUTHENTICATED": "セッションが無効です. 再度サインインしてください.",
+      "SERVICE_UNREACHABLE": "サポートケースサービスに接続できません. 変更は確認されていません."
+    },
+    "validationErrors": {
+      "backupUserId": "自分以外の担当者を代理として選択してください.",
+      "from": "有効な開始日時を入力してください.",
+      "until": "有効な終了日時を入力してください.",
+      "dateRange": "終了日時は開始日時より後にしてください."
     }
   }
 }

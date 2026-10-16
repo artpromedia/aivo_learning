@@ -15831,7 +15831,8 @@
       "sso": "싱글 사인온",
       "scim": "SCIM 프로비저닝",
       "baselinePolicies": "기초 평가 정책",
-      "schoolLearners": "학습자"
+      "schoolLearners": "학습자",
+      "supportCases": "지원 사례"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -26800,6 +26801,50 @@
       "unavailable": "지금은 이 알림에 대한 접근 권한을 확인할 수 없어 아무 내용도 표시하지 않습니다. 보통 잠시 후 해결되니 조금 뒤에 다시 시도해 주세요.",
       "unavailableRetry": "다시 시도",
       "unavailableEmergency": "아이에게 즉각적인 위험이 있다면 지금 바로 지역 긴급 전화번호로 전화하세요."
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {"access_failure": "접근 문제", "instructional_plateau": "학습 진전 정체", "repeated_uncertainty": "반복되는 불확실성", "unresolved_conflict": "해결되지 않은 갈등", "nonclinical_support_need": "비임상 지원 필요"},
+      "statuses": {"open": "열림", "assigned": "배정됨", "acknowledged": "접수 확인됨", "in_progress": "진행 중", "awaiting_outcome": "결과 대기 중", "escalated": "상위 담당자에게 전달됨", "reviewer_unavailable": "검토자 이용 불가", "resolved": "해결됨", "closed": "종료됨"},
+      "urgencies": {"routine": "일반", "elevated": "높음", "urgent": "긴급"},
+      "actionKinds": {"recommendation_applied": "추천 적용", "accommodation_requested": "편의 조정 요청", "instructional_adjustment": "수업 조정", "human_session": "사람과의 세션", "access_fix": "접근 수정", "referral_nonclinical": "비임상 연계"},
+      "outcomeVerdicts": {"improved": "개선됨", "unchanged": "변화 없음", "worsened": "악화됨", "insufficient_evidence": "증거 불충분"},
+      "closureReasons": {"resolved_with_evidence": "근거와 함께 해결", "no_longer_applicable": "더 이상 해당 없음", "duplicate_of": "다음 항목의 중복", "safeguarding_handoff": "보호 담당자에게 인계", "learner_left": "학습자가 떠남"},
+      "roles": {"teacher": "교사", "therapist": "치료사", "case_manager": "사례 관리자", "sped_lead": "특수교육 책임자", "school_admin": "학교 관리자", "district_admin": "교육구 관리자"},
+      "availabilityStatuses": {"available": "가능", "on_leave": "휴가 중"}
+    },
+    "title": "지원 사례", "intro": "비임상 지원 사례를 검토하고 조정합니다. 상세 정보에는 식별자와 조치 기록만 표시하며 학습자 서술은 표시하지 않습니다.",
+    "queueTitle": "사례 대기열", "filterStatus": "상태", "all": "전체", "filterOwner": "담당자", "allOwners": "전체", "mine": "내 담당", "specificOwner": "담당자 ID로 지정",
+    "ownerUserId": "담당자 사용자 ID", "learnerId": "학습자 ID", "applyFilters": "필터 적용", "loading": "사례를 불러오는 중...", "forbidden": "이 사례 대기열에 접근할 수 없습니다.",
+    "unavailable": "지원 사례를 지금 사용할 수 없습니다.", "empty": "필터와 일치하는 사례가 없습니다.", "caseId": "사례 ID", "category": "범주", "status": "상태",
+    "urgency": "긴급도", "owner": "담당자", "sla": "다음 기한", "unassigned": "미배정", "noDeadline": "기한 없음", "backToQueue": "사례 대기열로 돌아가기",
+    "notFound": "지원 사례를 찾을 수 없습니다.", "stale": "사례가 열린 후 변경되었습니다. 계속하기 전에 최신 내용을 다시 불러오세요.", "reload": "최신 내용 다시 불러오기",
+    "saved": "변경 사항을 저장했습니다.", "pending": "저장 중...", "timeline": "타임라인", "noEvents": "사용 가능한 이벤트가 없습니다.", "actionsTitle": "직원 조치",
+    "assign": "배정", "acknowledge": "확인", "recordAction": "적용된 조치 기록", "recordOutcome": "조치 결과 기록", "handoff": "인계", "resolve": "해결", "close": "종료", "reopen": "다시 열기",
+    "noAvailableActions": "현재 역할과 사례 상태에서는 사용할 수 있는 조치가 없습니다.", "availabilityTitle": "내 가용성", "availabilityNote": "사례 검토 가능 여부를 설정합니다. 이 화면에서는 현재 설정을 읽을 수 없습니다.",
+    "availabilitySaved": "가용성을 저장했습니다.", "actionHistory": "적용된 조치와 결과", "noActions": "기록된 적용 조치가 없습니다.", "appliedAt": "적용 시간", "outcomeDueAt": "결과 확인 기한",
+    "receipt": "영수증", "outcome": "결과", "notRecorded": "기록되지 않음", "submit": "제출", "version": "버전", "ownerRole": "담당자 역할", "toUserId": "수신 사용자 ID", "toRole": "인계받는 사람의 역할", "nextAction": "다음 조치",
+    "nextActionDueAt": "다음 조치 기한", "actionKind": "조치 유형", "recommendationId": "추천 ID", "sessionRef": "세션 참조", "requestId": "요청 ID",
+    "evidenceIds": "증거 ID, 쉼표로 구분", "observedAt": "관찰 시간", "verdict": "판정", "actionId": "조치 ID", "reason": "사유", "duplicateOf": "중복 사례 ID",
+    "safeguardingRef": "보호 절차 참조", "setAvailability": "가용성 저장", "availabilityStatus": "가용성 상태", "from": "시작", "until": "종료", "backupUserId": "대체 담당자 사용자 ID",
+    "errors": {
+      "NOT_FOUND": "허용된 범위에서 사례를 찾을 수 없습니다.",
+      "STALE_VERSION": "마지막 조회 이후 사례가 변경되었습니다. 최신 내용을 다시 불러오세요. 변경 사항은 재시도되지 않았습니다.",
+      "ILLEGAL_TRANSITION": "현재 사례 상태에서는 이 전환을 허용하지 않습니다.",
+      "CLOSURE_CRITERIA_UNMET": "사례가 필요한 종료 기준을 충족하지 않습니다.",
+      "ASSIGNEE_HAS_NO_ACCESS": "제안된 담당자는 이 학습자에 대한 활성 접근 권한이 없습니다.",
+      "RECEIPT_REQUIRED": "유효한 적용 조치 영수증이 필요합니다.",
+      "VALIDATION_FAILED": "제출한 필드 중 하나 이상이 유효하지 않습니다.",
+      "FORBIDDEN": "현재 역할 또는 관계에서는 이 조치를 허용하지 않습니다.",
+      "UNAUTHENTICATED": "세션을 사용할 수 없습니다. 다시 로그인하세요.",
+      "SERVICE_UNREACHABLE": "지원 사례 서비스에 연결할 수 없습니다. 변경 사항이 확인되지 않았습니다."
+    },
+    "validationErrors": {
+      "backupUserId": "본인이 아닌 사용자를 대체 담당자로 선택하세요.",
+      "from": "유효한 시작 날짜와 시간을 입력하세요.",
+      "until": "유효한 종료 날짜와 시간을 입력하세요.",
+      "dateRange": "종료 시간은 시작 시간 이후여야 합니다."
     }
   }
 }

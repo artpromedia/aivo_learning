@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 331,
+        "routes": 333,
         "apis": 275,
         "controls": 665
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 408,
+      "routes": 410,
       "apis": 299,
       "screens": 87,
       "controls": 1573
@@ -1172,6 +1172,18 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/admin/school/support-cases",
+          "file": "apps/web/src/app/admin/school/support-cases/page.tsx",
+          "persona": "school_admin",
+          "controls": []
+        },
+        {
+          "route": "/admin/school/support-cases/[caseId]",
+          "file": "apps/web/src/app/admin/school/support-cases/[caseId]/page.tsx",
+          "persona": "school_admin",
+          "controls": []
         },
         {
           "route": "/admin/settings",

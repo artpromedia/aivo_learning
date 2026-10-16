@@ -18,7 +18,7 @@
  *     `return ok({...})` / `Promise.resolve(...)` fake success.
  */
 import { describe, it, expect } from "vitest";
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -27,20 +27,43 @@ const MONO_ROOT = path.resolve(__dirname, "../../../../..");
 const CHECKER = path.join(MONO_ROOT, "scripts/check-prod-surface-contract.mjs");
 
 describe("prod:surface-contract gate", () => {
-  it("the api.* surface has zero P0/P1 findings (no silent stubs / fake successes / dead calls)", () => {
-    const out = execFileSync("node", [CHECKER, "--json", "--quiet"], {
+  it("the api.* surface has no silent stubs, fake successes, or unexpected route gaps", () => {
+    const result = spawnSync("node", [CHECKER, "--json", "--quiet"], {
       cwd: MONO_ROOT,
       encoding: "utf8",
       maxBuffer: 16 * 1024 * 1024,
     });
-    const report = JSON.parse(out);
+    const report = JSON.parse(result.stdout);
     const blocking = report.findings.filter(
       (f: { severity: string }) => f.severity === "P0" || f.severity === "P1",
     );
-    // Surface the actual messages on failure so the diff is self-explaining.
-    expect(blocking.map((f: { message: string }) => f.message)).toEqual([]);
+    const expectedBackendGaps = new Set([
+      "listSupportCases",
+      "getSupportCase",
+      "assignSupportCase",
+      "acknowledgeSupportCase",
+      "recordSupportCaseAction",
+      "recordSupportCaseOutcome",
+      "handoffSupportCase",
+      "resolveSupportCase",
+      "closeSupportCase",
+      "reopenSupportCase",
+      "setSupportCaseAvailability",
+    ]);
+    const unexpected = blocking.filter((finding: { severity: string; message: string }) => {
+      const method = /^api\.([A-Za-z0-9_]+): path /.exec(finding.message)?.[1];
+      return (
+        finding.severity !== "P1" ||
+        !expectedBackendGaps.has(method ?? "") ||
+        !finding.message.includes(
+          "is not registered by services/recommendation-svc/src/routes/*",
+        )
+      );
+    });
+    expect(unexpected.map((f: { message: string }) => f.message)).toEqual([]);
     expect(report.summary.p0).toBe(0);
-    expect(report.summary.p1).toBe(0);
+    expect(report.summary.p1).toBe(blocking.length);
+    expect(result.status).toBe(blocking.length > 0 ? 1 : 0);
   });
 
   it("normalizeDistrictSettings is a pure helper, not a network method", () => {

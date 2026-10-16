@@ -15831,7 +15831,8 @@
       "sso": "Login único",
       "scim": "Provisionamento SCIM",
       "baselinePolicies": "Políticas de avaliação inicial",
-      "schoolLearners": "Alunos"
+      "schoolLearners": "Alunos",
+      "supportCases": "Casos de apoio"
     },
     "overview": {
       "activeLearners": "Alunos ativos",
@@ -26800,6 +26801,50 @@
       "unavailable": "Não conseguimos confirmar o seu acesso a este aviso agora, por isso nada dele é exibido. Isso costuma ser rápido — tente novamente em instantes.",
       "unavailableRetry": "Tentar de novo",
       "unavailableEmergency": "Se uma criança estiver em perigo imediato, ligue agora para o número de emergência da sua região."
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {"access_failure": "Problema de acesso", "instructional_plateau": "Progresso de aprendizagem estagnado", "repeated_uncertainty": "Incerteza recorrente", "unresolved_conflict": "Conflito não resolvido", "nonclinical_support_need": "Necessidade de apoio não clínico"},
+      "statuses": {"open": "Aberto", "assigned": "Atribuído", "acknowledged": "Recebimento confirmado", "in_progress": "Em andamento", "awaiting_outcome": "Aguardando resultado", "escalated": "Encaminhado", "reviewer_unavailable": "Revisor indisponível", "resolved": "Resolvido", "closed": "Fechado"},
+      "urgencies": {"routine": "Rotineira", "elevated": "Elevada", "urgent": "Urgente"},
+      "actionKinds": {"recommendation_applied": "Recomendação aplicada", "accommodation_requested": "Adaptação solicitada", "instructional_adjustment": "Ajuste instrucional", "human_session": "Sessão com uma pessoa", "access_fix": "Correção de acesso", "referral_nonclinical": "Encaminhamento não clínico"},
+      "outcomeVerdicts": {"improved": "Melhorou", "unchanged": "Sem alteração", "worsened": "Piorou", "insufficient_evidence": "Evidência insuficiente"},
+      "closureReasons": {"resolved_with_evidence": "Resolvido com evidências", "no_longer_applicable": "Não se aplica mais", "duplicate_of": "Duplicado de", "safeguarding_handoff": "Encaminhamento de proteção", "learner_left": "O estudante saiu"},
+      "roles": {"teacher": "Professor", "therapist": "Terapeuta", "case_manager": "Gerente de caso", "sped_lead": "Líder de educação especial", "school_admin": "Administrador escolar", "district_admin": "Administrador distrital"},
+      "availabilityStatuses": {"available": "Disponível", "on_leave": "De licença"}
+    },
+    "title": "Casos de apoio", "intro": "Revise e coordene casos de apoio não clínico. Os detalhes mostram identificadores e ações, não relatos sobre o aluno.",
+    "queueTitle": "Fila de casos", "filterStatus": "Status", "all": "Todos", "filterOwner": "Responsável", "allOwners": "Todos", "mine": "Meus", "specificOwner": "Por ID do responsável",
+    "ownerUserId": "ID do usuário responsável", "learnerId": "ID do aluno", "applyFilters": "Aplicar filtros", "loading": "Carregando casos...", "forbidden": "Você não tem acesso a esta fila de casos.",
+    "unavailable": "Os casos de apoio estão indisponíveis agora.", "empty": "Nenhum caso corresponde a estes filtros.", "caseId": "ID do caso", "category": "Categoria", "status": "Status",
+    "urgency": "Urgência", "owner": "Responsável", "sla": "Próximo prazo", "unassigned": "Sem responsável", "noDeadline": "Nenhum prazo informado", "backToQueue": "Voltar à fila",
+    "notFound": "Este caso de apoio não foi encontrado.", "stale": "O caso mudou desde que você o abriu. Recarregue os dados mais recentes antes de continuar.", "reload": "Recarregar dados recentes",
+    "saved": "Alterações salvas.", "pending": "Salvando...", "timeline": "Linha do tempo", "noEvents": "Nenhum evento disponível.", "actionsTitle": "Ações da equipe",
+    "assign": "Atribuir", "acknowledge": "Confirmar recebimento", "recordAction": "Registrar ação aplicada", "recordOutcome": "Registrar resultado", "handoff": "Transferir", "resolve": "Resolver", "close": "Fechar", "reopen": "Reabrir",
+    "noAvailableActions": "Não há ações disponíveis para sua função e este status.", "availabilityTitle": "Minha disponibilidade", "availabilityNote": "Defina sua disponibilidade para revisar casos. Esta tela não pode consultar o status atual.",
+    "availabilitySaved": "Disponibilidade salva.", "actionHistory": "Ações aplicadas e resultados", "noActions": "Nenhuma ação aplicada foi registrada.", "appliedAt": "Aplicada em", "outcomeDueAt": "Verificação do resultado até",
+    "receipt": "Comprovante", "outcome": "Resultado", "notRecorded": "Não registrado", "submit": "Enviar", "version": "Versão", "ownerRole": "Função do responsável", "toUserId": "ID do usuário destinatário", "toRole": "Função do destinatário", "nextAction": "Próxima ação",
+    "nextActionDueAt": "Prazo da próxima ação", "actionKind": "Tipo de ação", "recommendationId": "ID da recomendação", "sessionRef": "Referência da sessão", "requestId": "ID da solicitação",
+    "evidenceIds": "IDs das evidências, separados por vírgulas", "observedAt": "Observado em", "verdict": "Avaliação", "actionId": "ID da ação", "reason": "Motivo", "duplicateOf": "ID do caso duplicado",
+    "safeguardingRef": "Referência de proteção", "setAvailability": "Salvar disponibilidade", "availabilityStatus": "Status de disponibilidade", "from": "De", "until": "Até", "backupUserId": "ID do usuário substituto",
+    "errors": {
+      "NOT_FOUND": "O caso não foi encontrado no seu escopo autorizado.",
+      "STALE_VERSION": "O caso mudou desde a última leitura. Recarregue os dados recentes; a alteração não foi repetida.",
+      "ILLEGAL_TRANSITION": "Esta transição não é permitida no status atual do caso.",
+      "CLOSURE_CRITERIA_UNMET": "O caso não atende aos critérios de encerramento necessários.",
+      "ASSIGNEE_HAS_NO_ACCESS": "O responsável proposto não tem acesso ativo a este aluno.",
+      "RECEIPT_REQUIRED": "É necessário um comprovante válido de ação aplicada.",
+      "VALIDATION_FAILED": "Um ou mais campos enviados são inválidos.",
+      "FORBIDDEN": "Sua função ou relação ativa não permite esta ação.",
+      "UNAUTHENTICATED": "Sua sessão não está mais disponível. Entre novamente.",
+      "SERVICE_UNREACHABLE": "Não foi possível acessar o serviço de casos. Nenhuma alteração foi confirmada."
+    },
+    "validationErrors": {
+      "backupUserId": "Escolha outra pessoa como substituta.",
+      "from": "Informe uma data e hora de início válidas.",
+      "until": "Informe uma data e hora de término válidas.",
+      "dateRange": "O horário final deve ser posterior ao inicial."
     }
   }
 }

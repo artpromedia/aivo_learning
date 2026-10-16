@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 331 | 275 | 665 |
+| apps/web | 333 | 275 | 665 |
 | apps/platform-admin | 63 | 14 | 524 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 87 (87 registered) | — | 314 |
-| **Repo** | **408 + 87 screens** | **299** | **1573** |
+| **Repo** | **410 + 87 screens** | **299** | **1573** |
 
 ## apps/web
 
@@ -80,6 +80,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/sped/interventions` | school_admin | — |
 | `/admin/school/sped/reviews` | school_admin | — |
 | `/admin/school/staff` | school_admin | createSchoolTeacherInviteLink (service → services/identity-svc)<br>deleteSchoolSavedView (service → services/identity-svc)<br>fetchSchoolSavedViews (service → services/identity-svc)<br>inviteSchoolTeacher (service → services/identity-svc)<br>resendSchoolTeacherInvite (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc)<br>saveSchoolSavedView (service → services/identity-svc) |
+| `/admin/school/support-cases` | school_admin | — |
+| `/admin/school/support-cases/[caseId]` | school_admin | — |
 | `/admin/settings` | org_admin | getAdminSettings (service → services/admin-svc)<br>getAdminSystemHealth (service → services/admin-svc)<br>getAdminTenant (service → services/admin-svc)<br>setAdminMfaRequired (service → services/admin-svc)<br>updateProfile (service → services/identity-svc) |
 | `/aivo-pad` | public | — |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |

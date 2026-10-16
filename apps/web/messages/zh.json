@@ -15831,7 +15831,8 @@
       "sso": "单点登录",
       "scim": "SCIM 开通配置",
       "baselinePolicies": "基线政策",
-      "schoolLearners": "学习者"
+      "schoolLearners": "学习者",
+      "supportCases": "支持案例"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -26800,6 +26801,50 @@
       "unavailable": "我们暂时无法确认您对此通知的访问权限，因此不会显示其中的任何内容。这种情况通常很短暂，请稍后重试。",
       "unavailableRetry": "重试",
       "unavailableEmergency": "如有儿童面临紧急危险，请立即拨打当地急救电话。"
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {"access_failure": "访问问题", "instructional_plateau": "学习进展停滞", "repeated_uncertainty": "反复出现的不确定", "unresolved_conflict": "未解决的冲突", "nonclinical_support_need": "非临床支持需求"},
+      "statuses": {"open": "开放", "assigned": "已分配", "acknowledged": "已确认接收", "in_progress": "进行中", "awaiting_outcome": "等待结果", "escalated": "已升级", "reviewer_unavailable": "审核人不可用", "resolved": "已解决", "closed": "已关闭"},
+      "urgencies": {"routine": "常规", "elevated": "较高", "urgent": "紧急"},
+      "actionKinds": {"recommendation_applied": "已应用建议", "accommodation_requested": "已请求便利措施", "instructional_adjustment": "教学调整", "human_session": "人工辅导", "access_fix": "访问修复", "referral_nonclinical": "非临床转介"},
+      "outcomeVerdicts": {"improved": "改善", "unchanged": "无变化", "worsened": "变差", "insufficient_evidence": "证据不足"},
+      "closureReasons": {"resolved_with_evidence": "有证据支持的解决", "no_longer_applicable": "不再适用", "duplicate_of": "重复项", "safeguarding_handoff": "转交保护团队", "learner_left": "学习者已离开"},
+      "roles": {"teacher": "教师", "therapist": "治疗师", "case_manager": "个案管理者", "sped_lead": "特殊教育负责人", "school_admin": "学校管理员", "district_admin": "学区管理员"},
+      "availabilityStatuses": {"available": "可用", "on_leave": "休假中"}
+    },
+    "title": "支持案例", "intro": "查看并协调非临床支持案例. 详情显示标识符和操作记录,不显示学习者叙述.",
+    "queueTitle": "案例队列", "filterStatus": "状态", "all": "全部", "filterOwner": "负责人", "allOwners": "全部", "mine": "我的", "specificOwner": "按负责人 ID",
+    "ownerUserId": "负责人用户 ID", "learnerId": "学习者 ID", "applyFilters": "应用筛选", "loading": "正在加载案例...", "forbidden": "你无权访问此案例队列.",
+    "unavailable": "支持案例暂时不可用.", "empty": "没有符合这些筛选条件的案例.", "caseId": "案例 ID", "category": "类别", "status": "状态",
+    "urgency": "紧急程度", "owner": "负责人", "sla": "下一个期限", "unassigned": "未分配", "noDeadline": "未提供期限", "backToQueue": "返回案例队列",
+    "notFound": "未找到此支持案例.", "stale": "案例在打开后已更改. 请先重新加载最新内容.", "reload": "重新加载最新内容",
+    "saved": "更改已保存.", "pending": "正在保存...", "timeline": "时间线", "noEvents": "没有可用事件.", "actionsTitle": "工作人员操作",
+    "assign": "分配", "acknowledge": "确认收到", "recordAction": "记录已执行的操作", "recordOutcome": "记录操作结果", "handoff": "转交", "resolve": "解决", "close": "关闭", "reopen": "重新打开",
+    "noAvailableActions": "你的角色和此案例状态下没有可用操作.", "availabilityTitle": "我的可用状态", "availabilityNote": "设置你审核案例的可用状态. 此页面无法读取当前设置.",
+    "availabilitySaved": "可用状态已保存.", "actionHistory": "已执行的操作和结果", "noActions": "没有已记录的操作.", "appliedAt": "执行时间", "outcomeDueAt": "结果检查期限",
+    "receipt": "凭据", "outcome": "结果", "notRecorded": "未记录", "submit": "提交", "version": "版本", "ownerRole": "负责人角色", "toUserId": "接收者用户 ID", "toRole": "接收者角色", "nextAction": "下一步操作",
+    "nextActionDueAt": "下一步操作期限", "actionKind": "操作类型", "recommendationId": "建议 ID", "sessionRef": "会话引用", "requestId": "请求 ID",
+    "evidenceIds": "证据 ID,用逗号分隔", "observedAt": "观察时间", "verdict": "判定", "actionId": "操作 ID", "reason": "原因", "duplicateOf": "重复案例 ID",
+    "safeguardingRef": "保护流程引用", "setAvailability": "保存可用状态", "availabilityStatus": "可用状态", "from": "开始时间", "until": "结束时间", "backupUserId": "备用审核者用户 ID",
+    "errors": {
+      "NOT_FOUND": "在你获授权的范围内找不到此案例.",
+      "STALE_VERSION": "案例自上次读取后已更改. 请重新加载最新内容;未重试此更改.",
+      "ILLEGAL_TRANSITION": "当前案例状态不允许此转换.",
+      "CLOSURE_CRITERIA_UNMET": "案例不符合所需的关闭条件.",
+      "ASSIGNEE_HAS_NO_ACCESS": "建议的负责人没有访问此学习者的有效权限.",
+      "RECEIPT_REQUIRED": "需要有效的已执行操作凭据.",
+      "VALIDATION_FAILED": "提交的一个或多个字段无效.",
+      "FORBIDDEN": "你的角色或有效关系不允许此操作.",
+      "UNAUTHENTICATED": "你的会话已失效. 请重新登录.",
+      "SERVICE_UNREACHABLE": "无法连接支持案例服务. 未确认任何更改."
+    },
+    "validationErrors": {
+      "backupUserId": "请选择你本人以外的备用人员.",
+      "from": "请输入有效的开始日期和时间.",
+      "until": "请输入有效的结束日期和时间.",
+      "dateRange": "结束时间必须晚于开始时间."
     }
   }
 }
