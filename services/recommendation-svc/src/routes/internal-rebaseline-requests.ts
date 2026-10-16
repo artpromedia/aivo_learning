@@ -18,7 +18,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { learners } from "@aivo/db";
 import { requireServiceFrom } from "./require-service-token.js";
 import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
@@ -52,10 +52,14 @@ export function registerInternalRebaselineRoutes(app: FastifyInstance, db: any):
         return reply.send({ recommendationId: existing[0].id, replayed: true });
       }
 
+      // Scope the caller-supplied learnerId to the tenant the verified
+      // service caller declared — a mismatched tenant is not found, never a
+      // cross-tenant write.
+      const callerTenantId = String((req.headers as Record<string, unknown>)["x-tenant-id"] ?? "");
       const [learner] = await db
         .select({ tenantId: learners.tenantId })
         .from(learners)
-        .where(eq(learners.id, learnerId))
+        .where(and(eq(learners.id, learnerId), eq(learners.tenantId, callerTenantId)))
         .limit(1);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
 
@@ -63,7 +67,7 @@ export function registerInternalRebaselineRoutes(app: FastifyInstance, db: any):
       const rec: ProfileRecommendation = {
         id: randomUUID(),
         learnerId,
-        tenantId: "",
+        tenantId: learner.tenantId,
         type: "rebaseline_request",
         title: "Re-baseline — curriculum framework changed",
         parentSummary:
