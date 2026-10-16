@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 333,
-        "apis": 275,
+        "apis": 276,
         "controls": 665
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 410,
-      "apis": 299,
+      "apis": 300,
       "screens": 88,
       "controls": 1573
     }
@@ -6960,6 +6960,12 @@
           "route": "/api/audit",
           "methods": [
             "POST"
+          ]
+        },
+        {
+          "route": "/api/auth/capabilities",
+          "methods": [
+            "GET"
           ]
         },
         {

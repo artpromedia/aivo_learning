@@ -67,3 +67,58 @@ uncertified).
 - **Recovery floor.** Email code + password render regardless of manifest
   state, so an optional-method failure can never remove every door
   (spec/15: a provider outage leaves at least two working methods).
+
+## Renewal, propagation and the deployed preflight
+
+**Incident (Deploy — Staging run 38675319380, candidate `6c6d94cb`).** The
+pre-deploy provider gate was green, yet the staging web pod resolved
+`phone_code`, `passkey`, `google`, `apple` and `microsoft` as
+`stale_certification` (`certifiedAt=null`). J3 found no social buttons and J12
+timed out on the phone control. The only successful `seed-clerk-vault.yml`
+runs on record were production (last 2026-09-04); nothing renewed the staging
+manifest, so the 168-hour limit eventually withdrew every optional method.
+The exact subcause on the pod (expired vs malformed vs clock skew vs
+propagation) is now reported by `GET /api/auth/capabilities`.
+
+**Owner and interval.** Platform/auth on-call owns renewal.
+`seed-clerk-vault.yml` runs `mode=refresh-capabilities` against staging every
+3 days (cron `17 6 */3 * *`, max gap 72h, well inside 168h). Production
+renewal is dispatch-only (`environment=production, mode=refresh-capabilities`)
+until a production schedule is approved.
+
+**What `refresh-capabilities` does.** It uses the same keys and verifier as
+`seed` (`clerk_verify_instance.py` cross-checks instance coherence and every
+method). Before anything is published it checks that the manifest was
+produced by this run (`generatedAt` within 15 minutes), names the instance the
+keys belong to (`frontendApi` equals the publishable key's host), and
+certifies every method in `e2e/fixtures/auth-method-inventory.expected.json`
+as `ok`. It then writes **only** `CLERK_METHOD_CAPABILITIES`; credentials are
+never rewritten or rotated. It proves convergence for staging: External
+Secrets refreshes `aivo-common-env` (5 minutes), Stakater Reloader restarts
+`web-learner` on the same image digest (annotation in
+`infra/k8s/web/base/web-learner.yaml`), and
+`scripts/ci/deployed-capability-preflight.mjs --expect-digest` must see the
+published SHA-256 digest on every sampled replica within 20 minutes.
+
+**Deployed preflight.** `GET /api/auth/capabilities` returns the states
+`/signin` renders (same `serverAuthCapabilities()` over the same env), a
+nonsecret manifest diagnosis (`status`: `absent | malformed |
+invalid_timestamp | future_dated | expired | wrong_instance | valid`,
+`generatedAt`, `ageHours`, `maxAgeHours`, `hoursUntilExpiry`, `frontendApi`,
+`digest`), the pod name and the build SHA. `deploy-staging.yml` runs the
+preflight before the browser lanes, records the result in
+`capability-preflight.staging.json`, and fails the journey job by gate name
+(`manifest_expired`, `replica_divergence`, `method_not_available: google=…`, …)
+without hiding the other lanes' evidence. Readiness (`/api/health`) remains
+unaffected: an expired manifest withdraws optional methods only, and email
+code and password stay usable.
+
+**Never** extend `CLERK_CAPABILITIES_MAX_AGE_HOURS`, delete the manifest,
+force states to `available`, shrink the inventory, or waive the preflight to
+turn a run green.
+
+**Rollback.** The Vault identity document is versioned (KV v2):
+`vault kv rollback -version=<previous> aivo-<env>/identity` restores the prior
+manifest, and External Secrets and Reloader propagate it the same way. To roll
+back the code, revert this change. Removing the Reloader annotation leaves pods
+on the env they started with.
