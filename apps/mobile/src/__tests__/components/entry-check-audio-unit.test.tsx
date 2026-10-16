@@ -81,6 +81,36 @@ test("load timeout: scheduleTimingTask flags playbackFailed", async () => {
   s!.stop();
 }, 10000);
 
+test("Android STATE_ENDED: a finished click (isLoaded=false) still replays every beat", async () => {
+  // On Android the native isLoaded getter is playbackState == STATE_READY —
+  // after a short click ends it reads false. Replays must still seekTo+play.
+  let ended = false;
+  mockIsLoaded = true;
+  mockPlay.mockImplementation(() => { ended = true; });
+  mockSeekTo.mockImplementation(() => { ended = false; return Promise.resolve(); });
+  const calls: string[] = [];
+  mockCreateAudioPlayer.mockImplementation(() => ({
+    get isLoaded() { return !ended; },
+    play: () => { calls.push("play"); ended = true; },
+    seekTo: () => { calls.push("seek"); ended = false; return Promise.resolve(); },
+    remove: mockRemove,
+  }));
+  const beats: number[] = [];
+  const s = scheduleTimingTask(
+    { bpm: 240, leadInBeats: 1, tapBeats: 3, auditory: true },
+    (i) => beats.push(i),
+  );
+  expect(s).not.toBeNull();
+  await new Promise((r) => setTimeout(r, 1400));
+  expect(beats.filter((i) => i >= 0).length).toBe(4);
+  // Every beat attempted a replay even though isLoaded read false after
+  // each click ended — and the seek always lands before the play.
+  expect(calls.filter((c) => c === "play").length).toBe(4);
+  expect(calls.filter((c) => c === "seek").length).toBe(4);
+  expect(s!.playbackFailed()).toBe(false);
+  s!.stop();
+}, 10000);
+
 test("visual pulse schedules need no audio and never report playbackFailed", async () => {
   mockIsLoaded = false;
   const s = scheduleTimingTask(

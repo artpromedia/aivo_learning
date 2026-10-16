@@ -69,11 +69,16 @@ export function waitForPlayersLoaded(
 }
 
 /** Returns false when the click could not actually be started. */
-function playClick(lead: boolean): boolean {
+async function playClick(lead: boolean): Promise<boolean> {
   const p = lead ? players?.lead : players?.tap;
-  if (!p || !p.isLoaded) return false;
+  if (!p) return false;
   try {
-    void p.seekTo(0);
+    // await the seek: on Android a finished click is STATE_ENDED, where
+    // play() is a no-op until the seek lands — and where the native
+    // `isLoaded` property (playbackState == STATE_READY) reads false, so
+    // it must NOT gate replays (load is already enforced by
+    // waitForPlayersLoaded before any schedule starts).
+    await p.seekTo(0);
     p.play();
     return true;
   } catch {
@@ -106,7 +111,7 @@ export async function runSoundCheck(
   const timers = Array.from({ length: beats }, (_, i) =>
     setTimeout(() => {
       beatTimes[i] = now();
-      if (!playClick(false)) playbackFailed = true;
+      void playClick(false).then((ok) => { if (!ok) playbackFailed = true; });
       onBeat(i);
     }, Math.max(0, 120 + i * beatMs)),
   );
@@ -145,7 +150,7 @@ export function scheduleTimingTask(
         timers.push(
           setTimeout(() => {
             beatTimes[i] = now();
-            if (!playClick(i >= opts.leadInBeats)) failed = true;
+            void playClick(i >= opts.leadInBeats).then((ok) => { if (!ok) failed = true; });
             onBeat(i, i >= opts.leadInBeats);
           }, Math.max(0, 120 + i * beatMs)),
         );
