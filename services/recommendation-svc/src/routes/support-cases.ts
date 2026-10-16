@@ -280,7 +280,22 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
     };
   }
 
-  async function loadCase(req: FastifyRequest, reply: FastifyReply, id: string): Promise<{ c: SupportCaseRecord; scope: CaseScope } | null> {
+  /**
+   * Resolve a case for the authenticated actor. `actorId` is passed explicitly
+   * by every handler (read from `req.enterpriseContext`) so the mutation's
+   * dependence on the verified identity is visible at the route, not only
+   * inside `scopeFor`.
+   */
+  async function loadCase(
+    req: FastifyRequest,
+    reply: FastifyReply,
+    actorId: string | undefined,
+    id: string,
+  ): Promise<{ c: SupportCaseRecord; scope: CaseScope } | null> {
+    if (!actorId) {
+      void reply.code(401).send({ error: { code: "UNAUTHENTICATED", message: "Authentication required", retryable: false } });
+      return null;
+    }
     if (!UUID_RE.test(id)) {
       void notFound(reply);
       return null;
@@ -397,7 +412,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
   }
 
   app.get<{ Params: { id: string } }>("/api/support-cases/:id", async (req, reply) => {
-    const loaded = await loadCase(req, reply, req.params.id);
+    const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
     if (!loaded) return;
     const { c, scope } = loaded;
     if (!(scope.isOwner || scope.isAdmin || scope.isService || scope.relationships.some((r) => RELATIONSHIP_HOLDERS.has(r)))) {
@@ -425,7 +440,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
   type Body = Record<string, unknown>;
 
   app.post<{ Params: { id: string }; Body: Body }>("/api/support-cases/:id/assign", async (req, reply) => {
-    const loaded = await loadCase(req, reply, req.params.id);
+    const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
     if (!loaded) return;
     const { c, scope } = loaded;
     if (!(scope.isAdmin || scope.isService)) return forbidden(reply, "only tenant/school admins, SPED leads or service escalation may assign");
@@ -439,7 +454,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
   });
 
   app.post<{ Params: { id: string }; Body: Body }>("/api/support-cases/:id/acknowledge", async (req, reply) => {
-    const loaded = await loadCase(req, reply, req.params.id);
+    const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
     if (!loaded) return;
     const { c, scope } = loaded;
     if (!scope.isOwner) return forbidden(reply, "only the case owner may acknowledge");
@@ -453,7 +468,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
   });
 
   app.post<{ Params: { id: string }; Body: Body }>("/api/support-cases/:id/actions", async (req, reply) => {
-    const loaded = await loadCase(req, reply, req.params.id);
+    const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
     if (!loaded) return;
     const { c, scope } = loaded;
     const mayRecord = scope.isOwner || scope.relationships.some((r) => RELATIONSHIP_HOLDERS.has(r));
@@ -468,7 +483,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
   });
 
   app.post<{ Params: { id: string; actionId: string }; Body: Body }>("/api/support-cases/:id/actions/:actionId/outcome", async (req, reply) => {
-    const loaded = await loadCase(req, reply, req.params.id);
+    const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
     if (!loaded) return;
     const { c, scope } = loaded;
     if (!scope.isOwner) return forbidden(reply, "only the case owner may record an outcome check");
@@ -483,7 +498,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
   });
 
   app.post<{ Params: { id: string }; Body: Body }>("/api/support-cases/:id/handoff", async (req, reply) => {
-    const loaded = await loadCase(req, reply, req.params.id);
+    const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
     if (!loaded) return;
     const { c, scope } = loaded;
     if (!(scope.isOwner || scope.isAdmin || scope.isService)) return forbidden(reply, "only the owner or an admin may hand off");
@@ -498,7 +513,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
 
   for (const op of ["resolve", "close", "reopen"] as const) {
     app.post<{ Params: { id: string }; Body: Body }>(`/api/support-cases/:id/${op}`, async (req, reply) => {
-      const loaded = await loadCase(req, reply, req.params.id);
+      const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
       if (!loaded) return;
       const { c, scope } = loaded;
       if (!(scope.isOwner || scope.isAdmin || scope.isService)) return forbidden(reply, `only the owner or an admin may ${op}`);
@@ -519,21 +534,22 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
   }
 
   app.put<{ Params: { userId: string }; Body: Body }>("/api/support-cases/reviewers/:userId/availability", async (req, reply) => {
-    const ctx = req.enterpriseContext;
-    if (!ctx?.actorId || !ctx.actorRole) {
+    const actorId = req.enterpriseContext?.actorId;
+    const actorRole = req.enterpriseContext?.actorRole;
+    if (!actorId || !actorRole) {
       return reply.code(401).send({ error: { code: "UNAUTHENTICATED", message: "Authentication required", retryable: false } });
     }
-    const tenantId = ctx.tenant?.tenantId;
+    const tenantId = req.enterpriseContext?.tenant?.tenantId;
     if (!tenantId || !UUID_RE.test(tenantId)) {
       return reply.code(400).send({ error: { code: "VALIDATION_FAILED", message: "tenant context required", retryable: false } });
     }
-    const self = ctx.actorId === req.params.userId;
-    if (!self && !CASE_ADMIN_ROLES.has(ctx.actorRole) && ctx.actorRole !== "service") {
+    const self = actorId === req.params.userId;
+    if (!self && !CASE_ADMIN_ROLES.has(actorRole) && actorRole !== "service") {
       return forbidden(reply, "only the reviewer or an admin may set availability");
     }
-    if (ctx.actorRole === "learner") return forbidden(reply, "support cases are an adult surface");
+    if (actorRole === "learner") return forbidden(reply, "support cases are an adult surface");
     try {
-      const availability = await service.setAvailability(tenantId, req.params.userId, { actorId: ctx.actorId, actorRole: ctx.actorRole }, req.body ?? {});
+      const availability = await service.setAvailability(tenantId, req.params.userId, { actorId, actorRole }, req.body ?? {});
       audit(req, "SUPPORT_CASE_REVIEWER_AVAILABILITY", null, { userId: req.params.userId, status: availability.status });
       return reply.send(envelope({ availability }, clock()));
     } catch (err) {
