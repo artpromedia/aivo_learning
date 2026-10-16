@@ -791,7 +791,8 @@
           "tests/db-certification-gate.test.ts"
         ],
         "f1-learning-error-correction-and-recall": [
-          "tests/f1-learning-corrections.test.ts"
+          "tests/f1-learning-corrections.test.ts",
+          "tests/lesson-shell-quarantine.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -963,6 +964,10 @@
         {
           "file": "tests/domain-item-scoring.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "tests/lesson-shell-quarantine.test.ts",
+          "minCases": 2
         }
       ]
     },
