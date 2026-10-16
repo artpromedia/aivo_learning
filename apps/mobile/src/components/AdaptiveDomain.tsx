@@ -376,7 +376,7 @@ export function LatestSessionEvidenceSection({ learnerId }: { learnerId: string 
               {d.bridge ? (
                 <Text style={s.body} testID="adaptive-session-bridge">
                   {d.bridge.kind === "foundation"
-                    ? t("bridgeFoundation", { plannedSessions: d.bridge.plannedSessions, target: d.contract?.objectiveText ?? d.subject ?? d.tutorSlug })
+                    ? t("bridgeFoundation", { low: d.bridge.plannedSessions?.low, high: d.bridge.plannedSessions?.high, target: d.contract?.objectiveText ?? d.subject ?? d.tutorSlug })
                     : t("bridgeWarmup")}
                 </Text>
               ) : null}

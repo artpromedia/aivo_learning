@@ -288,7 +288,7 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
           {/* D08: the server's bridgeKind names what the bridge IS (learner words). */}
           {lessonGoal.bridgeKind === "foundation" ? (
             <Text style={s.goalWarmUp} testID="lesson-bridge-foundation">
-              {tb("learner.foundation.title")} {lessonGoal.plannedSessions ? tb("learner.foundation.body", { plannedSessions: lessonGoal.plannedSessions }) : null}
+              {tb("learner.foundation.title")} {lessonGoal.plannedSessions ? tb("learner.foundation.body", { low: lessonGoal.plannedSessions.low, high: lessonGoal.plannedSessions.high }) : null}
             </Text>
           ) : lessonGoal.bridgeKind === "warmup" ? (
             <Text style={s.goalWarmUp} testID="lesson-bridge-warmup">{tb("learner.warmup.body")}</Text>
