@@ -326,6 +326,45 @@ export const getProtocolSchema = {
   ),
 } as const;
 
+export const listProtocolsSchema = {
+  tags: ["Research", "Measurement"],
+  operationId: "listMeasurementProtocols",
+  summary: "List protocol metadata visible to the caller",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      status: { type: "string", enum: ["draft", "active", "amended", "closed"] },
+      purpose: { type: "string", enum: ["operational_pilot", "research_study"] },
+      tenantId: { type: "string", format: "uuid" },
+      limit: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+    },
+  },
+  response: measurementResponse(200, { protocols: { type: "array", items: looseObject } }, ["protocols"]),
+} as const;
+
+export const learnerParticipationSchema = {
+  tags: ["Research", "Measurement"],
+  operationId: "getLearnerMeasurementParticipation",
+  summary: "Read a guardian-scoped participation summary",
+  response: measurementResponse(200, { participants: { type: "array", items: looseObject } }, ["participants"]),
+} as const;
+
+export const withdrawLearnerParticipationSchema = {
+  tags: ["Research", "Measurement"],
+  operationId: "withdrawLearnerMeasurementParticipation",
+  summary: "Withdraw a learner from a measurement protocol",
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      expectedVersion: { type: "integer", minimum: 1 },
+      reason: { type: "string", maxLength: 1000 },
+    },
+  },
+  response: measurementResponse(200, { participant: looseObject }, ["participant"]),
+} as const;
+
 export const recordParticipantsSchema = {
   tags: ["Research", "Measurement"],
   operationId: "recordMeasurementParticipants",

@@ -48,10 +48,13 @@ import {
   directEditRefusedSchema,
   getExportSchema,
   getProtocolSchema,
+  learnerParticipationSchema,
+  listProtocolsSchema,
   recordObservationsSchema,
   recordParticipantsSchema,
   recordReviewSchema,
   updateParticipantSchema,
+  withdrawLearnerParticipationSchema,
 } from "./schemas.js";
 import { MeasurementConflict, UUID_RE } from "../services/measurement/errors.js";
 import { createExport, exportView, getExport } from "../services/measurement/export-store.js";
@@ -73,8 +76,19 @@ import {
   recordReview,
   reviewView,
 } from "../services/measurement/reviews.js";
-import { measurementExports } from "@aivo/db";
-import { desc, eq } from "drizzle-orm";
+import {
+  MEASUREMENT_PROTOCOL_PURPOSES,
+  MEASUREMENT_PROTOCOL_STATUSES,
+  learnerParents,
+  learners,
+  measurementExports,
+  measurementObservations,
+  measurementParticipants,
+  measurementProtocols,
+  measurementReviewerAssignments,
+  users,
+} from "@aivo/db";
+import { and, asc, count, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
 
 const logger = createLogger("research-svc", { component: "measurement" });
 
@@ -240,6 +254,119 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    async function hasLiveGuardianRelationship(caller: MeasurementCaller, learner: typeof learners.$inferSelect): Promise<boolean> {
+      if (
+        caller.kind !== "user" ||
+        caller.role !== "PARENT" ||
+        caller.tenantId !== learner.tenantId
+      ) {
+        return false;
+      }
+      const [user] = await db
+        .select({ id: users.id, role: users.role, tenantId: users.tenantId, deactivatedAt: users.deactivatedAt })
+        .from(users)
+        .where(eq(users.id, caller.actorId))
+        .limit(1);
+      if (
+        !user ||
+        user.deactivatedAt ||
+        user.role !== "PARENT" ||
+        user.tenantId !== learner.tenantId
+      ) {
+        return false;
+      }
+      if (learner.parentId === user.id) return true;
+      const [seat] = await db
+        .select({ id: learnerParents.id })
+        .from(learnerParents)
+        .where(
+          and(
+            eq(learnerParents.learnerId, learner.id),
+            eq(learnerParents.tenantId, learner.tenantId),
+            eq(learnerParents.userId, user.id),
+            eq(learnerParents.isPrimary, false),
+            inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+          ),
+        )
+        .limit(1);
+      return !!seat;
+    }
+
+    // ---- GET /protocols ---------------------------------------------------
+    scoped.get("/api/research/measurement/protocols", { schema: listProtocolsSchema }, async (req, reply) => {
+      const caller = await resolveCaller(req, reply);
+      if (!caller) return;
+      const query = req.query as { status?: string; purpose?: string; tenantId?: string; limit?: number };
+      if (caller.kind === "service" || ["PARENT", "LEARNER", "SALES"].includes(caller.role)) {
+        return refuse(reply, 403, "FORBIDDEN", "this role cannot list measurement protocols");
+      }
+      if (query.status && !(MEASUREMENT_PROTOCOL_STATUSES as readonly string[]).includes(query.status)) {
+        return refuse(reply, 400, "VALIDATION", "unknown protocol status");
+      }
+      if (query.purpose && !(MEASUREMENT_PROTOCOL_PURPOSES as readonly string[]).includes(query.purpose)) {
+        return refuse(reply, 400, "VALIDATION", "unknown protocol purpose");
+      }
+      if (caller.authority === "tenant_admin" && query.tenantId && query.tenantId !== caller.tenantId) {
+        auditRefusal(req, caller, "FOREIGN_TENANT", null);
+        return refuse(reply, 403, "FORBIDDEN", "tenant admins may only list their own tenant");
+      }
+
+      const conditions: SQL[] = [];
+      if (query.status) conditions.push(eq(measurementProtocols.status, query.status));
+      if (query.purpose) conditions.push(eq(measurementProtocols.purpose, query.purpose));
+      if (caller.authority === "tenant_admin") {
+        if (!caller.tenantId) return refuse(reply, 403, "FORBIDDEN", "tenant admin has no active tenant");
+        conditions.push(eq(measurementProtocols.tenantId, caller.tenantId));
+      } else if (query.tenantId) {
+        conditions.push(eq(measurementProtocols.tenantId, query.tenantId));
+      }
+      let rows: ProtocolRow[] = await db
+        .select()
+        .from(measurementProtocols)
+        .where(conditions.length ? and(...conditions) : undefined)
+        .orderBy(desc(measurementProtocols.updatedAt));
+      let assignments: Array<typeof measurementReviewerAssignments.$inferSelect> = [];
+      if (caller.authority === "other") {
+        if (rows.length === 0) return ok({ protocols: [] });
+        assignments = await db
+          .select()
+          .from(measurementReviewerAssignments)
+          .where(
+            and(
+              eq(measurementReviewerAssignments.reviewerUserId, caller.actorId),
+              eq(measurementReviewerAssignments.status, "active"),
+              inArray(measurementReviewerAssignments.protocolId, rows.map((row) => row.id)),
+            ),
+          );
+        const byProtocol = new Map(assignments.map((assignment) => [assignment.protocolId, assignment]));
+        rows = rows.filter((row) => byProtocol.has(row.id));
+      }
+      if (rows.length === 0) return ok({ protocols: [] });
+      const participantCounts: Array<{ protocolId: string; value: number }> = await db
+        .select({ protocolId: measurementParticipants.protocolId, value: count() })
+        .from(measurementParticipants)
+        .where(inArray(measurementParticipants.protocolId, rows.map((row) => row.id)))
+        .groupBy(measurementParticipants.protocolId);
+      const countsByProtocol = new Map<string, number>(participantCounts.map((row) => [row.protocolId, Number(row.value)]));
+      const assignmentsByProtocol = new Map(assignments.map((assignment) => [assignment.protocolId, assignment]));
+      const limit = Math.min(100, Math.max(1, Number(query.limit) || 50));
+      return ok({
+        protocols: rows.slice(0, limit).map((protocol) => ({
+          id: protocol.id,
+          protocolKey: protocol.protocolKey,
+          tenantId: protocol.tenantId,
+          title: protocol.title,
+          purpose: protocol.purpose,
+          status: protocol.status,
+          version: protocol.version,
+          createdAt: protocol.createdAt,
+          updatedAt: protocol.updatedAt,
+          participantCount: countsByProtocol.get(protocol.id) ?? 0,
+          reviewerRole: assignmentsByProtocol.get(protocol.id)?.reviewerRole ?? null,
+        })),
+      });
+    });
+
     // ---- POST /protocols --------------------------------------------------
     scoped.post("/api/research/measurement/protocols", { schema: createProtocolSchema }, async (req, reply) => {
       const caller = await resolveCaller(req, reply);
@@ -361,6 +488,131 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       });
       return ok({ participant });
     });
+
+    scoped.get("/api/research/measurement/learners/:learnerId/participation", { schema: learnerParticipationSchema }, async (req, reply) => {
+      const caller = await resolveCaller(req, reply);
+      if (!caller) return;
+      const { learnerId } = req.params as { learnerId: string };
+      const [learner] = UUID_RE.test(learnerId)
+        ? await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1)
+        : [];
+      if (!learner) return refuse(reply, 404, "LEARNER_NOT_FOUND", "learner not found");
+      if (!(await hasLiveGuardianRelationship(caller, learner))) {
+        return refuse(reply, 403, "FORBIDDEN", "an active guardian relationship is required");
+      }
+
+      const participants: Array<typeof measurementParticipants.$inferSelect> = await db
+        .select()
+        .from(measurementParticipants)
+        .where(eq(measurementParticipants.learnerId, learner.id));
+      if (participants.length === 0) return ok({ participants: [] });
+      const protocolIds = [...new Set(participants.map((participant) => participant.protocolId))];
+      const protocols: ProtocolRow[] = await db
+        .select()
+        .from(measurementProtocols)
+        .where(inArray(measurementProtocols.id, protocolIds));
+      const protocolById = new Map(protocols.map((protocol) => [protocol.id, protocol]));
+      const participantIds = participants.map((participant) => participant.id);
+      const countRows = await db
+        .select({
+          participantId: measurementObservations.participantId,
+          window: measurementObservations.window,
+          evidenceClass: measurementObservations.evidenceClass,
+          value: count(),
+        })
+        .from(measurementObservations)
+        .where(
+          and(
+            inArray(measurementObservations.participantId, participantIds),
+            isNull(measurementObservations.supersededById),
+          ),
+        )
+        .groupBy(
+          measurementObservations.participantId,
+          measurementObservations.window,
+          measurementObservations.evidenceClass,
+        );
+      const countsByParticipant = new Map<string, Array<{ window: string; evidenceClass: string; count: number }>>();
+      for (const row of countRows) {
+        const group = countsByParticipant.get(row.participantId) ?? [];
+        group.push({ window: row.window, evidenceClass: row.evidenceClass, count: Number(row.value) });
+        countsByParticipant.set(row.participantId, group);
+      }
+      return ok({
+        participants: participants.flatMap((participant) => {
+          const protocol = protocolById.get(participant.protocolId);
+          if (!protocol) return [];
+          const governanceRefs = protocol.governanceRefs as Record<string, unknown>;
+          return [{
+            participantId: participant.id,
+            protocol: {
+              id: protocol.id,
+              title: protocol.title,
+              purpose: protocol.purpose,
+              status: protocol.status,
+              consentPurpose: governanceRefs?.consentPurpose ?? null,
+            },
+            stage: participant.stage,
+            stageTimes: participant.stageTimes,
+            exit: participant.exit,
+            exitReason: participant.exitReason,
+            observationCounts: countsByParticipant.get(participant.id) ?? [],
+          }];
+        }),
+      });
+    });
+
+    scoped.post(
+      "/api/research/measurement/learners/:learnerId/participation/:participantId/withdraw",
+      { schema: withdrawLearnerParticipationSchema },
+      async (req, reply) => {
+        const caller = await resolveCaller(req, reply);
+        if (!caller) return;
+        const { learnerId, participantId } = req.params as { learnerId: string; participantId: string };
+        const [learner] = UUID_RE.test(learnerId)
+          ? await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1)
+          : [];
+        if (!learner) return refuse(reply, 404, "LEARNER_NOT_FOUND", "learner not found");
+        if (!(await hasLiveGuardianRelationship(caller, learner))) {
+          return refuse(reply, 403, "FORBIDDEN", "an active guardian relationship is required");
+        }
+        const [participant] = UUID_RE.test(participantId)
+          ? await db
+              .select()
+              .from(measurementParticipants)
+              .where(
+                and(
+                  eq(measurementParticipants.id, participantId),
+                  eq(measurementParticipants.learnerId, learner.id),
+                ),
+              )
+              .limit(1)
+          : [];
+        if (!participant) return refuse(reply, 404, "PARTICIPANT_NOT_FOUND", "participant not found");
+        const protocol = await getProtocol(db, participant.protocolId);
+        if (!protocol) return refuse(reply, 404, "PROTOCOL_NOT_FOUND", "protocol not found");
+        if (participant.exit === "withdrawn") return ok({ participant });
+        if (participant.exit) {
+          throw new MeasurementConflict("ILLEGAL_TRANSITION", `participant already exited as ${participant.exit}`);
+        }
+
+        const body = (req.body ?? {}) as { expectedVersion?: number; reason?: string };
+        const reason = body.reason?.trim();
+        const updated = await updateParticipant(db, protocol, participant.id, {
+          exit: "withdrawn",
+          exitReason: reason ? `guardian_withdrawal:${reason}` : "guardian_withdrawal",
+        });
+        logger.info({
+          event: "measurement.guardian_withdrawal",
+          actorId: caller.actorId,
+          learnerId: learner.id,
+          participantId: participant.id,
+          protocolId: protocol.id,
+          expectedVersion: body.expectedVersion,
+        });
+        return ok({ participant: updated });
+      },
+    );
 
     // ---- POST /protocols/:id/observations ---------------------------------
     scoped.post("/api/research/measurement/protocols/:id/observations", { schema: recordObservationsSchema }, async (req, reply) => {
