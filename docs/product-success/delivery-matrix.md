@@ -1,0 +1,27 @@
+# Delivery matrix
+
+Status vocabulary (strictly separate): `IMPLEMENTED` (code merged on the branch) · `VERIFIED LOCALLY/CI` (executed acceptance cases, listed in [verification-report.md](verification-report.md)) · `VERIFIED IN STAGING` · `OPERATIONALLY QUALIFIED` · `HOLD (<dependency>)`. Producer: `backend` (Claude) / `frontend` (Devin) / `external`.
+
+| Feature | Persona | Surface | Producer | Acceptance IDs | Status |
+|---|---|---|---|---|---|
+| F1 | Platform content operator | learning-svc incident API (open, impact preview, quarantine, adjudicate, recompute, reconcile, close, receipts) | backend | F1-B1, F1-B2, F1-B3, F1-B4, F1-B5 | VERIFIED LOCALLY/CI |
+| F1 | Evidence owner (mastery-svc) | `/api/mastery/observations/adjudicate` deterministic replay | backend | F1-A1…F1-A6 | VERIFIED LOCALLY/CI |
+| F1 | Recommendation owner | `/api/recommendations/internal/evidence-corrections` supersede | backend | F1 rec-svc unit cases (3) | VERIFIED LOCALLY/CI |
+| F1 | Learner (web/mobile resume) | `contentStatus` on session read; `POST /api/learning/content/revalidate`; completion saved-work path | backend API / frontend wiring | F1-B1 (API) | API VERIFIED LOCALLY/CI · client wiring HOLD (Devin) |
+| F1 | Guardian / teacher | adult explanation | backend API / frontend card | F1-B6 (inside F1-B1) | API VERIFIED LOCALLY/CI · UI HOLD (Devin) |
+| F1 | Platform operator | Corrections console (platform-admin) | frontend | UI journey tests (Devin) | HOLD (Devin) |
+| F2 | Guardian, school/district admin, platform reviewer | family-svc continuity API | backend | F2-B1…F2-B7 | IMPLEMENTED (pending report) |
+| F2 | Guardian / admin | link / exit / payer / recovery flows | frontend | — | HOLD (Devin) |
+| F3 | Content operator | admin-svc sufficiency API + engine | backend | F3-B1…F3-B5 | IMPLEMENTED (pending report) |
+| F3 | Content operator | Content sufficiency console | frontend | — | HOLD (Devin) |
+| F4 | Platform / district research operator, reviewer | research-svc measurement API + export | backend | F4-B1…F4-B5 | IMPLEMENTED (pending report) |
+| F4 | — | efficacy evidence | external | — | HOLD (external_report; `efficacy-metrics` stays withdrawn) |
+| F5 | SPED lead / school admin / case owner | recommendation-svc support-case API + sweep | backend | F5-B1…F5-B7 | IMPLEMENTED (pending report) |
+| F5 | Case owner | case queue UI | frontend | — | HOLD (Devin) |
+| F6 | Finance operator | billing-svc service-cost API + read model | backend | F6-B1…F6-B6 | IMPLEMENTED (pending report) |
+| F6 | — | provider billing exports for a real month | external | — | HOLD (operator import) |
+| F7 | AIVO deployment owner | admin-svc deployments API + billing entitlement preview | backend | F7-B1…F7-B5 | queued (after F3 in admin-svc) |
+| F7 | AIVO deployment owner | Deployments console | frontend | — | HOLD (Devin) |
+| All | — | staging execution, operational qualification | external (deploy + humans) | — | HOLD (staging run + policy decisions) |
+
+Rows marked "pending report" are updated from the implementing slice's executed results before merge; nothing is promoted on a report alone — the executed command output is linked from the verification report.

@@ -2143,6 +2143,55 @@
       "when": 1788000200071,
       "tag": "0305_classrooms_tenant_not_null",
       "breakpoints": true
+    },
+    {
+      "idx": 306,
+      "version": "7",
+      "when": 1788000200072,
+      "tag": "0306_f1_learning_correction_incidents",
+      "breakpoints": true
+    },
+    {
+      "idx": 307,
+      "version": "7",
+      "when": 1788000200073,
+      "tag": "0307_f2_learner_continuity",
+      "breakpoints": true
+    },
+    {
+      "idx": 308,
+      "version": "7",
+      "when": 1788000200074,
+      "tag": "0308_f3_content_sufficiency",
+      "breakpoints": true
+    },
+    {
+      "idx": 309,
+      "version": "7",
+      "when": 1788000200075,
+      "tag": "0309_f4_outcome_measurement",
+      "breakpoints": true
+    },
+    {
+      "idx": 310,
+      "version": "7",
+      "when": 1788000200076,
+      "tag": "0310_f5_support_cases",
+      "breakpoints": true
+    },
+    {
+      "idx": 311,
+      "version": "7",
+      "when": 1788000200077,
+      "tag": "0311_f6_service_cost",
+      "breakpoints": true
+    },
+    {
+      "idx": 312,
+      "version": "7",
+      "when": 1788000200078,
+      "tag": "0312_f7_school_deployments",
+      "breakpoints": true
     }
   ]
 }

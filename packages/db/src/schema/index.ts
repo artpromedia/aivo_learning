@@ -132,3 +132,11 @@ export * from "./role-task-requests.js";
 export * from "./weekly-plans.js";
 export * from "./integration-provider-registry.js";
 export * from "./tutor-agent-decisions.js";
+// Product Success programme (F1–F7) — docs/product-success/feature-contracts.md
+export * from "./learning-corrections.js";
+export * from "./learner-continuity.js";
+export * from "./content-sufficiency.js";
+export * from "./outcome-measurement.js";
+export * from "./support-cases.js";
+export * from "./service-cost.js";
+export * from "./school-deployments.js";
