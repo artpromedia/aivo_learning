@@ -12,12 +12,18 @@ const { useResultMock, getCasesMock } = vi.hoisted(() => ({
 
 vi.mock("next-intl", () => ({
   useTranslations: (namespace: string) => (key: string) => {
-    const value = namespace === "learnerSupportCases"
-      ? enMessages.learnerSupportCases[key as keyof typeof enMessages.learnerSupportCases]
-      : undefined;
-    if (!value) throw new Error(`Missing i18n key: ${namespace}.${key}`);
+    const value = key.split(".").reduce<unknown>(
+      (current, part) => current && typeof current === "object"
+        ? (current as Record<string, unknown>)[part]
+        : undefined,
+      enMessages[namespace as keyof typeof enMessages],
+    );
+    if (typeof value !== "string") throw new Error(`Missing i18n key: ${namespace}.${key}`);
     return value;
   },
+  useFormatter: () => ({
+    dateTime: (value: Date) => value.toLocaleString("en-US", { timeZone: "UTC" }),
+  }),
 }));
 vi.mock("@/lib/api/useResult", () => ({ useResult: (...args: unknown[]) => useResultMock(...args) }));
 vi.mock("@/lib/api", () => ({ getLearnerSupportCases: (...args: unknown[]) => getCasesMock(...args) }));
@@ -56,7 +62,7 @@ async function renderCard() {
 const text = () => container?.textContent ?? "";
 
 describe("LearnerSupportCasesCard", () => {
-  it("renders loading, hides forbidden access, and explains unavailable and stale reads", async () => {
+  it("renders loading, hides forbidden access, and explains unavailable reads with reload", async () => {
     useResultMock.mockReturnValue({ status: "loading" });
     await renderCard();
     expect(text()).toContain("Loading support cases...");
@@ -72,7 +78,7 @@ describe("LearnerSupportCasesCard", () => {
     const reload = vi.fn();
     useResultMock.mockReturnValue({ status: "error", error: { code: "SVC_409" }, reload });
     await renderCard();
-    expect(text()).toContain("Support case information may be out of date.");
+    expect(text()).toContain("Support case information is temporarily unavailable.");
     await act(async () => {
       container!.querySelector("button")!.click();
     });
@@ -89,7 +95,7 @@ describe("LearnerSupportCasesCard", () => {
       data: {
         cases: [{
           id: "case-1",
-          category: "academic_support",
+          category: "access_failure",
           status: "open",
           signalCount: 4,
           evidenceRefs: {
@@ -106,15 +112,16 @@ describe("LearnerSupportCasesCard", () => {
       },
     });
     await renderCard();
-    expect(text()).toContain("academic_support");
-    expect(text()).toContain("open");
+    expect(text()).toContain("Access failure");
+    expect(text()).toContain("Open");
     expect(text()).toContain("4");
-    expect(text()).toContain("2026-10-20T10:00:00.000Z");
+    expect(text()).not.toContain("2026-10-20T10:00:00.000Z");
     expect(text()).toContain("1");
     expect(text()).toContain("2");
     expect(text()).not.toContain("finding-secret");
     expect(text()).not.toContain("private narrative");
     expect(text()).not.toContain("private-owner-id");
     expect(text()).not.toContain("private-subject");
+    expect(text()).not.toContain("{");
   });
 });

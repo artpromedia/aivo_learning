@@ -27991,5 +27991,89 @@
     "resolvedAt": "Resolved",
     "closedAt": "Closed",
     "notReported": "Not reported"
+  },
+  "productSuccessLabels": {
+    "other": "Other",
+    "decision": "Decision",
+    "party": "Party",
+    "previewVersion": "Preview version",
+    "recordedAt": "Recorded",
+    "verificationMethod": "Verification method",
+    "pastObservationsKept": "Past observations are kept",
+    "guardianWithdrawalReason": "You withdrew from this study",
+    "unknownValue": "Unknown",
+    "suppressed": "Suppressed",
+    "yes": "Yes",
+    "no": "No",
+    "transitionKinds": {
+      "familyToSchoolLink": "Family-to-school link",
+      "schoolProgrammeExit": "School programme exit",
+      "schoolChange": "School change",
+      "payerChange": "Payer change",
+      "duplicateReview": "Duplicate review",
+      "accountManagerRecovery": "Account-manager recovery"
+    },
+    "statuses": {
+      "drafted": "Drafted",
+      "previewed": "Previewed",
+      "awaitingDecisions": "Awaiting decisions",
+      "authorized": "Authorized",
+      "committing": "Committing",
+      "committed": "Committed",
+      "cancelled": "Cancelled",
+      "compensated": "Compensated",
+      "failed": "Failed",
+      "draft": "Draft",
+      "active": "Active",
+      "amended": "Amended",
+      "closed": "Closed",
+      "open": "Open",
+      "assigned": "Assigned",
+      "acknowledged": "Acknowledged",
+      "inProgress": "In progress",
+      "awaitingOutcome": "Awaiting outcome",
+      "escalated": "Escalated",
+      "reviewerUnavailable": "Reviewer unavailable",
+      "resolved": "Resolved",
+      "ended": "Ended"
+    },
+    "decisionParties": {
+      "sourceGuardian": "Source guardian",
+      "sourceAdmin": "Source administrator",
+      "destinationAdmin": "Destination administrator",
+      "destinationGuardian": "Destination guardian",
+      "platformReviewer": "Platform reviewer",
+      "secondGuardian": "Second guardian"
+    },
+    "decisions": {
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "Independent reviewer",
+      "analyst": "Analyst",
+      "dataSteward": "Data steward"
+    },
+    "measurementStages": {
+      "eligible": "Eligible",
+      "invited": "Invited",
+      "consented": "Consented",
+      "enrolled": "Enrolled",
+      "activated": "Activated",
+      "assessed": "Assessed",
+      "retained": "Retained"
+    },
+    "measurementExits": {
+      "withdrawn": "Withdrawn",
+      "excluded": "Excluded",
+      "lostToFollowUp": "Lost to follow-up"
+    },
+    "supportCategories": {
+      "accessFailure": "Access failure",
+      "instructionalPlateau": "Instructional plateau",
+      "repeatedUncertainty": "Repeated uncertainty",
+      "unresolvedConflict": "Unresolved conflict",
+      "nonclinicalSupportNeed": "Nonclinical support need"
+    }
   }
 }

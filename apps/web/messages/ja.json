@@ -27993,5 +27993,89 @@
     "resolvedAt": "解決日時",
     "closedAt": "終了日時",
     "notReported": "未報告"
+  },
+  "productSuccessLabels": {
+    "other": "その他",
+    "decision": "判断",
+    "party": "当事者",
+    "previewVersion": "プレビュー版",
+    "recordedAt": "記録日時",
+    "verificationMethod": "確認方法",
+    "pastObservationsKept": "過去の観察記録は保持されます",
+    "guardianWithdrawalReason": "この研究から辞退しました",
+    "unknownValue": "不明",
+    "suppressed": "非表示",
+    "yes": "はい",
+    "no": "いいえ",
+    "transitionKinds": {
+      "familyToSchoolLink": "家庭と学校の連携",
+      "schoolProgrammeExit": "学校プログラムからの退出",
+      "schoolChange": "転校",
+      "payerChange": "支払者の変更",
+      "duplicateReview": "重複の確認",
+      "accountManagerRecovery": "アカウント管理者の復旧"
+    },
+    "statuses": {
+      "drafted": "下書き作成済み",
+      "previewed": "プレビュー済み",
+      "awaitingDecisions": "判断待ち",
+      "authorized": "承認済み",
+      "committing": "処理中",
+      "committed": "処理完了",
+      "cancelled": "キャンセル済み",
+      "compensated": "補償済み",
+      "failed": "失敗",
+      "draft": "下書き",
+      "active": "有効",
+      "amended": "変更済み",
+      "closed": "終了",
+      "open": "未対応",
+      "assigned": "割り当て済み",
+      "acknowledged": "確認済み",
+      "inProgress": "進行中",
+      "awaitingOutcome": "結果待ち",
+      "escalated": "エスカレーション済み",
+      "reviewerUnavailable": "審査担当者が不在",
+      "resolved": "解決済み",
+      "ended": "終了"
+    },
+    "decisionParties": {
+      "sourceGuardian": "移行元の保護者",
+      "sourceAdmin": "移行元の管理者",
+      "destinationAdmin": "移行先の管理者",
+      "destinationGuardian": "移行先の保護者",
+      "platformReviewer": "プラットフォーム審査担当者",
+      "secondGuardian": "第二の保護者"
+    },
+    "decisions": {
+      "approve": "承認",
+      "reject": "却下"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "独立審査担当者",
+      "analyst": "分析担当者",
+      "dataSteward": "データ管理者"
+    },
+    "measurementStages": {
+      "eligible": "対象",
+      "invited": "招待済み",
+      "consented": "同意済み",
+      "enrolled": "登録済み",
+      "activated": "有効化済み",
+      "assessed": "評価済み",
+      "retained": "継続中"
+    },
+    "measurementExits": {
+      "withdrawn": "辞退",
+      "excluded": "除外",
+      "lostToFollowUp": "追跡不能"
+    },
+    "supportCategories": {
+      "accessFailure": "アクセスの問題",
+      "instructionalPlateau": "学習の停滞",
+      "repeatedUncertainty": "繰り返す不確かさ",
+      "unresolvedConflict": "未解決の競合",
+      "nonclinicalSupportNeed": "非臨床的な支援ニーズ"
+    }
   }
 }

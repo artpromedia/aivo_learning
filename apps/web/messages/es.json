@@ -27993,5 +27993,89 @@
     "resolvedAt": "Resuelto",
     "closedAt": "Cerrado",
     "notReported": "Sin informar"
+  },
+  "productSuccessLabels": {
+    "other": "Otro",
+    "decision": "Decisión",
+    "party": "Parte",
+    "previewVersion": "Versión de vista previa",
+    "recordedAt": "Registrado",
+    "verificationMethod": "Método de verificación",
+    "pastObservationsKept": "Se conservan las observaciones anteriores",
+    "guardianWithdrawalReason": "Te retiraste de este estudio",
+    "unknownValue": "Desconocido",
+    "suppressed": "Suprimido",
+    "yes": "Sí",
+    "no": "No",
+    "transitionKinds": {
+      "familyToSchoolLink": "Vínculo entre familia y escuela",
+      "schoolProgrammeExit": "Salida del programa escolar",
+      "schoolChange": "Cambio de escuela",
+      "payerChange": "Cambio de pagador",
+      "duplicateReview": "Revisión de duplicados",
+      "accountManagerRecovery": "Recuperación del gestor de cuenta"
+    },
+    "statuses": {
+      "drafted": "Borrador creado",
+      "previewed": "Vista previa creada",
+      "awaitingDecisions": "Pendiente de decisiones",
+      "authorized": "Autorizado",
+      "committing": "En ejecución",
+      "committed": "Ejecutado",
+      "cancelled": "Cancelado",
+      "compensated": "Compensado",
+      "failed": "Fallido",
+      "draft": "Borrador",
+      "active": "Activo",
+      "amended": "Modificado",
+      "closed": "Cerrado",
+      "open": "Abierto",
+      "assigned": "Asignado",
+      "acknowledged": "Confirmado",
+      "inProgress": "En curso",
+      "awaitingOutcome": "Pendiente del resultado",
+      "escalated": "Escalado",
+      "reviewerUnavailable": "Revisor no disponible",
+      "resolved": "Resuelto",
+      "ended": "Finalizado"
+    },
+    "decisionParties": {
+      "sourceGuardian": "Tutor de origen",
+      "sourceAdmin": "Administrador de origen",
+      "destinationAdmin": "Administrador de destino",
+      "destinationGuardian": "Tutor de destino",
+      "platformReviewer": "Revisor de la plataforma",
+      "secondGuardian": "Segundo tutor"
+    },
+    "decisions": {
+      "approve": "Aprobar",
+      "reject": "Rechazar"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "Revisor independiente",
+      "analyst": "Analista",
+      "dataSteward": "Responsable de datos"
+    },
+    "measurementStages": {
+      "eligible": "Apto",
+      "invited": "Invitado",
+      "consented": "Con consentimiento",
+      "enrolled": "Inscrito",
+      "activated": "Activado",
+      "assessed": "Evaluado",
+      "retained": "Continúa"
+    },
+    "measurementExits": {
+      "withdrawn": "Retirado",
+      "excluded": "Excluido",
+      "lostToFollowUp": "Sin seguimiento"
+    },
+    "supportCategories": {
+      "accessFailure": "Problema de acceso",
+      "instructionalPlateau": "Estancamiento educativo",
+      "repeatedUncertainty": "Incertidumbre reiterada",
+      "unresolvedConflict": "Conflicto sin resolver",
+      "nonclinicalSupportNeed": "Necesidad de apoyo no clínico"
+    }
   }
 }

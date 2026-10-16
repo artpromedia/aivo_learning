@@ -27993,5 +27993,89 @@
     "resolvedAt": "解决时间",
     "closedAt": "关闭时间",
     "notReported": "未报告"
+  },
+  "productSuccessLabels": {
+    "other": "其他",
+    "decision": "决定",
+    "party": "参与方",
+    "previewVersion": "预览版本",
+    "recordedAt": "记录时间",
+    "verificationMethod": "验证方式",
+    "pastObservationsKept": "过去的观察记录将予以保留",
+    "guardianWithdrawalReason": "您已退出本研究",
+    "unknownValue": "未知",
+    "suppressed": "已隐藏",
+    "yes": "是",
+    "no": "否",
+    "transitionKinds": {
+      "familyToSchoolLink": "家庭与学校关联",
+      "schoolProgrammeExit": "退出学校项目",
+      "schoolChange": "转学",
+      "payerChange": "付款方变更",
+      "duplicateReview": "重复记录审核",
+      "accountManagerRecovery": "账户管理员恢复"
+    },
+    "statuses": {
+      "drafted": "已创建草稿",
+      "previewed": "已预览",
+      "awaitingDecisions": "等待决定",
+      "authorized": "已授权",
+      "committing": "正在提交",
+      "committed": "已提交",
+      "cancelled": "已取消",
+      "compensated": "已补偿",
+      "failed": "失败",
+      "draft": "草稿",
+      "active": "进行中",
+      "amended": "已修订",
+      "closed": "已关闭",
+      "open": "未处理",
+      "assigned": "已分配",
+      "acknowledged": "已确认",
+      "inProgress": "处理中",
+      "awaitingOutcome": "等待结果",
+      "escalated": "已升级处理",
+      "reviewerUnavailable": "审核人员不可用",
+      "resolved": "已解决",
+      "ended": "已结束"
+    },
+    "decisionParties": {
+      "sourceGuardian": "来源监护人",
+      "sourceAdmin": "来源管理员",
+      "destinationAdmin": "目标管理员",
+      "destinationGuardian": "目标监护人",
+      "platformReviewer": "平台审核人员",
+      "secondGuardian": "第二监护人"
+    },
+    "decisions": {
+      "approve": "批准",
+      "reject": "拒绝"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "独立审核人员",
+      "analyst": "分析人员",
+      "dataSteward": "数据管理员"
+    },
+    "measurementStages": {
+      "eligible": "符合资格",
+      "invited": "已邀请",
+      "consented": "已同意",
+      "enrolled": "已登记",
+      "activated": "已启用",
+      "assessed": "已评估",
+      "retained": "持续参与"
+    },
+    "measurementExits": {
+      "withdrawn": "已退出",
+      "excluded": "已排除",
+      "lostToFollowUp": "失去后续联系"
+    },
+    "supportCategories": {
+      "accessFailure": "访问失败",
+      "instructionalPlateau": "教学进展停滞",
+      "repeatedUncertainty": "反复出现不确定性",
+      "unresolvedConflict": "未解决的冲突",
+      "nonclinicalSupportNeed": "非临床支持需求"
+    }
   }
 }

@@ -4,8 +4,9 @@ import { api } from "@mobile/shared";
 import type { LearnerSupportCase, LearnerSupportCaseList, SupportCaseEvidenceCounts } from "@/lib/api/support-cases";
 import { C, FONT } from "@mobile/theme";
 import { useData } from "@mobile/useData";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
 import { Card } from "@mobile/components/ui";
+import { formatDate } from "@mobile/i18n-format";
 
 const TIMESTAMP_FIELDS = [
   ["createdAt", "createdAt"],
@@ -19,6 +20,25 @@ const TIMESTAMP_FIELDS = [
   ["closedAt", "closedAt"],
 ] as const satisfies ReadonlyArray<readonly [keyof LearnerSupportCase, string]>;
 
+const CATEGORY_LABELS: Record<string, string> = {
+  access_failure: "supportCategories.accessFailure",
+  instructional_plateau: "supportCategories.instructionalPlateau",
+  repeated_uncertainty: "supportCategories.repeatedUncertainty",
+  unresolved_conflict: "supportCategories.unresolvedConflict",
+  nonclinical_support_need: "supportCategories.nonclinicalSupportNeed",
+};
+const STATUS_LABELS: Record<string, string> = {
+  open: "statuses.open",
+  assigned: "statuses.assigned",
+  acknowledged: "statuses.acknowledged",
+  in_progress: "statuses.inProgress",
+  awaiting_outcome: "statuses.awaitingOutcome",
+  escalated: "statuses.escalated",
+  reviewer_unavailable: "statuses.reviewerUnavailable",
+  resolved: "statuses.resolved",
+  closed: "statuses.closed",
+};
+
 function evidenceCount(
   refs: SupportCaseEvidenceCounts,
   name: "finding" | "observation" | "recommendation",
@@ -26,12 +46,14 @@ function evidenceCount(
   return refs[`${name}Count`];
 }
 
-function isStale(code: string): boolean {
-  return code === "SVC_409" || code === "STALE_READ" || code === "VERSION_CONFLICT";
+function translatedLabel(value: string, labels: Record<string, string>, t: (key: string) => string) {
+  return t(labels[value] ?? "other");
 }
 
 export function LearnerSupportCasesCard({ learnerId }: { learnerId: string }) {
   const t = useTranslations("learnerSupportCases");
+  const labels = useTranslations("productSuccessLabels");
+  const { locale } = useLocale();
   const result = useData<LearnerSupportCaseList>(
     () => api.getLearnerSupportCases(learnerId),
     [learnerId],
@@ -52,12 +74,11 @@ export function LearnerSupportCasesCard({ learnerId }: { learnerId: string }) {
 
   if (result.status === "error") {
     if (result.error?.code === "SVC_403" || result.error?.code === "FORBIDDEN") return null;
-    const stale = isStale(result.error?.code ?? "");
     return (
       <Card testID="learner-support-cases-card">
         <Text style={{ color: C.ink, fontFamily: FONT.heading, fontWeight: "700", fontSize: 17 }}>{t("title")}</Text>
         <Text accessibilityRole="alert" style={{ marginTop: 8, color: C.muted, fontFamily: FONT.adultRegular }}>
-          {stale ? t("stale") : t("unavailable")}
+          {t("unavailable")}
         </Text>
         <Pressable accessibilityRole="button" onPress={result.reload} style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
           <Text style={{ color: C.primary, fontFamily: FONT.adultRegular, fontWeight: "700" }}>{t("reload")}</Text>
@@ -87,8 +108,8 @@ export function LearnerSupportCasesCard({ learnerId }: { learnerId: string }) {
       ) : cases.map((item) => (
         <View key={item.id} style={{ marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.border }}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-            <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("category")}: {item.category}</Text>
-            <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("status")}: {item.status}</Text>
+            <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("category")}: {translatedLabel(item.category, CATEGORY_LABELS, labels)}</Text>
+            <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("status")}: {translatedLabel(item.status, STATUS_LABELS, labels)}</Text>
             <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("signalCount")}: {item.signalCount}</Text>
           </View>
           <Text style={{ marginTop: 10, color: C.muted, fontFamily: FONT.adultRegular, fontWeight: "700" }}>{t("evidenceCounts")}</Text>
@@ -107,10 +128,11 @@ export function LearnerSupportCasesCard({ learnerId }: { learnerId: string }) {
           {TIMESTAMP_FIELDS.map(([field, label]) => {
             const value = item[field];
             if (typeof value !== "string" || value.length === 0) return null;
+            if (Number.isNaN(Date.parse(value))) return null;
             return (
               <View key={field} style={{ marginTop: 8 }}>
                 <Text style={{ color: C.muted, fontFamily: FONT.adultRegular, fontWeight: "700" }}>{t(label)}</Text>
-                <Text selectable style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{value}</Text>
+                <Text selectable style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{formatDate(locale, value)}</Text>
               </View>
             );
           })}

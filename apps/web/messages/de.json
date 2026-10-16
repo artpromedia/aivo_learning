@@ -27993,5 +27993,89 @@
     "resolvedAt": "Gelöst",
     "closedAt": "Geschlossen",
     "notReported": "Nicht angegeben"
+  },
+  "productSuccessLabels": {
+    "other": "Sonstiges",
+    "decision": "Entscheidung",
+    "party": "Partei",
+    "previewVersion": "Vorschauversion",
+    "recordedAt": "Erfasst",
+    "verificationMethod": "Verifizierungsmethode",
+    "pastObservationsKept": "Vergangene Beobachtungen bleiben erhalten",
+    "guardianWithdrawalReason": "Sie haben sich aus dieser Studie zurückgezogen",
+    "unknownValue": "Unbekannt",
+    "suppressed": "Unterdrückt",
+    "yes": "Ja",
+    "no": "Nein",
+    "transitionKinds": {
+      "familyToSchoolLink": "Verknüpfung von Familie und Schule",
+      "schoolProgrammeExit": "Austritt aus dem Schulprogramm",
+      "schoolChange": "Schulwechsel",
+      "payerChange": "Wechsel des Kostenträgers",
+      "duplicateReview": "Duplikatprüfung",
+      "accountManagerRecovery": "Wiederherstellung durch Kontoverwaltung"
+    },
+    "statuses": {
+      "drafted": "Entwurf erstellt",
+      "previewed": "Vorschau erstellt",
+      "awaitingDecisions": "Entscheidungen ausstehend",
+      "authorized": "Autorisiert",
+      "committing": "Wird umgesetzt",
+      "committed": "Umgesetzt",
+      "cancelled": "Abgebrochen",
+      "compensated": "Kompensiert",
+      "failed": "Fehlgeschlagen",
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "amended": "Geändert",
+      "closed": "Geschlossen",
+      "open": "Offen",
+      "assigned": "Zugewiesen",
+      "acknowledged": "Bestätigt",
+      "inProgress": "In Bearbeitung",
+      "awaitingOutcome": "Ergebnis ausstehend",
+      "escalated": "Eskaliert",
+      "reviewerUnavailable": "Keine prüfende Person verfügbar",
+      "resolved": "Gelöst",
+      "ended": "Beendet"
+    },
+    "decisionParties": {
+      "sourceGuardian": "Sorgeberechtigte der Quelle",
+      "sourceAdmin": "Quelladministration",
+      "destinationAdmin": "Zieladministration",
+      "destinationGuardian": "Sorgeberechtigte des Ziels",
+      "platformReviewer": "Plattformprüfung",
+      "secondGuardian": "Zweite sorgeberechtigte Person"
+    },
+    "decisions": {
+      "approve": "Genehmigen",
+      "reject": "Ablehnen"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "Unabhängige prüfende Person",
+      "analyst": "Analyst:in",
+      "dataSteward": "Datenverantwortliche Person"
+    },
+    "measurementStages": {
+      "eligible": "Berechtigt",
+      "invited": "Eingeladen",
+      "consented": "Einwilligung erteilt",
+      "enrolled": "Eingeschrieben",
+      "activated": "Aktiviert",
+      "assessed": "Bewertet",
+      "retained": "Weiter teilnehmend"
+    },
+    "measurementExits": {
+      "withdrawn": "Zurückgezogen",
+      "excluded": "Ausgeschlossen",
+      "lostToFollowUp": "Nicht weiter nachverfolgbar"
+    },
+    "supportCategories": {
+      "accessFailure": "Zugriffsfehler",
+      "instructionalPlateau": "Lernfortschritt stagniert",
+      "repeatedUncertainty": "Wiederholte Unsicherheit",
+      "unresolvedConflict": "Ungelöster Konflikt",
+      "nonclinicalSupportNeed": "Nichtklinischer Unterstützungsbedarf"
+    }
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { MeasurementParticipation } from "@/lib/api/measurement";
 import { useResult } from "@/lib/api/useResult";
@@ -15,8 +15,33 @@ const EVIDENCE_CLASSES = [
   "not_assessed",
 ] as const;
 
-function purposeKey(purpose: MeasurementParticipation["protocol"]["purpose"]) {
-  return purpose === "operational_pilot" ? "operationalPilot" : "researchStudy";
+const STAGE_LABELS: Record<string, string> = {
+  eligible: "measurementStages.eligible",
+  invited: "measurementStages.invited",
+  consented: "measurementStages.consented",
+  enrolled: "measurementStages.enrolled",
+  activated: "measurementStages.activated",
+  assessed: "measurementStages.assessed",
+  retained: "measurementStages.retained",
+};
+const EXIT_LABELS: Record<string, string> = {
+  withdrawn: "measurementExits.withdrawn",
+  excluded: "measurementExits.excluded",
+  lost_to_follow_up: "measurementExits.lostToFollowUp",
+};
+
+function purposeLabel(
+  purpose: MeasurementParticipation["protocol"]["purpose"],
+  t: (key: string) => string,
+  labels: (key: string) => string,
+) {
+  return purpose === "operational_pilot"
+    ? t("operationalPilot")
+    : purpose === "research_study" ? t("researchStudy") : labels("other");
+}
+
+function translatedLabel(value: string, labels: Record<string, string>, t: (key: string) => string) {
+  return t(labels[value] ?? "other");
 }
 
 function conflictCode(code: string) {
@@ -25,6 +50,8 @@ function conflictCode(code: string) {
 
 export function GuardianParticipationCard({ learnerId }: { learnerId: string }) {
   const t = useTranslations("measurement");
+  const labels = useTranslations("productSuccessLabels");
+  const format = useFormatter();
   const result = useResult(() => api.getLearnerMeasurementParticipation(learnerId), [learnerId]);
   const [confirming, setConfirming] = React.useState<MeasurementParticipation | null>(null);
   const [pendingId, setPendingId] = React.useState<string | null>(null);
@@ -103,20 +130,24 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
             const windows = [...new Set(participant.observationCounts.map((item) => item.window))];
             const receipt = receiptByParticipant[participant.participantId];
             const hasReceipt = receipt !== undefined && receipt !== null;
+            const receiptRecord = receipt && typeof receipt === "object" ? receipt as Record<string, unknown> : {};
+            const receiptExit = typeof receiptRecord.exit === "string" ? receiptRecord.exit : "withdrawn";
+            const receiptTime = [receiptRecord.exitAt, receiptRecord.updatedAt, receiptRecord.createdAt]
+              .find((value): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value)));
             const errorCode = errorByParticipant[participant.participantId];
             return (
               <article key={participant.participantId} className="rounded-xl border border-default p-4">
                 <h3 className="font-bold text-ink">{participant.protocol.title}</h3>
-                <p className="mt-1 text-sm text-muted">{t(purposeKey(participant.protocol.purpose))}</p>
+                <p className="mt-1 text-sm text-muted">{purposeLabel(participant.protocol.purpose, t, labels)}</p>
                 <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="font-semibold text-muted">{t("consentPurpose")}</dt>
                     <dd className="whitespace-pre-wrap text-ink-2">{participant.protocol.consentPurpose ?? t("notReported")}</dd>
                   </div>
-                  <div><dt className="font-semibold text-muted">{t("stage")}</dt><dd className="text-ink-2">{participant.stage}</dd></div>
-                  <div><dt className="font-semibold text-muted">{t("exit")}</dt><dd className="text-ink-2">{participant.exit ?? t("notExited")}</dd></div>
-                  {participant.exitReason && (
-                    <div><dt className="font-semibold text-muted">{t("exitReason")}</dt><dd className="text-ink-2">{participant.exitReason}</dd></div>
+                  <div><dt className="font-semibold text-muted">{t("stage")}</dt><dd className="text-ink-2">{translatedLabel(participant.stage, STAGE_LABELS, labels)}</dd></div>
+                  <div><dt className="font-semibold text-muted">{t("exit")}</dt><dd className="text-ink-2">{participant.exit ? translatedLabel(participant.exit, EXIT_LABELS, labels) : t("notExited")}</dd></div>
+                  {participant.exitReason?.startsWith("guardian_withdrawal") && (
+                    <div><dt className="font-semibold text-muted">{t("exitReason")}</dt><dd className="text-ink-2">{labels("guardianWithdrawalReason")}</dd></div>
                   )}
                 </dl>
                 <div className="mt-4">
@@ -174,9 +205,13 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
                 {hasReceipt && (
                   <div role="status" className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3">
                     <h4 className="text-sm font-bold text-emerald-900">{t("withdrawalRecorded")}</h4>
-                    <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words text-xs text-emerald-900">
-                      {JSON.stringify(receipt, null, 2)}
-                    </pre>
+                    <dl className="mt-2 grid gap-2 text-sm text-emerald-900">
+                      <div><dt className="font-semibold">{t("exit")}</dt><dd>{translatedLabel(receiptExit, EXIT_LABELS, labels)}</dd></div>
+                      {receiptTime && (
+                        <div><dt className="font-semibold">{labels("recordedAt")}</dt><dd><time dateTime={receiptTime}>{format.dateTime(new Date(receiptTime), { dateStyle: "medium", timeStyle: "short" })}</time></dd></div>
+                      )}
+                      <div><dd>{labels("pastObservationsKept")}</dd></div>
+                    </dl>
                   </div>
                 )}
                 {!participant.exit && !hasReceipt && (

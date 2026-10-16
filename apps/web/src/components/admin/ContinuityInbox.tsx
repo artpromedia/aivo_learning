@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useResult } from "@/lib/api/useResult";
 import {
   continuityDecisionErrorCode,
@@ -19,19 +19,79 @@ import { ErrorState } from "@/components/states/ErrorState";
 type Filter = "pending" | "authorized" | "committed" | "cancelled";
 type RecoveryVerificationMethod = "guardian_verification" | "admin_review";
 
+const KIND_LABELS: Record<string, string> = {
+  family_to_school_link: "transitionKinds.familyToSchoolLink",
+  school_programme_exit: "transitionKinds.schoolProgrammeExit",
+  school_change: "transitionKinds.schoolChange",
+  payer_change: "transitionKinds.payerChange",
+  duplicate_review: "transitionKinds.duplicateReview",
+  account_manager_recovery: "transitionKinds.accountManagerRecovery",
+};
+const STATUS_LABELS: Record<string, string> = {
+  drafted: "statuses.drafted",
+  previewed: "statuses.previewed",
+  awaiting_decisions: "statuses.awaitingDecisions",
+  authorized: "statuses.authorized",
+  committing: "statuses.committing",
+  committed: "statuses.committed",
+  cancelled: "statuses.cancelled",
+  compensated: "statuses.compensated",
+  failed: "statuses.failed",
+};
+const PARTY_LABELS: Record<string, string> = {
+  source_guardian: "decisionParties.sourceGuardian",
+  source_admin: "decisionParties.sourceAdmin",
+  destination_admin: "decisionParties.destinationAdmin",
+  destination_guardian: "decisionParties.destinationGuardian",
+  platform_reviewer: "decisionParties.platformReviewer",
+  second_guardian: "decisionParties.secondGuardian",
+};
+const DECISION_LABELS: Record<string, string> = {
+  approve: "decisions.approve",
+  reject: "decisions.reject",
+};
+
+function translatedLabel(value: string, labels: Record<string, string>, t: (key: string) => string) {
+  return t(labels[value] ?? "other");
+}
+
+function formattedTimestamp(value: string | undefined, format: ReturnType<typeof useFormatter>) {
+  if (!value || Number.isNaN(Date.parse(value))) return null;
+  return format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
+}
+
 function DecisionReceipt({ receipt, title }: { receipt: ContinuityDecision; title: string }) {
+  const t = useTranslations("continuityAdmin");
+  const labels = useTranslations("productSuccessLabels");
+  const format = useFormatter();
+  const recordedAt = formattedTimestamp(receipt.createdAt, format);
   return (
     <section className="rounded-xl border border-emerald-300 bg-emerald-50 p-4">
       <h2 className="font-bold text-emerald-900">{title}</h2>
-      <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-all text-xs text-emerald-950">
-        {JSON.stringify(receipt, null, 2)}
-      </pre>
+      <dl className="mt-2 grid gap-2 text-sm text-emerald-950 sm:grid-cols-2">
+        <div><dt className="font-semibold">{labels("decision")}</dt><dd>{translatedLabel(receipt.decision, DECISION_LABELS, labels)}</dd></div>
+        <div><dt className="font-semibold">{labels("party")}</dt><dd>{translatedLabel(receipt.party, PARTY_LABELS, labels)}</dd></div>
+        <div><dt className="font-semibold">{labels("previewVersion")}</dt><dd>{receipt.previewVersion}</dd></div>
+        {recordedAt && <div><dt className="font-semibold">{labels("recordedAt")}</dt><dd><time dateTime={receipt.createdAt}>{recordedAt}</time></dd></div>}
+        {receipt.verificationMethod && (
+          <div>
+            <dt className="font-semibold">{labels("verificationMethod")}</dt>
+            <dd>{receipt.verificationMethod === "guardian_verification"
+              ? t("verification.guardian")
+              : receipt.verificationMethod === "admin_review"
+                ? t("verification.adminReview")
+                : labels("other")}</dd>
+          </div>
+        )}
+      </dl>
     </section>
   );
 }
 
 export function ContinuityInbox() {
   const t = useTranslations("continuityAdmin");
+  const labels = useTranslations("productSuccessLabels");
+  const format = useFormatter();
   const [filter, setFilter] = React.useState<Filter>("pending");
   const result = useResult(
     () => getContinuityInbox(filter === "pending" ? undefined : filter),
@@ -67,22 +127,31 @@ export function ContinuityInbox() {
         <p className="rounded-xl border border-default bg-card p-5 text-sm text-muted">{t("empty")}</p>
       ) : (
         <div className="overflow-hidden rounded-xl border border-default bg-card">
-          {rows.map(({ transition, requestedAt, pendingDecision }) => (
+          {rows.map(({ transition, requestedAt, pendingDecision }) => {
+            const formattedRequestedAt = formattedTimestamp(requestedAt, format);
+            return (
             <Link
               key={transition.id}
               href={`/admin/continuity/${encodeURIComponent(transition.id)}`}
               className="grid gap-2 border-b border-default p-4 last:border-0 hover:bg-surface sm:grid-cols-[1fr_auto]"
             >
               <span>
-                <span className="block font-bold text-ink">{t("kind", { kind: transition.kind })}</span>
+                <span className="block font-bold text-ink">{t("kind", { kind: translatedLabel(transition.kind, KIND_LABELS, labels) })}</span>
+                <span className="mt-1 block text-xs text-muted">{t("statusVersion", {
+                  status: translatedLabel(transition.status, STATUS_LABELS, labels),
+                  version: transition.version,
+                })}</span>
                 <span className="mt-1 block text-xs text-muted">{t("learnerId", { id: transition.learnerId })}</span>
               </span>
               <span className="text-sm text-muted sm:text-right">
-                <span className="block">{new Date(requestedAt).toLocaleString()}</span>
-                {pendingDecision && <span className="block font-bold">{t("pendingDecision", { party: pendingDecision.party })}</span>}
+                {formattedRequestedAt && <time className="block" dateTime={requestedAt}>{formattedRequestedAt}</time>}
+                {pendingDecision && <span className="block font-bold">{t("pendingDecision", {
+                  party: translatedLabel(pendingDecision.party, PARTY_LABELS, labels),
+                })}</span>}
               </span>
             </Link>
-          ))}
+            );
+          })}
         </div>
       ))}
     </main>
@@ -92,6 +161,8 @@ export function ContinuityInbox() {
 export function ContinuityDecisionDetail() {
   const { transitionId } = useParams<{ transitionId: string }>();
   const t = useTranslations("continuityAdmin");
+  const labels = useTranslations("productSuccessLabels");
+  const format = useFormatter();
   const result = useResult(() => getContinuityTransition(transitionId), [transitionId]);
   const [busy, setBusy] = React.useState(false);
   const [rejectConfirm, setRejectConfirm] = React.useState(false);
@@ -172,8 +243,11 @@ export function ContinuityDecisionDetail() {
     <main className="mx-auto max-w-4xl space-y-5 px-4 py-8">
       <Link href="/admin/continuity" className="text-sm font-bold text-primary underline">{t("back")}</Link>
       <header>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("detailTitle", { kind: transition.kind })}</h1>
-        <p className="mt-1 text-sm text-muted">{t("statusVersion", { status: transition.status, version: transition.version })}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("detailTitle", { kind: translatedLabel(transition.kind, KIND_LABELS, labels) })}</h1>
+        <p className="mt-1 text-sm text-muted">{t("statusVersion", {
+          status: translatedLabel(transition.status, STATUS_LABELS, labels),
+          version: transition.version,
+        })}</p>
       </header>
       {stale && (
         <div role="alert" className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm">

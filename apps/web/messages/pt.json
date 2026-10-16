@@ -27993,5 +27993,89 @@
     "resolvedAt": "Resolvido",
     "closedAt": "Encerrado",
     "notReported": "Não informado"
+  },
+  "productSuccessLabels": {
+    "other": "Outro",
+    "decision": "Decisão",
+    "party": "Parte",
+    "previewVersion": "Versão da prévia",
+    "recordedAt": "Registrado",
+    "verificationMethod": "Método de verificação",
+    "pastObservationsKept": "As observações anteriores são mantidas",
+    "guardianWithdrawalReason": "Você se retirou deste estudo",
+    "unknownValue": "Desconhecido",
+    "suppressed": "Suprimido",
+    "yes": "Sim",
+    "no": "Não",
+    "transitionKinds": {
+      "familyToSchoolLink": "Vínculo entre família e escola",
+      "schoolProgrammeExit": "Saída do programa escolar",
+      "schoolChange": "Mudança de escola",
+      "payerChange": "Mudança de pagador",
+      "duplicateReview": "Revisão de duplicidade",
+      "accountManagerRecovery": "Recuperação do gerente da conta"
+    },
+    "statuses": {
+      "drafted": "Rascunho criado",
+      "previewed": "Prévia criada",
+      "awaitingDecisions": "Aguardando decisões",
+      "authorized": "Autorizado",
+      "committing": "Em processamento",
+      "committed": "Processado",
+      "cancelled": "Cancelado",
+      "compensated": "Compensado",
+      "failed": "Falhou",
+      "draft": "Rascunho",
+      "active": "Ativo",
+      "amended": "Alterado",
+      "closed": "Encerrado",
+      "open": "Aberto",
+      "assigned": "Atribuído",
+      "acknowledged": "Confirmado",
+      "inProgress": "Em andamento",
+      "awaitingOutcome": "Aguardando resultado",
+      "escalated": "Escalonado",
+      "reviewerUnavailable": "Revisor indisponível",
+      "resolved": "Resolvido",
+      "ended": "Encerrado"
+    },
+    "decisionParties": {
+      "sourceGuardian": "Responsável de origem",
+      "sourceAdmin": "Administrador de origem",
+      "destinationAdmin": "Administrador de destino",
+      "destinationGuardian": "Responsável de destino",
+      "platformReviewer": "Revisor da plataforma",
+      "secondGuardian": "Segundo responsável"
+    },
+    "decisions": {
+      "approve": "Aprovar",
+      "reject": "Rejeitar"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "Revisor independente",
+      "analyst": "Analista",
+      "dataSteward": "Responsável pelos dados"
+    },
+    "measurementStages": {
+      "eligible": "Elegível",
+      "invited": "Convidado",
+      "consented": "Consentimento dado",
+      "enrolled": "Inscrito",
+      "activated": "Ativado",
+      "assessed": "Avaliado",
+      "retained": "Mantido"
+    },
+    "measurementExits": {
+      "withdrawn": "Retirado",
+      "excluded": "Excluído",
+      "lostToFollowUp": "Sem acompanhamento"
+    },
+    "supportCategories": {
+      "accessFailure": "Falha de acesso",
+      "instructionalPlateau": "Estagnação no aprendizado",
+      "repeatedUncertainty": "Incerteza recorrente",
+      "unresolvedConflict": "Conflito não resolvido",
+      "nonclinicalSupportNeed": "Necessidade de suporte não clínico"
+    }
   }
 }

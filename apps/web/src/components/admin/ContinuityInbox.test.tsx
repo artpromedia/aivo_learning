@@ -32,7 +32,7 @@ import { ContinuityDecisionDetail, ContinuityInbox } from "./ContinuityInbox";
 const transitionRead = {
   transition: {
     id: "transition-1",
-    kind: "school_transfer",
+    kind: "school_change",
     status: "awaiting_decisions",
     learnerId: "learner-1",
     version: 8,
@@ -134,7 +134,11 @@ describe("continuity admin inbox and decision detail", () => {
     });
     await act(async () => root.render(ui(<ContinuityInbox />)));
     expect(container.textContent).toContain("Learner ID: learner-1");
-    expect(container.textContent).toContain("Pending decision: destination_admin");
+    expect(container.textContent).toContain("Request type: School change");
+    expect(container.textContent).toContain("Status: Awaiting decisions · version 8");
+    expect(container.textContent).toContain("Pending decision: Destination administrator");
+    expect(container.textContent).not.toContain("2026-01-01T00:00:00.000Z");
+    expect(container.querySelector("time")?.getAttribute("dateTime")).toBe("2026-01-01T00:00:00.000Z");
     expect(container.querySelector("a")?.getAttribute("href")).toBe("/admin/continuity/transition-1");
   });
 
@@ -170,7 +174,12 @@ describe("continuity admin inbox and decision detail", () => {
       expectedVersion: 8,
       previewVersion: 3,
     });
-    expect(container.textContent).toContain('"decision": "reject"');
+    expect(container.textContent).toContain("DecisionReject");
+    expect(container.textContent).toContain("PartyDestination administrator");
+    expect(container.textContent).toContain("Preview version3");
+    expect(container.textContent).toContain("Recorded");
+    expect(container.textContent).not.toContain("{");
+    expect(container.textContent).not.toContain('"decision"');
   });
 
   it("holds a stale decision until the administrator explicitly reloads", async () => {

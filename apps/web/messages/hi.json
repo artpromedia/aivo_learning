@@ -27993,5 +27993,89 @@
     "resolvedAt": "हल किया गया",
     "closedAt": "बंद किया गया",
     "notReported": "उपलब्ध नहीं"
+  },
+  "productSuccessLabels": {
+    "other": "अन्य",
+    "decision": "निर्णय",
+    "party": "पक्ष",
+    "previewVersion": "पूर्वावलोकन संस्करण",
+    "recordedAt": "दर्ज समय",
+    "verificationMethod": "सत्यापन विधि",
+    "pastObservationsKept": "पिछले अवलोकन सुरक्षित रखे जाते हैं",
+    "guardianWithdrawalReason": "आपने इस अध्ययन से नाम वापस लिया",
+    "unknownValue": "अज्ञात",
+    "suppressed": "छिपाया गया",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "transitionKinds": {
+      "familyToSchoolLink": "परिवार-विद्यालय संबंध",
+      "schoolProgrammeExit": "विद्यालय कार्यक्रम से निकास",
+      "schoolChange": "विद्यालय परिवर्तन",
+      "payerChange": "भुगतानकर्ता परिवर्तन",
+      "duplicateReview": "डुप्लिकेट समीक्षा",
+      "accountManagerRecovery": "खाता प्रबंधक पुनर्प्राप्ति"
+    },
+    "statuses": {
+      "drafted": "मसौदा बनाया गया",
+      "previewed": "पूर्वावलोकन किया गया",
+      "awaitingDecisions": "निर्णय की प्रतीक्षा में",
+      "authorized": "अधिकृत",
+      "committing": "लागू किया जा रहा है",
+      "committed": "लागू किया गया",
+      "cancelled": "रद्द",
+      "compensated": "प्रतिपूर्ति की गई",
+      "failed": "विफल",
+      "draft": "मसौदा",
+      "active": "सक्रिय",
+      "amended": "संशोधित",
+      "closed": "बंद",
+      "open": "खुला",
+      "assigned": "सौंपा गया",
+      "acknowledged": "स्वीकार किया गया",
+      "inProgress": "प्रगति में",
+      "awaitingOutcome": "परिणाम की प्रतीक्षा में",
+      "escalated": "आगे बढ़ाया गया",
+      "reviewerUnavailable": "समीक्षक उपलब्ध नहीं",
+      "resolved": "हल किया गया",
+      "ended": "समाप्त"
+    },
+    "decisionParties": {
+      "sourceGuardian": "स्रोत अभिभावक",
+      "sourceAdmin": "स्रोत प्रशासक",
+      "destinationAdmin": "गंतव्य प्रशासक",
+      "destinationGuardian": "गंतव्य अभिभावक",
+      "platformReviewer": "प्लेटफ़ॉर्म समीक्षक",
+      "secondGuardian": "दूसरे अभिभावक"
+    },
+    "decisions": {
+      "approve": "स्वीकृत करें",
+      "reject": "अस्वीकृत करें"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "स्वतंत्र समीक्षक",
+      "analyst": "विश्लेषक",
+      "dataSteward": "डेटा संरक्षक"
+    },
+    "measurementStages": {
+      "eligible": "पात्र",
+      "invited": "आमंत्रित",
+      "consented": "सहमति दी",
+      "enrolled": "नामांकित",
+      "activated": "सक्रिय किया गया",
+      "assessed": "मूल्यांकन किया गया",
+      "retained": "जारी रखा"
+    },
+    "measurementExits": {
+      "withdrawn": "वापस लिया",
+      "excluded": "बहिष्कृत",
+      "lostToFollowUp": "अनुवर्ती संपर्क छूटा"
+    },
+    "supportCategories": {
+      "accessFailure": "पहुँच में समस्या",
+      "instructionalPlateau": "शिक्षण में ठहराव",
+      "repeatedUncertainty": "बार-बार अनिश्चितता",
+      "unresolvedConflict": "अनसुलझा विवाद",
+      "nonclinicalSupportNeed": "गैर-चिकित्सीय सहायता की आवश्यकता"
+    }
   }
 }

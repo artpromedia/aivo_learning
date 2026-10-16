@@ -4,8 +4,9 @@ import { api } from "@mobile/shared";
 import type { MeasurementParticipation, MeasurementParticipationList } from "@/lib/api/measurement";
 import { C, FONT } from "@mobile/theme";
 import { useData } from "@mobile/useData";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
 import { Card } from "@mobile/components/ui";
+import { formatDate } from "@mobile/i18n-format";
 
 const EVIDENCE_CLASSES = [
   "independent",
@@ -14,8 +15,33 @@ const EVIDENCE_CLASSES = [
   "not_assessed",
 ] as const;
 
-function purposeKey(purpose: MeasurementParticipation["protocol"]["purpose"]) {
-  return purpose === "operational_pilot" ? "operationalPilot" : "researchStudy";
+const STAGE_LABELS: Record<string, string> = {
+  eligible: "measurementStages.eligible",
+  invited: "measurementStages.invited",
+  consented: "measurementStages.consented",
+  enrolled: "measurementStages.enrolled",
+  activated: "measurementStages.activated",
+  assessed: "measurementStages.assessed",
+  retained: "measurementStages.retained",
+};
+const EXIT_LABELS: Record<string, string> = {
+  withdrawn: "measurementExits.withdrawn",
+  excluded: "measurementExits.excluded",
+  lost_to_follow_up: "measurementExits.lostToFollowUp",
+};
+
+function purposeLabel(
+  purpose: MeasurementParticipation["protocol"]["purpose"],
+  t: (key: string) => string,
+  labels: (key: string) => string,
+) {
+  return purpose === "operational_pilot"
+    ? t("operationalPilot")
+    : purpose === "research_study" ? t("researchStudy") : labels("other");
+}
+
+function translatedLabel(value: string, labels: Record<string, string>, t: (key: string) => string) {
+  return t(labels[value] ?? "other");
 }
 
 function conflictCode(code: string) {
@@ -24,6 +50,8 @@ function conflictCode(code: string) {
 
 export function MeasurementParticipationCard({ learnerId }: { learnerId: string }) {
   const t = useTranslations("measurement");
+  const labels = useTranslations("productSuccessLabels");
+  const { locale } = useLocale();
   const result = useData<MeasurementParticipationList>(
     () => api.getLearnerMeasurementParticipation(learnerId),
     [learnerId],
@@ -106,15 +134,15 @@ export function MeasurementParticipationCard({ learnerId }: { learnerId: string 
         return (
           <View key={participant.participantId} style={{ marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.border }}>
             <Text style={{ color: C.ink, fontFamily: FONT.adultRegular, fontWeight: "700" }}>{participant.protocol.title}</Text>
-            <Text style={{ marginTop: 3, color: C.muted, fontFamily: FONT.adultRegular }}>{t(purposeKey(participant.protocol.purpose))}</Text>
+            <Text style={{ marginTop: 3, color: C.muted, fontFamily: FONT.adultRegular }}>{purposeLabel(participant.protocol.purpose, t, labels)}</Text>
             <Text style={{ marginTop: 10, color: C.muted, fontFamily: FONT.adultRegular, fontWeight: "700" }}>{t("consentPurpose")}</Text>
             <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{participant.protocol.consentPurpose ?? t("notReported")}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 8 }}>
-              <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("stage")}: {participant.stage}</Text>
-              <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("exit")}: {participant.exit ?? t("notExited")}</Text>
+              <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("stage")}: {translatedLabel(participant.stage, STAGE_LABELS, labels)}</Text>
+              <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("exit")}: {participant.exit ? translatedLabel(participant.exit, EXIT_LABELS, labels) : t("notExited")}</Text>
             </View>
-            {participant.exitReason ? (
-              <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("exitReason")}: {participant.exitReason}</Text>
+            {participant.exitReason?.startsWith("guardian_withdrawal") ? (
+              <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("exitReason")}: {labels("guardianWithdrawalReason")}</Text>
             ) : null}
             <Text style={{ marginTop: 12, color: C.ink, fontFamily: FONT.adultRegular, fontWeight: "700" }}>{t("observations")}</Text>
             {windows.length === 0 ? (
@@ -165,9 +193,21 @@ export function MeasurementParticipationCard({ learnerId }: { learnerId: string 
             {receipt?.participantId === participant.participantId ? (
               <View accessibilityLiveRegion="polite" style={{ marginTop: 10, padding: 10, borderRadius: 8, backgroundColor: C.bg }}>
                 <Text style={{ color: C.ink, fontFamily: FONT.adultRegular, fontWeight: "700" }}>{t("withdrawalRecorded")}</Text>
-                <Text selectable style={{ marginTop: 4, color: C.ink, fontFamily: FONT.adultRegular, fontSize: 11 }}>
-                  {JSON.stringify(receipt.value, null, 2)}
-                </Text>
+                <View style={{ marginTop: 6, gap: 4 }}>
+                  <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{t("exit")}: {translatedLabel("withdrawn", EXIT_LABELS, labels)}</Text>
+                  {(() => {
+                    const value = receipt.value && typeof receipt.value === "object" ? receipt.value as Record<string, unknown> : {};
+                    const recordedAt = [value.exitAt, value.updatedAt, value.createdAt].find(
+                      (item): item is string => typeof item === "string" && !Number.isNaN(Date.parse(item)),
+                    );
+                    return recordedAt ? (
+                      <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>
+                        {labels("recordedAt")}: {formatDate(locale, recordedAt)}
+                      </Text>
+                    ) : null;
+                  })()}
+                  <Text style={{ color: C.ink, fontFamily: FONT.adultRegular }}>{labels("pastObservationsKept")}</Text>
+                </View>
               </View>
             ) : null}
             {!participant.exit && receipt?.participantId !== participant.participantId ? (

@@ -27993,5 +27993,89 @@
     "resolvedAt": "تاريخ الحل",
     "closedAt": "تاريخ الإغلاق",
     "notReported": "غير مذكور"
+  },
+  "productSuccessLabels": {
+    "other": "أخرى",
+    "decision": "القرار",
+    "party": "الطرف",
+    "previewVersion": "إصدار المعاينة",
+    "recordedAt": "وقت التسجيل",
+    "verificationMethod": "طريقة التحقق",
+    "pastObservationsKept": "سيتم الاحتفاظ بالملاحظات السابقة",
+    "guardianWithdrawalReason": "لقد انسحبت من هذه الدراسة",
+    "unknownValue": "غير معروف",
+    "suppressed": "محجوب",
+    "yes": "نعم",
+    "no": "لا",
+    "transitionKinds": {
+      "familyToSchoolLink": "ربط الأسرة بالمدرسة",
+      "schoolProgrammeExit": "مغادرة البرنامج المدرسي",
+      "schoolChange": "تغيير المدرسة",
+      "payerChange": "تغيير الجهة الدافعة",
+      "duplicateReview": "مراجعة التكرار",
+      "accountManagerRecovery": "استعادة مدير الحساب"
+    },
+    "statuses": {
+      "drafted": "مسودة",
+      "previewed": "تمت المعاينة",
+      "awaitingDecisions": "بانتظار القرارات",
+      "authorized": "مصرح به",
+      "committing": "جارٍ التنفيذ",
+      "committed": "تم التنفيذ",
+      "cancelled": "أُلغي",
+      "compensated": "تم التعويض",
+      "failed": "فشل",
+      "draft": "مسودة",
+      "active": "نشط",
+      "amended": "معدّل",
+      "closed": "مغلق",
+      "open": "مفتوح",
+      "assigned": "مُسند",
+      "acknowledged": "تم الإقرار",
+      "inProgress": "قيد التنفيذ",
+      "awaitingOutcome": "بانتظار النتيجة",
+      "escalated": "تم التصعيد",
+      "reviewerUnavailable": "المراجع غير متاح",
+      "resolved": "تم الحل",
+      "ended": "انتهى"
+    },
+    "decisionParties": {
+      "sourceGuardian": "ولي أمر المصدر",
+      "sourceAdmin": "مسؤول المصدر",
+      "destinationAdmin": "مسؤول الوجهة",
+      "destinationGuardian": "ولي أمر الوجهة",
+      "platformReviewer": "مراجع المنصة",
+      "secondGuardian": "ولي أمر ثانٍ"
+    },
+    "decisions": {
+      "approve": "موافقة",
+      "reject": "رفض"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "مراجع مستقل",
+      "analyst": "محلل",
+      "dataSteward": "مسؤول البيانات"
+    },
+    "measurementStages": {
+      "eligible": "مؤهل",
+      "invited": "تمت دعوته",
+      "consented": "تمت الموافقة",
+      "enrolled": "مسجل",
+      "activated": "مفعّل",
+      "assessed": "تم تقييمه",
+      "retained": "مستمر"
+    },
+    "measurementExits": {
+      "withdrawn": "منسحب",
+      "excluded": "مستبعد",
+      "lostToFollowUp": "تعذرت متابعته"
+    },
+    "supportCategories": {
+      "accessFailure": "تعذر الوصول",
+      "instructionalPlateau": "تعثر تعليمي",
+      "repeatedUncertainty": "تكرار عدم اليقين",
+      "unresolvedConflict": "تعارض لم يُحل",
+      "nonclinicalSupportNeed": "احتياج دعم غير سريري"
+    }
   }
 }

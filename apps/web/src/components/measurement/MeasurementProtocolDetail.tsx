@@ -2,35 +2,135 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { MeasurementExport } from "@/lib/api/measurement";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 
-function literalData(value: unknown, insufficientEvidence: string): string {
-  return JSON.stringify(value, (_key, item: unknown) => {
-    if (item === "suppressed") return "suppressed";
-    if (item === "insufficient_evidence" || item === "insufficient evidence") return insufficientEvidence;
-    return item;
-  }, 2);
+const ENUM_LABELS: Record<string, Record<string, string>> = {
+  status: {
+    draft: "statuses.draft",
+    active: "statuses.active",
+    amended: "statuses.amended",
+    closed: "statuses.closed",
+  },
+  stage: {
+    eligible: "measurementStages.eligible",
+    invited: "measurementStages.invited",
+    consented: "measurementStages.consented",
+    enrolled: "measurementStages.enrolled",
+    activated: "measurementStages.activated",
+    assessed: "measurementStages.assessed",
+    retained: "measurementStages.retained",
+  },
+  exit: {
+    withdrawn: "measurementExits.withdrawn",
+    excluded: "measurementExits.excluded",
+    lost_to_follow_up: "measurementExits.lostToFollowUp",
+  },
+  role: {
+    independent_reviewer: "reviewerRoles.independentReviewer",
+    analyst: "reviewerRoles.analyst",
+    data_steward: "reviewerRoles.dataSteward",
+  },
+  reviewerRole: {
+    independent_reviewer: "reviewerRoles.independentReviewer",
+    analyst: "reviewerRoles.analyst",
+    data_steward: "reviewerRoles.dataSteward",
+  },
+  evidenceClass: {
+    independent: "independent",
+    supported: "supported",
+    barrier: "accessBarrier",
+    access_barrier: "accessBarrier",
+    unassessed: "notAssessed",
+    not_assessed: "notAssessed",
+  },
+};
+
+function fieldLabel(
+  value: string,
+  t: (key: string) => string,
+  labels: (key: string) => string,
+) {
+  const rootEnumKey = ENUM_LABELS.stage[value] ?? ENUM_LABELS.exit[value] ??
+    ENUM_LABELS.status[value] ?? ENUM_LABELS.role[value] ?? ENUM_LABELS.reviewerRole[value];
+  if (rootEnumKey) return labels(rootEnumKey);
+  const measurementEnumKey = ENUM_LABELS.evidenceClass[value];
+  if (measurementEnumKey) return t(measurementEnumKey);
+  if (value === "operational_pilot") return t("operationalPilot");
+  if (value === "research_study") return t("researchStudy");
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function DataSection({
-  title,
-  value,
-  insufficientEvidence,
-}: {
+function renderData(
+  value: unknown,
+  t: (key: string) => string,
+  labels: (key: string) => string,
+  format: ReturnType<typeof useFormatter>,
+  field?: string,
+): React.ReactNode {
+  if (value === null || value === undefined) return <>{t("notReported")}</>;
+  if (value === "suppressed") return <>{labels("suppressed")}</>;
+  if (value === "unknown") return <>{labels("unknownValue")}</>;
+  if (value === "insufficient_evidence" || value === "insufficient evidence") return <>{t("insufficientEvidence")}</>;
+  if (typeof value === "string") {
+    if (field && ENUM_LABELS[field]) {
+      const enumKey = ENUM_LABELS[field][value];
+      if (!enumKey) return <>{labels("other")}</>;
+      return <>{field === "status" || field === "stage" || field === "exit" || field === "role" || field === "reviewerRole"
+        ? labels(enumKey)
+        : t(enumKey)}</>;
+    }
+    if (field === "purpose") {
+      return <>{value === "operational_pilot"
+        ? t("operationalPilot")
+        : value === "research_study" ? t("researchStudy") : labels("other")}</>;
+    }
+    if (field?.endsWith("At") && !Number.isNaN(Date.parse(value))) {
+      return <time dateTime={value}>{format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" })}</time>;
+    }
+    return <>{value}</>;
+  }
+  if (typeof value === "number") return <>{value}</>;
+  if (typeof value === "boolean") return <>{value ? labels("yes") : labels("no")}</>;
+  if (Array.isArray(value)) {
+    return (
+      <ul className="space-y-2">
+        {value.map((item, index) => <li key={index} className="rounded-lg bg-surface p-3">{renderData(item, t, labels, format)}</li>)}
+      </ul>
+    );
+  }
+  if (typeof value === "object") {
+    return (
+      <dl className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
+        {Object.entries(value).map(([key, item]) => (
+          <div key={key}>
+            <dt className="font-semibold text-muted">{fieldLabel(key, t, labels)}</dt>
+            <dd className="break-words text-ink-2">{renderData(item, t, labels, format, key)}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+  return <>{String(value)}</>;
+}
+
+function DataSection({ title, value }: {
   title: string;
   value: unknown;
-  insufficientEvidence: string;
 }) {
+  const t = useTranslations("measurement");
+  const labels = useTranslations("productSuccessLabels");
+  const format = useFormatter();
   return (
     <section className="rounded-2xl border border-default bg-card p-5 shadow-card">
       <h2 className="mb-3 font-heading text-lg font-bold text-ink">{title}</h2>
-      <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-surface p-4 text-xs leading-relaxed text-ink-2">
-        {literalData(value, insufficientEvidence)}
-      </pre>
+      <div className="rounded-lg bg-surface p-4 text-sm leading-relaxed text-ink-2">{renderData(value, t, labels, format)}</div>
     </section>
   );
 }
@@ -76,18 +176,13 @@ function MeasurementExports({
       {exportResult.data.map((item) => (
         <React.Fragment key={item.id}>
           {item.results.length > 0 ? (
-            <DataSection
-              title={`${t("results")} · ${item.exportVersion}`}
-              value={item.results}
-              insufficientEvidence={t("insufficientEvidence")}
-            />
+            <DataSection title={`${t("results")} · ${item.exportVersion}`} value={item.results} />
           ) : (
             <p className="text-sm text-muted">{t("noResults")}</p>
           )}
           <DataSection
             title={t("insufficientEvidence")}
             value={item.completeness.insufficientExposure}
-            insufficientEvidence={t("insufficientEvidence")}
           />
         </React.Fragment>
       ))}
@@ -97,6 +192,7 @@ function MeasurementExports({
 
 export function MeasurementProtocolDetail({ protocolId }: { protocolId: string }) {
   const t = useTranslations("measurement");
+  const labels = useTranslations("productSuccessLabels");
   const result = useResult(() => api.getMeasurementProtocol(protocolId), [protocolId]);
   const data = result.status === "success" ? result.data : undefined;
 
@@ -130,18 +226,20 @@ export function MeasurementProtocolDetail({ protocolId }: { protocolId: string }
         <Link href="/admin/district/measurement" className="text-sm font-bold text-primary">{t("backToProtocols")}</Link>
         <h1 className="font-heading text-[28px] font-bold text-ink">{protocol.title}</h1>
         <dl className="grid gap-x-6 gap-y-2 rounded-2xl border border-default bg-card p-5 text-sm sm:grid-cols-2">
-          <div><dt className="font-semibold text-muted">{t("purpose")}</dt><dd className="font-bold text-ink">{t(protocol.purpose === "operational_pilot" ? "operationalPilot" : "researchStudy")}</dd></div>
-          <div><dt className="font-semibold text-muted">{t("status")}</dt><dd className="font-bold text-ink">{t(protocol.status)}</dd></div>
+          <div><dt className="font-semibold text-muted">{t("purpose")}</dt><dd className="font-bold text-ink">{protocol.purpose === "operational_pilot"
+            ? t("operationalPilot")
+            : protocol.purpose === "research_study" ? t("researchStudy") : labels("other")}</dd></div>
+          <div><dt className="font-semibold text-muted">{t("status")}</dt><dd className="font-bold text-ink">{labels(ENUM_LABELS.status[protocol.status] ?? "other")}</dd></div>
           <div><dt className="font-semibold text-muted">{t("version")}</dt><dd className="font-bold text-ink">{protocol.version}</dd></div>
         </dl>
       </header>
 
-      <DataSection title={t("amendments")} value={amendments} insufficientEvidence={t("insufficientEvidence")} />
-      <DataSection title={t("reviewerAssignments")} value={reviewerAssignments} insufficientEvidence={t("insufficientEvidence")} />
-      <DataSection title={t("cohortFunnel")} value={denominators} insufficientEvidence={t("insufficientEvidence")} />
+      <DataSection title={t("amendments")} value={amendments} />
+      <DataSection title={t("reviewerAssignments")} value={reviewerAssignments} />
+      <DataSection title={t("cohortFunnel")} value={denominators} />
       <section className="rounded-2xl border border-default bg-card p-5 shadow-card">
         <h2 className="mb-3 font-heading text-lg font-bold text-ink">{t("exports")}</h2>
-        {exports.length > 0 && <DataSection title={t("exports")} value={exports} insufficientEvidence={t("insufficientEvidence")} />}
+        {exports.length > 0 && <DataSection title={t("exports")} value={exports} />}
         <MeasurementExports protocolId={protocolId} exports={exports} />
       </section>
     </main>

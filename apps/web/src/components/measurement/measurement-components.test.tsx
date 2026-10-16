@@ -33,6 +33,9 @@ vi.mock("next-intl", () => {
       if (typeof value !== "string") throw new Error(`Missing i18n key: ${full}`);
       return value;
     },
+    useFormatter: () => ({
+      dateTime: (value: Date) => value.toLocaleString("en-US", { timeZone: "UTC" }),
+    }),
   };
 });
 
@@ -160,9 +163,11 @@ describe("measurement protocol console", () => {
     await render(<MeasurementProtocolDetail protocolId="p1" />);
     await settle();
     expect(container.textContent).toContain("Operational pilot");
-    expect(container.textContent).toContain('"invited": "unknown"');
-    expect(container.textContent).toContain('"mean": "suppressed"');
+    expect(container.textContent).toContain("Invited");
+    expect(container.textContent).toContain("Unknown");
+    expect(container.textContent).toContain("Suppressed");
     expect(container.textContent).toContain("Insufficient evidence");
+    expect(container.textContent).not.toContain("{");
     expect(apiMocks.getProtocol).toHaveBeenCalledTimes(1);
     expect(apiMocks.getExport).toHaveBeenCalledWith("p1", "e1");
   });
@@ -203,11 +208,19 @@ describe("guardian participation card", () => {
     } satisfies Result<MeasurementParticipationList>);
     apiMocks.withdraw.mockResolvedValue({
       status: "success",
-      data: { participant: { id: "part-1", exit: "withdrawn", exitReason: "guardian_withdrawal" } },
+      data: {
+        participant: {
+          id: "part-1",
+          exit: "withdrawn",
+          exitReason: "guardian_withdrawal",
+          updatedAt: "2025-01-02T03:04:00.000Z",
+        },
+      },
     });
     await render(<GuardianParticipationCard learnerId="l1" />);
     await settle();
     expect(container.textContent).toContain("To understand reading access");
+    expect(container.textContent).toContain("Assessed");
     expect(container.textContent).toContain("Independent");
     expect(container.textContent).toContain("Supported");
     expect(container.textContent).toContain("Access barrier");
@@ -219,8 +232,30 @@ describe("guardian participation card", () => {
     await act(async () => button("Withdraw")?.click());
     await settle();
     expect(apiMocks.withdraw).toHaveBeenCalledWith("l1", "part-1");
-    expect(container.textContent).toContain('"exit": "withdrawn"');
     expect(container.textContent).toContain("Withdrawal result");
+    expect(container.textContent).toContain("Withdrawn");
+    expect(container.textContent).toContain("Past observations are kept");
+    expect(container.textContent).toContain("Recorded");
+    expect(container.textContent).not.toContain("guardian_withdrawal");
+    expect(container.textContent).not.toContain("{");
+  });
+
+  it("localizes unknown stage and exit values and hides non-guardian exit reasons", async () => {
+    const futureParticipant = {
+      ...participant,
+      stage: "future_stage",
+      exit: "future_exit",
+      exitReason: "operator_exclusion:private note",
+    } as unknown as MeasurementParticipationList["participants"][number];
+    apiMocks.getParticipation.mockResolvedValue({
+      status: "success",
+      data: { participants: [futureParticipant] },
+    } satisfies Result<MeasurementParticipationList>);
+    await render(<GuardianParticipationCard learnerId="l1" />);
+    await settle();
+    expect(container.textContent).toContain("Other");
+    expect(container.textContent).not.toContain("future_stage");
+    expect(container.textContent).not.toContain("operator_exclusion");
   });
 
   it("treats a version conflict as stale and only reloads after an explicit action", async () => {

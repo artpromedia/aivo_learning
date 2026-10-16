@@ -7,8 +7,16 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 
+const PROTOCOL_STATUS_LABELS: Record<string, string> = {
+  draft: "statuses.draft",
+  active: "statuses.active",
+  amended: "statuses.amended",
+  closed: "statuses.closed",
+};
+
 export function MeasurementProtocolList() {
   const t = useTranslations("measurement");
+  const labels = useTranslations("productSuccessLabels");
   const [status, setStatus] = React.useState<api.MeasurementProtocolStatus | "">("");
   const [purpose, setPurpose] = React.useState<api.MeasurementProtocolPurpose | "">("");
   const result = useResult(
@@ -90,8 +98,10 @@ export function MeasurementProtocolList() {
                 >
                   <span className="font-bold">{protocol.title}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span>{t(protocol.purpose === "operational_pilot" ? "operationalPilot" : "researchStudy")}</span>
-                    <span>{t(protocol.status)}</span>
+                    <span>{protocol.purpose === "operational_pilot"
+                      ? t("operationalPilot")
+                      : protocol.purpose === "research_study" ? t("researchStudy") : labels("other")}</span>
+                    <span>{labels(PROTOCOL_STATUS_LABELS[protocol.status] ?? "other")}</span>
                     <span>{t("participants")}: {protocol.participantCount}</span>
                   </span>
                 </Link>
