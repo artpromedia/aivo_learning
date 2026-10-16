@@ -167,7 +167,9 @@ describe("measurement protocol console", () => {
     await settle();
     expect(container.textContent).toContain("Operational pilot");
     expect(container.textContent).toContain("Invited");
-    expect(container.textContent).toContain("Unknown");
+    // "invited" denominator "unknown" renders the untracked explanation —
+    // invitations can happen outside AIVO, never a guessed count.
+    expect(container.textContent).toContain("Not tracked — invitations are sent outside AIVO");
     expect(container.textContent).toContain("Suppressed");
     expect(container.textContent).toContain("Insufficient evidence");
     const resultSection = [...container.querySelectorAll("section")].find((section) =>

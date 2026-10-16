@@ -7167,7 +7167,8 @@
       "assignments": "과제",
       "gradebook": "성적부",
       "quizzes": "퀴즈",
-      "classroomSync": "클래스 동기화"
+      "classroomSync": "클래스 동기화",
+      "reviewQueue": "검토 대기열"
     },
     "assignments": {
       "addCategory": "카테고리 추가",
@@ -8129,6 +8130,24 @@
       "empty": "아직 적응형 과제가 없어요.",
       "withdrawn": "취소됨",
       "changedBy": "{teacher} 님"
+    },
+    "reviewQueue": {
+      "title": "검토 대기 응답",
+      "subtitle": "성인의 판단을 기다리는 서술형 작업입니다.",
+      "learner": "학습자",
+      "learnerPlaceholder": "학습자 ID",
+      "load": "대기열 불러오기",
+      "empty": "검토할 항목이 없습니다 — 모든 응답에 판단이 있습니다.",
+      "unavailable": "지금은 검토 대기열을 사용할 수 없습니다.",
+      "pending": "대기 중",
+      "confirm": "정답으로 확인",
+      "confirmIncorrect": "오답으로 확인",
+      "reject": "거절",
+      "decided": "판단이 기록되었습니다.",
+      "decideFailed": "판단을 기록할 수 없었습니다.",
+      "responded": "응답",
+      "rubric": "루브릭",
+      "aiSuggestion": "AI 제안(미적용)"
     }
   },
   "marketing": {
@@ -14488,7 +14507,16 @@
         "unavailable": "비교할 수 없습니다 — 제출이 하나뿐이거나 아직 비교할 데이터가 없습니다.",
         "none": "비교 완료 — 기여자 간 불일치가 없습니다.",
         "field": "{field}: 기여자 간 의견이 다릅니다",
-        "notShared": "공유되지 않음"
+        "notShared": "공유되지 않음",
+        "fieldLabels": {
+          "communicationMode": "의사소통 방식",
+          "deviceInteraction": "기기 상호작용",
+          "responseMethod": "응답 방식",
+          "attentionSpan": "주의 지속 시간",
+          "gradeLevel": "학년",
+          "subjectArea": "교과 영역",
+          "therapyDiscipline": "치료 분야"
+        }
       },
       "fieldsTouched": "입력이 포함한 필드: {fields}",
       "fieldsTouchedNone": "입력이 프로필 필드에 영향을 주지 않았습니다.",
@@ -27984,7 +28012,8 @@
     "cancel": "취소",
     "withdrawalRecorded": "철회 결과",
     "withdrawStale": "참여 기록이 변경되었을 수 있습니다. 다시 시도하기 전에 새로 고침하세요.",
-    "withdrawUnavailable": "철회 내용을 기록하지 못했습니다. 나중에 다시 시도하세요."
+    "withdrawUnavailable": "철회 내용을 기록하지 못했습니다. 나중에 다시 시도하세요.",
+    "invitedUntracked": "추적되지 않음 — 초대는 AIVO 외부에서 발송됩니다"
   },
   "learnerSupportCases": {
     "title": "지원 사례",

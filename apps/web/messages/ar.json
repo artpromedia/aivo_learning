@@ -7167,7 +7167,8 @@
       "assignments": "الواجبات",
       "gradebook": "سجل الدرجات",
       "quizzes": "الاختبارات القصيرة",
-      "classroomSync": "مزامنة الفصل"
+      "classroomSync": "مزامنة الفصل",
+      "reviewQueue": "قائمة المراجعة"
     },
     "assignments": {
       "addCategory": "إضافة فئة",
@@ -8129,6 +8130,24 @@
       "empty": "لا توجد واجبات تكيفية بعد.",
       "withdrawn": "مسحوب",
       "changedBy": "بواسطة {teacher}"
+    },
+    "reviewQueue": {
+      "title": "إجابات بحاجة للمراجعة",
+      "subtitle": "أعمال مفتوحة تنتظر قرار شخص بالغ.",
+      "learner": "الطالب",
+      "learnerPlaceholder": "معرّف الطالب",
+      "load": "تحميل القائمة",
+      "empty": "لا شيء للمراجعة — لكل إجابة قرار.",
+      "unavailable": "قائمة المراجعة غير متاحة الآن.",
+      "pending": "معلّق",
+      "confirm": "تأكيد صحيح",
+      "confirmIncorrect": "تأكيد خطأ",
+      "reject": "رفض",
+      "decided": "تم تسجيل القرار.",
+      "decideFailed": "تعذّر تسجيل القرار.",
+      "responded": "الإجابة",
+      "rubric": "سلّم التقييم",
+      "aiSuggestion": "اقتراح ذكاء اصطناعي (غير مُطبَّق)"
     }
   },
   "marketing": {
@@ -14488,7 +14507,16 @@
         "unavailable": "لا يمكن المقارنة — توجد إجابة واحدة فقط مسجلة أو لا توجد بيانات للمقارنة بعد.",
         "none": "تمت المقارنة — لا يوجد اختلاف بين المساهمين.",
         "field": "{field}: المساهمون يختلفون",
-        "notShared": "غير مشارك معك"
+        "notShared": "غير مشارك معك",
+        "fieldLabels": {
+          "communicationMode": "طريقة التواصل",
+          "deviceInteraction": "التفاعل مع الجهاز",
+          "responseMethod": "طريقة الاستجابة",
+          "attentionSpan": "مدى الانتباه",
+          "gradeLevel": "الصف الدراسي",
+          "subjectArea": "المجال الدراسي",
+          "therapyDiscipline": "تخصص العلاج"
+        }
       },
       "fieldsTouched": "الحقول التي شملتها إجابتهم: {fields}",
       "fieldsTouchedNone": "لم تشمل إجابتهم أي حقول في الملف.",
@@ -27984,7 +28012,8 @@
     "cancel": "إلغاء",
     "withdrawalRecorded": "نتيجة السحب",
     "withdrawStale": "قد يكون سجل المشاركة قد تغيّر. أعد تحميله قبل المحاولة مرة أخرى.",
-    "withdrawUnavailable": "تعذر تسجيل السحب. حاول مرة أخرى لاحقًا."
+    "withdrawUnavailable": "تعذر تسجيل السحب. حاول مرة أخرى لاحقًا.",
+    "invitedUntracked": "غير متتبَّع — تُرسَل الدعوات خارج AIVO"
   },
   "learnerSupportCases": {
     "title": "حالات الدعم",

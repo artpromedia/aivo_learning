@@ -7167,7 +7167,8 @@
       "assignments": "課題",
       "gradebook": "成績簿",
       "quizzes": "クイズ",
-      "classroomSync": "クラス同期"
+      "classroomSync": "クラス同期",
+      "reviewQueue": "レビューキュー"
     },
     "assignments": {
       "addCategory": "カテゴリを追加",
@@ -8129,6 +8130,24 @@
       "empty": "アダプティブ課題はまだありません。",
       "withdrawn": "取り下げ済み",
       "changedBy": "変更者：{teacher}"
+    },
+    "reviewQueue": {
+      "title": "レビュー待ちの回答",
+      "subtitle": "大人の判定待ちの自由記述ワーク。",
+      "learner": "学習者",
+      "learnerPlaceholder": "学習者ID",
+      "load": "キューを読み込む",
+      "empty": "レビューするものはありません — すべての回答に判定があります。",
+      "unavailable": "レビューキューは現在利用できません。",
+      "pending": "保留中",
+      "confirm": "正解として承認",
+      "confirmIncorrect": "不正解として承認",
+      "reject": "却下",
+      "decided": "判定を記録しました。",
+      "decideFailed": "判定を記録できませんでした。",
+      "responded": "回答",
+      "rubric": "ルーブリック",
+      "aiSuggestion": "AI提案（未適用）"
     }
   },
   "marketing": {
@@ -14488,7 +14507,16 @@
         "unavailable": "比較できません — 提出が1件のみ、または比較データがまだありません。",
         "none": "比較済み — 貢献者間の相違はありません。",
         "field": "{field}: 貢献者間で意見が異なります",
-        "notShared": "あなたには共有されていません"
+        "notShared": "あなたには共有されていません",
+        "fieldLabels": {
+          "communicationMode": "コミュニケーション手段",
+          "deviceInteraction": "デバイス操作",
+          "responseMethod": "応答方法",
+          "attentionSpan": "注意持続時間",
+          "gradeLevel": "学年",
+          "subjectArea": "教科",
+          "therapyDiscipline": "療法領域"
+        }
       },
       "fieldsTouched": "入力が対象としたフィールド: {fields}",
       "fieldsTouchedNone": "入力はプロフィールのフィールドを変更していません。",
@@ -27984,7 +28012,8 @@
     "cancel": "キャンセル",
     "withdrawalRecorded": "取り消し結果",
     "withdrawStale": "参加記録が変更された可能性があります。再試行する前に再読み込みしてください。",
-    "withdrawUnavailable": "取り消しを記録できませんでした。後でもう一度お試しください。"
+    "withdrawUnavailable": "取り消しを記録できませんでした。後でもう一度お試しください。",
+    "invitedUntracked": "未追跡 — 招待はAIVOの外部で送信されます"
   },
   "learnerSupportCases": {
     "title": "支援ケース",

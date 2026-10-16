@@ -7146,3 +7146,50 @@ export const setSupportCaseAvailability = (
     (wire) => wire.availability,
     supportCaseUnavailable,
   );
+
+// ── Domain adult-review queue (abc-design §A) -------------------------------
+export interface DomainReviewQueueItem {
+  reviewId: string;
+  status: string;
+  responseId: string;
+  learnerId: string;
+  sessionId: string;
+  stepId: string;
+  itemId: string;
+  itemVersion: number;
+  response: unknown;
+  result: string;
+  createdAt: string;
+  rubricVersion: string | null;
+  aiSuggestion: unknown | null;
+}
+
+export const listDomainReviews = (learnerId: string): Promise<Result<{ reviews: DomainReviewQueueItem[] }>> =>
+  viaService<{ reviews: DomainReviewQueueItem[] }, { reviews: DomainReviewQueueItem[] }>(
+    "learning",
+    `/api/learning/domain-reviews?learnerId=${encodeURIComponent(learnerId)}`,
+    (wire) => wire,
+    () =>
+      unavailable<{ reviews: DomainReviewQueueItem[] }>(
+        "SERVICE_UNAVAILABLE",
+        "The review queue is unavailable.",
+        "AIVO-DOMAINREVIEWS-503",
+      ),
+  );
+
+export const decideDomainReview = (
+  responseId: string,
+  input: { decision: "confirmed" | "rejected"; score?: { correct: boolean } },
+): Promise<Result<{ ok: true; confirmedResult: boolean | null }>> =>
+  viaServiceWrite<{ ok: true; confirmedResult: boolean | null }, { ok: true; confirmedResult: boolean | null }>(
+    "learning",
+    `/api/learning/domain-reviews/${encodeURIComponent(responseId)}/decide`,
+    { method: "POST", body: input },
+    (wire) => wire,
+    () =>
+      unavailable<{ ok: true; confirmedResult: boolean | null }>(
+        "SERVICE_UNAVAILABLE",
+        "The review queue is unavailable.",
+        "AIVO-DOMAINREVIEWS-503",
+      ),
+  );

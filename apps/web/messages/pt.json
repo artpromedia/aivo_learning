@@ -7167,7 +7167,8 @@
       "assignments": "Tarefas",
       "gradebook": "Diário de classe",
       "quizzes": "Questionários",
-      "classroomSync": "Sincronização de turma"
+      "classroomSync": "Sincronização de turma",
+      "reviewQueue": "Fila de revisão"
     },
     "assignments": {
       "addCategory": "Adicionar categoria",
@@ -8129,6 +8130,24 @@
       "empty": "Ainda não há tarefas adaptativas.",
       "withdrawn": "Retirada",
       "changedBy": "por {teacher}"
+    },
+    "reviewQueue": {
+      "title": "Respostas para revisar",
+      "subtitle": "Trabalho aberto aguardando decisão de um adulto.",
+      "learner": "Aluno",
+      "learnerPlaceholder": "ID do aluno",
+      "load": "Carregar fila",
+      "empty": "Nada para revisar — todas as respostas têm decisão.",
+      "unavailable": "A fila de revisão está indisponível no momento.",
+      "pending": "Pendente",
+      "confirm": "Confirmar correta",
+      "confirmIncorrect": "Confirmar incorreta",
+      "reject": "Rejeitar",
+      "decided": "Decisão registrada.",
+      "decideFailed": "A decisão não pôde ser registrada.",
+      "responded": "Resposta",
+      "rubric": "Rubrica",
+      "aiSuggestion": "Sugestão de IA (não aplicada)"
     }
   },
   "marketing": {
@@ -14488,7 +14507,16 @@
         "unavailable": "Não é possível comparar — apenas uma submissão registrada ou ainda sem dados para comparar.",
         "none": "Comparado — sem divergência entre contribuidores.",
         "field": "{field}: contribuidores divergem",
-        "notShared": "não compartilhado com você"
+        "notShared": "não compartilhado com você",
+        "fieldLabels": {
+          "communicationMode": "Modo de comunicação",
+          "deviceInteraction": "Interação com o dispositivo",
+          "responseMethod": "Método de resposta",
+          "attentionSpan": "Período de atenção",
+          "gradeLevel": "Ano escolar",
+          "subjectArea": "Área disciplinar",
+          "therapyDiscipline": "Disciplina terapêutica"
+        }
       },
       "fieldsTouched": "Campos que a resposta tocou: {fields}",
       "fieldsTouchedNone": "A resposta não tocou campos do perfil.",
@@ -27984,7 +28012,8 @@
     "cancel": "Cancelar",
     "withdrawalRecorded": "Resultado da retirada",
     "withdrawStale": "Este registro de participação pode ter mudado. Recarregue-o antes de tentar novamente.",
-    "withdrawUnavailable": "Não foi possível registrar a retirada. Tente novamente mais tarde."
+    "withdrawUnavailable": "Não foi possível registrar a retirada. Tente novamente mais tarde.",
+    "invitedUntracked": "Não rastreado — os convites são enviados fora do AIVO"
   },
   "learnerSupportCases": {
     "title": "Casos de apoio",

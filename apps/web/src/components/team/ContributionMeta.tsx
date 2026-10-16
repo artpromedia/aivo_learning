@@ -2,6 +2,18 @@
 import { useTranslations } from "next-intl";
 import type { ContributionMemberWire } from "@/lib/api/wire/family";
 
+/** Fixed-value fields the hub compares — the raw key is the fallback for
+ *  anything else (forward-compatible with new conflict fields). */
+const CONFLICT_FIELD_KEYS: Record<string, string> = {
+  communicationMode: "conflicts.fieldLabels.communicationMode",
+  deviceInteraction: "conflicts.fieldLabels.deviceInteraction",
+  responseMethod: "conflicts.fieldLabels.responseMethod",
+  attentionSpan: "conflicts.fieldLabels.attentionSpan",
+  gradeLevel: "conflicts.fieldLabels.gradeLevel",
+  subjectArea: "conflicts.fieldLabels.subjectArea",
+  therapyDiscipline: "conflicts.fieldLabels.therapyDiscipline",
+};
+
 /**
  * WS3 contribution metadata for one care-team member (team page): informant
  * conflicts, fields touched, retained-version count. Three honest states
@@ -21,7 +33,7 @@ export function ContributionMeta({ member }: { member: ContributionMemberWire })
       ) : (
         member.informantConflicts.map((c) => (
           <div key={c.field}>
-            <span className="font-semibold text-ink-2">{t("conflicts.field", { field: c.field })}</span>
+            <span className="font-semibold text-ink-2">{t("conflicts.field", { field: CONFLICT_FIELD_KEYS[c.field] ? t(CONFLICT_FIELD_KEYS[c.field]) : c.field })}</span>
             {" · "}
             {(c.submitters ?? []).map((s, i) => (
               <span key={i}>

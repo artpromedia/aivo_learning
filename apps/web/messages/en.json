@@ -7510,7 +7510,8 @@
       "messages": "Messages",
       "reports": "Reports",
       "settings": "Settings",
-      "classroomSync": "Classroom Sync"
+      "classroomSync": "Classroom Sync",
+      "reviewQueue": "Review queue"
     },
     "assignments": {
       "title": "Assignments & grades",
@@ -8472,6 +8473,24 @@
       "empty": "No adaptive assignments yet.",
       "withdrawn": "Withdrawn",
       "changedBy": "by {teacher}"
+    },
+    "reviewQueue": {
+      "title": "Responses to review",
+      "subtitle": "Open-ended work awaiting an adult decision.",
+      "learner": "Learner",
+      "learnerPlaceholder": "Learner ID",
+      "load": "Load queue",
+      "empty": "Nothing to review — every response has a decision.",
+      "unavailable": "The review queue is unavailable right now.",
+      "pending": "Pending",
+      "confirm": "Confirm correct",
+      "confirmIncorrect": "Confirm incorrect",
+      "reject": "Reject",
+      "decided": "Decision recorded.",
+      "decideFailed": "The decision could not be recorded.",
+      "responded": "Response",
+      "rubric": "Rubric",
+      "aiSuggestion": "AI suggestion (unapplied)"
     }
   },
   "therapist": {
@@ -9128,7 +9147,16 @@
         "unavailable": "Can't compare — only one submission on file, or no comparison data yet.",
         "none": "Compared — no disagreement between contributors.",
         "field": "{field}: contributors differ",
-        "notShared": "not shared with you"
+        "notShared": "not shared with you",
+        "fieldLabels": {
+          "communicationMode": "Communication mode",
+          "deviceInteraction": "Device interaction",
+          "responseMethod": "Response method",
+          "attentionSpan": "Attention span",
+          "gradeLevel": "Grade level",
+          "subjectArea": "Subject area",
+          "therapyDiscipline": "Therapy discipline"
+        }
       },
       "fieldsTouched": "Fields their input touched: {fields}",
       "fieldsTouchedNone": "Their input touched no profile fields.",
@@ -27982,7 +28010,8 @@
     "cancel": "Cancel",
     "withdrawalRecorded": "Withdrawal result",
     "withdrawStale": "This participation record may have changed. Reload it before trying again.",
-    "withdrawUnavailable": "Withdrawal could not be recorded. Try again later."
+    "withdrawUnavailable": "Withdrawal could not be recorded. Try again later.",
+    "invitedUntracked": "Not tracked — invitations are sent outside AIVO"
   },
   "learnerSupportCases": {
     "title": "Support cases",

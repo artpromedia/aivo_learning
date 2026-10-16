@@ -7167,7 +7167,8 @@
       "assignments": "Devoirs",
       "gradebook": "Carnet de notes",
       "quizzes": "Quiz",
-      "classroomSync": "Synchro classe"
+      "classroomSync": "Synchro classe",
+      "reviewQueue": "File de révision"
     },
     "assignments": {
       "addCategory": "Ajouter une catégorie",
@@ -8129,6 +8130,24 @@
       "empty": "Pas encore de devoirs adaptatifs.",
       "withdrawn": "Retiré",
       "changedBy": "par {teacher}"
+    },
+    "reviewQueue": {
+      "title": "Réponses à réviser",
+      "subtitle": "Travail libre en attente d'une décision d'adulte.",
+      "learner": "Élève",
+      "learnerPlaceholder": "ID de l'élève",
+      "load": "Charger la file",
+      "empty": "Rien à réviser — chaque réponse a une décision.",
+      "unavailable": "La file de révision est indisponible pour le moment.",
+      "pending": "En attente",
+      "confirm": "Confirmer correct",
+      "confirmIncorrect": "Confirmer incorrect",
+      "reject": "Rejeter",
+      "decided": "Décision enregistrée.",
+      "decideFailed": "La décision n'a pas pu être enregistrée.",
+      "responded": "Réponse",
+      "rubric": "Grille",
+      "aiSuggestion": "Suggestion IA (non appliquée)"
     }
   },
   "marketing": {
@@ -14488,7 +14507,16 @@
         "unavailable": "Comparaison impossible — une seule soumission enregistrée, ou pas encore de données à comparer.",
         "none": "Comparé — aucun désaccord entre les contributeurs.",
         "field": "{field} : les contributeurs diffèrent",
-        "notShared": "non partagé avec vous"
+        "notShared": "non partagé avec vous",
+        "fieldLabels": {
+          "communicationMode": "Mode de communication",
+          "deviceInteraction": "Interaction avec l'appareil",
+          "responseMethod": "Méthode de réponse",
+          "attentionSpan": "Capacité d'attention",
+          "gradeLevel": "Niveau scolaire",
+          "subjectArea": "Matière",
+          "therapyDiscipline": "Discipline thérapeutique"
+        }
       },
       "fieldsTouched": "Champs concernés par sa réponse : {fields}",
       "fieldsTouchedNone": "Sa réponse n'a touché aucun champ du profil.",
@@ -27984,7 +28012,8 @@
     "cancel": "Annuler",
     "withdrawalRecorded": "Résultat du retrait",
     "withdrawStale": "Ce dossier de participation a peut-être changé. Rechargez-le avant de réessayer.",
-    "withdrawUnavailable": "Le retrait n'a pas pu être enregistré. Réessayez plus tard."
+    "withdrawUnavailable": "Le retrait n'a pas pu être enregistré. Réessayez plus tard.",
+    "invitedUntracked": "Non suivi — les invitations sont envoyées en dehors d'AIVO"
   },
   "learnerSupportCases": {
     "title": "Dossiers de soutien",

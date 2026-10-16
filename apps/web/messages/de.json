@@ -7167,7 +7167,8 @@
       "assignments": "Aufgaben",
       "gradebook": "Notenbuch",
       "quizzes": "Quizze",
-      "classroomSync": "Klassen-Sync"
+      "classroomSync": "Klassen-Sync",
+      "reviewQueue": "Review-Warteschlange"
     },
     "assignments": {
       "addCategory": "Kategorie hinzufügen",
@@ -8129,6 +8130,24 @@
       "empty": "Noch keine adaptiven Aufgaben.",
       "withdrawn": "Zurückgezogen",
       "changedBy": "von {teacher}"
+    },
+    "reviewQueue": {
+      "title": "Zu prüfende Antworten",
+      "subtitle": "Offene Arbeiten, die eine Entscheidung eines Erwachsenen erwarten.",
+      "learner": "Lernende:r",
+      "learnerPlaceholder": "Lernenden-ID",
+      "load": "Warteschlange laden",
+      "empty": "Nichts zu prüfen — jede Antwort hat eine Entscheidung.",
+      "unavailable": "Die Review-Warteschlange ist derzeit nicht verfügbar.",
+      "pending": "Ausstehend",
+      "confirm": "Richtig bestätigen",
+      "confirmIncorrect": "Falsch bestätigen",
+      "reject": "Ablehnen",
+      "decided": "Entscheidung gespeichert.",
+      "decideFailed": "Die Entscheidung konnte nicht gespeichert werden.",
+      "responded": "Antwort",
+      "rubric": "Rubrik",
+      "aiSuggestion": "KI-Vorschlag (nicht angewendet)"
     }
   },
   "marketing": {
@@ -14488,7 +14507,16 @@
         "unavailable": "Kein Vergleich möglich — nur eine Einreichung vorhanden oder noch keine Vergleichsdaten.",
         "none": "Verglichen — keine Uneinigkeit zwischen den Beitragenden.",
         "field": "{field}: Beitragende uneinig",
-        "notShared": "nicht für dich freigegeben"
+        "notShared": "nicht für dich freigegeben",
+        "fieldLabels": {
+          "communicationMode": "Kommunikationsmodus",
+          "deviceInteraction": "Geräteinteraktion",
+          "responseMethod": "Antwortmethode",
+          "attentionSpan": "Aufmerksamkeitsspanne",
+          "gradeLevel": "Klassenstufe",
+          "subjectArea": "Fachbereich",
+          "therapyDiscipline": "Therapierichtung"
+        }
       },
       "fieldsTouched": "Felder, die ihre Eingabe betraf: {fields}",
       "fieldsTouchedNone": "Ihre Eingabe betraf keine Profilfelder.",
@@ -27984,7 +28012,8 @@
     "cancel": "Abbrechen",
     "withdrawalRecorded": "Ergebnis des Rücktritts",
     "withdrawStale": "Dieser Teilnahmedatensatz könnte sich geändert haben. Lade ihn neu, bevor du es erneut versuchst.",
-    "withdrawUnavailable": "Der Rücktritt konnte nicht erfasst werden. Versuche es später erneut."
+    "withdrawUnavailable": "Der Rücktritt konnte nicht erfasst werden. Versuche es später erneut.",
+    "invitedUntracked": "Nicht erfasst — Einladungen werden außerhalb von AIVO versendet"
   },
   "learnerSupportCases": {
     "title": "Unterstützungsfälle",

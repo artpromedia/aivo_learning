@@ -79,12 +79,21 @@ describe("adaptContributions + ContributionMeta (WS3)", () => {
     const member = adaptContributions(WIRE).get("m1")!;
     const host = renderInto(<ContributionMeta member={member} />);
     const text = host.textContent ?? "";
-    expect(text).toContain("communicationMode");
+    // Known fixed-value fields render the localized label, never the raw key.
+    expect(text).toContain(enMessages.team.hub.conflicts.fieldLabels.communicationMode);
+    expect(text).not.toMatch(/\bcommunicationMode\b.*:·|communicationMode · speech/);
     expect(text).toContain("speech");
     expect(text).not.toContain("aac");
     expect(text).toContain(enMessages.team.hub.conflicts.notShared);
     expect(text).toContain(enMessages.team.hub.fieldsTouched.replace("{fields}", "communicationMode"));
     expect(text).toContain(enMessages.team.hub.versions.replace("{count}", "1"));
+  });
+
+  it("falls back to the raw key for an unknown conflict field", () => {
+    const member = adaptContributions(WIRE).get("m1")!;
+    const unknown = { ...member, informantConflicts: [{ field: "someFutureField", submitters: [{ submittedBy: "a", sharedWithViewer: true, value: "x" }] }] };
+    const host = renderInto(<ContributionMeta member={unknown} />);
+    expect(host.textContent).toContain("someFutureField");
   });
 
   it("null informantConflicts renders the single-submitter unavailable copy", () => {

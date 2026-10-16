@@ -7167,7 +7167,8 @@
       "assignments": "作业",
       "gradebook": "成绩册",
       "quizzes": "测验",
-      "classroomSync": "课堂同步"
+      "classroomSync": "课堂同步",
+      "reviewQueue": "审阅队列"
     },
     "assignments": {
       "addCategory": "添加类别",
@@ -8129,6 +8130,24 @@
       "empty": "还没有自适应作业。",
       "withdrawn": "已收回",
       "changedBy": "由 {teacher}"
+    },
+    "reviewQueue": {
+      "title": "待审阅的回答",
+      "subtitle": "等待成人判定的开放式作业。",
+      "learner": "学习者",
+      "learnerPlaceholder": "学习者 ID",
+      "load": "加载队列",
+      "empty": "没有待审阅的内容 — 每个回答都已有判定。",
+      "unavailable": "审阅队列暂时不可用。",
+      "pending": "待处理",
+      "confirm": "确认为正确",
+      "confirmIncorrect": "确认为错误",
+      "reject": "驳回",
+      "decided": "判定已记录。",
+      "decideFailed": "无法记录判定。",
+      "responded": "回答",
+      "rubric": "评分量表",
+      "aiSuggestion": "AI 建议（未应用）"
     }
   },
   "marketing": {
@@ -14488,7 +14507,16 @@
         "unavailable": "无法比较 — 只有一份提交的答案，或暂无可比较的数据。",
         "none": "已比较 — 照护团队成员之间没有分歧。",
         "field": "{field}：照护团队成员意见不一",
-        "notShared": "未与您共享"
+        "notShared": "未与您共享",
+        "fieldLabels": {
+          "communicationMode": "沟通方式",
+          "deviceInteraction": "设备交互",
+          "responseMethod": "回应方式",
+          "attentionSpan": "注意力持续时间",
+          "gradeLevel": "年级",
+          "subjectArea": "学科领域",
+          "therapyDiscipline": "治疗专业"
+        }
       },
       "fieldsTouched": "他们的回答涉及的字段：{fields}",
       "fieldsTouchedNone": "他们的回答未涉及任何档案字段。",
@@ -27984,7 +28012,8 @@
     "cancel": "取消",
     "withdrawalRecorded": "退出结果",
     "withdrawStale": "参与记录可能已更改。请先重新加载，再尝试操作。",
-    "withdrawUnavailable": "无法记录退出操作。请稍后重试。"
+    "withdrawUnavailable": "无法记录退出操作。请稍后重试。",
+    "invitedUntracked": "未跟踪 — 邀请在 AIVO 之外发送"
   },
   "learnerSupportCases": {
     "title": "支持案例",

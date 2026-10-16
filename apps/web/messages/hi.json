@@ -7167,7 +7167,8 @@
       "assignments": "असाइनमेंट",
       "gradebook": "ग्रेडबुक",
       "quizzes": "क्विज़",
-      "classroomSync": "क्लासरूम सिंक"
+      "classroomSync": "क्लासरूम सिंक",
+      "reviewQueue": "समीक्षा कतार"
     },
     "assignments": {
       "addCategory": "श्रेणी जोड़ें",
@@ -8129,6 +8130,24 @@
       "empty": "अभी कोई अनुकूली कार्य नहीं।",
       "withdrawn": "वापस लिया गया",
       "changedBy": "{teacher} द्वारा"
+    },
+    "reviewQueue": {
+      "title": "समीक्षा हेतु प्रतिक्रियाएँ",
+      "subtitle": "वयस्क निर्णय की प्रतीक्षा में खुला कार्य।",
+      "learner": "शिक्षार्थी",
+      "learnerPlaceholder": "शिक्षार्थी ID",
+      "load": "कतार लोड करें",
+      "empty": "समीक्षा के लिए कुछ नहीं — हर प्रतिक्रिया का निर्णय हो चुका है।",
+      "unavailable": "समीक्षा कतार अभी उपलब्ध नहीं है।",
+      "pending": "लंबित",
+      "confirm": "सही पुष्टि करें",
+      "confirmIncorrect": "गलत पुष्टि करें",
+      "reject": "अस्वीकार करें",
+      "decided": "निर्णय दर्ज हुआ।",
+      "decideFailed": "निर्णय दर्ज नहीं हो सका।",
+      "responded": "प्रतिक्रिया",
+      "rubric": "रूब्रिक",
+      "aiSuggestion": "AI सुझाव (लागू नहीं)"
     }
   },
   "marketing": {
@@ -14488,7 +14507,16 @@
         "unavailable": "तुलना नहीं हो सकती — केवल एक सबमिशन दर्ज है या अभी तुलना के लिए डेटा नहीं है।",
         "none": "तुलना की गई — योगदानकर्ताओं के बीच कोई असहमति नहीं।",
         "field": "{field}: योगदानकर्ताओं में असहमति",
-        "notShared": "आपके साथ साझा नहीं किया गया"
+        "notShared": "आपके साथ साझा नहीं किया गया",
+        "fieldLabels": {
+          "communicationMode": "संचार का तरीका",
+          "deviceInteraction": "डिवाइस इंटरैक्शन",
+          "responseMethod": "प्रतिक्रिया विधि",
+          "attentionSpan": "ध्यान अवधि",
+          "gradeLevel": "कक्षा स्तर",
+          "subjectArea": "विषय क्षेत्र",
+          "therapyDiscipline": "थेरेपी विषय"
+        }
       },
       "fieldsTouched": "उनकी प्रतिक्रिया से जुड़े फ़ील्ड: {fields}",
       "fieldsTouchedNone": "उनकी प्रतिक्रिया ने कोई प्रोफ़ाइल फ़ील्ड नहीं छुई।",
@@ -27984,7 +28012,8 @@
     "cancel": "रद्द करें",
     "withdrawalRecorded": "वापसी का परिणाम",
     "withdrawStale": "भागीदारी रिकॉर्ड बदल गया हो सकता है। फिर से कोशिश करने से पहले इसे पुनः लोड करें।",
-    "withdrawUnavailable": "वापसी दर्ज नहीं हो सकी। बाद में फिर कोशिश करें।"
+    "withdrawUnavailable": "वापसी दर्ज नहीं हो सकी। बाद में फिर कोशिश करें।",
+    "invitedUntracked": "ट्रैक नहीं किया गया — आमंत्रण AIVO के बाहर भेजे जाते हैं"
   },
   "learnerSupportCases": {
     "title": "सहायता मामले",

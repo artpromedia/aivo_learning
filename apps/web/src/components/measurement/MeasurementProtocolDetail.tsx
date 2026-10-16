@@ -109,7 +109,13 @@ function renderData(
         {Object.entries(value).map(([key, item]) => (
           <div key={key}>
             <dt className="font-semibold text-muted">{fieldLabel(key, t, labels)}</dt>
-            <dd className="break-words text-ink-2">{renderData(item, t, labels, format, key)}</dd>
+            <dd className="break-words text-ink-2">
+              {key === "invited" && item === "unknown"
+                // Invitations can happen outside AIVO — the funnel says so
+                // instead of guessing a count from tracked participants.
+                ? t("invitedUntracked")
+                : renderData(item, t, labels, format, key)}
+            </dd>
           </div>
         ))}
       </dl>
