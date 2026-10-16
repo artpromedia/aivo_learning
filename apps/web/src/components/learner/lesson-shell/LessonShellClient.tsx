@@ -10,6 +10,7 @@
 import * as React from "react";
 import { GoalCard } from "./GoalCard";
 import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
@@ -526,9 +527,9 @@ export function LessonShellClient({
               {tStage("withdrawal.tryLesson")}
             </button>
           )}
-          <a href="/learner/stages" className="rounded-pill border border-subtle px-4 py-2 text-sm font-bold text-primary">
+          <Link href="/learner/stages" className="rounded-pill border border-subtle px-4 py-2 text-sm font-bold text-primary">
             {tStage("withdrawal.back")}
-          </a>
+          </Link>
         </div>
       </section>
     );
