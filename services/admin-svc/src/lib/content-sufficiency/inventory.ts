@@ -38,7 +38,15 @@ import {
   contentServingQuarantines,
   generatedLessonScripts,
 } from "@aivo/db";
-import { ANY_MODE, type ContentKind, type InventoryItem, type InventorySnapshot, type InventorySource } from "./engine.js";
+import {
+  ANY_MODE,
+  type ContentKind,
+  type ForecastAssumption,
+  type ForecastUnknown,
+  type InventoryItem,
+  type InventorySnapshot,
+  type InventorySource,
+} from "./engine.js";
 
 /** Drizzle handle (or transaction) — kept loose so tests can pass a stub. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -130,7 +138,26 @@ export interface InventoryScope {
 export interface BuiltInventory extends InventorySnapshot {
   /** Prerequisite skills resolved from the skill graph (empty when unavailable). */
   prerequisiteSkillIds: string[];
+  /** Declared mapping assumptions the readers rely on (merged into the forecast). */
+  assumptions: ForecastAssumption[];
+  /** What the readers could not establish (merged into the forecast). */
+  unknowns: ForecastUnknown[];
 }
+
+/** Unknowns that hold for every snapshot until the source models change. */
+export const INVENTORY_UNKNOWNS: readonly ForecastUnknown[] = [
+  {
+    kind: "generated_scripts_review_marker_absent",
+    detail:
+      "generated_lesson_scripts records no human-review marker (status 'active' is a machine gate); every active script is excluded as unreviewed_generation.",
+  },
+  {
+    kind: "license_attribution_absent",
+    detail:
+      "assessment_bank_versions, authored_variant_certifications and item-bank fixtures carry no license attribution; their items are excluded as license_unknown until licensing is recorded.",
+    sources: ["assessment_bank", "authored_variants", "item_bank"],
+  },
+];
 
 type ReaderResult = { items: InventoryItem[]; counted: number; version: string | null };
 
@@ -586,5 +613,11 @@ export async function buildInventorySnapshot(
     }
   }
 
-  return { sources, items, prerequisiteSkillIds };
+  return {
+    sources,
+    items,
+    prerequisiteSkillIds,
+    assumptions: KIND_MAPPING_ASSUMPTIONS.map((a) => ({ ...a })),
+    unknowns: INVENTORY_UNKNOWNS.map((u) => ({ ...u })),
+  };
 }
