@@ -11,7 +11,7 @@ import {
   type AdaptationExplainabilityEvent,
 } from "@/lib/api/adaptive-learning";
 import { getAdaptationExplanation, type AdaptationExplanation } from "@/lib/api/explanations";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
@@ -210,8 +210,9 @@ function AdaptationReceiptCard({ learnerId }: { learnerId: string }) {
 export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded?: boolean }) {
   void tablet;
   const t = useTranslations("mobile.pages.brainInsights");
-  const { detail, activeLearnerId, role } = useApp();
-  const learnerId = detail?.kind === "learner" ? detail.id : (activeLearnerId ?? "");
+  const { detail, role } = useApp();
+  const learnerApiId = useLearnerApiId();
+  const learnerId = detail?.kind === "learner" ? detail.id : (learnerApiId ?? "");
   const learnerName = detail?.kind === "learner" ? detail.title : null;
 
   const [includeResolved, setIncludeResolved] = React.useState(false);

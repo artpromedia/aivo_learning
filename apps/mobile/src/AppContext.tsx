@@ -893,6 +893,18 @@ export function useSessionUserId(): string {
 }
 
 /**
+ * The learner id for learner-scoped API paths (`/learners/:learnerId/…`).
+ * In a learner session the authenticated user IS the learner, so the id
+ * comes from the session — `activeLearnerId` is only ever set for adult
+ * views and stays null for a PIN learner, which is how a learner-mode
+ * screen could call `learners//entry-check/…` and 404.
+ */
+export function useLearnerApiId(): string | null {
+  const { role, currentUser, activeLearnerId } = useApp();
+  return role === "learner" ? (currentUser?.userId ?? null) : (activeLearnerId ?? null);
+}
+
+/**
  * The signed-in user's tenant id, fail-closed.
  *
  * For genuinely tenant-scoped surfaces (billing, tenant invoices, tenant team

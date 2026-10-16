@@ -4,7 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import type { BaselineReadiness as BaselineReadinessProjection, BaselineReadinessEntry, BaselineReadinessSnapshot } from "@/lib/api";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
@@ -40,7 +40,8 @@ const WAIVE_REASONS = ["reasonUnavailable", "reasonEnough", "reasonOther"] as co
 type Busy = { requirementId: string; action: "remind" | "waive" | "reinstate" } | null;
 
 export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
-  const { detail, activeLearnerId, setScreen, navigate, goBack, canGoBack } = useApp();
+  const { detail, setScreen, navigate, goBack, canGoBack } = useApp();
+  const learnerApiId = useLearnerApiId();
   const t = useTranslations("parent.readiness");
   const errorText = useErrorText();
   const tm = useTranslations("mobile.pages.readiness");
@@ -49,7 +50,7 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
 
   // Learner in context, else the guardian's ACTIVE learner (CareTeam pattern);
   // with neither, ask rather than load anyone's data.
-  const id = detail?.id ?? activeLearnerId ?? "";
+  const id = detail?.id ?? learnerApiId ?? "";
   const learner = useData<Learner | undefined>(
     () => (id ? api.getLearner(id) : Promise.resolve({ status: "success" as const, data: undefined })),
     [id],

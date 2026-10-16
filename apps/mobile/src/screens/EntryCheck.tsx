@@ -23,7 +23,7 @@ import {
   scheduleTimingTask,
   type TimingSchedule,
 } from "@mobile/lib/entryCheckAudio";
-import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { Skeleton } from "@mobile/components/StateKit";
@@ -88,7 +88,9 @@ export function EntryCheck() {
   const app = useApp();
   const intent = useRouteIntent("entry-check");
   const sessionId = (intent?.params?.sessionId ?? intent?.params?.id ?? "") as string;
-  const learnerId = app.activeLearnerId ?? "";
+  // PIN learner mode: the learner's own id comes from the session —
+  // activeLearnerId is an adult-view pick and is null here.
+  const learnerId = useLearnerApiId() ?? "";
   const [session, setSession] = React.useState<EntryCheckSession | null>(null);
   const [attempts, setAttempts] = React.useState<EntryCheckAttemptRow[]>([]);
   const [progress, setProgress] = React.useState<EntryCheckProgress | null>(null);
@@ -122,6 +124,8 @@ export function EntryCheck() {
   const tRef = React.useRef(t);
   tRef.current = t;
   const load = React.useCallback(async () => {
+    // Never call with an empty id — learners//… redirects then 404s.
+    if (!learnerId) { setError(tRef.current("entryCheck.unavailable")); return; }
     const r = await getEntryCheck(learnerId, sessionId);
     if (r.status === "success" && r.data) apply(r.data, r.data.attempts);
     else setError(r.error?.message ?? tRef.current("entryCheck.unavailable"));

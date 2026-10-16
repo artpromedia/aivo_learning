@@ -18,7 +18,7 @@ import {
 } from "@/lib/api/brain-corrections";
 import { listProfileRevisions, type ProfileRevisionSummary } from "@/lib/api/profile-revisions";
 import { getProgressToGradeLevel, type ProgressToGradeLevel } from "@/lib/api/adaptive-learning";
-import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState, EmptyState, PermissionDenied, OfflineBanner, SyncPendingBadge } from "@mobile/components/StateKit";
@@ -152,13 +152,14 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   const tst = useTranslations("mobile.states");
   const ti = useTranslations("mobile.pages.brainInsights");
   const tv = useTranslations("teacher.curriculum.versions");
-  const { detail, activeLearnerId, setScreen } = useApp();
+  const { detail, setScreen } = useApp();
+  const learnerApiId = useLearnerApiId();
 
   // Deep-link contract (ADR 0021): a routed intent carries the learner and the
   // optional ?change highlight; plain in-app entry falls back to the detail
   // context, then the guardian's active learner.
   const intent = useRouteIntent("brain-profile");
-  const learnerId = intent?.params.learnerId ?? (detail?.kind === "learner" ? detail.id : (activeLearnerId ?? ""));
+  const learnerId = intent?.params.learnerId ?? (detail?.kind === "learner" ? detail.id : (learnerApiId ?? ""));
   const highlightChangeId = intent?.query.change ?? null;
 
   const learner = useData<Learner | undefined>(

@@ -39,6 +39,7 @@ jest.mock("@mobile/lib/entryCheckAudio", () => {
 
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({ activeLearnerId: "l1", navigate: jest.fn(), goBack: jest.fn(() => true) }),
+  useLearnerApiId: () => "l1",
   useRouteIntent: (screen: string) =>
     screen === "entry-check"
       ? { v: 1, canonicalPath: "/learner/entry-check/s1", role: "learner", screen: "entry-check",

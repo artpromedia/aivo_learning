@@ -3,7 +3,7 @@ import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { BrainTask, TaskCenter } from "@/lib/api/main-brain";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState } from "@mobile/components/StateKit";
@@ -93,13 +93,14 @@ export function ParentBrain({ tablet }: { tablet?: boolean }) {
   void tablet;
   const t = useTranslations("mobile.pages.parentBrain");
   const tb = useTranslations("mobile.pages.brainCloneWatch");
-  const { role, detail, activeLearnerId, navigate } = useApp();
+  const { role, detail, navigate } = useApp();
+  const learnerApiId = useLearnerApiId();
   const center = useData<TaskCenter | null>(() => api.listBrainTasks("active"), [], null);
 
   // Entry into the Virtual Brain Control Center (parent lens only — the web
   // brain-profile route exists only under /parent). Same intent shape a deep
   // link would produce, so tap and URL stay on one code path.
-  const learnerId = detail?.kind === "learner" ? detail.id : (activeLearnerId ?? "");
+  const learnerId = detail?.kind === "learner" ? detail.id : (learnerApiId ?? "");
   const openBrainProfile = () =>
     navigate("brain-profile", {
       detail: detail?.kind === "learner" ? detail : { kind: "learner", id: learnerId, title: "" },
