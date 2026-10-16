@@ -49,6 +49,7 @@ import { registerComplianceRoutes } from "./routes/compliance.js";
 import { registerFamilyCalendarTutorsRoutes } from "./routes/family-calendar-tutors.js";
 import { registerAivoContextRoutes } from "./routes/aivo-context.js";
 import { registerAccessGrantRoutes } from "./routes/access-grants.js";
+import { registerContinuityRoutes } from "./routes/continuity.js";
 import { registerBrainApprovalRoutes } from "./routes/brain-approval.js";
 import { registerBrainCorrectionRoutes } from "./routes/brain-corrections.js";
 import { registerGuardianAndPinHelpRoutes } from "./routes/guardian-and-pin-help.js";
@@ -143,6 +144,9 @@ export async function buildApp() {
   await registerFamilyCalendarTutorsRoutes(app);
   await registerAivoContextRoutes(app);
   await registerAccessGrantRoutes(app);
+  // F2 — learner continuity (transitions, scoped record links, duplicate
+  // review, account-manager recovery). Contract: feature-contracts.md § F2.
+  await registerContinuityRoutes(app);
   await registerBrainApprovalRoutes(app);
   await registerBrainCorrectionRoutes(app);
   await registerGuardianAndPinHelpRoutes(app);

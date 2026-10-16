@@ -63,6 +63,9 @@
         ],
         "p08-web-stand-in-matches-real-family-routes": [
           "test/p08-family-stand-in-contract.test.ts"
+        ],
+        "f2-learner-continuity": [
+          "test/f2-learner-continuity.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -179,6 +182,10 @@
         },
         {
           "file": "test/education-context.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/f2-learner-continuity.test.ts",
           "minCases": 7
         },
         {
