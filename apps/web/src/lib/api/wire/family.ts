@@ -174,6 +174,45 @@ function memberStatus(s?: string): TeamMember["status"] {
 function nameFromEmail(email: string): string {
   return email.split("@")[0] || "Member";
 }
+// ── Contribution hub (family-svc /api/family/collaboration/{learnerId}/contributions) ──
+/** One informant's value inside a per-field conflict. `sharedWithViewer`
+ *  comes from the server — a false means the value stays hidden from this
+ *  viewer and the row renders without it. */
+export interface InformantConflictWire {
+  field: string;
+  submitters?: { submittedBy: string | null; sharedWithViewer: boolean; value?: unknown }[];
+}
+export interface ContributionMemberWire {
+  id: string;
+  kind: "teacher" | "caregiver" | "therapist" | "parent";
+  displayName: string | null;
+  email: string;
+  status: string;
+  contributed: boolean;
+  lastContributionAt: string | null;
+  /** WS3 retained versions: null = no history exists (pre-versioning rows),
+   *  [] = authoritatively none. Never inferred client-side. */
+  touchedFields?: string[] | null;
+  versions?: { version: number; createdAt: string; touchedFields: string[] }[];
+  informantConflicts?: InformantConflictWire[] | null;
+}
+export interface ContributionsWire {
+  members?: ContributionMemberWire[];
+  voices?: { invited: number; contributed: number };
+}
+/** Keyed by invite/member id — the page joins these onto its member rows. */
+export function adaptContributions(w: ContributionsWire): Map<string, ContributionMemberWire> {
+  const out = new Map<string, ContributionMemberWire>();
+  for (const m of w.members ?? []) if (m.id) out.set(m.id, m);
+  return out;
+}
+
+/** family-svc `submitters[]` → the contributor-row `values[]` shape.
+ *  `informant` is the submitter's user id (nullable — never a guess). */
+export function conflictValues(c: InformantConflictWire): { informant: string; sharedWithViewer: boolean; value?: unknown }[] {
+  return (c.submitters ?? []).map((s) => ({ informant: s.submittedBy ?? "", sharedWithViewer: s.sharedWithViewer, ...(s.sharedWithViewer ? { value: s.value } : {}) }));
+}
+
 export function adaptTeamMembers(w: MembersWire): TeamMember[] {
   const out: TeamMember[] = [];
   for (const t of w.teachers ?? []) out.push({ id: t.id, name: nameFromEmail(t.teacherEmail ?? ""), email: t.teacherEmail ?? "", teamRole: "teacher", status: memberStatus(t.status), invitedAt: t.invitedAt, acceptedAt: t.acceptedAt ?? undefined });

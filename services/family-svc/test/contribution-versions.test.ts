@@ -234,3 +234,56 @@ test("hub informantConflicts: null <2 submitters, [] identical, diff on communic
     assert.equal(res2.statusCode, 403);
   } finally { await teardown(app, db); }
 });
+
+test("hub redacted projection: authorized care-team member sees conflicts with no values; no-grant user still 403s", { skip: SKIP }, async () => {
+  const { app, db, signJWT } = await bootstrap();
+  try {
+    const fx = await seed(db);
+    const { parentAssessments, learnerParents, learnerTeachers, teacherAssessments } = await import("@aivo/db");
+    const teacher = await (async () => {
+      const { users } = await import("@aivo/db");
+      const [u] = await db.insert(users).values({ tenantId: fx.tenantId, name: "csv-tch", role: "TEACHER", email: `csv-tch-${Date.now()}@t.local` } as any).returning();
+      return u.id as string;
+    })();
+    const stranger = await (async () => {
+      const { users } = await import("@aivo/db");
+      const [u] = await db.insert(users).values({ tenantId: fx.tenantId, name: "csv-str", role: "TEACHER", email: `csv-str-${Date.now()}@t.local` } as any).returning();
+      return u.id as string;
+    })();
+    await db.insert(learnerParents).values({
+      tenantId: fx.tenantId, learnerId: fx.learnerId, userId: fx.parent2,
+      parentEmail: `p2-${Date.now()}@t.local`, isPrimary: false, status: "ACCEPTED", acceptedAt: new Date(),
+    } as any);
+    // ACTIVE teacher link → the relationship the OBSERVATIONS_READ policy honors.
+    await db.insert(learnerTeachers).values({
+      tenantId: fx.tenantId, learnerId: fx.learnerId, teacherUserId: teacher,
+      teacherEmail: `csv-tch-${Date.now()}@t.local`, status: "ACCEPTED", acceptedAt: new Date(),
+      invitedBy: fx.parent,
+    } as any);
+    // Two parents with differing communicationMode → a real conflict exists.
+    await db.insert(parentAssessments).values([
+      { tenantId: fx.tenantId, learnerId: fx.learnerId, submittedBy: fx.parent, communicationMode: "speech", responses: {} as any, completedAt: new Date(), createdAt: new Date() } as any,
+      { tenantId: fx.tenantId, learnerId: fx.learnerId, submittedBy: fx.parent2, communicationMode: "aac_device", responses: {} as any, completedAt: new Date(), createdAt: new Date() } as any,
+    ]);
+
+    const tTok = await token(signJWT, teacher, fx.tenantId, "TEACHER");
+    const res = await app.inject({ method: "GET", url: `/api/family/collaboration/${fx.learnerId}/contributions`, headers: { authorization: `Bearer ${tTok}` } });
+    assert.equal(res.statusCode, 200, res.body);
+    const members = res.json().members;
+    assert.ok(members.length > 0);
+    const p = members.find((m: any) => m.kind === "parent" && Array.isArray(m.informantConflicts) && m.informantConflicts.length > 0);
+    assert.ok(p, "expected the conflict to be visible in the redacted projection");
+    const c = p.informantConflicts.find((x: any) => x.field === "communicationMode");
+    assert.ok(c);
+    for (const s of c.submitters) {
+      assert.equal(s.sharedWithViewer, false);
+      assert.equal("value" in s, false, "withheld submitters carry no value field");
+    }
+
+    // A user with no relationship still gets the single 403 body.
+    const sTok = await token(signJWT, stranger, fx.tenantId, "TEACHER");
+    const res2 = await app.inject({ method: "GET", url: `/api/family/collaboration/${fx.learnerId}/contributions`, headers: { authorization: `Bearer ${sTok}` } });
+    assert.equal(res2.statusCode, 403);
+    void teacherAssessments;
+  } finally { await teardown(app, db); }
+});

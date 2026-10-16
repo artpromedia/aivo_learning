@@ -112,10 +112,10 @@ const cell = (e: ReturnType<typeof buildExport>, m: string, w: string, c: string
 describe("F4-B1 — export over a seeded cohort", () => {
   const e = buildExport(input());
 
-  it("keeps the funnel denominators with the invitation denominator unknown", () => {
+  it("keeps the funnel denominators; tracked participants make the invited count derivable", () => {
     expect(e.denominators).toEqual({
       eligible: 14,
-      invited: "unknown",
+      invited: 14,
       consented: 13,
       enrolled: 13,
       activated: 12,
@@ -125,8 +125,12 @@ describe("F4-B1 — export over a seeded cohort", () => {
       excluded: 1,
       lostToFollowUp: 1,
     });
-    // A known denominator counts the stage; an unknown one is the literal string, never 0.
+    // A known denominator counts the stage either way; the literal string is
+    // only for a denominator nobody tracks.
     expect(computeDenominators(input().participants, true).invited).toBe(14);
+    // No tracked participants + flag off → "unknown", never 0 (the console's
+    // "Invited: Unknown" while one invited participant existed was the defect).
+    expect(computeDenominators([], false).invited).toBe("unknown");
   });
 
   it("reports mean/sd only where n ≥ k and n ≥ minimumObservations, and suppresses small cells (never drops them)", () => {

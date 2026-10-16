@@ -129,7 +129,7 @@ import {
 import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
 import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
-import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
+import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, adaptContributions, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire, type ContributionsWire, type ContributionMemberWire } from "./wire/family";
 import { isAuthoritativePolicyDenial } from "./policy-denial";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
@@ -1633,6 +1633,11 @@ export const getTeamEntitlements = (id: ID) =>
 // Flipped → family-svc collaboration (real care team + invite).
 export const listTeamMembers = (id: ID) =>
   degradeSetupToEmpty(viaService<MembersWire, TeamMember[]>("family", `/api/family/collaboration/${encodeURIComponent(id)}/members`, adaptTeamMembers, () => resolve<TeamMember[]>([], [])), () => []);
+// Flipped → family-svc contribution hub (Sprint C-08 enriched feed): carries
+// the retained-version metadata + informant conflicts the members route can't
+// (WS3). Keyed by member id; an empty map is the honest "unavailable" answer.
+export const listContributions = (id: ID) =>
+  degradeSetupToEmpty(viaService<ContributionsWire, Map<string, ContributionMemberWire>>("family", `/api/family/collaboration/${encodeURIComponent(id)}/contributions`, adaptContributions, () => resolve(new Map(), new Map())), () => new Map());
 // Flipped → canonical per-learner team route (transactional seat enforcement +
 // plan-based limits). Same limits the seat-usage UI shows; web + mobile share
 // this client so both enforce identically. Role → plural path segment.

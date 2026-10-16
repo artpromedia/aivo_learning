@@ -14483,7 +14483,16 @@
       "title": "Équipe d'accompagnement de {learner}",
       "deliveryWarnMsg": "Invitation à {email} enregistrée, mais l'e-mail n'a pas pu être envoyé. Vous pouvez la renvoyer.",
       "didNotWait": "Rien pour l'instant — le point de départ de {name} n'a pas attendu cela. Quand cela arrivera, vous le réviserez comme une mise à jour proposée.",
-      "privacyRule": "Vous voyez le statut de chaque personne et les champs touchés par sa contribution — jamais ses réponses, sauf si elle a choisi de les partager avec vous. La même règle s'applique à ce qu'elle voit des vôtres."
+      "privacyRule": "Vous voyez le statut de chaque personne et les champs touchés par sa contribution — jamais ses réponses, sauf si elle a choisi de les partager avec vous. La même règle s'applique à ce qu'elle voit des vôtres.",
+      "conflicts": {
+        "unavailable": "Comparaison impossible — une seule soumission enregistrée, ou pas encore de données à comparer.",
+        "none": "Comparé — aucun désaccord entre les contributeurs.",
+        "field": "{field} : les contributeurs diffèrent",
+        "notShared": "non partagé avec vous"
+      },
+      "fieldsTouched": "Champs concernés par sa réponse : {fields}",
+      "fieldsTouchedNone": "Sa réponse n'a touché aucun champ du profil.",
+      "versions": "{count} version(s) conservée(s) enregistrée(s)"
     },
     "seats": {
       "title": "Accès de l’équipe",

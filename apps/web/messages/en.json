@@ -9123,7 +9123,16 @@
       "invalidEmail": "Please enter a valid email address.",
       "deliveryWarnMsg": "Invitation to {email} recorded, but the email could not be delivered. You can resend it.",
       "didNotWait": "Nothing yet — {name}'s starting point did not wait for this. When it arrives, you'll review it as a proposed update.",
-      "privacyRule": "You see each person's status and which fields their input touched — never their answers, unless they chose to share them with you. The same rule applies to what they see of yours."
+      "privacyRule": "You see each person's status and which fields their input touched — never their answers, unless they chose to share them with you. The same rule applies to what they see of yours.",
+      "conflicts": {
+        "unavailable": "Can't compare — only one submission on file, or no comparison data yet.",
+        "none": "Compared — no disagreement between contributors.",
+        "field": "{field}: contributors differ",
+        "notShared": "not shared with you"
+      },
+      "fieldsTouched": "Fields their input touched: {fields}",
+      "fieldsTouchedNone": "Their input touched no profile fields.",
+      "versions": "{count} retained version(s) on file"
     },
     "accept": {
       "secure": "Secure invitation",

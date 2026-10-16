@@ -14483,7 +14483,16 @@
       "title": "Equipe de apoio de {learner}",
       "deliveryWarnMsg": "Convite para {email} registrado, mas não foi possível enviar o e-mail. Você pode reenviá-lo.",
       "didNotWait": "Nada ainda — o ponto de partida de {name} não esperou por isso. Quando chegar, você o revisará como uma atualização proposta.",
-      "privacyRule": "Você vê o status de cada pessoa e quais campos a contribuição dela tocou — nunca as respostas, a menos que ela tenha escolhido compartilhá-las com você. A mesma regra vale para o que ela vê das suas."
+      "privacyRule": "Você vê o status de cada pessoa e quais campos a contribuição dela tocou — nunca as respostas, a menos que ela tenha escolhido compartilhá-las com você. A mesma regra vale para o que ela vê das suas.",
+      "conflicts": {
+        "unavailable": "Não é possível comparar — apenas uma submissão registrada ou ainda sem dados para comparar.",
+        "none": "Comparado — sem divergência entre contribuidores.",
+        "field": "{field}: contribuidores divergem",
+        "notShared": "não compartilhado com você"
+      },
+      "fieldsTouched": "Campos que a resposta tocou: {fields}",
+      "fieldsTouchedNone": "A resposta não tocou campos do perfil.",
+      "versions": "{count} versão(ões) retida(s) registradas"
     },
     "seats": {
       "title": "Acesso da equipe",

@@ -47,6 +47,7 @@ import {
   IEP_PROFILE_READ,
   INSIGHT_CONTRIBUTE,
   LEARNER_DETAIL_READ,
+  OBSERVATIONS_READ,
   PROGRESS_READ,
   THERAPY_GOALS_READ,
 } from "../lib/learner-read-access.js";
@@ -481,9 +482,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
+      // WS3 redacted-hub read: the parent sees values; an authorized
+      // non-parent care-team member (teacher relationship / progress-scoped
+      // caregiver or therapist grant — the OBSERVATIONS_READ authority set)
+      // gets the same projection with sharedWithViewer:false and no values.
+      // No relationship at all still gets the single 403 body.
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied" });
+        const decision = await authorizeLearnerRead(db, claims, learnerId, OBSERVATIONS_READ);
+        if (!decision.allow) {
+          return reply.code(403).send({ error: "Access denied" });
+        }
       }
 
       const [teachers, caregivers, therapists, parentSeats] = await Promise.all([

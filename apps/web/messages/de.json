@@ -14483,7 +14483,16 @@
       "title": "Betreuungsteam von {learner}",
       "deliveryWarnMsg": "Einladung an {email} gespeichert, aber die E-Mail konnte nicht zugestellt werden. Sie können sie erneut senden.",
       "didNotWait": "Noch nichts — der Ausgangspunkt von {name} hat darauf nicht gewartet. Wenn es eintrifft, prüfen Sie es als vorgeschlagene Aktualisierung.",
-      "privacyRule": "Sie sehen den Status jeder Person und welche Felder ihr Beitrag berührt hat — nie ihre Antworten, es sei denn, sie hat sie mit Ihnen geteilt. Dieselbe Regel gilt dafür, was sie von Ihren sieht."
+      "privacyRule": "Sie sehen den Status jeder Person und welche Felder ihr Beitrag berührt hat — nie ihre Antworten, es sei denn, sie hat sie mit Ihnen geteilt. Dieselbe Regel gilt dafür, was sie von Ihren sieht.",
+      "conflicts": {
+        "unavailable": "Kein Vergleich möglich — nur eine Einreichung vorhanden oder noch keine Vergleichsdaten.",
+        "none": "Verglichen — keine Uneinigkeit zwischen den Beitragenden.",
+        "field": "{field}: Beitragende uneinig",
+        "notShared": "nicht für dich freigegeben"
+      },
+      "fieldsTouched": "Felder, die ihre Eingabe betraf: {fields}",
+      "fieldsTouchedNone": "Ihre Eingabe betraf keine Profilfelder.",
+      "versions": "{count} gespeicherte Version(en)"
     },
     "seats": {
       "title": "Team-Zugriff",
