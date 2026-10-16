@@ -26801,5 +26801,26 @@
       "unavailableRetry": "もう一度試す",
       "unavailableEmergency": "子どもに差し迫った危険がある場合は、すぐにお住まいの地域の緊急番号に電話してください。"
     }
+  },
+  "correctionNotice": {
+    "eyebrow": "学習サポート",
+    "title": "学習状況のお知らせ",
+    "loading": "お知らせを読み込んでいます…",
+    "notAvailable": "このお知らせは表示できません。",
+    "notFound": "この学習のお知らせは見つかりませんでした。",
+    "unavailable": "現在お知らせを読み込めません。しばらくしてからもう一度お試しください。",
+    "whatChanged": "変更内容",
+    "savedWork": "保存済みの学習内容はそのまま残ります。この修正によって削除されることはありません。",
+    "skills": "学習の結果",
+    "before": "変更前",
+    "after": "変更後",
+    "noSkillReceipts": "スキルごとの変更はありません。",
+    "notAffected": "今回の修正は、この学習者の学習内容に影響していません。",
+    "reviewPending": "一部の記録が不明確なため、学習の専門スタッフが確認しています。",
+    "updated": "更新日時：{date}",
+    "skillRecomputed": "スキルの推定値を更新しました",
+    "skillReviewRequired": "専門スタッフが確認しています",
+    "skillRetracted": "以前の結果を取り消しました",
+    "skillUpdated": "更新しました"
   }
 }

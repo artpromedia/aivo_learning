@@ -26801,5 +26801,26 @@
       "unavailableRetry": "Erneut versuchen",
       "unavailableEmergency": "Wenn ein Kind in unmittelbarer Gefahr ist, rufen Sie jetzt die örtliche Notrufnummer an."
     }
+  },
+  "correctionNotice": {
+    "eyebrow": "Lernbegleitung",
+    "title": "Aktuelle Lerninformationen",
+    "loading": "Diese Informationen werden geladen …",
+    "notAvailable": "Diese Informationen sind nicht verfügbar.",
+    "notFound": "Diese Lerninformationen wurden nicht gefunden.",
+    "unavailable": "Diese Informationen können gerade nicht geladen werden. Bitte versuchen Sie es später erneut.",
+    "whatChanged": "Was sich geändert hat",
+    "savedWork": "Gespeicherte Arbeit bleibt erhalten. Diese Korrektur löscht sie nicht.",
+    "skills": "Lernergebnisse",
+    "before": "Vorher",
+    "after": "Nachher",
+    "noSkillReceipts": "Es gibt keine Änderungen auf Kompetenzebene.",
+    "notAffected": "Diese Korrektur hatte keine Auswirkungen auf die Arbeit dieses Lernenden.",
+    "reviewPending": "Einige Nachweise sind unklar und werden von einer Lernfachkraft geprüft.",
+    "updated": "Aktualisiert am {date}",
+    "skillRecomputed": "Fähigkeitsschätzung aktualisiert",
+    "skillReviewRequired": "Wird von einer Fachkraft überprüft",
+    "skillRetracted": "Früheres Ergebnis entfernt",
+    "skillUpdated": "Aktualisiert"
   }
 }

@@ -26801,5 +26801,26 @@
       "unavailableRetry": "Intentar de nuevo",
       "unavailableEmergency": "Si un menor corre peligro inmediato, llama ahora al número de emergencias de tu zona."
     }
+  },
+  "correctionNotice": {
+    "eyebrow": "Apoyo al aprendizaje",
+    "title": "Una actualización sobre el aprendizaje",
+    "loading": "Cargando esta actualización…",
+    "notAvailable": "Esta actualización no está disponible.",
+    "notFound": "No se encontró esta actualización.",
+    "unavailable": "No podemos cargar esta actualización ahora. Inténtalo de nuevo más tarde.",
+    "whatChanged": "Qué cambió",
+    "savedWork": "El trabajo guardado se conserva. Esta corrección no lo elimina.",
+    "skills": "Resultados de aprendizaje",
+    "before": "Antes",
+    "after": "Después",
+    "noSkillReceipts": "No hay cambios por habilidad para mostrar.",
+    "notAffected": "Esta corrección no afectó el trabajo de este estudiante.",
+    "reviewPending": "Algunas evidencias no están claras y un especialista las está revisando.",
+    "updated": "Actualizado {date}",
+    "skillRecomputed": "Estimación de la habilidad actualizada",
+    "skillReviewRequired": "Un especialista lo está revisando",
+    "skillRetracted": "Resultado anterior eliminado",
+    "skillUpdated": "Actualizado"
   }
 }

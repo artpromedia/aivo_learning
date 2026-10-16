@@ -26801,5 +26801,26 @@
       "unavailableRetry": "Réessayer",
       "unavailableEmergency": "Si un enfant est en danger immédiat, appelez tout de suite le numéro d'urgence de votre région."
     }
+  },
+  "correctionNotice": {
+    "eyebrow": "Accompagnement scolaire",
+    "title": "Une mise à jour sur les apprentissages",
+    "loading": "Chargement de cette mise à jour…",
+    "notAvailable": "Cette mise à jour n’est pas disponible.",
+    "notFound": "Cette mise à jour est introuvable.",
+    "unavailable": "Nous ne pouvons pas charger cette mise à jour pour le moment. Réessayez plus tard.",
+    "whatChanged": "Ce qui a changé",
+    "savedWork": "Le travail enregistré est conservé. Cette correction ne le supprime pas.",
+    "skills": "Résultats d’apprentissage",
+    "before": "Avant",
+    "after": "Après",
+    "noSkillReceipts": "Aucun changement par compétence à afficher.",
+    "notAffected": "Cette correction n’a pas affecté le travail de cet élève.",
+    "reviewPending": "Certains éléments ne sont pas clairs et un spécialiste de l’apprentissage les examine.",
+    "updated": "Mis à jour le {date}",
+    "skillRecomputed": "Estimation des compétences mise à jour",
+    "skillReviewRequired": "En cours d’examen par un spécialiste",
+    "skillRetracted": "Résultat précédent retiré",
+    "skillUpdated": "Mis à jour"
   }
 }
