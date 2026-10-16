@@ -175,6 +175,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.spedReviews", href: "/admin/school/sped/reviews", icon: CalendarClock, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.spedCaseload", href: "/admin/school/sped/caseload", icon: Users, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.spedInterventions", href: "/admin/school/sped/interventions", icon: LifeBuoy, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.supportCases", href: "/admin/school/support-cases", icon: LifeBuoy, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin", "sped_lead"] },
     // The learner directory (admin-estate pass): the destination the jump
     // palette's school learner hits open. Both school roles hold LearnerRead;
@@ -307,6 +308,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/school/sped/reviews",
         "/admin/school/sped/caseload",
         "/admin/school/sped/interventions",
+        "/admin/school/support-cases",
       ],
     },
     {
@@ -325,6 +327,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/school/sped/reviews",
         "/admin/school/sped/caseload",
         "/admin/school/sped/interventions",
+        "/admin/school/support-cases",
       ],
     },
     {

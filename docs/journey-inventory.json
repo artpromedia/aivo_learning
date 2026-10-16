@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 340,
+    "routes": 342,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
@@ -12,7 +12,7 @@
       "org_admin": 7,
       "parent": 76,
       "public": 92,
-      "school_admin": 15,
+      "school_admin": 17,
       "staff": 33,
       "teacher": 24,
       "therapist": 12
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 340,
+        "routes": 342,
         "apis": 276,
         "controls": 698
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 423,
+      "routes": 425,
       "apis": 300,
       "screens": 90,
       "controls": 1625
@@ -1232,6 +1232,18 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/school/support-cases",
+      "file": "apps/web/src/app/admin/school/support-cases/page.tsx",
+      "persona": "school_admin",
+      "controls": []
+    },
+    {
+      "route": "/admin/school/support-cases/[caseId]",
+      "file": "apps/web/src/app/admin/school/support-cases/[caseId]/page.tsx",
+      "persona": "school_admin",
+      "controls": []
     },
     {
       "route": "/admin/settings",

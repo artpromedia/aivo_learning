@@ -59,6 +59,14 @@ import type {
   TeamBrainSummary,
   TeamRole,
 } from "../brain-clone";
+import type {
+  ReviewerAvailability,
+  SupportCaseAction,
+  SupportCaseDetail,
+  SupportCaseFilters,
+  SupportCaseRecord,
+  SupportCaseWriteBody,
+} from "../contracts/support-cases";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 import { normalizeFreeActivation } from "./wire/free-activation";
 import { typedSessionNoteRefusal } from "./wire/session-notes";
@@ -6883,3 +6891,118 @@ export const listAssignableCurriculumTargets = () =>
     (w) => ({ learners: w?.learners ?? [], classrooms: w?.classrooms ?? [] }),
     () => unavailable<{ learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>(
       "FAMILY_SERVICE_UNAVAILABLE", "Your students are unavailable right now.", "AIVO-CURR-503"));
+
+// ---------- human support cases ----------
+const supportCaseUnavailable = <T>() =>
+  unavailable<T>("SUPPORT_CASES_UNAVAILABLE", "Support cases are unavailable right now.", "AIVO-CASES-503");
+
+export const listSupportCases = (filters: SupportCaseFilters) => {
+  const query = new URLSearchParams({ tenantId: filters.tenantId });
+  if (filters.status) query.set("status", filters.status);
+  if (filters.ownerUserId) query.set("ownerUserId", filters.ownerUserId);
+  if (filters.learnerId?.trim()) query.set("learnerId", filters.learnerId.trim());
+  return viaService<{ cases: SupportCaseRecord[] }, SupportCaseRecord[]>(
+    "recommendations",
+    `/api/support-cases?${query.toString()}`,
+    (wire) => wire.cases,
+    supportCaseUnavailable,
+  );
+};
+
+export const getSupportCase = (caseId: string) =>
+  viaService<SupportCaseDetail, SupportCaseDetail>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}`,
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const assignSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/assign`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const acknowledgeSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/acknowledge`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const recordSupportCaseAction = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<
+    { case: SupportCaseRecord; action: SupportCaseAction },
+    { case: SupportCaseRecord; action: SupportCaseAction }
+  >(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/actions`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const recordSupportCaseOutcome = (caseId: string, actionId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<
+    { case: SupportCaseRecord; action: SupportCaseAction },
+    { case: SupportCaseRecord; action: SupportCaseAction }
+  >(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/actions/${encodeURIComponent(actionId)}/outcome`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const handoffSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/handoff`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const resolveSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/resolve`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const closeSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/close`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const reopenSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/reopen`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const setSupportCaseAvailability = (
+  userId: string,
+  body: { status: "available" | "on_leave"; from?: string; until?: string; backupUserId?: string },
+) =>
+  viaServiceWrite<{ availability: ReviewerAvailability }, ReviewerAvailability>(
+    "recommendations",
+    `/api/support-cases/reviewers/${encodeURIComponent(userId)}/availability`,
+    { method: "PUT", body },
+    (wire) => wire.availability,
+    supportCaseUnavailable,
+  );
