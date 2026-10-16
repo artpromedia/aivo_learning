@@ -225,7 +225,8 @@
         "exports": "エクスポート",
         "access": "アクセスとロール",
         "support": "サポート",
-        "settings": "設定と連携"
+        "settings": "設定と連携",
+        "corrections": "修正"
       },
       "pills": {
         "commandCenter": "コマンド",

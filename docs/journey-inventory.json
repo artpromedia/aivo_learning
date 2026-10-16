@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 331,
+    "routes": 333,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
@@ -10,11 +10,11 @@
       "internal": 1,
       "learner": 22,
       "org_admin": 7,
-      "parent": 71,
+      "parent": 72,
       "public": 92,
       "school_admin": 15,
       "staff": 33,
-      "teacher": 23,
+      "teacher": 24,
       "therapist": 12
     },
     "controls": 665,
@@ -24,14 +24,14 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 331,
+        "routes": 333,
         "apis": 275,
         "controls": 665
       },
       "platform-admin": {
-        "routes": 63,
+        "routes": 65,
         "apis": 14,
-        "controls": 524
+        "controls": 534
       },
       "help-center": {
         "routes": 14,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 408,
+      "routes": 412,
       "apis": 299,
       "screens": 87,
-      "controls": 1573
+      "controls": 1583
     }
   },
   "routes": [
@@ -4268,6 +4268,12 @@
       "controls": []
     },
     {
+      "route": "/parent/learners/[learnerId]/corrections/[incidentId]",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/corrections/[incidentId]/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/parent/learners/[learnerId]/curriculum",
       "file": "apps/web/src/app/parent/learners/[learnerId]/curriculum/page.tsx",
       "persona": "parent",
@@ -6333,6 +6339,12 @@
       ]
     },
     {
+      "route": "/teacher/students/[learnerId]/corrections/[incidentId]",
+      "file": "apps/web/src/app/teacher/students/[learnerId]/corrections/[incidentId]/page.tsx",
+      "persona": "teacher",
+      "controls": []
+    },
+    {
       "route": "/teacher/students/[learnerId]/work",
       "file": "apps/web/src/app/teacher/students/[learnerId]/work/page.tsx",
       "persona": "teacher",
@@ -7699,6 +7711,100 @@
             "wire": "bff-service",
             "method": "POST",
             "path": "admin/api/admin/content-cms/packs/validate",
+            "store": "services/admin-svc"
+          }
+        ]
+      },
+      {
+        "route": "/platform/corrections",
+        "file": "apps/platform-admin/src/app/platform/corrections/page.tsx",
+        "persona": "operator",
+        "controls": [
+          {
+            "name": "dismissPlatformNotification",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "DELETE",
+            "path": "admin/api/admin-svc/notifications/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getGeneratedLessonsFlag",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/feature-flags",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getIntegrationsFleet",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/integrations",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getNotificationsPage",
+            "kind": "read",
+            "wire": "bff-service",
+            "method": "GET",
+            "path": "admin/api/admin-svc/notifications${qs ? ",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCase",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getUsageTrends",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/platform/usage-trends?days=*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markAllPlatformNotificationsRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/read-all",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/read",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationUnread",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/unread",
+            "store": "services/admin-svc"
+          }
+        ]
+      },
+      {
+        "route": "/platform/corrections/[incidentId]",
+        "file": "apps/platform-admin/src/app/platform/corrections/[incidentId]/page.tsx",
+        "persona": "operator",
+        "controls": [
+          {
+            "name": "runJob",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/jobs/*/run-now",
             "store": "services/admin-svc"
           }
         ]

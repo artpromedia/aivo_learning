@@ -48,6 +48,7 @@ async function frSetup() {
 describe("shell chrome renders translated labels (fr)", () => {
   it("drawer sidebar: translated group and item labels, no raw ids", async () => {
     const { groups, render } = await frSetup();
+    expect(groups.flatMap((group) => group.items).find((item) => item.navKey === "corrections")?.label).toBe("Corrections pédagogiques");
     const html = render(<PlatformSidebar groups={groups} role="engineering" operator={OPERATOR} />);
     expect(html).toContain("Confiance et gouvernance"); // Trust & Governance
     expect(html).toContain("État du système"); // System health
