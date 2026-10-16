@@ -1,0 +1,22 @@
+{
+  "incident": { "id": "6120b211-a110-40aa-bc85-7c6047bb7c0e", "status": "recomputing", "version": 5 },
+  "job": {
+    "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+    "incidentId": "6120b211-a110-40aa-bc85-7c6047bb7c0e",
+    "kind": "recompute",
+    "runNo": 1,
+    "status": "completed",
+    "batchSize": 50,
+    "checkpoint": { "lastLearnerId": "7a6b…" },
+    "totals": { "processed": 1, "recomputed": 1, "retracted": 1, "corrected": 0, "reviewRequired": 0, "unchanged": 0, "preserved": 0, "skipped": 0, "failed": 0, "superseded": 0 },
+    "attempts": 0,
+    "maxAttempts": 5,
+    "lastError": null,
+    "leaseOwner": null,
+    "leaseExpiresAt": null,
+    "startedAt": "2026-10-16T01:52:25.000Z",
+    "completedAt": "2026-10-16T01:52:25.400Z",
+    "updatedAt": "2026-10-16T01:52:25.400Z"
+  },
+  "pass": { "ran": true, "status": "completed", "processed": 1 }
+}

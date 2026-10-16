@@ -1,0 +1,7 @@
+{
+  "asOf": "2026-10-16T01:52:24.010Z",
+  "results": [
+    { "contentVersion": "cv1:3b9a…", "status": "quarantined", "incidentId": "6120b211-a110-40aa-bc85-7c6047bb7c0e", "savedWorkPolicy": "keep_saved_work", "replacementRef": { "contentVersion": "cv1:9f0e…" }, "note": "This activity was updated. Your saved work is kept; scoring resumes on the corrected version." },
+    { "contentVersion": "cv1:9f0e…", "status": "serving" }
+  ]
+}

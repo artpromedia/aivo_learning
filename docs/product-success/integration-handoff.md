@@ -54,3 +54,4 @@ Per-feature commands for F2–F7 are appended to this file by the implementing s
 ## Handoff notes (append-only)
 
 - 2026-10-16 · contract v1 published; migrations 0306–0312 journaled and verified reversible; F1 backend complete (learning-svc, mastery-svc, recommendation-svc) with real-Postgres acceptance cases F1-B1…B5 and owner replay cases F1-A1…A6. UI may start on every feature against the contract; F1 mutations are live.
+- 2026-10-16 · F1 response fixtures for UI work: `docs/product-success/fixtures/f1/*.json` (incident, impact preview/records, quarantine, revalidate, job, receipts, explanation, content status, stale-version error). Typed client helpers in `packages/api-client/src/learning` are Devin's to add (the schema-pinning test there belongs to the client).
