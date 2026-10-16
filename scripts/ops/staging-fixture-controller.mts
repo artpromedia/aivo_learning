@@ -960,6 +960,33 @@ export function buildLiveApi(
           source: resolution.source ?? null,
         };
       },
+      async learnersTutors(session, learnerId) {
+        const bff = await req(
+          "GET",
+          `/api/bff/family/api/family/learners/${encodeURIComponent(learnerId)}/tutors`,
+          undefined,
+          session,
+        ).catch(bffUnavailable);
+        let wire: unknown = bff?.json;
+        if (!bff || bff.status !== 200) {
+          const local = await req("GET", `/api/family/learners/${encodeURIComponent(learnerId)}/tutors`, undefined, session);
+          if (local.status !== 200) throw new Error(`learners tutors read failed: HTTP ${local.status} (web-local fallback)`);
+          wire = local.json;
+        }
+        const rows =
+          (Array.isArray(wire) ? wire : null) ??
+          (wire && typeof wire === "object" && Array.isArray((wire as { tutors?: unknown }).tutors)
+            ? (wire as { tutors: unknown[] }).tutors
+            : wire && typeof wire === "object" && Array.isArray((wire as { data?: unknown }).data)
+              ? (wire as { data: unknown[] }).data
+              : null);
+        if (!rows) throw new Error("learners tutors read returned no tutor list — refusing to guess");
+        return (rows as { id?: unknown; subject?: unknown; unlocked?: unknown }[]).map((t) => ({
+          id: typeof t.id === "string" ? t.id : "",
+          subject: typeof t.subject === "string" ? t.subject : null,
+          unlocked: t.unlocked === true,
+        }));
+      },
       async canonicalLearnerIds(session) {
         const res = await transport.send(`${base}/api/bff/family/api/family/activity-feed/${encodeURIComponent(session.userId)}`, {
           headers: { cookie: session.cookie ?? "", accept: "application/json" },

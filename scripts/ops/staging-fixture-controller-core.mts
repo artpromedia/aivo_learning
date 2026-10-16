@@ -942,6 +942,8 @@ export interface ControllerApi {
     listLearners(session: Session): Promise<LearnerRecord[]>;
     /** GET /api/parent/learners/:learnerId/focus/entitlement — ordinary Focus read. */
     focusEntitlement(session: Session, learnerId: string): Promise<{ granted: boolean; decision: string; source: string | null }>;
+    /** GET the learner's tutor roster — the same read the apps render lock state from. */
+    learnersTutors?(session: Session, learnerId: string): Promise<{ id: string; subject: string | null; unlocked: boolean }[]>;
     /** GET canonical assessment-service readiness through the ordinary parent route. */
     baselineReadiness?(
       session: Session,
@@ -3827,7 +3829,49 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                     "(a previous platform's mutation inherited, or this run could not re-arm it)",
           );
 
-          if (target && selectionExact && targetUnselected && !configuredMissing) {
+          // The selection only matters if the app can USE it: the learner
+          // tutors read (listTutorsForLearner) marks an expansion tutor
+          // unlocked only on a real usage signal — a lesson session for that
+          // subject, or an activeTutors entry — not on the billing selection
+          // alone. A Pro selection of "music" must leave cadence unlocked for
+          // the entry-check journey, so the converge mints one fixture lesson
+          // session per selected subject no tutor covers yet, then re-reads.
+          // Same subjects lease as the selection write: the session row is
+          // the learner state that makes the selection usable.
+          let tutorUnlock: boolean | null = null;
+          const tutorsRead = api.family.learnersTutors;
+          if (tutorsRead) {
+            let tutors = await tutorsRead(session, alphaId);
+            const lockedForSelected = (list: typeof tutors) =>
+              list.filter((t) => !t.unlocked && t.subject !== null && selectedIds.has(t.subject));
+            let locked = lockedForSelected(tutors);
+            if (locked.length > 0 && mayResetSubjects && api.fixtures?.lessonSession) {
+              for (const t of locked) {
+                await api.fixtures.lessonSession({
+                  learnerId: alphaId,
+                  subject: t.subject!,
+                  ...(session.tenantId ? { tenantId: session.tenantId } : {}),
+                });
+                subjectReport.reset = true;
+              }
+              tutors = await tutorsRead(session, alphaId);
+              locked = lockedForSelected(tutors);
+            }
+            tutorUnlock = locked.length === 0;
+            postcondition(
+              "subject-selection.tutor-unlocked",
+              tutorUnlock,
+              tutorUnlock
+                ? `every selected subject has an unlocked tutor [${sub.selected.map(subjectName).join(", ") || "(none)"}]`
+                : `selected subject(s) [${[...new Set(locked.map((t) => t.subject).filter((s): s is string => s !== null))].join(", ")}] ` +
+                    "still render their tutors locked" +
+                    (mayResetSubjects
+                      ? " — the usage-signal write did not take effect"
+                      : " — this lane does not hold the subject lease (subjects:learner.alpha), so nothing was written"),
+            );
+          }
+
+          if (target && selectionExact && targetUnselected && !configuredMissing && tutorUnlock !== false) {
             put(
               "billing.pro_upgrade_subject",
               action,
