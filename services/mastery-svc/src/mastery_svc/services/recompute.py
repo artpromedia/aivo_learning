@@ -412,7 +412,7 @@ def apply_adjudications(db: Session, raw: Any) -> dict[str, Any]:
             .filter(LearnerSkillMastery.learner_id == learner_id, LearnerSkillMastery.tenant_id.isnot(None))
             .first()
         )
-        if owned and owned[0] and owned[0] != tenant_id:
+        if owned and owned[0] and str(owned[0]) != str(tenant_id):
             return {"status": "rejected", "reasonCode": "CROSS_TENANT_ID", "detail": "learner belongs to another tenant"}
 
     recorded = 0
@@ -424,7 +424,7 @@ def apply_adjudications(db: Session, raw: Any) -> dict[str, Any]:
         if obs is None:
             unknown.append(adj["eventId"])
             continue
-        if obs.learner_id != learner_id:
+        if str(obs.learner_id) != str(learner_id):
             return {
                 "status": "rejected",
                 "reasonCode": "CROSS_LEARNER_EVIDENCE",
