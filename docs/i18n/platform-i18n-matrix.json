@@ -177,11 +177,11 @@
           "present": true,
           "totalKeys": 20796,
           "missingKeys": 0,
-          "emptyValues": 4,
+          "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
           "translatedPct": 100,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "ja": {
           "present": true,
@@ -476,15 +476,15 @@
   ],
   "backlog": {
     "missingKeys": 0,
-    "emptyValues": 4,
+    "emptyValues": 0,
     "englishIdentical": 0,
     "englishSeededServerMaps": 0
   },
   "summary": {
-    "total": 2,
+    "total": 0,
     "p0": 0,
-    "p1": 1,
-    "p2": 1,
+    "p1": 0,
+    "p2": 0,
     "p3": 0
   }
 }
