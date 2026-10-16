@@ -27,11 +27,13 @@ import {
   notificationTasks,
   profileRecommendationSnapshots,
   profileRecommendationsV2,
+  resolveLearnerAccess,
   schoolAdminAssignments,
   schools,
   supportReviewerAvailability,
   tenants,
   users,
+  type LearnerAccessInput,
   type Database,
 } from "@aivo/db";
 import { buildApp } from "../server.js";
@@ -56,13 +58,16 @@ describeDb("F5 — human case resolution (Postgres)", () => {
   let parentId: string;
   let learnerUserId: string;
   let learnerId: string;
+  let emptyLearnerId: string;
+  let emptyLearnerUserId: string;
+  let resolveAccessSpy: ReturnType<typeof vi.fn>;
 
   const serviceHeaders = (service = "learning-svc") => ({
     "x-service-token": process.env.INTERNAL_SERVICE_TOKEN ?? "aivo-internal-dev-token",
     "x-internal-service": service,
     "x-aivo-audience": "recommendation-svc",
   });
-  const human = (role: string, id: string) => actorHeaders(role, id, tenantId);
+  const human = (role: string, id: string, requestTenantId = tenantId) => actorHeaders(role, id, requestTenantId);
 
   function signal(findingId: string, skillId = "ccss-math.4.nbt.b.4") {
     return {
@@ -87,6 +92,8 @@ describeDb("F5 — human case resolution (Postgres)", () => {
     parentId = randomUUID();
     learnerUserId = randomUUID();
     learnerId = randomUUID();
+    emptyLearnerId = randomUUID();
+    emptyLearnerUserId = randomUUID();
 
     await db.insert(tenants).values({ id: tenantId, name: "f5-cases", type: "B2B_DISTRICT" });
     await db.insert(schools).values({ id: schoolId, tenantId, name: "F5 Elementary" });
@@ -97,17 +104,21 @@ describeDb("F5 — human case resolution (Postgres)", () => {
       { id: strangerId, tenantId, name: "Unlinked Teacher", role: "TEACHER", email: `tx-${tenantId}@t.local`, schoolId },
       { id: parentId, tenantId, name: "Parent", role: "PARENT", email: `p-${tenantId}@t.local` },
       { id: learnerUserId, tenantId, name: "Learner", role: "LEARNER", email: `l-${tenantId}@t.local` },
+      { id: emptyLearnerUserId, tenantId, name: "Empty learner", role: "LEARNER", email: `le-${tenantId}@t.local` },
     ]);
-    await db.insert(learners).values({
-      id: learnerId,
-      tenantId,
-      userId: learnerUserId,
-      parentId,
-      schoolId,
-      name: "F5 Learner",
-      gradeLevel: "4",
-      curriculumAlignment: { grade_band: "4", delivery_level: "2", delivery_levels: { math: "2" } },
-    });
+    await db.insert(learners).values([
+      {
+        id: learnerId,
+        tenantId,
+        userId: learnerUserId,
+        parentId,
+        schoolId,
+        name: "F5 Learner",
+        gradeLevel: "4",
+        curriculumAlignment: { grade_band: "4", delivery_level: "2", delivery_levels: { math: "2" } },
+      },
+      { id: emptyLearnerId, tenantId, userId: emptyLearnerUserId, parentId, name: "F5 Empty Learner" },
+    ]);
     await db.insert(schoolAdminAssignments).values({ tenantId, userId: spedLeadId, schoolId, role: "SPED_LEAD" });
     for (const id of [teacherId, backupTeacherId]) {
       await db.insert(learnerTeachers).values({ tenantId, learnerId, teacherEmail: `${id}@t.local`, teacherUserId: id, invitedBy: parentId, status: "ACCEPTED" });
@@ -116,7 +127,8 @@ describeDb("F5 — human case resolution (Postgres)", () => {
     await db.insert(brainStates).values({ tenantId, learnerId, curriculumAlignment: { grade_band: "4", delivery_level: "2" }, masteryLevels: { math: 0.6 } });
     await db.insert(learnerAdaptiveProfiles).values({ tenantId, learnerId, profileVersion: 1, enrolledGrade: "4", targetCurriculumGrade: "4", reviewStatus: "approved" });
 
-    app = await buildApp({ skipJobs: true });
+    resolveAccessSpy = vi.fn((input: LearnerAccessInput) => resolveLearnerAccess(db, input));
+    app = await buildApp({ skipJobs: true, supportCaseResolveAccess: resolveAccessSpy });
     await app.ready();
   });
 
@@ -137,6 +149,7 @@ describeDb("F5 — human case resolution (Postgres)", () => {
     await db.delete(learnerTeachers).where(eq(learnerTeachers.learnerId, learnerId));
     await db.delete(schoolAdminAssignments).where(eq(schoolAdminAssignments.tenantId, tenantId));
     await db.delete(learners).where(eq(learners.id, learnerId));
+    await db.delete(learners).where(eq(learners.id, emptyLearnerId));
     await db.delete(users).where(eq(users.tenantId, tenantId));
     await db.delete(schools).where(eq(schools.id, schoolId));
     await db.delete(tenants).where(eq(tenants.id, tenantId));
@@ -247,6 +260,98 @@ describeDb("F5 — human case resolution (Postgres)", () => {
     expect(after.escalationLevel).toBe(1);
     const task = await db.select().from(notificationTasks).where(eq(notificationTasks.dedupeKey, `case:${caseId}:escalated:1`));
     expect(task).toHaveLength(1);
+  });
+
+  it("F5-B8 learner case list requires a live relationship, includes all statuses, and scopes every projection", async () => {
+    const parentList = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${learnerId}`,
+      headers: human("parent", parentId),
+    });
+    expect(parentList.statusCode).toBe(200);
+    expect(parentList.json().cases.length).toBeGreaterThan(0);
+    expect(parentList.json().cases[0].evidenceRefs).toMatchObject({ findingCount: expect.any(Number) });
+    expect(parentList.json().cases[0].ownerUserId).toBeUndefined();
+
+    const empty = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${emptyLearnerId}`,
+      headers: human("parent", parentId),
+    });
+    expect(empty.statusCode).toBe(200);
+    expect(empty.json().cases).toEqual([]);
+
+    for (const skillId of ["ccss-math.4.nbt.b.5", "ccss-math.4.nbt.b.6"]) {
+      const created = await app.inject({
+        method: "POST",
+        url: "/api/support-cases/signals",
+        headers: serviceHeaders(),
+        payload: { ...signal(randomUUID(), skillId), learnerId: emptyLearnerId },
+      });
+      expect(created.statusCode).toBe(201);
+    }
+    resolveAccessSpy.mockClear();
+    const twoCases = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${emptyLearnerId}`,
+      headers: human("parent", parentId),
+    });
+    expect(twoCases.statusCode).toBe(200);
+    expect(twoCases.json().cases).toHaveLength(2);
+    expect(resolveAccessSpy).toHaveBeenCalledTimes(1);
+
+    resolveAccessSpy.mockClear();
+    const caseAdminList = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${learnerId}`,
+      headers: human("sped_lead", spedLeadId),
+    });
+    expect(caseAdminList.statusCode).toBe(200);
+    expect(resolveAccessSpy).toHaveBeenCalledTimes(1);
+    expect(resolveAccessSpy).toHaveBeenCalledWith(expect.objectContaining({ supportReason: `support_case_list:${learnerId}` }));
+
+    const unknown = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${randomUUID()}`,
+      headers: human("parent", parentId),
+    });
+    expect(unknown.statusCode).toBe(404);
+    const crossTenant = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${learnerId}`,
+      headers: human("parent", parentId, randomUUID()),
+    });
+    expect(crossTenant.statusCode).toBe(403);
+    const learner = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${learnerId}`,
+      headers: human("learner", learnerUserId),
+    });
+    expect(learner.statusCode).toBe(403);
+    const stranger = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${learnerId}`,
+      headers: human("teacher", strangerId),
+    });
+    expect(stranger.statusCode).toBe(403);
+
+    await db.delete(learnerTeachers).where(
+      and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.teacherUserId, teacherId)),
+    );
+    const revoked = await app.inject({
+      method: "GET",
+      url: `/api/support-cases/learners/${learnerId}`,
+      headers: human("teacher", teacherId),
+    });
+    expect(revoked.statusCode).toBe(403);
+    await db.insert(learnerTeachers).values({
+      tenantId,
+      learnerId,
+      teacherEmail: `${teacherId}@t.local`,
+      teacherUserId: teacherId,
+      invitedBy: parentId,
+      status: "ACCEPTED",
+    });
   });
 
   it("F5-B4 / F5-B5 route exhausted ⇒ reviewer_unavailable + safePolicyApplied; sweep twice escalates once (DB dedupe)", async () => {

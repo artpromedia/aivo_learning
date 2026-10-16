@@ -206,12 +206,14 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
     });
   }
 
-  /**
-   * Resolve what the caller may do with THIS case. Replies 401/403/404 and
-   * returns null when refused. Assignment is never consulted for access —
-   * only the actor's own relationship / admin scope with the learner.
-   */
-  async function scopeFor(req: FastifyRequest, reply: FastifyReply, c: SupportCaseRecord): Promise<CaseScope | null> {
+  async function learnerScope(
+    req: FastifyRequest,
+    reply: FastifyReply,
+    learnerId: string,
+    tenantId?: string,
+    caseRecord?: SupportCaseRecord,
+    fallbackSupportReason?: string,
+  ): Promise<CaseScope | null> {
     const ctx = req.enterpriseContext;
     if (!ctx?.actorId || !ctx.actorRole) {
       void reply.code(401).send({ error: { code: "UNAUTHENTICATED", message: "Authentication required", retryable: false } });
@@ -222,13 +224,13 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
       return { actor, relationship: "service", relationships: ["service"], isOwner: false, isAdmin: true, isService: true };
     }
     if (ctx.actorRole === "learner") {
-      audit(req, "SUPPORT_CASE_ACCESS_DENIED", c, { reason: "learner_scope" });
+      audit(req, "SUPPORT_CASE_ACCESS_DENIED", caseRecord ?? null, { learnerId, reason: "learner_scope" });
       void forbidden(reply, "support cases are an adult surface");
       return null;
     }
-    if (ctx.actorRole !== "platform_admin" && ctx.tenant?.tenantId !== c.tenantId) {
+    if (tenantId && ctx.actorRole !== "platform_admin" && ctx.tenant?.tenantId !== tenantId) {
       // Foreign tenant: the record does not exist for this operator.
-      audit(req, "SUPPORT_CASE_ACCESS_DENIED", c, { reason: "cross_tenant" });
+      audit(req, "SUPPORT_CASE_ACCESS_DENIED", caseRecord ?? null, { learnerId, reason: "cross_tenant" });
       void notFound(reply);
       return null;
     }
@@ -245,17 +247,17 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
         typeof req.headers["x-support-reason"] === "string"
           ? (req.headers["x-support-reason"] as string)
           : CASE_ADMIN_ROLES.has(ctx.actorRole)
-            ? `support_case:${c.id}`
+            ? (fallbackSupportReason ?? `support_case:${caseRecord?.id ?? learnerId}`)
             : undefined;
       const decision = await resolveAccess({
         actorId: ctx.actorId,
         actorRole: ctx.actorRole,
         actorTenantId: ctx.tenant?.tenantId,
-        learnerId: c.learnerId,
+        learnerId,
         supportReason,
       });
       if (!decision.allow) {
-        audit(req, "SUPPORT_CASE_ACCESS_DENIED", c, { reason: decision.reason });
+        audit(req, "SUPPORT_CASE_ACCESS_DENIED", caseRecord ?? null, { learnerId, reason: decision.reason });
         if (decision.reason === "learner_not_found") void notFound(reply);
         else void forbidden(reply, decision.reason);
         return null;
@@ -264,20 +266,26 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
     }
     const usable = relationships.filter((r) => r !== "self");
     if (usable.length === 0) {
-      audit(req, "SUPPORT_CASE_ACCESS_DENIED", c, { reason: "learner_scope" });
+      audit(req, "SUPPORT_CASE_ACCESS_DENIED", caseRecord ?? null, { learnerId, reason: "learner_scope" });
       void forbidden(reply, "support cases are an adult surface");
       return null;
     }
     const isAdmin = usable.some((r) => ADMIN_RELATIONSHIPS.has(r));
-    const isOwner = c.ownerUserId === ctx.actorId;
     return {
       actor,
       relationship: usable.find((r) => ADMIN_RELATIONSHIPS.has(r)) ?? usable[0]!,
       relationships: usable,
-      isOwner,
+      isOwner: false,
       isAdmin,
       isService: false,
     };
+  }
+
+  /** Case and learner-list reads share the same live relationship resolution. */
+  async function scopeFor(req: FastifyRequest, reply: FastifyReply, c: SupportCaseRecord): Promise<CaseScope | null> {
+    const base = await learnerScope(req, reply, c.learnerId, c.tenantId, c);
+    if (!base || base.isService) return base;
+    return { ...base, isOwner: c.ownerUserId === base.actor.actorId };
   }
 
   /**
@@ -396,6 +404,34 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
       return reply.send(envelope({ cases }, now));
     },
   );
+
+  app.get<{ Params: { learnerId: string } }>("/api/support-cases/learners/:learnerId", async (req, reply) => {
+    const ctx = req.enterpriseContext;
+    if (!ctx?.actorId || !ctx.actorRole) {
+      return reply.code(401).send({ error: { code: "UNAUTHENTICATED", message: "Authentication required", retryable: false } });
+    }
+    const learnerId = req.params.learnerId;
+    if (!UUID_RE.test(learnerId)) {
+      return reply.code(400).send({ error: { code: "VALIDATION_FAILED", message: "learnerId must be a UUID", retryable: false } });
+    }
+    const baseScope = await learnerScope(req, reply, learnerId, undefined, undefined, `support_case_list:${learnerId}`);
+    if (!baseScope) return;
+    if (baseScope.isService) return forbidden(reply, "a learner relationship is required");
+
+    const tenantId = ctx.tenant?.tenantId;
+    if (!tenantId || !UUID_RE.test(tenantId)) {
+      return forbidden(reply, "a tenant-scoped learner relationship is required");
+    }
+    const rows = await store.listCases({ tenantId, learnerId, limit: 50 });
+    const cases: unknown[] = [];
+    for (const c of rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())) {
+      const scope = { ...baseScope, isOwner: c.ownerUserId === baseScope.actor.actorId };
+      if (!(scope.isOwner || scope.isAdmin || scope.isService || scope.relationships.some((r) => RELATIONSHIP_HOLDERS.has(r)))) continue;
+      cases.push(projectCase(c, scope));
+    }
+    audit(req, "SUPPORT_CASE_LEARNER_LIST", null, { learnerId, count: cases.length });
+    return reply.send(envelope({ cases }, clock()));
+  });
 
   /** scopeFor without replying — used by the list filter. */
   async function silentScope(req: FastifyRequest, c: SupportCaseRecord): Promise<CaseScope | null> {

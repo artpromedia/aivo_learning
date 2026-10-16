@@ -474,6 +474,117 @@ test("F2-B2 refusals: learner, stranger parent, foreign admin, wrong guardian, u
   assert.equal(state.json().decisions.length, 0);
 });
 
+test("F2-B8 inbox authority, pending decisions, history, and idempotent admin notifications", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  const { notificationTasks, users } = await import("@aivo/db");
+  const w = await seedWorld(db);
+  const secondAdmin = await w.mkUser(w.schoolTenantId, "DISTRICT_ADMIN", "f2-second-school-admin");
+  const d = await draft(app, w.parent.jwt, {
+    idempotencyKey: uniq("inbox"),
+    kind: "family_to_school_link",
+    learnerId: w.learner.id,
+    destinationTenantId: w.schoolTenantId,
+    request: { scope: ["progress_summary"] },
+  });
+  const p = await preview(app, w.parent.jwt, d.transition.id, d.transition.version);
+
+  const inbox = await call(app, "GET", `${BASE}/inbox?status=previewed&kind=family_to_school_link&limit=1`, w.schoolAdmin.jwt);
+  assert.equal(inbox.statusCode, 200, inbox.body);
+  assert.equal(inbox.json().transitions.length, 1);
+  assert.equal(inbox.json().transitions[0].transition.id, d.transition.id);
+  assert.deepEqual(inbox.json().transitions[0].pendingDecision, { party: "destination_admin", role: "SCHOOL_ADMIN" });
+  assert.equal(inbox.json().transitions[0].requestedAt, inbox.json().transitions[0].transition.createdAt);
+
+  const tasks = await db
+    .select()
+    .from(notificationTasks)
+    .where(eq(notificationTasks.learnerId, w.learner.id));
+  assert.equal(tasks.length, 2);
+  assert.deepEqual(
+    new Set(tasks.map((task: any) => task.audienceUserId)),
+    new Set([w.schoolAdmin.id, secondAdmin.id]),
+  );
+  for (const task of tasks) {
+    assert.equal(task.kind, "continuity_decision_required");
+    assert.equal(task.deepLink, `${BASE.replace("/api/family/continuity", "/admin/continuity")}/${d.transition.id}`);
+    assert.equal(task.dedupeKey, `continuity:${d.transition.id}:v${p.previewVersion}:${task.audienceUserId}`);
+    assert.doesNotMatch(`${task.title} ${task.body}`, new RegExp(w.learner.name));
+    assert.match(task.body, /family has requested a school link/i);
+  }
+
+  const guardianDecision = await decide(app, w.parent.jwt, d.transition.id, {
+    expectedVersion: p.transition.version,
+    party: "source_guardian",
+    decision: "approve",
+    previewVersion: p.previewVersion,
+    verification: { method: "jwt" },
+  });
+  const afterFirstDecision = await db
+    .select()
+    .from(notificationTasks)
+    .where(eq(notificationTasks.learnerId, w.learner.id));
+  assert.equal(afterFirstDecision.length, 2, "the same preview version does not fan out duplicate tasks");
+  const pendingAgain = await call(app, "GET", `${BASE}/inbox`, w.schoolAdmin.jwt);
+  assert.equal(pendingAgain.statusCode, 200);
+  assert.equal(pendingAgain.json().transitions.length, 1);
+
+  const authorized = await decide(app, w.schoolAdmin.jwt, d.transition.id, {
+    expectedVersion: guardianDecision.transition.version,
+    party: "destination_admin",
+    decision: "approve",
+    previewVersion: p.previewVersion,
+    verification: { method: "jwt" },
+  });
+  assert.equal(authorized.transition.status, "authorized");
+  const history = await call(app, "GET", `${BASE}/inbox?status=authorized`, w.schoolAdmin.jwt);
+  assert.equal(history.statusCode, 200);
+  assert.equal(history.json().transitions.length, 1);
+  assert.equal(history.json().transitions[0].pendingDecision, null);
+
+  const foreign = await call(app, "GET", `${BASE}/inbox`, w.foreignAdmin.jwt);
+  assert.equal(foreign.statusCode, 200);
+  assert.deepEqual(foreign.json().transitions, [], "another tenant's rows are not exposed");
+  const teacher = await call(app, "GET", `${BASE}/inbox`, w.teacher.jwt);
+  assert.equal(teacher.statusCode, 403);
+  assert.equal(teacher.json().error.code, "FORBIDDEN");
+
+  const emptyWorld = await seedWorld(db);
+  const empty = await call(app, "GET", `${BASE}/inbox`, emptyWorld.schoolAdmin.jwt);
+  assert.equal(empty.statusCode, 200);
+  assert.deepEqual(empty.json().transitions, []);
+
+  const revokedWorld = await seedWorld(db);
+  const revokedDraft = await draft(app, revokedWorld.parent.jwt, {
+    idempotencyKey: uniq("inbox-revoked"),
+    kind: "family_to_school_link",
+    learnerId: revokedWorld.learner.id,
+    destinationTenantId: revokedWorld.schoolTenantId,
+    request: { scope: ["progress_summary"] },
+  });
+  await preview(app, revokedWorld.parent.jwt, revokedDraft.transition.id, revokedDraft.transition.version);
+  await db.update(users).set({ role: "TEACHER" }).where(eq(users.id, revokedWorld.schoolAdmin.id));
+  const revoked = await call(app, "GET", `${BASE}/inbox`, revokedWorld.schoolAdmin.jwt);
+  assert.equal(revoked.statusCode, 403);
+  assert.equal(revoked.json().error.code, "FORBIDDEN");
+
+  const platformWorld = await seedWorld(db);
+  const recovery = await draft(app, platformWorld.reviewer.jwt, {
+    idempotencyKey: uniq("platform-inbox"),
+    kind: "account_manager_recovery",
+    learnerId: platformWorld.learner.id,
+    request: { newManagerUserId: platformWorld.coParent.id },
+  });
+  await preview(app, platformWorld.reviewer.jwt, recovery.transition.id, recovery.transition.version);
+  const platformInbox = await call(app, "GET", `${BASE}/inbox`, platformWorld.reviewer.jwt);
+  assert.equal(platformInbox.statusCode, 200, platformInbox.body);
+  const recoveryTransition = platformInbox.json().transitions.find(
+    (row: any) => row.transition.id === recovery.transition.id,
+  );
+  assert.ok(recoveryTransition);
+  assert.deepEqual(recoveryTransition.pendingDecision, { party: "platform_reviewer", role: "PLATFORM_ADMIN" });
+});
+
 test("F2-B3 revoked permission mid-flight: removed admin assignment and lost parent_id are refused", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const { eq } = await import("drizzle-orm");
