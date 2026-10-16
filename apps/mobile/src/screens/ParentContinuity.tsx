@@ -300,17 +300,23 @@ export function ParentContinuityDetail() {
       {error ? <View style={s.banner}><Text style={s.error}>{errorMessage(t, error)}</Text>{error.startsWith("STALE_") ? <Button label={t("actions.reloadLatest")} onPress={reload} secondary /> : null}{error === "TRANSITION_IN_FLIGHT" && inFlightId ? <Button label={t("actions.openTransition")} onPress={() => navigate("parent-continuity-detail", { detail: { kind: "learner", id: learnerId, title: "" }, intent: makeIntent("parent-continuity-detail", `/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(inFlightId)}`, { learnerId, transitionId: inFlightId }) })} secondary /> : null}</View> : null}
       <Card>
         <Heading>{t("detail.preview")}</Heading>
-        <Text style={s.body}>{t("detail.previewVersion")}: {transition.previewVersion}</Text>
-        {sections.map(([name, items]) => <View key={name} style={s.row}>
-          <Text style={s.cardTitle}>{t(`previewSections.${name}`)}</Text>
-          <Text style={s.body}>{items.length ? items.map((item) => previewLabel(t, item)).join(", ") : t("detail.none")}</Text>
-        </View>)}
-        <Heading>{t("detail.evidence")}</Heading>
-        <Text style={s.body}>{t("evidence.compatible")}: {(preview?.evidence.compatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
-        <Text style={s.body}>{t("evidence.incompatible")}: {(preview?.evidence.incompatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
-        <Text style={s.body}>{t("evidence.stale")}: {(preview?.evidence.stale ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
-        <Text style={s.body}>{t("detail.reassessment")}: {preview?.reassessmentRouted ? t("detail.yes") : t("detail.no")}</Text>
-        {preview?.irreversibleExternal.length ? <Text style={s.error}>{t("detail.irreversibleWarning", { count: preview.irreversibleExternal.length })}</Text> : null}
+        {transition.previewVersion > 0 ? <Text style={s.body}>{t("detail.previewVersion")}: {transition.previewVersion}</Text> : null}
+        {transition.previewVersion === 0 ? (
+          <Text style={s.body}>{t("detail.previewPending")}</Text>
+        ) : (
+          <>
+            {sections.map(([name, items]) => <View key={name} style={s.row}>
+              <Text style={s.cardTitle}>{t(`previewSections.${name}`)}</Text>
+              <Text style={s.body}>{items.length ? items.map((item) => previewLabel(t, item)).join(", ") : t("detail.none")}</Text>
+            </View>)}
+            <Heading>{t("detail.evidence")}</Heading>
+            <Text style={s.body}>{t("evidence.compatible")}: {(preview?.evidence?.compatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
+            <Text style={s.body}>{t("evidence.incompatible")}: {(preview?.evidence?.incompatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
+            <Text style={s.body}>{t("evidence.stale")}: {(preview?.evidence?.stale ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
+            <Text style={s.body}>{t("detail.reassessment")}: {preview?.reassessmentRouted ? t("detail.yes") : t("detail.no")}</Text>
+            {(preview?.irreversibleExternal?.length ?? 0) > 0 ? <Text style={s.error}>{t("detail.irreversibleWarning", { count: preview?.irreversibleExternal?.length ?? 0 })}</Text> : null}
+          </>
+        )}
       </Card>
       {transition.kind === "payer_change"
         ? <Card><Heading>{t("headings.paymentResponsibility")}</Heading><Text style={s.body}>{t("effects.payer_change.payment")}</Text><Text style={s.body}>{t("effects.payer_change.unchanged")}</Text></Card>

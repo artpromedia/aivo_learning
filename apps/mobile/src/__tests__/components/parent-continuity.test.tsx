@@ -101,6 +101,32 @@ test("native continuity draft renders the supported household payer request", as
   expect(await screen.findByText("continuity.actions.createDraft")).toBeTruthy();
 });
 
+test("native continuity detail renders the pending-preview state for an empty preview object (no crash)", async () => {
+  // useData is mocked to hand back mockTransition itself — a freshly drafted
+  // transition is the same shape with an empty preview + previewVersion 0.
+  const saved = { status: mockTransition.transition.status, preview: mockTransition.transition.preview, previewVersion: mockTransition.transition.previewVersion };
+  Object.assign(mockTransition.transition, { status: "drafted", preview: {}, previewVersion: 0 });
+  try {
+    render(<ParentContinuityDetail />);
+    expect(await screen.findByText("continuity.detail.previewPending")).toBeTruthy();
+    expect(screen.queryByText(/previewSections\.shared/)).toBeNull();
+    expect(screen.getByText("continuity.actions.preview")).toBeTruthy();
+  } finally {
+    Object.assign(mockTransition.transition, saved);
+  }
+});
+
+test("native continuity detail renders the pending-preview state for preview null", async () => {
+  const saved = { status: mockTransition.transition.status, preview: mockTransition.transition.preview, previewVersion: mockTransition.transition.previewVersion };
+  Object.assign(mockTransition.transition, { status: "drafted", preview: null, previewVersion: 0 });
+  try {
+    render(<ParentContinuityDetail />);
+    expect(await screen.findByText("continuity.detail.previewPending")).toBeTruthy();
+  } finally {
+    Object.assign(mockTransition.transition, saved);
+  }
+});
+
 test("native continuity detail renders all four preview sections", async () => {
   render(<ParentContinuityDetail />);
   expect(await screen.findByText("continuity.previewSections.shared")).toBeTruthy();
