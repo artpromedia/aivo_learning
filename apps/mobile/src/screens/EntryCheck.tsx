@@ -183,7 +183,7 @@ export function EntryCheck() {
     taps.current = [];
     const s = scheduleTimingTask(
       { bpm: task.bpm, leadInBeats: task.leadInBeats, tapBeats: task.tapBeats, auditory: task.modality === "auditory" },
-      (i) => setBeat(i),
+      (i) => { if (i >= 0) setBeat(i); },
     );
     if (!s) { void submit(task, { playbackFailed: true }); return; }
     schedRef.current = s;
@@ -196,6 +196,9 @@ export function EntryCheck() {
     schedRef.current = null;
     setRunning(false);
     if (!s) return;
+    // A beat the player could not start was never audible — report the
+    // failure instead of scoring taps against clicks the learner missed.
+    if (s.playbackFailed()) { void submit(task, { playbackFailed: true }); return; }
     void submit(task, { tapOffsetsMs: offsetsForTaps(taps.current, s.beatTimes, task.leadInBeats), deviceLatencyMs: latencyMs });
   };
 
@@ -215,7 +218,7 @@ export function EntryCheck() {
           ) : (
             <View>
               <Text style={s.body} accessibilityLiveRegion="polite">{t("entryCheck.access.tapAlong", { beat: Math.max(0, scBeat + 1) })}</Text>
-              <Pressable testID="sound-check-tap" accessibilityRole="button" onPress={() => scTaps.current.push(entryClock())}
+              <Pressable testID="sound-check-tap" accessibilityRole="button" onPressIn={() => scTaps.current.push(entryClock())}
                 style={[s.bigTap, scBeat < 0 && { opacity: 0.6 }]}>
                 <Text style={s.bigTapText}>{t("entryCheck.access.tap")}</Text>
               </Pressable>
@@ -248,7 +251,7 @@ export function EntryCheck() {
                   <Text style={[s.ringText, beat >= current.leadInBeats && { color: "#fff" }]}>{beat >= 0 ? beat + 1 : ""}</Text>
                 </View>
                 <Text style={s.body}>{beat < current.leadInBeats ? t("entryCheck.task.timing.leadIn") : t("entryCheck.task.timing.tapNow")}</Text>
-                <Pressable testID="timing-tap" accessibilityRole="button" onPress={tap} style={s.bigTap}>
+                <Pressable testID="timing-tap" accessibilityRole="button" onPressIn={tap} style={s.bigTap}>
                   <Text style={s.bigTapText}>{t("entryCheck.task.timing.tap", { count: taps.current.length })}</Text>
                 </Pressable>
                 <Btn label={t("entryCheck.task.timing.submit")} disabled={busy || taps.current.length === 0} onPress={() => finishTiming(current)} />

@@ -104,7 +104,7 @@ test("timing submit carries the calibrated latency as deviceLatencyMs", async ()
   mockSchedule.mockImplementation((opts: { leadInBeats: number }, onBeat: (i: number, tap: boolean) => void) => {
     let i = 0;
     const iv = setInterval(() => onBeat(i, i++ >= opts.leadInBeats), 10);
-    return { beatTimes: [1000, 1750, 2500, 3250, 4000], stop: () => clearInterval(iv) };
+    return { beatTimes: [1000, 1750, 2500, 3250, 4000], stop: () => clearInterval(iv), playbackFailed: () => false };
   });
   mockPostAttempt.mockResolvedValue({ status: "success", data: { result: "valid", opportunityExhausted: false, replayed: false } });
   render(<EntryCheck />);
@@ -113,7 +113,7 @@ test("timing submit carries the calibrated latency as deviceLatencyMs", async ()
   await waitFor(() => screen.getByTestId("task-t1"), { timeout: 8000 });
   fireEvent.press(screen.getByText("Play the beat"));
   const tapBtn = await screen.findByTestId("timing-tap");
-  fireEvent.press(tapBtn);
+  fireEvent(tapBtn, "pressIn");
   await waitFor(() => screen.getByText("TAP (1)"), { timeout: 8000 });
   fireEvent.press(screen.getByText("That's my rhythm"));
   await waitFor(() =>
@@ -123,4 +123,49 @@ test("timing submit carries the calibrated latency as deviceLatencyMs", async ()
       tapOffsetsMs: expect.any(Array),
     })),
   { timeout: 8000 });
+}, 15000);
+
+test("a failed auditory beat submits playbackFailed instead of tap offsets", async () => {
+  mockRunSoundCheck.mockResolvedValue(42);
+  const task = timingTask("auditory");
+  mockAccessCheck.mockResolvedValue(envelope(session({ status: "active", taskSet: "auditory", position: 1 }), task));
+  let failed = false;
+  mockSchedule.mockImplementation((opts: { leadInBeats: number }, onBeat: (i: number, tap: boolean) => void) => {
+    let i = 0;
+    const iv = setInterval(() => { if (i === 3) failed = true; onBeat(i, i++ >= opts.leadInBeats); }, 10);
+    return { beatTimes: [1000, 1750, 2500, 3250, 4000], stop: () => clearInterval(iv), playbackFailed: () => failed };
+  });
+  mockPostAttempt.mockResolvedValue({ status: "success", data: { result: "valid", opportunityExhausted: false, replayed: false } });
+  render(<EntryCheck />);
+  fireEvent.press(await screen.findByText("Play the clicks"));
+  await waitFor(() => screen.getByTestId("task-t1"), { timeout: 8000 });
+  fireEvent.press(screen.getByText("Play the beat"));
+  const tapBtn = await screen.findByTestId("timing-tap");
+  fireEvent(tapBtn, "pressIn");
+  await waitFor(() => screen.getByText("TAP (1)"), { timeout: 8000 });
+  fireEvent.press(screen.getByText("That's my rhythm"));
+  await waitFor(() =>
+    expect(mockPostAttempt).toHaveBeenCalledWith("l1", "s1", expect.objectContaining({
+      taskId: "t1",
+      playbackFailed: true,
+    })),
+  { timeout: 8000 });
+}, 15000);
+
+test("taps are recorded on onPressIn, not onPress", async () => {
+  mockRunSoundCheck.mockResolvedValue(30);
+  mockAccessCheck.mockResolvedValue(envelope(session({ status: "active", taskSet: "auditory", position: 1 }), timingTask("auditory")));
+  mockSchedule.mockImplementation((opts: { leadInBeats: number }, onBeat: (i: number, tap: boolean) => void) => {
+    let i = 0;
+    const iv = setInterval(() => onBeat(i, i++ >= opts.leadInBeats), 10);
+    return { beatTimes: [1000, 1750, 2500, 3250, 4000], stop: () => clearInterval(iv), playbackFailed: () => false };
+  });
+  render(<EntryCheck />);
+  fireEvent.press(await screen.findByText("Play the clicks"));
+  await waitFor(() => screen.getByTestId("task-t1"), { timeout: 8000 });
+  fireEvent.press(screen.getByText("Play the beat"));
+  const tapBtn = await screen.findByTestId("timing-tap");
+  // onPressIn records the tap even when the press never completes
+  fireEvent(tapBtn, "pressIn");
+  await waitFor(() => screen.getByText("TAP (1)"), { timeout: 8000 });
 }, 15000);
