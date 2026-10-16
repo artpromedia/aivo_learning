@@ -145,6 +145,8 @@ export async function buildApp() {
   await registerAccessGrantRoutes(app);
   await registerBrainApprovalRoutes(app);
   await registerBrainCorrectionRoutes(app);
+  const { registerBrainLensRoutes } = await import("./routes/brain-lens.js");
+  await registerBrainLensRoutes(app);
   await registerGuardianAndPinHelpRoutes(app);
   // Internal (x-internal-key) guardian roster for the web app's child-safety
   // authority checks (C09) — ids only, never a name.

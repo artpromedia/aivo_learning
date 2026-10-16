@@ -119,9 +119,6 @@ const FIXTURE_PASSWORD = process.env.E2E_CLERK_FIXTURE_PASSWORD ?? "E2e-clerk-fi
  *  exchanges with tenant_legacy_only — staff journeys need dual). */
 const DISTRICT_INVITER_EMAIL = "fixture-inviter@e2e.test";
 
-/** J2/J5 → J17 parity handoff (tests in this file run serially, in order). */
-const parity: { subject?: string; userId?: string; source?: string } = {};
-
 const SIGNED_OUT = /\/signin/;
 
 /** The URL never left the auth surface AND no aivo_session exists. */
@@ -231,10 +228,6 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       expectedLinks: 1,
       auditEvent: undefined,
     });
-
-    parity.subject = claims.sub;
-    parity.userId = seed.userId;
-    parity.source = "J2";
   });
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -364,10 +357,6 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       state.links?.[0]?.migrationSource,
       `[${journey}] the identity link must carry migrationSource=migration (ledger adoption, not JIT)`,
     ).toBe("migration");
-
-    parity.subject ??= claims.sub;
-    parity.userId ??= seed.userId;
-    parity.source ??= "J5";
   });
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -840,36 +829,41 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
   });
 
   // ───────────────────────────────────────────────────────────────────────────
-  // J17 — mobile/web same-UUID parity. The invariant both platforms converge
-  // on: for the fixture subject there is exactly ONE identity link and its
-  // userId is the seeded AIVO UUID. The mobile lane drives the SAME identity
-  // through the SAME exchange (apps/mobile/.maestro/flows/clerk-adult-signin
-  // .yaml → /api/auth/clerk/exchange), and the unique (issuer, subject) index
-  // on identity_links makes a second, divergent link IMPOSSIBLE to insert —
-  // so proving "one link, seeded UUID" here proves the mobile session can
-  // only ever resolve the same account. Runs off J2/J5's recorded subject
-  // (this file executes serially, in order).
+  // J17 — identity-link invariant (web). For a Clerk subject there is exactly
+  // ONE active identity link, and it resolves to the seeded AIVO UUID. This
+  // is a DATABASE invariant (unique (issuer, subject) on identity_links), not
+  // device parity: the mobile half stays a separate requirement, proven by the
+  // Maestro exchange (apps/mobile/.maestro/flows/clerk-adult-signin.yaml) on
+  // the mobile lane.
+  //
+  // Self-contained by design. Run 38675319380 failed J17 because it read a
+  // module-level subject that J2/J5 had written in an EARLIER worker process:
+  // Playwright discards the worker after any failing test (J3/J12 there), so
+  // the next test starts in a fresh process with empty module state, even
+  // with workers: 1. It now seeds its own
+  // deterministic fixture (same address → same Clerk user every run, so the
+  // fixture is idempotent) and performs its own real email-OTP exchange
+  // before reading the link ledger. No state crosses tests, workers or runs.
   // ───────────────────────────────────────────────────────────────────────────
-  test("J17 mobile/web parity: exactly one link, and it is the seeded UUID", async ({ request }) => {
+  test("J17 identity-link invariant: own real exchange → exactly one active link to the seeded UUID", async ({ page }) => {
     requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
     requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
-    requireOrSkip(
-      !parity.subject || !parity.userId,
-      "a completed J2/J5 journey in this run (parity source)",
-      "E2E_CLERK_TEST_MODE=1 + E2E_FIXTURE_AUTH_TOKEN so J2/J5 run first",
-    );
-    const journey = `J17 parity (via ${parity.source})`;
+    const journey = "J17 identity-link invariant";
+    const api = page.request;
+    const email = clerkTestEmail("j17");
 
-    const state = await clerkState(request, { subject: parity.subject! });
-    expect(
-      state.links?.length,
-      `[${journey}] subject ${parity.subject} must hold exactly ONE identity link`,
-    ).toBe(1);
+    const seed = await seedCohort(api, { kind: "pre_clerk_parent", email });
+    const exchange = await signInWithClerkEmailCode(page, email);
+    expect(exchange.status, `[${journey}] the real exchange must succeed (got ${exchange.status}: ${exchange.body?.error ?? "no error"})`).toBe(200);
+    expect(exchange.body?.user?.id, `[${journey}] the exchange must resolve the seeded AIVO UUID`).toBe(seed.userId);
+    const { sub } = await clerkTokenClaims(page);
+
+    const state = await clerkState(api, { subject: sub });
+    expect(state.links?.length, `[${journey}] subject ${sub} must hold exactly ONE identity link`).toBe(1);
     expect(
       state.links?.[0]?.userId,
-      `[${journey}] the one link must resolve to the seeded AIVO UUID — the same ` +
-        `invariant the Maestro exchange converges on; (issuer,subject) is unique so divergence cannot exist`,
-    ).toBe(parity.userId);
+      `[${journey}] the one link must resolve to the seeded AIVO UUID; (issuer,subject) is unique so a divergent link cannot exist`,
+    ).toBe(seed.userId);
     expect(state.links?.[0]?.status, `[${journey}] the link must be active`).toBe("active");
   });
 

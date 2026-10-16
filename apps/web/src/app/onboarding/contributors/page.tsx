@@ -35,6 +35,8 @@ import {
 import { officialRecordStationUrl } from "@/lib/onboarding/official-record-station";
 import { journeyRoleFor } from "@/lib/journey/roles";
 import { RoleBadge } from "@/components/journey";
+import { ContributorStatusPills } from "@/components/brain/state-kit";
+import { mapContributorRow } from "@/lib/journey/contributor-row";
 
 const ROLE_ICONS: Record<string, LucideIcon> = { parent: Users, teacher: GraduationCap, caregiver: HeartHandshake, therapist: Brain };
 
@@ -178,6 +180,16 @@ export default function ContributorsStepPage() {
                           {journeyRoleFor(s.role) ? <RoleBadge role={journeyRoleFor(s.role)!} /> : null}
                         </div>
                         {s.email ? <div className="text-[12px] text-muted-faint">{s.email}</div> : null}
+                        {/* R3: access + submission + the policy being set —
+                            separate pills, never one blended status. */}
+                        <div className="mt-1.5">
+                          <ContributorStatusPills
+                            row={mapContributorRow({
+                              inviteStatus: "accepted",
+                              required: s.required ? "required" : "optional",
+                            })}
+                          />
+                        </div>
                       </div>
                       <button
                         type="button"

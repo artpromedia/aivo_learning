@@ -451,6 +451,11 @@ function render(nodes: Node[], locale: string, vals: Vals, pound: string | null)
  * Format an ICU message. Throws `MessageFormatError` rather than emitting
  * partially-resolved template syntax — see the module header.
  */
+/** Locale-aware date string for display fields (never slice an ISO). */
+export function formatDate(locale: string, iso: string | Date, style: keyof typeof DATE_STYLES = "medium"): string {
+  return formatDateTime(locale, new Date(iso), "date", style, "date");
+}
+
 export function formatMessage(message: string, locale: string, vals?: Vals): string {
   const ast = parse(message);
   // Fast path: a message with no placeholders needs no arguments at all.

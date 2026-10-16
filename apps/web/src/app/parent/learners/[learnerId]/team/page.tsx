@@ -16,6 +16,8 @@ import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { TeamSeatUsage } from "@/components/parent/TeamSeatUsage";
 import type { BaselineReadiness } from "@/lib/api";
 import { contributorRows, entryForMember } from "@/lib/readiness/model";
+import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
+import { ContributorStatusPills } from "@/components/brain/state-kit";
 import { RequirementChip } from "@/components/parent/readiness/RequirementChip";
 import { EvidenceStateBadge } from "@/components/parent/readiness/EvidenceStateBadge";
 import { TwoSwitchesPanel } from "@/components/parent/readiness/TwoSwitchesPanel";
@@ -272,6 +274,11 @@ export default function TeamHubPage() {
         </div>
       )}
       {team.status === "success" && list.length > 0 && (
+        <p className="mb-3 rounded-xl border border-subtle bg-slate-50 px-3 py-2 text-[12px] text-muted" role="note">
+          🔒 {t("privacyRule")}
+        </p>
+      )}
+      {team.status === "success" && list.length > 0 && (
         <div className="grid gap-3.5 sm:grid-cols-2">
           {list.map((m) => {
             const roleMeta = ROLE_META[m.teamRole as TeamRole];
@@ -308,6 +315,15 @@ export default function TeamHubPage() {
                     </span>
                   )}
                   {reqInfo && <RequirementChip entry={reqInfo.entry} required={reqInfo.required} />}
+                  {/* R3: the five contributor-status fields as separate
+                      pills — a field with no source renders no pill, and an
+                      optional policy never blocks readiness. */}
+                  <ContributorStatusPills
+                    row={mapContributorRow({
+                      ...memberStatusInputs(m.status),
+                      required: reqInfo ? (reqInfo.required ? "required" : "optional") : null,
+                    })}
+                  />
                 </div>
                 <div className="min-w-0">
                   <div className="text-[14.5px] font-extrabold text-ink">{m.name}</div>
@@ -317,6 +333,11 @@ export default function TeamHubPage() {
                     <div className="mt-1.5">
                       <EvidenceStateBadge entry={reqInfo.entry} />
                     </div>
+                  )}
+                  {/* WS8 B: an OPTIONAL contributor who has not answered yet
+                      never delays the learner's start — say so, not a warning. */}
+                  {reqInfo && !reqInfo.required && m.status === "invited" && (
+                    <div className="mt-1.5 text-xs text-muted">{t("didNotWait", { name })}</div>
                   )}
                 </div>
                 {reqInfo && readiness && (

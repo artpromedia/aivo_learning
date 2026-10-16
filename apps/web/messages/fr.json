@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "Aller à la première section incomplète",
       "submitFailedTitle": "L'envoi n'a pas abouti",
       "submitFailedBody": "Vos réponses sont enregistrées en brouillon — rien n'est perdu. Veuillez réessayer d'envoyer.",
-      "submitFailedRetry": "Réessayer"
+      "submitFailedRetry": "Réessayer",
+      "split": {
+        "label": "Deux choses différentes",
+        "body": "Deux choses différentes : ce à quoi {name} est inscrit·e, et ce que vous avez remarqué sur la façon dont {name} apprend. La première définit le programme. La seconde façonne la présentation des leçons — elle n'abaisse jamais l'objectif.",
+        "reportedNote": "Enregistré exactement comme vous l'avez rapporté — jamais comme un score, un niveau ou un diagnostic. C'est le travail de {name} pendant les activités de point de départ qui mesure les compétences."
+      }
     },
     "baseline": {
       "coachTag": "J’apprendrai ce qui est le mieux pour toi",
@@ -2380,7 +2385,13 @@
         "offlineCta": "Continuer d’essayer",
         "voiceTitle": "Je ne t’entends pas sur cet appareil",
         "voiceSub": "Pas de souci — tu peux tout faire en touchant ou en écrivant.",
-        "voiceCta": "Continuer en touchant et en écrivant"
+        "voiceCta": "Continuer en touchant et en écrivant",
+        "objectiveUnverifiedTitle": "{tutor} attend la bonne leçon",
+        "objectiveUnverifiedSub": "Une leçon qui correspond à l'objectif de ta classe n'est pas encore prête. Nous ne te donnerons pas une autre leçon à la place — ton objectif reste le même.",
+        "objectiveUnverifiedCta": "Réessayer",
+        "objectiveUnverifiedCta2": "Retour à mes étapes",
+        "serviceUnavailableTitle": "{tutor} n'arrive pas à ouvrir ta leçon pour le moment",
+        "serviceUnavailableSub": "Rien n'a changé et rien n'est perdu — tes aides et ta progression sont enregistrées. Réessaie dans un petit moment."
       },
       "unavailable": {
         "padTitle": "L’enregistrement n’est pas prêt pour l’instant",
@@ -2475,7 +2486,16 @@
         "continueSection": "Reprends là où tu t'étais arrêté",
         "continueItem": "{subject} · {count} problèmes",
         "continueInProgress": "Tu l'avais commencée — reprends-la",
-        "continueReady": "Prête quand tu l'es"
+        "continueReady": "Prête quand tu l'es",
+        "objective": "À propos de : {subject}",
+        "confidence": "Confiance : {level}",
+        "notThis": "Pas ça",
+        "changeSubject": "Changer de matière",
+        "confLabel": {
+          "chip": "choisi par toi",
+          "keyword": "d’après ton texte",
+          "fallback": "ma meilleure estimation"
+        }
       },
       "a11y": {
         "progressMeter": "Progression de la maîtrise de la compétence",
@@ -2703,7 +2723,8 @@
           "prepare": "Nous n'avons pas pu ouvrir cette leçon. Réessaie.",
           "save": "Nous n'avons pas encore pu enregistrer cette leçon. Réessaie.",
           "answer": "Ça ne s'est pas enregistré. Réessaie."
-        }
+        },
+        "errorRetry": "Commencer"
       },
       "feedbackOkTitle": "Tu as trouvé en raisonnant !",
       "feedbackRetryTitle": "Bonne réflexion — pas encore ça",
@@ -2863,7 +2884,24 @@
             "sub": "De grandes cibles. Peu importe comment tu en atteins une, ça compte."
           }
         }
-      }
+      },
+      "goal": {
+        "label": "L'objectif du jour",
+        "warmUp": "D'abord un petit échauffement : {skill}",
+        "supportsLabel": "Aides activées",
+        "supports": {
+          "read_aloud": "Lecture à voix haute",
+          "visuals": "Images",
+          "small_steps": "Petites étapes"
+        }
+      },
+      "entryWarmup": "Échauffement : {skill}",
+      "entryAssignmentCount": "Devoir {answered} sur {total}",
+      "entryChangedTitle": "Ton enseignant a modifié ce devoir",
+      "entryChangedBody": "La version ouverte est obsolète. Lance la dernière version.",
+      "entryChangedRestart": "Lancer la dernière version",
+      "entryWithdrawnTitle": "Ce devoir a été retiré",
+      "entryWithdrawnBody": "Ton enseignant a repris ce devoir — rien n’est à rendre."
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",
@@ -3728,6 +3766,16 @@
       "keepGoing": "Continuer",
       "takeBreak": "Faire une pause",
       "aacHint": "Tu peux utiliser des images ou ton appareil de communication pour la partie où l'on parle."
+    },
+    "assignments": {
+      "section": "Pour toi",
+      "fromTeacher": "Ton devoir de {teacher}",
+      "fromSchool": "Un devoir pour toi",
+      "due": "À rendre {date}",
+      "noDue": "Pas de date limite",
+      "start": "Commencer",
+      "withdrawn": "Rien à rendre — ton enseignant l’a retiré",
+      "nothingDue": "Rien à rendre"
     }
   },
   "parent": {
@@ -8056,6 +8104,21 @@
         "conflictRetry": "Ce plan a été modifié dans un autre onglet — rechargez et réessayez.",
         "failed": "La correction n'a pas été enregistrée. Rien n'a changé — réessayez."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "Devoirs adaptatifs",
+      "version": "Version {v}",
+      "versions": "Historique des versions",
+      "edit": "Modifier",
+      "withdraw": "Retirer",
+      "withdrawConfirm": "Retirer ce devoir ? Les élèves gardent le travail terminé ; les liens ouverts cessent de fonctionner.",
+      "changeReason": "Motif du changement (facultatif)",
+      "dueAt": "Date d’échéance",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "empty": "Pas encore de devoirs adaptatifs.",
+      "withdrawn": "Retiré",
+      "changedBy": "par {teacher}"
     }
   },
   "marketing": {
@@ -14408,7 +14471,9 @@
       "subtitle": "Invitez les personnes qui soutiennent {learner}. Chacun ne voit que ce que vous autorisez.",
       "theirRole": "Son rôle",
       "title": "Équipe d'accompagnement de {learner}",
-      "deliveryWarnMsg": "Invitation à {email} enregistrée, mais l'e-mail n'a pas pu être envoyé. Vous pouvez la renvoyer."
+      "deliveryWarnMsg": "Invitation à {email} enregistrée, mais l'e-mail n'a pas pu être envoyé. Vous pouvez la renvoyer.",
+      "didNotWait": "Rien pour l'instant — le point de départ de {name} n'a pas attendu cela. Quand cela arrivera, vous le réviserez comme une mise à jour proposée.",
+      "privacyRule": "Vous voyez le statut de chaque personne et les champs touchés par sa contribution — jamais ses réponses, sauf si elle a choisi de les partager avec vous. La même règle s'applique à ce qu'elle voit des vôtres."
     },
     "seats": {
       "title": "Accès de l’équipe",
@@ -14496,6 +14561,46 @@
       "accepted": "Dans l'équipe",
       "contributed": "A contribué",
       "invited": "Invité"
+    },
+    "pill": {
+      "access": {
+        "active": "Accès actif",
+        "revoked": "Accès révoqué",
+        "withdrawn": "Accès retiré",
+        "suspended": "Accès en pause"
+      },
+      "submission": {
+        "invited": "Invité",
+        "started": "Contribution commencée",
+        "submitted": "Contribution envoyée",
+        "declined": "Refusé",
+        "expired": "Invitation expirée",
+        "mastered_independent": "Maîtrisé de façon autonome",
+        "mastered_with_support": "Maîtrisé avec aide",
+        "emerging": "En émergence",
+        "prerequisite_gap": "Écart de prérequis",
+        "access_barrier": "Barrière d'accès",
+        "not_assessed": "Non évalué"
+      },
+      "expiresOn": "expire le {date}",
+      "policy": {
+        "required": "Obligatoire",
+        "recommended": "Recommandé",
+        "optional": "Facultatif"
+      },
+      "review": {
+        "none": "Pas encore relu",
+        "under_review": "En cours de relecture",
+        "reviewed": "Relu",
+        "returned": "Renvoyé pour correction",
+        "mastered_independent": "Maîtrisé de façon autonome",
+        "mastered_with_support": "Maîtrisé avec aide",
+        "emerging": "En émergence",
+        "prerequisite_gap": "Écart de prérequis",
+        "access_barrier": "Barrière d'accès",
+        "not_assessed": "Non évalué"
+      },
+      "conflict": "Dossiers contradictoires"
     }
   },
   "admin": {
@@ -26802,21 +26907,692 @@
       "unavailableEmergency": "Si un enfant est en danger immédiat, appelez tout de suite le numéro d'urgence de votre région."
     }
   },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "Mesuré",
+      "reported": "Rapporté",
+      "inferred": "Déduit",
+      "provisional": "Provisoire",
+      "not_assessed": "Non évalué"
+    },
+    "role": {
+      "target": "Cible",
+      "bridge": "Passerelle",
+      "unbound": "Non rattaché",
+      "no_contract": "Sans contrat"
+    },
+    "targetStatus": {
+      "validated": "Cible validée",
+      "bridge_only": "Passerelle seule · aucun objectif de niveau épinglé",
+      "unresolved": "Cible non résolue"
+    },
+    "confidence": {
+      "none": "Confiance : pas encore de preuve autonome",
+      "early": "Confiance : débutante",
+      "moderate": "Confiance : modérée",
+      "high": "Confiance : élevée"
+    },
+    "volume": {
+      "label": "Volume de preuves · nombre requis fixé par la politique de preuves de {domain}",
+      "count": "{items} / {required} items autonomes pour une estimation fiable"
+    },
+    "source": {
+      "generated": "Généré par IA · relu",
+      "authored": "Rédigé",
+      "authored_variant": "Rédigé · variante certifiée",
+      "authored_fallback": "Repli rédigé",
+      "unknown": "Source non enregistrée"
+    },
+    "domain": {
+      "listLabel": "Profil cérébral par domaine",
+      "lessonEvidence": "issu des leçons",
+      "legacy": "non calibré",
+      "entryCheckPlanned": "Vérification d'entrée prévue · pas encore disponible",
+      "showFewer": "Afficher moins",
+      "moreDomains": "{n} domaines de plus",
+      "noGlobalLevel": "Absent de cette page, volontairement : aucun niveau global, aucun âge mental, aucun pourcentage unique de maîtrise. Chaque domaine repose sur ses propres preuves.",
+      "target": {
+        "heading": "Objectif cible · Niveau {grade}",
+        "noValidatedObjective": "Aucun objectif validé de niveau {grade} n'est encore rattaché",
+        "authority": "{authority}",
+        "version": "Version {version}",
+        "unit": "{unit}",
+        "pinnedBy": "épinglé via {source}",
+        "aivoDefault": "Séquence AIVO par défaut · pas encore épinglée par un enseignant",
+        "bridgeOnlyNote": "La leçon enseignée est une brique de base de niveau {objectiveGrade}. C'est une passerelle vers l'objectif de niveau {grade} et elle ne compte pas pour celui-ci.",
+        "unresolvedNote": "AIVO n'a pas encore pu confirmer un objectif de niveau {grade} pour ce domaine ; l'épinglage du programme est signalé pour révision.",
+        "bridgeGrade": "niveau {grade}",
+        "bridgeNeverCredits": "Une passerelle ne crédite jamais la cible. L'apprenant voit un échauffement ; les adultes voient la passerelle et l'objectif qu'elle sert.",
+        "readingDemand": "Exigence de lecture : texte de niveau {band} (distincte de la cible)",
+        "language": "Enseignement : {lang}",
+        "required": "Aides obligatoires : {list}",
+        "changeHint": "Les enseignants modifient l'objectif ; vous pouvez demander un changement. Un programme alternatif ou modifié est une voie distincte et auditée.",
+        "changeLink": "Programme →"
+      },
+      "tiles": {
+        "independentItems": "{n} items autonomes",
+        "supportedItems": "{n} items avec aide",
+        "regressed": "résultat ultérieur plus faible",
+        "retentionDue": "vérification de rétention à faire",
+        "independent": "Démontré en autonomie",
+        "supported": "Performance avec aide",
+        "noneIndependent": "Rien n'est encore démontré en autonomie.",
+        "noneSupported": "Aucun travail avec aide enregistré pour l'instant.",
+        "supportedNote": "Les réponses avec indice, révélées ou étayées comptent ici, jamais comme maîtrise autonome."
+      },
+      "estimate": {
+        "heading": "Estimation pédagogique actuelle",
+        "bands": "Niveau autonome {independent} · niveau avec aide {supported} · niveau d'enseignement {instructional}",
+        "sufficiency": "preuves {level}",
+        "noExactGrade": "Aucun équivalent de niveau exact n'est affiché : aucune échelle validée applicable n'est épinglée pour ce domaine."
+      },
+      "nextChecks": {
+        "heading": "Prochaines vérifications",
+        "retention": "Rétention",
+        "transfer": "Transfert",
+        "entry_check": "Vérification d'entrée",
+        "dueAfter": "à partir du {date}",
+        "noDate": "pas encore de date",
+        "none": "Aucune vérification prévue pour l'instant.",
+        "notScheduledNote": "Prévu par la politique ; les vérifications différées ne sont pas encore planifiées automatiquement par le séquenceur."
+      },
+      "why": {
+        "heading": "Pourquoi AIVO pense-t-il cela ?",
+        "sub": "Chaque observation derrière l'estimation, avec sa source ({n})",
+        "collapse": "Réduire ▴",
+        "expand": "Développer ▾",
+        "cols": {
+          "item": "Élément",
+          "objective": "Objectif",
+          "independent": "Autonome ?",
+          "supports": "Aides utilisées",
+          "result": "Résultat",
+          "source": "Source · quand",
+          "independence": "Indépendance",
+          "validity": "Validité",
+          "counted": "Comptabilisé"
+        },
+        "independent": "Autonome",
+        "supported": "Avec aide",
+        "hints": "{n} indice(s)",
+        "rung": "palier d'aide {n}",
+        "empty": "Aucune observation enregistrée pour l'instant.",
+        "rule": "{policy} · Les items répétés, les réponses révélées et les réponses avec indice ne comptent jamais comme maîtrise autonome. Un résultat ultérieur plus faible peut abaisser l'estimation.",
+        "independence": {
+          "independent": "Indépendant",
+          "guided": "Guidé",
+          "supported": "Accompagné"
+        },
+        "validity": {
+          "valid": "Valide",
+          "access_barrier": "Barrière d'accès",
+          "unscored": "Non noté"
+        },
+        "outcome": {
+          "mastered_independent": "Maîtrisé en autonomie",
+          "mastered_with_support": "Maîtrisé avec aide",
+          "emerging": "En émergence",
+          "prerequisite_gap": "Lacune de prérequis",
+          "access_barrier": "Barrière d'accès",
+          "not_assessed": "Non évalué"
+        },
+        "counts": "Compte pour la maîtrise",
+        "notCounted": "Non comptabilisé",
+        "reason": {
+          "access_barrier": "Barrière d'accès — pas une faiblesse",
+          "hint_or_scaffold": "Indice ou étayage utilisé",
+          "guided_practice": "Pratique guidée",
+          "unscored": "Observation non notée",
+          "bridge": "Travail passerelle — ne crédite jamais l'objectif"
+        }
+      },
+      "page": {
+        "title": "Profil cérébral · par domaine",
+        "subtitle": "Chaque valeur est étiquetée selon ce qu'elle est.",
+        "backToProfile": "← Profil d'apprentissage, corrections et historique de révision",
+        "scoring": {
+          "gentle": "Basé sur la participation · non noté pour la maîtrise",
+          "unscored_reflective": "Réflexif · non noté"
+        },
+        "revisionLine": "Profil rév. {version} · {status}",
+        "noRevision": "Aucune révision de profil approuvée enregistrée",
+        "reviewHistory": "Historique de révision",
+        "suggestCorrection": "Proposer une correction",
+        "noTargetHeading": "Objectif cible",
+        "notAssessedNotGuessed": "Pas encore évalué — et pas deviné. AIVO ne déduit pas un point de départ en {subject} à partir d'autres domaines. Une courte vérification d'entrée est prévue au démarrage de ce tuteur ; elle n'est pas encore disponible.",
+        "noPlanYet": "Aucun plan de leçon n'a encore été construit pour {subject}.",
+        "recentSessions": "Leçons récentes",
+        "servedAs": "servie comme {role}",
+        "whyThisLesson": "Pourquoi cette leçon ? →",
+        "revisionActive": "Rév. active {n}",
+        "revisionProposed": "Rév. proposée {n} · en révision"
+      },
+      "revision": {
+        "active": "Rév. active {n}",
+        "proposed": "Rév. proposée {n} · en révision"
+      },
+      "externalEvidence": {
+        "measured": "Mesuré · externe · {instrument} · {date}",
+        "reported": "Déclaré · {instrument} (téléversement non vérifié)",
+        "slpRecord": "bilan orthophonique",
+        "externalRecord": "document externe",
+        "noDate": "pas de date",
+        "scaleExpiredNotice": "Affirmation d'échelle exacte retirée le {date} : l'échelle a expiré. L'intervalle pédagogique reste affiché.",
+        "freshnessUnknown": "Fenêtre de preuves inconnue — le serveur n'a pas publié la politique de fraîcheur du domaine."
+      }
+    },
+    "progress": {
+      "sessionTitle": "{subject} avec {tutor} · dernière leçon",
+      "minutes": "{n} min",
+      "sessionId": "séance {id}",
+      "target": "cible {code}",
+      "bridge": "passerelle {list}",
+      "noObjectiveText": "Aucun texte d'objectif sur le contrat",
+      "whyThisLesson": "Pourquoi cette leçon ? →",
+      "noneYet": "Aucune leçon terminée pour l'instant — rien à résumer.",
+      "triad": {
+        "independent": "Fait en autonomie",
+        "independentSub": "nouvelles vérifications, sans indice",
+        "supported": "Avec aide",
+        "supportedSub": "éléments",
+        "reason": {
+          "hint_or_scaffold": "indice ou exemple résolu utilisé ({hints})",
+          "access_barrier": "obstacle d'accès — pas une mauvaise réponse",
+          "prerequisite_gap": "lacune sur une brique de base",
+          "emerging": "en émergence"
+        },
+        "accommodationNote": "Toujours actifs et jamais comptés comme aide : {list}.",
+        "supportedNote": "Compté comme avec aide, pas en autonomie.",
+        "uncertain": "Encore incertain",
+        "noneUncertain": "Rien de cette leçon n'est signalé comme incertain."
+      },
+      "next": {
+        "heading": "Ce qu'AIVO changera ensuite — et pourquoi",
+        "keep": "Conserver",
+        "fade_reversible": "Retirer · réversible",
+        "restore": "Rétablir",
+        "check": "Vérifier",
+        "unchanged": "Inchangé",
+        "none": "Aucun changement enregistré pour cette leçon."
+      },
+      "lasting": {
+        "heading": "Ce qui reste vs. ce qui est fait",
+        "completed": "Séances terminées",
+        "retention": "Rétention · vérifications à 7 jours",
+        "transfer": "Transfert · nouveau contexte",
+        "notTracked": "pas encore suivi",
+        "note": "Terminer une leçon n'est pas la même chose que la retenir. Ces éléments sont suivis séparément, à dessein."
+      },
+      "recent": {
+        "heading": "Changements récents du plan"
+      },
+      "lanes": {
+        "heading": "Les décisions que vous pouvez prendre — et ce que vous ne pouvez pas modifier",
+        "curriculum": "Programme · rôles autorisés",
+        "curriculumBody": "Objectif cible {code}. Les enseignants le modifient ; vous pouvez demander un changement. Un programme alternatif ou modifié est une voie distincte et auditée.",
+        "curriculumNone": "Aucun objectif n'est encore épinglé. Les enseignants épinglent les objectifs ; vous pouvez en demander un.",
+        "curriculumCta": "Demander un changement →",
+        "preferences": "Préférences · modifier maintenant",
+        "preferencesBody": "Motivations, type de pause, voix du tuteur. Appliquées à la prochaine leçon. Elles ne réécrivent jamais la performance mesurée.",
+        "preferencesCta": "Modifier les préférences →",
+        "measured": "Performance mesurée · lecture seule",
+        "measuredBody": "Les états de compétence, les estimations et les preuves ne changent que par de nouvelles preuves ou une demande de correction examinée — jamais par une modification.",
+        "measuredCta": "Proposer une correction →"
+      },
+      "bridgeWarmup": "Cette leçon commence par un court rappel de prérequis ; il ne crédite jamais le niveau visé.",
+      "bridgeFoundation": "Un bloc de prérequis d'environ {plannedSessions} séances est prévu avant {target} ; il ne crédite jamais le niveau visé."
+    },
+    "objectivePin": {
+      "heading": "Épingles d'objectif de l'enseignant",
+      "pin": "Épingler l'objectif",
+      "unpin": "Désépingler",
+      "pinned": "Épinglé · {objective}",
+      "unpinned": "Objectif actuel · {objective}",
+      "noObjective": "Aucun objectif actuel",
+      "districtLock": "Géré par le district — l'épingle de l'enseignant est verrouillée",
+      "pinFailed": "L'épingle n'a pas été enregistrée — réessayez"
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "Un petit échauffement d'abord",
+        "body": "Un court exercice pour te préparer — il ne change pas ton niveau."
+      },
+      "foundation": {
+        "title": "On construit d'abord les bases",
+        "body": "Cela prend environ {plannedSessions} séances avant l'objectif principal."
+      },
+      "foundationNoCount": "Cela prend quelques séances avant l'objectif principal."
+    },
+    "parent": {
+      "warmup": {
+        "body": "Cette leçon commence par un court rappel de prérequis ; il ne crédite jamais le niveau visé."
+      },
+      "foundation": {
+        "body": "Un bloc de prérequis d'environ {plannedSessions} séances est prévu avant {target} ; il ne crédite jamais le niveau visé.",
+        "bodyNoCount": "Un bloc de prérequis de plusieurs séances est prévu avant l'objectif ; il ne crédite jamais le niveau visé."
+      }
+    },
+    "staff": {
+      "label": "Prérequis"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "Travail vers un programme modifié autorisé par {authorisedBy} le {date}, avec révision avant le {reviewAt}."
+        }
+      }
+    }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}, tuteur de {subject}"
+  },
+  "entryCheck": {
+    "title": "Vérification initiale de {domain}",
+    "body": "Quelques tâches courtes pour partir du bon endroit.",
+    "sub": "Environ 2 minutes. Ça ne compte jamais contre toi.",
+    "start": "Commencer la vérification",
+    "notNow": "Pas maintenant",
+    "headerPill": "À la recherche du bon départ",
+    "loading": "Préparation de la vérification…",
+    "unavailable": "Cette vérification n'est pas disponible pour l'instant.",
+    "retry": "Réessayer",
+    "resume": "Continuer",
+    "pause": "Faire une pause",
+    "skip": "Passer pour l'instant",
+    "finish": "Terminé",
+    "pausedTitle": "Pause — ta place est gardée.",
+    "progressText": "Activité {n} sur {bound} max",
+    "uncertain": {
+      "title": "Celle-là était difficile à lire",
+      "body": "Pas grave — on ne la compte pas.",
+      "chip": "Pas marquée faux"
+    },
+    "skipped": {
+      "title": "Pas de souci",
+      "body": "On pourra y revenir à tout moment."
+    },
+    "complete": {
+      "title": "Beau travail",
+      "body": "Tu as essayé {n} activités — c'était toute la vérification.",
+      "notAssessed": "L'écoute de la hauteur reste non évaluée pour l'instant — on ne marque que ce qu'on a pu vérifier."
+    },
+    "access": {
+      "title": "Petit test de son",
+      "body": "Tu vas entendre 4 clics — tape en suivant.",
+      "play": "Jouer les clics",
+      "tapAlong": "Temps {beat} — tape !",
+      "tap": "TAPE",
+      "noSound": "Je ne l'entends pas",
+      "skipSound": "Passer le son",
+      "visualNote": "Pas de son ? Tu auras la version à regarder et taper."
+    },
+    "task": {
+      "timing": {
+        "title": "Tape en suivant le rythme",
+        "body": "Écoute le compte, puis tape sur chaque temps.",
+        "visualBody": "Regarde l'anneau compter, puis tape sur chaque temps.",
+        "start": "Jouer le rythme",
+        "leadIn": "Prêt·e…",
+        "tapNow": "Tape sur le temps !",
+        "tap": "TAPE ({count})",
+        "submit": "C'est mon rythme"
+      },
+      "choice": {
+        "title": "Quel rythme as-tu entendu ?",
+        "body": "Choisis le motif qui correspond.",
+        "pulse": "Le rythme entendu",
+        "options": "Options de rythme",
+        "submit": "C'est celle-là"
+      },
+      "quarter": "noire",
+      "half": "blanche",
+      "whole": "ronde",
+      "cantPlay": "Je ne peux pas l'entendre"
+    },
+    "adult": {
+      "title": "Vérification initiale de {domain}",
+      "what": "Une courte vérification de placement (version {version}) que l'élève a faite avant les leçons.",
+      "progress": "{n} tâches essayées sur {bound}",
+      "policy": "Version de la vérification {version}",
+      "validCount": "{n} tâches terminées",
+      "notAssessedWhy": "Certains domaines restent non évalués — hors de cette version ou bloqués par une barrière.",
+      "whatChanged": "La prochaine leçon part de ce constat, pas d'une supposition.",
+      "offerPending": "Une vérification est proposée et n'a pas encore été faite.",
+      "status": {
+        "offered": "Proposée",
+        "access_setup": "Mise en place",
+        "active": "En cours",
+        "paused": "En pause",
+        "skipped": "Passée",
+        "completed": "Terminée",
+        "unavailable": "Indisponible"
+      },
+      "construct": {
+        "rhythm_timing": "Suivre le rythme",
+        "rhythm_notation": "Lire le rythme",
+        "pitch_discrimination": "Entendre la hauteur"
+      },
+      "class": {
+        "provisional": "Premier aperçu (provisoire)",
+        "not_assessed": "Pas encore évalué"
+      },
+      "retries": "{n} nouvelles tentatives"
+    },
+    "accessOk": "Mon son fonctionne"
+  },
+  "lens": {
+    "role": {
+      "guardian": "Parent / tuteur",
+      "family_authority": "Autorité familiale",
+      "caregiver": "Aidant",
+      "district_therapist": "Thérapeute",
+      "parent_invited_therapist": "Thérapeute",
+      "district_teacher": "Enseignant",
+      "parent_invited_teacher": "Enseignant"
+    },
+    "policy": {
+      "default": "Politique de partage par défaut",
+      "district": "Politique du district",
+      "family": "Politique familiale"
+    },
+    "seeSummary": "Vous voyez {fields} champs ; {editable} permettent une demande ou modification. {hidden} champs ne vous sont pas partagés.",
+    "fieldsTitle": "Ce que vous voyez",
+    "cap": {
+      "view": "Voir",
+      "request": "Demander un changement",
+      "edit": "Modifier",
+      "hidden": "Non partagé"
+    },
+    "hiddenCount": "{n} champ(s) ne vous sont pas partagés.",
+    "notShared": {
+      "title": "Les réponses de {owner} sur {field} ne vous sont pas partagées.",
+      "body": "Vous voyez que ce champ a été modifié et par qui. Pour le détail, demandez à {owner} de le partager — AIVO ne peut pas l'accorder à sa place.",
+      "ok": "OK"
+    },
+    "accessEnded": {
+      "title": "Votre accès au profil de {learner} s'est terminé le {date}.",
+      "body": "Ce que vous avez ajouté avant le {date} reste dans l'historique de {learner} pour les personnes toujours autorisées ; vous ne le verrez plus ici.",
+      "titleNoName": "Votre accès au profil de cet élève s'est terminé le {date}.",
+      "bodyNoName": "Ce que vous avez ajouté avant le {date} reste dans l'historique de cet élève pour les personnes toujours autorisées ; vous ne le verrez plus ici."
+    },
+    "queuedRejected": {
+      "title": "Une correction enregistrée hors ligne n'a pas pu être envoyée.",
+      "body": "Votre accès a changé avant la synchronisation ; elle a été revérifiée et non appliquée. Rien n'a changé dans le profil de {learner}.",
+      "keep": "La garder",
+      "discard": "Supprimer"
+    }
+  },
+  "domain": {
+    "genericFallback": "L'activité propre de ce tuteur n'est pas encore prête — ceci est un exercice général.",
+    "continue": "Continuer",
+    "check": "Vérifier",
+    "cellAria": "Ligne {row}, colonne {col}",
+    "unscoredNote": "Ton travail est enregistré — ici il n'y a ni bonne ni mauvaise réponse.",
+    "send": "Envoyer",
+    "share": "Partager",
+    "undo": "Annuler",
+    "moveUp": "Monter {item}",
+    "moveDown": "Descendre {item}",
+    "sage": {
+      "construct": {
+        "decoding": "Décodage",
+        "flu": "Fluidité",
+        "fluency": "Fluidité",
+        "comp": "Compréhension",
+        "comprehension": "Compréhension",
+        "wri": "Écriture",
+        "writing": "Écriture"
+      },
+      "answerAria": "Ta réponse"
+    },
+    "echo": {
+      "boardAria": "Tableau de communication"
+    },
+    "pixel": {
+      "codeAria": "Éditeur de code",
+      "runUnavailable": "L'exécution n'est pas disponible ici — ton code est quand même enregistré."
+    },
+    "muse": {
+      "workLabel": "Décris ou crée ta pièce",
+      "reflectLabel": "Comment ça s'est passé ? (non noté)"
+    },
+    "spark": {
+      "predict": "1. Prédire : que va-t-il se passer ?",
+      "observe": "2. Observer : qu'as-tu remarqué ?",
+      "explain": "3. Expliquer : pourquoi c'est arrivé ?",
+      "noted": "Ce que tu as noté",
+      "obsAria": "Observation de la ligne {row}"
+    },
+    "chrono": {
+      "seqHint": "Mets-les dans l'ordre — avec les flèches (boutons ou clavier).",
+      "compareLabel": "Sur quoi les sources sont-elles d'accord ou pas ?"
+    },
+    "atlas": {
+      "textAlt": "Étapes en texte (sans carte)"
+    },
+    "cadence": {
+      "beatPrompt": "Tape {count} fois en rythme",
+      "bpm": "{bpm} battements par minute",
+      "tap": "Taper",
+      "tapCount": "{done} sur {total} taps",
+      "notePrompt": "Choisis les notes que tu entends ou vois",
+      "noteAria": "Choix de notes"
+    },
+    "vigor": {
+      "choiceAria": "Choix",
+      "noteLabel": "Que ferais-tu ? (participation seulement, pas noté)"
+    },
+    "forge": {
+      "outlineLabel": "1. Construis ton plan",
+      "buildLabel": "1. Construis-le",
+      "testLabel": "2. Teste : est-ce que ça marche / tient ?",
+      "reviseLabel": "3. Révise : que changerais-tu ?"
+    },
+    "compass": {
+      "hint": "Touche les cartes dans le bon ordre",
+      "cardsAria": "Cartes d'étapes",
+      "placedAria": "Étapes placées"
+    },
+    "harmony": {
+      "prompt": "Quelles émotions apparaissent ici ? Choisis toutes celles qui conviennent.",
+      "itemsAria": "Choix d'émotions",
+      "shareSkip": "Partager est toujours facultatif — jamais obligatoire.",
+      "share": "Je veux parler à quelqu'un"
+    }
+  },
+  "lingua": {
+    "pairAria": "Langues de la leçon",
+    "instructionsIn": "Consignes : {lang}",
+    "practisingIn": "Pratique : {lang}",
+    "tracksAria": "Progression des compétences",
+    "track": {
+      "listen": "Écouter",
+      "read": "Lire",
+      "speak": "Parler",
+      "write": "Écrire"
+    },
+    "trackNone": "Pas encore",
+    "constructSwap": "Écrire entraîne {to} — {from} une autre fois.",
+    "readNoAloud": "Lis ceci toi-même — pas de lecture à voix haute cette fois.",
+    "speakRubric": "Dis-le à voix haute ; nous écoutons les sons que tu pratiques.",
+    "prompt": {
+      "listen": "Écoute et dis-moi ce que tu as entendu.",
+      "read": "Lis ceci et dis-moi ce que ça dit.",
+      "speak": "Dis-le à voix haute.",
+      "write": "Écris-le avec tes mots."
+    },
+    "answerAria": {
+      "listen": "Ta réponse sur ce que tu as entendu",
+      "read": "Ta réponse sur ce que tu as lu",
+      "speak": "Écris ce que tu as dit",
+      "write": "Ton texte"
+    },
+    "check": "Vérifier"
+  },
   "continuity": {
-    "overview": {"title":"Continuité de l'élève","entryLink":"Continuité scolaire et des paiements","intro":"Consultez les liens scolaires et les demandes concernant les dossiers d'apprentissage, les autorisations de partage ou la responsabilité des paiements.","inFlight":"Demande en cours","links":"Liens scolaires actifs","activeLink":"Lien actif avec un programme scolaire","scope":"Informations partagées","noScopes":"Aucune information n'est partagée.","noLinks":"Aucun lien scolaire actif.","start":"Créer une demande","history":"Historique des demandes","noHistory":"Aucune demande de continuité pour le moment.","schoolLookupUnavailable":"Cette demande ne peut pas être lancée ici, car aucun moyen ne permet d'identifier l'établissement de destination.","noActiveLink":"Aucun lien scolaire actif à terminer."},
-    "kinds":{"family_to_school_link":{"title":"Lier un établissement scolaire","description":"Demandez un lien scolaire limité pour l'élève."},"school_programme_exit":{"title":"Quitter un programme scolaire","description":"Demandez la fin d'un lien actif avec un programme scolaire."},"school_change":{"title":"Changer d'établissement","description":"Demandez un changement d'établissement et examinez les informations susceptibles d'être partagées."},"payer_change":{"title":"Changer de payeur","description":"Demandez un changement de la responsabilité de paiement du foyer."}},
-    "draft":{"title":"Nouvelle demande de continuité","unknownKind":"Ce type de demande n'est pas disponible.","activeLink":"Lien scolaire à terminer","chooseLink":"Choisissez un lien scolaire actif","activeLinkChoice":"Lien scolaire actif {number}","householdTarget":"Le foyer prendra en charge les paiements.","householdPayer":"Foyer AIVO","sponsorUnavailable":"Les changements de paiement parrainés par un établissement nécessitent un annuaire scolaire destinataire."},
-    "states":{"loading":"Chargement des informations de continuité","empty":"Aucune information pour le moment","forbidden":"Vous n'avez pas accès à ces informations.","unavailable":"Les informations de continuité sont momentanément indisponibles.","pending":"Demande en cours","partial":"Certaines informations sont indisponibles","partialBody":"Les informations disponibles figurent ci-dessous. Rechargez la page pour vérifier le reste.","readUnavailable":"Impossible de charger les informations. Réessayez.","success":"Les informations de continuité sont à jour."},
-    "actions":{"reload":"Recharger","reloadLatest":"Recharger la dernière version","openTransition":"Ouvrir la demande","start":"Créer une demande","createDraft":"Créer le brouillon","backToOverview":"Retour à la continuité","preview":"Actualiser l'aperçu","approve":"Approuver cet aperçu","reject":"Rejeter cette demande","commit":"Poursuivre la demande approuvée","cancel":"Annuler la demande","compensate":"Demander une correction"},
-    "errors":{"inFlight":"Une autre demande de continuité est déjà en cours.","stalePreview":"Cet aperçu n'est plus à jour.","staleVersion":"La demande a changé depuis son ouverture.","verificationRequired":"Une vérification supplémentaire est nécessaire avant cette décision.","scopeNotAllowed":"Cette portée de partage n'est pas autorisée.","crossTenantDenied":"Cette demande ne peut pas franchir la limite scolaire actuelle.","partyNotRequired":"Vous n'êtes pas une personne décisionnaire requise à cette étape.","decisionAlreadyRecorded":"Une décision a déjà été enregistrée.","notCompensable":"Ce reçu ne peut pas être annulé.","generic":"Impossible de terminer la demande. Rechargez les dernières informations avant de continuer."},
-    "headings":{"learningRecords":"Dossiers d'apprentissage","sharingPermission":"Autorisation de partage","paymentResponsibility":"Responsabilité des paiements"},
-    "effects":{"family_to_school_link":{"learning":"Le dossier de l'élève reste dans le tenant familial actuel.","sharing":"Seules les informations indiquées dans l'aperçu approuvé peuvent être partagées."},"school_programme_exit":{"learning":"L'historique de l'élève reste dans le dossier familial.","sharing":"Le lien scolaire actif peut prendre fin comme indiqué dans l'aperçu approuvé."},"school_change":{"learning":"Le dossier de l'élève reste dans le tenant familial actuel.","sharing":"Seules les informations indiquées dans l'aperçu approuvé peuvent être partagées."},"payer_change":{"payment":"Cette demande modifie le payeur.","unchanged":"Les dossiers d'apprentissage et les autorisations de partage ne changent pas."}},
-    "scopes":{"profile_basics":"Profil de base","progress_summary":"Résumé des progrès","mastery_estimates":"Estimations de maîtrise","accommodations_active":"Aménagements actifs","assessment_history":"Historique des évaluations","iep_documents":"Documents d'accompagnement scolaire"},
-    "previewSections":{"shared":"Partagé","private":"Reste privé","review":"À examiner","unavailable":"Indisponible"},
-    "previewItems":{"affiliation":"Affiliation scolaire","payer":"Responsabilité des paiements","records":"Dossiers d'apprentissage","reassessment":"Nouvelle évaluation"},
-    "evidence":{"compatible":"Concordante","incompatible":"Non concordante","stale":"Périmée"},
-    "statuses":{"drafted":"Brouillon","previewed":"Aperçu prêt","awaiting_decisions":"En attente de décisions","authorized":"Approuvée","committing":"Application en cours","committed":"Terminée","cancelled":"Annulée","compensated":"Corrigée","failed":"À traiter"},
-    "other":"Autre",
-    "detail":{"title":"Demande de continuité","version":"Version de la demande","preview":"Aperçu","previewVersion":"Version de l'aperçu","effects":"Effets de cette demande","receipts":"Reçus des actions","outcome":"Résultat","externalStatus":"État externe","affiliationUnchanged":"L'affiliation avec l'établissement externe n'a pas changé.","none":"Aucun","evidence":"Compatibilité des éléments","reassessment":"Nouvelle évaluation orientée","yes":"Oui","no":"Non","irreversibleWarning":"Certaines actions externes peuvent être irréversibles ({count}).","staleBody":"Rechargez la demande et l'aperçu les plus récents. Aucune action n'a été relancée.","reason":"Motif","commitPending":"La demande est en cours d'application. Cette page vérifiera les reçus finaux.","commitFailed":"La demande s'est arrêtée avec des actions incomplètes. Examinez chaque reçu avant de reprendre."}
+    "overview": {
+      "title": "Continuité de l'élève",
+      "entryLink": "Continuité scolaire et des paiements",
+      "intro": "Consultez les liens scolaires et les demandes concernant les dossiers d'apprentissage, les autorisations de partage ou la responsabilité des paiements.",
+      "inFlight": "Demande en cours",
+      "links": "Liens scolaires actifs",
+      "activeLink": "Lien actif avec un programme scolaire",
+      "scope": "Informations partagées",
+      "noScopes": "Aucune information n'est partagée.",
+      "noLinks": "Aucun lien scolaire actif.",
+      "start": "Créer une demande",
+      "history": "Historique des demandes",
+      "noHistory": "Aucune demande de continuité pour le moment.",
+      "schoolLookupUnavailable": "Cette demande ne peut pas être lancée ici, car aucun moyen ne permet d'identifier l'établissement de destination.",
+      "noActiveLink": "Aucun lien scolaire actif à terminer."
+    },
+    "kinds": {
+      "family_to_school_link": {
+        "title": "Lier un établissement scolaire",
+        "description": "Demandez un lien scolaire limité pour l'élève."
+      },
+      "school_programme_exit": {
+        "title": "Quitter un programme scolaire",
+        "description": "Demandez la fin d'un lien actif avec un programme scolaire."
+      },
+      "school_change": {
+        "title": "Changer d'établissement",
+        "description": "Demandez un changement d'établissement et examinez les informations susceptibles d'être partagées."
+      },
+      "payer_change": {
+        "title": "Changer de payeur",
+        "description": "Demandez un changement de la responsabilité de paiement du foyer."
+      }
+    },
+    "draft": {
+      "title": "Nouvelle demande de continuité",
+      "unknownKind": "Ce type de demande n'est pas disponible.",
+      "activeLink": "Lien scolaire à terminer",
+      "chooseLink": "Choisissez un lien scolaire actif",
+      "activeLinkChoice": "Lien scolaire actif {number}",
+      "householdTarget": "Le foyer prendra en charge les paiements.",
+      "householdPayer": "Foyer AIVO",
+      "sponsorUnavailable": "Les changements de paiement parrainés par un établissement nécessitent un annuaire scolaire destinataire."
+    },
+    "states": {
+      "loading": "Chargement des informations de continuité",
+      "empty": "Aucune information pour le moment",
+      "forbidden": "Vous n'avez pas accès à ces informations.",
+      "unavailable": "Les informations de continuité sont momentanément indisponibles.",
+      "pending": "Demande en cours",
+      "partial": "Certaines informations sont indisponibles",
+      "partialBody": "Les informations disponibles figurent ci-dessous. Rechargez la page pour vérifier le reste.",
+      "readUnavailable": "Impossible de charger les informations. Réessayez.",
+      "success": "Les informations de continuité sont à jour."
+    },
+    "actions": {
+      "reload": "Recharger",
+      "reloadLatest": "Recharger la dernière version",
+      "openTransition": "Ouvrir la demande",
+      "start": "Créer une demande",
+      "createDraft": "Créer le brouillon",
+      "backToOverview": "Retour à la continuité",
+      "preview": "Actualiser l'aperçu",
+      "approve": "Approuver cet aperçu",
+      "reject": "Rejeter cette demande",
+      "commit": "Poursuivre la demande approuvée",
+      "cancel": "Annuler la demande",
+      "compensate": "Demander une correction"
+    },
+    "errors": {
+      "inFlight": "Une autre demande de continuité est déjà en cours.",
+      "stalePreview": "Cet aperçu n'est plus à jour.",
+      "staleVersion": "La demande a changé depuis son ouverture.",
+      "verificationRequired": "Une vérification supplémentaire est nécessaire avant cette décision.",
+      "scopeNotAllowed": "Cette portée de partage n'est pas autorisée.",
+      "crossTenantDenied": "Cette demande ne peut pas franchir la limite scolaire actuelle.",
+      "partyNotRequired": "Vous n'êtes pas une personne décisionnaire requise à cette étape.",
+      "decisionAlreadyRecorded": "Une décision a déjà été enregistrée.",
+      "notCompensable": "Ce reçu ne peut pas être annulé.",
+      "generic": "Impossible de terminer la demande. Rechargez les dernières informations avant de continuer."
+    },
+    "headings": {
+      "learningRecords": "Dossiers d'apprentissage",
+      "sharingPermission": "Autorisation de partage",
+      "paymentResponsibility": "Responsabilité des paiements"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "Le dossier de l'élève reste dans le tenant familial actuel.",
+        "sharing": "Seules les informations indiquées dans l'aperçu approuvé peuvent être partagées."
+      },
+      "school_programme_exit": {
+        "learning": "L'historique de l'élève reste dans le dossier familial.",
+        "sharing": "Le lien scolaire actif peut prendre fin comme indiqué dans l'aperçu approuvé."
+      },
+      "school_change": {
+        "learning": "Le dossier de l'élève reste dans le tenant familial actuel.",
+        "sharing": "Seules les informations indiquées dans l'aperçu approuvé peuvent être partagées."
+      },
+      "payer_change": {
+        "payment": "Cette demande modifie le payeur.",
+        "unchanged": "Les dossiers d'apprentissage et les autorisations de partage ne changent pas."
+      }
+    },
+    "scopes": {
+      "profile_basics": "Profil de base",
+      "progress_summary": "Résumé des progrès",
+      "mastery_estimates": "Estimations de maîtrise",
+      "accommodations_active": "Aménagements actifs",
+      "assessment_history": "Historique des évaluations",
+      "iep_documents": "Documents d'accompagnement scolaire"
+    },
+    "previewSections": {
+      "shared": "Partagé",
+      "private": "Reste privé",
+      "review": "À examiner",
+      "unavailable": "Indisponible"
+    },
+    "previewItems": {
+      "affiliation": "Affiliation scolaire",
+      "payer": "Responsabilité des paiements",
+      "records": "Dossiers d'apprentissage",
+      "reassessment": "Nouvelle évaluation"
+    },
+    "evidence": {
+      "compatible": "Concordante",
+      "incompatible": "Non concordante",
+      "stale": "Périmée"
+    },
+    "statuses": {
+      "drafted": "Brouillon",
+      "previewed": "Aperçu prêt",
+      "awaiting_decisions": "En attente de décisions",
+      "authorized": "Approuvée",
+      "committing": "Application en cours",
+      "committed": "Terminée",
+      "cancelled": "Annulée",
+      "compensated": "Corrigée",
+      "failed": "À traiter"
+    },
+    "other": "Autre",
+    "detail": {
+      "title": "Demande de continuité",
+      "version": "Version de la demande",
+      "preview": "Aperçu",
+      "previewVersion": "Version de l'aperçu",
+      "effects": "Effets de cette demande",
+      "receipts": "Reçus des actions",
+      "outcome": "Résultat",
+      "externalStatus": "État externe",
+      "affiliationUnchanged": "L'affiliation avec l'établissement externe n'a pas changé.",
+      "none": "Aucun",
+      "evidence": "Compatibilité des éléments",
+      "reassessment": "Nouvelle évaluation orientée",
+      "yes": "Oui",
+      "no": "Non",
+      "irreversibleWarning": "Certaines actions externes peuvent être irréversibles ({count}).",
+      "staleBody": "Rechargez la demande et l'aperçu les plus récents. Aucune action n'a été relancée.",
+      "reason": "Motif",
+      "commitPending": "La demande est en cours d'application. Cette page vérifiera les reçus finaux.",
+      "commitFailed": "La demande s'est arrêtée avec des actions incomplètes. Examinez chaque reçu avant de reprendre."
+    }
   }
 }

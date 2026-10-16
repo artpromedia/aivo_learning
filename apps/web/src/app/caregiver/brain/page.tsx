@@ -15,6 +15,8 @@ import { useTranslations } from "next-intl";
 import { HandHeart } from "lucide-react";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
 import { CareTeamRecommendationList } from "@/components/brain/CareTeamRecommendationList";
+import { RoleLensHeader, FieldCapabilityTable, AccessEndedGate, useBrainLens } from "@/components/brain/lens/RoleLens";
+import { endedAccessDecision } from "@/lib/ended-grants";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { HonestState } from "@/components/brain/state-kit";
@@ -23,8 +25,22 @@ export default function CaregiverBrainPage() {
   const t = useTranslations("brain.caregiver");
   const scope = useCaregiverScope();
   const learnerId = scope.activeLearnerId;
+  // D04: the server projection decides what this caregiver may see; a revoked
+  // grant comes back 401 access_revoked and becomes the full ended gate.
+  const lens = useBrainLens(learnerId);
+  const lensDenied = lens.status === "error" ? (lens.error as { code?: string } | undefined)?.code : null;
+  if (lensDenied === "access_revoked") {
+    return <AccessEndedGate learnerId={learnerId!} learnerName={scope.nameFor(learnerId!) ?? ""} endedAt={null} />;
+  }
+  // D04: the access-list itself proves access ended — the lens call never
+  // runs without a learner, so the ended grant drives the gate here.
+  const ended = endedAccessDecision({ learners: scope.learners, endedGrants: scope.endedGrants, selectedLearnerId: learnerId });
+  if (ended.kind === "ended") {
+    return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={scope.nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
+  }
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
+      {learnerId ? <RoleLensHeader learnerId={learnerId} /> : null}
       <header className="flex items-center gap-2">
         <HandHeart className="h-5 w-5 text-primary" aria-hidden />
         <div>
@@ -44,6 +60,7 @@ export default function CaregiverBrainPage() {
             learnerId={learnerId}
             learnerName={scope.nameFor(learnerId) ?? undefined}
           />
+          <FieldCapabilityTable learnerId={learnerId} />
         </>
       ) : (
         <HonestState kind="unavailable" />

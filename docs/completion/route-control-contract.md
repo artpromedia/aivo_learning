@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 334 | 275 | 692 |
+| apps/web | 336 | 276 | 692 |
 | apps/platform-admin | 63 | 14 | 524 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 88 (88 registered) | — | 323 |
-| **Repo** | **411 + 88 screens** | **299** | **1609** |
+| apps/mobile | 89 (89 registered) | — | 323 |
+| **Repo** | **413 + 89 screens** | **300** | **1609** |
 
 ## apps/web
 
@@ -158,6 +158,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/calm` | learner | getLearner (service → services/family-svc) |
 | `/learner/classwork` | learner | — |
 | `/learner/classwork/[itemId]` | learner | — |
+| `/learner/entry-check/[sessionId]` | learner | — |
 | `/learner/exit` | learner | — |
 | `/learner/homework` | learner | getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
 | `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomeworkItemProgress (next-local → web-bff)<br>sendHomeworkItemEvent (next-local → web-bff)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
@@ -216,6 +217,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/brain` | parent | — |
 | `/parent/learners/[learnerId]/brain-clone-watch` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/brain-profile` | parent | ackBrainProfileChange (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
+| `/parent/learners/[learnerId]/brain-profile/[domain]` | parent | — |
 | `/parent/learners/[learnerId]/classwork` | parent | — |
 | `/parent/learners/[learnerId]/continuity` | parent | cancelContinuityTransition (service → services/family-svc)<br>commitContinuityTransition (service → services/family-svc)<br>compensateContinuityTransition (service → services/family-svc)<br>createContinuityTransition (service → services/family-svc)<br>decideContinuityTransition (service → services/family-svc)<br>getContinuityTransition (service → services/family-svc)<br>listContinuityLinks (service → services/family-svc)<br>listContinuityTransitions (service → services/family-svc)<br>previewContinuityTransition (service → services/family-svc) |
 | `/parent/learners/[learnerId]/continuity/[transitionId]` | parent | cancelContinuityTransition (service → services/family-svc)<br>commitContinuityTransition (service → services/family-svc)<br>compensateContinuityTransition (service → services/family-svc)<br>createContinuityTransition (service → services/family-svc)<br>decideContinuityTransition (service → services/family-svc)<br>getContinuityTransition (service → services/family-svc)<br>listContinuityLinks (service → services/family-svc)<br>listContinuityTransitions (service → services/family-svc)<br>previewContinuityTransition (service → services/family-svc) |
@@ -497,6 +499,7 @@ this contract — drift means an unreviewed surface shipped.
 | ClerkAuth | yes | — |
 | Complete | yes | awardXp (service → services/engagement-svc) |
 | EditLearner | yes | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
+| EntryCheck | yes | — |
 | FocusDeviceSetup | yes | — |
 | Gradebook | yes | getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
 | GuardianProgress | yes | getMasteryMap (service → services/family-svc) |

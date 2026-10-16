@@ -14,8 +14,11 @@ import { useLearnerNames } from "@mobile/useLearnerNames";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
+import { AccessEndedGate } from "@mobile/components/brainLens";
 
 type AccessLearner = { learnerId: string; relationship: string; status: string };
+type EndedGrant = { learnerId: string; endedAt: string | null; reason: string };
+type AccessList = { learners: AccessLearner[]; endedGrants: EndedGrant[] };
 
 /**
  * "Your access" — how a caregiver / therapist came to see each learner and which
@@ -25,12 +28,16 @@ type AccessLearner = { learnerId: string; relationship: string; status: string }
  */
 function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean; roleNoun: string }) {
   const t = useTranslations("mobile.pages.accessScope");
-  const acc = useData<AccessLearner[]>(
-    () => listAccessibleLearners().then((d) => ({ status: "success" as const, data: (d.learners ?? []) as AccessLearner[] })),
+  const acc = useData<AccessList>(
+    () => listAccessibleLearners().then((d) => ({
+      status: "success" as const,
+      data: { learners: (d.learners ?? []) as AccessLearner[], endedGrants: (d.endedGrants ?? []) as EndedGrant[] },
+    })),
     [],
-    [],
+    { learners: [], endedGrants: [] },
   );
-  const learners = (acc.data ?? []).filter((l) => match(l.relationship));
+  const allEnded = acc.data?.endedGrants ?? [];
+  const learners = (acc.data?.learners ?? []).filter((l) => match(l.relationship));
   const activeId = learners[0]?.learnerId ?? "";
   const eff = useData<EffectivePermissionResult>(
     () =>
@@ -42,17 +49,23 @@ function AccessScopeView({ match, roleNoun }: { match: (rel: string) => boolean;
   );
   const grants = (eff.data?.grants ?? []).filter((g) => match(g.relationship));
   // Real names for the learners this person was granted access to.
-  const nameFor = useLearnerNames(learners.map((l) => l.learnerId));
+  const nameFor = useLearnerNames([...learners.map((l) => l.learnerId), ...allEnded.map((g) => g.learnerId)]);
 
   return (
     <View>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
 
-      <DataState<AccessLearner[]> r={acc} isEmpty={() => learners.length === 0}>
+      <DataState<AccessList> r={acc} isEmpty={() => learners.length === 0}>
         {() =>
           learners.length === 0 ? (
-            <Card><Text style={s.empty}>{t("emptyAccess", { roleNoun })}</Text></Card>
+            // D04: ended grants mean access existed and ended — the gate,
+            // never a generic "no learners" empty state.
+            allEnded.length > 0 ? (
+              <AccessEndedGate learnerId={allEnded[0].learnerId} learnerName={nameFor(allEnded[0].learnerId) ?? ""} endedAt={allEnded[0].endedAt} />
+            ) : (
+              <Card><Text style={s.empty}>{t("emptyAccess", { roleNoun })}</Text></Card>
+            )
           ) : (
             <View style={{ gap: 10 }}>
               {learners.map((l) => (

@@ -249,8 +249,15 @@ export async function getEffectivePermissions(
   return asJson(res);
 }
 
+export interface EndedGrantRef {
+  learnerId: string;
+  endedAt: string | null;
+  reason: "revoked" | "expired";
+}
+
 export async function listAccessibleLearners(): Promise<{
   learners: Array<{ learnerId: string; relationship: RelationshipKind; status: string }>;
+  endedGrants?: EndedGrantRef[];
 }> {
   const res = await fetch(apiUrl(`${BASE}/learners`), fetchOpts());
   return asJson(res);

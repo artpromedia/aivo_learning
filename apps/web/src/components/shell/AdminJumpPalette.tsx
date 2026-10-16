@@ -330,9 +330,7 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
       >
         <Search className="size-4" aria-hidden />
         <span className="hidden sm:inline">{t("admin.jump.trigger")}</span>
-        <kbd className="hidden rounded border border-default bg-surface px-1 text-[10px] font-semibold text-muted sm:inline">
-          ⌘K
-        </kbd>
+        <kbd aria-hidden data-hint="⌘K" className="hidden rounded border border-default bg-surface px-1 text-[10px] font-semibold text-muted before:content-[attr(data-hint)] sm:inline" />
       </button>
       {open ? (
         <div role="presentation" className="fixed inset-0 z-[110]">
