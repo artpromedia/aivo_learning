@@ -121,9 +121,6 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       { id: "coding", name: "Coding" },
     ],
     selectedSubjectIds: [],
-    // Lesson sessions — the usage signal listTutorsForLearner derives the
-    // unlocked flag from (subject text → tutor id, like the live route).
-    sessions: [], // { learnerId, subject }
     // PRODUCTION-LIKE readiness: a freshly created learner has NO submitted
     // assessment and NO baseline row — only the readiness fixture op (or a
     // seeded readiness entry) makes setupComplete read true on the roster.
@@ -298,24 +295,6 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       async focusEntitlement(session, learnerId) {
         const granted = state.focusGranted.has(learnerId);
         return { granted, decision: granted ? "enterprise_contract" : "none", source: granted ? "contract" : null };
-      },
-      // PRODUCTION-LIKE unlock semantics: core tutors always unlocked; an
-      // expansion tutor unlocks only when a lesson session exists for its
-      // subject (SUBJECT→TUTOR, as the family-svc route resolves it). The
-      // billing selection alone does NOT unlock anything — same as staging.
-      async learnersTutors(session, learnerId) {
-        const SUBJECT_TO_TUTOR = { math: "nova", ela: "sage", science: "spark", music: "cadence", coding: "pixel" };
-        return [
-          { id: "nova", subject: "math", core: true },
-          { id: "sage", subject: "ela", core: true },
-          { id: "spark", subject: "science", core: true },
-          { id: "cadence", subject: "music" },
-          { id: "pixel", subject: "coding" },
-        ].map((t) => ({
-          id: t.id,
-          subject: t.subject,
-          unlocked: t.core === true || state.sessions.some((s) => s.learnerId === learnerId && SUBJECT_TO_TUTOR[s.subject] === t.id),
-        }));
       },
       async canonicalLearnerIds(session) {
         return new Set(bySession(session).learners.filter((l) => l.canonical !== false).map((l) => l.id));
@@ -673,7 +652,6 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         if (!input.tenantId) {
           throw new Error("learning-svc /api/__test__/lesson-session failed: HTTP 422 tenantId unresolvable");
         }
-        state.sessions.push({ learnerId: input.learnerId, subject: input.subject ?? "math" });
         return { sessionId: id("lesson"), status: "CONTENT_READY" };
       },
       async brainState(input) {
@@ -1630,11 +1608,7 @@ test("provision with the fixtures capability converges every alias with the cont
   // Exact op bodies per the fixed route contracts.
   assert.deepEqual(calls.quizFixture, [{ teacherEmail: TEACHER_EMAIL, learnerId: alphaId }]);
   assert.deepEqual(calls.homeworkAssignment, [{ learnerId: alphaId }]);
-  assert.deepEqual(calls.lessonSession, [
-    { learnerId: betaId, tenantId: parentTenant },
-    // The music subject selection leaves cadence's usage signal converged.
-    { learnerId: alphaId, subject: "music", tenantId: parentTenant },
-  ], "the lesson op carries the parent tenant (fresh learner ⇒ nothing to infer from)");
+  assert.deepEqual(calls.lessonSession, [{ learnerId: betaId, tenantId: parentTenant }], "the lesson op carries the parent tenant (fresh learner ⇒ nothing to infer from)");
   assert.deepEqual(calls.learnerReadiness, [
     { learnerId: alphaId, direction: "ready" },
     { learnerId: betaId, direction: "ready" },
