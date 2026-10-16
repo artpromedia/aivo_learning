@@ -18,6 +18,7 @@ import { randomUUID } from "node:crypto";
 import { eq, inArray, like } from "drizzle-orm";
 import {
   createDb,
+  learnerParents,
   learners,
   lessonSessions,
   measurementObservations,
@@ -51,6 +52,8 @@ const foreignLearnerId = randomUUID();
 const primaryParentId = randomUUID();
 const emptyChildId = randomUUID();
 const foreignChildId = randomUUID();
+const revokedGuardianId = randomUUID();
+const foreignGuardianId = randomUUID();
 const learnerIds = [exposedLearner, ...Array.from({ length: 11 }, () => randomUUID())];
 
 const platformAdminId = randomUUID();
@@ -60,6 +63,9 @@ let platformToken: string;
 let districtAToken: string;
 let districtBToken: string;
 let parentToken: string;
+let revokedGuardianToken: string;
+let foreignGuardianToken: string;
+let salesToken: string;
 let reviewerToken: string;
 let strangerToken: string;
 let analystToken: string;
@@ -112,15 +118,26 @@ beforeAll(async () => {
   const childUserId = randomUUID();
   await db.insert(users).values([
     { id: parentId, tenantId: tenantA, name: "F4 Parent", role: "PARENT" },
+    { id: revokedGuardianId, tenantId: tenantA, name: "F4 Revoked Parent", role: "PARENT" },
     { id: childUserId, tenantId: tenantA, name: "F4 Child", role: "LEARNER" },
     { id: emptyChildId, tenantId: tenantA, name: "F4 Empty Child", role: "LEARNER" },
     { id: foreignChildId, tenantId: tenantB, name: "F4 Foreign Child", role: "LEARNER" },
+    { id: foreignGuardianId, tenantId: tenantB, name: "F4 Foreign Parent", role: "PARENT" },
   ]);
   await db.insert(learners).values([
     { id: exposedLearner, tenantId: tenantA, userId: childUserId, parentId, name: "F4 Learner" },
     { id: emptyLearnerId, tenantId: tenantA, userId: emptyChildId, parentId, name: "F4 Empty Learner" },
     { id: foreignLearnerId, tenantId: tenantB, userId: foreignChildId, parentId, name: "F4 Foreign Learner" },
   ]);
+  await db.insert(learnerParents).values({
+    tenantId: tenantA,
+    learnerId: exposedLearner,
+    userId: revokedGuardianId,
+    isPrimary: false,
+    source: "family_invitation",
+    status: "REVOKED",
+    invitedBy: parentId,
+  });
   await db.insert(lessonSessions).values(
     [1, 2, 3].map(() => ({ tenantId: tenantA, learnerId: exposedLearner, tutorSku: "math-fox", subject: "math", status: "COMPLETED" as const })),
   );
@@ -130,6 +147,9 @@ beforeAll(async () => {
   districtAToken = await signJWT({ sub: randomUUID(), tenantId: tenantA, role: "DISTRICT_ADMIN" });
   districtBToken = await signJWT({ sub: randomUUID(), tenantId: tenantB, role: "DISTRICT_ADMIN" });
   parentToken = await signJWT({ sub: parentId, tenantId: tenantA, role: "PARENT" });
+  revokedGuardianToken = await signJWT({ sub: revokedGuardianId, tenantId: tenantA, role: "PARENT" });
+  foreignGuardianToken = await signJWT({ sub: foreignGuardianId, tenantId: tenantB, role: "PARENT" });
+  salesToken = await signJWT({ sub: randomUUID(), tenantId: tenantA, role: "SALES" });
   reviewerToken = await signJWT({ sub: reviewerId, tenantId: tenantA, role: "TEACHER" });
   strangerToken = await signJWT({ sub: randomUUID(), tenantId: tenantA, role: "TEACHER" });
   analystToken = await signJWT({ sub: analystId, tenantId: tenantA, role: "TEACHER" });
@@ -143,6 +163,7 @@ afterAll(async () => {
   await app?.close();
   await db.delete(measurementProtocols).where(like(measurementProtocols.protocolKey, `f4-${RUN}-%`));
   await db.delete(lessonSessions).where(eq(lessonSessions.learnerId, exposedLearner));
+  await db.delete(learnerParents).where(inArray(learnerParents.learnerId, [exposedLearner, emptyLearnerId, foreignLearnerId]));
   await db.delete(learners).where(inArray(learners.id, [exposedLearner, emptyLearnerId, foreignLearnerId]));
   for (const t of [tenantA, tenantB]) {
     await db.delete(users).where(eq(users.tenantId, t));
@@ -592,6 +613,14 @@ describe.skipIf(SKIP)("F4-B8 — protocol list and guardian participation", () =
     });
     expect(created.statusCode).toBe(201);
     const protocolId = created.json().protocol.id;
+    const foreignCreated = await app.inject({
+      method: "POST",
+      url: `${BASE}/protocols`,
+      headers: bearer(platformToken),
+      payload: protocolBody(`${key}-foreign`, { tenantId: tenantB, purpose: "operational_pilot" }),
+    });
+    expect(foreignCreated.statusCode).toBe(201);
+    const foreignProtocolId = foreignCreated.json().protocol.id;
 
     const platform = await app.inject({
       method: "GET",
@@ -605,13 +634,17 @@ describe.skipIf(SKIP)("F4-B8 — protocol list and guardian participation", () =
     const tenant = await app.inject({ method: "GET", url: `${BASE}/protocols?purpose=operational_pilot&status=draft`, headers: bearer(districtAToken) });
     expect(tenant.statusCode).toBe(200);
     expect(tenant.json().protocols.map((row: any) => row.id)).toContain(protocolId);
+    expect(tenant.json().protocols.map((row: any) => row.id)).not.toContain(foreignProtocolId);
     const foreign = await app.inject({ method: "GET", url: `${BASE}/protocols`, headers: bearer(districtBToken) });
     expect(foreign.statusCode).toBe(200);
     expect(foreign.json().protocols.map((row: any) => row.id)).not.toContain(protocolId);
+    expect(foreign.json().protocols.map((row: any) => row.id)).toContain(foreignProtocolId);
     const foreignTenant = await app.inject({ method: "GET", url: `${BASE}/protocols?tenantId=${tenantB}`, headers: bearer(districtAToken) });
     expect(foreignTenant.statusCode).toBe(403);
     const parent = await app.inject({ method: "GET", url: `${BASE}/protocols`, headers: bearer(parentToken) });
     expect(parent.statusCode).toBe(403);
+    const sales = await app.inject({ method: "GET", url: `${BASE}/protocols`, headers: bearer(salesToken) });
+    expect(sales.statusCode).toBe(403);
     const unassigned = await app.inject({
       method: "GET",
       url: `${BASE}/protocols?tenantId=${tenantA}&purpose=operational_pilot&status=draft`,
@@ -695,6 +728,55 @@ describe.skipIf(SKIP)("F4-B8 — protocol list and guardian participation", () =
     });
     expect(observation.statusCode).toBe(200);
 
+    const excludedProtocolResponse = await app.inject({
+      method: "POST",
+      url: `${BASE}/protocols`,
+      headers: bearer(platformToken),
+      payload: protocolBody(`${key}-excluded`, { purpose: "operational_pilot" }),
+    });
+    expect(excludedProtocolResponse.statusCode).toBe(201);
+    const excludedProtocolId = excludedProtocolResponse.json().protocol.id;
+    const excludedActivated = await app.inject({
+      method: "POST",
+      url: `${BASE}/protocols/${excludedProtocolId}/activate`,
+      headers: bearer(platformToken),
+      payload: { expectedVersion: 1 },
+    });
+    expect(excludedActivated.statusCode).toBe(200);
+    const excludedRecorded = await app.inject({
+      method: "POST",
+      url: `${BASE}/protocols/${excludedProtocolId}/participants`,
+      headers: bearer(platformToken),
+      payload: {
+        participants: [{
+          learnerId: exposedLearner,
+          tenantId: tenantA,
+          stage: "eligible",
+          exit: "excluded",
+          exitReason: "operator-only exclusion note",
+        }],
+      },
+    });
+    expect(excludedRecorded.statusCode).toBe(200);
+    const excludedParticipantId = excludedRecorded.json().participants[0].participantId;
+
+    const draftProtocolResponse = await app.inject({
+      method: "POST",
+      url: `${BASE}/protocols`,
+      headers: bearer(platformToken),
+      payload: protocolBody(`${key}-draft`, { purpose: "operational_pilot" }),
+    });
+    expect(draftProtocolResponse.statusCode).toBe(201);
+    const draftProtocolId = draftProtocolResponse.json().protocol.id;
+    const draftRecorded = await app.inject({
+      method: "POST",
+      url: `${BASE}/protocols/${draftProtocolId}/participants`,
+      headers: bearer(platformToken),
+      payload: { participants: [{ learnerId: exposedLearner, tenantId: tenantA, stage: "eligible" }] },
+    });
+    expect(draftRecorded.statusCode).toBe(200);
+    const draftParticipantId = draftRecorded.json().participants[0].participantId;
+
     const participation = await app.inject({
       method: "GET",
       url: `${BASE}/learners/${exposedLearner}/participation`,
@@ -714,6 +796,12 @@ describe.skipIf(SKIP)("F4-B8 — protocol list and guardian participation", () =
       stage: "enrolled",
       observationCounts: [{ window: "baseline", evidenceClass: "independent", count: 1 }],
     });
+    expect(participation.json().participants.map((row: any) => row.participantId)).not.toContain(draftParticipantId);
+    expect(participation.json().participants.find((row: any) => row.participantId === excludedParticipantId)).toMatchObject({
+      exit: "excluded",
+      exitReason: null,
+    });
+    expect(participation.body).not.toContain("operator-only exclusion note");
     expect(participation.body).not.toContain(exposedLearner);
     expect(participation.body).not.toContain("pseudonym");
     expect(participation.body).not.toContain("0.91");
@@ -725,6 +813,21 @@ describe.skipIf(SKIP)("F4-B8 — protocol list and guardian participation", () =
     });
     expect(empty.statusCode).toBe(200);
     expect(empty.json().participants).toEqual([]);
+    const otherLearnerParticipant = await app.inject({
+      method: "POST",
+      url: `${BASE}/protocols/${protocolId}/participants`,
+      headers: bearer(platformToken),
+      payload: { participants: [{ learnerId: emptyLearnerId, tenantId: tenantA, stage: "eligible" }] },
+    });
+    expect(otherLearnerParticipant.statusCode).toBe(200);
+    const mismatch = await app.inject({
+      method: "POST",
+      url: `${BASE}/learners/${exposedLearner}/participation/${otherLearnerParticipant.json().participants[0].participantId}/withdraw`,
+      headers: bearer(parentToken),
+      payload: {},
+    });
+    expect(mismatch.statusCode).toBe(404);
+    expect(mismatch.json().error.code).toBe("PARTICIPANT_NOT_FOUND");
     const unknown = await app.inject({
       method: "GET",
       url: `/api/research/measurement/learners/${randomUUID()}/participation`,
@@ -737,6 +840,18 @@ describe.skipIf(SKIP)("F4-B8 — protocol list and guardian participation", () =
       headers: bearer(parentToken),
     });
     expect(foreign.statusCode).toBe(403);
+    const foreignGuardian = await app.inject({
+      method: "GET",
+      url: `${BASE}/learners/${exposedLearner}/participation`,
+      headers: bearer(foreignGuardianToken),
+    });
+    expect(foreignGuardian.statusCode).toBe(403);
+    const revokedGuardian = await app.inject({
+      method: "GET",
+      url: `${BASE}/learners/${exposedLearner}/participation`,
+      headers: bearer(revokedGuardianToken),
+    });
+    expect(revokedGuardian.statusCode).toBe(403);
     const stranger = await app.inject({
       method: "GET",
       url: `${BASE}/learners/${exposedLearner}/participation`,
@@ -764,6 +879,14 @@ describe.skipIf(SKIP)("F4-B8 — protocol list and guardian participation", () =
     });
     expect(repeated.statusCode).toBe(200);
     expect(repeated.json().participant.exitReason).toBe("guardian_withdrawal:Family request");
+    const afterWithdrawal = await app.inject({
+      method: "GET",
+      url: `${BASE}/learners/${exposedLearner}/participation`,
+      headers: bearer(parentToken),
+    });
+    expect(afterWithdrawal.json().participants.find((row: any) => row.participantId === participantId).exitReason)
+      .toBe("guardian_withdrawal:Family request");
+    expect(afterWithdrawal.json().participants.find((row: any) => row.participantId === excludedParticipantId).exitReason).toBeNull();
     const observationsRemain = await db
       .select()
       .from(measurementObservations)

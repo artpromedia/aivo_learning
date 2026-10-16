@@ -512,7 +512,11 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
         .from(measurementProtocols)
         .where(inArray(measurementProtocols.id, protocolIds));
       const protocolById = new Map(protocols.map((protocol) => [protocol.id, protocol]));
-      const participantIds = participants.map((participant) => participant.id);
+      const visibleParticipants = participants.filter(
+        (participant) => protocolById.get(participant.protocolId)?.status !== "draft",
+      );
+      if (visibleParticipants.length === 0) return ok({ participants: [] });
+      const participantIds = visibleParticipants.map((participant) => participant.id);
       const countRows = await db
         .select({
           participantId: measurementObservations.participantId,
@@ -539,7 +543,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
         countsByParticipant.set(row.participantId, group);
       }
       return ok({
-        participants: participants.flatMap((participant) => {
+        participants: visibleParticipants.flatMap((participant) => {
           const protocol = protocolById.get(participant.protocolId);
           if (!protocol) return [];
           const governanceRefs = protocol.governanceRefs as Record<string, unknown>;
@@ -555,7 +559,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
             stage: participant.stage,
             stageTimes: participant.stageTimes,
             exit: participant.exit,
-            exitReason: participant.exitReason,
+            exitReason: participant.exitReason?.startsWith("guardian_withdrawal") ? participant.exitReason : null,
             observationCounts: countsByParticipant.get(participant.id) ?? [],
           }];
         }),
