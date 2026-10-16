@@ -93,6 +93,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     items: [
       { navKey: "learners", href: "/platform/learners", icon: GraduationCap },
       { navKey: "content", href: "/platform/content", icon: BookOpen },
+      { navKey: "content-sufficiency", href: "/platform/content/sufficiency", icon: BookOpenCheck },
       { navKey: "curriculum-mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
       // Curriculum alignment ops: ingestion parse queues, cross-tenant
       // coverage/fallback aggregates, stale sources, low-confidence drafts.

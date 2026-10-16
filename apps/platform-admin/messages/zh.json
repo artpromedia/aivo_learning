@@ -206,6 +206,7 @@
         "collaboration-limits": "协作限制",
         "learners": "学习者",
         "content": "全局内容",
+        "content-sufficiency": "内容供给充足度",
         "curriculum-mappings": "课程映射",
         "curriculum-ops": "课程运维",
         "generation-health": "基线与生成状态",
@@ -512,5 +513,152 @@
     },
     "technicalDetails": "技术详情",
     "footer": "内部队列 · 外部 CRM 关闭时同样可用 · 此链路不涉及学习者数据。"
+  },
+  "contentSufficiency": {
+    "title": "内容供给充足度",
+    "subtitle": "根据已声明的学习情景规划合格内容供给。",
+    "planningNotice": "预测是规划情景，不是对任何孩子学习进度的承诺。",
+    "detail": {
+      "title": "范围详情"
+    },
+    "states": {
+      "loading": "正在加载内容供给充足度数据。",
+      "empty": "目前没有可用范围或预测。",
+      "forbidden": "您无权查看此内容。",
+      "unavailable": "内容供给充足度暂时不可用。",
+      "pending": "正在处理...",
+      "validation": "请检查必填项和情景数字。",
+      "saved": "更改已保存。",
+      "forecastReady": "预测已完成。",
+      "stale": "此范围在加载后已更改。编辑前请重新加载最新版本。"
+    },
+    "actions": {
+      "retry": "重试",
+      "createScope": "创建范围",
+      "reloadLatest": "重新加载最新版本",
+      "runForecast": "运行预测",
+      "saveScenario": "保存情景",
+      "back": "返回范围列表"
+    },
+    "list": {
+      "scopes": "范围",
+      "newScope": "新建范围",
+      "global": "全局范围",
+      "columns": {
+        "name": "名称",
+        "scopeKey": "范围键",
+        "language": "语言",
+        "tenant": "租户",
+        "firstShortage": "首次短缺",
+        "confidence": "置信度"
+      }
+    },
+    "form": {
+      "scopeKey": "范围键",
+      "name": "名称",
+      "tenantId": "租户 ID（可选）",
+      "language": "语言",
+      "skillId": "技能 ID",
+      "subject": "学科",
+      "gradeBand": "年级段",
+      "prerequisiteBand": "先修级别",
+      "responseModes": "作答模式",
+      "accommodations": "必需的适配方式（以逗号分隔）"
+    },
+    "scenario": {
+      "title": "情景",
+      "learners": "学习者",
+      "sessionsPerWeek": "每周课程次数",
+      "maxExposuresPerItem": "每项内容的最大曝光次数",
+      "spacedRepetitionShare": "间隔复习比例（0 到 1）",
+      "confidence": "声明的置信度"
+    },
+    "kinds": {
+      "teaching": "教学",
+      "practice": "练习",
+      "independent_check": "独立检查",
+      "delayed_transfer_probe": "延迟迁移探测"
+    },
+    "confidence": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "coverage": {
+      "complete": "覆盖完整",
+      "partial": "覆盖部分"
+    },
+    "forecast": {
+      "title": "预测",
+      "history": "预测历史",
+      "runLabel": "运行 {run}，范围版本 {version}",
+      "noForecast": "尚无预测。运行预测以开始规划。",
+      "planningNotice": "仅供规划的情景，不代表对任何孩子学习进度的承诺。",
+      "createdAt": "创建时间",
+      "asOf": "库存截至",
+      "digest": "摘要",
+      "engine": "引擎版本",
+      "skill": "技能",
+      "eligibleDemand": "合格供给 / 需求",
+      "repeatCapacity": "计划重复曝光量",
+      "shortageWindow": "短缺窗口",
+      "firstShortage": "首次短缺",
+      "pendingAssumption": "已批准补充供给的假设",
+      "noShortage": "无短缺",
+      "day": "第 {day} 天",
+      "assumptions": "假设",
+      "unknowns": "未知项",
+      "unknownCoverage": "库存来源中有 {percent}% 未知",
+      "risks": "风险",
+      "inventoryStatus": "库存状态",
+      "eligibleAcrossCells": "各单元合格可用数量：{count}",
+      "noStatusBreakdown": "未提供不合格状态的明细。"
+    },
+    "filters": {
+      "subject": "课程 / 学科",
+      "skill": "技能",
+      "prerequisiteBand": "先修级别",
+      "language": "语言",
+      "responseMode": "作答模式"
+    },
+    "inventory": {
+      "quarantined": "已隔离",
+      "unreviewed_generation": "已生成，未审核",
+      "unreviewed": "未审核",
+      "license_expired": "许可已过期",
+      "license_unknown": "许可未知",
+      "withdrawn": "已撤回",
+      "other": "其他排除项"
+    },
+    "taskStates": {
+      "queued": "排队中",
+      "in_review": "审核中",
+      "approved": "已批准",
+      "rejected": "已拒绝",
+      "fulfilled": "已完成",
+      "routed_alternative": "已转交替代方案",
+      "unavailable": "不可用"
+    },
+    "tasks": {
+      "title": "补充任务",
+      "allStates": "所有审核状态",
+      "empty": "此范围没有补充任务。",
+      "openContentReview": "打开内容审核",
+      "ownerId": "负责人 ID（可选）",
+      "approvedSupply": "已批准供给量（可选）",
+      "expectedConfidence": "预期置信度（0 到 1）",
+      "alternativeKind": "替代方案类型",
+      "alternativeRef": "替代方案引用",
+      "note": "必填审核备注",
+      "submitReview": "提交审核",
+      "validation": {
+        "state": "请选择有效的审核状态。",
+        "note": "必须填写审核备注。",
+        "alternative": "请提供替代方案类型和引用。",
+        "approvedSupply": "已批准供给量必须是非负整数。",
+        "confidence": "置信度必须介于 0 和 1 之间。",
+        "ownerId": "负责人 ID 最多为 128 个字符。"
+      }
+    }
   }
 }

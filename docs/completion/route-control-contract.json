@@ -9,7 +9,7 @@
         "controls": 665
       },
       "platform-admin": {
-        "routes": 63,
+        "routes": 65,
         "apis": 14,
         "controls": 524
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 408,
+      "routes": 410,
       "apis": 299,
       "screens": 87,
       "controls": 1573
@@ -9365,6 +9365,18 @@
               "store": "services/admin-svc"
             }
           ]
+        },
+        {
+          "route": "/platform/content/sufficiency",
+          "file": "apps/platform-admin/src/app/platform/content/sufficiency/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/content/sufficiency/[scopeId]",
+          "file": "apps/platform-admin/src/app/platform/content/sufficiency/[scopeId]/page.tsx",
+          "persona": "operator",
+          "controls": []
         },
         {
           "route": "/platform/coupons",

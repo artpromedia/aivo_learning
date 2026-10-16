@@ -206,6 +206,7 @@
         "collaboration-limits": "Collaboration limits",
         "learners": "Learners",
         "content": "Global content",
+        "content-sufficiency": "Content sufficiency",
         "curriculum-mappings": "Curriculum mappings",
         "curriculum-ops": "Curriculum ops",
         "generation-health": "Baseline & Generation health",
@@ -512,5 +513,143 @@
     },
     "technicalDetails": "Technical details",
     "footer": "Internal queue · works with the external CRM off · no learner data on this wire."
+  },
+  "contentSufficiency": {
+    "title": "Content sufficiency",
+    "subtitle": "Plan qualified content supply against declared learning scenarios.",
+    "planningNotice": "Forecasts are planning scenarios, not promises about any child's pace.",
+    "detail": { "title": "Scope detail" },
+    "states": {
+      "loading": "Loading content sufficiency data.",
+      "empty": "No scopes or forecasts are available yet.",
+      "forbidden": "You do not have permission to view this content.",
+      "unavailable": "Content sufficiency is temporarily unavailable.",
+      "pending": "Working...",
+      "validation": "Check required values and scenario numbers.",
+      "saved": "Changes saved.",
+      "forecastReady": "Forecast completed.",
+      "stale": "This scope changed since it was loaded. Reload the latest version before editing."
+    },
+    "actions": {
+      "retry": "Try again",
+      "createScope": "Create scope",
+      "reloadLatest": "Reload latest",
+      "runForecast": "Run forecast",
+      "saveScenario": "Save scenario",
+      "back": "Back to scopes"
+    },
+    "list": {
+      "scopes": "Scopes",
+      "newScope": "New scope",
+      "global": "Global",
+      "columns": {
+        "name": "Name",
+        "scopeKey": "Scope key",
+        "language": "Language",
+        "tenant": "Tenant",
+        "firstShortage": "First shortage",
+        "confidence": "Confidence"
+      }
+    },
+    "form": {
+      "scopeKey": "Scope key",
+      "name": "Name",
+      "tenantId": "Tenant ID (optional)",
+      "language": "Language",
+      "skillId": "Skill ID",
+      "subject": "Subject",
+      "gradeBand": "Grade band",
+      "prerequisiteBand": "Prerequisite band",
+      "responseModes": "Response modes",
+      "accommodations": "Required accommodations (comma separated)"
+    },
+    "scenario": {
+      "title": "Scenario",
+      "learners": "Learners",
+      "sessionsPerWeek": "Sessions per week",
+      "maxExposuresPerItem": "Maximum exposures per item",
+      "spacedRepetitionShare": "Spaced repetition share (0 to 1)",
+      "confidence": "Declared confidence"
+    },
+    "kinds": {
+      "teaching": "Teaching",
+      "practice": "Practice",
+      "independent_check": "Independent check",
+      "delayed_transfer_probe": "Delayed transfer probe"
+    },
+    "confidence": { "low": "Low", "medium": "Medium", "high": "High" },
+    "coverage": { "complete": "Complete coverage", "partial": "Partial coverage" },
+    "forecast": {
+      "title": "Forecast",
+      "history": "Forecast history",
+      "runLabel": "Run {run}, scope version {version}",
+      "noForecast": "No forecasts yet. Run a forecast to begin planning.",
+      "planningNotice": "Planning scenario only. This is not a promise about any child's pace.",
+      "createdAt": "Created",
+      "asOf": "Inventory as of",
+      "digest": "Digest",
+      "engine": "Engine version",
+      "skill": "Skill",
+      "eligibleDemand": "Eligible / demand",
+      "repeatCapacity": "Planned repeat exposure",
+      "shortageWindow": "Shortage window",
+      "firstShortage": "First shortage",
+      "pendingAssumption": "Approved replenishment assumption",
+      "noShortage": "No shortage",
+      "day": "Day {day}",
+      "assumptions": "Assumptions",
+      "unknowns": "Unknowns",
+      "unknownCoverage": "{percent}% of inventory sources are unknown",
+      "risks": "Risks",
+      "inventoryStatus": "Inventory status",
+      "eligibleAcrossCells": "Eligible to serve across cells: {count}",
+      "noStatusBreakdown": "No non-eligible status breakdown was provided."
+    },
+    "filters": {
+      "subject": "Curriculum / subject",
+      "skill": "Skill",
+      "prerequisiteBand": "Prerequisite band",
+      "language": "Language",
+      "responseMode": "Response mode"
+    },
+    "inventory": {
+      "quarantined": "Quarantined",
+      "unreviewed_generation": "Generated, unreviewed",
+      "unreviewed": "Unreviewed",
+      "license_expired": "Expired license",
+      "license_unknown": "Unknown license",
+      "withdrawn": "Withdrawn",
+      "other": "Other excluded"
+    },
+    "taskStates": {
+      "queued": "Queued",
+      "in_review": "In review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "fulfilled": "Fulfilled",
+      "routed_alternative": "Routed alternative",
+      "unavailable": "Unavailable"
+    },
+    "tasks": {
+      "title": "Replenishment tasks",
+      "allStates": "All review states",
+      "empty": "No replenishment tasks for this scope.",
+      "openContentReview": "Open content review",
+      "ownerId": "Owner ID (optional)",
+      "approvedSupply": "Approved supply (optional)",
+      "expectedConfidence": "Expected confidence (0 to 1)",
+      "alternativeKind": "Alternative kind",
+      "alternativeRef": "Alternative reference",
+      "note": "Required review note",
+      "submitReview": "Submit review",
+      "validation": {
+        "state": "Choose a valid review state.",
+        "note": "A review note is required.",
+        "alternative": "Provide an alternative kind and reference.",
+        "approvedSupply": "Approved supply must be a non-negative whole number.",
+        "confidence": "Confidence must be between 0 and 1.",
+        "ownerId": "Owner ID must be 128 characters or fewer."
+      }
+    }
   }
 }

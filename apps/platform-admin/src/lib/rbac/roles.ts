@@ -83,7 +83,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "model-readiness": "manage",
     "generation-health": "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
-    impersonation: "manage", support: "manage", content: "manage", access: "manage", emails: "manage",
+    impersonation: "manage", support: "manage", content: "manage", "content-sufficiency": "manage", access: "manage", emails: "manage",
     pilots: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
     // Sales inbox (D01 §5 / C12): the public discovery + partner enquiry
     // queue. admin-svc itself admits only PLATFORM_ADMIN / SALES.
@@ -134,7 +134,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     leads: "manage",
   },
   marketing: {
-    overview: "read", notifications: "read", content: "manage", "curriculum-mappings": "manage", tenants: "read",
+    overview: "read", notifications: "read", content: "manage", "content-sufficiency": "manage", "curriculum-mappings": "manage", tenants: "read",
     "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read", emails: "read",
     integrations: "read",
   },
@@ -280,6 +280,7 @@ export const NAV_MANAGE_PERMISSION: Record<string, Permission> = {
   impersonation: Permission.ImpersonationStart,
   support: Permission.SupportManage,
   content: Permission.ContentManage,
+  "content-sufficiency": Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,
   "curriculum-ops": Permission.All,
   "status-page": Permission.All,
@@ -308,7 +309,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   {
     label: "Platform ops",
     keys: [
-      "system-health", "status-page", "jobs", "notifications", "feature-flags", "platform-config", "support", "content",
+      "system-health", "status-page", "jobs", "notifications", "feature-flags", "platform-config", "support", "content", "content-sufficiency",
       "curriculum-mappings", "curriculum-ops", "impersonation", "emails", "integrations",
     ],
   },
@@ -386,6 +387,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   "focus-ops": Permission.PlatformRead,
   support: Permission.SupportRead,
   content: Permission.ContentManage,
+  "content-sufficiency": Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,
   // Curriculum ingestion/coverage ops feed — read-only observability, so the
   // broad platform-read permission gates the console; the identity-svc route

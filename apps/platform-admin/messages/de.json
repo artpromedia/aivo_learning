@@ -206,6 +206,7 @@
         "collaboration-limits": "Kollaborationslimits",
         "learners": "Lernende",
         "content": "Globale Inhalte",
+        "content-sufficiency": "Ausreichendes Inhaltsangebot",
         "curriculum-mappings": "Curriculum-Zuordnungen",
         "curriculum-ops": "Curriculum-Betrieb",
         "generation-health": "Baseline- & Generierungsstatus",
@@ -512,5 +513,152 @@
     },
     "technicalDetails": "Technische Details",
     "footer": "Interne Warteschlange · funktioniert auch mit ausgeschaltetem externem CRM · keine Lernendendaten auf dieser Leitung."
+  },
+  "contentSufficiency": {
+    "title": "Ausreichendes Inhaltsangebot",
+    "subtitle": "Planen Sie qualifizierte Inhalte anhand der angegebenen Lernszenarien.",
+    "planningNotice": "Prognosen sind Planungsszenarien und keine Versprechen zum Lerntempo eines Kindes.",
+    "detail": {
+      "title": "Bereichsdetails"
+    },
+    "states": {
+      "loading": "Daten zum Inhaltsangebot werden geladen.",
+      "empty": "Es sind noch keine Bereiche oder Prognosen verfügbar.",
+      "forbidden": "Sie haben keine Berechtigung, diese Inhalte anzusehen.",
+      "unavailable": "Das Inhaltsangebot ist vorübergehend nicht verfügbar.",
+      "pending": "Wird verarbeitet...",
+      "validation": "Prüfen Sie die Pflichtfelder und Szenariozahlen.",
+      "saved": "Änderungen gespeichert.",
+      "forecastReady": "Prognose abgeschlossen.",
+      "stale": "Dieser Bereich wurde seit dem Laden geändert. Laden Sie vor der Bearbeitung die neueste Version."
+    },
+    "actions": {
+      "retry": "Erneut versuchen",
+      "createScope": "Bereich erstellen",
+      "reloadLatest": "Neueste Version laden",
+      "runForecast": "Prognose ausführen",
+      "saveScenario": "Szenario speichern",
+      "back": "Zurück zu den Bereichen"
+    },
+    "list": {
+      "scopes": "Bereiche",
+      "newScope": "Neuer Bereich",
+      "global": "Globaler Bereich",
+      "columns": {
+        "name": "Bezeichnung",
+        "scopeKey": "Bereichsschlüssel",
+        "language": "Sprache",
+        "tenant": "Mandant",
+        "firstShortage": "Erster Engpass",
+        "confidence": "Konfidenz"
+      }
+    },
+    "form": {
+      "scopeKey": "Bereichsschlüssel",
+      "name": "Bezeichnung",
+      "tenantId": "Mandanten-ID (optional)",
+      "language": "Sprache",
+      "skillId": "Fähigkeits-ID",
+      "subject": "Fach",
+      "gradeBand": "Klassenstufe",
+      "prerequisiteBand": "Voraussetzungsstufe",
+      "responseModes": "Antwortmodi",
+      "accommodations": "Erforderliche Anpassungen (durch Kommas getrennt)"
+    },
+    "scenario": {
+      "title": "Szenario",
+      "learners": "Lernende",
+      "sessionsPerWeek": "Sitzungen pro Woche",
+      "maxExposuresPerItem": "Maximale Wiederholungen pro Element",
+      "spacedRepetitionShare": "Anteil verteilten Übens (0 bis 1)",
+      "confidence": "Angegebene Konfidenz"
+    },
+    "kinds": {
+      "teaching": "Unterricht",
+      "practice": "Übung",
+      "independent_check": "Selbständige Überprüfung",
+      "delayed_transfer_probe": "Verzögerter Transfer-Test"
+    },
+    "confidence": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "coverage": {
+      "complete": "Vollständige Abdeckung",
+      "partial": "Teilweise Abdeckung"
+    },
+    "forecast": {
+      "title": "Prognose",
+      "history": "Prognoseverlauf",
+      "runLabel": "Lauf {run}, Bereichsversion {version}",
+      "noForecast": "Noch keine Prognosen. Führen Sie eine Prognose zur Planung aus.",
+      "planningNotice": "Nur ein Planungsszenario. Kein Versprechen zum Lerntempo eines Kindes.",
+      "createdAt": "Erstellt am",
+      "asOf": "Bestand vom",
+      "digest": "Prüfsumme",
+      "engine": "Version der Berechnungslogik",
+      "skill": "Fähigkeit",
+      "eligibleDemand": "Einsatzfähige Inhalte / Bedarf",
+      "repeatCapacity": "Geplante Wiederholungskapazität",
+      "shortageWindow": "Engpasszeitraum",
+      "firstShortage": "Erster Engpass",
+      "pendingAssumption": "Annahme zur genehmigten Nachversorgung",
+      "noShortage": "Kein Engpass",
+      "day": "Tag {day}",
+      "assumptions": "Annahmen",
+      "unknowns": "Unbekannte Werte",
+      "unknownCoverage": "{percent}% der Bestandsquellen sind unbekannt",
+      "risks": "Risiken",
+      "inventoryStatus": "Bestandsstatus",
+      "eligibleAcrossCells": "In allen Zellen verfügbar: {count}",
+      "noStatusBreakdown": "Es wurde keine Aufschlüsselung nicht geeigneter Bestände bereitgestellt."
+    },
+    "filters": {
+      "subject": "Lehrplan / Fach",
+      "skill": "Fähigkeit",
+      "prerequisiteBand": "Voraussetzungsstufe",
+      "language": "Sprache",
+      "responseMode": "Antwortmodus"
+    },
+    "inventory": {
+      "quarantined": "In Quarantäne",
+      "unreviewed_generation": "Erstellt, nicht geprüft",
+      "unreviewed": "Nicht geprüft",
+      "license_expired": "Lizenz abgelaufen",
+      "license_unknown": "Lizenz unbekannt",
+      "withdrawn": "Zurückgezogen",
+      "other": "Sonstiger Ausschluss"
+    },
+    "taskStates": {
+      "queued": "Warteschlange",
+      "in_review": "In Prüfung",
+      "approved": "Genehmigt",
+      "rejected": "Abgelehnt",
+      "fulfilled": "Erfüllt",
+      "routed_alternative": "Alternative zugewiesen",
+      "unavailable": "Nicht verfügbar"
+    },
+    "tasks": {
+      "title": "Nachversorgungsaufgaben",
+      "allStates": "Alle Prüfstatus",
+      "empty": "Keine Nachversorgungsaufgaben für diesen Bereich.",
+      "openContentReview": "Inhaltsprüfung öffnen",
+      "ownerId": "ID der verantwortlichen Person (optional)",
+      "approvedSupply": "Genehmigte Menge (optional)",
+      "expectedConfidence": "Erwartete Konfidenz (0 bis 1)",
+      "alternativeKind": "Alternativtyp",
+      "alternativeRef": "Alternativreferenz",
+      "note": "Erforderliche Prüfnotiz",
+      "submitReview": "Prüfung absenden",
+      "validation": {
+        "state": "Wählen Sie einen gültigen Prüfstatus.",
+        "note": "Eine Prüfnotiz ist erforderlich.",
+        "alternative": "Geben Sie Alternativtyp und Referenz an.",
+        "approvedSupply": "Die genehmigte Menge muss eine nicht negative ganze Zahl sein.",
+        "confidence": "Die Konfidenz muss zwischen 0 und 1 liegen.",
+        "ownerId": "Die ID der verantwortlichen Person darf höchstens 128 Zeichen lang sein."
+      }
+    }
   }
 }

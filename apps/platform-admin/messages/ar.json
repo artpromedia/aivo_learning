@@ -206,6 +206,7 @@
         "collaboration-limits": "حدود التعاون",
         "learners": "المتعلّمون",
         "content": "المحتوى العام",
+        "content-sufficiency": "كفاية المحتوى",
         "curriculum-mappings": "مواءمات المناهج",
         "curriculum-ops": "عمليات المناهج",
         "generation-health": "حالة الأساس والتوليد",
@@ -512,5 +513,152 @@
     },
     "technicalDetails": "التفاصيل التقنية",
     "footer": "قائمة داخلية · تعمل حتى مع توقف نظام CRM الخارجي · لا توجد بيانات متعلمين على هذا الاتصال."
+  },
+  "contentSufficiency": {
+    "title": "كفاية المحتوى",
+    "subtitle": "خطط لإمداد المحتوى المؤهل وفق سيناريوهات التعلم المعلنة.",
+    "planningNotice": "التوقعات سيناريوهات تخطيط وليست وعودا بشأن وتيرة تعلم أي طفل.",
+    "detail": {
+      "title": "تفاصيل النطاق"
+    },
+    "states": {
+      "loading": "جار تحميل بيانات كفاية المحتوى.",
+      "empty": "لا توجد نطاقات أو توقعات متاحة حتى الآن.",
+      "forbidden": "ليس لديك إذن لعرض هذا المحتوى.",
+      "unavailable": "كفاية المحتوى غير متاحة مؤقتا.",
+      "pending": "جار المعالجة...",
+      "validation": "تحقق من الحقول المطلوبة وأرقام السيناريو.",
+      "saved": "تم حفظ التغييرات.",
+      "forecastReady": "اكتمل التوقع.",
+      "stale": "تغير هذا النطاق منذ تحميله. أعد تحميل أحدث إصدار قبل التعديل."
+    },
+    "actions": {
+      "retry": "إعادة المحاولة",
+      "createScope": "إنشاء نطاق",
+      "reloadLatest": "إعادة تحميل أحدث إصدار",
+      "runForecast": "تشغيل التوقع",
+      "saveScenario": "حفظ السيناريو",
+      "back": "العودة إلى النطاقات"
+    },
+    "list": {
+      "scopes": "النطاقات",
+      "newScope": "نطاق جديد",
+      "global": "نطاق عام",
+      "columns": {
+        "name": "الاسم",
+        "scopeKey": "مفتاح النطاق",
+        "language": "اللغة",
+        "tenant": "المستأجر",
+        "firstShortage": "أول نقص",
+        "confidence": "الثقة"
+      }
+    },
+    "form": {
+      "scopeKey": "مفتاح النطاق",
+      "name": "الاسم",
+      "tenantId": "معرف المستأجر (اختياري)",
+      "language": "اللغة",
+      "skillId": "معرف المهارة",
+      "subject": "المادة",
+      "gradeBand": "الصف الدراسي",
+      "prerequisiteBand": "مستوى المتطلبات السابقة",
+      "responseModes": "أنماط الإجابة",
+      "accommodations": "التيسيرات المطلوبة (مفصولة بفواصل)"
+    },
+    "scenario": {
+      "title": "السيناريو",
+      "learners": "المتعلمون",
+      "sessionsPerWeek": "الجلسات في الأسبوع",
+      "maxExposuresPerItem": "الحد الأقصى للتعرض لكل عنصر",
+      "spacedRepetitionShare": "نسبة التكرار المتباعد (من 0 إلى 1)",
+      "confidence": "الثقة المعلنة"
+    },
+    "kinds": {
+      "teaching": "التدريس",
+      "practice": "التدريب",
+      "independent_check": "تحقق مستقل",
+      "delayed_transfer_probe": "مسبار النقل المؤجل"
+    },
+    "confidence": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "مرتفعة"
+    },
+    "coverage": {
+      "complete": "تغطية كاملة",
+      "partial": "تغطية جزئية"
+    },
+    "forecast": {
+      "title": "التوقع",
+      "history": "سجل التوقعات",
+      "runLabel": "التشغيل {run}، إصدار النطاق {version}",
+      "noForecast": "لا توجد توقعات بعد. شغل توقعا لبدء التخطيط.",
+      "planningNotice": "سيناريو تخطيط فقط. ليس وعدا بشأن وتيرة تعلم أي طفل.",
+      "createdAt": "تاريخ الإنشاء",
+      "asOf": "المخزون حتى",
+      "digest": "بصمة تحقق",
+      "engine": "إصدار المحرك",
+      "skill": "المهارة",
+      "eligibleDemand": "المؤهل / الطلب",
+      "repeatCapacity": "التعرض المتكرر المخطط",
+      "shortageWindow": "فترة النقص",
+      "firstShortage": "أول نقص",
+      "pendingAssumption": "افتراض الإمداد الإضافي المعتمد",
+      "noShortage": "لا يوجد نقص",
+      "day": "اليوم {day}",
+      "assumptions": "الافتراضات",
+      "unknowns": "معلومات غير معروفة",
+      "unknownCoverage": "{percent}% من مصادر المخزون غير معروفة",
+      "risks": "المخاطر",
+      "inventoryStatus": "حالة المخزون",
+      "eligibleAcrossCells": "المؤهل للتقديم عبر جميع الخلايا: {count}",
+      "noStatusBreakdown": "لم يتم تقديم تفصيل للحالات غير المؤهلة."
+    },
+    "filters": {
+      "subject": "المنهج / المادة",
+      "skill": "المهارة",
+      "prerequisiteBand": "مستوى المتطلبات السابقة",
+      "language": "اللغة",
+      "responseMode": "نمط الإجابة"
+    },
+    "inventory": {
+      "quarantined": "في الحجر",
+      "unreviewed_generation": "تم إنشاؤه، ولم تتم مراجعته",
+      "unreviewed": "لم تتم مراجعته",
+      "license_expired": "انتهت صلاحية الترخيص",
+      "license_unknown": "الترخيص غير معروف",
+      "withdrawn": "مسحوب",
+      "other": "عنصر آخر مستبعد"
+    },
+    "taskStates": {
+      "queued": "في قائمة الانتظار",
+      "in_review": "قيد المراجعة",
+      "approved": "معتمد",
+      "rejected": "مرفوض",
+      "fulfilled": "مكتمل",
+      "routed_alternative": "تمت الإحالة إلى بديل",
+      "unavailable": "غير متاح"
+    },
+    "tasks": {
+      "title": "مهام الإمداد الإضافي",
+      "allStates": "كل حالات المراجعة",
+      "empty": "لا توجد مهام إمداد إضافي لهذا النطاق.",
+      "openContentReview": "فتح مراجعة المحتوى",
+      "ownerId": "معرف المسؤول (اختياري)",
+      "approvedSupply": "الإمداد المعتمد (اختياري)",
+      "expectedConfidence": "الثقة المتوقعة (من 0 إلى 1)",
+      "alternativeKind": "نوع البديل",
+      "alternativeRef": "مرجع البديل",
+      "note": "ملاحظة المراجعة مطلوبة",
+      "submitReview": "إرسال المراجعة",
+      "validation": {
+        "state": "اختر حالة مراجعة صالحة.",
+        "note": "ملاحظة المراجعة مطلوبة.",
+        "alternative": "أدخل نوع البديل ومرجعه.",
+        "approvedSupply": "يجب أن يكون الإمداد المعتمد عددا صحيحا غير سالب.",
+        "confidence": "يجب أن تكون الثقة بين 0 و1.",
+        "ownerId": "يجب ألا يتجاوز معرف المسؤول 128 حرفا."
+      }
+    }
   }
 }

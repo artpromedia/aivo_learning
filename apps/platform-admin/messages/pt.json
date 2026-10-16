@@ -206,6 +206,7 @@
         "collaboration-limits": "Limites de colaboração",
         "learners": "Estudantes",
         "content": "Conteúdo global",
+        "content-sufficiency": "Suficiência de conteúdo",
         "curriculum-mappings": "Mapeamentos curriculares",
         "curriculum-ops": "Operações curriculares",
         "generation-health": "Status de linha de base e geração",
@@ -512,5 +513,152 @@
     },
     "technicalDetails": "Detalhes técnicos",
     "footer": "Fila interna · funciona com o CRM externo desligado · nenhum dado de aluno nesta conexão."
+  },
+  "contentSufficiency": {
+    "title": "Suficiência de conteúdo",
+    "subtitle": "Planeje o fornecimento de conteúdo qualificado com base nos cenários de aprendizagem declarados.",
+    "planningNotice": "As previsões são cenários de planejamento, não promessas sobre o ritmo de qualquer criança.",
+    "detail": {
+      "title": "Detalhes do escopo"
+    },
+    "states": {
+      "loading": "Carregando dados de suficiência de conteúdo.",
+      "empty": "Ainda não há escopos ou previsões disponíveis.",
+      "forbidden": "Você não tem permissão para ver este conteúdo.",
+      "unavailable": "A suficiência de conteúdo está temporariamente indisponível.",
+      "pending": "Processando...",
+      "validation": "Confira os campos obrigatórios e os números do cenário.",
+      "saved": "Alterações salvas.",
+      "forecastReady": "Previsão concluída.",
+      "stale": "Este escopo mudou desde que foi carregado. Recarregue a versão mais recente antes de editar."
+    },
+    "actions": {
+      "retry": "Tentar novamente",
+      "createScope": "Criar escopo",
+      "reloadLatest": "Recarregar a versão mais recente",
+      "runForecast": "Executar previsão",
+      "saveScenario": "Salvar cenário",
+      "back": "Voltar aos escopos"
+    },
+    "list": {
+      "scopes": "Escopos",
+      "newScope": "Novo escopo",
+      "global": "Escopo global",
+      "columns": {
+        "name": "Nome",
+        "scopeKey": "Chave do escopo",
+        "language": "Idioma",
+        "tenant": "Organização",
+        "firstShortage": "Primeira escassez",
+        "confidence": "Confiança"
+      }
+    },
+    "form": {
+      "scopeKey": "Chave do escopo",
+      "name": "Nome",
+      "tenantId": "Identificador da organização (opcional)",
+      "language": "Idioma",
+      "skillId": "Identificador de habilidade",
+      "subject": "Matéria",
+      "gradeBand": "Faixa escolar",
+      "prerequisiteBand": "Faixa de pré-requisitos",
+      "responseModes": "Modos de resposta",
+      "accommodations": "Adaptações obrigatórias (separadas por vírgulas)"
+    },
+    "scenario": {
+      "title": "Cenário",
+      "learners": "Estudantes",
+      "sessionsPerWeek": "Sessões por semana",
+      "maxExposuresPerItem": "Exposições máximas por item",
+      "spacedRepetitionShare": "Proporção de repetição espaçada (0 a 1)",
+      "confidence": "Confiança declarada"
+    },
+    "kinds": {
+      "teaching": "Ensino",
+      "practice": "Prática",
+      "independent_check": "Verificação independente",
+      "delayed_transfer_probe": "Sonda de transferência tardia"
+    },
+    "confidence": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta"
+    },
+    "coverage": {
+      "complete": "Cobertura completa",
+      "partial": "Cobertura parcial"
+    },
+    "forecast": {
+      "title": "Previsão",
+      "history": "Histórico de previsões",
+      "runLabel": "Execução {run}, versão do escopo {version}",
+      "noForecast": "Ainda não há previsões. Execute uma para iniciar o planejamento.",
+      "planningNotice": "Apenas um cenário de planejamento. Não é uma promessa sobre o ritmo de qualquer criança.",
+      "createdAt": "Data de criação",
+      "asOf": "Inventário em",
+      "digest": "Resumo criptográfico",
+      "engine": "Versão do mecanismo",
+      "skill": "Habilidade",
+      "eligibleDemand": "Elegível / demanda",
+      "repeatCapacity": "Exposição repetida planejada",
+      "shortageWindow": "Período de escassez",
+      "firstShortage": "Primeira escassez",
+      "pendingAssumption": "Premissa de reposição aprovada",
+      "noShortage": "Sem escassez",
+      "day": "Dia {day}",
+      "assumptions": "Premissas",
+      "unknowns": "Desconhecidos",
+      "unknownCoverage": "{percent}% das fontes de inventário são desconhecidas",
+      "risks": "Riscos",
+      "inventoryStatus": "Status do inventário",
+      "eligibleAcrossCells": "Elegível para servir em todas as células: {count}",
+      "noStatusBreakdown": "Não foi fornecida uma discriminação de status não elegível."
+    },
+    "filters": {
+      "subject": "Currículo / matéria",
+      "skill": "Habilidade",
+      "prerequisiteBand": "Faixa de pré-requisitos",
+      "language": "Idioma",
+      "responseMode": "Modo de resposta"
+    },
+    "inventory": {
+      "quarantined": "Em quarentena",
+      "unreviewed_generation": "Gerado, não revisado",
+      "unreviewed": "Não revisado",
+      "license_expired": "Licença expirada",
+      "license_unknown": "Licença desconhecida",
+      "withdrawn": "Retirado",
+      "other": "Outro item excluído"
+    },
+    "taskStates": {
+      "queued": "Na fila",
+      "in_review": "Em revisão",
+      "approved": "Aprovado",
+      "rejected": "Rejeitado",
+      "fulfilled": "Concluído",
+      "routed_alternative": "Alternativa encaminhada",
+      "unavailable": "Indisponível"
+    },
+    "tasks": {
+      "title": "Tarefas de reposição",
+      "allStates": "Todos os status de revisão",
+      "empty": "Não há tarefas de reposição para este escopo.",
+      "openContentReview": "Abrir revisão de conteúdo",
+      "ownerId": "Identificador do responsável (opcional)",
+      "approvedSupply": "Fornecimento aprovado (opcional)",
+      "expectedConfidence": "Confiança esperada (0 a 1)",
+      "alternativeKind": "Tipo de alternativa",
+      "alternativeRef": "Referência da alternativa",
+      "note": "Nota de revisão obrigatória",
+      "submitReview": "Enviar revisão",
+      "validation": {
+        "state": "Escolha um status de revisão válido.",
+        "note": "Uma nota de revisão é obrigatória.",
+        "alternative": "Informe o tipo e a referência da alternativa.",
+        "approvedSupply": "O fornecimento aprovado deve ser um número inteiro não negativo.",
+        "confidence": "A confiança deve estar entre 0 e 1.",
+        "ownerId": "O identificador do responsável deve ter no máximo 128 caracteres."
+      }
+    }
   }
 }

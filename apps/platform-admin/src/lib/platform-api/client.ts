@@ -74,11 +74,14 @@ export async function bffMutate<T>(
       // `{ error, code, field }`), forward the structured hints so callers can
       // anchor the error against a specific input.
       const j = (await res.json().catch(() => ({}))) as {
-        error?: string;
+        error?: string | { code?: string; message?: string; fields?: unknown[] };
         message?: string;
         code?: string;
         field?: string;
       };
+      const envelope = j.error && typeof j.error === "object" ? j.error : undefined;
+      const errorCode = j.code ?? envelope?.code;
+      const errorMessage = typeof j.error === "string" ? j.error : envelope?.message;
       // Step-up requirement — surfaced FIRST, regardless of status code, so
       // the island can open <StepUpDialog/> and retry with a fresh grant.
       // Backends are inconsistent on the wire: most admin-svc routes reply
@@ -87,7 +90,7 @@ export async function bffMutate<T>(
       // to 403. Matching `code` OR `error`, case-insensitively, on ANY error
       // status is what makes every variant open the dialog instead of dying
       // as an opaque HTTP_4xx.
-      const marker = (j.code ?? j.error ?? "").toLowerCase();
+      const marker = (errorCode ?? (typeof j.error === "string" ? j.error : "")).toLowerCase();
       if (marker === "step_up_required") {
         return { status: "error", error: "step_up_required" };
       }
@@ -101,12 +104,12 @@ export async function bffMutate<T>(
       if (res.status === 401) {
         return { status: "error", error: "HTTP_401" };
       }
-      const detail = String(j.error ?? j.message ?? "").trim();
+      const detail = String(errorMessage ?? j.message ?? "").trim();
       const out: { status: "error"; error: string; code?: string; field?: string } = {
         status: "error",
         error: detail || `HTTP_${res.status}`,
       };
-      if (typeof j.code === "string" && j.code) out.code = j.code;
+      if (typeof errorCode === "string" && errorCode) out.code = errorCode;
       if (typeof j.field === "string" && j.field) out.field = j.field;
       return out;
     }
