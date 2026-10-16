@@ -1111,6 +1111,12 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // server mints ASCII alphanumeric codes, so the sample is identical in every
   // locale by design — localizing the letters would misrepresent the format.
   "ABC123",
+  // ICU-only templates on the adaptive domain surfaces (design-closure D03):
+  // placeholders with no translatable words, so every locale renders them
+  // byte-identical by construction.
+  "{authority}",
+  "{unit}",
+  "{n} min",
 ];
 
 /* ============================================================================

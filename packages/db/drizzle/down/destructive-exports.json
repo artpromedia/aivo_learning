@@ -1,5 +1,5 @@
 {
-  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails — so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
   "0300_speech_sel_profile_sections": [
     {
       "table": "learner_adaptive_profiles",
@@ -367,6 +367,28 @@
         "school_id",
         "tenant_id"
       ]
+    }
+  ],
+  "0306_instruction_contract_grounding_key": [
+    {
+      "table": "generated_lesson_scripts",
+      "columns": [
+        "id",
+        "grounding_key",
+        "generation_inputs"
+      ],
+      "where": "grounding_key IS NOT NULL OR generation_inputs IS NOT NULL"
+    },
+    {
+      "table": "adaptive_lesson_plans",
+      "columns": [
+        "id",
+        "lesson_session_id",
+        "instruction_contract",
+        "contract_digest",
+        "contract_conformance"
+      ],
+      "where": "instruction_contract IS NOT NULL OR contract_digest IS NOT NULL OR contract_conformance IS NOT NULL"
     }
   ]
 }

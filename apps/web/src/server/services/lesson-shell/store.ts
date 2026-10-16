@@ -59,6 +59,7 @@ import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { loadLocalAssignment, toLearnerPlanInfo } from "../billing/learnerPlanReads";
 import { composeLocalExplainer, localExplainerDescriptor, localExplainersEnabled } from "./explainer";
+import { webLocalLessonServeDecision } from "./serve-policy";
 import { resolveAgenticForPrepare } from "./agentic";
 import { isTeachReadyBrain, newestBrainState } from "../brain/governing";
 
@@ -444,6 +445,12 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const { learnerId, tutorSlug, mode } = input;
   const tenantId = actor.tenantId;
   const shell = getTutorShell(tutorSlug)!;
+  // R05 (Workstream 4): this mirror composes authored templates WITHOUT the
+  // canonical adaptive planner / scaffold rung / approved profile revision /
+  // instruction contract. It never serves a production learner unless an
+  // operator explicitly made it the authority (see serve-policy.ts). The
+  // decision is taken before any state is read or written.
+  const servePolicy = webLocalLessonServeDecision();
   const identity =
     mode === "homework"
       ? { ...HOMEWORK_SHELL, name: shell.name, emoji: shell.emoji, subject: shell.subject, slug: shell.slug }
@@ -476,6 +483,19 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     .from(s.learners)
     .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)));
   if (!learnerRow) return state("learner_inactive");
+
+  if (!servePolicy.allowed) {
+    // Truthful recoverable state: the learning service is the only
+    // authority for a production lesson. No session row is created, no
+    // progress is lost, and the client's retry hits learning-svc again.
+    return state("tutor_unavailable", {
+      stateContext: {
+        reason: "learning_service_unavailable",
+        detail: servePolicy.reason,
+        retryable: 1,
+      },
+    });
+  }
 
   const now = new Date();
   const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];

@@ -70,3 +70,15 @@ A failed step is not one thing. The classifier distinguishes:
 - The dynamic-assessment support prompts at baseline (hint / worked example)
   and the lesson scaffold ladder are separate mechanisms; unifying their
   prompt hierarchy is future work (gap matrix R07).
+
+
+## Evidence-volume floor (R07, Oct 2026)
+
+Thresholds now live in `@aivo/pedagogy` `PROGRESSION_POLICY`
+(`progression-policy/1`, pending owner approval) and are mirrored in the
+brain-svc owner fold (`inbox.py`): a session with fewer than
+`fadeMinItemsPerSession` (4) graded items is **insufficient** — it neither
+advances nor resets the streak — and a rung fades only when the qualifying
+streak also carries `fadeMinItemsAcrossStreak` (8) independent items.
+Support still restores a rung immediately whatever the item count. The
+ladder state gained `streakItems` (absent on legacy rows = 0).

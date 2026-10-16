@@ -17,7 +17,8 @@ import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/less
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
 // answer key, no scene scoring rule — so the client shapes are what
 // `Lesson` / `Step` mean here.
-import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type {
+  LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
@@ -107,6 +108,8 @@ export interface StepActivityProps {
   onStuck?: () => Promise<StuckSupport | null>;
   /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
   explainerSlot?: React.ReactNode;
+  /** WS8 E: the server's learner-safe goal + warm-up chip (null = no plan). */
+  lessonGoal?: LessonGoal | null;
   /**
    * W2 §4.4: when the shell renders the step's prompt in the PromptCard
    * above this activity, pass false so the card doesn't repeat it. Workbench
@@ -263,8 +266,10 @@ function promptFor(step: Step, renderProfile: RenderProfile | null): string {
   return (renderProfile?.simplifiedCopy && step.simplePrompt) || step.prompt;
 }
 
-function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot }: StepActivityProps) {
+function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot, lessonGoal }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
+  const tg = useTranslations("learner.lesson.goal");
+  const tb = useTranslations("bridge");
   const start = () => {
     if (awaitingNext) return;
     void onAnswer({ acknowledged: true }, "tap").then(onNext);
@@ -272,6 +277,27 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("todayWeLearn", { title: lesson.title })}</Text>
+      {/* WS8 E — today's goal in learner words; the warm-up chip is the ONLY
+          learner-visible trace of a prerequisite bridge. Server-provided;
+          absent = unchanged card. No grade labels, ever. */}
+      {lessonGoal ? (
+        <View style={s.goalCard} testID="lesson-goal-card" accessibilityLabel={tg("label")}>
+          <Text style={s.goalLabel}>{tg("label")}</Text>
+          <Text style={s.goalText}>{lessonGoal.goal}</Text>
+          {lessonGoal.warmUp ? <Text style={s.goalWarmUp} testID="lesson-warmup-chip">✦ {tg("warmUp", { skill: lessonGoal.warmUp })}</Text> : null}
+          {/* D08: the server's bridgeKind names what the bridge IS (learner words). */}
+          {lessonGoal.bridgeKind === "foundation" ? (
+            <Text style={s.goalWarmUp} testID="lesson-bridge-foundation">
+              {tb("learner.foundation.title")} {lessonGoal.plannedSessions ? tb("learner.foundation.body", { plannedSessions: lessonGoal.plannedSessions }) : null}
+            </Text>
+          ) : lessonGoal.bridgeKind === "warmup" ? (
+            <Text style={s.goalWarmUp} testID="lesson-bridge-warmup">{tb("learner.warmup.body")}</Text>
+          ) : null}
+          {lessonGoal.supports.length ? (
+            <Text style={s.goalSupports}>{lessonGoal.supports.map((k) => tg(`supports.${k}`)).join(" · ")}</Text>
+          ) : null}
+        </View>
+      ) : null}
       {renderProfile?.brainLine ? <Text style={s.brainLine}>{renderProfile.brainLine}</Text> : null}
       <Text style={s.sectionHead}>{t("alreadyKnow")}</Text>
       {lesson.already.map((line) => (
@@ -1403,7 +1429,16 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   onStartBaseline?: () => void;
 }) {
   const t = useTranslations("learner.lesson");
-  const copy = STATE_COPY[state];
+  // WS8 G — reason-specific gate copy (web parity): the lesson service being
+  // unreachable, or the content on hand not matching the class goal, each
+  // say exactly that — never a generic retry loop, never a swapped lesson.
+  const reason = typeof context?.reason === "string" ? context.reason : null;
+  const copy =
+    state === "tutor_unavailable" && reason === "learning_service_unavailable"
+      ? { title: "states.serviceUnavailableTitle", sub: "states.serviceUnavailableSub", retry: true }
+      : state === "empty_curriculum" && reason === "objective_unverified"
+        ? { title: "states.objectiveUnverifiedTitle", sub: "states.objectiveUnverifiedSub", retry: true }
+        : STATE_COPY[state];
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;
   return (
     <View style={s.card}>
@@ -1542,6 +1577,11 @@ function Stat({ label, value }: { label: string; value: string }) {
 // ---------------------------------------------------------------------------
 
 const s = StyleSheet.create({
+  goalCard: { marginTop: 10, marginBottom: 6, padding: 12, borderRadius: 16, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.border },
+  goalLabel: { fontSize: 10.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, color: C.muted },
+  goalText: { marginTop: 2, fontFamily: FONT.heading, fontWeight: "700", fontSize: 17, color: C.ink },
+  goalWarmUp: { marginTop: 6, alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.8)", fontSize: 12.5, fontWeight: "700", color: C.ink },
+  goalSupports: { marginTop: 6, fontSize: 11.5, fontWeight: "700", color: C.muted },
   card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14, ...shadow(2) },
   cardTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, marginBottom: 8, lineHeight: 26 },
   cardPrompt: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, lineHeight: 24, marginBottom: 10 },

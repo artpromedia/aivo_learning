@@ -20,6 +20,7 @@ import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
 import { RoleScopedPlacementSummary } from "@/components/care-team/RoleScopedPlacementSummary";
+import { RoleLensHeader, FieldCapabilityTable } from "@/components/brain/lens/RoleLens";
 
 export default function TherapistAdaptivePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -27,6 +28,9 @@ export default function TherapistAdaptivePage() {
   if (!learnerId) return null;
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
+      {/* D04: the therapist lens — therapy + access fields per §18. */}
+      <RoleLensHeader learnerId={learnerId} />
+      <FieldCapabilityTable learnerId={learnerId} />
       <header className="flex items-center gap-2">
         <HeartHandshake className="h-5 w-5 text-primary" aria-hidden />
         <div>

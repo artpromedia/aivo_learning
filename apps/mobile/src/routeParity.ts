@@ -64,6 +64,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // web /learner/review/[checkId]). The check-SPECIFIC screen consumes the
     // checkId — a review link never lands on the generic Today plan.
     "review/[checkId]": { mobileScreen: "review", component: "ReviewCheck" },
+    // D01 bounded entry check (web /learner/entry-check/[sessionId]) — the
+    // session-SPECIFIC runner consumes the sessionId; the server owns every
+    // status transition, the screen only renders ✓/– progress.
+    "entry-check/[sessionId]": { mobileScreen: "entry-check", component: "EntryCheck" },
     // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
     // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
     // by consuming intent.params.id.
@@ -78,7 +82,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },
     // ?mode=homework re-enters the tutor stage in homework mode; the query is
     // preserved in the intent and consumed by TutorStage.
-    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem"] },
+    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion"] },
     // Tutor discovery (Aivo redesign W1 §7.3). ?all=1 is the always-open
     // full-catalog view — the query travels in the intent and Tutors uses it
     // to bypass the profile-gated collapse, exactly like the web route.
@@ -140,6 +144,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // correction flow (review requests, never edits). ?change highlights the
     // named brain-profile change record (web parity).
     "learners/[learnerId]/brain-profile": { mobileScreen: "brain-profile", component: "ParentBrainProfile", queryKeys: ["change"] },
+    // WS8 design D: the per-domain Virtual Brain page. Mobile renders the same
+    // learning-svc domain read model inside the brain control center ("by
+    // domain" section); [domain] is consumed as intent.params.domain and opens
+    // THAT tutor's detail in place, so the param is never decorative.
+    "learners/[learnerId]/brain-profile/[domain]": { mobileScreen: "brain-profile", component: "ParentBrainProfile", subview: "domain" },
     // GEN-ED Curriculum hub (ADR 0013): deterministic entry into the
     // Curriculum tab of the learner profile — the same getCurriculumHub +
     // listCurriculumRequests reads as the web page (P-04).

@@ -18,12 +18,12 @@ export default async function TutorStagePage({
   searchParams,
 }: {
   params: Promise<{ tutorId: string }>;
-  searchParams: Promise<{ mode?: string; holidayItem?: string }>;
+  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { tutorId } = await params;
-  const { mode, holidayItem } = await searchParams;
+  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion } = await searchParams;
   // ADR-003 §1 / AIVO-P1-14: real microphone capture on speak steps requires
   // BOTH the org flag AND a recorded per-learner speech-capture consent — the
   // general onboarding consent does not cover recording a child's voice.
@@ -58,6 +58,12 @@ export default async function TutorStagePage({
       // item; the SERVER validates plan state — a bad/paused id surfaces as
       // an honest error, never a silent normal lesson.
       holidayPlanItemId={flags.holidayPlans && holidayItem ? holidayItem : undefined}
+      // D05: deep links carry the entry provenance — a confirmed homework
+      // intake or a teacher assignment at the version the client showed.
+      intakeId={intakeId}
+      assignmentId={assignmentId}
+      assignmentVersion={assignmentVersion ? Number(assignmentVersion) : undefined}
+      entrySource={intakeId ? "homework_upload" : assignmentId ? "teacher_assigned" : undefined}
     />
   );
 }

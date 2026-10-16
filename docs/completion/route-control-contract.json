@@ -4,8 +4,8 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 333,
-        "apis": 275,
+        "routes": 335,
+        "apis": 276,
         "controls": 667
       },
       "platform-admin": {
@@ -19,15 +19,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 88,
-        "registered": 88,
+        "screens": 89,
+        "registered": 89,
         "controls": 314
       }
     },
     "repo": {
-      "routes": 412,
-      "apis": 299,
-      "screens": 88,
+      "routes": 414,
+      "apis": 300,
+      "screens": 89,
       "controls": 1585
     }
   },
@@ -2480,6 +2480,12 @@
           "controls": []
         },
         {
+          "route": "/learner/entry-check/[sessionId]",
+          "file": "apps/web/src/app/learner/(app)/entry-check/[sessionId]/page.tsx",
+          "persona": "learner",
+          "controls": []
+        },
+        {
           "route": "/learner/exit",
           "file": "apps/web/src/app/learner/exit/page.tsx",
           "persona": "learner",
@@ -4242,6 +4248,12 @@
               "auditWired": false
             }
           ]
+        },
+        {
+          "route": "/parent/learners/[learnerId]/brain-profile/[domain]",
+          "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/[domain]/page.tsx",
+          "persona": "parent",
+          "controls": []
         },
         {
           "route": "/parent/learners/[learnerId]/classwork",
@@ -6976,6 +6988,12 @@
           "route": "/api/audit",
           "methods": [
             "POST"
+          ]
+        },
+        {
+          "route": "/api/auth/capabilities",
+          "methods": [
+            "GET"
           ]
         },
         {
@@ -14567,6 +14585,12 @@
               "path": "/api/users/learners/${encodeURIComponent(id)}"
             }
           ]
+        },
+        {
+          "screen": "EntryCheck",
+          "file": "apps/mobile/src/screens/EntryCheck.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "FocusDeviceSetup",

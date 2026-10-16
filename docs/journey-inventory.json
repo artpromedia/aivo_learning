@@ -2,15 +2,15 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 333,
+    "routes": 335,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
       "district_admin": 35,
       "internal": 1,
-      "learner": 22,
+      "learner": 23,
       "org_admin": 7,
-      "parent": 72,
+      "parent": 73,
       "public": 92,
       "school_admin": 15,
       "staff": 33,
@@ -24,8 +24,8 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 333,
-        "apis": 275,
+        "routes": 335,
+        "apis": 276,
         "controls": 667
       },
       "platform-admin": {
@@ -39,15 +39,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 88,
-        "registered": 88,
+        "screens": 89,
+        "registered": 89,
         "controls": 314
       }
     },
     "repo": {
-      "routes": 412,
-      "apis": 299,
-      "screens": 88,
+      "routes": 414,
+      "apis": 300,
+      "screens": 89,
       "controls": 1585
     }
   },
@@ -2498,6 +2498,12 @@
       "controls": []
     },
     {
+      "route": "/learner/entry-check/[sessionId]",
+      "file": "apps/web/src/app/learner/(app)/entry-check/[sessionId]/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
       "route": "/learner/exit",
       "file": "apps/web/src/app/learner/exit/page.tsx",
       "persona": "learner",
@@ -4260,6 +4266,12 @@
           "auditWired": false
         }
       ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/brain-profile/[domain]",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/brain-profile/[domain]/page.tsx",
+      "persona": "parent",
+      "controls": []
     },
     {
       "route": "/parent/learners/[learnerId]/classwork",
@@ -12904,6 +12916,12 @@
             "path": "/api/users/learners/${encodeURIComponent(id)}"
           }
         ]
+      },
+      {
+        "screen": "EntryCheck",
+        "file": "apps/mobile/src/screens/EntryCheck.tsx",
+        "registered": true,
+        "controls": []
       },
       {
         "screen": "FocusDeviceSetup",

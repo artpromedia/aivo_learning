@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "前往第一个未完成的部分",
       "submitFailedTitle": "提交未成功",
       "submitFailedBody": "您的回答已保存为草稿——不会丢失任何内容。请再试一次。",
-      "submitFailedRetry": "再试一次"
+      "submitFailedRetry": "再试一次",
+      "split": {
+        "label": "两件不同的事",
+        "body": "两件不同的事：{name} 注册的课程，以及您注意到的 {name} 的学习方式。前者决定课程，后者决定课程的呈现方式——它绝不会降低目标。",
+        "reportedNote": "按您报告的原样存储——绝不作为分数、水平或诊断。衡量技能的是 {name} 在起点活动中的亲自作答。"
+      }
     },
     "baseline": {
       "coachTag": "我会了解最适合你的方式",
@@ -2380,7 +2385,13 @@
         "offlineCta": "继续尝试",
         "voiceTitle": "这台设备上我听不到你的声音",
         "voiceSub": "没关系 — 你可以用点按和打字完成所有内容。",
-        "voiceCta": "用点按和打字继续"
+        "voiceCta": "用点按和打字继续",
+        "objectiveUnverifiedTitle": "{tutor} 正在等待合适的课",
+        "objectiveUnverifiedSub": "符合你班级目标的课还没准备好。我们不会换一节别的课给你——你的目标不变。",
+        "objectiveUnverifiedCta": "再试一次",
+        "objectiveUnverifiedCta2": "回到我的关卡",
+        "serviceUnavailableTitle": "{tutor} 现在连不上你的课",
+        "serviceUnavailableSub": "什么都没变，也什么都没丢——你的帮助和进度都保存着。过一会儿再试试。"
       },
       "unavailable": {
         "padTitle": "保存功能现在还没准备好",
@@ -2475,7 +2486,16 @@
         "continueSection": "接着上次继续",
         "continueItem": "{subject} · {count} 道题",
         "continueInProgress": "你已经开始了这份 — 接着做吧",
-        "continueReady": "你准备好就可以开始"
+        "continueReady": "你准备好就可以开始",
+        "objective": "关于：{subject}",
+        "confidence": "确信度：{level}",
+        "notThis": "不是这个",
+        "changeSubject": "换科目",
+        "confLabel": {
+          "chip": "你自己选的",
+          "keyword": "根据你写的",
+          "fallback": "最接近的猜测"
+        }
       },
       "a11y": {
         "progressMeter": "技能掌握进度",
@@ -2703,7 +2723,8 @@
           "prepare": "这节课没能打开。再试一次吧。",
           "save": "这节课还没保存上。再试一次吧。",
           "answer": "刚才没保存上。再试一次吧。"
-        }
+        },
+        "errorRetry": "这节课没能打开。再试一次吧。"
       },
       "feedbackOkTitle": "你靠自己想出来了！",
       "feedbackRetryTitle": "想得很好 — 还差一点",
@@ -2863,7 +2884,24 @@
             "sub": "大大的目标。不管怎么碰到都算。"
           }
         }
-      }
+      },
+      "goal": {
+        "label": "今天的目标",
+        "warmUp": "先来个快速热身：{skill}",
+        "supportsLabel": "已开启的帮助",
+        "supports": {
+          "read_aloud": "朗读",
+          "visuals": "图片",
+          "small_steps": "小步骤"
+        }
+      },
+      "entryWarmup": "热身：{skill}",
+      "entryAssignmentCount": "作业 {answered}/{total}",
+      "entryChangedTitle": "你的老师更新了这份作业",
+      "entryChangedBody": "你打开的版本已经过时。改为开始最新版本吧。",
+      "entryChangedRestart": "开始最新版本",
+      "entryWithdrawnTitle": "这份作业已被收回",
+      "entryWithdrawnBody": "你的老师收回了这份作业 — 没有要交的东西。"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -3728,6 +3766,16 @@
       "keepGoing": "继续",
       "takeBreak": "休息一下",
       "aacHint": "说话的部分你可以用图片或你的沟通器。"
+    },
+    "assignments": {
+      "section": "分配给你的",
+      "fromTeacher": "{teacher} 给你的作业",
+      "fromSchool": "一份给你的作业",
+      "due": "{date} 截止",
+      "noDue": "没有截止日期",
+      "start": "开始",
+      "withdrawn": "没有要交的 — 你的老师取消了这项",
+      "nothingDue": "没有要交的"
     }
   },
   "parent": {
@@ -8056,6 +8104,21 @@
         "conflictRetry": "这个计划在另一个标签页被改动了 — 请刷新后重试。",
         "failed": "更正没有保存。一切未变 — 请重试。"
       }
+    },
+    "adaptiveAssignments": {
+      "section": "自适应作业",
+      "version": "版本 {v}",
+      "versions": "版本历史",
+      "edit": "编辑",
+      "withdraw": "收回",
+      "withdrawConfirm": "收回这份作业吗？学生保留已完成的作业，但已打开的链接将停止工作。",
+      "changeReason": "修改原因（可选）",
+      "dueAt": "截止日期",
+      "save": "保存",
+      "cancel": "取消",
+      "empty": "还没有自适应作业。",
+      "withdrawn": "已收回",
+      "changedBy": "由 {teacher}"
     }
   },
   "marketing": {
@@ -14408,7 +14471,9 @@
       "subtitle": "邀请支持 {learner} 的人。每个人只能看到您允许的内容。",
       "theirRole": "其角色",
       "title": "{learner} 的关护团队",
-      "deliveryWarnMsg": "已记录发送给 {email} 的邀请，但邮件未能送达。您可以重新发送。"
+      "deliveryWarnMsg": "已记录发送给 {email} 的邀请，但邮件未能送达。您可以重新发送。",
+      "didNotWait": "还没有——{name} 的起点没有等待这项内容。到达后，您将以建议更新的形式审核它。",
+      "privacyRule": "您能看到每个人的状态以及其输入涉及的字段——但看不到他们的回答，除非他们选择与您分享。同样的规则也适用于他们看到您的内容。"
     },
     "seats": {
       "title": "团队访问权限",
@@ -14496,6 +14561,46 @@
       "accepted": "已在团队中",
       "contributed": "已贡献",
       "invited": "已邀请"
+    },
+    "pill": {
+      "access": {
+        "active": "访问活跃",
+        "revoked": "访问已撤销",
+        "withdrawn": "访问已收回",
+        "suspended": "访问已暂停"
+      },
+      "submission": {
+        "invited": "已邀请",
+        "started": "已开始输入",
+        "submitted": "已提交输入",
+        "declined": "已拒绝",
+        "expired": "邀请已过期",
+        "mastered_independent": "独立掌握",
+        "mastered_with_support": "在支持下掌握",
+        "emerging": "发展中",
+        "prerequisite_gap": "先决条件缺口",
+        "access_barrier": "访问障碍",
+        "not_assessed": "未评估"
+      },
+      "expiresOn": "{date} 过期",
+      "policy": {
+        "required": "必需",
+        "recommended": "推荐",
+        "optional": "可选"
+      },
+      "review": {
+        "none": "尚未审核",
+        "under_review": "审核中",
+        "reviewed": "已审核",
+        "returned": "退回修改",
+        "mastered_independent": "独立掌握",
+        "mastered_with_support": "在支持下掌握",
+        "emerging": "发展中",
+        "prerequisite_gap": "先决条件缺口",
+        "access_barrier": "访问障碍",
+        "not_assessed": "未评估"
+      },
+      "conflict": "记录冲突"
     }
   },
   "admin": {
@@ -26801,6 +26906,530 @@
       "unavailableRetry": "重试",
       "unavailableEmergency": "如有儿童面临紧急危险，请立即拨打当地急救电话。"
     }
+  },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "已测量",
+      "reported": "已报告",
+      "inferred": "推断",
+      "provisional": "暂定",
+      "not_assessed": "未评估"
+    },
+    "role": {
+      "target": "目标",
+      "bridge": "桥接",
+      "unbound": "未绑定",
+      "no_contract": "无契约"
+    },
+    "targetStatus": {
+      "validated": "已验证的目标",
+      "bridge_only": "仅桥接 · 未固定年级目标",
+      "unresolved": "目标未确定"
+    },
+    "confidence": {
+      "none": "置信度：尚无独立证据",
+      "early": "置信度：初期",
+      "moderate": "置信度：中等",
+      "high": "置信度：高"
+    },
+    "volume": {
+      "label": "证据量 · 所需数量由 {domain} 证据策略设定",
+      "count": "可靠估计需要独立题目 {items} / {required}"
+    },
+    "source": {
+      "generated": "AI 生成 · 已审核",
+      "authored": "人工编写",
+      "authored_variant": "人工编写 · 认证变体",
+      "authored_fallback": "人工编写回退",
+      "unknown": "来源未记录"
+    },
+    "domain": {
+      "listLabel": "按领域查看大脑档案",
+      "lessonEvidence": "来自课程",
+      "legacy": "未校准",
+      "entryCheckPlanned": "已计划入门检查 · 尚不可用",
+      "showFewer": "收起",
+      "moreDomains": "还有 {n} 个领域",
+      "noGlobalLevel": "本页特意不显示：没有总体水平、没有心理年龄、没有单一的掌握百分比。每个领域都基于自身的证据。",
+      "target": {
+        "heading": "目标 · {grade} 年级",
+        "noValidatedObjective": "尚未绑定经验证的 {grade} 年级目标",
+        "authority": "{authority}",
+        "version": "版本 {version}",
+        "unit": "{unit}",
+        "pinnedBy": "通过 {source} 固定",
+        "aivoDefault": "AIVO 默认序列 · 教师尚未固定",
+        "bridgeOnlyNote": "正在教授的课程是 {objectiveGrade} 年级的基础模块。它是通往 {grade} 年级目标的桥接，不计入该目标。",
+        "unresolvedNote": "AIVO 尚未能确认该领域的 {grade} 年级目标；课程固定已标记为待审核。",
+        "bridgeGrade": "{grade} 年级",
+        "bridgeNeverCredits": "桥接永远不计入目标。学习者看到的是热身；成人看到的是桥接及其服务的目标。",
+        "readingDemand": "阅读要求：{band} 年级文本（与目标分开）",
+        "language": "授课语言：{lang}",
+        "required": "必需支持：{list}",
+        "changeHint": "目标由教师更改；您可以申请更改。替代或修改课程是单独的、受审计的路径。",
+        "changeLink": "课程 →"
+      },
+      "tiles": {
+        "independentItems": "{n} 道独立题目",
+        "supportedItems": "{n} 道支持下完成的题目",
+        "regressed": "随后结果较弱",
+        "retentionDue": "保持性检查待做",
+        "independent": "独立展示",
+        "supported": "支持下的表现",
+        "noneIndependent": "尚无独立展示的内容。",
+        "noneSupported": "尚未记录支持下的学习。",
+        "supportedNote": "使用提示、揭示答案或支架完成的作答计入此处，绝不计为独立掌握。"
+      },
+      "estimate": {
+        "heading": "当前教学估计",
+        "bands": "独立水平 {independent} · 支持水平 {supported} · 教学水平 {instructional}",
+        "sufficiency": "证据 {level}",
+        "noExactGrade": "不显示精确的年级等效值：该领域没有固定适用的已验证量表。"
+      },
+      "nextChecks": {
+        "heading": "下一步检查",
+        "retention": "保持",
+        "transfer": "迁移",
+        "entry_check": "入门检查",
+        "dueAfter": "自 {date} 起",
+        "noDate": "尚无日期",
+        "none": "尚未计划检查。",
+        "notScheduledNote": "按策略计划；延迟检查尚未由排序器自动安排。"
+      },
+      "why": {
+        "heading": "AIVO 为什么这样认为？",
+        "sub": "估计背后的每一条观察及其来源（{n}）",
+        "collapse": "收起 ▴",
+        "expand": "展开 ▾",
+        "cols": {
+          "item": "题目",
+          "objective": "目标",
+          "independent": "独立？",
+          "supports": "使用的支持",
+          "result": "结果",
+          "source": "来源 · 时间",
+          "independence": "独立性",
+          "validity": "有效性",
+          "counted": "计入"
+        },
+        "independent": "独立",
+        "supported": "有支持",
+        "hints": "{n} 次提示",
+        "rung": "支持等级 {n}",
+        "empty": "尚未记录观察。",
+        "rule": "{policy} · 重复题目、揭示答案和使用提示的作答绝不计为独立掌握。随后较弱的结果可能降低估计。",
+        "independence": {
+          "independent": "独立",
+          "guided": "引导",
+          "supported": "支持"
+        },
+        "validity": {
+          "valid": "有效",
+          "access_barrier": "访问障碍",
+          "unscored": "未评分"
+        },
+        "outcome": {
+          "mastered_independent": "独立掌握",
+          "mastered_with_support": "在支持下掌握",
+          "emerging": "发展中",
+          "prerequisite_gap": "前置技能缺口",
+          "access_barrier": "访问障碍",
+          "not_assessed": "未评估"
+        },
+        "counts": "计入掌握",
+        "notCounted": "不计入",
+        "reason": {
+          "access_barrier": "访问障碍 — 不是能力不足",
+          "hint_or_scaffold": "使用了提示或脚手架",
+          "guided_practice": "引导练习",
+          "unscored": "未评分观察",
+          "bridge": "桥接学习 — 不计入目标"
+        }
+      },
+      "page": {
+        "title": "大脑档案 · 按领域",
+        "subtitle": "每个值都标明了它的性质。",
+        "backToProfile": "← 学习档案、更正与审核历史",
+        "scoring": {
+          "gentle": "基于参与 · 不按掌握程度计分",
+          "unscored_reflective": "反思型 · 不计分"
+        },
+        "revisionLine": "档案修订 {version} · {status}",
+        "noRevision": "没有已批准的档案修订记录",
+        "reviewHistory": "审核历史",
+        "suggestCorrection": "建议更正",
+        "noTargetHeading": "目标",
+        "notAssessedNotGuessed": "尚未评估——也未猜测。AIVO 不会从其他领域推断 {subject} 的起点。该导师启动时计划进行简短的入门检查；目前尚不可用。",
+        "noPlanYet": "尚未为 {subject} 创建课程计划。",
+        "recentSessions": "最近课程",
+        "servedAs": "以 {role} 身份提供",
+        "whyThisLesson": "为什么是这节课？ →",
+        "revisionActive": "当前版本 {n}",
+        "revisionProposed": "提议版本 {n} · 审核中"
+      },
+      "revision": {
+        "active": "当前版本 {n}",
+        "proposed": "提议版本 {n} · 审核中"
+      },
+      "externalEvidence": {
+        "measured": "已测量 · 外部 · {instrument} · {date}",
+        "reported": "已报告 · {instrument}（未经验证的上传）",
+        "slpRecord": "言语治疗师记录",
+        "externalRecord": "外部记录",
+        "noDate": "无日期",
+        "scaleExpiredNotice": "已于{date}移除精确量表声明：量表已过期。仍显示指导范围。",
+        "freshnessUnknown": "证据期限未知 — 服务器未发布此领域的新鲜度策略。"
+      }
+    },
+    "progress": {
+      "sessionTitle": "与 {tutor} 一起学 {subject} · 最近一课",
+      "minutes": "{n} 分钟",
+      "sessionId": "会话 {id}",
+      "target": "目标 {code}",
+      "bridge": "桥接 {list}",
+      "noObjectiveText": "契约中没有目标文本",
+      "whyThisLesson": "为什么是这节课？ →",
+      "noneYet": "尚无已完成的课程——没有可总结的内容。",
+      "triad": {
+        "independent": "独立完成",
+        "independentSub": "新检查，无提示",
+        "supported": "有支持",
+        "supportedSub": "题目",
+        "reason": {
+          "hint_or_scaffold": "使用了提示或例题（{hints}）",
+          "access_barrier": "无障碍障碍——不是错误答案",
+          "prerequisite_gap": "基础模块缺口",
+          "emerging": "正在形成"
+        },
+        "accommodationNote": "始终开启且不计为支持：{list}。",
+        "supportedNote": "计为有支持，不计为独立。",
+        "uncertain": "仍不确定",
+        "noneUncertain": "本课没有标记为不确定的内容。"
+      },
+      "next": {
+        "heading": "AIVO 接下来会改变什么——以及原因",
+        "keep": "保持",
+        "fade_reversible": "淡出 · 可逆",
+        "restore": "恢复",
+        "check": "检查",
+        "unchanged": "不变",
+        "none": "本课未记录任何更改。"
+      },
+      "lasting": {
+        "heading": "持久 vs. 完成",
+        "completed": "已完成会话",
+        "retention": "保持 · 7 天检查",
+        "transfer": "迁移 · 新情境",
+        "notTracked": "尚未跟踪",
+        "note": "完成一课不等于记住它。两者特意分开跟踪。"
+      },
+      "recent": {
+        "heading": "计划的最近更改"
+      },
+      "lanes": {
+        "heading": "您可以做的决定——以及不能编辑的内容",
+        "curriculum": "课程 · 授权角色",
+        "curriculumBody": "目标 {code}。由教师更改；您可以申请更改。替代或修改课程是单独的、受审计的路径。",
+        "curriculumNone": "尚未固定目标。教师固定目标；您可以申请。",
+        "curriculumCta": "申请更改 →",
+        "preferences": "偏好 · 立即编辑",
+        "preferencesBody": "激励方式、休息风格、导师语音。应用于下一课。这些绝不会改写已测量的表现。",
+        "preferencesCta": "编辑偏好 →",
+        "measured": "已测量的表现 · 只读",
+        "measuredBody": "技能状态、估计和证据只能通过新证据或经审核的更正请求改变——绝不通过编辑。",
+        "measuredCta": "建议更正 →"
+      },
+      "bridgeWarmup": "本课程以简短的前置热身开始；永远不计入目标年级。",
+      "bridgeFoundation": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。"
+    },
+    "objectivePin": {
+      "heading": "教师目标置顶",
+      "pin": "置顶目标",
+      "unpin": "取消置顶",
+      "pinned": "已置顶 · {objective}",
+      "unpinned": "当前目标 · {objective}",
+      "noObjective": "无当前目标",
+      "districtLock": "区管理 — 教师置顶已锁定",
+      "pinFailed": "置顶未保存 — 请重试"
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "先做个小热身",
+        "body": "为了准备好的短练习 — 不会改变你的水平。"
+      },
+      "foundation": {
+        "title": "先打好基础",
+        "body": "在主要目标前大约需要 {plannedSessions} 个课时。"
+      },
+      "foundationNoCount": "在主要目标前需要几个课时。"
+    },
+    "parent": {
+      "warmup": {
+        "body": "本课程以简短的前置热身开始；永远不计入目标年级。"
+      },
+      "foundation": {
+        "body": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。",
+        "bodyNoCount": "在目标前计划了多个课时的前置模块；永远不计入目标年级。"
+      }
+    },
+    "staff": {
+      "label": "前置技能"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "正在按照 {authorisedBy} 于 {date} 批准的修订课程学习，{reviewAt} 前复审。"
+        }
+      }
+    }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}，{subject} 导师"
+  },
+  "entryCheck": {
+    "title": "{domain} 入门检查",
+    "body": "几个短任务，帮我们从正确的地方开始。",
+    "sub": "大约2分钟。永远不会对你不利。",
+    "start": "开始检查",
+    "notNow": "稍后再说",
+    "headerPill": "正在寻找起点",
+    "loading": "正在准备你的检查…",
+    "unavailable": "这个检查现在不可用。",
+    "retry": "再试一次",
+    "resume": "继续",
+    "pause": "休息一下",
+    "skip": "暂时跳过",
+    "finish": "完成了",
+    "pausedTitle": "休息时间—你的进度已保存。",
+    "progressText": "活动 {n} / 最多 {bound}",
+    "uncertain": {
+      "title": "这个比较难读",
+      "body": "没关系—我们不会计算它。",
+      "chip": "不会标记为错误"
+    },
+    "skipped": {
+      "title": "没问题",
+      "body": "我们可以随时回来。"
+    },
+    "complete": {
+      "title": "做得好",
+      "body": "你尝试了 {n} 个活动—检查全部完成了。",
+      "notAssessed": "音高听力暂不评估—我们只标记能检查到的内容。"
+    },
+    "access": {
+      "title": "快速声音检查",
+      "body": "你会听到4个点击声—跟着它们轻点。",
+      "play": "播放点击声",
+      "tapAlong": "第 {beat} 拍—轻点!",
+      "tap": "点击",
+      "noSound": "我听不到",
+      "skipSound": "跳过声音",
+      "visualNote": "没有声音？你会得到看图轻点的版本。"
+    },
+    "task": {
+      "timing": {
+        "title": "跟着节拍轻点",
+        "body": "听倒数，然后在每一拍轻点。",
+        "visualBody": "看着圆圈倒数，然后在每一拍轻点。",
+        "start": "播放节拍",
+        "leadIn": "准备…",
+        "tapNow": "在拍点上轻点!",
+        "tap": "点击 ({count})",
+        "submit": "这就是我的节奏"
+      },
+      "choice": {
+        "title": "你听到的是哪个节奏？",
+        "body": "选择匹配的图案。",
+        "pulse": "你听到的节拍",
+        "options": "节奏选项",
+        "submit": "就是这个"
+      },
+      "quarter": "四分音符",
+      "half": "二分音符",
+      "whole": "全音符",
+      "cantPlay": "我听不到"
+    },
+    "adult": {
+      "title": "{domain} 入门检查",
+      "what": "学员在课程开始前做的短检查（版本 {version}）。",
+      "progress": "已尝试 {bound} 个任务中的 {n} 个",
+      "policy": "检查版本 {version}",
+      "validCount": "{n} 个任务已完成",
+      "notAssessedWhy": "部分领域仍未评估—要么不在本检查版本内，要么被障碍阻止。",
+      "whatChanged": "下一课从这个读数开始，而不是猜测。",
+      "offerPending": "已提供检查，尚未完成。",
+      "status": {
+        "offered": "已提供",
+        "access_setup": "准备中",
+        "active": "进行中",
+        "paused": "已暂停",
+        "skipped": "已跳过",
+        "completed": "已完成",
+        "unavailable": "不可用"
+      },
+      "construct": {
+        "rhythm_timing": "跟上节拍",
+        "rhythm_notation": "读节奏",
+        "pitch_discrimination": "辨别音高"
+      },
+      "class": {
+        "provisional": "初步了解（暂定）",
+        "not_assessed": "尚未评估"
+      },
+      "retries": "{n} 次重试"
+    },
+    "accessOk": "我的声音正常"
+  },
+  "lens": {
+    "role": {
+      "guardian": "u5bb6u957f / u76d1u62a4u4eba",
+      "family_authority": "u5bb6u5eadu6743u9650u4eba",
+      "caregiver": "u7167u62a4u4eba",
+      "district_therapist": "u6cbbu7597u5e08",
+      "parent_invited_therapist": "u6cbbu7597u5e08",
+      "district_teacher": "u6559u5e08",
+      "parent_invited_teacher": "u6559u5e08"
+    },
+    "policy": {
+      "default": "u9ed8u8ba4u5171u4eabfu653fu7b56",
+      "district": "u5b66u533au653fu7b56",
+      "family": "u5bb6u5eadu653fu7b56"
+    },
+    "seeSummary": "u60a8u53efu4ee5u67e5u770b {fields} u4e2au5b57u6bb5uff1b{editable} u4e2au5141u8bb8u8bf7u6c42u6216u7f16u8f91u3002{hidden} u4e2au5b57u6bb5u672au4e0eu60a8u5171u4eabfu3002",
+    "fieldsTitle": "u60a8u53efu4ee5u67e5u770bu7684u5185u5bb9",
+    "cap": {
+      "view": "u67e5u770b",
+      "request": "u8bf7u6c42u66f4u6539",
+      "edit": "u7f16u8f91",
+      "hidden": "u672au5171u4eab"
+    },
+    "hiddenCount": "u6709 {n} u4e2au5b57u6bb5u672au4e0eu60a8u5171u4eabfu3002",
+    "notShared": {
+      "title": "{owner} u5173u4e8e {field} u7684u56deu7b54u672au4e0eu60a8u5171u4eabfu3002",
+      "body": "u60a8u53efu4ee5u770bu5230u8be5u5b57u6bb5u5df2u88abu66f4u65b0u4ee5u53cau7531u8c01u66f4u65b0u3002u5982u9700u8be6u60c5uff0cu8bf7u8ba9 {owner} u5206u4eabu2014u2014AIVO u4e0du80fdu4ee3u5176u6388u6743u3002",
+      "ok": "u597du7684"
+    },
+    "accessEnded": {
+      "title": "u60a8u5bf9 {learner} u8d44u6599u7684u8bbfu95eeu4e8e {date} u7ec8u6b62u3002",
+      "body": "u60a8u5728 {date} u4e4bu524du6dfbu52a0u7684u5185u5bb9u4ecd4fddu7559u5728 {learner} u7684u8bb0u5f55u4e2du4f9bu4ecd6709u6743u9650u7684u4ebau5458u67e5u770buff1bu4f46u60a8u5728u6b64u5904u4e0du518du80fdu770bu5230u3002",
+      "titleNoName": "您对该学员资料的访问于 {date} 终止。",
+      "bodyNoName": "您在 {date} 之前添加的内容仍保留在该学员的记录中供仍有权限的人员查看；但您在此处不再能看到。"
+    },
+    "queuedRejected": {
+      "title": "u60a8u79bbu7ebfu4fddu5b58u7684u4feeu6b63u65e0u6cd5u53d1u9001u3002",
+      "body": "u540cu6b65u524du60a8u7684u8bbfu95eeu6743u9650u5df2u53d8u66f4uff0cu56e0u6b64u7ecf8u8fc7u91cdu65b0u9a8cu8bc1u672au4e88u5e94u7528u3002{learner} u7684u8d44u6599u672au53d8u66f4u3002",
+      "keep": "u4fddu7559",
+      "discard": "u5220u9664"
+    }
+  },
+  "domain": {
+    "genericFallback": "这位导师的专属活动还没准备好 — 这是一般练习。",
+    "continue": "继续",
+    "check": "检查",
+    "cellAria": "第{row}行第{col}列",
+    "unscoredNote": "这里不分对错。",
+    "send": "发送",
+    "share": "分享",
+    "undo": "撤销",
+    "moveUp": "把{item}上移",
+    "moveDown": "把{item}下移",
+    "sage": {
+      "construct": {
+        "decoding": "解码",
+        "flu": "流畅度",
+        "fluency": "流畅度",
+        "comp": "理解",
+        "comprehension": "理解",
+        "wri": "写作",
+        "writing": "写作"
+      },
+      "answerAria": "你的答案"
+    },
+    "echo": {
+      "boardAria": "沟通板"
+    },
+    "pixel": {
+      "codeAria": "代码编辑器",
+      "runUnavailable": "——。"
+    },
+    "muse": {
+      "workLabel": "描述或创作你的作品",
+      "reflectLabel": "感觉怎么样？（不计分）"
+    },
+    "spark": {
+      "predict": "1. 预测：你觉得会发生什么？",
+      "observe": "2. 观察：你注意到了什么？",
+      "explain": "3. 解释：为什么会这样？",
+      "noted": "你的观察",
+      "obsAria": "第{row}行的观察"
+    },
+    "chrono": {
+      "seqHint": "按顺序排列——用箭头（按钮或键盘）。",
+      "compareLabel": "两个来源哪里一致、哪里不同？"
+    },
+    "atlas": {
+      "textAlt": "文字步骤（不需要地图）"
+    },
+    "cadence": {
+      "beatPrompt": "跟着节拍点{count}次",
+      "bpm": "每分钟{bpm}拍",
+      "tap": "点",
+      "tapCount": "{total}次中的{done}次",
+      "notePrompt": "选出你听到或看到的音符",
+      "noteAria": "音符选项"
+    },
+    "vigor": {
+      "choiceAria": "选项",
+      "noteLabel": "你会怎么做？（只算参与，不计分）"
+    },
+    "forge": {
+      "outlineLabel": "1. 搭建你的大纲",
+      "buildLabel": "1. 动手做",
+      "testLabel": "2. 测试：能用吗 / 搭得稳吗？",
+      "reviseLabel": "3. 修改：你想改什么？"
+    },
+    "compass": {
+      "hint": "按正确顺序点卡片",
+      "cardsAria": "步骤卡片",
+      "placedAria": "已放好的步骤"
+    },
+    "harmony": {
+      "prompt": "这里出现了哪些感受？选所有合适的。",
+      "itemsAria": "感受选项",
+      "shareSkip": "分享永远是可选的——你可以不分享。",
+      "share": "我想找人聊聊"
+    }
+  },
+  "lingua": {
+    "pairAria": "课程语言",
+    "instructionsIn": "指令: {lang}",
+    "practisingIn": "练习: {lang}",
+    "tracksAria": "语言技能进度",
+    "track": {
+      "listen": "听",
+      "read": "读",
+      "speak": "说",
+      "write": "写"
+    },
+    "trackNone": "还没有",
+    "constructSwap": "输入练习的是{to} — {from}下次再练。",
+    "readNoAloud": "自己读一读 — 这次不朗读。",
+    "speakRubric": "大声说出来；我们会听你正在练习的音。",
+    "prompt": {
+      "listen": "听一听，告诉我你听到了什么。",
+      "read": "读一读，告诉我它说了什么。",
+      "speak": "大声说出来。",
+      "write": "用你自己的话写出来。"
+    },
+    "answerAria": {
+      "listen": "关于你听到内容的回答",
+      "read": "关于你读到内容的回答",
+      "speak": "把你说的输入",
+      "write": "你的作文"
+    },
+    "check": "检查"
   },
   "correctionNotice": {
     "eyebrow": "学习支持",

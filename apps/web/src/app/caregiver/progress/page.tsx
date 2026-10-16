@@ -9,6 +9,8 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
+import { RoleLensHeader, AccessEndedGate } from "@/components/brain/lens/RoleLens";
+import { endedAccessDecision } from "@/lib/ended-grants";
 
 const SUBJECT_COLOR: Record<string, string> = {
   ela: "#0EA5E9", math: "#10B981", science: "#10B981", creative: "#D97706",
@@ -18,17 +20,27 @@ export default function CaregiverProgressPage() {
   const t = useTranslations("caregiver.progress");
   const ts = useTranslations("tutors.subjects");
   const tc = useTranslations("common");
-  const { activeLearnerId, activeLearner, invitingParentName, nameFor } = useCaregiverScope();
+  const scope = useCaregiverScope();
+  const { activeLearnerId, activeLearner, invitingParentName, nameFor } = scope;
   const learnerId = activeLearnerId ?? "";
   // Resolved name, or a localized stand-in — an id fragment is not a child.
   const learnerName = (activeLearner ? nameFor(activeLearner.learnerId) : null) ?? tc("aLearner");
   const inviterName = invitingParentName ?? tc("aLearner");
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
 
+  // D04: a revoked grant must never read as a generic empty page. (After
+  // the hooks — early returns above a hook break hook order.)
+  const ended = endedAccessDecision({ learners: scope.learners, endedGrants: scope.endedGrants, selectedLearnerId: learnerId || null });
+  if (ended.kind === "ended") {
+    return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
+  }
+
   return (
     <div>
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: learnerName, inviter: inviterName })}</p>
+      {/* D04: server lens projection drives the capability header. */}
+      {learnerId ? <RoleLensHeader learnerId={learnerId} /> : null}
 
       <div className="mt-4">
         {mastery.status === "loading" && <Loading label={tc("states.loading")} />}

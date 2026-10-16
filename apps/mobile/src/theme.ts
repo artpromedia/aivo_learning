@@ -87,6 +87,21 @@ export const shadowPurple = (elev = 12) => ({
 });
 
 /** Tablet breakpoint — multi-column on wide screens. */
+/** D06 §16: the design's three width size-classes. `tablet` stays for
+ *  callers that only need the 2-pane threshold; sizeClass gives the
+ *  compact (<600) / regular (600–1023) / expanded (≥1024) tiers used by
+ *  the lesson shell, entry check, domain and care-team layouts. */
+export type SizeClass = "compact" | "regular" | "expanded";
+
+export function sizeClassFor(width: number): SizeClass {
+  return width < 600 ? "compact" : width < 1024 ? "regular" : "expanded";
+}
+
+export function useSizeClass(): SizeClass {
+  const { width } = useWindowDimensions();
+  return sizeClassFor(width);
+}
+
 export function useResponsive() {
   const { width, height } = useWindowDimensions();
   return { width, height, tablet: width >= 820 };

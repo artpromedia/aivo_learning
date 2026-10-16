@@ -11,8 +11,21 @@
  * — that difference belongs entirely to the AccessPlan. The only way the
  * target departs from the enrolled grade is an explicit, authorized
  * modified-curriculum path recorded by an adult with authority to set it.
+ *
+ * THE SECOND GUARANTEE (R02, red-team review Oct 2026): a never-lowered
+ * grade LABEL is not proof that the carried objective teaches that grade.
+ * When the skill walk supplies a lower-grade skill and no canonical
+ * objective is pinned, the resolver says so: `targetStatus: "bridge_only"`,
+ * `objectiveGradeBand` = the skill's own band, `creditsTargetGrade: false`.
+ * It never relabels a grade-4 standard as the grade-6 objective.
  */
-import type { CurriculumSource, CurriculumTarget } from "./types.js";
+import { gradeBandIndex, normalizeGradeBand } from "@aivo/scoring";
+import type {
+  CurriculumSource,
+  CurriculumTarget,
+  CurriculumTargetRemediation,
+  CurriculumTargetStatus,
+} from "./types.js";
 
 export interface SkillNodeLike {
   id: string;
@@ -128,6 +141,40 @@ export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): Cu
     curriculumSource = "homeschool_curriculum";
   }
 
+  // Target/bridge separation (R02). The objective the resolver CARRIES has
+  // a grade band of its own: the canonical objective's class grade when a
+  // complete canonical target rules, otherwise the walked skill's band. The
+  // target grade is compared against it; a carried band below the target
+  // is a bridge, never the target itself.
+  const carriedBand = canonicalUsable
+    ? normalizeGradeBand(canonical?.gradeTarget ?? targetGrade)
+    : normalizeGradeBand(input.skill.gradeBand === "PRE_K" ? "K" : input.skill.gradeBand);
+  const targetBand = normalizeGradeBand(targetGrade);
+  let targetStatus: CurriculumTargetStatus;
+  let remediation: CurriculumTargetRemediation | null = null;
+  if (canonicalUsable || modified) {
+    // A complete canonical objective is the class target by definition; an
+    // authorized modified target is validated at ITS grade by its authority.
+    targetStatus = "validated";
+  } else if (carriedBand === null || targetBand === null) {
+    targetStatus = "unresolved";
+    remediation = "unresolvable_objective_grade_band";
+  } else {
+    const delta = gradeBandIndex(carriedBand) - gradeBandIndex(targetBand);
+    if (delta === 0) {
+      targetStatus = "validated";
+    } else if (delta < 0) {
+      targetStatus = "bridge_only";
+      remediation = "pin_canonical_objective_or_sequence_on_grade_skill";
+    } else if (input.targetGrade && normalizeGradeBand(input.targetGrade) === carriedBand) {
+      // An explicit approved stretch band that the skill sits on.
+      targetStatus = "validated";
+    } else {
+      targetStatus = "unresolved";
+      remediation = "authorize_stretch_or_sequence_on_grade_skill";
+    }
+  }
+
   return {
     subjectId: input.subjectId,
     targetGrade,
@@ -143,5 +190,9 @@ export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): Cu
     prerequisiteSkills: [...(input.skill.prerequisites ?? [])],
     targetSkillId: input.skill.id,
     curriculumSource,
+    objectiveGradeBand: carriedBand,
+    targetStatus,
+    creditsTargetGrade: targetStatus === "validated",
+    remediation,
   };
 }

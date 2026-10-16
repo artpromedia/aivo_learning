@@ -57,6 +57,35 @@
         "notification-destinations.spec.ts::unknown session destinations render an honest not-found surface",
         "notification-destinations.spec.ts::duplicate activation has one effective destination and leaves the row read"
       ]
+    },
+    "clerk": {
+      "$comment": "Full Clerk adult matrix (staging-clerk-chromium). matchBy journey-key: each id names the spec file and the journey key (the leading J<n> token of the test title), so a retitle keeps its identity while a dropped, duplicated or renamed-away journey still fails the lane. Replaces the count-only MIN_JOURNEYS=21 floor.",
+      "project": "staging-clerk-chromium",
+      "matchBy": "journey-key",
+      "minimum": 21,
+      "journeys": [
+        "clerk-adult-journeys.spec.ts::J1",
+        "clerk-adult-journeys.spec.ts::J2",
+        "clerk-adult-journeys.spec.ts::J3",
+        "clerk-adult-journeys.spec.ts::J4",
+        "clerk-adult-journeys.spec.ts::J5",
+        "clerk-adult-journeys.spec.ts::J6",
+        "clerk-adult-journeys.spec.ts::J7",
+        "clerk-adult-journeys.spec.ts::J8",
+        "clerk-adult-journeys.spec.ts::J9",
+        "clerk-adult-journeys.spec.ts::J10",
+        "clerk-adult-journeys.spec.ts::J11",
+        "clerk-adult-journeys.spec.ts::J12",
+        "clerk-adult-journeys.spec.ts::J13",
+        "clerk-adult-journeys.spec.ts::J14",
+        "clerk-adult-journeys.spec.ts::J15",
+        "clerk-adult-journeys.spec.ts::J16",
+        "clerk-adult-journeys.spec.ts::J17",
+        "clerk-adult-journeys.spec.ts::J18",
+        "clerk-adult-journeys.spec.ts::J19",
+        "clerk-adult-journeys.spec.ts::J20",
+        "clerk-adult-journeys.spec.ts::J21"
+      ]
     }
   }
 }

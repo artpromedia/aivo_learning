@@ -137,11 +137,35 @@ export function LessonStateScreen({
       break;
     }
     case "empty_curriculum":
+      if (context?.reason === "objective_unverified") {
+        // WS8 G (enforce mode): the content on hand does not match the class
+        // goal, so Nova waits rather than hand over a different lesson. The
+        // learner never sees provenance, grades or the failed checks.
+        title = t("states.objectiveUnverifiedTitle", { tutor: name });
+        sub = t("states.objectiveUnverifiedSub");
+        ctas = [
+          { label: t("states.objectiveUnverifiedCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
+          backCta(t("states.objectiveUnverifiedCta2"), "ghost"),
+        ];
+        break;
+      }
       title = t("states.emptyCurriculumTitle", { tutor: name });
       sub = t("states.emptyCurriculumSub");
       ctas = [backCta(t("states.emptyCurriculumCta"))];
       break;
     case "tutor_unavailable":
+      if (context?.reason === "learning_service_unavailable") {
+        // WS8 G (R05): the lesson service is the only authority for a real
+        // lesson. Nothing was swapped in, nothing was lost; the retry goes
+        // back to the same service with the same supports.
+        title = t("states.serviceUnavailableTitle", { tutor: name });
+        sub = t("states.serviceUnavailableSub");
+        ctas = [
+          { label: t("states.unavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
+          backCta(t("states.unavailableCta2"), "ghost"),
+        ];
+        break;
+      }
       title = t("states.unavailableTitle", { tutor: name });
       sub = t("states.unavailableSub");
       ctas = [
