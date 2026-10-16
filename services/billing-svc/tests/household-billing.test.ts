@@ -23,7 +23,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Fastify from "fastify";
-import { signJWT } from "@aivo/security";
+import { signJWT, internalServiceHeaders } from "@aivo/security";
 import {
   learners,
   learnerPlanAssignments,
@@ -66,6 +66,7 @@ const L = {
 };
 
 process.env.BILLING_PREVIEW_SIGNING_SECRET = "household-test-signing-secret";
+process.env.INTERNAL_SERVICE_TOKEN = "household-test-internal-service-token";
 process.env[HOUSEHOLD_DISCOUNT_FLAG_ENV] = "true";
 
 const T = (iso: string) => new Date(iso);
@@ -1068,6 +1069,101 @@ test("cancel schedules at period end via the provider and restore undoes it; pen
 });
 
 /* ─────────── screen 07: sponsored-access provider transitions ───────────── */
+
+test("provider-transition accepts family-svc as a verified service caller (F2 payer change) and refuses every other service identity", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  db.seed(learners, [
+    ...db.rows(learners),
+    { id: L.sam, tenantId: TENANT, parentId: OWNER, userId: null, name: "Sam" },
+  ]);
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const app = await householdApp(db);
+  setStripeClientForTests({
+    subscriptions: {
+      cancel: async (id: string) => ({ id, status: "canceled" }),
+    },
+  });
+  const url = `/api/billing/learners/${L.sam}/provider-transition`;
+  const familyHeaders = (tenantId: string, idempotencyKey: string) =>
+    internalServiceHeaders({ serviceName: "family-svc", audience: "billing-svc", tenantId, idempotencyKey });
+
+  // A presented-but-wrong token never falls through to the human path.
+  const badToken = await app.inject({
+    method: "POST",
+    url,
+    headers: { ...familyHeaders(TENANT, "t1:plan_assignment_transitioned"), "x-service-token": "not-the-token" },
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(badToken.statusCode, 401, badToken.body);
+  assert.equal(badToken.json().code, "SERVICE_TOKEN_INVALID");
+
+  // Only family-svc may drive a transition.
+  const otherService = await app.inject({
+    method: "POST",
+    url,
+    headers: internalServiceHeaders({ serviceName: "learning-svc", audience: "billing-svc", tenantId: TENANT }),
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(otherService.statusCode, 403, otherService.body);
+  assert.equal(otherService.json().code, "SERVICE_NOT_ALLOWED");
+
+  // The audience is checked: a token minted for another service is refused.
+  const wrongAudience = await app.inject({
+    method: "POST",
+    url,
+    headers: internalServiceHeaders({ serviceName: "family-svc", audience: "identity-svc", tenantId: TENANT }),
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(wrongAudience.statusCode, 401, wrongAudience.body);
+
+  // A service is held to the tenant it declares — never another family's learner.
+  const wrongTenant = await app.inject({
+    method: "POST",
+    url,
+    headers: familyHeaders("dddddddd-4444-4444-8444-444444444444", "t1:plan_assignment_transitioned"),
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(wrongTenant.statusCode, 403, wrongTenant.body);
+  assert.equal(wrongTenant.json().code, "ADMIN_TENANT_MISMATCH");
+
+  // No tenant declared at all is a malformed service call.
+  const noTenant = await app.inject({
+    method: "POST",
+    url,
+    headers: internalServiceHeaders({ serviceName: "family-svc", audience: "billing-svc" }),
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(noTenant.statusCode, 400, noTenant.body);
+  assert.equal(noTenant.json().code, "TENANT_REQUIRED");
+
+  // The authorised call applies exactly the same money write the admin path does.
+  const ok = await app.inject({
+    method: "POST",
+    url,
+    headers: familyHeaders(TENANT, "t1:plan_assignment_transitioned"),
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(ok.statusCode, 200, ok.body);
+  assert.equal(ok.json().fromProviderOwnership, "aivo:household");
+  assert.equal(ok.json().toProviderOwnership, "sponsor:district");
+  const samRow = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.sam)!;
+  assert.equal(samRow.fundingSource, "district");
+  assert.equal(samRow.netAmountCents, 0);
+
+  // A retried commit (same idempotency key, same target) is answered with the
+  // typed no-op conflict family-svc maps to "already applied" — never a second write.
+  const retry = await app.inject({
+    method: "POST",
+    url,
+    headers: familyHeaders(TENANT, "t1:plan_assignment_transitioned"),
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(retry.statusCode, 409, retry.body);
+  assert.equal(retry.json().code, "TRANSITION_NOOP");
+  assert.equal(samRow.fundingSource, "district");
+  await app.close();
+});
 
 test("provider-transition is admin-only and returns the before/after ladder (Sam → district, Ivy 5th → 4th)", async () => {
   const db = seedRivera(makeHouseholdDb());

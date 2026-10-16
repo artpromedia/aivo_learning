@@ -4,7 +4,10 @@
  * testable (tests stub it) and so production wiring is explicit:
  *
  *   payerTransition      billing-svc  POST /api/billing/learners/:learnerId/provider-transition
- *                        (the existing `applyProviderTransition` route; URL from BILLING_SVC_URL)
+ *                        (the existing `applyProviderTransition` route; URL from BILLING_SVC_URL).
+ *                        billing-svc accepts family-svc as a verified service caller
+ *                        (audience billing-svc, x-tenant-id = learner tenant); a 409
+ *                        TRANSITION_NOOP on retry is reported as already applied.
  *   updateAffiliation    identity-svc — NO internal affiliation path exists for service
  *                        callers today (routes/affiliation.ts authenticates a human
  *                        PARENT / admin JWT only), so the default transport answers
@@ -52,7 +55,16 @@ export const AFFILIATION_UNAVAILABLE_REASON =
 export const REASSESSMENT_UNAVAILABLE_REASON =
   "recommendation-svc derives rebaseline_request from baseline age / level-shift signals only; no service-caller input routes a reassessment, so none is faked";
 
-export function createDefaultContinuityTransport(env: NodeJS.ProcessEnv = process.env): ContinuityTransport {
+export interface ContinuityTransportDeps {
+  /** Injection point for tests; production uses global fetch. */
+  fetchImpl?: typeof fetch;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+export function createDefaultContinuityTransport(
+  env: NodeJS.ProcessEnv = process.env,
+  deps: ContinuityTransportDeps = {},
+): ContinuityTransport {
   return {
     async payerTransition(input) {
       const base = (env.BILLING_SVC_URL || "").trim().replace(/\/$/, "");
@@ -67,8 +79,17 @@ export function createDefaultContinuityTransport(env: NodeJS.ProcessEnv = proces
         tenantId: input.tenantId,
         idempotencyKey: `${input.transitionId}:plan_assignment_transitioned`,
         body: { to: input.toProviderOwnership },
+        fetchImpl: deps.fetchImpl,
+        sleep: deps.sleep,
       });
       if (!result.ok) {
+        // billing-svc answers 409 TRANSITION_NOOP when the subscription already
+        // carries the requested ownership: on a retried commit (the first
+        // attempt wrote billing but family-svc failed before recording the
+        // receipt) that is the effect having landed, not a failure.
+        if (result.status === 409 && (result.bodyExcerpt ?? "").includes('"TRANSITION_NOOP"')) {
+          return { ok: true, detail: { httpStatus: 409, alreadyApplied: true, learnerSubscriptionId: null } };
+        }
         return {
           ok: false,
           status: "failed",
