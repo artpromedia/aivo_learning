@@ -20,6 +20,7 @@ import type {
  */
 
 export type * from "./types";
+export * from "./school-deployments";
 
 // --- Focus Ops (admin-svc, Phase 19) ----------------------------------------
 /** Cross-tenant remote release — rides the SAME evidence-gated

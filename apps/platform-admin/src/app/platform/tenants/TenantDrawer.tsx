@@ -1,11 +1,13 @@
 "use client";
 
 import { Badge } from "@/components/primitives";
+import Link from "next/link";
 import { Drawer, DrawerHeader, DrawerSection, FieldList } from "@/components/ui/Drawer";
 import type { ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { startTenantImpersonation, suspendTenant } from "@/lib/platform-api";
 import type { TenantRow } from "@/lib/platform-api/types";
 import type { StepUpRun } from "@/components/auth/useStepUp";
+import { useTranslations } from "next-intl";
 
 /**
  * Tenant detail drawer. Read-only profile + role-gated actions. "Log in to
@@ -27,6 +29,7 @@ export function TenantDrawer({
   onEdit: (t: TenantRow) => void;
   run: StepUpRun;
 }) {
+  const t = useTranslations("schoolDeployments");
   if (!tenant) return <Drawer open={false} onClose={onClose}>{null}</Drawer>;
   const statusTone = tenant.status === "active" ? "ok" : tenant.status === "trial" ? "warn" : "danger";
 
@@ -50,6 +53,12 @@ export function TenantDrawer({
 
       <div className="flex flex-col gap-5 px-[22px] py-5">
         <div className="flex flex-wrap gap-2.5">
+          <Link
+            href={`/platform/tenants/deployments?tenantId=${encodeURIComponent(tenant.id)}`}
+            className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-ink"
+          >
+            {t("title")}
+          </Link>
           <button
             onClick={() =>
               onConfirm({

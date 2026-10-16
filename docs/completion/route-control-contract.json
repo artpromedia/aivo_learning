@@ -9,7 +9,7 @@
         "controls": 698
       },
       "platform-admin": {
-        "routes": 71,
+        "routes": 73,
         "apis": 14,
         "controls": 534
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 427,
+      "routes": 429,
       "apis": 300,
       "screens": 90,
       "controls": 1625
@@ -13333,6 +13333,18 @@
               "store": "services/admin-svc"
             }
           ]
+        },
+        {
+          "route": "/platform/tenants/deployments",
+          "file": "apps/platform-admin/src/app/platform/tenants/deployments/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/tenants/deployments/[deploymentId]",
+          "file": "apps/platform-admin/src/app/platform/tenants/deployments/[deploymentId]/page.tsx",
+          "persona": "operator",
+          "controls": []
         },
         {
           "route": "/platform/tutor-ops",
