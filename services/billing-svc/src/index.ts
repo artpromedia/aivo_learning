@@ -42,6 +42,7 @@ import { registerLearnerBillingRoutes } from "./routes/learner-billing.js";
 import { registerHouseholdBillingRoutes } from "./routes/household-billing.js";
 import { registerFocusAddonRoutes } from "./routes/focus-addons.js";
 import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
+import { registerServiceCostRoutes } from "./routes/service-cost.js";
 import { drainOutboxOnce } from "./lib/outbox.js";
 import { runQuotaNotificationScan } from "./lib/quotaNotificationService.js";
 import { runExpiryBatchForScheduler } from "./lib/expiryReminderService.js";
@@ -150,6 +151,9 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   registerInternalReportsRoutes(app, db);
   registerBillingTestHelperRoutes(app, db);
   registerGovernanceRoutes(app, db);
+  // F6 — full service cost periods (FINANCE / PLATFORM_ADMIN; reads ai-svc's
+  // routing receipts + budget ledger, writes only service_cost_* tables).
+  registerServiceCostRoutes(app, db);
 
   return app;
 }
