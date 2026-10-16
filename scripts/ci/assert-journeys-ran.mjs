@@ -72,6 +72,12 @@ const ALLOW_SKIPS = args.includes("--allow-skips") || process.env.ALLOW_SKIPS ==
 // runner errors and the floor are judged; pass/skip/fail are not.
 const COLLECTED = args.includes("--collected");
 const STRICT = args.includes("--strict-execution");
+// The runner's own exit status (the workflow captures it instead of letting
+// `set -e` abort before this assertion — run 38675319380 lost its Clerk lane
+// summary that way). A nonzero exit with no failing case means the run was
+// interrupted or crashed, which must never read as a pass.
+const RUNNER_EXIT_ARG = flag("--runner-exit");
+const RUNNER_EXIT = RUNNER_EXIT_ARG === undefined ? null : Number(RUNNER_EXIT_ARG);
 
 function fail(message) {
   console.error(message);
@@ -109,7 +115,9 @@ function loadExpectations() {
   if (minimum > 0 && ids.length < minimum) {
     fail(`FAIL: lane "${LANE}" enumerates ${ids.length} journeys but declares minimum ${minimum} — the floor may only move up.`);
   }
-  return { ids, minimum, project: lane.project ?? null };
+  const matchBy = lane.matchBy ?? "title";
+  if (!["title", "journey-key"].includes(matchBy)) fail(`FAIL: lane "${LANE}" has unknown matchBy "${matchBy}".`);
+  return { ids, minimum, project: lane.project ?? null, matchBy };
 }
 const expectations = loadExpectations();
 if (expectations && expectations.minimum > MIN) MIN = expectations.minimum;
@@ -136,6 +144,10 @@ const summary = {
   unexpectedIds: [],
   statusHistogram: {},
   verdict: "unknown",
+  executionStatus: "unknown",
+  runnerExit: RUNNER_EXIT,
+  matchBy: expectations?.matchBy ?? "title",
+  deferredIds: [],
   problems: [],
 };
 
@@ -152,6 +164,7 @@ function writeSummary() {
 if (!fs.existsSync(file)) {
   // A missing report is itself a failure: the run did not produce evidence.
   summary.verdict = "no-report";
+  summary.executionStatus = "no-report";
   summary.problems.push("no Playwright JSON report was produced");
   if (expectations) summary.missingIds = [...expectations.ids];
   summary.missing = summary.missingIds.length;
@@ -167,6 +180,7 @@ try {
   report = JSON.parse(fs.readFileSync(file, "utf8"));
 } catch (err) {
   summary.verdict = "malformed-report";
+  summary.executionStatus = "malformed-report";
   summary.problems.push(`malformed report: ${err.message}`);
   if (expectations) summary.missingIds = [...expectations.ids];
   summary.missing = summary.missingIds.length;
@@ -175,6 +189,7 @@ try {
 }
 if (!report || typeof report !== "object" || !Array.isArray(report.suites)) {
   summary.verdict = "malformed-report";
+  summary.executionStatus = "malformed-report";
   summary.problems.push("report has no suites array");
   writeSummary();
   fail(`FAIL: ${file} is not a Playwright JSON report (no suites array).`);
@@ -188,10 +203,21 @@ const passedIds = new Set();
 const seenIds = new Map(); // id → status
 let total = 0;
 
+const keyTitles = new Map(); // journey-key id → distinct spec titles that claimed it
 function journeyId(spec) {
   const specFile = typeof spec.file === "string" ? path.basename(spec.file) : "unknown";
+  if (expectations?.matchBy === "journey-key") {
+    const key = /^(J\d+)\b/.exec(spec.title)?.[1];
+    if (key) {
+      const id = `${specFile}::${key}`;
+      keyTitles.set(id, new Set([...(keyTitles.get(id) ?? []), spec.title]));
+      return id;
+    }
+  }
   return `${specFile}::${spec.title}`;
 }
+const deferred = new Set();
+const resultStatuses = new Map(); // final-attempt result status (timedOut / interrupted live here, not on the test)
 
 function visitSuite(suite, trail = []) {
   const here = suite.title ? [...trail, suite.title] : trail;
@@ -209,12 +235,17 @@ function visitSuite(suite, trail = []) {
       // `status` is the test's expected-vs-actual outcome across retries.
       const status = t.status ?? t.results?.[t.results.length - 1]?.status ?? "unknown";
       byStatus.set(status, (byStatus.get(status) ?? 0) + 1);
+      const last = t.results?.[t.results.length - 1]?.status;
+      if (last) resultStatuses.set(last, (resultStatuses.get(last) ?? 0) + 1);
       const name = [...here, spec.title].join(" › ");
       const ok = STRICT
         ? status === "expected" && t.expectedStatus === "passed" &&
           t.results?.length > 0 && t.results.every((r) => r.status === "passed") && !seenIds.has(id)
         : status === "expected" || status === "passed" || status === "flaky";
       if (status === "skipped") {
+        // test.fixme() is DEFERRED coverage the spec declares on purpose —
+        // not a missing credential and not an operator waiver.
+        if ((t.annotations ?? []).some((a) => a?.type === "fixme")) deferred.add(id);
         skipped.push(name);
         seenIds.set(id, "skipped");
       } else if (!ok) {
@@ -235,6 +266,12 @@ for (const suite of report.suites) visitSuite(suite);
 const runnerErrors = Array.isArray(report.errors) ? report.errors : [];
 
 const problems = [];
+for (const [id, titles] of keyTitles) {
+  if (titles.size > 1) problems.push(`journey key ${id} is claimed by ${titles.size} tests (${[...titles].join(" | ")}) — keys must be unique`);
+}
+if (RUNNER_EXIT !== null && RUNNER_EXIT !== 0 && failed.length === 0) {
+  problems.push(`the test runner exited ${RUNNER_EXIT} without a failing journey in the report (interrupted, timed out or crashed) — the report is incomplete`);
+}
 if (total === 0) {
   problems.push("the report contains ZERO tests — an empty suite proves nothing");
 }
@@ -300,6 +337,20 @@ summary.passedIds = [...passedIds].sort();
 summary.failedIds = [...seenIds].filter(([, s]) => s === "failed").map(([id]) => id).sort();
 summary.skippedIds = [...seenIds].filter(([, s]) => s === "skipped").map(([id]) => id).sort();
 summary.statusHistogram = Object.fromEntries([...byStatus].sort());
+summary.deferredIds = [...deferred].sort();
+summary.executionStatus = COLLECTED
+  ? "collected"
+  : (resultStatuses.get("interrupted") ?? 0) > 0
+    ? "interrupted"
+    : (resultStatuses.get("timedOut") ?? 0) > 0 && failed.length === (resultStatuses.get("timedOut") ?? 0)
+      ? "timed-out"
+      : failed.length > 0
+        ? "test-failure"
+        : runnerErrors.length > 0 || (RUNNER_EXIT !== null && RUNNER_EXIT !== 0)
+          ? "runner-error"
+          : total === 0
+            ? "empty"
+            : "completed";
 summary.problems = problems.map((p) => p.split("\n")[0]);
 summary.verdict = problems.length > 0 ? "fail" : COLLECTED ? "collected" : ALLOW_SKIPS && skipped.length > 0 ? "partial" : "pass";
 writeSummary();
