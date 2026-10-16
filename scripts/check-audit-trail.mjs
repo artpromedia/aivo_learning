@@ -235,6 +235,20 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/tutors/:tutorKey/plan",
   "/api/tutor/:tutorKey/surface-beats",
   "/speech-buddy/sessions",
+  // Support-case lifecycle ops delegate to handleOperation() which emits the
+  // SUPPORT_CASE_{OP}D audit (same-file helper indirection the static gate
+  // cannot trace — same precedent as /api/admin/pilots above).
+  "/api/support-cases/:id/resolve",
+  "/api/support-cases/:id/close",
+  "/api/support-cases/:id/reopen",
+  // Service-key internal receivers — no human actor in scope (same precedent
+  // as /api/iep/internal/run-review-reminders and
+  // /api/admin-svc/internal/moderation above).
+  "/api/support-cases/internal/sweep",
+  "/api/recommendations/internal/evidence-corrections",
+  // Read-only version freshness lookup (select() only — nothing persists);
+  // POST solely to carry the contentVersions[] payload.
+  "/api/learning/content/revalidate",
 ];
 
 // ---------------------------------------------------------------------------

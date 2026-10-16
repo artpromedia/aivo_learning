@@ -312,6 +312,7 @@
                 "tests/entitlement-runtime-tenant-rows.test.ts": 14,
                 "tests/entry-check.integration.test.ts": 8,
                 "tests/explainer-quota-freshness.test.ts": 3,
+                "tests/f1-learning-corrections.test.ts": 5,
                 "tests/golden-path-adaptive.test.ts": 1,
                 "tests/governance-erase-adaptive.test.ts": 1,
                 "tests/governance-erase-tutor-agent.test.ts": 2,
