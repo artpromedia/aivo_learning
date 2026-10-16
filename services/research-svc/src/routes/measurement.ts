@@ -170,9 +170,9 @@ function auditRefusal(req: FastifyRequest, caller: MeasurementCaller, code: stri
 }
 
 export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
-  app.register(async (scoped) => {
+  app.register(async (router) => {
     // Shared error envelope for validation failures and service conflicts.
-    scoped.setErrorHandler((err: any, _req, reply) => {
+    router.setErrorHandler((err: any, _req, reply) => {
       if (err instanceof MeasurementConflict) {
         return reply.code(err.httpStatus).send({
           error: { code: err.code, message: err.message, retryable: false, ...(err.fields.length ? { fields: err.fields } : {}) },
@@ -293,7 +293,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     }
 
     // ---- GET /protocols ---------------------------------------------------
-    scoped.get("/api/research/measurement/protocols", { schema: listProtocolsSchema }, async (req, reply) => {
+    router.get("/api/research/measurement/protocols", { schema: listProtocolsSchema }, async (req, reply) => {
       const caller = await resolveCaller(req, reply);
       if (!caller) return;
       const query = req.query as { status?: string; purpose?: string; tenantId?: string; limit?: number };
@@ -368,7 +368,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- POST /protocols --------------------------------------------------
-    scoped.post("/api/research/measurement/protocols", { schema: createProtocolSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols", { schema: createProtocolSchema }, async (req, reply) => {
       const caller = await resolveCaller(req, reply);
       if (!caller) return;
       if (caller.kind === "service") {
@@ -399,7 +399,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- GET /protocols/:id ----------------------------------------------
-    scoped.get("/api/research/measurement/protocols/:id", { schema: getProtocolSchema }, async (req, reply) => {
+    router.get("/api/research/measurement/protocols/:id", { schema: getProtocolSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "party");
       if (!loaded) return;
       const { protocol } = loaded;
@@ -426,19 +426,19 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- PATCH /protocols/:id — direct edits are refused -------------------
-    scoped.patch("/api/research/measurement/protocols/:id", { schema: directEditRefusedSchema }, async (req, reply) => {
+    router.patch("/api/research/measurement/protocols/:id", { schema: directEditRefusedSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       return refuse(reply, 409, "AMENDMENT_REQUIRED", "protocol fields are never edited in place; record an amendment via POST /amendments");
     });
-    scoped.put("/api/research/measurement/protocols/:id", { schema: directEditRefusedSchema }, async (req, reply) => {
+    router.put("/api/research/measurement/protocols/:id", { schema: directEditRefusedSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       return refuse(reply, 409, "AMENDMENT_REQUIRED", "protocol fields are never edited in place; record an amendment via POST /amendments");
     });
 
     // ---- POST /protocols/:id/activate -------------------------------------
-    scoped.post("/api/research/measurement/protocols/:id/activate", { schema: activateProtocolSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols/:id/activate", { schema: activateProtocolSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       const body = (req.body ?? {}) as { expectedVersion?: unknown };
@@ -447,7 +447,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- POST /protocols/:id/amendments -----------------------------------
-    scoped.post("/api/research/measurement/protocols/:id/amendments", { schema: amendProtocolSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols/:id/amendments", { schema: amendProtocolSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       const body = (req.body ?? {}) as { expectedVersion?: unknown; changes?: any; reason?: any };
@@ -461,7 +461,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- POST /protocols/:id/participants ---------------------------------
-    scoped.post("/api/research/measurement/protocols/:id/participants", { schema: recordParticipantsSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols/:id/participants", { schema: recordParticipantsSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       if (loaded.protocol.status === "closed") throw new MeasurementConflict("ILLEGAL_TRANSITION", "protocol is closed");
@@ -474,7 +474,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- PATCH /protocols/:id/participants/:participantId -----------------
-    scoped.patch("/api/research/measurement/protocols/:id/participants/:participantId", { schema: updateParticipantSchema }, async (req, reply) => {
+    router.patch("/api/research/measurement/protocols/:id/participants/:participantId", { schema: updateParticipantSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       const { participantId } = req.params as { participantId: string };
@@ -489,7 +489,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       return ok({ participant });
     });
 
-    scoped.get("/api/research/measurement/learners/:learnerId/participation", { schema: learnerParticipationSchema }, async (req, reply) => {
+    router.get("/api/research/measurement/learners/:learnerId/participation", { schema: learnerParticipationSchema }, async (req, reply) => {
       const caller = await resolveCaller(req, reply);
       if (!caller) return;
       const { learnerId } = req.params as { learnerId: string };
@@ -566,7 +566,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       });
     });
 
-    scoped.post(
+    router.post(
       "/api/research/measurement/learners/:learnerId/participation/:participantId/withdraw",
       { schema: withdrawLearnerParticipationSchema },
       async (req, reply) => {
@@ -619,7 +619,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     );
 
     // ---- POST /protocols/:id/observations ---------------------------------
-    scoped.post("/api/research/measurement/protocols/:id/observations", { schema: recordObservationsSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols/:id/observations", { schema: recordObservationsSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "observer");
       if (!loaded) return;
       requireActive(loaded.protocol);
@@ -629,7 +629,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- POST /protocols/:id/observations/:observationId/correct ----------
-    scoped.post("/api/research/measurement/protocols/:id/observations/:observationId/correct", { schema: correctObservationSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols/:id/observations/:observationId/correct", { schema: correctObservationSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       const { observationId } = req.params as { observationId: string };
@@ -645,7 +645,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- POST /protocols/:id/reviewers (PLATFORM_ADMIN only) --------------
-    scoped.post("/api/research/measurement/protocols/:id/reviewers", { schema: assignReviewerSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols/:id/reviewers", { schema: assignReviewerSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       if (loaded.caller.kind !== "user" || loaded.caller.authority !== "platform_admin") {
@@ -663,7 +663,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- POST /protocols/:id/reviews (the assigned reviewer only) ---------
-    scoped.post("/api/research/measurement/protocols/:id/reviews", { schema: recordReviewSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols/:id/reviews", { schema: recordReviewSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "reviewer");
       if (!loaded) return;
       const keyring = signingKeyringFromEnv();
@@ -688,7 +688,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- POST /protocols/:id/exports --------------------------------------
-    scoped.post("/api/research/measurement/protocols/:id/exports", { schema: createExportSchema }, async (req, reply) => {
+    router.post("/api/research/measurement/protocols/:id/exports", { schema: createExportSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "analyst");
       if (!loaded) return;
       requireActive(loaded.protocol);
@@ -707,7 +707,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     });
 
     // ---- GET /protocols/:id/exports/:exportId -----------------------------
-    scoped.get("/api/research/measurement/protocols/:id/exports/:exportId", { schema: getExportSchema }, async (req, reply) => {
+    router.get("/api/research/measurement/protocols/:id/exports/:exportId", { schema: getExportSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "party");
       if (!loaded) return;
       const { exportId } = req.params as { exportId: string };

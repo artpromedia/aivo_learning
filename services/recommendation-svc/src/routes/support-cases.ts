@@ -547,27 +547,36 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
     }
   });
 
-  for (const op of ["resolve", "close", "reopen"] as const) {
-    app.post<{ Params: { id: string }; Body: Body }>(`/api/support-cases/:id/${op}`, async (req, reply) => {
-      const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
-      if (!loaded) return;
-      const { c, scope } = loaded;
-      if (!(scope.isOwner || scope.isAdmin || scope.isService)) return forbidden(reply, `only the owner or an admin may ${op}`);
-      try {
-        const body = req.body ?? {};
-        const updated =
-          op === "resolve"
-            ? await service.resolve(c.id, scope.actor, body)
-            : op === "close"
-              ? await service.close(c.id, { ...scope.actor, isAdmin: scope.isAdmin || scope.isService }, body)
-              : await service.reopen(c.id, scope.actor, body);
-        audit(req, `SUPPORT_CASE_${op.toUpperCase()}D`, c, { reason: typeof body.reason === "string" ? body.reason : undefined });
-        return reply.send(envelope({ case: updated }, clock()));
-      } catch (err) {
-        return fail(reply, err);
-      }
-    });
-  }
+  const handleOperation = async (
+    op: "resolve" | "close" | "reopen",
+    req: FastifyRequest<{ Params: { id: string }; Body: Body }>,
+    reply: FastifyReply,
+  ) => {
+    const loaded = await loadCase(req, reply, req.enterpriseContext?.actorId, req.params.id);
+    if (!loaded) return;
+    const { c, scope } = loaded;
+    if (!(scope.isOwner || scope.isAdmin || scope.isService)) return forbidden(reply, `only the owner or an admin may ${op}`);
+    try {
+      const body = req.body ?? {};
+      const updated =
+        op === "resolve"
+          ? await service.resolve(c.id, scope.actor, body)
+          : op === "close"
+            ? await service.close(c.id, { ...scope.actor, isAdmin: scope.isAdmin || scope.isService }, body)
+            : await service.reopen(c.id, scope.actor, body);
+      audit(req, `SUPPORT_CASE_${op.toUpperCase()}D`, c, { reason: typeof body.reason === "string" ? body.reason : undefined });
+      return reply.send(envelope({ case: updated }, clock()));
+    } catch (err) {
+      return fail(reply, err);
+    }
+  };
+
+  app.post<{ Params: { id: string }; Body: Body }>("/api/support-cases/:id/resolve", (req, reply) =>
+    handleOperation("resolve", req, reply));
+  app.post<{ Params: { id: string }; Body: Body }>("/api/support-cases/:id/close", (req, reply) =>
+    handleOperation("close", req, reply));
+  app.post<{ Params: { id: string }; Body: Body }>("/api/support-cases/:id/reopen", (req, reply) =>
+    handleOperation("reopen", req, reply));
 
   app.put<{ Params: { userId: string }; Body: Body }>("/api/support-cases/reviewers/:userId/availability", async (req, reply) => {
     const actorId = req.enterpriseContext?.actorId;
