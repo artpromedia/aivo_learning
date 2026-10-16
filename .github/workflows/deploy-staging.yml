@@ -934,13 +934,7 @@ jobs:
             # certify mint the DISTINCT with-waiver marker.
             echo "::warning title=Clerk journey matrix PARTIAL under waiver::credential-gated journeys (history-scrub password fixture, J1, J12, J3 social posture) self-skip under the recorded operator waiver (STAGING_CLERK_MATRIX_WAIVER). Every journey that can run still runs and still blocks on failure."
             export E2E_REQUIRE_STAGING_CREDS=0
-            {
-              echo "clerk_mode=partial-waiver"
-              echo "clerk_waiver_reason=${CLERK_MATRIX_WAIVER}"
-              echo "clerk_waiver_source=operator (STAGING_CLERK_MATRIX_WAIVER)"
-              echo "clerk_waiver_scope=partial: credential-gated Clerk journeys skipped (see journey-summary.clerk.json)"
-              echo "clerk_waived=true"
-            } >> "$GITHUB_OUTPUT"
+            echo "clerk_mode=partial-waiver" >> "$GITHUB_OUTPUT"
             set +e
             JOURNEY_RESULTS_FILE=journey-results.clerk-exchange.json PLAYWRIGHT_HTML_REPORT=playwright-report/clerk-exchange PLAYWRIGHT_OUTPUT_DIR=test-results/clerk-exchange \
               npx playwright test --project=staging-clerk-exchange-chromium; exchange_rc=$?
@@ -973,15 +967,17 @@ jobs:
               echo "and delete the STAGING_CLERK_MATRIX_WAIVER variable to restore the"
               echo "full-matrix gate."
             } >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "clerk_waiver_reason=${CLERK_MATRIX_WAIVER}"
+              echo "clerk_waiver_source=operator (STAGING_CLERK_MATRIX_WAIVER)"
+              echo "clerk_waiver_scope=partial: credential-gated Clerk journeys skipped (see journey-summary.clerk.json)"
+              echo "clerk_waived=true"
+            } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # ── Case B: full certification. Real failures block the marker.
           export E2E_REQUIRE_STAGING_CREDS=1
-          {
-            echo "clerk_mode=full"
-            echo "clerk_waiver_scope=none: full Clerk matrix requested"
-            echo "clerk_waived=false"
-          } >> "$GITHUB_OUTPUT"
+          echo "clerk_mode=full" >> "$GITHUB_OUTPUT"
           if [ -z "${CLERK_SECRET_KEY:-}" ]; then
             echo "::notice title=Clerk testing token unarmed::CLERK_SECRET_KEY is not visible to this job — Clerk bot protection (Turnstile) can challenge the runner and wedge the sign-in journeys. It lives in the 'staging' GitHub environment (seed-clerk-e2e-user.yml uses the same secret); verify this job's environment binding."
           fi
@@ -999,8 +995,8 @@ jobs:
             npx playwright test --project=staging-clerk-exchange-chromium; exchange_rc=$?
           ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk-exchange.json --runner-exit "${exchange_rc}" --summary-out journey-summary.clerk-exchange.json; exchange_assert_rc=$?
           npx playwright test --project=staging-clerk-chromium; clerk_rc=$?
-          # Exact named J1-J21 inventory (replaces the count-only MIN_JOURNEYS=21).
-          node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk.json --expect fixtures/staging-journeys.expected.json --lane clerk \
+          # Exact named J1-J21 inventory on top of the 21-journey floor.
+          MIN_JOURNEYS=21 node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk.json --expect fixtures/staging-journeys.expected.json --lane clerk \
             --runner-exit "${clerk_rc}" --summary-out journey-summary.clerk.json; clerk_assert_rc=$?
           set -e
           echo "clerk_rc=exchange:${exchange_rc}/${exchange_assert_rc} matrix:${clerk_rc}/${clerk_assert_rc}" >> "$GITHUB_OUTPUT"
@@ -1009,7 +1005,11 @@ jobs:
             echo "::error title=Clerk journey matrix FAILED::exchange runner=${exchange_rc} assert=${exchange_assert_rc}; matrix runner=${clerk_rc} assert=${clerk_assert_rc}. Lane summaries were still written (journey-summary.clerk*.json)."
             exit 1
           fi
-          echo "clerk_execution=passed" >> "$GITHUB_OUTPUT"
+          {
+            echo "clerk_execution=passed"
+            echo "clerk_waiver_scope=none: full Clerk matrix executed"
+            echo "clerk_waived=false"
+          } >> "$GITHUB_OUTPUT"
 
       # One record for the whole job: per-lane expected / passed / failed /
       # skipped / not-run / missing journey ids, the candidate identity
