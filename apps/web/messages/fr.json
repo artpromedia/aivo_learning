@@ -27656,7 +27656,15 @@
       "affiliation": "Affiliation scolaire",
       "payer": "Responsabilité des paiements",
       "records": "Dossiers d'apprentissage",
-      "reassessment": "Nouvelle évaluation"
+      "reassessment": "Nouvelle évaluation",
+      "accountManagement": "Gestion du compte",
+      "candidate": "Dossier candidat",
+      "evidenceCompatibility": "Compatibilité des données probantes",
+      "guardianVerification": "Vérification du responsable légal",
+      "link": "Lien scolaire",
+      "planAssignment": "Attribution du forfait",
+      "secondGuardian": "Second responsable légal",
+      "staff": "Membre du personnel demandé"
     },
     "evidence": {
       "compatible": "Concordante",

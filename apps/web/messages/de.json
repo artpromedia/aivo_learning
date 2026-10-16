@@ -27656,7 +27656,15 @@
       "affiliation": "Schulzugehörigkeit",
       "payer": "Zahlungsverantwortung",
       "records": "Lernunterlagen",
-      "reassessment": "Neue Bewertung"
+      "reassessment": "Neue Bewertung",
+      "accountManagement": "Kontoverwaltung",
+      "candidate": "Kandidatendatensatz",
+      "evidenceCompatibility": "Kompatibilität der Nachweise",
+      "guardianVerification": "Prüfung der sorgeberechtigten Person",
+      "link": "Schulverknüpfung",
+      "planAssignment": "Planzuweisung",
+      "secondGuardian": "Zweite sorgeberechtigte Person",
+      "staff": "Angefordertes Teammitglied"
     },
     "evidence": {
       "compatible": "Kompatibel",

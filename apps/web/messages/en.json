@@ -27654,7 +27654,15 @@
       "affiliation": "School affiliation",
       "payer": "Payment responsibility",
       "records": "Learning records",
-      "reassessment": "Reassessment"
+      "reassessment": "Reassessment",
+      "accountManagement": "Account management",
+      "candidate": "Candidate record",
+      "evidenceCompatibility": "Evidence compatibility",
+      "guardianVerification": "Guardian verification",
+      "link": "School link",
+      "planAssignment": "Plan assignment",
+      "secondGuardian": "Second guardian",
+      "staff": "Requested staff member"
     },
     "evidence": {
       "compatible": "Compatible",

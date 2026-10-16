@@ -27656,7 +27656,15 @@
       "affiliation": "Vínculo escolar",
       "payer": "Responsabilidade pelos pagamentos",
       "records": "Registros de aprendizagem",
-      "reassessment": "Nova avaliação"
+      "reassessment": "Nova avaliação",
+      "accountManagement": "Gestão da conta",
+      "candidate": "Registro candidato",
+      "evidenceCompatibility": "Compatibilidade das evidências",
+      "guardianVerification": "Verificação do responsável",
+      "link": "Vínculo escolar",
+      "planAssignment": "Atribuição do plano",
+      "secondGuardian": "Segundo responsável",
+      "staff": "Membro da equipe solicitado"
     },
     "evidence": {
       "compatible": "Compatível",

@@ -27656,7 +27656,15 @@
       "affiliation": "الارتباط بالمدرسة",
       "payer": "مسؤولية الدفع",
       "records": "سجلات التعلم",
-      "reassessment": "إعادة التقييم"
+      "reassessment": "إعادة التقييم",
+      "accountManagement": "إدارة الحساب",
+      "candidate": "سجل مرشح",
+      "evidenceCompatibility": "توافق الأدلة",
+      "guardianVerification": "التحقق من وليّ الأمر",
+      "link": "رابط المدرسة",
+      "planAssignment": "تعيين الخطة",
+      "secondGuardian": "وليّ أمر ثانٍ",
+      "staff": "عضو الطاقم المطلوب"
     },
     "evidence": {
       "compatible": "متوافق",

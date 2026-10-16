@@ -50,9 +50,39 @@ const DECISION_LABELS: Record<string, string> = {
   approve: "decisions.approve",
   reject: "decisions.reject",
 };
+const PREVIEW_ITEM_LABELS: Record<string, string> = {
+  profile_basics: "scopes.profile_basics",
+  progress_summary: "scopes.progress_summary",
+  mastery_estimates: "scopes.mastery_estimates",
+  accommodations_active: "scopes.accommodations_active",
+  assessment_history: "scopes.assessment_history",
+  iep_documents: "scopes.iep_documents",
+  affiliation: "previewItems.affiliation",
+  external_school: "previewItems.affiliation",
+  school_affiliation: "previewItems.affiliation",
+  payer: "previewItems.payer",
+  account_management: "previewItems.accountManagement",
+  reassessment: "previewItems.reassessment",
+  reassessment_routing: "previewItems.reassessment",
+  guardian_verification: "previewItems.guardianVerification",
+  second_guardian: "previewItems.secondGuardian",
+  evidence_compatibility: "previewItems.evidenceCompatibility",
+  plan_assignment: "previewItems.planAssignment",
+  link: "previewItems.link",
+  candidate: "previewItems.candidate",
+};
 
 function translatedLabel(value: string, labels: Record<string, string>, t: (key: string) => string) {
   return t(labels[value] ?? "other");
+}
+
+function translatedPreviewItem(
+  value: string,
+  continuity: ReturnType<typeof useTranslations>,
+  labels: ReturnType<typeof useTranslations>,
+) {
+  const key = value.startsWith("staff:") ? "previewItems.staff" : PREVIEW_ITEM_LABELS[value];
+  return key ? continuity(key) : labels("other");
 }
 
 function formattedTimestamp(value: string | undefined, format: ReturnType<typeof useFormatter>) {
@@ -161,6 +191,7 @@ export function ContinuityInbox() {
 export function ContinuityDecisionDetail() {
   const { transitionId } = useParams<{ transitionId: string }>();
   const t = useTranslations("continuityAdmin");
+  const continuity = useTranslations("continuity");
   const labels = useTranslations("productSuccessLabels");
   const format = useFormatter();
   const result = useResult(() => getContinuityTransition(transitionId), [transitionId]);
@@ -259,10 +290,10 @@ export function ContinuityDecisionDetail() {
       )}
       {errorCode && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm">{t(`errors.${errorCode}` as never)}</p>}
       <div className="grid gap-4 md:grid-cols-2">
-        <PreviewSection title={t("shared")} values={[...(preview.willLink ?? []), ...(preview.willTransfer ?? [])]} />
-        <PreviewSection title={t("private")} values={preview.staysPrivate ?? []} />
-        <PreviewSection title={t("review")} values={preview.requiresReview ?? []} />
-        <PreviewSection title={t("unavailable")} values={preview.unavailable ?? []} />
+        <PreviewSection title={t("shared")} values={[...(preview.willLink ?? []), ...(preview.willTransfer ?? [])]} continuity={continuity} labels={labels} />
+        <PreviewSection title={t("private")} values={preview.staysPrivate ?? []} continuity={continuity} labels={labels} />
+        <PreviewSection title={t("review")} values={preview.requiresReview ?? []} continuity={continuity} labels={labels} />
+        <PreviewSection title={t("unavailable")} values={preview.unavailable ?? []} continuity={continuity} labels={labels} />
       </div>
       {requiresVerification && (
         <section className="space-y-3 rounded-xl border border-default bg-card p-4">
@@ -317,12 +348,22 @@ export function ContinuityDecisionDetail() {
   );
 }
 
-function PreviewSection({ title, values }: { title: string; values: string[] }) {
+function PreviewSection({
+  title,
+  values,
+  continuity,
+  labels,
+}: {
+  title: string;
+  values: string[];
+  continuity: ReturnType<typeof useTranslations>;
+  labels: ReturnType<typeof useTranslations>;
+}) {
   return (
     <section className="rounded-xl border border-default bg-card p-4">
       <h2 className="font-bold text-ink">{title}</h2>
       {values.length > 0 ? (
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{values.map((value, index) => <li key={`${value}-${index}`}>{value}</li>)}</ul>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{values.map((value, index) => <li key={`${value}-${index}`}>{translatedPreviewItem(value, continuity, labels)}</li>)}</ul>
       ) : <p className="mt-2 text-sm text-muted">-</p>}
     </section>
   );

@@ -27656,7 +27656,15 @@
       "affiliation": "学校との所属",
       "payer": "支払い責任",
       "records": "学習記録",
-      "reassessment": "再評価"
+      "reassessment": "再評価",
+      "accountManagement": "アカウント管理",
+      "candidate": "候補者の記録",
+      "evidenceCompatibility": "証拠の適合性",
+      "guardianVerification": "保護者の確認",
+      "link": "学校とのリンク",
+      "planAssignment": "プランの割り当て",
+      "secondGuardian": "2人目の保護者",
+      "staff": "指定された職員"
     },
     "evidence": {
       "compatible": "互換性あり",

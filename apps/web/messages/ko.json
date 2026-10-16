@@ -27656,7 +27656,15 @@
       "affiliation": "학교 소속",
       "payer": "결제 책임",
       "records": "학습 기록",
-      "reassessment": "재평가"
+      "reassessment": "재평가",
+      "accountManagement": "계정 관리",
+      "candidate": "후보 기록",
+      "evidenceCompatibility": "증거 호환성",
+      "guardianVerification": "보호자 확인",
+      "link": "학교 연결",
+      "planAssignment": "플랜 할당",
+      "secondGuardian": "두 번째 보호자",
+      "staff": "요청된 교직원"
     },
     "evidence": {
       "compatible": "호환",

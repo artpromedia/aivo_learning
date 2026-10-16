@@ -27656,7 +27656,15 @@
       "affiliation": "学校关联",
       "payer": "付款责任",
       "records": "学习记录",
-      "reassessment": "重新评估"
+      "reassessment": "重新评估",
+      "accountManagement": "账户管理",
+      "candidate": "候选记录",
+      "evidenceCompatibility": "证据兼容性",
+      "guardianVerification": "监护人验证",
+      "link": "学校链接",
+      "planAssignment": "计划分配",
+      "secondGuardian": "第二位监护人",
+      "staff": "请求的工作人员"
     },
     "evidence": {
       "compatible": "兼容",

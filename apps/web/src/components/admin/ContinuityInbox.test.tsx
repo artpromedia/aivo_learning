@@ -40,11 +40,27 @@ const transitionRead = {
     createdAt: "2026-01-01T00:00:00.000Z",
     requiredDecisions: [{ party: "destination_admin" }],
     preview: {
-      willLink: ["linked profile"],
-      willTransfer: ["course record"],
-      staysPrivate: ["private note"],
-      requiresReview: ["support plan"],
-      unavailable: ["legacy note"],
+      willLink: [
+        "profile_basics",
+        "progress_summary",
+        "mastery_estimates",
+        "accommodations_active",
+        "assessment_history",
+      ],
+      willTransfer: ["payer", "account_management"],
+      staysPrivate: ["iep_documents", "conversations"],
+      requiresReview: ["reassessment", "guardian_verification", "second_guardian"],
+      unavailable: [
+        "affiliation",
+        "external_school",
+        "reassessment_routing",
+        "evidence_compatibility",
+        "plan_assignment",
+        "candidate",
+        "link",
+        "staff:user-1",
+        "future_preview_item",
+      ],
     },
   },
   decisions: [],
@@ -158,11 +174,51 @@ describe("continuity admin inbox and decision detail", () => {
     });
     await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
 
-    expect(container.textContent).toContain("linked profile");
-    expect(container.textContent).toContain("course record");
-    expect(container.textContent).toContain("private note");
-    expect(container.textContent).toContain("support plan");
-    expect(container.textContent).toContain("legacy note");
+    expect(container.textContent).toContain("Basic profile");
+    expect(container.textContent).toContain("Progress summary");
+    expect(container.textContent).toContain("Mastery estimates");
+    expect(container.textContent).toContain("Active accommodations");
+    expect(container.textContent).toContain("Assessment history");
+    expect(container.textContent).toContain("Payment responsibility");
+    expect(container.textContent).toContain("Account management");
+    expect(container.textContent).toContain("Learning support documents");
+    expect(container.textContent).toContain("Reassessment");
+    expect(container.textContent).toContain("School affiliation");
+    expect(container.textContent).toContain("Guardian verification");
+    expect(container.textContent).toContain("Second guardian");
+    expect(container.textContent).toContain("Evidence compatibility");
+    expect(container.textContent).toContain("Plan assignment");
+    expect(container.textContent).toContain("Candidate record");
+    expect(container.textContent).toContain("School link");
+    expect(container.textContent).toContain("Requested staff member");
+    expect(container.textContent).toContain("Other");
+    for (const identifier of [
+      "profile_basics",
+      "progress_summary",
+      "mastery_estimates",
+      "accommodations_active",
+      "assessment_history",
+      "iep_documents",
+      "conversations",
+      "payer",
+      "account_management",
+      "reassessment",
+      "guardian_verification",
+      "second_guardian",
+      "affiliation",
+      "external_school",
+      "reassessment_routing",
+      "evidence_compatibility",
+      "plan_assignment",
+      "candidate",
+      "link",
+      "staff:user-1",
+      "future_preview_item",
+    ]) {
+      const renderedPreviewItems = [...container.querySelectorAll("section ul li")]
+        .map((item) => item.textContent?.trim());
+      expect(renderedPreviewItems).not.toContain(identifier);
+    }
     await clickButton("Reject");
     expect(container.textContent).toContain("Reject this request?");
     expect(mocks.decide).not.toHaveBeenCalled();

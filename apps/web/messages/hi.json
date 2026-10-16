@@ -27656,7 +27656,15 @@
       "affiliation": "स्कूल संबद्धता",
       "payer": "भुगतान की ज़िम्मेदारी",
       "records": "सीखने के रिकॉर्ड",
-      "reassessment": "दोबारा मूल्यांकन"
+      "reassessment": "दोबारा मूल्यांकन",
+      "accountManagement": "खाता प्रबंधन",
+      "candidate": "उम्मीदवार रिकॉर्ड",
+      "evidenceCompatibility": "साक्ष्य संगतता",
+      "guardianVerification": "अभिभावक सत्यापन",
+      "link": "स्कूल लिंक",
+      "planAssignment": "योजना असाइनमेंट",
+      "secondGuardian": "दूसरा अभिभावक",
+      "staff": "अनुरोधित स्टाफ सदस्य"
     },
     "evidence": {
       "compatible": "अनुकूल",
