@@ -19,7 +19,7 @@
     "states": {
       "pending": "Procesando...", "loading": "Cargando transición...", "forbiddenTitle": "Acceso denegado", "forbiddenBody": "Tu rol de plataforma no puede revisar esta transición.",
       "unavailableTitle": "Servicio de continuidad no disponible", "unavailableBody": "No se pudo contactar con el servicio. No se realizó ningún cambio.",
-      "none": "Ninguno", "yes": "Sí", "no": "No", "emptyTitle": "No se encontró la transición", "emptyBody": "No hay una transición disponible para este identificador."
+      "none": "Ninguno", "yes": "Sí", "no": "No se deriva", "emptyTitle": "No se encontró la transición", "emptyBody": "No hay una transición disponible para este identificador."
     },
     "errors": {
       "TRANSITION_IN_FLIGHT": "Ya hay una transición en curso para este estudiante.", "STALE_PREVIEW": "La vista previa está obsoleta. Recarga la transición antes de actuar.",

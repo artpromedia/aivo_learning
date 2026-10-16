@@ -19,7 +19,7 @@
     "states": {
       "pending": "Working...", "loading": "Loading transition...", "forbiddenTitle": "Access denied", "forbiddenBody": "Your platform role cannot review this transition.",
       "unavailableTitle": "Continuity service unavailable", "unavailableBody": "The service could not be reached. No change was made.",
-      "none": "None", "yes": "Yes", "no": "No"
+      "none": "None", "yes": "Yes", "no": "No", "emptyTitle": "Transition not found", "emptyBody": "No transition is available for this ID."
     },
     "errors": {
       "TRANSITION_IN_FLIGHT": "A transition is already in progress for this learner.",

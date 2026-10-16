@@ -147,7 +147,7 @@ export default function PlatformContinuityClient() {
           <form onSubmit={discover} className="grid max-w-2xl gap-3">
             <label>{t("duplicate.learner")}<input required value={learnerId} onChange={(e) => setLearnerId(e.target.value)} className="block w-full rounded border p-2" /></label>
             <label>{t("duplicate.externalId")}<input value={externalId} onChange={(e) => setExternalId(e.target.value)} className="block w-full rounded border p-2" /></label>
-            <button disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{busy ? t("states.pending") : t("duplicate.discover")}</button>
+            <button type="submit" disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{busy ? t("states.pending") : t("duplicate.discover")}</button>
           </form>
           {outcome && <p role="status">{t(duplicateOutcomeMessageKey(outcome))}{outcome === "candidate" && candidateId ? ` ${candidateId}` : ""}</p>}
           {outcome === "candidate" && candidateId && <form onSubmit={resolve} className="grid max-w-2xl gap-3">
@@ -159,7 +159,7 @@ export default function PlatformContinuityClient() {
               {OFFERED_SCOPES.map((scope) => <label key={scope}><input type="checkbox" checked={scopes.includes(scope)} onChange={(e) => setScopes(e.target.checked ? [...scopes, scope] : scopes.filter((item) => item !== scope))} /> {t(`scopes.${scope}`)}</label>)}
             </fieldset>}
             <label>{t("duplicate.reason")}<textarea required value={reason} onChange={(e) => setReason(e.target.value)} className="block rounded border p-2" /></label>
-            <button disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{t("duplicate.resolve")}</button>
+            <button type="submit" disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{t("duplicate.resolve")}</button>
           </form>}
         </div>
       ) : (
@@ -167,7 +167,7 @@ export default function PlatformContinuityClient() {
           <p>{t("recovery.pickerUnavailable")}</p>
           <label>{t("recovery.learner")}<input required value={recoveryLearnerId} onChange={(e) => { setRecoveryLearnerId(e.target.value); idempotencyKey.current = null; }} className="block w-full rounded border p-2" /></label>
           <label>{t("recovery.manager")}<input required value={managerId} onChange={(e) => { setManagerId(e.target.value); idempotencyKey.current = null; }} className="block w-full rounded border p-2" /></label>
-          <button disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{busy ? t("states.pending") : t("recovery.draft")}</button>
+          <button type="submit" disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{busy ? t("states.pending") : t("recovery.draft")}</button>
           {inFlightId && <a href={`/platform/continuity/transitions/${encodeURIComponent(inFlightId)}`} className="underline">{t("recovery.openInFlight")}</a>}
         </form>
       )}

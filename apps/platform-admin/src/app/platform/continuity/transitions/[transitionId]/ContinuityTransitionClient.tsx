@@ -125,7 +125,10 @@ export default function ContinuityTransitionClient({ transitionId }: { transitio
         <section className="space-y-3 rounded border p-4">
           <h2 className="font-semibold">{t("detail.reviewerDecision")}</h2>
           {accountRecovery && <><label>{t("detail.verification")}<select value={verification} onChange={(e) => setVerification(e.target.value as typeof verification)} className="ml-2 rounded border p-2"><option value="admin_review">admin_review</option><option value="guardian_verification">guardian_verification</option></select></label><label className="block">{t("detail.verificationRef")}<input required value={verificationRef} onChange={(e) => setVerificationRef(e.target.value)} className="rounded border p-2" /></label></>}
-          {(["approve", "reject"] as const).map((decision) => <button key={decision} disabled={busy || (accountRecovery && !verificationRef.trim())} onClick={() => void mutate(() => decideContinuityTransition(transitionId, { expectedVersion: transition.version, previewVersion: transition.previewVersion, party: "platform_reviewer", decision, ...(accountRecovery ? { verification: { method: verification, ref: verificationRef.trim() } } : {}) }))} className="mr-2 rounded border px-3 py-2">{t(`detail.${decision}`)}</button>)}
+          {([
+            ["approve", t("detail.approve")],
+            ["reject", t("detail.reject")],
+          ] as const).map(([decision, label]) => <button key={decision} disabled={busy || (accountRecovery && !verificationRef.trim())} onClick={() => void mutate(() => decideContinuityTransition(transitionId, { expectedVersion: transition.version, previewVersion: transition.previewVersion, party: "platform_reviewer", decision, ...(accountRecovery ? { verification: { method: verification, ref: verificationRef.trim() } } : {}) }))} className="mr-2 rounded border px-3 py-2">{label}</button>)}
         </section>
       )}
       {["authorized", "failed"].includes(transition.status) && <button disabled={busy} onClick={() => void mutate(() => commitContinuityTransition(transitionId, transition.version))} className="rounded bg-indigo-700 px-4 py-2 text-white">{t("detail.commit")}</button>}
