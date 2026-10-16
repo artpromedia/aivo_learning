@@ -101,6 +101,7 @@ type Candidate = typeof learnerDuplicateCandidates.$inferSelect;
 
 const PROVIDER_OWNERSHIP_RE = /^(aivo:household|sponsor:[a-z][a-z0-9_-]{1,40})$/;
 const MAX_STAFF = 50;
+const ACTIVE_INBOX_STATUSES: Transition["status"][] = ["previewed", "awaiting_decisions"];
 
 function json<T>(row: T): T {
   return JSON.parse(JSON.stringify(row)) as T;
@@ -1064,7 +1065,7 @@ export async function registerContinuityRoutes(
       }
 
       const historyStatuses = new Set(["authorized", "committed", "cancelled"]);
-      const requestedStatuses = query.status ? [query.status] : ["previewed", "awaiting_decisions"];
+      const requestedStatuses = query.status ? [query.status] : ACTIVE_INBOX_STATUSES;
       const conditions = [
         inArray(learnerContinuityTransitions.status, requestedStatuses as LearnerContinuityTransitionStatus[]),
       ];
@@ -1100,12 +1101,14 @@ export async function registerContinuityRoutes(
       const transitions = [];
       for (const transition of rows) {
         const rowDecisions = decisionsByTransition.get(transition.id) ?? [];
-        const pending = decisionStillPending(
-          (transition.requiredDecisions ?? []) as unknown as RequiredDecision[],
-          rowDecisions,
-          transition.previewVersion,
-          pendingParty,
-        );
+        const pending =
+          ACTIVE_INBOX_STATUSES.includes(transition.status) &&
+          decisionStillPending(
+            (transition.requiredDecisions ?? []) as unknown as RequiredDecision[],
+            rowDecisions,
+            transition.previewVersion,
+            pendingParty,
+          );
         if (!pending && !includeHistory) continue;
         if (isPlatformReviewer && !pending) continue;
         transitions.push({

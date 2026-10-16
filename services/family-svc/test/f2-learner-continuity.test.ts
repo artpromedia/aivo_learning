@@ -542,6 +542,31 @@ test("F2-B8 inbox authority, pending decisions, history, and idempotent admin no
   assert.equal(history.json().transitions.length, 1);
   assert.equal(history.json().transitions[0].pendingDecision, null);
 
+  const rejectedWorld = await seedWorld(db);
+  const rejectedDraft = await draft(app, rejectedWorld.parent.jwt, {
+    idempotencyKey: uniq("inbox-rejected"),
+    kind: "family_to_school_link",
+    learnerId: rejectedWorld.learner.id,
+    destinationTenantId: rejectedWorld.schoolTenantId,
+    request: { scope: ["progress_summary"] },
+  });
+  const rejectedPreview = await preview(app, rejectedWorld.parent.jwt, rejectedDraft.transition.id, rejectedDraft.transition.version);
+  const rejected = await decide(app, rejectedWorld.schoolAdmin.jwt, rejectedDraft.transition.id, {
+    expectedVersion: rejectedPreview.transition.version,
+    party: "destination_admin",
+    decision: "reject",
+    previewVersion: rejectedPreview.previewVersion,
+    verification: { method: "jwt" },
+  });
+  assert.equal(rejected.transition.status, "cancelled");
+  const cancelledHistory = await call(app, "GET", `${BASE}/inbox?status=cancelled`, rejectedWorld.schoolAdmin.jwt);
+  assert.equal(cancelledHistory.statusCode, 200, cancelledHistory.body);
+  const rejectedHistoryRow = cancelledHistory.json().transitions.find(
+    (row: any) => row.transition.id === rejectedDraft.transition.id,
+  );
+  assert.ok(rejectedHistoryRow);
+  assert.equal(rejectedHistoryRow.pendingDecision, null);
+
   const foreign = await call(app, "GET", `${BASE}/inbox`, w.foreignAdmin.jwt);
   assert.equal(foreign.statusCode, 200);
   assert.deepEqual(foreign.json().transitions, [], "another tenant's rows are not exposed");
