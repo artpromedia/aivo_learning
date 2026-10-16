@@ -15,7 +15,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
-import { learners, learnerTeachers, teacherAssessments } from "@aivo/db";
+import { contributionSubmissionVersions, learners, learnerTeachers, teacherAssessments } from "@aivo/db";
 import { registerTeacherAssessmentRoutes } from "../src/routes/teacher-assessment.js";
 
 const TENANT = "11111111-1111-4111-8111-111111111111";
@@ -48,16 +48,20 @@ function fakeDb(rows: FakeRows) {
       Promise.resolve(result).then(resolve, reject);
     return c;
   };
-  const db = {
+  const db: Record<string, unknown> = {
     select: () => ({ from: (table: unknown) => chain(rowsFor(table)) }),
     insert: (table: unknown) => ({
       values: (v: Record<string, unknown>) => {
+        // The submit path journals a contribution_submission_versions row in
+        // the same tx as the source insert — accept both tables.
+        if (table === contributionSubmissionVersions) return Promise.resolve();
         assert.equal(table, teacherAssessments);
         inserted.push(v);
         return { returning: async () => [{ id: "tea-1", ...v }] };
       },
     }),
   };
+  db.transaction = async (fn: (tx: unknown) => Promise<unknown>) => fn(db);
   return { db, inserted };
 }
 
