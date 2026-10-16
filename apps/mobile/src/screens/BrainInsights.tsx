@@ -17,6 +17,7 @@ import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 import { navIntent } from "@mobile/routeParity";
+import { ObjectivePinSection } from "@mobile/components/objectivePins";
 import {
   confidenceLabelKey,
   freshnessLabelKey,
@@ -209,7 +210,7 @@ function AdaptationReceiptCard({ learnerId }: { learnerId: string }) {
 export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded?: boolean }) {
   void tablet;
   const t = useTranslations("mobile.pages.brainInsights");
-  const { detail, activeLearnerId } = useApp();
+  const { detail, activeLearnerId, role } = useApp();
   const learnerId = detail?.kind === "learner" ? detail.id : (activeLearnerId ?? "");
   const learnerName = detail?.kind === "learner" ? detail.title : null;
 
@@ -282,6 +283,10 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
           rows.map((r) => <EvidenceRow key={r.id} row={r} />)
         )}
       </Card>
+
+      {/* Admin 3 teacher objective pins — the web adaptive page's same
+          ObjectivePinSection; server enforces curriculum.pin authority. */}
+      {role === "teacher" ? <ObjectivePinSection learnerId={learnerId} /> : null}
 
       {/* Latest adaptation receipt — quiet on absence, never a guess. */}
       <AdaptationReceiptCard learnerId={learnerId} />
