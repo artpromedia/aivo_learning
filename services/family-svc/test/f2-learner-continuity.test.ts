@@ -275,7 +275,13 @@ test("F2-B1 family learner joins a school programme and later exits", { skip: SK
   const { learners, learnerRecordLinks, learnerAccessGrants, accessGrantPermissions, adaptiveEventOutbox, auditEvents } = await import("@aivo/db");
   const w = await seedWorld(db);
 
-  const { transition: authorized, preview: pv } = await authorizeLink(app, w);
+  const savedEnv = { id: process.env.IDENTITY_SVC_URL, rec: process.env.RECOMMENDATION_SVC_URL };
+  delete process.env.IDENTITY_SVC_URL;
+  delete process.env.RECOMMENDATION_SVC_URL;
+  let authorized: any;
+  try {
+    const { transition: t2, preview: pv } = await authorizeLink(app, w);
+    authorized = t2;
   // The preview is computed from the rows, never guessed.
   assert.deepEqual(pv.willLink, ["progress_summary", "mastery_estimates"]);
   assert.ok(pv.staysPrivate.includes("conversations"), "conversations is always private");
@@ -285,6 +291,11 @@ test("F2-B1 family learner joins a school programme and later exits", { skip: SK
   assert.ok(pv.requiresReview.includes("reassessment"));
   assert.ok(pv.evidence.incompatible.includes("mastery_estimates"));
   assert.ok(pv.unavailable.includes("external_school"), "affiliation has no service path ⇒ unavailable, never faked");
+  assert.ok(pv.unavailable.includes("reassessment_routing"), "rebaseline has no service path ⇒ unavailable, never faked");
+  } finally {
+    if (savedEnv.id !== undefined) process.env.IDENTITY_SVC_URL = savedEnv.id;
+    if (savedEnv.rec !== undefined) process.env.RECOMMENDATION_SVC_URL = savedEnv.rec;
+  }
 
   // Commit by the admin who approved.
   const c = await commit(app, w.schoolAdmin.jwt, authorized.id, authorized.version);
@@ -1027,4 +1038,48 @@ test("F2-EXECUTOR family_to_school_link with framework difference commits every 
   assert.ok(transport.calls.some((x) => x.method === "routeReassessment" && x.input.learnerId === w.learner.id));
   const stored = await tableRows(db, learnerContinuityReceipts, eq(learnerContinuityReceipts.transitionId, authorized.id));
   assert.ok(stored.length >= 3, "every effect receipted durably");
+});
+
+test("F2-PREVIEW-ENV affiliation and rebaseline availability follow the transport env", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await seedWorld(db, { learnerFramework: "Common Core", schoolFramework: "IB-PYP" });
+
+  const savedId = process.env.IDENTITY_SVC_URL, savedRec = process.env.RECOMMENDATION_SVC_URL;
+  try {
+    // Unset ⇒ unavailable with the reason strings the transport returns.
+    delete process.env.IDENTITY_SVC_URL;
+    delete process.env.RECOMMENDATION_SVC_URL;
+    const d1 = await draft(app, w.parent.jwt, {
+      idempotencyKey: uniq("env-unset"),
+      kind: "family_to_school_link",
+      learnerId: w.learner.id,
+      destinationTenantId: w.schoolTenantId,
+      request: { scope: ["progress_summary", "mastery_estimates"] },
+    });
+    const p1 = await preview(app, w.parent.jwt, d1.transition.id, d1.transition.version);
+    assert.ok(p1.preview.unavailable.includes("external_school"));
+    assert.ok(p1.preview.unavailable.includes("reassessment_routing"));
+    assert.match(p1.preview.reasons.external_school, /IDENTITY_SVC_URL is not configured/);
+    assert.match(p1.preview.reasons.reassessment_routing, /RECOMMENDATION_SVC_URL is not configured/);
+    // Cancel so the in-flight transition does not block the configured draft.
+    await call(app, "POST", `${BASE}/transitions/${d1.transition.id}/cancel`, w.parent.jwt, { expectedVersion: p1.transition.version, reason: "env test" });
+
+    // Configured ⇒ the same effects are available, never faked.
+    process.env.IDENTITY_SVC_URL = "http://identity-svc.test";
+    process.env.RECOMMENDATION_SVC_URL = "http://rec-svc.test";
+    const d2 = await draft(app, w.parent.jwt, {
+      idempotencyKey: uniq("env-set"),
+      kind: "family_to_school_link",
+      learnerId: w.learner.id,
+      destinationTenantId: w.schoolTenantId,
+      request: { scope: ["progress_summary", "mastery_estimates"] },
+    });
+    const p2 = await preview(app, w.parent.jwt, d2.transition.id, d2.transition.version);
+    assert.ok(!p2.preview.unavailable.includes("external_school"), "IDENTITY_SVC_URL set ⇒ affiliation is available");
+    assert.ok(!p2.preview.unavailable.includes("reassessment_routing"), "RECOMMENDATION_SVC_URL set ⇒ rebaseline is available");
+    assert.equal(p2.preview.reasons.external_school, undefined);
+  } finally {
+    if (savedId === undefined) delete process.env.IDENTITY_SVC_URL; else process.env.IDENTITY_SVC_URL = savedId;
+    if (savedRec === undefined) delete process.env.RECOMMENDATION_SVC_URL; else process.env.RECOMMENDATION_SVC_URL = savedRec;
+  }
 });

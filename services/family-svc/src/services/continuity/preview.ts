@@ -165,10 +165,12 @@ export function computePreview(input: PreviewInput): ContinuityPreview {
         }
       }
       const affiliationItem = destTenantId === learner.tenantId ? "affiliation" : "external_school";
-      p.unavailable.push(affiliationItem);
-      p.reasons[affiliationItem] = AFFILIATION_UNAVAILABLE_REASON;
+      if (!(process.env.IDENTITY_SVC_URL || "").trim()) {
+        p.unavailable.push(affiliationItem);
+        p.reasons[affiliationItem] = AFFILIATION_UNAVAILABLE_REASON;
+      }
       applyEvidence(p, scope, learner.curriculumFramework, destFramework);
-      if (p.reassessmentRouted) {
+      if (p.reassessmentRouted && !(process.env.RECOMMENDATION_SVC_URL || "").trim()) {
         p.unavailable.push("reassessment_routing");
         p.reasons.reassessment_routing = REASSESSMENT_UNAVAILABLE_REASON;
       }
@@ -195,13 +197,17 @@ export function computePreview(input: PreviewInput): ContinuityPreview {
       const scope = sameTenant ? [] : linkScopeOf(request, []);
       if (sameTenant) {
         privateFor(p, []);
-        p.unavailable.push("affiliation");
-        p.reasons.affiliation = AFFILIATION_UNAVAILABLE_REASON;
+        if (!(process.env.IDENTITY_SVC_URL || "").trim()) {
+          p.unavailable.push("affiliation");
+          p.reasons.affiliation = AFFILIATION_UNAVAILABLE_REASON;
+        }
       } else {
         p.willLink = scope;
         privateFor(p, scope);
-        p.unavailable.push("external_school");
-        p.reasons.external_school = AFFILIATION_UNAVAILABLE_REASON;
+        if (!(process.env.IDENTITY_SVC_URL || "").trim()) {
+          p.unavailable.push("external_school");
+          p.reasons.external_school = AFFILIATION_UNAVAILABLE_REASON;
+        }
         for (const l of ctx.links) {
           if (l.status === "active" && l.linkedTenantId !== destTenantId) {
             p.willEnd.push(l.id);
@@ -216,7 +222,7 @@ export function computePreview(input: PreviewInput): ContinuityPreview {
         learner.curriculumFramework,
         destFramework,
       );
-      if (p.reassessmentRouted) {
+      if (p.reassessmentRouted && !(process.env.RECOMMENDATION_SVC_URL || "").trim()) {
         p.unavailable.push("reassessment_routing");
         p.reasons.reassessment_routing = REASSESSMENT_UNAVAILABLE_REASON;
       }
