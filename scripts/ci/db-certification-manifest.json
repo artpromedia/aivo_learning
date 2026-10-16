@@ -430,6 +430,10 @@
         {
           "file": "test/brain-lens.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "test/contribution-versions.test.ts",
+          "minCases": 4
         }
       ]
     },
