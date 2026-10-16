@@ -2698,6 +2698,7 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
   assert.deepEqual(converge.audit.leasesReleased, [
     "invite.collaboration",
     "learner.alpha.care-team",
+    "learner.alpha.entry_check",
     "learner.alpha.focus",
     "learner.alpha.iep",
     "learner.alpha.progress",
