@@ -2,11 +2,11 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 333,
+    "routes": 335,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
-      "district_admin": 35,
+      "district_admin": 37,
       "internal": 1,
       "learner": 22,
       "org_admin": 7,
@@ -17,16 +17,16 @@
       "teacher": 24,
       "therapist": 12
     },
-    "controls": 667,
-    "serviceWired": 461,
+    "controls": 671,
+    "serviceWired": 465,
     "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 333,
+        "routes": 335,
         "apis": 275,
-        "controls": 667
+        "controls": 671
       },
       "platform-admin": {
         "routes": 65,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 412,
+      "routes": 414,
       "apis": 299,
       "screens": 88,
-      "controls": 1585
+      "controls": 1589
     }
   },
   "routes": [
@@ -317,6 +317,48 @@
       "file": "apps/web/src/app/admin/district/compliance-packs/page.tsx",
       "persona": "district_admin",
       "controls": []
+    },
+    {
+      "route": "/admin/district/corrections",
+      "file": "apps/web/src/app/admin/district/corrections/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getCorrectionIncident",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listCorrectionIncidents",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/corrections/incidents",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/corrections/[incidentId]",
+      "file": "apps/web/src/app/admin/district/corrections/[incidentId]/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getCorrectionIncident",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listCorrectionIncidents",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/corrections/incidents",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/admin/district/curriculum",

@@ -4,9 +4,9 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 333,
+        "routes": 335,
         "apis": 275,
-        "controls": 667
+        "controls": 671
       },
       "platform-admin": {
         "routes": 65,
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 412,
+      "routes": 414,
       "apis": 299,
       "screens": 88,
-      "controls": 1585
+      "controls": 1589
     }
   },
   "apps": {
@@ -299,6 +299,48 @@
           "file": "apps/web/src/app/admin/district/compliance-packs/page.tsx",
           "persona": "district_admin",
           "controls": []
+        },
+        {
+          "route": "/admin/district/corrections",
+          "file": "apps/web/src/app/admin/district/corrections/page.tsx",
+          "persona": "district_admin",
+          "controls": [
+            {
+              "name": "getCorrectionIncident",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}",
+              "auditWired": null
+            },
+            {
+              "name": "listCorrectionIncidents",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/admin/district/corrections/[incidentId]",
+          "file": "apps/web/src/app/admin/district/corrections/[incidentId]/page.tsx",
+          "persona": "district_admin",
+          "controls": [
+            {
+              "name": "getCorrectionIncident",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}",
+              "auditWired": null
+            },
+            {
+              "name": "listCorrectionIncidents",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents",
+              "auditWired": null
+            }
+          ]
         },
         {
           "route": "/admin/district/curriculum",

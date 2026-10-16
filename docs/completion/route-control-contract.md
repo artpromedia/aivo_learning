@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 333 | 275 | 667 |
+| apps/web | 335 | 275 | 671 |
 | apps/platform-admin | 65 | 14 | 534 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 88 (88 registered) | — | 314 |
-| **Repo** | **412 + 88 screens** | **299** | **1585** |
+| **Repo** | **414 + 88 screens** | **299** | **1589** |
 
 ## apps/web
 
@@ -35,6 +35,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/baseline-policies/[templateId]` | district_admin | — |
 | `/admin/district/classrooms` | district_admin | listDistrictClassrooms (service → services/identity-svc) |
 | `/admin/district/compliance-packs` | district_admin | — |
+| `/admin/district/corrections` | district_admin | getCorrectionIncident (service → services/learning-svc)<br>listCorrectionIncidents (service → services/learning-svc) |
+| `/admin/district/corrections/[incidentId]` | district_admin | getCorrectionIncident (service → services/learning-svc)<br>listCorrectionIncidents (service → services/learning-svc) |
 | `/admin/district/curriculum` | district_admin | getDistrictCurriculum (service → services/identity-svc)<br>listDistrictCurriculumUnmapped (service → services/identity-svc)<br>previewCurriculumLocation (service → services/identity-svc)<br>updateDistrictCurriculumPolicy (service → services/identity-svc) |
 | `/admin/district/devices` | district_admin | cancelDeviceEnrollment (next-local → web-bff)<br>createDeviceEnrollment (next-local → web-bff)<br>deviceRemoteAction (next-local → web-bff)<br>getLockSessions (next-local → web-bff)<br>listDeviceEnrollments (next-local → web-bff)<br>overrideLockSession (next-local → web-bff)<br>pushDeviceOta (next-local → web-bff)<br>revokeDeviceEnrollment (next-local → web-bff) |
 | `/admin/district/exports` | district_admin | — |
