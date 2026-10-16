@@ -42,15 +42,43 @@ spec:
     - hosts:
         - staging.aivolearning.com
         # NOTE: the `cloudflare-origin-tls` origin certificate needs an
-        # app.staging.aivolearning.com SAN (reissue/replace the Secret in
-        # aivo-staging); until then Cloudflare "Full" (non-strict) tolerates
-        # the mismatch, same as the bootstrap note above.
+        # app.staging.aivolearning.com SAN and SANs for the staging marketing
+        # origins (reissue/replace the Secret in aivo-staging); until then
+        # Cloudflare "Full" (non-strict) tolerates the mismatch, same as the
+        # bootstrap note above.
         - app.staging.aivolearning.com
         - help.staging.aivolearning.com
+        # External marketing stand-ins; Cloudflare DNS targets the same origin
+        # as staging.aivolearning.com.
+        - staging-marketing.aivolearning.com
+        - staging-www.aivolearning.com
       secretName: cloudflare-origin-tls
   rules:
     # The learner/parent/teacher web app (single Next.js app, all personas).
     - host: staging.aivolearning.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
+    # Staging-only marketing apex stand-in; middleware redirects auth paths
+    # to staging.aivolearning.com and refuses marketing-host auth APIs.
+    - host: staging-marketing.aivolearning.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
+    # Staging-only marketing www stand-in; uses the same app backend.
+    - host: staging-www.aivolearning.com
       http:
         paths:
           - path: /
