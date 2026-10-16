@@ -115,25 +115,73 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
               {tt(tutor.id)} - {tt(`subjects.${tutor.subject}`)}
             </div>
             <div className="text-[12.5px] text-muted-faint">
-              {runner.status === "complete"
+              {runner.status === "withdrawn"
+                ? t("withdrawal.title")
+                : runner.status === "complete"
                 ? "Complete"
                 : `Beat ${Math.min(runner.beatIndex + 1, Math.max(1, runner.beats.length))} of ${Math.max(1, runner.beats.length)}`}
             </div>
           </div>
-          {quotaWarning != null && (
+          {quotaWarning != null && runner.status !== "withdrawn" && (
             <span role="status" className="rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">
               {quotaWarning} {quotaWarning === 1 ? "minute" : "minutes"} left this week
             </span>
           )}
-          <div className="ml-auto h-2 w-32 overflow-hidden rounded-pill bg-[#E0DAEE]" aria-hidden>
-            <div className="h-full bg-teal-500 transition-all" style={{ width: `${Math.round(runner.progress * 100)}%` }} />
-          </div>
-          <img src="/assets/cloud-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
+          {runner.status !== "withdrawn" && (
+            <>
+              <div className="ml-auto h-2 w-32 overflow-hidden rounded-pill bg-[#E0DAEE]" aria-hidden>
+                <div className="h-full bg-teal-500 transition-all" style={{ width: `${Math.round(runner.progress * 100)}%` }} />
+              </div>
+              <img src="/assets/cloud-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
+            </>
+          )}
         </div>
 
         {runner.status === "fetching" && (
           <div className="grid place-items-center py-16"><Loading label={tc("states.loading")} /></div>
         )}
+
+        {runner.status === "withdrawn" && runner.withdrawal && (() => {
+          const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
+          const withdrawal = runner.withdrawal;
+          const savedWorkKey = withdrawal.savedWorkPolicy === "keep_saved_work"
+            ? "withdrawal.keepSaved"
+            : withdrawal.savedWorkPolicy === "resubmit_against_replacement"
+              ? "withdrawal.tryUpdated"
+              : withdrawal.savedWorkPolicy === "review_required"
+                ? "withdrawal.teacherReview"
+                : null;
+          const savedWork = savedWorkKey
+            ? msg(savedWorkKey, withdrawal.savedWorkPolicy === "keep_saved_work"
+              ? "your work is saved"
+              : withdrawal.savedWorkPolicy === "resubmit_against_replacement"
+                ? "your work is saved; you can try the updated lesson"
+                : "your work is saved; a teacher will take a look")
+            : null;
+          return (
+            <section role="status" className="mx-auto max-w-md rounded-2xl border border-subtle bg-white p-6 text-center shadow-card">
+              <h1 className="font-heading text-xl font-bold text-ink">
+                {msg("withdrawal.title", "This lesson is getting a refresh")}
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                {withdrawal.phase === "complete"
+                  ? msg("withdrawal.completeBody", "Your work is saved — this lesson is being updated, so it won't change your progress yet.")
+                  : msg("withdrawal.body", "This lesson is being updated. You can come back to it later.")}
+              </p>
+              {savedWork && <p className="mt-2 text-sm font-semibold text-muted">{savedWork}</p>}
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                {withdrawal.replacementAvailable && (
+                  <button type="button" onClick={runner.reload} className="rounded-pill bg-primary px-4 py-2 text-sm font-bold text-white">
+                    {msg("withdrawal.tryLesson", "Try the updated lesson")}
+                  </button>
+                )}
+                <Link href="/learner/stages" className="rounded-pill border border-subtle px-4 py-2 text-sm font-bold text-primary">
+                  {msg("withdrawal.back", "Back to stages")}
+                </Link>
+              </div>
+            </section>
+          );
+        })()}
 
         {runner.status === "error" && (() => {
           // i18n keys under learner.stage.gates.* are new (messages/*.json is
@@ -183,7 +231,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
 
         {/* Weekly time used up mid-lesson — a kind, age-appropriate close-out
             instead of a broken surface or a generic error. */}
-        {quotaExhausted && runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && (
+        {quotaExhausted && runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && runner.status !== "withdrawn" && (
           <div className="mx-auto max-w-md py-10">
             <PermissionDenied
               title="You've used your learning time for this week"
@@ -194,7 +242,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
           </div>
         )}
 
-        {!quotaExhausted && runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && current && (
+        {!quotaExhausted && runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && runner.status !== "withdrawn" && current && (
           <>
             <div className="mb-4 flex gap-3">
               <img src="/assets/cloud-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />

@@ -5238,6 +5238,16 @@
         "gradeTitle": "We need one quick grown-up step",
         "gradeBody": "A grown-up needs to set your grade level before lessons can start. Ask them to update it in their AIVO app.",
         "gradeAction": "Check again"
+      },
+      "withdrawal": {
+        "title": "This lesson is getting a refresh",
+        "body": "This lesson is being updated. You can come back to it later.",
+        "completeBody": "Your work is saved — this lesson is being updated, so it won't change your progress yet.",
+        "tryLesson": "Try the updated lesson",
+        "back": "Back to stages",
+        "keepSaved": "your work is saved",
+        "tryUpdated": "your work is saved; you can try the updated lesson",
+        "teacherReview": "your work is saved; a teacher will take a look"
       }
     },
     "calm": {
@@ -9293,7 +9303,8 @@
       "exports": "Reports & exports",
       "sso": "Single sign-on",
       "scim": "SCIM provisioning",
-      "schoolLearners": "Learners"
+      "schoolLearners": "Learners",
+      "corrections": "Corrections"
     },
     "residency": {
       "title": "Data residency",
@@ -12200,6 +12211,28 @@
         "breakFallback": "Break",
         "skippedHeading": "Skipped (not school closures)"
       }
+    },
+    "districtCorrections": {
+      "title": "Content corrections",
+      "managedByPlatform": "The platform content team manages corrections.",
+      "detailTitle": "Correction incident details",
+      "loading": "Loading incidents…",
+      "empty": "No correction incidents are available for this organization.",
+      "notFound": "This incident is not available.",
+      "unavailable": "We couldn't load corrections right now.",
+      "forbidden": "Not available",
+      "retry": "Try again",
+      "back": "Back to incidents",
+      "status": "Status",
+      "scope": "Scope",
+      "reason": "Reason",
+      "servingWindow": "Serving window",
+      "impact": "Impact",
+      "coverage": "Coverage",
+      "adjudications": "Adjudications: {total} total · {delivered} delivered",
+      "noImpact": "No impact report is available yet.",
+      "jobs": "Jobs",
+      "noJobs": "No jobs are available."
     }
   },
   "marketing": {

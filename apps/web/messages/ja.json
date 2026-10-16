@@ -1833,6 +1833,16 @@
         "gradeTitle": "おとなのひと手間が必要だよ",
         "gradeBody": "レッスンを始める前に、おとなが学年を設定する必要があるよ。AIVOアプリで更新してもらってね。",
         "gradeAction": "もう一度確認"
+      },
+      "withdrawal": {
+        "title": "このレッスンは更新中です",
+        "body": "このレッスンは更新中です。あとでまた確認できます。",
+        "completeBody": "学習内容は保存されています。このレッスンは更新中のため、今は進捗に反映されません。",
+        "tryLesson": "更新されたレッスンを試す",
+        "back": "ステージに戻る",
+        "keepSaved": "学習内容は保存されています",
+        "tryUpdated": "学習内容は保存されています。更新されたレッスンを試せます",
+        "teacherReview": "学習内容は保存されています。先生が確認します"
       }
     },
     "specialNeeds": {
@@ -15831,7 +15841,8 @@
       "sso": "シングルサインオン",
       "scim": "SCIM プロビジョニング",
       "baselinePolicies": "ベースラインポリシー",
-      "schoolLearners": "学習者"
+      "schoolLearners": "学習者",
+      "corrections": "修正"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -17590,6 +17601,28 @@
         "breakFallback": "休暇",
         "skippedHeading": "スキップされた項目(休校ではないもの)"
       }
+    },
+    "districtCorrections": {
+      "title": "コンテンツの修正",
+      "managedByPlatform": "修正はプラットフォームのコンテンツチームが管理します。",
+      "detailTitle": "インシデントの詳細",
+      "loading": "インシデントを読み込み中…",
+      "empty": "この組織で利用できる修正インシデントはありません。",
+      "notFound": "このインシデントは利用できません。",
+      "unavailable": "修正情報を読み込めませんでした。",
+      "forbidden": "利用できません",
+      "retry": "再試行",
+      "back": "インシデント一覧に戻る",
+      "status": "ステータス",
+      "scope": "対象範囲",
+      "reason": "理由",
+      "servingWindow": "提供期間",
+      "impact": "影響",
+      "coverage": "対象範囲",
+      "adjudications": "判定: 合計 {total} 件 · 配信済み {delivered} 件",
+      "noImpact": "影響レポートはまだありません。",
+      "jobs": "ジョブ",
+      "noJobs": "利用できるジョブはありません。"
     }
   },
   "mobile": {

@@ -1833,6 +1833,16 @@
         "gradeTitle": "Falta un pasito de un adulto",
         "gradeBody": "Un adulto debe configurar tu grado antes de empezar las lecciones. Pídele que lo actualice en su app de AIVO.",
         "gradeAction": "Revisar de nuevo"
+      },
+      "withdrawal": {
+        "title": "Esta lección se está renovando",
+        "body": "Esta lección se está actualizando. Puedes volver más tarde.",
+        "completeBody": "Tu trabajo está guardado — esta lección se está actualizando, así que todavía no cambiará tu progreso.",
+        "tryLesson": "Prueba la lección actualizada",
+        "back": "Volver a las etapas",
+        "keepSaved": "tu trabajo está guardado",
+        "tryUpdated": "tu trabajo está guardado; puedes probar la lección actualizada",
+        "teacherReview": "tu trabajo está guardado; un docente lo revisará"
       }
     },
     "specialNeeds": {
@@ -15831,7 +15841,8 @@
       "sso": "Inicio de sesión único",
       "scim": "Aprovisionamiento SCIM",
       "baselinePolicies": "Políticas de línea base",
-      "schoolLearners": "Estudiantes"
+      "schoolLearners": "Estudiantes",
+      "corrections": "Correcciones"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -17590,6 +17601,28 @@
         "breakFallback": "Descanso",
         "skippedHeading": "Omitidos (no son cierres escolares)"
       }
+    },
+    "districtCorrections": {
+      "title": "Correcciones de contenido",
+      "managedByPlatform": "El equipo de contenido de la plataforma gestiona las correcciones.",
+      "detailTitle": "Detalles de la incidencia",
+      "loading": "Cargando incidencias…",
+      "empty": "No hay incidencias de corrección para esta organización.",
+      "notFound": "Esta incidencia no está disponible.",
+      "unavailable": "No se pudieron cargar las correcciones.",
+      "forbidden": "No disponible",
+      "retry": "Intentar de nuevo",
+      "back": "Volver a las incidencias",
+      "status": "Estado",
+      "scope": "Ámbito",
+      "reason": "Motivo",
+      "servingWindow": "Periodo de publicación",
+      "impact": "Impacto",
+      "coverage": "Cobertura",
+      "adjudications": "Adjudicaciones: {total} en total · {delivered} entregadas",
+      "noImpact": "Aún no hay un informe de impacto.",
+      "jobs": "Trabajos",
+      "noJobs": "No hay trabajos disponibles."
     }
   },
   "mobile": {

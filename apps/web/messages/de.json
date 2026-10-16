@@ -1833,6 +1833,16 @@
         "gradeTitle": "Ein kurzer Erwachsenen-Schritt fehlt noch",
         "gradeBody": "Ein Erwachsener muss deine Klassenstufe festlegen, bevor es losgeht. Bitte ihn, sie in der AIVO-App zu aktualisieren.",
         "gradeAction": "Nochmal prüfen"
+      },
+      "withdrawal": {
+        "title": "Diese Lektion wird überarbeitet",
+        "body": "Diese Lektion wird aktualisiert. Du kannst später wiederkommen.",
+        "completeBody": "Deine Arbeit ist gespeichert — diese Lektion wird aktualisiert und verändert deinen Lernfortschritt vorerst nicht.",
+        "tryLesson": "Aktualisierte Lektion ausprobieren",
+        "back": "Zurück zu den Etappen",
+        "keepSaved": "deine Arbeit ist gespeichert",
+        "tryUpdated": "deine Arbeit ist gespeichert; du kannst die aktualisierte Lektion ausprobieren",
+        "teacherReview": "deine Arbeit ist gespeichert; eine Lehrkraft schaut sie sich an"
       }
     },
     "specialNeeds": {
@@ -15831,7 +15841,8 @@
       "sso": "Single Sign-On",
       "scim": "SCIM-Bereitstellung",
       "baselinePolicies": "Baseline-Richtlinien",
-      "schoolLearners": "Lernende"
+      "schoolLearners": "Lernende",
+      "corrections": "Korrekturen"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -17590,6 +17601,28 @@
         "breakFallback": "Ferien",
         "skippedHeading": "Übersprungen (keine Schulschließungen)"
       }
+    },
+    "districtCorrections": {
+      "title": "Inhaltskorrekturen",
+      "managedByPlatform": "Das Content-Team der Plattform verwaltet Korrekturen.",
+      "detailTitle": "Details zum Vorfall",
+      "loading": "Vorfälle werden geladen…",
+      "empty": "Für diese Organisation sind keine Korrekturvorfälle verfügbar.",
+      "notFound": "Dieser Vorfall ist nicht verfügbar.",
+      "unavailable": "Korrekturen konnten nicht geladen werden.",
+      "forbidden": "Nicht verfügbar",
+      "retry": "Erneut versuchen",
+      "back": "Zurück zu den Vorfällen",
+      "status": "Status",
+      "scope": "Geltungsbereich",
+      "reason": "Grund",
+      "servingWindow": "Bereitstellungszeitraum",
+      "impact": "Auswirkung",
+      "coverage": "Abdeckung",
+      "adjudications": "Prüfungen: {total} insgesamt · {delivered} übermittelt",
+      "noImpact": "Noch kein Auswirkungsbericht verfügbar.",
+      "jobs": "Aufträge",
+      "noJobs": "Keine Aufträge verfügbar."
     }
   },
   "mobile": {

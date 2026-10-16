@@ -1833,6 +1833,16 @@
         "gradeTitle": "Il manque une petite étape d’adulte",
         "gradeBody": "Un adulte doit définir ton niveau scolaire avant de commencer. Demande-lui de le mettre à jour dans son app AIVO.",
         "gradeAction": "Revérifier"
+      },
+      "withdrawal": {
+        "title": "Cette leçon est en cours de mise à jour",
+        "body": "Cette leçon est en cours de mise à jour. Vous pourrez y revenir plus tard.",
+        "completeBody": "Votre travail est enregistré — cette leçon est en cours de mise à jour et ne modifiera pas encore votre progression.",
+        "tryLesson": "Essayer la leçon mise à jour",
+        "back": "Retour aux étapes",
+        "keepSaved": "votre travail est enregistré",
+        "tryUpdated": "votre travail est enregistré ; vous pouvez essayer la leçon mise à jour",
+        "teacherReview": "votre travail est enregistré ; un enseignant va l’examiner"
       }
     },
     "specialNeeds": {
@@ -15831,7 +15841,8 @@
       "sso": "Authentification unique",
       "scim": "Provisionnement SCIM",
       "baselinePolicies": "Politiques de bilan initial",
-      "schoolLearners": "Élèves"
+      "schoolLearners": "Élèves",
+      "corrections": "Corrections de contenu"
     },
     "overview": {
       "activeLearners": "Apprenants actifs",
@@ -17590,6 +17601,28 @@
         "breakFallback": "Congé",
         "skippedHeading": "Ignorés (pas des fermetures scolaires)"
       }
+    },
+    "districtCorrections": {
+      "title": "Corrections de contenu",
+      "managedByPlatform": "L’équipe de contenu de la plateforme gère les corrections.",
+      "detailTitle": "Détails de l’incident",
+      "loading": "Chargement des incidents…",
+      "empty": "Aucun incident de correction n’est disponible pour cette organisation.",
+      "notFound": "Cet incident n’est pas disponible.",
+      "unavailable": "Impossible de charger les corrections.",
+      "forbidden": "Indisponible",
+      "retry": "Réessayer",
+      "back": "Retour aux incidents",
+      "status": "Statut",
+      "scope": "Périmètre",
+      "reason": "Motif",
+      "servingWindow": "Période de diffusion",
+      "impact": "Impact",
+      "coverage": "Couverture",
+      "adjudications": "Arbitrages : {total} au total · {delivered} transmis",
+      "noImpact": "Aucun rapport d’impact n’est disponible.",
+      "jobs": "Tâches",
+      "noJobs": "Aucune tâche disponible."
     }
   },
   "mobile": {

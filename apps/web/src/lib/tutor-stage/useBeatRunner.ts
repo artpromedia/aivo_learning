@@ -53,7 +53,15 @@ export type BeatRunnerStatus =
   | "complete"
   /** Completion write FAILED — the lesson is done but not saved; retry available. */
   | "completeError"
+  | "withdrawn"
   | "error";
+
+export interface StageWithdrawal {
+  phase: "start" | "resume" | "complete";
+  incidentId: string | null;
+  savedWorkPolicy: string | null;
+  replacementAvailable: boolean;
+}
 
 export interface UseBeatRunnerOptions {
   learnerId: string;
@@ -73,6 +81,7 @@ export interface UseBeatRunnerResult {
   error: string | null;
   /** Structured details from a failed start (e.g. reason "quota_exhausted" + resetsAt). */
   errorDetails: StageStartErrorDetails | null;
+  withdrawal: StageWithdrawal | null;
   /** Weekly-quota snapshot for metered sessions (null on unlimited plans). */
   usage: StageQuotaState | null;
   thinking: boolean;
@@ -93,6 +102,7 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
   const [tutorReply, setTutorReply] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [errorDetails, setErrorDetails] = React.useState<StageStartErrorDetails | null>(null);
+  const [withdrawal, setWithdrawal] = React.useState<StageWithdrawal | null>(null);
   const [usage, setUsage] = React.useState<StageQuotaState | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
   // Authoritative local correctness tally — sent with the completion write so
@@ -114,6 +124,7 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     setStatus("fetching");
     setError(null);
     setErrorDetails(null);
+    setWithdrawal(null);
     setUsage(null);
     setTutorReply(null);
     setBeatIndex(0);
@@ -128,6 +139,17 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
       if (result.status !== "success" || !result.data) {
         setSession(null);
         setBeats([]);
+        const quarantineDetails = result.error?.details as { reasonCode?: unknown; incidentId?: unknown; savedWorkPolicy?: unknown; replacementRef?: unknown } | undefined;
+        if (result.error?.code === "SVC_409" && quarantineDetails?.reasonCode === "CONTENT_QUARANTINED") {
+          setWithdrawal({
+            phase: "start",
+            incidentId: typeof quarantineDetails.incidentId === "string" ? quarantineDetails.incidentId : null,
+            savedWorkPolicy: typeof quarantineDetails.savedWorkPolicy === "string" ? quarantineDetails.savedWorkPolicy : null,
+            replacementAvailable: Boolean(quarantineDetails.replacementRef),
+          });
+          setStatus("withdrawn");
+          return;
+        }
         setStatus("error");
         setError(result.error?.message ?? "Could not start the lesson session.");
         // The create-403 gates carry structured context (reason
@@ -138,6 +160,18 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
           reason: typeof details?.reason === "string" ? details.reason : null,
           resetsAt: typeof details?.resetsAt === "string" ? details.resetsAt : null,
         });
+        return;
+      }
+      if (result.data.contentStatus?.quarantined === true) {
+        setSession(null);
+        setBeats([]);
+        setWithdrawal({
+          phase: "resume",
+          incidentId: result.data.contentStatus.incidentId ?? null,
+          savedWorkPolicy: result.data.contentStatus.savedWorkPolicy ?? null,
+          replacementAvailable: Boolean(result.data.contentStatus.replacementRef),
+        });
+        setStatus("withdrawn");
         return;
       }
       // Metered (Free-plan) sessions carry a quota reservation — track it so
@@ -213,6 +247,16 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
         observation,
       );
       if (result.status === "success") {
+        if (result.data?.observation?.quarantined) {
+          setWithdrawal({
+            phase: "complete",
+            incidentId: result.data.observation.quarantined.incidentId,
+            savedWorkPolicy: result.data.observation.quarantined.savedWorkPolicy,
+            replacementAvailable: Boolean(result.data.observation.quarantined.replacementRef),
+          });
+          setStatus("withdrawn");
+          return;
+        }
         setStatus("complete");
       } else {
         setStatus("completeError");
@@ -338,6 +382,7 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     tutorReply,
     error,
     errorDetails,
+    withdrawal,
     usage,
     thinking,
     reload: () => setReloadKey((key) => key + 1),

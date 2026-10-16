@@ -1833,6 +1833,16 @@
         "gradeTitle": "Falta um passinho de um adulto",
         "gradeBody": "Um adulto precisa definir sua série antes de começar as lições. Peça para atualizar no app AIVO.",
         "gradeAction": "Verificar de novo"
+      },
+      "withdrawal": {
+        "title": "Esta lição está sendo atualizada",
+        "body": "Esta lição está sendo atualizada. Você pode voltar mais tarde.",
+        "completeBody": "Seu trabalho está salvo — esta lição está sendo atualizada e ainda não mudará seu progresso.",
+        "tryLesson": "Experimentar a lição atualizada",
+        "back": "Voltar às etapas",
+        "keepSaved": "seu trabalho está salvo",
+        "tryUpdated": "seu trabalho está salvo; você pode experimentar a lição atualizada",
+        "teacherReview": "seu trabalho está salvo; um professor vai analisar"
       }
     },
     "specialNeeds": {
@@ -15831,7 +15841,8 @@
       "sso": "Login único",
       "scim": "Provisionamento SCIM",
       "baselinePolicies": "Políticas de avaliação inicial",
-      "schoolLearners": "Alunos"
+      "schoolLearners": "Alunos",
+      "corrections": "Correções"
     },
     "overview": {
       "activeLearners": "Alunos ativos",
@@ -17590,6 +17601,28 @@
         "breakFallback": "Recesso",
         "skippedHeading": "Ignorados (não são fechamentos escolares)"
       }
+    },
+    "districtCorrections": {
+      "title": "Correções de conteúdo",
+      "managedByPlatform": "A equipe de conteúdo da plataforma gerencia as correções.",
+      "detailTitle": "Detalhes do incidente",
+      "loading": "Carregando incidentes…",
+      "empty": "Não há incidentes de correção disponíveis para esta organização.",
+      "notFound": "Este incidente não está disponível.",
+      "unavailable": "Não foi possível carregar as correções.",
+      "forbidden": "Indisponível",
+      "retry": "Tentar novamente",
+      "back": "Voltar aos incidentes",
+      "status": "Status",
+      "scope": "Escopo",
+      "reason": "Motivo",
+      "servingWindow": "Período de veiculação",
+      "impact": "Impacto",
+      "coverage": "Cobertura",
+      "adjudications": "Adjudicações: {total} no total · {delivered} entregues",
+      "noImpact": "Ainda não há relatório de impacto.",
+      "jobs": "Tarefas",
+      "noJobs": "Nenhuma tarefa disponível."
     }
   },
   "mobile": {
