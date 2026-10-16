@@ -1840,9 +1840,9 @@
         "completeBody": "تم حفظ عملك — يجري تحديث هذا الدرس، لذلك لن يغيّر تقدمك الآن.",
         "tryLesson": "جرّب الدرس المحدّث",
         "back": "العودة إلى المراحل",
-        "keepSaved": "تم حفظ عملك",
-        "tryUpdated": "تم حفظ عملك؛ يمكنك تجربة الدرس المحدّث",
-        "teacherReview": "تم حفظ عملك؛ سيطّلع عليه المعلّم"
+        "keepSaved": "تم حفظ عملك.",
+        "tryUpdated": "تم حفظ عملك. يمكنك تجربة الدرس المحدّث.",
+        "teacherReview": "تم حفظ عملك. سيطّلع عليه المعلّم."
       }
     },
     "specialNeeds": {
@@ -17622,7 +17622,51 @@
       "adjudications": "المراجعات: الإجمالي {total} · تم التسليم {delivered}",
       "noImpact": "لا يتوفر تقرير أثر بعد.",
       "jobs": "المهام",
-      "noJobs": "لا تتوفر مهام."
+      "noJobs": "لا تتوفر مهام.",
+      "other": "أخرى",
+      "labels": {
+        "incidentKind": {
+          "content_version": "إصدار المحتوى",
+          "generated_script": "نص درس مُنشأ",
+          "rubric_version": "إصدار دليل التقييم",
+          "scorer_version": "إصدار أداة التقييم"
+        },
+        "incidentStatus": {
+          "identified": "تم التحديد",
+          "impact_previewed": "تمت معاينة الأثر",
+          "quarantined": "قيد العزل",
+          "correcting": "قيد التصحيح",
+          "recomputing": "جارٍ إعادة الحساب",
+          "reconciling": "جارٍ التسوية",
+          "closed": "مغلق",
+          "cancelled": "ملغى"
+        },
+        "jobKind": {
+          "impact_scan": "فحص الأثر",
+          "quarantine_fanout": "نشر العزل",
+          "recompute": "إعادة الحساب",
+          "reconcile": "التسوية"
+        },
+        "jobStatus": {
+          "pending": "قيد الانتظار",
+          "running": "قيد التنفيذ",
+          "completed": "مكتمل",
+          "failed": "فشل",
+          "dead_letter": "فشل نهائي"
+        },
+        "impactCount": {
+          "knownAffected": "متأثرون معروفون",
+          "uncertainLineage": "تسلسل غير مؤكد",
+          "alreadyCorrected": "تم تصحيحهم بالفعل",
+          "unaffected": "غير متأثرين",
+          "learners": "المتعلمون",
+          "tenants": "المؤسسات"
+        },
+        "coverage": {
+          "complete": "كامل",
+          "partial": "جزئي"
+        }
+      }
     }
   },
   "mobile": {

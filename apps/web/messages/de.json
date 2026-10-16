@@ -1840,9 +1840,9 @@
         "completeBody": "Deine Arbeit ist gespeichert — diese Lektion wird aktualisiert und verändert deinen Lernfortschritt vorerst nicht.",
         "tryLesson": "Aktualisierte Lektion ausprobieren",
         "back": "Zurück zu den Etappen",
-        "keepSaved": "deine Arbeit ist gespeichert",
-        "tryUpdated": "deine Arbeit ist gespeichert; du kannst die aktualisierte Lektion ausprobieren",
-        "teacherReview": "deine Arbeit ist gespeichert; eine Lehrkraft schaut sie sich an"
+        "keepSaved": "Deine Arbeit ist gespeichert.",
+        "tryUpdated": "Deine Arbeit ist gespeichert. Du kannst die aktualisierte Lektion ausprobieren.",
+        "teacherReview": "Deine Arbeit ist gespeichert. Eine Lehrkraft schaut sie sich an."
       }
     },
     "specialNeeds": {
@@ -17622,7 +17622,51 @@
       "adjudications": "Prüfungen: {total} insgesamt · {delivered} übermittelt",
       "noImpact": "Noch kein Auswirkungsbericht verfügbar.",
       "jobs": "Aufträge",
-      "noJobs": "Keine Aufträge verfügbar."
+      "noJobs": "Keine Aufträge verfügbar.",
+      "other": "Sonstiges",
+      "labels": {
+        "incidentKind": {
+          "content_version": "Content-Version",
+          "generated_script": "Generiertes Unterrichtsskript",
+          "rubric_version": "Rubrikversion",
+          "scorer_version": "Scorerversion"
+        },
+        "incidentStatus": {
+          "identified": "Identifiziert",
+          "impact_previewed": "Auswirkung geprüft",
+          "quarantined": "In Quarantäne",
+          "correcting": "In Korrektur",
+          "recomputing": "Wird neu berechnet",
+          "reconciling": "Wird abgeglichen",
+          "closed": "Geschlossen",
+          "cancelled": "Abgebrochen"
+        },
+        "jobKind": {
+          "impact_scan": "Auswirkungsanalyse",
+          "quarantine_fanout": "Quarantäneverteilung",
+          "recompute": "Neuberechnung",
+          "reconcile": "Abgleich"
+        },
+        "jobStatus": {
+          "pending": "Ausstehend",
+          "running": "Läuft",
+          "completed": "Abgeschlossen",
+          "failed": "Fehlgeschlagen",
+          "dead_letter": "Endgültig fehlgeschlagen"
+        },
+        "impactCount": {
+          "knownAffected": "Bekanntermaßen betroffen",
+          "uncertainLineage": "Unsichere Herkunft",
+          "alreadyCorrected": "Bereits korrigiert",
+          "unaffected": "Nicht betroffen",
+          "learners": "Lernende",
+          "tenants": "Organisationen"
+        },
+        "coverage": {
+          "complete": "Vollständig",
+          "partial": "Teilweise"
+        }
+      }
     }
   },
   "mobile": {

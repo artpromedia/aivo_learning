@@ -142,41 +142,37 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
         )}
 
         {runner.status === "withdrawn" && runner.withdrawal && (() => {
-          const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
           const withdrawal = runner.withdrawal;
-          const savedWorkKey = withdrawal.savedWorkPolicy === "keep_saved_work"
-            ? "withdrawal.keepSaved"
+          const savedWork = withdrawal.savedWorkPolicy === "keep_saved_work"
+            ? t("withdrawal.keepSaved")
             : withdrawal.savedWorkPolicy === "resubmit_against_replacement"
-              ? "withdrawal.tryUpdated"
+              ? t("withdrawal.tryUpdated")
               : withdrawal.savedWorkPolicy === "review_required"
-                ? "withdrawal.teacherReview"
+                ? t("withdrawal.teacherReview")
                 : null;
-          const savedWork = savedWorkKey
-            ? msg(savedWorkKey, withdrawal.savedWorkPolicy === "keep_saved_work"
-              ? "your work is saved"
-              : withdrawal.savedWorkPolicy === "resubmit_against_replacement"
-                ? "your work is saved; you can try the updated lesson"
-                : "your work is saved; a teacher will take a look")
-            : null;
+          const showSavedWork = withdrawal.phase === "resume" ||
+            (withdrawal.phase === "complete" &&
+              (withdrawal.savedWorkPolicy === "review_required" ||
+                withdrawal.savedWorkPolicy === "resubmit_against_replacement"));
           return (
             <section role="status" className="mx-auto max-w-md rounded-2xl border border-subtle bg-white p-6 text-center shadow-card">
-              <h1 className="font-heading text-xl font-bold text-ink">
-                {msg("withdrawal.title", "This lesson is getting a refresh")}
-              </h1>
+              <h2 className="font-heading text-xl font-bold text-ink">
+                {t("withdrawal.title")}
+              </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted">
                 {withdrawal.phase === "complete"
-                  ? msg("withdrawal.completeBody", "Your work is saved — this lesson is being updated, so it won't change your progress yet.")
-                  : msg("withdrawal.body", "This lesson is being updated. You can come back to it later.")}
+                  ? t("withdrawal.completeBody")
+                  : t("withdrawal.body")}
               </p>
-              {savedWork && <p className="mt-2 text-sm font-semibold text-muted">{savedWork}</p>}
+              {showSavedWork && savedWork && <p className="mt-2 text-sm font-semibold text-muted">{savedWork}</p>}
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 {withdrawal.replacementAvailable && (
                   <button type="button" onClick={runner.reload} className="rounded-pill bg-primary px-4 py-2 text-sm font-bold text-white">
-                    {msg("withdrawal.tryLesson", "Try the updated lesson")}
+                    {t("withdrawal.tryLesson")}
                   </button>
                 )}
                 <Link href="/learner/stages" className="rounded-pill border border-subtle px-4 py-2 text-sm font-bold text-primary">
-                  {msg("withdrawal.back", "Back to stages")}
+                  {t("withdrawal.back")}
                 </Link>
               </div>
             </section>

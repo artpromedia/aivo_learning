@@ -1840,9 +1840,9 @@
         "completeBody": "Tu trabajo está guardado — esta lección se está actualizando, así que todavía no cambiará tu progreso.",
         "tryLesson": "Prueba la lección actualizada",
         "back": "Volver a las etapas",
-        "keepSaved": "tu trabajo está guardado",
-        "tryUpdated": "tu trabajo está guardado; puedes probar la lección actualizada",
-        "teacherReview": "tu trabajo está guardado; un docente lo revisará"
+        "keepSaved": "Tu trabajo está guardado.",
+        "tryUpdated": "Tu trabajo está guardado. Puedes probar la lección actualizada.",
+        "teacherReview": "Tu trabajo está guardado. Un docente lo revisará."
       }
     },
     "specialNeeds": {
@@ -17622,7 +17622,51 @@
       "adjudications": "Adjudicaciones: {total} en total · {delivered} entregadas",
       "noImpact": "Aún no hay un informe de impacto.",
       "jobs": "Trabajos",
-      "noJobs": "No hay trabajos disponibles."
+      "noJobs": "No hay trabajos disponibles.",
+      "other": "Otro",
+      "labels": {
+        "incidentKind": {
+          "content_version": "Versión de contenido",
+          "generated_script": "Guion de lección generado",
+          "rubric_version": "Versión de rúbrica",
+          "scorer_version": "Versión del evaluador"
+        },
+        "incidentStatus": {
+          "identified": "Identificada",
+          "impact_previewed": "Impacto previsualizado",
+          "quarantined": "En cuarentena",
+          "correcting": "En corrección",
+          "recomputing": "Recalculando",
+          "reconciling": "Conciliando",
+          "closed": "Cerrada",
+          "cancelled": "Cancelada"
+        },
+        "jobKind": {
+          "impact_scan": "Análisis de impacto",
+          "quarantine_fanout": "Distribución de cuarentena",
+          "recompute": "Recalcular",
+          "reconcile": "Conciliar"
+        },
+        "jobStatus": {
+          "pending": "Pendiente",
+          "running": "En curso",
+          "completed": "Completado",
+          "failed": "Fallido",
+          "dead_letter": "Error definitivo"
+        },
+        "impactCount": {
+          "knownAffected": "Afectados conocidos",
+          "uncertainLineage": "Linaje incierto",
+          "alreadyCorrected": "Ya corregidos",
+          "unaffected": "Sin afectación",
+          "learners": "Estudiantes",
+          "tenants": "Organizaciones"
+        },
+        "coverage": {
+          "complete": "Completa",
+          "partial": "Parcial"
+        }
+      }
     }
   },
   "mobile": {

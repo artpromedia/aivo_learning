@@ -1840,9 +1840,9 @@
         "completeBody": "학습 내용은 저장되었어요. 이 수업은 업데이트 중이라 아직 학습 진도에 반영되지 않아요.",
         "tryLesson": "업데이트된 수업 해보기",
         "back": "단계 목록으로 돌아가기",
-        "keepSaved": "학습 내용이 저장되었어요",
-        "tryUpdated": "학습 내용이 저장되었어요. 업데이트된 수업을 해볼 수 있어요",
-        "teacherReview": "학습 내용이 저장되었어요. 선생님이 확인할 거예요"
+        "keepSaved": "학습 내용이 저장되었어요.",
+        "tryUpdated": "학습 내용이 저장되었어요. 업데이트된 수업을 해볼 수 있어요.",
+        "teacherReview": "학습 내용이 저장되었어요. 선생님이 확인할 거예요."
       }
     },
     "specialNeeds": {
@@ -17622,7 +17622,51 @@
       "adjudications": "판정: 총 {total}건 · 전달 {delivered}건",
       "noImpact": "아직 영향 보고서가 없습니다.",
       "jobs": "작업",
-      "noJobs": "사용할 수 있는 작업이 없습니다."
+      "noJobs": "사용할 수 있는 작업이 없습니다.",
+      "other": "기타",
+      "labels": {
+        "incidentKind": {
+          "content_version": "콘텐츠 버전",
+          "generated_script": "생성된 수업 스크립트",
+          "rubric_version": "루브릭 버전",
+          "scorer_version": "채점기 버전"
+        },
+        "incidentStatus": {
+          "identified": "식별됨",
+          "impact_previewed": "영향 미리보기 완료",
+          "quarantined": "격리됨",
+          "correcting": "수정 중",
+          "recomputing": "재계산 중",
+          "reconciling": "조정 중",
+          "closed": "종료됨",
+          "cancelled": "취소됨"
+        },
+        "jobKind": {
+          "impact_scan": "영향 분석",
+          "quarantine_fanout": "격리 배포",
+          "recompute": "재계산",
+          "reconcile": "조정"
+        },
+        "jobStatus": {
+          "pending": "대기 중",
+          "running": "실행 중",
+          "completed": "완료",
+          "failed": "실패",
+          "dead_letter": "영구 실패"
+        },
+        "impactCount": {
+          "knownAffected": "영향 확인됨",
+          "uncertainLineage": "계보 불확실",
+          "alreadyCorrected": "이미 수정됨",
+          "unaffected": "영향 없음",
+          "learners": "학습자",
+          "tenants": "테넌트"
+        },
+        "coverage": {
+          "complete": "완료",
+          "partial": "부분"
+        }
+      }
     }
   },
   "mobile": {

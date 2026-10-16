@@ -234,11 +234,11 @@ export class OfflineOutbox {
     return readJson<SetAsideOperation[]>(this.store, `${this.outboxKey}_set_aside`, []);
   }
 
-  private async setAsideContent(op: OutboxOperation, incidentId?: string): Promise<void> {
+  private async setAsideContent(op: OutboxOperation, incidentId: string | undefined, setAsideAt: number): Promise<void> {
     await this.serialized(async () => {
       const items = await this.setAsideOperations();
       if (!items.some((item) => item.id === op.id)) {
-        items.push({ ...op, reason: "content_quarantined", ...(incidentId ? { incidentId } : {}), setAsideAt: Date.now() });
+        items.push({ ...op, reason: "content_quarantined", ...(incidentId ? { incidentId } : {}), setAsideAt });
         await writeJson(this.store, `${this.outboxKey}_set_aside`, items);
       }
     });
@@ -359,9 +359,9 @@ export class OfflineOutbox {
         const answer = answers?.get(op.context!.contentVersion);
         if (!answer) {
           blockedIds.add(op.id);
-        } else if (answer.status === "quarantined" && answer.incidentId) {
+        } else if (answer.status === "quarantined") {
           blockedIds.add(op.id);
-          await this.setAsideContent(op, answer.incidentId);
+          await this.setAsideContent(op, answer.incidentId, now());
           await this.remove(op.id);
         } else if (answer.status !== "serving") {
           blockedIds.add(op.id);

@@ -5245,9 +5245,9 @@
         "completeBody": "Your work is saved — this lesson is being updated, so it won't change your progress yet.",
         "tryLesson": "Try the updated lesson",
         "back": "Back to stages",
-        "keepSaved": "your work is saved",
-        "tryUpdated": "your work is saved; you can try the updated lesson",
-        "teacherReview": "your work is saved; a teacher will take a look"
+        "keepSaved": "Your work is saved.",
+        "tryUpdated": "Your work is saved. You can try the updated lesson.",
+        "teacherReview": "Your work is saved. A teacher will take a look."
       }
     },
     "calm": {
@@ -12232,7 +12232,51 @@
       "adjudications": "Adjudications: {total} total · {delivered} delivered",
       "noImpact": "No impact report is available yet.",
       "jobs": "Jobs",
-      "noJobs": "No jobs are available."
+      "noJobs": "No jobs are available.",
+      "other": "Other",
+      "labels": {
+        "incidentKind": {
+          "content_version": "Content version",
+          "generated_script": "Generated lesson script",
+          "rubric_version": "Rubric version",
+          "scorer_version": "Scorer version"
+        },
+        "incidentStatus": {
+          "identified": "Identified",
+          "impact_previewed": "Impact previewed",
+          "quarantined": "Quarantined",
+          "correcting": "Correcting",
+          "recomputing": "Recomputing",
+          "reconciling": "Reconciling",
+          "closed": "Closed",
+          "cancelled": "Cancelled"
+        },
+        "jobKind": {
+          "impact_scan": "Impact scan",
+          "quarantine_fanout": "Quarantine distribution",
+          "recompute": "Recompute",
+          "reconcile": "Reconcile"
+        },
+        "jobStatus": {
+          "pending": "Pending",
+          "running": "Running",
+          "completed": "Completed",
+          "failed": "Failed",
+          "dead_letter": "Dead letter"
+        },
+        "impactCount": {
+          "knownAffected": "Known affected",
+          "uncertainLineage": "Uncertain lineage",
+          "alreadyCorrected": "Already corrected",
+          "unaffected": "Unaffected",
+          "learners": "Learners",
+          "tenants": "Tenants"
+        },
+        "coverage": {
+          "complete": "Complete",
+          "partial": "Partial"
+        }
+      }
     }
   },
   "marketing": {

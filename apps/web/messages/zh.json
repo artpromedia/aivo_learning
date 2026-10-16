@@ -1840,9 +1840,9 @@
         "completeBody": "你的作业已保存——本课程正在更新，因此暂时不会影响你的学习进度。",
         "tryLesson": "尝试更新后的课程",
         "back": "返回课程阶段",
-        "keepSaved": "你的作业已保存",
-        "tryUpdated": "你的作业已保存；你可以尝试更新后的课程",
-        "teacherReview": "你的作业已保存；老师会查看"
+        "keepSaved": "你的作业已保存。",
+        "tryUpdated": "你的作业已保存。你可以尝试更新后的课程。",
+        "teacherReview": "你的作业已保存。老师会查看。"
       }
     },
     "specialNeeds": {
@@ -17622,7 +17622,51 @@
       "adjudications": "裁定：共 {total} 项，已交付 {delivered} 项",
       "noImpact": "暂无影响报告。",
       "jobs": "任务",
-      "noJobs": "暂无可用任务。"
+      "noJobs": "暂无可用任务。",
+      "other": "其他",
+      "labels": {
+        "incidentKind": {
+          "content_version": "内容版本",
+          "generated_script": "生成的课程脚本",
+          "rubric_version": "评分标准版本",
+          "scorer_version": "评分器版本"
+        },
+        "incidentStatus": {
+          "identified": "已识别",
+          "impact_previewed": "已预览影响",
+          "quarantined": "已隔离",
+          "correcting": "正在更正",
+          "recomputing": "正在重新计算",
+          "reconciling": "正在对账",
+          "closed": "已关闭",
+          "cancelled": "已取消"
+        },
+        "jobKind": {
+          "impact_scan": "影响扫描",
+          "quarantine_fanout": "隔离分发",
+          "recompute": "重新计算",
+          "reconcile": "对账"
+        },
+        "jobStatus": {
+          "pending": "待处理",
+          "running": "运行中",
+          "completed": "已完成",
+          "failed": "失败",
+          "dead_letter": "永久失败"
+        },
+        "impactCount": {
+          "knownAffected": "已知受影响",
+          "uncertainLineage": "来源不确定",
+          "alreadyCorrected": "已更正",
+          "unaffected": "未受影响",
+          "learners": "学习者",
+          "tenants": "租户"
+        },
+        "coverage": {
+          "complete": "完整",
+          "partial": "部分"
+        }
+      }
     }
   },
   "mobile": {

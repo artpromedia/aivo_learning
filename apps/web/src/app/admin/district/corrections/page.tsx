@@ -1,5 +1,5 @@
-import { DistrictCorrections } from "@/components/admin/DistrictCorrections";
+import { DistrictCorrectionsList } from "@/components/admin/DistrictCorrections";
 
 export default function DistrictCorrectionsPage() {
-  return <DistrictCorrections />;
+  return <DistrictCorrectionsList />;
 }

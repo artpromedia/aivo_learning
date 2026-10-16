@@ -1840,9 +1840,9 @@
         "completeBody": "आपका काम सहेजा गया है — यह पाठ अपडेट हो रहा है, इसलिए अभी आपकी प्रगति नहीं बदलेगी।",
         "tryLesson": "अपडेट किया गया पाठ आज़माएँ",
         "back": "चरणों पर वापस जाएँ",
-        "keepSaved": "आपका काम सहेजा गया है",
-        "tryUpdated": "आपका काम सहेजा गया है; आप अपडेट किया गया पाठ आज़मा सकते हैं",
-        "teacherReview": "आपका काम सहेजा गया है; शिक्षक इसे देखेंगे"
+        "keepSaved": "आपका काम सहेजा गया है।",
+        "tryUpdated": "आपका काम सहेजा गया है। आप अपडेट किया गया पाठ आज़मा सकते हैं।",
+        "teacherReview": "आपका काम सहेजा गया है। शिक्षक इसे देखेंगे।"
       }
     },
     "specialNeeds": {
@@ -17622,7 +17622,51 @@
       "adjudications": "निर्णय: कुल {total} · वितरित {delivered}",
       "noImpact": "प्रभाव रिपोर्ट अभी उपलब्ध नहीं है।",
       "jobs": "कार्य",
-      "noJobs": "कोई कार्य उपलब्ध नहीं है।"
+      "noJobs": "कोई कार्य उपलब्ध नहीं है।",
+      "other": "अन्य",
+      "labels": {
+        "incidentKind": {
+          "content_version": "सामग्री संस्करण",
+          "generated_script": "जनरेट की गई पाठ स्क्रिप्ट",
+          "rubric_version": "रूब्रिक संस्करण",
+          "scorer_version": "स्कोरर संस्करण"
+        },
+        "incidentStatus": {
+          "identified": "पहचाना गया",
+          "impact_previewed": "प्रभाव का पूर्वावलोकन",
+          "quarantined": "क्वारंटीन किया गया",
+          "correcting": "सुधार जारी",
+          "recomputing": "पुनर्गणना जारी",
+          "reconciling": "मिलान जारी",
+          "closed": "बंद",
+          "cancelled": "रद्द"
+        },
+        "jobKind": {
+          "impact_scan": "प्रभाव स्कैन",
+          "quarantine_fanout": "क्वारंटीन वितरण",
+          "recompute": "पुनर्गणना",
+          "reconcile": "मिलान"
+        },
+        "jobStatus": {
+          "pending": "लंबित",
+          "running": "चल रहा है",
+          "completed": "पूर्ण",
+          "failed": "विफल",
+          "dead_letter": "स्थायी विफलता"
+        },
+        "impactCount": {
+          "knownAffected": "ज्ञात प्रभावित",
+          "uncertainLineage": "अनिश्चित वंशावली",
+          "alreadyCorrected": "पहले से सुधारे गए",
+          "unaffected": "अप्रभावित",
+          "learners": "शिक्षार्थी",
+          "tenants": "संगठन"
+        },
+        "coverage": {
+          "complete": "पूर्ण",
+          "partial": "आंशिक"
+        }
+      }
     }
   },
   "mobile": {

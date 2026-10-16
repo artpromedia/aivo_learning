@@ -26,7 +26,18 @@ const harness = vi.hoisted(() => ({
   },
 }));
 vi.mock("next-intl", () => ({ useTranslations: (ns = "") => {
-  const t = (key: string) => `${ns}.${key}`;
+  const messages: Record<string, string> = {
+    "learner.stage.withdrawal.title": "This lesson is getting a refresh",
+    "learner.stage.withdrawal.body": "This lesson is being updated. You can come back to it later.",
+    "learner.stage.withdrawal.completeBody": "Your work is saved — this lesson is being updated, so it won't change your progress yet.",
+    "learner.stage.withdrawal.keepSaved": "Your work is saved.",
+    "learner.stage.withdrawal.tryUpdated": "Your work is saved. You can try the updated lesson.",
+    "learner.stage.withdrawal.teacherReview": "Your work is saved. A teacher will take a look.",
+    "learner.stage.withdrawal.tryLesson": "Try the updated lesson",
+    "learner.stage.withdrawal.back": "Back to stages",
+    "learner.stage.back": "Back",
+  };
+  const t = (key: string) => messages[`${ns}.${key}`] ?? `${ns}.${key}`;
   t.has = () => false;
   return t;
 } }));
@@ -71,14 +82,50 @@ afterEach(() => {
 });
 
 describe("TutorStageClient withdrawn notice", () => {
-  it("shows calm saved-work copy without incident identifiers or a replacement action", async () => {
+  it("shows the start notice without saved-work copy or incident identifiers", async () => {
     await render();
     expect(host.textContent).toContain("This lesson is getting a refresh");
-    expect(host.textContent).toContain("your work is saved");
+    expect(host.textContent).toContain("This lesson is being updated. You can come back to it later.");
+    expect(host.textContent).not.toContain("Your work is saved.");
     expect(host.textContent).toContain("Back to stages");
     expect(host.textContent).not.toContain("do-not-show-this");
     expect(host.textContent?.toLowerCase()).not.toContain("error");
     expect(host.querySelector("button")).toBeNull();
+    expect(host.querySelector("section h2")?.textContent).toBe("This lesson is getting a refresh");
+    expect(host.querySelector("section h1")).toBeNull();
+  });
+
+  it("shows the saved-work policy for a resumed lesson", async () => {
+    harness.runner.withdrawal = { ...harness.runner.withdrawal, phase: "resume" };
+    await render();
+    expect(host.textContent).toContain("Your work is saved.");
+  });
+
+  it("does not repeat keep-saved copy after completion", async () => {
+    harness.runner.withdrawal = { ...harness.runner.withdrawal, phase: "complete" };
+    await render();
+    expect(host.textContent).toContain("Your work is saved — this lesson is being updated");
+    expect(host.textContent).not.toContain("Your work is saved.");
+  });
+
+  it("shows the review policy after completion", async () => {
+    harness.runner.withdrawal = {
+      ...harness.runner.withdrawal,
+      phase: "complete",
+      savedWorkPolicy: "review_required",
+    };
+    await render();
+    expect(host.textContent).toContain("Your work is saved. A teacher will take a look.");
+  });
+
+  it("shows the replacement policy after completion", async () => {
+    harness.runner.withdrawal = {
+      ...harness.runner.withdrawal,
+      phase: "complete",
+      savedWorkPolicy: "resubmit_against_replacement",
+    };
+    await render();
+    expect(host.textContent).toContain("Your work is saved. You can try the updated lesson.");
   });
 
   it("offers reload only when a replacement exists", async () => {

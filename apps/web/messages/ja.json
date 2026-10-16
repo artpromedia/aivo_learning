@@ -1840,9 +1840,9 @@
         "completeBody": "学習内容は保存されています。このレッスンは更新中のため、今は進捗に反映されません。",
         "tryLesson": "更新されたレッスンを試す",
         "back": "ステージに戻る",
-        "keepSaved": "学習内容は保存されています",
-        "tryUpdated": "学習内容は保存されています。更新されたレッスンを試せます",
-        "teacherReview": "学習内容は保存されています。先生が確認します"
+        "keepSaved": "学習内容は保存されています。",
+        "tryUpdated": "学習内容は保存されています。更新されたレッスンを試せます。",
+        "teacherReview": "学習内容は保存されています。先生が確認します。"
       }
     },
     "specialNeeds": {
@@ -17622,7 +17622,51 @@
       "adjudications": "判定: 合計 {total} 件 · 配信済み {delivered} 件",
       "noImpact": "影響レポートはまだありません。",
       "jobs": "ジョブ",
-      "noJobs": "利用できるジョブはありません。"
+      "noJobs": "利用できるジョブはありません。",
+      "other": "その他",
+      "labels": {
+        "incidentKind": {
+          "content_version": "コンテンツバージョン",
+          "generated_script": "生成されたレッスンスクリプト",
+          "rubric_version": "ルーブリックのバージョン",
+          "scorer_version": "スコアラーのバージョン"
+        },
+        "incidentStatus": {
+          "identified": "特定済み",
+          "impact_previewed": "影響確認済み",
+          "quarantined": "隔離中",
+          "correcting": "修正中",
+          "recomputing": "再計算中",
+          "reconciling": "照合中",
+          "closed": "完了",
+          "cancelled": "取消"
+        },
+        "jobKind": {
+          "impact_scan": "影響スキャン",
+          "quarantine_fanout": "隔離配信",
+          "recompute": "再計算",
+          "reconcile": "照合"
+        },
+        "jobStatus": {
+          "pending": "保留中",
+          "running": "実行中",
+          "completed": "完了",
+          "failed": "失敗",
+          "dead_letter": "恒久的な失敗"
+        },
+        "impactCount": {
+          "knownAffected": "既知の影響対象",
+          "uncertainLineage": "系譜不明",
+          "alreadyCorrected": "修正済み",
+          "unaffected": "影響なし",
+          "learners": "学習者",
+          "tenants": "テナント"
+        },
+        "coverage": {
+          "complete": "完全",
+          "partial": "部分的"
+        }
+      }
     }
   },
   "mobile": {
