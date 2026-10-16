@@ -13,6 +13,8 @@ describe("availableIncidentActions", () => {
     ["closed", []],
     ["cancelled", []],
   ] as const)("mirrors server transitions from %s", (status, expected) => {
-    expect(availableIncidentActions(status as CorrectionStatus)).toEqual(expected);
+    expect(availableIncidentActions(status as CorrectionStatus)).toEqual(
+      expected,
+    );
   });
 });

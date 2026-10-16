@@ -4,7 +4,11 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
 import { CorrectionDetailClient } from "./CorrectionDetailClient";
 
-export default async function CorrectionDetailPage({ params }: { params: Promise<{ incidentId: string }> }) {
+export default async function CorrectionDetailPage({
+  params,
+}: {
+  params: Promise<{ incidentId: string }>;
+}) {
   const session = await requireConsole("corrections");
   const { incidentId } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(incidentId)) notFound();

@@ -1,6 +1,13 @@
 import type { CorrectionStatus } from "@/lib/platform-api/corrections";
 
-export type IncidentAction = "preview" | "quarantine" | "adjudicate" | "recompute" | "reconcile" | "close" | "cancel";
+export type IncidentAction =
+  | "preview"
+  | "quarantine"
+  | "adjudicate"
+  | "recompute"
+  | "reconcile"
+  | "close"
+  | "cancel";
 
 const ACTIONS: Record<CorrectionStatus, readonly IncidentAction[]> = {
   identified: ["preview", "quarantine", "cancel"],
@@ -13,6 +20,8 @@ const ACTIONS: Record<CorrectionStatus, readonly IncidentAction[]> = {
   cancelled: [],
 };
 
-export function availableIncidentActions(status: CorrectionStatus): IncidentAction[] {
+export function availableIncidentActions(
+  status: CorrectionStatus,
+): IncidentAction[] {
   return [...ACTIONS[status]];
 }

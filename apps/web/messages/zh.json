@@ -26810,15 +26810,17 @@
     "notFound": "找不到此学习情况更新。",
     "unavailable": "暂时无法加载此更新，请稍后重试。",
     "whatChanged": "发生了什么变化",
-    "savedWork": "此次更正不会删除已保存的学习内容。如需重新完成某项活动，我们会说明具体方法。",
+    "savedWork": "已保存的学习内容会保留。此次更正不会将其删除。",
     "skills": "学习成果",
     "before": "调整前",
     "after": "调整后",
     "noSkillReceipts": "暂无技能层面的变化。",
     "notAffected": "此次更正未影响这位学习者的学习内容。",
     "reviewPending": "部分证据尚不明确，学习专员正在复核。",
-    "nextCheck": "学习团队会告知您是否需要进行新的检查。",
     "updated": "更新时间：{date}",
-    "skillUpdate": "技能评估更新"
+    "skillRecomputed": "技能估值已更新",
+    "skillReviewRequired": "正在由专员审核",
+    "skillRetracted": "先前结果已移除",
+    "skillUpdated": "已更新"
   }
 }

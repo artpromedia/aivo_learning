@@ -26810,15 +26810,17 @@
     "notFound": "Diese Lerninformationen wurden nicht gefunden.",
     "unavailable": "Diese Informationen können gerade nicht geladen werden. Bitte versuchen Sie es später erneut.",
     "whatChanged": "Was sich geändert hat",
-    "savedWork": "Durch diese Korrektur werden gespeicherte Arbeiten nicht gelöscht. Falls eine Aktivität wiederholt werden muss, erklären wir Ihnen, wie das geht.",
+    "savedWork": "Gespeicherte Arbeit bleibt erhalten. Diese Korrektur löscht sie nicht.",
     "skills": "Lernergebnisse",
     "before": "Vorher",
     "after": "Nachher",
     "noSkillReceipts": "Es gibt keine Änderungen auf Kompetenzebene.",
     "notAffected": "Diese Korrektur hatte keine Auswirkungen auf die Arbeit dieses Lernenden.",
     "reviewPending": "Einige Nachweise sind unklar und werden von einer Lernfachkraft geprüft.",
-    "nextCheck": "Das Lernteam informiert Sie, ob eine neue Überprüfung erforderlich ist.",
     "updated": "Aktualisiert am {date}",
-    "skillUpdate": "Aktualisierung der Kompetenzeinschätzung"
+    "skillRecomputed": "Fähigkeitsschätzung aktualisiert",
+    "skillReviewRequired": "Wird von einer Fachkraft überprüft",
+    "skillRetracted": "Früheres Ergebnis entfernt",
+    "skillUpdated": "Aktualisiert"
   }
 }

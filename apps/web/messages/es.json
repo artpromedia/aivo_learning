@@ -26810,15 +26810,17 @@
     "notFound": "No se encontró esta actualización.",
     "unavailable": "No podemos cargar esta actualización ahora. Inténtalo de nuevo más tarde.",
     "whatChanged": "Qué cambió",
-    "savedWork": "Esta corrección no elimina el trabajo guardado. Si hay que repetir una actividad, explicaremos cómo hacerlo.",
+    "savedWork": "El trabajo guardado se conserva. Esta corrección no lo elimina.",
     "skills": "Resultados de aprendizaje",
     "before": "Antes",
     "after": "Después",
     "noSkillReceipts": "No hay cambios por habilidad para mostrar.",
     "notAffected": "Esta corrección no afectó el trabajo de este estudiante.",
     "reviewPending": "Algunas evidencias no están claras y un especialista las está revisando.",
-    "nextCheck": "El equipo de aprendizaje te indicará si hace falta una nueva comprobación.",
     "updated": "Actualizado {date}",
-    "skillUpdate": "Actualización de la estimación de habilidades"
+    "skillRecomputed": "Estimación de la habilidad actualizada",
+    "skillReviewRequired": "Un especialista lo está revisando",
+    "skillRetracted": "Resultado anterior eliminado",
+    "skillUpdated": "Actualizado"
   }
 }
