@@ -224,6 +224,10 @@ export const adaptiveLessonPlans = pgTable(
     instructionContract: jsonb("instruction_contract"),
     contractDigest: varchar("contract_digest", { length: 80 }),
     contractConformance: jsonb("contract_conformance"),
+    /** abc-design §C (migration 0318): the `foundation-plan@v1` rule output —
+     *  per-prerequisite session estimates + mastery exit criteria, district
+     *  policy version pinned. Nullable = plan written before the rule ran. */
+    foundationPlan: jsonb("foundation_plan"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     completedAt: timestamp("completed_at"),
   },
