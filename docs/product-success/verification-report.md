@@ -80,9 +80,24 @@ Analytics stub literals removed: engagement duration / sessions-per-week / compl
 
 Cost truth today: inference / speech / vision / fallback-retry are REAL reads of `ai_routing_receipts` but labelled **estimated** (ai-svc's `cost_cents` is an internal rate card, not a provider-billed amount; a receipt becomes `actual` only when its route carries `pricing.source ∈ {provider_invoice, provider_ledger, provider_billing}`, which no writer sets yet); storage / other variable only from imported provider records; onboarding / support / content review manual records only; shared infrastructure allocated from provider-record lines under a declared policy; revenue gross invoices and household discounts REAL; coupon amounts, refunds, credits and fees `unavailable` (no ledgers exist — `charge.refunded` only revokes the Focus add-on). Consequence recorded by the tests: contribution margin stays `null` until a refund/credit ledger exists.
 
-### F2 and F7
+### F2 — learner continuity (family-svc)
 
-Appended when their slices land (see below).
+| Suite | Cases | Command | Result |
+|---|---|---|---|
+| family-svc continuity lifecycle (real Postgres) | F2-B1 family→school link + later exit: scoped link and district grants, no second learner row, unrelated tenant admin sees nothing, permitted history readable after exit, grants REVOKED with realtime event + outbox mirror · F2-B2 refusals (learner / stranger parent / foreign admin / co-parent cannot open or approve; 401 unauthenticated) · F2-B3 revoked permission mid-flight (assignment removed ⇒ decision refused; guardian lost `parent_id` ⇒ `AUTHORITY_REVOKED`, cancelled) · F2-B4 partial failure: payer transport fails ⇒ `failed` with receipts, re-commit resumes exactly once (one external success) · F2-B5 idempotencyKey replays the draft, concurrent second transition 409 `TRANSITION_IN_FLIGHT`, cancel compensates · F2-B6 409 `STALE_PREVIEW` / `STALE_VERSION` · F2-B7 one signal ⇒ `ambiguous` (reviewer) and indistinguishable from `none` (guardian); raw values refused; two signals ⇒ candidate; parent cannot resolve; resolution opens a `duplicate_review` transition ending in a scoped LINK both ways, never a merge; payer change leaves `parent_id`, grants, seats and history untouched; dismissed path links nothing · F2-B8 account-manager recovery moves `parent_id` with verification + co-parent consent; compensation restores it · F2-B9 compensating a committed link ends what it created, revokes what it granted, marks external disclosures `not_compensable` | `cd services/family-svc && DATABASE_URL=… INTERNAL_SERVICE_TOKEN=test-internal-token npx tsx --test test/f2-learner-continuity.test.ts` | 9 passed, 0 failed |
+| family-svc regression (whole service, real Postgres) | all suites | `cd services/family-svc && DATABASE_URL=… pnpm run test` | 610 cases: 605 passed, 0 failed, 5 skipped |
+| default transport contract (no db, injected fetch) | family-svc service identity, learner tenant and per-transition idempotency key are presented · 200 ⇒ applied · 409 `TRANSITION_NOOP` on a retried commit ⇒ already applied · 409 other / 401 ⇒ failed, not retryable · 503 ⇒ failed, retryable with bounded retries · unset `BILLING_SVC_URL` ⇒ failed closed, never skipped | `cd services/family-svc && npx tsx --test test/f2-continuity-transport.test.ts` | 3 passed |
+| billing-svc owner route (fake db, real route) | provider-transition accepts family-svc as a verified service caller: bad token 401 `SERVICE_TOKEN_INVALID` (never falls through), other service 403 `SERVICE_NOT_ALLOWED`, wrong audience 401, wrong tenant 403 `ADMIN_TENANT_MISMATCH`, missing tenant 400 `TENANT_REQUIRED`, authorised call applies the same money write as the admin path, retry 409 `TRANSITION_NOOP` with no second write | `cd services/billing-svc && node --test --import tsx tests/household-billing.test.ts` | 45 passed (whole household suite) |
+| DB certification manifest | `node scripts/ci/db-certification.mjs check-manifest` | manifest matches source discovery (family-svc: 85 suites) |
+| Typecheck | `cd services/family-svc && npx tsc --noEmit`; `cd services/billing-svc && npx tsc --noEmit` | exit 0 / exit 0 |
+
+Defect found and fixed during verification: duplicate discovery applied its 50-row cap before scoring, so a flood of single-signal matches (a shared date of birth) could push the one two-signal candidate out of the result set and answer `ambiguous`. Matches are now ordered by signal strength before the cap (F2-B7 reproduces the condition on a populated database).
+
+Effect availability recorded by the receipts (truthfully): `plan_assignment_transitioned` is live (billing-svc owner route, service identity); `affiliation_updated` and `reassessment_routed` are recorded `not_compensable` with status `unavailable` and the reason string — identity-svc exposes no internal affiliation path for service callers and recommendation-svc has no service-caller input that routes a reassessment. family-svc never writes `learners.school_id` or fakes a candidate; the transition still completes with the receipt showing exactly which effect did not run. Closing both is identity-svc / recommendation-svc owner work (see Honest gaps).
+
+### F7
+
+Appended when its slice lands (see below).
 
 ## 3. Integration (cross-service, real services)
 
@@ -90,6 +105,8 @@ Appended when their slices land (see below).
 |---|---|
 | F1 outbox `learning.evidence_corrected` → recommendation-svc internal route | row shape verified in F1-B1 (outbox row audience/path/payload); delivery through the drain is the existing, already-certified outbox path; end-to-end delivery HOLD (staging) |
 | F1 owner HTTP hop (learning-svc → mastery-svc) | HOLD (staging) — see note above |
+| F2 payer change (family-svc → billing-svc provider-transition) | both sides executed locally against the same header/body/error contract (transport contract test + billing route test); the live HTTP hop HOLD (staging) |
+| F2 affiliation / reassessment effects | not wired (no owner-side service path); receipts record `unavailable` — HOLD (identity-svc, recommendation-svc owner work) |
 | Browser / native verification | HOLD (no frontend surface implemented in this slice; Devin owns UI journeys) |
 
 ## 4. Deployed execution (staging)
@@ -101,6 +118,9 @@ HOLD. Required: deploy the candidate to staging, run the F1 lifecycle against re
 HOLD. Required humans/policies: content authority decision on who may adjudicate evidence (today PLATFORM_ADMIN/`content:manage` + tenant admins for their own tenant); review of the adult explanation wording; confirmation that quarantined-content completions count as "saved work" for engagement metrics (implemented) — a product decision to record.
 
 ## Honest gaps
+
+- F2 `affiliation_updated` (same-tenant school change) and `reassessment_routed` (framework change) are recorded `unavailable` by the default transport: identity-svc's affiliation routes authenticate human JWTs only and recommendation-svc derives `rebaseline_request` internally. Both are owner-side additions (an internal affiliation path for verified service callers; a reassessment-request input) and are not faked.
+- F2 duplicate discovery compares caller-supplied sha256 signals against hashes computed from live rows in SQL; it is a full scan over `learners` bounded by the 50-row cap. Acceptable for review-time use; an expression index is the follow-on if discovery becomes a hot path.
 
 - Correcting an **official teacher grade** is explicitly out of scope of the job (never touched); F1 only re-derives the server-derived projections. This matches the brief.
 - Impact scans of `rubric_version` incidents rely on `session_data.stagePlan.grading.rubricVersion` being present; sessions served before that field existed classify as `uncertain_lineage`.

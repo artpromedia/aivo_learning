@@ -10,7 +10,9 @@ Status vocabulary (strictly separate): `IMPLEMENTED` (code merged on the branch)
 | F1 | Learner (web/mobile resume) | `contentStatus` on session read; `POST /api/learning/content/revalidate`; completion saved-work path | backend API / frontend wiring | F1-B1 (API) | API VERIFIED LOCALLY/CI · client wiring HOLD (Devin) |
 | F1 | Guardian / teacher | adult explanation | backend API / frontend card | F1-B6 (inside F1-B1) | API VERIFIED LOCALLY/CI · UI HOLD (Devin) |
 | F1 | Platform operator | Corrections console (platform-admin) | frontend | UI journey tests (Devin) | HOLD (Devin) |
-| F2 | Guardian, school/district admin, platform reviewer | family-svc continuity API | backend | F2-B1…F2-B7 | IMPLEMENTED (pending report) |
+| F2 | Guardian, school/district admin, platform reviewer | family-svc continuity API | backend | F2-B1…F2-B9 (+ transport contract, billing owner route) | VERIFIED LOCALLY/CI |
+| F2 | Guardian | payer change effect (billing-svc provider-transition, service identity) | backend | F2-B4, billing household suite | VERIFIED LOCALLY/CI · live hop HOLD (staging) |
+| F2 | School admin | same-tenant school change affiliation effect; framework reassessment routing | backend (identity-svc / recommendation-svc owners) | — | HOLD (no owner-side service path; receipts record `unavailable`) |
 | F2 | Guardian / admin | link / exit / payer / recovery flows | frontend | — | HOLD (Devin) |
 | F3 | Content operator | admin-svc sufficiency API + engine | backend | F3-B1, F3-B2, F3-B3, F3-B4, F3-B5 | VERIFIED LOCALLY/CI |
 | F3 | Content operator | Content sufficiency console | frontend | — | HOLD (Devin) |

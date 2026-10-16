@@ -23,7 +23,7 @@ Frontend adapters may add thin BFF proxies that forward the contract unchanged. 
 | Feature | Depends on | Status |
 |---|---|---|
 | F1 | mastery-svc `/adjudicate` (done), recommendation-svc evidence-corrections (done), `@aivo/db` 0306 (done) | contract v1 ready for UI |
-| F2 | family-svc continuity routes (in progress), identity-svc internal affiliation path for service callers (**to verify**; without it a same-tenant school change is recorded `unavailable`), billing-svc provider transition (exists) | contract v1 ready for UI; effect availability per handoff note |
+| F2 | family-svc continuity routes (done), billing-svc provider transition with service identity (done), identity-svc internal affiliation path for service callers (**missing** — a same-tenant school change is recorded `unavailable` in its receipt), recommendation-svc reassessment input (**missing** — recorded `unavailable`) | contract v1 ready for UI; receipts show effect availability |
 | F3 | admin-svc routes (in progress); inventory sources available today: item bank (package), assessment bank, content packs, variant certifications, generated scripts, F1 quarantines | contract v1 ready for UI |
 | F4 | research-svc routes (in progress); observation producers (mastery-svc / assessment-svc) call the service route — producer wiring is a follow-on | contract v1 ready for UI |
 | F5 | recommendation-svc routes + monitor wiring (in progress) | contract v1 ready for UI |
@@ -47,6 +47,11 @@ cd services/mastery-svc && python -m pytest -q tests/test_recompute.py
 cd services/learning-svc && DATABASE_URL=postgres://… INTERNAL_SERVICE_TOKEN=test-internal-token npx tsx --test tests/f1-learning-corrections.test.ts
 cd services/recommendation-svc && pnpm exec vitest run src/__tests__/internal-evidence-corrections.test.ts
 node scripts/ci/db-certification.mjs check-manifest
+
+# F2
+cd services/family-svc && DATABASE_URL=postgres://… INTERNAL_SERVICE_TOKEN=test-internal-token npx tsx --test test/f2-learner-continuity.test.ts
+cd services/family-svc && npx tsx --test test/f2-continuity-transport.test.ts
+cd services/billing-svc && node --test --import tsx tests/household-billing.test.ts
 ```
 
 Per-feature commands for F2–F7 are appended to this file by the implementing slice when it lands.
@@ -55,3 +60,4 @@ Per-feature commands for F2–F7 are appended to this file by the implementing s
 
 - 2026-10-16 · contract v1 published; migrations 0306–0312 journaled and verified reversible; F1 backend complete (learning-svc, mastery-svc, recommendation-svc) with real-Postgres acceptance cases F1-B1…B5 and owner replay cases F1-A1…A6. UI may start on every feature against the contract; F1 mutations are live.
 - 2026-10-16 · F1 response fixtures for UI work: `docs/product-success/fixtures/f1/*.json` (incident, impact preview/records, quarantine, revalidate, job, receipts, explanation, content status, stale-version error). Typed client helpers in `packages/api-client/src/learning` are Devin's to add (the schema-pinning test there belongs to the client).
+- 2026-10-16 · F2 backend complete and verified locally (F2-B1…B9 on real Postgres). Transport interface for the three external effects is `ContinuityTransport` in `services/family-svc/src/services/continuity/transport.ts` (`payerTransition` live via billing-svc; `updateAffiliation` / `routeReassessment` answer `unavailable` until identity-svc / recommendation-svc expose a service-caller path — the UI must render the receipt's `outcome`/`detail.status`, never assume the school affiliation changed). billing-svc `POST /api/billing/learners/:learnerId/provider-transition` now admits `x-internal-service: family-svc` with audience `billing-svc` and the learner's `x-tenant-id`; a retried commit gets 409 `TRANSITION_NOOP`, which family-svc records as applied.
