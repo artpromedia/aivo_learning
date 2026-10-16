@@ -2,14 +2,14 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 342,
+    "routes": 346,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
-      "district_admin": 37,
+      "district_admin": 39,
       "internal": 1,
       "learner": 23,
-      "org_admin": 7,
+      "org_admin": 9,
       "parent": 76,
       "public": 92,
       "school_admin": 17,
@@ -17,16 +17,16 @@
       "teacher": 24,
       "therapist": 12
     },
-    "controls": 698,
-    "serviceWired": 492,
+    "controls": 705,
+    "serviceWired": 499,
     "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 342,
+        "routes": 346,
         "apis": 276,
-        "controls": 698
+        "controls": 705
       },
       "platform-admin": {
         "routes": 73,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 429,
+      "routes": 433,
       "apis": 300,
       "screens": 90,
-      "controls": 1625
+      "controls": 1632
     }
   },
   "routes": [
@@ -158,6 +158,18 @@
           "auditWired": false
         }
       ]
+    },
+    {
+      "route": "/admin/continuity",
+      "file": "apps/web/src/app/admin/continuity/page.tsx",
+      "persona": "org_admin",
+      "controls": []
+    },
+    {
+      "route": "/admin/continuity/[transitionId]",
+      "file": "apps/web/src/app/admin/continuity/[transitionId]/page.tsx",
+      "persona": "org_admin",
+      "controls": []
     },
     {
       "route": "/admin/district/activity",
@@ -684,6 +696,41 @@
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/users/learners",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/measurement",
+      "file": "apps/web/src/app/admin/district/measurement/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getMeasurementProtocols",
+          "wire": "service",
+          "store": "services/research-svc",
+          "path": "/api/research/measurement/protocols${suffix}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/measurement/[protocolId]",
+      "file": "apps/web/src/app/admin/district/measurement/[protocolId]/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getMeasurementProtocol",
+          "wire": "service",
+          "store": "services/research-svc",
+          "path": "/api/research/measurement/protocols/${encodeURIComponent(protocolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "getMeasurementProtocolExport",
+          "wire": "service",
+          "store": "services/research-svc",
+          "path": "/api/research/measurement/protocols/${encodeURIComponent(protocolId)}/exports/${encodeURIComponent(exportId)}",
           "auditWired": null
         }
       ]
@@ -4174,6 +4221,20 @@
           "auditWired": null
         },
         {
+          "name": "getLearnerMeasurementParticipation",
+          "wire": "service",
+          "store": "services/research-svc",
+          "path": "/api/research/measurement/learners/${encodeURIComponent(learnerId)}/participation",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerSupportCases",
+          "wire": "service",
+          "store": "services/recommendations-svc",
+          "path": "/api/support-cases/learners/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
           "name": "getMasteryMap",
           "wire": "service",
           "store": "services/family-svc",
@@ -4192,6 +4253,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
+          "auditWired": null
+        },
+        {
+          "name": "withdrawLearnerMeasurementParticipation",
+          "wire": "service",
+          "store": "services/research-svc",
+          "path": "/api/research/measurement/learners/${encodeURIComponent(learnerId)}/participation/${encodeURIComponent(participantId)}/withdraw",
           "auditWired": null
         }
       ]
@@ -6333,7 +6401,15 @@
       "route": "/teacher/implementation/[learnerId]",
       "file": "apps/web/src/app/teacher/implementation/[learnerId]/page.tsx",
       "persona": "teacher",
-      "controls": []
+      "controls": [
+        {
+          "name": "getLearnerSupportCases",
+          "wire": "service",
+          "store": "services/recommendations-svc",
+          "path": "/api/support-cases/learners/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/teacher/learners/provision",

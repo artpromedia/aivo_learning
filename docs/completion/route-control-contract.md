@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 342 | 276 | 698 |
+| apps/web | 346 | 276 | 705 |
 | apps/platform-admin | 73 | 14 | 534 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 90 (90 registered) | — | 323 |
-| **Repo** | **429 + 90 screens** | **300** | **1625** |
+| **Repo** | **433 + 90 screens** | **300** | **1632** |
 
 ## apps/web
 
@@ -27,6 +27,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin` | org_admin | — |
 | `/admin/compliance/residency` | org_admin | evaluateResidencyAccess (next-local → web-bff)<br>getResidencyPolicy (next-local → web-bff)<br>setResidencyPolicy (next-local → web-bff) |
 | `/admin/compliance/transition` | org_admin | getTransitionCompliance (next-local → web-bff) |
+| `/admin/continuity` | org_admin | — |
+| `/admin/continuity/[transitionId]` | org_admin | — |
 | `/admin/district/activity` | district_admin | listDistrictActivity (service → services/identity-svc) |
 | `/admin/district/adaptive` | district_admin | getDistrictBrainStatusCounts (next-local → web-bff)<br>getDistrictLearnerBrainStatus (next-local → web-bff) |
 | `/admin/district/admins` | district_admin | createSchoolAssignment (service → services/identity-svc)<br>listDistrictSchools (service → services/identity-svc)<br>listDistrictStaff (service → services/identity-svc)<br>listSchoolAssignments (service → services/identity-svc)<br>revokeSchoolAssignment (service → services/identity-svc) |
@@ -48,6 +50,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/learners` | district_admin | getDistrictSettings (service → services/identity-svc)<br>listDistrictLearners (service → services/identity-svc) |
 | `/admin/district/learners/[id]` | district_admin | getDistrictBrainStatusCounts (next-local → web-bff)<br>getDistrictLearner (service → services/identity-svc)<br>getDistrictLearnerBrainStatus (next-local → web-bff)<br>getDistrictSettings (service → services/identity-svc)<br>overrideLearnerCurriculum (service → services/identity-svc) |
 | `/admin/district/learners/provision` | district_admin | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
+| `/admin/district/measurement` | district_admin | getMeasurementProtocols (service → services/research-svc) |
+| `/admin/district/measurement/[protocolId]` | district_admin | getMeasurementProtocol (service → services/research-svc)<br>getMeasurementProtocolExport (service → services/research-svc) |
 | `/admin/district/migration` | district_admin | — |
 | `/admin/district/overview` | district_admin | — |
 | `/admin/district/provisioning` | district_admin | getProvisioningSummary (service → services/identity-svc)<br>listProvisioningBatches (service → services/identity-svc) |
@@ -217,7 +221,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/focus` | parent | getFocusEntitlement (next-local → web-bff)<br>getFocusPolicy (next-local → web-bff)<br>issueFocusRecovery (next-local → web-bff)<br>listBrowserFocusSessions (next-local → web-bff)<br>listFocusDevices (next-local → web-bff)<br>listFocusPairings (next-local → web-bff)<br>listFocusReleases (next-local → web-bff)<br>listFocusSessions (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>mintFocusPairingCode (next-local → web-bff)<br>releaseBrowserFocusSession (next-local → web-bff)<br>removeFocusDevice (next-local → web-bff)<br>requestFocusRelease (next-local → web-bff)<br>resolveFocusPairing (next-local → web-bff)<br>startFocusAddonCheckout (service → services/billing-svc)<br>updateFocusPolicy (next-local → web-bff) |
 | `/parent/home` | parent | getBrainCloneReadiness (next-local → web-bff)<br>getIEPForLearner (service → services/family-svc)<br>getIepTeam (next-local → web-bff)<br>getLearnerDashboard (service → services/family-svc)<br>getLearnerEntitlements (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listBrainTasks (service → services/comms-svc)<br>listConversations (service → services/comms-svc)<br>listFindings (service → services/recommendations-svc)<br>listHomework (service → services/tutor-svc)<br>listLearnersForParent (service → services/family-svc)<br>listRecommendations (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | `/parent/learners` | parent | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
-| `/parent/learners/[learnerId]` | parent | getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
+| `/parent/learners/[learnerId]` | parent | getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerMeasurementParticipation (service → services/research-svc)<br>getLearnerSupportCases (service → services/recommendations-svc)<br>getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>withdrawLearnerMeasurementParticipation (service → services/research-svc) |
 | `/parent/learners/[learnerId]/brain` | parent | — |
 | `/parent/learners/[learnerId]/brain-clone-watch` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/brain-profile` | parent | ackBrainProfileChange (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
@@ -321,7 +325,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/gradebook` | teacher | getTeacherGradebook (service → services/family-svc) |
 | `/teacher/iep` | teacher | createIepDraft (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepPeople (next-local → web-bff)<br>listStudentsForTeacher (service → services/family-svc) |
 | `/teacher/implementation` | teacher | — |
-| `/teacher/implementation/[learnerId]` | teacher | — |
+| `/teacher/implementation/[learnerId]` | teacher | getLearnerSupportCases (service → services/recommendations-svc) |
 | `/teacher/learners/provision` | teacher | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/teacher/messages` | teacher | getLearner (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/teacher/quizzes` | teacher | createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
