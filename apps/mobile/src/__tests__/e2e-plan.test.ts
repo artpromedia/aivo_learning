@@ -613,8 +613,8 @@ const scheduled = plan({ event: "schedule" });
 const shardsOf = (p: unknown, platform: string): Shard[] => shardMatrix(p, platform);
 
 // C5: seven Android journeys are included in the full suite.
-test("the nightly keeps its coverage: 64 Android / 36 iOS flows, each in exactly one shard", () => {
-  for (const [platform, expected] of [["android", 64], ["ios", 36]] as const) {
+test("the nightly keeps its coverage: 65 Android / 36 iOS flows, each in exactly one shard", () => {
+  for (const [platform, expected] of [["android", 65], ["ios", 36]] as const) {
     const selectedFlows = Object.keys(manifest({ suite: "full", platform }).flows).sort();
     assert.equal(selectedFlows.length, expected, `${platform} full-suite selection drifted`);
     assert.ok(selectedFlows.includes("iep-lifecycle.yaml"), `${platform} full suite must include IEP lifecycle`);
