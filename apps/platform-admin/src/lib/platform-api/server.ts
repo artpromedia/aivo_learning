@@ -1563,3 +1563,17 @@ export const readStatusMaintenancesSource = (): Promise<OverviewSourceResult<Sta
     source: "status-page-svc \u00b7 maintenances",
     adapt: adaptStatusMaintenances,
   });
+
+// abc-design §A — domain item bank console reads.
+export interface DomainItemBankRow {
+  itemId: string; itemKey: string; version: number; schema: string; construct: string;
+  scoringMode: string; status: string; authoredBy: string | null; reviewedBy: string | null;
+  hasAnswerKey: boolean;
+}
+export const readDomainItemsSource = (): Promise<OverviewSourceResult<DomainItemBankRow[]>> =>
+  readSource({
+    svc: "admin",
+    path: "/api/admin-svc/domain-items",
+    source: "admin-svc · domain item bank",
+    adapt: (w: any) => (Array.isArray(w?.items) ? w.items : []) as DomainItemBankRow[],
+  });

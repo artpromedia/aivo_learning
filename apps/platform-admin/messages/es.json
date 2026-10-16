@@ -386,7 +386,8 @@
         "access": "Acceso y roles",
         "support": "Soporte",
         "settings": "Configuración e integraciones",
-        "corrections": "Correcciones"
+        "corrections": "Correcciones",
+        "item-bank": "Banco de ítems"
       },
       "pills": {
         "commandCenter": "Mando",

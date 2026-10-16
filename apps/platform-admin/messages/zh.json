@@ -386,7 +386,8 @@
         "access": "访问与角色",
         "support": "支持",
         "settings": "设置与集成",
-        "corrections": "纠正"
+        "corrections": "纠正",
+        "item-bank": "题库"
       },
       "pills": {
         "commandCenter": "指挥",

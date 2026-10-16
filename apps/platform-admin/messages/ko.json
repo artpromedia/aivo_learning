@@ -386,7 +386,8 @@
         "access": "액세스 및 역할",
         "support": "지원",
         "settings": "설정 및 연동",
-        "corrections": "정정"
+        "corrections": "정정",
+        "item-bank": "항목 뱅크"
       },
       "pills": {
         "commandCenter": "커맨드",

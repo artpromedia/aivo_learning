@@ -386,7 +386,8 @@
         "access": "الوصول والأدوار",
         "support": "الدعم",
         "settings": "الإعدادات والتكاملات",
-        "corrections": "التصحيحات"
+        "corrections": "التصحيحات",
+        "item-bank": "بنك العناصر"
       },
       "pills": {
         "commandCenter": "القيادة",

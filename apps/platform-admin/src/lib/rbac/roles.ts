@@ -84,7 +84,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "generation-health": "manage",
     continuity: "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
-    impersonation: "manage", support: "manage", content: "manage", "content-sufficiency": "manage", access: "manage", emails: "manage",
+    impersonation: "manage", support: "manage", content: "manage", "content-sufficiency": "manage", "item-bank": "manage", access: "manage", emails: "manage",
     pilots: "manage", corrections: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
     // Sales inbox (D01 §5 / C12): the public discovery + partner enquiry
     // queue. admin-svc itself admits only PLATFORM_ADMIN / SALES.
@@ -285,6 +285,7 @@ export const NAV_MANAGE_PERMISSION: Record<string, Permission> = {
   "content-sufficiency": Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,
   "curriculum-ops": Permission.All,
+  "item-bank": Permission.ContentManage,
   "status-page": Permission.All,
   continuity: Permission.All,
   emails: Permission.SecurityWrite,
@@ -313,7 +314,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
     label: "Platform ops",
     keys: [
       "system-health", "status-page", "jobs", "notifications", "feature-flags", "platform-config", "support", "content",
-      "corrections", "content-sufficiency", "curriculum-mappings", "curriculum-ops", "continuity", "impersonation", "emails", "integrations",
+      "corrections", "content-sufficiency", "curriculum-mappings", "curriculum-ops", "item-bank", "continuity", "impersonation", "emails", "integrations",
     ],
   },
   { label: "Governance", keys: ["access", "exports"] },
