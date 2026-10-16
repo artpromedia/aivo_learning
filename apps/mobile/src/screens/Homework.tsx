@@ -7,11 +7,13 @@ import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell";
 import type { TutorKey } from "@aivo/billing-entitlements";
-import { lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import { homeworkCapturePresentation, isOpenHomework } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
+import { useLocale } from "@mobile/i18n";
+import { AssignedToYou } from "@mobile/components/assignedToYou";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
@@ -96,6 +98,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
   const { t, msg } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
+  const tFull = useTranslations();
+  const { locale } = useLocale();
   const errorText = useErrorText();
   const learnerId = useSessionUserId();
 
@@ -207,18 +211,30 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     }
   };
 
-  const startShell = () => {
+  const startShell = async () => {
     if (!detected) return;
+    // D05: the detected objective binds only after the learner confirms —
+    // confirm the persisted intake, then carry intakeId in the RouteIntent so
+    // the stage's prepare resolves entrySource=homework_upload.
+    let intakeId = "";
+    if (detected.intakeId) {
+      const confirmed = await confirmHomeworkIntake(detected.intakeId);
+      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+        setInlineError(errorText(confirmed.error, t("uploadError")));
+        return;
+      }
+      intakeId = detected.intakeId;
+    }
     // The SAME RouteIntent a /learner/stage/<tutorId>?mode=homework deep link
     // produces (ADR 0021) · TutorStage consumes intent.mode and prepares its
     // own durable shell session (ADR 0004); nothing is opened here.
     navigate("stage", {
       intent: navIntent({
-        canonicalPath: `/learner/stage/${detected.tutorSlug}?mode=homework`,
+        canonicalPath: `/learner/stage/${detected.tutorSlug}?mode=homework${intakeId ? `&intakeId=${intakeId}` : ""}`,
         role: "learner",
         screen: "stage",
-        params: { tutorId: detected.tutorSlug },
-        query: { mode: "homework" },
+        params: { tutorId: detected.tutorSlug, ...(intakeId ? { intakeId } : {}) },
+        query: intakeId ? { mode: "homework", intakeId } : { mode: "homework" },
         mode: "homework",
         parentDestination: "homework",
       }),
@@ -385,6 +401,27 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               onOpen={openWorkspace}
             />
 
+            {/* D05: teacher assignments reuse the same list as learner home. */}
+            <AssignedToYou
+              learnerId={learnerId}
+              locale={locale}
+              t={tFull}
+              onStart={(a, slug) =>
+                navigate("stage", {
+                  intent: navIntent({
+                    canonicalPath: `/learner/stage/${slug}?mode=homework&assignmentId=${a.id}&assignmentVersion=${a.version}`,
+                    role: "learner",
+                    screen: "stage",
+                    params: { tutorId: slug, assignmentId: a.id, assignmentVersion: String(a.version) },
+                    query: { mode: "homework" },
+                    mode: "homework",
+                    parentDestination: "homework",
+                  }),
+                  stageTutor: slug,
+                })
+              }
+            />
+
             {/* §5.1 capture choice · composition from the shared contract. */}
             <Text style={[s.captureTitle, { fontSize: pres.vars.h2 }]} accessibilityRole="header">
               {pres.shortTitle ? t("captureTitleShort") : t("captureTitle")}
@@ -477,6 +514,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             {detected && !detecting ? (
               <View style={[s.card, s.detectedCard, { borderRadius: pres.vars.radius }]} accessibilityLiveRegion="polite" testID="homework-detected">
                 <Text style={s.eyebrow}>{t("detectedEyebrow")}</Text>
+                {/* D05 ObjectiveConfirmCard: objective guess + confidence on
+                    EVERY intake path (typed + upload) before binding. */}
+                <Text style={s.objectiveNote}>
+                  {t("objective", { subject: String((detected.objectiveGuess as { subject?: unknown } | null)?.subject ?? detected.detectedSubject) })}
+                  {" · "}
+                  {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
+                </Text>
                 <View style={s.detectedRow}>
                   <Text style={s.detectedText}>{t("detected", { banner: detected.banner })}</Text>
                   {getTutorShell(detected.tutorSlug) ? (
@@ -492,7 +536,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   </LinearGradient>
                 </Pressable>
                 <Pressable onPress={() => setDetected(null)} accessibilityRole="button" style={[s.softBtn, { minHeight: 48 }]}>
-                  <Text style={s.softBtnText}>{t("startOver")}</Text>
+                  <Text style={s.softBtnText}>{t("changeSubject")}</Text>
+                </Pressable>
+                <Pressable testID="objective-not-this" accessibilityRole="button" onPress={() => {
+                  if (detected.intakeId) void rejectHomeworkIntake(detected.intakeId).catch(() => {});
+                  setDetected(null);
+                }} style={{ minHeight: 44, justifyContent: "center" }}>
+                  <Text style={s.link}>{t("notThis")}</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -805,6 +855,8 @@ const s = StyleSheet.create({
   eyebrow: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", color: C.warmInkSoft, fontFamily: FONT.body },
   detectedRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
   detectedText: { fontSize: 15, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  objectiveNote: { fontSize: 12.5, fontWeight: "700", color: C.warmInkSoft, marginTop: 6, fontFamily: FONT.body },
+  link: { fontSize: 13.5, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },
   tutorChip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.primaryWashDeep, borderRadius: RADIUS.pill, paddingLeft: 4, paddingRight: 10, paddingVertical: 3 },
   tutorChipText: { fontSize: 13, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
 

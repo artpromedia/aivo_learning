@@ -83,6 +83,9 @@ function laneRecord({ name, file }) {
       missingIds: expectedIds ?? [],
       failedIds: [],
       skippedIds: [],
+      executionStatus: fs.existsSync(file) ? "malformed-summary" : "no-summary",
+      runnerExit: null,
+      deferredIds: [],
       detail: fs.existsSync(file) ? "summary file unreadable" : "no lane summary was produced (lane never ran or died before asserting)",
     };
   }
@@ -99,6 +102,10 @@ function laneRecord({ name, file }) {
     failedIds: summary.failedIds ?? [],
     skippedIds: summary.skippedIds ?? [],
     problems: summary.problems ?? [],
+    executionStatus: summary.executionStatus ?? "unknown",
+    runnerExit: summary.runnerExit ?? null,
+    deferredIds: summary.deferredIds ?? [],
+    execution: summary.execution ?? null,
     report: summary.report ?? null,
   };
 }
@@ -136,12 +143,33 @@ const record = {
     reason: env.CLERK_WAIVER_REASON || null,
     scope: env.CLERK_WAIVER_SCOPE || null,
     source: env.CLERK_WAIVER_SOURCE || null,
+    // What was REQUESTED (decided before execution) — never proof it completed.
+    requestedMode: env.CLERK_MODE || null,
   },
   lanes: lanes.map(laneRecord),
 };
 record.requiredLanesPassed = record.lanes
   .filter((l) => ["core", "fixture", "contract"].includes(l.lane))
   .every((l) => l.status === "pass") && ["core", "fixture", "contract"].every((name) => lanes.some((l) => l.name === name));
+// requiredLanesPassed covers ONLY the native lanes (historical scope). The
+// overall verdict covers EVERY applicable lane: when the full Clerk matrix
+// was requested (CLERK_MODE=full / waived=false) its lanes are required too,
+// so a failed full-Clerk run can never surface as an overall pass.
+record.requiredLanesScope = ["core", "fixture", "contract"];
+{
+  const full = record.clerk.requestedMode === "full" || record.clerk.waived === false;
+  const applicable = [...record.requiredLanesScope, ...(full ? ["clerk-exchange", "clerk"] : [])];
+  const accepted = (l) => l.status === "pass" || (l.lane === "clerk-exchange" && l.status === "partial" && l.skippedIds.every((id) => l.deferredIds.includes(id)));
+  const failing = applicable.filter((name) => {
+    const l = record.lanes.find((x) => x.lane === name);
+    return !l || !accepted(l);
+  });
+  record.overall = {
+    applicableLanes: applicable,
+    failingLanes: failing,
+    verdict: failing.length > 0 ? "fail" : record.clerk.waived === true ? "pass-with-clerk-waiver" : full ? "pass" : "incomplete",
+  };
+}
 
 if (authExpect) {
   const expected = { candidateSha: env.CANDIDATE_SHA, runId: env.GITHUB_RUN_ID,
@@ -167,6 +195,10 @@ fs.writeFileSync(out, `${JSON.stringify(record, null, 2)}\n`, "utf8");
 
 const md = [];
 md.push("### Journey evidence");
+md.push("");
+md.push(`Overall (every applicable lane: ${record.overall.applicableLanes.join(", ")}): **${record.overall.verdict}**` +
+  (record.overall.failingLanes.length ? ` — failing: ${record.overall.failingLanes.join(", ")}` : "") +
+  `. Clerk requested mode: ${record.clerk.requestedMode ?? "unknown"}. requiredLanesPassed covers ${record.requiredLanesScope.join("/")} only.`);
 md.push("");
 md.push(`| lane | status | expected | passed | failed | skipped / not-run | missing |`);
 md.push(`|---|---|---:|---:|---:|---:|---:|`);

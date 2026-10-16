@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { describe, expect, it, vi } from "vitest";
+import { act } from "react";
+import { renderWithIntl } from "@/test/render-with-intl";
+import { DomainTaskPanel } from "./index";
+import type { ClientStep } from "@aivo/lesson-shell";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+function step(schema: string, payload: unknown, scored = true): ClientStep {
+  return {
+    id: "s1", kind: "mcq", stage: "practice", purpose: "practice",
+    prompt: "p", choices: null, hints: [],
+    domainTask: { schema, construct: "c", scored, payload },
+  } as unknown as ClientStep;
+}
+
+async function panel(schema: string, payload: unknown, scored = true) {
+  const onRespond = vi.fn();
+  const r = await renderWithIntl(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} />);
+  return { ...r, onRespond };
+}
+
+const setInput = (el: Element, v: string) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, v);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+};
+const setArea = (el: Element, v: string) => {
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(el, v);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+};
+const q = (c: HTMLElement, id: string) => c.querySelector(`[data-testid="${id}"]`)!;
+const click = async (el: Element) => { await act(async () => (el as HTMLElement).click()); };
+const keyEnter = async (el: Element) => { await act(async () => el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))); };
+
+describe("D03 tutor domain surfaces", () => {
+  it("Sage: construct label + submit", async () => {
+    const { container, onRespond } = await panel("SAGE-DEC@v1", { words: ["cat", "dog"], target: "Pick a word" });
+    expect(q(container, "sage-construct").textContent).toBeTruthy();
+    setArea(container.querySelector("textarea")!, "cat");
+    await click(container.querySelector("button:last-of-type")!);
+    expect(onRespond).toHaveBeenCalled();
+    expect(container.querySelectorAll("[data-testid=domain-generic]")).toHaveLength(0);
+  });
+
+  it("EchoComm: AAC board toggles symbols + sends message", async () => {
+    const { container, onRespond } = await panel("ECHO-COMM@v1", { prompt: "Ask", aacBoard: ["want", "break"] });
+    const board = q(container, "echo-comm");
+    const btns = [...board.querySelectorAll("[role=group] button")];
+await click(    btns[0]);
+await click(    [...board.querySelectorAll("button")].at(-1)!);
+    expect(onRespond).toHaveBeenCalledWith({ message: "want" });
+  });
+
+  it("PixelCode: editor + run-unavailable honest note", async () => {
+    const { container } = await panel("PIXEL-CODE@v1", { goal: "Draw" });
+    expect(q(container, "pixel-run-unavailable")).toBeTruthy();
+  });
+  it("PixelCode: renders isolated execution result when present", async () => {
+    const { container } = await panel("PIXEL-CODE@v1", { execution: { status: "ok", stdout: "hi" } });
+    expect(q(container, "pixel-run-result").textContent).toContain("hi");
+  });
+
+  it("MuseProcess: work + reflection + unscored note", async () => {
+    const { container, onRespond } = await panel("MUSE-PROC@v1", { prompt: "Make a thing", unscoredReflection: true }, false);
+    expect(q(container, "domain-unscored")).toBeTruthy();
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond).toHaveBeenCalled();
+  });
+
+  it("SparkPOE: predict → observe rows → explain", async () => {
+    const { container, onRespond } = await panel("SPARK-POE@v1", { observationRows: [{ trial: "1" }] });
+    setInput(q(container, "spark-prediction"), "it will float");
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond.mock.calls[0][0].prediction).toBe("it will float");
+  });
+
+  it("ChronoSequence: up/down buttons reorder", async () => {
+    const { container, onRespond } = await panel("CHR-SEQ@v1", { events: ["B", "A"] });
+    const down = [...q(container, "chrono-seq").querySelectorAll("button")].find((b) => b.getAttribute("aria-label")?.includes("B") && b.textContent === "↓")!;
+await click(    down);
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond).toHaveBeenCalledWith({ order: ["A", "B"] });
+  });
+
+  it("ChronoSource: two sources + comparison", async () => {
+    const { container, onRespond } = await panel("CHR-SRC@v1", { sources: [{ id: "a", title: "A" }, { id: "b", title: "B" }] });
+    expect(q(container, "chrono-src-a")).toBeTruthy();
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond.mock.calls[0][0].sourceIds).toEqual(["a", "b"]);
+  });
+
+  it("AtlasMap: text-steps alternative always present", async () => {
+    const { container } = await panel("ATL-MAP@v1", { textSteps: ["Go north"] });
+    expect(q(container, "atlas-text-steps").textContent).toContain("Go north");
+  });
+
+  it("CadenceBeat: tap N times then submit", async () => {
+    const { container, onRespond } = await panel("CAD-BEAT@v1", { beats: 2 });
+    const tap = q(container, "cadence-tap");
+    await keyEnter(tap);
+    await keyEnter(tap);
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond.mock.calls[0][0].tapOffsetsMs).toHaveLength(2);
+  });
+
+  it("CadenceNote: multi-pick notes", async () => {
+    const { container, onRespond } = await panel("CAD-NOTE@v1", { notes: ["C", "E", "G"] });
+await click(    q(container, "cadence-note").querySelector("button")!);
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond).toHaveBeenCalledWith({ notes: ["C"] });
+  });
+
+  it("VigorHealth: scenario + unscored participation", async () => {
+    const { container, onRespond } = await panel("VIG-HLTH@v1", { topic: "Sleep", choices: ["early", "late"] }, false);
+    expect(q(container, "domain-unscored")).toBeTruthy();
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond.mock.calls[0][0].participation).toBe(true);
+  });
+
+  it("Forge: build → test → revise", async () => {
+    const { container, onRespond } = await panel("FRG-OUT@v1", { sections: ["intro"] });
+    setArea(q(container, "forge-test"), "holds");
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond.mock.calls[0][0].testNote).toBe("holds");
+  });
+
+  it("CompassSeq: cards + undo", async () => {
+    const { container, onRespond } = await panel("COMP-SEQ@v1", { steps: ["wake", "eat"] });
+    const comp = q(container, "compass-seq");
+    const cardOf = (txt: string) => [...comp.querySelectorAll("[role=group] button")].find((b) => b.textContent === txt)!;
+    await click(cardOf("wake"));
+    await click(q(container, "compass-undo"));
+    await click(cardOf("wake"));
+    await click(cardOf("eat"));
+    await click([...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond).toHaveBeenCalledWith({ order: ["wake", "eat"] });
+  });
+
+  it("HarmonyFeelings: multi-answer + skippable share routes to calm", async () => {
+    const { container, onRespond } = await panel("HAR-ID@v1", { items: [{ id: "f1", label: "happy" }], multiAnswer: true, shareSkippable: true });
+    const harm = q(container, "harmony-feelings");
+await click(    q(container, "harmony-share"));
+    expect(push).toHaveBeenCalledWith("/learner/calm?from=harmony");
+await click(    [...harm.querySelectorAll("[role=group] button")][0]);
+await click(    [...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond).toHaveBeenCalledWith({ selected: ["f1"] });
+  });
+});

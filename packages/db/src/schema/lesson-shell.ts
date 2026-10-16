@@ -97,6 +97,16 @@ export const generatedLessonScripts = pgTable(
     /** sha256:<hex> over the stored template. */
     contentHash: varchar("content_hash", { length: 80 }),
     safetyGateResult: jsonb("safety_gate_result"),
+    /**
+     * R04 (migration 0306): the grounding key — sha256 over the immutable
+     * curriculum/objective/source bundle, content-relevant access
+     * fingerprint, language pair, authorization scope and every version
+     * that changes the words (learning-svc scriptGroundingKey). The lookup
+     * binds to it; a legacy row (NULL) never matches and regenerates.
+     */
+    groundingKey: varchar("grounding_key", { length: 80 }),
+    /** The ORIGINAL generation inputs the words were produced from (R04). */
+    generationInputs: jsonb("generation_inputs"),
     retiredAt: timestamp("retired_at"),
     retirementReason: text("retirement_reason"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -107,6 +117,10 @@ export const generatedLessonScripts = pgTable(
       t.skillCode,
       t.gradeTarget,
       t.deliveryLevel,
+      t.status,
+    ),
+    groundingKeyIdx: index("generated_lesson_scripts_grounding_key_idx").on(
+      t.groundingKey,
       t.status,
     ),
     cacheKeyIdx: index("generated_lesson_scripts_cache_key_idx").on(

@@ -22,6 +22,7 @@ import { displayName } from "@aivo/identity-display";
 import * as api from "@/lib/api";
 import {
   listAccessibleLearners,
+  type EndedGrantRef,
   listMyCaseload,
   getEffectivePermissions,
 } from "@/lib/api/wire/access";
@@ -31,6 +32,7 @@ import type {
   RelationshipKind,
 } from "@/lib/contracts/learner-permissions";
 import { hasPermission as catalogueHasPermission } from "@/lib/contracts/learner-permissions";
+import { purgeEndedGrantStorage } from "@/lib/ended-grants";
 
 export type TherapistContextId =
   | { kind: "district"; organizationId: string; label: string }
@@ -45,6 +47,9 @@ export interface TherapistAccessibleLearner {
 
 interface TherapistScopeValue {
   status: "loading" | "ready" | "no-access" | "error";
+  /** D04: grants that ended for this caller in the last 30 days — drives the
+   * AccessEndedGate vs the generic no-access empty state. */
+  endedGrants: EndedGrantRef[];
   contexts: TherapistContextId[];
   activeContextIdx: number;
   setActiveContextIdx: (i: number) => void;
@@ -84,6 +89,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
   const [activeLearnerId, setActiveLearnerId] = React.useState<string | null>(null);
   const [effective, setEffective] = React.useState<EffectivePermissionResult | null>(null);
   const [status, setStatus] = React.useState<TherapistScopeValue["status"]>("loading");
+  const [endedGrants, setEndedGrants] = React.useState<EndedGrantRef[]>([]);
   const [version, setVersion] = React.useState(0);
 
   React.useEffect(() => {
@@ -92,6 +98,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
     Promise.all([listAccessibleLearners(), listMyCaseload()])
       .then(([learnersRes, caseloadRes]) => {
         if (cancelled) return;
+        setEndedGrants(learnersRes.endedGrants ?? []);
         // Build the (district + parent-invited) context list from the learners
         // and caseload responses.
         const onlyTherapist = learnersRes.learners.filter(
@@ -222,9 +229,16 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
   }, [version]);
   const nameFor = React.useCallback((learnerId: string) => names[learnerId] ?? null, [names]);
 
+  // D04: ended grants purge learner-scoped caches — a stale selection must
+  // never shadow the ended-access gate.
+  React.useEffect(() => {
+    if (endedGrants.length > 0) purgeEndedGrantStorage(endedGrants);
+  }, [endedGrants]);
+
   const value = React.useMemo<TherapistScopeValue>(
     () => ({
       status,
+      endedGrants,
       contexts,
       activeContextIdx,
       setActiveContextIdx: (i: number) => setActiveContextIdx(i),
@@ -255,7 +269,7 @@ export function TherapistScopeProvider({ children }: { children: React.ReactNode
       nameFor,
       reload: () => setVersion((v) => v + 1),
     }),
-    [status, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, effective, activeContext, nameFor],
+    [status, endedGrants, contexts, activeContextIdx, learners, activeLearner, activeLearnerId, effective, activeContext, nameFor],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

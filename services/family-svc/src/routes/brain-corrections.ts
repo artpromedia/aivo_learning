@@ -9,6 +9,7 @@ import {
 } from "@aivo/db";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
 import { BRAIN_CORRECTION_SUBMIT, CLINICAL_PROFILE_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
+import { lensCapabilityFor } from "../lib/brain-lens.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getLearnersByLearnerIdBrainCorrectionsSchema,
@@ -225,7 +226,20 @@ export async function registerBrainCorrectionRoutes(app: FastifyInstance) {
       // read union. Proposing a correction requires the clinical read scope;
       // the profile the tutors teach from changes only on parent review.
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, BRAIN_CORRECTION_SUBMIT);
-      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
+      const queuedAt = request.headers["x-aivo-queued-at"];
+      if (!readDecision.allow) {
+        // P3 §1 queued writes: an offline-queued submission is RE-AUTHORIZED
+        // at flush time; a deny then is a 409 so the device can dead-letter
+        // with the reason instead of retrying forever.
+        if (typeof queuedAt === "string" && queuedAt) {
+          return reply.code(409).send({
+            error: "Queued write failed reauthorization",
+            code: "reauthorization_failed",
+            reason: (readDecision as { reason?: string }).reason ?? "denied",
+          });
+        }
+        return sendLearnerReadDenied(reply, readDecision);
+      }
 
       const body = (request.body ?? {}) as {
         fieldPath?: unknown;
@@ -242,6 +256,19 @@ export async function registerBrainCorrectionRoutes(app: FastifyInstance) {
 
       if (!fieldPath || !CORRECTABLE_FIELDS.has(fieldPath)) {
         return reply.code(400).send({ error: "fieldPath is not a correctable profile field" });
+      }
+
+      // D04 field-scoped capability: the lens projection decides whether THIS
+      // caller may request a correction on a field — a view-only relationship
+      // (e.g. caregiver.view_only) is denied here, not just at the read gate.
+      const lens = await lensCapabilityFor(
+        db,
+        { sub: claims.sub, tenantId: String(claims.tenantId ?? ""), role: claims.role },
+        learnerId,
+        fieldPath,
+      );
+      if (!lens.allowed) {
+        return reply.code(403).send({ error: "Field not shared for correction", code: "field_not_permitted" });
       }
       if (!correctedValue) {
         return reply.code(400).send({ error: "correctedValue is required" });

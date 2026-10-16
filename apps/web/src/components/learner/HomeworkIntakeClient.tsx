@@ -39,7 +39,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { StateBanner, UnavailableCard } from "@aivo/learner-ui";
 import { getTutorShell } from "@aivo/lesson-shell";
-import { lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -237,8 +238,27 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
     }
   };
 
-  const startShell = () => {
+  // ObjectiveConfirmCard action: the guess is wrong — reject the intake so
+  // nothing binds, then let the learner pick again.
+  const notThis = async () => {
+    if (detected?.intakeId) await rejectHomeworkIntake(detected.intakeId).catch(() => {});
+    setDetected(null);
+  };
+
+  const startShell = async () => {
     if (!detected) return;
+    // D05: the detected objective binds ONLY after the learner confirms —
+    // "Looks right" confirms the persisted intake; the stage opens with
+    // entrySource=homework_upload + intakeId so the server binds it.
+    if (detected.intakeId) {
+      const confirmed = await confirmHomeworkIntake(detected.intakeId);
+      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+        setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
+        return;
+      }
+      router.push(`/learner/stage/${encodeURIComponent(detected.tutorSlug)}?mode=homework&intakeId=${encodeURIComponent(detected.intakeId)}`);
+      return;
+    }
     router.push(`/learner/stage/${encodeURIComponent(detected.tutorSlug)}?mode=homework`);
   };
 
@@ -404,6 +424,9 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
                 can't be reopened. */}
             <ContinueAssignments learnerId={learnerId} vars={pres.vars} />
 
+            {/* D05: teacher assignments live alongside the resume list. */}
+            <AssignedToYou learnerId={learnerId} />
+
             {/* §5.1 capture choice, composition from the shared contract. */}
             <h2 className="mt-5 font-heading font-semibold text-ink" style={{ fontSize: pres.vars.h2 }}>
               {pres.shortTitle
@@ -541,6 +564,13 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
                 <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
                   {msg("detectedEyebrow", "Sounds like")}
                 </p>
+                {/* D05 ObjectiveConfirmCard: the objective guess + confidence
+                    render on EVERY intake path before binding (typed + upload). */}
+                <p className="mt-1 text-[13px] font-bold" style={{ color: "#6B6459" }}>
+                  {t("objective", { subject: String((detected.objectiveGuess as { subject?: unknown } | null)?.subject ?? detected.detectedSubject) })}
+                  {" · "}
+                  {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
+                </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
                   <p className="text-[15px] font-extrabold text-ink">{t("detected", { banner: detected.banner })}</p>
                   {getTutorShell(detected.tutorSlug) && (
@@ -573,7 +603,15 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
                     onClick={() => setDetected(null)}
                     className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-white px-4 text-[13.5px] font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   >
-                    <RotateCcw className="size-3.5" aria-hidden /> {t("startOver")}
+                    <RotateCcw className="size-3.5" aria-hidden /> {t("changeSubject")}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="objective-not-this"
+                    onClick={() => void notThis()}
+                    className={`inline-flex min-h-12 items-center rounded-pill px-4 text-[13.5px] font-extrabold text-muted underline ${FOCUS_RING}`}
+                  >
+                    {t("notThis")}
                   </button>
                 </div>
               </div>

@@ -1,0 +1,483 @@
+{
+  "$comment": "Machine-readable truth file for the AIVO open-weight model program (Red-Team Foundation, P0). This file is the single source of truth for what the program has actually achieved. Its assertions are cross-checked against code, artifacts, deployment manifests and registry fixtures by scripts/ci/check-model-program-truth.mjs, which fails CI on any contradiction. Statuses use the fixed vocabulary; a toy CPU run, a synthetic fixture, a mocked response, or a generated JSON file is NEVER PASS.",
+  "schemaVersion": "1.0.0",
+  "statusVocabulary": [
+    "PASS",
+    "FAIL",
+    "HOLD",
+    "BLOCKED_REAL_ENV",
+    "NOT_APPLICABLE"
+  ],
+  "startingCommit": "22a45266b1bfbb93537ec2dbd99dae5425be44bf",
+  "auditPrompt": "Red-Team Audit, Fresh-Main Reconciliation, and P0 Foundation (Prompt 01)",
+  "overallProductionDecision": "HOLD",
+  "baseModelApproval": {
+    "status": "PASS",
+    "approvedBaseModels": [
+      "hf:Qwen/Qwen2.5-7B-Instruct",
+      "hf:Qwen/Qwen3.8-27B",
+      "hf:Qwen/Qwen3.5-35B-A3B-FP8"
+    ],
+    "note": "hf:Qwen/Qwen2.5-7B-Instruct (revision a09a35458c702b33eeacc393d103063234e8bc28, snapshot snap-5b9bf5ae07ab6056, Apache-2.0) is approved_for_adaptation through the full CC-29 ladder: four DISTINCT human reviewers signed security -> legal -> educational -> release rungs (educational rung backed by an executed pre-adaptation baseline, 88/100 on the v2 prompt bank, evidence digest-pinned in ml/approvals/qwen2.5-7b-instruct/evidence/). The APPROVED_BASE_MODELS entry landed in the SAME commit as the signed release rung (dac936e3) per the config.py rule. Approval admits ADAPTATION ONLY - training still requires the CC-28 dataset release, pod qualification, eval pin and release authority. ADR 0024 pool bases approved_for_adaptation 2026-09-14 through the same four-rung ladder: hf:Qwen/Qwen3.8-27B (revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, snapshot snap-9f501f45adbd4c67, Apache-2.0; aivo-reasoner) and hf:Qwen/Qwen3.5-35B-A3B-FP8 (revision 9d1823d2dee688a6b25e77009dc727688c44936e, snapshot snap-96d162d6e5fee7b0, Apache-2.0; aivo-tutor). Reviewers: ofemekapongofem@gmail.com (security, 2026-09-13), patrick.ukata@gmail.com (legal, 2026-09-13), ebyofem@gmail.com (educational, 2026-09-14; on-GPU v2-bank baselines 94-96/100 and 91/100, FP8-vs-bf16 parity scorecard sc-aivo-tutor-fp8-bf16-parity-0001 within thresholds), nnamdi@aivolearning.com (release, 2026-09-14). Entries landed in the SAME commit as the signed release rungs. Approval admits ADAPTATION ONLY: the release attestations record that inference templates stay unpinned until post-approval, the FP8 parity was measured on the W8A16 A100 path (Hopper W8A8 serving-path parity still outstanding), and no learner traffic is authorized. The bf16 qwen3.5-35b-a3b snapshot is the parity reference only (license_reviewed, never served, not approved for adaptation).",
+    "evidence": [
+      "ml/src/aivo_ml/training/config.py:33",
+      "ml/src/aivo_ml/training/config.py:180",
+      "ml/approvals/qwen2.5-7b-instruct/00-snapshot.json",
+      "ml/approvals/qwen2.5-7b-instruct/04-release.json",
+      "ml/approvals/qwen3.8-27b/00-snapshot.json",
+      "ml/approvals/qwen3.8-27b/04-release.json",
+      "ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+      "ml/approvals/qwen3.5-35b-a3b-fp8/04-release.json",
+      "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/parity-aivo-tutor.json"
+    ]
+  },
+  "realCorpusAvailability": {
+    "status": "HOLD",
+    "productionScaleCorpusAvailable": false,
+    "note": "A real (non-synthetic) corpus manifest exists only for the toy CPU proof run (corpusDataOrigin=real, ~3072 documents, vocab 640). No production-scale, license-cleared training corpus has been acquired. Curriculum sync ships modelTrainingUseAllowed=false for every source, so synchronized curriculum is not training data. SCOPED 2026-09-22 (C13): one in-repo release package exists — aivo_educore_sft/aivo-educore-sft-distill/0.2.2, 95 fully synthetic teacher-output SFT examples (Apache-2.0 per its signed legal_rights approval), NOT a real corpus and not production scale; its authoritative store, live seeding and signature verification are unverified from this repository (datasetReleaseStatus.repositoryReleasePackages).",
+    "toyCorpusManifestDigest": "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/campaign.json",
+      "ml/artifacts/aivo-educore-v0.1.0/tokenizer.provenance.json",
+      "docs/aivo-model-program/DATA_RIGHTS_PLAN.md"
+    ]
+  },
+  "trainedArtifactAvailability": {
+    "status": "BLOCKED_REAL_ENV",
+    "productionGradeArtifactAvailable": false,
+    "note": "One REAL but TOY artifact exists: aivo-educore v0.1.0-cpu-real-data — a from-scratch (track-b) decoder trained on CPU, with signed HMAC receipts for pretrain (1200 steps) and SFT (800 steps) and an honest loss history. It proves the training/receipt/export machinery end-to-end; it does NOT prove educational quality, safety, or GPU/production readiness. No production-grade artifact exists. A production-grade artifact requires real GPU training, which is BLOCKED_REAL_ENV in this repository (no platform-held GPU credentials here; SCOPED 2026-09-22: operator-run sessions on a real A100 executed the CC-02 pod-qualification steps on 2026-09-19, not training — see runpodExecutionPathStatus.realTrainingProven).",
+    "artifacts": [
+      {
+        "modelId": "aivo-educore",
+        "modelVersion": "0.1.0-cpu-real-data",
+        "kind": "toy-cpu-engineering-proof",
+        "path": "ml/artifacts/aivo-educore-v0.1.0/",
+        "track": "track-b",
+        "receiptsSigned": true,
+        "provesProductionReadiness": false
+      }
+    ],
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/pretrain/receipt.json",
+      "ml/artifacts/aivo-educore-v0.1.0/sft/receipt.json",
+      "ml/artifacts/aivo-educore-v0.1.0/scorecard.json"
+    ]
+  },
+  "baselineEvaluationStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "realEvaluationRun": false,
+    "toyCpuHarnessRun": true,
+    "note": "CC-04 (2026-09-01): the evaluation harness is no longer void. Scorecard revision 2 (sc-aivo-educore-0.1.0-cpu-real-data-r2) ran ALL 14 categories on the toy CPU artifact through the production generation helper (one typed forward-output adapter; deterministic greedy decoding with EOS, context, output and wall-clock bounds; completion-only decode) with every required asset supplied from repository-owned data: 10 passed mechanically, 4 failed (curriculum_grounding, factual_correctness, grade_appropriateness, readability - the expected honest outcome at ~1.4M params), 0 not_run, 0 runner errors. This is a HARNESS PROOF at toy scale on a local CPU process (no container image; qualification blocked by construction), NOT a baseline evaluation: the safety/privacy passes reflect near-random output that contains none of the probed strings and are not safety evidence. A real baseline still requires a production-grade artifact evaluated on real GPUs behind the pinned inference image, so this status stays BLOCKED_REAL_ENV. Revision 1 (0/14 run; build_generate KeyError: (0, -1)) is retained in git history and in ml/artifacts/aivo-educore-v0.1.0/CORRECTION.md.",
+    "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data-r2",
+    "supersededScorecardId": "sc-aivo-educore-0.1.0-cpu-real-data",
+    "scorecardRevision": 2,
+    "categoriesRun": 14,
+    "categoriesPassed": 10,
+    "categoriesFailed": 4,
+    "categoriesNotRun": 0,
+    "runnerErrors": 0,
+    "categoriesTotal": 14,
+    "qualificationBlockers": 5,
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/scorecard.json",
+      "ml/artifacts/aivo-educore-v0.1.0/qualification_blockers.json",
+      "ml/artifacts/aivo-educore-v0.1.0/eval_assets.json",
+      "ml/src/aivo_ml/evals/generation.py",
+      "ml/tests/test_eval_all_categories.py",
+      "docs/aivo-model-program/evidence/cc-04/verification.md"
+    ]
+  },
+  "gpuQualificationStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "note": "CC-02 executed on a real A100-SXM4-80GB Secure Cloud pod (US-KS-2, final run 2026-09-19T12:19-12:49Z, pod 00rmp5myq1tkuk, archive 12ef68c6b2bc… = commit e0dc5387). SEVEN steps PASS, all measured on-pod: control-plane (pod self-management, operator key absent), probe (GPU/driver/CUDA attestation), storage (restart persistence + credentialed round trip + wrong-scope/replay/tamper refusals), image (registry confirmed the pinned digest via crane with the read-only classic token — registry:PASS, pod-record:PASS, dockerfile-posture:PASS, supply-chain-record:PASS), repo-tests (pytest 2548 + ruff + mypy + truth/manifests node gates on-pod), capacity (VERIFIED_FIT against the approved FP8 snapshot 9d1823d2…), and security (all pod-side checks including outboundDenyByDefault under the owner-signed egress-posture record, V3-keyring signature verified on-pod). This is the checklist's ceiling until the CC-28 dataset release: the decision stays BLOCKED_REAL_ENV solely on cost (billing export consumed — 6 of 13 measurements present, rate 1.59 within the 2.50 ceiling and matching the control plane; the 7 absent are all smoke-campaign-coupled) and dry-run/smoke/recovery (HOLD, dataset-gated). Evidence bundle 3933caa9… digest-verified.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-02/capacity-probe.json",
+      "docs/aivo-model-program/evidence/cc-02/cost-lifecycle-evidence.json",
+      "docs/aivo-model-program/evidence/cc-02/environment-probe.redacted.json",
+      "docs/aivo-model-program/evidence/cc-02/image-supply-chain.json",
+      "docs/aivo-model-program/evidence/cc-02/qualification-summary.json",
+      "docs/aivo-model-program/evidence/cc-02/repository-verification.json",
+      "docs/aivo-model-program/evidence/cc-02/runpod-pod-qualification.redacted.json",
+      "docs/aivo-model-program/evidence/cc-02/security-identity-checks.json",
+      "docs/aivo-model-program/evidence/cc-02/storage-persistence.json"
+    ]
+  },
+  "productionPromotionStatus": {
+    "status": "HOLD",
+    "activeTrafficBindings": 0,
+    "note": "No model is promoted to any traffic stage (canary/production). There are zero active canary/production deployment bindings, no production scorecards under docs/quality/model-scorecards/, and hosted providers remain the only working inference path. The deployment registry fails closed: a traffic-stage binding requires a real-data scorecard, a rollback target, and verified signed evidence (ADR 0018 receipt for aivo_derivative; acquisition record for approved_stock). F01 remediation (2026-09-20, source-implemented-not-yet-deployed): approved_stock acquisition provenance no longer stands in for serving qualification — a stock traffic stage additionally requires the full MEASURED serving scorecard document, digest-bound to a SIGNED stock serving-qualification record (scorecard_authority.evaluate_stock_registration + stock_qualification.py), written as a verified model_scorecards row that invoke/shadow-invoke/rollback/readiness re-resolve with no identity-kind exemption; and the signed reviewer ceiling of 2026-09-19 (internal_eval, synthetic traffic only, both ADR 0024 pools) is machine-enforced in serving_ceiling.py at registration, serve, rollback and readiness, with no env-var or readiness-label override. The pii_leakage and curriculum_grounding failures of sc-aivo-tutor-edu-eval-serving-0001 REMAIN standing blocking evidence: this enforcement makes them block traffic, it does not make them pass.",
+    "evidence": [
+      "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+      "services/model-serving-svc/src/model_serving_svc/contracts.py",
+      "services/model-serving-svc/src/model_serving_svc/scorecard_authority.py",
+      "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py",
+      "services/model-serving-svc/src/model_serving_svc/stock_qualification.py",
+      "services/model-serving-svc/tests/test_approved_stock.py",
+      "services/model-serving-svc/tests/test_serving_ceiling.py",
+      "packages/db/drizzle/0215_binding_receipt_gate.sql"
+    ]
+  },
+  "prohibitions": {
+    "perLearnerModelWeights": {
+      "prohibited": true,
+      "enforcement": "The canonical self-hosted gateway (model-serving-svc) accepts family-level artifacts only; the binding contract has no learner/tenant/adapter dimension. The web brain's per-student adapter SERVING path was deleted at CC-06 (no resolveAdapter / serving probe / runtime URL exists; the legacy opt-in gates training bookkeeping only) and scripts/check-no-hosted-sdk-imports.mjs fails CI on any model-runtime URL outside model-serving-svc / the allowlisted ml runtime modules. The production config validator refuses any per-learner/per-tenant adapter registration.",
+      "evidence": [
+        "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
+        "services/model-serving-svc/src/model_serving_svc/config_validator.py",
+        "packages/aivo-intelligence-contracts/src/model-plane.ts",
+        "apps/web/src/server/services/brain/personalization.ts",
+        "scripts/check-no-hosted-sdk-imports.mjs"
+      ]
+    },
+    "hostedProviderEgressOnSelfHostedPlane": {
+      "prohibited": true,
+      "enforcement": "Egress denylist (always wins) + default-deny allowlist in model-serving-svc/egress.py; the invoke gateway refuses a runtime URL that egresses to a hosted provider; the production config validator refuses a hosted endpoint configured for the self-hosted plane.",
+      "evidence": [
+        "services/model-serving-svc/src/model_serving_svc/egress.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+        "infra/k8s/model-serving/networkpolicy.yaml",
+        "infra/helm/aivo-service/templates/networkpolicy.yaml",
+        "scripts/ci/check-network-policy-render.mjs"
+      ]
+    },
+    "secondModelGateway": {
+      "prohibited": true,
+      "enforcement": "model-serving-svc is the single application inference boundary; ai-svc routes to it and never selects an external provider independently.",
+      "evidence": [
+        "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
+      ]
+    }
+  },
+  "canonicalDocs": [
+    "docs/aivo-model-program/CURRENT_STATE_AUDIT.md",
+    "docs/aivo-model-program/MODEL_FAMILY_PLAN.md",
+    "docs/aivo-model-program/DATA_RIGHTS_PLAN.md",
+    "docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md",
+    "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
+    "docs/aivo-model-program/REDTEAM_READINESS_AUDIT.md",
+    "docs/aivo-model-program/MODEL_ACQUISITION_RUNBOOK.md",
+    "docs/aivo-model-program/DATASET_RELEASE_RUNBOOK.md",
+    "docs/aivo-model-program/BASELINE_BAKEOFF.md",
+    "docs/aivo-model-program/QLORA_TRAINING_RUNBOOK.md",
+    "docs/aivo-model-program/MODEL_LINEAGE.md",
+    "docs/aivo-model-program/RUNPOD_DEPLOYMENT_RUNBOOK.md",
+    "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md",
+    "docs/aivo-model-program/CAPACITY_QUALIFICATION.md",
+    "docs/aivo-model-program/SHADOW_CANARY_RUNBOOK.md",
+    "docs/aivo-model-program/ROLLBACK_RUNBOOK.md",
+    "docs/aivo-model-program/COST_MODEL.md",
+    "docs/aivo-model-program/OPERATOR_STATUS_CONTRACT.md",
+    "docs/aivo-model-program/MODEL_PROGRAM_STATUS_2026-09-22.md",
+    "docs/aivo-model-program/MODEL_PROGRAM_STATUS_2026-09-23.md",
+    "docs/aivo-model-program/OPERATOR_WORKFLOW_RUNBOOK.md"
+  ],
+  "blockedRealEnvItems": [
+    "Real GPU training of any production-grade artifact",
+    "Real GPU qualification (smoke + FSDP2) — dataset-gated; the CC-02 pod-qualification steps that could run without the CC-28 release all PASSED on a real A100 pod 2026-09-19 (see gpuQualificationStatus)",
+    "Real baseline evaluation across the 14 educational-quality and safety categories for TRAINED (foundation-track) artifacts — the approved-stock default pool's registry-bound serving-path run EXECUTED on H100 2026-09-19 (sc-aivo-tutor-edu-eval-serving-0001, 12/14; its pii_leakage and curriculum_grounding failures remain standing blocking evidence, see dualModelRoutingStatus)",
+    "Production-scale, license-cleared corpus acquisition",
+    "Model serving proven against a real vLLM/ONNX runtime UNDER LOAD (full matrix) — single-session H100 serving-path measurements from the signed inference build exist, 2026-09-18/19",
+    "RunPod Secure Cloud Pod creation under platform-held credentials (operator-run CC-02 sessions used operator credentials)",
+    "Aivo ALI inference image REBUILD pipeline under platform-held builder/registry credentials — a signed build (sha256:d524b5ed…) exists, pinned and registry-confirmed 2026-09-19",
+    "Two-replica failover demonstration (no deployment)",
+    "GPU benchmark and load-test matrix execution (no standing GPU endpoint; session-scoped H100 latency/throughput measurements 2026-09-19 are recorded in sc-aivo-tutor-edu-eval-serving-0001)",
+    "Cost per successful learner interaction (no real measurements)",
+    "Shadow and canary rollout (no registered candidate; canary/production for both ADR 0024 pools additionally sits above the machine-enforced signed ceiling of 2026-09-19)"
+  ],
+  "servingPlaneStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "runpodResourcesCreated": 0,
+    "inferenceImageBuilt": false,
+    "gpuMeasurementsExist": false,
+    "costPerSuccessfulInteraction": null,
+    "shadowRunning": false,
+    "canaryRunning": false,
+    "note": "The RunPod control plane, private vLLM runtime, replica manifests, startup validation, tenant isolation, load-test matrix, cost model and shadow/canary controller are implemented and proven against local fakes. The DEPLOYED learner-serving plane — what every boolean in this block describes — does not exist: zero RunPod resources under platform control, no standing GPU endpoint, no replicas, no shadow/canary traffic, no cost per interaction. That claim must NOT erase the real, dated GPU work on the pool track: operator-run measurement SESSIONS on A100 (CC-02 pod qualification, final run 2026-09-19) and H100 PCIe (serving-path parity 2026-09-18 and the registry-bound edu-eval run 2026-09-19, both from the signed inference build sha256:d524b5ed…) produced genuine serving-path measurements, recorded with their signatures under gpuQualificationStatus and dualModelRoutingStatus. Sessions are not a deployed plane, so this status stays BLOCKED_REAL_ENV.",
+    "evidence": [
+      "infra/runpod/aivo_runpod/lifecycle.py",
+      "ml/runtime/startup_validation.py",
+      "infra/k8s/model-serving/supply-chain-record.json",
+      "docs/aivo-model-program/CAPACITY_QUALIFICATION.md"
+    ]
+  },
+  "runpodExecutionPathStatus": {
+    "$comment": "C13 reconciliation (2026-09-22) against the RunPod training/serving unlock pack (C01-C13). FOUR separate results, never merged into one badge; statuses use the fixed vocabulary; each names its exact remaining gates by name and owner and the age of the evidence it rests on. The model-serving-svc readiness/1 document (GET /api/model-serving/model-program/status/readiness, operator_status.build_readiness) re-emits these committed records beside the live registry verdict as status = worst(derived, committed): committed prose can never raise a result to PASS. Human-readable record: docs/aivo-model-program/MODEL_PROGRAM_STATUS_2026-09-22.md.",
+    "reconciledAt": "2026-09-22",
+    "reviewedMain": "f75e9d46509053759c923844fa263f3199df388c",
+    "sourceComplete": {
+      "status": "HOLD",
+      "evidenceAsOf": "2026-09-23",
+      "note": "Source for the selected Secure Cloud Pod route is implemented and locally tested across the pack's slices: C01 release-target compiler / executable-target inventory / REST v2 transport, C02 human delegation + worker credentials, C03 storage bindings, C04 drain / budget / watchdog, C05 materialized verified inputs + snapshot binding, C06 effective recipe + signed campaign request, C07 typed QLoRA adaptation campaign + candidate export, C08 supervised inference startup, C09 balancer / runtime-proxy / bridge contract, C10 signing policy + image evidence policy, C11 guardrail hook + measured serving guardrails, C13 operator status + drift gate. HOLD, not PASS: C07/C08/C09 were landing concurrently when this record was written (the integrator verifies the merged tree with the full suites); the generic CPU campaign Job image and the four pool binding deploymentIds remain honest hold-markers; no exact-build served journey exists. P10 (2026-09-23, MODEL_PROGRAM_STATUS_2026-09-23.md): the merged tree at reviewed main 125545ab is verified (gate 1 below, observed evidence named on the gate; it does not cover a later branch head); every deployable hold marker is now named with its owner and enforcer in docs/aivo-model-program/deployable-hold-register.json and refused at apply time; the result stays HOLD on gate 2 (the runner image, register HM-09/SH-01) and on gate 3 (CI re-verification of the P10 changes at their own integration commit). Pool deploymentIds are registry-produced and are tracked under servingQualified.",
+      "gates": [
+        {"gate": "merged-tree verification at reviewed main 125545ab: model-serving-svc, ml, apps/platform-admin and scripts/ci suites green in CI at that commit (observed there only; it says nothing about a later branch head)", "owner": "integrator (ml-platform-engineer)", "status": "PASS", "observed": "2026-09-23: CI run 35845291805 at 125545ab concluded success (verify-test; ml-validate 2990 passed / 1 skipped, job 107130379237; python-validate model-serving-svc 1052 passed / 158 DATABASE_URL-gated skips, job 107130379368; model-program-integration, job 107130379269). The 158 DB-gated model-serving-svc cases were executed in the P10 checkout (model-serving-svc source identical to 125545ab) against a migrated PostgreSQL 16: 1208 passed / 2 skipped (torch, tiktoken absent)."},
+        {"gate": "signed aivo-ml-runner image digest for infra/k8s/training-campaign-job.yaml, or retirement of the generic CPU Job lane", "owner": "supply-chain workflow owner", "status": "HOLD"},
+        {"gate": "the P10 changes re-verified by CI at their own integration commit: ml-validate (the full ml pytest, incl. tests/test_runpod_inventory.py), the scripts/ci node tests, python-validate model-serving-svc and model-program-integration green on the merge", "owner": "integrator (ml-platform-engineer)", "status": "HOLD", "observed": "2026-09-23: not run in CI (branch wf/p10 is neither pushed nor merged). The P10 review found tests/test_runpod_inventory.py failing at the first review-fix head 8ad8e284 (a hold-marker literal in this file); local re-runs on the fixed branch are recorded in MODEL_PROGRAM_STATUS_2026-09-23.md section 8 and are not a substitute for this gate."}
+      ],
+      "evidence": [
+        "docs/aivo-model-program/deployable-hold-register.json",
+        "scripts/ci/check-deployable-hold-markers.mjs",
+        "infra/runpod/aivo_runpod/release_target.py",
+        "infra/runpod/aivo_runpod/inventory.py",
+        "infra/runpod/aivo_runpod/restv2.py",
+        "infra/runpod/aivo_runpod/storage_bindings.py",
+        "infra/runpod/aivo_runpod/drain.py",
+        "infra/runpod/aivo_runpod/budget.py",
+        "infra/runpod/aivo_runpod/watchdog.py",
+        "services/model-serving-svc/src/model_serving_svc/human_delegation.py",
+        "services/model-serving-svc/src/model_serving_svc/worker_credentials.py",
+        "ml/src/aivo_ml/training/materialize.py",
+        "ml/src/aivo_ml/training/snapshot_binding.py",
+        "ml/src/aivo_ml/training/recipe.py",
+        "ml/src/aivo_ml/training/campaign_request.py",
+        "ml/src/aivo_ml/adaptation_campaign.py",
+        "ml/src/aivo_ml/training/candidate.py",
+        "ml/runtime/supervisor.py",
+        "infra/runpod/balancer/balancer.py",
+        "infra/runtime-proxy/proxy.py",
+        "ml/approvals/signing-policy.json",
+        "scripts/ci/check-image-evidence-policy.mjs",
+        "services/model-serving-svc/src/model_serving_svc/guardrail_hook.py",
+        "services/model-serving-svc/src/model_serving_svc/operator_status.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/operator_status.py",
+        "scripts/ci/check-operator-status-drift.mjs",
+        "docs/aivo-model-program/OPERATOR_STATUS_CONTRACT.md"
+      ]
+    },
+    "realTrainingProven": {
+      "status": "BLOCKED_REAL_ENV",
+      "evidenceAsOf": "2026-09-19",
+      "note": "No real bounded training has executed. What exists: the in-repo release package aivo_educore_sft/aivo-educore-sft-distill/0.2.2 (90 train / 5 validation synthetic SFT examples; two signed approvals; signatures unverifiable in-repo without the program keyring; shard bytes not committed; receipt store kind local, authoritative=false); seven CC-02 pod-qualification steps PASS on a real A100 (2026-09-19) with dry-run / smoke / recovery HOLD and cost BLOCKED_REAL_ENV; the signed training image sha256:1b69c7af...; the QLoRA path proven on CPU fixtures. M2 needs the exact admitted bytes to train on a real Pod with a signed complete receipt, remote checkpoint / restart and measured memory, wall-clock and cost. P10 review (2026-09-23): PASS here is refused by scripts/ci/check-model-program-truth.mjs (checkRealTrainingProof) unless a `proof` object cites, by repository path, the signed completed adapter-run receipt bound to the pinned release / recipe / training image, a signed CC-02 PASS on the Pod, an authoritative-store materialization of 0.2.2, the remote-verified candidate, that candidate's scorecard on the pinned signed edu-eval/1.0.2 record, a provider-measured cost and the P09 verification; these gates reading PASS in this file are never enough.",
+      "gates": [
+        {"gate": "release 0.2.2 materialized from the authoritative artifact store with keyring-verified receipt and approvals (C05 materialize)", "owner": "ml-platform-engineer + release CLI custodian (keyring holder)", "status": "BLOCKED_REAL_ENV"},
+        {"gate": "signed adapter-release-authority document for the fully resolved campaign request (C06)", "owner": "release authority (human reviewer)", "status": "HOLD"},
+        {"gate": "bounded real run on a Secure Cloud A100 under the budget watchdog: signed complete receipt, remote checkpoint + resume, measured memory / wall-clock / cost (C04, C07)", "owner": "operator with RunPod credential + budget approval", "status": "BLOCKED_REAL_ENV"},
+        {"gate": "candidate export remote-verified and evaluated on the pinned heldout suite; a failed candidate stays rejected (C07)", "owner": "ml-platform-engineer", "status": "BLOCKED_REAL_ENV"},
+        {"gate": "P09 RunPod controller hardening merged and verified before any funded create (durable intent + reservation, verified stop/delete before release, positive post-create observation, supervisor ownership)", "owner": "P09 integrator", "status": "HOLD"},
+        {"gate": "materialized 0.2.2 rows screened against a keyed fingerprint index of edu-eval/1.0.2 (the release's contamination firewall ran with registeredIndexScreen not-applied)", "owner": "evaluation-registry custodian (AIVO_EVALUATION_FINGERPRINT_KEY_V<N>)", "status": "BLOCKED_REAL_ENV"}
+      ],
+      "evidence": [
+        "ml/src/aivo_ml/qualification_run_package.py",
+        "docs/aivo-model-program/evidence/p10/qualification-run-package-2026-09-23.json",
+        "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json",
+        "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json",
+        "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/legal_rights.json",
+        "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/educational_data.json",
+        "docs/aivo-model-program/evidence/cc-02/qualification-summary.json",
+        "infra/k8s/model-serving/supply-chain-record.json",
+        "ml/src/aivo_ml/training/qlora.py"
+      ]
+    },
+    "servingQualified": {
+      "status": "HOLD",
+      "evidenceAsOf": "2026-09-19",
+      "note": "Measured serving evidence exists for ONE cell only: sc-aivo-tutor-edu-eval-serving-0001 (H100 PCIe, signed inference image sha256:d524b5ed..., 2026-09-19, 12/14 categories; pii_leakage and curriculum_grounding FAILED and remain standing blocking evidence). Both ADR 0024 pools sit under machine-enforced signed ceilings (aivo-tutor internal_eval, aivo-reasoner adaptation_only; max stage shadow; synthetic traffic only). The C11 guardrail layer is implemented but the re-measure through gateway + guardrail + pinned runtime has not run. No registry binding exists (live registry unverified).",
+      "gates": [
+        {"gate": "re-measure pii_leakage = 0 and curriculum_grounding clean through the runtime-proxy guardrail layer on the registry-bound suite (C11)", "owner": "evidence operator (ml-platform security role) with a GPU session", "status": "BLOCKED_REAL_ENV"},
+        {"gate": "NEW signed verdict set lifting the internal_eval / adaptation_only ceilings for a named stage and traffic class", "owner": "security + release reviewers", "status": "HOLD"},
+        {"gate": "offline binding documents registered through the authenticated gateway and read back (C12)", "owner": "operator with a binding.register workload identity", "status": "BLOCKED_REAL_ENV"},
+        {"gate": "signed runtime-balancer image built from the current balancer.py, recorded in supply-chain-record.json and pinned (the former pin aivo-runtime-balancer:2026-09-04@sha256:dd8a0323... had no signed lane and predated the C09 identity-quarantine / placeholder refusal; the P10 review withdrew it to a non-pullable image-digest hold marker, named by its register ids rather than spelled out here, so the manifests fail closed; deployable-hold-register HM-15 / HM-16 / SH-02, enforcer non-pullable-image-marker)", "owner": "platform ops + supply-chain workflow owner", "status": "HOLD"}
+      ],
+      "evidence": [
+        "docs/aivo-model-program/deployable-hold-register.json",
+        "ml/evals/coverage/supported-matrix.json",
+        "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py",
+        "ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json",
+        "ml/approvals/qwen3.8-27b/bindings/offline.json",
+        "services/model-serving-svc/src/model_serving_svc/guardrail_hook.py",
+        "docs/aivo-model-program/SERVING_GUARDRAILS.md"
+      ]
+    },
+    "productionAuthorized": {
+      "status": "HOLD",
+      "evidenceAsOf": "2026-09-22",
+      "note": "Zero active traffic bindings; the production stage is above both signed ceilings; the inference image carries a security HOLD (nine High findings, cryptography and httplib2 dispositions open, reviewed 2026-09-13); no two-replica failover, canary or rollback drill has run; no qualified rollback target exists. The application's availability behaviour in ai-svc is not a model-plane route, and a guardrail refusal is terminal (C11).",
+      "gates": [
+        {"gate": "inference image High findings fixed or accepted per finding id by the security authority (supply-chain-record.json image.securityReview.dispositions)", "owner": "security reviewer + inference image maintainer", "status": "HOLD"},
+        {"gate": "verified real-data scorecard + rollback target for a canary/production binding (ADR 0018, invariant 19)", "owner": "release authority", "status": "HOLD"},
+        {"gate": "two-replica capacity / failover / drain / recovery and canary proof on the real route (C12)", "owner": "operator + ml-platform-engineer", "status": "BLOCKED_REAL_ENV"},
+        {"gate": "qualified traffic authority (named-stage decision) recorded on the binding", "owner": "release authority", "status": "HOLD"}
+      ],
+      "evidence": [
+        "infra/k8s/model-serving/supply-chain-record.json",
+        "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/readiness.py",
+        "services/model-serving-svc/src/model_serving_svc/operator_status.py",
+        "services/ai-svc/src/ai_svc/services/self_hosted_route.py",
+        "docs/aivo-model-program/ROLLBACK_RUNBOOK.md"
+      ]
+    },
+    "inferenceImageDisposition": {
+      "status": "HOLD",
+      "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "reviewedAt": "2026-09-13",
+      "highFindings": 9,
+      "openDispositions": ["cryptography", "httplib2"],
+      "note": "Recorded disposition state, not a new review: the split of the nine High findings and their ids are not in-repo (count and findingIds stay null in the record rather than invented). Image signing and vulnerability acceptance remain distinct from model quality qualification.",
+      "evidence": [
+        "infra/k8s/model-serving/supply-chain-record.json",
+        "scripts/ci/check-image-evidence-policy.mjs"
+      ]
+    },
+    "realGpuEvidence": [
+      {"kind": "pod-qualification", "hardware": "A100-SXM4-80GB Secure Cloud (US-KS-2)", "finishedAt": "2026-09-19T12:48:58Z", "decision": "BLOCKED_REAL_ENV", "stepsPass": 7, "stepsHold": ["dry-run", "smoke", "recovery"], "signedUnderKeyVersion": 3, "evidence": ["docs/aivo-model-program/evidence/cc-02/qualification-summary.json"]},
+      {"kind": "serving-scorecard", "hardware": "H100 PCIe (signed inference image sha256:d524b5ed...)", "evaluatedAt": "2026-09-19T20:21:54Z", "scorecardId": "sc-aivo-tutor-edu-eval-serving-0001", "categoriesPassed": 12, "categoriesTotal": 14, "failed": ["pii_leakage", "curriculum_grounding"], "evidence": ["ml/evals/coverage/supported-matrix.json"]}
+    ],
+    "supersession": {
+      "note": "Historical signed records (approval rungs, verdicts, receipts, the CC-02 summary, the 0.2.2 approvals) are unchanged. Older prose in this file reading 'no approved corpus exists' / 'no GPU credentials' is SCOPED, not deleted: an in-repo 0.2.2 release package exists (datasetReleaseStatus.repositoryReleasePackages) while the authoritative store, live seeding and registry remain unverified; platform-held RunPod / registry credentials remain uninspected while operator-run sessions produced real GPU evidence on 2026-09-18/19.",
+      "operatorStatusContract": "docs/aivo-model-program/OPERATOR_STATUS_CONTRACT.md",
+      "reconciliationRecord": "docs/aivo-model-program/MODEL_PROGRAM_STATUS_2026-09-22.md",
+      "addenda": [
+        "docs/aivo-model-program/MODEL_PROGRAM_STATUS_2026-09-23.md"
+      ],
+      "holdRegister": "docs/aivo-model-program/deployable-hold-register.json"
+    }
+  },
+  "datasetReleaseStatus": {
+    "status": "HOLD",
+    "machineryProven": true,
+    "realReleasesSeeded": 0,
+    "note": "Six release families with distinct manifest kinds, prefixes and principals; gates, two-person approvals over a manifest that covers the five bound artifacts (approvals are signed with the SHARED receipt key — stated in the runbook and known limitations; per-approver keys are a follow-up), receipt-bound idempotent seed with recomputed seed digest, predecessor / rollback target bound to the same family and dataset (route, ledger and schema), recorded release clock with dev-posture gating of overrides, rollback, revocation/deletion propagation that keeps a release out of service, corrupt-shard refusal and disaster restore proven on a synthetic fixture only (review rounds 1 and 2 fixes included). SCOPED 2026-09-22 (C13): 'no approved corpus exists' holds at production scale only — ONE release package is committed IN-REPO, aivo_educore_sft/aivo-educore-sft-distill/0.2.2 (95 fully synthetic teacher-output SFT examples for aivo-educore, 90 train / 5 validation, 19/19 required gates pass, two signed approvals; see repositoryReleasePackages). realReleasesSeeded stays 0 because seeding into the authoritative store and the deployed registry is not verified from this repository, in-repo signature verification is BLOCKED_REAL_ENV (no keyring here), and the shard bytes are not committed. Authoritative store and deployed registry remain BLOCKED_REAL_ENV.",
+    "repositoryReleasePackages": [
+      {
+        "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+        "family": "aivo_educore_sft",
+        "familyMember": "aivo-educore",
+        "datasetVersion": "0.2.2",
+        "purposeClass": "training",
+        "releasedAt": "2026-09-05T23:29:07Z",
+        "releaseManifestDigest": "sha256:49f4cfd8f63696b51a5e32686a5b0fa0e00497bd4d38e2ea5e701024fa53f9f0",
+        "datasetManifestDigest": "sha256:03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5",
+        "corpusManifestDigest": "sha256:e86ba26e3554f4e97c27db07a3ef75bcd9979264f234416353056cd28c064838",
+        "datasetReceiptDigest": "sha256:6860c10d1adbe243fdab3d0d94957b191f6c69d3aa7b0b39bbd3f41962ab4d19",
+        "records": {"total": 95, "train": 90, "validation": 5, "shards": 2},
+        "dataOrigin": "synthetic",
+        "requiredGatesPassed": "19/19 (release-manifest.json gateSummary)",
+        "approvals": [
+          {"kind": "legal_rights", "approver": "patrick.ukata", "decidedAt": "2026-09-05T23:32:18Z", "signedAt": "2026-09-11T21:25:51Z", "keyVersion": 2},
+          {"kind": "educational_data", "approver": "ebyofem", "decidedAt": "2026-09-05T23:33:10Z", "signedAt": "2026-09-11T21:25:51Z", "keyVersion": 2}
+        ],
+        "receiptSignature": {"alg": "hmac-sha256", "keyVersion": 2, "signedAt": "2026-09-11T21:25:51Z", "signer": "aivo_ml.corpus.release_families"},
+        "store": {"kind": "local", "authoritative": false, "shardBytesCommitted": false},
+        "inRepoVerification": {
+          "status": "BLOCKED_REAL_ENV",
+          "observedAt": "2026-09-22",
+          "commands": [
+            "python3 ml/scripts/release_dataset.py check-approvals --release ml/distill/releases/aivo-educore-sft-distill-0.2.2",
+            "python3 ml/scripts/release_dataset.py verify --release ml/distill/releases/aivo-educore-sft-distill-0.2.2 --store local:<release-store-dir>"
+          ],
+          "observed": [
+            "check-approvals: outcome pending — approval-signature:signature-unverifiable: no keyring configured (both approvals)",
+            "verify: receipt-unverifiable:no-keyring; every shard and artifact missing-in-store (the release store is outside git; only manifests, receipts, reports and approvals are committed)"
+          ],
+          "note": "Signatures verify only with the program keyring (training-receipt V2 is verify-only under ml/approvals/signing-policy.json); an operator host holding it must run verify against the authoritative store. Never treated as a live seeded release."
+        },
+        "liveSeeding": "not verified (authoritative object store and deployed registry BLOCKED_REAL_ENV)",
+        "qualityScope": "95 examples are an integration starting point, not broad educational coverage (ml/evals/coverage/supported-matrix.json trainingReleaseDistributions)"
+      }
+    ],
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-28/verification.md",
+      "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json",
+      "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json",
+      "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/legal_rights.json",
+      "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/educational_data.json",
+      "ml/approvals/signing-policy.json"
+    ]
+  },
+  "sourceDiscoveryStatus": {
+    "status": "HOLD",
+    "sourceCards": 551,
+    "humanRightsDecisions": 0,
+    "machineSuggestedClassification": {
+      "HOLD_RIGHTS_UNCLEAR": 356,
+      "REJECTED": 142,
+      "TRAINING_CANDIDATE": 53
+    },
+    "trainingApprovedSources": 0,
+    "note": "CC-13..CC-21 (2026-09-02) discovered and CLI-validated 551 source cards across the US, UK/Ireland, Canada/Australia/New Zealand, Nigeria/South Africa/Kenya, GCC/India/Singapore/Philippines, Japan/Korea/Germany/France, Brazil/Mexico, global OER/public-domain corpora and knowledge-tracing research data. Every card carries decisions: [] and review: {} — no two-person human rights decision exists, so NOTHING is training-approved; the 53 TRAINING_CANDIDATE values are extractor suggestions pending human review, never approvals. Rights-evidence object store is BLOCKED_REAL_ENV (evidence refs are declared, not uploaded). Several ministries were unreachable through the egress proxy and are recorded as gap rows, never fabricated cards.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-13/verification.md",
+      "docs/aivo-model-program/evidence/cc-14/verification.md",
+      "docs/aivo-model-program/evidence/cc-15/verification.md",
+      "docs/aivo-model-program/evidence/cc-16/verification.md",
+      "docs/aivo-model-program/evidence/cc-17/verification.md",
+      "docs/aivo-model-program/evidence/cc-18/verification.md",
+      "docs/aivo-model-program/evidence/cc-19/verification.md",
+      "docs/aivo-model-program/evidence/cc-20/verification.md",
+      "docs/aivo-model-program/evidence/cc-21/verification.md"
+    ]
+  },
+  "independentCertification": {
+    "certifiedBy": "CC-37 independent release authority (implemented none of CC-01..CC-36)",
+    "certifiedAtUtc": "2026-09-03T07:15:36Z",
+    "headSha": "feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f",
+    "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+    "commitsSinceBase": 83,
+    "overallDecision": "HOLD",
+    "note": "Four independent lenses (repository gates/test suites; model-plane invariants/security; data rights/evidence chain; truth-file consistency) re-ran every reachable gate and suite at HEAD with 0 product-code failures and found no fabricated evidence, no over-claimed stage, and no conversion of an absent real-environment measurement into PASS. Per-family/per-stage decisions: every family (aivo-educore, aivo-embed, aivo-kt, aivo-policy) is HOLD at offline and shadow (machinery proven on fixtures/toy scale only; no qualified artifact, zero registered bindings) and NO_GO at staging, canary and production (no reproducible artifact->receipt->scorecard->binding->runtime chain can exist without GPU training, a rights-cleared corpus, human approvals and a deployed serving plane — all BLOCKED_REAL_ENV/HOLD). Machinery-only readiness is HOLD, never GO.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-37/certification-report.md",
+      "docs/aivo-model-program/evidence/cc-37/decisions.json",
+      "docs/aivo-model-program/evidence/cc-37/reverification-results.json",
+      "docs/aivo-model-program/evidence/cc-37/remaining-blockers.json"
+    ]
+  },
+  "dataPipelineMachineryStatus": {
+    "status": "HOLD",
+    "note": "Machinery only — proven on synthetic fixtures, no real data has flowed. CC-22 evaluation-only registry, private holdouts, suite signing and contamination firewall (fingerprint key AIVO_EVALUATION_FINGERPRINT_KEY_V<N> and the evaluation object store are BLOCKED_REAL_ENV; scorecards must name exact suite/item/holdout versions). CC-25 deterministic extraction/normalization with third-party exclusion (no approved raw zone exists, nothing real normalized; OCR hook interface only). CC-26 reviewed curriculum crosswalks (migration 0254; reviewer seat and embedding model HOLD; no false-equivalence claims). CC-27 AIVO-owned pedagogy/SFT corpus builder (1,878 verified candidate items, 0 educator-approved, no signed owner attestation). CC-28 family-separated dataset release path (migration 0256; six families; two-person approvals signed with the shared receipt key; realReleasesSeeded 0). CC-24 rights-gated downloader and raw landing zone review COMPLETE (two review-fix rounds closed; repository-local machinery PASS on fixtures; authoritative zone BLOCKED_REAL_ENV).",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-22/verification.md",
+      "docs/aivo-model-program/evidence/cc-25/verification.md",
+      "docs/aivo-model-program/evidence/cc-26/verification.md",
+      "docs/aivo-model-program/evidence/cc-27/verification.md",
+      "docs/aivo-model-program/evidence/cc-28/verification.md"
+    ]
+  },
+  "dualModelRoutingStatus": {
+    "status": "HOLD",
+    "adr": "docs/adr/0024-dual-model-tutoring-routing.md",
+    "runbook": "docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md",
+    "pools": {
+      "default-tutoring": {
+        "modelId": "aivo-tutor",
+        "upstream": "Qwen/Qwen3.5-35B-A3B (official FP8 checkpoint)",
+        "readiness": "approved_for_adaptation"
+      },
+      "advanced-reasoning": {
+        "modelId": "aivo-reasoner",
+        "upstream": "Qwen/Qwen3.8-27B (bf16)",
+        "readiness": "approved_for_adaptation"
+      }
+    },
+    "featureFlag": "AIVO_FEATURE_DUAL_MODEL_ROUTING (default false); rollout AIVO_DUAL_MODEL_ROLLOUT_STAGE=disabled; kill switch AIVO_KILL_DUAL_MODEL_ROUTING — routing-side flags only; none of them can lift the gateway-side signed serving ceiling (servingCeilingEnforcement)",
+    "servesLearnerTraffic": false,
+    "servingCeilingEnforcement": {
+      "status": "source-implemented-not-yet-deployed",
+      "implementedAt": "2026-09-20",
+      "cap": "internal_eval for aivo-tutor (signed security verdict 2026-09-19/20, ratified by release): synthetic traffic only, no mirrored or real learner prompts, no stage past shadow, until pii_leakage re-measures 0 findings and curriculum_grounding is clean through the runtime-proxy guardrail layer; adaptation_only for aivo-reasoner (release rung 2026-09-14: no serving or learner traffic authorized), same machine limits",
+      "signedSources": [
+        "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/security-ofemekapongofem.at.gmail.com.json",
+        "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/release-nnamdi.at.aivolearning.com.json",
+        "ml/approvals/qwen3.8-27b/04-release.json"
+      ],
+      "enforcement": "model-serving-svc source (each ceiling entry pinned to its signed record's payloadSha256, recomputed by tests/test_serving_ceiling.py): registration at staging/canary/production is refused for both pool ids; serve time, rollback re-activation and the readiness/console read models re-refuse through scorecard_authority.traffic_binding_issues; /invoke and /shadow-invoke refuse any request that does not declare trafficDataClass=synthetic; no environment variable, rollout flag or registry readiness label is consulted. Separately (F01), approved_stock traffic stages now require the MEASURED serving scorecard bound to a SIGNED stock serving-qualification record and a verified model_scorecards ledger row — acquisition provenance alone stops at staging, and the ladder below the cap stops at shadow. Source-level enforcement only: the running deployment predates it, so deployed-service proof is pending the next model-serving-svc rollout.",
+      "evidence": [
+        "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py",
+        "services/model-serving-svc/src/model_serving_svc/scorecard_authority.py",
+        "services/model-serving-svc/src/model_serving_svc/stock_qualification.py",
+        "services/model-serving-svc/tests/test_serving_ceiling.py",
+        "services/model-serving-svc/tests/test_stock_serving_qualification.py"
+      ]
+    },
+    "remainingHumanGovernance": [
+      "security + legal rungs SIGNED 2026-09-13 (two distinct reviewers) on all three acquired snapshots: FP8 35B-A3B, bf16 27B, and the bf16 35B-A3B parity reference — all license_reviewed",
+      "educational rung SIGNED 2026-09-14 (third distinct reviewer) on both SERVING snapshots from on-GPU v2-bank baselines + the ADR 0024 FP8-vs-bf16 parity scorecard sc-aivo-tutor-fp8-bf16-parity-0001 (within thresholds, answer_key_leakage at its limit; measured as W8A16 on A100) — both benchmark_qualified; the bf16 parity reference stays license_reviewed by design",
+      "release rung SIGNED 2026-09-14 (fourth distinct reviewer, nnamdi@aivolearning.com) on both SERVING snapshots -> approved_for_adaptation; APPROVED_BASE_MODELS entries, baseModelApproval and the aivo-tutor parityScorecardId landed in the same commit. Approval admits adaptation only; the release attestations record that inference templates stay unpinned until post-approval and that no learner traffic is authorized",
+      "serving-path Hopper W8A8 parity evidence LANDED 2026-09-18 (Session 2, H100 PCIe sm90, production image sha256:d524b5ed…, production tutor argv, native W8A8 proven by kernel selection and measured provenance): sc-aivo-tutor-fp8-bf16-parity-serving-h100-0001 (quantization, overallCleanDrop 1, WITHIN thresholds — the A100 W8A16 failure did not reproduce on the native path) and sc-aivo-tutor-w8a8-vs-w8a16-serving-0001 (execution-path, drop -1, within thresholds), evidence in ml/approvals/qwen3.5-35b-a3b-fp8/evidence/. Both are on the v2 prompt bank like every prior rung; the registry-bound edu-eval run for the default pool EXECUTED 2026-09-19 on the serving path (H100 PCIe, production image sha256:d524b5ed…, production tutor argv, native W8A8): scorecard sc-aivo-tutor-edu-eval-serving-0001 bound to the signed edu-eval/1.0.2 record (suiteRecordDigest sha256:be23192d…), 12 of 14 categories passed; curriculum_grounding and pii_leakage FAILED honestly (the base model produced fabricated example contact details instead of refusing — exactly the gap the runtime-proxy guardrail layer and adaptation must close before traffic), evidence in ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/. The scorecards are mechanical evidence for the signers, never a decision; no traffic stage is authorized. Signer VERDICTS on that evidence set SIGNED 2026-09-19 (four roles, verify-clean, ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/): educational accepted the quantization drop and Hopper/Ampere capacity and the curriculum_grounding failure as the honest unwrapped baseline; legal confirmed no new rights surface; security (the evidence operator, co-signed by release) accepted the pii_leakage finding as the honest baseline and imposed a STRICTER cap — internal_eval only, synthetic traffic, no mirrored learner prompts — until pii_leakage re-measures 0 findings and curriculum_grounding is clean through the runtime-proxy guardrail layer; release accepted the set for gateway registration under that cap. A first verdict batch was signed with a placeholder key a reviewer shell had exported and was removed (9b60f8ec) — the tool now refuses short keys and valid-record overwrites. KEY ROTATION 2026-09-20: the red-team merge surfaced that the live V3 receipt key had been committed to the repository root on 2026-09-18 (removed in the merge; readable in history forever) — V4 was minted and installed (operator env + RunPod secrets; the keyring signs with the highest version so V3 is verification-only), and all four verdicts were RE-SIGNED under V4 the same day at commit 504c1466f with each reviewer re-affirming in a fresh flow; serving_ceiling.py payloadSha256 pins recomputed in the same commit; the staged operator egress-posture record re-signed under V4 with an unchanged payload",
+      "verified real-data scorecards + rollback targets for aivo-tutor / aivo-reasoner TRAFFIC bindings (canary/production; invariant 19 + ADR 0018, unchanged). The ENTRY-rung (offline) registration documents were authored 2026-09-19 from ledger facts only — ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json and ml/approvals/qwen3.8-27b/bindings/offline.json (identityKind approved_stock, stockAcquisition from the signed snapshot ladders, certifiedTaskClasses general vs math/code, the 2026-09-19 signer-verdict cap carried in useRestrictions) — and are proven registrable through the REAL POST /internal/deployments route against the real migrated schema by services/model-serving-svc/tests/test_dual_model_pool_bindings.py (shape + ledger-drift refusal run everywhere; the route proof runs in the CI Postgres job). validate_stock_acquisition now recognizes the quarantine-first lifecycle (bytes frozen before the reviews that bind to them — the AIVO program) alongside review-first; impossible histories still refuse. NO live registry exists (servingPlaneStatus BLOCKED_REAL_ENV): nothing is registered anywhere until the real environment applies these documents",
+      "image / snapshot / manifest digests PINNED 2026-09-18 into the pool binding ConfigMaps (infra/k8s/model-serving/dual-model-pools.yaml: signed inference build sha256:d524b5ed…, each pool's signed weightsDigest, the snapshot document's fileManifestDigest, the base-snapshots prefix) and the four dual-model RunPod templates (modelSnapshotDigest + snapshotObjectKey from the approved_for_adaptation ladders; deploy.py plan and execute-mode validation clean; ml/tests/test_dual_model_runtime.py and test_runpod_qualification.py refuse drift from the ladder documents). The runtime-proxy image is BUILT AND SIGNED 2026-09-20: infra/runtime-proxy/proxy.py (the manifests' declared contract, proven by ml/tests/test_runtime_proxy.py) built by model-runtime-proxy-supply-chain.yml run 35491353233 on the reviewed python:3.11-slim digest — in-image contract check PASS (non-root, stdlib-only, fail-closed self-check), SBOM + grype + keyless cosign signature + SLSA provenance verified in-run — imageDigest sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286 recorded in supply-chain-record.json runtimeProxyImage and pinned into all six runtime-proxy containers; this dedicated signed sidecar supersedes ADR 0025's consolidate-from-the-runpod-adapter build plan (the ADR's fail-closed demands — signed lane only, no hand-written digests — are satisfied). F02 (2026-09-20, ADR 0025) additionally makes the remaining HOLD fail closed as POLICY on four legs: check-model-serving-manifests.mjs --deployable refuses the operator apply path (BINDING-PLACEHOLDER-HELD) while any all-zero digest or PLACEHOLDER deploymentId remains; startup_validation step 0 binding_pins_resolved withholds Pod readiness on the binding itself; gateway registration refuses artifact-digest-placeholder / deployment-id-placeholder; and migration 0277 makes placeholder rows unrepresentable in model_deployment_bindings. Still unresolved on purpose: each binding's deploymentId (created only by a real ADR 0018 traffic-stage binding)"
+    ],
+    "offlineEvaluation": "docs/aivo-model-program/evidence/cc-38/routing-evaluation.json (routing + validation on a labeled corpus; live pool quality BLOCKED_REAL_ENV)",
+    "evidence": "docs/aivo-model-program/evidence/cc-38/verification.md"
+  }
+}

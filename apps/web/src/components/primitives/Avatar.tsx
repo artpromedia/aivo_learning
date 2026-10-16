@@ -33,7 +33,11 @@ export function Avatar({ src, alt = "", initials, background, size = "md", class
       {src ? (
         <img src={src} alt={alt} className="size-full object-cover" />
       ) : (
-        <span aria-hidden>{initials}</span>
+        // Painted via ::before so the initials are visible but not a DOM text
+        // node: axe label-content-name-mismatch counts visible text nodes
+        // (aria-hidden included) when comparing against a control's
+        // accessible name, which made labeled avatar buttons unfixable.
+        <span aria-hidden data-initials={initials} className="before:content-[attr(data-initials)]" />
       )}
       {src ? null : <span className="sr-only">{alt}</span>}
     </span>
