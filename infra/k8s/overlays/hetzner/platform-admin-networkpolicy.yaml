@@ -60,6 +60,14 @@ spec:
           port: 3007
         - protocol: TCP
           port: 3069
+    # Continuity API calls reach the family service on its in-cluster port.
+    - to:
+        - podSelector:
+            matchLabels:
+              app: family-svc
+      ports:
+        - protocol: TCP
+          port: 3000
     # Outbound HTTPS for Cloudflare Access JWKS verification (cdn-cgi/access/certs).
     - to:
         - ipBlock: { cidr: 0.0.0.0/0 }

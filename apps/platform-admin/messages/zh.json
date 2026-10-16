@@ -1,4 +1,70 @@
 {
+  "platformContinuity": {
+    "title": "连续性审查", "subtitle": "审查学习记录关联和账户管理者恢复请求。",
+    "tabs": { "label": "连续性工作流", "duplicate": "重复记录审查", "recovery": "账户恢复" },
+    "duplicate": {
+      "privacy": "仅提供外部 ID。后端测试向量明确前，不提供其他哈希信号。",
+      "learner": "学习者 ID", "externalId": "外部 ID", "email": "监护人邮箱", "dob": "出生日期", "name": "学习者姓名",
+      "invalidLearner": "请输入有效的学习者 UUID。", "requiredSignal": "请至少输入一个信号。", "invalidSignal": "请检查信号值后重试。",
+      "discover": "查找可能的重复记录", "noCandidate": "此请求没有可供审查的候选记录。", "candidate": "候选记录 ID：",
+      "reasonRequired": "解决候选记录前请输入原因。", "linkIsNotMerge": "关联记录不等于合并记录。",
+      "resolution": "处理方式", "link": "关联", "dismiss": "忽略", "escalate": "升级处理", "scopes": "关联范围",
+      "reason": "原因", "resolve": "处理候选记录"
+    },
+    "recovery": {
+      "invalidUuid": "请输入有效的学习者和成人 UUID。",
+      "pickerUnavailable": "没有家庭成人选择器。请输入新管理者的 UUID；服务会验证其是否为该学习者租户中的有效监护人。",
+      "learner": "学习者 ID", "manager": "新管理者用户 ID", "draft": "创建恢复草稿", "openInFlight": "打开进行中的迁移"
+    },
+    "states": {
+      "pending": "处理中...", "loading": "正在加载迁移...", "forbiddenTitle": "访问被拒绝", "forbiddenBody": "您的平台角色无权审查此迁移。",
+      "unavailableTitle": "连续性服务不可用", "unavailableBody": "无法连接服务，未进行任何更改。",
+      "none": "无", "yes": "是", "no": "否", "emptyTitle": "未找到迁移", "emptyBody": "此 ID 没有可用的迁移。"
+    },
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "此学习者已有正在进行的迁移。", "STALE_PREVIEW": "预览已过期。请重新加载最新迁移。",
+      "STALE_VERSION": "迁移已更改。请重新加载最新版本。", "ILLEGAL_TRANSITION": "此迁移无法执行该更改。所选成人可能已经管理此学习者。",
+      "PARTY_NOT_REQUIRED": "审查者不是此迁移的必需参与方。", "DECISION_ALREADY_RECORDED": "此预览已记录决定。",
+      "VERIFICATION_REQUIRED": "未接受所需的验证。", "SCOPE_NOT_ALLOWED": "一个或多个共享范围不被允许。",
+      "CROSS_TENANT_DENIED": "服务不允许此跨租户请求。", "NOT_COMPENSABLE": "一个或多个影响无法撤销。",
+      "AUTHORITY_REVOKED": "您的审查权限已失效。", "IDEMPOTENCY_KEY_REUSED": "此请求键已用于不同的信息。",
+      "VALIDATION_FAILED": "服务拒绝了请求。请确认该成人是此租户中的有效监护人。",
+      "NOT_FOUND": "未找到请求的迁移。", "FORBIDDEN": "您无权执行此操作。", "UNKNOWN": "无法完成请求。"
+    },
+    "kinds": {
+      "family_to_school_link": "家庭与学校关联", "school_programme_exit": "退出学校项目", "school_change": "更换学校",
+      "payer_change": "更换付款人", "duplicate_review": "重复记录审查", "account_manager_recovery": "账户管理者恢复"
+    },
+    "statuses": {
+      "drafted": "草稿", "previewed": "已预览", "awaiting_decisions": "等待决定", "authorized": "已授权",
+      "committing": "正在提交", "committed": "已完成", "cancelled": "已取消", "compensated": "已补偿", "failed": "失败"
+    },
+    "previewSections": { "Shared": "共享", "Kept private": "保持私密", "Requires review": "需要审查", "Unavailable": "不可用" },
+    "scopes": {
+      "profile_basics": "个人资料基本信息", "progress_summary": "进度摘要", "mastery_estimates": "掌握程度估算",
+      "accommodations_active": "有效便利措施", "assessment_history": "评估历史", "iep_documents": "个别教育计划文件"
+    },
+    "detail": {
+      "title": "迁移详情", "subtitle": "审查最新预览、决定和收据。",
+      "staleTitle": "迁移已更改", "staleBody": "继续操作前请重新加载最新版本。", "reloadLatest": "重新加载最新版本",
+      "learningRecords": "学习记录", "sharingPermission": "共享权限", "paymentResponsibility": "付款责任",
+      "unchanged": "不会更改。", "paymentChanges": "可能按预览所示更改。", "managerOnly": "此请求只更改账户管理者。",
+      "kindCopy": {
+        "family_to_school_link": { "records": "可能关联所选记录。", "sharing": "共享范围遵循所选范围。" },
+        "school_programme_exit": { "records": "学校项目记录可能解除关联。", "sharing": "共享权限可能结束。" },
+        "school_change": { "records": "所选记录可能转到目标学校。", "sharing": "共享范围遵循所选范围。" },
+        "duplicate_review": { "records": "可能关联所选记录。", "sharing": "共享范围遵循所选范围。" }
+      },
+      "preview": "预览", "evidenceCompatible": "兼容的证据", "evidenceIncompatible": "不兼容的证据", "evidenceStale": "过期的证据",
+      "reassessment": "已转交重新评估", "irreversibleWarning": "不可逆的外部影响",
+      "secondGuardianTitle": "等待第二位监护人", "secondGuardianBody": "第二位监护人决定前，审查者不能执行操作。",
+      "previewAction": "预览迁移", "reviewerDecision": "审查者决定", "verification": "验证方式",
+      "verificationRef": "验证参考", "approve": "批准", "reject": "拒绝", "commit": "提交或恢复",
+      "reason": "原因", "cancel": "取消", "compensate": "补偿", "receipts": "收据", "notCompensable": "不可补偿",
+      "affiliationUnavailable": "关联信息不可用。学校没有更改。",
+      "noPreviewTitle": "预览尚未就绪", "noPreviewBody": "记录决定前请先请求预览。"
+    }
+  },
   "language": {
     "switcher": {
       "triggerLabel": "语言：{locale}",
@@ -209,6 +275,7 @@
         "curriculum-mappings": "课程映射",
         "curriculum-ops": "课程运维",
         "generation-health": "基线与生成状态",
+        "continuity": "连续性审查",
         "notifications": "通知",
         "feature-flags": "功能开关",
         "platform-config": "平台配置",

@@ -1,4 +1,70 @@
 {
+  "platformContinuity": {
+    "title": "継続性レビュー", "subtitle": "学習記録のリンクとアカウント管理者の復旧申請を確認します。",
+    "tabs": { "label": "継続性ワークフロー", "duplicate": "重複レビュー", "recovery": "アカウント復旧" },
+    "duplicate": {
+      "privacy": "利用できるのは外部IDのみです。バックエンドのテストベクターが用意されるまで、他のハッシュは提供しません。",
+      "learner": "学習者ID", "externalId": "外部ID", "email": "保護者のメール", "dob": "生年月日", "name": "学習者名",
+      "invalidLearner": "有効な学習者UUIDを入力してください。", "requiredSignal": "少なくとも1つのシグナルを入力してください。", "invalidSignal": "値を確認して再試行してください。",
+      "discover": "重複候補を検索", "noCandidate": "このリクエストに確認可能な候補はありません。", "candidate": "候補ID:",
+      "reasonRequired": "候補を解決する理由を入力してください。", "linkIsNotMerge": "レコードのリンクは統合ではありません。",
+      "resolution": "解決方法", "link": "リンク", "dismiss": "却下", "escalate": "エスカレーション", "scopes": "リンクする範囲",
+      "reason": "理由", "resolve": "候補を解決"
+    },
+    "recovery": {
+      "invalidUuid": "学習者と成人の有効なUUIDを入力してください。",
+      "pickerUnavailable": "世帯の成人を選ぶ機能はありません。新しい管理者のUUIDを入力してください。サービスが同じテナントの有効な保護者か確認します。",
+      "learner": "学習者ID", "manager": "新しい管理者のユーザーID", "draft": "復旧を下書き", "openInFlight": "進行中の移行を開く"
+    },
+    "states": {
+      "pending": "処理中...", "loading": "移行を読み込み中...", "forbiddenTitle": "アクセス拒否", "forbiddenBody": "この移行を確認する権限がありません。",
+      "unavailableTitle": "継続性サービスを利用できません", "unavailableBody": "サービスに接続できませんでした。変更は行われていません。",
+      "none": "なし", "yes": "はい", "no": "いいえ", "emptyTitle": "移行が見つかりません", "emptyBody": "このIDの移行はありません。"
+    },
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "この学習者には進行中の移行があります。", "STALE_PREVIEW": "プレビューが古くなっています。最新の移行を再読み込みしてください。",
+      "STALE_VERSION": "移行が変更されました。最新バージョンを再読み込みしてください。", "ILLEGAL_TRANSITION": "この移行では変更できません。選択した成人がすでに管理者の可能性があります。",
+      "PARTY_NOT_REQUIRED": "レビュー担当者は必須の当事者ではありません。", "DECISION_ALREADY_RECORDED": "このプレビューの判断は記録済みです。",
+      "VERIFICATION_REQUIRED": "必要な確認が受け入れられませんでした。", "SCOPE_NOT_ALLOWED": "許可されていない共有範囲が含まれています。",
+      "CROSS_TENANT_DENIED": "このテナント間リクエストは許可されていません。", "NOT_COMPENSABLE": "取り消せない効果があります。",
+      "AUTHORITY_REVOKED": "レビュー権限が無効になりました。", "IDEMPOTENCY_KEY_REUSED": "このキーは異なる内容ですでに使用されています。",
+      "VALIDATION_FAILED": "リクエストが拒否されました。成人が同じテナントの有効な保護者か確認してください。",
+      "NOT_FOUND": "移行が見つかりません。", "FORBIDDEN": "この操作を行う権限がありません。", "UNKNOWN": "リクエストを完了できませんでした。"
+    },
+    "kinds": {
+      "family_to_school_link": "家庭と学校のリンク", "school_programme_exit": "学校プログラムの退出", "school_change": "学校の変更",
+      "payer_change": "支払者の変更", "duplicate_review": "重複レビュー", "account_manager_recovery": "アカウント管理者の復旧"
+    },
+    "statuses": {
+      "drafted": "下書き", "previewed": "プレビュー済み", "awaiting_decisions": "判断待ち", "authorized": "承認済み",
+      "committing": "適用中", "committed": "完了", "cancelled": "キャンセル済み", "compensated": "補正済み", "failed": "失敗"
+    },
+    "previewSections": { "Shared": "共有", "Kept private": "非公開のまま", "Requires review": "確認が必要", "Unavailable": "利用不可" },
+    "scopes": {
+      "profile_basics": "プロフィール基本情報", "progress_summary": "進捗の概要", "mastery_estimates": "習熟度の推定",
+      "accommodations_active": "有効な配慮", "assessment_history": "評価履歴", "iep_documents": "個別教育計画書"
+    },
+    "detail": {
+      "title": "移行の詳細", "subtitle": "最新のプレビュー、判断、レシートを確認します。",
+      "staleTitle": "移行が変更されました", "staleBody": "操作する前に最新バージョンを読み込んでください。", "reloadLatest": "最新情報を再読み込み",
+      "learningRecords": "学習記録", "sharingPermission": "共有権限", "paymentResponsibility": "支払い責任",
+      "unchanged": "は変更されません。", "paymentChanges": "プレビューの内容に応じて変更されることがあります。", "managerOnly": "このリクエストはアカウント管理のみを変更します。",
+      "kindCopy": {
+        "family_to_school_link": { "records": "選択した記録がリンクされる場合があります。", "sharing": "選択した範囲に基づいて共有されます。" },
+        "school_programme_exit": { "records": "学校プログラムの記録がリンク解除される場合があります。", "sharing": "共有権限が終了する場合があります。" },
+        "school_change": { "records": "選択した記録が移行先の学校に移る場合があります。", "sharing": "選択した範囲に基づいて共有されます。" },
+        "duplicate_review": { "records": "選択した記録がリンクされる場合があります。", "sharing": "選択した範囲に基づいて共有されます。" }
+      },
+      "preview": "プレビュー", "evidenceCompatible": "互換性のある証拠", "evidenceIncompatible": "互換性のない証拠", "evidenceStale": "古い証拠",
+      "reassessment": "再評価の振り分け", "irreversibleWarning": "取り消せない外部効果",
+      "secondGuardianTitle": "もう一人の保護者の判断待ち", "secondGuardianBody": "もう一人の保護者が判断するまでレビュー操作はありません。",
+      "previewAction": "移行をプレビュー", "reviewerDecision": "レビュー判断", "verification": "確認方法",
+      "verificationRef": "確認の参照情報", "approve": "承認", "reject": "却下", "commit": "適用または再開",
+      "reason": "理由", "cancel": "キャンセル", "compensate": "補正", "receipts": "レシート", "notCompensable": "補正不可",
+      "affiliationUnavailable": "所属情報は利用できません。学校は変更されていません。",
+      "noPreviewTitle": "プレビュー未作成", "noPreviewBody": "判断を記録する前にプレビューを作成してください。"
+    }
+  },
   "language": {
     "switcher": {
       "triggerLabel": "言語：{locale}",
@@ -209,6 +275,7 @@
         "curriculum-mappings": "カリキュラムマッピング",
         "curriculum-ops": "カリキュラム運用",
         "generation-health": "ベースラインと生成の状態",
+        "continuity": "継続性レビュー",
         "notifications": "通知",
         "feature-flags": "機能フラグ",
         "platform-config": "プラットフォーム設定",

@@ -10,10 +10,10 @@ this contract — drift means an unreviewed surface shipped.
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
 | apps/web | 340 | 276 | 698 |
-| apps/platform-admin | 65 | 14 | 534 |
+| apps/platform-admin | 67 | 14 | 534 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 90 (90 registered) | — | 323 |
-| **Repo** | **419 + 90 screens** | **300** | **1625** |
+| **Repo** | **421 + 90 screens** | **300** | **1625** |
 
 ## apps/web
 
@@ -377,6 +377,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/compliance` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readComplianceSource (server-read → services/admin-svc)<br>readEvidenceSource (server-read → services/admin-svc)<br>runEvidenceBundle (bff-service → services/admin-svc) |
 | `/platform/config` | operator | — |
 | `/platform/content` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>importContentPack (bff-service → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readContentSource (server-read → services/admin-svc)<br>validateContentPack (bff-service → services/admin-svc) |
+| `/platform/continuity` | operator | — |
+| `/platform/continuity/transitions/[transitionId]` | operator | — |
 | `/platform/corrections` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc) |
 | `/platform/corrections/[incidentId]` | operator | runJob (bff-service → services/admin-svc) |
 | `/platform/coupons` | operator | bulkGenerateCoupons (bff-service → services/billing-svc)<br>createCoupon (bff-service → services/billing-svc)<br>deactivateCoupon (bff-service → services/billing-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getCouponRedemptions (bff-service → services/billing-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readCouponAnalyticsSource (server-read → services/billing-svc)<br>readCouponsSource (server-read → services/billing-svc) |

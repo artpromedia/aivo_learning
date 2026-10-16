@@ -1,4 +1,70 @@
 {
+  "platformContinuity": {
+    "title": "निरंतरता समीक्षा", "subtitle": "सीखने के रिकॉर्ड के लिंक और खाता प्रबंधन बहाली अनुरोधों की समीक्षा करें।",
+    "tabs": { "label": "निरंतरता कार्य", "duplicate": "डुप्लिकेट समीक्षा", "recovery": "खाता बहाली" },
+    "duplicate": {
+      "privacy": "केवल बाहरी ID उपलब्ध है। बैकएंड परीक्षण वेक्टर मिलने तक अन्य हैश उपलब्ध नहीं हैं।",
+      "learner": "शिक्षार्थी ID", "externalId": "बाहरी ID", "email": "अभिभावक ईमेल", "dob": "जन्म तिथि", "name": "शिक्षार्थी का नाम",
+      "invalidLearner": "मान्य शिक्षार्थी UUID दर्ज करें।", "requiredSignal": "कम से कम एक संकेत दर्ज करें।", "invalidSignal": "मान जांचें और फिर प्रयास करें।",
+      "discover": "संभावित डुप्लिकेट खोजें", "noCandidate": "इस अनुरोध के लिए समीक्षा योग्य उम्मीदवार तैयार नहीं है।", "candidate": "उम्मीदवार ID:",
+      "reasonRequired": "उम्मीदवार को हल करने से पहले कारण दर्ज करें।", "linkIsNotMerge": "रिकॉर्ड लिंक करना कभी भी उन्हें मर्ज करना नहीं है।",
+      "resolution": "समाधान", "link": "लिंक करें", "dismiss": "खारिज करें", "escalate": "आगे भेजें", "scopes": "लिंक करने के दायरे",
+      "reason": "कारण", "resolve": "उम्मीदवार हल करें"
+    },
+    "recovery": {
+      "invalidUuid": "शिक्षार्थी और वयस्क के मान्य UUID दर्ज करें।",
+      "pickerUnavailable": "परिवार के वयस्कों की सूची उपलब्ध नहीं है। नए प्रबंधक का UUID दर्ज करें; सेवा जांचेगी कि वह शिक्षार्थी के tenant में सक्रिय अभिभावक है।",
+      "learner": "शिक्षार्थी ID", "manager": "नए प्रबंधक की user ID", "draft": "बहाली ड्राफ्ट करें", "openInFlight": "चल रहा बदलाव खोलें"
+    },
+    "states": {
+      "pending": "काम जारी है...", "loading": "बदलाव लोड हो रहा है...", "forbiddenTitle": "पहुंच अस्वीकृत", "forbiddenBody": "आपकी प्लेटफ़ॉर्म भूमिका इस बदलाव की समीक्षा नहीं कर सकती।",
+      "unavailableTitle": "निरंतरता सेवा उपलब्ध नहीं", "unavailableBody": "सेवा से संपर्क नहीं हो सका। कोई बदलाव नहीं किया गया।",
+      "none": "कोई नहीं", "yes": "हाँ", "no": "नहीं", "emptyTitle": "बदलाव नहीं मिला", "emptyBody": "इस ID के लिए कोई बदलाव उपलब्ध नहीं है।"
+    },
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "इस शिक्षार्थी के लिए बदलाव पहले से जारी है।", "STALE_PREVIEW": "पूर्वावलोकन पुराना है। नवीनतम बदलाव फिर से लोड करें।",
+      "STALE_VERSION": "बदलाव बदल गया है। नवीनतम संस्करण फिर से लोड करें।", "ILLEGAL_TRANSITION": "यह बदलाव यह परिवर्तन नहीं कर सकता। चुना गया वयस्क पहले से प्रबंधक हो सकता है।",
+      "PARTY_NOT_REQUIRED": "समीक्षक इस बदलाव के लिए आवश्यक पक्ष नहीं है।", "DECISION_ALREADY_RECORDED": "इस पूर्वावलोकन के लिए निर्णय पहले ही दर्ज है।",
+      "VERIFICATION_REQUIRED": "आवश्यक सत्यापन स्वीकार नहीं हुआ।", "SCOPE_NOT_ALLOWED": "मांगे गए एक या अधिक साझाकरण दायरे अनुमत नहीं हैं।",
+      "CROSS_TENANT_DENIED": "सेवा इस tenant-पार अनुरोध की अनुमति नहीं देती।", "NOT_COMPENSABLE": "एक या अधिक प्रभाव वापस नहीं किए जा सकते।",
+      "AUTHORITY_REVOKED": "आपका समीक्षा अधिकार अब सक्रिय नहीं है।", "IDEMPOTENCY_KEY_REUSED": "यह अनुरोध कुंजी अलग जानकारी के साथ पहले उपयोग हो चुकी है।",
+      "VALIDATION_FAILED": "सेवा ने अनुरोध अस्वीकार किया। जांचें कि वयस्क उसी tenant में सक्रिय अभिभावक है।",
+      "NOT_FOUND": "अनुरोधित बदलाव नहीं मिला।", "FORBIDDEN": "आपको यह कार्रवाई करने की अनुमति नहीं है।", "UNKNOWN": "अनुरोध पूरा नहीं हो सका।"
+    },
+    "kinds": {
+      "family_to_school_link": "परिवार-विद्यालय लिंक", "school_programme_exit": "विद्यालय कार्यक्रम से बाहर निकलना", "school_change": "विद्यालय बदलना",
+      "payer_change": "भुगतानकर्ता बदलना", "duplicate_review": "डुप्लिकेट समीक्षा", "account_manager_recovery": "खाता प्रबंधक बहाली"
+    },
+    "statuses": {
+      "drafted": "ड्राफ्ट", "previewed": "पूर्वावलोकन तैयार", "awaiting_decisions": "निर्णय की प्रतीक्षा", "authorized": "अधिकृत",
+      "committing": "लागू हो रहा है", "committed": "पूरा", "cancelled": "रद्द", "compensated": "वापस किया", "failed": "विफल"
+    },
+    "previewSections": { "Shared": "साझा", "Kept private": "निजी रहेगा", "Requires review": "समीक्षा आवश्यक", "Unavailable": "उपलब्ध नहीं" },
+    "scopes": {
+      "profile_basics": "प्रोफ़ाइल की मूल जानकारी", "progress_summary": "प्रगति सारांश", "mastery_estimates": "दक्षता अनुमान",
+      "accommodations_active": "सक्रिय सुविधाएं", "assessment_history": "आकलन इतिहास", "iep_documents": "शिक्षा योजना दस्तावेज़"
+    },
+    "detail": {
+      "title": "बदलाव का विवरण", "subtitle": "नवीनतम पूर्वावलोकन, निर्णय और रसीदें देखें।",
+      "staleTitle": "यह बदलाव बदल गया", "staleBody": "आगे बढ़ने से पहले नवीनतम संस्करण लोड करें।", "reloadLatest": "नवीनतम लोड करें",
+      "learningRecords": "सीखने के रिकॉर्ड", "sharingPermission": "साझाकरण अनुमति", "paymentResponsibility": "भुगतान की जिम्मेदारी",
+      "unchanged": "नहीं बदलते।", "paymentChanges": "पूर्वावलोकन के अनुसार बदल सकती है।", "managerOnly": "यह अनुरोध केवल खाता प्रबंधन बदलता है।",
+      "kindCopy": {
+        "family_to_school_link": { "records": "चुने गए रिकॉर्ड लिंक हो सकते हैं।", "sharing": "साझाकरण चुने गए दायरों के अनुसार होगा।" },
+        "school_programme_exit": { "records": "विद्यालय कार्यक्रम के रिकॉर्ड अनलिंक हो सकते हैं।", "sharing": "साझाकरण अनुमति समाप्त हो सकती है।" },
+        "school_change": { "records": "चुने गए रिकॉर्ड नए विद्यालय में जा सकते हैं।", "sharing": "साझाकरण चुने गए दायरों के अनुसार होगा।" },
+        "duplicate_review": { "records": "चुने गए रिकॉर्ड लिंक हो सकते हैं।", "sharing": "साझाकरण चुने गए दायरों के अनुसार होगा।" }
+      },
+      "preview": "पूर्वावलोकन", "evidenceCompatible": "अनुकूल साक्ष्य", "evidenceIncompatible": "अननुकूल साक्ष्य", "evidenceStale": "पुराना साक्ष्य",
+      "reassessment": "पुनर्मूल्यांकन भेजा गया", "irreversibleWarning": "वापस न हो सकने वाले बाहरी प्रभाव",
+      "secondGuardianTitle": "दूसरे अभिभावक की प्रतीक्षा", "secondGuardianBody": "दूसरे अभिभावक के निर्णय तक समीक्षक की कोई कार्रवाई उपलब्ध नहीं है।",
+      "previewAction": "बदलाव का पूर्वावलोकन", "reviewerDecision": "समीक्षक का निर्णय", "verification": "सत्यापन विधि",
+      "verificationRef": "सत्यापन संदर्भ", "approve": "स्वीकृत करें", "reject": "अस्वीकार करें", "commit": "लागू करें या जारी रखें",
+      "reason": "कारण", "cancel": "रद्द करें", "compensate": "वापस करें", "receipts": "रसीदें", "notCompensable": "वापस नहीं किया जा सकता",
+      "affiliationUnavailable": "संबद्धता उपलब्ध नहीं है। विद्यालय नहीं बदला है.",
+      "noPreviewTitle": "पूर्वावलोकन तैयार नहीं", "noPreviewBody": "निर्णय दर्ज करने से पहले पूर्वावलोकन मांगें।"
+    }
+  },
   "language": {
     "switcher": {
       "triggerLabel": "भाषा: {locale}",
@@ -209,6 +275,7 @@
         "curriculum-mappings": "पाठ्यक्रम मैपिंग",
         "curriculum-ops": "पाठ्यक्रम संचालन",
         "generation-health": "बेसलाइन और जनरेशन स्थिति",
+        "continuity": "निरंतरता समीक्षा",
         "notifications": "सूचनाएँ",
         "feature-flags": "फ़ीचर फ़्लैग",
         "platform-config": "प्लैटफ़ॉर्म कॉन्फ़िगरेशन",

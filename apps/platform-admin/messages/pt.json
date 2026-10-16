@@ -1,4 +1,70 @@
 {
+  "platformContinuity": {
+    "title": "Revisão de continuidade", "subtitle": "Revise vínculos de registros e solicitações de recuperação da gestão da conta.",
+    "tabs": { "label": "Fluxos de continuidade", "duplicate": "Revisão de duplicados", "recovery": "Recuperação de conta" },
+    "duplicate": {
+      "privacy": "Somente o ID externo é oferecido. Outros hashes aguardam um vetor de teste do backend.",
+      "learner": "ID do aluno", "externalId": "ID externo", "email": "E-mail do responsável", "dob": "Data de nascimento", "name": "Nome do aluno",
+      "invalidLearner": "Informe um UUID válido do aluno.", "requiredSignal": "Informe pelo menos um sinal.", "invalidSignal": "Confira os valores e tente novamente.",
+      "discover": "Buscar possível duplicado", "noCandidate": "Não há candidato pronto para revisão nesta solicitação.", "candidate": "ID do candidato:",
+      "reasonRequired": "Informe um motivo antes de resolver o candidato.", "linkIsNotMerge": "Vincular registros nunca os mescla.",
+      "resolution": "Resolução", "link": "Vincular", "dismiss": "Descartar", "escalate": "Escalar", "scopes": "Escopos a vincular",
+      "reason": "Motivo", "resolve": "Resolver candidato"
+    },
+    "recovery": {
+      "invalidUuid": "Informe UUIDs válidos para o aluno e o adulto.",
+      "pickerUnavailable": "Não há seletor de adultos da família. Informe o UUID do novo responsável; o serviço verificará se é um responsável ativo no tenant do aluno.",
+      "learner": "ID do aluno", "manager": "ID do novo responsável", "draft": "Criar recuperação", "openInFlight": "Abrir transição em andamento"
+    },
+    "states": {
+      "pending": "Processando...", "loading": "Carregando transição...", "forbiddenTitle": "Acesso negado", "forbiddenBody": "Seu papel na plataforma não pode revisar esta transição.",
+      "unavailableTitle": "Serviço de continuidade indisponível", "unavailableBody": "O serviço não pôde ser acessado. Nenhuma alteração foi feita.",
+      "none": "Nenhum", "yes": "Sim", "no": "Não", "emptyTitle": "Transição não encontrada", "emptyBody": "Não há transição disponível para este identificador."
+    },
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "Já existe uma transição em andamento para este aluno.", "STALE_PREVIEW": "A prévia está desatualizada. Recarregue a transição mais recente.",
+      "STALE_VERSION": "A transição mudou. Recarregue a versão mais recente.", "ILLEGAL_TRANSITION": "Esta transição não pode fazer essa alteração. O adulto selecionado talvez já gerencie o aluno.",
+      "PARTY_NOT_REQUIRED": "O revisor não é uma parte necessária.", "DECISION_ALREADY_RECORDED": "Já existe uma decisão para esta prévia.",
+      "VERIFICATION_REQUIRED": "A verificação necessária não foi aceita.", "SCOPE_NOT_ALLOWED": "Um ou mais escopos solicitados não são permitidos.",
+      "CROSS_TENANT_DENIED": "O serviço não permite esta solicitação entre tenants.", "NOT_COMPENSABLE": "Um ou mais efeitos não podem ser compensados.",
+      "AUTHORITY_REVOKED": "Sua autoridade de revisão não está mais ativa.", "IDEMPOTENCY_KEY_REUSED": "Esta chave já foi usada com informações diferentes.",
+      "VALIDATION_FAILED": "O serviço recusou a solicitação. Confirme se o adulto é um responsável ativo no tenant.",
+      "NOT_FOUND": "A transição solicitada não foi encontrada.", "FORBIDDEN": "Você não pode realizar esta ação.", "UNKNOWN": "Não foi possível concluir a solicitação."
+    },
+    "kinds": {
+      "family_to_school_link": "Vínculo família-escola", "school_programme_exit": "Saída do programa escolar", "school_change": "Mudança de escola",
+      "payer_change": "Mudança de pagador", "duplicate_review": "Revisão de duplicados", "account_manager_recovery": "Recuperação da gestão da conta"
+    },
+    "statuses": {
+      "drafted": "Rascunho", "previewed": "Prévia pronta", "awaiting_decisions": "Aguardando decisões", "authorized": "Autorizada",
+      "committing": "Aplicando", "committed": "Concluída", "cancelled": "Cancelada", "compensated": "Compensada", "failed": "Falhou"
+    },
+    "previewSections": { "Shared": "Compartilhado", "Kept private": "Mantido privado", "Requires review": "Requer revisão", "Unavailable": "Indisponível" },
+    "scopes": {
+      "profile_basics": "Dados básicos do perfil", "progress_summary": "Resumo de progresso", "mastery_estimates": "Estimativas de domínio",
+      "accommodations_active": "Adaptações ativas", "assessment_history": "Histórico de avaliações", "iep_documents": "Documentos do plano educacional"
+    },
+    "detail": {
+      "title": "Detalhes da transição", "subtitle": "Revise a prévia mais recente, as decisões e os recibos.",
+      "staleTitle": "Esta transição mudou", "staleBody": "Recarregue a versão mais recente antes de agir.", "reloadLatest": "Recarregar versão recente",
+      "learningRecords": "Registros de aprendizagem", "sharingPermission": "Permissão de compartilhamento", "paymentResponsibility": "Responsabilidade pelo pagamento",
+      "unchanged": "não mudam.", "paymentChanges": "pode mudar conforme mostrado na prévia.", "managerOnly": "Esta solicitação altera somente a gestão da conta.",
+      "kindCopy": {
+        "family_to_school_link": { "records": "Os registros selecionados podem ser vinculados.", "sharing": "O compartilhamento segue os escopos selecionados." },
+        "school_programme_exit": { "records": "Os registros do programa escolar podem ser desvinculados.", "sharing": "As permissões podem terminar." },
+        "school_change": { "records": "Os registros selecionados podem ir para a escola de destino.", "sharing": "O compartilhamento segue os escopos selecionados." },
+        "duplicate_review": { "records": "Os registros selecionados podem ser vinculados.", "sharing": "O compartilhamento segue os escopos selecionados." }
+      },
+      "preview": "Prévia", "evidenceCompatible": "Evidências compatíveis", "evidenceIncompatible": "Evidências incompatíveis", "evidenceStale": "Evidências desatualizadas",
+      "reassessment": "Reavaliação encaminhada", "irreversibleWarning": "Efeitos externos irreversíveis",
+      "secondGuardianTitle": "Aguardando o segundo responsável", "secondGuardianBody": "Nenhuma ação do revisor está disponível até a decisão do segundo responsável.",
+      "previewAction": "Pré-visualizar transição", "reviewerDecision": "Decisão do revisor", "verification": "Método de verificação",
+      "verificationRef": "Referência de verificação", "approve": "Aprovar", "reject": "Rejeitar", "commit": "Aplicar ou retomar",
+      "reason": "Motivo", "cancel": "Cancelar", "compensate": "Compensar", "receipts": "Recibos", "notCompensable": "Não compensável",
+      "affiliationUnavailable": "A afiliação está indisponível. A escola não mudou.",
+      "noPreviewTitle": "Prévia não pronta", "noPreviewBody": "Solicite uma prévia antes de registrar uma decisão."
+    }
+  },
   "language": {
     "switcher": {
       "triggerLabel": "Idioma: {locale}",
@@ -209,6 +275,7 @@
         "curriculum-mappings": "Mapeamentos curriculares",
         "curriculum-ops": "Operações curriculares",
         "generation-health": "Status de linha de base e geração",
+        "continuity": "Revisão de continuidade",
         "notifications": "Notificações",
         "feature-flags": "Funcionalidades (flags)",
         "platform-config": "Configuração da plataforma",

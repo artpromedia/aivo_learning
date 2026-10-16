@@ -9,7 +9,7 @@
         "controls": 698
       },
       "platform-admin": {
-        "routes": 65,
+        "routes": 67,
         "apis": 14,
         "controls": 534
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 419,
+      "routes": 421,
       "apis": 300,
       "screens": 90,
       "controls": 1625
@@ -9663,6 +9663,18 @@
               "store": "services/admin-svc"
             }
           ]
+        },
+        {
+          "route": "/platform/continuity",
+          "file": "apps/platform-admin/src/app/platform/continuity/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/continuity/transitions/[transitionId]",
+          "file": "apps/platform-admin/src/app/platform/continuity/transitions/[transitionId]/page.tsx",
+          "persona": "operator",
+          "controls": []
         },
         {
           "route": "/platform/corrections",

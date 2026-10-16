@@ -39,6 +39,8 @@ metadata:
   labels:
     app.kubernetes.io/name: web-platform-admin
 data:
+  LEARNING_SVC_URL: "http://learning-svc:3000"
+  FAMILY_SVC_URL: "http://family-svc:3000"
   NODE_ENV: "production"
   PORT: "3000"
   DEPLOYMENT_MARKER: "platform-admin"

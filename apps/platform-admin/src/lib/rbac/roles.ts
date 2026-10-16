@@ -82,6 +82,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "tutor-ops": "manage",
     "model-readiness": "manage",
     "generation-health": "manage",
+    continuity: "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
     impersonation: "manage", support: "manage", content: "manage", access: "manage", emails: "manage",
     pilots: "manage", corrections: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
@@ -284,6 +285,7 @@ export const NAV_MANAGE_PERMISSION: Record<string, Permission> = {
   "curriculum-mappings": Permission.ContentManage,
   "curriculum-ops": Permission.All,
   "status-page": Permission.All,
+  continuity: Permission.All,
   emails: Permission.SecurityWrite,
   "focus-ops": Permission.DeviceManage,
   access: Permission.RoleGrant,
@@ -310,7 +312,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
     label: "Platform ops",
     keys: [
       "system-health", "status-page", "jobs", "notifications", "feature-flags", "platform-config", "support", "content",
-      "corrections", "curriculum-mappings", "curriculum-ops", "impersonation", "emails", "integrations",
+      "corrections", "curriculum-mappings", "curriculum-ops", "continuity", "impersonation", "emails", "integrations",
     ],
   },
   { label: "Governance", keys: ["access", "exports"] },
@@ -339,6 +341,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // mutation is re-authorized by status-page-svc itself (PLATFORM_ADMIN-only
   // writes via its own rbac).
   "status-page": Permission.PlatformRead,
+  continuity: Permission.All,
   // Read/manage split (capability convergence): SEEING job health is
   // jobs:read — jobs:manage doubling as the visibility permission is what
   // silently handed read-only Engineering the mutation grant.
