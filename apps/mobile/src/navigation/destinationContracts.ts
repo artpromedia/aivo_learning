@@ -92,7 +92,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     optionalQuery: [],
     fragments: [],
     subviews: [],
-    evidence: ["useRouteIntent(", "params?.sessionId", "app.activeLearnerId"],
+    evidence: ["useRouteIntent(", "params?.sessionId", "useLearnerApiId("],
   },
   {
     // Parent read-only classwork mirror (ADR 0044) — learner-scoped read.

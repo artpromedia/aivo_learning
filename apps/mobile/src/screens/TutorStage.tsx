@@ -629,7 +629,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
             </ScanTarget>
           ) : null}
           <ScanTarget onActivate={() => setScreen("home")} label={t("savedWorkBack")} radius={RADIUS.md}>
-            <View style={[s.gateBtn, { backgroundColor: "transparent", borderWidth: 1, borderColor: C.borderSubtle }]}><Text style={[s.gateBtnText, { color: C.primary }]}>{t("savedWorkBack")}</Text></View>
+            <View style={[s.gateBtn, { backgroundColor: "transparent", borderWidth: 1, borderColor: C.border }]}><Text style={[s.gateBtnText, { color: C.primary }]}>{t("savedWorkBack")}</Text></View>
           </ScanTarget>
         </View>
       </View>
