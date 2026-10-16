@@ -6,7 +6,7 @@
       "web": {
         "routes": 333,
         "apis": 275,
-        "controls": 665
+        "controls": 667
       },
       "platform-admin": {
         "routes": 65,
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 87,
-        "registered": 87,
+        "screens": 88,
+        "registered": 88,
         "controls": 314
       }
     },
     "repo": {
       "routes": 412,
       "apis": 299,
-      "screens": 87,
-      "controls": 1583
+      "screens": 88,
+      "controls": 1585
     }
   },
   "apps": {
@@ -4253,7 +4253,15 @@
           "route": "/parent/learners/[learnerId]/corrections/[incidentId]",
           "file": "apps/web/src/app/parent/learners/[learnerId]/corrections/[incidentId]/page.tsx",
           "persona": "parent",
-          "controls": []
+          "controls": [
+            {
+              "name": "getCorrectionExplanation",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}/explanation?learnerId=${encodeURIComponent(learnerId)}",
+              "auditWired": null
+            }
+          ]
         },
         {
           "route": "/parent/learners/[learnerId]/curriculum",
@@ -6324,7 +6332,15 @@
           "route": "/teacher/students/[learnerId]/corrections/[incidentId]",
           "file": "apps/web/src/app/teacher/students/[learnerId]/corrections/[incidentId]/page.tsx",
           "persona": "teacher",
-          "controls": []
+          "controls": [
+            {
+              "name": "getCorrectionExplanation",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}/explanation?learnerId=${encodeURIComponent(learnerId)}",
+              "auditWired": null
+            }
+          ]
         },
         {
           "route": "/teacher/students/[learnerId]/work",
@@ -14526,6 +14542,12 @@
               "path": "/api/engagement/xp/award"
             }
           ]
+        },
+        {
+          "screen": "CorrectionNotice",
+          "file": "apps/mobile/src/screens/CorrectionNotice.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "EditLearner",

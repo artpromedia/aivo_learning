@@ -33,6 +33,7 @@ import type {
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
 } from "../contracts/types";
+import type { CorrectionExplanation } from "../contracts/corrections";
 import type {
   BrainProfileChangeRecord,
   DistrictBrainStatusCounts,
@@ -47,7 +48,6 @@ import { typedSessionNoteRefusal } from "./wire/session-notes";
 // Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
-export * from "./correction-explanations";
 export type {
   MainBrainFinding, FindingsReport, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
   DistrictAdaptiveDaily, DistrictAdaptiveRow,
@@ -201,6 +201,22 @@ export async function downloadArtifact(
 }
 
 // ---------- parent / learner reads ----------
+export const getCorrectionExplanation = (
+  incidentId: string,
+  learnerId: string,
+): Promise<Result<CorrectionExplanation>> =>
+  viaService<CorrectionExplanation, CorrectionExplanation>(
+    "learning",
+    `/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}/explanation?learnerId=${encodeURIComponent(learnerId)}`,
+    (wire) => wire,
+    () =>
+      unavailable<CorrectionExplanation>(
+        "SERVICE_UNAVAILABLE",
+        "Correction explanations are unavailable.",
+        "AIVO-CORRECTIONS-503",
+      ),
+  );
+
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
 // Flipped → family-svc: the parent's own learners (real names + grade bands). Falls back to
 // fixtures when FAMILY_SVC_URL is unset (BFF 503) or on SSR.

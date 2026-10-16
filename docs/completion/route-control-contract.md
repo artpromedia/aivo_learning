@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 333 | 275 | 665 |
+| apps/web | 333 | 275 | 667 |
 | apps/platform-admin | 65 | 14 | 534 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 87 (87 registered) | — | 314 |
-| **Repo** | **412 + 87 screens** | **299** | **1583** |
+| apps/mobile | 88 (88 registered) | — | 314 |
+| **Repo** | **412 + 88 screens** | **299** | **1585** |
 
 ## apps/web
 
@@ -217,7 +217,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/brain-clone-watch` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/brain-profile` | parent | ackBrainProfileChange (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/classwork` | parent | — |
-| `/parent/learners/[learnerId]/corrections/[incidentId]` | parent | — |
+| `/parent/learners/[learnerId]/corrections/[incidentId]` | parent | getCorrectionExplanation (service → services/learning-svc) |
 | `/parent/learners/[learnerId]/curriculum` | parent | cancelCurriculumRequest (service → services/family-svc)<br>confirmAffiliation (service → services/identity-svc)<br>createCurriculumRequest (service → services/family-svc)<br>getCurriculumHub (service → services/family-svc)<br>getEducationContext (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>listCurriculumRequests (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>resendCurriculumRequest (service → services/family-svc)<br>resolveAffiliation (service → services/identity-svc) |
 | `/parent/learners/[learnerId]/digest` | parent | — |
 | `/parent/learners/[learnerId]/edit` | parent | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
@@ -321,7 +321,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/settings` | teacher | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
 | `/teacher/students` | teacher | listStudentsForTeacher (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc) |
 | `/teacher/students/[learnerId]/adaptive` | teacher | getTeamBrainSummary (next-local → web-bff) |
-| `/teacher/students/[learnerId]/corrections/[incidentId]` | teacher | — |
+| `/teacher/students/[learnerId]/corrections/[incidentId]` | teacher | getCorrectionExplanation (service → services/learning-svc) |
 | `/teacher/students/[learnerId]/work` | teacher | getScratchPadHistory (service → services/learning-svc)<br>sendScratchPadFeedback (service → services/learning-svc) |
 | `/teacher/syllabus` | teacher | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>getCurriculumVersion (service → services/family-svc)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>publishCurriculumVersion (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc)<br>validateCurriculumStandards (service → services/family-svc) |
 | `/teacher/syllabus/assistant` | teacher | — |
@@ -497,6 +497,7 @@ this contract — drift means an unreviewed surface shipped.
 | ClassworkItem | yes | — |
 | ClerkAuth | yes | — |
 | Complete | yes | awardXp (service → services/engagement-svc) |
+| CorrectionNotice | yes | — |
 | EditLearner | yes | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
 | FocusDeviceSetup | yes | — |
 | Gradebook | yes | getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |

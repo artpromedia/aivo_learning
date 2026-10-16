@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getCorrectionExplanation } from "./correction-explanations";
+import { getCorrectionExplanation } from "./index";
 
 describe("getCorrectionExplanation", () => {
   const fetchMock = vi.fn();
