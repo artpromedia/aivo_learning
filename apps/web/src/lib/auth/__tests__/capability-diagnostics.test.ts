@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import { diagnoseCapabilityManifest } from "../capability-diagnostics";
 import { resolveAuthCapabilities } from "../capabilities";
 import { serverCapabilityDiagnosis } from "../provider-mode";
+import { createHash } from "node:crypto";
+
+const sha256Hex = (raw: string) => createHash("sha256").update(raw).digest("hex");
 
 const NOW = Date.parse("2026-10-15T00:00:00Z");
 const manifest = (over: Record<string, unknown> = {}) =>
@@ -13,7 +16,7 @@ const manifest = (over: Record<string, unknown> = {}) =>
     ...over,
   });
 const diag = (raw: string | null, expectedFrontendApi: string | null = "clerk.staging.aivolearning.com") =>
-  diagnoseCapabilityManifest({ manifestJson: raw, expectedFrontendApi, nowMs: NOW, maxAgeHours: 168 });
+  diagnoseCapabilityManifest({ manifestJson: raw, expectedFrontendApi, nowMs: NOW, maxAgeHours: 168, sha256Hex });
 
 describe("diagnoseCapabilityManifest", () => {
   it("valid manifest: metadata, digest and remaining lifetime", () => {

@@ -12,9 +12,9 @@
  * age limit, per-method verdicts, the certified Frontend API host and a
  * SHA-256 digest of the raw value (never the value itself — although the
  * manifest holds no secret, the digest is what proves every replica holds
- * the SAME manifest). Server-only (node:crypto).
+ * the SAME manifest). The hash is injected by the server route so this
+ * module stays importable from the edge middleware bundle (no node:crypto).
  */
-import { createHash } from "node:crypto";
 import {
   DEFAULT_MANIFEST_MAX_AGE_HOURS,
   type AuthMethodId,
@@ -53,6 +53,8 @@ export interface DiagnosisInputs {
   expectedFrontendApi?: string | null;
   maxAgeHours?: number;
   nowMs?: number;
+  /** Hex SHA-256 of the raw manifest (server route supplies node:crypto). */
+  sha256Hex?: (raw: string) => string;
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -75,7 +77,7 @@ export function diagnoseCapabilityManifest(inputs: DiagnosisInputs): ManifestDia
     digest: null,
   };
   if (raw == null || raw.trim() === "") return base;
-  base.digest = `sha256:${createHash("sha256").update(raw).digest("hex")}`;
+  base.digest = inputs.sha256Hex ? `sha256:${inputs.sha256Hex(raw)}` : null;
 
   let parsed: unknown;
   try {

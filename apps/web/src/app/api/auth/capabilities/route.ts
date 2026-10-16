@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { serverAuthCapabilities, serverCapabilityDiagnosis } from "@/lib/auth/provider-mode";
+
+const sha256Hex = (raw: string) => createHash("sha256").update(raw).digest("hex");
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +24,7 @@ export async function GET() {
       status: "success",
       data: {
         capabilities: serverAuthCapabilities(),
-        manifest: serverCapabilityDiagnosis(),
+        manifest: serverCapabilityDiagnosis(process.env, sha256Hex),
         pod: process.env.HOSTNAME || null,
         sha: process.env.GIT_SHA || null,
         observedAt: new Date().toISOString(),

@@ -671,7 +671,6 @@ jobs:
         # provider gate was green while the pod resolved every optional method
         # stale_certification, and J3/J12 spent their budgets on hidden controls.
         if: ${{ !cancelled() }}
-        continue-on-error: true
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
@@ -1059,7 +1058,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Enforce deployed capability preflight
-        if: ${{ !cancelled() && steps.capability_preflight.outcome != 'success' }}
+        if: ${{ !cancelled() && steps.capability_preflight.outcome == 'failure' }}
         env:
           PREFLIGHT_OUTCOME: ${{ steps.capability_preflight.outcome }}
         run: |
