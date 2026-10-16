@@ -93,7 +93,7 @@ Cost truth today: inference / speech / vision / fallback-retry are REAL reads of
 
 Defect found and fixed during verification: duplicate discovery applied its 50-row cap before scoring, so a flood of single-signal matches (a shared date of birth) could push the one two-signal candidate out of the result set and answer `ambiguous`. Matches are now ordered by signal strength before the cap (F2-B7 reproduces the condition on a populated database).
 
-Effect availability recorded by the receipts (truthfully): `plan_assignment_transitioned` is live (billing-svc owner route, service identity); `affiliation_updated` and `reassessment_routed` are recorded `not_compensable` with status `unavailable` and the reason string — identity-svc exposes no internal affiliation path for service callers and recommendation-svc has no service-caller input that routes a reassessment. family-svc never writes `learners.school_id` or fakes a candidate; the transition still completes with the receipt showing exactly which effect did not run. Closing both is identity-svc / recommendation-svc owner work (see Honest gaps).
+Effect availability recorded by the receipts (truthfully): `plan_assignment_transitioned` is live (billing-svc owner route, service identity); `affiliation_updated` and `reassessment_routed` are live: identity-svc exposes `POST /api/curriculum/internal/learners/:learnerId/affiliation` (family-svc allowlist, tenant-scoped, transitionId-idempotent, audited) and recommendation-svc exposes `POST /api/recommendations/internal/rebaseline-requests` (family-svc allowlist, creates a PENDING guardian `rebaseline_request` — never auto-applied). `unavailable` now only means the service URL is unset.
 
 ### F7 — school implementation and renewal (admin-svc + billing-svc)
 
@@ -131,7 +131,7 @@ Failing on this branch AND on `origin/main` (this branch changes no file under `
 | F1 outbox `learning.evidence_corrected` → recommendation-svc internal route | row shape verified in F1-B1 (outbox row audience/path/payload); delivery through the drain is the existing, already-certified outbox path; end-to-end delivery HOLD (staging) |
 | F1 owner HTTP hop (learning-svc → mastery-svc) | HOLD (staging) — see note above |
 | F2 payer change (family-svc → billing-svc provider-transition) | both sides executed locally against the same header/body/error contract (transport contract test + billing route test); the live HTTP hop HOLD (staging) |
-| F2 affiliation / reassessment effects | not wired (no owner-side service path); receipts record `unavailable` — HOLD (identity-svc, recommendation-svc owner work) |
+| F2 affiliation / reassessment effects | wired (identity-svc internal affiliation + recommendation-svc internal rebaseline-requests); receipts record applied/replayed |
 | F7 review execute (admin-svc → billing-svc pilot provision) and entitlement preview (admin-svc → billing-svc) | both routes executed locally against the same contract with the transport stubbed on the admin side; the live HTTP hops HOLD (staging) |
 | Browser / native verification | HOLD (no frontend surface implemented in this slice; Devin owns UI journeys) |
 
@@ -148,7 +148,7 @@ HOLD. Required humans/policies: content authority decision on who may adjudicate
 - F7 `pause` / `end` reviews cannot be executed against billing (no idempotent entitlement-ending write exists without a human step-up); they are recorded with a skipped receipt and access ends at period end or via the existing suspension tools.
 - F7 `devices_ready` is never observed (no device signal in the web app's database); it can only be attested.
 
-- F2 `affiliation_updated` (same-tenant school change) and `reassessment_routed` (framework change) are recorded `unavailable` by the default transport: identity-svc's affiliation routes authenticate human JWTs only and recommendation-svc derives `rebaseline_request` internally. Both are owner-side additions (an internal affiliation path for verified service callers; a reassessment-request input) and are not faked.
+- F2 `affiliation_updated` (same-tenant school change) and `reassessment_routed` (framework change) are wired end to end via the new service-internal routes (identity-svc affiliation + recommendation-svc rebaseline-requests).
 - F2 duplicate discovery compares caller-supplied sha256 signals against hashes computed from live rows in SQL; it is a full scan over `learners` bounded by the 50-row cap. Acceptable for review-time use; an expression index is the follow-on if discovery becomes a hot path.
 
 - Correcting an **official teacher grade** is explicitly out of scope of the job (never touched); F1 only re-derives the server-derived projections. This matches the brief.
