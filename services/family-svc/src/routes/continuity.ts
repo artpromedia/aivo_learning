@@ -102,7 +102,7 @@ type Candidate = typeof learnerDuplicateCandidates.$inferSelect;
 const PROVIDER_OWNERSHIP_RE = /^(aivo:household|sponsor:[a-z][a-z0-9_-]{1,40})$/;
 const MAX_STAFF = 50;
 
-  function json<T>(row: T): T {
+function json<T>(row: T): T {
   return JSON.parse(JSON.stringify(row)) as T;
 }
 
