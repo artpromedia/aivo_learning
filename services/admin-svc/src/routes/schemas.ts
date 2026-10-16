@@ -1081,3 +1081,155 @@ export const postContentSufficiencyTaskReviewSchema = {
     409: f3ErrorResponse,
   },
 } as const;
+
+// ── F7 — school deployments (product-success/f7@1) ──────────────────────
+
+const f7Responses = {
+  200: passthroughObject,
+  400: f3ErrorResponse,
+  401: errorResponse,
+  403: errorResponse,
+  404: f3ErrorResponse,
+  409: f3ErrorResponse,
+} as const;
+
+const f7DeploymentFields = {
+  schoolId: { type: ["string", "null"] },
+  enterpriseContractId: { type: ["string", "null"] },
+  subscriptionId: { type: ["string", "null"] },
+  schoolContact: {
+    type: "object",
+    additionalProperties: true,
+    properties: { name: { type: "string" }, email: { type: "string" }, role: { type: "string" } },
+  },
+  aivoOwnerUserId: { type: "string" },
+  aivoOwnerRole: { type: "string" },
+  launchScope: { type: "object", additionalProperties: true },
+  objectives: { type: "array", items: { type: "object", additionalProperties: true } },
+  milestonePlan: { type: "object", additionalProperties: true },
+  reviewSchedule: { type: "array", items: { type: "object", additionalProperties: true } },
+} as const;
+
+export const postDeploymentSchema = {
+  tags: ["School deployments"],
+  operationId: "postSchoolDeployment",
+  summary: "POST /api/admin-svc/platform/deployments",
+  body: { type: "object", additionalProperties: true, properties: { tenantId: { type: "string" }, ...f7DeploymentFields } },
+  response: { ...f7Responses, 201: passthroughObject },
+} as const;
+
+export const getDeploymentsSchema = {
+  tags: ["School deployments"],
+  operationId: "getSchoolDeployments",
+  summary: "GET /api/admin-svc/platform/deployments",
+  querystring: { type: "object", additionalProperties: true, properties: { tenantId: { type: "string" }, status: { type: "string" } } },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+} as const;
+
+export const deploymentIdSchema = {
+  tags: ["School deployments"],
+  operationId: "getSchoolDeployment",
+  summary: "GET /api/admin-svc/platform/deployments/:id",
+  params: f3IdParams,
+  response: f7Responses,
+} as const;
+
+export const patchDeploymentSchema = {
+  tags: ["School deployments"],
+  operationId: "patchSchoolDeployment",
+  summary: "PATCH /api/admin-svc/platform/deployments/:id (also POST /:id/refresh-signals)",
+  params: f3IdParams,
+  body: { type: "object", additionalProperties: true, properties: { expectedVersion: { type: "number" }, status: { type: "string" }, ...f7DeploymentFields } },
+  response: f7Responses,
+} as const;
+
+export const deploymentMilestoneSchema = {
+  tags: ["School deployments"],
+  operationId: "postSchoolDeploymentMilestone",
+  summary: "POST /api/admin-svc/platform/deployments/:id/milestones/:key/{attest|block|unblock}",
+  params: { type: "object", required: ["id", "key"], additionalProperties: true, properties: { id: { type: "string" }, key: { type: "string" } } },
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: { expectedVersion: { type: "number" }, evidenceRefs: { type: "array", items: { type: "string" } }, note: { type: "string" }, blocker: { type: "string" } },
+  },
+  response: f7Responses,
+} as const;
+
+export const postDeploymentTaskSchema = {
+  tags: ["School deployments"],
+  operationId: "postSchoolDeploymentTask",
+  summary: "POST /api/admin-svc/platform/deployments/:id/tasks",
+  params: f3IdParams,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      kind: { type: "string" },
+      title: { type: "string" },
+      ownerUserId: { type: ["string", "null"] },
+      ownerRole: { type: ["string", "null"] },
+      dueAt: { type: ["string", "null"] },
+      evidence: { type: "object", additionalProperties: true },
+    },
+  },
+  response: { ...f7Responses, 201: passthroughObject },
+} as const;
+
+export const deploymentTaskIdSchema = {
+  tags: ["School deployments"],
+  operationId: "patchSchoolDeploymentTask",
+  summary: "PATCH /api/admin-svc/platform/deployments/:id/tasks/:taskId",
+  params: { type: "object", required: ["id", "taskId"], additionalProperties: true, properties: { id: { type: "string" }, taskId: { type: "string" } } },
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      status: { type: "string", enum: ["open", "in_progress", "done", "dismissed"] },
+      evidence: { type: "object", additionalProperties: true },
+      note: { type: "string" },
+      ownerUserId: { type: ["string", "null"] },
+      dueAt: { type: ["string", "null"] },
+    },
+  },
+  response: f7Responses,
+} as const;
+
+export const postDeploymentReviewPreviewSchema = {
+  tags: ["School deployments"],
+  operationId: "postSchoolDeploymentReviewPreview",
+  summary: "POST /api/admin-svc/platform/deployments/:id/reviews/preview",
+  params: f3IdParams,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      outcome: { type: "string", enum: ["expand", "revise", "extend", "pause", "end"] },
+      proposedEntitlement: { type: "object", additionalProperties: true },
+    },
+  },
+  response: { ...f7Responses, 502: f3ErrorResponse },
+} as const;
+
+export const postDeploymentReviewSchema = {
+  tags: ["School deployments"],
+  operationId: "postSchoolDeploymentReview",
+  summary: "POST /api/admin-svc/platform/deployments/:id/reviews",
+  params: f3IdParams,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      reviewId: { type: "string" },
+      expectedVersion: { type: "number" },
+      kind: { type: "string", enum: ["midpoint", "final", "renewal"] },
+      outcome: { type: "string", enum: ["expand", "revise", "extend", "pause", "end"] },
+      reasons: { type: "array", items: { type: "string" } },
+      evidence: { type: "object", additionalProperties: true },
+      entitlementPreviewDigest: { type: ["string", "null"] },
+      execute: { type: "boolean" },
+      proposedEntitlement: { type: "object", additionalProperties: true },
+    },
+  },
+  response: { ...f7Responses, 201: passthroughObject },
+} as const;

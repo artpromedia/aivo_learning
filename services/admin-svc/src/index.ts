@@ -67,6 +67,7 @@ import { registerSecurityRoutes } from "./routes/security.js";
 import { registerPronunciationRoutes } from "./routes/pronunciation.js";
 import { registerSupportRoutes } from "./routes/support.js";
 import { registerContentSufficiencyRoutes } from "./routes/content-sufficiency.js";
+import { registerSchoolDeploymentRoutes } from "./routes/school-deployments.js";
 import { registerBaselineRoutes } from "./routes/baseline.js";
 import { registerIepRoutes } from "./routes/iep.js";
 import { registerSettingsRoutes } from "./routes/settings.js";
@@ -159,6 +160,9 @@ export async function buildApp(
     // F3 — content sufficiency forecast (product-success/f3@1): platform
     // content planning over the existing inventories; aggregates only.
     registerContentSufficiencyRoutes(platform, db);
+    // F7 — school implementation, pilot review and renewal (product-success/
+    // f7@1): deployment checklist + evidence ledger; billing writes proxied.
+    registerSchoolDeploymentRoutes(platform, db);
   });
 
   // districtEnterpriseMode (2026-08 /admin outage repair, P0-B): the
