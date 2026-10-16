@@ -26799,5 +26799,157 @@
       "unavailableRetry": "Try again",
       "unavailableEmergency": "If a child is in immediate danger, call your local emergency number now."
     }
+  },
+  "continuity": {
+    "overview": {
+      "title": "Learner continuity",
+      "entryLink": "School and payment continuity",
+      "intro": "Review school links and requests about learning records, sharing permission, or payment responsibility.",
+      "inFlight": "Request in progress",
+      "links": "Active school links",
+      "activeLink": "Active school programme link",
+      "scope": "Shared information",
+      "noScopes": "No information is shared.",
+      "noLinks": "There are no active school links.",
+      "start": "Start a request",
+      "history": "Request history",
+      "noHistory": "There are no continuity requests yet.",
+      "schoolLookupUnavailable": "A school directory that identifies a receiving AIVO tenant is not available yet.",
+      "noActiveLink": "There is no active school link to end."
+    },
+    "kinds": {
+      "family_to_school_link": { "title": "Link with a school", "description": "Request a scoped school link for the learner." },
+      "school_programme_exit": { "title": "Leave a school programme", "description": "Request to end an active school programme link." },
+      "school_change": { "title": "Change schools", "description": "Request a school change and review what information may be shared." },
+      "payer_change": { "title": "Change who pays", "description": "Request a change to household payment responsibility." }
+    },
+    "draft": {
+      "title": "New continuity request",
+      "unknownKind": "This request type is not available.",
+      "activeLink": "School link to end",
+      "chooseLink": "Choose an active school link",
+      "activeLinkChoice": "Active school link {number}",
+      "householdTarget": "The household will take payment responsibility.",
+      "householdPayer": "AIVO household",
+      "sponsorUnavailable": "School-sponsored payment changes need a receiving school directory."
+    },
+    "states": {
+      "loading": "Loading continuity information",
+      "empty": "Nothing to show yet",
+      "forbidden": "You do not have access to this information.",
+      "unavailable": "Continuity information is unavailable right now.",
+      "pending": "Request in progress",
+      "partial": "Some information is unavailable",
+      "partialBody": "Available information is shown below. Try reloading to check the rest.",
+      "readUnavailable": "The information could not be loaded. Try again.",
+      "success": "Continuity information is up to date."
+    },
+    "actions": {
+      "reload": "Reload",
+      "reloadLatest": "Reload latest",
+      "openTransition": "Open request",
+      "start": "Start request",
+      "createDraft": "Create draft",
+      "backToOverview": "Back to continuity",
+      "preview": "Refresh preview",
+      "approve": "Approve this preview",
+      "reject": "Reject this request",
+      "commit": "Continue with approved request",
+      "cancel": "Cancel request",
+      "compensate": "Request correction"
+    },
+    "errors": {
+      "inFlight": "Another continuity request is already in progress.",
+      "stalePreview": "This preview is out of date.",
+      "staleVersion": "This request changed since it was opened.",
+      "verificationRequired": "More verification is needed before this decision.",
+      "scopeNotAllowed": "That sharing scope is not allowed.",
+      "crossTenantDenied": "This request cannot cross the current school boundary.",
+      "partyNotRequired": "You are not a required decision-maker for this step.",
+      "decisionAlreadyRecorded": "A decision has already been recorded.",
+      "notCompensable": "This receipt cannot be reversed.",
+      "generic": "The request could not be completed. Reload the latest information before continuing."
+    },
+    "headings": {
+      "learningRecords": "Learning records",
+      "sharingPermission": "Sharing permission",
+      "paymentResponsibility": "Payment responsibility"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "The learner's record stays with the current family tenant.",
+        "sharing": "Only the information listed in the approved preview may be shared."
+      },
+      "school_programme_exit": {
+        "learning": "The learner's history stays with the family record.",
+        "sharing": "The active school link may end as shown in the approved preview."
+      },
+      "school_change": {
+        "learning": "The learner's record stays with the current family tenant.",
+        "sharing": "Only the information listed in the approved preview may be shared."
+      },
+      "payer_change": {
+        "payment": "This request changes who pays.",
+        "unchanged": "Learning records and sharing permission do not change."
+      }
+    },
+    "scopes": {
+      "profile_basics": "Basic profile",
+      "progress_summary": "Progress summary",
+      "mastery_estimates": "Mastery estimates",
+      "accommodations_active": "Active accommodations",
+      "assessment_history": "Assessment history",
+      "iep_documents": "Learning support documents"
+    },
+    "previewSections": {
+      "shared": "Shared",
+      "private": "Kept private",
+      "review": "Requires review",
+      "unavailable": "Unavailable"
+    },
+    "previewItems": {
+      "affiliation": "School affiliation",
+      "payer": "Payment responsibility",
+      "records": "Learning records",
+      "reassessment": "Reassessment"
+    },
+    "evidence": {
+      "compatible": "Compatible",
+      "incompatible": "Incompatible",
+      "stale": "Out of date"
+    },
+    "statuses": {
+      "drafted": "Draft",
+      "previewed": "Preview ready",
+      "awaiting_decisions": "Waiting for decisions",
+      "authorized": "Approved",
+      "committing": "Applying",
+      "committed": "Complete",
+      "cancelled": "Cancelled",
+      "compensated": "Corrected",
+      "failed": "Needs attention"
+    },
+    "other": "Other",
+    "detail": {
+      "title": "Continuity request",
+      "version": "Request version",
+      "preview": "Preview",
+      "previewVersion": "Preview version",
+      "effects": "What this request affects",
+      "receipts": "Action receipts",
+      "outcome": "Outcome",
+      "externalStatus": "External status",
+      "affiliationUnchanged": "The external school affiliation was not changed.",
+      "none": "None",
+      "evidence": "Evidence compatibility",
+      "reassessment": "Reassessment routed",
+      "yes": "Yes",
+      "no": "No",
+      "irreversibleWarning": "Some external actions may not be reversible ({count}).",
+      "staleBody": "Reload the latest request and preview. No action was retried.",
+      "reason": "Reason",
+      "commitPending": "The request is being applied. This page will check for the final receipts.",
+      "commitFailed": "The request stopped with one or more incomplete actions. Review each receipt before resuming."
+    }
   }
 }
