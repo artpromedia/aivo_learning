@@ -27528,5 +27528,169 @@
     "skillReviewRequired": "正在由专员审核",
     "skillRetracted": "先前结果已移除",
     "skillUpdated": "已更新"
+  },
+  "continuity": {
+    "overview": {
+      "title": "学习者连续性",
+      "entryLink": "学校与付款连续性",
+      "intro": "查看学校关联,以及有关学习记录、共享许可或付款责任的请求.",
+      "inFlight": "请求处理中",
+      "links": "有效的学校关联",
+      "activeLink": "有效的学校项目关联",
+      "scope": "共享的信息",
+      "noScopes": "没有共享任何信息.",
+      "noLinks": "没有有效的学校关联.",
+      "start": "发起请求",
+      "history": "请求历史",
+      "noHistory": "目前没有连续性请求.",
+      "schoolLookupUnavailable": "此处无法发起此请求，因为没有可用于识别目标学校的方式.",
+      "noActiveLink": "没有可结束的有效学校关联."
+    },
+    "kinds": {
+      "family_to_school_link": {
+        "title": "关联学校",
+        "description": "为学习者申请有限范围的学校关联."
+      },
+      "school_programme_exit": {
+        "title": "退出学校项目",
+        "description": "申请结束有效的学校项目关联."
+      },
+      "school_change": {
+        "title": "更换学校",
+        "description": "申请更换学校,并查看可能共享的信息."
+      },
+      "payer_change": {
+        "title": "更改付款方",
+        "description": "申请更改家庭的付款责任."
+      }
+    },
+    "draft": {
+      "title": "新的连续性请求",
+      "unknownKind": "此请求类型不可用.",
+      "activeLink": "要结束的学校关联",
+      "chooseLink": "选择一个有效的学校关联",
+      "activeLinkChoice": "有效的学校关联 {number}",
+      "householdTarget": "家庭将承担付款责任.",
+      "householdPayer": "AIVO 家庭",
+      "sponsorUnavailable": "学校赞助付款变更需要接收学校目录."
+    },
+    "states": {
+      "loading": "正在加载连续性信息",
+      "empty": "暂时没有信息",
+      "forbidden": "你无权查看此信息.",
+      "unavailable": "连续性信息目前不可用.",
+      "pending": "请求处理中",
+      "partial": "部分信息不可用",
+      "partialBody": "下方显示可用信息.请重新加载以查看其余信息.",
+      "readUnavailable": "无法加载信息,请重试.",
+      "success": "连续性信息已是最新."
+    },
+    "actions": {
+      "reload": "重新加载",
+      "reloadLatest": "重新加载最新内容",
+      "openTransition": "打开请求",
+      "start": "发起请求",
+      "createDraft": "创建草稿",
+      "backToOverview": "返回连续性页面",
+      "preview": "更新预览",
+      "approve": "批准此预览",
+      "reject": "拒绝此请求",
+      "commit": "继续已批准的请求",
+      "cancel": "取消请求",
+      "compensate": "申请更正"
+    },
+    "errors": {
+      "inFlight": "已有另一个连续性请求正在处理中.",
+      "stalePreview": "此预览已过期.",
+      "staleVersion": "请求自打开后已发生变化.",
+      "verificationRequired": "作出此决定前需要进一步验证.",
+      "scopeNotAllowed": "不允许使用此共享范围.",
+      "crossTenantDenied": "此请求不能跨越当前学校边界.",
+      "partyNotRequired": "此步骤不需要你作出决定.",
+      "decisionAlreadyRecorded": "已记录决定.",
+      "notCompensable": "此收据无法撤销.",
+      "generic": "无法完成请求.请重新加载最新信息后再继续."
+    },
+    "headings": {
+      "learningRecords": "学习记录",
+      "sharingPermission": "共享许可",
+      "paymentResponsibility": "付款责任"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "学习者记录仍保留在当前家庭租户中.",
+        "sharing": "只能共享已批准预览中列出的信息."
+      },
+      "school_programme_exit": {
+        "learning": "学习者的历史记录仍保留在家庭记录中.",
+        "sharing": "可按已批准的预览结束有效学校关联."
+      },
+      "school_change": {
+        "learning": "学习者记录仍保留在当前家庭租户中.",
+        "sharing": "只能共享已批准预览中列出的信息."
+      },
+      "payer_change": {
+        "payment": "此请求会更改付款方.",
+        "unchanged": "学习记录和共享许可均不会更改."
+      }
+    },
+    "scopes": {
+      "profile_basics": "基本资料",
+      "progress_summary": "进度摘要",
+      "mastery_estimates": "掌握度估算",
+      "accommodations_active": "有效的学习支持",
+      "assessment_history": "评估历史",
+      "iep_documents": "学习支持文件"
+    },
+    "previewSections": {
+      "shared": "共享",
+      "private": "保持私密",
+      "review": "需要审核",
+      "unavailable": "不可用"
+    },
+    "previewItems": {
+      "affiliation": "学校关联",
+      "payer": "付款责任",
+      "records": "学习记录",
+      "reassessment": "重新评估"
+    },
+    "evidence": {
+      "compatible": "兼容",
+      "incompatible": "不兼容",
+      "stale": "已过期"
+    },
+    "statuses": {
+      "drafted": "草稿",
+      "previewed": "预览就绪",
+      "awaiting_decisions": "等待决定",
+      "authorized": "已批准",
+      "committing": "正在应用",
+      "committed": "已完成",
+      "cancelled": "已取消",
+      "compensated": "已更正",
+      "failed": "需要处理"
+    },
+    "other": "其他",
+    "detail": {
+      "title": "连续性请求",
+      "version": "请求版本",
+      "preview": "预览",
+      "previewVersion": "预览版本",
+      "effects": "此请求的影响",
+      "receipts": "操作收据",
+      "outcome": "结果",
+      "externalStatus": "外部状态",
+      "affiliationUnchanged": "外部学校关联未更改.",
+      "none": "无",
+      "evidence": "证据兼容性",
+      "reassessment": "已安排重新评估",
+      "yes": "是",
+      "no": "否",
+      "irreversibleWarning": "部分外部操作可能无法撤销 ({count}).",
+      "staleBody": "请重新加载最新请求和预览.系统未自动重试任何操作.",
+      "reason": "原因",
+      "commitPending": "正在应用请求.此页面将检查最终收据.",
+      "commitFailed": "请求因部分操作未完成而停止.继续前请检查每项收据."
+    }
   }
 }

@@ -41,6 +41,17 @@ import type {
   CorrectionIncidentList,
 } from "../contracts/corrections";
 import type {
+||||||| 3f914eb2d
+  ContinuityDecisionInput,
+  ContinuityEnvelope,
+  ContinuityLinksResponse,
+  ContinuityPreview,
+  ContinuityReceipt,
+  ContinuityTransitionsResponse,
+  CreateContinuityTransitionInput,
+  LearnerRecordLink,
+} from "../contracts/continuity";
+import type {
   BrainProfileChangeRecord,
   DistrictBrainStatusCounts,
   DistrictLearnerBrainStatus,
@@ -1521,6 +1532,86 @@ export const getInvite = (token: ID) =>
 export const respondToInvite = (token: ID, accept: boolean) =>
   viaServiceWrite<{ accepted: boolean }, { accepted: boolean }>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}/respond`, { method: "POST", body: { accept } }, (w) => w ?? { accepted: accept },
     () => unavailable<{ accepted: boolean }>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"));
+
+// F2 guardian continuity. These remain direct exports so parity and release
+// audits can verify the service routes consumed by web and native screens.
+export const listContinuityTransitions = (learnerId: string) =>
+  viaService<ContinuityTransitionsResponse, ContinuityTransitionsResponse>(
+    "family",
+    `/api/family/continuity/transitions?learnerId=${encodeURIComponent(learnerId)}`,
+    (wire) => wire,
+    () => unavailable<ContinuityTransitionsResponse>("CONTINUITY_UNAVAILABLE", "Continuity information is unavailable.", "AIVO-FAMILY-503"),
+  );
+
+export const listContinuityLinks = (learnerId: string) =>
+  viaService<ContinuityLinksResponse, LearnerRecordLink[]>(
+    "family",
+    `/api/family/continuity/links?learnerId=${encodeURIComponent(learnerId)}`,
+    (wire) => wire.links,
+    () => unavailable<LearnerRecordLink[]>("CONTINUITY_UNAVAILABLE", "Continuity links are unavailable.", "AIVO-FAMILY-503"),
+  );
+
+export const getContinuityTransition = (transitionId: string) =>
+  viaService<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}`,
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "Transition details are unavailable.", "AIVO-FAMILY-503"),
+  );
+
+export const createContinuityTransition = (input: CreateContinuityTransitionInput) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    "/api/family/continuity/transitions",
+    { method: "POST", body: input },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "A continuity request could not be created.", "AIVO-FAMILY-503"),
+  );
+
+export const previewContinuityTransition = (transitionId: string, expectedVersion: number) =>
+  viaServiceWrite<ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }, ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview`,
+    { method: "POST", body: { expectedVersion } },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }>("CONTINUITY_UNAVAILABLE", "A transition preview is unavailable.", "AIVO-FAMILY-503"),
+  );
+
+export const decideContinuityTransition = (transitionId: string, input: ContinuityDecisionInput) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/decisions`,
+    { method: "POST", body: input },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The decision could not be recorded.", "AIVO-FAMILY-503"),
+  );
+
+export const commitContinuityTransition = (transitionId: string, expectedVersion: number) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/commit`,
+    { method: "POST", body: { expectedVersion } },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be committed.", "AIVO-FAMILY-503"),
+  );
+
+export const cancelContinuityTransition = (transitionId: string, expectedVersion: number, reason: string) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/cancel`,
+    { method: "POST", body: { expectedVersion, reason } },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be cancelled.", "AIVO-FAMILY-503"),
+  );
+
+export const compensateContinuityTransition = (transitionId: string, expectedVersion: number, reason: string) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/compensate`,
+    { method: "POST", body: { expectedVersion, reason } },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be corrected.", "AIVO-FAMILY-503"),
+  );
 
 // ---------- sessions / calendar ----------
 // Flipped → family-svc (learner sessions from lesson_sessions).

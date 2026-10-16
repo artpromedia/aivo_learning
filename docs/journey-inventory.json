@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 337,
+    "routes": 340,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
@@ -10,23 +10,23 @@
       "internal": 1,
       "learner": 23,
       "org_admin": 7,
-      "parent": 73,
+      "parent": 76,
       "public": 92,
       "school_admin": 15,
       "staff": 33,
       "teacher": 24,
       "therapist": 12
     },
-    "controls": 671,
-    "serviceWired": 465,
+    "controls": 698,
+    "serviceWired": 492,
     "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 337,
+        "routes": 340,
         "apis": 276,
-        "controls": 671
+        "controls": 698
       },
       "platform-admin": {
         "routes": 65,
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 89,
-        "registered": 89,
-        "controls": 314
+        "screens": 90,
+        "registered": 90,
+        "controls": 323
       }
     },
     "repo": {
-      "routes": 416,
+      "routes": 419,
       "apis": 300,
-      "screens": 89,
-      "controls": 1589
+      "screens": 90,
+      "controls": 1625
     }
   },
   "routes": [
@@ -4320,6 +4320,216 @@
       "file": "apps/web/src/app/parent/learners/[learnerId]/classwork/page.tsx",
       "persona": "parent",
       "controls": []
+    },
+    {
+      "route": "/parent/learners/[learnerId]/continuity",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/continuity/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "cancelContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/cancel",
+          "auditWired": null
+        },
+        {
+          "name": "commitContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/commit",
+          "auditWired": null
+        },
+        {
+          "name": "compensateContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/compensate",
+          "auditWired": null
+        },
+        {
+          "name": "createContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions",
+          "auditWired": null
+        },
+        {
+          "name": "decideContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/decisions",
+          "auditWired": null
+        },
+        {
+          "name": "getContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listContinuityLinks",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/links?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listContinuityTransitions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "previewContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/continuity/[transitionId]",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/continuity/[transitionId]/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "cancelContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/cancel",
+          "auditWired": null
+        },
+        {
+          "name": "commitContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/commit",
+          "auditWired": null
+        },
+        {
+          "name": "compensateContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/compensate",
+          "auditWired": null
+        },
+        {
+          "name": "createContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions",
+          "auditWired": null
+        },
+        {
+          "name": "decideContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/decisions",
+          "auditWired": null
+        },
+        {
+          "name": "getContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listContinuityLinks",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/links?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listContinuityTransitions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "previewContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/continuity/new",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/continuity/new/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "cancelContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/cancel",
+          "auditWired": null
+        },
+        {
+          "name": "commitContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/commit",
+          "auditWired": null
+        },
+        {
+          "name": "compensateContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/compensate",
+          "auditWired": null
+        },
+        {
+          "name": "createContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions",
+          "auditWired": null
+        },
+        {
+          "name": "decideContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/decisions",
+          "auditWired": null
+        },
+        {
+          "name": "getContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listContinuityLinks",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/links?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "listContinuityTransitions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "previewContinuityTransition",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/parent/learners/[learnerId]/corrections/[incidentId]",
@@ -13592,6 +13802,67 @@
         "file": "apps/mobile/src/screens/ParentClasswork.tsx",
         "registered": true,
         "controls": []
+      },
+      {
+        "screen": "ParentContinuity",
+        "file": "apps/mobile/src/screens/ParentContinuity.tsx",
+        "registered": true,
+        "controls": [
+          {
+            "name": "cancelContinuityTransition",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/cancel"
+          },
+          {
+            "name": "commitContinuityTransition",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/commit"
+          },
+          {
+            "name": "compensateContinuityTransition",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/compensate"
+          },
+          {
+            "name": "createContinuityTransition",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/transitions"
+          },
+          {
+            "name": "decideContinuityTransition",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/decisions"
+          },
+          {
+            "name": "getContinuityTransition",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}"
+          },
+          {
+            "name": "listContinuityLinks",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/links?learnerId=${encodeURIComponent(learnerId)}"
+          },
+          {
+            "name": "listContinuityTransitions",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/transitions?learnerId=${encodeURIComponent(learnerId)}"
+          },
+          {
+            "name": "previewContinuityTransition",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview"
+          }
+        ]
       },
       {
         "screen": "ParentFocus",

@@ -83,6 +83,7 @@ import { Classwork } from "@mobile/screens/Classwork";
 import { ClassworkItem } from "@mobile/screens/ClassworkItem";
 import { TeacherWeekly } from "@mobile/screens/TeacherWeekly";
 import { ParentClasswork } from "@mobile/screens/ParentClasswork";
+import { ParentContinuity } from "@mobile/screens/ParentContinuity";
 import { Quizzes } from "@mobile/screens/Quizzes";
 import { Play } from "@mobile/screens/Play";
 import { TutorStage } from "@mobile/screens/TutorStage";
@@ -523,6 +524,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
     role === "teacher" && screen === "classroom-sync" ? <TeacherWeekly tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "parent-classwork" ? <ParentClasswork tablet={tablet} /> :
+    role === "parent" && ["parent-continuity", "parent-continuity-draft", "parent-continuity-detail"].includes(screen) ? <ParentContinuity screen={screen} /> :
     role === "teacher" && screen === "assignments" ? <TeacherAssignments tablet={tablet} /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :

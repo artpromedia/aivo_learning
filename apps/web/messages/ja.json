@@ -27528,5 +27528,169 @@
     "skillReviewRequired": "専門スタッフが確認しています",
     "skillRetracted": "以前の結果を取り消しました",
     "skillUpdated": "更新しました"
+  },
+  "continuity": {
+    "overview": {
+      "title": "学習者の継続性",
+      "entryLink": "学校と支払いの継続性",
+      "intro": "学校とのリンクと,学習記録,共有許可,支払い責任に関する申請を確認します.",
+      "inFlight": "申請を処理中",
+      "links": "有効な学校リンク",
+      "activeLink": "有効な学校プログラムリンク",
+      "scope": "共有する情報",
+      "noScopes": "共有される情報はありません.",
+      "noLinks": "有効な学校リンクはありません.",
+      "start": "申請を開始",
+      "history": "申請履歴",
+      "noHistory": "継続性に関する申請はまだありません.",
+      "schoolLookupUnavailable": "移行先の学校を特定する方法がないため、ここからこの申請を開始できません.",
+      "noActiveLink": "終了できる有効な学校リンクはありません."
+    },
+    "kinds": {
+      "family_to_school_link": {
+        "title": "学校とリンク",
+        "description": "学習者の限定的な学校リンクを申請します."
+      },
+      "school_programme_exit": {
+        "title": "学校プログラムを終了",
+        "description": "有効な学校プログラムリンクの終了を申請します."
+      },
+      "school_change": {
+        "title": "学校を変更",
+        "description": "学校の変更を申請し,共有される可能性のある情報を確認します."
+      },
+      "payer_change": {
+        "title": "支払者を変更",
+        "description": "家庭の支払い責任の変更を申請します."
+      }
+    },
+    "draft": {
+      "title": "新しい継続性申請",
+      "unknownKind": "この申請タイプは利用できません.",
+      "activeLink": "終了する学校リンク",
+      "chooseLink": "有効な学校リンクを選択",
+      "activeLinkChoice": "有効な学校リンク {number}",
+      "householdTarget": "家庭が支払い責任を引き受けます.",
+      "householdPayer": "AIVO家庭",
+      "sponsorUnavailable": "学校スポンサーによる支払い変更には,受け入れ先の学校ディレクトリが必要です."
+    },
+    "states": {
+      "loading": "継続性情報を読み込み中",
+      "empty": "表示する情報はありません",
+      "forbidden": "この情報へのアクセス権がありません.",
+      "unavailable": "継続性情報は現在利用できません.",
+      "pending": "申請を処理中",
+      "partial": "一部の情報を利用できません",
+      "partialBody": "利用可能な情報を以下に表示します.残りを確認するには再読み込みしてください.",
+      "readUnavailable": "情報を読み込めませんでした.もう一度お試しください.",
+      "success": "継続性情報は最新です."
+    },
+    "actions": {
+      "reload": "再読み込み",
+      "reloadLatest": "最新情報を再読み込み",
+      "openTransition": "申請を開く",
+      "start": "申請を開始",
+      "createDraft": "下書きを作成",
+      "backToOverview": "継続性に戻る",
+      "preview": "プレビューを更新",
+      "approve": "このプレビューを承認",
+      "reject": "この申請を却下",
+      "commit": "承認済みの申請を続行",
+      "cancel": "申請をキャンセル",
+      "compensate": "修正を申請"
+    },
+    "errors": {
+      "inFlight": "別の継続性申請がすでに処理中です.",
+      "stalePreview": "このプレビューは最新ではありません.",
+      "staleVersion": "開いた後に申請が変更されました.",
+      "verificationRequired": "この決定の前に追加の確認が必要です.",
+      "scopeNotAllowed": "その共有範囲は許可されていません.",
+      "crossTenantDenied": "この申請は現在の学校の境界を越えられません.",
+      "partyNotRequired": "この段階であなたの決定は必要ありません.",
+      "decisionAlreadyRecorded": "決定はすでに記録されています.",
+      "notCompensable": "この領収情報は取り消せません.",
+      "generic": "申請を完了できませんでした.続行する前に最新情報を再読み込みしてください."
+    },
+    "headings": {
+      "learningRecords": "学習記録",
+      "sharingPermission": "共有許可",
+      "paymentResponsibility": "支払い責任"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "学習者の記録は現在の家庭テナントに保持されます.",
+        "sharing": "承認済みプレビューに記載された情報のみ共有できます."
+      },
+      "school_programme_exit": {
+        "learning": "学習者の履歴は家庭の記録に保持されます.",
+        "sharing": "承認済みプレビューの内容に従って有効な学校リンクを終了できます."
+      },
+      "school_change": {
+        "learning": "学習者の記録は現在の家庭テナントに保持されます.",
+        "sharing": "承認済みプレビューに記載された情報のみ共有できます."
+      },
+      "payer_change": {
+        "payment": "この申請で支払者が変更されます.",
+        "unchanged": "学習記録と共有許可は変更されません."
+      }
+    },
+    "scopes": {
+      "profile_basics": "基本プロフィール",
+      "progress_summary": "進捗の概要",
+      "mastery_estimates": "習得度の推定",
+      "accommodations_active": "有効な配慮",
+      "assessment_history": "評価履歴",
+      "iep_documents": "学習支援書類"
+    },
+    "previewSections": {
+      "shared": "共有",
+      "private": "非公開のまま",
+      "review": "確認が必要",
+      "unavailable": "利用不可"
+    },
+    "previewItems": {
+      "affiliation": "学校との所属",
+      "payer": "支払い責任",
+      "records": "学習記録",
+      "reassessment": "再評価"
+    },
+    "evidence": {
+      "compatible": "互換性あり",
+      "incompatible": "互換性なし",
+      "stale": "古い情報"
+    },
+    "statuses": {
+      "drafted": "下書き",
+      "previewed": "プレビュー準備完了",
+      "awaiting_decisions": "決定待ち",
+      "authorized": "承認済み",
+      "committing": "適用中",
+      "committed": "完了",
+      "cancelled": "キャンセル済み",
+      "compensated": "修正済み",
+      "failed": "要対応"
+    },
+    "other": "その他",
+    "detail": {
+      "title": "継続性申請",
+      "version": "申請バージョン",
+      "preview": "プレビュー",
+      "previewVersion": "プレビューバージョン",
+      "effects": "申請の影響",
+      "receipts": "操作の領収情報",
+      "outcome": "結果",
+      "externalStatus": "外部ステータス",
+      "affiliationUnchanged": "外部の学校所属は変更されていません.",
+      "none": "なし",
+      "evidence": "証拠の互換性",
+      "reassessment": "再評価の振り分け",
+      "yes": "はい",
+      "no": "いいえ",
+      "irreversibleWarning": "一部の外部操作は元に戻せない場合があります ({count}).",
+      "staleBody": "最新の申請とプレビューを再読み込みしてください.操作は自動で再試行されていません.",
+      "reason": "理由",
+      "commitPending": "申請を適用中です.このページで最終的な領収情報を確認します.",
+      "commitFailed": "未完了の操作があるため申請を停止しました.再開する前に各領収情報を確認してください."
+    }
   }
 }

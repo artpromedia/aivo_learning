@@ -16,6 +16,7 @@ import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExpl
 export default function OverviewTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("parent.learnerProfile.overview");
+  const tContinuity = useTranslations("continuity");
   const tc = useTranslations("common");
 
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
@@ -68,6 +69,13 @@ export default function OverviewTab() {
       >
         <NotebookPen className="size-[17px] shrink-0 text-primary" aria-hidden />
         <span className="flex-1">{t("tutorMemoriesLink")}</span>
+        <ChevronRight className="size-4 shrink-0 text-muted-faint" aria-hidden />
+      </Link>
+      <Link
+        href={`/parent/learners/${learnerId}/continuity`}
+        className="flex min-h-11 items-center gap-3 rounded-2xl border border-default bg-card px-4 py-3 text-[13.5px] font-extrabold text-ink-2 shadow-card hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span className="flex-1">{tContinuity("overview.entryLink")}</span>
         <ChevronRight className="size-4 shrink-0 text-muted-faint" aria-hidden />
       </Link>
       {/* Why lessons look the way they do: per-subject progress toward the
