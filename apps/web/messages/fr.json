@@ -15948,7 +15948,8 @@
       "baselinePolicies": "Politiques de bilan initial",
       "schoolLearners": "Élèves",
       "corrections": "Corrections de contenu",
-      "supportCases": "Dossiers d'assistance"
+      "supportCases": "Dossiers d'assistance",
+      "continuity": "Continuité"
     },
     "overview": {
       "activeLearners": "Apprenants actifs",
@@ -27847,6 +27848,69 @@
       "from": "Saisissez une date et une heure de début valides.",
       "until": "Saisissez une date et une heure de fin valides.",
       "dateRange": "L'heure de fin doit suivre l'heure de début."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "Demandes de continuité",
+    "filterLabel": "Filtrer les demandes",
+    "filters": {
+      "pending": "En attente",
+      "authorized": "Autorisées",
+      "committed": "Appliquées",
+      "cancelled": "Annulées"
+    },
+    "loading": "Chargement des demandes...",
+    "forbidden": "Vous n'avez pas accès à ces demandes.",
+    "retry": "Réessayer",
+    "empty": "Aucune demande n'attend votre école.",
+    "kind": "Type de demande : {kind}",
+    "learnerId": "Identifiant de l'élève : {id}",
+    "pendingDecision": "Décision en attente : {party}",
+    "detailTitle": "Demande de continuité : {kind}",
+    "statusVersion": "Statut : {status} · version {version}",
+    "stale": "Cette demande a changé avant l'enregistrement de votre décision.",
+    "reloadLatest": "Recharger la dernière version",
+    "back": "Retour aux demandes",
+    "shared": "Partagé",
+    "private": "Reste privé",
+    "review": "À examiner",
+    "unavailable": "Indisponible",
+    "saving": "Enregistrement...",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "rejectConfirmTitle": "Rejeter cette demande ?",
+    "confirmReject": "Confirmer le rejet",
+    "cancel": "Annuler",
+    "verification": {
+      "title": "Détails de vérification",
+      "required": "Pour rétablir la gestion du compte, choisissez la méthode de vérification et indiquez sa référence.",
+      "methodLabel": "Méthode de vérification",
+      "methodPlaceholder": "Choisissez une méthode de vérification",
+      "guardian": "Vérification du tuteur",
+      "adminReview": "Examen par un administrateur",
+      "referenceLabel": "Référence de vérification"
+    },
+    "receiptTitle": "Confirmation de décision",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "Une autre demande de continuité est déjà en cours pour cet élève.",
+      "STALE_PREVIEW": "L'aperçu n'est plus à jour. Rechargez la demande avant de décider.",
+      "STALE_VERSION": "La version a changé. Rechargez la dernière demande avant de décider.",
+      "ILLEGAL_TRANSITION": "Cette demande ne peut plus faire l'objet d'une décision.",
+      "PARTY_NOT_REQUIRED": "Cette demande ne nécessite pas de décision de l'administration de destination.",
+      "DECISION_ALREADY_RECORDED": "Une décision a déjà été enregistrée pour cet aperçu.",
+      "VERIFICATION_REQUIRED": "Le service exige une vérification avant cette décision.",
+      "SCOPE_NOT_ALLOWED": "Cette demande est hors de votre périmètre autorisé.",
+      "CROSS_TENANT_DENIED": "Cette demande appartient à une autre organisation.",
+      "NOT_COMPENSABLE": "La modification demandée ne peut pas être annulée.",
+      "AUTHORITY_REVOKED": "Votre autorisation de décider n'est plus active.",
+      "IDEMPOTENCY_KEY_REUSED": "Cette clé de demande a déjà été utilisée pour une autre demande.",
+      "VALIDATION_FAILED": "Les détails de la décision n'ont pas été acceptés.",
+      "NOT_FOUND": "Cette demande de continuité est introuvable.",
+      "FORBIDDEN": "Vous n'êtes pas autorisé à décider de cette demande.",
+      "SVC_403": "Vous n'êtes pas autorisé à décider de cette demande.",
+      "SVC_409": "La demande a changé. Rechargez la dernière version avant de décider.",
+      "VERSION_CONFLICT": "Cette demande a changé sur le serveur. Rechargez-la avant de décider.",
+      "unknown": "La décision n'a pas pu être enregistrée."
     }
   }
 }

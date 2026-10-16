@@ -15948,7 +15948,8 @@
       "baselinePolicies": "ベースラインポリシー",
       "schoolLearners": "学習者",
       "corrections": "修正",
-      "supportCases": "サポートケース"
+      "supportCases": "サポートケース",
+      "continuity": "継続リクエスト"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -27847,6 +27848,69 @@
       "from": "有効な開始日時を入力してください.",
       "until": "有効な終了日時を入力してください.",
       "dateRange": "終了日時は開始日時より後にしてください."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "継続リクエスト",
+    "filterLabel": "リクエストを絞り込む",
+    "filters": {
+      "pending": "保留中",
+      "authorized": "承認済み",
+      "committed": "適用済み",
+      "cancelled": "キャンセル済み"
+    },
+    "loading": "リクエストを読み込み中...",
+    "forbidden": "これらのリクエストを表示する権限がありません。",
+    "retry": "再試行",
+    "empty": "学校で待機中のリクエストはありません。",
+    "kind": "リクエスト種別: {kind}",
+    "learnerId": "学習者ID: {id}",
+    "pendingDecision": "保留中の判断: {party}",
+    "detailTitle": "継続リクエスト: {kind}",
+    "statusVersion": "状態: {status} · バージョン {version}",
+    "stale": "判断を保存する前にリクエストが変更されました。",
+    "reloadLatest": "最新の内容を再読み込み",
+    "back": "リクエスト一覧に戻る",
+    "shared": "共有される情報",
+    "private": "非公開のまま",
+    "review": "確認が必要",
+    "unavailable": "利用不可",
+    "saving": "保存中...",
+    "approve": "承認",
+    "reject": "拒否",
+    "rejectConfirmTitle": "このリクエストを拒否しますか？",
+    "confirmReject": "拒否を確定",
+    "cancel": "キャンセル",
+    "verification": {
+      "title": "確認情報",
+      "required": "アカウント管理を復旧するには、確認方法を選び、その参照情報を入力してください。",
+      "methodLabel": "確認方法",
+      "methodPlaceholder": "確認方法を選択",
+      "guardian": "保護者による確認",
+      "adminReview": "管理者による審査",
+      "referenceLabel": "確認参照情報"
+    },
+    "receiptTitle": "判断の記録",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "この学習者には別の継続リクエストが進行中です。",
+      "STALE_PREVIEW": "プレビューが最新ではありません。判断前に再読み込みしてください。",
+      "STALE_VERSION": "リクエストのバージョンが変更されました。最新の内容を読み込んでください。",
+      "ILLEGAL_TRANSITION": "このリクエストにはもう判断できません。",
+      "PARTY_NOT_REQUIRED": "このリクエストでは移行先管理者の判断は不要です。",
+      "DECISION_ALREADY_RECORDED": "このプレビューの判断はすでに記録されています。",
+      "VERIFICATION_REQUIRED": "この判断の前に確認が必要です。",
+      "SCOPE_NOT_ALLOWED": "このリクエストは許可された範囲外です。",
+      "CROSS_TENANT_DENIED": "このリクエストは別の組織に属しています。",
+      "NOT_COMPENSABLE": "要求された変更は元に戻せません。",
+      "AUTHORITY_REVOKED": "判断する権限が無効になっています。",
+      "IDEMPOTENCY_KEY_REUSED": "このリクエストキーは別のリクエストに使用済みです。",
+      "VALIDATION_FAILED": "判断内容が受け付けられませんでした。",
+      "NOT_FOUND": "継続リクエストが見つかりません。",
+      "FORBIDDEN": "このリクエストを判断する権限がありません。",
+      "SVC_403": "このリクエストを判断する権限がありません。",
+      "SVC_409": "リクエストが変更されました。最新の内容を読み込んでください。",
+      "VERSION_CONFLICT": "このリクエストはサーバー上で変更されました。判断する前に再読み込みしてください。",
+      "unknown": "判断を保存できませんでした。"
     }
   }
 }

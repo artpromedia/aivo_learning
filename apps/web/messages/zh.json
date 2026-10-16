@@ -15948,7 +15948,8 @@
       "baselinePolicies": "基线政策",
       "schoolLearners": "学习者",
       "corrections": "更正",
-      "supportCases": "支持案例"
+      "supportCases": "支持案例",
+      "continuity": "连续性请求"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -27847,6 +27848,69 @@
       "from": "请输入有效的开始日期和时间.",
       "until": "请输入有效的结束日期和时间.",
       "dateRange": "结束时间必须晚于开始时间."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "连续性请求",
+    "filterLabel": "筛选请求",
+    "filters": {
+      "pending": "待处理",
+      "authorized": "已授权",
+      "committed": "已提交",
+      "cancelled": "已取消"
+    },
+    "loading": "正在加载请求...",
+    "forbidden": "您无权查看这些请求。",
+    "retry": "重试",
+    "empty": "您的学校没有待处理的请求。",
+    "kind": "请求类型：{kind}",
+    "learnerId": "学习者 ID：{id}",
+    "pendingDecision": "待处理决定：{party}",
+    "detailTitle": "连续性请求：{kind}",
+    "statusVersion": "状态：{status} · 版本 {version}",
+    "stale": "保存决定前，请求已发生变化。",
+    "reloadLatest": "重新加载最新内容",
+    "back": "返回请求列表",
+    "shared": "共享",
+    "private": "保持私密",
+    "review": "需要审核",
+    "unavailable": "不可用",
+    "saving": "正在保存...",
+    "approve": "批准",
+    "reject": "拒绝",
+    "rejectConfirmTitle": "拒绝此请求？",
+    "confirmReject": "确认拒绝",
+    "cancel": "取消",
+    "verification": {
+      "title": "验证详情",
+      "required": "要恢复账户管理，请选择验证方式并填写对应的参考编号。",
+      "methodLabel": "验证方式",
+      "methodPlaceholder": "选择验证方式",
+      "guardian": "监护人验证",
+      "adminReview": "管理员审核",
+      "referenceLabel": "验证参考编号"
+    },
+    "receiptTitle": "决定回执",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "此学习者已有另一个连续性请求正在处理。",
+      "STALE_PREVIEW": "预览已不是最新内容。请重新加载请求后再决定。",
+      "STALE_VERSION": "请求版本已更改。请重新加载最新请求后再决定。",
+      "ILLEGAL_TRANSITION": "此请求已无法作出决定。",
+      "PARTY_NOT_REQUIRED": "此请求不需要目标管理员作出决定。",
+      "DECISION_ALREADY_RECORDED": "此预览已记录决定。",
+      "VERIFICATION_REQUIRED": "此决定需要先完成验证。",
+      "SCOPE_NOT_ALLOWED": "此请求超出您的授权范围。",
+      "CROSS_TENANT_DENIED": "此请求属于其他组织。",
+      "NOT_COMPENSABLE": "无法撤销请求的更改。",
+      "AUTHORITY_REVOKED": "您已不再拥有对此请求作出决定的权限。",
+      "IDEMPOTENCY_KEY_REUSED": "此请求密钥已用于另一个请求。",
+      "VALIDATION_FAILED": "决定详情未通过验证。",
+      "NOT_FOUND": "找不到此连续性请求。",
+      "FORBIDDEN": "您无权对此请求作出决定。",
+      "SVC_403": "您无权对此请求作出决定。",
+      "SVC_409": "请求已更改。请重新加载最新版本后再决定。",
+      "VERSION_CONFLICT": "此请求已在服务器上更改。请在作出决定前重新加载。",
+      "unknown": "无法保存决定。"
     }
   }
 }

@@ -9410,7 +9410,8 @@
       "scim": "SCIM provisioning",
       "schoolLearners": "Learners",
       "corrections": "Corrections",
-      "supportCases": "Support cases"
+      "supportCases": "Support cases",
+      "continuity": "Continuity requests"
     },
     "residency": {
       "title": "Data residency",
@@ -27845,6 +27846,69 @@
       "from": "Enter a valid start date and time.",
       "until": "Enter a valid end date and time.",
       "dateRange": "End time must be after start time."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "Continuity requests",
+    "filterLabel": "Filter requests",
+    "filters": {
+      "pending": "Pending",
+      "authorized": "Authorized",
+      "committed": "Committed",
+      "cancelled": "Cancelled"
+    },
+    "loading": "Loading continuity requests...",
+    "forbidden": "You do not have permission to view these requests.",
+    "retry": "Try again",
+    "empty": "No requests are waiting for your school.",
+    "kind": "Request type: {kind}",
+    "learnerId": "Learner ID: {id}",
+    "pendingDecision": "Pending decision: {party}",
+    "detailTitle": "Continuity request: {kind}",
+    "statusVersion": "Status: {status} · version {version}",
+    "stale": "This request changed before your decision was saved.",
+    "reloadLatest": "Reload latest",
+    "back": "Back to requests",
+    "shared": "Shared",
+    "private": "Kept private",
+    "review": "Requires review",
+    "unavailable": "Unavailable",
+    "saving": "Saving...",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectConfirmTitle": "Reject this request?",
+    "confirmReject": "Confirm rejection",
+    "cancel": "Cancel",
+    "verification": {
+      "title": "Verification details",
+      "required": "For account-manager recovery, choose how verification was performed and enter its reference.",
+      "methodLabel": "Verification method",
+      "methodPlaceholder": "Choose a verification method",
+      "guardian": "Guardian verification",
+      "adminReview": "Administrator review",
+      "referenceLabel": "Verification reference"
+    },
+    "receiptTitle": "Decision receipt",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "Another continuity request is already in progress for this learner.",
+      "STALE_PREVIEW": "The preview is no longer current. Reload the request before deciding.",
+      "STALE_VERSION": "The request version changed. Reload the latest request before deciding.",
+      "ILLEGAL_TRANSITION": "This request can no longer receive a decision.",
+      "PARTY_NOT_REQUIRED": "A destination administrator decision is not required for this request.",
+      "DECISION_ALREADY_RECORDED": "A decision has already been recorded for this preview.",
+      "VERIFICATION_REQUIRED": "The service requires verification before this decision.",
+      "SCOPE_NOT_ALLOWED": "This request is outside your permitted scope.",
+      "CROSS_TENANT_DENIED": "This request belongs to a different organization.",
+      "NOT_COMPENSABLE": "The requested change cannot be reversed.",
+      "AUTHORITY_REVOKED": "Your authority to decide this request is no longer active.",
+      "IDEMPOTENCY_KEY_REUSED": "This request key was already used for a different request.",
+      "VALIDATION_FAILED": "The decision details were not accepted.",
+      "NOT_FOUND": "This continuity request could not be found.",
+      "FORBIDDEN": "You are not allowed to decide this request.",
+      "SVC_403": "You do not have permission to decide this request.",
+      "SVC_409": "The request changed. Reload the latest version before deciding.",
+      "VERSION_CONFLICT": "This request changed on the server. Reload it before deciding.",
+      "unknown": "The decision could not be saved."
     }
   }
 }

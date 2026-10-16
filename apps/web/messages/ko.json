@@ -15948,7 +15948,8 @@
       "baselinePolicies": "기초 평가 정책",
       "schoolLearners": "학습자",
       "corrections": "수정",
-      "supportCases": "지원 사례"
+      "supportCases": "지원 사례",
+      "continuity": "연속성 요청"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -27847,6 +27848,69 @@
       "from": "유효한 시작 날짜와 시간을 입력하세요.",
       "until": "유효한 종료 날짜와 시간을 입력하세요.",
       "dateRange": "종료 시간은 시작 시간 이후여야 합니다."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "학습 연속성 요청",
+    "filterLabel": "요청 필터",
+    "filters": {
+      "pending": "대기 중",
+      "authorized": "승인됨",
+      "committed": "적용됨",
+      "cancelled": "취소됨"
+    },
+    "loading": "요청을 불러오는 중...",
+    "forbidden": "이 요청을 볼 권한이 없습니다.",
+    "retry": "다시 시도",
+    "empty": "학교에서 대기 중인 요청이 없습니다.",
+    "kind": "요청 유형: {kind}",
+    "learnerId": "학습자 ID: {id}",
+    "pendingDecision": "대기 중인 결정: {party}",
+    "detailTitle": "연속성 요청: {kind}",
+    "statusVersion": "상태: {status} · 버전 {version}",
+    "stale": "결정을 저장하기 전에 요청이 변경되었습니다.",
+    "reloadLatest": "최신 내용 다시 불러오기",
+    "back": "요청으로 돌아가기",
+    "shared": "공유됨",
+    "private": "비공개 유지",
+    "review": "검토 필요",
+    "unavailable": "사용할 수 없음",
+    "saving": "저장 중...",
+    "approve": "승인",
+    "reject": "거부",
+    "rejectConfirmTitle": "이 요청을 거부할까요?",
+    "confirmReject": "거부 확인",
+    "cancel": "취소",
+    "verification": {
+      "title": "확인 정보",
+      "required": "계정 관리자 복구를 위해 확인 방법을 선택하고 참조 정보를 입력하세요.",
+      "methodLabel": "확인 방법",
+      "methodPlaceholder": "확인 방법 선택",
+      "guardian": "보호자 확인",
+      "adminReview": "관리자 검토",
+      "referenceLabel": "확인 참조 정보"
+    },
+    "receiptTitle": "결정 영수증",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "이 학습자에 대해 다른 연속성 요청이 이미 진행 중입니다.",
+      "STALE_PREVIEW": "미리보기가 최신 상태가 아닙니다. 결정하기 전에 요청을 다시 불러오세요.",
+      "STALE_VERSION": "요청 버전이 변경되었습니다. 최신 요청을 다시 불러오세요.",
+      "ILLEGAL_TRANSITION": "이 요청은 더 이상 결정할 수 없습니다.",
+      "PARTY_NOT_REQUIRED": "이 요청에는 대상 관리자의 결정이 필요하지 않습니다.",
+      "DECISION_ALREADY_RECORDED": "이 미리보기에 대한 결정이 이미 기록되었습니다.",
+      "VERIFICATION_REQUIRED": "이 결정을 내리기 전에 확인이 필요합니다.",
+      "SCOPE_NOT_ALLOWED": "이 요청은 허용된 범위 밖에 있습니다.",
+      "CROSS_TENANT_DENIED": "이 요청은 다른 조직에 속해 있습니다.",
+      "NOT_COMPENSABLE": "요청된 변경은 되돌릴 수 없습니다.",
+      "AUTHORITY_REVOKED": "요청을 결정할 권한이 더 이상 활성 상태가 아닙니다.",
+      "IDEMPOTENCY_KEY_REUSED": "이 요청 키는 이미 다른 요청에 사용되었습니다.",
+      "VALIDATION_FAILED": "결정 정보가 승인되지 않았습니다.",
+      "NOT_FOUND": "연속성 요청을 찾을 수 없습니다.",
+      "FORBIDDEN": "이 요청을 결정할 권한이 없습니다.",
+      "SVC_403": "이 요청을 결정할 권한이 없습니다.",
+      "SVC_409": "요청이 변경되었습니다. 최신 버전을 다시 불러오세요.",
+      "VERSION_CONFLICT": "서버에서 이 요청이 변경되었습니다. 결정하기 전에 다시 불러오세요.",
+      "unknown": "결정을 저장할 수 없습니다."
     }
   }
 }

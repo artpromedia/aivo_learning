@@ -15948,7 +15948,8 @@
       "baselinePolicies": "Baseline-Richtlinien",
       "schoolLearners": "Lernende",
       "corrections": "Korrekturen",
-      "supportCases": "Supportfälle"
+      "supportCases": "Supportfälle",
+      "continuity": "Kontinuitätsanfragen"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -27847,6 +27848,69 @@
       "from": "Geben Sie ein gültiges Startdatum und eine gültige Startzeit ein.",
       "until": "Geben Sie ein gültiges Enddatum und eine gültige Endzeit ein.",
       "dateRange": "Die Endzeit muss nach der Startzeit liegen."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "Anfragen zur Lernkontinuität",
+    "filterLabel": "Anfragen filtern",
+    "filters": {
+      "pending": "Ausstehend",
+      "authorized": "Freigegeben",
+      "committed": "Umgesetzt",
+      "cancelled": "Abgebrochen"
+    },
+    "loading": "Anfragen werden geladen...",
+    "forbidden": "Du darfst diese Anfragen nicht ansehen.",
+    "retry": "Erneut versuchen",
+    "empty": "Für Ihre Schule liegen keine Anfragen vor.",
+    "kind": "Anfragetyp: {kind}",
+    "learnerId": "Lernenden-ID: {id}",
+    "pendingDecision": "Ausstehende Entscheidung: {party}",
+    "detailTitle": "Anfrage zur Kontinuität: {kind}",
+    "statusVersion": "Status: {status} · Version {version}",
+    "stale": "Diese Anfrage wurde vor dem Speichern deiner Entscheidung geändert.",
+    "reloadLatest": "Neueste Version laden",
+    "back": "Zurück zu den Anfragen",
+    "shared": "Wird geteilt",
+    "private": "Bleibt privat",
+    "review": "Muss geprüft werden",
+    "unavailable": "Nicht verfügbar",
+    "saving": "Wird gespeichert...",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "rejectConfirmTitle": "Diese Anfrage ablehnen?",
+    "confirmReject": "Ablehnung bestätigen",
+    "cancel": "Abbrechen",
+    "verification": {
+      "title": "Verifizierungsdetails",
+      "required": "Wählen Sie für die Wiederherstellung der Kontoverwaltung eine Verifizierungsmethode und geben Sie deren Referenz an.",
+      "methodLabel": "Verifizierungsmethode",
+      "methodPlaceholder": "Verifizierungsmethode wählen",
+      "guardian": "Bestätigung durch Erziehungsberechtigte",
+      "adminReview": "Prüfung durch Administrator",
+      "referenceLabel": "Verifizierungsreferenz"
+    },
+    "receiptTitle": "Entscheidungsbeleg",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "Für diesen Lernenden läuft bereits eine andere Anfrage.",
+      "STALE_PREVIEW": "Die Vorschau ist nicht mehr aktuell. Lade die Anfrage vor der Entscheidung neu.",
+      "STALE_VERSION": "Die Version hat sich geändert. Lade die neueste Anfrage vor der Entscheidung.",
+      "ILLEGAL_TRANSITION": "Für diese Anfrage kann keine Entscheidung mehr getroffen werden.",
+      "PARTY_NOT_REQUIRED": "Für diese Anfrage ist keine Entscheidung der Zielverwaltung erforderlich.",
+      "DECISION_ALREADY_RECORDED": "Für diese Vorschau wurde bereits eine Entscheidung gespeichert.",
+      "VERIFICATION_REQUIRED": "Vor dieser Entscheidung ist eine Überprüfung erforderlich.",
+      "SCOPE_NOT_ALLOWED": "Diese Anfrage liegt außerhalb deines Zuständigkeitsbereichs.",
+      "CROSS_TENANT_DENIED": "Diese Anfrage gehört zu einer anderen Organisation.",
+      "NOT_COMPENSABLE": "Die angeforderte Änderung kann nicht rückgängig gemacht werden.",
+      "AUTHORITY_REVOKED": "Deine Berechtigung für diese Entscheidung ist nicht mehr aktiv.",
+      "IDEMPOTENCY_KEY_REUSED": "Dieser Anfrageschlüssel wurde bereits anderweitig verwendet.",
+      "VALIDATION_FAILED": "Die Entscheidungsangaben wurden nicht akzeptiert.",
+      "NOT_FOUND": "Diese Kontinuitätsanfrage wurde nicht gefunden.",
+      "FORBIDDEN": "Du darfst diese Anfrage nicht entscheiden.",
+      "SVC_403": "Du darfst diese Anfrage nicht entscheiden.",
+      "SVC_409": "Die Anfrage wurde geändert. Lade vor der Entscheidung die neueste Version.",
+      "VERSION_CONFLICT": "Diese Anfrage wurde auf dem Server geändert. Lade sie vor der Entscheidung neu.",
+      "unknown": "Die Entscheidung konnte nicht gespeichert werden."
     }
   }
 }

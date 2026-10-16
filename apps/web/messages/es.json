@@ -15948,7 +15948,8 @@
       "baselinePolicies": "Políticas de línea base",
       "schoolLearners": "Estudiantes",
       "corrections": "Correcciones",
-      "supportCases": "Casos de apoyo"
+      "supportCases": "Casos de apoyo",
+      "continuity": "Continuidad"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -27847,6 +27848,69 @@
       "from": "Introduce una fecha y hora de inicio válidas.",
       "until": "Introduce una fecha y hora de fin válidas.",
       "dateRange": "La hora de fin debe ser posterior a la de inicio."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "Solicitudes de continuidad",
+    "filterLabel": "Filtrar solicitudes",
+    "filters": {
+      "pending": "Pendientes",
+      "authorized": "Autorizadas",
+      "committed": "Completadas",
+      "cancelled": "Canceladas"
+    },
+    "loading": "Cargando solicitudes...",
+    "forbidden": "No tienes permiso para ver estas solicitudes.",
+    "retry": "Intentar de nuevo",
+    "empty": "No hay solicitudes esperando para tu escuela.",
+    "kind": "Tipo de solicitud: {kind}",
+    "learnerId": "ID del alumno: {id}",
+    "pendingDecision": "Decisión pendiente: {party}",
+    "detailTitle": "Solicitud de continuidad: {kind}",
+    "statusVersion": "Estado: {status} · versión {version}",
+    "stale": "La solicitud cambió antes de guardar tu decisión.",
+    "reloadLatest": "Cargar la versión más reciente",
+    "back": "Volver a las solicitudes",
+    "shared": "Compartido",
+    "private": "Se mantiene privado",
+    "review": "Requiere revisión",
+    "unavailable": "No disponible",
+    "saving": "Guardando...",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "rejectConfirmTitle": "¿Rechazar esta solicitud?",
+    "confirmReject": "Confirmar rechazo",
+    "cancel": "Cancelar",
+    "verification": {
+      "title": "Datos de verificación",
+      "required": "Para recuperar la gestión de la cuenta, elige cómo se realizó la verificación e indica su referencia.",
+      "methodLabel": "Método de verificación",
+      "methodPlaceholder": "Elige un método de verificación",
+      "guardian": "Verificación del tutor",
+      "adminReview": "Revisión administrativa",
+      "referenceLabel": "Referencia de verificación"
+    },
+    "receiptTitle": "Comprobante de decisión",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "Ya hay otra solicitud de continuidad en curso para este alumno.",
+      "STALE_PREVIEW": "La vista previa ya no está actualizada. Recarga la solicitud antes de decidir.",
+      "STALE_VERSION": "La versión cambió. Recarga la solicitud más reciente antes de decidir.",
+      "ILLEGAL_TRANSITION": "Esta solicitud ya no admite una decisión.",
+      "PARTY_NOT_REQUIRED": "Esta solicitud no requiere una decisión de la administración de destino.",
+      "DECISION_ALREADY_RECORDED": "Ya se registró una decisión para esta vista previa.",
+      "VERIFICATION_REQUIRED": "El servicio requiere verificación antes de esta decisión.",
+      "SCOPE_NOT_ALLOWED": "La solicitud está fuera de tu ámbito autorizado.",
+      "CROSS_TENANT_DENIED": "La solicitud pertenece a otra organización.",
+      "NOT_COMPENSABLE": "No se puede revertir el cambio solicitado.",
+      "AUTHORITY_REVOKED": "Tu autorización para decidir ya no está activa.",
+      "IDEMPOTENCY_KEY_REUSED": "La clave de solicitud ya se usó para otra solicitud.",
+      "VALIDATION_FAILED": "No se aceptaron los datos de la decisión.",
+      "NOT_FOUND": "No se encontró esta solicitud de continuidad.",
+      "FORBIDDEN": "No tienes permiso para decidir esta solicitud.",
+      "SVC_403": "No tienes permiso para decidir esta solicitud.",
+      "SVC_409": "La solicitud cambió. Recarga la versión más reciente antes de decidir.",
+      "VERSION_CONFLICT": "La solicitud cambió en el servidor. Recárgala antes de decidir.",
+      "unknown": "No se pudo guardar la decisión."
     }
   }
 }
