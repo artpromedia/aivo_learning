@@ -4,6 +4,7 @@ import { eq, and, desc, gte } from "drizzle-orm";
 import { recordSubmissionInsertVersion, nextSubmissionVersion, recordSubmissionVersion } from "@aivo/db";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership } from "../auth.js";
+import { resolveGuardianSeat } from "../lib/policy.js";
 import {
   ACTIVITY_READ,
   CLINICAL_PROFILE_READ,
@@ -369,11 +370,24 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId, sectionId } = request.params as { learnerId: string; sectionId: string };
-    if (!(await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId)) && claims.role !== "PLATFORM_ADMIN") {
+    // Parent write authority = the canonical relationship set: the owner
+    // (learners.parent_id) or an ACCEPTED co-parent seat / guardian grant
+    // (resolveGuardianSeat, same helper the guardianship ledger resolves).
+    // A same-tenant parent with no seat is denied; tombstoned rows deny too.
+    const isParent = (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId))
+      || (await resolveGuardianSeat(db, claims, learnerId)).allow;
+    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
       return reply.code(403).send({ error: "Access denied" });
     }
     const data = (request.body ?? {}) as Record<string, unknown>;
-    const [existing] = await db.select().from(parentAssessments).where(eq(parentAssessments.learnerId, learnerId)).limit(1);
+    // Each submitter owns ONE row: the lookup is scoped to claims.sub so a
+    // co-parent can only ever write THEIR OWN submission — never the other
+    // parent's row.
+    const [existing] = await db
+      .select()
+      .from(parentAssessments)
+      .where(and(eq(parentAssessments.learnerId, learnerId), eq(parentAssessments.submittedBy, claims.sub)))
+      .limit(1);
     const prev = { ...((existing?.responses ?? {}) as Record<string, unknown>) };
     const completed = new Set<string>(((prev.__completedSections as string[]) ?? []));
     completed.add(sectionId);
@@ -383,7 +397,9 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       // Touched fields = the section keys whose value actually changed vs
       // the previous responses, plus __completedSections when it grew.
       const before = (existing.responses ?? {}) as Record<string, unknown>;
-      const touched = Object.keys(prev).filter((k) => JSON.stringify(prev[k]) !== JSON.stringify(before[k]));
+      // __-prefixed keys are internal bookkeeping (__completedSections),
+      // never reviewer-visible touched fields.
+      const touched = Object.keys(prev).filter((k) => !k.startsWith("__") && JSON.stringify(prev[k]) !== JSON.stringify(before[k]));
       await db.transaction(async (tx) => {
         const version = await nextSubmissionVersion(tx, "parent_assessment", "parent_assessments", existing.id);
         const [u] = await tx.update(parentAssessments).set({ responses: prev }).where(eq(parentAssessments.id, existing.id)).returning();
@@ -408,7 +424,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
           sourceId: (u as { id: string }).id,
           submittedBy: claims.sub,
           snapshot: u as unknown as Record<string, unknown>,
-          touchedFields: Object.keys(prev),
+          touchedFields: Object.keys(prev).filter((k) => !k.startsWith("__")),
         });
       });
     }

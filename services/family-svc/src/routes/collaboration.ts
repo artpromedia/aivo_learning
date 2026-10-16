@@ -58,6 +58,7 @@ import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
   withSeatReservation,
   resolveEntitlementForLearner,
+  ensurePrimaryParentSeat,
   SeatLimitError,
 } from "../lib/collaboration-seats.js";
 import { toCollaborationLimitError, type CollaborationRole } from "@aivo/billing-entitlements";
@@ -495,15 +496,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         }
       }
 
+      // The primary parent's seat is materialized on demand (idempotent) so
+      // the owner always shows in the hub — a learner created before the
+      // seat ledger existed has no learner_parents row yet.
+      await scoped(claims, (tx) => ensurePrimaryParentSeat(tx, learnerId)).catch(() => undefined);
       const [teachers, caregivers, therapists, parentSeats] = await Promise.all([
         db.select().from(learnerTeachers).where(eq(learnerTeachers.learnerId, learnerId)),
         db.select().from(learnerCaregivers).where(eq(learnerCaregivers.learnerId, learnerId)),
         db.select().from(learnerTherapists).where(eq(learnerTherapists.learnerId, learnerId)),
         db.select().from(learnerParents).where(eq(learnerParents.learnerId, learnerId)),
       ]);
-      // The hub tracks INVITED teammates; the primary parent's own seat
-      // (is_primary, no invite email) is the viewer, not a teammate.
-      const coParents = parentSeats.filter((p) => !p.isPrimary);
+      // The hub tracks every parent seat INCLUDING the primary: the owner's
+      // own submission is a contribution with versions, touched fields and
+      // informant conflicts like any teammate's. isPrimary stays on the wire
+      // so clients can label (or fold) the viewer's own row.
+      const coParents = parentSeats;
 
       // Resolve display names for accepted members (the invitee's account
       // name once they have one); pending invites show the email.
@@ -555,9 +562,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           kind: "parent" as const,
           email: p.parentEmail ?? "",
           displayName: p.userId ? (nameById.get(p.userId) ?? null) : null,
+          // The materialized primary seat is ACTIVE (not ACCEPTED); both are
+          // live member statuses on the wire.
           status: p.status as InviteStatus,
           acceptedAt: p.acceptedAt,
           memberUserId: p.userId,
+          isPrimary: p.isPrimary === true,
         })),
       ];
 
@@ -605,20 +615,23 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         list.push({ version: v.version, createdAt: (v.createdAt as Date).toISOString(), touchedFields: v.touchedFields ?? [] });
         versionsBySource.set(key, list);
       }
-      // Latest completed submission row per submitter per instrument, plus
-      // per-instrument fixed-field conflict comparison across ≥2 submitters.
-      const sourceRowsByMemberKey = new Map<string, { sourceKind: string; sourceId: string; latestAt: number }>();
-      const remember = (memberUserId: string | null, kind: string, sourceKind: string, sourceId: string, at: Date | null) => {
-        if (!memberUserId) return;
-        const k = `${kind}:${memberUserId}`;
-        const t2 = at ? at.getTime() : 0;
-        const prev = sourceRowsByMemberKey.get(k);
-        if (!prev || t2 >= prev.latestAt) sourceRowsByMemberKey.set(k, { sourceKind, sourceId, latestAt: t2 });
-      };
-      for (const r of parentAssessmentRows.filter((r) => r.completedAt)) remember(r.submittedBy, "parent", "parent_assessment", r.id, r.completedAt);
-      for (const r of teacherRows.filter((r) => r.completedAt)) remember(r.submittedBy, "teacher", "teacher_assessment", r.id, r.completedAt);
-      for (const r of therapistRows.filter((r) => r.completedAt)) remember(r.submittedBy, "therapist", "therapist_assessment", r.id, r.completedAt);
-      for (const r of observationRows) remember(r.submittedBy, "caregiver", "caregiver_observation", r.id, r.date as Date | null);
+      // Versions are attributed to the SUBMITTER, not the invite row: a
+      // member's history is every version row they authored, regardless of
+      // which source row it landed on (source ids differ per instrument).
+      const versionsBySubmitter = new Map<string, { version: number; createdAt: string; touchedFields: string[] }[]>();
+      for (const v of versionRows) {
+        if (!v.submittedBy) continue;
+        const kind = v.sourceKind === "parent_assessment" ? "parent"
+          : v.sourceKind === "teacher_assessment" ? "teacher"
+          : v.sourceKind === "therapist_assessment" ? "therapist"
+          : v.sourceKind === "caregiver_observation" ? "caregiver" : null;
+        if (!kind) continue;
+        const key = `${kind}:${v.submittedBy}`;
+        const list = versionsBySubmitter.get(key) ?? [];
+        list.push({ version: v.version, createdAt: (v.createdAt as Date).toISOString(), touchedFields: v.touchedFields ?? [] });
+        versionsBySubmitter.set(key, list);
+      }
+      // Per-instrument fixed-field conflict comparison across ≥2 submitters.
 
       type InformantConflict = { field: string; submitters: { submittedBy: string | null; sharedWithViewer: boolean; value?: unknown }[] };
       const latestBySubmitter = <T extends { submittedBy: string | null; completedAt?: Date | null }>(rows: T[]): T[] => {
@@ -655,9 +668,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         ["therapist", conflictsFor(latestBySubmitter(therapistRows), ["therapyDiscipline"])],
       ]);
       const memberVersionMeta = (m: { memberUserId?: string | null; kind: string }) => {
-        const src = m.memberUserId ? sourceRowsByMemberKey.get(`${m.kind}:${m.memberUserId}`) : undefined;
-        if (!src) return { touchedFields: null, versions: [] };
-        const vs = versionsBySource.get(`${src.sourceKind}:${src.sourceId}`) ?? [];
+        const vs = m.memberUserId ? (versionsBySubmitter.get(`${m.kind}:${m.memberUserId}`) ?? []) : [];
         return { touchedFields: vs.length > 0 ? vs[0]!.touchedFields : null, versions: vs };
       };
 

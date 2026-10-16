@@ -23,7 +23,9 @@
 
 export type MemberKind = "parent" | "teacher" | "caregiver" | "therapist";
 
-export type InviteStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED";
+// The materialized primary-parent seat is ACTIVE rather than ACCEPTED —
+// both are live member statuses.
+export type InviteStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED" | "ACTIVE";
 
 /** A care-team member row as the hub needs it, normalised across the three
  *  per-role tables. */
@@ -38,6 +40,8 @@ export interface MemberInput {
   acceptedAt: Date | null;
   /** The accepted member's user id, once they have one. */
   memberUserId: string | null;
+  /** True on the materialized owning-parent seat (learners.parent_id). */
+  isPrimary?: boolean;
 }
 
 /** A completed contribution signal, keyed to the contributor. A row is only
@@ -68,6 +72,8 @@ export interface MemberContributionStatus {
    *  acknowledged into an approved profile; null when never acknowledged.
    *  Rides this endpoint (not a parallel one). */
   acknowledgedAt: string | null;
+  /** True on the owning parent's own seat — the viewer's row, still a member. */
+  isPrimary?: boolean;
 }
 
 function iso(d: Date | null): string | null {
@@ -127,6 +133,7 @@ export function deriveContributionStatus(
       lastContributionAt: iso(last),
       resendable: m.status === "PENDING" || m.status === "DECLINED",
       acknowledgedAt: acknowledgedAtByEmail?.get(m.email.trim().toLowerCase()) ?? null,
+      ...(m.isPrimary ? { isPrimary: true } : {}),
     };
   });
 }

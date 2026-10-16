@@ -287,3 +287,126 @@ test("hub redacted projection: authorized care-team member sees conflicts with n
     void teacherAssessments;
   } finally { await teardown(app, db); }
 });
+
+test("the primary parent is a hub member with their own versions and touched fields", { skip: SKIP }, async () => {
+  const { app, db, signJWT } = await bootstrap();
+  try {
+    const fx = await seed(db);
+    const tok = await token(signJWT, fx.parent, fx.tenantId);
+    const patch = await app.inject({
+      method: "PATCH", url: `/api/family/learners/${fx.learnerId}/assessment/review`,
+      headers: { authorization: `Bearer ${tok}` }, payload: { note: "seeing progress" },
+    });
+    assert.ok(patch.statusCode < 300, patch.body);
+    const res = await app.inject({ method: "GET", url: `/api/family/collaboration/${fx.learnerId}/contributions`, headers: { authorization: `Bearer ${tok}` } });
+    assert.equal(res.statusCode, 200, res.body);
+    const primary = res.json().members.find((m: any) => m.kind === "parent" && m.isPrimary === true);
+    assert.ok(primary, "primary parent is a hub member");
+    // A draft PATCH has no completedAt — `contributed` stays false honestly;
+    // the retained version + touched fields are what join.
+    assert.ok(primary.versions.length >= 1, "primary's versions join");
+    assert.deepEqual(primary.touchedFields, ["review.note"]);
+    assert.equal(primary.informantConflicts, null, "single submitter → unavailable state");
+  } finally { await teardown(app, db); }
+});
+
+test("an accepted co-parent PATCHes their OWN assessment row (200 + own version); the other parent's row is never touched", { skip: SKIP }, async () => {
+  const { app, db, signJWT } = await bootstrap();
+  try {
+    const fx = await seed(db);
+    const { learnerParents, parentAssessments, contributionSubmissionVersions } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    // Primary parent's submission first.
+    const tok1 = await token(signJWT, fx.parent, fx.tenantId);
+    const r1 = await app.inject({
+      method: "PATCH", url: `/api/family/learners/${fx.learnerId}/assessment/review`,
+      headers: { authorization: `Bearer ${tok1}` }, payload: { note: "primary note" },
+    });
+    assert.ok(r1.statusCode < 300, r1.body);
+    const [primaryRow] = await db.select().from(parentAssessments)
+      .where(and(eq(parentAssessments.learnerId, fx.learnerId), eq(parentAssessments.submittedBy, fx.parent)));
+    assert.ok(primaryRow);
+    const primaryResponses = JSON.stringify(primaryRow.responses);
+    const primaryVersions = (await db.select().from(contributionSubmissionVersions)
+      .where(eq(contributionSubmissionVersions.sourceId, primaryRow.id))).length;
+
+    // Co-parent with an ACCEPTED learner_parents seat — 403 before the fix.
+    await db.insert(learnerParents).values({
+      tenantId: fx.tenantId, learnerId: fx.learnerId, userId: fx.parent2,
+      parentEmail: `co-${Date.now()}@t.local`, isPrimary: false, status: "ACCEPTED", acceptedAt: new Date(),
+    } as any);
+    const tok2 = await token(signJWT, fx.parent2, fx.tenantId);
+    const r2 = await app.inject({
+      method: "PATCH", url: `/api/family/learners/${fx.learnerId}/assessment/review`,
+      headers: { authorization: `Bearer ${tok2}` }, payload: { note: "co-parent note" },
+    });
+    assert.ok(r2.statusCode < 300, `co-parent PATCH must succeed, got ${r2.statusCode}: ${r2.body}`);
+
+    // Their OWN row was created — the primary's row is untouched.
+    const [coRow] = await db.select().from(parentAssessments)
+      .where(and(eq(parentAssessments.learnerId, fx.learnerId), eq(parentAssessments.submittedBy, fx.parent2)));
+    assert.ok(coRow, "co-parent gets their own parent_assessments row");
+    assert.notEqual(coRow.id, primaryRow.id);
+    const [primaryAfter] = await db.select().from(parentAssessments).where(eq(parentAssessments.id, primaryRow.id));
+    assert.equal(JSON.stringify(primaryAfter.responses), primaryResponses, "cross-parent edit refused: primary row unchanged");
+    assert.equal((await db.select().from(contributionSubmissionVersions)
+      .where(eq(contributionSubmissionVersions.sourceId, primaryRow.id))).length, primaryVersions,
+      "cross-parent edit refused: no new version on the primary row");
+
+    // The co-parent's version records THEIR submitter id.
+    const vs = await versionsOf(db, coRow.id);
+    assert.equal(vs.length, 1);
+    assert.equal(vs[0].submittedBy, fx.parent2);
+
+    // The hub attributes versions to the co-parent member, not the invite row.
+    const res = await app.inject({ method: "GET", url: `/api/family/collaboration/${fx.learnerId}/contributions`, headers: { authorization: `Bearer ${tok1}` } });
+    const co = res.json().members.find((m: any) => m.kind === "parent" && m.isPrimary !== true);
+    assert.ok(co, "co-parent member row exists");
+    assert.equal(co.versions.length, 1);
+    assert.deepEqual(co.touchedFields, ["review.note"]);
+  } finally { await teardown(app, db); }
+});
+
+test("a same-tenant parent with no seat still gets 403 on PATCH", { skip: SKIP }, async () => {
+  const { app, db, signJWT } = await bootstrap();
+  try {
+    const fx = await seed(db);
+    const tok2 = await token(signJWT, fx.parent2, fx.tenantId);
+    const r = await app.inject({
+      method: "PATCH", url: `/api/family/learners/${fx.learnerId}/assessment/review`,
+      headers: { authorization: `Bearer ${tok2}` }, payload: { note: "unrelated" },
+    });
+    assert.equal(r.statusCode, 403);
+  } finally { await teardown(app, db); }
+});
+
+test("__-prefixed bookkeeping keys never land in touched_fields", { skip: SKIP }, async () => {
+  const { app, db, signJWT } = await bootstrap();
+  try {
+    const fx = await seed(db);
+    const tok = await token(signJWT, fx.parent, fx.tenantId);
+    const { parentAssessments } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const r = await app.inject({
+      method: "PATCH", url: `/api/family/learners/${fx.learnerId}/assessment/review`,
+      headers: { authorization: `Bearer ${tok}` }, payload: { note: "v1" },
+    });
+    assert.ok(r.statusCode < 300);
+    const [row] = await db.select().from(parentAssessments)
+      .where(and(eq(parentAssessments.learnerId, fx.learnerId), eq(parentAssessments.submittedBy, fx.parent)));
+    let vs = await versionsOf(db, row.id);
+    assert.ok(vs[0].touchedFields.every((k: string) => !k.startsWith("__")), `insert touched_fields has no __ keys: ${vs[0].touchedFields}`);
+    // Responses still keep the bookkeeping key (it lives on responses, just
+    // not in the version's touched_fields).
+    assert.ok((row.responses as any).__completedSections.includes("review"));
+
+    const r2 = await app.inject({
+      method: "PATCH", url: `/api/family/learners/${fx.learnerId}/assessment/s1`,
+      headers: { authorization: `Bearer ${tok}` }, payload: { a: "x" },
+    });
+    assert.ok(r2.statusCode < 300);
+    vs = await versionsOf(db, row.id);
+    assert.ok(vs[1].touchedFields.every((k: string) => !k.startsWith("__")), `update touched_fields has no __ keys: ${vs[1].touchedFields}`);
+    assert.ok(vs[1].touchedFields.includes("s1.a"));
+  } finally { await teardown(app, db); }
+});
