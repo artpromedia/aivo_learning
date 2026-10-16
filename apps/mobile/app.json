@@ -163,7 +163,8 @@
           "color": "#7C3AED"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-audio"
     ],
     "extra": {
       "apiUrl": "https://app.aivolearning.com",

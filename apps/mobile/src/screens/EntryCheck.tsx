@@ -15,6 +15,14 @@ import {
   type EntryCheckSession,
   type EntryCheckTask,
 } from "@/lib/api/entry-check";
+import {
+  now as entryClock,
+  offsetsForTaps,
+  releaseEntryCheckAudio,
+  runSoundCheck,
+  scheduleTimingTask,
+  type TimingSchedule,
+} from "@mobile/lib/entryCheckAudio";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
@@ -91,9 +99,12 @@ export function EntryCheck() {
   const taps = React.useRef<number[]>([]);
   const [beat, setBeat] = React.useState(-1);
   const [running, setRunning] = React.useState(false);
-  const sched = React.useRef<number[]>([]);
-  const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const schedRef = React.useRef<TimingSchedule | null>(null);
   const [choice, setChoice] = React.useState<string | null>(null);
+  const [scPhase, setScPhase] = React.useState<"idle" | "playing" | "heard">("idle");
+  const scTaps = React.useRef<number[]>([]);
+  const [scBeat, setScBeat] = React.useState(-1);
+  const [latencyMs, setLatencyMs] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
@@ -108,13 +119,36 @@ export function EntryCheck() {
     setError(null);
   }, []);
 
+  const tRef = React.useRef(t);
+  tRef.current = t;
   const load = React.useCallback(async () => {
     const r = await getEntryCheck(learnerId, sessionId);
     if (r.status === "success" && r.data) apply(r.data, r.data.attempts);
-    else setError(r.error?.message ?? t("entryCheck.unavailable"));
-  }, [learnerId, sessionId, apply, t]);
+    else setError(r.error?.message ?? tRef.current("entryCheck.unavailable"));
+  }, [learnerId, sessionId, apply]);
   React.useEffect(() => { void load(); }, [load]);
-  React.useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  React.useEffect(() => () => { schedRef.current?.stop(); releaseEntryCheckAudio(); }, []);
+
+  /* Web parity (EntryCheckClient): the sound check plays clicks, the learner
+   * taps along, and the median offset becomes calibratedLatencyMs. Audio
+   * "failed"/"declined" falls back to the visual set — an access barrier,
+   * never a wrong answer. */
+  const accessDone = async (audio: "ok" | "failed" | "declined", calibratedLatencyMs?: number) => {
+    setBusy(true);
+    if (audio === "ok" && calibratedLatencyMs != null) setLatencyMs(calibratedLatencyMs);
+    const r = await entryCheckAccessCheck(learnerId, sessionId, audio, calibratedLatencyMs);
+    setBusy(false);
+    if (r.status === "success" && r.data) apply(r.data); else setError(r.error?.message ?? t("entryCheck.unavailable"));
+  };
+  const playSoundCheck = async () => {
+    setScPhase("playing");
+    scTaps.current = [];
+    setScBeat(-1);
+    const latency = await runSoundCheck(setScBeat, scTaps.current);
+    setScPhase(latency == null ? "idle" : "heard");
+    if (latency == null) await accessDone("failed");
+    else await accessDone("ok", Math.abs(latency));
+  };
 
   if (!session) {
     return <View style={s.wrap}>{error ? <Text style={s.body}>{error}</Text> : <Skeleton lines={4} />}</View>;
@@ -141,29 +175,28 @@ export function EntryCheck() {
     else setError(r.error?.message ?? t("entryCheck.unavailable"));
   };
 
-  /* Visual-pulse timing run: schedules lead-in + tap beats on timers; taps are
-   * measured vs the scheduled beat times and the server scores them. */
+  /* Timing run: lead-in + tap beats through scheduleTimingTask (clicks when
+   * the server set an auditory task); taps measured vs the recorded beat
+   * times, the server scores. Audio that cannot start → playbackFailed. */
   const startTiming = (task: TimingTask) => {
-    const beatMs = (60 / task.bpm) * 1000;
-    const total = task.leadInBeats + task.tapBeats;
-    const start = Date.now() + 120;
-    sched.current = Array.from({ length: total }, (_, i) => start + i * beatMs);
+    schedRef.current?.stop();
     taps.current = [];
-    timers.current.forEach(clearTimeout);
-    timers.current = sched.current.map((bt, i) => setTimeout(() => setBeat(i), Math.max(0, bt - Date.now())));
+    const s = scheduleTimingTask(
+      { bpm: task.bpm, leadInBeats: task.leadInBeats, tapBeats: task.tapBeats, auditory: task.modality === "auditory" },
+      (i) => setBeat(i),
+    );
+    if (!s) { void submit(task, { playbackFailed: true }); return; }
+    schedRef.current = s;
     setRunning(true);
     setBeat(-1);
   };
-  const tap = () => { if (running) taps.current.push(Date.now()); };
+  const tap = () => { if (running && schedRef.current) taps.current.push(entryClock()); };
   const finishTiming = (task: TimingTask) => {
-    timers.current.forEach(clearTimeout);
+    const s = schedRef.current;
+    schedRef.current = null;
     setRunning(false);
-    const tapBeats = sched.current.slice(task.leadInBeats);
-    const offsets = taps.current.map((p) => {
-      const nearest = tapBeats.reduce((b, x) => (Math.abs(x - p) < Math.abs(b - p) ? x : b), tapBeats[0] ?? p);
-      return Math.round(p - nearest);
-    });
-    void submit(task, { tapOffsetsMs: offsets });
+    if (!s) return;
+    void submit(task, { tapOffsetsMs: offsetsForTaps(taps.current, s.beatTimes, task.leadInBeats), deviceLatencyMs: latencyMs });
   };
 
   return (
@@ -177,19 +210,21 @@ export function EntryCheck() {
         <View style={s.card} testID="access-setup">
           <Text style={s.cardTitle}>{t("entryCheck.access.title")}</Text>
           <Text style={s.body}>{t("entryCheck.access.body")}</Text>
-          <Btn label={t("entryCheck.accessOk")} disabled={busy} onPress={async () => {
-            setBusy(true);
-            const r = await entryCheckAccessCheck(learnerId, sessionId, "ok", 0);
-            setBusy(false);
-            if (r.status === "success" && r.data) apply(r.data); else setError(r.error?.message ?? t("entryCheck.unavailable"));
-          }} />
-          <Btn label={t("entryCheck.access.noSound")} ghost disabled={busy} onPress={async () => {
-            setBusy(true);
-            const r = await entryCheckAccessCheck(learnerId, sessionId, "failed");
-            setBusy(false);
-            if (r.status === "success" && r.data) apply(r.data); else setError(r.error?.message ?? t("entryCheck.unavailable"));
-          }} />
-          <Pressable onPress={async () => { const r = await entryCheckAccessCheck(learnerId, sessionId, "declined"); if (r.status === "success" && r.data) apply(r.data); }} accessibilityRole="button">
+          {scPhase === "idle" ? (
+            <Btn label={t("entryCheck.access.play")} disabled={busy} onPress={() => void playSoundCheck()} />
+          ) : (
+            <View>
+              <Text style={s.body} accessibilityLiveRegion="polite">{t("entryCheck.access.tapAlong", { beat: Math.max(0, scBeat + 1) })}</Text>
+              <Pressable testID="sound-check-tap" accessibilityRole="button" onPress={() => scTaps.current.push(entryClock())}
+                style={[s.bigTap, scBeat < 0 && { opacity: 0.6 }]}>
+                <Text style={s.bigTapText}>{t("entryCheck.access.tap")}</Text>
+              </Pressable>
+            </View>
+          )}
+          <Pressable disabled={busy} onPress={() => void accessDone("failed")} accessibilityRole="button">
+            <Text style={s.link}>{t("entryCheck.access.noSound")}</Text>
+          </Pressable>
+          <Pressable disabled={busy} onPress={() => void accessDone("declined")} accessibilityRole="button">
             <Text style={s.link}>{t("entryCheck.access.skipSound")}</Text>
           </Pressable>
           <Text style={s.note}>{t("entryCheck.access.visualNote")}</Text>
