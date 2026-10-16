@@ -13,6 +13,7 @@ import {
   type ContinuityDecision,
   type ContinuityTransition,
 } from "@/lib/api/continuity-admin";
+import type { ContinuityTransitionRead } from "@/lib/api/continuity-admin";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 
@@ -200,6 +201,10 @@ export function ContinuityDecisionDetail() {
   const [stale, setStale] = React.useState(false);
   const [receipt, setReceipt] = React.useState<ContinuityDecision | null>(null);
   const [errorCode, setErrorCode] = React.useState<string | null>(null);
+  // The decide response carries the fresh envelope — apply it immediately so
+  // the header/status reflect the recorded decision without waiting for a
+  // reload (and a manual reload clears it back to server state).
+  const [override, setOverride] = React.useState<ContinuityTransitionRead | null>(null);
   const [verificationMethod, setVerificationMethod] = React.useState<RecoveryVerificationMethod | "">("");
   const [verificationRef, setVerificationRef] = React.useState("");
   const inFlight = React.useRef(false);
@@ -215,7 +220,7 @@ export function ContinuityDecisionDetail() {
     );
   }
 
-  const { transition, decisions } = result.data;
+  const { transition, decisions } = override ?? result.data;
   const preview = transition.preview ?? {};
   const requiresVerification = transition.kind === "account_manager_recovery";
   const verificationReady =
@@ -223,7 +228,7 @@ export function ContinuityDecisionDetail() {
   const needsDecision =
     ["previewed", "awaiting_decisions"].includes(transition.status) &&
     transition.requiredDecisions?.some((item) => item.party === "destination_admin") === true &&
-    !decisions.some((item) => item.party === "destination_admin" && item.previewVersion === transition.previewVersion);
+    !(decisions ?? []).some((item) => item.party === "destination_admin" && item.previewVersion === transition.previewVersion);
 
   const submit = async (decision: "approve" | "reject") => {
     if (requiresVerification && (!verificationMethod || !verificationRef.trim())) {
@@ -249,6 +254,7 @@ export function ContinuityDecisionDetail() {
         : {}),
     });
     if (response.status === "success" && response.data) {
+      setOverride(response.data);
       const latest = response.data.decisions.find((item) =>
         item.party === "destination_admin" && item.previewVersion === transition.previewVersion,
       );
@@ -283,7 +289,7 @@ export function ContinuityDecisionDetail() {
       {stale && (
         <div role="alert" className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm">
           <span>{t("stale")}</span>
-          <button type="button" className="ml-3 font-bold underline" onClick={() => { setStale(false); setErrorCode(null); result.reload(); }}>
+          <button type="button" className="ml-3 font-bold underline" onClick={() => { setStale(false); setErrorCode(null); setOverride(null); result.reload(); }}>
             {t("reloadLatest")}
           </button>
         </div>

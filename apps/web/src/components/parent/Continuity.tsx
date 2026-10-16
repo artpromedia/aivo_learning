@@ -577,27 +577,33 @@ export function ParentContinuityDetailView({ learnerId, transitionId }: { learne
           <h2 className="font-heading text-lg font-bold text-ink">{t("detail.preview")}</h2>
           {hasPreview ? <p className="text-sm text-muted">{t("detail.previewVersion")}: {transition.previewVersion}</p> : null}
         </div>
-        {([
-          ["shared", [...(preview?.willLink ?? []), ...(preview?.willTransfer ?? [])]],
-          ["private", preview?.staysPrivate ?? []],
-          ["review", preview?.requiresReview ?? []],
-          ["unavailable", preview?.unavailable ?? []],
-        ] as const).map(([section, items]) => (
-          <section key={section} className="rounded-2xl border border-default bg-card p-4">
-            <h3 className="font-bold text-ink">{t(`previewSections.${section}`)}</h3>
-            {items.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">{items.map((item, index) => <li key={`${item}-${index}`}>{previewLabel(t, item)}</li>)}</ul> : <p className="mt-2 text-sm text-muted">{t("detail.none")}</p>}
-          </section>
-        ))}
-        <div className="rounded-2xl border border-default bg-card p-4">
-          <h3 className="font-bold text-ink">{t("detail.evidence")}</h3>
-          <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-3">
-            <div><dt className="font-semibold text-ink">{t("evidence.compatible")}</dt><dd className="text-muted">{(preview?.evidence.compatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</dd></div>
-            <div><dt className="font-semibold text-ink">{t("evidence.incompatible")}</dt><dd className="text-muted">{(preview?.evidence.incompatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</dd></div>
-            <div><dt className="font-semibold text-ink">{t("evidence.stale")}</dt><dd className="text-muted">{(preview?.evidence.stale ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</dd></div>
-          </dl>
-          <p className="mt-3 text-sm text-muted">{t("detail.reassessment")}: {preview?.reassessmentRouted ? t("detail.yes") : t("detail.no")}</p>
-          {(preview?.irreversibleExternal?.length ?? 0) > 0 ? <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{t("detail.irreversibleWarning", { count: preview?.irreversibleExternal.length ?? 0 })}</p> : null}
-        </div>
+        {!hasPreview ? (
+          <p className="rounded-2xl border border-default bg-card p-4 text-sm text-muted">{t("detail.previewPending")}</p>
+        ) : (
+          <>
+            {([
+              ["shared", [...(preview?.willLink ?? []), ...(preview?.willTransfer ?? [])]],
+              ["private", preview?.staysPrivate ?? []],
+              ["review", preview?.requiresReview ?? []],
+              ["unavailable", preview?.unavailable ?? []],
+            ] as const).map(([section, items]) => (
+              <section key={section} className="rounded-2xl border border-default bg-card p-4">
+                <h3 className="font-bold text-ink">{t(`previewSections.${section}`)}</h3>
+                {items.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">{items.map((item, index) => <li key={`${item}-${index}`}>{previewLabel(t, item)}</li>)}</ul> : <p className="mt-2 text-sm text-muted">{t("detail.none")}</p>}
+              </section>
+            ))}
+            <div className="rounded-2xl border border-default bg-card p-4">
+              <h3 className="font-bold text-ink">{t("detail.evidence")}</h3>
+              <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-3">
+                <div><dt className="font-semibold text-ink">{t("evidence.compatible")}</dt><dd className="text-muted">{(preview?.evidence?.compatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</dd></div>
+                <div><dt className="font-semibold text-ink">{t("evidence.incompatible")}</dt><dd className="text-muted">{(preview?.evidence?.incompatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</dd></div>
+                <div><dt className="font-semibold text-ink">{t("evidence.stale")}</dt><dd className="text-muted">{(preview?.evidence?.stale ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</dd></div>
+              </dl>
+              <p className="mt-3 text-sm text-muted">{t("detail.reassessment")}: {preview?.reassessmentRouted ? t("detail.yes") : t("detail.no")}</p>
+              {(preview?.irreversibleExternal?.length ?? 0) > 0 ? <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{t("detail.irreversibleWarning", { count: preview?.irreversibleExternal?.length ?? 0 })}</p> : null}
+            </div>
+          </>
+        )}
       </section>
 
       <div className="flex flex-wrap gap-3">

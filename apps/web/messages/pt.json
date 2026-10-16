@@ -27746,7 +27746,8 @@
       "staleBody": "Recarregue a solicitação e a prévia mais recentes. Nenhuma ação foi repetida.",
       "reason": "Motivo",
       "commitPending": "A solicitação está sendo aplicada. Esta página verificará os recibos finais.",
-      "commitFailed": "A solicitação parou com ações incompletas. Revise cada recibo antes de continuar."
+      "commitFailed": "A solicitação parou com ações incompletas. Revise cada recibo antes de continuar.",
+      "previewPending": "A pré-visualização ainda não foi gerada. Gere-a para ver o que mudaria."
     }
   },
   "supportCases": {

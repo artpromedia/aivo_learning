@@ -135,6 +135,23 @@ describe("guardian continuity", () => {
     expect(api.getContinuityTransition).toHaveBeenCalledTimes(1);
   });
 
+  it("renders a pending-preview state (no crash) when the drafted transition carries an empty preview object", async () => {
+    api.getContinuityTransition.mockResolvedValue(success(envelope({ status: "drafted", preview: {}, previewVersion: 0 })));
+    render(<ParentContinuityDetailView learnerId="learner-1" transitionId="transition-1" />);
+    await flush();
+    expect(host!.textContent).toContain("The preview hasn’t been generated yet. Generate it to see what would change.");
+    expect([...host!.querySelectorAll("button")].some((button) => button.textContent === "Refresh preview")).toBe(true);
+    expect(host!.textContent).not.toContain("Compatible");
+  });
+
+  it("renders the same pending-preview state when the API returns preview: null", async () => {
+    api.getContinuityTransition.mockResolvedValue(success(envelope({ status: "drafted", preview: null, previewVersion: 0 })));
+    render(<ParentContinuityDetailView learnerId="learner-1" transitionId="transition-1" />);
+    await flush();
+    expect(host!.textContent).toContain("The preview hasn’t been generated yet. Generate it to see what would change.");
+    expect([...host!.querySelectorAll("button")].some((button) => button.textContent === "Refresh preview")).toBe(true);
+  });
+
   it("polls a committing transition through to the unavailable affiliation receipt", async () => {
     const committing = envelope({ status: "committing", version: 4 });
     const committed = envelope({ status: "committed", version: 5 });

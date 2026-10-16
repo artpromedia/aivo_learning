@@ -27746,7 +27746,8 @@
       "staleBody": "Laden Sie die neueste Anfrage und Vorschau. Es wurde keine Aktion erneut versucht.",
       "reason": "Begründung",
       "commitPending": "Die Anfrage wird angewendet. Diese Seite prüft die abschließenden Belege.",
-      "commitFailed": "Die Anfrage wurde mit unvollständigen Aktionen angehalten. Prüfen Sie jeden Beleg, bevor Sie fortfahren."
+      "commitFailed": "Die Anfrage wurde mit unvollständigen Aktionen angehalten. Prüfen Sie jeden Beleg, bevor Sie fortfahren.",
+      "previewPending": "Die Vorschau wurde noch nicht erstellt. Erstellen Sie sie, um zu sehen, was sich ändern würde."
     }
   },
   "supportCases": {

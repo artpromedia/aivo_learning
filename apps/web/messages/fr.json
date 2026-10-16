@@ -27746,7 +27746,8 @@
       "staleBody": "Rechargez la demande et l'aperçu les plus récents. Aucune action n'a été relancée.",
       "reason": "Motif",
       "commitPending": "La demande est en cours d'application. Cette page vérifiera les reçus finaux.",
-      "commitFailed": "La demande s'est arrêtée avec des actions incomplètes. Examinez chaque reçu avant de reprendre."
+      "commitFailed": "La demande s'est arrêtée avec des actions incomplètes. Examinez chaque reçu avant de reprendre.",
+      "previewPending": "L’aperçu n’a pas encore été généré. Générez-le pour voir ce qui changerait."
     }
   },
   "supportCases": {

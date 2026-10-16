@@ -305,4 +305,32 @@ describe("continuity admin inbox and decision detail", () => {
       verification: { method: "admin_review", ref: "review-123" },
     });
   });
+
+  it("applies the transition state from the decision response without a reload", async () => {
+    mocks.useResult.mockReturnValue({ status: "success", data: transitionRead, reload, isFetching: false, isEnabled: true });
+    const receipt = {
+      id: "decision-2",
+      transitionId: "transition-1",
+      party: "destination_admin",
+      decision: "approve",
+      previewVersion: 3,
+      createdAt: "2026-01-01T00:00:00.000Z",
+    };
+    mocks.decide.mockResolvedValue({
+      status: "success",
+      data: {
+        transition: { ...transitionRead.transition, status: "authorized", version: 9 },
+        decisions: [receipt],
+      },
+    });
+    await act(async () => root.render(ui(<ContinuityDecisionDetail />)));
+
+    expect(container.textContent).toContain("Status: Awaiting decisions · version 8");
+    await clickButton("Approve");
+    // The header moves to the response's transition — authorized v9, not the
+    // pre-decision awaiting_decisions v8 — without result.reload() firing.
+    expect(container.textContent).toContain("Status: Authorized · version 9");
+    expect(container.textContent).not.toContain("Status: Awaiting decisions · version 8");
+    expect(reload).not.toHaveBeenCalled();
+  });
 });

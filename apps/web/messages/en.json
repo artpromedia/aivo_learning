@@ -27744,7 +27744,8 @@
       "staleBody": "Reload the latest request and preview. No action was retried.",
       "reason": "Reason",
       "commitPending": "The request is being applied. This page will check for the final receipts.",
-      "commitFailed": "The request stopped with one or more incomplete actions. Review each receipt before resuming."
+      "commitFailed": "The request stopped with one or more incomplete actions. Review each receipt before resuming.",
+      "previewPending": "The preview hasn’t been generated yet. Generate it to see what would change."
     }
   },
   "supportCases": {

@@ -27746,7 +27746,8 @@
       "staleBody": "Recarga la solicitud y la vista previa más recientes. No se volvió a intentar ninguna acción.",
       "reason": "Motivo",
       "commitPending": "Se está aplicando la solicitud. Esta página comprobará los recibos finales.",
-      "commitFailed": "La solicitud se detuvo con acciones incompletas. Revisa cada recibo antes de continuar."
+      "commitFailed": "La solicitud se detuvo con acciones incompletas. Revisa cada recibo antes de continuar.",
+      "previewPending": "La vista previa aún no se ha generado. Genérala para ver qué cambiaría."
     }
   },
   "supportCases": {

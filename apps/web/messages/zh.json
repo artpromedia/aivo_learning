@@ -27746,7 +27746,8 @@
       "staleBody": "请重新加载最新请求和预览.系统未自动重试任何操作.",
       "reason": "原因",
       "commitPending": "正在应用请求.此页面将检查最终收据.",
-      "commitFailed": "请求因部分操作未完成而停止.继续前请检查每项收据."
+      "commitFailed": "请求因部分操作未完成而停止.继续前请检查每项收据.",
+      "previewPending": "预览尚未生成。生成后可查看将发生的变化。"
     }
   },
   "supportCases": {
