@@ -8132,6 +8132,7 @@
       "withdrawConfirm": "¿Retirar esta tarea? Los estudiantes conservan el trabajo terminado; los enlaces abiertos dejan de funcionar.",
       "changeReason": "Motivo del cambio (opcional)",
       "dueAt": "Fecha de vencimiento",
+      "dueAtPlaceholder": "AAAA-MM-DD",
       "save": "Guardar",
       "cancel": "Cancelar",
       "empty": "Aún no hay tareas adaptativas.",

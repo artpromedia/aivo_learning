@@ -8132,6 +8132,7 @@
       "withdrawConfirm": "Retirer ce devoir ? Les élèves gardent le travail terminé ; les liens ouverts cessent de fonctionner.",
       "changeReason": "Motif du changement (facultatif)",
       "dueAt": "Date d’échéance",
+      "dueAtPlaceholder": "AAAA-MM-JJ",
       "save": "Enregistrer",
       "cancel": "Annuler",
       "empty": "Pas encore de devoirs adaptatifs.",

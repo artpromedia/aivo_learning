@@ -8132,6 +8132,7 @@
       "withdrawConfirm": "Diese Aufgabe zurückziehen? Lernende behalten fertige Arbeiten; offene Links funktionieren nicht mehr.",
       "changeReason": "Änderungsgrund (optional)",
       "dueAt": "Fälligkeitsdatum",
+      "dueAtPlaceholder": "JJJJ-MM-TT",
       "save": "Speichern",
       "cancel": "Abbrechen",
       "empty": "Noch keine adaptiven Aufgaben.",

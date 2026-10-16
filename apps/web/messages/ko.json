@@ -8132,6 +8132,7 @@
       "withdrawConfirm": "이 과제를 취소할까요? 학습자의 완료한 작업은 유지되고 열린 링크는 작동하지 않습니다.",
       "changeReason": "변경 사유 (선택)",
       "dueAt": "마감일",
+      "dueAtPlaceholder": "YYYY-MM-DD",
       "save": "저장",
       "cancel": "취소",
       "empty": "아직 적응형 과제가 없어요.",

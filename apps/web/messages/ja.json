@@ -8132,6 +8132,7 @@
       "withdrawConfirm": "この課題を取り下げますか？完了済みの作業は残りますが、開いているリンクは無効になります。",
       "changeReason": "変更理由（任意）",
       "dueAt": "期限",
+      "dueAtPlaceholder": "YYYY-MM-DD",
       "save": "保存",
       "cancel": "キャンセル",
       "empty": "アダプティブ課題はまだありません。",

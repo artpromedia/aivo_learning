@@ -8132,6 +8132,7 @@
       "withdrawConfirm": "收回这份作业吗？学生保留已完成的作业，但已打开的链接将停止工作。",
       "changeReason": "修改原因（可选）",
       "dueAt": "截止日期",
+      "dueAtPlaceholder": "YYYY-MM-DD",
       "save": "保存",
       "cancel": "取消",
       "empty": "还没有自适应作业。",

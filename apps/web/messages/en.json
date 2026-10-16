@@ -8475,6 +8475,7 @@
       "withdrawConfirm": "Withdraw this assignment? Learners keep their finished work; open links stop working.",
       "changeReason": "Change reason (optional)",
       "dueAt": "Due date",
+      "dueAtPlaceholder": "YYYY-MM-DD",
       "save": "Save",
       "cancel": "Cancel",
       "empty": "No adaptive assignments yet.",

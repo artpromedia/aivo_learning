@@ -109,7 +109,7 @@ function AssignmentRow({ a, onChanged }: { a: LearnerAssignment; onChanged: () =
                   testID={`assignment-due-${a.id}`}
                   value={dueAt}
                   onChangeText={setDueAt}
-                  placeholder="YYYY-MM-DD"
+                  placeholder={t("dueAtPlaceholder")}
                   style={s.input}
                   autoCapitalize="none"
                 />
