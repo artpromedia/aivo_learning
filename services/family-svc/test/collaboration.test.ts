@@ -211,27 +211,41 @@ test(
       assert.equal(crossTenantRes.statusCode, 403, "cross-tenant read must be denied");
 
       // 6. Sprint C-08 — contributions endpoint.
-      //    6a. Authz: a non-parent (the teammate themselves, or another
-      //        tenant's parent) gets 403 — a teammate cannot enumerate the team.
+      //    6a. Authz: an authorized non-parent care-team member gets the
+      //        REDACTED projection (200, no submitted values); a caller with
+      //        no relationship at all (another tenant's parent) still gets 403.
       const contribDenied = await app.inject({
         method: "GET",
         url: `/api/family/collaboration/${learner.id}/contributions`,
         headers: { authorization: `Bearer ${parentBToken}` },
       });
-      assert.equal(contribDenied.statusCode, 403, "non-parent contributions read must be 403");
-      const teacherContribDenied = await app.inject({
+      assert.equal(contribDenied.statusCode, 403, "cross-tenant contributions read must be 403");
+      const teacherContrib = await app.inject({
         method: "GET",
         url: `/api/family/collaboration/${learner.id}/contributions`,
         headers: { authorization: `Bearer ${teacherToken}` },
       });
       assert.equal(
-        teacherContribDenied.statusCode,
-        403,
-        "an accepted teacher is not a parent — contributions read must be 403",
+        teacherContrib.statusCode,
+        200,
+        "an accepted teacher reads the redacted hub projection",
       );
+      // Redaction: every conflict submitter is marked sharedWithViewer:false
+      // and carries no `value` — the teacher sees THAT parents disagree, never
+      // WHAT they submitted (canViewValues=false for non-parents).
+      for (const member of teacherContrib.json().members ?? []) {
+        for (const conflict of member.informantConflicts ?? []) {
+          for (const sub of conflict.submitters) {
+            assert.equal(sub.sharedWithViewer, false, "non-parent readers never see a submitted value");
+            assert.equal("value" in sub, false, "withheld submitters carry no value field");
+          }
+        }
+      }
 
       //    6b. The parent sees the accepted (now-linked) teacher with
-      //        contributed=false (no teacher_assessments row yet).
+      //        contributed=false (no teacher_assessments row yet). The
+      //        materialized primary-parent seat is a member too, so the
+      //        voices rollup counts TWO live members, neither contributed.
       const contribRes = await app.inject({
         method: "GET",
         url: `/api/family/collaboration/${learner.id}/contributions`,
@@ -243,7 +257,7 @@ test(
       assert.ok(teacherStatus, "teacher appears in the contributions feed");
       assert.equal(teacherStatus.status, "ACCEPTED");
       assert.equal(teacherStatus.contributed, false, "no assessment yet ⇒ not contributed");
-      assert.equal(contrib.voices.invited, 1);
+      assert.equal(contrib.voices.invited, 2);
       assert.equal(contrib.voices.contributed, 0);
 
       //    6c. After a completed teacher_assessments row lands, the same

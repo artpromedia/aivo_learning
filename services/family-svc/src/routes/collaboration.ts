@@ -472,9 +472,11 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
   // Checkpoint). Derivation is a pure helper (lib/contribution-status) so the
   // per-role rules are unit-tested without a DB.
   //
-  // Authz: parent-of-learner (verifyParentOwnership) or PLATFORM_ADMIN. A
-  // non-parent, non-admin caller gets 403 (regression test in
-  // collaboration.test.ts) — a teammate cannot enumerate the team roster.
+  // Authz: parent-of-learner (verifyParentOwnership) or PLATFORM_ADMIN get the
+  // full projection; an authorized non-parent care-team member (the
+  // OBSERVATIONS_READ authority set) gets the REDACTED projection — same shape,
+  // no submitted values. A caller with no relationship gets the 403 body
+  // (regression test in collaboration.test.ts).
   app.get(
     "/api/family/collaboration/:learnerId/contributions",
     { schema: getCollaborationByLearnerIdContributionsSchema },
