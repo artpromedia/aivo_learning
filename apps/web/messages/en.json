@@ -5242,7 +5242,7 @@
       "withdrawal": {
         "title": "This lesson is getting a refresh",
         "body": "This lesson is being updated. You can come back to it later.",
-        "completeBody": "Your work is saved — this lesson is being updated, so it won't change your progress yet.",
+        "completeBody": "Your work is saved. This lesson is being updated, so it won't change your progress yet.",
         "tryLesson": "Try the updated lesson",
         "back": "Back to stages",
         "keepSaved": "Your work is saved.",

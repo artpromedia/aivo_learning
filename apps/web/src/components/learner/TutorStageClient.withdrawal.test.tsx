@@ -29,7 +29,7 @@ vi.mock("next-intl", () => ({ useTranslations: (ns = "") => {
   const messages: Record<string, string> = {
     "learner.stage.withdrawal.title": "This lesson is getting a refresh",
     "learner.stage.withdrawal.body": "This lesson is being updated. You can come back to it later.",
-    "learner.stage.withdrawal.completeBody": "Your work is saved — this lesson is being updated, so it won't change your progress yet.",
+    "learner.stage.withdrawal.completeBody": "Your work is saved. This lesson is being updated, so it won't change your progress yet.",
     "learner.stage.withdrawal.keepSaved": "Your work is saved.",
     "learner.stage.withdrawal.tryUpdated": "Your work is saved. You can try the updated lesson.",
     "learner.stage.withdrawal.teacherReview": "Your work is saved. A teacher will take a look.",
@@ -104,8 +104,8 @@ describe("TutorStageClient withdrawn notice", () => {
   it("does not repeat keep-saved copy after completion", async () => {
     harness.runner.withdrawal = { ...harness.runner.withdrawal, phase: "complete" };
     await render();
-    expect(host.textContent).toContain("Your work is saved — this lesson is being updated");
-    expect(host.textContent).not.toContain("Your work is saved.");
+    expect(host.textContent).toContain("Your work is saved. This lesson is being updated");
+    expect(host.textContent?.match(/Your work is saved\./g)).toHaveLength(1);
   });
 
   it("shows the review policy after completion", async () => {
