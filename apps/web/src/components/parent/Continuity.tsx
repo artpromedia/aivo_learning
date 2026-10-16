@@ -445,7 +445,7 @@ function ReceiptList({ receipts, t }: { receipts: ContinuityReceipt[]; t: Return
             <p className="font-semibold text-ink">{receipt.effectKind}</p>
             <p className="mt-1 text-sm text-muted">{t("detail.outcome")}: <code>{receipt.outcome}</code></p>
             {detailStatus ? <p className="mt-1 text-sm text-muted">{t("detail.externalStatus")}: <code>{detailStatus}</code></p> : null}
-            {receipt.outcome === "not_compensable" ? <p className="mt-1 text-sm font-bold text-amber-800">NOT_COMPENSABLE</p> : null}
+            {receipt.outcome === "not_compensable" ? <p className="mt-1 text-sm font-bold text-amber-800">{t("errors.notCompensable")}</p> : null}
             {unavailableAffiliation ? <p className="mt-2 text-sm text-muted">{t("detail.affiliationUnchanged")}</p> : null}
           </article>
         );
