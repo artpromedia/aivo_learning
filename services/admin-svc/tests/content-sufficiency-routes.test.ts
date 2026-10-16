@@ -11,8 +11,10 @@
  *          old scope version ⇒ 409; a run after archiving ⇒ 409.
  *
  * Inventory tables are read for real (they are empty in the test database,
- * so every cell is short on day 1); `@aivo/item-bank` is not linked into
- * admin-svc, so that source reads `unavailable` and coverage is `partial`.
+ * so every cell is short on day 1); the `@aivo/item-bank` loader is injected
+ * to fail as an unlinked package so that source deterministically reads
+ * `unavailable` and coverage is `partial`, whatever the local node_modules
+ * happen to link (the linked read path is covered by the engine suite).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -33,7 +35,12 @@ import { registerContentSufficiencyRoutes } from "../src/routes/content-sufficie
 const SKIP = !process.env.DATABASE_URL;
 const BASE = "/api/admin-svc/platform/content-sufficiency";
 const KEY_PREFIX = `f3-test-${Date.now()}`;
-const SKILL = "ccss.math.3.NF.A.1";
+// Per-run skill id: inventory readers are global (every published pack, every
+// approved bank version…), so rows other suites leave in the shared test
+// database must never align with this scope's skill. Global `counted` values
+// are therefore asserted as deltas against a baseline forecast, while
+// cell-level eligibility stays absolute.
+const SKILL = `test.f3.${Date.now()}.NF.A.1`;
 
 async function tokenFor(role: string, extra: Record<string, unknown> = {}) {
   return `Bearer ${await signJWT({
@@ -49,7 +56,13 @@ async function buildApp() {
   const app = Fastify({ logger: false });
   await app.register(async (platform) => {
     platform.addHook("preHandler", requirePlatformActor);
-    registerContentSufficiencyRoutes(platform, db);
+    registerContentSufficiencyRoutes(platform, db, {
+      inventory: {
+        itemBankLoader: async () => {
+          throw new Error("Cannot find module '@aivo/item-bank' (injected: package not linked)");
+        },
+      },
+    });
   });
   await app.ready();
   return { app, db };
@@ -120,11 +133,13 @@ test("F3 content sufficiency routes", { skip: SKIP }, async (t) => {
       assert.equal(f1.firstShortage.kind, "teaching");
       assert.deepEqual((run1.json() as Json).tasks, { opened: 4, confirmed: 0 });
 
-      // Real reads vs unavailable: DB-backed sources read (empty); the item-bank package is not linked.
+      // Real reads vs unavailable: DB-backed sources read (empty); the item-bank loader is injected as not linked.
       const status = Object.fromEntries(f1.inventorySources.map((s: Json) => [s.source, s]));
       for (const name of ["assessment_bank", "content_packs", "authored_variants", "generated_scripts", "quarantine_registry"]) {
-        assert.equal(status[name].status, "empty", `${name} is read from the database`);
-        assert.equal(status[name].counted, 0);
+        // Read for real: `empty` when the shared database holds no candidate
+        // rows, `available` when other suites left some — never `unavailable`.
+        assert.ok(["empty", "available"].includes(status[name].status), `${name} is read from the database (${status[name].status})`);
+        assert.equal(status[name].status === "empty", status[name].counted === 0, `${name} status agrees with its count`);
       }
       assert.equal(status.item_bank.status, "unavailable");
       assert.equal(status.item_bank.reason, "package_not_linked");
@@ -225,6 +240,12 @@ test("F3 content sufficiency routes", { skip: SKIP }, async (t) => {
       const key = `${KEY_PREFIX}-inv`;
       const packKey = `${KEY_PREFIX}-pack`;
       const bankId = `${KEY_PREFIX}-bank`;
+      // Baseline over whatever the shared database already holds.
+      const baseScope = await call("POST", `${BASE}/scopes`, admin, scopeBody(`${key}-baseline`));
+      assert.equal(baseScope.statusCode, 201, baseScope.body);
+      const baseRun = await call("POST", `${BASE}/scopes/${(baseScope.json() as Json).scope.id}/forecasts`, admin, {});
+      assert.equal(baseRun.statusCode, 201, baseRun.body);
+      const baseline = Object.fromEntries((baseRun.json() as Json).forecast.inventorySources.map((s: Json) => [s.source, s]));
       const [bankVersion] = await db
         .insert(assessmentBankVersions)
         .values({
@@ -304,11 +325,15 @@ test("F3 content sufficiency routes", { skip: SKIP }, async (t) => {
         const f = (run.json() as Json).forecast;
         const status = Object.fromEntries(f.inventorySources.map((s: Json) => [s.source, s]));
         assert.equal(status.content_packs.status, "available");
-        assert.equal(status.content_packs.counted, 1, "drafts are not read");
-        assert.equal(status.content_packs.version, `${packKey}@1.0.0`);
+        assert.equal(status.content_packs.counted - baseline.content_packs.counted, 1, "exactly the published pack is read; drafts are not");
+        if (baseline.content_packs.counted === 0) assert.equal(status.content_packs.version, `${packKey}@1.0.0`);
+        else assert.equal(typeof status.content_packs.version, "string");
         assert.equal(status.assessment_bank.status, "available");
-        assert.equal(status.assessment_bank.version, `${bankId}@v1.0.0`);
+        assert.equal(status.assessment_bank.counted - baseline.assessment_bank.counted, 1, "exactly the approved, frozen bank version is read");
+        if (baseline.assessment_bank.counted === 0) assert.equal(status.assessment_bank.version, `${bankId}@v1.0.0`);
+        else assert.equal(typeof status.assessment_bank.version, "string");
         assert.equal(status.generated_scripts.status, "available");
+        assert.equal(status.generated_scripts.counted - baseline.generated_scripts.counted, 1, "exactly the active script is read");
 
         const byKind = Object.fromEntries(f.cells.map((c: Json) => [c.kind, c]));
         assert.equal(byKind.teaching.eligible, 1, "instruction activity of the published, licensed, reviewed pack");
