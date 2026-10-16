@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 346,
+    "routes": 347,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
@@ -14,24 +14,24 @@
       "public": 92,
       "school_admin": 17,
       "staff": 33,
-      "teacher": 24,
+      "teacher": 25,
       "therapist": 12
     },
-    "controls": 705,
-    "serviceWired": 499,
+    "controls": 706,
+    "serviceWired": 500,
     "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 346,
+        "routes": 347,
         "apis": 276,
-        "controls": 705
+        "controls": 706
       },
       "platform-admin": {
-        "routes": 73,
+        "routes": 74,
         "apis": 14,
-        "controls": 534
+        "controls": 549
       },
       "help-center": {
         "routes": 14,
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 90,
         "registered": 90,
-        "controls": 323
+        "controls": 324
       }
     },
     "repo": {
-      "routes": 433,
+      "routes": 435,
       "apis": 300,
       "screens": 90,
-      "controls": 1632
+      "controls": 1649
     }
   },
   "routes": [
@@ -5010,6 +5010,13 @@
           "auditWired": null
         },
         {
+          "name": "listContributions",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(id)}/contributions",
+          "auditWired": null
+        },
+        {
           "name": "listTeamMembers",
           "wire": "service",
           "store": "services/family-svc",
@@ -6613,6 +6620,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/teacher/review-queue",
+      "file": "apps/web/src/app/teacher/review-queue/page.tsx",
+      "persona": "teacher",
+      "controls": []
     },
     {
       "route": "/teacher/settings",
@@ -10243,6 +10256,133 @@
         ]
       },
       {
+        "route": "/platform/item-bank",
+        "file": "apps/platform-admin/src/app/platform/item-bank/page.tsx",
+        "persona": "operator",
+        "controls": [
+          {
+            "name": "approveDomainItem",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/domain-items/*/approve",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "createDomainItem",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/domain-items",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "dismissPlatformNotification",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "DELETE",
+            "path": "admin/api/admin-svc/notifications/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getGeneratedLessonsFlag",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/feature-flags",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getIntegrationsFleet",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/integrations",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getNotificationsPage",
+            "kind": "read",
+            "wire": "bff-service",
+            "method": "GET",
+            "path": "admin/api/admin-svc/notifications${qs ? ",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCase",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getUsageTrends",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/platform/usage-trends?days=*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "listDomainItems",
+            "kind": "read",
+            "wire": "bff-service",
+            "method": "GET",
+            "path": "admin/api/admin-svc/domain-items*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markAllPlatformNotificationsRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/read-all",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/read",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationUnread",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/unread",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "readDomainItemsSource",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/domain-items",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "retireDomainItem",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/domain-items/*/retire",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "submitDomainItem",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/domain-items/*/submit",
+            "store": "services/admin-svc"
+          }
+        ]
+      },
+      {
         "route": "/platform/jobs",
         "file": "apps/platform-admin/src/app/platform/jobs/page.tsx",
         "persona": "operator",
@@ -13057,6 +13197,12 @@
             "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors"
           },
           {
+            "name": "listContributions",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/collaboration/${encodeURIComponent(id)}/contributions"
+          },
+          {
             "name": "listTeamMembers",
             "wire": "service",
             "store": "services/family-svc",
@@ -15351,6 +15497,7 @@
       "/teacher/messages",
       "/teacher/quizzes",
       "/teacher/reports",
+      "/teacher/review-queue",
       "/teacher/settings",
       "/teacher/students",
       "/teacher/syllabus",
