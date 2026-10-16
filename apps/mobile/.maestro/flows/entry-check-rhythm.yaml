@@ -20,9 +20,44 @@ tags:
       PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
       PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
-# The learner shell is mounted — open the entry check from the learner home.
-# The shell composes either the Today plan or the W1 fallback; the entry
-# check tile is a stable contract id on the learner home.
+# The learner shell is mounted — reach the entry check the way a learner
+# does: Learn tab → the cadence tutor card → the preview's entry-check
+# offer (web parity: EntryCheckOffer inside TutorPreviewClient).
+- tapOn:
+    id: "nav-tab-tutors"
+- scrollUntilVisible:
+    element:
+      text: "All tutors"
+    direction: DOWN
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "tutors-show-all"
+    commands:
+      - tapOn:
+          id: "tutors-show-all"
+- scrollUntilVisible:
+    element:
+      id: "tutors-card-cadence"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "tutors-card-cadence"
+- extendedWaitUntil:
+    visible:
+      id: "tutor-preview-root"
+    timeout: 30000
+# The preview's offer card: start/resume is the distinct CTA id — never the
+# runner's own `entry-check` root.
+- extendedWaitUntil:
+    visible:
+      id: "entry-check-offer-start"
+    timeout: 30000
+- tapOn:
+    id: "entry-check-offer-start"
+# The check runner mounts.
 - extendedWaitUntil:
     visible:
       id: "entry-check"
