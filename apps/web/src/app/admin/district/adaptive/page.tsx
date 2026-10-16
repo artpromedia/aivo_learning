@@ -20,6 +20,9 @@ import type { DistrictAdaptiveRow } from "@/lib/api/main-brain";
 import { Card } from "@/components/primitives/Card";
 import { HonestState, MetricCell } from "@/components/brain/state-kit";
 import { DistrictBrainStatusCard } from "@/components/brain-clone/DistrictBrainStatus";
+import { CellEvidenceDetail, CoverageMatrix } from "@/components/admin/adaptive/CoverageMatrix";
+import { ConformancePanel } from "@/components/admin/adaptive/ConformancePanel";
+import { useSearchParams } from "next/navigation";
 
 const METRICS: Array<{ key: keyof DistrictAdaptiveRow; labelKey: string }> = [
   { key: "learnersWithEvidence", labelKey: "withEvidence" },
@@ -42,6 +45,9 @@ const METRICS: Array<{ key: keyof DistrictAdaptiveRow; labelKey: string }> = [
 export default function DistrictAdaptivePage() {
   const t = useTranslations("brain.district");
   const result = useResult(() => getDistrictAdaptiveDaily("current", 30), []);
+  // WS8 Admin 1/2: ?cell=<tutorSlug> opens the sealed-scorecard detail.
+  const searchParams = useSearchParams();
+  const selectedCell = searchParams?.get("cell") ?? null;
 
   if (result.status === "loading") {
     return <div className="m-4 h-64 animate-pulse rounded-xl bg-slate-100" aria-hidden />;
@@ -163,6 +169,14 @@ export default function DistrictAdaptivePage() {
           </Card>
         </>
       )}
+
+      {/* WS8 Admin 1/2 — coverage & qualification across all 14 tutors (verbatim
+          from the CI-synced matrix copy), the selected cell's sealed scorecard,
+          and the contract/cache conformance read model. No control here can
+          change a qualification state. */}
+      <CoverageMatrix selectedTutor={selectedCell} />
+      {selectedCell ? <CellEvidenceDetail tutorSlug={selectedCell} /> : null}
+      <ConformancePanel days={7} />
     </div>
   );
 }

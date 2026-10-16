@@ -54,6 +54,7 @@ import {
   missionHref,
 } from "@/components/learner/home/MissionCard";
 import { AlsoTodayList, buildAlsoTodayRows } from "@/components/learner/home/AlsoTodayList";
+import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";
 import {
   cacheableMission,
   isMissionCacheStale,
@@ -415,6 +416,9 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
                   </div>
                 </section>
               )}
+
+              {/* D05: teacher assignments, read-only when withdrawn. */}
+              <AssignedToYou learnerId={userId} />
 
               {/* Journey strip: Standard only, real trail. */}
               {p.showJourney && (

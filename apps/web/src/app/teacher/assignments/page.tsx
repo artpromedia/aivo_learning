@@ -23,6 +23,7 @@ import {
   type WeightDraft,
 } from "@/components/teacher/WeightTotalBar";
 import { AssignmentEditModal } from "@/components/teacher/AssignmentEditModal";
+import { AdaptiveAssignmentsSection } from "@/components/teacher/AdaptiveAssignmentsSection";
 import { useUnsavedGuard } from "@/components/hooks/useUnsavedGuard";
 import { UnsavedGuardDialog } from "@/components/hooks/UnsavedGuardDialog";
 
@@ -366,6 +367,9 @@ export default function TeacherAssignmentsPage() {
             </div>
           </div>
         </TeacherStateRegion>
+        {/* D05: versioned adaptive assignments (teacher_lesson_assignments) —
+            separate feature from the points gradebook above. */}
+        <AdaptiveAssignmentsSection />
       </div>
 
       {newOpen && (

@@ -58,3 +58,37 @@ describe("viaServiceWrite request headers", () => {
     expect(new Headers(init.headers).get("accept")).toBe("application/json");
   });
 });
+
+
+describe("BFF-shaped access-end errors", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("preserves access_revoked / relationship_not_found codes instead of collapsing to SVC_<status>", async () => {
+    const { viaService } = await import("../transport");
+    for (const [status, code] of [
+      [401, "access_revoked"],
+      [403, "relationship_not_found"],
+      [403, "learner_not_permitted"],
+    ] as const) {
+      fetchMock.mockResolvedValue({
+        status,
+        ok: false,
+        json: vi.fn().mockResolvedValue({ code, message: `${code} body` }),
+      } as unknown as Response);
+      const r = await viaService("family", "/learners/l-1/brain/lens", (w) => w, async () => {
+        throw new Error("unexpected fallback");
+      });
+      expect(r.status).toBe("error");
+      expect((r as { error?: { code?: string } }).error?.code).toBe(code);
+    }
+  });
+});

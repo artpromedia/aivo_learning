@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "الانتقال إلى أول قسم ناقص",
       "submitFailedTitle": "لم يكتمل الإرسال",
       "submitFailedBody": "إجاباتكم محفوظة كمسودة — لن يُفقد شيء. يُرجى محاولة الإرسال مرة أخرى.",
-      "submitFailedRetry": "إعادة المحاولة"
+      "submitFailedRetry": "إعادة المحاولة",
+      "split": {
+        "label": "أمران مختلفان",
+        "body": "أمران مختلفان: ما هو مسجَّل فيه {name}، وما لاحظته عن طريقة تعلّم {name}. الأول يحدد المنهج. والثاني يشكّل طريقة عرض الدروس — ولا يخفض الهدف أبدًا.",
+        "reportedNote": "يُخزَّن تمامًا كما أبلغت عنه — وليس كدرجة أو مستوى أو تشخيص أبدًا. عمل {name} نفسه في أنشطة نقطة البداية هو ما يقيس المهارات."
+      }
     },
     "baseline": {
       "coachTag": "سأتعلم ما هو الأفضل لك",
@@ -2380,7 +2385,13 @@
         "offlineCta": "واصل المحاولة",
         "voiceTitle": "لا أستطيع سماعك على هذا الجهاز",
         "voiceSub": "لا مشكلة — يمكنك الضغط أو الكتابة بدلًا من ذلك.",
-        "voiceCta": "المتابعة بالضغط والكتابة"
+        "voiceCta": "المتابعة بالضغط والكتابة",
+        "objectiveUnverifiedTitle": "{tutor} ينتظر الدرس المناسب",
+        "objectiveUnverifiedSub": "الدرس الذي يطابق هدف صفك ليس جاهزًا بعد. لن نعطيك درسًا مختلفًا بدلًا منه — يبقى هدفك كما هو.",
+        "objectiveUnverifiedCta": "حاول مرة أخرى",
+        "objectiveUnverifiedCta2": "العودة إلى مراحلي",
+        "serviceUnavailableTitle": "{tutor} لا يستطيع الوصول إلى درسك الآن",
+        "serviceUnavailableSub": "لم يتغير شيء ولم يُفقد شيء — مساعداتك وتقدمك محفوظة. حاول مرة أخرى بعد قليل."
       },
       "unavailable": {
         "padTitle": "الحفظ غير جاهز الآن",
@@ -2475,7 +2486,16 @@
         "continueSection": "تابِع من حيث توقفت",
         "continueItem": "{subject} · {count} مسائل",
         "continueInProgress": "بدأت هذه من قبل — تابِعها",
-        "continueReady": "جاهزة متى كنت جاهزًا"
+        "continueReady": "جاهزة متى كنت جاهزًا",
+        "objective": "الموضوع: {subject}",
+        "confidence": "الثقة: {level}",
+        "notThis": "ليس هذا",
+        "changeSubject": "تغيير المادة",
+        "confLabel": {
+          "chip": "اخترته بنفسك",
+          "keyword": "مما كتبت",
+          "fallback": "أفضل تخمين لدي"
+        }
       },
       "a11y": {
         "progressMeter": "تقدّم إتقان المهارة",
@@ -2703,7 +2723,8 @@
           "prepare": "تعذّر علينا فتح هذا الدرس. حاول مرة أخرى.",
           "save": "لم نستطع حفظ هذا الدرس بعد. حاول مرة أخرى.",
           "answer": "لم يُحفظ ذلك. حاول مرة أخرى."
-        }
+        },
+        "errorRetry": "ابدأ"
       },
       "feedbackOkTitle": "فكّرت ووصلت إلى الحل!",
       "feedbackRetryTitle": "أحسنت التفكير — لم تصل بعد",
@@ -2863,7 +2884,24 @@
             "sub": "أهداف كبيرة. أي طريقة تصل بها إليها تُحسب."
           }
         }
-      }
+      },
+      "goal": {
+        "label": "هدف اليوم",
+        "warmUp": "إحماء سريع أولًا: {skill}",
+        "supportsLabel": "المساعدات المفعَّلة",
+        "supports": {
+          "read_aloud": "القراءة بصوت عالٍ",
+          "visuals": "الصور",
+          "small_steps": "خطوات صغيرة"
+        }
+      },
+      "entryWarmup": "إحماء: {skill}",
+      "entryAssignmentCount": "الواجب {answered} من {total}",
+      "entryChangedTitle": "حدّث معلمك هذا الواجب",
+      "entryChangedBody": "النسخة التي فتحتها قديمة. ابدأ أحدث نسخة.",
+      "entryChangedRestart": "ابدأ أحدث نسخة",
+      "entryWithdrawnTitle": "أُزيل هذا الواجب",
+      "entryWithdrawnBody": "استرجع معلمك هذا الواجب — لا يوجد شيء مستحق."
     },
     "scratchPad": {
       "toolbarLabel": "أدوات الرسم",
@@ -3728,6 +3766,16 @@
       "keepGoing": "متابعة",
       "takeBreak": "خذ استراحة",
       "aacHint": "يمكنك استخدام الصور أو جهاز التواصل الخاص بك في جزء الكلام."
+    },
+    "assignments": {
+      "section": "مكلفة لك",
+      "fromTeacher": "واجب من {teacher}",
+      "fromSchool": "واجب لك",
+      "due": "يستحق {date}",
+      "noDue": "لا يوجد موعد",
+      "start": "ابدأ",
+      "withdrawn": "لا يوجد شيء مستحق — أزال معلمك هذا",
+      "nothingDue": "لا يوجد مستحق"
     }
   },
   "parent": {
@@ -8056,6 +8104,21 @@
         "conflictRetry": "تغيّرت هذه الخطة في تبويب آخر — أعد التحميل وحاول مجددًا.",
         "failed": "لم يُحفظ التصحيح. لم يتغيّر شيء — حاول مجددًا."
       }
+    },
+    "adaptiveAssignments": {
+      "section": "الواجبات التكيفية",
+      "version": "الإصدار {v}",
+      "versions": "سجل الإصدارات",
+      "edit": "تحرير",
+      "withdraw": "سحب",
+      "withdrawConfirm": "سحب هذا الواجب؟ يحتفظ المتعلمون بأعمالهم المنجزة؛ تتوقف الروابط المفتوحة.",
+      "changeReason": "سبب التغيير (اختياري)",
+      "dueAt": "تاريخ الاستحقاق",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "empty": "لا توجد واجبات تكيفية بعد.",
+      "withdrawn": "مسحوب",
+      "changedBy": "بواسطة {teacher}"
     }
   },
   "marketing": {
@@ -14408,7 +14471,9 @@
       "subtitle": "ادعُ الأشخاص الذين يدعمون {learner}. يرى الجميع فقط ما تسمح به.",
       "theirRole": "دورهم",
       "title": "فريق رعاية {learner}",
-      "deliveryWarnMsg": "تم تسجيل الدعوة إلى {email}، لكن تعذّر إرسال البريد الإلكتروني. يمكنك إعادة إرساله."
+      "deliveryWarnMsg": "تم تسجيل الدعوة إلى {email}، لكن تعذّر إرسال البريد الإلكتروني. يمكنك إعادة إرساله.",
+      "didNotWait": "لا شيء بعد — نقطة بداية {name} لم تنتظر هذا. عند وصوله، ستراجعه كتحديث مقترح.",
+      "privacyRule": "ترى حالة كل شخص والحقول التي مسّتها مساهمته — ولا ترى إجاباته أبدًا، إلا إذا اختار مشاركتها معك. وتنطبق القاعدة نفسها على ما يراه من إجاباتك."
     },
     "seats": {
       "title": "وصول الفريق",
@@ -14496,6 +14561,46 @@
       "accepted": "في الفريق",
       "contributed": "ساهم",
       "invited": "مدعوّ"
+    },
+    "pill": {
+      "access": {
+        "active": "الوصول نشط",
+        "revoked": "الوصول ملغى",
+        "withdrawn": "الوصول مسحوب",
+        "suspended": "الوصول متوقف مؤقتاً"
+      },
+      "submission": {
+        "invited": "مدعو",
+        "started": "بدأ الإدخال",
+        "submitted": "أُرسل الإدخال",
+        "declined": "رفض",
+        "expired": "انتهت صلاحية الدعوة",
+        "mastered_independent": "أتقن بشكل مستقل",
+        "mastered_with_support": "أتقن بدعم",
+        "emerging": "ناشئ",
+        "prerequisite_gap": "فجوة في المتطلبات المسبقة",
+        "access_barrier": "حاجز وصول",
+        "not_assessed": "لم يُقيَّم"
+      },
+      "expiresOn": "تنتهي في {date}",
+      "policy": {
+        "required": "إلزامي",
+        "recommended": "موصى به",
+        "optional": "اختياري"
+      },
+      "review": {
+        "none": "لا مراجعة بعد",
+        "under_review": "قيد المراجعة",
+        "reviewed": "تمت المراجعة",
+        "returned": "أُعيد للتعديل",
+        "mastered_independent": "أتقن بشكل مستقل",
+        "mastered_with_support": "أتقن بدعم",
+        "emerging": "ناشئ",
+        "prerequisite_gap": "فجوة في المتطلبات المسبقة",
+        "access_barrier": "حاجز وصول",
+        "not_assessed": "لم يُقيَّم"
+      },
+      "conflict": "سجلات متعارضة"
     }
   },
   "admin": {
@@ -26803,31 +26908,664 @@
       "unavailableEmergency": "إذا كان طفلٌ في خطر فوري، فاتصل الآن برقم الطوارئ المحلي."
     }
   },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "مُقاس",
+      "reported": "مُبلَّغ عنه",
+      "inferred": "مُستنتَج",
+      "provisional": "مبدئي",
+      "not_assessed": "غير مُقيَّم"
+    },
+    "role": {
+      "target": "الهدف",
+      "bridge": "جسر",
+      "unbound": "غير مرتبط",
+      "no_contract": "بدون عقد"
+    },
+    "targetStatus": {
+      "validated": "هدف مُتحقَّق منه",
+      "bridge_only": "جسر فقط · لم يُثبَّت هدف على مستوى الصف",
+      "unresolved": "الهدف غير محسوم"
+    },
+    "confidence": {
+      "none": "الثقة: لا توجد أدلة مستقلة بعد",
+      "early": "الثقة: مبكرة",
+      "moderate": "الثقة: متوسطة",
+      "high": "الثقة: عالية"
+    },
+    "volume": {
+      "label": "حجم الأدلة · العدد المطلوب تحدده سياسة أدلة {domain}",
+      "count": "{items} / {required} عنصرًا مستقلًا للوصول إلى تقدير موثوق"
+    },
+    "source": {
+      "generated": "مولَّد بالذكاء الاصطناعي · مُراجَع",
+      "authored": "مُؤلَّف",
+      "authored_variant": "مُؤلَّف · نسخة معتمدة",
+      "authored_fallback": "بديل مُؤلَّف",
+      "unknown": "المصدر غير مسجَّل"
+    },
+    "domain": {
+      "listLabel": "ملف الدماغ حسب المجال",
+      "lessonEvidence": "من الدروس",
+      "legacy": "غير معاير",
+      "entryCheckPlanned": "فحص الدخول مخطَّط · غير متاح بعد",
+      "showFewer": "عرض أقل",
+      "moreDomains": "{n} مجالات أخرى",
+      "noGlobalLevel": "غير موجود في هذه الصفحة عن قصد: لا مستوى عام، ولا عمر عقلي، ولا نسبة إتقان واحدة. كل مجال يقوم على أدلته الخاصة.",
+      "target": {
+        "heading": "الهدف المستهدف · الصف {grade}",
+        "noValidatedObjective": "لم يُربط بعد هدف مُتحقَّق منه للصف {grade}",
+        "authority": "{authority}",
+        "version": "الإصدار {version}",
+        "unit": "{unit}",
+        "pinnedBy": "مُثبَّت عبر {source}",
+        "aivoDefault": "تسلسل AIVO الافتراضي · لم يثبّته معلم بعد",
+        "bridgeOnlyNote": "الدرس المُدرَّس هو لبنة أساسية من الصف {objectiveGrade}. إنه جسر نحو هدف الصف {grade} ولا يُحتسب ضمنه.",
+        "unresolvedNote": "لم تتمكن AIVO بعد من تأكيد هدف للصف {grade} في هذا المجال؛ تم وضع علامة على تثبيت المنهج للمراجعة.",
+        "bridgeGrade": "الصف {grade}",
+        "bridgeNeverCredits": "الجسر لا يُحتسب أبدًا للهدف. يرى المتعلم إحماءً؛ ويرى البالغون الجسر والهدف الذي يخدمه.",
+        "readingDemand": "متطلب القراءة: نص بمستوى الصف {band} (منفصل عن الهدف)",
+        "language": "لغة التدريس: {lang}",
+        "required": "الدعم المطلوب: {list}",
+        "changeHint": "المعلمون يغيّرون الهدف؛ ويمكنك طلب تغيير. المنهج البديل أو المعدَّل مسار منفصل وخاضع للتدقيق.",
+        "changeLink": "المنهج ←"
+      },
+      "tiles": {
+        "independentItems": "{n} عناصر مستقلة",
+        "supportedItems": "{n} عناصر بدعم",
+        "regressed": "نتيجة لاحقة أضعف",
+        "retentionDue": "فحص الاحتفاظ مستحق",
+        "independent": "أُثبت بشكل مستقل",
+        "supported": "الأداء بدعم",
+        "noneIndependent": "لم يُثبَت شيء بشكل مستقل بعد.",
+        "noneSupported": "لم يُسجَّل عمل بدعم بعد.",
+        "supportedNote": "الإجابات مع تلميح أو كشف أو سقالة تُحتسب هنا، وليس أبدًا كإتقان مستقل."
+      },
+      "estimate": {
+        "heading": "التقدير التعليمي الحالي",
+        "bands": "النطاق المستقل {independent} · نطاق الدعم {supported} · النطاق التعليمي {instructional}",
+        "sufficiency": "الأدلة {level}",
+        "noExactGrade": "لا يُعرض مكافئ صفي دقيق: لا يوجد مقياس معتمد قابل للتطبيق مثبَّت لهذا المجال."
+      },
+      "nextChecks": {
+        "heading": "الفحوصات التالية",
+        "retention": "الاحتفاظ",
+        "transfer": "النقل",
+        "entry_check": "فحص الدخول",
+        "dueAfter": "اعتبارًا من {date}",
+        "noDate": "لا يوجد تاريخ بعد",
+        "none": "لا فحوصات مخطَّطة بعد.",
+        "notScheduledNote": "مخطَّط بموجب السياسة؛ الفحوصات المؤجلة لا تُجدوَل تلقائيًا بعد بواسطة المُسلسِل."
+      },
+      "why": {
+        "heading": "لماذا تعتقد AIVO ذلك؟",
+        "sub": "كل ملاحظة وراء التقدير مع مصدرها ({n})",
+        "collapse": "طيّ ▴",
+        "expand": "توسيع ▾",
+        "cols": {
+          "item": "العنصر",
+          "objective": "الهدف",
+          "independent": "مستقل؟",
+          "supports": "الدعم المستخدم",
+          "result": "النتيجة",
+          "source": "المصدر · متى",
+          "independence": "الاستقلالية",
+          "validity": "الصلاحية",
+          "counted": "يُحتسب"
+        },
+        "independent": "مستقل",
+        "supported": "بدعم",
+        "hints": "{n} تلميح(ات)",
+        "rung": "درجة الدعم {n}",
+        "empty": "لم تُسجَّل ملاحظات بعد.",
+        "rule": "{policy} · العناصر المكررة والإجابات المكشوفة والإجابات مع تلميح لا تُحتسب أبدًا كإتقان مستقل. قد تخفض نتيجة لاحقة أضعف التقدير.",
+        "independence": {
+          "independent": "مستقل",
+          "guided": "بتوجيه",
+          "supported": "بدعم"
+        },
+        "validity": {
+          "valid": "صالحة",
+          "access_barrier": "حاجز وصول",
+          "unscored": "غير مُقيَّمة"
+        },
+        "outcome": {
+          "mastered_independent": "أُتقن بشكل مستقل",
+          "mastered_with_support": "أُتقن بدعم",
+          "emerging": "ناشئ",
+          "prerequisite_gap": "فجوة في المتطلبات",
+          "access_barrier": "حاجز وصول",
+          "not_assessed": "غير مُقيَّم"
+        },
+        "counts": "يُحتسب نحو الإتقان",
+        "notCounted": "لا يُحتسب",
+        "reason": {
+          "access_barrier": "حاجز وصول — ليس ضعف قدرة",
+          "hint_or_scaffold": "استُخدمت تلميحات أو دعم",
+          "guided_practice": "تدريب موجّه",
+          "unscored": "ملاحظة غير مُقيَّمة",
+          "bridge": "عمل جسري — لا يُحتسب للهدف أبداً"
+        }
+      },
+      "page": {
+        "title": "ملف الدماغ · حسب المجال",
+        "subtitle": "كل قيمة موسومة بما هي عليه.",
+        "backToProfile": "← ملف التعلم والتصحيحات وسجل المراجعة",
+        "scoring": {
+          "gentle": "قائم على المشاركة · لا يُقيَّم للإتقان",
+          "unscored_reflective": "تأملي · بدون تقييم"
+        },
+        "revisionLine": "مراجعة الملف {version} · {status}",
+        "noRevision": "لا توجد مراجعة ملف معتمدة مسجَّلة",
+        "reviewHistory": "سجل المراجعة",
+        "suggestCorrection": "اقتراح تصحيح",
+        "noTargetHeading": "الهدف المستهدف",
+        "notAssessedNotGuessed": "لم يُقيَّم بعد — ولم يُخمَّن. لا تستنتج AIVO نقطة بداية في {subject} من مجالات أخرى. فحص دخول قصير مخطَّط عند بدء هذا المعلم؛ وهو غير متاح بعد.",
+        "noPlanYet": "لم تُبنَ خطة درس لـ {subject} بعد.",
+        "recentSessions": "الدروس الأخيرة",
+        "servedAs": "قُدِّم كـ {role}",
+        "whyThisLesson": "لماذا هذا الدرس؟ ←",
+        "revisionActive": "المراجعة النشطة {n}",
+        "revisionProposed": "مراجعة مقترحة {n} · قيد المراجعة"
+      },
+      "revision": {
+        "active": "المراجعة النشطة {n}",
+        "proposed": "مراجعة مقترحة {n} · قيد المراجعة"
+      },
+      "externalEvidence": {
+        "measured": "مقيس · خارجي · {instrument} · {date}",
+        "reported": "مُبلَّغ · {instrument} (تحميل غير موثق)",
+        "slpRecord": "سجل النطق واللغة",
+        "externalRecord": "سجل خارجي",
+        "noDate": "لا تاريخ",
+        "scaleExpiredNotice": "أزيل ادعاء المقياس الدقيق بتاريخ {date}: انتهت صلاحية المقياس. لا يزال النطاق التعليمي معروضًا.",
+        "freshnessUnknown": "نافذة الأدلة غير معروفة — لم ينشر الخادم سياسة الحداثة لهذا المجال."
+      }
+    },
+    "progress": {
+      "sessionTitle": "{subject} مع {tutor} · آخر درس",
+      "minutes": "{n} دقيقة",
+      "sessionId": "الجلسة {id}",
+      "target": "الهدف {code}",
+      "bridge": "الجسر {list}",
+      "noObjectiveText": "لا نص هدف في العقد",
+      "whyThisLesson": "لماذا هذا الدرس؟ ←",
+      "noneYet": "لا يوجد درس مكتمل بعد — لا شيء لتلخيصه.",
+      "triad": {
+        "independent": "أنجزه بشكل مستقل",
+        "independentSub": "فحوصات جديدة، بدون تلميحات",
+        "supported": "بدعم",
+        "supportedSub": "عناصر",
+        "reason": {
+          "hint_or_scaffold": "استُخدم تلميح أو مثال محلول ({hints})",
+          "access_barrier": "عائق وصول — ليست إجابة خاطئة",
+          "prerequisite_gap": "فجوة في لبنة أساسية",
+          "emerging": "ناشئ"
+        },
+        "accommodationNote": "مفعَّل دائمًا ولا يُحتسب أبدًا كدعم: {list}.",
+        "supportedNote": "يُحتسب كأداء بدعم، لا كأداء مستقل.",
+        "uncertain": "لا يزال غير مؤكد",
+        "noneUncertain": "لا شيء من هذا الدرس موسوم كغير مؤكد."
+      },
+      "next": {
+        "heading": "ما الذي ستغيّره AIVO بعد ذلك — ولماذا",
+        "keep": "الإبقاء",
+        "fade_reversible": "تقليص · قابل للعكس",
+        "restore": "استعادة",
+        "check": "فحص",
+        "unchanged": "بدون تغيير",
+        "none": "لم تُسجَّل تغييرات لهذا الدرس."
+      },
+      "lasting": {
+        "heading": "ما يدوم مقابل ما أُنجز",
+        "completed": "الجلسات المكتملة",
+        "retention": "الاحتفاظ · فحوصات 7 أيام",
+        "transfer": "النقل · سياق جديد",
+        "notTracked": "لم يُتتبَّع بعد",
+        "note": "إنهاء الدرس ليس كالاحتفاظ به. يُتتبَّع كلاهما بشكل منفصل عن قصد."
+      },
+      "recent": {
+        "heading": "التغييرات الأخيرة في الخطة"
+      },
+      "lanes": {
+        "heading": "القرارات التي يمكنك اتخاذها — وما لا يمكنك تعديله",
+        "curriculum": "المنهج · الأدوار المخوَّلة",
+        "curriculumBody": "الهدف المستهدف {code}. المعلمون يغيّرونه؛ ويمكنك طلب تغيير. المنهج البديل أو المعدَّل مسار منفصل وخاضع للتدقيق.",
+        "curriculumNone": "لم يُثبَّت هدف بعد. المعلمون يثبّتون الأهداف؛ ويمكنك طلب واحد.",
+        "curriculumCta": "طلب تغيير ←",
+        "preferences": "التفضيلات · عدّل الآن",
+        "preferencesBody": "المحفزات، نمط الاستراحة، صوت المعلم. تُطبَّق على الدرس التالي. لا تعيد كتابة الأداء المُقاس أبدًا.",
+        "preferencesCta": "تعديل التفضيلات ←",
+        "measured": "الأداء المُقاس · للقراءة فقط",
+        "measuredBody": "حالات المهارات والتقديرات والأدلة لا تتغير إلا بأدلة جديدة أو طلب تصحيح تمت مراجعته — وليس بالتعديل أبدًا.",
+        "measuredCta": "اقتراح تصحيح ←"
+      },
+      "bridgeWarmup": "تبدأ هذه الجلسة بإحماء قصير للمتطلبات السابقة؛ لا يُحتسب أبداً للصف المستهدف.",
+      "bridgeFoundation": "من المقرر كتلة متطلبات سابقة من نحو {plannedSessions} جلسات قبل {target}؛ لا تُحتسب أبداً للصف المستهدف."
+    },
+    "objectivePin": {
+      "heading": "تثبيتات الأهداف من المعلم",
+      "pin": "ثبّت الهدف",
+      "unpin": "ألغِ التثبيت",
+      "pinned": "مثبّت · {objective}",
+      "unpinned": "الهدف الحالي · {objective}",
+      "noObjective": "لا هدف حالي",
+      "districtLock": "مُدار من المنطقة — التثبيت من المعلم مقفل",
+      "pinFailed": "لم يُحفَظ التثبيت — حاول مجددًا"
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "إحماء سريع أولاً",
+        "body": "تدريب قصير للاستعداد — لا يغيّر مستواك."
+      },
+      "foundation": {
+        "title": "نبني الأساس أولاً",
+        "body": "يستغرق هذا نحو {plannedSessions} جلسات قبل الهدف الرئيسي."
+      },
+      "foundationNoCount": "يستغرق هذا بضع جلسات قبل الهدف الرئيسي."
+    },
+    "parent": {
+      "warmup": {
+        "body": "تبدأ هذه الجلسة بإحماء قصير للمتطلبات السابقة؛ لا يُحتسب أبداً للصف المستهدف."
+      },
+      "foundation": {
+        "body": "من المقرر كتلة متطلبات سابقة من نحو {plannedSessions} جلسات قبل {target}؛ لا تُحتسب أبداً للصف المستهدف.",
+        "bodyNoCount": "من المقرر كتلة متطلبات سابقة متعددة الجلسات قبل الهدف؛ لا تُحتسب أبداً للصف المستهدف."
+      }
+    },
+    "staff": {
+      "label": "متطلب سابق"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "العمل نحو منهج معدَّل أذن به {authorisedBy} في {date}، وتُراجع بحلول {reviewAt}."
+        }
+      }
+    }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}، مدرّس {subject}"
+  },
+  "entryCheck": {
+    "title": "الفحص الأولي لـ{domain}",
+    "body": "مهام قصيرة لنبدأ من المكان الصحيح.",
+    "sub": "حوالي دقيقتين. لا تحتسب ضدك أبدًا.",
+    "start": "ابدأ الفحص",
+    "notNow": "ليس الآن",
+    "headerPill": "إيجاد نقطة البداية",
+    "loading": "جارٍ تحضير فحصك…",
+    "unavailable": "هذا الفحص غير متاح الآن.",
+    "retry": "حاول مرة أخرى",
+    "resume": "واصل",
+    "pause": "خذ استراحة",
+    "skip": "تخطَّ الآن",
+    "finish": "انتهى",
+    "pausedTitle": "وقت الاستراحة — مكانك محفوظ.",
+    "progressText": "النشاط {n} من حتى {bound}",
+    "uncertain": {
+      "title": "كان هذا صعب القراءة",
+      "body": "لا بأس — لن نحتسبها.",
+      "chip": "غير مُعلَّمة كخطأ"
+    },
+    "skipped": {
+      "title": "لا مشكلة",
+      "body": "يمكننا العودة إليها في أي وقت."
+    },
+    "complete": {
+      "title": "أحسنت",
+      "body": "جرّبت {n} أنشطة — كان ذلك الفحص كله.",
+      "notAssessed": "يبقى سماع طبقة الصوت غير مُقيَّم الآن — نُعلّم فقط ما استطعنا فحصه."
+    },
+    "access": {
+      "title": "اختبار صوت سريع",
+      "body": "ستسمع 4 نقرات — انقر معها.",
+      "play": "شغّل النقرات",
+      "tapAlong": "النبضة {beat} — انقر!",
+      "tap": "انقر",
+      "noSound": "لا أستطيع سماعها",
+      "skipSound": "تخطي الصوت",
+      "visualNote": "بدون صوت؟ ستحصل على نسخة المشاهدة والنقر."
+    },
+    "task": {
+      "timing": {
+        "title": "انقر مع الإيقاع",
+        "body": "استمع للعد التنازلي ثم انقر على كل نبضة.",
+        "visualBody": "شاهد الحلقة تعد ثم انقر على كل نبضة.",
+        "start": "شغّل الإيقاع",
+        "leadIn": "استعد…",
+        "tapNow": "انقر على النبضة!",
+        "tap": "انقر ({count})",
+        "submit": "هذا إيقاعي"
+      },
+      "choice": {
+        "title": "أي إيقاع سمعت؟",
+        "body": "اختر النمط المطابق.",
+        "pulse": "النبض الذي سمعته",
+        "options": "خيارات الإيقاع",
+        "submit": "هذه هي"
+      },
+      "quarter": "ربع",
+      "half": "نصف",
+      "whole": "نغمة كاملة",
+      "cantPlay": "لا أستطيع سماعه"
+    },
+    "adult": {
+      "title": "الفحص الأولي لـ{domain}",
+      "what": "فحص تحديد مستوى قصير (الإصدار {version}) أجراه المتعلم قبل بدء الدروس.",
+      "progress": "تمت تجربة {n} من {bound} مهام",
+      "policy": "إصدار الفحص {version}",
+      "validCount": "أُنجزت {n} مهام",
+      "notAssessedWhy": "بقيت بعض المجالات غير مُقيَّمة — إما خارج هذا الإصدار أو منعها حاجز.",
+      "whatChanged": "يبدأ الدرس التالي من هذه القراءة بدل التخمين.",
+      "offerPending": "عُرض فحص ولم يُجرَ بعد.",
+      "status": {
+        "offered": "مُقترح",
+        "access_setup": "جارٍ الإعداد",
+        "active": "جارٍ",
+        "paused": "متوقف مؤقتًا",
+        "skipped": "تم التخطي",
+        "completed": "مكتمل",
+        "unavailable": "غير متاح"
+      },
+      "construct": {
+        "rhythm_timing": "إتقان الإيقاع",
+        "rhythm_notation": "قراءة الإيقاع",
+        "pitch_discrimination": "سماع طبقة الصوت"
+      },
+      "class": {
+        "provisional": "نظرة أولى (مؤقتة)",
+        "not_assessed": "لم يُقيَّم بعد"
+      },
+      "retries": "{n} محاولات"
+    },
+    "accessOk": "الصوت يعمل لدي"
+  },
+  "lens": {
+    "role": {
+      "guardian": "الوالد / الوصي",
+      "family_authority": "السلطة الأسرية",
+      "caregiver": "مقدّم الرعاية",
+      "district_therapist": "المعالج",
+      "parent_invited_therapist": "المعالج",
+      "district_teacher": "المعلم",
+      "parent_invited_teacher": "المعلم"
+    },
+    "policy": {
+      "default": "سياسة المشاركة الافتراضية",
+      "district": "سياسة المنطقة",
+      "family": "السياسة الأسرية"
+    },
+    "seeSummary": "يمكنك رؤية {fields} حقلاً؛ {editable} تسمح بطلب أو تعديل. {hidden} حقلاً غير مشاركة معك.",
+    "fieldsTitle": "ما يمكنك رؤيته",
+    "cap": {
+      "view": "عرض",
+      "request": "طلب تغيير",
+      "edit": "تعديل",
+      "hidden": "غير مشارك"
+    },
+    "hiddenCount": "{n} حقلاً غير مشاركة معك.",
+    "notShared": {
+      "title": "إجابات {owner} عن {field} غير مشاركة معك.",
+      "body": "يمكنك رؤية أن الحقل تم تعديله ومن قام بذلك. إذا احتجت التفاصيل، اطلب من {owner} مشاركتها — لا يمكن لـAIVO منحها عنهم.",
+      "ok": "حسنًا"
+    },
+    "accessEnded": {
+      "title": "انتهى وصولك إلى ملف {learner} في {date}.",
+      "body": "كل ما أضفته قبل {date} يبقى في سجل {learner} لمن لا يزالون مخولين؛ لن تراه هنا بعد الآن.",
+      "titleNoName": "انتهى وصولك إلى ملف هذا المتعلم في {date}.",
+      "bodyNoName": "كل ما أضفته قبل {date} يبقى في سجل هذا المتعلم لمن لا يزالون مخولين؛ لن تراه هنا بعد الآن."
+    },
+    "queuedRejected": {
+      "title": "تعذّر إرسال تصحيح حفظته دون اتصال.",
+      "body": "تغيّر وصولك قبل المزامنة، فأعيد التحقق ولم يُطبق. لم يتغير شيء في ملف {learner}.",
+      "keep": "احتفظ به",
+      "discard": "تجاهل"
+    }
+  },
+  "domain": {
+    "genericFallback": "نشاط هذا المعلم الخاص ليس جاهزاً بعد — هذا تدريب عام.",
+    "continue": "تابع",
+    "check": "تحقق",
+    "cellAria": "الصف {row}، العمود {col}",
+    "unscoredNote": "تم حفظ عملك — هذا التمرين لا يُقيَّم صحيحًا أم خطأ.",
+    "send": "إرسال",
+    "share": "مشاركة",
+    "undo": "تراجع",
+    "moveUp": "انقل {item} للأعلى",
+    "moveDown": "انقل {item} للأسفل",
+    "sage": {
+      "construct": {
+        "decoding": "فكّ الرموز",
+        "flu": "الطلاقة",
+        "fluency": "الطلاقة",
+        "comp": "الفهم",
+        "comprehension": "الفهم",
+        "wri": "الكتابة",
+        "writing": "الكتابة"
+      },
+      "answerAria": "إجابتك"
+    },
+    "echo": {
+      "boardAria": "لوحة التواصل"
+    },
+    "pixel": {
+      "codeAria": "محرر الشيفرة",
+      "runUnavailable": "التشغيل غير متاح هنا — تظل شيفرتك محفوظة."
+    },
+    "muse": {
+      "workLabel": "صف أو اصنع عملك",
+      "reflectLabel": "كيف سار الأمر؟ (لا يُقيَّم)"
+    },
+    "spark": {
+      "predict": "١. توقّع: ماذا تظن أنه سيحدث؟",
+      "observe": "٢. لاحِظ: ماذا لاحظت؟",
+      "explain": "٣. اشرح: لماذا حدث ذلك؟",
+      "noted": "ما لاحظته",
+      "obsAria": "ملاحظة الصف {row}"
+    },
+    "chrono": {
+      "seqHint": "رتّب هذه العناصر — استخدم الأسهم (أزرار أو لوحة مفاتيح).",
+      "compareLabel": "على ماذا يتفق المصدران أو يختلفان؟"
+    },
+    "atlas": {
+      "textAlt": "خطوات نصية (دون خريطة)"
+    },
+    "cadence": {
+      "beatPrompt": "انقر {count} مرات على الإيقاع",
+      "bpm": "{bpm} نبضة في الدقيقة",
+      "tap": "انقر",
+      "tapCount": "{done} من {total} نقرات",
+      "notePrompt": "اختر النوتات التي تسمعها أو تراها",
+      "noteAria": "خيارات النوتات"
+    },
+    "vigor": {
+      "choiceAria": "الخيارات",
+      "noteLabel": "ماذا ستفعل؟ (مشاركة فقط، لا تُقيَّم)"
+    },
+    "forge": {
+      "outlineLabel": "١. ابنِ مخططك",
+      "buildLabel": "١. ابنِه",
+      "testLabel": "٢. اختبر: هل يعمل / متماسك؟",
+      "reviseLabel": "٣. راجع: ما الذي ستغيّره؟"
+    },
+    "compass": {
+      "hint": "انقر البطاقات بالترتيب الصحيح",
+      "cardsAria": "بطاقات الخطوات",
+      "placedAria": "الخطوات التي وضعتها"
+    },
+    "harmony": {
+      "prompt": "أي من هذه المشاعر تظهر هنا؟ اختر كل ما يناسب.",
+      "itemsAria": "خيارات المشاعر",
+      "shareSkip": "المشاركة اختيارية دائمًا — لست مضطرًا أبدًا.",
+      "share": "أريد التحدث مع شخص ما"
+    }
+  },
+  "lingua": {
+    "pairAria": "لغات الدرس",
+    "instructionsIn": "التعليمات: {lang}",
+    "practisingIn": "نمارس: {lang}",
+    "tracksAria": "تقدم مهارات اللغة",
+    "track": {
+      "listen": "الاستماع",
+      "read": "القراءة",
+      "speak": "التحدث",
+      "write": "الكتابة"
+    },
+    "trackNone": "ليس بعد",
+    "constructSwap": "الكتابة تتدرب على {to} — {from} في وقت آخر.",
+    "readNoAloud": "اقرأ هذا بنفسك — لا قراءة بصوت عالٍ هذه المرة.",
+    "speakRubric": "قلها بصوت عالٍ؛ نستمع إلى الأصوات التي تتدرب عليها.",
+    "prompt": {
+      "listen": "استمع وأخبرني بما سمعت.",
+      "read": "اقرأ هذا وأخبرني بما يقول.",
+      "speak": "قلها بصوت عالٍ.",
+      "write": "اكتبها بكلماتك."
+    },
+    "answerAria": {
+      "listen": "إجابتك عما سمعته",
+      "read": "إجابتك عما قرأته",
+      "speak": "اكتب ما قلته",
+      "write": "كتابتك"
+    },
+    "check": "تحقق"
+  },
   "supportCases": {
     "values": {
-      "categories": {"access_failure": "مشكلة في الوصول", "instructional_plateau": "تعثر في تقدم التعلم", "repeated_uncertainty": "تكرار عدم اليقين", "unresolved_conflict": "نزاع لم يُحلّ", "nonclinical_support_need": "حاجة إلى دعم غير سريري"},
-      "statuses": {"open": "مفتوحة", "assigned": "مسندة", "acknowledged": "تم تأكيد الاستلام", "in_progress": "قيد التنفيذ", "awaiting_outcome": "بانتظار النتيجة", "escalated": "تم التصعيد", "reviewer_unavailable": "المراجع غير متاح", "resolved": "تم الحل", "closed": "مغلقة"},
-      "urgencies": {"routine": "اعتيادية", "elevated": "مرتفعة", "urgent": "عاجلة"},
-      "actionKinds": {"recommendation_applied": "تم تطبيق التوصية", "accommodation_requested": "تم طلب تيسير", "instructional_adjustment": "تعديل تعليمي", "human_session": "جلسة بشرية", "access_fix": "إصلاح الوصول", "referral_nonclinical": "إحالة غير سريرية"},
-      "outcomeVerdicts": {"improved": "تحسن", "unchanged": "لم يتغير", "worsened": "ساءت الحالة", "insufficient_evidence": "أدلة غير كافية"},
-      "closureReasons": {"resolved_with_evidence": "تم الحل مع أدلة", "no_longer_applicable": "لم يعد منطبقًا", "duplicate_of": "مكرر من", "safeguarding_handoff": "إحالة إلى فريق الحماية", "learner_left": "غادر المتعلم"},
-      "roles": {"teacher": "معلم", "therapist": "معالج", "case_manager": "مدير الحالة", "sped_lead": "مسؤول التربية الخاصة", "school_admin": "مسؤول المدرسة", "district_admin": "مسؤول المنطقة التعليمية"},
-      "availabilityStatuses": {"available": "متاح", "on_leave": "في إجازة"}
+      "categories": {
+        "access_failure": "مشكلة في الوصول",
+        "instructional_plateau": "تعثر في تقدم التعلم",
+        "repeated_uncertainty": "تكرار عدم اليقين",
+        "unresolved_conflict": "نزاع لم يُحلّ",
+        "nonclinical_support_need": "حاجة إلى دعم غير سريري"
+      },
+      "statuses": {
+        "open": "مفتوحة",
+        "assigned": "مسندة",
+        "acknowledged": "تم تأكيد الاستلام",
+        "in_progress": "قيد التنفيذ",
+        "awaiting_outcome": "بانتظار النتيجة",
+        "escalated": "تم التصعيد",
+        "reviewer_unavailable": "المراجع غير متاح",
+        "resolved": "تم الحل",
+        "closed": "مغلقة"
+      },
+      "urgencies": {
+        "routine": "اعتيادية",
+        "elevated": "مرتفعة",
+        "urgent": "عاجلة"
+      },
+      "actionKinds": {
+        "recommendation_applied": "تم تطبيق التوصية",
+        "accommodation_requested": "تم طلب تيسير",
+        "instructional_adjustment": "تعديل تعليمي",
+        "human_session": "جلسة بشرية",
+        "access_fix": "إصلاح الوصول",
+        "referral_nonclinical": "إحالة غير سريرية"
+      },
+      "outcomeVerdicts": {
+        "improved": "تحسن",
+        "unchanged": "لم يتغير",
+        "worsened": "ساءت الحالة",
+        "insufficient_evidence": "أدلة غير كافية"
+      },
+      "closureReasons": {
+        "resolved_with_evidence": "تم الحل مع أدلة",
+        "no_longer_applicable": "لم يعد منطبقًا",
+        "duplicate_of": "مكرر من",
+        "safeguarding_handoff": "إحالة إلى فريق الحماية",
+        "learner_left": "غادر المتعلم"
+      },
+      "roles": {
+        "teacher": "معلم",
+        "therapist": "معالج",
+        "case_manager": "مدير الحالة",
+        "sped_lead": "مسؤول التربية الخاصة",
+        "school_admin": "مسؤول المدرسة",
+        "district_admin": "مسؤول المنطقة التعليمية"
+      },
+      "availabilityStatuses": {
+        "available": "متاح",
+        "on_leave": "في إجازة"
+      }
     },
-    "title": "حالات الدعم", "intro": "راجع حالات الدعم غير السريري ونسقها. تعرض التفاصيل المعرّفات وسجلات الإجراءات فقط دون سرد عن المتعلم.",
-    "queueTitle": "قائمة الحالات", "filterStatus": "الحالة", "all": "الكل", "filterOwner": "المسؤول", "allOwners": "الكل", "mine": "المسندة إلي", "specificOwner": "حسب معرّف المسؤول",
-    "ownerUserId": "معرّف مستخدم المسؤول", "learnerId": "معرّف المتعلم", "applyFilters": "تطبيق عوامل التصفية", "loading": "جار تحميل الحالات...", "forbidden": "ليس لديك صلاحية الوصول إلى قائمة الحالات هذه.",
-    "unavailable": "حالات الدعم غير متاحة الآن.", "empty": "لا توجد حالات تطابق عوامل التصفية.", "caseId": "معرّف الحالة", "category": "الفئة", "status": "الحالة",
-    "urgency": "الأولوية", "owner": "المسؤول", "sla": "الموعد التالي", "unassigned": "غير مسندة", "noDeadline": "لا يوجد موعد محدد", "backToQueue": "العودة إلى قائمة الحالات",
-    "notFound": "لم يتم العثور على حالة الدعم هذه.", "stale": "تغيرت الحالة منذ فتحها. أعد تحميل أحدث بيانات قبل المتابعة.", "reload": "إعادة تحميل أحدث البيانات",
-    "saved": "تم حفظ التغييرات.", "pending": "جار الحفظ...", "timeline": "السجل الزمني", "noEvents": "لا توجد أحداث متاحة.", "actionsTitle": "إجراءات الموظفين",
-    "assign": "إسناد", "acknowledge": "تأكيد الاستلام", "recordAction": "تسجيل الإجراء المطبق", "recordOutcome": "تسجيل النتيجة", "handoff": "إحالة", "resolve": "حل", "close": "إغلاق", "reopen": "إعادة فتح",
-    "noAvailableActions": "لا توجد إجراءات متاحة لدورك وحالة هذه الحالة.", "availabilityTitle": "مدى توفري", "availabilityNote": "حدد مدى توفرك لمراجعة الحالات. لا يمكن لهذه الشاشة قراءة الإعداد الحالي.",
-    "availabilitySaved": "تم حفظ التوفر.", "actionHistory": "الإجراءات المطبقة والنتائج", "noActions": "لا توجد إجراءات مطبقة مسجلة.", "appliedAt": "تاريخ التطبيق", "outcomeDueAt": "موعد فحص النتيجة",
-    "receipt": "الإيصال", "outcome": "النتيجة", "notRecorded": "غير مسجلة", "submit": "إرسال", "version": "الإصدار", "ownerRole": "دور المسؤول", "toUserId": "معرّف المستخدم المستلم", "toRole": "دور المستخدم المستلم", "nextAction": "الإجراء التالي",
-    "nextActionDueAt": "موعد الإجراء التالي", "actionKind": "نوع الإجراء", "recommendationId": "معرّف التوصية", "sessionRef": "مرجع الجلسة", "requestId": "معرّف الطلب",
-    "evidenceIds": "معرّفات الأدلة مفصولة بفواصل", "observedAt": "تاريخ الملاحظة", "verdict": "التقييم", "actionId": "معرّف الإجراء", "reason": "السبب", "duplicateOf": "معرّف الحالة المكررة",
-    "safeguardingRef": "مرجع الحماية", "setAvailability": "حفظ التوفر", "availabilityStatus": "حالة التوفر", "from": "من", "until": "حتى", "backupUserId": "معرّف المستخدم البديل",
+    "title": "حالات الدعم",
+    "intro": "راجع حالات الدعم غير السريري ونسقها. تعرض التفاصيل المعرّفات وسجلات الإجراءات فقط دون سرد عن المتعلم.",
+    "queueTitle": "قائمة الحالات",
+    "filterStatus": "الحالة",
+    "all": "الكل",
+    "filterOwner": "المسؤول",
+    "allOwners": "الكل",
+    "mine": "المسندة إلي",
+    "specificOwner": "حسب معرّف المسؤول",
+    "ownerUserId": "معرّف مستخدم المسؤول",
+    "learnerId": "معرّف المتعلم",
+    "applyFilters": "تطبيق عوامل التصفية",
+    "loading": "جار تحميل الحالات...",
+    "forbidden": "ليس لديك صلاحية الوصول إلى قائمة الحالات هذه.",
+    "unavailable": "حالات الدعم غير متاحة الآن.",
+    "empty": "لا توجد حالات تطابق عوامل التصفية.",
+    "caseId": "معرّف الحالة",
+    "category": "الفئة",
+    "status": "الحالة",
+    "urgency": "الأولوية",
+    "owner": "المسؤول",
+    "sla": "الموعد التالي",
+    "unassigned": "غير مسندة",
+    "noDeadline": "لا يوجد موعد محدد",
+    "backToQueue": "العودة إلى قائمة الحالات",
+    "notFound": "لم يتم العثور على حالة الدعم هذه.",
+    "stale": "تغيرت الحالة منذ فتحها. أعد تحميل أحدث بيانات قبل المتابعة.",
+    "reload": "إعادة تحميل أحدث البيانات",
+    "saved": "تم حفظ التغييرات.",
+    "pending": "جار الحفظ...",
+    "timeline": "السجل الزمني",
+    "noEvents": "لا توجد أحداث متاحة.",
+    "actionsTitle": "إجراءات الموظفين",
+    "assign": "إسناد",
+    "acknowledge": "تأكيد الاستلام",
+    "recordAction": "تسجيل الإجراء المطبق",
+    "recordOutcome": "تسجيل النتيجة",
+    "handoff": "إحالة",
+    "resolve": "حل",
+    "close": "إغلاق",
+    "reopen": "إعادة فتح",
+    "noAvailableActions": "لا توجد إجراءات متاحة لدورك وحالة هذه الحالة.",
+    "availabilityTitle": "مدى توفري",
+    "availabilityNote": "حدد مدى توفرك لمراجعة الحالات. لا يمكن لهذه الشاشة قراءة الإعداد الحالي.",
+    "availabilitySaved": "تم حفظ التوفر.",
+    "actionHistory": "الإجراءات المطبقة والنتائج",
+    "noActions": "لا توجد إجراءات مطبقة مسجلة.",
+    "appliedAt": "تاريخ التطبيق",
+    "outcomeDueAt": "موعد فحص النتيجة",
+    "receipt": "الإيصال",
+    "outcome": "النتيجة",
+    "notRecorded": "غير مسجلة",
+    "submit": "إرسال",
+    "version": "الإصدار",
+    "ownerRole": "دور المسؤول",
+    "toUserId": "معرّف المستخدم المستلم",
+    "toRole": "دور المستخدم المستلم",
+    "nextAction": "الإجراء التالي",
+    "nextActionDueAt": "موعد الإجراء التالي",
+    "actionKind": "نوع الإجراء",
+    "recommendationId": "معرّف التوصية",
+    "sessionRef": "مرجع الجلسة",
+    "requestId": "معرّف الطلب",
+    "evidenceIds": "معرّفات الأدلة مفصولة بفواصل",
+    "observedAt": "تاريخ الملاحظة",
+    "verdict": "التقييم",
+    "actionId": "معرّف الإجراء",
+    "reason": "السبب",
+    "duplicateOf": "معرّف الحالة المكررة",
+    "safeguardingRef": "مرجع الحماية",
+    "setAvailability": "حفظ التوفر",
+    "availabilityStatus": "حالة التوفر",
+    "from": "من",
+    "until": "حتى",
+    "backupUserId": "معرّف المستخدم البديل",
     "errors": {
       "NOT_FOUND": "لم يتم العثور على الحالة ضمن نطاقك المصرح به.",
       "STALE_VERSION": "تغيرت الحالة منذ آخر قراءة. أعد تحميل أحدث البيانات; لم تتم إعادة المحاولة.",

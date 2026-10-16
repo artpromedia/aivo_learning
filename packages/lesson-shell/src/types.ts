@@ -26,6 +26,52 @@ import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
 export const LESSON_STAGES = ["ready", "learn", "guided", "practice", "show", "reflect"] as const;
 export type LessonStage = (typeof LESSON_STAGES)[number];
 
+// ---------------------------------------------------------------------------
+// Decision-closure shared vocabulary (design handoff rev 2, Part 3 §15–§16).
+// All OPTIONAL everywhere — payloads persisted/served before these fields
+// existed keep parsing byte-identical, and an absent field renders nothing,
+// never a guessed value.
+// ---------------------------------------------------------------------------
+
+/** What a step is FOR in evidence terms; the stage list is presentation order. */
+export const TASK_PURPOSES = [
+  "entry_check",
+  "teaching",
+  "practice",
+  "independent_check",
+  "retention",
+  "transfer",
+  "reflection",
+] as const;
+export type TaskPurpose = (typeof TASK_PURPOSES)[number];
+
+/** How much of an observation is the learner's own work (R2). */
+export const OBSERVATION_INDEPENDENCE = ["independent", "guided", "supported"] as const;
+export type ObservationIndependence = (typeof OBSERVATION_INDEPENDENCE)[number];
+
+/** Whether the result is evidence at all, and why not when it is not (R2). */
+export const RESULT_VALIDITY = ["valid", "inconclusive", "access_barrier", "unscored"] as const;
+export type ResultValidity = (typeof RESULT_VALIDITY)[number];
+
+/** Target vs bridge on immutable objective terms — a bridge never credits the target. */
+export type ObjectiveRole = "target" | "bridge";
+
+/** How the learner entered this session (D05); affects attribution copy only. */
+export const ENTRY_SOURCES = ["self", "teacher_assigned", "homework_upload", "parent_assigned"] as const;
+export type EntrySource = (typeof ENTRY_SOURCES)[number];
+
+/**
+ * The four language axes (D02). Switching `uiLocale` NEVER alters the
+ * objective, the target language or the response language; a null target/
+ * response language means the domain has none.
+ */
+export interface LessonLanguages {
+  uiLocale: string;
+  instructionLanguage: string;
+  targetLanguage: string | null;
+  responseLanguage: string | null;
+}
+
 export const STEP_KINDS = [
   "welcome",
   "checkin",
@@ -248,8 +294,33 @@ export const stepSchema = z.object({
   /** Show-what-you-know: first hint carries no credit penalty. */
   noHintPenalty: z.boolean().optional(),
   isCheck: z.boolean().optional(),
+  /** Evidence purpose of the step (§15); absent on lessons authored before it. */
+  purpose: z.enum(TASK_PURPOSES).optional(),
+  /** The measured construct this step claims to observe (D01/D02). */
+  constructId: z.string().optional(),
+  /** Whether the step works the target or a prerequisite bridge. */
+  objectiveRole: z.enum(["target", "bridge"]).optional(),
+  /**
+   * D02/D03: the versioned domain activity this step runs (§15/§16). The
+   * surface registry keys on `domainTask.schema`; absent → general practice.
+   */
+  domainTask: z
+    .object({
+      schema: z.string().min(1),
+      construct: z.string().min(1),
+      scored: z.boolean(),
+      payload: z.record(z.unknown()),
+    })
+    .optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
+
+/** Answer bodies may carry the domain surface's response (§16 D02/D03) —
+ *  persisted server-side; unscored when no scorer exists for the schema. */
+export const domainResponseBodySchema = z
+  .object({ schema: z.string().min(1), value: z.unknown() })
+  .optional();
+export type DomainResponseBody = z.infer<typeof domainResponseBodySchema>;
 
 export const lessonSchema = z
   .object({
@@ -604,6 +675,32 @@ export interface TutorShellIdentity {
   shellName?: string;
 }
 
+/**
+ * Learner-safe goal card (Workstream 8 E): the target in learner words and,
+ * when the plan bridges a prerequisite, the ONE learner-visible trace of it
+ * (“quick warm-up first”). Never a grade label, never "below level", never a
+ * comparison. Adults see the full contract through the why-lesson path.
+ */
+export interface LessonGoal {
+  /** The objective in learner words (contract lessonObjective or lesson title). */
+  goal: string;
+  /** Prerequisite warm-up skill title(s) when a bridge precedes the target; null = none. */
+  warmUp: string | null;
+  /** How the served lesson relates to the bound objective; null = no contract. */
+  role: "target" | "bridge" | "unbound" | null;
+  /** Learner-safe support chips in force (read_aloud · visuals · small_steps). */
+  supports: Array<"read_aloud" | "visuals" | "small_steps">;
+  /**
+   * D08: what kind of bridge work the warm-up IS (server-derived, immutable
+   * with the objective role): "warmup" a short one-off, "foundation" a
+   * multi-session prerequisite block, "modified_curriculum" an authorized
+   * different target set — never inferred by clients. Absent = warmup wording.
+   */
+  bridgeKind?: "warmup" | "foundation" | "modified_curriculum" | null;
+  /** Sessions the planner expects the foundation bridge to span; null/0 = unknown. */
+  plannedSessions?: number | null;
+}
+
 export interface PrepareLessonResponse {
   status: PrepareStatus;
   /**
@@ -612,6 +709,8 @@ export interface PrepareLessonResponse {
    * inference; null/absent → the chip renders its legacy single sentence.
    */
   whyLesson?: WhyLessonDescriptor | null;
+  /** WS8 E: learner-safe goal + warm-up chip. Absent when no plan was built. */
+  lessonGoal?: LessonGoal | null;
   /**
    * Canonical instructional-target truth for this serve: resolution state,
    * delivery mode, source, and typed degradation. Server-persisted values,
@@ -627,6 +726,23 @@ export interface PrepareLessonResponse {
   sessionId?: string;
   /** The PROJECTED script (`projectLessonForClient`): no answer key, no scene scoring rule. */
   lesson?: ClientLesson;
+  /** The four language axes in force for this lesson (D02); absent = monolingual. */
+  languages?: LessonLanguages | null;
+  /** D05: entry provenance (teacher_assigned | homework_upload) the serve was
+   * bound under — the server validates version/status; the client displays. */
+  entry?: {
+    entrySource: "teacher_assigned" | "homework_upload";
+    assignmentId: string | null;
+    assignmentVersion: number | null;
+    intakeId: string | null;
+    objective: Record<string, unknown> | null;
+  } | null;
+  /** D05 progress rows (§16): warm-up + assignment n of m (target-role steps
+   * only — bridge/warm-up work never increments it). */
+  progress?: {
+    warmup: { skill: string; state: "not_started" | "in_progress" | "done" } | null;
+    assignment: { answered: number; total: number } | null;
+  } | null;
   /** Index of the first not-yet-answered step (resume support). */
   stepIndex?: number;
   stageIndex?: number;
@@ -703,7 +819,7 @@ export interface PrepareLessonResponse {
   };
 }
 
-export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted"] as const;
+export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted", "recorded"] as const;
 export type AnswerResult = (typeof ANSWER_RESULTS)[number];
 
 export const answerRequestSchema = z.object({
@@ -726,6 +842,12 @@ export const answerRequestSchema = z.object({
    * reserved for the runtime's `<key>:verdict|scaffold|stage|adjust` rows.
    */
   clientEventId: z.string().min(1).max(ATTEMPT_KEY_MAX_LENGTH).refine(isValidAttemptKey, { message: ATTEMPT_KEY_INVALID_MESSAGE }),
+  /**
+   * D02/D03: a domain surface's structured response ({schema, value}). The
+   * server persists it on the attempt; when no scorer exists for that
+   * schema the verdict is `unscored` / `scorer_pending`, never graded here.
+   */
+  domainResponse: domainResponseBodySchema,
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 
@@ -793,6 +915,16 @@ export interface AnswerResponse {
    * on the wire either).
    */
   practice?: PracticeEvidence | null;
+  // ---- R2 observation semantics (§15 E). Server-derived only; all optional
+  // so verdicts persisted/served before the split existed keep parsing.
+  /** independent | guided | supported — accommodations never lower it. */
+  independence?: ObservationIndependence | null;
+  /** valid | inconclusive | access_barrier | unscored. */
+  validity?: ResultValidity | null;
+  /** Whether this observation feeds the domain's sufficiency policy. */
+  countsTowardMastery?: boolean;
+  /** Stable machine-readable reason when not counted (never free text UI). */
+  reasonCode?: string | null;
 }
 
 /**
@@ -870,6 +1002,9 @@ export const SHELL_EVENT_TYPES = [
   // the lesson. Bucketed elapsed only, never a raw timer the learner sees.
   "regulation_tool_used",
   "regulation_returned",
+  // D02/D03: the verdict row for a domain response the runtime has no
+  // scorer for — recorded, never graded (result "recorded", delta 0).
+  "response_recorded",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 
@@ -892,6 +1027,7 @@ export const RUNTIME_OWNED_SHELL_EVENT_TYPES = [
   "lesson_started",
   "stage_started",
   "response_submitted",
+  "response_recorded",
   "answer_correct",
   "answer_incorrect",
   "scaffold_applied",
@@ -1009,6 +1145,14 @@ export type SummaryAudience = (typeof SUMMARY_AUDIENCES)[number];
 // Selection
 // ---------------------------------------------------------------------------
 
+/**
+ * How the selected template relates to the instruction contract's objective
+ * (Devin mission WS3): it teaches the bound TARGET, a BRIDGE prerequisite,
+ * NEITHER (unbound — band selection only, honestly labelled), or no
+ * contract was supplied (legacy/homework path).
+ */
+export type ObjectiveBinding = "target" | "bridge" | "unbound" | "no_contract";
+
 export interface SelectedLessonContext {
   tutorSlug: TutorKey;
   subject: string;
@@ -1016,6 +1160,7 @@ export interface SelectedLessonContext {
   templateId: string;
   lessonVersion: number;
   difficultyBand: DifficultyBand;
+  objectiveBinding: ObjectiveBinding;
   /** Internal rationale (logs/adult surfaces). */
   rationale: string;
   /** Learner-safe rationale rendered in the shell. */

@@ -76,7 +76,13 @@ export async function viaService<W, T>(
         ? body.code
         : undefined;
     const message = typeof body?.error === "string" ? body.error : undefined;
-    return serviceError<T>(svc, res.status, `SVC_${res.status}`, message, policy ? { policy } : undefined);
+    // D04: an ended/absent relationship is a verdict on ACCESS, not a setup
+    // state — callers (AccessEndedGate) branch on the stable code.
+    const code =
+      body?.code === "access_revoked" || body?.code === "relationship_not_found" || body?.code === "learner_not_permitted"
+        ? body.code
+        : `SVC_${res.status}`;
+    return serviceError<T>(svc, res.status, code, message, policy ? { policy } : undefined);
   }
   try {
     const wire = (await res.json()) as W;
@@ -150,6 +156,8 @@ export async function viaServiceWrite<W, T>(
       const code =
         body.locked === true
           ? "SUBSCRIPTION_REQUIRED"
+          : body.code === "access_revoked" || body.code === "relationship_not_found" || body.code === "learner_not_permitted"
+            ? (body.code as string)
           : body.code === "STEP_UP_REQUIRED"
             ? "STEP_UP_REQUIRED"
             : res.status === 412 && body.error === "version_conflict"

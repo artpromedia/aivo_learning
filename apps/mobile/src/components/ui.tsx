@@ -32,8 +32,9 @@ const TONE: Record<string, { bg: string; color: string }> = {
   ok: { bg: C.successWashStrong, color: C.successInkGreen },
   warn: { bg: C.warnWashAmber, color: C.warnInk },
   info: { bg: ART.indigo100, color: C.indigoDeep },
+  neutral: { bg: C.slateBorderSoft, color: C.slateInkMid },
 };
-export function Tag({ label, tone }: { label: string; tone?: "ok" | "warn" | "info" }) {
+export function Tag({ label, tone }: { label: string; tone?: "ok" | "warn" | "info" | "neutral" }) {
   if (isCountTag(label)) {
     return (
       <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.pink, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" }}>

@@ -1368,7 +1368,39 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const list = await listAccessibleLearners(db, claims);
-    return reply.send({ learners: list });
+    // D04: grants that ENDED for this caller in the last 30 days ride beside
+    // the list so a revoked caregiver sees AccessEndedGate, never the generic
+    // "no learners yet" empty state. Caller-scoped only (userId = claims.sub,
+    // tenant-scoped); ids + timestamps/reason only, no learner data.
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const endedRows = await db
+      .select({
+        learnerId: learnerAccessGrants.learnerId,
+        status: learnerAccessGrants.status,
+        revokedAt: learnerAccessGrants.revokedAt,
+        expiresAt: learnerAccessGrants.expiresAt,
+        updatedAt: learnerAccessGrants.updatedAt,
+      })
+      .from(learnerAccessGrants)
+      .where(
+        and(
+          eq(learnerAccessGrants.tenantId, claims.tenantId),
+          eq(learnerAccessGrants.userId, claims.sub),
+          inArray(learnerAccessGrants.status, ["REVOKED", "EXPIRED"]),
+        ),
+      );
+    const endedGrants = endedRows
+      .map((r: { learnerId: string; status: string; revokedAt: Date | null; expiresAt: Date | null; updatedAt: Date }) => {
+        const endedAt = r.status === "REVOKED" ? (r.revokedAt ?? r.updatedAt) : (r.expiresAt ?? r.updatedAt);
+        return { learnerId: r.learnerId, endedAt, reason: r.status === "REVOKED" ? "revoked" : "expired" };
+      })
+      .filter((r: { endedAt: Date | null }) => r.endedAt != null && r.endedAt >= thirtyDaysAgo)
+      .map((r: { learnerId: string; endedAt: Date | null; reason: string }) => ({
+        learnerId: r.learnerId,
+        endedAt: r.endedAt!.toISOString(),
+        reason: r.reason,
+      }));
+    return reply.send({ learners: list, endedGrants });
   });
 
   app.get("/api/access/grants/:id/history", async (request, reply) => {

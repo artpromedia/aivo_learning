@@ -155,6 +155,7 @@ export function buildSanitizedFixtures() {
         {
           id: IDS.classroom1,
           school_id: IDS.school1,
+          tenant_id: IDS.tenantDistrict,
           name: "Room 101 (synthetic)",
           grade_level: "3",
           subject: "math",
@@ -164,6 +165,7 @@ export function buildSanitizedFixtures() {
         {
           id: IDS.classroom2,
           school_id: IDS.school2,
+          tenant_id: IDS.tenantDistrict,
           name: "Room 202 (synthetic)",
           grade_level: "6",
           subject: "reading",

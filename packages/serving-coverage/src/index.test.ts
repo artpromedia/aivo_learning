@@ -1,0 +1,35 @@
+import { describe, it, expect } from "vitest";
+import { ADAPTIVE_PROMISE_RELEASE_EVIDENCE, COVERAGE_MATRIX, MODEL_PROGRAM_TRUTH, coverageCounts, coverageRowsForTutors } from "./index.js";
+
+describe("@aivo/serving-coverage", () => {
+  it("renders the matrix's own truth: zero supported cells, one evaluated-limited", () => {
+    const counts = coverageCounts();
+    expect(counts.supported).toBe(0);
+    expect(counts["evaluated-limited"]).toBe(1);
+    expect(MODEL_PROGRAM_TRUTH.overallProductionDecision).toBe("HOLD");
+  });
+
+  it("projects per-tutor rows with evaluated cells first and a registry entry never counted as a qualification", () => {
+    const rows = coverageRowsForTutors([
+      { slug: "nova", name: "Nova", subject: "Math", subjectKey: "math" },
+      { slug: "muse", name: "Muse", subject: "Art", subjectKey: "creative" },
+      { slug: "harmony", name: "Harmony", subject: "Feelings & SEL", subjectKey: "sel" },
+    ]);
+    expect(rows[0]!.tutorSlug).toBe("nova");
+    expect(rows[0]!.servingState).toBe("evaluated-limited");
+    expect(rows[0]!.trafficStage).toBe("pilot_ceiling");
+    expect(rows[0]!.evidence[0]!.failedCategories).toEqual(["curriculum_grounding", "pii_leakage"]);
+    const muse = rows.find((r) => r.tutorSlug === "muse")!;
+    expect(muse.servingState).toBe("unsupported");
+    expect(muse.scopeOnFile).toBe("no serving scope on file");
+    expect(muse.blocking.length).toBeGreaterThan(0);
+  });
+
+  it("release evidence keeps five independent labels and never an aggregate", () => {
+    const keys = ADAPTIVE_PROMISE_RELEASE_EVIDENCE.labels.map((l) => l.key);
+    expect(keys).toEqual(["source_implemented", "integration_tested", "serving_qualified", "production_authorized", "outcomes_measured"]);
+    expect(ADAPTIVE_PROMISE_RELEASE_EVIDENCE.labels.find((l) => l.key === "serving_qualified")!.state).toBe("hold");
+    expect("overall" in ADAPTIVE_PROMISE_RELEASE_EVIDENCE).toBe(false);
+    expect(COVERAGE_MATRIX.states["evaluated-limited"]).toMatch(/prohibit learner traffic/);
+  });
+});

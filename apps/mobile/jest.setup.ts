@@ -15,6 +15,20 @@
 import { configure } from "@testing-library/react-native";
 configure({ asyncUtilTimeout: 10_000 });
 
+jest.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async () => null),
+    setItem: jest.fn(async () => undefined),
+    removeItem: jest.fn(async () => undefined),
+    getAllKeys: jest.fn(async () => []),
+    multiGet: jest.fn(async () => []),
+    multiSet: jest.fn(async () => undefined),
+    multiRemove: jest.fn(async () => undefined),
+    clear: jest.fn(async () => undefined),
+  },
+}));
+
 jest.mock("expo-secure-store", () => ({
   getItemAsync: jest.fn(async () => null),
   setItemAsync: jest.fn(async () => undefined),
