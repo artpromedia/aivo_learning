@@ -76,6 +76,7 @@ import {
   recordReview,
   reviewView,
 } from "../services/measurement/reviews.js";
+import { emitMeasurementAudit } from "../lib/audit.js";
 import {
   MEASUREMENT_PROTOCOL_PURPOSES,
   MEASUREMENT_PROTOCOL_STATUSES,
@@ -165,8 +166,21 @@ function hiddenFrom(caller: MeasurementCaller, protocol: ProtocolRow): boolean {
   return caller.kind === "user" && caller.authority === "tenant_admin" && protocol.tenantId !== caller.tenantId;
 }
 
-function auditRefusal(req: FastifyRequest, caller: MeasurementCaller, code: string, protocolId: string | null) {
+function auditRefusal(db: any, req: FastifyRequest, caller: MeasurementCaller, code: string, protocolId: string | null) {
   logger.warn({ event: "measurement.refused", code, actorId: caller.actorId, role: caller.kind === "user" ? caller.role : "service", protocolId, path: req.url });
+  void emitMeasurementAudit({
+    db,
+    request: req,
+    eventType: "MEASUREMENT_REFUSED",
+    tenantId: caller.tenantId,
+    resourceId: protocolId,
+    actor: { actorId: caller.actorId, role: caller.role },
+    details: { code },
+  });
+}
+
+function measurementActor(caller: MeasurementCaller) {
+  return { actorId: caller.actorId, role: caller.role };
 }
 
 export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
@@ -201,18 +215,18 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       const id = (req.params as { id?: string }).id ?? "";
       if (caller.kind === "service") {
         if (mode !== "observer" || !OBSERVATION_SERVICES.has(caller.serviceName)) {
-          auditRefusal(req, caller, "SERVICE_NOT_ALLOWED", id);
+          auditRefusal(db, req, caller, "SERVICE_NOT_ALLOWED", id);
           refuse(reply, 403, "FORBIDDEN", "service identities may only post observations");
           return null;
         }
       } else if (caller.authority === "other" && (mode === "owner" || mode === "observer")) {
-        auditRefusal(req, caller, "ROLE_NOT_ALLOWED", id);
+        auditRefusal(db, req, caller, "ROLE_NOT_ALLOWED", id);
         refuse(reply, 403, "FORBIDDEN", "measurement protocols require PLATFORM_ADMIN or DISTRICT_ADMIN authority");
         return null;
       }
       const protocol = UUID_RE.test(id) ? await getProtocol(db, id) : null;
       if (!protocol || hiddenFrom(caller, protocol)) {
-        if (protocol) auditRefusal(req, caller, "FOREIGN_TENANT", id);
+        if (protocol) auditRefusal(db, req, caller, "FOREIGN_TENANT", id);
         refuse(reply, 404, "PROTOCOL_NOT_FOUND", "protocol not found");
         return null;
       }
@@ -220,7 +234,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       const owner = ownsProtocol(caller, protocol);
       if (mode === "owner" || mode === "observer") {
         if (!owner) {
-          auditRefusal(req, caller, "NOT_OWNER", id);
+          auditRefusal(db, req, caller, "NOT_OWNER", id);
           refuse(reply, 403, "FORBIDDEN", "not a protocol owner");
           return null;
         }
@@ -229,7 +243,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       const assignment = await activeAssignmentFor(db, protocol.id, caller.actorId);
       if (mode === "reviewer") {
         if (!assignment) {
-          auditRefusal(req, caller, "NO_ACTIVE_ASSIGNMENT", id);
+          auditRefusal(db, req, caller, "NO_ACTIVE_ASSIGNMENT", id);
           refuse(reply, 403, "FORBIDDEN", "reviews require an active reviewer assignment for the caller");
           return null;
         }
@@ -237,13 +251,13 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       }
       if (mode === "analyst") {
         if (owner || assignment?.reviewerRole === "analyst") return { caller, protocol };
-        auditRefusal(req, caller, "NOT_OWNER_OR_ANALYST", id);
+        auditRefusal(db, req, caller, "NOT_OWNER_OR_ANALYST", id);
         refuse(reply, 403, "FORBIDDEN", "exports require protocol ownership or an active analyst assignment");
         return null;
       }
       // party
       if (owner || assignment) return { caller, protocol };
-      auditRefusal(req, caller, "NOT_A_PARTY", id);
+      auditRefusal(db, req, caller, "NOT_A_PARTY", id);
       refuse(reply, 403, "FORBIDDEN", "not a party to this protocol");
       return null;
     }
@@ -307,7 +321,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
         return refuse(reply, 400, "VALIDATION", "unknown protocol purpose");
       }
       if (caller.authority === "tenant_admin" && query.tenantId && query.tenantId !== caller.tenantId) {
-        auditRefusal(req, caller, "FOREIGN_TENANT", null);
+        auditRefusal(db, req, caller, "FOREIGN_TENANT", null);
         return refuse(reply, 403, "FORBIDDEN", "tenant admins may only list their own tenant");
       }
 
@@ -372,18 +386,18 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       const caller = await resolveCaller(req, reply);
       if (!caller) return;
       if (caller.kind === "service") {
-        auditRefusal(req, caller, "SERVICE_NOT_ALLOWED", null);
+        auditRefusal(db, req, caller, "SERVICE_NOT_ALLOWED", null);
         return refuse(reply, 403, "FORBIDDEN", "service identities cannot create protocols");
       }
       if (caller.authority === "other") {
-        auditRefusal(req, caller, "ROLE_NOT_ALLOWED", null);
+        auditRefusal(db, req, caller, "ROLE_NOT_ALLOWED", null);
         return refuse(reply, 403, "FORBIDDEN", "measurement protocols require PLATFORM_ADMIN or DISTRICT_ADMIN authority");
       }
       const body = (req.body ?? {}) as Record<string, unknown>;
       let tenantId: string | null = typeof body.tenantId === "string" ? body.tenantId : null;
       if (caller.authority === "tenant_admin") {
         if (tenantId && tenantId !== caller.tenantId) {
-          auditRefusal(req, caller, "FOREIGN_TENANT", null);
+          auditRefusal(db, req, caller, "FOREIGN_TENANT", null);
           return refuse(reply, 403, "FORBIDDEN", "a district admin may only create protocols for its own tenant", { fields: ["tenantId"] });
         }
         tenantId = caller.tenantId;
@@ -392,9 +406,18 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       }
       const { protocol, replayed } = await createProtocol(db, { ...(body as any), tenantId }, { actorId: caller.actorId, actorRole: caller.role });
       if (replayed && hiddenFrom(caller, protocol)) {
-        auditRefusal(req, caller, "FOREIGN_TENANT", protocol.id);
+        auditRefusal(db, req, caller, "FOREIGN_TENANT", protocol.id);
         return refuse(reply, 404, "PROTOCOL_NOT_FOUND", "protocol not found");
       }
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_PROTOCOL_CREATED",
+        tenantId: protocol.tenantId,
+        resourceId: protocol.id,
+        actor: measurementActor(caller),
+        details: { replayed },
+      });
       return reply.code(replayed ? 200 : 201).send(ok({ protocol, replayed }));
     });
 
@@ -429,11 +452,29 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
     router.patch("/api/research/measurement/protocols/:id", { schema: directEditRefusedSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_REFUSED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: loaded.protocol.id,
+        actor: measurementActor(loaded.caller),
+        details: { code: "AMENDMENT_REQUIRED" },
+      });
       return refuse(reply, 409, "AMENDMENT_REQUIRED", "protocol fields are never edited in place; record an amendment via POST /amendments");
     });
     router.put("/api/research/measurement/protocols/:id", { schema: directEditRefusedSchema }, async (req, reply) => {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_REFUSED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: loaded.protocol.id,
+        actor: measurementActor(loaded.caller),
+        details: { code: "AMENDMENT_REQUIRED" },
+      });
       return refuse(reply, 409, "AMENDMENT_REQUIRED", "protocol fields are never edited in place; record an amendment via POST /amendments");
     });
 
@@ -443,6 +484,14 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       if (!loaded) return;
       const body = (req.body ?? {}) as { expectedVersion?: unknown };
       const protocol = await activateProtocol(db, loaded.protocol.id, body.expectedVersion, { actorId: loaded.caller.actorId, actorRole: loaded.caller.role });
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_PROTOCOL_ACTIVATED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: protocol.id,
+        actor: measurementActor(loaded.caller),
+      });
       return ok({ protocol });
     });
 
@@ -457,6 +506,15 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
         { expectedVersion: body.expectedVersion, changes: body.changes, reason: body.reason },
         { actorId: loaded.caller.actorId, actorRole: loaded.caller.role },
       );
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_PROTOCOL_AMENDED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: loaded.protocol.id,
+        actor: measurementActor(loaded.caller),
+        details: { changedFields: Array.isArray(body.changes) ? body.changes.map((c: any) => c?.path).filter(Boolean) : [] },
+      });
       return ok(result);
     });
 
@@ -470,6 +528,15 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       const body = (req.body ?? {}) as { participants?: any };
       const tenantScope = loaded.caller.kind === "user" && loaded.caller.authority === "tenant_admin" ? loaded.caller.tenantId : null;
       const result = await recordParticipants(db, loaded.protocol, body.participants, keyring, tenantScope);
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_PARTICIPANT_ENROLLED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: loaded.protocol.id,
+        actor: measurementActor(loaded.caller),
+        details: { count: Array.isArray(body.participants) ? body.participants.length : 0 },
+      });
       return ok(result);
     });
 
@@ -485,6 +552,15 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
         exit: body.exit,
         exitReason: body.exitReason,
         exposure: body.exposure,
+      });
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_PARTICIPANT_UPDATED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: participantId,
+        actor: measurementActor(loaded.caller),
+        details: { changedFields: ["stage", "stageTimes", "exit", "exitReason", "exposure"].filter((k) => body[k] !== undefined) },
       });
       return ok({ participant });
     });
@@ -614,6 +690,15 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
           protocolId: protocol.id,
           expectedVersion: body.expectedVersion,
         });
+        await emitMeasurementAudit({
+          db,
+          request: req,
+          eventType: "MEASUREMENT_PARTICIPANT_WITHDRAWN",
+          tenantId: protocol.tenantId,
+          resourceId: participant.id,
+          actor: measurementActor(caller),
+          details: { protocolId: protocol.id, learnerId: learner.id },
+        });
         return ok({ participant: updated });
       },
     );
@@ -625,6 +710,15 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       requireActive(loaded.protocol);
       const body = (req.body ?? {}) as { observations?: any };
       const result = await recordObservations(db, loaded.protocol, body.observations, loaded.caller.actorId);
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_OBSERVATION_RECORDED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: loaded.protocol.id,
+        actor: measurementActor(loaded.caller),
+        details: { count: Array.isArray(body.observations) ? body.observations.length : 0 },
+      });
       return ok(result);
     });
 
@@ -641,6 +735,15 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
         { value: body.value, missingReason: body.missingReason, incidentKey: body.incidentKey, reason: body.reason },
         loaded.caller.actorId,
       );
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_OBSERVATION_CORRECTED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: observationId,
+        actor: measurementActor(loaded.caller),
+        details: { changedFields: ["value", "missingReason", "incidentKey", "reason"].filter((k) => body[k] !== undefined) },
+      });
       return ok(result);
     });
 
@@ -649,7 +752,7 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
       const loaded = await load(req, reply, "owner");
       if (!loaded) return;
       if (loaded.caller.kind !== "user" || loaded.caller.authority !== "platform_admin") {
-        auditRefusal(req, loaded.caller, "REVIEWER_ASSIGNMENT_REQUIRES_PLATFORM_ADMIN", loaded.protocol.id);
+        auditRefusal(db, req, loaded.caller, "REVIEWER_ASSIGNMENT_REQUIRES_PLATFORM_ADMIN", loaded.protocol.id);
         return refuse(reply, 403, "FORBIDDEN", "reviewer assignment requires PLATFORM_ADMIN");
       }
       const body = (req.body ?? {}) as any;
@@ -659,6 +762,15 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
         { reviewerUserId: body.reviewerUserId, reviewerRole: body.reviewerRole, independenceAttestation: body.independenceAttestation },
         loaded.caller.actorId,
       );
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_REVIEWER_ASSIGNED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: loaded.protocol.id,
+        actor: measurementActor(loaded.caller),
+        details: { reviewerUserId: body.reviewerUserId, reviewerRole: body.reviewerRole },
+      });
       return ok(result);
     });
 
@@ -677,13 +789,31 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
           (a: any) => a.id === body.assignmentId && a.reviewerUserId === loaded.caller.actorId && a.status === "active",
         );
         if (!theirs) {
-          auditRefusal(req, loaded.caller, "ASSIGNMENT_NOT_CALLERS", loaded.protocol.id);
+          auditRefusal(db, req, loaded.caller, "ASSIGNMENT_NOT_CALLERS", loaded.protocol.id);
           return refuse(reply, 403, "FORBIDDEN", "the assignment named is not an active assignment of the caller");
         }
         const r = await recordReview(db, loaded.protocol, theirs, body, keyring);
+        await emitMeasurementAudit({
+          db,
+          request: req,
+          eventType: "MEASUREMENT_REVIEW_SUBMITTED",
+          tenantId: loaded.protocol.tenantId,
+          resourceId: loaded.protocol.id,
+          actor: measurementActor(loaded.caller),
+          details: { assignmentId: theirs.id, replayed: r.replayed },
+        });
         return ok({ review: reviewView(r.review, theirs), replayed: r.replayed });
       }
       const r = await recordReview(db, loaded.protocol, assignment, { ...body, assignmentId: body.assignmentId ?? assignment.id }, keyring);
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_REVIEW_SUBMITTED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: loaded.protocol.id,
+        actor: measurementActor(loaded.caller),
+        details: { assignmentId: assignment.id, replayed: r.replayed },
+      });
       return ok({ review: reviewView(r.review, assignment), replayed: r.replayed });
     });
 
@@ -703,6 +833,21 @@ export function registerMeasurementRoutes(app: FastifyInstance, db: any) {
         { k: body.k as number | undefined, minimumObservations: body.minimumObservations as number | undefined },
         loaded.caller.actorId,
       );
+      await emitMeasurementAudit({
+        db,
+        request: req,
+        eventType: "MEASUREMENT_EXPORT_CREATED",
+        tenantId: loaded.protocol.tenantId,
+        resourceId: row.id,
+        actor: measurementActor(loaded.caller),
+        details: {
+          protocolId: loaded.protocol.id,
+          exportVersion: row.exportVersion,
+          protocolVersion: row.protocolVersion,
+          k: body.k ?? null,
+          minimumObservations: body.minimumObservations ?? null,
+        },
+      });
       return reply.code(201).send(ok({ export: exportView(row) }));
     });
 
