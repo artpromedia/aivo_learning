@@ -272,6 +272,7 @@
         "collaboration-limits": "सहयोग सीमाएँ",
         "learners": "शिक्षार्थी",
         "content": "वैश्विक सामग्री",
+        "content-sufficiency": "सामग्री की पर्याप्तता",
         "curriculum-mappings": "पाठ्यक्रम मैपिंग",
         "curriculum-ops": "पाठ्यक्रम संचालन",
         "generation-health": "बेसलाइन और जनरेशन स्थिति",
@@ -580,5 +581,153 @@
     },
     "technicalDetails": "तकनीकी विवरण",
     "footer": "आंतरिक कतार · बाहरी CRM बंद होने पर भी काम करती है · इस कनेक्शन पर कोई शिक्षार्थी डेटा नहीं।"
+  },
+  "contentSufficiency": {
+    "title": "सामग्री की पर्याप्तता",
+    "subtitle": "घोषित शिक्षण परिदृश्यों के अनुसार योग्य सामग्री की आपूर्ति की योजना बनाएं।",
+    "planningNotice": "पूर्वानुमान योजना के परिदृश्य हैं, किसी बच्चे की सीखने की गति का वादा नहीं।",
+    "detail": {
+      "title": "दायरे का विवरण"
+    },
+    "states": {
+      "loading": "सामग्री की पर्याप्तता का डेटा लोड हो रहा है।",
+      "empty": "अभी कोई दायरा या पूर्वानुमान उपलब्ध नहीं है।",
+      "forbidden": "आपको यह सामग्री देखने की अनुमति नहीं है।",
+      "unavailable": "सामग्री की पर्याप्तता अस्थायी रूप से उपलब्ध नहीं है।",
+      "pending": "काम जारी है...",
+      "validation": "आवश्यक मान और परिदृश्य की संख्याएं जांचें।",
+      "saved": "बदलाव सहेजे गए।",
+      "forecastReady": "पूर्वानुमान पूरा हुआ।",
+      "stale": "लोड होने के बाद यह दायरा बदल गया। संपादन से पहले नवीनतम संस्करण फिर लोड करें।"
+    },
+    "actions": {
+      "retry": "फिर कोशिश करें",
+      "createScope": "दायरा बनाएं",
+      "reloadLatest": "नवीनतम संस्करण फिर लोड करें",
+      "runForecast": "पूर्वानुमान चलाएं",
+      "saveScenario": "परिदृश्य सहेजें",
+      "back": "दायरों पर वापस जाएं"
+    },
+    "list": {
+      "scopes": "दायरे",
+      "newScope": "नया दायरा",
+      "global": "वैश्विक दायरा",
+      "columns": {
+        "name": "नाम",
+        "scopeKey": "दायरा कुंजी",
+        "language": "भाषा",
+        "tenant": "किरायेदार",
+        "firstShortage": "पहली कमी",
+        "confidence": "विश्वास स्तर"
+      }
+    },
+    "form": {
+      "scopeKey": "दायरा कुंजी",
+      "name": "नाम",
+      "tenantId": "किरायेदार ID (वैकल्पिक)",
+      "language": "भाषा",
+      "skillId": "कौशल ID",
+      "subject": "विषय",
+      "gradeBand": "कक्षा स्तर",
+      "prerequisiteBand": "पूर्वापेक्षा स्तर",
+      "responseModes": "उत्तर देने के तरीके",
+      "accommodations": "आवश्यक सुविधाएं (अल्पविराम से अलग करें)"
+    },
+    "scenario": {
+      "title": "परिदृश्य",
+      "learners": "शिक्षार्थी",
+      "sessionsPerWeek": "प्रति सप्ताह सत्र",
+      "maxExposuresPerItem": "प्रति मद अधिकतम प्रस्तुतियां",
+      "spacedRepetitionShare": "अंतराल पुनरावृत्ति का अनुपात (0 से 1)",
+      "confidence": "घोषित विश्वास स्तर"
+    },
+    "kinds": {
+      "teaching": "शिक्षण",
+      "practice": "अभ्यास",
+      "independent_check": "स्वतंत्र जांच",
+      "delayed_transfer_probe": "विलंबित स्थानांतरण जांच"
+    },
+    "confidence": {
+      "low": "कम",
+      "medium": "मध्यम",
+      "high": "उच्च"
+    },
+    "coverage": {
+      "complete": "पूर्ण कवरेज",
+      "partial": "आंशिक कवरेज"
+    },
+    "forecast": {
+      "title": "पूर्वानुमान",
+      "confidence": "विश्वास स्तर",
+      "history": "पूर्वानुमान इतिहास",
+      "runLabel": "रन {run}, दायरा संस्करण {version}",
+      "noForecast": "अभी कोई पूर्वानुमान नहीं है। योजना शुरू करने के लिए पूर्वानुमान चलाएं।",
+      "planningNotice": "केवल योजना का परिदृश्य। यह किसी बच्चे की सीखने की गति का वादा नहीं है।",
+      "createdAt": "बनाया गया",
+      "asOf": "इन्वेंटरी की तिथि",
+      "digest": "हैश सार",
+      "engine": "इंजन संस्करण",
+      "skill": "कौशल",
+      "eligibleDemand": "योग्य / मांग",
+      "repeatCapacity": "योजनाबद्ध दोहराव प्रस्तुति",
+      "shortageWindow": "कमी की अवधि",
+      "firstShortage": "पहली कमी",
+      "pendingAssumption": "स्वीकृत पूर्ति की धारणा",
+      "noShortage": "कोई कमी नहीं",
+      "day": "दिन {day}",
+      "assumptions": "धारणाएं",
+      "unknowns": "अज्ञात बातें",
+      "unknownCoverage": "इन्वेंटरी स्रोतों में से {percent}% अज्ञात हैं",
+      "risks": "जोखिम",
+      "inventoryStatus": "इन्वेंटरी स्थिति",
+      "eligibleAcrossCells": "सभी खानों में सेवा के लिए योग्य: {count}",
+      "noStatusBreakdown": "अयोग्य स्थितियों का विवरण उपलब्ध नहीं कराया गया।"
+    },
+    "filters": {
+      "subject": "पाठ्यक्रम / विषय",
+      "skill": "कौशल",
+      "prerequisiteBand": "पूर्वापेक्षा स्तर",
+      "language": "भाषा",
+      "responseMode": "उत्तर देने का तरीका"
+    },
+    "inventory": {
+      "quarantined": "अलग रखा गया",
+      "unreviewed_generation": "बनाया गया, समीक्षा बाकी",
+      "unreviewed": "समीक्षा बाकी",
+      "license_expired": "लाइसेंस समाप्त",
+      "license_unknown": "लाइसेंस अज्ञात",
+      "withdrawn": "वापस लिया गया",
+      "other": "अन्य बहिष्कृत"
+    },
+    "taskStates": {
+      "queued": "कतार में",
+      "in_review": "समीक्षा में",
+      "approved": "स्वीकृत",
+      "rejected": "अस्वीकृत",
+      "fulfilled": "पूरा हुआ",
+      "routed_alternative": "वैकल्पिक सामग्री को भेजा गया",
+      "unavailable": "उपलब्ध नहीं"
+    },
+    "tasks": {
+      "title": "पूर्ति कार्य",
+      "allStates": "सभी समीक्षा स्थितियां",
+      "empty": "इस दायरे के लिए कोई पूर्ति कार्य नहीं है।",
+      "openContentReview": "सामग्री समीक्षा खोलें",
+      "ownerId": "जिम्मेदार व्यक्ति की ID (वैकल्पिक)",
+      "approvedSupply": "स्वीकृत आपूर्ति (वैकल्पिक)",
+      "expectedConfidence": "अपेक्षित विश्वास स्तर (0 से 1)",
+      "alternativeKind": "विकल्प का प्रकार",
+      "alternativeRef": "विकल्प का संदर्भ",
+      "note": "समीक्षा टिप्पणी आवश्यक है",
+      "submitReview": "समीक्षा भेजें",
+      "validation": {
+        "state": "समीक्षा की मान्य स्थिति चुनें।",
+        "note": "समीक्षा टिप्पणी आवश्यक है।",
+        "alternative": "विकल्प का प्रकार और संदर्भ दें।",
+        "approvedSupply": "स्वीकृत आपूर्ति शून्य या उससे अधिक का पूर्णांक होनी चाहिए।",
+        "confidence": "विश्वास स्तर 0 और 1 के बीच होना चाहिए।",
+        "ownerId": "जिम्मेदार व्यक्ति की ID 128 वर्णों से अधिक नहीं होनी चाहिए।"
+      }
+    }
   }
 }

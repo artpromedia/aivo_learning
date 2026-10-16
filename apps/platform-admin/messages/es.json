@@ -272,6 +272,7 @@
         "collaboration-limits": "Límites de colaboración",
         "learners": "Estudiantes",
         "content": "Contenido global",
+        "content-sufficiency": "Suficiencia de contenido",
         "curriculum-mappings": "Correspondencias curriculares",
         "curriculum-ops": "Operaciones curriculares",
         "generation-health": "Estado de línea base y generación",
@@ -580,5 +581,153 @@
     },
     "technicalDetails": "Detalles técnicos",
     "footer": "Cola interna · funciona con el CRM externo desactivado · sin datos de estudiantes en esta conexión."
+  },
+  "contentSufficiency": {
+    "title": "Suficiencia de contenido",
+    "subtitle": "Planifica el suministro de contenido cualificado según escenarios de aprendizaje declarados.",
+    "planningNotice": "Los pronósticos son escenarios de planificación, no promesas sobre el ritmo de ningún niño.",
+    "detail": {
+      "title": "Detalles del alcance"
+    },
+    "states": {
+      "loading": "Cargando datos de suficiencia de contenido.",
+      "empty": "Aún no hay alcances ni pronósticos disponibles.",
+      "forbidden": "No tienes permiso para ver este contenido.",
+      "unavailable": "La suficiencia de contenido no está disponible temporalmente.",
+      "pending": "Procesando...",
+      "validation": "Comprueba los campos obligatorios y los números del escenario.",
+      "saved": "Cambios guardados.",
+      "forecastReady": "Pronóstico completado.",
+      "stale": "Este alcance cambió desde que se cargó. Vuelve a cargar la versión más reciente antes de editar."
+    },
+    "actions": {
+      "retry": "Intentar de nuevo",
+      "createScope": "Crear alcance",
+      "reloadLatest": "Volver a cargar la versión más reciente",
+      "runForecast": "Ejecutar pronóstico",
+      "saveScenario": "Guardar escenario",
+      "back": "Volver a los alcances"
+    },
+    "list": {
+      "scopes": "Alcances",
+      "newScope": "Nuevo alcance",
+      "global": "Ámbito global",
+      "columns": {
+        "name": "Nombre",
+        "scopeKey": "Clave del alcance",
+        "language": "Idioma",
+        "tenant": "Organización",
+        "firstShortage": "Primer déficit",
+        "confidence": "Confianza"
+      }
+    },
+    "form": {
+      "scopeKey": "Clave del alcance",
+      "name": "Nombre",
+      "tenantId": "Identificador de la organización (opcional)",
+      "language": "Idioma",
+      "skillId": "Identificador de habilidad",
+      "subject": "Asignatura",
+      "gradeBand": "Banda de grado",
+      "prerequisiteBand": "Banda de prerrequisitos",
+      "responseModes": "Modos de respuesta",
+      "accommodations": "Adaptaciones obligatorias (separadas por comas)"
+    },
+    "scenario": {
+      "title": "Escenario",
+      "learners": "Estudiantes",
+      "sessionsPerWeek": "Sesiones por semana",
+      "maxExposuresPerItem": "Exposiciones máximas por elemento",
+      "spacedRepetitionShare": "Proporción de repetición espaciada (0 a 1)",
+      "confidence": "Confianza declarada"
+    },
+    "kinds": {
+      "teaching": "Enseñanza",
+      "practice": "Práctica",
+      "independent_check": "Evaluación independiente",
+      "delayed_transfer_probe": "Prueba de transferencia diferida"
+    },
+    "confidence": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta"
+    },
+    "coverage": {
+      "complete": "Cobertura completa",
+      "partial": "Cobertura parcial"
+    },
+    "forecast": {
+      "title": "Pronóstico",
+      "confidence": "Confianza",
+      "history": "Historial de pronósticos",
+      "runLabel": "Ejecución {run}, versión del alcance {version}",
+      "noForecast": "Aún no hay pronósticos. Ejecuta uno para empezar a planificar.",
+      "planningNotice": "Solo es un escenario de planificación. No es una promesa sobre el ritmo de ningún niño.",
+      "createdAt": "Fecha de creación",
+      "asOf": "Inventario a fecha de",
+      "digest": "Huella digital",
+      "engine": "Versión del motor",
+      "skill": "Habilidad",
+      "eligibleDemand": "Apto para servir / demanda",
+      "repeatCapacity": "Exposición repetida planificada",
+      "shortageWindow": "Período de escasez",
+      "firstShortage": "Primer déficit",
+      "pendingAssumption": "Supuesto de reposición aprobada",
+      "noShortage": "Sin déficit",
+      "day": "Día {day}",
+      "assumptions": "Supuestos",
+      "unknowns": "Datos desconocidos",
+      "unknownCoverage": "Se desconoce el {percent}% de las fuentes del inventario",
+      "risks": "Riesgos",
+      "inventoryStatus": "Estado del inventario",
+      "eligibleAcrossCells": "Disponible para servir en todas las celdas: {count}",
+      "noStatusBreakdown": "No se proporcionó un desglose de estados no elegibles."
+    },
+    "filters": {
+      "subject": "Currículo / asignatura",
+      "skill": "Habilidad",
+      "prerequisiteBand": "Banda de prerrequisitos",
+      "language": "Idioma",
+      "responseMode": "Modo de respuesta"
+    },
+    "inventory": {
+      "quarantined": "En cuarentena",
+      "unreviewed_generation": "Generado, sin revisar",
+      "unreviewed": "Sin revisar",
+      "license_expired": "Licencia vencida",
+      "license_unknown": "Licencia desconocida",
+      "withdrawn": "Retirado",
+      "other": "Otro excluido"
+    },
+    "taskStates": {
+      "queued": "En cola",
+      "in_review": "En revisión",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "fulfilled": "Completado",
+      "routed_alternative": "Alternativa derivada",
+      "unavailable": "No disponible"
+    },
+    "tasks": {
+      "title": "Tareas de reposición",
+      "allStates": "Todos los estados de revisión",
+      "empty": "No hay tareas de reposición para este alcance.",
+      "openContentReview": "Abrir revisión de contenido",
+      "ownerId": "Identificador del responsable (opcional)",
+      "approvedSupply": "Suministro aprobado (opcional)",
+      "expectedConfidence": "Confianza esperada (0 a 1)",
+      "alternativeKind": "Tipo de alternativa",
+      "alternativeRef": "Referencia de alternativa",
+      "note": "Nota de revisión obligatoria",
+      "submitReview": "Enviar revisión",
+      "validation": {
+        "state": "Selecciona un estado de revisión válido.",
+        "note": "Se requiere una nota de revisión.",
+        "alternative": "Indica el tipo y la referencia de la alternativa.",
+        "approvedSupply": "El suministro aprobado debe ser un entero no negativo.",
+        "confidence": "La confianza debe estar entre 0 y 1.",
+        "ownerId": "El identificador del responsable debe tener 128 caracteres o menos."
+      }
+    }
   }
 }

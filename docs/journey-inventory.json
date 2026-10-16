@@ -29,7 +29,7 @@
         "controls": 698
       },
       "platform-admin": {
-        "routes": 67,
+        "routes": 69,
         "apis": 14,
         "controls": 534
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 421,
+      "routes": 423,
       "apis": 300,
       "screens": 90,
       "controls": 1625
@@ -7994,6 +7994,18 @@
             "store": "services/admin-svc"
           }
         ]
+      },
+      {
+        "route": "/platform/content/sufficiency",
+        "file": "apps/platform-admin/src/app/platform/content/sufficiency/page.tsx",
+        "persona": "operator",
+        "controls": []
+      },
+      {
+        "route": "/platform/content/sufficiency/[scopeId]",
+        "file": "apps/platform-admin/src/app/platform/content/sufficiency/[scopeId]/page.tsx",
+        "persona": "operator",
+        "controls": []
       },
       {
         "route": "/platform/continuity",

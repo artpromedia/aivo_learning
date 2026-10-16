@@ -272,6 +272,7 @@
         "collaboration-limits": "コラボレーション上限",
         "learners": "学習者",
         "content": "グローバルコンテンツ",
+        "content-sufficiency": "コンテンツ供給の充足度",
         "curriculum-mappings": "カリキュラムマッピング",
         "curriculum-ops": "カリキュラム運用",
         "generation-health": "ベースラインと生成の状態",
@@ -580,5 +581,153 @@
     },
     "technicalDetails": "技術的な詳細",
     "footer": "内部キュー · 外部 CRM が無効でも動作 · この経路に学習者データは含まれません。"
+  },
+  "contentSufficiency": {
+    "title": "コンテンツ供給の充足度",
+    "subtitle": "申告された学習シナリオに基づき、適格なコンテンツ供給を計画します。",
+    "planningNotice": "予測は計画シナリオであり、子どもの学習ペースを約束するものではありません。",
+    "detail": {
+      "title": "範囲の詳細"
+    },
+    "states": {
+      "loading": "コンテンツ供給の充足度データを読み込んでいます。",
+      "empty": "利用できる範囲や予測はまだありません。",
+      "forbidden": "このコンテンツを表示する権限がありません。",
+      "unavailable": "コンテンツ供給の充足度は一時的に利用できません。",
+      "pending": "処理中...",
+      "validation": "必須項目とシナリオの数値を確認してください。",
+      "saved": "変更を保存しました。",
+      "forecastReady": "予測が完了しました。",
+      "stale": "読み込み後にこの範囲が変更されました。編集前に最新バージョンを再読み込みしてください。"
+    },
+    "actions": {
+      "retry": "再試行",
+      "createScope": "範囲を作成",
+      "reloadLatest": "最新バージョンを再読み込み",
+      "runForecast": "予測を実行",
+      "saveScenario": "シナリオを保存",
+      "back": "範囲一覧に戻る"
+    },
+    "list": {
+      "scopes": "範囲",
+      "newScope": "新しい範囲",
+      "global": "全体範囲",
+      "columns": {
+        "name": "名前",
+        "scopeKey": "範囲キー",
+        "language": "言語",
+        "tenant": "テナント",
+        "firstShortage": "最初の不足",
+        "confidence": "信頼度"
+      }
+    },
+    "form": {
+      "scopeKey": "範囲キー",
+      "name": "名前",
+      "tenantId": "テナント ID（任意）",
+      "language": "言語",
+      "skillId": "スキル ID",
+      "subject": "教科",
+      "gradeBand": "学年帯",
+      "prerequisiteBand": "前提条件のレベル",
+      "responseModes": "回答モード",
+      "accommodations": "必須の配慮事項（カンマ区切り）"
+    },
+    "scenario": {
+      "title": "シナリオ",
+      "learners": "学習者",
+      "sessionsPerWeek": "週あたりのセッション数",
+      "maxExposuresPerItem": "項目ごとの最大提示回数",
+      "spacedRepetitionShare": "分散学習の割合（0 から 1）",
+      "confidence": "申告された信頼度"
+    },
+    "kinds": {
+      "teaching": "指導",
+      "practice": "練習",
+      "independent_check": "独立確認",
+      "delayed_transfer_probe": "遅延転移プローブ"
+    },
+    "confidence": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "coverage": {
+      "complete": "完全なカバレッジ",
+      "partial": "部分的なカバレッジ"
+    },
+    "forecast": {
+      "title": "予測",
+      "confidence": "確度",
+      "history": "予測履歴",
+      "runLabel": "実行 {run}、範囲バージョン {version}",
+      "noForecast": "予測はまだありません。計画を始めるには予測を実行してください。",
+      "planningNotice": "計画用のシナリオです。子どもの学習ペースを約束するものではありません。",
+      "createdAt": "作成日時",
+      "asOf": "在庫の基準日時",
+      "digest": "ダイジェスト",
+      "engine": "エンジンバージョン",
+      "skill": "スキル",
+      "eligibleDemand": "適格数 / 需要",
+      "repeatCapacity": "計画された反復提示量",
+      "shortageWindow": "不足期間",
+      "firstShortage": "最初の不足",
+      "pendingAssumption": "承認済み補充の想定",
+      "noShortage": "不足なし",
+      "day": "{day} 日目",
+      "assumptions": "前提",
+      "unknowns": "不明点",
+      "unknownCoverage": "在庫ソースの {percent}% が不明です",
+      "risks": "リスク",
+      "inventoryStatus": "在庫ステータス",
+      "eligibleAcrossCells": "全セルで提供可能な適格数: {count}",
+      "noStatusBreakdown": "適格でないステータスの内訳は提供されていません。"
+    },
+    "filters": {
+      "subject": "カリキュラム / 教科",
+      "skill": "スキル",
+      "prerequisiteBand": "前提条件のレベル",
+      "language": "言語",
+      "responseMode": "回答モード"
+    },
+    "inventory": {
+      "quarantined": "隔離済み",
+      "unreviewed_generation": "生成済み、未レビュー",
+      "unreviewed": "未レビュー",
+      "license_expired": "ライセンス期限切れ",
+      "license_unknown": "ライセンス不明",
+      "withdrawn": "取り下げ済み",
+      "other": "その他の除外項目"
+    },
+    "taskStates": {
+      "queued": "待機中",
+      "in_review": "レビュー中",
+      "approved": "承認済み",
+      "rejected": "却下",
+      "fulfilled": "充足済み",
+      "routed_alternative": "代替案へ振り分け",
+      "unavailable": "利用不可"
+    },
+    "tasks": {
+      "title": "補充タスク",
+      "allStates": "すべてのレビュー状態",
+      "empty": "この範囲に補充タスクはありません。",
+      "openContentReview": "コンテンツレビューを開く",
+      "ownerId": "担当者 ID（任意）",
+      "approvedSupply": "承認済み供給量（任意）",
+      "expectedConfidence": "期待信頼度（0 から 1）",
+      "alternativeKind": "代替案の種類",
+      "alternativeRef": "代替案の参照",
+      "note": "必須のレビューコメント",
+      "submitReview": "レビューを送信",
+      "validation": {
+        "state": "有効なレビュー状態を選択してください。",
+        "note": "レビューコメントは必須です。",
+        "alternative": "代替案の種類と参照を入力してください。",
+        "approvedSupply": "承認済み供給量は 0 以上の整数にしてください。",
+        "confidence": "信頼度は 0 から 1 の範囲にしてください。",
+        "ownerId": "担当者 ID は 128 文字以内にしてください。"
+      }
+    }
   }
 }

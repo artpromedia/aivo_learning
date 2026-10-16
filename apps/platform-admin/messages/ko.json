@@ -272,6 +272,7 @@
         "collaboration-limits": "협업 한도",
         "learners": "학습자",
         "content": "전체 콘텐츠",
+        "content-sufficiency": "콘텐츠 공급 충분성",
         "curriculum-mappings": "커리큘럼 매핑",
         "curriculum-ops": "커리큘럼 운영",
         "generation-health": "기준선 및 생성 상태",
@@ -580,5 +581,153 @@
     },
     "technicalDetails": "기술 세부 정보",
     "footer": "내부 대기열 · 외부 CRM이 꺼져 있어도 작동 · 이 연결에는 학습자 데이터가 없습니다."
+  },
+  "contentSufficiency": {
+    "title": "콘텐츠 공급 충분성",
+    "subtitle": "선언된 학습 시나리오에 따라 적격 콘텐츠 공급을 계획합니다.",
+    "planningNotice": "예측은 계획 시나리오이며 어떤 아동의 학습 속도도 약속하지 않습니다.",
+    "detail": {
+      "title": "범위 세부정보"
+    },
+    "states": {
+      "loading": "콘텐츠 공급 충분성 데이터를 불러오는 중입니다.",
+      "empty": "아직 사용할 수 있는 범위나 예측이 없습니다.",
+      "forbidden": "이 콘텐츠를 볼 권한이 없습니다.",
+      "unavailable": "콘텐츠 공급 충분성을 일시적으로 사용할 수 없습니다.",
+      "pending": "처리 중...",
+      "validation": "필수 항목과 시나리오 숫자를 확인하세요.",
+      "saved": "변경사항을 저장했습니다.",
+      "forecastReady": "예측을 완료했습니다.",
+      "stale": "불러온 후 범위가 변경되었습니다. 편집하기 전에 최신 버전을 다시 불러오세요."
+    },
+    "actions": {
+      "retry": "다시 시도",
+      "createScope": "범위 만들기",
+      "reloadLatest": "최신 버전 다시 불러오기",
+      "runForecast": "예측 실행",
+      "saveScenario": "시나리오 저장",
+      "back": "범위 목록으로 돌아가기"
+    },
+    "list": {
+      "scopes": "범위",
+      "newScope": "새 범위",
+      "global": "전체 범위",
+      "columns": {
+        "name": "이름",
+        "scopeKey": "범위 키",
+        "language": "언어",
+        "tenant": "테넌트",
+        "firstShortage": "첫 부족",
+        "confidence": "신뢰도"
+      }
+    },
+    "form": {
+      "scopeKey": "범위 키",
+      "name": "이름",
+      "tenantId": "테넌트 ID (선택 사항)",
+      "language": "언어",
+      "skillId": "기술 ID",
+      "subject": "과목",
+      "gradeBand": "학년 구간",
+      "prerequisiteBand": "선수 조건 구간",
+      "responseModes": "응답 모드",
+      "accommodations": "필수 조정 사항 (쉼표로 구분)"
+    },
+    "scenario": {
+      "title": "시나리오",
+      "learners": "학습자",
+      "sessionsPerWeek": "주당 세션 수",
+      "maxExposuresPerItem": "항목당 최대 노출 횟수",
+      "spacedRepetitionShare": "간격 반복 비율 (0에서 1)",
+      "confidence": "선언된 신뢰도"
+    },
+    "kinds": {
+      "teaching": "교수",
+      "practice": "연습",
+      "independent_check": "독립 확인",
+      "delayed_transfer_probe": "지연 전이 탐색"
+    },
+    "confidence": {
+      "low": "낮음",
+      "medium": "중간",
+      "high": "높음"
+    },
+    "coverage": {
+      "complete": "전체 범위 충족",
+      "partial": "부분 범위 충족"
+    },
+    "forecast": {
+      "title": "예측",
+      "confidence": "신뢰도",
+      "history": "예측 기록",
+      "runLabel": "실행 {run}, 범위 버전 {version}",
+      "noForecast": "아직 예측이 없습니다. 계획을 시작하려면 예측을 실행하세요.",
+      "planningNotice": "계획 시나리오일 뿐입니다. 아동의 학습 속도에 대한 약속이 아닙니다.",
+      "createdAt": "생성 시각",
+      "asOf": "재고 기준 시각",
+      "digest": "요약 해시",
+      "engine": "엔진 버전",
+      "skill": "기술",
+      "eligibleDemand": "적격 수량 / 수요",
+      "repeatCapacity": "계획된 반복 노출",
+      "shortageWindow": "부족 기간",
+      "firstShortage": "첫 부족",
+      "pendingAssumption": "승인된 보충에 대한 가정",
+      "noShortage": "부족 없음",
+      "day": "{day}일 차",
+      "assumptions": "가정",
+      "unknowns": "알 수 없는 항목",
+      "unknownCoverage": "재고 출처의 {percent}%를 알 수 없습니다",
+      "risks": "위험",
+      "inventoryStatus": "재고 상태",
+      "eligibleAcrossCells": "전체 셀의 제공 가능 적격 수량: {count}",
+      "noStatusBreakdown": "부적격 상태별 내역은 제공되지 않았습니다."
+    },
+    "filters": {
+      "subject": "교육과정 / 과목",
+      "skill": "기술",
+      "prerequisiteBand": "선수 조건 구간",
+      "language": "언어",
+      "responseMode": "응답 모드"
+    },
+    "inventory": {
+      "quarantined": "격리됨",
+      "unreviewed_generation": "생성됨, 검토되지 않음",
+      "unreviewed": "검토되지 않음",
+      "license_expired": "라이선스 만료",
+      "license_unknown": "라이선스 알 수 없음",
+      "withdrawn": "철회됨",
+      "other": "기타 제외 항목"
+    },
+    "taskStates": {
+      "queued": "대기열",
+      "in_review": "검토 중",
+      "approved": "승인됨",
+      "rejected": "거부됨",
+      "fulfilled": "충족됨",
+      "routed_alternative": "대안으로 전달됨",
+      "unavailable": "사용할 수 없음"
+    },
+    "tasks": {
+      "title": "보충 작업",
+      "allStates": "모든 검토 상태",
+      "empty": "이 범위에는 보충 작업이 없습니다.",
+      "openContentReview": "콘텐츠 검토 열기",
+      "ownerId": "담당자 ID (선택 사항)",
+      "approvedSupply": "승인된 공급량 (선택 사항)",
+      "expectedConfidence": "예상 신뢰도 (0에서 1)",
+      "alternativeKind": "대안 유형",
+      "alternativeRef": "대안 참조",
+      "note": "필수 검토 메모",
+      "submitReview": "검토 제출",
+      "validation": {
+        "state": "유효한 검토 상태를 선택하세요.",
+        "note": "검토 메모를 입력해야 합니다.",
+        "alternative": "대안 유형과 참조를 입력하세요.",
+        "approvedSupply": "승인된 공급량은 음수가 아닌 정수여야 합니다.",
+        "confidence": "신뢰도는 0과 1 사이여야 합니다.",
+        "ownerId": "담당자 ID는 128자 이하여야 합니다."
+      }
+    }
   }
 }

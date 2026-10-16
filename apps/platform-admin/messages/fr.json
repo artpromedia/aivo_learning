@@ -272,6 +272,7 @@
         "collaboration-limits": "Limites de collaboration",
         "learners": "Élèves",
         "content": "Contenu global",
+        "content-sufficiency": "Suffisance du contenu",
         "curriculum-mappings": "Correspondances de programmes",
         "curriculum-ops": "Opérations de programmes",
         "generation-health": "État des référentiels et de la génération",
@@ -580,5 +581,153 @@
     },
     "technicalDetails": "Détails techniques",
     "footer": "File interne · fonctionne même avec le CRM externe désactivé · aucune donnée d'apprenant sur ce flux."
+  },
+  "contentSufficiency": {
+    "title": "Suffisance du contenu",
+    "subtitle": "Planifiez une offre de contenu qualifiée selon les scénarios d'apprentissage déclarés.",
+    "planningNotice": "Les prévisions sont des scénarios de planification, pas des promesses sur le rythme d'un enfant.",
+    "detail": {
+      "title": "Détails du périmètre"
+    },
+    "states": {
+      "loading": "Chargement des données de suffisance du contenu.",
+      "empty": "Aucun périmètre ni prévision n'est disponible pour le moment.",
+      "forbidden": "Vous n'avez pas l'autorisation de consulter ce contenu.",
+      "unavailable": "La suffisance du contenu est temporairement indisponible.",
+      "pending": "Traitement...",
+      "validation": "Vérifiez les champs obligatoires et les nombres du scénario.",
+      "saved": "Modifications enregistrées.",
+      "forecastReady": "Prévision terminée.",
+      "stale": "Ce périmètre a changé depuis son chargement. Rechargez la dernière version avant de le modifier."
+    },
+    "actions": {
+      "retry": "Réessayer",
+      "createScope": "Créer un périmètre",
+      "reloadLatest": "Recharger la dernière version",
+      "runForecast": "Lancer une prévision",
+      "saveScenario": "Enregistrer le scénario",
+      "back": "Retour aux périmètres"
+    },
+    "list": {
+      "scopes": "Périmètres",
+      "newScope": "Nouveau périmètre",
+      "global": "Périmètre global",
+      "columns": {
+        "name": "Nom",
+        "scopeKey": "Clé du périmètre",
+        "language": "Langue",
+        "tenant": "Locataire",
+        "firstShortage": "Première pénurie",
+        "confidence": "Confiance"
+      }
+    },
+    "form": {
+      "scopeKey": "Clé du périmètre",
+      "name": "Nom",
+      "tenantId": "Identifiant du locataire (facultatif)",
+      "language": "Langue",
+      "skillId": "Identifiant de compétence",
+      "subject": "Matière",
+      "gradeBand": "Niveau scolaire",
+      "prerequisiteBand": "Niveau de prérequis",
+      "responseModes": "Modes de réponse",
+      "accommodations": "Aménagements requis (séparés par des virgules)"
+    },
+    "scenario": {
+      "title": "Scénario de planification",
+      "learners": "Apprenants",
+      "sessionsPerWeek": "Séances par semaine",
+      "maxExposuresPerItem": "Expositions maximales par élément",
+      "spacedRepetitionShare": "Part de répétition espacée (0 à 1)",
+      "confidence": "Confiance déclarée"
+    },
+    "kinds": {
+      "teaching": "Enseignement",
+      "practice": "Entraînement",
+      "independent_check": "Vérification autonome",
+      "delayed_transfer_probe": "Sonde de transfert différé"
+    },
+    "confidence": {
+      "low": "Faible",
+      "medium": "Moyenne",
+      "high": "Élevée"
+    },
+    "coverage": {
+      "complete": "Couverture complète",
+      "partial": "Couverture partielle"
+    },
+    "forecast": {
+      "title": "Prévision",
+      "confidence": "Confiance",
+      "history": "Historique des prévisions",
+      "runLabel": "Exécution {run}, version du périmètre {version}",
+      "noForecast": "Aucune prévision. Lancez-en une pour commencer la planification.",
+      "planningNotice": "Scénario de planification uniquement. Ce n'est pas une promesse sur le rythme d'un enfant.",
+      "createdAt": "Date de création",
+      "asOf": "Inventaire au",
+      "digest": "Empreinte",
+      "engine": "Version du moteur",
+      "skill": "Compétence",
+      "eligibleDemand": "Offre admissible / demande",
+      "repeatCapacity": "Exposition répétitive planifiée",
+      "shortageWindow": "Période de pénurie",
+      "firstShortage": "Première pénurie",
+      "pendingAssumption": "Hypothèse de réapprovisionnement approuvé",
+      "noShortage": "Aucune pénurie",
+      "day": "Jour {day}",
+      "assumptions": "Hypothèses",
+      "unknowns": "Inconnues",
+      "unknownCoverage": "{percent}% des sources d'inventaire sont inconnues",
+      "risks": "Risques",
+      "inventoryStatus": "État de l'inventaire",
+      "eligibleAcrossCells": "Disponible pour servir dans toutes les cellules : {count}",
+      "noStatusBreakdown": "Aucune répartition des états non admissibles n'a été fournie."
+    },
+    "filters": {
+      "subject": "Programme / matière",
+      "skill": "Compétence",
+      "prerequisiteBand": "Niveau de prérequis",
+      "language": "Langue",
+      "responseMode": "Mode de réponse"
+    },
+    "inventory": {
+      "quarantined": "En quarantaine",
+      "unreviewed_generation": "Généré, non examiné",
+      "unreviewed": "Non examiné",
+      "license_expired": "Licence expirée",
+      "license_unknown": "Licence inconnue",
+      "withdrawn": "Retiré",
+      "other": "Autre élément exclu"
+    },
+    "taskStates": {
+      "queued": "En file d'attente",
+      "in_review": "En cours d'examen",
+      "approved": "Approuvé",
+      "rejected": "Rejeté",
+      "fulfilled": "Terminé",
+      "routed_alternative": "Alternative proposée",
+      "unavailable": "Indisponible"
+    },
+    "tasks": {
+      "title": "Tâches de réapprovisionnement",
+      "allStates": "Tous les états d'examen",
+      "empty": "Aucune tâche de réapprovisionnement pour ce périmètre.",
+      "openContentReview": "Ouvrir l'examen du contenu",
+      "ownerId": "Identifiant du responsable (facultatif)",
+      "approvedSupply": "Offre approuvée (facultatif)",
+      "expectedConfidence": "Confiance attendue (0 à 1)",
+      "alternativeKind": "Type d'alternative",
+      "alternativeRef": "Référence de l'alternative",
+      "note": "Note d'examen requise",
+      "submitReview": "Envoyer l'examen",
+      "validation": {
+        "state": "Choisissez un état d'examen valide.",
+        "note": "Une note d'examen est requise.",
+        "alternative": "Indiquez le type et la référence de l'alternative.",
+        "approvedSupply": "L'offre approuvée doit être un entier positif ou nul.",
+        "confidence": "La confiance doit être comprise entre 0 et 1.",
+        "ownerId": "L'identifiant du responsable doit comporter 128 caractères maximum."
+      }
+    }
   }
 }
