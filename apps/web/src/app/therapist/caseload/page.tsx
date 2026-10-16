@@ -12,6 +12,8 @@ import { useTherapistScope } from "@/components/therapist/TherapistScope";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { AccessEndedGate } from "@/components/brain/lens/RoleLens";
+import { endedAccessDecision } from "@/lib/ended-grants";
 import { ProvisioningBadge } from "@/components/therapist/ProvisioningBadge";
 
 /**
@@ -28,7 +30,7 @@ export default function TherapistCaseloadPage() {
   const t = useTranslations("therapist.caseload");
   const tr = useTranslations("therapist.clients");
   const tc = useTranslations("common");
-  const { status, learners, activeLearnerId, setActiveLearnerId, contexts, activeContextIdx } =
+  const { status, learners, activeLearnerId, setActiveLearnerId, contexts, activeContextIdx, endedGrants, nameFor } =
     useTherapistScope();
   const ctx = contexts[activeContextIdx];
 
@@ -46,7 +48,14 @@ export default function TherapistCaseloadPage() {
   const priv = rows.filter((r) => r.profile?.provisioning === "parent").length;
 
   if (status === "loading") return <Loading label={tc("states.loading")} card />;
-  if (status === "no-access") return <EmptyState title={t("noAccessTitle")} body={t("noAccessBody")} />;
+  if (status === "no-access") {
+    // D04: ended grants mean access existed and ended — gate, not empty.
+    const ended = endedAccessDecision({ learners, endedGrants, selectedLearnerId: activeLearnerId });
+    if (ended.kind === "ended") {
+      return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
+    }
+    return <EmptyState title={t("noAccessTitle")} body={t("noAccessBody")} />;
+  }
   if (status === "error") {
     return (
       <ErrorState

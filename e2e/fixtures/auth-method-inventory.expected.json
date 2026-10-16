@@ -1,0 +1,9 @@
+{
+  "$comment": "Explicit auth-method inventory each environment PROMISES on /signin. scripts/ci/deployed-capability-preflight.mjs compares it with the states the deployed web pods actually resolve (GET /api/auth/capabilities) before browser journeys run. Staging's journey contract (e2e/tests/staging/clerk-adult-journeys.spec.ts J3/J12) requires phone_code and all three social providers. Never shrink this list to turn a run green — refresh the manifest instead (docs/auth/clerk-method-capabilities.md).",
+  "environments": {
+    "staging": {
+      "requireVerifiedManifest": true,
+      "requiredAvailable": ["email_code", "password", "phone_code", "google", "apple", "microsoft"]
+    }
+  }
+}

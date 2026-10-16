@@ -84,10 +84,18 @@ REJECTION_CODES: frozenset[str] = frozenset(
     }
 )
 
-# Exact mirrors of learning-svc scaffold-fading.ts.
+# Exact mirrors of learning-svc scaffold-fading.ts, which reads them from
+# @aivo/pedagogy PROGRESSION_POLICY (progression-policy/1). R07 (red-team
+# review Oct 2026): a session below FADE_MIN_ITEMS_PER_SESSION graded items
+# is INSUFFICIENT evidence and neither advances nor resets the streak; a rung
+# fades only once the streak also carries FADE_MIN_ITEMS_ACROSS_STREAK items.
+# Thresholds are pending educational-measurement/product owner approval.
+PROGRESSION_POLICY_VERSION = "progression-policy/1"
 SCAFFOLD_MAX_LEVEL = 3
 FADE_MIN_RATIO = 0.8
 FADE_STREAK = 2
+FADE_MIN_ITEMS_PER_SESSION = 4
+FADE_MIN_ITEMS_ACROSS_STREAK = 8
 # Exact mirror of @aivo/scoring moveMasteryScore.
 MASTERY_EWMA_RATE = 0.25
 # Bounded human-approved mastery nudge (recommendation-svc mastery_adjustment).
@@ -190,19 +198,28 @@ def apply_scaffold_evidence(
         }
         level = int(prev.get("level", initial_scaffold_level(difficulty_band)))
         streak = int(prev.get("streak", 0))
+        streak_items = int(prev.get("streakItems", 0) or 0)
         if int(e["supports"]) > 0:
+            # Support returns fast, whatever the item count.
             level = min(SCAFFOLD_MAX_LEVEL, level + 1)
             streak = 0
+            streak_items = 0
+        elif attempted < FADE_MIN_ITEMS_PER_SESSION:
+            # R07: too few independent items to be evidence either way.
+            pass
         elif int(e["correct"]) / attempted >= FADE_MIN_RATIO:
             streak += 1
-            if streak >= FADE_STREAK and level > 0:
+            streak_items += attempted
+            if streak >= FADE_STREAK and streak_items >= FADE_MIN_ITEMS_ACROSS_STREAK and level > 0:
                 level -= 1
                 streak = 0
+                streak_items = 0
         else:
             streak = 0
+            streak_items = 0
         if level != int(prev.get("level", 0)):
             changes.append({"skillCode": skill, "from": int(prev.get("level", 0)), "to": level})
-        nxt[skill] = {"level": level, "streak": streak, "updatedAt": now_iso}
+        nxt[skill] = {"level": level, "streak": streak, "streakItems": streak_items, "updatedAt": now_iso}
     return nxt, changes
 
 

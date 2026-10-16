@@ -19,17 +19,39 @@
  * Every route is learner-scoped via requireLearnerAccess.
  */
 import { FastifyInstance } from "fastify";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import {
   adaptiveExplainabilityEvents,
   adaptiveLessonPlans,
   adaptiveMasteryEvidence,
   adaptiveNextActionDecisions,
   brainStates,
+  entryCheckEvidence,
+  entryCheckSessions,
+  learnerAdaptiveProfiles,
   learners,
   learnerProfiles,
   lessonSessions,
+  therapistAssessments,
+  teacherObjectivePins,
 } from "@aivo/db";
+import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
+import { resolveSubjectInstructionalContext, type LessonConformanceResult, type LessonInstructionContract } from "@aivo/pedagogy";
+import { extractAuth } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
+import {
+  buildDomainDetail,
+  buildDomainSummary,
+  buildSessionAdaptiveSummary,
+  summarizeConformance,
+  type AcademicContextLike,
+  type DomainInputs,
+  type ExplanationRowLike,
+  type LatestPlanLike,
+  type MasteryEvidenceRowLike,
+  type SessionRowLike,
+} from "../services/adaptive-domain-view.js";
+import { deriveSkillEvidenceState } from "../services/skill-evidence-state.js";
 import { getTutorShell } from "@aivo/lesson-shell";
 import {
   TUTOR_KEY_TO_SKU,
@@ -558,4 +580,669 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       })),
     };
   });
+
+  // =========================================================================
+  // Workstream 8 — adult read models (D per-domain view, F session summary,
+  // Admin 2 conformance). Every value is read from stored truth: the latest
+  // plan's instruction contract, immutable mastery-evidence rows, the
+  // canonical per-skill evidence state and the approved revision's academic
+  // context. Nothing is inferred across domains; absence renders as absence.
+  // =========================================================================
+
+  const WS8_SESSION_LIMIT = 50;
+
+  async function loadApprovedRevision(learnerId: string, tenantId: string) {
+    try {
+      const [row] = await db
+        .select({
+          id: learnerAdaptiveProfiles.id,
+          profileVersion: learnerAdaptiveProfiles.profileVersion,
+          enrolledGrade: learnerAdaptiveProfiles.enrolledGrade,
+          targetCurriculumGrade: learnerAdaptiveProfiles.targetCurriculumGrade,
+          curriculumFramework: learnerAdaptiveProfiles.curriculumFramework,
+          academicPlacements: learnerAdaptiveProfiles.academicPlacements,
+          accessProfile: learnerAdaptiveProfiles.accessProfile,
+          cognitiveProfile: learnerAdaptiveProfiles.cognitiveProfile,
+          synthesisProfile: learnerAdaptiveProfiles.synthesisProfile,
+        })
+        .from(learnerAdaptiveProfiles)
+        .where(and(
+          eq(learnerAdaptiveProfiles.learnerId, learnerId),
+          eq(learnerAdaptiveProfiles.tenantId, tenantId),
+          eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+        ))
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(1);
+      return row ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function academicFor(revision: any, subject: string, learnerGradeLevel: string | null): AcademicContextLike | null {
+    if (!revision) return null;
+    const ctx = resolveSubjectInstructionalContext({
+      requestedSubject: subject,
+      learnerGradeLevel,
+      governingRevision: {
+        id: revision.id,
+        profileVersion: revision.profileVersion,
+        enrolledGrade: revision.enrolledGrade,
+        targetCurriculumGrade: revision.targetCurriculumGrade,
+        curriculumFramework: revision.curriculumFramework,
+        academicPlacements: revision.academicPlacements ?? null,
+        accessProfile: revision.accessProfile ?? null,
+        cognitiveProfile: revision.cognitiveProfile ?? null,
+        synthesisProfile: revision.synthesisProfile ?? null,
+      },
+    });
+    return {
+      state: ctx.academic.state,
+      independentBand: ctx.academic.independentBand,
+      supportedBand: ctx.academic.supportedBand,
+      instructionalBand: ctx.academic.instructionalBand,
+      sufficiency: ctx.academic.sufficiency,
+      assessedAt: ctx.academic.assessedAt,
+    };
+  }
+
+  const sessionRow = (r: any): SessionRowLike => ({
+    id: r.id,
+    startedAt: toIso(r.startedAt),
+    completedAt: toIso(r.completedAt),
+    contentSource: r.contentSource ?? null,
+    fallbackReason: r.fallbackReason ?? null,
+    qualityGateResult: (r.qualityGateResult ?? null) as Record<string, unknown> | null,
+  });
+  const masteryRow = (r: any): MasteryEvidenceRowLike => ({
+    id: r.id,
+    skillId: r.skillId,
+    standardCode: r.standardCode ?? null,
+    outcome: r.outcome,
+    attempted: r.attempted,
+    correct: r.correct,
+    hintsUsed: r.hintsUsed ?? null,
+    supportLevel: r.supportLevel ?? null,
+    inputMode: r.inputMode ?? null,
+    lessonSessionId: r.lessonSessionId,
+    createdAt: toIso(r.createdAt),
+    modelVersion: r.modelVersion ?? null,
+  });
+  const planRow = (r: any): LatestPlanLike => ({
+    lessonSessionId: r.lessonSessionId,
+    createdAt: toIso(r.createdAt),
+    contract: (r.instructionContract ?? null) as LessonInstructionContract | null,
+    conformance: (r.contractConformance ?? null) as LessonConformanceResult | null,
+    targetStandard: (r.targetStandard ?? null) as Record<string, unknown> | null,
+    contentSource: r.contentSource ?? null,
+  });
+  const explanationRow = (r: any): ExplanationRowLike => ({
+    id: r.id,
+    decision: r.decision,
+    reason: r.reason ?? null,
+    parentFacingSummary: r.parentFacingSummary,
+    teacherFacingSummary: r.teacherFacingSummary,
+    learnerFacingSummary: r.learnerFacingSummary,
+    confidence: r.confidence ?? null,
+    createdAt: toIso(r.createdAt),
+    lessonSessionId: r.lessonSessionId ?? null,
+  });
+
+  /** R6 wiring: the governed external measurement for a domain. Only the
+   *  speech (echo) domain has a governed external evidence source today —
+   *  the SLP therapist assessment (`therapy_discipline='speech'`). Any row
+   *  serves as REPORTED; a completed, instrumented run is MEASURED —
+   *  the platform never upgrades a raw upload. */
+  async function loadExternalEvidence(
+    access: { tenantId: string },
+    learnerId: string,
+    tutorKey: TutorKey,
+    subjectKey: string | null,
+  ): Promise<{ instrument: string | null; measuredAt: string | null; verified: boolean } | null> {
+    if (subjectKey !== "speech" && tutorKey !== "echo") return null;
+    try {
+      const [row] = await db
+        .select({
+          instrumentVersion: therapistAssessments.instrumentVersion,
+          completedAt: therapistAssessments.completedAt,
+          createdAt: therapistAssessments.createdAt,
+        })
+        .from(therapistAssessments)
+        .where(and(
+          eq(therapistAssessments.learnerId, learnerId),
+          eq(therapistAssessments.tenantId, access.tenantId),
+          eq(therapistAssessments.therapyDiscipline, "speech"),
+        ))
+        .orderBy(desc(therapistAssessments.createdAt))
+        .limit(1);
+      if (!row) return null;
+      const measuredAt = row.completedAt ? toIso(row.completedAt) : null;
+      return {
+        instrument: row.instrumentVersion ? "slp_record" : null,
+        measuredAt,
+        // Governed source: served through the verified therapist-assessment
+        // pipeline. A row with no instrument or no completion is a report.
+        verified: Boolean(row.instrumentVersion && measuredAt),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  async function loadDomainInputs(
+    access: { tenantId: string },
+    learnerId: string,
+    tutorKey: TutorKey,
+    now: Date,
+    opts: { revision?: any; learnerGradeLevel?: string | null } = {},
+  ): Promise<DomainInputs> {
+    const shell = getTutorShell(tutorKey)!;
+    const sku = TUTOR_KEY_TO_SKU[tutorKey];
+    const subjectKey = canonicalSubjectKey(shell.subject) ?? shell.subject;
+    const [sessions, plans, mastery] = await Promise.all([
+      db
+        .select({
+          id: lessonSessions.id,
+          startedAt: lessonSessions.startedAt,
+          completedAt: lessonSessions.completedAt,
+          contentSource: lessonSessions.contentSource,
+          fallbackReason: lessonSessions.fallbackReason,
+          qualityGateResult: lessonSessions.qualityGateResult,
+          masteryAfter: lessonSessions.masteryAfter,
+        })
+        .from(lessonSessions)
+        .where(and(
+          eq(lessonSessions.learnerId, learnerId),
+          eq(lessonSessions.tenantId, access.tenantId),
+          eq(lessonSessions.tutorSku, sku),
+          eq(lessonSessions.status, "COMPLETED"),
+        ))
+        .orderBy(desc(lessonSessions.completedAt))
+        .limit(WS8_SESSION_LIMIT),
+      db
+        .select({
+          lessonSessionId: adaptiveLessonPlans.lessonSessionId,
+          createdAt: adaptiveLessonPlans.createdAt,
+          instructionContract: adaptiveLessonPlans.instructionContract,
+          contractConformance: adaptiveLessonPlans.contractConformance,
+          targetStandard: adaptiveLessonPlans.targetStandard,
+          contentSource: adaptiveLessonPlans.contentSource,
+        })
+        .from(adaptiveLessonPlans)
+        .where(and(
+          eq(adaptiveLessonPlans.learnerId, learnerId),
+          eq(adaptiveLessonPlans.tenantId, access.tenantId),
+          eq(adaptiveLessonPlans.tutorKey, tutorKey),
+        ))
+        .orderBy(desc(adaptiveLessonPlans.createdAt))
+        .limit(1),
+      db
+        .select()
+        .from(adaptiveMasteryEvidence)
+        .where(and(
+          eq(adaptiveMasteryEvidence.learnerId, learnerId),
+          eq(adaptiveMasteryEvidence.tenantId, access.tenantId),
+          eq(adaptiveMasteryEvidence.subjectKey, subjectKey),
+        ))
+        .orderBy(desc(adaptiveMasteryEvidence.createdAt))
+        .limit(200),
+    ]);
+    const sessionIds = (sessions as any[]).map((s) => s.id);
+    const explanations = sessionIds.length
+      ? await db
+          .select()
+          .from(adaptiveExplainabilityEvents)
+          .where(and(
+            eq(adaptiveExplainabilityEvents.learnerId, learnerId),
+            eq(adaptiveExplainabilityEvents.tenantId, access.tenantId),
+            inArray(adaptiveExplainabilityEvents.lessonSessionId, sessionIds.slice(0, 10)),
+          ))
+          .orderBy(desc(adaptiveExplainabilityEvents.createdAt))
+          .limit(30)
+      : [];
+    const revision = opts.revision === undefined ? await loadApprovedRevision(learnerId, access.tenantId) : opts.revision;
+    // R7: any PROPOSED revision under review — labelled separately from the
+    // approved active one, never blended. Unreachable → null.
+    let proposed: { profileVersion: number; revisionId: string | null } | null = null;
+    try {
+      const [row] = await db
+        .select({ id: learnerAdaptiveProfiles.id, profileVersion: learnerAdaptiveProfiles.profileVersion })
+        .from(learnerAdaptiveProfiles)
+        .where(and(
+          eq(learnerAdaptiveProfiles.learnerId, learnerId),
+          eq(learnerAdaptiveProfiles.tenantId, access.tenantId),
+          eq(learnerAdaptiveProfiles.reviewStatus, "pending_review"),
+        ))
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(1);
+      if (row) proposed = { profileVersion: row.profileVersion, revisionId: row.id };
+    } catch {
+      proposed = null;
+    }
+    // D01: the open (or latest) entry-check session + durable evidence for
+    // this domain — the policy registry decides availability; absent rows
+    // stay honest (session null, evidence []).
+    const ecPolicy = entryCheckPolicyFor(subjectKey);
+    let ecSession: { id: string; status: string } | null = null;
+    let ecEvidence: { constructId: string; evidenceClass: "provisional" | "not_assessed"; createdAt: string | null }[] = [];
+    if (ecPolicy) {
+      const [sess] = await db
+        .select({ id: entryCheckSessions.id, status: entryCheckSessions.status })
+        .from(entryCheckSessions)
+        .where(and(
+          eq(entryCheckSessions.learnerId, learnerId),
+          eq(entryCheckSessions.tenantId, access.tenantId),
+          eq(entryCheckSessions.domain, subjectKey),
+        ))
+        .orderBy(desc(entryCheckSessions.createdAt))
+        .limit(1);
+      if (sess) ecSession = sess;
+      ecEvidence = (await db
+        .select({
+          constructId: entryCheckEvidence.constructId,
+          evidenceClass: entryCheckEvidence.evidenceClass,
+          createdAt: entryCheckEvidence.createdAt,
+        })
+        .from(entryCheckEvidence)
+        .where(and(
+          eq(entryCheckEvidence.learnerId, learnerId),
+          eq(entryCheckEvidence.tenantId, access.tenantId),
+          eq(entryCheckEvidence.domain, subjectKey),
+        ))).map((e: any) => ({ ...e, createdAt: e.createdAt?.toISOString?.() ?? e.createdAt ?? null }));
+    }
+    return {
+      tutorSlug: tutorKey,
+      subject: shell.subject,
+      subjectKey: canonicalSubjectKey(shell.subject),
+      scoringMode: shell.scoringMode,
+      latestPlan: plans[0] ? planRow(plans[0]) : null,
+      masteryRows: (mastery as any[]).map(masteryRow),
+      skillEvidence: deriveSkillEvidenceState(sessions as any[], { now }),
+      academic: academicFor(revision, shell.subject, opts.learnerGradeLevel ?? null),
+      sessions: (sessions as any[]).map(sessionRow),
+      explanations: (explanations as any[]).map(explanationRow),
+      entryCheck: {
+        policyVersion: ecPolicy?.version ?? null,
+        session: ecSession,
+        evidence: ecEvidence,
+      },
+      externalEvidence: await loadExternalEvidence(access, learnerId, tutorKey, subjectKey ?? null),
+      revisions:
+        revision || proposed
+          ? {
+              active: revision ? { profileVersion: revision.profileVersion, revisionId: revision.id } : null,
+              proposed,
+            }
+          : null,
+      now,
+    };
+  }
+
+  async function learnerGradeLevelOf(learnerId: string): Promise<string | null> {
+    const [row] = await db.select({ gradeLevel: learners.gradeLevel }).from(learners).where(eq(learners.id, learnerId)).limit(1);
+    return (row?.gradeLevel as string | null) ?? null;
+  }
+
+  // ---- D: every tutor domain, each labelled by what its evidence IS ------
+  app.get("/api/learning/learners/:learnerId/adaptive/domains", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "listAdaptiveDomains",
+      summary: "Per-tutor domain list with evidence class, freshness and the latest contract's target status",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId } = request.params as { learnerId: string };
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const now = new Date();
+    const [revision, gradeLevel] = await Promise.all([
+      loadApprovedRevision(learnerId, access.tenantId),
+      learnerGradeLevelOf(learnerId),
+    ]);
+    const domains = [];
+    for (const key of ALL_TUTOR_KEYS) {
+      const inputs = await loadDomainInputs(access, learnerId, key, now, { revision, learnerGradeLevel: gradeLevel });
+      domains.push(buildDomainSummary(inputs));
+    }
+    return {
+      learnerId,
+      profile: revision ? { revisionId: revision.id, profileVersion: revision.profileVersion, reviewStatus: "approved" } : null,
+      domains,
+      invariants: {
+        noGlobalLevel: true,
+        noMentalAge: true,
+        noMasteryPercent: true,
+        exactGradeEquivalent: "requires_approved_scale_artifact_none_pinned",
+      },
+    };
+  });
+
+  // ---- D: one domain in full ---------------------------------------------
+  app.get("/api/learning/learners/:learnerId/adaptive/domains/:tutorSlug", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "getAdaptiveDomain",
+      summary: "One domain: target card, independent vs supported tiles, instructional estimate with evidence volume, next checks, observation ledger",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId, tutorSlug } = request.params as { learnerId: string; tutorSlug: string };
+    if (!isTutorKey(tutorSlug)) {
+      return reply.code(404).send({ error: "unknown_tutor", code: "unknown_tutor" });
+    }
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const now = new Date();
+    const inputs = await loadDomainInputs(access, learnerId, tutorSlug, now, {
+      learnerGradeLevel: await learnerGradeLevelOf(learnerId),
+    });
+    return buildDomainDetail(inputs);
+  });
+
+  async function sessionSummaryFor(access: { tenantId: string }, learnerId: string, sessionRowRaw: any) {
+    const sku = sessionRowRaw.tutorSku as string;
+    const tutorKey = (Object.entries(TUTOR_KEY_TO_SKU).find(([, v]) => v === sku)?.[0] ?? null) as TutorKey | null;
+    const subject = sessionRowRaw.subject as string;
+    const now = new Date();
+    const [plan, sessionRows, allSessions, sessionExplanations, recentExplanations, completedCount] = await Promise.all([
+      db
+        .select({
+          lessonSessionId: adaptiveLessonPlans.lessonSessionId,
+          createdAt: adaptiveLessonPlans.createdAt,
+          instructionContract: adaptiveLessonPlans.instructionContract,
+          contractConformance: adaptiveLessonPlans.contractConformance,
+          targetStandard: adaptiveLessonPlans.targetStandard,
+          contentSource: adaptiveLessonPlans.contentSource,
+        })
+        .from(adaptiveLessonPlans)
+        .where(and(
+          eq(adaptiveLessonPlans.learnerId, learnerId),
+          eq(adaptiveLessonPlans.tenantId, access.tenantId),
+          eq(adaptiveLessonPlans.lessonSessionId, sessionRowRaw.id),
+        ))
+        .orderBy(desc(adaptiveLessonPlans.createdAt))
+        .limit(1),
+      db
+        .select()
+        .from(adaptiveMasteryEvidence)
+        .where(and(
+          eq(adaptiveMasteryEvidence.learnerId, learnerId),
+          eq(adaptiveMasteryEvidence.tenantId, access.tenantId),
+          eq(adaptiveMasteryEvidence.lessonSessionId, sessionRowRaw.id),
+        ))
+        .limit(100),
+      db
+        .select({ id: lessonSessions.id, completedAt: lessonSessions.completedAt, masteryAfter: lessonSessions.masteryAfter })
+        .from(lessonSessions)
+        .where(and(
+          eq(lessonSessions.learnerId, learnerId),
+          eq(lessonSessions.tenantId, access.tenantId),
+          eq(lessonSessions.tutorSku, sku),
+          eq(lessonSessions.status, "COMPLETED"),
+        ))
+        .orderBy(desc(lessonSessions.completedAt))
+        .limit(WS8_SESSION_LIMIT),
+      db
+        .select()
+        .from(adaptiveExplainabilityEvents)
+        .where(and(
+          eq(adaptiveExplainabilityEvents.learnerId, learnerId),
+          eq(adaptiveExplainabilityEvents.tenantId, access.tenantId),
+          eq(adaptiveExplainabilityEvents.lessonSessionId, sessionRowRaw.id),
+        ))
+        .orderBy(asc(adaptiveExplainabilityEvents.createdAt))
+        .limit(30),
+      db
+        .select()
+        .from(adaptiveExplainabilityEvents)
+        .where(and(
+          eq(adaptiveExplainabilityEvents.learnerId, learnerId),
+          eq(adaptiveExplainabilityEvents.tenantId, access.tenantId),
+        ))
+        .orderBy(desc(adaptiveExplainabilityEvents.createdAt))
+        .limit(12),
+      db
+        .select({ id: lessonSessions.id })
+        .from(lessonSessions)
+        .where(and(
+          eq(lessonSessions.learnerId, learnerId),
+          eq(lessonSessions.tenantId, access.tenantId),
+          eq(lessonSessions.tutorSku, sku),
+          eq(lessonSessions.status, "COMPLETED"),
+        ))
+        .limit(500),
+    ]);
+    return buildSessionAdaptiveSummary({
+      session: { ...sessionRow(sessionRowRaw), tutorSlug: tutorKey ?? sku, subject },
+      plan: plan[0] ? planRow(plan[0]) : null,
+      sessionRows: (sessionRows as any[]).map(masteryRow),
+      skillEvidence: deriveSkillEvidenceState(allSessions as any[], { now }),
+      sessionExplanations: (sessionExplanations as any[]).map(explanationRow),
+      recentExplanations: (recentExplanations as any[]).map(explanationRow),
+      sessionsCompleted: (completedCount as any[]).length,
+    });
+  }
+
+  const SESSION_SELECT = {
+    id: lessonSessions.id,
+    tutorSku: lessonSessions.tutorSku,
+    subject: lessonSessions.subject,
+    startedAt: lessonSessions.startedAt,
+    completedAt: lessonSessions.completedAt,
+    contentSource: lessonSessions.contentSource,
+    fallbackReason: lessonSessions.fallbackReason,
+    qualityGateResult: lessonSessions.qualityGateResult,
+    status: lessonSessions.status,
+  };
+
+  // ---- F: one completed session's adult summary --------------------------
+  app.get("/api/learning/learners/:learnerId/sessions/:sessionId/adaptive-summary", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "getSessionAdaptiveSummary",
+      summary: "What the learner did independently, with support, what is uncertain, and what changes next — from stored evidence",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId, sessionId } = request.params as { learnerId: string; sessionId: string };
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const [row] = await db
+      .select(SESSION_SELECT)
+      .from(lessonSessions)
+      .where(and(eq(lessonSessions.id, sessionId), eq(lessonSessions.learnerId, learnerId), eq(lessonSessions.tenantId, access.tenantId)))
+      .limit(1);
+    if (!row) return reply.code(404).send({ error: "session_not_found", code: "session_not_found" });
+    return sessionSummaryFor(access, learnerId, row);
+  });
+
+  // ---- F: the latest completed session (optionally one tutor) ------------
+  app.get("/api/learning/learners/:learnerId/adaptive/sessions/latest-summary", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "getLatestSessionAdaptiveSummary",
+      summary: "Adult summary of the most recent completed lesson session; 404 when none exists (honest absence)",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId } = request.params as { learnerId: string };
+    const { tutor } = request.query as { tutor?: string };
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const conditions = [
+      eq(lessonSessions.learnerId, learnerId),
+      eq(lessonSessions.tenantId, access.tenantId),
+      eq(lessonSessions.status, "COMPLETED"),
+    ];
+    if (tutor && isTutorKey(tutor)) conditions.push(eq(lessonSessions.tutorSku, TUTOR_KEY_TO_SKU[tutor]));
+    const [row] = await db
+      .select(SESSION_SELECT)
+      .from(lessonSessions)
+      .where(and(...conditions))
+      .orderBy(desc(lessonSessions.completedAt))
+      .limit(1);
+    if (!row) {
+      return reply.code(404).send({ error: "no_completed_session", code: "no_completed_session", message: "No completed lesson session yet, so there is nothing to summarize." });
+    }
+    return sessionSummaryFor(access, learnerId, row);
+  });
+
+  // ---- Admin 2: contract & cache conformance for the caller's tenant -----
+  app.get("/api/learning/admin/adaptive/conformance", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "getAdaptiveConformance",
+      summary: "Operator proof that no silent path exists: contract binding, served role, verification and cache-receipt counts over a window (tenant-scoped, aggregate only)",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE },
+    },
+  }, async (request, reply) => {
+    const auth = await extractAuth(request);
+    if (!auth) return reply.code(401).send({ error: "Unauthorized", code: "UNAUTHORIZED" });
+    const role = String((auth as any).role ?? "");
+    const isAdmin = role === "PLATFORM_ADMIN" || role === "service" || /ADMIN$/.test(role);
+    if (!isAdmin) return reply.code(403).send({ error: "Forbidden", code: "FORBIDDEN" });
+    const tenantId = String((auth as any).tenantId ?? "");
+    if (!tenantId && role !== "PLATFORM_ADMIN" && role !== "service") {
+      return reply.code(403).send({ error: "Forbidden", code: "FORBIDDEN" });
+    }
+    const days = Math.min(90, Math.max(1, Number((request.query as { days?: string }).days ?? 7) || 7));
+    const since = new Date(Date.now() - days * 86_400_000);
+    const conditions = [eq(lessonSessions.contentType, "LESSON"), gte(lessonSessions.startedAt, since)];
+    if (tenantId) conditions.push(eq(lessonSessions.tenantId, tenantId));
+    const rows = await db
+      .select({
+        contentSource: lessonSessions.contentSource,
+        fallbackReason: lessonSessions.fallbackReason,
+        qualityGateResult: lessonSessions.qualityGateResult,
+      })
+      .from(lessonSessions)
+      .where(and(...conditions))
+      .limit(5000);
+    return {
+      tenantScope: tenantId || "platform",
+      generatedAt: new Date().toISOString(),
+      counts: summarizeConformance(rows as any[], days),
+    };
+  });
+
+  // ---- Admin 3: teacher objective pin/unpin on the learner's domain ----
+  // Server-side gate (D04 projection): the caller must be a teacher (or
+  // district authority) whose brain-lens capability for `curriculum.pin`
+  // is `edit`. District-managed targets report a lock — a pin there is a
+  // 403 district_managed_lock, never a silent write.
+  app.post("/api/learning/learners/:learnerId/adaptive/domains/:tutorSlug/objective-pin", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "pinTeacherObjective",
+      summary: "Pin the learner's current target objective for a domain (teacher)",
+      response: { 200: LOOSE, 400: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE },
+    },
+  }, async (request, reply) => {
+    const learnerId = (request.params as any).learnerId;
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const auth = (request as any).auth ?? {};
+    const role = String(auth.role ?? "");
+    const isTeacher = role === "TEACHER" || role === "teacher";
+    const isDistrictAuthority = role === "DISTRICT_ADMIN" || role === "SCHOOL_ADMIN" || role === "PLATFORM_ADMIN" || role === "service";
+    if (!isTeacher && !isDistrictAuthority) {
+      return reply.code(403).send({ error: "Forbidden", code: "pin_not_permitted" });
+    }
+    const tutorSlug = (request.params as any).tutorSlug;
+    const body = (request.body ?? {}) as { objectiveId?: string; objectiveSnapshot?: Record<string, unknown>; districtManaged?: boolean };
+    if (typeof body.objectiveId !== "string" || !body.objectiveId) {
+      return reply.code(400).send({ error: "Bad request", code: "objective_required" });
+    }
+    // District-managed lock: a district-authored objective may not be
+    // overridden by a class-teacher pin.
+    if (body.districtManaged === true && !isDistrictAuthority) {
+      return reply.code(403).send({ error: "Forbidden", code: "district_managed_lock" });
+    }
+    const [row] = await db
+      .insert(teacherObjectivePins)
+      .values({
+        tenantId: access.tenantId,
+        learnerId,
+        tutorSlug,
+        objectiveId: body.objectiveId,
+        objectiveSnapshot: body.objectiveSnapshot ?? null,
+        pinnedBy: auth.sub,
+      })
+      .onConflictDoUpdate({
+        target: [teacherObjectivePins.learnerId, teacherObjectivePins.tutorSlug],
+        set: {
+          objectiveId: body.objectiveId,
+          objectiveSnapshot: body.objectiveSnapshot ?? null,
+          pinnedBy: auth.sub,
+          pinnedAt: new Date(),
+        },
+      })
+      .returning({ id: teacherObjectivePins.id, pinnedAt: teacherObjectivePins.pinnedAt });
+    await emitLessonAudit({
+      db, request, eventType: "TEACHER_OBJECTIVE_PINNED", tenantId: access.tenantId,
+      learnerId, sessionId: null,
+      details: { tutorSlug, objectiveId: body.objectiveId, pinId: row.id },
+    });
+    return { pin: { id: row.id, tutorSlug, objectiveId: body.objectiveId, pinnedAt: row.pinnedAt.toISOString() } };
+  });
+
+  app.delete("/api/learning/learners/:learnerId/adaptive/domains/:tutorSlug/objective-pin", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "unpinTeacherObjective",
+      summary: "Remove the teacher pin for a learner domain",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE },
+    },
+  }, async (request, reply) => {
+    const learnerId = (request.params as any).learnerId;
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const auth = (request as any).auth ?? {};
+    const role = String(auth.role ?? "");
+    const isTeacher = role === "TEACHER" || role === "teacher";
+    const isDistrictAuthority = role === "DISTRICT_ADMIN" || role === "SCHOOL_ADMIN" || role === "PLATFORM_ADMIN" || role === "service";
+    if (!isTeacher && !isDistrictAuthority) {
+      return reply.code(403).send({ error: "Forbidden", code: "pin_not_permitted" });
+    }
+    const tutorSlug = (request.params as any).tutorSlug;
+    await db
+      .delete(teacherObjectivePins)
+      .where(and(
+        eq(teacherObjectivePins.learnerId, learnerId),
+        eq(teacherObjectivePins.tutorSlug, tutorSlug),
+      ));
+    await emitLessonAudit({
+      db, request, eventType: "TEACHER_OBJECTIVE_UNPINNED", tenantId: access.tenantId,
+      learnerId, sessionId: null,
+      details: { tutorSlug },
+    });
+    return { ok: true };
+  });
+
+  app.get("/api/learning/learners/:learnerId/adaptive/objective-pins", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "listTeacherObjectivePins",
+      summary: "List the learner's active teacher objective pins",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE },
+    },
+  }, async (request, reply) => {
+    const learnerId = (request.params as any).learnerId;
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+    const rows = await db
+      .select({
+        tutorSlug: teacherObjectivePins.tutorSlug,
+        objectiveId: teacherObjectivePins.objectiveId,
+        pinnedAt: teacherObjectivePins.pinnedAt,
+        pinnedBy: teacherObjectivePins.pinnedBy,
+      })
+      .from(teacherObjectivePins)
+      .where(eq(teacherObjectivePins.learnerId, learnerId));
+    return {
+      pins: rows.map((r: any) => ({ ...r, pinnedAt: r.pinnedAt?.toISOString?.() ?? r.pinnedAt })),
+    };
+  });
+
 }

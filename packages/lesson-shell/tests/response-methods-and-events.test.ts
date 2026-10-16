@@ -68,6 +68,11 @@ const ADDED_SHELL_EVENT_TYPES = [
   "regulation_returned",
 ] as const;
 
+// Runtime-owned events appended after the client-accepted additions — they
+// are written by the answer pipeline (verdict rows), never posted by a
+// client, so they are asserted on the tail, not through the request schema.
+const ADDED_RUNTIME_OWNED_EVENT_TYPES = ["response_recorded"] as const;
+
 describe("shell event types (D1 additions)", () => {
   it("keeps every pre-existing event name, in the same order", () => {
     expect(SHELL_EVENT_TYPES.slice(0, LEGACY_SHELL_EVENT_TYPES.length)).toEqual([
@@ -78,9 +83,10 @@ describe("shell event types (D1 additions)", () => {
   it("appends the support, response-method, emergency and regulation events", () => {
     expect(SHELL_EVENT_TYPES.slice(LEGACY_SHELL_EVENT_TYPES.length)).toEqual([
       ...ADDED_SHELL_EVENT_TYPES,
+      ...ADDED_RUNTIME_OWNED_EVENT_TYPES,
     ]);
     expect(SHELL_EVENT_TYPES).toHaveLength(
-      LEGACY_SHELL_EVENT_TYPES.length + ADDED_SHELL_EVENT_TYPES.length,
+      LEGACY_SHELL_EVENT_TYPES.length + ADDED_SHELL_EVENT_TYPES.length + ADDED_RUNTIME_OWNED_EVENT_TYPES.length,
     );
   });
 

@@ -85,10 +85,12 @@ assertThat(
   count(job, /echo "clerk_waived=true"\s*\n\s*} >> "\$GITHUB_OUTPUT"\s*\n\s*exit 0/g) === 2,
   "S1a: both waiver branches export clerk_waived=true as their final output and exit 0 immediately",
 );
-// S1b: clerk_waived=false comes only after the 21-journey run + the assert on the Clerk lane's own report.
+// S1b: clerk_waived=false comes only after the 21-journey run, the exact
+// J1–J21 inventory assert on the Clerk lane's own report (fed the runner's
+// exit status), and the fail-closed exit on any nonzero runner/assert status.
 assertThat(
   !!job.match(
-    /npx playwright test --project=staging-clerk-chromium\s*\n\s*MIN_JOURNEYS=21 node \.\.\/scripts\/ci\/assert-journeys-ran\.mjs journey-results\.clerk\.json[^\n]*\n(?:\s*echo "clerk_waiver_scope=[^\n]*\n)?\s*echo "clerk_waived=false"/,
+    /npx playwright test --project=staging-clerk-chromium; clerk_rc=\$\?\s*\n(?:\s*#[^\n]*\n)*\s*MIN_JOURNEYS=21 node \.\.\/scripts\/ci\/assert-journeys-ran\.mjs journey-results\.clerk\.json --expect fixtures\/staging-journeys\.expected\.json --lane clerk[^\n]*\n[^\n]*--runner-exit "\$\{clerk_rc\}"[^\n]*clerk_assert_rc=\$\?\s*\n\s*set -e\s*\n[^\n]*\n\s*if \[ \$\(\(exchange_rc \+ exchange_assert_rc \+ clerk_rc \+ clerk_assert_rc\)\) -ne 0 \]; then[\s\S]*?exit 1\s*\n\s*fi\s*\n(?:\s*\{\s*\n)?\s*echo "clerk_execution=passed"[^\n]*\n\s*echo "clerk_waiver_scope=[^\n]*\n\s*echo "clerk_waived=false"/,
   ),
   "S1b: clerk_waived=false must follow the 21-journey run + the all-21 assert on journey-results.clerk.json",
 );

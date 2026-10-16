@@ -87,6 +87,72 @@ mustContain(
   "the canonical Grade-4-target / Grade-2-access scenario must stay executable",
 );
 
+// 7. Devin mission WS1/WS3/WS4/WS5 (red-team review Oct 2026, R02–R07): the
+//    ONE instruction contract is built BEFORE content selection, every serve
+//    is checked against it, the resolver reports a truthful target status,
+//    authored selection is objective-first, the generator forwards the
+//    contract to ai-svc and keys the cache on its grounding bundle, the
+//    sequencer reads the canonical per-skill evidence state, and the
+//    web-local lesson mirror is gated out of production.
+mustContain(
+  "services/learning-svc/src/routes/lesson-shell.ts",
+  [
+    "buildLessonInstructionContract(",
+    "checkLessonConformance(",
+    "deriveSkillEvidenceState(",
+    "masteredSkillIdsFrom(",
+    "snapshotScoresFrom(",
+    "instructionContract,",
+    "objective: instructionContract",
+  ],
+  "every lesson is bound to a LessonInstructionContract before selection, checked against it, and sequenced on the canonical per-skill evidence state (no any-session>=70 / best-ever shortcuts)",
+);
+mustContain(
+  "packages/pedagogy/src/adaptive/curriculum-target.ts",
+  ['targetStatus = "bridge_only"', "creditsTargetGrade: targetStatus === \"validated\""],
+  "the resolver must label a below-target skill as a bridge, never relabel it as the target-grade objective (R02)",
+);
+mustContain(
+  "services/learning-svc/src/services/adaptive-lesson-planner.ts",
+  ['curriculumTarget?.targetStatus === "bridge_only"', "instructionContract: args.instructionContract"],
+  "the planner lists a bridge_only skill as a bridge and persists the contract on the plan row",
+);
+mustContain(
+  "packages/lesson-shell/src/select.ts",
+  ["skillCodeMatchesSkill(", 'objectiveBinding: objective ? "unbound" : "no_contract"'],
+  "authored selection is objective-first and labels a band-only pick as unbound (tutor + band is not alignment)",
+);
+mustContain(
+  "services/learning-svc/src/services/lesson-script-generator.ts",
+  ["export function scriptGroundingKey(", "curriculumContextFor(cell)", "eq(generatedLessonScripts.groundingKey, scriptGroundingKey(cell))", "cached_inputs_mismatch", "required_sources_missing"],
+  "generation forwards the contract's curriculum context to ai-svc, keys the cache on the grounding bundle, verifies cache hits against original inputs, and refuses required-sources cells with nothing pinned (R03/R04)",
+);
+mustContain(
+  "services/learning-svc/src/services/scaffold-fading.ts",
+  ["FADE_MIN_ITEMS_PER_SESSION", "PROGRESSION_POLICY"],
+  "scaffold fading reads the shared progression policy and requires a minimum evidence volume (R07)",
+);
+mustContain(
+  "services/brain-svc/src/brain_svc/services/inbox.py",
+  ["FADE_MIN_ITEMS_PER_SESSION", "FADE_MIN_ITEMS_ACROSS_STREAK"],
+  "the brain-svc owner fold mirrors the same evidence floor as learning-svc (one policy, two runtimes)",
+);
+mustContain(
+  "apps/web/src/server/services/lesson-shell/store.ts",
+  ["webLocalLessonServeDecision()", "learning_service_unavailable"],
+  "the web-local lesson mirror (no planner / no contract) must refuse production learners unless an operator explicitly opted in (R05)",
+);
+mustContain(
+  "packages/pedagogy/src/__tests__/r02-target-bridge-relabel.test.ts",
+  ['expect(target.targetStatus).toBe("bridge_only")'],
+  "the R02 reproduction must stay executable",
+);
+mustContain(
+  "services/learning-svc/tests/r07-skill-evidence-state.test.ts",
+  ['assert.equal(fractions.status, "regressed")'],
+  "the R07 regression reproduction must stay executable",
+);
+
 // 6. The negative guarantees must stay tested.
 mustContain(
   "packages/pedagogy/src/__tests__/adaptive-resolvers.test.ts",

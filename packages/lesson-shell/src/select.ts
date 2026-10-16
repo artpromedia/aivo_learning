@@ -11,10 +11,28 @@
  * adult surfaces) and a learner-safe rationale (shell copy).
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
+import { skillCodeMatchesSkill, type ContractSkillRef } from "@aivo/pedagogy";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
-import type { LessonTemplate, SelectedLessonContext, TutorAdaptationProfile } from "./types.js";
+import type {
+  LessonTemplate,
+  ObjectiveBinding,
+  SelectedLessonContext,
+  TutorAdaptationProfile,
+} from "./types.js";
 
-export const SELECTOR_MODEL = { name: "lesson-selector", version: "1" } as const;
+export const SELECTOR_MODEL = { name: "lesson-selector", version: "2" } as const;
+
+/**
+ * The objective slice of the LessonInstructionContract (Devin mission WS3):
+ * the bound target skill, the bridge skills, and whether the target is
+ * validated. Selection matches templates to THIS before any band heuristic
+ * — tutor plus a broad difficulty band is not objective alignment (R02).
+ */
+export interface SelectionObjective {
+  targetSkill: ContractSkillRef | null;
+  bridgeSkills: ContractSkillRef[];
+  targetStatus: "validated" | "bridge_only" | "unresolved";
+}
 
 export interface SelectInput {
   tutorSlug: TutorKey;
@@ -22,6 +40,8 @@ export interface SelectInput {
   mode: "lesson" | "homework";
   /** Template ids completed recently (newest first). */
   recentTemplateIds?: string[];
+  /** The instruction contract's objective; absent = legacy band selection. */
+  objective?: SelectionObjective | null;
 }
 
 export interface SelectResult {
@@ -42,6 +62,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
         templateId: HOMEWORK_TEMPLATE.id,
         lessonVersion: HOMEWORK_TEMPLATE.version,
         difficultyBand: input.adaptation.difficultyBand,
+        objectiveBinding: "no_contract",
         rationale: "homework mode: guided-support template",
         learnerRationale: "We'll work through your real homework, step by step.",
       },
@@ -53,6 +74,42 @@ export function selectLesson(input: SelectInput): SelectResult | null {
 
   const band = input.adaptation.difficultyBand;
   const recent = new Set(input.recentTemplateIds ?? []);
+
+  // Objective-first selection (WS3): a template that teaches the bound
+  // target skill wins; else one that teaches a bridge skill; only then the
+  // legacy band heuristic — and the result SAYS which of the three it was.
+  const objective = input.objective ?? null;
+  if (objective) {
+    const matchTarget = objective.targetStatus === "validated" && objective.targetSkill
+      ? templates.filter((t) => skillCodeMatchesSkill(t.skillCode, objective.targetSkill!))
+      : [];
+    const matchBridge = templates.filter((t) => objective.bridgeSkills.some((b) => skillCodeMatchesSkill(t.skillCode, b)));
+    const pick = (pool: LessonTemplate[]): LessonTemplate | null =>
+      pool.length === 0 ? null : (pool.find((t) => !recent.has(t.id)) ?? pool[0]!);
+    const target = pick(matchTarget);
+    const bridge = target ? null : pick(matchBridge);
+    const chosen = target ?? bridge;
+    if (chosen) {
+      const binding: ObjectiveBinding = target ? "target" : "bridge";
+      return {
+        template: chosen,
+        context: {
+          tutorSlug: input.tutorSlug,
+          subject: input.adaptation.subject,
+          skillCode: chosen.skillCode,
+          templateId: chosen.id,
+          lessonVersion: chosen.version,
+          difficultyBand: band,
+          objectiveBinding: binding,
+          rationale: `objective=${binding} (${binding === "target" ? objective.targetSkill!.id : chosen.skillCode}); band=${band}; template=${chosen.id}`,
+          learnerRationale:
+            binding === "target"
+              ? "This is the next step in what your class is learning."
+              : "We'll warm up with something this builds on first.",
+        },
+      };
+    }
+  }
 
   // Prefer: exact band match not recently done → nearest band not recently
   // done → exact band even if recent → first template (stable order).
@@ -88,7 +145,11 @@ export function selectLesson(input: SelectInput): SelectResult | null {
       templateId: template.id,
       lessonVersion: template.version,
       difficultyBand: band,
-      rationale: `band=${band} (${masteryNote}); template=${template.id}${fresh ? "" : " (repeat: all templates recently done)"}`,
+      // Band selection never proves objective alignment: with a contract in
+      // hand and no matching template this is honestly "unbound"; without a
+      // contract the legacy path made no objective claim at all.
+      objectiveBinding: objective ? "unbound" : "no_contract",
+      rationale: `${objective ? "objective=unbound (no authored template teaches the bound target or a bridge); " : ""}band=${band} (${masteryNote}); template=${template.id}${fresh ? "" : " (repeat: all templates recently done)"}`,
       learnerRationale: learnerRationaleFor(band, Boolean(fresh)),
     },
   };

@@ -9,6 +9,7 @@ import { Card } from "@/components/primitives/Card";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { LatestSessionEvidence } from "@/components/adaptive/LatestSessionEvidence";
 
 const SUBJECT_COLOR: Record<string, string> = {
   ela: "#0EA5E9", math: "#10B981", science: "#10B981", creative: "#D97706",
@@ -43,6 +44,10 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
   const deltaStr = `${m.deltaPct >= 0 ? "+" : ""}${m.deltaPct}%`;
 
   return (
+    <div className="space-y-4">
+    {/* WS8 F — independent / supported / uncertain, what changes next, lasting
+        vs done, three permission lanes: read from the latest completed session. */}
+    <LatestSessionEvidence learnerId={learnerId} />
     <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
       <Card padding="lg">
         <div className="mb-4 font-heading text-base font-bold text-ink">{t("masteryBySubject")}</div>
@@ -89,6 +94,7 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
           </div>
         </Card>
       </div>
+    </div>
     </div>
   );
 }

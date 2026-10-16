@@ -45,6 +45,8 @@ import { ctaKindFor, TUTOR_IDS } from "@aivo/ui-state-contracts";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { INTEREST_EMOJI } from "@/components/learner/discovery/InterestControlSheet";
+import { EntryCheckOffer } from "@/components/learner/entry-check/EntryCheckOffer";
+import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
 import type { Result } from "@/lib/contracts/types";
 
 function relativeDay(iso?: string): string {
@@ -102,6 +104,15 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
   const { resolution } = presentation;
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
+  // D01: the entry-check offer surfaces only where a policy covers the domain
+  // (music ⇔ cadence) and the domain read says a check is available.
+  const domains = useResult(
+    () => (tutorId === "cadence" ? listAdaptiveDomains(learnerId) : Promise.resolve({ status: "success" as const, data: null })),
+    [learnerId, tutorId],
+  );
+  const entryCheckAvailable = tutorId === "cadence"
+    && domains.status === "success"
+    && (domains.data?.domains ?? []).some((d) => d.tutorSlug === tutorId && d.entryCheck?.available);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
   const shell = getTutorShell(tutorId)!;
@@ -472,6 +483,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                 {td("themeChip", { interest: theme.label })}
               </p>
             )}
+            {entryCheckAvailable ? <EntryCheckOffer learnerId={learnerId} domain="music" /> : null}
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <Link
                 href={`/learner/stage/${tutorId}`}
