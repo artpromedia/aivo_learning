@@ -27968,5 +27968,30 @@
     "withdrawalRecorded": "철회 결과",
     "withdrawStale": "참여 기록이 변경되었을 수 있습니다. 다시 시도하기 전에 새로 고침하세요.",
     "withdrawUnavailable": "철회 내용을 기록하지 못했습니다. 나중에 다시 시도하세요."
+  },
+  "learnerSupportCases": {
+    "title": "지원 사례",
+    "loading": "지원 사례를 불러오는 중...",
+    "empty": "이 학습자의 지원 사례가 없습니다.",
+    "unavailable": "지원 사례 정보를 일시적으로 사용할 수 없습니다.",
+    "stale": "지원 사례 정보가 최신이 아닐 수 있습니다. 최신 정보를 다시 불러오세요.",
+    "reload": "최신 정보 다시 불러오기",
+    "category": "분류",
+    "status": "상태",
+    "signalCount": "신호",
+    "evidenceCounts": "증거 수",
+    "findingCount": "발견 사항",
+    "observationCount": "관찰",
+    "recommendationCount": "권장 사항",
+    "createdAt": "생성",
+    "updatedAt": "업데이트",
+    "lastSignalAt": "최근 신호",
+    "assignedAt": "배정",
+    "acknowledgedAt": "확인",
+    "nextActionDueAt": "다음 조치 기한",
+    "reviewDeadlineAt": "검토 기한",
+    "resolvedAt": "해결",
+    "closedAt": "종료",
+    "notReported": "보고되지 않음"
   }
 }

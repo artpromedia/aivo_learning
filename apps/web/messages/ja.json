@@ -27968,5 +27968,30 @@
     "withdrawalRecorded": "取り消し結果",
     "withdrawStale": "参加記録が変更された可能性があります。再試行する前に再読み込みしてください。",
     "withdrawUnavailable": "取り消しを記録できませんでした。後でもう一度お試しください。"
+  },
+  "learnerSupportCases": {
+    "title": "支援ケース",
+    "loading": "支援ケースを読み込んでいます...",
+    "empty": "この学習者の支援ケースはありません。",
+    "unavailable": "支援ケースの情報は一時的に利用できません。",
+    "stale": "支援ケースの情報が古い可能性があります。最新の情報を再読み込みしてください。",
+    "reload": "最新の情報を再読み込み",
+    "category": "カテゴリ",
+    "status": "状態",
+    "signalCount": "シグナル",
+    "evidenceCounts": "根拠の件数",
+    "findingCount": "所見",
+    "observationCount": "観察",
+    "recommendationCount": "推奨",
+    "createdAt": "作成日時",
+    "updatedAt": "更新日時",
+    "lastSignalAt": "最新のシグナル",
+    "assignedAt": "割り当て日時",
+    "acknowledgedAt": "確認日時",
+    "nextActionDueAt": "次の対応期限",
+    "reviewDeadlineAt": "確認期限",
+    "resolvedAt": "解決日時",
+    "closedAt": "終了日時",
+    "notReported": "未報告"
   }
 }

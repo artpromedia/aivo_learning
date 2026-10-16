@@ -27968,5 +27968,30 @@
     "withdrawalRecorded": "Ergebnis des Rücktritts",
     "withdrawStale": "Dieser Teilnahmedatensatz könnte sich geändert haben. Lade ihn neu, bevor du es erneut versuchst.",
     "withdrawUnavailable": "Der Rücktritt konnte nicht erfasst werden. Versuche es später erneut."
+  },
+  "learnerSupportCases": {
+    "title": "Unterstützungsfälle",
+    "loading": "Unterstützungsfälle werden geladen...",
+    "empty": "Für diese lernende Person gibt es keine Unterstützungsfälle.",
+    "unavailable": "Informationen zu Unterstützungsfällen sind vorübergehend nicht verfügbar.",
+    "stale": "Die Informationen zu Unterstützungsfällen sind möglicherweise veraltet. Lade die neuesten verfügbaren Informationen.",
+    "reload": "Neueste Informationen laden",
+    "category": "Kategorie",
+    "status": "Bearbeitungsstand",
+    "signalCount": "Signale",
+    "evidenceCounts": "Nachweiszahlen",
+    "findingCount": "Befunde",
+    "observationCount": "Beobachtungen",
+    "recommendationCount": "Empfehlungen",
+    "createdAt": "Erstellt",
+    "updatedAt": "Aktualisiert",
+    "lastSignalAt": "Letztes Signal",
+    "assignedAt": "Zugewiesen",
+    "acknowledgedAt": "Bestätigt",
+    "nextActionDueAt": "Nächste Maßnahme fällig",
+    "reviewDeadlineAt": "Prüffrist",
+    "resolvedAt": "Gelöst",
+    "closedAt": "Geschlossen",
+    "notReported": "Nicht angegeben"
   }
 }

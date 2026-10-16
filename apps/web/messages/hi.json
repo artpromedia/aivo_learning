@@ -27968,5 +27968,30 @@
     "withdrawalRecorded": "वापसी का परिणाम",
     "withdrawStale": "भागीदारी रिकॉर्ड बदल गया हो सकता है। फिर से कोशिश करने से पहले इसे पुनः लोड करें।",
     "withdrawUnavailable": "वापसी दर्ज नहीं हो सकी। बाद में फिर कोशिश करें।"
+  },
+  "learnerSupportCases": {
+    "title": "सहायता मामले",
+    "loading": "सहायता मामले लोड हो रहे हैं...",
+    "empty": "इस विद्यार्थी के लिए कोई सहायता मामला नहीं है।",
+    "unavailable": "सहायता मामलों की जानकारी अभी उपलब्ध नहीं है।",
+    "stale": "सहायता मामलों की जानकारी पुरानी हो सकती है। नवीनतम जानकारी फिर से लोड करें।",
+    "reload": "नवीनतम जानकारी फिर से लोड करें",
+    "category": "श्रेणी",
+    "status": "स्थिति",
+    "signalCount": "संकेत",
+    "evidenceCounts": "साक्ष्य की संख्या",
+    "findingCount": "निष्कर्ष",
+    "observationCount": "अवलोकन",
+    "recommendationCount": "सुझाव",
+    "createdAt": "बनाया गया",
+    "updatedAt": "अपडेट किया गया",
+    "lastSignalAt": "आखिरी संकेत",
+    "assignedAt": "सौंपा गया",
+    "acknowledgedAt": "स्वीकार किया गया",
+    "nextActionDueAt": "अगली कार्रवाई की समय-सीमा",
+    "reviewDeadlineAt": "समीक्षा की समय-सीमा",
+    "resolvedAt": "हल किया गया",
+    "closedAt": "बंद किया गया",
+    "notReported": "उपलब्ध नहीं"
   }
 }

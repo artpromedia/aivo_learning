@@ -46,6 +46,7 @@ import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { ReceiptChip } from "@/components/iep-canonical/ReceiptChip";
 import { Freshness } from "@/components/iep-canonical/Freshness";
 import { HomeSkeleton } from "../StaffHomeChrome";
+import { LearnerSupportCasesCard } from "@/components/shared/LearnerSupportCasesCard";
 
 const DENIED_CODES = new Set(["IEP_CAPABILITY_REQUIRED", "IEP_SUPPORT_REASON_REQUIRED", "FORBIDDEN", "SVC_403"]);
 
@@ -89,6 +90,7 @@ export function TeacherLearnerImplementation({ learnerId }: { learnerId: string 
         <h1 className="font-heading text-xl font-bold text-ink">{name}</h1>
         <EmptyState title={t("noActiveTitle")} body={t("noActiveBody")} />
         <Link href="/teacher/implementation" className="text-[12.5px] font-extrabold text-primary underline underline-offset-2">{t("backToInbox")}</Link>
+        <LearnerSupportCasesCard learnerId={learnerId} />
       </div>
     );
   }
@@ -130,6 +132,7 @@ function ActiveLearnerView({
         <Freshness fetchedAt={fetchedAt} onRefresh={onRefresh} />
       </header>
 
+      <LearnerSupportCasesCard learnerId={learnerId} />
       <AcknowledgeBar pending={pending} onDone={onRefresh} />
 
       <section aria-labelledby="impl-accommodations" className="flex flex-col gap-2.5">

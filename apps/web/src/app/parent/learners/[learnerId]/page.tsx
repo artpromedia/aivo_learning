@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { RecommendationApprovalsCard } from "@/components/parent/RecommendationApprovalsCard";
 import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExplainabilityCard";
 import { GuardianParticipationCard } from "@/components/measurement/GuardianParticipationCard";
+import { LearnerSupportCasesCard } from "@/components/shared/LearnerSupportCasesCard";
 
 export default function OverviewTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -62,6 +63,7 @@ export default function OverviewTab() {
           Renders nothing when the service isn't wired in this topology. */}
       <RecommendationApprovalsCard learnerId={learnerId} />
       <GuardianParticipationCard learnerId={learnerId} />
+      <LearnerSupportCasesCard learnerId={learnerId} />
       {/* Quiet entry to the tutor-memories review surface (Design: AIVO
           Parent Educator Review spec §1) — the page itself explains and
           honestly empties when the service isn't wired. */}

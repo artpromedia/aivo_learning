@@ -69,6 +69,14 @@ import type {
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 import { normalizeFreeActivation } from "./wire/free-activation";
 import { typedSessionNoteRefusal } from "./wire/session-notes";
+import type { LearnerSupportCaseList, LearnerSupportCaseListWire } from "./support-cases";
+export type {
+  LearnerSupportCase,
+  LearnerSupportCaseList,
+  LearnerSupportCaseListWire,
+  SupportCaseEvidenceCounts,
+  SupportCaseEvidenceRefs,
+} from "./support-cases";
 // Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
@@ -221,6 +229,39 @@ export const withdrawLearnerMeasurementParticipation = (
       "RESEARCH_SERVICE_UNAVAILABLE",
       "Withdrawal could not be recorded.",
       "AIVO-RESEARCH-503",
+    ),
+  );
+
+export const getLearnerSupportCases = (learnerId: string) =>
+  viaService<LearnerSupportCaseListWire, LearnerSupportCaseList>(
+    "recommendations",
+    `/api/support-cases/learners/${encodeURIComponent(learnerId)}`,
+    (wire) => ({
+      cases: wire.cases.map((item) => ({
+        id: item.id,
+        category: item.category,
+        status: item.status,
+        signalCount: item.signalCount,
+        evidenceRefs: {
+          findingCount: item.evidenceRefs.findingCount ?? item.evidenceRefs.findingIds?.length,
+          observationCount: item.evidenceRefs.observationCount ?? item.evidenceRefs.observationIds?.length,
+          recommendationCount: item.evidenceRefs.recommendationCount ?? item.evidenceRefs.recommendationIds?.length,
+        },
+        lastSignalAt: item.lastSignalAt,
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+        assignedAt: item.assignedAt,
+        acknowledgedAt: item.acknowledgedAt,
+        nextActionDueAt: item.nextActionDueAt,
+        reviewDeadlineAt: item.reviewDeadlineAt,
+        resolvedAt: item.resolvedAt,
+        closedAt: item.closedAt,
+      })),
+    }),
+    () => unavailable(
+      "RECOMMENDATION_SERVICE_UNAVAILABLE",
+      "Support case information is unavailable.",
+      "AIVO-REC-503",
     ),
   );
 

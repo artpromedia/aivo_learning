@@ -27968,5 +27968,30 @@
     "withdrawalRecorded": "Résultat du retrait",
     "withdrawStale": "Ce dossier de participation a peut-être changé. Rechargez-le avant de réessayer.",
     "withdrawUnavailable": "Le retrait n'a pas pu être enregistré. Réessayez plus tard."
+  },
+  "learnerSupportCases": {
+    "title": "Dossiers de soutien",
+    "loading": "Chargement des dossiers de soutien...",
+    "empty": "Aucun dossier de soutien pour cet élève.",
+    "unavailable": "Les informations sur les dossiers de soutien sont temporairement indisponibles.",
+    "stale": "Les informations sur les dossiers de soutien ne sont peut-être pas à jour. Rechargez les informations les plus récentes.",
+    "reload": "Recharger les informations récentes",
+    "category": "Catégorie",
+    "status": "Statut",
+    "signalCount": "Signaux",
+    "evidenceCounts": "Nombre d'éléments probants",
+    "findingCount": "Constats",
+    "observationCount": "Notes d'observation",
+    "recommendationCount": "Recommandations",
+    "createdAt": "Créé",
+    "updatedAt": "Mis à jour",
+    "lastSignalAt": "Dernier signal",
+    "assignedAt": "Attribué",
+    "acknowledgedAt": "Confirmé",
+    "nextActionDueAt": "Échéance de la prochaine action",
+    "reviewDeadlineAt": "Date limite de révision",
+    "resolvedAt": "Résolu",
+    "closedAt": "Clos",
+    "notReported": "Non renseigné"
   }
 }

@@ -27968,5 +27968,30 @@
     "withdrawalRecorded": "Resultado del retiro",
     "withdrawStale": "Este registro de participación podría haber cambiado. Vuelve a cargarlo antes de intentarlo de nuevo.",
     "withdrawUnavailable": "No se pudo registrar el retiro. Inténtalo más tarde."
+  },
+  "learnerSupportCases": {
+    "title": "Casos de apoyo",
+    "loading": "Cargando los casos de apoyo...",
+    "empty": "No hay casos de apoyo para este alumno.",
+    "unavailable": "La información de los casos de apoyo no está disponible temporalmente.",
+    "stale": "La información de los casos de apoyo puede estar desactualizada. Recarga la información más reciente.",
+    "reload": "Recargar lo más reciente",
+    "category": "Categoría",
+    "status": "Estado",
+    "signalCount": "Señales",
+    "evidenceCounts": "Recuentos de evidencia",
+    "findingCount": "Hallazgos",
+    "observationCount": "Observaciones",
+    "recommendationCount": "Recomendaciones",
+    "createdAt": "Creado",
+    "updatedAt": "Actualizado",
+    "lastSignalAt": "Última señal",
+    "assignedAt": "Asignado",
+    "acknowledgedAt": "Confirmado",
+    "nextActionDueAt": "Próxima acción pendiente",
+    "reviewDeadlineAt": "Fecha límite de revisión",
+    "resolvedAt": "Resuelto",
+    "closedAt": "Cerrado",
+    "notReported": "Sin informar"
   }
 }

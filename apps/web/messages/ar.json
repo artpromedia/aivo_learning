@@ -27968,5 +27968,30 @@
     "withdrawalRecorded": "نتيجة السحب",
     "withdrawStale": "قد يكون سجل المشاركة قد تغيّر. أعد تحميله قبل المحاولة مرة أخرى.",
     "withdrawUnavailable": "تعذر تسجيل السحب. حاول مرة أخرى لاحقًا."
+  },
+  "learnerSupportCases": {
+    "title": "حالات الدعم",
+    "loading": "جارٍ تحميل حالات الدعم...",
+    "empty": "لا توجد حالات دعم لهذا المتعلم.",
+    "unavailable": "معلومات حالات الدعم غير متاحة مؤقتًا.",
+    "stale": "قد تكون معلومات حالات الدعم قديمة. أعد تحميل أحدث المعلومات المتاحة.",
+    "reload": "إعادة تحميل أحدث المعلومات",
+    "category": "الفئة",
+    "status": "الحالة",
+    "signalCount": "الإشارات",
+    "evidenceCounts": "أعداد الأدلة",
+    "findingCount": "النتائج",
+    "observationCount": "الملاحظات",
+    "recommendationCount": "التوصيات",
+    "createdAt": "تاريخ الإنشاء",
+    "updatedAt": "تاريخ التحديث",
+    "lastSignalAt": "آخر إشارة",
+    "assignedAt": "تاريخ الإسناد",
+    "acknowledgedAt": "تاريخ الإقرار",
+    "nextActionDueAt": "موعد الإجراء التالي",
+    "reviewDeadlineAt": "الموعد النهائي للمراجعة",
+    "resolvedAt": "تاريخ الحل",
+    "closedAt": "تاريخ الإغلاق",
+    "notReported": "غير مذكور"
   }
 }

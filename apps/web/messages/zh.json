@@ -27968,5 +27968,30 @@
     "withdrawalRecorded": "退出结果",
     "withdrawStale": "参与记录可能已更改。请先重新加载，再尝试操作。",
     "withdrawUnavailable": "无法记录退出操作。请稍后重试。"
+  },
+  "learnerSupportCases": {
+    "title": "支持案例",
+    "loading": "正在加载支持案例...",
+    "empty": "该学习者没有支持案例。",
+    "unavailable": "支持案例信息暂时不可用。",
+    "stale": "支持案例信息可能已过期。请重新加载最新信息。",
+    "reload": "重新加载最新信息",
+    "category": "类别",
+    "status": "状态",
+    "signalCount": "信号",
+    "evidenceCounts": "证据数量",
+    "findingCount": "发现",
+    "observationCount": "观察",
+    "recommendationCount": "建议",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间",
+    "lastSignalAt": "最近信号",
+    "assignedAt": "分配时间",
+    "acknowledgedAt": "确认时间",
+    "nextActionDueAt": "下项行动截止时间",
+    "reviewDeadlineAt": "复核截止时间",
+    "resolvedAt": "解决时间",
+    "closedAt": "关闭时间",
+    "notReported": "未报告"
   }
 }

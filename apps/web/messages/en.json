@@ -27966,5 +27966,30 @@
     "withdrawalRecorded": "Withdrawal result",
     "withdrawStale": "This participation record may have changed. Reload it before trying again.",
     "withdrawUnavailable": "Withdrawal could not be recorded. Try again later."
+  },
+  "learnerSupportCases": {
+    "title": "Support cases",
+    "loading": "Loading support cases...",
+    "empty": "No support cases for this learner.",
+    "unavailable": "Support case information is temporarily unavailable.",
+    "stale": "Support case information may be out of date. Reload the latest information.",
+    "reload": "Reload latest",
+    "category": "Category",
+    "status": "Status",
+    "signalCount": "Signals",
+    "evidenceCounts": "Evidence counts",
+    "findingCount": "Findings",
+    "observationCount": "Observations",
+    "recommendationCount": "Recommendations",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "lastSignalAt": "Last signal",
+    "assignedAt": "Assigned",
+    "acknowledgedAt": "Acknowledged",
+    "nextActionDueAt": "Next action due",
+    "reviewDeadlineAt": "Review deadline",
+    "resolvedAt": "Resolved",
+    "closedAt": "Closed",
+    "notReported": "Not reported"
   }
 }
