@@ -10,10 +10,10 @@ this contract — drift means an unreviewed surface shipped.
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
 | apps/web | 331 | 275 | 665 |
-| apps/platform-admin | 63 | 14 | 524 |
+| apps/platform-admin | 65 | 14 | 524 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 87 (87 registered) | — | 314 |
-| **Repo** | **408 + 87 screens** | **299** | **1573** |
+| **Repo** | **410 + 87 screens** | **299** | **1573** |
 
 ## apps/web
 
@@ -364,6 +364,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/audit` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAuditSource (server-read → services/admin-svc) |
 | `/platform/billing` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readBillingSource (server-read → services/admin-svc) |
 | `/platform/billing/recovery` | operator | — |
+| `/platform/billing/service-cost` | operator | — |
+| `/platform/billing/service-cost/[periodId]` | operator | — |
 | `/platform/collaboration-limits` | operator | getContractCollaborationLimits (bff-service → services/admin-svc)<br>setContractCollaborationLimits (bff-service → services/admin-svc) |
 | `/platform/compliance` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readComplianceSource (server-read → services/admin-svc)<br>readEvidenceSource (server-read → services/admin-svc)<br>runEvidenceBundle (bff-service → services/admin-svc) |
 | `/platform/config` | operator | — |
