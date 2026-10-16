@@ -21,6 +21,7 @@ import {
   type ProgressionPolicy,
 } from "@aivo/pedagogy";
 import type { SkillEvidenceState } from "./skill-evidence-state.js";
+import { foundationBridgeDescriptor } from "./foundation-plan.js";
 
 export type EvidenceClass = "measured" | "reported" | "inferred" | "provisional" | "not_assessed";
 
@@ -114,6 +115,9 @@ export interface LatestPlanLike {
   conformance: LessonConformanceResult | null;
   targetStandard: Record<string, unknown> | null;
   contentSource: string | null;
+  /** abc-design §C: the persisted `foundation-plan@v1` output, when the
+   *  plan row carries one. */
+  foundationPlan?: import("./foundation-plan.js").FoundationPlan | null;
 }
 
 export interface AcademicContextLike {
@@ -740,12 +744,13 @@ export interface SessionAdaptiveSummary {
     authority: string | null;
     curriculumVersionId: string | null;
   } | null;
-  /** D08: server-derived bridge naming. "foundation" is emitted ONLY when
-   *  a real planner field says the bridge work spans more than one session —
-   *  none exists on adaptive_lesson_plans today, so kind is always "warmup"
-   *  and plannedSessions stays null (a skill count is not a session count).
+  /** D08 + abc-design §C: server-derived bridge naming. "foundation" is
+   *  emitted when the persisted `foundation-plan@v1` estimate says an active
+   *  prerequisite spans more than one session; plannedSessions carries the
+   *  {low,high} range summed over active prerequisites (legacy plans keep
+   *  kind "warmup" and null — a skill count is not a session count).
    *  null when no bridge work was planned. */
-  bridge: { kind: "warmup" | "foundation"; plannedSessions: number | null } | null;
+  bridge: { kind: "warmup" | "foundation"; plannedSessions: { low: number; high: number } | null } | null;
   conformance: { servedRole: string; fullyVerified: boolean; hardFailure: boolean; checks: LessonConformanceResult["checks"] } | null;
   independent: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number }>;
   supported: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number; hintsUsed: number | null; supportLevel: number | null; outcome: SixState; reason: "hint_or_scaffold" | "access_barrier" | "prerequisite_gap" | "emerging" }>;
@@ -887,9 +892,12 @@ export function buildSessionAdaptiveSummary(args: {
           curriculumVersionId: contract.curriculum.curriculumVersionId,
         }
       : null,
+    // abc-design §C: "foundation" + the {low,high} session range come from
+    // the persisted foundation-plan@v1 estimate (active prerequisites
+    // only); a legacy plan without one keeps the honest warmup wording.
     bridge:
       contract && contract.skills.bridgeSkills.length > 0
-        ? { kind: "warmup", plannedSessions: null }
+        ? foundationBridgeDescriptor(args.plan?.foundationPlan ?? null)
         : null,
     conformance: conformance
       ? { servedRole: conformance.servedRole, fullyVerified: conformance.fullyVerified, hardFailure: conformance.hardFailure, checks: conformance.checks }

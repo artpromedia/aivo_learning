@@ -721,6 +721,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     conformance: (r.contractConformance ?? null) as LessonConformanceResult | null,
     targetStandard: (r.targetStandard ?? null) as Record<string, unknown> | null,
     contentSource: r.contentSource ?? null,
+    foundationPlan: (r.foundationPlan ?? null) as LatestPlanLike["foundationPlan"],
   });
   const explanationRow = (r: any): ExplanationRowLike => ({
     id: r.id,
@@ -813,6 +814,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
           contractConformance: adaptiveLessonPlans.contractConformance,
           targetStandard: adaptiveLessonPlans.targetStandard,
           contentSource: adaptiveLessonPlans.contentSource,
+          foundationPlan: adaptiveLessonPlans.foundationPlan,
         })
         .from(adaptiveLessonPlans)
         .where(and(
@@ -1001,6 +1003,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
           contractConformance: adaptiveLessonPlans.contractConformance,
           targetStandard: adaptiveLessonPlans.targetStandard,
           contentSource: adaptiveLessonPlans.contentSource,
+          foundationPlan: adaptiveLessonPlans.foundationPlan,
         })
         .from(adaptiveLessonPlans)
         .where(and(

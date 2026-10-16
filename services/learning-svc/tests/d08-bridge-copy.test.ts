@@ -10,7 +10,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { buildSessionAdaptiveSummary } from "../src/services/adaptive-domain-view.js";
 
-function planWithBridges(n: number) {
+function planWithBridges(n: number, foundationPlan?: ReturnType<typeof fp>) {
   const mk = (i: number) => ({ id: `b${i}`, title: `Bridge ${i}`, gradeBand: "G3", standardCode: null, reason: "prerequisite" });
   return {
     lessonSessionId: "s1",
@@ -27,8 +27,22 @@ function planWithBridges(n: number) {
     conformance: { servedRole: "bridge", fullyVerified: true, hardFailure: false, checks: [] },
     targetStandard: null,
     contentSource: "generated",
+    foundationPlan: foundationPlan ?? null,
   } as never;
 }
+
+const fp = (prereqs: Array<{ skillId: string; low: number; high: number; status?: "active" | "met" }>) => ({
+  ruleVersion: "foundation-plan@v1",
+  policyVersion: "platform@v1",
+  prerequisites: prereqs.map((p) => ({
+    skillId: p.skillId,
+    estimateLow: p.low,
+    estimateHigh: p.high,
+    exitCriterion: { masteryThreshold: 70, minIndependentEvidence: 2 },
+    status: p.status ?? "active",
+  })),
+  computedAt: "2026-10-01T10:00:00Z",
+});
 
 const base = {
   session: { id: "s1", tutorSlug: "nova", subject: "Mathematics", startedAt: null, completedAt: "2026-10-01T11:00:00Z", contentSource: "generated", fallbackReason: null, qualityGateResult: null },
@@ -49,5 +63,35 @@ describe("bridge variant from the server field (D08)", () => {
   it("no bridge skills => null bridge (renders nothing)", () => {
     const s = buildSessionAdaptiveSummary({ ...base, plan: planWithBridges(0) });
     assert.equal(s.bridge, null);
+  });
+  it("abc-design §C: an active prerequisite with estimateHigh > 1 => foundation with the {low,high} range", () => {
+    const s = buildSessionAdaptiveSummary({
+      ...base,
+      plan: planWithBridges(2, fp([
+        { skillId: "b1", low: 2, high: 3 },
+        { skillId: "b2", low: 1, high: 2 },
+      ])),
+    });
+    assert.equal(s.bridge?.kind, "foundation");
+    assert.deepEqual(s.bridge?.plannedSessions, { low: 3, high: 5 });
+  });
+  it("abc-design §C: all estimates <= 1 session => warmup, no count", () => {
+    const s = buildSessionAdaptiveSummary({
+      ...base,
+      plan: planWithBridges(1, fp([{ skillId: "b1", low: 1, high: 1 }])),
+    });
+    assert.equal(s.bridge?.kind, "warmup");
+    assert.equal(s.bridge?.plannedSessions, null);
+  });
+  it("abc-design §C: met prerequisites drop out of the range", () => {
+    const s = buildSessionAdaptiveSummary({
+      ...base,
+      plan: planWithBridges(2, fp([
+        { skillId: "b1", low: 2, high: 3, status: "met" },
+        { skillId: "b2", low: 1, high: 2 },
+      ])),
+    });
+    assert.equal(s.bridge?.kind, "foundation");
+    assert.deepEqual(s.bridge?.plannedSessions, { low: 1, high: 2 });
   });
 });

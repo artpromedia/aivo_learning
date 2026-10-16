@@ -27,6 +27,7 @@ import {
   brainStates,
   enqueueAdaptiveEvent,
   homeworkIntakes,
+  districtSettings,
   learnerAccessibilityPrefs,
   learnerAdaptiveProfiles,
   learners,
@@ -156,6 +157,7 @@ import {
   masteredSkillIdsFrom,
   snapshotScoresFrom,
 } from "../services/skill-evidence-state.js";
+import { PROGRESSION_POLICY } from "@aivo/pedagogy";
 import {
   authoredServeDecision,
   gradeNumberOf,
@@ -188,6 +190,11 @@ import {
   planAdaptiveLesson,
   type PlannedAdaptiveLesson,
 } from "../services/adaptive-lesson-planner.js";
+import {
+  foundationBridgeDescriptor,
+  medianSessionGain,
+  resolveFoundationPolicy,
+} from "../services/foundation-plan.js";
 import {
   resolveInstructionalTarget,
   type ResolvedTargetBundle,
@@ -1263,6 +1270,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // policy; generation below only writes words inside the plan.
       const brainNorm = normalizeRow(brainRow) as any;
       if (mode === "lesson") {
+        // abc-design §C: the district's foundation-planning policy from
+        // the existing per-tenant settings store (platform default when
+        // absent), plus the learner's observed median mastery gain.
+        const [districtRow] = await db
+          .select({ featureOverrides: districtSettings.featureOverrides })
+          .from(districtSettings)
+          .where(eq(districtSettings.tenantId, tenantId))
+          .limit(1);
+        const foundationPolicy = resolveFoundationPolicy(districtRow?.featureOverrides ?? null);
         adaptivePlan = planAdaptiveLesson({
           learnerId,
           tenantId,
@@ -1315,6 +1331,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : null,
           masteredSkillIds,
           recentSkillIds,
+          foundation: {
+            evidenceBySkill: skillEvidence,
+            medianGainPerSession: medianSessionGain(
+              recent as Array<{ masteryAfter: unknown; completedAt: unknown }>,
+            ),
+            policy: foundationPolicy,
+            masteryThreshold: PROGRESSION_POLICY.masteryScoreThreshold,
+          },
         });
       }
 
@@ -1862,19 +1886,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (adaptivePlan.accessPlan.audioSupport) supports.push("read_aloud");
       if (adaptivePlan.accessPlan.visualSupport !== "none") supports.push("visuals");
       if (adaptivePlan.accessPlan.stepSize !== "standard") supports.push("small_steps");
+      // D08 + abc-design §C: "foundation" now comes from the REAL planner
+      // field — the persisted `foundation-plan@v1` estimate — not a skill
+      // count. plannedSessions carries the {low,high} range summed over
+      // active prerequisites; "modified_curriculum" is still never emitted
+      // (no field marks an approved modified curriculum, Closure Pack D08).
+      const bridgeDesc = warmUps.length > 0 ? foundationBridgeDescriptor(adaptivePlan.foundationPlan) : null;
       lessonGoal = {
         goal: ct?.lessonObjective ?? composed.lesson.title,
         warmUp: warmUps.length ? warmUps.join(" · ") : null,
         role: contractConformance?.servedRole ?? null,
         supports,
-        // D08: "foundation" is emitted ONLY when a real planner field says the
-        // bridge work spans more than one session — no such field exists on
-        // adaptive_lesson_plans today, so every bridge is a warm-up and the
-        // count stays null (the skill count is not a session count). A
-        // "modified_curriculum" is likewise never emitted: no field marks an
-        // approved modified curriculum (Closure Pack D08).
-        bridgeKind: warmUps.length > 0 ? "warmup" : null,
-        plannedSessions: null,
+        bridgeKind: bridgeDesc?.kind ?? null,
+        plannedSessions: bridgeDesc?.plannedSessions ?? null,
       };
     }
 
