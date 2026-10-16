@@ -95,8 +95,16 @@ export async function discoverDuplicates(
         or (p.email is not null and encode(sha256(convert_to(lower(trim(p.email)), 'UTF8')), 'hex') = ${emailHash})
         or (u.external_id is not null and encode(sha256(convert_to(u.external_id, 'UTF8')), 'hex') = ${extHash})
       )
+    order by (
+      (encode(sha256(convert_to(lower(trim(l.name)), 'UTF8')), 'hex') = ${nameHash})::int
+      + (l.date_of_birth is not null and encode(sha256(convert_to(to_char(l.date_of_birth, 'YYYY-MM-DD'), 'UTF8')), 'hex') = ${dobHash})::int
+      + (p.email is not null and encode(sha256(convert_to(lower(trim(p.email)), 'UTF8')), 'hex') = ${emailHash})::int
+      + 2 * (u.external_id is not null and encode(sha256(convert_to(u.external_id, 'UTF8')), 'hex') = ${extHash})::int
+    ) desc, l.created_at asc
     limit 50
   `);
+  // Strongest matches are ordered first so a single-signal flood (e.g. a common
+  // date of birth) can never push the real candidate past the cap.
   const rows: MatchRow[] = (Array.isArray(result) ? result : (result as { rows?: MatchRow[] }).rows ?? []) as MatchRow[];
   if (rows.length === 0) return { outcome: "none" };
   const scored = rows.map((r) => {
