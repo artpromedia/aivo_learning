@@ -77,8 +77,8 @@ const participant = {
   observationCounts: [
     { window: "baseline", evidenceClass: "independent", count: 3 },
     { window: "baseline", evidenceClass: "supported", count: 2 },
-    { window: "baseline", evidenceClass: "access_barrier", count: 1 },
-    { window: "baseline", evidenceClass: "not_assessed", count: 4 },
+    { window: "baseline", evidenceClass: "barrier", count: 1 },
+    { window: "baseline", evidenceClass: "unassessed", count: 1 },
   ],
 };
 
@@ -115,6 +115,9 @@ describe("MeasurementParticipationCard (mobile)", () => {
     expect(screen.getByText("Supported")).toBeTruthy();
     expect(screen.getByText("Access barrier")).toBeTruthy();
     expect(screen.getByText("Not assessed")).toBeTruthy();
+    expect(screen.getByTestId("measurement-evidence-count-baseline-barrier").props.children).toBe(1);
+    expect(screen.getByTestId("measurement-evidence-count-baseline-unassessed").props.children).toBe(1);
+    expect(screen.queryByText("Not reported")).toBeNull();
     expect(screen.getByTestId("measurement-participation-card")).toBeTruthy();
   });
 

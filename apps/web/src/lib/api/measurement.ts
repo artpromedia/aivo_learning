@@ -68,7 +68,7 @@ export interface MeasurementExport {
 
 export interface MeasurementObservationCount {
   window: string;
-  evidenceClass: "independent" | "supported" | "access_barrier" | "not_assessed";
+  evidenceClass: "independent" | "supported" | "barrier" | "unassessed";
   count: number;
 }
 

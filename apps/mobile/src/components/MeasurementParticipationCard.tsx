@@ -11,8 +11,8 @@ import { formatDate } from "@mobile/i18n-format";
 const EVIDENCE_CLASSES = [
   "independent",
   "supported",
-  "access_barrier",
-  "not_assessed",
+  "barrier",
+  "unassessed",
 ] as const;
 
 const STAGE_LABELS: Record<string, string> = {
@@ -154,13 +154,13 @@ export function MeasurementParticipationCard({ learnerId }: { learnerId: string 
                   const count = participant.observationCounts.find(
                     (item) => item.window === window && item.evidenceClass === evidenceClass,
                   )?.count;
-                  const key = evidenceClass === "access_barrier"
+                  const key = evidenceClass === "barrier"
                     ? "accessBarrier"
-                    : evidenceClass === "not_assessed" ? "notAssessed" : evidenceClass;
+                    : evidenceClass === "unassessed" ? "notAssessed" : evidenceClass;
                   return (
                     <View key={evidenceClass} style={{ flexDirection: "row", justifyContent: "space-between", gap: 8, marginTop: 4 }}>
                       <Text style={{ color: C.muted, fontFamily: FONT.adultRegular }}>{t(key)}</Text>
-                      <Text style={{ color: C.ink, fontFamily: FONT.adultRegular, fontWeight: "700" }}>
+                      <Text testID={`measurement-evidence-count-${window}-${evidenceClass}`} style={{ color: C.ink, fontFamily: FONT.adultRegular, fontWeight: "700" }}>
                         {count === undefined ? t("notReported") : count}
                       </Text>
                     </View>

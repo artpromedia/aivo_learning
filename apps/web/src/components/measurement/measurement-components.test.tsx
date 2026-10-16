@@ -117,8 +117,8 @@ const participant = {
   observationCounts: [
     { window: "baseline", evidenceClass: "independent" as const, count: 3 },
     { window: "baseline", evidenceClass: "supported" as const, count: 2 },
-    { window: "baseline", evidenceClass: "access_barrier" as const, count: 1 },
-    { window: "baseline", evidenceClass: "not_assessed" as const, count: 4 },
+    { window: "baseline", evidenceClass: "barrier" as const, count: 1 },
+    { window: "baseline", evidenceClass: "unassessed" as const, count: 1 },
   ],
 };
 
@@ -156,7 +156,10 @@ describe("measurement protocol console", () => {
       data: {
         id: "e1",
         exportVersion: 1,
-        results: [{ mean: "suppressed", sd: "suppressed", n: 4, evidence: "insufficient_evidence" }],
+        results: [
+          { evidenceClass: "barrier", n: 1, mean: "suppressed", sd: "suppressed" },
+          { evidenceClass: "unassessed", n: 1, mean: "suppressed", sd: "suppressed" },
+        ],
         completeness: { insufficientExposure: { count: 1, undetermined: 0 } },
       },
     });
@@ -167,6 +170,13 @@ describe("measurement protocol console", () => {
     expect(container.textContent).toContain("Unknown");
     expect(container.textContent).toContain("Suppressed");
     expect(container.textContent).toContain("Insufficient evidence");
+    const resultSection = [...container.querySelectorAll("section")].find((section) =>
+      section.querySelector("h2")?.textContent?.startsWith("Cohort results"),
+    );
+    const evidenceLabels = [...(resultSection?.querySelectorAll("dl > div") ?? [])]
+      .filter((row) => row.querySelector("dt")?.textContent === "Evidence Class")
+      .map((row) => row.querySelector("dd")?.textContent);
+    expect(evidenceLabels).toEqual(["Access barrier", "Not assessed"]);
     expect(container.textContent).not.toContain("{");
     expect(apiMocks.getProtocol).toHaveBeenCalledTimes(1);
     expect(apiMocks.getExport).toHaveBeenCalledWith("p1", "e1");
@@ -225,6 +235,16 @@ describe("guardian participation card", () => {
     expect(container.textContent).toContain("Supported");
     expect(container.textContent).toContain("Access barrier");
     expect(container.textContent).toContain("Not assessed");
+    const countFor = (label: string) => {
+      const row = [...container.querySelectorAll("dl > div")].find(
+        (item) => item.querySelector("dt")?.textContent === label,
+      );
+      return row?.querySelector("dd")?.textContent;
+    };
+    expect(countFor("Access barrier")).toBe("1");
+    expect(countFor("Not assessed")).toBe("1");
+    expect(countFor("Access barrier")).not.toBe("Not reported");
+    expect(countFor("Not assessed")).not.toBe("Not reported");
 
     await act(async () => button("Withdraw participation")?.click());
     expect(document.body.textContent).toContain("Past observations will be kept.");

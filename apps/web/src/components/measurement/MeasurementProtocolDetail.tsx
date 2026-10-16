@@ -43,9 +43,7 @@ const ENUM_LABELS: Record<string, Record<string, string>> = {
     independent: "independent",
     supported: "supported",
     barrier: "accessBarrier",
-    access_barrier: "accessBarrier",
     unassessed: "notAssessed",
-    not_assessed: "notAssessed",
   },
 };
 

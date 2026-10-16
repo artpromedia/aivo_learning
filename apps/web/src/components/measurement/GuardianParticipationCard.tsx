@@ -11,8 +11,8 @@ import { Loading } from "@/components/states/Loading";
 const EVIDENCE_CLASSES = [
   "independent",
   "supported",
-  "access_barrier",
-  "not_assessed",
+  "barrier",
+  "unassessed",
 ] as const;
 
 const STAGE_LABELS: Record<string, string> = {
@@ -164,9 +164,9 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
                               const count = participant.observationCounts.find(
                                 (item) => item.window === window && item.evidenceClass === evidenceClass,
                               )?.count;
-                              const labelKey = evidenceClass === "access_barrier"
+                              const labelKey = evidenceClass === "barrier"
                                 ? "accessBarrier"
-                                : evidenceClass === "not_assessed" ? "notAssessed" : evidenceClass;
+                                : evidenceClass === "unassessed" ? "notAssessed" : evidenceClass;
                               return (
                                 <div key={evidenceClass} className="flex justify-between gap-3">
                                   <dt className="text-muted">{t(labelKey)}</dt>
