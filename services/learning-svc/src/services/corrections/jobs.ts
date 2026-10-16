@@ -95,9 +95,15 @@ export const deliverAdjudicationsToMasterySvc: DeliverAdjudications = async (req
       let reasonCode = "REJECTED";
       let detail: string | undefined;
       try {
-        const parsed = JSON.parse(result.bodyExcerpt ?? "{}") as { detail?: { details?: { reasonCode?: string; detail?: string } } };
-        reasonCode = parsed.detail?.details?.reasonCode ?? reasonCode;
-        detail = parsed.detail?.details?.detail;
+        // mastery-svc answers the contract envelope `{ error: { code, message, details } }`
+        // (a bare HTTPException `{ detail: {...} }` is tolerated for older builds).
+        const parsed = JSON.parse(result.bodyExcerpt ?? "{}") as {
+          error?: { details?: { reasonCode?: string; detail?: string } };
+          detail?: { details?: { reasonCode?: string; detail?: string } };
+        };
+        const details = parsed.error?.details ?? parsed.detail?.details;
+        reasonCode = details?.reasonCode ?? reasonCode;
+        detail = details?.detail;
       } catch {
         /* excerpt was not JSON; keep the generic code */
       }

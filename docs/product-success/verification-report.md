@@ -35,7 +35,9 @@ All commands were executed on the branch; counts are the runner's own summary li
 | DB certification manifest | `node scripts/ci/db-certification.mjs check-manifest` | manifest matches source discovery (learning-svc: 37 suites) |
 | Typecheck | `cd services/learning-svc && npx tsc --noEmit`; `cd services/recommendation-svc && npx tsc --noEmit` (after `pnpm --filter @aivo/audit-svc build`) | exit 0 / exit 0 |
 
-**Not proven locally (truthfully):** the HTTP hop learning-svc → mastery-svc `/adjudicate` runs through `callInternalService` with the real token headers; locally the owner is a test double that mirrors the route's verdict shape (the Python side proves the replay on its own suite). An in-process contract test of the Python route via FastAPI `TestClient` is listed as follow-on evidence; the staging run is the first place both halves execute together.
+| mastery-svc route contract (FastAPI TestClient) | user JWT refused 403 `UNAUTHORIZED_SOURCE` before any read · closed rejection 422 with `error.details.reasonCode` · accepted verdict shape + idempotent redelivery | `cd services/mastery-svc && python -m pytest -q tests/test_adjudicate_route.py` | 3 passed |
+
+**Not proven locally (truthfully):** the real HTTP hop learning-svc → mastery-svc runs through `callInternalService` with the shared token; locally the learning-svc job uses a test double that mirrors the verdict shape the FastAPI contract test pins on the Python side (same envelope: `{ error: { code, details: { reasonCode } } }` on refusal, verdict body on success). The staging run is the first place both processes execute together.
 
 ### F2 — F7
 
