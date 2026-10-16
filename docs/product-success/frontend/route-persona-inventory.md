@@ -48,6 +48,11 @@ status, summary, humanReviewPending, asOf }] }` (same authority as
 `/explanation`). Until it lands the adult notice is reachable from the
 notification deep link only.
 
+F1-b mobile offline contract gap: lesson-shell prepare does not expose the
+served `contentVersion`, and lesson-shell complete has no quarantine hook, so
+mobile offline lesson-shell completions cannot be revalidated until the backend
+adds both.
+
 ## F2–F7 (planned slices; each lands as its own PR)
 
 | F | Surface | Route | Audience | Endpoint family |
