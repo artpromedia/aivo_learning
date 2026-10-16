@@ -162,6 +162,14 @@ export const JOURNEY_GROUPS = {
       "deeplink-billing-upgrade-context",
     ],
   },
+  "entry-check": {
+    // entry-check-rhythm submits an entry check under the canonical learner —
+    // an entry-check write is a consumable (a second lane's preflight must
+    // not re-arm the same open check mid-run).
+    mutates: ["learner.alpha.entry_check"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["entry-check-rhythm"],
+  },
   "learner-work": {
     // Learner alpha's lesson/homework/quiz progress — plus tenant.entitlements
     // (see the billing group note: the tutor cards these flows drive render

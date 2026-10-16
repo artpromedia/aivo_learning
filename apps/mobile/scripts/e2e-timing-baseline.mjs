@@ -303,6 +303,10 @@ export function loadBaseline(path = BASELINE_PATH) {
  * a component missing on the platform still throws (fail-closed).
  */
 export const COMPOSED_FLOW_BOUNDS = {
+  "entry-check-rhythm": {
+    of: ["login-learner", "offline-resume"],
+    why: "the measured learner PIN sign-in plus a learner-shell walk bounds the entry-check open/tap/submit path; the bound adds the timing-task interaction",
+  },
   "learner-lesson-complete-recovery": {
     of: ["learner-lesson-complete", "offline-resume"],
     why:
