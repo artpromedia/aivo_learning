@@ -27062,7 +27062,9 @@
         "heading": "現在の指導上の推定",
         "bands": "自力バンド {independent} · 支援バンド {supported} · 指導バンド {instructional}",
         "sufficiency": "証拠 {level}",
-        "noExactGrade": "正確な学年相当は表示されません：この領域に適用できる検証済み尺度が設定されていないためです。"
+        "noExactGrade": "正確な学年相当は表示されません：この領域に適用できる検証済み尺度が設定されていないためです。",
+        "scaleExpiredNotice": "正確なスケールの主張を{date}に取り下げました：スケールが期限切れです。指導範囲は引き続き表示されます。",
+        "exactGrade": "正確な学年相当値 {value}（スケール有効期限 {expires}）。"
       },
       "nextChecks": {
         "heading": "次のチェック",

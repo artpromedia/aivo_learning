@@ -134,6 +134,19 @@ export interface DomainInputs {
   masteryRows: MasteryEvidenceRowLike[];
   skillEvidence: ReadonlyMap<string, SkillEvidenceState>;
   academic: AcademicContextLike | null;
+  /** The revision's stored measurement claim + the artifact row's validity
+   *  window, resolved in the route where the db is reachable. absent → the
+   *  default no_validated_scale_pinned stands. */
+  scaleClaim?: {
+    kind: string | null;
+    value: number | null;
+    resolution: number | null;
+    artifactId: string | null;
+    expiresAt: string | null;
+    withdrawnAt: string | null;
+    approved: boolean;
+    now: string;
+  } | null;
   sessions: SessionRowLike[];
   explanations: ExplanationRowLike[];
   /** R7: profile revision facts, when a revision source is reachable. */
@@ -341,7 +354,22 @@ export interface DomainEstimate {
   text: string;
   confidenceTier: ConfidenceTier;
   volume: { independentItems: number; required: number; policyVersion: string };
-  exactGradeEquivalent: { shown: false; reason: "no_validated_scale_pinned" };
+  exactGradeEquivalent:
+    | { shown: false; reason: "no_validated_scale_pinned" }
+    | { shown: false; reason: "scale_expired"; expiredAt: string }
+    | { shown: true; value: number; precision: number; artifactId: string; expiresAt: string | null };
+}
+
+export function exactGradeEquivalentFor(
+  sc: DomainInputs["scaleClaim"],
+): DomainEstimate["exactGradeEquivalent"] {
+  if (sc && sc.kind === "point" && sc.value !== null && sc.artifactId && sc.approved && !sc.withdrawnAt) {
+    if (sc.expiresAt && Date.parse(sc.expiresAt) <= Date.parse(sc.now)) {
+      return { shown: false, reason: "scale_expired", expiredAt: sc.expiresAt };
+    }
+    return { shown: true, value: sc.value, precision: sc.resolution ?? 0.5, artifactId: sc.artifactId, expiresAt: sc.expiresAt };
+  }
+  return { shown: false, reason: "no_validated_scale_pinned" };
 }
 
 function estimateText(contract: LessonInstructionContract | null, scoringMode: DomainInputs["scoringMode"]): string {
@@ -553,7 +581,7 @@ export function buildDomainDetail(input: DomainInputs): DomainDetail {
     text: estimateText(contract, input.scoringMode),
     confidenceTier: confidenceTier(independentItems, policy),
     volume: { independentItems, required: policy.estimateConfidentMinIndependentItems, policyVersion: policy.version },
-    exactGradeEquivalent: { shown: false, reason: "no_validated_scale_pinned" },
+    exactGradeEquivalent: exactGradeEquivalentFor(input.scaleClaim),
   };
 
   const target = contract && input.latestPlan

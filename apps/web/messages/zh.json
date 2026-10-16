@@ -27062,7 +27062,9 @@
         "heading": "当前教学估计",
         "bands": "独立水平 {independent} · 支持水平 {supported} · 教学水平 {instructional}",
         "sufficiency": "证据 {level}",
-        "noExactGrade": "不显示精确的年级等效值：该领域没有固定适用的已验证量表。"
+        "noExactGrade": "不显示精确的年级等效值：该领域没有固定适用的已验证量表。",
+        "scaleExpiredNotice": "已于{date}移除精确量表声明：量表已过期。仍显示指导范围。",
+        "exactGrade": "精确的年级等值 {value}（量表到期 {expires}）。"
       },
       "nextChecks": {
         "heading": "下一步检查",

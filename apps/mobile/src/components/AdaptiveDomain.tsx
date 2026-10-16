@@ -152,7 +152,13 @@ function DomainDetailBody({ learnerId, tutorSlug }: { learnerId: string; tutorSl
               <Text style={s.meta}>
                 {tv("label", { domain: d.subject })} · {tv("count", { items: d.estimate.volume.independentItems, required: d.estimate.volume.required })}
               </Text>
-              <Text style={s.note}>{t("estimate.noExactGrade")}</Text>
+              {d.estimate.exactGradeEquivalent.shown ? (
+                <Text style={s.note}>{t("estimate.exactGrade", { value: d.estimate.exactGradeEquivalent.value, expires: d.estimate.exactGradeEquivalent.expiresAt ?? "—" })}</Text>
+              ) : d.estimate.exactGradeEquivalent.reason === "scale_expired" ? (
+                <Text style={s.note}>{t("estimate.scaleExpiredNotice", { date: d.estimate.exactGradeEquivalent.expiredAt ?? "" })}</Text>
+              ) : (
+                <Text style={s.note}>{t("estimate.noExactGrade")}</Text>
+              )}
               {/* R6: the server-classified external-evidence provenance —
                   verbatim class, never client-derived. */}
               {d.externalEvidence ? (

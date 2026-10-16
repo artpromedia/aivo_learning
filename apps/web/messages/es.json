@@ -27062,7 +27062,9 @@
         "heading": "Estimación instruccional actual",
         "bands": "Banda independiente {independent} · banda con apoyo {supported} · banda instruccional {instructional}",
         "sufficiency": "evidencia {level}",
-        "noExactGrade": "No se muestra un equivalente de grado exacto: no hay una escala validada aplicable fijada para este dominio."
+        "noExactGrade": "No se muestra un equivalente de grado exacto: no hay una escala validada aplicable fijada para este dominio.",
+        "scaleExpiredNotice": "Afirmación de escala exacta retirada el {date}: la escala expiró. El rango instruccional sigue visible.",
+        "exactGrade": "Equivalente exacto de grado {value} (la escala expira {expires})."
       },
       "nextChecks": {
         "heading": "Próximas verificaciones",

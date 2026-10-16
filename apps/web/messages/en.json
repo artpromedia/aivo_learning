@@ -27060,7 +27060,9 @@
         "heading": "Current instructional estimate",
         "bands": "Independent band {independent} · supported band {supported} · instructional band {instructional}",
         "sufficiency": "evidence {level}",
-        "noExactGrade": "No exact grade-equivalent is shown: no applicable validated scale is pinned for this domain."
+        "noExactGrade": "No exact grade-equivalent is shown: no applicable validated scale is pinned for this domain.",
+        "scaleExpiredNotice": "Exact-scale claim removed {date}: the pinned scale expired. Instructional range is still shown.",
+        "exactGrade": "Exact grade-equivalent {value} (scale expires {expires})."
       },
       "nextChecks": {
         "heading": "Next checks",

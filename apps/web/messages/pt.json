@@ -27062,7 +27062,9 @@
         "heading": "Estimativa instrucional atual",
         "bands": "Faixa independente {independent} · faixa com apoio {supported} · faixa instrucional {instructional}",
         "sufficiency": "evidência {level}",
-        "noExactGrade": "Nenhum equivalente exato de ano é mostrado: não há uma escala validada aplicável fixada para este domínio."
+        "noExactGrade": "Nenhum equivalente exato de ano é mostrado: não há uma escala validada aplicável fixada para este domínio.",
+        "scaleExpiredNotice": "Afirmação de escala exata removida em {date}: a escala expirou. O intervalo instrucional continua visível.",
+        "exactGrade": "Equivalente exato de ano {value} (a escala expira {expires})."
       },
       "nextChecks": {
         "heading": "Próximas verificações",

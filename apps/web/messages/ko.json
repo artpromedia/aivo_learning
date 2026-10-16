@@ -27062,7 +27062,9 @@
         "heading": "현재 수업 추정",
         "bands": "독립 수준 {independent} · 지원 수준 {supported} · 수업 수준 {instructional}",
         "sufficiency": "증거 {level}",
-        "noExactGrade": "정확한 학년 환산값은 표시하지 않습니다. 이 영역에 적용 가능한 검증된 척도가 지정되어 있지 않기 때문입니다."
+        "noExactGrade": "정확한 학년 환산값은 표시하지 않습니다. 이 영역에 적용 가능한 검증된 척도가 지정되어 있지 않기 때문입니다.",
+        "scaleExpiredNotice": "{date} 정확한 척도 주장이 제거됨: 척도가 만료됨. 지도 범위는 계속 표시됨.",
+        "exactGrade": "정확한 학년 상당치 {value} (척도 만료 {expires})."
       },
       "nextChecks": {
         "heading": "다음 점검",

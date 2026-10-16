@@ -213,7 +213,9 @@ export interface AdaptiveDomainDetail {
     text: string;
     confidenceTier: "none" | "early" | "moderate" | "high";
     volume: { independentItems: number; required: number; policyVersion: string };
-    exactGradeEquivalent: { shown: false; reason: string };
+    exactGradeEquivalent:
+      | { shown: false; reason: "no_validated_scale_pinned" | "scale_expired"; expiredAt?: string }
+      | { shown: true; value: number; precision: number; artifactId: string; expiresAt: string | null };
   };
   /** R6: server-classified provenance of the domain's external evidence.
    *  null = no external source; render the class verbatim, never re-derive. */

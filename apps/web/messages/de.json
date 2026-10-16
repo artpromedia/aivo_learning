@@ -27062,7 +27062,9 @@
         "heading": "Aktuelle unterrichtliche Einschätzung",
         "bands": "Eigenständiges Niveau {independent} · Niveau mit Hilfe {supported} · Unterrichtsniveau {instructional}",
         "sufficiency": "Belege {level}",
-        "noExactGrade": "Kein exaktes Klassenstufen-Äquivalent wird angezeigt: für diesen Bereich ist keine anwendbare validierte Skala festgelegt."
+        "noExactGrade": "Kein exaktes Klassenstufen-Äquivalent wird angezeigt: für diesen Bereich ist keine anwendbare validierte Skala festgelegt.",
+        "scaleExpiredNotice": "Exakte Skalenaussage am {date} entfernt: die Skala ist abgelaufen. Der Instruktionsbereich bleibt sichtbar.",
+        "exactGrade": "Exakte Klassenstufen-Äquivalenz {value} (Skala läuft ab {expires})."
       },
       "nextChecks": {
         "heading": "Nächste Checks",

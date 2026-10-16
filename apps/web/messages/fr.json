@@ -27062,7 +27062,9 @@
         "heading": "Estimation pédagogique actuelle",
         "bands": "Niveau autonome {independent} · niveau avec aide {supported} · niveau d'enseignement {instructional}",
         "sufficiency": "preuves {level}",
-        "noExactGrade": "Aucun équivalent de niveau exact n'est affiché : aucune échelle validée applicable n'est épinglée pour ce domaine."
+        "noExactGrade": "Aucun équivalent de niveau exact n'est affiché : aucune échelle validée applicable n'est épinglée pour ce domaine.",
+        "scaleExpiredNotice": "Affirmation d'échelle exacte retirée le {date} : l'échelle a expiré. L'intervalle pédagogique reste affiché.",
+        "exactGrade": "Équivalence exacte de niveau {value} (l'échelle expire {expires})."
       },
       "nextChecks": {
         "heading": "Prochaines vérifications",
