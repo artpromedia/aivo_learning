@@ -2911,7 +2911,14 @@
       "entryChangedBody": "La version ouverte est obsolète. Lance la dernière version.",
       "entryChangedRestart": "Lancer la dernière version",
       "entryWithdrawnTitle": "Ce devoir a été retiré",
-      "entryWithdrawnBody": "Ton enseignant a repris ce devoir — rien n’est à rendre."
+      "entryWithdrawnBody": "Ton enseignant a repris ce devoir — rien n’est à rendre.",
+      "savedWorkTitle": "Cette leçon est en cours de mise à jour",
+      "savedWorkBody": "Ton travail est sauvegardé. Cette leçon est en cours de mise à jour, elle ne changera pas encore ta progression.",
+      "savedWorkTryLesson": "Essayer la leçon mise à jour",
+      "savedWorkBack": "Retour aux étapes",
+      "savedWorkKeepSaved": "Ton travail est sauvegardé.",
+      "savedWorkTryUpdated": "Ton travail est sauvegardé. Tu peux essayer la leçon mise à jour.",
+      "savedWorkTeacherReview": "Ton travail est sauvegardé. Un enseignant va le regarder."
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",

@@ -2911,7 +2911,14 @@
       "entryChangedBody": "Die geöffnete Version ist veraltet. Starte die neueste Version.",
       "entryChangedRestart": "Neueste Version starten",
       "entryWithdrawnTitle": "Diese Aufgabe wurde zurückgezogen",
-      "entryWithdrawnBody": "Deine Lehrkraft hat diese Aufgabe zurückgezogen — nichts ist fällig."
+      "entryWithdrawnBody": "Deine Lehrkraft hat diese Aufgabe zurückgezogen — nichts ist fällig.",
+      "savedWorkTitle": "Diese Lektion wird aktualisiert",
+      "savedWorkBody": "Deine Arbeit ist gespeichert. Diese Lektion wird aktualisiert und ändert deinen Fortschritt noch nicht.",
+      "savedWorkTryLesson": "Aktualisierte Lektion ausprobieren",
+      "savedWorkBack": "Zurück zu den Stufen",
+      "savedWorkKeepSaved": "Deine Arbeit ist gespeichert.",
+      "savedWorkTryUpdated": "Deine Arbeit ist gespeichert. Du kannst die aktualisierte Lektion ausprobieren.",
+      "savedWorkTeacherReview": "Deine Arbeit ist gespeichert. Eine Lehrkraft schaut sie sich an."
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",

@@ -2911,7 +2911,14 @@
       "entryChangedBody": "開いたバージョンは古くなっています。最新のバージョンをはじめましょう。",
       "entryChangedRestart": "最新バージョンを始める",
       "entryWithdrawnTitle": "この課題は取り下げられました",
-      "entryWithdrawnBody": "先生がこの課題を取り下げました — 出すものはありません。"
+      "entryWithdrawnBody": "先生がこの課題を取り下げました — 出すものはありません。",
+      "savedWorkTitle": "このレッスンはです",
+      "savedWorkBody": "あなたのはされています。このレッスンはのため、まだにされません。",
+      "savedWorkTryLesson": "されたレッスンをす",
+      "savedWorkBack": "ステージにる",
+      "savedWorkKeepSaved": "あなたのはされています。",
+      "savedWorkTryUpdated": "あなたのはされています。されたレッスンをすことができます。",
+      "savedWorkTeacherReview": "あなたのはされています。がします。"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",

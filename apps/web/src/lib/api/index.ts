@@ -7153,6 +7153,8 @@ export interface DomainReviewQueueItem {
   status: string;
   responseId: string;
   learnerId: string;
+  /** Server-provided display name on the roster queue (no learnerId param). */
+  learnerName?: string;
   sessionId: string;
   stepId: string;
   itemId: string;
@@ -7164,10 +7166,10 @@ export interface DomainReviewQueueItem {
   aiSuggestion: unknown | null;
 }
 
-export const listDomainReviews = (learnerId: string): Promise<Result<{ reviews: DomainReviewQueueItem[] }>> =>
+export const listDomainReviews = (learnerId?: string): Promise<Result<{ reviews: DomainReviewQueueItem[] }>> =>
   viaService<{ reviews: DomainReviewQueueItem[] }, { reviews: DomainReviewQueueItem[] }>(
     "learning",
-    `/api/learning/domain-reviews?learnerId=${encodeURIComponent(learnerId)}`,
+    `/api/learning/domain-reviews?learnerId=${learnerId ?? ""}`,
     (wire) => wire,
     () =>
       unavailable<{ reviews: DomainReviewQueueItem[] }>(

@@ -2911,7 +2911,14 @@
       "entryChangedBody": "A versão que você abriu está desatualizada. Comece a mais recente.",
       "entryChangedRestart": "Começar a versão mais recente",
       "entryWithdrawnTitle": "Esta tarefa foi removida",
-      "entryWithdrawnBody": "Seu professor retomou esta tarefa — nada está pendente."
+      "entryWithdrawnBody": "Seu professor retomou esta tarefa — nada está pendente.",
+      "savedWorkTitle": "Esta lição está a ser atualizada",
+      "savedWorkBody": "O teu trabalho está guardado. Esta lição está a ser atualizada, por isso ainda não muda o teu progresso.",
+      "savedWorkTryLesson": "Experimentar a lição atualizada",
+      "savedWorkBack": "Voltar às etapas",
+      "savedWorkKeepSaved": "O teu trabalho está guardado.",
+      "savedWorkTryUpdated": "O teu trabalho está guardado. Podes experimentar a lição atualizada.",
+      "savedWorkTeacherReview": "O teu trabalho está guardado. Um professor vai vê-lo."
     },
     "scratchPad": {
       "toolbarLabel": "Ferramentas de desenho",

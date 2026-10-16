@@ -6306,7 +6306,14 @@
       "entryChangedBody": "The version you opened is out of date. Start the latest version instead.",
       "entryChangedRestart": "Start the latest version",
       "entryWithdrawnTitle": "This assignment was removed",
-      "entryWithdrawnBody": "Your teacher took this assignment back, nothing is due."
+      "entryWithdrawnBody": "Your teacher took this assignment back, nothing is due.",
+      "savedWorkTitle": "This lesson is getting a refresh",
+      "savedWorkBody": "Your work is saved. This lesson is being updated, so it won't change your progress yet.",
+      "savedWorkTryLesson": "Try the updated lesson",
+      "savedWorkBack": "Back to stages",
+      "savedWorkKeepSaved": "Your work is saved.",
+      "savedWorkTryUpdated": "Your work is saved. You can try the updated lesson.",
+      "savedWorkTeacherReview": "Your work is saved. A teacher will take a look."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

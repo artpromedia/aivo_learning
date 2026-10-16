@@ -2911,7 +2911,14 @@
       "entryChangedBody": "आपने जो संस्करण खोला वह पुराना है। नवीनतम संस्करण शुरू करें।",
       "entryChangedRestart": "नवीनतम संस्करण शुरू करें",
       "entryWithdrawnTitle": "यह कार्य हटा दिया गया",
-      "entryWithdrawnBody": "आपके शिक्षक ने यह कार्य वापस ले लिया — कुछ देय नहीं है।"
+      "entryWithdrawnBody": "आपके शिक्षक ने यह कार्य वापस ले लिया — कुछ देय नहीं है।",
+      "savedWorkTitle": "यह पाठ अपडेट हो रहा है",
+      "savedWorkBody": "आपका काम सहेजा गया है। यह पाठ अपडेट हो रहा है, इसलिए अभी आपकी प्रगति नहीं बदलेगी।",
+      "savedWorkTryLesson": "अपडेट किया गया पाठ आज़माएँ",
+      "savedWorkBack": "चरणों पर वापस जाएँ",
+      "savedWorkKeepSaved": "आपका काम सहेजा गया है।",
+      "savedWorkTryUpdated": "आपका काम सहेजा गया है। आप अपडेट किया गया पाठ आज़मा सकते हैं।",
+      "savedWorkTeacherReview": "आपका काम सहेजा गया है। एक शिक्षक इसे देखेगा।"
     },
     "scratchPad": {
       "toolbarLabel": "चित्र बनाने के उपकरण",

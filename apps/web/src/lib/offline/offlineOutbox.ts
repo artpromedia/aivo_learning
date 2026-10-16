@@ -507,7 +507,7 @@ export function queueLessonShellCompletion(
     endpoint: `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`,
     method: "POST",
     body: {},
-    ...(owner ? { context: { sessionId, learnerId: owner.learnerId, tutorSlug: owner.tutorSlug, mode: owner.mode } } : {}),
+    ...(owner ? { context: { sessionId, learnerId: owner.learnerId, tutorSlug: owner.tutorSlug, mode: owner.mode, ...(owner.contentVersion ? { contentVersion: owner.contentVersion } : {}) } } : {}),
   });
 }
 
@@ -516,6 +516,10 @@ export interface LessonShellCompletionOwner {
   learnerId: string;
   tutorSlug: string;
   mode: string;
+  /** F1: the served content version — the flush revalidates it via
+   * /api/learning/content/revalidate before replaying the completion, so a
+   * lesson quarantined while the device was offline is set aside, not scored. */
+  contentVersion?: string;
 }
 
 /**

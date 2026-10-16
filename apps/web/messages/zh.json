@@ -2911,7 +2911,14 @@
       "entryChangedBody": "你打开的版本已经过时。改为开始最新版本吧。",
       "entryChangedRestart": "开始最新版本",
       "entryWithdrawnTitle": "这份作业已被收回",
-      "entryWithdrawnBody": "你的老师收回了这份作业 — 没有要交的东西。"
+      "entryWithdrawnBody": "你的老师收回了这份作业 — 没有要交的东西。",
+      "savedWorkTitle": "",
+      "savedWorkBody": "。，。",
+      "savedWorkTryLesson": "",
+      "savedWorkBack": "",
+      "savedWorkKeepSaved": "",
+      "savedWorkTryUpdated": "。。",
+      "savedWorkTeacherReview": "。。"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",

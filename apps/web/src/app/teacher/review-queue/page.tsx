@@ -1,32 +1,32 @@
 "use client";
 
 /**
- * Teacher "Responses to review" queue (abc-design §A).
+ * Teacher "Responses to review" roster queue (abc-design §A).
  *
- * Open-ended scored work (writing, retell, expressive responses) lands here
- * as pending_review until an adult confirms or rejects it. Confirmed
- * responses feed the existing mastery evidence path upstream; rejected ones
- * stay recorded. AI suggestions render as context only — never applied.
+ * The server resolves the caller's authorized roster (active
+ * teacher/therapist relationships, or tenant scope for admins) and returns
+ * every pending review grouped-ready — no learner-ID entry. Confirmed
+ * responses feed the existing mastery evidence path upstream; rejected
+ * ones stay recorded. AI suggestions render as context only — never
+ * applied.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { listDomainReviews, decideDomainReview, type DomainReviewQueueItem } from "@/lib/api";
 
 export default function TeacherReviewQueuePage() {
   const t = useTranslations("teacher.reviewQueue");
-  const [learnerId, setLearnerId] = useState("");
   const [items, setItems] = useState<DomainReviewQueueItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<"idle" | "empty" | "unavailable">("idle");
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
 
-  async function load() {
-    if (!learnerId.trim()) return;
+  const load = useCallback(async () => {
     setLoading(true);
     setNotice("");
-    const r = await listDomainReviews(learnerId.trim());
+    const r = await listDomainReviews();
     setLoading(false);
     if (r.status === "success") {
       const pending = (r.data?.reviews ?? []).filter((x) => x.status === "pending");
@@ -35,7 +35,11 @@ export default function TeacherReviewQueuePage() {
     } else {
       setStatus("unavailable");
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   async function decide(responseId: string, decision: "confirmed" | "rejected", correct?: boolean) {
     setBusy(responseId);
@@ -53,60 +57,77 @@ export default function TeacherReviewQueuePage() {
     }
   }
 
+  const byLearner = new Map<string, DomainReviewQueueItem[]>();
+  for (const it of items) {
+    const name = it.learnerName ?? it.learnerId;
+    const group = byLearner.get(name) ?? [];
+    group.push(it);
+    byLearner.set(name, group);
+  }
+
   return (
     <main className="mx-auto max-w-4xl p-6">
       <h1 className="mb-1 text-2xl font-bold">{t("title")}</h1>
       <p className="mb-6 text-sm text-slate-500">{t("subtitle")}</p>
-
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        <label className="text-sm font-medium">{t("learner")}</label>
-        <input
-          value={learnerId}
-          onChange={(e) => setLearnerId(e.target.value)}
-          placeholder={t("learnerPlaceholder")}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-        />
-        <button onClick={() => void load()} className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-semibold text-white dark:bg-slate-100 dark:text-slate-900">
-          {t("load")}
-        </button>
-      </div>
 
       {notice && <div className="mb-4 rounded-lg bg-slate-100 px-3 py-2 text-sm dark:bg-slate-800">{notice}</div>}
       {loading && <div className="py-8 text-center text-sm text-slate-500">…</div>}
       {status === "unavailable" && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-700 dark:bg-amber-950">{t("unavailable")}</div>}
       {status === "empty" && <div className="rounded-lg border border-slate-200 p-4 text-sm text-slate-500 dark:border-slate-700">{t("empty")}</div>}
 
-      <ul className="grid gap-3">
-        {items.map((it) => (
-          <li key={it.reviewId} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-amber-600">{t("pending")}</span>
-              <span className="text-xs text-slate-400">{it.itemId.slice(0, 8)} · v{it.itemVersion}</span>
-            </div>
-            <div className="mb-2 text-sm">
-              <span className="font-medium">{t("responded")}: </span>
-              <code className="text-xs">{JSON.stringify(it.response)}</code>
-            </div>
-            {it.rubricVersion && <div className="mb-2 text-xs text-slate-500">{t("rubric")}: {it.rubricVersion}</div>}
-            {it.aiSuggestion != null && (
-              <div className="mb-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800">
-                {t("aiSuggestion")}: <code>{JSON.stringify(it.aiSuggestion)}</code>
-              </div>
-            )}
-            <div className="mt-3 flex gap-2">
-              <button disabled={busy === it.responseId} onClick={() => void decide(it.responseId, "confirmed", true)} className="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 disabled:opacity-40">
-                {t("confirm")}
-              </button>
-              <button disabled={busy === it.responseId} onClick={() => void decide(it.responseId, "confirmed", false)} className="rounded-lg border border-slate-400 px-3 py-1.5 text-xs font-semibold text-slate-600 disabled:opacity-40">
-                {t("confirmIncorrect")}
-              </button>
-              <button disabled={busy === it.responseId} onClick={() => void decide(it.responseId, "rejected")} className="rounded-lg border border-red-400 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-40">
-                {t("reject")}
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      {[...byLearner.entries()].map(([learnerName, group]) => (
+        <section key={learnerName} className="mb-8">
+          <h2 className="mb-3 border-b border-slate-200 pb-2 text-lg font-semibold dark:border-slate-700">{learnerName}</h2>
+          <ul className="grid gap-3">
+            {group.map((it) => (
+              <li key={it.reviewId} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span>{t("pending")}</span>
+                  <span>·</span>
+                  <span>{new Date(it.createdAt).toLocaleString()}</span>
+                  {it.rubricVersion && (
+                    <>
+                      <span>·</span>
+                      <span>{t("rubric", { v: it.rubricVersion })}</span>
+                    </>
+                  )}
+                </div>
+                <pre className="mb-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm dark:bg-slate-900">
+                  {typeof it.response === "string" ? it.response : JSON.stringify(it.response, null, 2)}
+                </pre>
+                {it.aiSuggestion != null && (
+                  <p className="mb-3 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                    {t("aiSuggestion")}: {JSON.stringify(it.aiSuggestion)}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    disabled={busy === it.responseId}
+                    onClick={() => void decide(it.responseId, "confirmed", true)}
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {t("confirm")}
+                  </button>
+                  <button
+                    disabled={busy === it.responseId}
+                    onClick={() => void decide(it.responseId, "confirmed", false)}
+                    className="rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {t("confirmIncorrect")}
+                  </button>
+                  <button
+                    disabled={busy === it.responseId}
+                    onClick={() => void decide(it.responseId, "rejected")}
+                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300"
+                  >
+                    {t("reject")}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
   );
 }

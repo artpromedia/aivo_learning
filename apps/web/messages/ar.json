@@ -2911,7 +2911,14 @@
       "entryChangedBody": "النسخة التي فتحتها قديمة. ابدأ أحدث نسخة.",
       "entryChangedRestart": "ابدأ أحدث نسخة",
       "entryWithdrawnTitle": "أُزيل هذا الواجب",
-      "entryWithdrawnBody": "استرجع معلمك هذا الواجب — لا يوجد شيء مستحق."
+      "entryWithdrawnBody": "استرجع معلمك هذا الواجب — لا يوجد شيء مستحق.",
+      "savedWorkTitle": "هذا الدرس قيد التحديث",
+      "savedWorkBody": "عملك محفوظ. هذا الدرس قيد التحديث، لذا لن يغيّر تقدمك بعد.",
+      "savedWorkTryLesson": "جرّب الدرس المحدّث",
+      "savedWorkBack": "العودة إلى المراحل",
+      "savedWorkKeepSaved": "عملك محفوظ.",
+      "savedWorkTryUpdated": "عملك محفوظ. يمكنك تجربة الدرس المحدّث.",
+      "savedWorkTeacherReview": "عملك محفوظ. سيلقي معلم نظرة عليه."
     },
     "scratchPad": {
       "toolbarLabel": "أدوات الرسم",

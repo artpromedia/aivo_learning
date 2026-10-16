@@ -246,6 +246,9 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // /api/admin-svc/internal/moderation above).
   "/api/support-cases/internal/sweep",
   "/api/recommendations/internal/evidence-corrections",
+  // Service-token internal receiver (same precedent as evidence-corrections
+  // above): writes are receipted by the durable recommendation row + notifier.
+  "/api/recommendations/internal/rebaseline-requests",
   // Read-only version freshness lookup (select() only — nothing persists);
   // POST solely to carry the contentVersions[] payload.
   "/api/learning/content/revalidate",
