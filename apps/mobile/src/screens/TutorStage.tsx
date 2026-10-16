@@ -201,7 +201,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       // Bounded: set-aside, stale (>24 h) or thrice-refused intents are not
       // brought back (they keep replaying until parked; the server's
       // unclaimed-completion sweeper finishes the claim otherwise).
-      pending: async (): Promise<string | null> => (learnerId ? pendingLessonShellCompletion(outbox, { learnerId, tutorSlug: stageTutor, mode: sessionMode }) : null),
+      pending: async (): Promise<string | null> => {
+        const owner = learnerId ? { learnerId, tutorSlug: stageTutor, mode: sessionMode } : null;
+        return owner ? pendingLessonShellCompletion(outbox, owner) : null;
+      },
       setAside: async (sessionId: string): Promise<void> => {
         await setAsideLessonShellCompletion(outbox, sessionId);
       },
