@@ -66,6 +66,9 @@
         ],
         "f2-learner-continuity": [
           "test/f2-learner-continuity.test.ts"
+        ],
+        "ws3-contribution-versions": [
+          "test/contribution-versions.test.ts"
         ]
       },
       "nonDbSkipGates": [
