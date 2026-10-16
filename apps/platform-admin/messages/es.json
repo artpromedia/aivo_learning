@@ -590,6 +590,7 @@
     },
     "forecast": {
       "title": "Pronóstico",
+      "confidence": "Confianza",
       "history": "Historial de pronósticos",
       "runLabel": "Ejecución {run}, versión del alcance {version}",
       "noForecast": "Aún no hay pronósticos. Ejecuta uno para empezar a planificar.",

@@ -581,6 +581,7 @@
     "coverage": { "complete": "Complete coverage", "partial": "Partial coverage" },
     "forecast": {
       "title": "Forecast",
+      "confidence": "Confidence",
       "history": "Forecast history",
       "runLabel": "Run {run}, scope version {version}",
       "noForecast": "No forecasts yet. Run a forecast to begin planning.",

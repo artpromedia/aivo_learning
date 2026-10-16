@@ -590,6 +590,7 @@
     },
     "forecast": {
       "title": "预测",
+      "confidence": "置信度",
       "history": "预测历史",
       "runLabel": "运行 {run}，范围版本 {version}",
       "noForecast": "尚无预测。运行预测以开始规划。",

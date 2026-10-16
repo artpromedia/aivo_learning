@@ -590,6 +590,7 @@
     },
     "forecast": {
       "title": "Prévision",
+      "confidence": "Confiance",
       "history": "Historique des prévisions",
       "runLabel": "Exécution {run}, version du périmètre {version}",
       "noForecast": "Aucune prévision. Lancez-en une pour commencer la planification.",

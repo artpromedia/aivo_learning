@@ -590,6 +590,7 @@
     },
     "forecast": {
       "title": "Prognose",
+      "confidence": "Konfidenz",
       "history": "Prognoseverlauf",
       "runLabel": "Lauf {run}, Bereichsversion {version}",
       "noForecast": "Noch keine Prognosen. Führen Sie eine Prognose zur Planung aus.",

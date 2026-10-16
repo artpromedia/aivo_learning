@@ -257,16 +257,21 @@ export function ContentSufficiencyDetailClient({ scopeId, canManage }: { scopeId
     event.preventDefault();
     if (!scope || !isValidScenario(scenario)) { setMessage(t("states.validation")); return; }
     setBusy(true);
-    const result = await submitScenarioOnce(scope, scenario, patchContentSufficiencyScope);
-    setBusy(false);
-    if (result.status === "success") {
-      setScope(result.data.scope);
-      setScenario(result.data.scope.scenario);
-      setMessage(t("states.saved"));
-    } else if (result.status === "error" && result.code === "STALE_VERSION") {
-      setStale(true);
-      setMessage("");
+    try {
+      const result = await submitScenarioOnce(scope, scenario, patchContentSufficiencyScope);
+      if (result.status === "success") {
+        setScope(result.data.scope);
+        setScenario(result.data.scope.scenario);
+        setMessage(t("states.saved"));
+      } else if (result.status === "error" && result.code === "STALE_VERSION") {
+        setStale(true);
+        setMessage("");
       } else setMessage(t("states.unavailable"));
+    } catch {
+      setMessage(t("states.unavailable"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const runForecast = () => runOnce(forecastLock, async () => {

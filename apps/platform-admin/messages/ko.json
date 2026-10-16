@@ -590,6 +590,7 @@
     },
     "forecast": {
       "title": "예측",
+      "confidence": "신뢰도",
       "history": "예측 기록",
       "runLabel": "실행 {run}, 범위 버전 {version}",
       "noForecast": "아직 예측이 없습니다. 계획을 시작하려면 예측을 실행하세요.",
