@@ -20,6 +20,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { domainItems, domainItemResponses, domainItemStats, domainResponseReviews } from "@aivo/db";
 import { domainScorerFor, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
 
+
 export type DomainItemStatus = "draft" | "in_review" | "approved" | "retired";
 export type DomainScoringMode = "auto" | "adult_review" | "unscored";
 
@@ -52,7 +53,8 @@ export function domainItemForClient(item: DomainItemRow) {
 }
 
 export interface DomainScoreOutcome {
-  itemId: string;
+  /** Null when the response was recorded against a missing/unapproved item. */
+  itemId: string | null;
   itemVersion: number;
   scorerVersion: string | null;
   result: DomainScoreResult | "recorded" | "pending_review";
@@ -67,36 +69,44 @@ const CALIBRATION_MIN_ATTEMPTS = 30;
 const CALIBRATION_LOW = 0.1;
 const CALIBRATION_HIGH = 0.95;
 
+/**
+ * One atomic upsert — attempts/correct increment in SQL (no read-then-write
+ * race), then the flag is computed from the POST-update row inside the same
+ * statement's RETURNING read.
+ */
 async function updateCalibrationStats(db: any, item: DomainItemRow, correct: boolean): Promise<void> {
-  const [existing] = await db
-    .select()
-    .from(domainItemStats)
-    .where(eq(domainItemStats.itemId, item.id))
-    .limit(1);
-  const attempts = (existing?.attempts ?? 0) + 1;
-  const correctCount = (existing?.correct ?? 0) + (correct ? 1 : 0);
-  const p = correctCount / attempts;
-  const flagged =
-    attempts >= CALIBRATION_MIN_ATTEMPTS && (p < CALIBRATION_LOW || p > CALIBRATION_HIGH)
-      ? {
-          flaggedAt: existing?.flaggedAt ?? new Date(),
-          flagReason: p < CALIBRATION_LOW ? "calibration_low_p" : "calibration_high_p",
-        }
-      : { flaggedAt: existing?.flaggedAt ?? null, flagReason: existing?.flagReason ?? null };
-  await db
+  const [row] = await db
     .insert(domainItemStats)
     .values({
       itemId: item.id,
       itemVersion: item.version,
-      attempts,
-      correct: correctCount,
-      pValue: p,
-      ...flagged,
+      attempts: 1,
+      correct: correct ? 1 : 0,
+      pValue: correct ? 1 : 0,
     })
     .onConflictDoUpdate({
       target: domainItemStats.itemId,
-      set: { itemVersion: item.version, attempts, correct: correctCount, pValue: p, ...flagged, updatedAt: new Date() },
-    });
+      set: {
+        itemVersion: item.version,
+        attempts: sql`${domainItemStats.attempts} + 1`,
+        correct: sql`${domainItemStats.correct} + ${correct ? 1 : 0}`,
+        pValue: sql`(${domainItemStats.correct} + ${correct ? 1 : 0})::float / (${domainItemStats.attempts} + 1)`,
+        updatedAt: new Date(),
+      },
+    })
+    .returning({ attempts: domainItemStats.attempts, correct: domainItemStats.correct, flaggedAt: domainItemStats.flaggedAt, flagReason: domainItemStats.flagReason });
+  const attempts = row?.attempts ?? 1;
+  const correctCount = row?.correct ?? 0;
+  const p = correctCount / attempts;
+  if (attempts >= CALIBRATION_MIN_ATTEMPTS && (p < CALIBRATION_LOW || p > CALIBRATION_HIGH) && !row?.flaggedAt) {
+    await db
+      .update(domainItemStats)
+      .set({
+        flaggedAt: new Date(),
+        flagReason: p < CALIBRATION_LOW ? "calibration_low_p" : "calibration_high_p",
+      })
+      .where(eq(domainItemStats.itemId, item.id));
+  }
 }
 
 /**
@@ -134,17 +144,25 @@ export async function scoreBankedDomainResponse(
     idempotencyKey: string;
   },
 ): Promise<DomainScoreOutcome> {
+  // Scoped replay: the client-chosen idempotency key (attempt clientEventId)
+  // is only authoritative within its (tenant, session, step) — the same key
+  // from another learner's session is a different attempt entirely.
   const [prior] = await db
-    .select({ id: domainItemResponses.id, result: domainItemResponses.result })
+    .select({ id: domainItemResponses.id, result: domainItemResponses.result, itemId: domainItemResponses.itemId, scorerVersion: domainItemResponses.scorerVersion, itemVersion: domainItemResponses.itemVersion })
     .from(domainItemResponses)
-    .where(eq(domainItemResponses.idempotencyKey, input.idempotencyKey))
+    .where(and(
+      eq(domainItemResponses.tenantId, input.tenantId),
+      eq(domainItemResponses.sessionId, input.sessionId),
+      eq(domainItemResponses.stepId, input.stepId),
+      eq(domainItemResponses.idempotencyKey, input.idempotencyKey),
+    ))
     .limit(1);
   if (prior) {
     const result = prior.result as DomainScoreOutcome["result"];
     return {
-      itemId: "",
-      itemVersion: input.itemVersion,
-      scorerVersion: null,
+      itemId: prior.itemId ?? null,
+      itemVersion: prior.itemVersion ?? input.itemVersion,
+      scorerVersion: prior.scorerVersion ?? null,
       result,
       feedsMastery: result === "correct" || result === "incorrect",
       correct: result === "correct" ? true : result === "incorrect" ? false : null,
@@ -162,7 +180,7 @@ export async function scoreBankedDomainResponse(
         learnerId: input.learnerId,
         sessionId: input.sessionId,
         stepId: input.stepId,
-        itemId: item?.id ?? "00000000-0000-0000-0000-000000000000",
+        itemId: item?.id ?? null,
         itemVersion: input.itemVersion,
         scorerVersion,
         response: input.response ?? {},
@@ -177,7 +195,7 @@ export async function scoreBankedDomainResponse(
   // Unapproved/missing item or unscored mode → recorded, zero credit.
   if (!item || item.status !== "approved" || item.scoringMode === "unscored") {
     const responseId = await record("recorded", null, null);
-    return { itemId: item?.id ?? "", itemVersion: input.itemVersion, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
+    return { itemId: item?.id ?? null, itemVersion: input.itemVersion, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
   }
 
   if (item.scoringMode === "adult_review") {
@@ -213,10 +231,29 @@ export async function scoreBankedDomainResponse(
   };
 }
 
-/** Adult review confirm/reject. Only a CONFIRMED score feeds mastery. */
+/**
+ * Adult review confirm/reject. A CONFIRMED decision REQUIRES an explicit
+ * boolean `score.correct` — a missing score is a 400, never a silent
+ * incorrect — and emits one mastery observation through the SAME outbox
+ * path the lesson uses (source `adult_review`, reviewer id + rubric version
+ * in the evidence). A repeated decide still 409s before any emit.
+ */
 export async function decideDomainReview(
   db: any,
-  input: { responseId: string; reviewerId: string; decision: "confirmed" | "rejected"; score?: unknown },
+  input: {
+    responseId: string;
+    reviewerId: string;
+    decision: "confirmed" | "rejected";
+    score?: { correct?: unknown };
+    /** Skill the original lesson step exercised — the observation's skill_id. */
+    skillId: string;
+    learnerId: string;
+    tenantId: string;
+    sessionId: string;
+    stepId: string;
+    itemId: string | null;
+    itemVersion: number;
+  },
 ): Promise<{ ok: true; confirmedResult: boolean | null } | { ok: false; status: number; error: string }> {
   const [review] = await db
     .select()
@@ -226,18 +263,41 @@ export async function decideDomainReview(
   if (!review) return { ok: false, status: 404, error: "review_not_found" };
   if (review.status !== "pending") return { ok: false, status: 409, error: "review_already_decided" };
 
+  if (input.decision === "confirmed" && typeof input.score?.correct !== "boolean") {
+    return { ok: false, status: 400, error: "score_required" };
+  }
+
   await db
     .update(domainResponseReviews)
     .set({ status: input.decision, reviewerId: input.reviewerId, score: input.score ?? null, reviewedAt: new Date() })
     .where(eq(domainResponseReviews.id, review.id));
 
   if (input.decision === "confirmed") {
-    const score = (input.score ?? null) as { correct?: boolean } | null;
-    const correct = score?.correct === true;
+    const correct = input.score!.correct === true;
     await db
       .update(domainItemResponses)
       .set({ result: correct ? "correct" : "incorrect", scoredAt: new Date() })
       .where(eq(domainItemResponses.id, input.responseId));
+    // Adult-confirmed scores reach mastery through the existing observation
+    // path — the same learning.mastery_observations outbox event the lesson
+    // completion emits, tagged source=adult_review with reviewer + rubric.
+    // event_id keys off the step so this can never double-count.
+    const { emitMasteryObservations } = await import("./mastery-signal-emitter.js");
+    await emitMasteryObservations({
+      db,
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      sessionId: input.sessionId,
+      movements: [],
+      steps: [{
+        stepId: input.stepId,
+        skillId: input.skillId,
+        correct,
+        source: "adult_review",
+        ...(input.itemId ? { itemId: input.itemId, itemVersion: input.itemVersion } : {}),
+        meta: { reviewerId: input.reviewerId, rubricVersion: review.rubricVersion ?? null },
+      }],
+    });
     return { ok: true, confirmedResult: correct };
   }
   await db

@@ -70,7 +70,8 @@ export const domainItemResponses = pgTable(
     learnerId: uuid("learner_id").notNull(),
     sessionId: uuid("session_id").notNull(),
     stepId: text("step_id").notNull(),
-    itemId: uuid("item_id").notNull(),
+    /** Null only for responses recorded against a missing/unapproved itemRef. */
+    itemId: uuid("item_id"),
     itemVersion: integer("item_version").notNull(),
     scorerVersion: text("scorer_version"),
     response: jsonb("response").notNull().default({}),
@@ -81,7 +82,10 @@ export const domainItemResponses = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
-    uq: uniqueIndex("uq_domain_item_responses_idem").on(t.idempotencyKey),
+    // Scoped replay: the client-controlled idempotency key is unique only
+    // within its (tenant, session, step) scope — two learners sharing a
+    // clientEventId get independent rows.
+    uq: uniqueIndex("uq_domain_item_responses_idem").on(t.tenantId, t.sessionId, t.stepId, t.idempotencyKey),
     idx: index("idx_domain_item_responses_learner").on(t.tenantId, t.learnerId),
   }),
 );

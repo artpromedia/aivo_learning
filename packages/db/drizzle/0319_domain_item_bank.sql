@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS "domain_item_responses" (
   "learner_id" uuid NOT NULL,
   "session_id" uuid NOT NULL,
   "step_id" text NOT NULL,
-  "item_id" uuid NOT NULL,
+  "item_id" uuid,
   "item_version" integer NOT NULL,
   "scorer_version" text,
   "response" jsonb DEFAULT '{}'::jsonb NOT NULL,
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS "domain_item_responses" (
   "idempotency_key" text NOT NULL,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS "uq_domain_item_responses_idem" ON "domain_item_responses" ("idempotency_key");
+CREATE UNIQUE INDEX IF NOT EXISTS "uq_domain_item_responses_idem" ON "domain_item_responses" ("tenant_id", "session_id", "step_id", "idempotency_key");
 CREATE INDEX IF NOT EXISTS "idx_domain_item_responses_learner" ON "domain_item_responses" ("tenant_id", "learner_id");
 
 CREATE TABLE IF NOT EXISTS "domain_response_reviews" (

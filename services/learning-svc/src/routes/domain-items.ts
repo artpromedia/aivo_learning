@@ -17,7 +17,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { appendAudit, auditEvents, domainItems, domainItemResponses, domainItemStats, domainResponseReviews, learners } from "@aivo/db";
+import { appendAudit, auditEvents, domainItems, domainItemResponses, domainItemStats, domainResponseReviews, learners, learnerTeachers, learnerTherapists } from "@aivo/db";
 import { extractAuth } from "../lib/tenant.js";
 import { decideDomainReview, domainItemForClient, loadDomainItem, type DomainItemRow } from "../services/domain-item-bank.js";
 import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
@@ -47,14 +47,49 @@ async function requirePlatformAdmin(request: FastifyRequest, reply: FastifyReply
   return auth;
 }
 
+/**
+ * §A review-authority (review fix): an adult review may only be decided by
+ *   - a TEACHER or THERAPIST with an ACTIVE relationship to THIS learner
+ *     (learner_teachers / learner_therapists row, status ACCEPTED) — a bare
+ *     tenant match is NOT enough;
+ *   - a SCHOOL_ADMIN or DISTRICT_ADMIN in the learner's tenant;
+ *   - PLATFORM_ADMIN.
+ * Parents can never confirm/reject their own child's scores.
+ */
+async function activeTeacherLink(db: any, learnerId: string, userId: string, tenantId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: learnerTeachers.id })
+    .from(learnerTeachers)
+    .where(and(
+      eq(learnerTeachers.learnerId, learnerId),
+      eq(learnerTeachers.teacherUserId, userId),
+      eq(learnerTeachers.tenantId, tenantId),
+      eq(learnerTeachers.status, "ACCEPTED"),
+    ))
+    .limit(1);
+  return Boolean(row);
+}
+
+async function activeTherapistLink(db: any, learnerId: string, userId: string, tenantId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: learnerTherapists.id })
+    .from(learnerTherapists)
+    .where(and(
+      eq(learnerTherapists.learnerId, learnerId),
+      eq(learnerTherapists.therapistUserId, userId),
+      eq(learnerTherapists.tenantId, tenantId),
+      eq(learnerTherapists.status, "ACCEPTED"),
+    ))
+    .limit(1);
+  return Boolean(row);
+}
+
 async function reviewerCanAccess(
   request: FastifyRequest,
   reply: FastifyReply,
   db: any,
   learnerId: string,
 ) {
-  // Reuse the canonical learner-access gate: teachers/parents of the
-  // learner's tenant pass; the role check below narrows to adults.
   const auth = await extractAuth(request);
   if (!auth?.tenantId) {
     reply.code(401).send({ error: "Authentication required" });
@@ -65,17 +100,62 @@ async function reviewerCanAccess(
     reply.code(404).send({ error: "Learner not found" });
     return null;
   }
-  const isPlatformAdmin = auth.role === "PLATFORM_ADMIN";
-  const adultRole = ["PARENT", "TEACHER", "SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN"].includes(auth.role ?? "");
-  if (!adultRole) {
-    reply.code(403).send({ error: "adult_review_authority_required" });
-    return null;
+  const learnerTenant = row.tenantId as string;
+  const role = String(auth.role ?? "");
+  if (role === "PLATFORM_ADMIN" || role === "service") {
+    return { auth, tenantId: learnerTenant };
   }
-  if (!isPlatformAdmin && auth.tenantId !== row.tenantId) {
+  if (role === "SCHOOL_ADMIN" || role === "DISTRICT_ADMIN") {
+    if (auth.tenantId === learnerTenant) return { auth, tenantId: learnerTenant };
     reply.code(403).send({ error: "Forbidden: tenant mismatch" });
     return null;
   }
-  return { auth, tenantId: row.tenantId as string };
+  if (role === "TEACHER" || role === "THERAPIST") {
+    if (auth.tenantId !== learnerTenant) {
+      reply.code(403).send({ error: "Forbidden: tenant mismatch" });
+      return null;
+    }
+    const linked = role === "TEACHER"
+      ? await activeTeacherLink(db, learnerId, auth.sub, learnerTenant)
+      : await activeTherapistLink(db, learnerId, auth.sub, learnerTenant);
+    if (!linked) {
+      reply.code(403).send({ error: "active_learner_relationship_required" });
+      return null;
+    }
+    return { auth, tenantId: learnerTenant };
+  }
+  reply.code(403).send({ error: "adult_review_authority_required" });
+  return null;
+}
+
+/** Every learner id the caller may review for — the roster queue's scope. */
+async function reviewerLearnerScope(
+  auth: { role?: string; sub: string; tenantId?: string },
+  db: any,
+): Promise<{ ok: true; learnerIds: string[] } | { ok: false; status: number; error: string }> {
+  const role = String(auth.role ?? "");
+  if (role === "PLATFORM_ADMIN" || role === "service" || role === "SCHOOL_ADMIN" || role === "DISTRICT_ADMIN") {
+    const rows = await db
+      .select({ learnerId: domainItemResponses.learnerId })
+      .from(domainItemResponses)
+      .innerJoin(domainResponseReviews, eq(domainResponseReviews.responseId, domainItemResponses.id))
+      .where(and(
+        eq(domainResponseReviews.status, "pending"),
+        role === "PLATFORM_ADMIN" || role === "service" ? undefined : eq(domainItemResponses.tenantId, auth.tenantId!),
+      ))
+      .groupBy(domainItemResponses.learnerId);
+    return { ok: true, learnerIds: rows.map((r: { learnerId: string }) => r.learnerId) };
+  }
+  if (role === "TEACHER" || role === "THERAPIST") {
+    const linkTable = role === "TEACHER" ? learnerTeachers : learnerTherapists;
+    const userCol = role === "TEACHER" ? learnerTeachers.teacherUserId : learnerTherapists.therapistUserId;
+    const rows = await db
+      .select({ learnerId: linkTable.learnerId })
+      .from(linkTable)
+      .where(and(eq(userCol, auth.sub), eq(linkTable.tenantId, auth.tenantId!), eq(linkTable.status, "ACCEPTED")));
+    return { ok: true, learnerIds: rows.map((r: { learnerId: string }) => r.learnerId) };
+  }
+  return { ok: false, status: 403, error: "adult_review_authority_required" };
 }
 
 /** Item-bank mutations audit like every other governed write — one
@@ -234,15 +314,31 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
 
   app.get("/api/learning/domain-reviews", { schema: { tags: ["DomainItems"], operationId: "listDomainReviews", querystring: LOOSE } }, async (request, reply) => {
     const q = request.query as { learnerId?: string };
-    if (!q.learnerId) return reply.code(400).send({ error: "learnerId_required" });
-    const access = await reviewerCanAccess(request, reply, db, q.learnerId);
-    if (!access) return;
+    const auth = await extractAuth(request);
+    if (!auth?.tenantId) return reply.code(401).send({ error: "Authentication required" });
+
+    // Roster queue: without learnerId the caller gets the pending reviews
+    // for EVERY learner they are authorized for (teacher/therapist = their
+    // active-relationship roster; school/district/platform admins = their
+    // tenant scope), each row carrying the learner display name.
+    let learnerScope: string[];
+    if (q.learnerId) {
+      const access = await reviewerCanAccess(request, reply, db, q.learnerId);
+      if (!access) return;
+      learnerScope = [q.learnerId];
+    } else {
+      const scope = await reviewerLearnerScope({ role: auth.role, sub: auth.sub, tenantId: auth.tenantId }, db);
+      if (!scope.ok) return reply.code(scope.status).send({ error: scope.error });
+      learnerScope = scope.learnerIds;
+      if (learnerScope.length === 0) return { reviews: [] };
+    }
     const rows = await db
       .select({
         reviewId: domainResponseReviews.id,
         status: domainResponseReviews.status,
         responseId: domainItemResponses.id,
         learnerId: domainItemResponses.learnerId,
+        learnerName: learners.name,
         sessionId: domainItemResponses.sessionId,
         stepId: domainItemResponses.stepId,
         itemId: domainItemResponses.itemId,
@@ -255,7 +351,11 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       })
       .from(domainResponseReviews)
       .innerJoin(domainItemResponses, eq(domainResponseReviews.responseId, domainItemResponses.id))
-      .where(and(eq(domainItemResponses.learnerId, q.learnerId), eq(domainItemResponses.tenantId, access.tenantId)))
+      .innerJoin(learners, eq(domainItemResponses.learnerId, learners.id))
+      .where(and(
+        inArray(domainItemResponses.learnerId, learnerScope),
+        eq(domainResponseReviews.status, "pending"),
+      ))
       .orderBy(desc(domainItemResponses.createdAt))
       .limit(200);
     return { reviews: rows };
@@ -263,11 +363,21 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
 
   app.post("/api/learning/domain-reviews/:responseId/decide", { schema: { tags: ["DomainItems"], operationId: "decideDomainReview", params: LOOSE, body: LOOSE } }, async (request, reply) => {
     const { responseId } = request.params as { responseId: string };
-    const body = request.body as { decision?: string; score?: { correct?: boolean } };
+    const body = request.body as { decision?: string; score?: { correct?: unknown } };
     if (body.decision !== "confirmed" && body.decision !== "rejected") {
       return reply.code(400).send({ error: "invalid_decision" });
     }
-    const [resp] = await db.select({ learnerId: domainItemResponses.learnerId, tenantId: domainItemResponses.tenantId }).from(domainItemResponses).where(eq(domainItemResponses.id, responseId)).limit(1);
+    if (body.decision === "confirmed" && typeof body.score?.correct !== "boolean") {
+      return reply.code(400).send({ error: "score_required", detail: "confirmed requires score.correct (boolean)" });
+    }
+    const [resp] = await db.select({
+      learnerId: domainItemResponses.learnerId,
+      tenantId: domainItemResponses.tenantId,
+      sessionId: domainItemResponses.sessionId,
+      stepId: domainItemResponses.stepId,
+      itemId: domainItemResponses.itemId,
+      itemVersion: domainItemResponses.itemVersion,
+    }).from(domainItemResponses).where(eq(domainItemResponses.id, responseId)).limit(1);
     if (!resp) return reply.code(404).send({ error: "response_not_found" });
     const access = await reviewerCanAccess(request, reply, db, resp.learnerId);
     if (!access) return;
@@ -276,6 +386,13 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       reviewerId: access.auth.sub,
       decision: body.decision,
       score: body.score,
+      skillId: resp.stepId,
+      learnerId: resp.learnerId,
+      tenantId: resp.tenantId,
+      sessionId: resp.sessionId,
+      stepId: resp.stepId,
+      itemId: resp.itemId ?? null,
+      itemVersion: resp.itemVersion,
     });
     if (!decided.ok) return reply.code(decided.status).send({ error: decided.error });
     await emitItemBankAudit(request, body.decision === "confirmed" ? "DOMAIN_REVIEW_CONFIRMED" : "DOMAIN_REVIEW_REJECTED", responseId, { decision: body.decision }, db);

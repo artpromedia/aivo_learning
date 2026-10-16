@@ -131,6 +131,8 @@ import {
 } from "../services/completion-rollup.js";
 import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitter.js";
 import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
+import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
+import { servedContentVersion } from "../services/mastery-observation-contract.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
 import {
   completionNotSavedBody,
@@ -962,12 +964,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             request.log.warn({ event: "lesson_explainer.resume_fetch_failed", err: String(err) }, "explainer fetch failed on resume (non-fatal)");
           }
         }
+        const resumedContentVersion = servedContentVersion(resumed.lesson.steps as unknown[]);
+        const resumedQuarantine = (await activeQuarantinesFor(db, { contentVersion: resumedContentVersion }))[0] ?? null;
         return state("ready", {
           sessionId: row.id,
           lesson: projectLessonForClient(await hydrate(resumed.lesson), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
+          // F1: a resumed client learns here whether the served version is
+          // under correction and what to do with saved work.
+          contentVersion: resumedContentVersion,
+          contentStatus: resumedQuarantine
+            ? { serving: false, quarantined: true, incidentId: resumedQuarantine.incidentId, savedWorkPolicy: resumedQuarantine.savedWorkPolicy, replacementRef: resumedQuarantine.replacementRef }
+            : { serving: true, quarantined: false },
           // The session comes back the way the learner left it (D1).
           ...(resumed.state.responseMethod ? { responseMethod: resumed.state.responseMethod } : {}),
           ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
@@ -2194,6 +2204,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    // F1 (lesson-shell): the composed lesson's served content version is
+    // never served while quarantined — prepare refuses with the same
+    // content_quarantined body the sessions route returns; the created
+    // session row is abandoned so nothing half-served lingers.
+    const shellServingQuarantine = (await activeQuarantinesFor(db, {
+      contentVersion: servedContentVersion(composed.lesson.steps as unknown[]),
+    }))[0] ?? null;
+    if (shellServingQuarantine) {
+      request.log.warn(
+        { event: "lesson_shell.content_quarantined_refused", sessionId: session.id, incidentId: shellServingQuarantine.incidentId },
+        "composed lesson content version is under active quarantine; refusing to serve",
+      );
+      await db
+        .update(lessonSessions)
+        .set({ status: "ABANDONED", sessionData: { quarantine: { incidentId: shellServingQuarantine.incidentId, scopeKind: shellServingQuarantine.scopeKind, scopeValue: shellServingQuarantine.scopeValue } } })
+        .where(eq(lessonSessions.id, session.id));
+      return reply.code(409).send({
+        error: "content_quarantined",
+        reasonCode: "CONTENT_QUARANTINED",
+        incidentId: shellServingQuarantine.incidentId,
+        replacementRef: shellServingQuarantine.replacementRef,
+        detail: "this content version is under correction and cannot be served",
+      });
+    }
+
     // Server-assembled "Same goal, different path" descriptor from the
     // PERSISTED provenance just committed (clients render verbatim).
     const whyLesson = assembleWhyLessonDescriptor({
@@ -2384,6 +2419,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 revealAnotherWay: null,
                 advance: true,
                 feedback: "",
+                // Evidence metadata for the mastery observation — item id,
+                // item version and scorer version ride the graded outcome.
+                ...(bankedScore.itemId && bankedScore.scorerVersion
+                  ? { banked: { itemId: bankedScore.itemId, itemVersion: bankedScore.itemVersion, scorerVersion: bankedScore.scorerVersion } }
+                  : {}),
               }
             : { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
           : scoreAnswer({
@@ -2504,17 +2544,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         await answerFaultPoint("before_commit");
 
-        // D02/D03: a domain response the runtime has no scorer for stays
-        // UNSCORED — scorer pending (Claude Code owns the scorers), never
-        // counted toward mastery and never marked wrong.
+        // D02/D03 + §A: label the domain-response validity honestly.
+        // A banked-scored result reports its real validity (valid for
+        // correct/incorrect; the scorer's result code otherwise); only an
+        // unbanked/recorded response keeps scorer_pending.
+        const domainValidity =
+          domainUnscored && bankedScore
+            ? bankedScore.feedsMastery
+              ? { validity: "valid" as const, reasonCode: null, countsTowardMastery: true }
+              : bankedScore.result === "recorded" || bankedScore.result === "pending_review"
+                ? { validity: "unscored" as const, reasonCode: bankedScore.result === "pending_review" ? "adult_review_pending" : "scorer_pending", countsTowardMastery: false }
+                : { validity: "unscored" as const, reasonCode: bankedScore.result, countsTowardMastery: false }
+            : domainUnscored
+              ? { validity: "unscored" as const, reasonCode: "scorer_pending", countsTowardMastery: false }
+              : null;
         return {
           fresh: true,
           state: applied.state,
           response: {
             ...verdictSnapshot,
-            ...(domainUnscored
-              ? { validity: "unscored" as const, reasonCode: "scorer_pending", countsTowardMastery: false }
-              : {}),
+            ...(domainValidity ?? {}),
             // The only way a renderer learns the right answer: a solve-together
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
@@ -2981,6 +3030,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const durationSeconds = Math.max(60, Math.round(state.activeMs / 1000));
 
+    // F1 (lesson-shell): a session served under a content version that is
+    // NOW quarantined completes as SAVED WORK — its graded/banked outcomes
+    // are not forwarded as scoring evidence until the client revalidates
+    // against the corrected version.
+    const completionQuarantine =
+      !alreadyCompleted
+        ? (await activeQuarantinesFor(db, { contentVersion: servedContentVersion(shellData.lesson.steps as unknown[]) }))[0] ?? null
+        : null;
+    if (completionQuarantine) {
+      request.log.warn(
+        { event: "lesson_shell.completion_content_quarantined", sessionId, incidentId: completionQuarantine.incidentId },
+        "completion carries evidence against quarantined content; saved as work, not scored",
+      );
+    }
+
     if (!alreadyCompleted) {
       // 1. usage ledger reconcile (Free weekly pool). Stays OUTSIDE the
       // completion transaction: it has its own sweeper (sweepExpiredUsage)
@@ -3242,10 +3306,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // is PROPOSED as an owner command (transactional outbox, same tx);
         // the local result is only this service's projection of the
         // expected movement.
+        // F1: quarantined content — the work is saved but proposes NO fold.
         let subjectAfter: number | null = null;
         // Independent evidence only: a session whose graded work was all
         // guided practice makes no mastery claim (no fold proposed).
-        if (independent.length > 0) {
+        if (independent.length > 0 && !completionQuarantine) {
           at("brain_fold");
           const fold = await proposeSessionMasteryToBrainState(tx, request.log, {
             tenantId: row.tenantId,
@@ -3297,7 +3362,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           after: skillAfter as number,
         }));
         at("web_mastery");
-        await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
+        if (!completionQuarantine) await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
         request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
 
         // Durable evidence hops (ADR 0011): both emitters enqueue
@@ -3306,7 +3371,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // enqueue failure aborts the claim, so a retry re-runs everything
         // instead of silently losing the signals.
         at("mastery_signals");
-        await emitMasterySignals({
+        if (!completionQuarantine) await emitMasterySignals({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -3331,7 +3396,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           },
         });
         at("mastery_observations");
-        await emitMasteryObservations({
+        if (!completionQuarantine) await emitMasteryObservations({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -3348,6 +3413,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // C03: guided practice (the explainer narrated this step's
             // answer) is a supported observation, never independent mastery.
             supported: o.result === "support" || o.practice === "guided",
+            // §A: a banked item carries its scoring evidence (item id,
+            // version, scorer version) into the observation metadata.
+            ...(o.bankedItem
+              ? { itemId: o.bankedItem.itemId, itemVersion: o.bankedItem.itemVersion, scorerVersion: o.bankedItem.scorerVersion, source: "item_bank" }
+              : {}),
           })),
         });
 
@@ -3599,7 +3669,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return {
       sessionId,
       status: "COMPLETED",
-      summary,
+      summary: completionQuarantine
+        ? { ...summary, masteryDerived: false }
+        : summary,
+      ...(completionQuarantine
+        ? {
+            quarantined: {
+              incidentId: completionQuarantine.incidentId,
+              savedWorkPolicy: completionQuarantine.savedWorkPolicy,
+              replacementRef: completionQuarantine.replacementRef,
+            },
+          }
+        : {}),
       ...(holidayCompletion ? { holiday: holidayCompletion } : {}),
     };
   });
@@ -3661,6 +3742,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       whyLesson,
       entry: shellData.entry ?? null,
       progress: progressFor(shellData),
+      // F1: served-content version + live quarantine status for revalidate
+      // (a resumed/offline client checks this before claiming credit).
+      contentVersion: servedContentVersion(shellData.lesson.steps as unknown[]),
+      contentStatus: await (async () => {
+        const q = (await activeQuarantinesFor(db, { contentVersion: servedContentVersion(shellData.lesson.steps as unknown[]) }))[0];
+        return q
+          ? { serving: false as const, quarantined: true as const, incidentId: q.incidentId, savedWorkPolicy: q.savedWorkPolicy, replacementRef: q.replacementRef }
+          : { serving: true as const, quarantined: false as const };
+      })(),
     };
   });
 

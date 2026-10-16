@@ -84,6 +84,8 @@ export interface ApplyAnswerInput {
     masteryDelta: number;
     starsDelta: number;
     advance: boolean;
+    /** Banked-item evidence (item bank scored this attempt). */
+    banked?: { itemId: string; itemVersion: number; scorerVersion: string };
   };
   response: unknown;
   hintsUsedThisStep: number;
@@ -162,6 +164,7 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
     skillCode,
     answeredAt: now.toISOString(),
     ...(practice ? { practice: practice.mode, practiceReason: practice.reason } : {}),
+    ...(outcome.banked ? { bankedItem: outcome.banked } : {}),
   };
 
   const atLast = next.stepIndex >= lesson.steps.length - 1;

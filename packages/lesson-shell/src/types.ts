@@ -581,6 +581,12 @@ export interface StepOutcome {
    */
   practice?: PracticeEvidence;
   practiceReason?: PracticeGuidedReason;
+  /**
+   * Set when this outcome was scored by the item bank (abc-design §A): the
+   * scoring item + scorer version ride the outcome so the mastery
+   * observation can name its evidence.
+   */
+  bankedItem?: { itemId: string; itemVersion: number; scorerVersion: string };
 }
 
 export interface LessonShellState {
@@ -779,6 +785,18 @@ export interface PrepareLessonResponse {
   } | null;
   /** Resume candidate offered alongside `status: "resume"`. */
   resume?: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
+  /** F1: the served content version digest, echoed on ready/resume so the
+   * client can revalidate it before claiming credit (contract #f1). */
+  contentVersion?: string;
+  /** F1: live serving status of `contentVersion` — a quarantined version
+   * tells the resumed client what to do with saved work. */
+  contentStatus?: {
+    serving: boolean;
+    quarantined: boolean;
+    incidentId?: string;
+    savedWorkPolicy?: string;
+    replacementRef?: Record<string, unknown> | null;
+  };
   /** Learner-safe context for system-state screens (e.g. reset day for weekly limit). */
   stateContext?: Record<string, string | number | null>;
   // ---- content_variant_unavailable refusal context (migration 0232). All
