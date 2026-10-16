@@ -1,0 +1,354 @@
+import * as React from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { api } from "@mobile/shared";
+import type { ContinuityEnvelope, LearnerContinuityTransitionKind, LearnerRecordLink } from "@/lib/contracts/continuity";
+import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { useTranslations } from "@mobile/i18n";
+import { C, FONT, RADIUS } from "@mobile/theme";
+import { EmptyState, ErrorState, Loading } from "@mobile/components/StateKit";
+
+const KINDS: LearnerContinuityTransitionKind[] = [
+  "family_to_school_link",
+  "school_programme_exit",
+  "school_change",
+  "payer_change",
+];
+const SCOPE_KEYS = ["profile_basics", "progress_summary", "mastery_estimates", "accommodations_active", "assessment_history", "iep_documents"] as const;
+const TRANSITION_STATUSES = new Set(["drafted", "previewed", "awaiting_decisions", "authorized", "committing", "failed"]);
+
+function makeIntent(screen: string, path: string, params: Record<string, string>, query: Record<string, string> = {}) {
+  return {
+    v: 1 as const,
+    canonicalPath: path,
+    role: "parent" as const,
+    screen,
+    params,
+    query,
+    fragment: null,
+    subview: null,
+    mode: null,
+    learnerContext: params.learnerId ?? null,
+    parentDestination: "home",
+    source: "internal_link" as const,
+    receivedAt: new Date().toISOString(),
+  };
+}
+
+function useLearnerFromIntent(screen: string) {
+  return useRouteIntent(screen)?.params.learnerId ?? "";
+}
+
+function Heading({ children }: { children: string }) {
+  return <Text style={s.heading}>{children}</Text>;
+}
+
+function Card({ children }: { children: React.ReactNode }) {
+  return <View style={s.card}>{children}</View>;
+}
+
+function errorMessage(t: ReturnType<typeof useTranslations>, code?: string) {
+  if (code === "SVC_403" || code === "FORBIDDEN") return t("states.forbidden");
+  if (code === "SVC_404" || code === "NOT_FOUND") return t("states.empty");
+  if (code === "STALE_PREVIEW") return t("errors.stalePreview");
+  if (code === "STALE_VERSION") return t("errors.staleVersion");
+  if (code === "VERIFICATION_REQUIRED") return t("errors.verificationRequired");
+  if (code === "SCOPE_NOT_ALLOWED") return t("errors.scopeNotAllowed");
+  if (code === "CROSS_TENANT_DENIED") return t("errors.crossTenantDenied");
+  if (code === "PARTY_NOT_REQUIRED") return t("errors.partyNotRequired");
+  if (code === "DECISION_ALREADY_RECORDED") return t("errors.decisionAlreadyRecorded");
+  if (code === "TRANSITION_IN_FLIGHT") return t("errors.inFlight");
+  return t("states.unavailable");
+}
+
+function previewLabel(t: ReturnType<typeof useTranslations>, value: string) {
+  const keys: Record<string, string> = {
+    profile_basics: "scopes.profile_basics",
+    progress_summary: "scopes.progress_summary",
+    mastery_estimates: "scopes.mastery_estimates",
+    accommodations_active: "scopes.accommodations_active",
+    assessment_history: "scopes.assessment_history",
+    iep_documents: "scopes.iep_documents",
+    affiliation: "previewItems.affiliation",
+    school_affiliation: "previewItems.affiliation",
+    affiliation_updated: "previewItems.affiliation",
+    payer: "previewItems.payer",
+    records: "previewItems.records",
+    reassessment: "previewItems.reassessment",
+  };
+  return t(keys[value] ?? "other");
+}
+
+function kindTitle(t: ReturnType<typeof useTranslations>, kind: string) {
+  return KINDS.includes(kind as LearnerContinuityTransitionKind)
+    ? t(`kinds.${kind}.title`)
+    : t("other");
+}
+
+function inFlightTransitionId(details: Record<string, unknown> | undefined): string | null {
+  if (!details) return null;
+  for (const value of [details.transitionId, details.inFlightTransitionId]) {
+    if (typeof value === "string") return value;
+  }
+  const transition = details.transition;
+  return transition && typeof transition === "object" && typeof (transition as { id?: unknown }).id === "string"
+    ? (transition as { id: string }).id
+    : null;
+}
+
+function Button({ label, onPress, secondary = false, disabled = false }: { label: string; onPress: () => void; secondary?: boolean; disabled?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.button, secondary && s.buttonSecondary, disabled && s.disabled]}>
+      <Text style={[s.buttonText, secondary && s.buttonTextSecondary]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function ParentContinuityOverview() {
+  const t = useTranslations("continuity");
+  const { navigate } = useApp();
+  const learnerId = useLearnerFromIntent("parent-continuity");
+  const links = useData(() => api.listContinuityLinks(learnerId), [learnerId], []);
+  const transitions = useData(() => api.listContinuityTransitions(learnerId), [learnerId], {
+    transitions: [],
+    source: { service: "family-svc", contract: "continuity" },
+    asOf: "",
+  });
+  const activeLinks = (links.data ?? []).filter((link: LearnerRecordLink) => link.status === "active");
+  const inFlight = (transitions.data?.transitions ?? []).find(({ transition }: ContinuityEnvelope) => TRANSITION_STATUSES.has(transition.status));
+  const goDraft = (kind: LearnerContinuityTransitionKind) => {
+    const path = `/parent/learners/${encodeURIComponent(learnerId)}/continuity/new?kind=${kind}`;
+    navigate("parent-continuity-draft", {
+      detail: { kind: "learner", id: learnerId, title: "" },
+      intent: makeIntent("parent-continuity-draft", path, { learnerId }, { kind }),
+    });
+  };
+  const goDetail = (transitionId: string) => {
+    const path = `/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(transitionId)}`;
+    navigate("parent-continuity-detail", {
+      detail: { kind: "learner", id: learnerId, title: "" },
+      intent: makeIntent("parent-continuity-detail", path, { learnerId, transitionId }),
+    });
+  };
+
+  if (links.status === "loading" || transitions.status === "loading") return <Loading />;
+  return (
+    <ScrollView contentContainerStyle={s.container}>
+      <Text style={s.title}>{t("overview.title")}</Text>
+      <Text style={s.body}>{t("overview.intro")}</Text>
+      {links.status === "error" || transitions.status === "error" ? <View style={s.banner}><Text style={s.error}>{errorMessage(t, links.error?.code ?? transitions.error?.code)}</Text><Button label={t("actions.reload")} onPress={() => { links.reload(); transitions.reload(); }} secondary /></View> : <Text style={s.body}>{t("states.success")}</Text>}
+      {inFlight ? <Card><Heading>{t("overview.inFlight")}</Heading><Text style={s.body}>{kindTitle(t, inFlight.transition.kind)} - {t(`statuses.${inFlight.transition.status}`)}</Text><Button label={t("actions.openTransition")} onPress={() => goDetail(inFlight.transition.id)} /></Card> : null}
+      <Card>
+        <Heading>{t("overview.links")}</Heading>
+        {activeLinks.length === 0 ? <Text style={s.body}>{t("overview.noLinks")}</Text> : activeLinks.map((link) => (
+          <View key={link.id} style={s.row}>
+            <Text style={s.cardTitle}>{t("overview.activeLink")}</Text>
+            <Text style={s.body}>{t("overview.scope")}: {(link.scope ?? []).filter((scope) => (SCOPE_KEYS as readonly string[]).includes(scope)).map((scope) => t(`scopes.${scope}`)).join(", ") || t("overview.noScopes")}</Text>
+          </View>
+        ))}
+      </Card>
+      <Card>
+        <Heading>{t("overview.start")}</Heading>
+        {KINDS.map((kind) => {
+          const blocked = kind === "family_to_school_link" || kind === "school_change";
+          return (
+            <View key={kind} style={s.row}>
+              <Text style={s.cardTitle}>{t(`kinds.${kind}.title`)}</Text>
+              <Text style={s.body}>{t(`kinds.${kind}.description`)}</Text>
+              {blocked
+                ? <Text style={s.body}>{t("overview.schoolLookupUnavailable")}</Text>
+                : kind === "school_programme_exit" && activeLinks.length === 0
+                  ? <Text style={s.body}>{t("overview.noActiveLink")}</Text>
+                  : <Button label={t("actions.start")} onPress={() => goDraft(kind)} />}
+            </View>
+          );
+        })}
+      </Card>
+      <Card>
+        <Heading>{t("overview.history")}</Heading>
+        {(transitions.data?.transitions ?? []).length === 0 ? <EmptyState title={t("states.empty")} body={t("overview.noHistory")} /> : transitions.data?.transitions.map(({ transition }) => (
+          <Pressable key={transition.id} onPress={() => goDetail(transition.id)} style={s.row}>
+            <Text style={s.cardTitle}>{kindTitle(t, transition.kind)}</Text>
+            <Text style={s.body}>{t(`statuses.${transition.status}`)}</Text>
+          </Pressable>
+        ))}
+      </Card>
+    </ScrollView>
+  );
+}
+
+export function ParentContinuityDraft() {
+  const t = useTranslations("continuity");
+  const intent = useRouteIntent("parent-continuity-draft");
+  const learnerId = intent?.params.learnerId ?? "";
+  const kind = intent?.query.kind as LearnerContinuityTransitionKind | undefined;
+  const { navigate } = useApp();
+  const links = useData(() => api.listContinuityLinks(learnerId), [learnerId], []);
+  const [selectedTenant, setSelectedTenant] = React.useState("");
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const idempotencyKey = React.useRef(`continuity-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const activeLinks = (links.data ?? []).filter((link: LearnerRecordLink) => link.status === "active");
+
+  const create = async () => {
+    if (!kind) return;
+    setPending(true);
+    setError(null);
+    const result = await api.createContinuityTransition({
+      learnerId,
+      kind,
+      destinationTenantId: kind === "school_programme_exit" ? selectedTenant || (activeLinks.length === 1 ? activeLinks[0].linkedTenantId : undefined) : undefined,
+      request: kind === "school_programme_exit" ? {} : { toProviderOwnership: "aivo:household" },
+      idempotencyKey: idempotencyKey.current,
+    });
+    setPending(false);
+    if (result.status === "success" && result.data) {
+      const transitionId = result.data.transition.id;
+      const path = `/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(transitionId)}`;
+      navigate("parent-continuity-detail", {
+        detail: { kind: "learner", id: learnerId, title: "" },
+        intent: makeIntent("parent-continuity-detail", path, { learnerId, transitionId }),
+      });
+    } else {
+      setError(result.error?.code ?? "CONTINUITY_UNAVAILABLE");
+    }
+  };
+
+  if (!kind || !KINDS.includes(kind)) return <EmptyState title={t("states.unavailable")} body={t("draft.unknownKind")} />;
+  if (kind === "family_to_school_link" || kind === "school_change") return <EmptyState title={t("states.unavailable")} body={t("overview.schoolLookupUnavailable")} />;
+  if (links.status === "loading") return <Loading />;
+  if (links.status === "error") return <View style={s.banner}><Text style={s.error}>{errorMessage(t, links.error?.code)}</Text><Button label={t("actions.reload")} onPress={links.reload} secondary /></View>;
+  if (kind === "school_programme_exit" && activeLinks.length === 0) return <EmptyState title={t("states.empty")} body={t("overview.noActiveLink")} />;
+  return (
+    <ScrollView contentContainerStyle={s.container}>
+      <Text style={s.title}>{t("kinds." + kind + ".title")}</Text>
+      <Text style={s.body}>{t(`kinds.${kind}.description`)}</Text>
+      {kind === "school_programme_exit" ? (
+        <Card>
+          <Heading>{t("draft.activeLink")}</Heading>
+          {activeLinks.length > 1 ? activeLinks.map((link, index) => (
+            <Pressable key={link.id} accessibilityRole="radio" accessibilityState={{ checked: selectedTenant === link.linkedTenantId }} onPress={() => setSelectedTenant(link.linkedTenantId)} style={s.row}>
+              <Text style={s.body}>{t("draft.activeLinkChoice", { number: index + 1 })}</Text>
+            </Pressable>
+          )) : <Text style={s.body}>{t("draft.activeLinkChoice", { number: 1 })}</Text>}
+        </Card>
+      ) : (
+        <Card><Heading>{t("headings.paymentResponsibility")}</Heading><Text style={s.body}>{t("draft.householdTarget")}</Text><Text style={s.cardTitle}>{t("draft.householdPayer")}</Text><Text style={s.body}>{t("draft.sponsorUnavailable")}</Text></Card>
+      )}
+      {error ? <Text accessibilityRole="alert" style={s.error}>{errorMessage(t, error)}</Text> : null}
+      <Button label={pending ? t("states.pending") : t("actions.createDraft")} onPress={() => void create()} disabled={pending || (kind === "school_programme_exit" && activeLinks.length > 1 && !selectedTenant)} />
+    </ScrollView>
+  );
+}
+
+export function ParentContinuityDetail() {
+  const t = useTranslations("continuity");
+  const { navigate } = useApp();
+  const intent = useRouteIntent("parent-continuity-detail");
+  const transitionId = intent?.params.transitionId ?? "";
+  const learnerId = intent?.params.learnerId ?? "";
+  const transitionResult = useData(() => api.getContinuityTransition(transitionId), [transitionId], undefined as never);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [inFlightId, setInFlightId] = React.useState<string | null>(null);
+  const [reason, setReason] = React.useState("");
+  const transition = transitionResult.data?.transition;
+  const preview = transition?.preview;
+
+  const reload = () => transitionResult.reload();
+  React.useEffect(() => {
+    if (transition?.status !== "committing") return;
+    const timer = setTimeout(() => transitionResult.reload(), 800);
+    return () => clearTimeout(timer);
+  }, [transition?.status, transitionResult.reload]);
+  const mutate = async (action: "preview" | "approve" | "reject" | "commit" | "cancel" | "compensate") => {
+    if (!transition) return;
+    setBusy(true);
+    setError(null);
+    setInFlightId(null);
+    let result;
+    if (action === "preview") result = await api.previewContinuityTransition(transitionId, transition.version);
+    else if (action === "approve" || action === "reject") result = await api.decideContinuityTransition(transitionId, {
+      expectedVersion: transition.version, party: "source_guardian", decision: action, previewVersion: transition.previewVersion, verification: { method: "jwt" },
+    });
+    else if (action === "commit") result = await api.commitContinuityTransition(transitionId, transition.version);
+    else if (action === "cancel") result = await api.cancelContinuityTransition(transitionId, transition.version, reason.trim());
+    else result = await api.compensateContinuityTransition(transitionId, transition.version, reason.trim());
+    setBusy(false);
+    if (result.status === "success") reload();
+    else {
+      const code = result.error?.code ?? "CONTINUITY_UNAVAILABLE";
+      setError(code);
+      if (code === "TRANSITION_IN_FLIGHT") setInFlightId(inFlightTransitionId(result.error?.details));
+    }
+  };
+
+  if (transitionResult.status === "loading") return <Loading />;
+  if (!learnerId) return <EmptyState title={t("states.unavailable")} body={t("states.readUnavailable")} />;
+  if (transitionResult.status === "error" || !transition) return <View style={s.banner}><Text style={s.error}>{errorMessage(t, transitionResult.error?.code)}</Text><Button label={t("actions.reload")} onPress={reload} secondary /></View>;
+  const sections = [
+    ["shared", [...(preview?.willLink ?? []), ...(preview?.willTransfer ?? [])]],
+    ["private", preview?.staysPrivate ?? []],
+    ["review", preview?.requiresReview ?? []],
+    ["unavailable", preview?.unavailable ?? []],
+  ] as const;
+  return (
+    <ScrollView contentContainerStyle={s.container}>
+      <Text style={s.title}>{t("detail.title")}</Text>
+      <Text style={s.body}>{kindTitle(t, transition.kind)} - {t(`statuses.${transition.status}`)}</Text>
+      <Text style={s.body}>{t("detail.version")}: {transition.version}</Text>
+      {error ? <View style={s.banner}><Text style={s.error}>{errorMessage(t, error)}</Text>{error.startsWith("STALE_") ? <Button label={t("actions.reloadLatest")} onPress={reload} secondary /> : null}{error === "TRANSITION_IN_FLIGHT" && inFlightId ? <Button label={t("actions.openTransition")} onPress={() => navigate("parent-continuity-detail", { detail: { kind: "learner", id: learnerId, title: "" }, intent: makeIntent("parent-continuity-detail", `/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(inFlightId)}`, { learnerId, transitionId: inFlightId }) })} secondary /> : null}</View> : null}
+      <Card>
+        <Heading>{t("detail.preview")}</Heading>
+        <Text style={s.body}>{t("detail.previewVersion")}: {transition.previewVersion}</Text>
+        {sections.map(([name, items]) => <View key={name} style={s.row}>
+          <Text style={s.cardTitle}>{t(`previewSections.${name}`)}</Text>
+          <Text style={s.body}>{items.length ? items.map((item) => previewLabel(t, item)).join(", ") : t("detail.none")}</Text>
+        </View>)}
+        <Heading>{t("detail.evidence")}</Heading>
+        <Text style={s.body}>{t("evidence.compatible")}: {(preview?.evidence.compatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
+        <Text style={s.body}>{t("evidence.incompatible")}: {(preview?.evidence.incompatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
+        <Text style={s.body}>{t("evidence.stale")}: {(preview?.evidence.stale ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
+        <Text style={s.body}>{t("detail.reassessment")}: {preview?.reassessmentRouted ? t("detail.yes") : t("detail.no")}</Text>
+        {preview?.irreversibleExternal.length ? <Text style={s.error}>{t("detail.irreversibleWarning", { count: preview.irreversibleExternal.length })}</Text> : null}
+      </Card>
+      {transition.kind === "payer_change"
+        ? <Card><Heading>{t("headings.paymentResponsibility")}</Heading><Text style={s.body}>{t("effects.payer_change.payment")}</Text><Text style={s.body}>{t("effects.payer_change.unchanged")}</Text></Card>
+        : ["family_to_school_link", "school_programme_exit", "school_change"].includes(transition.kind)
+          ? <Card><Heading>{t("headings.learningRecords")}</Heading><Text style={s.body}>{t(`effects.${transition.kind}.learning`)}</Text><Heading>{t("headings.sharingPermission")}</Heading><Text style={s.body}>{t(`effects.${transition.kind}.sharing`)}</Text></Card>
+          : null}
+      <Card><Heading>{t("detail.receipts")}</Heading>{(transitionResult.data?.receipts ?? []).map((receipt) => <View key={receipt.id} style={s.row}><Text style={s.cardTitle}>{previewLabel(t, receipt.effectKind)}</Text><Text style={s.body}>{t("detail.outcome")}: {receipt.outcome}</Text>{typeof receipt.detail?.status === "string" ? <Text style={s.body}>{t("detail.externalStatus")}: {receipt.detail.status}</Text> : null}{receipt.outcome === "not_compensable" ? <Text style={s.error}>NOT_COMPENSABLE</Text> : null}{receipt.effectKind === "affiliation_updated" && receipt.detail?.status === "unavailable" ? <Text style={s.body}>{t("detail.affiliationUnchanged")}</Text> : null}</View>)}</Card>
+      {transition.status === "committing" ? <Text style={s.body}>{t("detail.commitPending")}</Text> : null}
+      {transition.status === "committed" ? <Text style={s.body}>{t("states.success")}</Text> : null}
+      {transition.status === "failed" ? <View style={s.banner}><Text style={s.error}>{t("states.partial")}</Text><Text style={s.body}>{t("detail.commitFailed")}</Text></View> : null}
+      {!transition.previewVersion ? <Button label={t("actions.preview")} onPress={() => void mutate("preview")} disabled={busy} /> : null}
+      {["previewed", "awaiting_decisions"].includes(transition.status) ? <View style={s.row}><Button label={t("actions.approve")} onPress={() => void mutate("approve")} disabled={busy} /><Button label={t("actions.reject")} onPress={() => void mutate("reject")} disabled={busy} secondary /></View> : null}
+      {["authorized", "failed"].includes(transition.status) ? <Button label={t("actions.commit")} onPress={() => void mutate("commit")} disabled={busy} /> : null}
+      {["drafted", "previewed", "awaiting_decisions", "authorized", "failed", "committed"].includes(transition.status) ? <Card><TextInput value={reason} onChangeText={setReason} placeholder={t("detail.reason")} style={s.input} />{transition.status === "committed" ? <Button label={t("actions.compensate")} onPress={() => void mutate("compensate")} disabled={busy || !reason.trim()} secondary /> : <Button label={t("actions.cancel")} onPress={() => void mutate("cancel")} disabled={busy || !reason.trim()} secondary />}</Card> : null}
+    </ScrollView>
+  );
+}
+
+export function ParentContinuity({ screen }: { screen: string }) {
+  if (screen === "parent-continuity-draft") return <ParentContinuityDraft />;
+  if (screen === "parent-continuity-detail") return <ParentContinuityDetail />;
+  return <ParentContinuityOverview />;
+}
+
+const s = StyleSheet.create({
+  container: { padding: 16, gap: 12, paddingBottom: 36 },
+  title: { fontFamily: FONT.heading, fontSize: 23, color: C.ink },
+  heading: { fontFamily: FONT.adultBold, fontSize: 16, color: C.ink, marginBottom: 6 },
+  cardTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink },
+  body: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.muted, lineHeight: 21 },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14, gap: 8 },
+  row: { gap: 8, paddingVertical: 8 },
+  button: { minHeight: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 14, borderRadius: 12, backgroundColor: C.primary },
+  buttonSecondary: { backgroundColor: C.card, borderColor: C.border, borderWidth: 1 },
+  buttonText: { fontFamily: FONT.adultBold, color: C.card, fontSize: 14 },
+  buttonTextSecondary: { color: C.ink },
+  disabled: { opacity: 0.5 },
+  error: { fontFamily: FONT.adultBold, color: C.dangerInk, fontSize: 13 },
+  banner: { backgroundColor: C.dangerWashWarm, padding: 12, borderRadius: 12, gap: 8 },
+  input: { minHeight: 44, borderWidth: 1, borderColor: C.border, borderRadius: 10, padding: 10, color: C.ink, fontFamily: FONT.adultRegular },
+});

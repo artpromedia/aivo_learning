@@ -163,6 +163,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // Own screen (not a LearnerDetail subview) — the read is the dedicated
     // parent classwork endpoint, and the surface carries no controls.
     "learners/[learnerId]/classwork": { mobileScreen: "parent-classwork", component: "ParentClasswork" },
+    "learners/[learnerId]/continuity": { mobileScreen: "parent-continuity", component: "ParentContinuity" },
+    "learners/[learnerId]/continuity/new": { mobileScreen: "parent-continuity-draft", component: "ParentContinuity", queryKeys: ["kind"] },
+    "learners/[learnerId]/continuity/[transitionId]": { mobileScreen: "parent-continuity-detail", component: "ParentContinuity" },
     "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReview" },
     // Station J family learning-profile view (assessment-svc family-view; D01
     // four-area Discovery). The dedicated native screen now renders the real
