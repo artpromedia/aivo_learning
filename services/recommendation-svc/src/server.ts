@@ -14,6 +14,7 @@ import { registerRecommendationRoutes, defaultStore } from "./routes/recommendat
 import { registerCandidateRoutes } from "./routes/candidates.js";
 import { registerProposeRoute } from "./routes/propose.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
+import { registerInternalEvidenceCorrectionRoutes } from "./routes/internal-evidence-corrections.js";
 import { DrizzleRecommendationStore } from "./services/drizzle-recommendation-store.js";
 import { ProfileStore, type RecommendationStore } from "./services/recommendation-store.js";
 import { createObservationConsumer } from "./services/observation-consumer.js";
@@ -114,6 +115,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     registerProposeRoute(app);
   }
   registerInternalReportsRoutes(app, db ?? null);
+  // F1 — owner-side supersede after evidence corrections (docs/product-success/feature-contracts.md#f1).
+  registerInternalEvidenceCorrectionRoutes(app, db ?? null);
 
   // Care-team observation loop: durable corroboration windows in Postgres
   // (observation_corroborations), cross-replica dedup via the store's

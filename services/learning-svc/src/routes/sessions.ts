@@ -48,6 +48,7 @@ import {
   type SessionCorrectness,
 } from "../services/completion-rollup.js";
 import { resolveTenantId, requireLearnerAccess } from "../lib/tenant.js";
+import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import { checkLearnerTutorAccess } from "../lib/entitlements.js";
 import {
   resolveSessionAccess,
@@ -1115,6 +1116,31 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         functioningLevel,
       });
 
+      // F1: a quarantined content version is never served to a NEW session.
+      // The refusal names the incident's replacement so the client can ask
+      // again; nothing already displayed elsewhere is touched by this gate.
+      const servingQuarantines = await activeQuarantinesFor(db, {
+        contentVersion: servedContentVersion(stagePlan.beats as unknown[]),
+      });
+      if (servingQuarantines.length > 0) {
+        const q = servingQuarantines[0];
+        request.log.warn(
+          { event: "learning.content_quarantined_refused", sessionId: session.id, incidentId: q.incidentId, scopeKind: q.scopeKind },
+          "generated content matches an active quarantine; refusing to serve",
+        );
+        await db
+          .update(lessonSessions)
+          .set({ status: "ABANDONED", sessionData: { quarantine: { incidentId: q.incidentId, scopeKind: q.scopeKind, scopeValue: q.scopeValue } } })
+          .where(eq(lessonSessions.id, session.id));
+        return reply.code(409).send({
+          error: "content_quarantined",
+          reasonCode: "CONTENT_QUARANTINED",
+          incidentId: q.incidentId,
+          replacementRef: q.replacementRef,
+          detail: "this content version is under correction and cannot be served",
+        });
+      }
+
       await db
         .update(lessonSessions)
         .set({
@@ -1361,8 +1387,23 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // move mastery, the fold, the gradebook, the web store or the
       // recommendation/BKT signals. When nothing is server-verifiable the
       // session completes with NO mastery movement (never invented).
+      // F1: a session served under a content version that is NOW quarantined
+      // completes as SAVED WORK (XP / quality only). Its server-graded items
+      // are not forwarded as accepted scoring evidence until the client
+      // revalidates against the corrected version — the incident's impact
+      // scan still sees the session, so nothing is lost or hidden.
+      const servingQuarantine =
+        servedBeats.length > 0
+          ? (await activeQuarantinesFor(db, { contentVersion: servedContentVersion(servedBeats as unknown[]) }))[0] ?? null
+          : null;
+      if (servingQuarantine && !alreadyCompleted) {
+        request.log.warn(
+          { event: "learning.completion_content_quarantined", sessionId, incidentId: servingQuarantine.incidentId },
+          "completion carries evidence against quarantined content; saved as work, not scored",
+        );
+      }
       const masteryEvidence: SessionCorrectness | null =
-        verdict?.ok && verdict.verified && verdict.verified.attempted > 0
+        verdict?.ok && verdict.verified && verdict.verified.attempted > 0 && !servingQuarantine
           ? {
               correct: verdict.verified.correct,
               attempted: verdict.verified.attempted,
@@ -1521,6 +1562,15 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               masteryDerived: masteryEvidence !== null,
               correctnessSource: masteryEvidence?.source ?? null,
               engagementCountsSource: engagementCounts?.source ?? null,
+              ...(servingQuarantine
+                ? {
+                    quarantined: {
+                      incidentId: servingQuarantine.incidentId,
+                      savedWorkPolicy: servingQuarantine.savedWorkPolicy,
+                      replacementRef: servingQuarantine.replacementRef,
+                    },
+                  }
+                : {}),
             }
           : null;
 
@@ -1968,6 +2018,14 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         contentVersion: servedContentVersion(beats),
         curriculumVersionId: (row as any).curriculumVersionId ?? null,
         beatProgress: (sessionData.beatProgress as Record<string, unknown> | undefined) ?? null,
+        // F1: resumed clients learn here whether the served version is under
+        // correction and what to do with saved work (contract #f1).
+        contentStatus: await (async () => {
+          const q = (await activeQuarantinesFor(db, { contentVersion: servedContentVersion(beats) }))[0];
+          return q
+            ? { serving: false as const, quarantined: true as const, incidentId: q.incidentId, savedWorkPolicy: q.savedWorkPolicy, replacementRef: q.replacementRef }
+            : { serving: true as const, quarantined: false as const };
+        })(),
       };
     },
   );

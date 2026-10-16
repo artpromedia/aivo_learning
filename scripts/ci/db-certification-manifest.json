@@ -767,6 +767,9 @@
         ],
         "strict-gate-self-test": [
           "tests/db-certification-gate.test.ts"
+        ],
+        "f1-learning-error-correction-and-recall": [
+          "tests/f1-learning-corrections.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -914,6 +917,10 @@
         {
           "file": "tests/weekly-plan-target.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "tests/f1-learning-corrections.test.ts",
+          "minCases": 5
         }
       ]
     },
