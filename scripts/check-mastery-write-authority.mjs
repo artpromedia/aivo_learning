@@ -104,6 +104,14 @@ export const ALLOWED_WRITERS = [
   // Projection writers (gradebook_entries / web_skill_masteries / web_mastery_maps): server-derived only.
   { path: "services/learning-svc/src/routes/sessions.ts", rule: "ts_projection", classification: "read_projection", reason: "gradebook projection from server-verified session evidence + the service-identity-guarded gradebook/update route" },
   { path: "services/learning-svc/src/services/web-mastery-writer.ts", rule: "ts_projection", classification: "read_projection", reason: "web mastery store projection from server-derived movements" },
+  // F1 (docs/product-success/feature-contracts.md#f1): the reconcile job
+  // re-derives the gradebook SUBJECT entry for a learner whose canonical
+  // mastery the owner (mastery-svc) just recomputed, from the owner's
+  // re-folded brain_states.mastery_levels projection — the same server-side
+  // source the completion projection folds from. It never writes brain or
+  // mastery rows, only runs after a completed owner recompute receipt, and
+  // records a per-entry receipt (before/after/source).
+  { path: "services/learning-svc/src/services/corrections/jobs.ts", rule: "ts_projection", classification: "read_projection", reason: "F1 reconcile: gradebook subject projection re-derived from the owner-refolded brain_states.mastery_levels after a mastery-svc recompute receipt" },
   { path: "services/learning-svc/src/routes/governance.ts", rule: "ts_projection", classification: "canonical_owner", reason: "data-rights erasure deletes the projection rows" },
   { path: "services/learning-svc/src/routes/test-helpers.ts", rule: "ts_projection", classification: "test_fixture", reason: "E2E fixture rows (LEARNING_TEST_MODE only)" },
   { path: "packages/db/src/seed-demo.ts", rule: "ts_projection", classification: "migration_backfill", reason: "demo seed (never production)" },
