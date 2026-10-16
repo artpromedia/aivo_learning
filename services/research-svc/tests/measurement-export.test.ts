@@ -112,10 +112,10 @@ const cell = (e: ReturnType<typeof buildExport>, m: string, w: string, c: string
 describe("F4-B1 — export over a seeded cohort", () => {
   const e = buildExport(input());
 
-  it("keeps the funnel denominators; tracked participants make the invited count derivable", () => {
+  it("keeps the funnel denominators; the invited count is only a number when the protocol tracks it", () => {
     expect(e.denominators).toEqual({
       eligible: 14,
-      invited: 14,
+      invited: "unknown",
       consented: 13,
       enrolled: 13,
       activated: 12,
@@ -125,11 +125,11 @@ describe("F4-B1 — export over a seeded cohort", () => {
       excluded: 1,
       lostToFollowUp: 1,
     });
-    // A known denominator counts the stage either way; the literal string is
-    // only for a denominator nobody tracks.
+    // A known denominator counts the stage; the literal string is for a
+    // denominator nobody tracks — invitations can happen outside AIVO, so a
+    // tracked-participant count never substitutes for it.
     expect(computeDenominators(input().participants, true).invited).toBe(14);
-    // No tracked participants + flag off → "unknown", never 0 (the console's
-    // "Invited: Unknown" while one invited participant existed was the defect).
+    expect(computeDenominators(input().participants, false).invited).toBe("unknown");
     expect(computeDenominators([], false).invited).toBe("unknown");
   });
 

@@ -186,12 +186,12 @@ export function suppressionReason(n: number, k: number, minimumObservations: num
 
 export function computeDenominators(participants: ExportParticipant[], invitationDenominatorKnown: boolean): Denominators {
   const at = (s: ParticipantStage) => participants.filter((p) => reached(p.stage, s)).length;
-  // "unknown" is for invitations that happen outside the system — when at
-  // least one participant is already tracked, the invited count is derivable
-  // from the table regardless of the protocol flag.
+  // "unknown" is for invitations that happen outside the system — it is never
+  // derived from tracked participants, which would understate a denominator
+  // the protocol did not track as a fact.
   return {
     eligible: participants.length,
-    invited: invitationDenominatorKnown || participants.length > 0 ? at("invited") : "unknown",
+    invited: invitationDenominatorKnown ? at("invited") : "unknown",
     consented: at("consented"),
     enrolled: at("enrolled"),
     activated: at("activated"),
