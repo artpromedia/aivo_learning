@@ -19,8 +19,14 @@ from sqlalchemy.orm import sessionmaker
 
 from mastery_svc.models import tables  # noqa: F401 — register models on Base
 from mastery_svc.models.database import Base
-from mastery_svc.models.tables import MasteryObservation, MasteryObservationAdjudication, LearnerSkillMastery, LearnerSkillMasteryRecompute, LearnerSkillMemory
 from mastery_svc.models.schemas import ObserveRequest
+from mastery_svc.models.tables import (
+    LearnerSkillMastery,
+    LearnerSkillMasteryRecompute,
+    LearnerSkillMemory,
+    MasteryObservation,
+    MasteryObservationAdjudication,
+)
 from mastery_svc.services import mastery_store, skill_registry
 from mastery_svc.services.recompute import apply_adjudications
 
