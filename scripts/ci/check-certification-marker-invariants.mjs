@@ -90,7 +90,7 @@ assertThat(
 // exit status), and the fail-closed exit on any nonzero runner/assert status.
 assertThat(
   !!job.match(
-    /npx playwright test --project=staging-clerk-chromium; clerk_rc=\$\?\s*\n(?:\s*#[^\n]*\n)*\s*MIN_JOURNEYS=21 node \.\.\/scripts\/ci\/assert-journeys-ran\.mjs journey-results\.clerk\.json --expect fixtures\/staging-journeys\.expected\.json --lane clerk[^\n]*\n[^\n]*--runner-exit "\$\{clerk_rc\}"[^\n]*clerk_assert_rc=\$\?\s*\n\s*set -e\s*\n[^\n]*\n\s*if \[ \$\(\(exchange_rc \+ exchange_assert_rc \+ clerk_rc \+ clerk_assert_rc\)\) -ne 0 \]; then[\s\S]*?exit 1\s*\n\s*fi\s*\n\s*echo "clerk_execution=passed"[^\n]*\n\s*echo "clerk_waiver_scope=[^\n]*\n\s*echo "clerk_waived=false"/,
+    /npx playwright test --project=staging-clerk-chromium; clerk_rc=\$\?\s*\n(?:\s*#[^\n]*\n)*\s*MIN_JOURNEYS=21 node \.\.\/scripts\/ci\/assert-journeys-ran\.mjs journey-results\.clerk\.json --expect fixtures\/staging-journeys\.expected\.json --lane clerk[^\n]*\n[^\n]*--runner-exit "\$\{clerk_rc\}"[^\n]*clerk_assert_rc=\$\?\s*\n\s*set -e\s*\n[^\n]*\n\s*if \[ \$\(\(exchange_rc \+ exchange_assert_rc \+ clerk_rc \+ clerk_assert_rc\)\) -ne 0 \]; then[\s\S]*?exit 1\s*\n\s*fi\s*\n(?:\s*\{\s*\n)?\s*echo "clerk_execution=passed"[^\n]*\n\s*echo "clerk_waiver_scope=[^\n]*\n\s*echo "clerk_waived=false"/,
   ),
   "S1b: clerk_waived=false must follow the 21-journey run + the all-21 assert on journey-results.clerk.json",
 );
