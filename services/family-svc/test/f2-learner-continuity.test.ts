@@ -997,3 +997,34 @@ test("F2-B9 compensating a committed link ends what it created, revokes what it 
   assert.equal(outcomes[`affiliation_updated:${w.learner.id}`], "not_compensable");
   assert.equal(comp.json().transition.status, "compensated");
 });
+
+test("F2-EXECUTOR family_to_school_link with framework difference commits every effect applied+receipted (stub transport ok)", { skip: SKIP }, async () => {
+  const { app, db, transport } = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  const { learnerContinuityReceipts } = await import("@aivo/db");
+  const w = await seedWorld(db, { learnerFramework: "Common Core", schoolFramework: "IB-PYP" });
+
+  // Both external effects succeed this time — the executor must receipt
+  // every effect applied in one commit.
+  transport.updateAffiliation = async (input) => {
+    transport.calls.push({ method: "updateAffiliation", input });
+    return { ok: true, detail: { httpStatus: 200, replayed: false } };
+  };
+  transport.routeReassessment = async (input) => {
+    transport.calls.push({ method: "routeReassessment", input });
+    return { ok: true, detail: { httpStatus: 201, recommendationId: "r-1", replayed: false } };
+  };
+
+  const { transition: authorized } = await authorizeLink(app, w);
+  const c = await commit(app, w.schoolAdmin.jwt, authorized.id, authorized.version);
+  assert.equal(c.transition.status, "committed", JSON.stringify(c));
+  const byKind = Object.fromEntries(c.receipts.map((r) => [r.effectKind, r]));
+  assert.equal(byKind.record_link_created.outcome, "applied");
+  assert.equal(byKind.access_grant_created.outcome, "applied");
+  assert.equal(byKind.affiliation_updated.outcome, "applied", "real transport path succeeds ⇒ applied, not unavailable");
+  assert.equal(byKind.reassessment_routed.outcome, "applied");
+  assert.ok(transport.calls.some((x) => x.method === "updateAffiliation" && x.input.learnerId === w.learner.id));
+  assert.ok(transport.calls.some((x) => x.method === "routeReassessment" && x.input.learnerId === w.learner.id));
+  const stored = await tableRows(db, learnerContinuityReceipts, eq(learnerContinuityReceipts.transitionId, authorized.id));
+  assert.ok(stored.length >= 3, "every effect receipted durably");
+});

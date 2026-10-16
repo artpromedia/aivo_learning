@@ -8,15 +8,17 @@
  *                        billing-svc accepts family-svc as a verified service caller
  *                        (audience billing-svc, x-tenant-id = learner tenant); a 409
  *                        TRANSITION_NOOP on retry is reported as already applied.
- *   updateAffiliation    identity-svc — NO internal affiliation path exists for service
- *                        callers today (routes/affiliation.ts authenticates a human
- *                        PARENT / admin JWT only), so the default transport answers
- *                        `unavailable` and family-svc never writes learners.school_id.
- *   routeReassessment    recommendation-svc — the existing `rebaseline_request`
- *                        candidate is derived from baseline age / level shifts
- *                        inside recommendation-svc; there is no input a service
- *                        caller can post to route one, so the default answers
- *                        `unavailable` (never a faked candidate).
+ *   updateAffiliation    identity-svc  POST /api/curriculum/internal/learners/:learnerId/affiliation
+ *                        (the service-internal sibling of routes/affiliation.ts; URL from
+ *                        IDENTITY_SVC_URL). identity-svc accepts family-svc as a verified
+ *                        service caller (audience identity-svc, x-tenant-id = learner
+ *                        tenant) and enforces the tenant-school rule + transitionId
+ *                        idempotency server-side.
+ *   routeReassessment    recommendation-svc  POST /api/recommendations/internal/rebaseline-requests
+ *                        (URL from RECOMMENDATION_SVC_URL). Verified like
+ *                        internal-evidence-corrections (caller family-svc); creates a
+ *                        PENDING rebaseline_request for the guardian — idempotent per
+ *                        transitionId, never auto-applied.
  *
  * Every method returns a discriminated result; none throws.
  */
@@ -51,9 +53,9 @@ export interface ContinuityTransport {
 }
 
 export const AFFILIATION_UNAVAILABLE_REASON =
-  "identity-svc exposes no internal affiliation path for service callers (routes/affiliation.ts authenticates human PARENT/admin JWTs only); family-svc never writes learners.school_id directly";
+  "IDENTITY_SVC_URL is not configured — the internal affiliation route is unreachable";
 export const REASSESSMENT_UNAVAILABLE_REASON =
-  "recommendation-svc derives rebaseline_request from baseline age / level-shift signals only; no service-caller input routes a reassessment, so none is faked";
+  "RECOMMENDATION_SVC_URL is not configured — the internal rebaseline route is unreachable";
 
 export interface ContinuityTransportDeps {
   /** Injection point for tests; production uses global fetch. */
@@ -107,11 +109,70 @@ export function createDefaultContinuityTransport(
         },
       };
     },
-    async updateAffiliation() {
-      return { ok: false, status: "unavailable", reason: AFFILIATION_UNAVAILABLE_REASON };
+    async updateAffiliation(input) {
+      const base = (env.IDENTITY_SVC_URL || "").trim().replace(/\/$/, "");
+      if (!base) {
+        return { ok: false, status: "unavailable", reason: AFFILIATION_UNAVAILABLE_REASON };
+      }
+      const result = await callInternalService<{ learnerId?: string; replayed?: boolean }>({
+        serviceName: "family-svc",
+        audience: "identity-svc",
+        method: "POST",
+        url: `${base}/api/curriculum/internal/learners/${input.learnerId}/affiliation`,
+        tenantId: input.tenantId,
+        idempotencyKey: `${input.transitionId}:affiliation_updated`,
+        body: { transitionId: input.transitionId, schoolId: input.schoolId, externalSchool: input.externalSchool },
+        fetchImpl: deps.fetchImpl,
+        sleep: deps.sleep,
+      });
+      if (!result.ok) {
+        return {
+          ok: false,
+          status: "failed",
+          error: result.error,
+          retryable: result.retryable,
+          detail: { httpStatus: result.status, bodyExcerpt: result.bodyExcerpt ?? null },
+        };
+      }
+      return {
+        ok: true,
+        detail: { httpStatus: result.status, replayed: result.data?.replayed === true },
+      };
     },
-    async routeReassessment() {
-      return { ok: false, status: "unavailable", reason: REASSESSMENT_UNAVAILABLE_REASON };
+    async routeReassessment(input) {
+      const base = (env.RECOMMENDATION_SVC_URL || "").trim().replace(/\/$/, "");
+      if (!base) {
+        return { ok: false, status: "unavailable", reason: REASSESSMENT_UNAVAILABLE_REASON };
+      }
+      const result = await callInternalService<{ recommendationId?: string; replayed?: boolean }>({
+        serviceName: "family-svc",
+        audience: "recommendation-svc",
+        method: "POST",
+        url: `${base}/api/recommendations/internal/rebaseline-requests`,
+        tenantId: input.tenantId,
+        idempotencyKey: `${input.transitionId}:reassessment_routed`,
+        body: {
+          transitionId: input.transitionId,
+          learnerId: input.learnerId,
+          fromFramework: input.fromFramework,
+          toFramework: input.toFramework,
+        },
+        fetchImpl: deps.fetchImpl,
+        sleep: deps.sleep,
+      });
+      if (!result.ok) {
+        return {
+          ok: false,
+          status: "failed",
+          error: result.error,
+          retryable: result.retryable,
+          detail: { httpStatus: result.status, bodyExcerpt: result.bodyExcerpt ?? null },
+        };
+      }
+      return {
+        ok: true,
+        detail: { httpStatus: result.status, recommendationId: result.data?.recommendationId ?? null, replayed: result.data?.replayed === true },
+      };
     },
   };
 }
