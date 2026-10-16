@@ -21,6 +21,7 @@
     "db:seed:district": "tsx src/seed-district-overview.ts",
     "db:seed:enterprise": "tsx src/seed-enterprise-qa.ts",
     "db:seed:cert": "tsx src/seed-release-certification.ts",
+    "db:seed:domain-items": "tsx src/seed-domain-items.ts",
     "db:seed:quests": "tsx src/seed-quests.ts",
     "db:seed:nces": "node ../../scripts/seed-nces-districts.mjs",
     "db:studio": "drizzle-kit studio",

@@ -959,6 +959,10 @@
         {
           "file": "tests/f1-learning-corrections.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "tests/domain-item-scoring.test.ts",
+          "minCases": 8
         }
       ]
     },
