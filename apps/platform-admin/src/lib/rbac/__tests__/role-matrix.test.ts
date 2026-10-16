@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ROLES, ROLE_ACCESS, CAP_AREAS, NAV_PERMISSION, IMPERSONATION_ROLES,
-  accessLevel, canSee, canManage, navKeysWithout, type PlatformRole,
+  accessLevel, canSee, canManage, navKeysWithout, NAV_MANAGE_PERMISSION, type PlatformRole,
 } from "@/lib/rbac/roles";
 import { platformRoleFromWire } from "@/lib/rbac/roles";
 import { PLATFORM_NAV } from "@/components/nav/platform-admin-nav";
@@ -75,6 +75,7 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   impersonation: { super: "M", security: "M", support: "M" },
   support: { super: "M", support: "M", care: "M" },
   content: { super: "M", marketing: "M" },
+  corrections: { super: "M", marketing: "M" },
   "curriculum-mappings": { super: "M", marketing: "M" },
   "curriculum-ops": { super: "M" },
   emails: { super: "M", marketing: "R" },
@@ -136,6 +137,16 @@ describe("nine platform role families (doc 03)", () => {
 
   it("gives every console a server permission to gate on", () => {
     expect(NAV_KEYS.filter((key) => !NAV_PERMISSION[key])).toEqual([]);
+  });
+
+  it("uses the content-manage permission for both corrections gates", () => {
+    expect(NAV_PERMISSION.corrections).toBe(NAV_PERMISSION.content);
+    expect(NAV_MANAGE_PERMISSION.corrections).toBe(NAV_MANAGE_PERMISSION.content);
+    expect(accessLevel("super", "corrections")).toBe("manage");
+    expect(accessLevel("marketing", "corrections")).toBe("manage");
+    for (const role of ROLE_IDS.filter((role) => role !== "super" && role !== "marketing")) {
+      expect(accessLevel(role, "corrections")).toBeNull();
+    }
   });
 
   it("lets every role reach Settings and nothing it wasn't granted", () => {

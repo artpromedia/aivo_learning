@@ -26799,5 +26799,24 @@
       "unavailableRetry": "Try again",
       "unavailableEmergency": "If a child is in immediate danger, call your local emergency number now."
     }
+  },
+  "correctionNotice": {
+    "eyebrow": "Learning support",
+    "title": "A learning update",
+    "loading": "Loading this learning update…",
+    "notAvailable": "This update is not available.",
+    "notFound": "This learning update could not be found.",
+    "unavailable": "We’re having trouble loading this update. Please try again later.",
+    "whatChanged": "What changed",
+    "savedWork": "Saved work is not deleted by this correction. If an activity needs to be repeated, we’ll explain what to do.",
+    "skills": "Learning outcomes",
+    "before": "Before",
+    "after": "After",
+    "noSkillReceipts": "There are no skill-level changes to show.",
+    "notAffected": "This correction did not affect this learner’s work.",
+    "reviewPending": "Some evidence is unclear and a learning specialist is reviewing it.",
+    "nextCheck": "The learning team will let you know whether a new check is needed.",
+    "updated": "Updated {date}",
+    "skillUpdate": "Skill estimate update"
   }
 }

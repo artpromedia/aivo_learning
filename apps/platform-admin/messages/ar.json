@@ -225,7 +225,8 @@
         "exports": "التصدير",
         "access": "الوصول والأدوار",
         "support": "الدعم",
-        "settings": "الإعدادات والتكاملات"
+        "settings": "الإعدادات والتكاملات",
+        "corrections": "التصحيحات"
       },
       "pills": {
         "commandCenter": "القيادة",

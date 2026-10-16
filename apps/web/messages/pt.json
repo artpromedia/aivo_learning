@@ -26801,5 +26801,24 @@
       "unavailableRetry": "Tentar de novo",
       "unavailableEmergency": "Se uma criança estiver em perigo imediato, ligue agora para o número de emergência da sua região."
     }
+  },
+  "correctionNotice": {
+    "eyebrow": "Apoio à aprendizagem",
+    "title": "Uma atualização sobre a aprendizagem",
+    "loading": "Carregando esta atualização…",
+    "notAvailable": "Esta atualização não está disponível.",
+    "notFound": "Não foi possível encontrar esta atualização.",
+    "unavailable": "Não foi possível carregar esta atualização agora. Tente novamente mais tarde.",
+    "whatChanged": "O que mudou",
+    "savedWork": "Esta correção não exclui o trabalho salvo. Se uma atividade precisar ser refeita, explicaremos como proceder.",
+    "skills": "Resultados de aprendizagem",
+    "before": "Antes",
+    "after": "Depois",
+    "noSkillReceipts": "Não há alterações por habilidade para mostrar.",
+    "notAffected": "Esta correção não afetou o trabalho deste estudante.",
+    "reviewPending": "Algumas evidências não estão claras e um especialista está revisando-as.",
+    "nextCheck": "A equipe de aprendizagem informará se uma nova verificação será necessária.",
+    "updated": "Atualizado em {date}",
+    "skillUpdate": "Atualização da estimativa de habilidades"
   }
 }

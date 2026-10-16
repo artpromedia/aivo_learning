@@ -26801,5 +26801,24 @@
       "unavailableRetry": "다시 시도",
       "unavailableEmergency": "아이에게 즉각적인 위험이 있다면 지금 바로 지역 긴급 전화번호로 전화하세요."
     }
+  },
+  "correctionNotice": {
+    "eyebrow": "학습 지원",
+    "title": "학습 관련 안내",
+    "loading": "안내를 불러오는 중…",
+    "notAvailable": "이 안내를 볼 수 없습니다.",
+    "notFound": "이 학습 안내를 찾을 수 없습니다.",
+    "unavailable": "지금은 안내를 불러올 수 없습니다. 나중에 다시 시도해 주세요.",
+    "whatChanged": "변경된 내용",
+    "savedWork": "이번 수정으로 저장된 학습 내용이 삭제되지는 않습니다. 활동을 다시 해야 한다면 방법을 안내해 드리겠습니다.",
+    "skills": "학습 결과",
+    "before": "변경 전",
+    "after": "변경 후",
+    "noSkillReceipts": "표시할 기술별 변경 사항이 없습니다.",
+    "notAffected": "이번 수정은 이 학습자의 학습 내용에 영향을 주지 않았습니다.",
+    "reviewPending": "일부 근거가 명확하지 않아 학습 전문가가 검토하고 있습니다.",
+    "nextCheck": "새로운 확인이 필요한지 학습팀에서 알려드리겠습니다.",
+    "updated": "업데이트: {date}",
+    "skillUpdate": "기술 평가 업데이트"
   }
 }

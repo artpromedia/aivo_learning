@@ -225,7 +225,8 @@
         "exports": "내보내기",
         "access": "액세스 및 역할",
         "support": "지원",
-        "settings": "설정 및 연동"
+        "settings": "설정 및 연동",
+        "corrections": "정정"
       },
       "pills": {
         "commandCenter": "커맨드",

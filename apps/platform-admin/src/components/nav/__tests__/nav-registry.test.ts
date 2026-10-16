@@ -5,7 +5,7 @@ import {
   CREATE_INTENTS, OPERATOR_MENU_ITEM, PALETTE_ACTIONS, PLATFORM_NAV, NAV_ICONS,
 } from "@/components/nav/platform-admin-nav";
 import enMessages from "../../../../messages/en.json";
-import { NAV_PERMISSION, ROLE_ACCESS, ROLES, canSee, type PlatformRole } from "@/lib/rbac/roles";
+import { NAV_MANAGE_PERMISSION, NAV_PERMISSION, ROLE_ACCESS, ROLES, canSee, type PlatformRole } from "@/lib/rbac/roles";
 import { isNavItemActive } from "@/lib/nav-active";
 
 /**
@@ -63,6 +63,15 @@ describe("nav registry shape", () => {
       expect(NAV_PERMISSION[item.navKey], `${item.navKey} has no permission`).toBeDefined();
       expect(NAV_ICONS[item.navKey], `${item.navKey} has no icon`).toBeDefined();
     }
+  });
+
+  it("registers corrections under Learning with the canonical content-manage gates", () => {
+    const item = ALL_ITEMS.find((entry) => entry.navKey === "corrections");
+    expect(item?.href).toBe("/platform/corrections");
+    expect(PLATFORM_NAV.find((group) => group.items.includes(item!))?.groupKey).toBe("learning");
+    expect(NAV_ICONS.corrections).toBeDefined();
+    expect(NAV_PERMISSION.corrections).toBe(NAV_PERMISSION.content);
+    expect(NAV_MANAGE_PERMISSION.corrections).toBe(NAV_MANAGE_PERMISSION.content);
   });
 
   it("keeps integrations visible to every family — read-only, no role gained access", () => {
