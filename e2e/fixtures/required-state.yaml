@@ -177,14 +177,18 @@ canonical:
     catalogPlanIds: [free, pro, premium]
 
   # MUTABLE subject selection — the one piece of state a device flow rewrites.
-  # `selectedSubjectIds: []` is an EXACT set, not a floor: convergence writes
+  # `selectedSubjectIds` is an EXACT set, not a floor: convergence writes
   # the exact set whenever the live selection differs, so the Pro
   # subject-selection flow always begins with `targetUnselected` true on every
   # platform, in every shard, on every rerun (an Android run that saved a
   # selection can never be inherited by iOS).
+  # "music" stays selected: the D01 entry-check flow reaches the runner only
+  # through the cadence preview's offer, and cadence is an expansion tutor —
+  # locked unless a Pro subject covers it. MAESTRO_PRO_SUBJECT is a different
+  # subject, so the selection flow still starts unselected on ITS target.
   subjectSelection:
     subject: learner.alpha
-    selectedSubjectIds: []
+    selectedSubjectIds: ["music"]
     targetUnselected: true
     resetBefore: [parent-pro-subject-selection]
 

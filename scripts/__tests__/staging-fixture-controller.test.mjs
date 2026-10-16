@@ -114,6 +114,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     planLocalByLearner: new Map(),
     focusGranted: new Set(seed.state?.focusGranted ?? []),
     subjectCatalog: [
+      // The canonical contract selects music so cadence (the expansion tutor
+      // the entry-check journey opens) is unlocked for learner.alpha.
+      { id: "music", name: "Music" },
       { id: "science", name: "Science" },
       { id: "coding", name: "Coding" },
     ],
@@ -2567,7 +2570,7 @@ test("Android changes the subject selection; the iOS preflight restores the requ
   const androidPreflight = await runController(...opts("preflight", api, androidLane));
   assert.equal(androidPreflight.blockingFailures.length, 0);
   assert.equal(androidPreflight.manifest.subjectSelection.targetUnselected, true);
-  assert.deepEqual(androidPreflight.manifest.subjectSelection.selected, [], "the flow starts with nothing selected");
+  assert.deepEqual(androidPreflight.manifest.subjectSelection.selected, ["Music"], "the flow starts on the canonical selection");
 
   // 2. The Android device flow SAVES a subject and dies before its revert step
   //    — exactly the run that used to poison every later consumer.
@@ -2583,14 +2586,14 @@ test("Android changes the subject selection; the iOS preflight restores the requ
   const iosPreflight = await runController(...opts("preflight", api, iosLane));
   assert.equal(iosPreflight.blockingFailures.length, 0, "iOS starts clean instead of inheriting Android's write");
   assert.equal(iosPreflight.manifest.subjectSelection.reset, true, "the manifest records that it re-armed the state");
-  assert.deepEqual(iosPreflight.manifest.subjectSelection.selected, [], "back to the exact canonical set");
+  assert.deepEqual(iosPreflight.manifest.subjectSelection.selected, ["Music"], "back to the exact canonical set");
   assert.equal(iosPreflight.manifest.subjectSelection.targetUnselected, true);
   assert.equal(iosPreflight.manifest.subjectSelection.targetSubject, "Science");
   assert.equal(pcOf(iosPreflight, "subject-selection.exact").status, "pass");
   assert.equal(pcOf(iosPreflight, "subject-selection.target-unselected").status, "pass");
   assert.equal(iosPreflight.audit.subjectSelectionReset, true);
   // The live state agrees with the manifest — this is a real write, not a claim.
-  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, []);
+  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, [{ id: "music", name: "Music" }]);
 });
 
 test("the target-unselected postcondition is FALSIFIABLE: a selected configured subject fails the lane", async () => {
