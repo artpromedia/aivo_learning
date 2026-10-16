@@ -200,6 +200,10 @@
           "minCases": 2
         },
         {
+          "file": "test/tutor-entitlement-unlock.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "test/fixture-lease-route.test.ts",
           "minCases": 3
         },

@@ -253,6 +253,7 @@
                 "test/team-invite-comms-fail-loud.test.ts": 5,
                 "test/therapist-scope.test.ts": 1,
                 "test/therapy-truth.test.ts": 28,
+                "test/tutor-entitlement-unlock.test.ts": 5,
                 "test/weekly-plan-parse-bridge.test.ts": 5,
                 "test/weekly-plans-hardening.test.ts": 8,
                 "test/weekly-plans.test.ts": 6
