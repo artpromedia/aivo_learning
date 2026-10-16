@@ -26816,7 +26816,7 @@
       "start": "发起请求",
       "history": "请求历史",
       "noHistory": "目前没有连续性请求.",
-      "schoolLookupUnavailable": "目前没有可识别接收方 AIVO 租户的学校目录.",
+      "schoolLookupUnavailable": "此处无法发起此请求，因为没有可用于识别目标学校的方式.",
       "noActiveLink": "没有可结束的有效学校关联."
     },
     "kinds": {

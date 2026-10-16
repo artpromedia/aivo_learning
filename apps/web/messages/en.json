@@ -26814,7 +26814,7 @@
       "start": "Start a request",
       "history": "Request history",
       "noHistory": "There are no continuity requests yet.",
-      "schoolLookupUnavailable": "A school directory that identifies a receiving AIVO tenant is not available yet.",
+      "schoolLookupUnavailable": "This request cannot be started here because there is no way to identify a destination school.",
       "noActiveLink": "There is no active school link to end."
     },
     "kinds": {

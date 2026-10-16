@@ -26816,7 +26816,7 @@
       "start": "申請を開始",
       "history": "申請履歴",
       "noHistory": "継続性に関する申請はまだありません.",
-      "schoolLookupUnavailable": "受け入れ先のAIVOテナントを特定する学校ディレクトリはまだ利用できません.",
+      "schoolLookupUnavailable": "移行先の学校を特定する方法がないため、ここからこの申請を開始できません.",
       "noActiveLink": "終了できる有効な学校リンクはありません."
     },
     "kinds": {

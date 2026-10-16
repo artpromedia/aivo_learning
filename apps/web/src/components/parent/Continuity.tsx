@@ -28,7 +28,41 @@ const GUARDIAN_KINDS = new Set<LearnerContinuityTransitionKind>([
 ]);
 
 function kindTitle(t: ReturnType<typeof useTranslations>, kind: LearnerContinuityTransitionKind) {
-  return GUARDIAN_KINDS.has(kind) ? t(`kinds.${kind}.title`) : t("other");
+  switch (kind) {
+    case "family_to_school_link": return t("kinds.family_to_school_link.title");
+    case "school_programme_exit": return t("kinds.school_programme_exit.title");
+    case "school_change": return t("kinds.school_change.title");
+    case "payer_change": return t("kinds.payer_change.title");
+    default: return t("other");
+  }
+}
+
+function kindDescription(t: ReturnType<typeof useTranslations>, kind: LearnerContinuityTransitionKind) {
+  switch (kind) {
+    case "family_to_school_link": return t("kinds.family_to_school_link.description");
+    case "school_programme_exit": return t("kinds.school_programme_exit.description");
+    case "school_change": return t("kinds.school_change.description");
+    case "payer_change": return t("kinds.payer_change.description");
+    default: return t("other");
+  }
+}
+
+function learningEffect(t: ReturnType<typeof useTranslations>, kind: LearnerContinuityTransitionKind) {
+  switch (kind) {
+    case "family_to_school_link": return t("effects.family_to_school_link.learning");
+    case "school_programme_exit": return t("effects.school_programme_exit.learning");
+    case "school_change": return t("effects.school_change.learning");
+    default: return t("other");
+  }
+}
+
+function sharingEffect(t: ReturnType<typeof useTranslations>, kind: LearnerContinuityTransitionKind) {
+  switch (kind) {
+    case "family_to_school_link": return t("effects.family_to_school_link.sharing");
+    case "school_programme_exit": return t("effects.school_programme_exit.sharing");
+    case "school_change": return t("effects.school_change.sharing");
+    default: return t("other");
+  }
 }
 
 export function continuityErrorCode(error: unknown): string | null {
@@ -213,8 +247,8 @@ export function ParentContinuityOverviewView({ learnerId }: { learnerId: string 
             const available = !blocked && canExit;
             return (
               <article key={kind} className="rounded-2xl border border-default bg-card p-4">
-                <h3 className="font-bold text-ink">{t(`kinds.${kind}.title`)}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{t(`kinds.${kind}.description`)}</p>
+                <h3 className="font-bold text-ink">{kindTitle(t, kind)}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{kindDescription(t, kind)}</p>
                 {available ? (
                   <Link className="mt-3 inline-flex min-h-11 items-center font-bold text-primary underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity/new?kind=${kind}`}>
                     {t("actions.start")}
@@ -344,8 +378,8 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
       <header>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t(`kinds.${kind}.title`)}</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted">{t(`kinds.${kind}.description`)}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{kindTitle(t, kind)}</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">{kindDescription(t, kind)}</p>
       </header>
       {kind === "school_programme_exit" ? (
         <label className="block text-sm font-bold text-ink">
@@ -533,8 +567,8 @@ export function ParentContinuityDetailView({ learnerId, transitionId }: { learne
       ) : null}
 
       <section className="grid gap-3 sm:grid-cols-3" aria-label={t("detail.effects")}>
-        {affectsLearning ? <article className="rounded-2xl border border-default bg-card p-4"><h2 className="font-bold text-ink">{t("headings.learningRecords")}</h2><p className="mt-1 text-sm text-muted">{t(`effects.${kind}.learning`)}</p></article> : null}
-        {affectsSharing ? <article className="rounded-2xl border border-default bg-card p-4"><h2 className="font-bold text-ink">{t("headings.sharingPermission")}</h2><p className="mt-1 text-sm text-muted">{t(`effects.${kind}.sharing`)}</p></article> : null}
+        {affectsLearning ? <article className="rounded-2xl border border-default bg-card p-4"><h2 className="font-bold text-ink">{t("headings.learningRecords")}</h2><p className="mt-1 text-sm text-muted">{learningEffect(t, kind)}</p></article> : null}
+        {affectsSharing ? <article className="rounded-2xl border border-default bg-card p-4"><h2 className="font-bold text-ink">{t("headings.sharingPermission")}</h2><p className="mt-1 text-sm text-muted">{sharingEffect(t, kind)}</p></article> : null}
         {affectsPayment ? <article className="rounded-2xl border border-default bg-card p-4"><h2 className="font-bold text-ink">{t("headings.paymentResponsibility")}</h2><p className="mt-1 text-sm text-muted">{t("effects.payer_change.payment")}</p><p className="mt-1 text-sm text-muted">{t("effects.payer_change.unchanged")}</p></article> : null}
       </section>
 
