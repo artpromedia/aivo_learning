@@ -39,6 +39,7 @@ import { registerLeadRoutes } from "./routes/leads.js";
 import { registerPadWaitlistRoutes } from "./routes/pad-waitlist.js";
 import { registerBillingCouponRoutes } from "./routes/billing-coupons.js";
 import { registerCurriculumMappingRoutes } from "./routes/curriculum-mappings.js";
+import { registerDomainItemRoutes } from "./routes/domain-items.js";
 import { registerCollaborationLimitRoutes } from "./routes/collaboration-limits.js";
 import { registerModerationRoutes } from "./routes/moderation.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
@@ -144,6 +145,7 @@ export async function buildApp(
     registerPadWaitlistRoutes(platform, db);
     registerBillingCouponRoutes(platform, db);
     registerCurriculumMappingRoutes(platform, db);
+    registerDomainItemRoutes(platform, db);
     registerCollaborationLimitRoutes(platform, db);
     registerModerationRoutes(platform, db);
     registerComplianceRoutes(platform, db);
