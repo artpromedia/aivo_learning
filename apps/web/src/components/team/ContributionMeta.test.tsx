@@ -14,7 +14,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import enMessages from "../../../messages/en.json";
-import { adaptContributions, conflictValues, type ContributionsWire } from "@/lib/api/wire/family";
+import { adaptContributions, adaptTeamMembers, conflictValues, type ContributionsWire, type MembersWire } from "@/lib/api/wire/family";
 import { mapContributorRow } from "@/lib/journey/contributor-row";
 import { ContributionMeta } from "./ContributionMeta";
 
@@ -124,5 +124,58 @@ describe("adaptContributions + ContributionMeta (WS3)", () => {
     expect(row.versions?.[0]?.version).toBe(2);
     // null stays null — unavailable is never [].
     expect(mapContributorRow({ informantConflicts: null }).conflicts).toBeNull();
+  });
+
+  it("both parents are members: the primary seat is not dropped and carries versions", () => {
+    // members join — the owning parent's seat used to be filtered out.
+    const membersWire: MembersWire = {
+      parents: [
+        { id: "seat-primary", parentEmail: "pat@x.test", isPrimary: true, status: "ACTIVE", acceptedAt: "2026-09-01T00:00:00Z" },
+        { id: "seat-co", parentEmail: "co@x.test", isPrimary: false, status: "ACCEPTED", acceptedAt: "2026-09-02T00:00:00Z" },
+      ],
+    };
+    const team = adaptTeamMembers(membersWire);
+    expect(team.map((m) => m.id).sort()).toEqual(["seat-co", "seat-primary"]);
+    expect(team.find((m) => m.id === "seat-primary")?.isPrimary).toBe(true);
+    expect(team.find((m) => m.id === "seat-primary")?.status).toBe("accepted");
+
+    // hub join — a real-shaped payload with both parents' versions.
+    const wire: ContributionsWire = {
+      members: [
+        {
+          id: "seat-primary", kind: "parent", displayName: "Pat", email: "pat@x.test", status: "ACTIVE", isPrimary: true,
+          contributed: true, lastContributionAt: "2026-10-02T00:00:00Z",
+          touchedFields: ["review.note"],
+          versions: [{ version: 1, createdAt: "2026-10-02T00:00:00Z", touchedFields: ["review.note"] }],
+          informantConflicts: [
+            { field: "communicationMode", submitters: [
+              { submittedBy: "u1", sharedWithViewer: true, value: "speech" },
+              { submittedBy: "u2", sharedWithViewer: true, value: "aac" },
+            ] },
+          ],
+        },
+        {
+          id: "seat-co", kind: "parent", displayName: "Co", email: "co@x.test", status: "ACCEPTED",
+          contributed: true, lastContributionAt: "2026-10-03T00:00:00Z",
+          touchedFields: ["review.note"],
+          versions: [{ version: 1, createdAt: "2026-10-03T00:00:00Z", touchedFields: ["review.note"] }],
+          informantConflicts: [
+            { field: "communicationMode", submitters: [
+              { submittedBy: "u1", sharedWithViewer: true, value: "speech" },
+              { submittedBy: "u2", sharedWithViewer: true, value: "aac" },
+            ] },
+          ],
+        },
+      ],
+    };
+    const byId = adaptContributions(wire);
+    for (const id of ["seat-primary", "seat-co"]) {
+      const member = byId.get(id)!;
+      expect(member).toBeTruthy();
+      expect(member.versions?.length).toBe(1);
+      const host = renderInto(<ContributionMeta member={member} />);
+      expect(host.textContent).toContain("review.note");
+    }
+    expect(byId.get("seat-primary")?.isPrimary).toBe(true);
   });
 });

@@ -256,6 +256,9 @@ export interface TeamMember {
   // invited/accepted/contributed are active; expired/revoked/declined are
   // terminal states surfaced so the parent sees a definitive outcome.
   status: "invited" | "accepted" | "contributed" | "expired" | "revoked" | "declined";
+  /** True on the owning parent's own seat (learners.parent_id) — the member
+   *  list includes it so the parent's own versions/touched fields join. */
+  isPrimary?: boolean;
   provisioning?: "district" | "parent";
   invitedAt?: ISODate; acceptedAt?: ISODate; contributedAt?: ISODate;
 }
