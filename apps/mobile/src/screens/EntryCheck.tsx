@@ -200,6 +200,9 @@ export function EntryCheck() {
     schedRef.current = null;
     setRunning(false);
     if (!s) return;
+    // Stop the schedule on submit — pending beats must not keep firing
+    // clicks (and timers) under the next task.
+    s.stop();
     // A beat the player could not start was never audible — report the
     // failure instead of scoring taps against clicks the learner missed.
     if (s.playbackFailed()) { void submit(task, { playbackFailed: true }); return; }
