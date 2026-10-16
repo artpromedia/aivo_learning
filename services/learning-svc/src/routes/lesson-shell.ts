@@ -105,6 +105,7 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { hydrateDomainItemPayloads, scoreBankedDomainResponse, type DomainScoreOutcome } from "../services/domain-item-bank.js";
 import {
   ADJUST_EVENT_TYPE,
   ATTEMPT_EVENT_TYPE,
@@ -470,6 +471,13 @@ async function withLockedShell<T>(
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
 export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
+  // abc-design §A: banked itemRef steps get their learner-visible payload
+  // from the approved bank row at serve time (answer_key never leaves it).
+  const hydrate = async (lesson: Lesson): Promise<Lesson> => {
+    await hydrateDomainItemPayloads(db, lesson);
+    return lesson;
+  };
+
   // ---- Tutor registry (backend-authoritative shell metadata) --------------
   app.get("/api/learning/lesson-shell/tutors", {
     schema: {
@@ -700,7 +708,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(replaySession.shell.lesson, replaySession.shell.renderProfile),
+          lesson: projectLessonForClient(await hydrate(replaySession.shell.lesson), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
           entry: replaySession.shell.entry ?? null,
@@ -956,7 +964,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         return state("ready", {
           sessionId: row.id,
-          lesson: projectLessonForClient(resumed.lesson, resumed.renderProfile),
+          lesson: projectLessonForClient(await hydrate(resumed.lesson), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -2218,7 +2226,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: projectLessonForClient(composed.lesson, adaptation.renderProfile),
+      lesson: projectLessonForClient(await hydrate(composed.lesson), adaptation.renderProfile),
       stepIndex: 0,
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
@@ -2348,8 +2356,36 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // mastery/stars delta, no hint reveal. It advances like a non-graded
         // (accepted) step.
         const domainUnscored = body.domainResponse != null;
+        // abc-design §A: a domain response carrying an approved banked
+        // itemRef goes through the scorer registry; only correct/incorrect
+        // feed mastery (via the same evidence path graded steps use —
+        // nothing here writes mastery directly). Anything else keeps the
+        // D02/D03 recorded/unscored outcome.
+        let bankedScore: DomainScoreOutcome | null = null;
+        if (domainUnscored && step.domainTask?.itemRef) {
+          bankedScore = await scoreBankedDomainResponse(tx, {
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            sessionId,
+            stepId: step.id,
+            itemKey: step.domainTask.itemRef.itemKey,
+            itemVersion: step.domainTask.itemRef.version,
+            response: body.domainResponse,
+            idempotencyKey: attemptKey,
+          });
+        }
         const outcome = domainUnscored
-          ? { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
+          ? bankedScore?.feedsMastery
+            ? {
+                result: bankedScore.correct ? ("correct" as const) : ("incorrect" as const),
+                masteryDelta: bankedScore.correct ? (step.masteryDelta ?? 8) : 0,
+                starsDelta: bankedScore.correct ? 1 : 0,
+                revealHint: bankedScore.correct ? null : (step.hints?.[0] ?? null),
+                revealAnotherWay: null,
+                advance: true,
+                feedback: "",
+              }
+            : { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
           : scoreAnswer({
               step,
               shell: shellDef,

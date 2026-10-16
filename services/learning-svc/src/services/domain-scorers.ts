@@ -1,0 +1,155 @@
+/**
+ * abc-design §A — server-held scorer registry for banked domain items.
+ *
+ * Keyed by domain-task schema. Each scorer receives the learner's
+ * `domainResponse.value` and the item's server-only `answer_key` and returns
+ * one of the closed result vocabulary:
+ *
+ *   correct | incorrect | malformed | invalid | inconclusive | access_barrier
+ *
+ * Only correct/incorrect feed mastery (through the existing evidence path —
+ * the answer route converts them into a scored outcome); every other result
+ * advances the attempt like an unscored step with zero mastery/stars.
+ *
+ * SCORER_VERSION is stamped on every persisted response row so a scorer
+ * change is auditable against historical results.
+ */
+import { scoreRhythmTiming } from "./entry-check/policy.js";
+
+export const SCORER_VERSION = "domain-scorer@v1";
+
+export type DomainScoreResult =
+  | "correct"
+  | "incorrect"
+  | "malformed"
+  | "invalid"
+  | "inconclusive"
+  | "access_barrier";
+
+export interface DomainScorer {
+  (value: unknown, answerKey: Record<string, unknown>): DomainScoreResult;
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function asStringArray(v: unknown): string[] | null {
+  return Array.isArray(v) && v.every((x) => typeof x === "string") ? (v as string[]) : null;
+}
+
+/** CHR-SEQ: the submitted order must equal the keyed order exactly. */
+const chrSeq: DomainScorer = (value, key) => {
+  const submitted = isRecord(value) ? asStringArray(value.order ?? value.sequence) : null;
+  const expected = asStringArray(key.order ?? key.sequence);
+  if (!expected) return "invalid";
+  if (!submitted) return "malformed";
+  if (submitted.length !== expected.length) return "incorrect";
+  return submitted.every((s, i) => s === expected[i]) ? "correct" : "incorrect";
+};
+
+/** ATL-MAP: the submitted route node ids must equal the keyed route. */
+const atlMap: DomainScorer = (value, key) => {
+  const submitted = isRecord(value) ? asStringArray(value.route ?? value.nodeIds) : null;
+  const expected = asStringArray(key.route ?? key.nodeIds);
+  if (!expected) return "invalid";
+  if (!submitted) return "malformed";
+  if (submitted.length !== expected.length) return "incorrect";
+  return submitted.every((s, i) => s === expected[i]) ? "correct" : "incorrect";
+};
+
+/** CAD-BEAT: reuse the entry-check rhythm scorer — taps + calibrated latency. */
+const cadBeat: DomainScorer = (value, _key) => {
+  if (!isRecord(value)) return "malformed";
+  const taps = Array.isArray(value.tapOffsetsMs) && value.tapOffsetsMs.every((x) => typeof x === "number")
+    ? (value.tapOffsetsMs as number[])
+    : null;
+  if (!taps) return "malformed";
+  const latency = typeof value.latencyMs === "number" ? value.latencyMs : null;
+  const verdict = scoreRhythmTiming(taps, latency);
+  if (verdict === null) return "inconclusive";
+  return verdict ? "correct" : "incorrect";
+};
+
+/** CAD-NOTE: the submitted note id must equal the keyed note. */
+const cadNote: DomainScorer = (value, key) => {
+  const submitted = isRecord(value) && typeof value.noteId === "string" ? value.noteId : null;
+  const expected = typeof key.noteId === "string" ? key.noteId : null;
+  if (!expected) return "invalid";
+  if (submitted === null) return "malformed";
+  return submitted === expected ? "correct" : "incorrect";
+};
+
+/** NOVA-RATIO: keyed cells compared with the key's numeric tolerance. */
+const novaRatio: DomainScorer = (value, key) => {
+  if (!isRecord(value)) return "malformed";
+  const cells = isRecord(value.cells) ? (value.cells as Record<string, unknown>) : null;
+  const expected = isRecord(key.cells) ? (key.cells as Record<string, unknown>) : null;
+  const tolerance = typeof key.tolerance === "number" ? key.tolerance : 0;
+  if (!expected) return "invalid";
+  if (!cells) return "malformed";
+  for (const [k, exp] of Object.entries(expected)) {
+    const got = cells[k];
+    if (typeof exp === "number") {
+      if (typeof got !== "number" || Math.abs(got - exp) > tolerance) return "incorrect";
+    } else if (got !== exp) {
+      return "incorrect";
+    }
+  }
+  return "correct";
+};
+
+/** SAGE-COMP: choice questions only — every keyed choice must match. */
+const sageComp: DomainScorer = (value, key) => {
+  if (!isRecord(value)) return "malformed";
+  const answers = isRecord(value.answers) ? (value.answers as Record<string, unknown>) : null;
+  const expected = isRecord(key.answers) ? (key.answers as Record<string, unknown>) : null;
+  if (!expected) return "invalid";
+  if (!answers) return "malformed";
+  for (const [qid, exp] of Object.entries(expected)) {
+    if (answers[qid] !== exp) return "incorrect";
+  }
+  return "correct";
+};
+
+/** HAR-ID: set equality on identified ids; `share` is skippable — its
+ *  presence/absence never affects the verdict (safety flow owns it). */
+const harId: DomainScorer = (value, key) => {
+  if (!isRecord(value)) return "malformed";
+  const submitted = asStringArray(value.ids ?? value.identified);
+  const expected = asStringArray(key.ids ?? key.identified);
+  if (!expected) return "invalid";
+  if (!submitted) return "malformed";
+  const a = new Set(submitted);
+  const b = new Set(expected);
+  if (a.size !== b.size) return "incorrect";
+  for (const s of b) if (!a.has(s)) return "incorrect";
+  return "correct";
+};
+
+/** ECHO-COMM: only comprehension-mode items score — expressive AAC is
+ *  never right/wrong and returns inconclusive (recorded, no mastery). */
+const echoComm: DomainScorer = (value, key) => {
+  if (key.mode !== "comprehension") return "inconclusive";
+  const submitted = isRecord(value) && typeof value.choiceId === "string" ? value.choiceId : null;
+  const expected = typeof key.choiceId === "string" ? key.choiceId : null;
+  if (!expected) return "invalid";
+  if (submitted === null) return "malformed";
+  return submitted === expected ? "correct" : "incorrect";
+};
+
+export const DOMAIN_SCORERS: Record<string, DomainScorer> = {
+  "CHR-SEQ@v1": chrSeq,
+  "ATL-MAP@v1": atlMap,
+  "CAD-BEAT@v1": cadBeat,
+  "CAD-NOTE@v1": cadNote,
+  "NOVA-RATIO@v1": novaRatio,
+  "SAGE-COMP@v1": sageComp,
+  "HAR-ID@v1": harId,
+  "ECHO-COMM@v1": echoComm,
+  // PIXEL-CODE@v1: delivered with section B (sandboxed program scoring).
+};
+
+export function domainScorerFor(schema: string): DomainScorer | null {
+  return DOMAIN_SCORERS[schema] ?? null;
+}

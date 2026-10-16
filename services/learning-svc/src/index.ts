@@ -46,6 +46,7 @@ import { registerContentVariantRoutes } from "./routes/content-variants.js";
 import { registerLanguageCapabilityRoutes } from "./routes/language-capability.js";
 import { registerSettlementRoutes } from "./routes/settlement.js";
 import { registerCorrectionRoutes } from "./routes/corrections.js";
+import { registerDomainItemRoutes } from "./routes/domain-items.js";
 import { runPendingCorrectionJobsOnce } from "./services/corrections/jobs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 
@@ -105,6 +106,8 @@ export async function buildApp() {
   registerSettlementRoutes(app, db);
   // F1 — learning-error correction incidents (docs/product-success/feature-contracts.md#f1).
   registerCorrectionRoutes(app, db);
+  // abc-design §A — domain item bank governance + adult review queue.
+  registerDomainItemRoutes(app, db);
   // Test-only fixture helpers (no-op unless LEARNING_TEST_MODE=1 with
   // FIXTURE_AUTH_TOKEN set, outside production).
   registerTestHelperRoutes(app, db);

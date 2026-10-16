@@ -1,0 +1,266 @@
+/**
+ * abc-design §A — domain item bank access layer.
+ *
+ * THE answer-key rule: `domainItemForClient` is the ONLY projection a client
+ * response may use — it drops `answerKey` and every review/admin-only field.
+ * Scoring paths read the row directly and never serialize it.
+ *
+ * Scoring pipeline (`scoreBankedDomainResponse`):
+ *   1. idempotent replay — an already-recorded `idempotency_key` returns the
+ *      same persisted outcome (no double credit);
+ *   2. the item must be `approved` — draft/in_review/retired items stay
+ *      recorded-unscored (zero mastery/stars);
+ *   3. `scoring_mode = 'auto'` runs the schema scorer and feeds mastery on
+ *      correct/incorrect; `adult_review` records the response + enqueues a
+ *      pending review row; `unscored` records only.
+ *   4. auto scores update `domain_item_stats` (p-value calibration flagging
+ *      at >=30 attempts, p<0.10 or p>0.95 — flag only, never auto-retire).
+ */
+import { and, desc, eq, sql } from "drizzle-orm";
+import { domainItems, domainItemResponses, domainItemStats, domainResponseReviews } from "@aivo/db";
+import { domainScorerFor, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
+
+export type DomainItemStatus = "draft" | "in_review" | "approved" | "retired";
+export type DomainScoringMode = "auto" | "adult_review" | "unscored";
+
+export interface DomainItemRow {
+  id: string;
+  itemKey: string;
+  version: number;
+  schema: string;
+  construct: string;
+  payload: unknown;
+  answerKey: unknown;
+  scoringMode: string;
+  rubric: unknown;
+  status: string;
+  authoredBy: string | null;
+  reviewedBy: string | null;
+}
+
+/** The only shape a client may receive — answerKey stripped by construction. */
+export function domainItemForClient(item: DomainItemRow) {
+  return {
+    itemId: item.id,
+    itemKey: item.itemKey,
+    version: item.version,
+    schema: item.schema,
+    construct: item.construct,
+    payload: item.payload,
+    scoringMode: item.scoringMode,
+  };
+}
+
+export interface DomainScoreOutcome {
+  itemId: string;
+  itemVersion: number;
+  scorerVersion: string | null;
+  result: DomainScoreResult | "recorded" | "pending_review";
+  /** Only correct/incorrect feed mastery via the existing evidence path. */
+  feedsMastery: boolean;
+  correct: boolean | null;
+  replayed: boolean;
+  responseId: string;
+}
+
+const CALIBRATION_MIN_ATTEMPTS = 30;
+const CALIBRATION_LOW = 0.1;
+const CALIBRATION_HIGH = 0.95;
+
+async function updateCalibrationStats(db: any, item: DomainItemRow, correct: boolean): Promise<void> {
+  const [existing] = await db
+    .select()
+    .from(domainItemStats)
+    .where(eq(domainItemStats.itemId, item.id))
+    .limit(1);
+  const attempts = (existing?.attempts ?? 0) + 1;
+  const correctCount = (existing?.correct ?? 0) + (correct ? 1 : 0);
+  const p = correctCount / attempts;
+  const flagged =
+    attempts >= CALIBRATION_MIN_ATTEMPTS && (p < CALIBRATION_LOW || p > CALIBRATION_HIGH)
+      ? {
+          flaggedAt: existing?.flaggedAt ?? new Date(),
+          flagReason: p < CALIBRATION_LOW ? "calibration_low_p" : "calibration_high_p",
+        }
+      : { flaggedAt: existing?.flaggedAt ?? null, flagReason: existing?.flagReason ?? null };
+  await db
+    .insert(domainItemStats)
+    .values({
+      itemId: item.id,
+      itemVersion: item.version,
+      attempts,
+      correct: correctCount,
+      pValue: p,
+      ...flagged,
+    })
+    .onConflictDoUpdate({
+      target: domainItemStats.itemId,
+      set: { itemVersion: item.version, attempts, correct: correctCount, pValue: p, ...flagged, updatedAt: new Date() },
+    });
+}
+
+/**
+ * Resolve a banked item for serving/scoring: itemKey + version, approved
+ * items only count for scoring; missing/unapproved → null (recorded path).
+ */
+export async function loadDomainItem(
+  db: any,
+  itemKey: string,
+  version: number,
+): Promise<DomainItemRow | null> {
+  const [row] = await db
+    .select()
+    .from(domainItems)
+    .where(and(eq(domainItems.itemKey, itemKey), eq(domainItems.version, version)))
+    .limit(1);
+  return (row as DomainItemRow | undefined) ?? null;
+}
+
+/**
+ * Score (or record) a banked domain response inside the answer transaction.
+ * `idempotencyKey` is the attempt's clientEventId — a replay returns the
+ * persisted outcome verbatim.
+ */
+export async function scoreBankedDomainResponse(
+  db: any,
+  input: {
+    tenantId: string;
+    learnerId: string;
+    sessionId: string;
+    stepId: string;
+    itemKey: string;
+    itemVersion: number;
+    response: unknown;
+    idempotencyKey: string;
+  },
+): Promise<DomainScoreOutcome> {
+  const [prior] = await db
+    .select({ id: domainItemResponses.id, result: domainItemResponses.result })
+    .from(domainItemResponses)
+    .where(eq(domainItemResponses.idempotencyKey, input.idempotencyKey))
+    .limit(1);
+  if (prior) {
+    const result = prior.result as DomainScoreOutcome["result"];
+    return {
+      itemId: "",
+      itemVersion: input.itemVersion,
+      scorerVersion: null,
+      result,
+      feedsMastery: result === "correct" || result === "incorrect",
+      correct: result === "correct" ? true : result === "incorrect" ? false : null,
+      replayed: true,
+      responseId: prior.id,
+    };
+  }
+
+  const item = await loadDomainItem(db, input.itemKey, input.itemVersion);
+  const record = async (result: DomainScoreOutcome["result"], scorerVersion: string | null, scoredAt: Date | null) => {
+    const [row] = await db
+      .insert(domainItemResponses)
+      .values({
+        tenantId: input.tenantId,
+        learnerId: input.learnerId,
+        sessionId: input.sessionId,
+        stepId: input.stepId,
+        itemId: item?.id ?? "00000000-0000-0000-0000-000000000000",
+        itemVersion: input.itemVersion,
+        scorerVersion,
+        response: input.response ?? {},
+        result,
+        scoredAt,
+        idempotencyKey: input.idempotencyKey,
+      })
+      .returning({ id: domainItemResponses.id });
+    return row.id as string;
+  };
+
+  // Unapproved/missing item or unscored mode → recorded, zero credit.
+  if (!item || item.status !== "approved" || item.scoringMode === "unscored") {
+    const responseId = await record("recorded", null, null);
+    return { itemId: item?.id ?? "", itemVersion: input.itemVersion, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
+  }
+
+  if (item.scoringMode === "adult_review") {
+    const responseId = await record("pending_review", SCORER_VERSION, null);
+    await db.insert(domainResponseReviews).values({
+      responseId,
+      rubricVersion: item.rubric && typeof item.rubric === "object" ? ((item.rubric as Record<string, unknown>).version as string | undefined) ?? null : null,
+      aiSuggestion: null, // §A HYPOTHESIS resolved: no LLM gateway client exists — suggestion stays null.
+      status: "pending",
+    });
+    return { itemId: item.id, itemVersion: item.version, scorerVersion: SCORER_VERSION, result: "pending_review", feedsMastery: false, correct: null, replayed: false, responseId };
+  }
+
+  const scorer = domainScorerFor(item.schema);
+  if (!scorer || item.answerKey == null) {
+    const responseId = await record("recorded", null, null);
+    return { itemId: item.id, itemVersion: item.version, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
+  }
+
+  const result = scorer(input.response, item.answerKey as Record<string, unknown>);
+  const feedsMastery = result === "correct" || result === "incorrect";
+  const responseId = await record(result, SCORER_VERSION, new Date());
+  if (feedsMastery) await updateCalibrationStats(db, item, result === "correct");
+  return {
+    itemId: item.id,
+    itemVersion: item.version,
+    scorerVersion: SCORER_VERSION,
+    result,
+    feedsMastery,
+    correct: feedsMastery ? result === "correct" : null,
+    replayed: false,
+    responseId,
+  };
+}
+
+/** Adult review confirm/reject. Only a CONFIRMED score feeds mastery. */
+export async function decideDomainReview(
+  db: any,
+  input: { responseId: string; reviewerId: string; decision: "confirmed" | "rejected"; score?: unknown },
+): Promise<{ ok: true; confirmedResult: boolean | null } | { ok: false; status: number; error: string }> {
+  const [review] = await db
+    .select()
+    .from(domainResponseReviews)
+    .where(eq(domainResponseReviews.responseId, input.responseId))
+    .limit(1);
+  if (!review) return { ok: false, status: 404, error: "review_not_found" };
+  if (review.status !== "pending") return { ok: false, status: 409, error: "review_already_decided" };
+
+  await db
+    .update(domainResponseReviews)
+    .set({ status: input.decision, reviewerId: input.reviewerId, score: input.score ?? null, reviewedAt: new Date() })
+    .where(eq(domainResponseReviews.id, review.id));
+
+  if (input.decision === "confirmed") {
+    const score = (input.score ?? null) as { correct?: boolean } | null;
+    const correct = score?.correct === true;
+    await db
+      .update(domainItemResponses)
+      .set({ result: correct ? "correct" : "incorrect", scoredAt: new Date() })
+      .where(eq(domainItemResponses.id, input.responseId));
+    return { ok: true, confirmedResult: correct };
+  }
+  await db
+    .update(domainItemResponses)
+    .set({ result: "recorded" })
+    .where(eq(domainItemResponses.id, input.responseId));
+  return { ok: true, confirmedResult: null };
+}
+
+/**
+ * Hydrate step.domainTask payloads from the bank before client projection:
+ * a step whose domainTask carries an itemRef gets the APPROVED item's
+ * learner-visible payload (answer_key never leaves the bank row). Missing,
+ * unapproved or retired items leave the stored payload unchanged — the
+ * surface still renders and the response lands as recorded/unscored.
+ */
+export async function hydrateDomainItemPayloads(db: any, lesson: { steps: Array<{ domainTask?: { itemRef?: { itemKey: string; version: number }; payload?: Record<string, unknown> } }> }): Promise<void> {
+  for (const step of lesson.steps) {
+    const ref = step.domainTask?.itemRef;
+    if (!ref) continue;
+    const item = await loadDomainItem(db, ref.itemKey, ref.version);
+    if (item?.status === "approved") {
+      step.domainTask!.payload = (item.payload ?? {}) as Record<string, unknown>;
+    }
+  }
+}
