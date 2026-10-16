@@ -27219,7 +27219,7 @@
         "measuredCta": "Suggest a correction →"
       },
       "bridgeWarmup": "This lesson starts with a short prerequisite warm-up; it never credits the target grade.",
-      "bridgeFoundation": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade."
+      "bridgeFoundation": "A prerequisite block of about {low}–{high} sessions is planned before {target}; it never credits the target grade."
     },
     "objectivePin": {
       "heading": "Teacher objective pins",
@@ -27240,7 +27240,7 @@
       },
       "foundation": {
         "title": "Building the foundation first",
-        "body": "This takes about {plannedSessions} sessions before the main goal."
+        "body": "This takes about {low}–{high} sessions before the main goal."
       },
       "foundationNoCount": "This takes a few sessions before the main goal."
     },
@@ -27249,7 +27249,7 @@
         "body": "This lesson starts with a short prerequisite warm-up; it never credits the target grade."
       },
       "foundation": {
-        "body": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade.",
+        "body": "A prerequisite block of about {low}–{high} sessions is planned before {target}; it never credits the target grade.",
         "bodyNoCount": "A multi-session prerequisite block is planned before the target; it never credits the target grade."
       }
     },

@@ -27221,7 +27221,7 @@
         "measuredCta": "Korrektur vorschlagen →"
       },
       "bridgeWarmup": "Diese Lektion beginnt mit einer kurzen Voraussetzungs-Aufwärmung; sie zählt nie zum Zielniveau.",
-      "bridgeFoundation": "Vor {target} ist ein Voraussetzungsblock von etwa {plannedSessions} Sitzungen geplant; er zählt nie zum Zielniveau."
+      "bridgeFoundation": "Vor {target} ist ein Voraussetzungsblock von etwa {low}–{high} Sitzungen geplant; er zählt nie zum Zielniveau."
     },
     "objectivePin": {
       "heading": "Lehrer-Objektiv-Pins",
@@ -27242,7 +27242,7 @@
       },
       "foundation": {
         "title": "Wir bauen zuerst die Grundlagen",
-        "body": "Das dauert etwa {plannedSessions} Sitzungen vor dem Hauptziel."
+        "body": "Das dauert etwa {low}–{high} Sitzungen vor dem Hauptziel."
       },
       "foundationNoCount": "Das dauert einige Sitzungen vor dem Hauptziel."
     },
@@ -27251,7 +27251,7 @@
         "body": "Diese Lektion beginnt mit einer kurzen Voraussetzungs-Aufwärmung; sie zählt nie zum Zielniveau."
       },
       "foundation": {
-        "body": "Vor {target} ist ein Voraussetzungsblock von etwa {plannedSessions} Sitzungen geplant; er zählt nie zum Zielniveau.",
+        "body": "Vor {target} ist ein Voraussetzungsblock von etwa {low}–{high} Sitzungen geplant; er zählt nie zum Zielniveau.",
         "bodyNoCount": "Vor dem Ziel ist ein mehrere Sitzungen umfassender Voraussetzungsblock geplant; er zählt nie zum Zielniveau."
       }
     },

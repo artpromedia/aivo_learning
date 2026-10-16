@@ -27221,7 +27221,7 @@
         "measuredCta": "建议更正 →"
       },
       "bridgeWarmup": "本课程以简短的前置热身开始；永远不计入目标年级。",
-      "bridgeFoundation": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。"
+      "bridgeFoundation": "在 {target} 前计划了约 {low}–{high} 个课时的前置模块；永远不计入目标年级。"
     },
     "objectivePin": {
       "heading": "教师目标置顶",
@@ -27242,7 +27242,7 @@
       },
       "foundation": {
         "title": "先打好基础",
-        "body": "在主要目标前大约需要 {plannedSessions} 个课时。"
+        "body": "在主要目标前大约需要 {low}–{high} 个课时。"
       },
       "foundationNoCount": "在主要目标前需要几个课时。"
     },
@@ -27251,7 +27251,7 @@
         "body": "本课程以简短的前置热身开始；永远不计入目标年级。"
       },
       "foundation": {
-        "body": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。",
+        "body": "在 {target} 前计划了约 {low}–{high} 个课时的前置模块；永远不计入目标年级。",
         "bodyNoCount": "在目标前计划了多个课时的前置模块；永远不计入目标年级。"
       }
     },

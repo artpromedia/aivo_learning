@@ -27221,7 +27221,7 @@
         "measuredCta": "Sugerir uma correção →"
       },
       "bridgeWarmup": "Esta lição começa com um breve aquecimento de pré-requisitos; nunca credita o nível-alvo.",
-      "bridgeFoundation": "Está planeado um bloco de pré-requisitos de cerca de {plannedSessions} sessões antes de {target}; nunca credita o nível-alvo."
+      "bridgeFoundation": "Está planeado um bloco de pré-requisitos de cerca de {low}–{high} sessões antes de {target}; nunca credita o nível-alvo."
     },
     "objectivePin": {
       "heading": "Fixações de objetivo do professor",
@@ -27242,7 +27242,7 @@
       },
       "foundation": {
         "title": "Primeiro construímos a base",
-        "body": "Isto demora cerca de {plannedSessions} sessões antes do objetivo principal."
+        "body": "Isto demora cerca de {low}–{high} sessões antes do objetivo principal."
       },
       "foundationNoCount": "Isto demora algumas sessões antes do objetivo principal."
     },
@@ -27251,7 +27251,7 @@
         "body": "Esta lição começa com um breve aquecimento de pré-requisitos; nunca credita o nível-alvo."
       },
       "foundation": {
-        "body": "Está planeado um bloco de pré-requisitos de cerca de {plannedSessions} sessões antes de {target}; nunca credita o nível-alvo.",
+        "body": "Está planeado um bloco de pré-requisitos de cerca de {low}–{high} sessões antes de {target}; nunca credita o nível-alvo.",
         "bodyNoCount": "Está planeado um bloco de pré-requisitos de várias sessões antes do objetivo; nunca credita o nível-alvo."
       }
     },

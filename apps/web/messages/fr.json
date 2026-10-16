@@ -27221,7 +27221,7 @@
         "measuredCta": "Proposer une correction →"
       },
       "bridgeWarmup": "Cette leçon commence par un court rappel de prérequis ; il ne crédite jamais le niveau visé.",
-      "bridgeFoundation": "Un bloc de prérequis d'environ {plannedSessions} séances est prévu avant {target} ; il ne crédite jamais le niveau visé."
+      "bridgeFoundation": "Un bloc de prérequis d'environ {low}–{high} séances est prévu avant {target} ; il ne crédite jamais le niveau visé."
     },
     "objectivePin": {
       "heading": "Épingles d'objectif de l'enseignant",
@@ -27242,7 +27242,7 @@
       },
       "foundation": {
         "title": "On construit d'abord les bases",
-        "body": "Cela prend environ {plannedSessions} séances avant l'objectif principal."
+        "body": "Cela prend environ {low}–{high} séances avant l'objectif principal."
       },
       "foundationNoCount": "Cela prend quelques séances avant l'objectif principal."
     },
@@ -27251,7 +27251,7 @@
         "body": "Cette leçon commence par un court rappel de prérequis ; il ne crédite jamais le niveau visé."
       },
       "foundation": {
-        "body": "Un bloc de prérequis d'environ {plannedSessions} séances est prévu avant {target} ; il ne crédite jamais le niveau visé.",
+        "body": "Un bloc de prérequis d'environ {low}–{high} séances est prévu avant {target} ; il ne crédite jamais le niveau visé.",
         "bodyNoCount": "Un bloc de prérequis de plusieurs séances est prévu avant l'objectif ; il ne crédite jamais le niveau visé."
       }
     },

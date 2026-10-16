@@ -697,8 +697,9 @@ export interface LessonGoal {
    * different target set — never inferred by clients. Absent = warmup wording.
    */
   bridgeKind?: "warmup" | "foundation" | "modified_curriculum" | null;
-  /** Sessions the planner expects the foundation bridge to span; null/0 = unknown. */
-  plannedSessions?: number | null;
+  /** Sessions the planner expects the foundation bridge to span, as a
+   *  {low,high} range from `foundation-plan@v1`; null = unknown/legacy. */
+  plannedSessions?: { low: number; high: number } | null;
 }
 
 export interface PrepareLessonResponse {

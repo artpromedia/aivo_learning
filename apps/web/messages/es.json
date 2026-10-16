@@ -27221,7 +27221,7 @@
         "measuredCta": "Sugerir una corrección →"
       },
       "bridgeWarmup": "Esta lección empieza con un breve repaso de prerrequisitos; nunca acredita el grado objetivo.",
-      "bridgeFoundation": "Se planea un bloque de prerrequisitos de unas {plannedSessions} sesiones antes de {target}; nunca acredita el grado objetivo."
+      "bridgeFoundation": "Se planea un bloque de prerrequisitos de unas {low}–{high} sesiones antes de {target}; nunca acredita el grado objetivo."
     },
     "objectivePin": {
       "heading": "Fijaciones de objetivos del docente",
@@ -27242,7 +27242,7 @@
       },
       "foundation": {
         "title": "Primero construimos la base",
-        "body": "Esto toma unas {plannedSessions} sesiones antes del objetivo principal."
+        "body": "Esto toma unas {low}–{high} sesiones antes del objetivo principal."
       },
       "foundationNoCount": "Esto toma unas sesiones antes del objetivo principal."
     },
@@ -27251,7 +27251,7 @@
         "body": "Esta lección empieza con un breve repaso de prerrequisitos; nunca acredita el grado objetivo."
       },
       "foundation": {
-        "body": "Se planea un bloque de prerrequisitos de unas {plannedSessions} sesiones antes de {target}; nunca acredita el grado objetivo.",
+        "body": "Se planea un bloque de prerrequisitos de unas {low}–{high} sesiones antes de {target}; nunca acredita el grado objetivo.",
         "bodyNoCount": "Se planea un bloque de prerrequisitos de varias sesiones antes del objetivo; nunca acredita el grado objetivo."
       }
     },
