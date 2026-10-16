@@ -94,7 +94,7 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   };
 }
 
-export type SvcName = "admin" | "audit" | "billing" | "identity" | "model-serving" | "tutor" | "status";
+export type SvcName = "admin" | "audit" | "billing" | "family" | "identity" | "model-serving" | "tutor" | "status";
 
 /**
  * Outcome-preserving fetch: the overview needs to tell a refused read (403),

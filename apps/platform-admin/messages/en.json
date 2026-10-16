@@ -1,4 +1,78 @@
 {
+  "platformContinuity": {
+    "title": "Continuity review",
+    "subtitle": "Review learner record links and account-manager recovery requests.",
+    "tabs": { "label": "Continuity workflows", "duplicate": "Duplicate review", "recovery": "Account recovery" },
+    "duplicate": {
+    "privacy": "Only external ID is offered. Other signal hashes are unavailable until a backend test vector is documented.",
+      "learner": "Learner ID", "externalId": "External ID", "email": "Guardian email", "dob": "Date of birth", "name": "Learner name",
+      "invalidLearner": "Enter a valid learner UUID.", "requiredSignal": "Enter at least one signal.", "invalidSignal": "Check the signal values and try again.",
+      "discover": "Find possible duplicate", "noCandidate": "No candidate is ready to review for this request.", "candidate": "Candidate ID:",
+      "reasonRequired": "Enter a reason before resolving this candidate.", "linkIsNotMerge": "Linking records is never a merge.",
+      "resolution": "Resolution", "link": "Link", "dismiss": "Dismiss", "escalate": "Escalate", "scopes": "Scopes to link",
+      "reason": "Reason", "resolve": "Resolve candidate"
+    },
+    "recovery": {
+      "invalidUuid": "Enter valid learner and adult UUIDs.", "pickerUnavailable": "No household-adult picker is available. Enter the new manager's UUID; the service verifies that they are an active parent in the learner's tenant.",
+      "learner": "Learner ID", "manager": "New manager user ID", "draft": "Draft recovery", "openInFlight": "Open the in-flight transition"
+    },
+    "states": {
+      "pending": "Working...", "loading": "Loading transition...", "forbiddenTitle": "Access denied", "forbiddenBody": "Your platform role cannot review this transition.",
+      "unavailableTitle": "Continuity service unavailable", "unavailableBody": "The service could not be reached. No change was made.",
+      "none": "None", "yes": "Yes", "no": "No"
+    },
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "A transition is already in progress for this learner.",
+      "STALE_PREVIEW": "The preview is stale. Reload the latest transition before acting.",
+      "STALE_VERSION": "The transition changed. Reload the latest version before acting.",
+      "ILLEGAL_TRANSITION": "This transition cannot make that change. The selected adult may already manage this learner.",
+      "PARTY_NOT_REQUIRED": "The reviewer is not a required party for this transition.",
+      "DECISION_ALREADY_RECORDED": "A decision has already been recorded for this preview.",
+      "VERIFICATION_REQUIRED": "The required verification was not accepted.",
+      "SCOPE_NOT_ALLOWED": "One or more requested sharing scopes are not allowed.",
+      "CROSS_TENANT_DENIED": "This request crosses a tenant boundary that the service does not allow.",
+      "NOT_COMPENSABLE": "One or more effects cannot be compensated.",
+      "AUTHORITY_REVOKED": "Your review authority is no longer active.",
+      "IDEMPOTENCY_KEY_REUSED": "This request key was already used for different information.",
+      "VALIDATION_FAILED": "The service rejected the request. Confirm the adult is an active parent in the learner's tenant.",
+      "NOT_FOUND": "The requested transition was not found.",
+      "FORBIDDEN": "You are not allowed to perform this action.",
+      "UNKNOWN": "The request could not be completed."
+    },
+    "kinds": {
+      "family_to_school_link": "Family to school link", "school_programme_exit": "School programme exit", "school_change": "School change",
+      "payer_change": "Payer change", "duplicate_review": "Duplicate review", "account_manager_recovery": "Account manager recovery"
+    },
+    "statuses": {
+      "drafted": "Drafted", "previewed": "Previewed", "awaiting_decisions": "Awaiting decisions", "authorized": "Authorized",
+      "committing": "Committing", "committed": "Committed", "cancelled": "Cancelled", "compensated": "Compensated", "failed": "Failed"
+    },
+    "previewSections": { "Shared": "Shared", "Kept private": "Kept private", "Requires review": "Requires review", "Unavailable": "Unavailable" },
+    "scopes": {
+      "profile_basics": "Profile basics", "progress_summary": "Progress summary", "mastery_estimates": "Mastery estimates",
+      "accommodations_active": "Active accommodations", "assessment_history": "Assessment history", "iep_documents": "IEP documents"
+    },
+    "detail": {
+      "title": "Transition detail", "subtitle": "Review the latest preview, decisions, and receipts.",
+      "staleTitle": "This transition changed", "staleBody": "Reload the latest version before taking another action.", "reloadLatest": "Reload latest",
+      "learningRecords": "Learning records", "sharingPermission": "Sharing permission", "paymentResponsibility": "Payment responsibility",
+      "unchanged": "do not change.", "paymentChanges": "may change as shown in the preview.", "managerOnly": "This request changes account management only.",
+      "kindCopy": {
+        "family_to_school_link": { "records": "Selected records may be linked.", "sharing": "Sharing follows the selected scopes." },
+        "school_programme_exit": { "records": "School programme records may be unlinked.", "sharing": "Sharing permissions may end." },
+        "school_change": { "records": "Selected records may move to the destination school.", "sharing": "Sharing follows the selected scopes." },
+        "duplicate_review": { "records": "Selected records may be linked.", "sharing": "Sharing follows the selected scopes." }
+      },
+      "preview": "Preview", "evidenceCompatible": "Compatible evidence", "evidenceIncompatible": "Incompatible evidence", "evidenceStale": "Stale evidence",
+      "reassessment": "Reassessment routed", "irreversibleWarning": "Irreversible external effects",
+      "secondGuardianTitle": "Waiting for the second guardian", "secondGuardianBody": "No reviewer action is available until the second guardian decides.",
+      "previewAction": "Preview transition", "reviewerDecision": "Reviewer decision", "verification": "Verification method",
+      "verificationRef": "Verification reference", "approve": "Approve", "reject": "Reject", "commit": "Commit or resume",
+      "reason": "Reason", "cancel": "Cancel", "compensate": "Compensate", "receipts": "Receipts", "notCompensable": "Not compensable",
+      "affiliationUnavailable": "Affiliation unavailable. The school has not changed.",
+      "noPreviewTitle": "Preview not ready", "noPreviewBody": "Request a preview before recording a decision."
+    }
+  },
   "language": {
     "switcher": {
       "triggerLabel": "Language: {locale}",
@@ -209,6 +283,7 @@
         "curriculum-mappings": "Curriculum mappings",
         "curriculum-ops": "Curriculum ops",
         "generation-health": "Baseline & Generation health",
+        "continuity": "Continuity review",
         "notifications": "Notifications",
         "feature-flags": "Feature flags",
         "platform-config": "Platform configuration",

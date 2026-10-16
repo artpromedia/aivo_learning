@@ -1,4 +1,70 @@
 {
+  "platformContinuity": {
+    "title": "مراجعة استمرارية السجلات", "subtitle": "راجع روابط سجلات المتعلمين وطلبات استعادة إدارة الحساب.",
+    "tabs": { "label": "مسارات الاستمرارية", "duplicate": "مراجعة التكرار", "recovery": "استعادة الحساب" },
+    "duplicate": {
+      "privacy": "يتاح المعرف الخارجي فقط. لن تتاح البصمات الأخرى قبل توثيق نموذج اختبار من الخادم.",
+      "learner": "معرف المتعلم", "externalId": "المعرف الخارجي", "email": "بريد ولي الأمر", "dob": "تاريخ الميلاد", "name": "اسم المتعلم",
+      "invalidLearner": "أدخل UUID صالحا للمتعلم.", "requiredSignal": "أدخل إشارة واحدة على الأقل.", "invalidSignal": "تحقق من القيم وحاول مرة أخرى.",
+      "discover": "البحث عن سجل مكرر", "noCandidate": "لا يوجد سجل مرشح جاهز للمراجعة لهذا الطلب.", "candidate": "معرف السجل المرشح:",
+      "reasonRequired": "أدخل سببا قبل حل هذا السجل.", "linkIsNotMerge": "ربط السجلات لا يدمجها أبدا.",
+      "resolution": "الإجراء", "link": "ربط", "dismiss": "استبعاد", "escalate": "تصعيد", "scopes": "نطاقات الربط",
+      "reason": "السبب", "resolve": "حل السجل المرشح"
+    },
+    "recovery": {
+      "invalidUuid": "أدخل UUID صالحا للمتعلم والبالغ.",
+      "pickerUnavailable": "لا توجد قائمة لاختيار البالغين في الأسرة. أدخل UUID المسؤول الجديد، وسيتحقق الخادم من أنه ولي أمر نشط في مستأجر المتعلم.",
+      "learner": "معرف المتعلم", "manager": "معرف المستخدم المسؤول الجديد", "draft": "إنشاء مسودة استعادة", "openInFlight": "فتح الانتقال الجاري"
+    },
+    "states": {
+      "pending": "جار المعالجة...", "loading": "جار تحميل الانتقال...", "forbiddenTitle": "الوصول مرفوض", "forbiddenBody": "لا يسمح دورك في المنصة بمراجعة هذا الانتقال.",
+      "unavailableTitle": "خدمة الاستمرارية غير متاحة", "unavailableBody": "تعذر الاتصال بالخدمة. لم يحدث أي تغيير.",
+      "none": "لا يوجد", "yes": "نعم", "no": "لا", "emptyTitle": "لم يتم العثور على انتقال", "emptyBody": "لا يوجد انتقال لهذا المعرف."
+    },
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "يوجد انتقال جار لهذا المتعلم.", "STALE_PREVIEW": "المعاينة قديمة. أعد تحميل أحدث انتقال.",
+      "STALE_VERSION": "تغير الانتقال. أعد تحميل أحدث إصدار.", "ILLEGAL_TRANSITION": "لا يمكن لهذا الانتقال إجراء التغيير. قد يكون الشخص المحدد مسؤولا عن المتعلم بالفعل.",
+      "PARTY_NOT_REQUIRED": "المراجع ليس طرفا مطلوبا في هذا الانتقال.", "DECISION_ALREADY_RECORDED": "تم تسجيل قرار لهذه المعاينة بالفعل.",
+      "VERIFICATION_REQUIRED": "لم يتم قبول التحقق المطلوب.", "SCOPE_NOT_ALLOWED": "نطاق مشاركة واحد أو أكثر غير مسموح.",
+      "CROSS_TENANT_DENIED": "لا تسمح الخدمة بهذا الطلب بين المستأجرين.", "NOT_COMPENSABLE": "يتعذر التراجع عن تأثير واحد أو أكثر.",
+      "AUTHORITY_REVOKED": "لم تعد صلاحية المراجعة نشطة.", "IDEMPOTENCY_KEY_REUSED": "استخدم هذا المفتاح سابقا مع معلومات مختلفة.",
+      "VALIDATION_FAILED": "رفضت الخدمة الطلب. تحقق من أن الشخص البالغ ولي أمر نشط في المستأجر.",
+      "NOT_FOUND": "لم يتم العثور على الانتقال المطلوب.", "FORBIDDEN": "غير مسموح لك بتنفيذ هذا الإجراء.", "UNKNOWN": "تعذر إكمال الطلب."
+    },
+    "kinds": {
+      "family_to_school_link": "ربط الأسرة بالمدرسة", "school_programme_exit": "الخروج من برنامج المدرسة", "school_change": "تغيير المدرسة",
+      "payer_change": "تغيير جهة الدفع", "duplicate_review": "مراجعة التكرار", "account_manager_recovery": "استعادة إدارة الحساب"
+    },
+    "statuses": {
+      "drafted": "مسودة", "previewed": "تمت المعاينة", "awaiting_decisions": "بانتظار القرارات", "authorized": "مصرح",
+      "committing": "جار التطبيق", "committed": "مكتمل", "cancelled": "ملغى", "compensated": "تم التراجع", "failed": "فشل"
+    },
+    "previewSections": { "Shared": "مشارك", "Kept private": "يبقى خاصا", "Requires review": "يتطلب المراجعة", "Unavailable": "غير متاح" },
+    "scopes": {
+      "profile_basics": "أساسيات الملف الشخصي", "progress_summary": "ملخص التقدم", "mastery_estimates": "تقديرات الإتقان",
+      "accommodations_active": "التسهيلات النشطة", "assessment_history": "سجل التقييم", "iep_documents": "وثائق الخطة التعليمية"
+    },
+    "detail": {
+      "title": "تفاصيل الانتقال", "subtitle": "راجع أحدث معاينة وقرارات وإيصالات.",
+      "staleTitle": "تغير هذا الانتقال", "staleBody": "أعد تحميل أحدث إصدار قبل المتابعة.", "reloadLatest": "إعادة تحميل الأحدث",
+      "learningRecords": "سجلات التعلم", "sharingPermission": "إذن المشاركة", "paymentResponsibility": "مسؤولية الدفع",
+      "unchanged": "لا تتغير.", "paymentChanges": "قد تتغير كما هو موضح في المعاينة.", "managerOnly": "يغير هذا الطلب إدارة الحساب فقط.",
+      "kindCopy": {
+        "family_to_school_link": { "records": "يمكن ربط السجلات المحددة.", "sharing": "تتبع المشاركة النطاقات المحددة." },
+        "school_programme_exit": { "records": "يمكن فصل سجلات البرنامج المدرسي.", "sharing": "قد تنتهي أذونات المشاركة." },
+        "school_change": { "records": "يمكن نقل السجلات المحددة إلى المدرسة الوجهة.", "sharing": "تتبع المشاركة النطاقات المحددة." },
+        "duplicate_review": { "records": "يمكن ربط السجلات المحددة.", "sharing": "تتبع المشاركة النطاقات المحددة." }
+      },
+      "preview": "المعاينة", "evidenceCompatible": "أدلة متوافقة", "evidenceIncompatible": "أدلة غير متوافقة", "evidenceStale": "أدلة قديمة",
+      "reassessment": "تم توجيه إعادة التقييم", "irreversibleWarning": "آثار خارجية لا يمكن التراجع عنها",
+      "secondGuardianTitle": "بانتظار ولي الأمر الثاني", "secondGuardianBody": "لا يتاح إجراء للمراجع حتى يتخذ ولي الأمر الثاني قراره.",
+      "previewAction": "معاينة الانتقال", "reviewerDecision": "قرار المراجع", "verification": "طريقة التحقق",
+      "verificationRef": "مرجع التحقق", "approve": "موافقة", "reject": "رفض", "commit": "تطبيق أو استئناف",
+      "reason": "السبب", "cancel": "إلغاء", "compensate": "تراجع", "receipts": "الإيصالات", "notCompensable": "غير قابل للتراجع",
+      "affiliationUnavailable": "الانتساب غير متاح. لم تتغير المدرسة.",
+      "noPreviewTitle": "المعاينة غير جاهزة", "noPreviewBody": "اطلب معاينة قبل تسجيل قرار."
+    }
+  },
   "language": {
     "switcher": {
       "triggerLabel": "اللغة: {locale}",
@@ -209,6 +275,7 @@
         "curriculum-mappings": "مواءمات المناهج",
         "curriculum-ops": "عمليات المناهج",
         "generation-health": "حالة الأساس والتوليد",
+        "continuity": "مراجعة الاستمرارية",
         "notifications": "الإشعارات",
         "feature-flags": "أعلام الميزات",
         "platform-config": "إعدادات المنصة",

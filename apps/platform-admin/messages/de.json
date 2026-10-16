@@ -1,4 +1,70 @@
 {
+  "platformContinuity": {
+    "title": "Kontinuitaetspruefung", "subtitle": "Lernverknuepfungen und Anfragen zur Wiederherstellung der Kontoverwaltung pruefen.",
+    "tabs": { "label": "Kontinuitaetsablaeufe", "duplicate": "Dublettspruefung", "recovery": "Kontowiederherstellung" },
+    "duplicate": {
+      "privacy": "Es wird nur eine externe ID angeboten. Andere Signalschluessel bleiben ohne Backend-Testvektor deaktiviert.",
+      "learner": "Lernenden-ID", "externalId": "Externe ID", "email": "E-Mail der erziehungsberechtigten Person", "dob": "Geburtsdatum", "name": "Name des Lernenden",
+      "invalidLearner": "Geben Sie eine gueltige Lernenden-UUID ein.", "requiredSignal": "Geben Sie mindestens ein Signal ein.", "invalidSignal": "Pruefen Sie die Signalwerte und versuchen Sie es erneut.",
+      "discover": "Moegliche Dublette finden", "noCandidate": "Fuer diese Anfrage steht kein Kandidat zur Pruefung bereit.", "candidate": "Kandidaten-ID:",
+      "reasonRequired": "Geben Sie vor der Aufloesung einen Grund ein.", "linkIsNotMerge": "Das Verknuepfen von Datensaetzen ist niemals ein Zusammenfuehren.",
+      "resolution": "Aufloesung", "link": "Verknuepfen", "dismiss": "Verwerfen", "escalate": "Eskalieren", "scopes": "Zu verknuepfende Bereiche",
+      "reason": "Begruendung", "resolve": "Kandidaten bearbeiten"
+    },
+    "recovery": {
+      "invalidUuid": "Geben Sie gueltige UUIDs fuer Lernenden und erwachsene Person ein.",
+      "pickerUnavailable": "Es gibt keine Auswahl fuer erwachsene Haushaltsmitglieder. Geben Sie die UUID der neuen verwaltenden Person ein. Der Dienst prueft, ob sie aktive Elternperson im Tenant des Lernenden ist.",
+      "learner": "Lernenden-ID", "manager": "Benutzer-ID der neuen verwaltenden Person", "draft": "Wiederherstellung entwerfen", "openInFlight": "Laufenden Uebergang oeffnen"
+    },
+    "states": {
+      "pending": "Wird verarbeitet...", "loading": "Uebergang wird geladen...", "forbiddenTitle": "Zugriff verweigert", "forbiddenBody": "Ihre Plattformrolle darf diesen Uebergang nicht pruefen.",
+      "unavailableTitle": "Kontinuitaetsdienst nicht verfuegbar", "unavailableBody": "Der Dienst ist nicht erreichbar. Es wurde nichts geaendert.",
+      "none": "Keine", "yes": "Ja", "no": "Nein", "emptyTitle": "Kein Uebergang gefunden", "emptyBody": "Fuer diese Kennung ist kein Uebergang verfuegbar."
+    },
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "Fuer diesen Lernenden laeuft bereits ein Uebergang.", "STALE_PREVIEW": "Die Vorschau ist veraltet. Laden Sie den neuesten Uebergang neu.",
+      "STALE_VERSION": "Der Uebergang wurde geaendert. Laden Sie die neueste Version neu.", "ILLEGAL_TRANSITION": "Dieser Uebergang kann die Aenderung nicht ausfuehren. Die ausgewaehlte Person verwaltet den Lernenden moeglicherweise bereits.",
+      "PARTY_NOT_REQUIRED": "Die pruefende Person ist fuer diesen Uebergang keine erforderliche Partei.", "DECISION_ALREADY_RECORDED": "Fuer diese Vorschau wurde bereits eine Entscheidung erfasst.",
+      "VERIFICATION_REQUIRED": "Die erforderliche Verifizierung wurde nicht akzeptiert.", "SCOPE_NOT_ALLOWED": "Mindestens ein angeforderter Freigabebereich ist nicht erlaubt.",
+      "CROSS_TENANT_DENIED": "Der Dienst erlaubt diese tenantuebergreifende Anfrage nicht.", "NOT_COMPENSABLE": "Mindestens eine Wirkung kann nicht rueckgaengig gemacht werden.",
+      "AUTHORITY_REVOKED": "Ihre Pruefberechtigung ist nicht mehr aktiv.", "IDEMPOTENCY_KEY_REUSED": "Dieser Anfrage-Schluessel wurde bereits mit anderen Angaben verwendet.",
+      "VALIDATION_FAILED": "Der Dienst hat die Anfrage abgelehnt. Pruefen Sie, ob die erwachsene Person aktives Elternteil im Tenant ist.",
+      "NOT_FOUND": "Der angeforderte Uebergang wurde nicht gefunden.", "FORBIDDEN": "Sie duerfen diese Aktion nicht ausfuehren.", "UNKNOWN": "Die Anfrage konnte nicht abgeschlossen werden."
+    },
+    "kinds": {
+      "family_to_school_link": "Verknuepfung Familie und Schule", "school_programme_exit": "Austritt aus dem Schulprogramm", "school_change": "Schulwechsel",
+      "payer_change": "Wechsel der zahlenden Person", "duplicate_review": "Dublettspruefung", "account_manager_recovery": "Wiederherstellung der Kontoverwaltung"
+    },
+    "statuses": {
+      "drafted": "Entwurf", "previewed": "Vorschau erstellt", "awaiting_decisions": "Entscheidungen ausstehend", "authorized": "Autorisiert",
+      "committing": "Wird angewendet", "committed": "Abgeschlossen", "cancelled": "Abgebrochen", "compensated": "Rueckgaengig gemacht", "failed": "Fehlgeschlagen"
+    },
+    "previewSections": { "Shared": "Freigegeben", "Kept private": "Privat", "Requires review": "Pruefung erforderlich", "Unavailable": "Nicht verfuegbar" },
+    "scopes": {
+      "profile_basics": "Profilgrundlagen", "progress_summary": "Lernfortschritt", "mastery_estimates": "Kompetenzeinschaetzungen",
+      "accommodations_active": "Aktive Anpassungen", "assessment_history": "Testverlauf", "iep_documents": "Foerderplandokumente"
+    },
+    "detail": {
+      "title": "Uebergangsdetails", "subtitle": "Pruefen Sie die aktuelle Vorschau, Entscheidungen und Belege.",
+      "staleTitle": "Dieser Uebergang wurde geaendert", "staleBody": "Laden Sie die neueste Version, bevor Sie fortfahren.", "reloadLatest": "Neueste Version laden",
+      "learningRecords": "Lernunterlagen", "sharingPermission": "Freigabeberechtigung", "paymentResponsibility": "Zahlungsverantwortung",
+      "unchanged": "bleiben unveraendert.", "paymentChanges": "koennen sich wie in der Vorschau gezeigt aendern.", "managerOnly": "Diese Anfrage aendert nur die Kontoverwaltung.",
+      "kindCopy": {
+        "family_to_school_link": { "records": "Ausgewaehlte Unterlagen koennen verknuepft werden.", "sharing": "Die Freigabe richtet sich nach den ausgewaehlten Bereichen." },
+        "school_programme_exit": { "records": "Unterlagen des Schulprogramms koennen getrennt werden.", "sharing": "Freigaben koennen enden." },
+        "school_change": { "records": "Ausgewaehlte Unterlagen koennen zur Zielschule wechseln.", "sharing": "Die Freigabe richtet sich nach den ausgewaehlten Bereichen." },
+        "duplicate_review": { "records": "Ausgewaehlte Unterlagen koennen verknuepft werden.", "sharing": "Die Freigabe richtet sich nach den ausgewaehlten Bereichen." }
+      },
+      "preview": "Vorschau", "evidenceCompatible": "Kompatible Nachweise", "evidenceIncompatible": "Inkompatible Nachweise", "evidenceStale": "Veraltete Nachweise",
+      "reassessment": "Neubewertung weitergeleitet", "irreversibleWarning": "Nicht umkehrbare externe Auswirkungen",
+      "secondGuardianTitle": "Warten auf die zweite erziehungsberechtigte Person", "secondGuardianBody": "Bis zur Entscheidung der zweiten Person ist keine Pruefaktion verfuegbar.",
+      "previewAction": "Uebergangsvorschau", "reviewerDecision": "Pruefentscheidung", "verification": "Verifizierungsmethode",
+      "verificationRef": "Verifizierungsreferenz", "approve": "Genehmigen", "reject": "Ablehnen", "commit": "Anwenden oder fortsetzen",
+      "reason": "Begruendung", "cancel": "Abbrechen", "compensate": "Rueckgaengig machen", "receipts": "Belege", "notCompensable": "Nicht rueckgaengig machbar",
+      "affiliationUnavailable": "Schulzugehoerigkeit nicht verfuegbar. Die Schule wurde nicht geaendert.",
+      "noPreviewTitle": "Vorschau nicht bereit", "noPreviewBody": "Fordern Sie eine Vorschau an, bevor Sie eine Entscheidung erfassen."
+    }
+  },
   "language": {
     "switcher": {
       "triggerLabel": "Sprache: {locale}",
@@ -209,6 +275,7 @@
         "curriculum-mappings": "Curriculum-Zuordnungen",
         "curriculum-ops": "Curriculum-Betrieb",
         "generation-health": "Baseline- & Generierungsstatus",
+        "continuity": "Kontinuitaetspruefung",
         "notifications": "Benachrichtigungen",
         "feature-flags": "Feature-Flags",
         "platform-config": "Plattformkonfiguration",

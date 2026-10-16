@@ -100,6 +100,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       // ADR 0014 (board 1i): readiness/sync/generation operational health —
       // source-mode counters, outbox backlog, certification scorecards.
       { navKey: "generation-health", href: "/platform/generation-health", icon: Gauge },
+      { navKey: "continuity", href: "/platform/continuity", icon: GitCompare },
     ],
   },
   {

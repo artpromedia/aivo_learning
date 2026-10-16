@@ -10,10 +10,10 @@ this contract — drift means an unreviewed surface shipped.
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
 | apps/web | 331 | 275 | 665 |
-| apps/platform-admin | 63 | 14 | 524 |
+| apps/platform-admin | 65 | 14 | 524 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 87 (87 registered) | — | 314 |
-| **Repo** | **408 + 87 screens** | **299** | **1573** |
+| **Repo** | **410 + 87 screens** | **299** | **1573** |
 
 ## apps/web
 
@@ -368,6 +368,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/compliance` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readComplianceSource (server-read → services/admin-svc)<br>readEvidenceSource (server-read → services/admin-svc)<br>runEvidenceBundle (bff-service → services/admin-svc) |
 | `/platform/config` | operator | — |
 | `/platform/content` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>importContentPack (bff-service → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readContentSource (server-read → services/admin-svc)<br>validateContentPack (bff-service → services/admin-svc) |
+| `/platform/continuity` | operator | — |
+| `/platform/continuity/transitions/[transitionId]` | operator | — |
 | `/platform/coupons` | operator | bulkGenerateCoupons (bff-service → services/billing-svc)<br>createCoupon (bff-service → services/billing-svc)<br>deactivateCoupon (bff-service → services/billing-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getCouponRedemptions (bff-service → services/billing-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readCouponAnalyticsSource (server-read → services/billing-svc)<br>readCouponsSource (server-read → services/billing-svc) |
 | `/platform/curriculum-mappings` | operator | createCurriculumMapping (bff-service → services/admin-svc)<br>deleteCurriculumMapping (bff-service → services/admin-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>previewJurisdiction (bff-service → services/admin-svc)<br>readCurriculumSource (server-read → services/admin-svc)<br>updateCurriculumMapping (bff-service → services/admin-svc) |
 | `/platform/curriculum-ops` | operator | — |

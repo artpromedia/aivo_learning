@@ -29,7 +29,7 @@
         "controls": 665
       },
       "platform-admin": {
-        "routes": 63,
+        "routes": 65,
         "apis": 14,
         "controls": 524
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 408,
+      "routes": 410,
       "apis": 299,
       "screens": 87,
       "controls": 1573
@@ -7702,6 +7702,18 @@
             "store": "services/admin-svc"
           }
         ]
+      },
+      {
+        "route": "/platform/continuity",
+        "file": "apps/platform-admin/src/app/platform/continuity/page.tsx",
+        "persona": "operator",
+        "controls": []
+      },
+      {
+        "route": "/platform/continuity/transitions/[transitionId]",
+        "file": "apps/platform-admin/src/app/platform/continuity/transitions/[transitionId]/page.tsx",
+        "persona": "operator",
+        "controls": []
       },
       {
         "route": "/platform/coupons",
