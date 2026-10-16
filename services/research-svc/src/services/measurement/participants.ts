@@ -73,7 +73,7 @@ export function validateParticipantInput(p: unknown, i: number, protocol: Protoc
   if (typeof p.tenantId !== "string" || !UUID_RE.test(p.tenantId)) f.push(`participants[${i}].tenantId`);
   else {
     if (protocol.tenantId && p.tenantId !== protocol.tenantId) f.push(`participants[${i}].tenantId`);
-    if (tenantScope && p.tenantId !== tenantScope) f.push(`participants[${i}].tenantId`);
+    else if (tenantScope && p.tenantId !== tenantScope) f.push(`participants[${i}].tenantId`);
   }
   if (p.stage !== undefined && !isStage(p.stage)) f.push(`participants[${i}].stage`);
   if (p.stageTimes !== undefined && !isPlainObject(p.stageTimes)) f.push(`participants[${i}].stageTimes`);

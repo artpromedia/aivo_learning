@@ -21,7 +21,7 @@ import {
   measurementProtocols,
 } from "@aivo/db";
 import { canonicalize } from "@aivo/security";
-import { KEY_RE, MeasurementConflict, invalid, notFound } from "./errors.js";
+import { KEY_RE, MEASURE_ID_RE, MeasurementConflict, invalid, notFound } from "./errors.js";
 
 export type ProtocolRow = typeof measurementProtocols.$inferSelect;
 export type AmendmentRow = typeof measurementProtocolAmendments.$inferSelect;
@@ -95,7 +95,7 @@ export function validateMeasures(measures: unknown): string[] {
   const seen = new Set<string>();
   measures.forEach((m, i) => {
     if (!isPlainObject(m)) return void fields.push(`measures[${i}]`);
-    if (typeof m.measureId !== "string" || !KEY_RE.test(m.measureId)) fields.push(`measures[${i}].measureId`);
+    if (typeof m.measureId !== "string" || !MEASURE_ID_RE.test(m.measureId)) fields.push(`measures[${i}].measureId`);
     else if (seen.has(m.measureId)) fields.push(`measures[${i}].measureId`);
     else seen.add(m.measureId);
     if (typeof m.name !== "string" || !m.name) fields.push(`measures[${i}].name`);

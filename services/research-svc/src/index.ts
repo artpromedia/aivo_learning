@@ -10,6 +10,7 @@ import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerAnalyticsRoutes } from "./routes/analytics.js";
+import { registerMeasurementRoutes } from "./routes/measurement.js";
 
 const logger = createLogger("research-svc");
 const PORT = parseInt(process.env.PORT || process.env.RESEARCH_SVC_PORT || "3015", 10);
@@ -39,6 +40,8 @@ export async function buildApp() {
 
   registerHealthRoutes(app);
   registerAnalyticsRoutes(app, db);
+  // F4 — learning-outcome measurement infrastructure (/api/research/measurement).
+  registerMeasurementRoutes(app, db);
 
   return app;
 }

@@ -43,3 +43,5 @@ export function invalid(message: string, fields: string[] = []): MeasurementConf
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const KEY_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/;
+/** Measure ids are short, stable identifiers declared in the protocol (e.g. "m1"). */
+export const MEASURE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;

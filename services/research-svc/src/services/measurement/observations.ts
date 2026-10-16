@@ -15,7 +15,7 @@
  * promoted to independent verification by this module — the class the
  * owner ledger recorded is the class kept.
  */
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { MEASUREMENT_EVIDENCE_CLASSES, MEASUREMENT_WINDOWS, measurementObservations } from "@aivo/db";
 import { KEY_RE, MeasurementConflict, UUID_RE, invalid, notFound } from "./errors.js";
 import { getParticipant } from "./participants.js";
@@ -228,7 +228,7 @@ export async function correctObservation(
     const [superseded] = await tx
       .update(measurementObservations)
       .set({ supersededById: created.id })
-      .where(and(eq(measurementObservations.id, old.id), eq(measurementObservations.supersededById, old.supersededById ?? null) as any))
+      .where(and(eq(measurementObservations.id, old.id), isNull(measurementObservations.supersededById)))
       .returning();
     if (!superseded) throw new MeasurementConflict("OBSERVATION_SUPERSEDED", "observation changed concurrently");
     return { superseded, observation: created, replayed: false };

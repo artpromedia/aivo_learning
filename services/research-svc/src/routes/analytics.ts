@@ -1,7 +1,20 @@
+/**
+ * research-svc analytics routes.
+ *
+ * Honesty rules (F4): every figure here is either COMPUTED from a real
+ * source in the database or reported as `null` with `status: "unavailable"`
+ * and a reason. No literal placeholders. Nothing here computes growth,
+ * improvement or any other efficacy-shaped figure — those are measured
+ * only under a pre-declared protocol (routes/measurement.ts) and the
+ * public `efficacy-metrics` claim stays withdrawn.
+ *
+ * Access: PLATFORM_ADMIN sees the platform; DISTRICT_ADMIN sees its own
+ * tenant only (every query is scoped). Other roles are refused.
+ */
 import { FastifyInstance } from "fastify";
-import { learners, tutorSessions, brainStates, xpEvents } from "@aivo/db";
+import { learners, tutorSessions, lessonSessions, learnerSkillMastery } from "@aivo/db";
 import { verifyJWT, keyringFromEnv, pseudonymFor } from "@aivo/security";
-import { count, sql, eq } from "drizzle-orm";
+import { count, countDistinct, sql, eq, and, gte, avg } from "drizzle-orm";
 import {
   listCohortsSchema,
   engagementMetricsSchema,
@@ -10,36 +23,83 @@ import {
   listReportsSchema,
 } from "./schemas.js";
 
-async function requireResearchAccess(req: any, reply: any) {
+export interface ResearchUser {
+  sub: string;
+  role: string;
+  tenantId?: string;
+  /** null = platform-wide; a uuid = scoped to this tenant. */
+  tenantScope: string | null;
+}
+
+/**
+ * Research access gate: PLATFORM_ADMIN platform-wide, DISTRICT_ADMIN for its
+ * own tenant only. Attaches `req.user` with the resolved tenant scope.
+ */
+export async function requireResearchAccess(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
     const payload = await verifyJWT(auth.slice(7));
-    if (!["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(payload.role as string)) {
-      return reply.status(403).send({ error: "Research access requires admin role" });
+    if (payload.role === "PLATFORM_ADMIN") {
+      req.user = { ...payload, tenantScope: null } satisfies ResearchUser;
+      return;
     }
-    req.user = payload;
+    if (payload.role === "DISTRICT_ADMIN") {
+      if (!payload.tenantId) return reply.status(403).send({ error: "Research access requires a tenant scope" });
+      req.user = { ...payload, tenantScope: payload.tenantId } satisfies ResearchUser;
+      return;
+    }
+    return reply.status(403).send({ error: "Research access requires admin role" });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
+}
+
+const PERIOD_DAYS = 30;
+const FUNCTIONING_LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+
+function periodStart(): Date {
+  return new Date(Date.now() - PERIOD_DAYS * 24 * 60 * 60 * 1000);
+}
+
+function num(v: unknown): number | null {
+  if (v === null || v === undefined) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function round(v: number | null, places = 3): number | null {
+  return v === null ? null : Math.round(v * 10 ** places) / 10 ** places;
 }
 
 export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/research/cohorts",
     { schema: listCohortsSchema, preHandler: requireResearchAccess },
-    async () => {
-      const [learnerCount] = await db.select({ count: count() }).from(learners);
+    async (request) => {
+      const user = (request as any).user as ResearchUser;
+      const scope = user.tenantScope ? eq(learners.tenantId, user.tenantScope) : undefined;
+      // Cohorts are the governed functioning levels, counted from the
+      // learner ledger — never inferred from behaviour.
+      const rows: Array<{ level: string | null; n: number }> = await db
+        .select({ level: learners.functioningLevel, n: count() })
+        .from(learners)
+        .where(scope)
+        .groupBy(learners.functioningLevel);
+      const byLevel = new Map(rows.map((r) => [r.level ?? "STANDARD", Number(r.n)]));
+      const total = rows.reduce((a, r) => a + Number(r.n), 0);
       return {
+        asOf: new Date().toISOString(),
+        scope: user.tenantScope ? "tenant" : "platform",
         cohorts: [
-          { id: "all", name: "All Learners", count: learnerCount.count },
-          { id: "level_1", name: "Level 1 - Pre-Symbolic", count: 0 },
-          { id: "level_2", name: "Level 2 - Emerging", count: 0 },
-          { id: "level_3", name: "Level 3 - Developing", count: 0 },
-          { id: "level_4", name: "Level 4 - Standard", count: 0 },
-          { id: "level_5", name: "Level 5 - Advanced", count: 0 },
+          { id: "all", name: "All Learners", count: total },
+          ...FUNCTIONING_LEVELS.map((level) => ({
+            id: `functioning_level:${level}`,
+            name: `Functioning level - ${level.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}`,
+            count: byLevel.get(level) ?? 0,
+          })),
         ],
       };
     },
@@ -48,14 +108,63 @@ export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/research/metrics/engagement",
     { schema: engagementMetricsSchema, preHandler: requireResearchAccess },
-    async () => {
-      const [sessionCount] = await db.select({ count: count() }).from(tutorSessions);
+    async (request) => {
+      const user = (request as any).user as ResearchUser;
+      const since = periodStart();
+      const tutorScope = user.tenantScope ? eq(tutorSessions.tenantId, user.tenantScope) : undefined;
+      const lessonScope = user.tenantScope ? eq(lessonSessions.tenantId, user.tenantScope) : undefined;
+
+      const [tutor] = await db
+        .select({
+          total: count(),
+          learners: countDistinct(tutorSessions.learnerId),
+          // Duration is only meaningful where a positive duration was recorded.
+          avgDurationSeconds: sql<string | null>`avg(nullif(${tutorSessions.durationSeconds}, 0))`,
+        })
+        .from(tutorSessions)
+        .where(and(gte(tutorSessions.startedAt, since), tutorScope));
+      const [lesson] = await db
+        .select({
+          total: count(),
+          completed: sql<string>`count(*) filter (where ${lessonSessions.status} = 'COMPLETED')`,
+        })
+        .from(lessonSessions)
+        .where(and(gte(lessonSessions.startedAt, since), lessonScope));
+
+      const totalSessions = Number(tutor?.total ?? 0);
+      const distinctLearners = Number(tutor?.learners ?? 0);
+      const avgDurationSeconds = num(tutor?.avgDurationSeconds);
+      const lessonTotal = Number(lesson?.total ?? 0);
+      const lessonCompleted = Number(lesson?.completed ?? 0);
+
+      const avgSessionDurationMin = avgDurationSeconds === null ? null : round(avgDurationSeconds / 60);
+      const avgSessionsPerLearnerPerWeek =
+        distinctLearners === 0 ? null : round(totalSessions / distinctLearners / (PERIOD_DAYS / 7));
+      const completionRate = lessonTotal === 0 ? null : round(lessonCompleted / lessonTotal);
+
       return {
-        period: "30d",
-        totalSessions: sessionCount.count,
-        avgSessionDurationMin: 12.5,
-        avgSessionsPerLearnerPerWeek: 3.2,
-        completionRate: 0.78,
+        asOf: new Date().toISOString(),
+        period: `${PERIOD_DAYS}d`,
+        scope: user.tenantScope ? "tenant" : "platform",
+        totalSessions,
+        avgSessionDurationMin,
+        avgSessionsPerLearnerPerWeek,
+        completionRate,
+        status: {
+          totalSessions: { status: "actual", source: "tutor_sessions (period)" },
+          avgSessionDurationMin:
+            avgSessionDurationMin === null
+              ? { status: "unavailable", reason: "no tutor session in the period recorded a duration" }
+              : { status: "actual", source: "tutor_sessions.duration_seconds (period, recorded durations only)" },
+          avgSessionsPerLearnerPerWeek:
+            avgSessionsPerLearnerPerWeek === null
+              ? { status: "unavailable", reason: "no tutor sessions in the period" }
+              : { status: "actual", source: "tutor_sessions per distinct learner per week (period)" },
+          completionRate:
+            completionRate === null
+              ? { status: "unavailable", reason: "no lesson sessions in the period" }
+              : { status: "actual", source: "lesson_sessions.status = COMPLETED over lesson sessions started in the period" },
+        },
       };
     },
   );
@@ -63,15 +172,49 @@ export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/research/metrics/mastery",
     { schema: masteryMetricsSchema, preHandler: requireResearchAccess },
-    async () => {
+    async (request) => {
+      const user = (request as any).user as ResearchUser;
+      const scope = user.tenantScope ? eq(learnerSkillMastery.tenantId, user.tenantScope) : undefined;
+      // Descriptive per-subject state from the mastery ledger: the mean BKT
+      // posterior over (learner, skill) rows that carry evidence. This is a
+      // snapshot, not a change over time.
+      const rows: Array<{ subject: string; avgMastery: string | null; rows: number; learners: number }> = await db
+        .select({
+          subject: learnerSkillMastery.subject,
+          avgMastery: avg(learnerSkillMastery.pMastery),
+          rows: count(),
+          learners: countDistinct(learnerSkillMastery.learnerId),
+        })
+        .from(learnerSkillMastery)
+        .where(and(sql`${learnerSkillMastery.nObs} > 0`, scope))
+        .groupBy(learnerSkillMastery.subject)
+        .orderBy(learnerSkillMastery.subject);
+
+      const subjectBreakdown: Record<string, { avgMastery: number | null; growth: null; learners: number; status: Record<string, unknown> }> = {};
+      for (const r of rows) {
+        subjectBreakdown[r.subject] = {
+          avgMastery: round(num(r.avgMastery)),
+          // Growth is an efficacy-shaped figure; it is never computed here.
+          growth: null,
+          learners: Number(r.learners),
+          status: {
+            avgMastery: { status: "actual", source: "learner_skill_mastery.p_mastery snapshot (rows with evidence)" },
+            growth: { status: "unavailable", reason: "growth is measured only under a pre-declared protocol (/api/research/measurement); efficacy-metrics claim is withdrawn" },
+          },
+        };
+      }
       return {
-        period: "30d",
-        avgMasteryGrowth: 0.12,
-        subjectBreakdown: {
-          math: { avgMastery: 0.65, growth: 0.08 },
-          ela: { avgMastery: 0.72, growth: 0.11 },
-          science: { avgMastery: 0.58, growth: 0.15 },
+        asOf: new Date().toISOString(),
+        period: `${PERIOD_DAYS}d`,
+        scope: user.tenantScope ? "tenant" : "platform",
+        avgMasteryGrowth: null,
+        status: {
+          avgMasteryGrowth: {
+            status: "unavailable",
+            reason: "growth is measured only under a pre-declared protocol (/api/research/measurement); efficacy-metrics claim is withdrawn",
+          },
         },
+        subjectBreakdown,
       };
     },
   );
@@ -96,11 +239,8 @@ export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
 
       // Tenant scoping: only PLATFORM_ADMIN exports across tenants; a
       // district admin's export is limited to their own tenant.
-      const user = (request as any).user as { role?: string; tenantId?: string };
-      const scopedToTenant = user.role !== "PLATFORM_ADMIN" ? user.tenantId : undefined;
-      if (user.role !== "PLATFORM_ADMIN" && !scopedToTenant) {
-        return reply.status(403).send({ error: "Research export requires a tenant scope" });
-      }
+      const user = (request as any).user as ResearchUser;
+      const scopedToTenant = user.tenantScope ?? undefined;
 
       const baseQuery = db
         .select({
