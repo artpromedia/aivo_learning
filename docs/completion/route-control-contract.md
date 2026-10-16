@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 333 | 276 | 665 |
-| apps/platform-admin | 63 | 14 | 524 |
+| apps/web | 337 | 276 | 671 |
+| apps/platform-admin | 65 | 14 | 534 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 88 (88 registered) | — | 314 |
-| **Repo** | **410 + 88 screens** | **300** | **1573** |
+| apps/mobile | 89 (89 registered) | — | 314 |
+| **Repo** | **416 + 89 screens** | **300** | **1589** |
 
 ## apps/web
 
@@ -35,6 +35,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/baseline-policies/[templateId]` | district_admin | — |
 | `/admin/district/classrooms` | district_admin | listDistrictClassrooms (service → services/identity-svc) |
 | `/admin/district/compliance-packs` | district_admin | — |
+| `/admin/district/corrections` | district_admin | getCorrectionIncident (service → services/learning-svc)<br>listCorrectionIncidents (service → services/learning-svc) |
+| `/admin/district/corrections/[incidentId]` | district_admin | getCorrectionIncident (service → services/learning-svc)<br>listCorrectionIncidents (service → services/learning-svc) |
 | `/admin/district/curriculum` | district_admin | getDistrictCurriculum (service → services/identity-svc)<br>listDistrictCurriculumUnmapped (service → services/identity-svc)<br>previewCurriculumLocation (service → services/identity-svc)<br>updateDistrictCurriculumPolicy (service → services/identity-svc) |
 | `/admin/district/devices` | district_admin | cancelDeviceEnrollment (next-local → web-bff)<br>createDeviceEnrollment (next-local → web-bff)<br>deviceRemoteAction (next-local → web-bff)<br>getLockSessions (next-local → web-bff)<br>listDeviceEnrollments (next-local → web-bff)<br>overrideLockSession (next-local → web-bff)<br>pushDeviceOta (next-local → web-bff)<br>revokeDeviceEnrollment (next-local → web-bff) |
 | `/admin/district/exports` | district_admin | — |
@@ -219,6 +221,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/brain-profile` | parent | ackBrainProfileChange (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/brain-profile/[domain]` | parent | — |
 | `/parent/learners/[learnerId]/classwork` | parent | — |
+| `/parent/learners/[learnerId]/corrections/[incidentId]` | parent | getCorrectionExplanation (service → services/learning-svc) |
 | `/parent/learners/[learnerId]/curriculum` | parent | cancelCurriculumRequest (service → services/family-svc)<br>confirmAffiliation (service → services/identity-svc)<br>createCurriculumRequest (service → services/family-svc)<br>getCurriculumHub (service → services/family-svc)<br>getEducationContext (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>listCurriculumRequests (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>resendCurriculumRequest (service → services/family-svc)<br>resolveAffiliation (service → services/identity-svc) |
 | `/parent/learners/[learnerId]/digest` | parent | — |
 | `/parent/learners/[learnerId]/edit` | parent | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
@@ -322,6 +325,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/settings` | teacher | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
 | `/teacher/students` | teacher | listStudentsForTeacher (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc) |
 | `/teacher/students/[learnerId]/adaptive` | teacher | getTeamBrainSummary (next-local → web-bff) |
+| `/teacher/students/[learnerId]/corrections/[incidentId]` | teacher | getCorrectionExplanation (service → services/learning-svc) |
 | `/teacher/students/[learnerId]/work` | teacher | getScratchPadHistory (service → services/learning-svc)<br>sendScratchPadFeedback (service → services/learning-svc) |
 | `/teacher/syllabus` | teacher | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>getCurriculumVersion (service → services/family-svc)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>publishCurriculumVersion (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc)<br>validateCurriculumStandards (service → services/family-svc) |
 | `/teacher/syllabus/assistant` | teacher | — |
@@ -370,6 +374,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/compliance` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readComplianceSource (server-read → services/admin-svc)<br>readEvidenceSource (server-read → services/admin-svc)<br>runEvidenceBundle (bff-service → services/admin-svc) |
 | `/platform/config` | operator | — |
 | `/platform/content` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>importContentPack (bff-service → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readContentSource (server-read → services/admin-svc)<br>validateContentPack (bff-service → services/admin-svc) |
+| `/platform/corrections` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc) |
+| `/platform/corrections/[incidentId]` | operator | runJob (bff-service → services/admin-svc) |
 | `/platform/coupons` | operator | bulkGenerateCoupons (bff-service → services/billing-svc)<br>createCoupon (bff-service → services/billing-svc)<br>deactivateCoupon (bff-service → services/billing-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getCouponRedemptions (bff-service → services/billing-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readCouponAnalyticsSource (server-read → services/billing-svc)<br>readCouponsSource (server-read → services/billing-svc) |
 | `/platform/curriculum-mappings` | operator | createCurriculumMapping (bff-service → services/admin-svc)<br>deleteCurriculumMapping (bff-service → services/admin-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>previewJurisdiction (bff-service → services/admin-svc)<br>readCurriculumSource (server-read → services/admin-svc)<br>updateCurriculumMapping (bff-service → services/admin-svc) |
 | `/platform/curriculum-ops` | operator | — |
@@ -495,6 +501,7 @@ this contract — drift means an unreviewed surface shipped.
 | ClassworkItem | yes | — |
 | ClerkAuth | yes | — |
 | Complete | yes | awardXp (service → services/engagement-svc) |
+| CorrectionNotice | yes | — |
 | EditLearner | yes | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
 | EntryCheck | yes | — |
 | FocusDeviceSetup | yes | — |

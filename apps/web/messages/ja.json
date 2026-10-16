@@ -1838,6 +1838,16 @@
         "gradeTitle": "おとなのひと手間が必要だよ",
         "gradeBody": "レッスンを始める前に、おとなが学年を設定する必要があるよ。AIVOアプリで更新してもらってね。",
         "gradeAction": "もう一度確認"
+      },
+      "withdrawal": {
+        "title": "このレッスンは更新中です",
+        "body": "このレッスンは更新中です。あとでまた確認できます。",
+        "completeBody": "学習内容は保存されています。このレッスンは更新中のため、今は進捗に反映されません。",
+        "tryLesson": "更新されたレッスンを試す",
+        "back": "ステージに戻る",
+        "keepSaved": "学習内容は保存されています。",
+        "tryUpdated": "学習内容は保存されています。更新されたレッスンを試せます。",
+        "teacherReview": "学習内容は保存されています。先生が確認します。"
       }
     },
     "specialNeeds": {
@@ -15936,7 +15946,8 @@
       "sso": "シングルサインオン",
       "scim": "SCIM プロビジョニング",
       "baselinePolicies": "ベースラインポリシー",
-      "schoolLearners": "学習者"
+      "schoolLearners": "学習者",
+      "corrections": "修正"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -17694,6 +17705,72 @@
         "termFallback": "学期 {number}",
         "breakFallback": "休暇",
         "skippedHeading": "スキップされた項目(休校ではないもの)"
+      }
+    },
+    "districtCorrections": {
+      "title": "コンテンツの修正",
+      "managedByPlatform": "修正はプラットフォームのコンテンツチームが管理します。",
+      "detailTitle": "インシデントの詳細",
+      "loading": "インシデントを読み込み中…",
+      "empty": "この組織で利用できる修正インシデントはありません。",
+      "notFound": "このインシデントは利用できません。",
+      "unavailable": "修正情報を読み込めませんでした。",
+      "forbidden": "利用できません",
+      "retry": "再試行",
+      "back": "インシデント一覧に戻る",
+      "status": "ステータス",
+      "scope": "対象範囲",
+      "reason": "理由",
+      "servingWindow": "提供期間",
+      "impact": "影響",
+      "coverage": "対象範囲",
+      "adjudications": "判定: 合計 {total} 件 · 配信済み {delivered} 件",
+      "noImpact": "影響レポートはまだありません。",
+      "jobs": "ジョブ",
+      "noJobs": "利用できるジョブはありません。",
+      "other": "その他",
+      "labels": {
+        "incidentKind": {
+          "content_version": "コンテンツバージョン",
+          "generated_script": "生成されたレッスンスクリプト",
+          "rubric_version": "ルーブリックのバージョン",
+          "scorer_version": "スコアラーのバージョン"
+        },
+        "incidentStatus": {
+          "identified": "特定済み",
+          "impact_previewed": "影響確認済み",
+          "quarantined": "隔離中",
+          "correcting": "修正中",
+          "recomputing": "再計算中",
+          "reconciling": "照合中",
+          "closed": "完了",
+          "cancelled": "取消"
+        },
+        "jobKind": {
+          "impact_scan": "影響スキャン",
+          "quarantine_fanout": "隔離配信",
+          "recompute": "再計算",
+          "reconcile": "照合"
+        },
+        "jobStatus": {
+          "pending": "保留中",
+          "running": "実行中",
+          "completed": "完了",
+          "failed": "失敗",
+          "dead_letter": "恒久的な失敗"
+        },
+        "impactCount": {
+          "knownAffected": "既知の影響対象",
+          "uncertainLineage": "系譜不明",
+          "alreadyCorrected": "修正済み",
+          "unaffected": "影響なし",
+          "learners": "学習者",
+          "tenants": "テナント"
+        },
+        "coverage": {
+          "complete": "完全",
+          "partial": "部分的"
+        }
       }
     }
   },
@@ -27314,8 +27391,8 @@
     "accessEnded": {
       "title": "{learner}u306eu30d7u30edu30d5u30a3u30fcu30ebu3078u306eu30a2u30afu30bbu30b9u306f{date}u306bu7d42u4e86u3057u307eu3057u305fu3002",
       "body": "{date}u307eu3067u306bu8ffdu52a0u3057u305fu5185u5bb9u306fu3001u5f15u304du7d9au304du6a29u9650u306eu3042u308bu4ebau306e{learner}u306eu5c65u6b74u306bu6b8bu308au307eu3059u304cu3001u3053u3053u3067u306fu898bu3048u306au304fu306au308au307eu3059u3002",
-      "titleNoName": "\u3053\u306e\u5b66\u7fd2\u8005\u306e\u30d7\u30ed\u30d5\u30a3\u30fc\u30eb\u3078\u306e\u30a2\u30af\u30bb\u30b9\u306f{date}\u306b\u7d42\u4e86\u3057\u307e\u3057\u305f\u3002",
-      "bodyNoName": "{date}\u307e\u3067\u306b\u8ffd\u52a0\u3057\u305f\u5185\u5bb9\u306f\u3001\u5f15\u304d\u7d9a\u304d\u6a29\u9650\u306e\u3042\u308b\u4eba\u306e\u3053\u306e\u5b66\u7fd2\u8005\u306e\u5c65\u6b74\u306b\u6b8b\u308a\u307e\u3059\u304c\u3001\u3053\u3053\u3067\u306f\u898b\u3048\u306a\u304f\u306a\u308a\u307e\u3059\u3002"
+      "titleNoName": "この学習者のプロフィールへのアクセスは{date}に終了しました。",
+      "bodyNoName": "{date}までに追加した内容は、引き続き権限のある人のこの学習者の履歴に残りますが、ここでは見えなくなります。"
     },
     "queuedRejected": {
       "title": "u30aau30d5u30e9u30a4u30f3u3067u4fddu5b58u3057u305fu4feeu6b63u3092u9001u4fe1u3067u304du307eu305bu3093u3067u3057u305fu3002",
@@ -27430,5 +27507,26 @@
       "write": "あなたの文章"
     },
     "check": "チェック"
+  },
+  "correctionNotice": {
+    "eyebrow": "学習サポート",
+    "title": "学習状況のお知らせ",
+    "loading": "お知らせを読み込んでいます…",
+    "notAvailable": "このお知らせは表示できません。",
+    "notFound": "この学習のお知らせは見つかりませんでした。",
+    "unavailable": "現在お知らせを読み込めません。しばらくしてからもう一度お試しください。",
+    "whatChanged": "変更内容",
+    "savedWork": "保存済みの学習内容はそのまま残ります。この修正によって削除されることはありません。",
+    "skills": "学習の結果",
+    "before": "変更前",
+    "after": "変更後",
+    "noSkillReceipts": "スキルごとの変更はありません。",
+    "notAffected": "今回の修正は、この学習者の学習内容に影響していません。",
+    "reviewPending": "一部の記録が不明確なため、学習の専門スタッフが確認しています。",
+    "updated": "更新日時：{date}",
+    "skillRecomputed": "スキルの推定値を更新しました",
+    "skillReviewRequired": "専門スタッフが確認しています",
+    "skillRetracted": "以前の結果を取り消しました",
+    "skillUpdated": "更新しました"
   }
 }

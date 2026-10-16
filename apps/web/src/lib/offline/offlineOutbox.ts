@@ -115,6 +115,15 @@ export interface FlushDeps {
    * device-scoped queues that have no account notion).
    */
   accountId?: string | null;
+  revalidate?: (
+    versions: string[],
+  ) => Promise<Map<string, { status: "serving" | "quarantined"; incidentId?: string }>>;
+}
+
+export interface SetAsideOperation extends OutboxOperation {
+  reason: "content_quarantined";
+  incidentId?: string;
+  setAsideAt: number;
 }
 
 export interface FlushResult {
@@ -221,11 +230,26 @@ export class OfflineOutbox {
     return readJson<DeadLetter[]>(this.store, this.dlqKey, []);
   }
 
+  async setAsideOperations(): Promise<SetAsideOperation[]> {
+    return readJson<SetAsideOperation[]>(this.store, `${this.outboxKey}_set_aside`, []);
+  }
+
+  private async setAsideContent(op: OutboxOperation, incidentId: string | undefined, setAsideAt: number): Promise<void> {
+    await this.serialized(async () => {
+      const items = await this.setAsideOperations();
+      if (!items.some((item) => item.id === op.id)) {
+        items.push({ ...op, reason: "content_quarantined", ...(incidentId ? { incidentId } : {}), setAsideAt });
+        await writeJson(this.store, `${this.outboxKey}_set_aside`, items);
+      }
+    });
+  }
+
   /** Drop everything — the queue AND its dead letters (sign-out purge, tests). */
   async clear(): Promise<void> {
     await this.serialized(async () => {
       await this.store.removeItem(this.outboxKey);
       await this.store.removeItem(this.dlqKey);
+      await this.store.removeItem(`${this.outboxKey}_set_aside`);
     });
   }
 
@@ -240,11 +264,14 @@ export class OfflineOutbox {
       const mine = (o: OutboxOperation) => !o.context?.accountId || (accountId !== null && o.context.accountId === accountId);
       const queue = await this.list();
       const dlq = await this.deadLetters();
+      const setAside = await this.setAsideOperations();
       const keptQueue = queue.filter((o) => !mine(o));
       const keptDlq = dlq.filter((o) => !mine(o));
+      const keptSetAside = setAside.filter((o) => !mine(o));
       await writeJson(this.store, this.outboxKey, keptQueue);
       await writeJson(this.store, this.dlqKey, keptDlq);
-      return queue.length - keptQueue.length + (dlq.length - keptDlq.length);
+      await writeJson(this.store, `${this.outboxKey}_set_aside`, keptSetAside);
+      return queue.length - keptQueue.length + (dlq.length - keptDlq.length) + (setAside.length - keptSetAside.length);
     });
   }
 
@@ -309,8 +336,39 @@ export class OfflineOutbox {
     const maxAttempts = deps.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
     const maxServerAttempts = deps.maxServerAttempts ?? DEFAULT_MAX_SERVER_ATTEMPTS;
     const scoped = deps.accountId !== undefined;
-    const queue = await this.list();
+    let queue = await this.list();
     if (queue.length === 0) return { sent: 0, kept: 0, deadLettered: 0 };
+
+    const versioned = queue.filter(
+      (op) =>
+        op.kind === "lessonshell.complete" &&
+        Boolean(op.context?.contentVersion) &&
+        (!scoped || (deps.accountId && op.context?.accountId === deps.accountId)),
+    );
+    const blockedIds = new Set<string>();
+    if (versioned.length > 0) {
+      let answers: Map<string, { status: "serving" | "quarantined"; incidentId?: string }> | null = null;
+      if (deps.revalidate) {
+        try {
+          answers = await deps.revalidate([...new Set(versioned.map((op) => op.context!.contentVersion))]);
+        } catch {
+          answers = null;
+        }
+      }
+      for (const op of versioned) {
+        const answer = answers?.get(op.context!.contentVersion);
+        if (!answer) {
+          blockedIds.add(op.id);
+        } else if (answer.status === "quarantined") {
+          blockedIds.add(op.id);
+          await this.setAsideContent(op, answer.incidentId, now());
+          await this.remove(op.id);
+        } else if (answer.status !== "serving") {
+          blockedIds.add(op.id);
+        }
+      }
+      queue = queue.filter((op) => !versioned.some((candidate) => candidate.id === op.id && answers?.get(candidate.context!.contentVersion)?.status === "quarantined"));
+    }
 
     const remaining: OutboxOperation[] = [];
     const newDeadLetters: DeadLetter[] = [];
@@ -321,6 +379,10 @@ export class OfflineOutbox {
       // P04: never replay another account's op under this credential (and a
       // signed-out flush sends nothing); it stays queued for its owner.
       if (scoped && (!deps.accountId || op.context?.accountId !== deps.accountId)) {
+        remaining.push(op);
+        continue;
+      }
+      if (blockedIds.has(op.id)) {
         remaining.push(op);
         continue;
       }

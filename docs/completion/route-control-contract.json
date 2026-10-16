@@ -4,14 +4,14 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 333,
+        "routes": 337,
         "apis": 276,
-        "controls": 665
+        "controls": 671
       },
       "platform-admin": {
-        "routes": 63,
+        "routes": 65,
         "apis": 14,
-        "controls": 524
+        "controls": 534
       },
       "help-center": {
         "routes": 14,
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 88,
-        "registered": 88,
+        "screens": 89,
+        "registered": 89,
         "controls": 314
       }
     },
     "repo": {
-      "routes": 410,
+      "routes": 416,
       "apis": 300,
-      "screens": 88,
-      "controls": 1573
+      "screens": 89,
+      "controls": 1589
     }
   },
   "apps": {
@@ -299,6 +299,48 @@
           "file": "apps/web/src/app/admin/district/compliance-packs/page.tsx",
           "persona": "district_admin",
           "controls": []
+        },
+        {
+          "route": "/admin/district/corrections",
+          "file": "apps/web/src/app/admin/district/corrections/page.tsx",
+          "persona": "district_admin",
+          "controls": [
+            {
+              "name": "getCorrectionIncident",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}",
+              "auditWired": null
+            },
+            {
+              "name": "listCorrectionIncidents",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/admin/district/corrections/[incidentId]",
+          "file": "apps/web/src/app/admin/district/corrections/[incidentId]/page.tsx",
+          "persona": "district_admin",
+          "controls": [
+            {
+              "name": "getCorrectionIncident",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}",
+              "auditWired": null
+            },
+            {
+              "name": "listCorrectionIncidents",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents",
+              "auditWired": null
+            }
+          ]
         },
         {
           "route": "/admin/district/curriculum",
@@ -4262,6 +4304,20 @@
           "controls": []
         },
         {
+          "route": "/parent/learners/[learnerId]/corrections/[incidentId]",
+          "file": "apps/web/src/app/parent/learners/[learnerId]/corrections/[incidentId]/page.tsx",
+          "persona": "parent",
+          "controls": [
+            {
+              "name": "getCorrectionExplanation",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}/explanation?learnerId=${encodeURIComponent(learnerId)}",
+              "auditWired": null
+            }
+          ]
+        },
+        {
           "route": "/parent/learners/[learnerId]/curriculum",
           "file": "apps/web/src/app/parent/learners/[learnerId]/curriculum/page.tsx",
           "persona": "parent",
@@ -6322,6 +6378,20 @@
               "wire": "next-local",
               "store": "web-bff",
               "path": "/api/team/learners/${encodeURIComponent(id)}/brain-summary?role=${encodeURIComponent(role)}",
+              "auditWired": null
+            }
+          ]
+        },
+        {
+          "route": "/teacher/students/[learnerId]/corrections/[incidentId]",
+          "file": "apps/web/src/app/teacher/students/[learnerId]/corrections/[incidentId]/page.tsx",
+          "persona": "teacher",
+          "controls": [
+            {
+              "name": "getCorrectionExplanation",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}/explanation?learnerId=${encodeURIComponent(learnerId)}",
               "auditWired": null
             }
           ]
@@ -9380,6 +9450,100 @@
               "wire": "bff-service",
               "method": "POST",
               "path": "admin/api/admin/content-cms/packs/validate",
+              "store": "services/admin-svc"
+            }
+          ]
+        },
+        {
+          "route": "/platform/corrections",
+          "file": "apps/platform-admin/src/app/platform/corrections/page.tsx",
+          "persona": "operator",
+          "controls": [
+            {
+              "name": "dismissPlatformNotification",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "DELETE",
+              "path": "admin/api/admin-svc/notifications/*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getGeneratedLessonsFlag",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getNotificationsPage",
+              "kind": "read",
+              "wire": "bff-service",
+              "method": "GET",
+              "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSupportCase",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/support/tickets/*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getUsageTrends",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/platform/usage-trends?days=*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markAllPlatformNotificationsRead",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/read-all",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markPlatformNotificationRead",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/*/read",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markPlatformNotificationUnread",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/*/unread",
+              "store": "services/admin-svc"
+            }
+          ]
+        },
+        {
+          "route": "/platform/corrections/[incidentId]",
+          "file": "apps/platform-admin/src/app/platform/corrections/[incidentId]/page.tsx",
+          "persona": "operator",
+          "controls": [
+            {
+              "name": "runJob",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/jobs/*/run-now",
               "store": "services/admin-svc"
             }
           ]
@@ -14438,6 +14602,12 @@
               "path": "/api/engagement/xp/award"
             }
           ]
+        },
+        {
+          "screen": "CorrectionNotice",
+          "file": "apps/mobile/src/screens/CorrectionNotice.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "EditLearner",

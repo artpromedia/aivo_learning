@@ -5243,6 +5243,16 @@
         "gradeTitle": "We need one quick grown-up step",
         "gradeBody": "A grown-up needs to set your grade level before lessons can start. Ask them to update it in their AIVO app.",
         "gradeAction": "Check again"
+      },
+      "withdrawal": {
+        "title": "This lesson is getting a refresh",
+        "body": "This lesson is being updated. You can come back to it later.",
+        "completeBody": "Your work is saved. This lesson is being updated, so it won't change your progress yet.",
+        "tryLesson": "Try the updated lesson",
+        "back": "Back to stages",
+        "keepSaved": "Your work is saved.",
+        "tryUpdated": "Your work is saved. You can try the updated lesson.",
+        "teacherReview": "Your work is saved. A teacher will take a look."
       }
     },
     "calm": {
@@ -9398,7 +9408,8 @@
       "exports": "Reports & exports",
       "sso": "Single sign-on",
       "scim": "SCIM provisioning",
-      "schoolLearners": "Learners"
+      "schoolLearners": "Learners",
+      "corrections": "Corrections"
     },
     "residency": {
       "title": "Data residency",
@@ -12304,6 +12315,72 @@
         "termFallback": "Term {number}",
         "breakFallback": "Break",
         "skippedHeading": "Skipped (not school closures)"
+      }
+    },
+    "districtCorrections": {
+      "title": "Content corrections",
+      "managedByPlatform": "The platform content team manages corrections.",
+      "detailTitle": "Correction incident details",
+      "loading": "Loading incidents…",
+      "empty": "No correction incidents are available for this organization.",
+      "notFound": "This incident is not available.",
+      "unavailable": "We couldn't load corrections right now.",
+      "forbidden": "Not available",
+      "retry": "Try again",
+      "back": "Back to incidents",
+      "status": "Status",
+      "scope": "Scope",
+      "reason": "Reason",
+      "servingWindow": "Serving window",
+      "impact": "Impact",
+      "coverage": "Coverage",
+      "adjudications": "Adjudications: {total} total · {delivered} delivered",
+      "noImpact": "No impact report is available yet.",
+      "jobs": "Jobs",
+      "noJobs": "No jobs are available.",
+      "other": "Other",
+      "labels": {
+        "incidentKind": {
+          "content_version": "Content version",
+          "generated_script": "Generated lesson script",
+          "rubric_version": "Rubric version",
+          "scorer_version": "Scorer version"
+        },
+        "incidentStatus": {
+          "identified": "Identified",
+          "impact_previewed": "Impact previewed",
+          "quarantined": "Quarantined",
+          "correcting": "Correcting",
+          "recomputing": "Recomputing",
+          "reconciling": "Reconciling",
+          "closed": "Closed",
+          "cancelled": "Cancelled"
+        },
+        "jobKind": {
+          "impact_scan": "Impact scan",
+          "quarantine_fanout": "Quarantine distribution",
+          "recompute": "Recompute",
+          "reconcile": "Reconcile"
+        },
+        "jobStatus": {
+          "pending": "Pending",
+          "running": "Running",
+          "completed": "Completed",
+          "failed": "Failed",
+          "dead_letter": "Dead letter"
+        },
+        "impactCount": {
+          "knownAffected": "Known affected",
+          "uncertainLineage": "Uncertain lineage",
+          "alreadyCorrected": "Already corrected",
+          "unaffected": "Unaffected",
+          "learners": "Learners",
+          "tenants": "Tenants"
+        },
+        "coverage": {
+          "complete": "Complete",
+          "partial": "Partial"
+        }
       }
     }
   },
@@ -27312,8 +27389,8 @@
     "accessEnded": {
       "title": "Your access to {learner}'s profile ended on {date}.",
       "body": "Anything you added before {date} stays in {learner}'s history for people who are still authorized; you won't see it here any more.",
-      "titleNoName": "Your access to this learner\u0027s profile ended on {date}.",
-      "bodyNoName": "Anything you added before {date} stays in this learner\u0027s history for people who are still authorized; you won\u0027t see it here any more."
+      "titleNoName": "Your access to this learner's profile ended on {date}.",
+      "bodyNoName": "Anything you added before {date} stays in this learner's history for people who are still authorized; you won't see it here any more."
     },
     "queuedRejected": {
       "title": "A correction you saved offline couldn't be sent.",
@@ -27428,5 +27505,26 @@
       "write": "Your writing"
     },
     "check": "Check"
+  },
+  "correctionNotice": {
+    "eyebrow": "Learning support",
+    "title": "A learning update",
+    "loading": "Loading this learning update…",
+    "notAvailable": "This update is not available.",
+    "notFound": "This learning update could not be found.",
+    "unavailable": "We’re having trouble loading this update. Please try again later.",
+    "whatChanged": "What changed",
+    "savedWork": "Saved work is kept. This correction does not delete it.",
+    "skills": "Learning outcomes",
+    "before": "Before",
+    "after": "After",
+    "noSkillReceipts": "There are no skill-level changes to show.",
+    "notAffected": "This correction did not affect this learner’s work.",
+    "reviewPending": "Some evidence is unclear and a learning specialist is reviewing it.",
+    "updated": "Updated {date}",
+    "skillRecomputed": "Skill estimate updated",
+    "skillReviewRequired": "Being reviewed by a specialist",
+    "skillRetracted": "Earlier result removed",
+    "skillUpdated": "Updated"
   }
 }

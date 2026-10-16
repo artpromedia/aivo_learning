@@ -225,7 +225,8 @@
         "exports": "Exportations",
         "access": "Accès et rôles",
         "support": "Assistance",
-        "settings": "Réglages et intégrations"
+        "settings": "Réglages et intégrations",
+        "corrections": "Corrections pédagogiques"
       },
       "pills": {
         "commandCenter": "Pilotage",

@@ -1838,6 +1838,16 @@
         "gradeTitle": "Il manque une petite étape d’adulte",
         "gradeBody": "Un adulte doit définir ton niveau scolaire avant de commencer. Demande-lui de le mettre à jour dans son app AIVO.",
         "gradeAction": "Revérifier"
+      },
+      "withdrawal": {
+        "title": "Cette leçon est en cours de mise à jour",
+        "body": "Cette leçon est en cours de mise à jour. Vous pourrez y revenir plus tard.",
+        "completeBody": "Votre travail est enregistré — cette leçon est en cours de mise à jour et ne modifiera pas encore votre progression.",
+        "tryLesson": "Essayer la leçon mise à jour",
+        "back": "Retour aux étapes",
+        "keepSaved": "Votre travail est enregistré.",
+        "tryUpdated": "Votre travail est enregistré. Vous pouvez essayer la leçon mise à jour.",
+        "teacherReview": "Votre travail est enregistré. Un enseignant va l’examiner."
       }
     },
     "specialNeeds": {
@@ -15936,7 +15946,8 @@
       "sso": "Authentification unique",
       "scim": "Provisionnement SCIM",
       "baselinePolicies": "Politiques de bilan initial",
-      "schoolLearners": "Élèves"
+      "schoolLearners": "Élèves",
+      "corrections": "Corrections de contenu"
     },
     "overview": {
       "activeLearners": "Apprenants actifs",
@@ -17694,6 +17705,72 @@
         "termFallback": "Période {number}",
         "breakFallback": "Congé",
         "skippedHeading": "Ignorés (pas des fermetures scolaires)"
+      }
+    },
+    "districtCorrections": {
+      "title": "Corrections de contenu",
+      "managedByPlatform": "L’équipe de contenu de la plateforme gère les corrections.",
+      "detailTitle": "Détails de l’incident",
+      "loading": "Chargement des incidents…",
+      "empty": "Aucun incident de correction n’est disponible pour cette organisation.",
+      "notFound": "Cet incident n’est pas disponible.",
+      "unavailable": "Impossible de charger les corrections.",
+      "forbidden": "Indisponible",
+      "retry": "Réessayer",
+      "back": "Retour aux incidents",
+      "status": "Statut",
+      "scope": "Périmètre",
+      "reason": "Motif",
+      "servingWindow": "Période de diffusion",
+      "impact": "Impact",
+      "coverage": "Couverture",
+      "adjudications": "Arbitrages : {total} au total · {delivered} transmis",
+      "noImpact": "Aucun rapport d’impact n’est disponible.",
+      "jobs": "Tâches",
+      "noJobs": "Aucune tâche disponible.",
+      "other": "Autre",
+      "labels": {
+        "incidentKind": {
+          "content_version": "Version de contenu",
+          "generated_script": "Script de leçon généré",
+          "rubric_version": "Version de barème",
+          "scorer_version": "Version du correcteur"
+        },
+        "incidentStatus": {
+          "identified": "Identifié",
+          "impact_previewed": "Impact prévisualisé",
+          "quarantined": "En quarantaine",
+          "correcting": "En correction",
+          "recomputing": "Recalcul en cours",
+          "reconciling": "Réconciliation en cours",
+          "closed": "Clôturé",
+          "cancelled": "Annulé"
+        },
+        "jobKind": {
+          "impact_scan": "Analyse d’impact",
+          "quarantine_fanout": "Propagation de la quarantaine",
+          "recompute": "Recalcul",
+          "reconcile": "Réconciliation"
+        },
+        "jobStatus": {
+          "pending": "En attente",
+          "running": "En cours",
+          "completed": "Terminé",
+          "failed": "Échec",
+          "dead_letter": "Échec définitif"
+        },
+        "impactCount": {
+          "knownAffected": "Affectés connus",
+          "uncertainLineage": "Lignée incertaine",
+          "alreadyCorrected": "Déjà corrigés",
+          "unaffected": "Non concernés",
+          "learners": "Élèves",
+          "tenants": "Organisations"
+        },
+        "coverage": {
+          "complete": "Complète",
+          "partial": "Partielle"
+        }
       }
     }
   },
@@ -27430,5 +27507,26 @@
       "write": "Ton texte"
     },
     "check": "Vérifier"
+  },
+  "correctionNotice": {
+    "eyebrow": "Accompagnement scolaire",
+    "title": "Une mise à jour sur les apprentissages",
+    "loading": "Chargement de cette mise à jour…",
+    "notAvailable": "Cette mise à jour n’est pas disponible.",
+    "notFound": "Cette mise à jour est introuvable.",
+    "unavailable": "Nous ne pouvons pas charger cette mise à jour pour le moment. Réessayez plus tard.",
+    "whatChanged": "Ce qui a changé",
+    "savedWork": "Le travail enregistré est conservé. Cette correction ne le supprime pas.",
+    "skills": "Résultats d’apprentissage",
+    "before": "Avant",
+    "after": "Après",
+    "noSkillReceipts": "Aucun changement par compétence à afficher.",
+    "notAffected": "Cette correction n’a pas affecté le travail de cet élève.",
+    "reviewPending": "Certains éléments ne sont pas clairs et un spécialiste de l’apprentissage les examine.",
+    "updated": "Mis à jour le {date}",
+    "skillRecomputed": "Estimation des compétences mise à jour",
+    "skillReviewRequired": "En cours d’examen par un spécialiste",
+    "skillRetracted": "Résultat précédent retiré",
+    "skillUpdated": "Mis à jour"
   }
 }

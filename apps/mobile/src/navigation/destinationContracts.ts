@@ -114,6 +114,18 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.learnerId"],
   },
   {
+    component: "CorrectionNotice",
+    consumes: ["learnerId", "incidentId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: [
+      'useRouteIntent("correction-notice")',
+      "intent?.params.learnerId",
+      "intent?.params.incidentId",
+    ],
+  },
+  {
     component: "TutorStage",
     consumes: ["tutorId"],
     // ?holidayItem=<id> (syllabus-sync WS11): a holiday-card launch threads

@@ -34,6 +34,13 @@ import type {
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
 } from "../contracts/types";
 import type {
+  ContentRevalidationAnswer,
+  CorrectionExplanation,
+  CorrectionIncident,
+  CorrectionIncidentDetail,
+  CorrectionIncidentList,
+} from "../contracts/corrections";
+import type {
   BrainProfileChangeRecord,
   DistrictBrainStatusCounts,
   DistrictLearnerBrainStatus,
@@ -200,6 +207,84 @@ export async function downloadArtifact(
 }
 
 // ---------- parent / learner reads ----------
+export const getCorrectionExplanation = (
+  incidentId: string,
+  learnerId: string,
+): Promise<Result<CorrectionExplanation>> =>
+  viaService<CorrectionExplanation, CorrectionExplanation>(
+    "learning",
+    `/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}/explanation?learnerId=${encodeURIComponent(learnerId)}`,
+    (wire) => wire,
+    () =>
+      unavailable<CorrectionExplanation>(
+        "SERVICE_UNAVAILABLE",
+        "Correction explanations are unavailable.",
+        "AIVO-CORRECTIONS-503",
+      ),
+  );
+
+export const listCorrectionIncidents = (): Promise<Result<CorrectionIncidentList>> =>
+  viaService<CorrectionIncidentList, CorrectionIncidentList>(
+    "learning",
+    "/api/learning/corrections/incidents",
+    (wire) => wire,
+    () =>
+      unavailable<CorrectionIncidentList>(
+        "SERVICE_UNAVAILABLE",
+        "Correction incidents are unavailable.",
+        "AIVO-CORRECTIONS-503",
+      ),
+  );
+
+export const getCorrectionIncident = (incidentId: string): Promise<Result<CorrectionIncidentDetail>> =>
+  viaService<CorrectionIncidentDetail, CorrectionIncidentDetail>(
+    "learning",
+    `/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}`,
+    (wire) => wire,
+    () =>
+      unavailable<CorrectionIncidentDetail>(
+        "SERVICE_UNAVAILABLE",
+        "Correction incident details are unavailable.",
+        "AIVO-CORRECTIONS-503",
+      ),
+  );
+
+export const revalidateContent = async (
+  contentVersions: string[],
+): Promise<Result<{ asOf: string; results: ContentRevalidationAnswer[] }>> => {
+  const uniqueVersions = [...new Set(contentVersions.filter((version) => version.length > 0))];
+  if (uniqueVersions.length === 0) {
+    return { status: "success", data: { asOf: new Date().toISOString(), results: [] } };
+  }
+
+  const results: ContentRevalidationAnswer[] = [];
+  let asOf = "";
+  for (let start = 0; start < uniqueVersions.length; start += 200) {
+    const chunk = uniqueVersions.slice(start, start + 200);
+    const response = await viaServiceWrite<
+      { asOf: string; results: ContentRevalidationAnswer[] },
+      { asOf: string; results: ContentRevalidationAnswer[] }
+    >(
+      "learning",
+      "/api/learning/content/revalidate",
+      { method: "POST", body: { contentVersions: chunk } },
+      (wire) => wire,
+      () =>
+        unavailable(
+          "SERVICE_UNAVAILABLE",
+          "Content status is unavailable.",
+          "AIVO-CONTENT-REVALIDATE-503",
+        ),
+    );
+    if (response.status !== "success" || !response.data) {
+      return response as Result<{ asOf: string; results: ContentRevalidationAnswer[] }>;
+    }
+    asOf = response.data.asOf;
+    results.push(...response.data.results);
+  }
+  return { status: "success", data: { asOf, results } };
+};
+
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
 // Flipped → family-svc: the parent's own learners (real names + grade bands). Falls back to
 // fixtures when FAMILY_SVC_URL is unset (BFF 503) or on SSR.

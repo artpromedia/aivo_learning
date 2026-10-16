@@ -124,6 +124,7 @@ import { Settings } from "@mobile/screens/Settings";
 import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
 import { LearnerSurfaces } from "@mobile/screens/LearnerSurfaces";
 import { ParentSessions } from "@mobile/screens/ParentSessions";
+import { CorrectionNotice } from "@mobile/screens/CorrectionNotice";
 import { SessionReview } from "@mobile/screens/SessionReview";
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
@@ -450,6 +451,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     role === "parent" && screen === "learner-edit" ? <EditLearner tablet={tablet} /> :
     screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :
+    (role === "parent" || role === "teacher") && screen === "correction-notice" ? <CorrectionNotice /> :
     // Main Brain role surfaces (design handoff MB-11): parent gets the task
     // center + insights; teacher/therapist get the professional insights view.
     (role === "parent" || role === "caregiver") && screen === "brain" ? <ParentBrain tablet={tablet} /> :

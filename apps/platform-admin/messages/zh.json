@@ -225,7 +225,8 @@
         "exports": "导出",
         "access": "访问与角色",
         "support": "支持",
-        "settings": "设置与集成"
+        "settings": "设置与集成",
+        "corrections": "纠正"
       },
       "pills": {
         "commandCenter": "指挥",

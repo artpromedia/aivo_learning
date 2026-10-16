@@ -1838,6 +1838,16 @@
         "gradeTitle": "还差大人的一个小步骤",
         "gradeBody": "开始课程前需要大人设置你的年级。请他们在AIVO应用里更新。",
         "gradeAction": "再检查一次"
+      },
+      "withdrawal": {
+        "title": "本课程正在更新",
+        "body": "本课程正在更新。你可以稍后再来。",
+        "completeBody": "你的作业已保存——本课程正在更新，因此暂时不会影响你的学习进度。",
+        "tryLesson": "尝试更新后的课程",
+        "back": "返回课程阶段",
+        "keepSaved": "你的作业已保存。",
+        "tryUpdated": "你的作业已保存。你可以尝试更新后的课程。",
+        "teacherReview": "你的作业已保存。老师会查看。"
       }
     },
     "specialNeeds": {
@@ -15936,7 +15946,8 @@
       "sso": "单点登录",
       "scim": "SCIM 开通配置",
       "baselinePolicies": "基线政策",
-      "schoolLearners": "学习者"
+      "schoolLearners": "学习者",
+      "corrections": "更正"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -17694,6 +17705,72 @@
         "termFallback": "学期 {number}",
         "breakFallback": "假期",
         "skippedHeading": "已跳过(非停课日)"
+      }
+    },
+    "districtCorrections": {
+      "title": "内容更正",
+      "managedByPlatform": "平台内容团队负责管理更正。",
+      "detailTitle": "事件详情",
+      "loading": "正在加载事件…",
+      "empty": "此组织暂无可用的更正事件。",
+      "notFound": "此事件不可用。",
+      "unavailable": "暂时无法加载更正。",
+      "forbidden": "不可用",
+      "retry": "重试",
+      "back": "返回事件列表",
+      "status": "状态",
+      "scope": "范围",
+      "reason": "原因",
+      "servingWindow": "提供时间范围",
+      "impact": "影响",
+      "coverage": "覆盖范围",
+      "adjudications": "裁定：共 {total} 项，已交付 {delivered} 项",
+      "noImpact": "暂无影响报告。",
+      "jobs": "任务",
+      "noJobs": "暂无可用任务。",
+      "other": "其他",
+      "labels": {
+        "incidentKind": {
+          "content_version": "内容版本",
+          "generated_script": "生成的课程脚本",
+          "rubric_version": "评分标准版本",
+          "scorer_version": "评分器版本"
+        },
+        "incidentStatus": {
+          "identified": "已识别",
+          "impact_previewed": "已预览影响",
+          "quarantined": "已隔离",
+          "correcting": "正在更正",
+          "recomputing": "正在重新计算",
+          "reconciling": "正在对账",
+          "closed": "已关闭",
+          "cancelled": "已取消"
+        },
+        "jobKind": {
+          "impact_scan": "影响扫描",
+          "quarantine_fanout": "隔离分发",
+          "recompute": "重新计算",
+          "reconcile": "对账"
+        },
+        "jobStatus": {
+          "pending": "待处理",
+          "running": "运行中",
+          "completed": "已完成",
+          "failed": "失败",
+          "dead_letter": "永久失败"
+        },
+        "impactCount": {
+          "knownAffected": "已知受影响",
+          "uncertainLineage": "来源不确定",
+          "alreadyCorrected": "已更正",
+          "unaffected": "未受影响",
+          "learners": "学习者",
+          "tenants": "租户"
+        },
+        "coverage": {
+          "complete": "完整",
+          "partial": "部分"
+        }
       }
     }
   },
@@ -27314,8 +27391,8 @@
     "accessEnded": {
       "title": "u60a8u5bf9 {learner} u8d44u6599u7684u8bbfu95eeu4e8e {date} u7ec8u6b62u3002",
       "body": "u60a8u5728 {date} u4e4bu524du6dfbu52a0u7684u5185u5bb9u4ecd4fddu7559u5728 {learner} u7684u8bb0u5f55u4e2du4f9bu4ecd6709u6743u9650u7684u4ebau5458u67e5u770buff1bu4f46u60a8u5728u6b64u5904u4e0du518du80fdu770bu5230u3002",
-      "titleNoName": "\u60a8\u5bf9\u8be5\u5b66\u5458\u8d44\u6599\u7684\u8bbf\u95ee\u4e8e {date} \u7ec8\u6b62\u3002",
-      "bodyNoName": "\u60a8\u5728 {date} \u4e4b\u524d\u6dfb\u52a0\u7684\u5185\u5bb9\u4ecd\u4fdd\u7559\u5728\u8be5\u5b66\u5458\u7684\u8bb0\u5f55\u4e2d\u4f9b\u4ecd\u6709\u6743\u9650\u7684\u4eba\u5458\u67e5\u770b\uff1b\u4f46\u60a8\u5728\u6b64\u5904\u4e0d\u518d\u80fd\u770b\u5230\u3002"
+      "titleNoName": "您对该学员资料的访问于 {date} 终止。",
+      "bodyNoName": "您在 {date} 之前添加的内容仍保留在该学员的记录中供仍有权限的人员查看；但您在此处不再能看到。"
     },
     "queuedRejected": {
       "title": "u60a8u79bbu7ebfu4fddu5b58u7684u4feeu6b63u65e0u6cd5u53d1u9001u3002",
@@ -27430,5 +27507,26 @@
       "write": "你的作文"
     },
     "check": "检查"
+  },
+  "correctionNotice": {
+    "eyebrow": "学习支持",
+    "title": "学习情况更新",
+    "loading": "正在加载此更新…",
+    "notAvailable": "此更新暂不可用。",
+    "notFound": "找不到此学习情况更新。",
+    "unavailable": "暂时无法加载此更新，请稍后重试。",
+    "whatChanged": "发生了什么变化",
+    "savedWork": "已保存的学习内容会保留。此次更正不会将其删除。",
+    "skills": "学习成果",
+    "before": "调整前",
+    "after": "调整后",
+    "noSkillReceipts": "暂无技能层面的变化。",
+    "notAffected": "此次更正未影响这位学习者的学习内容。",
+    "reviewPending": "部分证据尚不明确，学习专员正在复核。",
+    "updated": "更新时间：{date}",
+    "skillRecomputed": "技能估值已更新",
+    "skillReviewRequired": "正在由专员审核",
+    "skillRetracted": "先前结果已移除",
+    "skillUpdated": "已更新"
   }
 }

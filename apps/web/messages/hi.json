@@ -1838,6 +1838,16 @@
         "gradeTitle": "बस एक छोटा-सा बड़ों वाला कदम बाकी है",
         "gradeBody": "पाठ शुरू होने से पहले किसी बड़े को आपकी कक्षा सेट करनी होगी। उनसे AIVO ऐप में अपडेट करने को कहें।",
         "gradeAction": "फिर जांचें"
+      },
+      "withdrawal": {
+        "title": "इस पाठ को अपडेट किया जा रहा है",
+        "body": "यह पाठ अपडेट हो रहा है। आप बाद में फिर से आ सकते हैं।",
+        "completeBody": "आपका काम सहेजा गया है — यह पाठ अपडेट हो रहा है, इसलिए अभी आपकी प्रगति नहीं बदलेगी।",
+        "tryLesson": "अपडेट किया गया पाठ आज़माएँ",
+        "back": "चरणों पर वापस जाएँ",
+        "keepSaved": "आपका काम सहेजा गया है।",
+        "tryUpdated": "आपका काम सहेजा गया है। आप अपडेट किया गया पाठ आज़मा सकते हैं।",
+        "teacherReview": "आपका काम सहेजा गया है। शिक्षक इसे देखेंगे।"
       }
     },
     "specialNeeds": {
@@ -15936,7 +15946,8 @@
       "sso": "सिंगल साइन-ऑन",
       "scim": "SCIM प्रोविज़निंग",
       "baselinePolicies": "बेसलाइन नीतियाँ",
-      "schoolLearners": "शिक्षार्थी"
+      "schoolLearners": "शिक्षार्थी",
+      "corrections": "सुधार"
     },
     "overview": {
       "activeLearners": "सक्रिय लर्नर",
@@ -17694,6 +17705,72 @@
         "termFallback": "सत्र {number}",
         "breakFallback": "अवकाश",
         "skippedHeading": "छोड़े गए (स्कूल बंदी नहीं)"
+      }
+    },
+    "districtCorrections": {
+      "title": "सामग्री सुधार",
+      "managedByPlatform": "प्लेटफ़ॉर्म की सामग्री टीम सुधारों का प्रबंधन करती है।",
+      "detailTitle": "घटना का विवरण",
+      "loading": "घटनाएँ लोड हो रही हैं…",
+      "empty": "इस संगठन के लिए कोई सुधार घटना उपलब्ध नहीं है।",
+      "notFound": "यह घटना उपलब्ध नहीं है।",
+      "unavailable": "सुधार लोड नहीं हो सके।",
+      "forbidden": "उपलब्ध नहीं",
+      "retry": "फिर से कोशिश करें",
+      "back": "घटनाओं पर वापस जाएँ",
+      "status": "स्थिति",
+      "scope": "दायरा",
+      "reason": "कारण",
+      "servingWindow": "प्रस्तुति अवधि",
+      "impact": "प्रभाव",
+      "coverage": "कवरेज",
+      "adjudications": "निर्णय: कुल {total} · वितरित {delivered}",
+      "noImpact": "प्रभाव रिपोर्ट अभी उपलब्ध नहीं है।",
+      "jobs": "कार्य",
+      "noJobs": "कोई कार्य उपलब्ध नहीं है।",
+      "other": "अन्य",
+      "labels": {
+        "incidentKind": {
+          "content_version": "सामग्री संस्करण",
+          "generated_script": "जनरेट की गई पाठ स्क्रिप्ट",
+          "rubric_version": "रूब्रिक संस्करण",
+          "scorer_version": "स्कोरर संस्करण"
+        },
+        "incidentStatus": {
+          "identified": "पहचाना गया",
+          "impact_previewed": "प्रभाव का पूर्वावलोकन",
+          "quarantined": "क्वारंटीन किया गया",
+          "correcting": "सुधार जारी",
+          "recomputing": "पुनर्गणना जारी",
+          "reconciling": "मिलान जारी",
+          "closed": "बंद",
+          "cancelled": "रद्द"
+        },
+        "jobKind": {
+          "impact_scan": "प्रभाव स्कैन",
+          "quarantine_fanout": "क्वारंटीन वितरण",
+          "recompute": "पुनर्गणना",
+          "reconcile": "मिलान"
+        },
+        "jobStatus": {
+          "pending": "लंबित",
+          "running": "चल रहा है",
+          "completed": "पूर्ण",
+          "failed": "विफल",
+          "dead_letter": "स्थायी विफलता"
+        },
+        "impactCount": {
+          "knownAffected": "ज्ञात प्रभावित",
+          "uncertainLineage": "अनिश्चित वंशावली",
+          "alreadyCorrected": "पहले से सुधारे गए",
+          "unaffected": "अप्रभावित",
+          "learners": "शिक्षार्थी",
+          "tenants": "संगठन"
+        },
+        "coverage": {
+          "complete": "पूर्ण",
+          "partial": "आंशिक"
+        }
       }
     }
   },
@@ -27430,5 +27507,26 @@
       "write": "आपका लेखन"
     },
     "check": "जाँच"
+  },
+  "correctionNotice": {
+    "eyebrow": "सीखने में सहायता",
+    "title": "सीखने से जुड़ा अपडेट",
+    "loading": "यह अपडेट लोड हो रहा है…",
+    "notAvailable": "यह अपडेट उपलब्ध नहीं है।",
+    "notFound": "यह सीखने का अपडेट नहीं मिला।",
+    "unavailable": "अभी यह अपडेट लोड नहीं हो पा रहा है। कृपया बाद में फिर कोशिश करें।",
+    "whatChanged": "क्या बदला",
+    "savedWork": "सहेजा हुआ काम सुरक्षित है। यह सुधार उसे मिटाता नहीं है।",
+    "skills": "सीखने के परिणाम",
+    "before": "पहले",
+    "after": "बाद में",
+    "noSkillReceipts": "दिखाने के लिए कौशल-स्तर के बदलाव नहीं हैं।",
+    "notAffected": "इस सुधार से इस सीखने वाले का काम प्रभावित नहीं हुआ।",
+    "reviewPending": "कुछ साक्ष्य स्पष्ट नहीं हैं और सीखने के विशेषज्ञ उनकी समीक्षा कर रहे हैं।",
+    "updated": "अपडेट: {date}",
+    "skillRecomputed": "कौशल का अनुमान अपडेट किया गया",
+    "skillReviewRequired": "विशेषज्ञ समीक्षा कर रहे हैं",
+    "skillRetracted": "पहले का परिणाम हटाया गया",
+    "skillUpdated": "अपडेट किया गया"
   }
 }

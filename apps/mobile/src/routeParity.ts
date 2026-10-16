@@ -136,6 +136,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // center + server-projected findings/evidence — same reads as the web
     // /parent/learners/[id]/brain page via the shared api layer.
     "learners/[learnerId]/brain": { mobileScreen: "brain", component: "ParentBrain" },
+    "learners/[learnerId]/corrections/[incidentId]": { mobileScreen: "correction-notice", component: "CorrectionNotice" },
     "learners/[learnerId]/brain-clone-watch": { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
     // Virtual Brain Control Center (design AIVO-TR-004): the dedicated native
     // twin of the web brain-profile page — governed profile rows with
@@ -290,6 +291,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // Main Brain professional insights (design handoff MB-11): the same
     // BD-01 findings + BD-02 evidence reads as the web adaptive page.
     "students/[learnerId]/adaptive": { mobileScreen: "adaptive", component: "BrainInsights" },
+    "students/[learnerId]/corrections/[incidentId]": { mobileScreen: "correction-notice", component: "CorrectionNotice" },
     "students/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     syllabus: { mobileScreen: "syllabus", component: "TeacherSyllabus" },
     // Weekly Learning (D07): web /teacher/weekly and the classroom-sync

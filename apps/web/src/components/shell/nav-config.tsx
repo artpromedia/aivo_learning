@@ -127,6 +127,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.staff", href: "/admin/district/staff", icon: Users, roles: ["district_admin"] },
     { key: "admin.nav.schoolAdmins", href: "/admin/district/admins", icon: UserCog, roles: ["district_admin"] },
     { key: "admin.nav.activity", href: "/admin/district/activity", icon: ClipboardList, roles: ["district_admin"] },
+    { key: "admin.nav.corrections", href: "/admin/district/corrections", icon: ShieldCheck, roles: ["district_admin"] },
     { key: "admin.nav.analytics", href: "/admin/district/analytics", icon: TrendingUp, roles: ["district_admin"] },
     // Evidence Program launch dashboard (EVIDENCE E1): activation, sessions,
     // accessibility matrix coverage, retention and the PMF scorecard, honestly

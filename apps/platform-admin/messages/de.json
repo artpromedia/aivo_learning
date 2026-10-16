@@ -225,7 +225,8 @@
         "exports": "Exporte",
         "access": "Zugriff & Rollen",
         "support": "Hilfe & Support",
-        "settings": "Einstellungen & Integrationen"
+        "settings": "Einstellungen & Integrationen",
+        "corrections": "Korrekturen"
       },
       "pills": {
         "commandCenter": "Steuerung",

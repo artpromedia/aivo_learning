@@ -1838,6 +1838,16 @@
         "gradeTitle": "어른의 간단한 한 단계가 필요해요",
         "gradeBody": "수업을 시작하려면 어른이 학년을 설정해야 해요. AIVO 앱에서 업데이트해 달라고 부탁하세요.",
         "gradeAction": "다시 확인"
+      },
+      "withdrawal": {
+        "title": "이 수업은 새롭게 준비 중이에요",
+        "body": "이 수업은 업데이트 중이에요. 나중에 다시 와도 좋아요.",
+        "completeBody": "학습 내용은 저장되었어요. 이 수업은 업데이트 중이라 아직 학습 진도에 반영되지 않아요.",
+        "tryLesson": "업데이트된 수업 해보기",
+        "back": "단계 목록으로 돌아가기",
+        "keepSaved": "학습 내용이 저장되었어요.",
+        "tryUpdated": "학습 내용이 저장되었어요. 업데이트된 수업을 해볼 수 있어요.",
+        "teacherReview": "학습 내용이 저장되었어요. 선생님이 확인할 거예요."
       }
     },
     "specialNeeds": {
@@ -15936,7 +15946,8 @@
       "sso": "싱글 사인온",
       "scim": "SCIM 프로비저닝",
       "baselinePolicies": "기초 평가 정책",
-      "schoolLearners": "학습자"
+      "schoolLearners": "학습자",
+      "corrections": "수정"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -17694,6 +17705,72 @@
         "termFallback": "학기 {number}",
         "breakFallback": "방학",
         "skippedHeading": "건너뛴 항목(휴교가 아닌 항목)"
+      }
+    },
+    "districtCorrections": {
+      "title": "콘텐츠 수정",
+      "managedByPlatform": "수정은 플랫폼 콘텐츠 팀에서 관리합니다.",
+      "detailTitle": "사건 세부 정보",
+      "loading": "사건을 불러오는 중…",
+      "empty": "이 조직에서 사용할 수 있는 수정 사건이 없습니다.",
+      "notFound": "이 사건을 사용할 수 없습니다.",
+      "unavailable": "수정 정보를 불러오지 못했어요.",
+      "forbidden": "사용할 수 없음",
+      "retry": "다시 시도",
+      "back": "사건 목록으로 돌아가기",
+      "status": "상태",
+      "scope": "범위",
+      "reason": "사유",
+      "servingWindow": "제공 기간",
+      "impact": "영향",
+      "coverage": "범위",
+      "adjudications": "판정: 총 {total}건 · 전달 {delivered}건",
+      "noImpact": "아직 영향 보고서가 없습니다.",
+      "jobs": "작업",
+      "noJobs": "사용할 수 있는 작업이 없습니다.",
+      "other": "기타",
+      "labels": {
+        "incidentKind": {
+          "content_version": "콘텐츠 버전",
+          "generated_script": "생성된 수업 스크립트",
+          "rubric_version": "루브릭 버전",
+          "scorer_version": "채점기 버전"
+        },
+        "incidentStatus": {
+          "identified": "식별됨",
+          "impact_previewed": "영향 미리보기 완료",
+          "quarantined": "격리됨",
+          "correcting": "수정 중",
+          "recomputing": "재계산 중",
+          "reconciling": "조정 중",
+          "closed": "종료됨",
+          "cancelled": "취소됨"
+        },
+        "jobKind": {
+          "impact_scan": "영향 분석",
+          "quarantine_fanout": "격리 배포",
+          "recompute": "재계산",
+          "reconcile": "조정"
+        },
+        "jobStatus": {
+          "pending": "대기 중",
+          "running": "실행 중",
+          "completed": "완료",
+          "failed": "실패",
+          "dead_letter": "영구 실패"
+        },
+        "impactCount": {
+          "knownAffected": "영향 확인됨",
+          "uncertainLineage": "계보 불확실",
+          "alreadyCorrected": "이미 수정됨",
+          "unaffected": "영향 없음",
+          "learners": "학습자",
+          "tenants": "테넌트"
+        },
+        "coverage": {
+          "complete": "완료",
+          "partial": "부분"
+        }
       }
     }
   },
@@ -27430,5 +27507,26 @@
       "write": "내 글"
     },
     "check": "확인"
+  },
+  "correctionNotice": {
+    "eyebrow": "학습 지원",
+    "title": "학습 관련 안내",
+    "loading": "안내를 불러오는 중…",
+    "notAvailable": "이 안내를 볼 수 없습니다.",
+    "notFound": "이 학습 안내를 찾을 수 없습니다.",
+    "unavailable": "지금은 안내를 불러올 수 없습니다. 나중에 다시 시도해 주세요.",
+    "whatChanged": "변경된 내용",
+    "savedWork": "저장된 학습 내용은 유지됩니다. 이번 수정은 이를 삭제하지 않습니다.",
+    "skills": "학습 결과",
+    "before": "변경 전",
+    "after": "변경 후",
+    "noSkillReceipts": "표시할 기술별 변경 사항이 없습니다.",
+    "notAffected": "이번 수정은 이 학습자의 학습 내용에 영향을 주지 않았습니다.",
+    "reviewPending": "일부 근거가 명확하지 않아 학습 전문가가 검토하고 있습니다.",
+    "updated": "업데이트: {date}",
+    "skillRecomputed": "기술 추정치가 업데이트되었습니다",
+    "skillReviewRequired": "전문가가 검토하고 있습니다",
+    "skillRetracted": "이전 결과가 제거되었습니다",
+    "skillUpdated": "업데이트되었습니다"
   }
 }
