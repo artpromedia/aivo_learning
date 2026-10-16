@@ -1117,6 +1117,12 @@
     "revisedStatus": "Révisé",
     "extendedStatus": "Prolongé",
     "pausedStatus": "En pause",
-    "errorMilestoneState": "L'état de ce jalon ne permet pas cette action."
+    "errorMilestoneState": "L'état de ce jalon ne permet pas cette action.",
+    "to_launching": "Passer en lancement",
+    "to_active": "Passer en actif",
+    "to_in_review": "Passer en révision",
+    "to_planning": "Passer en planification",
+    "transitionConfirm": "Confirmer le passage à {to} ?",
+    "reviewUnavailable": "La révision n’est pas disponible tant que le déploiement est {status}."
   }
 }

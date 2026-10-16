@@ -1117,6 +1117,12 @@
     "revisedStatus": "संशोधित",
     "extendedStatus": "बढ़ाया गया",
     "pausedStatus": "रुका हुआ",
-    "errorMilestoneState": "इस मुख्य चरण की स्थिति में यह कार्रवाई अनुमत नहीं है."
+    "errorMilestoneState": "इस मुख्य चरण की स्थिति में यह कार्रवाई अनुमत नहीं है.",
+    "to_launching": "लॉन्चिंग में ले जाएँ",
+    "to_active": "सक्रिय में ले जाएँ",
+    "to_in_review": "समीक्षा में ले जाएँ",
+    "to_planning": "योजना में ले जाएँ",
+    "transitionConfirm": "{to} में स्थिति परिवर्तन की पुष्टि करें?",
+    "reviewUnavailable": "जब तक परिनियोजन {status} में है समीक्षा उपलब्ध नहीं है।"
   }
 }

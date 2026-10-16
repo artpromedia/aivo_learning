@@ -1117,6 +1117,12 @@
     "revisedStatus": "Überarbeitet",
     "extendedStatus": "Verlängert",
     "pausedStatus": "Pausiert",
-    "errorMilestoneState": "Dieser Meilensteinstatus erlaubt diese Aktion nicht."
+    "errorMilestoneState": "Dieser Meilensteinstatus erlaubt diese Aktion nicht.",
+    "to_launching": "In Einführung überführen",
+    "to_active": "In Aktiv überführen",
+    "to_in_review": "In Überprüfung überführen",
+    "to_planning": "In Planung überführen",
+    "transitionConfirm": "Statuswechsel zu {to} bestätigen?",
+    "reviewUnavailable": "Eine Überprüfung ist nicht möglich, solange die Bereitstellung den Status {status} hat."
   }
 }

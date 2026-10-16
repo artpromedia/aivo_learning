@@ -1117,6 +1117,12 @@
     "revisedStatus": "Revisado",
     "extendedStatus": "Prorrogado",
     "pausedStatus": "En pausa",
-    "errorMilestoneState": "El estado de este hito no permite esa acción."
+    "errorMilestoneState": "El estado de este hito no permite esa acción.",
+    "to_launching": "Pasar a lanzamiento",
+    "to_active": "Pasar a activo",
+    "to_in_review": "Pasar a en revisión",
+    "to_planning": "Pasar a planificación",
+    "transitionConfirm": "¿Confirmar el cambio de estado a {to}?",
+    "reviewUnavailable": "La revisión no está disponible mientras el despliegue está {status}."
   }
 }

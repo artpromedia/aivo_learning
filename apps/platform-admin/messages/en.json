@@ -1117,6 +1117,12 @@
     "revisedStatus": "Revised",
     "extendedStatus": "Extended",
     "pausedStatus": "Paused",
-    "errorMilestoneState": "This milestone state does not allow that action."
+    "errorMilestoneState": "This milestone state does not allow that action.",
+    "to_launching": "Move to launching",
+    "to_active": "Move to active",
+    "to_in_review": "Move to in review",
+    "to_planning": "Move to planning",
+    "transitionConfirm": "Confirm status change to {to}?",
+    "reviewUnavailable": "Review is not available while the deployment is {status}."
   }
 }

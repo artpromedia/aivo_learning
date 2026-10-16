@@ -160,4 +160,50 @@ describe("deployment detail workflows", () => {
     await click(button("Submit review"));
     expect(api.submitDeploymentReview).toHaveBeenLastCalledWith("deployment-1", expect.objectContaining({ execute: true }));
   });
+
+  it("walks planning → launching → active and unlocks review only when reviewable", async () => {
+    const planning = { ...detail, deployment: { ...detail.deployment, status: "planning", version: 4 } };
+    const launching = { ...detail, deployment: { ...detail.deployment, status: "launching", version: 5 } };
+    const active = { ...detail, deployment: { ...detail.deployment, status: "active", version: 6 } };
+    api.getDeployment
+      .mockResolvedValueOnce({ status: "success", data: planning })
+      .mockResolvedValueOnce({ status: "success", data: launching })
+      .mockResolvedValueOnce({ status: "success", data: active });
+    api.patchDeployment.mockResolvedValue({ status: "success", data: {} });
+    await mount();
+
+    // planning → only launching is offered; review is unavailable.
+    expect(document.body.textContent).toContain("Review is not available");
+    expect(button("Move to launching")).toBeTruthy();
+    expect(button("Move to active")).toBeUndefined();
+    expect(button("Preview entitlement")).toBeUndefined();
+
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    await click(button("Move to launching"));
+    expect(api.patchDeployment).not.toHaveBeenCalled();
+    vi.mocked(window.confirm).mockReturnValue(true);
+    await click(button("Move to launching"));
+    expect(api.patchDeployment).toHaveBeenCalledWith("deployment-1", { expectedVersion: 4, status: "launching" });
+
+    // launching → only active is offered.
+    expect(button("Move to launching")).toBeUndefined();
+    await click(button("Move to active"));
+    expect(api.patchDeployment).toHaveBeenLastCalledWith("deployment-1", { expectedVersion: 5, status: "active" });
+
+    // active → review section is available.
+    expect(document.body.textContent).not.toContain("Review is not available");
+    expect(button("Preview entitlement")).toBeTruthy();
+    expect(button("Move to in review")).toBeTruthy();
+  });
+
+  it("renders the backend refusal reason when a transition is refused", async () => {
+    const planning = { ...detail, deployment: { ...detail.deployment, status: "planning", version: 4 } };
+    api.getDeployment.mockResolvedValue({ status: "success", data: planning });
+    api.patchDeployment.mockResolvedValue({ status: "error", code: "ILLEGAL_TRANSITION", error: "cannot move from planning to active" });
+    await mount();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await click(button("Move to launching"));
+    expect(document.body.textContent).toContain("cannot move from planning to active");
+    expect(api.getDeployment).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1117,6 +1117,12 @@
     "revisedStatus": "改訂済み",
     "extendedStatus": "延長済み",
     "pausedStatus": "一時停止",
-    "errorMilestoneState": "この達成項目の状態ではこの操作を実行できません."
+    "errorMilestoneState": "この達成項目の状態ではこの操作を実行できません.",
+    "to_launching": "起動中へ移行",
+    "to_active": "アクティブへ移行",
+    "to_in_review": "レビュー中へ移行",
+    "to_planning": "計画中へ移行",
+    "transitionConfirm": "{to} へのステータス変更を確認しますか？",
+    "reviewUnavailable": "デプロイが {status} の間はレビューできません。"
   }
 }

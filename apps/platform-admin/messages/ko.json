@@ -1117,6 +1117,12 @@
     "revisedStatus": "수정됨",
     "extendedStatus": "연장됨",
     "pausedStatus": "일시 중지",
-    "errorMilestoneState": "현재 주요 단계 상태에서는 이 작업을 수행할 수 없습니다."
+    "errorMilestoneState": "현재 주요 단계 상태에서는 이 작업을 수행할 수 없습니다.",
+    "to_launching": "출시 중으로 이동",
+    "to_active": "활성으로 이동",
+    "to_in_review": "검토 중으로 이동",
+    "to_planning": "계획 중으로 이동",
+    "transitionConfirm": "{to}(으)로 상태를 변경하시겠습니까?",
+    "reviewUnavailable": "배포가 {status} 상태인 동안에는 검토할 수 없습니다."
   }
 }

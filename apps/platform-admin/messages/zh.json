@@ -1117,6 +1117,12 @@
     "revisedStatus": "已修订",
     "extendedStatus": "已延期",
     "pausedStatus": "已暂停",
-    "errorMilestoneState": "当前里程碑状态不允许此操作."
+    "errorMilestoneState": "当前里程碑状态不允许此操作.",
+    "to_launching": "进入发布中",
+    "to_active": "进入已启用",
+    "to_in_review": "进入审核中",
+    "to_planning": "进入规划中",
+    "transitionConfirm": "确认将状态更改为{to}？",
+    "reviewUnavailable": "部署处于{status}时无法进行审核。"
   }
 }

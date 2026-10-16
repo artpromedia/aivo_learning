@@ -1117,6 +1117,12 @@
     "revisedStatus": "تمت المراجعة",
     "extendedStatus": "تم التمديد",
     "pausedStatus": "متوقف مؤقتًا",
-    "errorMilestoneState": "لا تسمح حالة هذه المرحلة بهذا الإجراء."
+    "errorMilestoneState": "لا تسمح حالة هذه المرحلة بهذا الإجراء.",
+    "to_launching": "الانتقال إلى التشغيل",
+    "to_active": "الانتقال إلى النشط",
+    "to_in_review": "الانتقال إلى قيد المراجعة",
+    "to_planning": "الانتقال إلى التخطيط",
+    "transitionConfirm": "تأكيد تغيير الحالة إلى {to}؟",
+    "reviewUnavailable": "المراجعة غير متاحة بينما النشر في حالة {status}."
   }
 }

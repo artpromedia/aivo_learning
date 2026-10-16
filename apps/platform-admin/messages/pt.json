@@ -1117,6 +1117,12 @@
     "revisedStatus": "Revisado",
     "extendedStatus": "Prorrogado",
     "pausedStatus": "Pausado",
-    "errorMilestoneState": "O estado deste marco não permite esta ação."
+    "errorMilestoneState": "O estado deste marco não permite esta ação.",
+    "to_launching": "Mover para lançamento",
+    "to_active": "Mover para ativo",
+    "to_in_review": "Mover para em revisão",
+    "to_planning": "Mover para planejamento",
+    "transitionConfirm": "Confirmar a mudança de status para {to}?",
+    "reviewUnavailable": "A revisão não está disponível enquanto a implantação estiver {status}."
   }
 }
