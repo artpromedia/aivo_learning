@@ -78,6 +78,7 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   corrections: { super: "M", marketing: "M" },
   "content-sufficiency": { super: "M", marketing: "M" },
   "curriculum-mappings": { super: "M", marketing: "M" },
+  "item-bank": { super: "M", marketing: "M" },
   "curriculum-ops": { super: "M" },
   continuity: { super: "M" },
   emails: { super: "M", marketing: "R" },

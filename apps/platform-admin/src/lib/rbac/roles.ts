@@ -135,7 +135,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     leads: "manage",
   },
   marketing: {
-    overview: "read", notifications: "read", content: "manage", corrections: "manage", "content-sufficiency": "manage", "curriculum-mappings": "manage", tenants: "read",
+    overview: "read", notifications: "read", content: "manage", corrections: "manage", "content-sufficiency": "manage", "curriculum-mappings": "manage", "item-bank": "manage", tenants: "read",
     "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read", emails: "read",
     integrations: "read",
   },
@@ -395,6 +395,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   corrections: Permission.ContentManage,
   "content-sufficiency": Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,
+  "item-bank": Permission.ContentManage,
   // Curriculum ingestion/coverage ops feed — read-only observability, so the
   // broad platform-read permission gates the console; the identity-svc route
   // itself is PLATFORM_ADMIN-only.
