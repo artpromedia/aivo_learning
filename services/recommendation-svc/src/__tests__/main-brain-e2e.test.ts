@@ -29,6 +29,7 @@ import {
   learnerObservedStateCheckpoints,
   learnerSkillMastery,
   learners,
+  learningSupportCases,
   mainBrainFindings,
   notificationTasks,
   profileRecommendationSnapshots,
@@ -151,6 +152,7 @@ describeDb("Main Brain closed loop (Postgres)", () => {
     for (const table of [
       adaptiveEventOutbox,
       notificationTasks,
+      learningSupportCases, // F5: actionable findings raise case signals for this learner
       mainBrainFindings,
       learnerObservedStateCheckpoints,
       profileRecommendationSnapshots,

@@ -2685,3 +2685,527 @@ export const getLearnersByLearnerIdBrainLensSchema = {
   },
   response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse },
 } as const;
+||||||| 6c6d94cbd
+
+/**
+ * F2 — learner continuity (docs/product-success/feature-contracts.md § F2).
+ * Success bodies carry `source: { service, contract }` + `asOf`; errors are
+ * the contract envelope `{ error: { code, message, retryable, fields? } }`
+ * (401 keeps the service's pinned `{ error: string }` from authenticateRequest).
+ */
+export const continuityErrorResponse = {
+  type: "object",
+  required: ["error"],
+  additionalProperties: true,
+  properties: {
+    error: {
+      type: "object",
+      required: ["code", "message", "retryable"],
+      additionalProperties: true,
+      properties: {
+        code: { type: "string" },
+        message: { type: "string" },
+        retryable: { type: "boolean" },
+        fields: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: true,
+            properties: { field: { type: "string" }, message: { type: "string" } },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+const continuitySource = {
+  type: "object",
+  required: ["service", "contract"],
+  additionalProperties: true,
+  properties: { service: { type: "string" }, contract: { type: "string" } },
+} as const;
+
+const continuityTransitionView = {
+  type: "object",
+  required: ["id", "kind", "status", "learnerId", "version", "previewVersion"],
+  additionalProperties: true,
+  properties: {
+    id: { type: "string" },
+    idempotencyKey: { type: "string" },
+    kind: { type: "string" },
+    status: { type: "string" },
+    learnerId: { type: "string" },
+    sourceTenantId: { type: "string" },
+    destinationTenantId: { type: ["string", "null"] },
+    destinationSchoolId: { type: ["string", "null"] },
+    request: passthroughObject,
+    preview: passthroughObject,
+    previewVersion: { type: "integer" },
+    requiredDecisions: passthroughArray,
+    version: { type: "integer" },
+    requestedBy: { type: "string" },
+    requestedByRole: { type: "string" },
+    cancelledBy: { type: ["string", "null"] },
+    cancelReason: { type: ["string", "null"] },
+    committedAt: { type: ["string", "null"] },
+    compensatedAt: { type: ["string", "null"] },
+    compensationReason: { type: ["string", "null"] },
+    lastError: { type: ["string", "null"] },
+    createdAt: { type: "string" },
+    updatedAt: { type: "string" },
+  },
+} as const;
+
+const continuityReceiptView = {
+  type: "object",
+  required: ["id", "effectKey", "effectKind", "outcome"],
+  additionalProperties: true,
+  properties: {
+    id: { type: "string" },
+    transitionId: { type: "string" },
+    effectKey: { type: "string" },
+    effectKind: { type: "string" },
+    outcome: {
+      type: "string",
+      enum: ["applied", "skipped_already_applied", "compensated", "not_compensable", "failed"],
+    },
+    targetKind: { type: ["string", "null"] },
+    targetId: { type: ["string", "null"] },
+    detail: passthroughObject,
+    createdAt: { type: "string" },
+  },
+} as const;
+
+const continuityDecisionView = {
+  type: "object",
+  required: ["id", "party", "decision", "previewVersion"],
+  additionalProperties: true,
+  properties: {
+    id: { type: "string" },
+    transitionId: { type: "string" },
+    party: { type: "string" },
+    decision: { type: "string" },
+    actorId: { type: "string" },
+    actorRole: { type: "string" },
+    actorTenantId: { type: ["string", "null"] },
+    verificationMethod: { type: "string" },
+    previewVersion: { type: "integer" },
+    note: { type: ["string", "null"] },
+    createdAt: { type: "string" },
+  },
+} as const;
+
+const continuityPreviewView = {
+  type: "object",
+  required: [
+    "willLink",
+    "willTransfer",
+    "staysPrivate",
+    "requiresReview",
+    "unavailable",
+    "evidence",
+    "reassessmentRouted",
+    "irreversibleExternal",
+  ],
+  additionalProperties: true,
+  properties: {
+    willLink: { type: "array", items: { type: "string" } },
+    willTransfer: { type: "array", items: { type: "string" } },
+    staysPrivate: { type: "array", items: { type: "string" } },
+    requiresReview: { type: "array", items: { type: "string" } },
+    unavailable: { type: "array", items: { type: "string" } },
+    evidence: {
+      type: "object",
+      additionalProperties: true,
+      properties: {
+        compatible: { type: "array", items: { type: "string" } },
+        incompatible: { type: "array", items: { type: "string" } },
+        stale: { type: "array", items: { type: "string" } },
+      },
+    },
+    reassessmentRouted: { type: "boolean" },
+    irreversibleExternal: { type: "array", items: { type: "string" } },
+    willGrant: passthroughArray,
+    willEnd: { type: "array", items: { type: "string" } },
+    willRevoke: { type: "array", items: { type: "string" } },
+    reasons: passthroughObject,
+    framework: passthroughObject,
+  },
+} as const;
+
+const continuityErrors = {
+  400: continuityErrorResponse,
+  401: errorResponse,
+  403: continuityErrorResponse,
+  404: continuityErrorResponse,
+  409: continuityErrorResponse,
+  429: rateLimitedResponse,
+  500: errorResponse,
+} as const;
+
+const continuityIdParams = {
+  type: "object",
+  required: ["id"],
+  additionalProperties: true,
+  properties: { id: { type: "string" } },
+} as const;
+
+const expectedVersionBody = {
+  type: "object",
+  required: ["expectedVersion"],
+  additionalProperties: true,
+  properties: { expectedVersion: { type: "integer", minimum: 1 } },
+} as const;
+
+const transitionEnvelope = {
+  type: "object",
+  required: ["transition", "source", "asOf"],
+  additionalProperties: true,
+  properties: {
+    transition: continuityTransitionView,
+    decisions: { type: "array", items: continuityDecisionView },
+    receipts: { type: "array", items: continuityReceiptView },
+    replayed: { type: "boolean" },
+    source: continuitySource,
+    asOf: { type: "string" },
+  },
+} as const;
+
+export const createContinuityTransitionSchema = {
+  tags: ["Continuity"],
+  operationId: "createContinuityTransition",
+  summary: "POST /api/family/continuity/transitions",
+  body: {
+    type: "object",
+    required: ["idempotencyKey", "kind", "learnerId"],
+    additionalProperties: true,
+    properties: {
+      idempotencyKey: { type: "string", minLength: 1, maxLength: 200 },
+      kind: {
+        type: "string",
+        enum: [
+          "family_to_school_link",
+          "school_programme_exit",
+          "school_change",
+          "payer_change",
+          "duplicate_review",
+          "account_manager_recovery",
+        ],
+      },
+      learnerId: { type: "string" },
+      destinationTenantId: { type: ["string", "null"] },
+      destinationSchoolId: { type: ["string", "null"] },
+      request: passthroughObject,
+    },
+  },
+  response: { 200: transitionEnvelope, 201: transitionEnvelope, ...continuityErrors },
+} as const;
+
+export const previewContinuityTransitionSchema = {
+  tags: ["Continuity"],
+  operationId: "previewContinuityTransition",
+  summary: "POST /api/family/continuity/transitions/:id/preview",
+  params: continuityIdParams,
+  body: expectedVersionBody,
+  response: {
+    200: {
+      type: "object",
+      required: ["transition", "preview", "previewVersion", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        transition: continuityTransitionView,
+        preview: continuityPreviewView,
+        previewVersion: { type: "integer" },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
+export const decideContinuityTransitionSchema = {
+  tags: ["Continuity"],
+  operationId: "decideContinuityTransition",
+  summary: "POST /api/family/continuity/transitions/:id/decisions",
+  params: continuityIdParams,
+  body: {
+    type: "object",
+    required: ["expectedVersion", "party", "decision", "previewVersion"],
+    additionalProperties: true,
+    properties: {
+      expectedVersion: { type: "integer", minimum: 1 },
+      party: { type: "string" },
+      decision: { type: "string", enum: ["approve", "reject"] },
+      previewVersion: { type: "integer", minimum: 0 },
+      verification: {
+        type: "object",
+        additionalProperties: true,
+        properties: { method: { type: "string" }, ref: { type: "string", maxLength: 256 } },
+      },
+      note: { type: "string", maxLength: 1000 },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["transition", "decisions", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        transition: continuityTransitionView,
+        decisions: { type: "array", items: continuityDecisionView },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
+export const commitContinuityTransitionSchema = {
+  tags: ["Continuity"],
+  operationId: "commitContinuityTransition",
+  summary: "POST /api/family/continuity/transitions/:id/commit",
+  params: continuityIdParams,
+  body: expectedVersionBody,
+  response: {
+    202: {
+      type: "object",
+      required: ["transition", "receipts", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        transition: continuityTransitionView,
+        receipts: { type: "array", items: continuityReceiptView },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
+const reasonBody = {
+  type: "object",
+  required: ["expectedVersion", "reason"],
+  additionalProperties: true,
+  properties: {
+    expectedVersion: { type: "integer", minimum: 1 },
+    reason: { type: "string", minLength: 1, maxLength: 1000 },
+  },
+} as const;
+
+export const cancelContinuityTransitionSchema = {
+  tags: ["Continuity"],
+  operationId: "cancelContinuityTransition",
+  summary: "POST /api/family/continuity/transitions/:id/cancel",
+  params: continuityIdParams,
+  body: reasonBody,
+  response: { 200: transitionEnvelope, ...continuityErrors },
+} as const;
+
+export const compensateContinuityTransitionSchema = {
+  tags: ["Continuity"],
+  operationId: "compensateContinuityTransition",
+  summary: "POST /api/family/continuity/transitions/:id/compensate",
+  params: continuityIdParams,
+  body: reasonBody,
+  response: {
+    200: {
+      type: "object",
+      required: ["transition", "receipts", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        transition: continuityTransitionView,
+        receipts: { type: "array", items: continuityReceiptView },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
+export const getContinuityTransitionSchema = {
+  tags: ["Continuity"],
+  operationId: "getContinuityTransition",
+  summary: "GET /api/family/continuity/transitions/:id",
+  params: continuityIdParams,
+  response: { 200: transitionEnvelope, ...continuityErrors },
+} as const;
+
+export const listContinuityTransitionsSchema = {
+  tags: ["Continuity"],
+  operationId: "listContinuityTransitions",
+  summary: "GET /api/family/continuity/transitions?learnerId=",
+  querystring: {
+    type: "object",
+    required: ["learnerId"],
+    additionalProperties: true,
+    properties: { learnerId: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["transitions", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        transitions: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["transition", "decisions", "receipts"],
+            additionalProperties: true,
+            properties: {
+              transition: continuityTransitionView,
+              decisions: { type: "array", items: continuityDecisionView },
+              receipts: { type: "array", items: continuityReceiptView },
+            },
+          },
+        },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
+export const listContinuityLinksSchema = {
+  tags: ["Continuity"],
+  operationId: "listContinuityLinks",
+  summary: "GET /api/family/continuity/links?learnerId=",
+  querystring: {
+    type: "object",
+    required: ["learnerId"],
+    additionalProperties: true,
+    properties: { learnerId: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["links", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        links: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "learnerId", "tenantId", "linkedTenantId", "scope", "status"],
+            additionalProperties: true,
+            properties: {
+              id: { type: "string" },
+              learnerId: { type: "string" },
+              tenantId: { type: "string" },
+              linkedTenantId: { type: "string" },
+              linkedSchoolId: { type: ["string", "null"] },
+              scope: { type: "array", items: { type: "string" } },
+              status: { type: "string" },
+              sourceTransitionId: { type: ["string", "null"] },
+              endedTransitionId: { type: ["string", "null"] },
+              provenance: passthroughObject,
+              startedAt: { type: "string" },
+              endedAt: { type: ["string", "null"] },
+            },
+          },
+        },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
+export const discoverContinuityDuplicatesSchema = {
+  tags: ["Continuity"],
+  operationId: "discoverContinuityDuplicates",
+  summary: "POST /api/family/continuity/duplicates/discover",
+  body: {
+    type: "object",
+    required: ["learnerId"],
+    additionalProperties: true,
+    properties: {
+      learnerId: { type: "string" },
+      signals: {
+        type: "object",
+        additionalProperties: true,
+        properties: {
+          externalId: { type: "string" },
+          guardianEmailHash: { type: "string" },
+          dobHash: { type: "string" },
+          nameHash: { type: "string" },
+        },
+      },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["outcome", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        outcome: { type: "string", enum: ["none", "ambiguous", "candidate"] },
+        candidateId: { type: "string" },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
+const duplicateCandidateView = {
+  type: "object",
+  required: ["id", "status", "verificationLevel"],
+  additionalProperties: true,
+  properties: {
+    id: { type: "string" },
+    pairKey: { type: "string" },
+    learnerAId: { type: "string" },
+    learnerBId: { type: "string" },
+    tenantAId: { type: "string" },
+    tenantBId: { type: "string" },
+    signals: passthroughArray,
+    verificationLevel: { type: "string" },
+    status: { type: "string" },
+    resolvedTransitionId: { type: ["string", "null"] },
+    resolvedBy: { type: ["string", "null"] },
+    resolvedAt: { type: ["string", "null"] },
+    resolutionReason: { type: ["string", "null"] },
+    createdAt: { type: "string" },
+    updatedAt: { type: "string" },
+  },
+} as const;
+
+export const resolveContinuityDuplicateSchema = {
+  tags: ["Continuity"],
+  operationId: "resolveContinuityDuplicate",
+  summary: "POST /api/family/continuity/duplicates/:id/resolve",
+  params: continuityIdParams,
+  body: {
+    type: "object",
+    required: ["resolution", "reason"],
+    additionalProperties: true,
+    properties: {
+      resolution: { type: "string", enum: ["link", "dismiss", "escalate"] },
+      reason: { type: "string", minLength: 1, maxLength: 1000 },
+      transitionId: { type: "string" },
+      scope: { type: "array", items: { type: "string" } },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["candidate", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        candidate: duplicateCandidateView,
+        transition: continuityTransitionView,
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;

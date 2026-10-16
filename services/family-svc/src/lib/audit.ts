@@ -189,7 +189,25 @@ export type FamilyAuditEventType =
   | "ACCOMMODATION_CHANGE_CANCELLED"
   | "ACCOMMODATION_CHANGE_APPROVED"
   | "ACCOMMODATION_CHANGE_DECLINED"
-  | "LEARNER_ADULT_NOTIFY";
+  | "LEARNER_ADULT_NOTIFY"
+  // F2 — learner continuity (feature-contracts.md § F2). Every transition
+  // mutation, every refusal, every link/duplicate/recovery effect. Details
+  // carry ids, kinds, parties and outcomes only — never another family's
+  // raw record values.
+  | "CONTINUITY_TRANSITION_DRAFTED"
+  | "CONTINUITY_TRANSITION_PREVIEWED"
+  | "CONTINUITY_TRANSITION_DECIDED"
+  | "CONTINUITY_TRANSITION_AUTHORIZED"
+  | "CONTINUITY_TRANSITION_COMMITTED"
+  | "CONTINUITY_TRANSITION_FAILED"
+  | "CONTINUITY_TRANSITION_CANCELLED"
+  | "CONTINUITY_TRANSITION_COMPENSATED"
+  | "CONTINUITY_TRANSITION_REFUSED"
+  | "RECORD_LINK_CREATED"
+  | "RECORD_LINK_ENDED"
+  | "DUPLICATE_CANDIDATE_DISCOVERED"
+  | "DUPLICATE_CANDIDATE_RESOLVED"
+  | "ACCOUNT_MANAGER_RECOVERED";
 
 export interface EmitFamilyAuditInput {
   db: any;

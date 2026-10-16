@@ -146,6 +146,19 @@ export const createSessionSchema = {
       },
     },
     400: errorResponse,
+    // F1: the generated content version is under an active quarantine.
+    409: {
+      type: "object",
+      required: ["error", "reasonCode"],
+      additionalProperties: true,
+      properties: {
+        error: { type: "string" },
+        reasonCode: { type: "string" },
+        incidentId: { type: "string" },
+        replacementRef: { type: ["object", "null"], additionalProperties: true },
+        detail: { type: "string" },
+      },
+    },
     422: {
       type: "object",
       required: ["error"],

@@ -1,0 +1,17 @@
+{
+  "dryRun": true,
+  "incident": { "id": "6120b211-a110-40aa-bc85-7c6047bb7c0e", "status": "impact_previewed", "version": 2 },
+  "impact": {
+    "reportId": "0d4f7a2c-5e6b-4c8d-9a0b-1c2d3e4f5a6b",
+    "runNo": 1,
+    "coverage": "complete",
+    "counts": { "knownAffected": 3, "uncertainLineage": 0, "alreadyCorrected": 0, "unaffected": 1, "learners": 1, "tenants": 1 },
+    "scope": {
+      "kind": "content_version",
+      "window": { "start": "2026-09-01T00:00:00.000Z", "end": "2026-10-16T01:52:23.100Z" },
+      "tenantId": "f3d2c1b0-a9f8-4e7d-8c6b-5a4f3e2d1c0b",
+      "sources": ["mastery_observation_intake.content_version", "lesson_sessions.legacy_without_intake", "gradebook_entries", "main_brain_findings", "profile_recommendations_v2", "notification_tasks"],
+      "truncated": []
+    }
+  }
+}

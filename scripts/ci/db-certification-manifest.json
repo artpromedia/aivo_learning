@@ -63,6 +63,9 @@
         ],
         "p08-web-stand-in-matches-real-family-routes": [
           "test/p08-family-stand-in-contract.test.ts"
+        ],
+        "f2-learner-continuity": [
+          "test/f2-learner-continuity.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -183,6 +186,10 @@
         },
         {
           "file": "test/education-context.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/f2-learner-continuity.test.ts",
           "minCases": 7
         },
         {
@@ -775,6 +782,9 @@
         ],
         "strict-gate-self-test": [
           "tests/db-certification-gate.test.ts"
+        ],
+        "f1-learning-error-correction-and-recall": [
+          "tests/f1-learning-corrections.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -938,6 +948,10 @@
         {
           "file": "tests/p6-objective-pin.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/f1-learning-corrections.test.ts",
+          "minCases": 5
         }
       ]
     },

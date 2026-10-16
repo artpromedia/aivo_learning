@@ -1,0 +1,10 @@
+{
+  "incidentId": "6120b211-a110-40aa-bc85-7c6047bb7c0e",
+  "learnerId": "7a6b…",
+  "affected": true,
+  "status": "closed",
+  "summary": "We corrected a scoring error in one fractions activity. Your learner's work was fine; their estimate was recalculated.",
+  "skills": [ { "outcome": "recomputed", "before": { "pMastery": 0.42, "nObs": 3 }, "after": { "pMastery": 0.61, "nObs": 2 } } ],
+  "humanReviewPending": false,
+  "asOf": "2026-10-16T01:52:30.000Z"
+}

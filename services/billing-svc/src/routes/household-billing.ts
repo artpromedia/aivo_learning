@@ -26,6 +26,8 @@ import {
   checkActiveRole,
   ACTIVE_ROLE_HEADER,
   FORBIDDEN_ROLE_CODE,
+  resolveServiceIdentity,
+  type ServiceIdentity,
 } from "@aivo/security";
 import { eq, desc } from "drizzle-orm";
 import { learnerSubscriptions, learnerPlanAssignments, subscriptions } from "@aivo/db";
@@ -63,6 +65,18 @@ import {
 
 const log = createLogger("billing-svc.household-billing");
 const PRIVILEGED = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
+
+/**
+ * Services allowed to drive a provider transition on a household's behalf.
+ * family-svc commits a guardian-authorised `payer_change` continuity
+ * transition (F2) and calls this route as its external effect; the human
+ * authorisation, two-sided decision and receipts live in family-svc, the
+ * money write stays here. The caller must present the shared internal
+ * service token with audience `billing-svc` AND the learner's tenant in
+ * `x-tenant-id` — a service never moves a learner outside the tenant it
+ * declares it is acting for.
+ */
+const PROVIDER_TRANSITION_SERVICE_CALLERS = new Set(["family-svc"]);
 
 /**
  * Cross-tenant guard for privileged roles: PLATFORM_ADMIN acts globally;
@@ -735,13 +749,37 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
     async (req, reply) => {
       const body = (req.body ?? {}) as Record<string, unknown>;
       if (rejectForgedFields(body, reply)) return;
-      const user = await requireAuth(req, reply);
-      if (!user) return;
-      if (!PRIVILEGED.has(user.role)) {
-        return reply.status(403).send({
-          error: "Provider transitions are managed by the sponsoring organization",
-          code: "ADMIN_ONLY",
-        });
+      // Service callers (family-svc continuity commits) are resolved first;
+      // a presented-but-invalid service token is refused outright and never
+      // falls through to the weaker human path.
+      const serviceResult = resolveServiceIdentity(req.headers as Record<string, unknown>, {
+        audience: "billing-svc",
+      });
+      if (serviceResult.kind === "invalid") {
+        return reply.status(401).send({ error: "Invalid service token", code: "SERVICE_TOKEN_INVALID" });
+      }
+      let service: ServiceIdentity | null = null;
+      let user: JWTPayload | null = null;
+      if (serviceResult.kind === "service") {
+        if (!PROVIDER_TRANSITION_SERVICE_CALLERS.has(serviceResult.identity.serviceName)) {
+          return reply.status(403).send({
+            error: "This service may not drive provider transitions",
+            code: "SERVICE_NOT_ALLOWED",
+          });
+        }
+        if (!serviceResult.identity.tenantId) {
+          return reply.status(400).send({ error: "x-tenant-id is required for service callers", code: "TENANT_REQUIRED" });
+        }
+        service = serviceResult.identity;
+      } else {
+        user = await requireAuth(req, reply);
+        if (!user) return;
+        if (!PRIVILEGED.has(user.role)) {
+          return reply.status(403).send({
+            error: "Provider transitions are managed by the sponsoring organization",
+            code: "ADMIN_ONLY",
+          });
+        }
       }
       const to = body.to;
       if (typeof to !== "string" || to.length === 0) {
@@ -752,8 +790,12 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
         return reply.status(404).send({ error: "Learner not found", code: "UNKNOWN_LEARNER" });
       }
       // A district admin may only sponsor/unsponsor learners in their own
-      // tenant — never move an unrelated family's billing.
-      if (!adminScopeAllows(user, learner.tenantId)) {
+      // tenant — never move an unrelated family's billing. A service caller
+      // is held to the tenant it declared.
+      const scopeAllowed = service
+        ? service.tenantId === learner.tenantId
+        : adminScopeAllows(user as JWTPayload, learner.tenantId);
+      if (!scopeAllowed) {
         return reply.status(403).send({
           error: "Provider transitions are limited to your own organization's learners",
           code: "ADMIN_TENANT_MISMATCH",
@@ -775,9 +817,19 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
         await emitBillingAudit(db, log, {
           eventType: "billing.household.provider_transition",
           tenantId: learner.tenantId,
-          userId: user.sub,
+          // audit_events.user_id is a uuid: a service actor is recorded in
+          // details (actor + the caller's idempotency key), never as a user.
+          userId: user ? user.sub : null,
           resourceId: result.learnerSubscriptionId,
           details: {
+            actor: service ? service.actorId : user?.sub,
+            ...(service
+              ? {
+                  callerService: service.serviceName,
+                  idempotencyKey: service.idempotencyKey ?? null,
+                  correlationId: service.correlationId ?? null,
+                }
+              : {}),
             learnerId: learner.id,
             householdId: household.id,
             from: result.fromProviderOwnership,

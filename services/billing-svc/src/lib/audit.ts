@@ -48,6 +48,12 @@ export type BillingAuditEventType =
   | "billing.subscription.plan_changed"
   | "billing.subscription.plan_change_requested"
   | "billing.free.activated"
+  // F6 — full service cost (finance-only period ledger; no learner data).
+  | "billing.service_cost.policy_declared"
+  | "billing.service_cost.provider_record_imported"
+  | "billing.service_cost.period_created"
+  | "billing.service_cost.components_recorded"
+  | "billing.service_cost.period_closed"
   // Apple App Store IAP rail (Workstream 4 / PR3-P1-03).
   | "billing.apple.transaction_verified"
   | "billing.apple.transaction_restored"
