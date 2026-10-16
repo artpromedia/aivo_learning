@@ -9,7 +9,7 @@
         "controls": 698
       },
       "platform-admin": {
-        "routes": 69,
+        "routes": 71,
         "apis": 14,
         "controls": 534
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 425,
+      "routes": 427,
       "apis": 300,
       "screens": 90,
       "controls": 1625
@@ -9438,6 +9438,18 @@
         {
           "route": "/platform/billing/recovery",
           "file": "apps/platform-admin/src/app/platform/billing/recovery/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/billing/service-cost",
+          "file": "apps/platform-admin/src/app/platform/billing/service-cost/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
+          "route": "/platform/billing/service-cost/[periodId]",
+          "file": "apps/platform-admin/src/app/platform/billing/service-cost/[periodId]/page.tsx",
           "persona": "operator",
           "controls": []
         },

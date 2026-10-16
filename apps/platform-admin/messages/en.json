@@ -2,24 +2,54 @@
   "platformContinuity": {
     "title": "Continuity review",
     "subtitle": "Review learner record links and account-manager recovery requests.",
-    "tabs": { "label": "Continuity workflows", "duplicate": "Duplicate review", "recovery": "Account recovery" },
+    "tabs": {
+      "label": "Continuity workflows",
+      "duplicate": "Duplicate review",
+      "recovery": "Account recovery"
+    },
     "duplicate": {
-    "privacy": "Only external ID is offered. Other signal hashes are unavailable until a backend test vector is documented.",
-      "learner": "Learner ID", "externalId": "External ID", "email": "Guardian email", "dob": "Date of birth", "name": "Learner name",
-      "invalidLearner": "Enter a valid learner UUID.", "requiredSignal": "Enter at least one signal.", "invalidSignal": "Check the signal values and try again.",
-      "discover": "Find possible duplicate", "noCandidate": "No candidate is ready to review for this request.", "candidate": "Candidate ID:",
-      "reasonRequired": "Enter a reason before resolving this candidate.", "linkIsNotMerge": "Linking records is never a merge.",
-      "resolution": "Resolution", "link": "Link", "dismiss": "Dismiss", "escalate": "Escalate", "scopes": "Scopes to link",
-      "reason": "Reason", "resolve": "Resolve candidate"
+      "privacy": "Only external ID is offered. Other signal hashes are unavailable until a backend test vector is documented.",
+      "learner": "Learner ID",
+      "externalId": "External ID",
+      "email": "Guardian email",
+      "dob": "Date of birth",
+      "name": "Learner name",
+      "invalidLearner": "Enter a valid learner UUID.",
+      "requiredSignal": "Enter at least one signal.",
+      "invalidSignal": "Check the signal values and try again.",
+      "discover": "Find possible duplicate",
+      "noCandidate": "No candidate is ready to review for this request.",
+      "candidate": "Candidate ID:",
+      "reasonRequired": "Enter a reason before resolving this candidate.",
+      "linkIsNotMerge": "Linking records is never a merge.",
+      "resolution": "Resolution",
+      "link": "Link",
+      "dismiss": "Dismiss",
+      "escalate": "Escalate",
+      "scopes": "Scopes to link",
+      "reason": "Reason",
+      "resolve": "Resolve candidate"
     },
     "recovery": {
-      "invalidUuid": "Enter valid learner and adult UUIDs.", "pickerUnavailable": "No household-adult picker is available. Enter the new manager's UUID; the service verifies that they are an active parent in the learner's tenant.",
-      "learner": "Learner ID", "manager": "New manager user ID", "draft": "Draft recovery", "openInFlight": "Open the in-flight transition"
+      "invalidUuid": "Enter valid learner and adult UUIDs.",
+      "pickerUnavailable": "No household-adult picker is available. Enter the new manager's UUID; the service verifies that they are an active parent in the learner's tenant.",
+      "learner": "Learner ID",
+      "manager": "New manager user ID",
+      "draft": "Draft recovery",
+      "openInFlight": "Open the in-flight transition"
     },
     "states": {
-      "pending": "Working...", "loading": "Loading transition...", "forbiddenTitle": "Access denied", "forbiddenBody": "Your platform role cannot review this transition.",
-      "unavailableTitle": "Continuity service unavailable", "unavailableBody": "The service could not be reached. No change was made.",
-      "none": "None", "yes": "Yes", "no": "No", "emptyTitle": "Transition not found", "emptyBody": "No transition is available for this ID."
+      "pending": "Working...",
+      "loading": "Loading transition...",
+      "forbiddenTitle": "Access denied",
+      "forbiddenBody": "Your platform role cannot review this transition.",
+      "unavailableTitle": "Continuity service unavailable",
+      "unavailableBody": "The service could not be reached. No change was made.",
+      "none": "None",
+      "yes": "Yes",
+      "no": "No",
+      "emptyTitle": "Transition not found",
+      "emptyBody": "No transition is available for this ID."
     },
     "errors": {
       "TRANSITION_IN_FLIGHT": "A transition is already in progress for this learner.",
@@ -40,37 +70,91 @@
       "UNKNOWN": "The request could not be completed."
     },
     "kinds": {
-      "family_to_school_link": "Family to school link", "school_programme_exit": "School programme exit", "school_change": "School change",
-      "payer_change": "Payer change", "duplicate_review": "Duplicate review", "account_manager_recovery": "Account manager recovery"
+      "family_to_school_link": "Family to school link",
+      "school_programme_exit": "School programme exit",
+      "school_change": "School change",
+      "payer_change": "Payer change",
+      "duplicate_review": "Duplicate review",
+      "account_manager_recovery": "Account manager recovery"
     },
     "statuses": {
-      "drafted": "Drafted", "previewed": "Previewed", "awaiting_decisions": "Awaiting decisions", "authorized": "Authorized",
-      "committing": "Committing", "committed": "Committed", "cancelled": "Cancelled", "compensated": "Compensated", "failed": "Failed"
+      "drafted": "Drafted",
+      "previewed": "Previewed",
+      "awaiting_decisions": "Awaiting decisions",
+      "authorized": "Authorized",
+      "committing": "Committing",
+      "committed": "Committed",
+      "cancelled": "Cancelled",
+      "compensated": "Compensated",
+      "failed": "Failed"
     },
-    "previewSections": { "Shared": "Shared", "Kept private": "Kept private", "Requires review": "Requires review", "Unavailable": "Unavailable" },
+    "previewSections": {
+      "Shared": "Shared",
+      "Kept private": "Kept private",
+      "Requires review": "Requires review",
+      "Unavailable": "Unavailable"
+    },
     "scopes": {
-      "profile_basics": "Profile basics", "progress_summary": "Progress summary", "mastery_estimates": "Mastery estimates",
-      "accommodations_active": "Active accommodations", "assessment_history": "Assessment history", "iep_documents": "IEP documents"
+      "profile_basics": "Profile basics",
+      "progress_summary": "Progress summary",
+      "mastery_estimates": "Mastery estimates",
+      "accommodations_active": "Active accommodations",
+      "assessment_history": "Assessment history",
+      "iep_documents": "IEP documents"
     },
     "detail": {
-      "title": "Transition detail", "subtitle": "Review the latest preview, decisions, and receipts.",
-      "staleTitle": "This transition changed", "staleBody": "Reload the latest version before taking another action.", "reloadLatest": "Reload latest",
-      "learningRecords": "Learning records", "sharingPermission": "Sharing permission", "paymentResponsibility": "Payment responsibility",
-      "unchanged": "do not change.", "paymentChanges": "may change as shown in the preview.", "managerOnly": "This request changes account management only.",
+      "title": "Transition detail",
+      "subtitle": "Review the latest preview, decisions, and receipts.",
+      "staleTitle": "This transition changed",
+      "staleBody": "Reload the latest version before taking another action.",
+      "reloadLatest": "Reload latest",
+      "learningRecords": "Learning records",
+      "sharingPermission": "Sharing permission",
+      "paymentResponsibility": "Payment responsibility",
+      "unchanged": "do not change.",
+      "paymentChanges": "may change as shown in the preview.",
+      "managerOnly": "This request changes account management only.",
       "kindCopy": {
-        "family_to_school_link": { "records": "Selected records may be linked.", "sharing": "Sharing follows the selected scopes." },
-        "school_programme_exit": { "records": "School programme records may be unlinked.", "sharing": "Sharing permissions may end." },
-        "school_change": { "records": "Selected records may move to the destination school.", "sharing": "Sharing follows the selected scopes." },
-        "duplicate_review": { "records": "Selected records may be linked.", "sharing": "Sharing follows the selected scopes." }
+        "family_to_school_link": {
+          "records": "Selected records may be linked.",
+          "sharing": "Sharing follows the selected scopes."
+        },
+        "school_programme_exit": {
+          "records": "School programme records may be unlinked.",
+          "sharing": "Sharing permissions may end."
+        },
+        "school_change": {
+          "records": "Selected records may move to the destination school.",
+          "sharing": "Sharing follows the selected scopes."
+        },
+        "duplicate_review": {
+          "records": "Selected records may be linked.",
+          "sharing": "Sharing follows the selected scopes."
+        }
       },
-      "preview": "Preview", "evidenceCompatible": "Compatible evidence", "evidenceIncompatible": "Incompatible evidence", "evidenceStale": "Stale evidence",
-      "reassessment": "Reassessment routed", "irreversibleWarning": "Irreversible external effects",
-      "secondGuardianTitle": "Waiting for the second guardian", "secondGuardianBody": "No reviewer action is available until the second guardian decides.",
-      "previewAction": "Preview transition", "reviewerDecision": "Reviewer decision", "verification": "Verification method",
-      "verificationRef": "Verification reference", "approve": "Approve", "reject": "Reject", "commit": "Commit or resume",
-      "reason": "Reason", "cancel": "Cancel", "compensate": "Compensate", "receipts": "Receipts", "notCompensable": "Not compensable",
+      "preview": "Preview",
+      "evidenceCompatible": "Compatible evidence",
+      "evidenceIncompatible": "Incompatible evidence",
+      "evidenceStale": "Stale evidence",
+      "reassessment": "Reassessment routed",
+      "irreversibleWarning": "Irreversible external effects",
+      "secondGuardianTitle": "Waiting for the second guardian",
+      "secondGuardianBody": "No reviewer action is available until the second guardian decides.",
+      "previewAction": "Preview transition",
+      "reviewerDecision": "Reviewer decision",
+      "verification": "Verification method",
+      "verificationRef": "Verification reference",
+      "approve": "Approve",
+      "reject": "Reject",
+      "commit": "Commit or resume",
+      "reason": "Reason",
+      "cancel": "Cancel",
+      "compensate": "Compensate",
+      "receipts": "Receipts",
+      "notCompensable": "Not compensable",
       "affiliationUnavailable": "Affiliation unavailable. The school has not changed.",
-      "noPreviewTitle": "Preview not ready", "noPreviewBody": "Request a preview before recording a decision."
+      "noPreviewTitle": "Preview not ready",
+      "noPreviewBody": "Request a preview before recording a decision."
     }
   },
   "language": {
@@ -594,7 +678,9 @@
     "title": "Content sufficiency",
     "subtitle": "Plan qualified content supply against declared learning scenarios.",
     "planningNotice": "Forecasts are planning scenarios, not promises about any child's pace.",
-    "detail": { "title": "Scope detail" },
+    "detail": {
+      "title": "Scope detail"
+    },
     "states": {
       "loading": "Loading content sufficiency data.",
       "empty": "No scopes or forecasts are available yet.",
@@ -653,8 +739,15 @@
       "independent_check": "Independent check",
       "delayed_transfer_probe": "Delayed transfer probe"
     },
-    "confidence": { "low": "Low", "medium": "Medium", "high": "High" },
-    "coverage": { "complete": "Complete coverage", "partial": "Partial coverage" },
+    "confidence": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "coverage": {
+      "complete": "Complete coverage",
+      "partial": "Partial coverage"
+    },
     "forecast": {
       "title": "Forecast",
       "confidence": "Confidence",
@@ -728,5 +821,195 @@
         "ownerId": "Owner ID must be 128 characters or fewer."
       }
     }
+  },
+  "serviceCost": {
+    "title": "Service cost",
+    "subtitle": "Period costs, allocations, provider records, and read-only alerts.",
+    "forbidden": "This service-cost console is available only to Finance and platform administrators.",
+    "backToBilling": "Back to billing",
+    "detailTitle": "Service-cost period",
+    "detailSubtitle": "Review the period read model, provenance, and reconciliation.",
+    "backToPeriods": "Back to service-cost periods",
+    "sections": "Service-cost sections",
+    "tabs": {
+      "periods": "Periods",
+      "policies": "Allocation policies",
+      "providers": "Provider records",
+      "alerts": "Alerts"
+    },
+    "period": "Period",
+    "subjectKind": "Subject kind",
+    "subjectKey": "Subject key",
+    "subject": "Subject",
+    "all": "All",
+    "filter": "Filter periods",
+    "version": "Version",
+    "currency": "Currency",
+    "newPeriod": "New period",
+    "subjectKeyHelp": "Tenant, cohort, or platform key",
+    "allocationPolicyId": "Allocation policy ID",
+    "activeDefinition": "Active-learner definition",
+    "activeVersion": "Active-learner definition version",
+    "sessionDefinition": "Completed-session definition",
+    "sessionVersion": "Completed-session definition version",
+    "createPeriod": "Create period",
+    "validationPeriod": "Enter a valid YYYY-MM period and subject key.",
+    "periodExists": "This period already exists.",
+    "periodCreated": "Period created.",
+    "emptyPeriods": "No service-cost periods match these filters.",
+    "periodLimit": "The backend returns at most 200 periods.",
+    "loading": "Loading service-cost data...",
+    "pending": "Submitting...",
+    "policyExplanation": "Declare a versioned rule for shared-infrastructure allocation. This endpoint creates policies but does not list them.",
+    "readOnly": "Your current billing permission is read only. Write actions are unavailable.",
+    "policyKey": "Policy key",
+    "basis": "Allocation basis",
+    "categoriesLabel": "Cost categories",
+    "effectiveFrom": "Effective from",
+    "effectiveUntil": "Effective until",
+    "sharesHelp": "For declared share, enter subject keys and shares in basis points as JSON.",
+    "note": "Note",
+    "declarePolicy": "Declare policy",
+    "validationShares": "Enter valid JSON shares with values from 0 to 10000.",
+    "validationPolicy": "Complete the policy key, positive version, and valid categories.",
+    "policyExists": "This policy version already exists.",
+    "policyCreated": "Policy declared.",
+    "recordId": "ID:",
+    "writeReceiptOnly": "Use the returned policy ID when creating a period. Policy history is not available from this API.",
+    "providerExplanation": "Import a provider record. The digest is entered as text and checked against the backend's accepted format; this form does not compute a file hash.",
+    "provider": "Provider",
+    "totalMinor": "Total in minor units",
+    "exportDigest": "Export digest",
+    "providerLines": "Provider lines as JSON array",
+    "importRecord": "Import provider record",
+    "validationLines": "Lines must be a JSON array of objects.",
+    "validationProvider": "Check the provider, YYYY-MM period, 3-letter currency, integer total, and digest format.",
+    "recordExists": "This provider record already exists.",
+    "recordImported": "Provider record imported.",
+    "providerReceiptOnly": "The backend does not provide a provider-record history endpoint. No records are fabricated when the service is unavailable.",
+    "alertsExplanation": "Alerts are read only. Controls live in existing budget and routing policies.",
+    "budgetControlsLink": "Open AI governance and budget controls",
+    "loadAlerts": "Load alerts",
+    "emptyAlerts": "No alerts were returned for this period.",
+    "notAvailable": "Not available",
+    "unavailable": "Unavailable",
+    "stale": "This period changed. Reload the latest version before making another change.",
+    "periodIncomplete": "This period cannot close yet. Pending or unavailable items:",
+    "reloadLatest": "Reload latest",
+    "reload": "Reload",
+    "collect": "Collect costs",
+    "collected": "Cost collection completed.",
+    "collectRevenue": "Collect revenue",
+    "revenueCollected": "Revenue collection completed.",
+    "toleranceBps": "Tolerance (basis points)",
+    "reconcile": "Reconcile",
+    "reconciled": "Reconciliation completed.",
+    "closePeriod": "Close period",
+    "closed": "Period closed.",
+    "partialData": "Some values are pending or unavailable. They remain labelled and are not treated as zero.",
+    "readModelUnavailable": "The read model is unavailable. Reload to try again.",
+    "cost": "Cost",
+    "revenue": "Revenue",
+    "contributionMargin": "Contribution margin",
+    "marginNotReady": "Cannot be calculated yet",
+    "p95": "P95 cost",
+    "tailEstimate": "Reported tail estimate",
+    "completeness": "Cost completeness counts",
+    "asOf": "As of",
+    "componentsCount": "Components",
+    "category": "Category",
+    "value": "Value",
+    "status": "Status",
+    "complete": "Complete coverage",
+    "partial": "Partial coverage",
+    "noComponents": "No cost components are available.",
+    "perActiveLearner": "Per active learner",
+    "perCompletedValidSession": "Per completed valid session",
+    "denominator": "Denominator",
+    "reason": "Reason",
+    "components": "Cost components",
+    "revenueComponents": "Revenue components",
+    "noRevenue": "No revenue components are available.",
+    "addManualComponents": "Add manual components",
+    "validationComponent": "Check the component category, key, status, and integer value. Pending or unavailable entries need a reason.",
+    "manualCurrency": "Currency follows the period",
+    "valueMinor": "Value in minor units",
+    "componentKey": "Component key",
+    "addComponent": "Add component",
+    "componentsAdded": "Component recorded.",
+    "reconciliation": "Latest reconciliation",
+    "noReconciliation": "No reconciliation run is available.",
+    "run": "Run",
+    "recorded": "Recorded",
+    "ledger": "Provider ledger",
+    "variance": "Variance",
+    "provenance": "Provenance",
+    "readModelSource": "Read-model source",
+    "revenueCompleteness": "Revenue completeness counts",
+    "allocationPolicyVersion": "Allocation policy version",
+    "fxProvenance": "FX provenance",
+    "subjectKinds": {
+      "tenant": "Tenant",
+      "cohort": "Cohort",
+      "platform": "Platform"
+    },
+    "periodStatuses": {
+      "open": "Open",
+      "reconciled": "Reconciled",
+      "closed": "Closed"
+    },
+    "valueStatuses": {
+      "actual": "Actual",
+      "estimated": "Estimated",
+      "allocated": "Allocated",
+      "pending": "Pending",
+      "unavailable": "Unavailable"
+    },
+    "categories": {
+      "inference": "Inference",
+      "speech": "Speech",
+      "vision": "Vision",
+      "fallback_retry": "Fallback retry",
+      "storage": "Storage",
+      "other_variable": "Other variable",
+      "onboarding": "Onboarding",
+      "support": "Support",
+      "content_review": "Content review",
+      "shared_infrastructure": "Shared infrastructure"
+    },
+    "allocationBases": {
+      "active_learners": "Active learners",
+      "completed_sessions": "Completed sessions",
+      "equal_share": "Equal share",
+      "declared_share": "Declared share"
+    },
+    "revenueKinds": {
+      "gross": "Gross",
+      "discount": "Discount",
+      "refund": "Refund",
+      "credit": "Credit",
+      "fee": "Fee"
+    },
+    "reconciliationStatuses": {
+      "matched": "Matched",
+      "variance": "Variance",
+      "incomplete": "Incomplete"
+    },
+    "reconciliationLineStatuses": {
+      "matched": "Matched",
+      "variance": "Variance",
+      "ledger_unavailable": "Ledger unavailable"
+    },
+    "errors": {
+      "forbidden": "You do not have permission for this service-cost action.",
+      "stale": "The period version is stale. Reload latest before trying again.",
+      "periodIncomplete": "The period has pending or unavailable data or an unmatched reconciliation.",
+      "validationFailed": "The submitted values did not pass backend validation.",
+      "policyVersionExists": "This policy key and version already exist with a different rule.",
+      "illegalTransition": "This action is not allowed for the period's current state.",
+      "notFound": "The requested period or record was not found.",
+      "unavailable": "The billing service is unavailable."
+    },
+    "mutationFailed": "The change could not be completed."
   }
 }
