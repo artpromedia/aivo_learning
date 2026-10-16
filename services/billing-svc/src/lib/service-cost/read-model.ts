@@ -99,16 +99,11 @@ export interface ReadModel {
   period?: ReadModelInput["period"];
 }
 
-const STATUS_RANK: Record<ValueStatus, number> = {
-  pending: 4,
-  unavailable: 3,
-  estimated: 2,
-  allocated: 1,
-  actual: 0,
-};
+/** Value statuses from strongest to weakest label. */
+const STATUS_ORDER: readonly ValueStatus[] = ["actual", "allocated", "estimated", "unavailable", "pending"];
 
 function asStatus(s: string): ValueStatus {
-  return (s in STATUS_RANK ? s : "unavailable") as ValueStatus;
+  return (STATUS_ORDER as readonly string[]).includes(s) ? (s as ValueStatus) : "unavailable";
 }
 
 /** The weakest label among a set of statuses (pending > unavailable > estimated > allocated > actual). */
@@ -116,7 +111,7 @@ export function weakestStatus(statuses: string[]): ValueStatus {
   let best: ValueStatus = "actual";
   for (const s of statuses) {
     const st = asStatus(s);
-    if (STATUS_RANK[st] > STATUS_RANK[best]) best = st;
+    if (STATUS_ORDER.indexOf(st) > STATUS_ORDER.indexOf(best)) best = st;
   }
   return best;
 }
