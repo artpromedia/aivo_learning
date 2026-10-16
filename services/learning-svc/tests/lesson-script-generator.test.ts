@@ -16,6 +16,7 @@ import {
   MODEL_POLICY_VERSION,
   type LeveledCell,
   type ScriptStore,
+  scriptGroundingKey,
 } from "../src/services/lesson-script-generator.js";
 
 const CELL: LeveledCell = {
@@ -161,6 +162,9 @@ test("cache hit skips generation entirely and reports cacheHit", async () => {
       safetyGateResult: { pass: true },
       contentHash: "sha256:deadbeef",
       createdAt: new Date("2026-07-01T00:00:00Z"),
+      // R04: a cached row re-serves only with its original inputs under the
+      // CURRENT grounding key.
+      generationInputs: { groundingKey: scriptGroundingKey(CELL) } as never,
     }),
   });
   const { generate, calls } = makeGenerate(VALID_LESSON);
@@ -313,6 +317,7 @@ test("a different reading demand misses the cache and regenerates", async () => 
         safetyGateResult: row.safetyGateResult,
         contentHash: row.contentHash,
         createdAt: new Date(),
+        generationInputs: row.generationInputs,
       });
       return { id };
     },

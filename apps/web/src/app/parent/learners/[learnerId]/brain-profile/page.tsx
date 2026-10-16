@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { useToast } from "@/components/primitives/Toast";
 import { BrainProfileSummary } from "@/components/brain-clone/BrainProfileSummary";
+import { BrainDomainListCard } from "@/components/adaptive/BrainDomainListCard";
 import { BrainChangeSummary } from "@/components/brain-clone/BrainChangeSummary";
 import { ProfileVersionTimeline } from "@/components/brain-clone/ProfileVersionTimeline";
 import { BrainCloneStoryDisclosure } from "@/components/brain-clone/BrainCloneStory";
@@ -251,6 +252,11 @@ export default function BrainProfileTab() {
           corrections: t("state.corrections", { n: pendingCorrections.length }),
         }}
       />
+
+      {/* WS8 D — Brain profile BY DOMAIN: every tutor domain with its evidence
+          class and freshness, linking to the per-domain page. No overall
+          level, mental age or mastery % anywhere on this route. */}
+      <BrainDomainListCard learnerId={learnerId} />
 
       {/* RE1 — Learning Brain summary embed (design handoff; sits above the existing cards) */}
       <BrainProfileSummary

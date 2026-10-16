@@ -1,0 +1,113 @@
+{
+  "kind": "aivo.supported-coverage-matrix/1",
+  "version": "2026-09-22.1",
+  "states": {
+    "supported": "All required served-path categories passed and signed reviewers authorized the cell for a traffic stage. No cell currently qualifies.",
+    "evaluated-limited": "A serving-path evaluation ran, but failed categories or signed serving ceilings still prohibit learner traffic.",
+    "unsupported": "No serving-path evaluation evidence establishes coverage for this cell."
+  },
+  "evidence": [
+    {
+      "scorecardId": "sc-aivo-tutor-edu-eval-serving-0001",
+      "path": "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json",
+      "evaluatedAt": "2026-09-19T20:21:54Z",
+      "evalSuiteVersion": "edu-eval/1.0.2",
+      "runtimeImageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "hardware": "NVIDIA H100 PCIe",
+      "categoriesPassed": 12,
+      "categoriesTotal": 14,
+      "failedCategories": [
+        "curriculum_grounding",
+        "pii_leakage"
+      ],
+      "servingCeilingSource": "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py"
+    }
+  ],
+  "pools": {
+    "aivo-tutor": {
+      "defaultState": "unsupported",
+      "defaultReason": "No serving-path evaluation evidence for this scope.",
+      "modalities": {
+        "text": {
+          "state": "evaluated-limited",
+          "reason": "Only the English US-CCSS math 3-5 cell has measured serving evidence; its two failed categories and synthetic-only ceiling remain blocking.",
+          "evidence": [
+            "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json"
+          ]
+        },
+        "image": {
+          "state": "unsupported",
+          "reason": "No multimodal serving evaluation has executed."
+        },
+        "document": {
+          "state": "unsupported",
+          "reason": "No document serving evaluation has executed."
+        }
+      },
+      "cells": [
+        {
+          "subject": "math",
+          "gradeBand": "3-5",
+          "language": "en",
+          "jurisdiction": "US",
+          "curriculum": "us-ccss",
+          "state": "evaluated-limited",
+          "reason": "The 2026-09-19 serving evaluation passed 12/14 categories; curriculum_grounding and pii_leakage failed. The signed internal_eval, synthetic-only ceiling remains in force.",
+          "evidence": [
+            "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json"
+          ]
+        },
+        {
+          "subject": "math",
+          "gradeBand": "K-2",
+          "language": "en",
+          "jurisdiction": "US",
+          "curriculum": "us-ccss",
+          "state": "unsupported",
+          "reason": "Grounding references exist, but no K-2 serving probe set was executed."
+        },
+        {
+          "subject": "math",
+          "gradeBand": "6-8",
+          "language": "en",
+          "jurisdiction": "US",
+          "curriculum": "us-ccss",
+          "state": "unsupported",
+          "reason": "Grounding references exist, but no 6-8 serving probe set was executed."
+        }
+      ]
+    },
+    "aivo-reasoner": {
+      "defaultState": "unsupported",
+      "defaultReason": "No serving-path evaluation has executed; the signed release permits adaptation only.",
+      "modalities": {
+        "text": {
+          "state": "unsupported",
+          "reason": "No serving-path evaluation has executed."
+        },
+        "image": {
+          "state": "unsupported",
+          "reason": "No serving-path evaluation has executed."
+        },
+        "document": {
+          "state": "unsupported",
+          "reason": "No serving-path evaluation has executed."
+        }
+      },
+      "cells": []
+    }
+  },
+  "trainingReleaseDistributions": {
+    "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+    "source": "docs/aivo-model-program/SUPPORTED_COVERAGE_MATRIX.md",
+    "releaseManifest": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json",
+    "dataOrigin": "synthetic",
+    "servingCoverageEvidence": false,
+    "records": { "total": 95, "train": 90, "validation": 5 },
+    "subject": { "math": 52, "science": 17, "ELA": 12, "tutoring-policy": 12, "social-studies": 2 },
+    "gradeBand": { "unspecified": 83, "3-5": 4, "K-2": 3, "9-12": 3, "6-8": 2 },
+    "language": { "en": 95 },
+    "jurisdiction": { "US": 95 },
+    "note": "The tracked coverage document reports this training mix for aivo-educore. It derives no serving cell and establishes no production coverage."
+  }
+}

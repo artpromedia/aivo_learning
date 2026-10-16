@@ -1240,7 +1240,12 @@
       "submitIncompleteCta": "最初の未回答セクションへ",
       "submitFailedTitle": "送信が完了しませんでした",
       "submitFailedBody": "回答は下書きとして保存されています — データは失われていません。もう一度送信をお試しください。",
-      "submitFailedRetry": "もう一度試す"
+      "submitFailedRetry": "もう一度試す",
+      "split": {
+        "label": "2つの別のこと",
+        "body": "2つの別のことです：{name}が在籍しているものと、{name}の学び方についてあなたが気づいたこと。前者がカリキュラムを決め、後者はレッスンの見せ方を形づくります — 目標を下げることはありません。",
+        "reportedNote": "あなたが報告したとおりに保存されます — 点数、レベル、診断として保存されることはありません。スキルを測るのは、スタート地点の活動での{name}自身の取り組みです。"
+      }
     },
     "baseline": {
       "coachTag": "あなたに最適なものを学びます",
@@ -2380,7 +2385,13 @@
         "offlineCta": "もういちどためす",
         "voiceTitle": "この端末では声が聞こえないみたい",
         "voiceSub": "だいじょうぶ — ぜんぶタップと入力でできるよ。",
-        "voiceCta": "タップと入力でつづける"
+        "voiceCta": "タップと入力でつづける",
+        "objectiveUnverifiedTitle": "{tutor}はぴったりのレッスンを待っています",
+        "objectiveUnverifiedSub": "クラスの目標に合うレッスンはまだ準備中です。代わりに別のレッスンを渡すことはしません — 目標はそのままです。",
+        "objectiveUnverifiedCta": "もう一度試す",
+        "objectiveUnverifiedCta2": "ステージに戻る",
+        "serviceUnavailableTitle": "{tutor}は今レッスンにつながりません",
+        "serviceUnavailableSub": "何も変わっていないし、何も失われていません — ヘルプと進み具合は保存されています。少ししてからもう一度試してね。"
       },
       "unavailable": {
         "padTitle": "ほぞんは今じゅんびできていないみたい",
@@ -2475,7 +2486,16 @@
         "continueSection": "つづきから やろう",
         "continueItem": "{subject}・もんだい {count} こ",
         "continueInProgress": "はじめてあるよ — つづきから どうぞ",
-        "continueReady": "いつでも はじめられるよ"
+        "continueReady": "いつでも はじめられるよ",
+        "objective": "： {subject}",
+        "confidence": "かくにんど: {level}",
+        "notThis": "ちがうよ",
+        "changeSubject": "かもくを かえる",
+        "confLabel": {
+          "chip": "あなたがえらんだ",
+          "keyword": "かきこみから",
+          "fallback": "いちばんちかいおう"
+        }
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",
@@ -2703,7 +2723,8 @@
           "prepare": "このレッスンを開けませんでした。もういちどやってみてね。",
           "save": "このレッスンはまだ保存できていません。もういちどやってみてね。",
           "answer": "これは保存できませんでした。もういちどやってみてね。"
-        }
+        },
+        "errorRetry": "はじめる"
       },
       "feedbackOkTitle": "じぶんで考えて解けたね！",
       "feedbackRetryTitle": "よく考えたね — あと少し",
@@ -2863,7 +2884,24 @@
             "sub": "大きなまと。どんなえらび方でもちゃんとカウントされるよ。"
           }
         }
-      }
+      },
+      "goal": {
+        "label": "きょうの目標",
+        "warmUp": "まずはちょっとウォームアップ：{skill}",
+        "supportsLabel": "オンになっているヘルプ",
+        "supports": {
+          "read_aloud": "読み上げ",
+          "visuals": "絵",
+          "small_steps": "小さなステップ"
+        }
+      },
+      "entryWarmup": "ウォームアップ：{skill}",
+      "entryAssignmentCount": "課題 {answered}/{total}",
+      "entryChangedTitle": "先生がこの課題を更新しました",
+      "entryChangedBody": "開いたバージョンは古くなっています。最新のバージョンをはじめましょう。",
+      "entryChangedRestart": "最新バージョンを始める",
+      "entryWithdrawnTitle": "この課題は取り下げられました",
+      "entryWithdrawnBody": "先生がこの課題を取り下げました — 出すものはありません。"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -3728,6 +3766,16 @@
       "keepGoing": "つづける",
       "takeBreak": "休けいする",
       "aacHint": "話すパートでは、絵カードやトーカーを使ってもいいよ。"
+    },
+    "assignments": {
+      "section": "割り当てられた課題",
+      "fromTeacher": "{teacher}さんからの課題",
+      "fromSchool": "あなたへの課題",
+      "due": "{date}期限",
+      "noDue": "期限なし",
+      "start": "はじめる",
+      "withdrawn": "出すものはありません — 先生が取り下げました",
+      "nothingDue": "出すものはありません"
     }
   },
   "parent": {
@@ -8056,6 +8104,21 @@
         "conflictRetry": "このプランは別のタブで変更されました — 再読み込みしてやり直してください。",
         "failed": "修正は保存されませんでした。何も変わっていません — もう一度お試しください。"
       }
+    },
+    "adaptiveAssignments": {
+      "section": "アダプティブ課題",
+      "version": "バージョン {v}",
+      "versions": "バージョン履歴",
+      "edit": "編集",
+      "withdraw": "取り下げ",
+      "withdrawConfirm": "この課題を取り下げますか？完了済みの作業は残りますが、開いているリンクは無効になります。",
+      "changeReason": "変更理由（任意）",
+      "dueAt": "期限",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "empty": "アダプティブ課題はまだありません。",
+      "withdrawn": "取り下げ済み",
+      "changedBy": "変更者：{teacher}"
     }
   },
   "marketing": {
@@ -14408,7 +14471,9 @@
       "subtitle": "{learner}を支援する方々を招待しましょう。全員があなたが許可した内容のみを確認できます。",
       "theirRole": "その方の役割",
       "title": "{learner}のケアチーム",
-      "deliveryWarnMsg": "{email} への招待を記録しましたが、メールを配信できませんでした。再送信できます。"
+      "deliveryWarnMsg": "{email} への招待を記録しましたが、メールを配信できませんでした。再送信できます。",
+      "didNotWait": "まだありません — {name}のスタート地点はこれを待ちませんでした。届いたら、提案された更新として確認できます。",
+      "privacyRule": "各メンバーのステータスと、その入力が触れた項目は見えますが、本人が共有を選ばない限り回答そのものは見えません。相手があなたの回答を見る場合も同じルールです。"
     },
     "seats": {
       "title": "チームのアクセス",
@@ -14496,6 +14561,46 @@
       "accepted": "チームに参加中",
       "contributed": "貢献済み",
       "invited": "招待済み"
+    },
+    "pill": {
+      "access": {
+        "active": "アクセスゆうこう",
+        "revoked": "アクセスとりけし",
+        "withdrawn": "アクセスてっかい",
+        "suspended": "アクセスいちじていし"
+      },
+      "submission": {
+        "invited": "しょうたいずみ",
+        "started": "にゅうりょくかいし",
+        "submitted": "にゅうりょくそうしんずみ",
+        "declined": "ことわった",
+        "expired": "しょうたいきげんぎれ",
+        "mastered_independent": "独立して習得",
+        "mastered_with_support": "サポートで習得",
+        "emerging": "出現中",
+        "prerequisite_gap": "前提条件のギャップ",
+        "access_barrier": "アクセス障壁",
+        "not_assessed": "未評価"
+      },
+      "expiresOn": "{date}にきげんぎれ",
+      "policy": {
+        "required": "ひっす",
+        "recommended": "おすすめ",
+        "optional": "にんい"
+      },
+      "review": {
+        "none": "レビューまえ",
+        "under_review": "レビューちゅう",
+        "reviewed": "レビューずみ",
+        "returned": "さしもどし",
+        "mastered_independent": "独立して習得",
+        "mastered_with_support": "サポートで習得",
+        "emerging": "出現中",
+        "prerequisite_gap": "前提条件のギャップ",
+        "access_barrier": "アクセス障壁",
+        "not_assessed": "未評価"
+      },
+      "conflict": "きろくのふいっち"
     }
   },
   "admin": {
@@ -26801,5 +26906,529 @@
       "unavailableRetry": "もう一度試す",
       "unavailableEmergency": "子どもに差し迫った危険がある場合は、すぐにお住まいの地域の緊急番号に電話してください。"
     }
+  },
+  "adaptive": {
+    "evidenceClass": {
+      "measured": "測定済み",
+      "reported": "報告",
+      "inferred": "推定",
+      "provisional": "暫定",
+      "not_assessed": "未評価"
+    },
+    "role": {
+      "target": "目標",
+      "bridge": "ブリッジ",
+      "unbound": "未結合",
+      "no_contract": "契約なし"
+    },
+    "targetStatus": {
+      "validated": "検証済みの目標",
+      "bridge_only": "ブリッジのみ · 学年相当の目標が未設定",
+      "unresolved": "目標未解決"
+    },
+    "confidence": {
+      "none": "確信度：自力の証拠はまだありません",
+      "early": "確信度：初期",
+      "moderate": "確信度：中程度",
+      "high": "確信度：高"
+    },
+    "volume": {
+      "label": "エビデンスのりょう · ひつようなかずは{domain}のエビデンスポリシーできまります",
+      "count": "確かな推定に必要な自力の項目 {items} / {required}"
+    },
+    "source": {
+      "generated": "AI生成 · レビュー済み",
+      "authored": "執筆済み",
+      "authored_variant": "執筆済み · 認定バリアント",
+      "authored_fallback": "執筆済みの代替",
+      "unknown": "ソース未記録"
+    },
+    "domain": {
+      "listLabel": "領域別のブレインプロファイル",
+      "lessonEvidence": "レッスンから",
+      "legacy": "未校正",
+      "entryCheckPlanned": "入門チェック予定 · まだ利用できません",
+      "showFewer": "表示を減らす",
+      "moreDomains": "他 {n} 領域",
+      "noGlobalLevel": "このページには意図的に載せていません：全体レベル、精神年齢、単一の習熟度%はありません。各領域はそれぞれの証拠に基づいています。",
+      "target": {
+        "heading": "目標 · {grade}年生",
+        "noValidatedObjective": "{grade}年生の検証済み目標はまだ結び付けられていません",
+        "authority": "{authority}",
+        "version": "バージョン {version}",
+        "unit": "{unit}",
+        "pinnedBy": "{source} 経由で設定",
+        "aivoDefault": "AIVO既定の順序 · 教師による設定はまだありません",
+        "bridgeOnlyNote": "教えているレッスンは{objectiveGrade}年生の基礎単元です。{grade}年生の目標へのブリッジであり、その達成には数えられません。",
+        "unresolvedNote": "AIVOはこの領域で{grade}年生の目標をまだ確認できていません。カリキュラムの設定はレビュー対象としてマークされています。",
+        "bridgeGrade": "{grade}年生",
+        "bridgeNeverCredits": "ブリッジが目標に数えられることはありません。学習者にはウォームアップとして、大人にはブリッジとそれが支える目標として表示されます。",
+        "readingDemand": "読解の要求水準：{band}年生の文章（目標とは別）",
+        "language": "指導言語：{lang}",
+        "required": "必須の支援：{list}",
+        "changeHint": "目標の変更は教師が行い、保護者は変更を依頼できます。代替・修正カリキュラムは別の監査された経路です。",
+        "changeLink": "カリキュラム →"
+      },
+      "tiles": {
+        "independentItems": "自力の項目 {n}",
+        "supportedItems": "支援ありの項目 {n}",
+        "regressed": "その後に低い結果",
+        "retentionDue": "定着チェック期限",
+        "independent": "自力で示した",
+        "supported": "支援ありの成果",
+        "noneIndependent": "自力で示したものはまだありません。",
+        "noneSupported": "支援ありの学習はまだ記録されていません。",
+        "supportedNote": "ヒント・解答表示・足場付きの回答はここに数えられ、自力での習熟には決して数えられません。"
+      },
+      "estimate": {
+        "heading": "現在の指導上の推定",
+        "bands": "自力バンド {independent} · 支援バンド {supported} · 指導バンド {instructional}",
+        "sufficiency": "証拠 {level}",
+        "noExactGrade": "正確な学年相当は表示されません：この領域に適用できる検証済み尺度が設定されていないためです。"
+      },
+      "nextChecks": {
+        "heading": "次のチェック",
+        "retention": "定着",
+        "transfer": "転移",
+        "entry_check": "入門チェック",
+        "dueAfter": "{date} 以降",
+        "noDate": "日付は未定",
+        "none": "予定されたチェックはまだありません。",
+        "notScheduledNote": "ポリシーで計画されていますが、遅延チェックはシーケンサーによる自動スケジュールにはまだ対応していません。"
+      },
+      "why": {
+        "heading": "AIVOがそう考える理由は？",
+        "sub": "推定の根拠となる各観察とその出典（{n}）",
+        "collapse": "折りたたむ ▴",
+        "expand": "展開する ▾",
+        "cols": {
+          "item": "項目",
+          "objective": "目標",
+          "independent": "自力？",
+          "supports": "使用した支援",
+          "result": "結果",
+          "source": "出典 · 日時",
+          "independence": "どくりつせい",
+          "validity": "ゆうこうせい",
+          "counted": "カウント"
+        },
+        "independent": "自力",
+        "supported": "支援あり",
+        "hints": "ヒント {n} 回",
+        "rung": "支援段階 {n}",
+        "empty": "観察はまだ記録されていません。",
+        "rule": "{policy} · 繰り返しの項目、解答を表示した回答、ヒント付きの回答は自力での習熟に数えられません。その後の低い結果により推定が下がることがあります。",
+        "independence": {
+          "independent": "どくりつ",
+          "guided": "ガイドあり",
+          "supported": "サポートあり"
+        },
+        "validity": {
+          "valid": "ゆうこう",
+          "access_barrier": "アクセスしょうへき",
+          "unscored": "みさいてん"
+        },
+        "outcome": {
+          "mastered_independent": "どくりつしてマスター",
+          "mastered_with_support": "サポートありでマスター",
+          "emerging": "のびつつある",
+          "prerequisite_gap": "ぜんていスキルのギャップ",
+          "access_barrier": "アクセスしょうへき",
+          "not_assessed": "みひょうか"
+        },
+        "counts": "マスターにカウント",
+        "notCounted": "カウントしない",
+        "reason": {
+          "access_barrier": "アクセスしょうへき — のうりょくのもんだいではない",
+          "hint_or_scaffold": "ヒント・てだすけをつかった",
+          "guided_practice": "ガイドつきれんしゅう",
+          "unscored": "さいてんなしのかんさつ",
+          "bridge": "ブリッジのがくしゅう — ターゲットにはカウントしない"
+        }
+      },
+      "page": {
+        "title": "ブレインプロファイル · 領域別",
+        "subtitle": "すべての値に、それが何であるかのラベルが付いています。",
+        "backToProfile": "← 学習プロファイル、修正、レビュー履歴",
+        "scoring": {
+          "gentle": "参加ベース · 習熟度は採点しません",
+          "unscored_reflective": "振り返り · 採点なし"
+        },
+        "revisionLine": "プロファイル改訂 {version} · {status}",
+        "noRevision": "承認済みのプロファイル改訂はありません",
+        "reviewHistory": "レビュー履歴",
+        "suggestCorrection": "修正を提案",
+        "noTargetHeading": "目標",
+        "notAssessedNotGuessed": "まだ未評価です — 推測もしていません。AIVOは他の領域から{subject}の出発点を推定しません。このチューター開始時に短い入門チェックを予定していますが、まだ利用できません。",
+        "noPlanYet": "{subject}のレッスン計画はまだ作成されていません。",
+        "recentSessions": "最近のレッスン",
+        "servedAs": "{role} として提供",
+        "whyThisLesson": "なぜこのレッスン？ →",
+        "revisionActive": "ていようちゅう rev {n}",
+        "revisionProposed": "ていあん rev {n}・レビューちゅう"
+      },
+      "revision": {
+        "active": "ていようちゅう rev {n}",
+        "proposed": "ていあん rev {n}・レビューちゅう"
+      },
+      "externalEvidence": {
+        "measured": "測定済み・外部・{instrument}・{date}",
+        "reported": "報告・{instrument}（未検証のアップロード）",
+        "slpRecord": "言語聴覚士の記録",
+        "externalRecord": "外部記録",
+        "noDate": "日付なし",
+        "scaleExpiredNotice": "正確なスケールの主張を{date}に取り下げました：スケールが期限切れです。指導範囲は引き続き表示されます。",
+        "freshnessUnknown": "エビデンスの期間が不明です — サーバーがこのドメインの鮮度ポリシーを公開していません。"
+      }
+    },
+    "progress": {
+      "sessionTitle": "{tutor}との{subject} · 最新レッスン",
+      "minutes": "{n}分",
+      "sessionId": "セッション {id}",
+      "target": "目標 {code}",
+      "bridge": "ブリッジ {list}",
+      "noObjectiveText": "契約に目標の本文がありません",
+      "whyThisLesson": "なぜこのレッスン？ →",
+      "noneYet": "完了したレッスンはまだありません — 要約するものがありません。",
+      "triad": {
+        "independent": "自力でできた",
+        "independentSub": "新しいチェック、ヒントなし",
+        "supported": "支援あり",
+        "supportedSub": "項目",
+        "reason": {
+          "hint_or_scaffold": "ヒントまたは例題を使用（{hints}）",
+          "access_barrier": "アクセスの障壁 — 誤答ではありません",
+          "prerequisite_gap": "基礎単元のギャップ",
+          "emerging": "芽生えつつある"
+        },
+        "accommodationNote": "常にオンで、支援として数えられないもの：{list}。",
+        "supportedNote": "支援ありとして数え、自力には数えません。",
+        "uncertain": "まだ不確か",
+        "noneUncertain": "このレッスンで不確かとされたものはありません。"
+      },
+      "next": {
+        "heading": "AIVOが次に変えること — とその理由",
+        "keep": "維持",
+        "fade_reversible": "段階的に外す · 元に戻せます",
+        "restore": "復元",
+        "check": "チェック",
+        "unchanged": "変更なし",
+        "none": "このレッスンの変更は記録されていません。"
+      },
+      "lasting": {
+        "heading": "定着 vs. 完了",
+        "completed": "完了したセッション",
+        "retention": "定着 · 7日後チェック",
+        "transfer": "転移 · 新しい文脈",
+        "notTracked": "まだ追跡していません",
+        "note": "レッスンを終えることと、それを身につけることは同じではありません。意図的に別々に追跡しています。"
+      },
+      "recent": {
+        "heading": "計画の最近の変更"
+      },
+      "lanes": {
+        "heading": "決められること — と編集できないこと",
+        "curriculum": "カリキュラム · 権限のある役割",
+        "curriculumBody": "目標 {code}。変更は教師が行い、保護者は変更を依頼できます。代替・修正カリキュラムは別の監査された経路です。",
+        "curriculumNone": "目標はまだ設定されていません。教師が目標を設定し、保護者は依頼できます。",
+        "curriculumCta": "変更を依頼 →",
+        "preferences": "設定 · 今すぐ編集",
+        "preferencesBody": "やる気の源、休憩のスタイル、チューターの声。次のレッスンに適用されます。測定された成果を書き換えることはありません。",
+        "preferencesCta": "設定を編集 →",
+        "measured": "測定された成果 · 読み取り専用",
+        "measuredBody": "スキルの状態、推定、証拠は、新しい証拠またはレビュー済みの修正依頼によってのみ変わります — 編集では変わりません。",
+        "measuredCta": "修正を提案 →"
+      },
+      "bridgeWarmup": "このレッスンはぜんていスキルのみじかいウォームアップからはじまります。ターゲットのねんきゅうにはカウントされません。",
+      "bridgeFoundation": "{target}のまえに{plannedSessions}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。"
+    },
+    "objectivePin": {
+      "heading": "教師の目標ピン",
+      "pin": "目標をピン留め",
+      "unpin": "ピンを外す",
+      "pinned": "ピン留め済み · {objective}",
+      "unpinned": "現在の目標 · {objective}",
+      "noObjective": "現在の目標なし",
+      "districtLock": "ディストリクト管理 — 教師のピン留めはロックされています",
+      "pinFailed": "ピンが保存されませんでした — もう一度お試しください"
+    }
+  },
+  "bridge": {
+    "learner": {
+      "warmup": {
+        "title": "まずちょっとウォームアップ",
+        "body": "じゅんびのためのみじかいれんしゅうだよ — レベルはかわらないよ。"
+      },
+      "foundation": {
+        "title": "まずきそをつくるよ",
+        "body": "メインのもくひょうのまえに{plannedSessions}セッションかかるよ。"
+      },
+      "foundationNoCount": "メインのもくひょうのまえにすうセッションかかるよ。"
+    },
+    "parent": {
+      "warmup": {
+        "body": "このレッスンはぜんていスキルのみじかいウォームアップからはじまります。ターゲットのねんきゅうにはカウントされません。"
+      },
+      "foundation": {
+        "body": "{target}のまえに{plannedSessions}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。",
+        "bodyNoCount": "もくひょうのまえにすうセッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。"
+      }
+    },
+    "staff": {
+      "label": "ぜんていスキル"
+    },
+    "curriculum": {
+      "modified": {
+        "parent": {
+          "body": "{authorisedBy}が{date}にしょうにんしたしゅうせいカリキュラムにとりくんでいます。{reviewAt}までにみなおします。"
+        }
+      }
+    }
+  },
+  "tutorTile": {
+    "accessibleName": "{name}、{subject}チューター"
+  },
+  "entryCheck": {
+    "title": "{domain}のスタートチェック",
+    "body": "ちいさなタスクで、いいスタートちてんをみつけよう。",
+    "sub": "だいたい2ふん。きらいにならないよ。",
+    "start": "チェックをはじめる",
+    "notNow": "あとで",
+    "headerPill": "スタートちてんをさがしています",
+    "loading": "チェックをよういしています…",
+    "unavailable": "いまはこのチェックはできません。",
+    "retry": "もういちど",
+    "resume": "つづける",
+    "pause": "ひとやすみ",
+    "skip": "いまはスキップ",
+    "finish": "おわったよ",
+    "pausedTitle": "ひとやすみ — ばしょはほぞんされています。",
+    "progressText": "アクティビティ {n} / さいだい {bound}",
+    "uncertain": {
+      "title": "これはよみにくかったね",
+      "body": "だいじょうぶ — かぞえないだけだよ。",
+      "chip": "まちがいにしない"
+    },
+    "skipped": {
+      "title": "だいじょうぶ",
+      "body": "いつでももどってこれるよ。"
+    },
+    "complete": {
+      "title": "よくできました",
+      "body": "{n} このアクティビティにちょうせん — これでぜんぶです。",
+      "notAssessed": "おとのたかさはまだひょうかしていません — チェックできたものだけマークします。"
+    },
+    "access": {
+      "title": "おとのかんたんチェック",
+      "body": "4つのクリックがきこえるよ — あわせてタップしてね。",
+      "play": "クリックをならす",
+      "tapAlong": "ビート {beat} — タップ!",
+      "tap": "タップ",
+      "noSound": "きこえない",
+      "skipSound": "おとなしでやる",
+      "visualNote": "おとがなくても、みてタップするバージョンになるよ。"
+    },
+    "task": {
+      "timing": {
+        "title": "リズムにあわせてタップ",
+        "body": "かぞえをきいて、ビートごとにタップしてね。",
+        "visualBody": "リングがかぞえるのをみて、ビートごとにタップしてね。",
+        "start": "リズムをならす",
+        "leadIn": "ようい…",
+        "tapNow": "ビートにあわせてタップ!",
+        "tap": "タップ ({count})",
+        "submit": "これがぼくのリズム"
+      },
+      "choice": {
+        "title": "どのリズムがきこえた?",
+        "body": "あうパターンをえらんでね。",
+        "pulse": "きこえたパルス",
+        "options": "リズムのこたえ",
+        "submit": "これだ"
+      },
+      "quarter": "しぶおんぷ",
+      "half": "にぶおんぷ",
+      "whole": "まるおんぷ",
+      "cantPlay": "きこえない"
+    },
+    "adult": {
+      "title": "{domain}のスタートチェック",
+      "what": "レッスンのまえにがくしゅうしゃがやった、みじかいチェック（バージョン {version}）です。",
+      "progress": "{bound}こちゅう {n}このタスクにちょうせん",
+      "policy": "チェックのバージョン {version}",
+      "validCount": "{n}このタスクがかんりょう",
+      "notAssessedWhy": "ひょうかできなかったぶぶんがのこりました — このバージョンにないか、しょうがいでとまったからです。",
+      "whatChanged": "つぎのレッスンは、あてずっぽうではなく このよみからはじまります。",
+      "offerPending": "チェックがていあんされていて、まだおこなわれていません。",
+      "status": {
+        "offered": "していずみ",
+        "access_setup": "せっていちゅう",
+        "active": "しんこうちゅう",
+        "paused": "いちじていし",
+        "skipped": "スキップずみ",
+        "completed": "かんりょう",
+        "unavailable": "りようふのう"
+      },
+      "construct": {
+        "rhythm_timing": "リズムをとる",
+        "rhythm_notation": "リズムをよむ",
+        "pitch_discrimination": "おとのたかさをききわける"
+      },
+      "class": {
+        "provisional": "さきどりのようす（かり）",
+        "not_assessed": "まだひょうかしていない"
+      },
+      "retries": "{n} かい リトライ"
+    },
+    "accessOk": "音が聞こえます"
+  },
+  "lens": {
+    "role": {
+      "guardian": "> / ",
+      "family_authority": "u5bb6u5eadu306eu6a29u9650",
+      "caregiver": "u30b1u30a2u30aeu30d0u30fc",
+      "district_therapist": "u30bbu30e9u30d4u30b9u30c8",
+      "parent_invited_therapist": "u30bbu30e9u30d4u30b9u30c8",
+      "district_teacher": "u6559u5e2b",
+      "parent_invited_teacher": "u6559u5e2b"
+    },
+    "policy": {
+      "default": "u30c7u30d5u30a9u30ebu30c8u306eu5171u6709u30ddu30eau30b7u30fc",
+      "district": "u5b66u533au306eu30ddu30eau30b7u30fc",
+      "family": "u5bb6u5eadu306eu30ddu30eau30b7u30fc"
+    },
+    "seeSummary": "{fields}u500bu306eu30d5u30a3u30fcu30ebu30c9u304cu898bu3048u307eu3059u3002{editable}u500bu306fu30eau30afu30a8u30b9u30c8u3084u7de8u96c6u304cu3067u304du307eu3059u3002{hidden}u500bu306fu5171u6709u3055u308cu3066u3044u307eu305bu3093u3002",
+    "fieldsTitle": "u898bu3089u308cu308bu5185u5bb9",
+    "cap": {
+      "view": "u95b2u89a7",
+      "request": "u5909u66f4u3092u30eau30afu30a8u30b9u30c8",
+      "edit": "u7de8u96c6",
+      "hidden": "u5171u6709u306au3057"
+    },
+    "hiddenCount": "{n}u500bu306eu30d5u30a3u30fcu30ebu30c9u306fu5171u6709u3055u308cu3066u3044u307eu305bu3093u3002",
+    "notShared": {
+      "title": "{field}u306bu3064u3044u3066u306e{owner}u306eu56deu7b54u306fu5171u6709u3055u308cu3066u3044u307eu305bu3093u3002",
+      "body": "u305du306eu30d5u30a3u30fcu30ebu30c9u304cu66f4u65b0u3055u308cu305fu3053u3068u3068u8ab0u304cu66f4u65b0u3057u305fu304bu306fu898bu3048u307eu3059u3002u8a73u3057u304fu77e5u308au305fu3044u3068u304du306f{owner}u306bu5171u6709u3057u3066u3082u3089u3063u3066u304fu3060u3055u3044 u2014 AIVOu304cu4ee3u308fu308au306bu8a31u53efu3059u308bu3053u3068u306fu3067u304du307eu305bu3093u3002",
+      "ok": "OK"
+    },
+    "accessEnded": {
+      "title": "{learner}u306eu30d7u30edu30d5u30a3u30fcu30ebu3078u306eu30a2u30afu30bbu30b9u306f{date}u306bu7d42u4e86u3057u307eu3057u305fu3002",
+      "body": "{date}u307eu3067u306bu8ffdu52a0u3057u305fu5185u5bb9u306fu3001u5f15u304du7d9au304du6a29u9650u306eu3042u308bu4ebau306e{learner}u306eu5c65u6b74u306bu6b8bu308au307eu3059u304cu3001u3053u3053u3067u306fu898bu3048u306au304fu306au308au307eu3059u3002",
+      "titleNoName": "\u3053\u306e\u5b66\u7fd2\u8005\u306e\u30d7\u30ed\u30d5\u30a3\u30fc\u30eb\u3078\u306e\u30a2\u30af\u30bb\u30b9\u306f{date}\u306b\u7d42\u4e86\u3057\u307e\u3057\u305f\u3002",
+      "bodyNoName": "{date}\u307e\u3067\u306b\u8ffd\u52a0\u3057\u305f\u5185\u5bb9\u306f\u3001\u5f15\u304d\u7d9a\u304d\u6a29\u9650\u306e\u3042\u308b\u4eba\u306e\u3053\u306e\u5b66\u7fd2\u8005\u306e\u5c65\u6b74\u306b\u6b8b\u308a\u307e\u3059\u304c\u3001\u3053\u3053\u3067\u306f\u898b\u3048\u306a\u304f\u306a\u308a\u307e\u3059\u3002"
+    },
+    "queuedRejected": {
+      "title": "u30aau30d5u30e9u30a4u30f3u3067u4fddu5b58u3057u305fu4feeu6b63u3092u9001u4fe1u3067u304du307eu305bu3093u3067u3057u305fu3002",
+      "body": "u540cu671fu306eu524du306bu30a2u30afu30bbu30b9u304cu5909u308fu3063u305fu305fu3081u3001u518du78bau8a8du3055u308cu3066u9069u7528u3055u308cu307eu305bu3093u3067u3057u305fu3002{learner}u306eu30d7u30edu30d5u30a3u30fcu30ebu306fu5909u308fu3063u3066u3044u307eu305bu3093u3002",
+      "keep": "u4fddu5b58u3059u308b",
+      "discard": "u524au9664"
+    }
+  },
+  "domain": {
+    "genericFallback": "このチューターの専用アクティビティはまだ用意できていません — 一般的な練習です。",
+    "continue": "続ける",
+    "check": "チェック",
+    "cellAria": "{row}行目、{col}列目",
+    "unscoredNote": "こたえはほぞんされました — ここではせいかい・まちがいはつきません。",
+    "send": "おくる",
+    "share": "きょうゆうする",
+    "undo": "もとにもどす",
+    "moveUp": "{item}をうえへ",
+    "moveDown": "{item}をしたへ",
+    "sage": {
+      "construct": {
+        "decoding": "デコーディング",
+        "flu": "りゅうちょうさ",
+        "fluency": "りゅうちょうさ",
+        "comp": "りかい",
+        "comprehension": "りかい",
+        "wri": "ライティング",
+        "writing": "ライティング"
+      },
+      "answerAria": "あなたのこたえ"
+    },
+    "echo": {
+      "boardAria": "コミュニケーションボード"
+    },
+    "pixel": {
+      "codeAria": "コードエディター",
+      "runUnavailable": "ここではじっこうできません — コードはほぞんされます。"
+    },
+    "muse": {
+      "workLabel": "さくひんをせつめいするかつくろう",
+      "reflectLabel": "どうだった？（ひょうかなし）"
+    },
+    "spark": {
+      "predict": "1. よそく：なにがおこるとおもう？",
+      "observe": "2. かんさつ：なににきづいた？",
+      "explain": "3. せつめい：なぜおこった？",
+      "noted": "きづいたこと",
+      "obsAria": "{row}ぎょうめのかんさつ"
+    },
+    "chrono": {
+      "seqHint": "じゅんばんにならべよう — やじるし（ボタンかキーボード）をつかいます。",
+      "compareLabel": "2つのしりょうはどこでいっちし、どこでちがう？"
+    },
+    "atlas": {
+      "textAlt": "テキストのてじゅん（ちずなし）"
+    },
+    "cadence": {
+      "beatPrompt": "リズムにあわせて{count}かいタップ",
+      "bpm": "1ぷんあたり{bpm}ビート",
+      "tap": "タップ",
+      "tapCount": "{total}かいちゅう{done}かい",
+      "notePrompt": "きこえる・みえるおんぷをえらぼう",
+      "noteAria": "おんぷのせんたくし"
+    },
+    "vigor": {
+      "choiceAria": "せんたくし",
+      "noteLabel": "あなたならどうする？（さんかのみ・ひょうかなし）"
+    },
+    "forge": {
+      "outlineLabel": "1. アウトラインをつくる",
+      "buildLabel": "1. つくる",
+      "testLabel": "2. ためす：うごく？つながる？",
+      "reviseLabel": "3. なおす：なにをかえる？"
+    },
+    "compass": {
+      "hint": "カードをただしいじゅんばんでタップ",
+      "cardsAria": "ステップカード",
+      "placedAria": "おいたステップ"
+    },
+    "harmony": {
+      "prompt": "ここにあらわれるきもちはどれ？あてはまるものをすべてえらぼう。",
+      "itemsAria": "きもちのせんたくし",
+      "shareSkip": "きょうゆうはいつでもにんいです — しなくてもだいじょうぶ。",
+      "share": "だれかとはなしたい"
+    }
+  },
+  "lingua": {
+    "pairAria": "レッスンの言語",
+    "instructionsIn": "指示: {lang}",
+    "practisingIn": "練習: {lang}",
+    "tracksAria": "言語スキルの進捇",
+    "track": {
+      "listen": "聞く",
+      "read": "読む",
+      "speak": "話す",
+      "write": "書く"
+    },
+    "trackNone": "まだ",
+    "constructSwap": "入力は{to}の練習です — {from}はまた今度。",
+    "readNoAloud": "自分で読んでみて — 今回は音読なしです。",
+    "speakRubric": "声に出して言ってみて。練習中の音を聞きます。",
+    "prompt": {
+      "listen": "聞いて、何を聞いたか教えて。",
+      "read": "読んで、何と書いてあるか教えて。",
+      "speak": "声に出して言ってみて。",
+      "write": "自分の言葉で書いてみて。"
+    },
+    "answerAria": {
+      "listen": "聞いたことへの答え",
+      "read": "読んだことへの答え",
+      "speak": "言ったことを入力",
+      "write": "あなたの文章"
+    },
+    "check": "チェック"
   }
 }

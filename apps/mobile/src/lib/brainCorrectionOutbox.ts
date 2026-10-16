@@ -210,6 +210,13 @@ export class BrainCorrectionOutbox {
     return readJson<BrainCorrectionDeadLetter[]>(this.store, this.dlqKey, []);
   }
 
+  /** Keep/discard for rejected queued writes: remove dead letters for one
+   *  learner+field (QueuedBrainCorrection carries no id). */
+  async discardDeadLetter(fieldPath: string, learnerId?: string): Promise<void> {
+    const dlq = await this.deadLetters();
+    await writeJson(this.store, this.dlqKey, dlq.filter((d) => !(d.fieldPath === fieldPath && (!learnerId || d.learnerId === learnerId))));
+  }
+
   /** Remove one of the current account's queued corrections (true if it was present). */
   async remove(learnerId: string, fieldPath: string): Promise<boolean> {
     const queue = await this.list();
@@ -288,6 +295,9 @@ export class BrainCorrectionOutbox {
             headers: {
               "Content-Type": "application/json",
               ...(deps.authHeader ? { Authorization: deps.authHeader } : {}),
+              // P3 queued writes: the server re-authorizes on flush; a deny
+              // is 409 reauthorization_failed → dead-letter with the code.
+              "X-Aivo-Queued-At": new Date(entry.queuedAt).toISOString(),
             },
             body: JSON.stringify({
               fieldPath: entry.fieldPath,
@@ -308,6 +318,12 @@ export class BrainCorrectionOutbox {
       }
 
       if (!networkError && isPermanentClientError(status)) {
+        // 409 reauthorization_failed dead-letters immediately — the access
+        // decision already changed server-side; retrying cannot succeed.
+        if (status === 409) {
+          newDeadLetters.push({ ...attempted, error: "reauthorization_failed", deadLetteredAt: now() });
+          continue;
+        }
         if (attempted.attempts >= maxAttempts) {
           newDeadLetters.push({ ...attempted, error: `HTTP ${status}`, deadLetteredAt: now() });
           continue;
