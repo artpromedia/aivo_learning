@@ -4,12 +4,12 @@
  */
 import { describe, expect, it } from "vitest";
 import Fastify from "fastify";
+import { registerInternalRebaselineRoutes } from "../routes/internal-rebaseline-requests.js";
 
 const LEARNER = "22222222-2222-4222-8222-222222222222";
 
 describe("internal rebaseline requests", () => {
   it("creates a PENDING rebaseline_request once per transitionId; non-family caller 403", async () => {
-    const { registerInternalRebaselineRoutes } = await import("../routes/internal-rebaseline-requests.js");
     const app = Fastify({ logger: false });
     // The enterprise auth plugin normally populates enterpriseContext from
     // the verified service headers — stub it the same way here.
