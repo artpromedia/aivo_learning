@@ -119,6 +119,7 @@ One in-flight transition per learner (`uq_lct_learner_inflight`); a second draft
 | `POST /transitions/:id/cancel` | requester / any required party, before `committing` | `{ expectedVersion, reason }` | `{ transition }` |
 | `POST /transitions/:id/compensate` | platform reviewer or source guardian, after `committed` | `{ expectedVersion, reason }` | `{ transition, receipts[] }` with `not_compensable` for external disclosures |
 | `GET /transitions/:id` · `GET /transitions?learnerId=` | parties | — | `{ transition, decisions[], receipts[] }` |
+| `GET /inbox?status=&kind=&limit=` | destination-tenant admins; PLATFORM_ADMIN for the platform reviewer queue | — | `{ transitions: [{ transition, decisions[], receipts[], pendingDecision, requestedAt }] }` (default limit 50, maximum 100; tenant queue defaults to pending destination-admin decisions; platform queue contains account-manager recovery and duplicate-review decisions) |
 | `GET /links?learnerId=` | guardian; linked tenant admin sees only its own links | — | `{ links[] }` |
 | `POST /duplicates/discover` | platform reviewer | `{ learnerId, signals: { externalId?, guardianEmailHash?, dobHash?, nameHash? } }` | `{ outcome: none\|ambiguous\|candidate, candidateId? }` — `none` and `ambiguous` are indistinguishable to a non-reviewer; raw values are never echoed |
 | `POST /duplicates/:id/resolve` | platform reviewer | `{ resolution: link\|dismiss\|escalate, reason, transitionId? }` | `{ candidate }` |
@@ -164,6 +165,9 @@ Cell semantics: `eligible` counts only licensed + reviewed + compatible (languag
 | `POST /protocols/:id/reviewers` | PLATFORM_ADMIN | `{ reviewerUserId, reviewerRole, independenceAttestation: { affiliation, conflictsDeclared[], attestedAt } }` | `{ assignment }` (a model identity or a tutoring service identity is `409 NOT_A_HUMAN_REVIEWER`) |
 | `POST /protocols/:id/reviews` | the assigned reviewer only | `{ assignmentId, analysisDigest, verdict, findings[] }` | `{ review }` (HMAC-signed, attributed) |
 | `POST /protocols/:id/exports` | protocol owner or assigned analyst | `{ minimumObservations?, k? }` | `201 { export: { exportVersion, denominators, results, completeness, correctionHistory, claimEligibility, provenance, digest } }` |
+| `GET /protocols?status=&purpose=&tenantId=&limit=` | PLATFORM_ADMIN; tenant admins for own tenant; other roles with an active reviewer assignment | — | `{ protocols: [{ id, title, purpose, status, tenantId, participantCount, reviewerRole? }] }` (newest updated first, max 100; no participant-level data) |
+| `GET /learners/:learnerId/participation` | guardian with a live primary-parent or accepted/active parent seat | — | `{ participants: [{ participantId, protocol: { id, title, purpose, status, consentPurpose }, stage, stageTimes, exit, exitReason, observationCounts[] }] }` (counts by window and evidence class only) |
+| `POST /learners/:learnerId/participation/:participantId/withdraw` | same live guardian relationship | `{ expectedVersion?, reason? }` | `{ participant }` (`exit: withdrawn`; observations are retained; repeating withdrawal is idempotent; a different existing exit is `409 ILLEGAL_TRANSITION`) |
 | `GET /protocols/:id` · `GET /protocols/:id/exports/:exportId` | parties | — | row(s) |
 
 Denominators: `{ eligible, invited: number\|"unknown", consented, enrolled, activated, assessed, retained, withdrawn, excluded, lostToFollowUp }`. Results are grouped by `measure × window × evidenceClass` with `n`, suppressed (`"suppressed"`) below `k = 10`; `insufficientExposure` and `attrition` are reported next to every result. No effect sizes, percentages of improvement or equivalence claims are computed.
@@ -188,6 +192,7 @@ Pinned in `SUPPORT_CASE_TRANSITIONS`. Closure requires `closureCriteria` satisfi
 |---|---|---|---|
 | `POST /signals` | service (learning-svc, recommendation-svc monitor, family-svc) | `{ tenantId, learnerId, schoolId?, category, subjectKey?, skillId?, evidence: { findingIds[], observationIds[], recommendationIds[] }, urgency?, safeguardingRef? }` | `201 { case, created: true }` or `200 { case, merged: true }` (one open case per `(learnerId, dedupKey)`; repeated signals bump `signalCount`, never a sibling) |
 | `GET /?tenantId=&status=&ownerUserId=` | tenant/school admins, SPED lead, case owner | — | `{ cases[] }` (projection by relationship; no child narrative) |
+| `GET /learners/:learnerId` | callers with a live relationship to that learner; learners are refused | — | `{ cases[] }` (all statuses, newest first, max 50; an empty list is returned only after relationship authority passes; each case uses its relationship-scoped projection) |
 | `GET /:id` | owner, relationship holders, admins | — | `{ case, events[], actions[] }` |
 | `POST /:id/assign` | tenant/school admin, SPED lead, service escalation | `{ expectedVersion, ownerUserId, ownerRole, reviewDeadlineAt?, escalationRoute? }` | `{ case }` (the assignee must already hold an active relationship or admin scope with the learner → else `409 ASSIGNEE_HAS_NO_ACCESS`; assignment grants nothing) |
 | `POST /:id/acknowledge` | owner | `{ expectedVersion, nextAction, nextActionDueAt }` | `{ case }` |
