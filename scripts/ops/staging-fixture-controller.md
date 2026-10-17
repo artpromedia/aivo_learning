@@ -43,6 +43,15 @@ node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew
   --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
 ```
 
+The deployment's web convergence subset includes `billing.pro_upgrade_subject`
+so it can reset subjects left selected by a previous mobile run to the exact
+canonical contract. Omitting that alias leaves subject mutation unauthorized
+and the readiness gate correctly fails; do not bypass the postcondition.
+The deployment maps `MAESTRO_PARENT_*` into `E2E_STAGING_PARENT_*` for these
+journeys. The standalone provisioning workflow instead uses its
+`E2E_STAGING_PARENT_*` secrets directly, so it is not a reset for the same
+account when those credentials differ.
+
 ### `--secrets-out <path>`
 
 Leased raw invite tokens NEVER appear in the manifest (fingerprints only,
