@@ -169,7 +169,12 @@ export const JOURNEY_GROUPS = {
     // converged music subject selection (cadence is expansion-tier): writing
     // the selection is a subjects:learner.alpha write, so the lane holds that
     // lease exclusively and its preflight re-arms it like every other lane.
-    mutates: ["learner.alpha.entry_check"],
+    // Declaring parent.billing (the surface the selection re-arm writes)
+    // both leases the implied subjects:learner.alpha exclusively AND merges
+    // this group into the billing unit, so the Pro subject-selection flow
+    // can never run in a parallel shard under it — and no other lane's
+    // converge can reset [music] mid-run (run 39059475167 attempt 2).
+    mutates: ["learner.alpha.entry_check", "parent.billing"],
     reads: [LOCALE_DOMAIN],
     flows: ["entry-check-rhythm"],
   },
