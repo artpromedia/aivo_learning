@@ -53,8 +53,15 @@ tags:
 # runner's own `entry-check` root.
 - extendedWaitUntil:
     visible:
-      id: "entry-check-offer-start"
+      id: "entry-check-offer"
     timeout: 30000
+# On compact phones the offer title appears before its CTA scrolls into view.
+- scrollUntilVisible:
+    element:
+      id: "entry-check-offer-start"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: "entry-check-offer-start"
 # The check runner mounts.
