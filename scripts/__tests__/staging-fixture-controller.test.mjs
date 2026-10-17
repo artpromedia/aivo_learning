@@ -2593,6 +2593,29 @@ test("Android changes the subject selection; the iOS preflight restores the requ
   assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, []);
 });
 
+test("the staging web workflow restores subjects left selected by a mobile lane", async () => {
+  const workflow = readFileSync(path.resolve(HERE, "../../.github/workflows/deploy-staging.yml"), "utf8");
+  const aliases = workflow.match(/--only (parent\.primary,[^\s]+)/)?.[1];
+  assert.ok(aliases, "the staging workflow declares its convergence alias subset");
+  const { api, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  const canonical = (await api.billing.subjects(session, alphaId)).selected;
+  await api.billing.putSubjects(session, alphaId, ["science"]);
+
+  const result = await runController(...opts("converge", api, {
+    env,
+    platform: "web",
+    lane: "web",
+    only: aliases.split(","),
+    leaseStore: new InMemoryLeaseStore(),
+  }));
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.equal(pcOf(result, "subject-selection.exact").status, "pass");
+  assert.equal(result.audit.subjectSelectionReset, true);
+  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, canonical);
+});
+
 test("the target-unselected postcondition is FALSIFIABLE: a selected configured subject fails the lane", async () => {
   // Regression: `target` was drawn from the unselected candidates, so
   // "target is unselected" was true by construction and could never catch the
