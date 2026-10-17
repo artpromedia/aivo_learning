@@ -34,7 +34,7 @@ tags:
     id: "nav-tab-messages"
 - extendedWaitUntil:
     visible:
-      id: "nav-tab-messages"
+      id: "messages-root"
     timeout: 20000
 
 # ── Depth 2: a contextual screen pushed from the More menu ───────────────────
@@ -62,7 +62,7 @@ tags:
 - back
 - extendedWaitUntil:
     visible:
-      id: "nav-tab-messages"
+      id: "messages-root"
     timeout: 20000
 
 # Back again leaves Messages for the destination it was launched from — the

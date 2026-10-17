@@ -76,7 +76,7 @@ export function Messages() {
   }
 
   return (
-    <View>
+    <View testID="messages-root">
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
       {role === "parent" ? <HighlightsCard /> : null}
