@@ -23,8 +23,10 @@
  */
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 // eslint-disable-next-line import/no-relative-packages -- repo-root contract module
 import { ALIAS_ENV_BRIDGE, FIXTURE_ALIASES, type FixtureAlias } from "../../../e2e/fixtures/schema.ts";
+import { parseYamlSubset } from "../../../scripts/ops/staging-fixture-controller-core.mts";
 import { manifest } from "./maestro-fixture-manifest.mjs";
 
 /** Aliases an alias structurally depends on (converge-contract closure). */
@@ -54,7 +56,41 @@ const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
   // controller converges the plan before the learner-team invitation.
   "therapist.primary": ["learner.alpha", "billing.pro_upgrade_subject"],
   "billing.pro_upgrade_subject": ["learner.alpha"],
+  // The completed session is written for learner.alpha — without the learner
+  // resolved the alias verifies "blocked: parent.primary session or
+  // learner.alpha unresolved" (controller-core session.completed_alpha).
+  "session.completed_alpha": ["learner.alpha"],
 };
+
+/**
+ * The dependsOn edges required-state.yaml DECLARES on each alias
+ * (`aliases.<name>.dependsOn`), parsed from the same contract the controller
+ * enforces — an alias selected without a declared dependency converges
+ * "blocked: <dep> must verify before <alias>" exactly as the lane did for
+ * notification.destination_rows (run 39059817414 attempt 2: the lane chose
+ * the notifications alias without session.completed_alpha). Keeping the
+ * declared edges IN the closure means a new dependsOn in the contract can
+ * never starve a lane's --only set again.
+ */
+function declaredDependsOn(): Partial<Record<FixtureAlias, readonly FixtureAlias[]>> {
+  const text = readFileSync(
+    fileURLToPath(new URL("../../../e2e/fixtures/required-state.yaml", import.meta.url)),
+    "utf8",
+  );
+  const aliases = (parseYamlSubset(text).aliases ?? {}) as Record<string, unknown>;
+  const out: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {};
+  for (const [name, spec] of Object.entries(aliases)) {
+    const deps = (spec as Record<string, unknown>).dependsOn;
+    if (Array.isArray(deps)) {
+      out[name as FixtureAlias] = deps.filter(
+        (d): d is FixtureAlias => typeof d === "string" && (FIXTURE_ALIASES as readonly string[]).includes(d),
+      );
+    }
+  }
+  return out;
+}
+
+const DECLARED_DEPS = declaredDependsOn();
 
 /** Env name → aliases whose bridge carries it (inverted ALIAS_ENV_BRIDGE). */
 const ALIAS_BY_ENV = new Map<string, FixtureAlias[]>();
@@ -102,12 +138,14 @@ export function selectedAliases({
   // the flows); only the full suite exercises the plan surfaces.
   if (suite === "full") selected.add("billing.catalog");
 
-  // Transitive structural closure.
+  // Transitive structural closure — the hand-maintained edges above PLUS the
+  // dependsOn edges the contract declares, so --only can never starve a
+  // selected alias of a dependency the controller will require.
   let grew = true;
   while (grew) {
     grew = false;
     for (const alias of [...selected]) {
-      for (const dep of DEPS[alias] ?? []) {
+      for (const dep of [...(DEPS[alias] ?? []), ...(DECLARED_DEPS[alias] ?? [])]) {
         if (!selected.has(dep)) {
           selected.add(dep);
           grew = true;
