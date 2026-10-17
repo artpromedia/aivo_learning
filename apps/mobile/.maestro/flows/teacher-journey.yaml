@@ -63,7 +63,8 @@ tags:
 - tapOn:
     id: "nav-tab-messages"
 - extendedWaitUntil:
-    visible: "Messages"
+    visible:
+      id: "nav-tab-messages"
     timeout: 20000
 
 # ── More menu: Assignments + Gradebook ───────────────────────────────────────
@@ -105,7 +106,8 @@ tags:
 - extendedWaitUntil:
     visible: "Your conversations with the care team."
     timeout: 20000
-- assertVisible: "Messages"
+- assertVisible:
+    id: "nav-tab-messages"
 - runFlow:
     file: ../helpers/nav-back.yaml
 - extendedWaitUntil:

@@ -55,7 +55,8 @@ tags:
 
 # ── More menu: Notes — read, then WRITE ──────────────────────────────────────
 - tapOn: "More"
-- tapOn: "Notes"
+- tapOn:
+    id: "more-item-notes"
 - extendedWaitUntil:
     visible: "Therapy and support notes for your caseload. Only assigned learners are shown."
     timeout: 20000
