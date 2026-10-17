@@ -54,6 +54,14 @@ The catalog and the pure resolver (`resolveLearnerTutorAccess`) always modeled F
 
 Every session entry point returns the standard decision payload on 403 (`sessionDenialPayload`): `reason` (`quota_exhausted` | `subject_not_selected` | `premium_only` | `subscription_inactive`…), `planId`, `remainingSeconds`, `resetsAt`, `recommendedPlanId`, `upgradeAction` — so clients render specific states (limit screen with reset date, upsell card) instead of generic errors.
 
+## Learner tutor catalog
+
+Web and mobile read `GET /api/tutors/entitlements/:learnerId` in tutor-svc, not the family-svc tutor list. The endpoint accepts either `learners.id` or the learner's `users.id`, resolves the canonical learner ID before loading billing records, and echoes the requested ID in its response.
+
+Plan-included tutors come from `loadLearnerPlan` and `resolveLearnerTutorAccess`: the learner's assignment and active subject selections take precedence over an eligible legacy tenant subscription. In particular, active Pro with Music selected includes Cadence; Pro without Music and Free with stale Music selections do not. The shared runtime prevents a tenant subscription from supplying paid coverage to unassigned siblings in multi-learner families. Legacy active/grace tenant tutor add-ons remain represented separately and combined into `effectiveTutors`; an ended enterprise contract still suppresses them.
+
+The catalog is a **plan-membership** snapshot, not a quota check. Exhausting the weekly allowance does not relock the tutor shelf; session entry continues to enforce the real usage ledger. Subscription period/cancellation metadata is retained for tenant-sourced plans, not copied from an unrelated tenant subscription onto a learner assignment.
+
 ## Weekly reset
 
 There is no reset job. Usage rows are keyed by `usage_week` — the ISO date of the week's **Monday** in the metering timezone (UTC by default; client-supplied timezones are validated and degrade to UTC). A new week key simply starts a fresh 3600-second pool; `resetsAt` (start of next week, UTC ISO) is returned on every metered decision for display.
@@ -62,6 +70,7 @@ There is no reset job. Usage rows are keyed by `usage_week` — the ISO date of 
 
 - `packages/billing-entitlements/tests/entitlements.test.ts` — floor semantics, downgrade, quota math (74 tests).
 - `services/tutor-svc/tests/free-plan-gate.test.ts` — a Free family gets exactly Sage + Nova, all other 12 denied with upsell; quota-exhausted denial with reset date.
+- `services/tutor-svc/tests/learner-entitlements-plan.test.ts` — real HTTP/PostgreSQL catalog checks for per-learner Pro/Premium, selected subjects, learner/user ID aliases, sibling isolation, and cross-tenant denial.
 - `services/learning-svc/tests/usage-ledger.test.ts` — reservation, clamping, ownership, exhaustion + mid-session cutoff, tail capping, weekly reset, sweeper.
 - `services/billing-svc/tests/plans-rbac.test.ts` — Free defaults on tenant reads, Free-activation idempotency.
 - Live HTTP QA (three services + Postgres): see `docs/parent-subscription-qa-checklist.md`.
