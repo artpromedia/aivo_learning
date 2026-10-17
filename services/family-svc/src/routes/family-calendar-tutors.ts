@@ -1,7 +1,13 @@
 import { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import crypto from "node:crypto";
-import { webCalendarEvents, lessonSessions, brainStates } from "@aivo/db";
+import { webCalendarEvents, lessonSessions, brainStates, learners } from "@aivo/db";
+import { loadLearnerPlan, planAccessInputs } from "@aivo/entitlement-runtime";
+import {
+  getSubjectsForTutor,
+  resolveLearnerTutorAccess,
+  type TutorKey,
+} from "@aivo/billing-entitlements";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { getLearnersByLearnerIdTutorsSchema } from "./schemas.js";
@@ -176,6 +182,40 @@ export async function registerFamilyCalendarTutorsRoutes(app: FastifyInstance) {
       if (typeof t === "string") unlocked.add(t);
       else if (t && typeof t === "object" && typeof (t as { id?: unknown }).id === "string") {
         unlocked.add((t as { id: string }).id);
+      }
+    }
+
+    // Signal 3 — the learner's EFFECTIVE entitlement covers a subject the
+    // tutor backs: the same plan + Pro-selection reading billing-svc's
+    // entitlements route serves (shared loadLearnerPlan / resolver inputs —
+    // read-time period-end expiry, ended sponsorships and downgrades grant
+    // nothing, so a stale selection can never unlock). Without this a Pro
+    // parent who selects Music still saw Cadence locked until a music
+    // lesson session existed.
+    const [learnerRow] = await db
+      .select({ tenantId: learners.tenantId })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    const requestedAt = new Date();
+    const plan = await loadLearnerPlan(db, learnerId, learnerRow?.tenantId ?? claims.tenantId, requestedAt);
+    const planInputs = planAccessInputs(plan);
+    for (const tutor of TUTOR_CATALOG) {
+      if (tutor.unlocked || unlocked.has(tutor.id)) continue;
+      for (const subjectId of getSubjectsForTutor(tutor.id as TutorKey)) {
+        const access = resolveLearnerTutorAccess({
+          learnerId,
+          tutorKey: tutor.id as TutorKey,
+          subjectId,
+          requestedAt,
+          ...planInputs,
+          selectedSubjects: plan.selectedSubjects,
+          usage: { committedSeconds: 0, reservedSeconds: 0 },
+        });
+        if (access.allowed) {
+          unlocked.add(tutor.id);
+          break;
+        }
       }
     }
 

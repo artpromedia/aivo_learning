@@ -16,6 +16,7 @@
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/db": "workspace:*",
+    "@aivo/entitlement-runtime": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/feature-flags": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
