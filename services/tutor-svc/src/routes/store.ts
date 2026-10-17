@@ -111,10 +111,10 @@ export function registerStoreRoutes(
       }
 
       const payload = await buildLearnerEntitlementPayload(db, {
-        learnerId,
+        learnerId: resolved.learnerId,
         tenantId: resolved.tenantId,
       });
-      return payload;
+      return { ...payload, learnerId };
     },
   );
 

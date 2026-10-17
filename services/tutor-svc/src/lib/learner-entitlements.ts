@@ -1,11 +1,14 @@
 import { eq } from "drizzle-orm";
-import { learners, users } from "@aivo/db";
+import { learners, users, type Database } from "@aivo/db";
 import {
   ALL_TUTOR_KEYS,
   TUTOR_KEY_TO_SKU,
   TUTOR_SKU_TO_KEY,
   getIncludedTutorSkusForPlan,
+  getSubjectsForTutor,
   isTutorSku,
+  normalizeSubscriptionStatus,
+  resolveLearnerTutorAccess,
   type LearnerEntitlementPayload,
   type PlanId,
   type SubscriptionRecord,
@@ -14,6 +17,7 @@ import {
   type TutorSku,
   type TutorSubscriptionRecord,
 } from "@aivo/billing-entitlements";
+import { loadLearnerPlan, planAccessInputs } from "@aivo/entitlement-runtime";
 import { loadEntitlementContextForTenant } from "./entitlements.js";
 
 /**
@@ -29,24 +33,24 @@ export type { LearnerEntitlementPayload };
 export type LearnerLookupError = "not_found" | "tenant_mismatch";
 
 export async function resolveLearnerForEntitlements(
-  db: any,
+  db: Database,
   learnerId: string,
   callerTenantId: string | null | undefined,
   callerSub: string | null | undefined,
-): Promise<{ tenantId: string } | { error: LearnerLookupError }> {
+): Promise<{ learnerId: string; tenantId: string } | { error: LearnerLookupError }> {
   // Accept either learners.id (canonical learner row) or learners.userId
   // (the user account behind the learner). The web/mobile clients pass
   // user.id for learner sessions and learners.id when a parent acts on
   // behalf of a child.
   const learnerById = await db
-    .select({ tenantId: learners.tenantId, userId: learners.userId, parentId: learners.parentId })
+    .select({ learnerId: learners.id, tenantId: learners.tenantId, userId: learners.userId, parentId: learners.parentId })
     .from(learners)
     .where(eq(learners.id, learnerId))
     .limit(1);
   let row = learnerById[0];
   if (!row) {
     const learnerByUserId = await db
-      .select({ tenantId: learners.tenantId, userId: learners.userId, parentId: learners.parentId })
+      .select({ learnerId: learners.id, tenantId: learners.tenantId, userId: learners.userId, parentId: learners.parentId })
       .from(learners)
       .where(eq(learners.userId, learnerId))
       .limit(1);
@@ -61,10 +65,10 @@ export async function resolveLearnerForEntitlements(
       .where(eq(users.id, learnerId))
       .limit(1);
     if (!u[0]) return { error: "not_found" };
-    if (callerTenantId && callerTenantId !== u[0].tenantId) {
+    if (!u[0].tenantId || (callerTenantId && callerTenantId !== u[0].tenantId)) {
       return { error: "tenant_mismatch" };
     }
-    return { tenantId: u[0].tenantId };
+    return { learnerId, tenantId: u[0].tenantId };
   }
 
   if (callerTenantId && callerTenantId !== row.tenantId) {
@@ -75,7 +79,7 @@ export async function resolveLearnerForEntitlements(
   if (!callerTenantId && callerSub && callerSub !== row.userId && callerSub !== row.parentId) {
     return { error: "tenant_mismatch" };
   }
-  return { tenantId: row.tenantId };
+  return { learnerId: row.learnerId, tenantId: row.tenantId };
 }
 
 /**
@@ -89,6 +93,7 @@ export function projectLearnerEntitlements(args: {
   tenantId: string;
   subscription: SubscriptionRecord | null;
   tutorSubscriptions: readonly TutorSubscriptionRecord[];
+  includedTutors?: readonly TutorKey[];
 }): LearnerEntitlementPayload {
   const { subscription, tutorSubscriptions } = args;
   const subscriptionStatus: SubscriptionStatus | "missing" = subscription?.status ?? "missing";
@@ -126,7 +131,11 @@ export function projectLearnerEntitlements(args: {
     if (t.status === "grace_period") graceSkus.add(t.tutorSku);
   }
 
-  const includedTutors = skusToKeys([...includedSkus]);
+  const includedTutors = enterpriseLapsed
+    ? []
+    : args.includedTutors
+      ? [...args.includedTutors]
+      : skusToKeys([...includedSkus]);
   const addonTutors = enterpriseLapsed ? [] : skusToKeys([...addonSkus]);
   const graceTutors = enterpriseLapsed ? [] : skusToKeys([...graceSkus]);
 
@@ -153,21 +162,53 @@ export function projectLearnerEntitlements(args: {
 }
 
 /**
- * Build the learner entitlement payload from the same tenant-scoped
- * billing context the session-start gate uses. Keeps one source of
- * truth: a tutor is effective if its SKU is in plan-included OR the
- * tenant has an active/grace tutor add-on for it.
+ * Resolve plan membership using the same learner plan and subject policy
+ * as session entry, retaining legacy active/grace tenant tutor add-ons.
  */
 export async function buildLearnerEntitlementPayload(
-  db: any,
+  db: Database,
   args: { learnerId: string; tenantId: string },
 ): Promise<LearnerEntitlementPayload> {
-  const ctx = await loadEntitlementContextForTenant(db, args.tenantId);
+  const requestedAt = new Date();
+  const [ctx, plan] = await Promise.all([
+    loadEntitlementContextForTenant(db, args.tenantId),
+    loadLearnerPlan(db, args.learnerId, args.tenantId, requestedAt),
+  ]);
+  const inputs = planAccessInputs(plan);
+  const includedTutors = ALL_TUTOR_KEYS.filter((tutorKey) =>
+    getSubjectsForTutor(tutorKey).some((subjectId) =>
+      resolveLearnerTutorAccess({
+        ...inputs,
+        learnerId: args.learnerId,
+        tutorKey,
+        subjectId,
+        requestedAt,
+        selectedSubjects: plan.selectedSubjects,
+        // The catalog describes membership; session entry enforces actual usage.
+        usage: { committedSeconds: 0, reservedSeconds: 0 },
+      }).allowed,
+    ),
+  );
+  const subscription: SubscriptionRecord | null = plan.source === "none"
+    ? null
+    : {
+        plan: plan.planId,
+        status: inputs.enterpriseContract
+          ? inputs.enterpriseContract.status === "active" ? "active" : "inactive"
+          : normalizeSubscriptionStatus(inputs.subscriptionStatus),
+        ...(plan.source === "tenant" && ctx.subscription
+          ? {
+              cancelAtPeriodEnd: ctx.subscription.cancelAtPeriodEnd,
+              currentPeriodEnd: ctx.subscription.currentPeriodEnd,
+            }
+          : {}),
+      };
   return projectLearnerEntitlements({
     learnerId: args.learnerId,
     tenantId: args.tenantId,
-    subscription: ctx.subscription,
+    subscription,
     tutorSubscriptions: ctx.tutorSubscriptions,
+    includedTutors,
   });
 }
 
