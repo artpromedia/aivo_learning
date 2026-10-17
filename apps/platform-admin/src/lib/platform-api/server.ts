@@ -94,7 +94,7 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   };
 }
 
-export type SvcName = "admin" | "audit" | "billing" | "identity" | "model-serving" | "tutor" | "status";
+export type SvcName = "admin" | "audit" | "billing" | "family" | "identity" | "learning" | "model-serving" | "tutor" | "status";
 
 /**
  * Outcome-preserving fetch: the overview needs to tell a refused read (403),
@@ -1562,4 +1562,18 @@ export const readStatusMaintenancesSource = (): Promise<OverviewSourceResult<Sta
     path: "/api/statuspage/maintenances",
     source: "status-page-svc \u00b7 maintenances",
     adapt: adaptStatusMaintenances,
+  });
+
+// abc-design §A — domain item bank console reads.
+export interface DomainItemBankRow {
+  itemId: string; itemKey: string; version: number; schema: string; construct: string;
+  scoringMode: string; status: string; authoredBy: string | null; reviewedBy: string | null;
+  hasAnswerKey: boolean;
+}
+export const readDomainItemsSource = (): Promise<OverviewSourceResult<DomainItemBankRow[]>> =>
+  readSource({
+    svc: "admin",
+    path: "/api/admin-svc/domain-items",
+    source: "admin-svc · domain item bank",
+    adapt: (w: any) => (Array.isArray(w?.items) ? w.items : []) as DomainItemBankRow[],
   });

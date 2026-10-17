@@ -1,0 +1,7 @@
+{
+  "total": 2,
+  "receipts": [
+    { "recordKind": "mastery_observation", "recordId": "b1f0…:attempt-1:item:check-1:2026-09-10T10:04:10.000Z", "learnerId": "7a6b…", "outcome": "retracted", "detail": { "adjudication": "retract" } },
+    { "recordKind": "learner_skill_mastery", "recordId": "7a6b…:math", "learnerId": "7a6b…", "outcome": "recomputed", "detail": { "before": { "pMastery": 0.42, "nObs": 3 }, "after": { "pMastery": 0.61, "nObs": 2 }, "observationsReplayed": 2, "retracted": 1, "corrected": 0 } }
+  ]
+}

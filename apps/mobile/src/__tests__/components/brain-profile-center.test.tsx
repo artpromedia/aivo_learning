@@ -67,6 +67,7 @@ jest.mock("@mobile/AppContext", () => ({
     goBack: jest.fn(() => true),
     canGoBack: true,
   }),
+  useLearnerApiId: () => "l-ada",
   useRouteIntent: () => null,
 }));
 

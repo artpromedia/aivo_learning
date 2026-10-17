@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { FieldError, Loading, ErrorState, type Res } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
+import { AdaptiveAssignmentsSection } from "@mobile/components/adaptiveAssignments";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 
 /**
@@ -61,6 +62,7 @@ export function TeacherAssignments({ tablet }: { tablet?: boolean }) {
           <CategoriesPanel r={categories} weightMode={weightMode} onChanged={reloadAll} />
         </View>
         <View style={tablet ? s.colRight : s.stack}>
+          <AdaptiveAssignmentsSection />
           <AssignmentsPanel r={assignments} cats={cats} catName={catName} onChanged={reloadAll} onEnterScores={setScoreFor} />
           <GradesPanel r={grades} tablet={tablet} />
         </View>

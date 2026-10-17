@@ -151,7 +151,7 @@ function canonicalJson(value: unknown): string {
  * trim every string, and treat a missing/blank name as "no external school"
  * so a whitespace-only name can never masquerade as a school binding.
  */
-function normalizeExternalSchool(value: unknown): Record<string, string> | null {
+export function normalizeExternalSchool(value: unknown): Record<string, string> | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Record<string, unknown>;
   const name = typeof raw.name === "string" ? raw.name.trim() : "";
@@ -164,8 +164,30 @@ function normalizeExternalSchool(value: unknown): Record<string, string> | null 
   return out;
 }
 
+/**
+ * Shared school-binding rule (PATCH affiliation + the F2 service-internal
+ * route): an explicit schoolId must resolve to a school in the LEARNER'S
+ * tenant; null/"" clears the link; undefined leaves it untouched. Returns
+ * "invalid_school" — never a foreign-tenant id — so affiliation can never
+ * point at another tenant's school.
+ */
+export async function resolveTenantSchoolId(
+  tx: any,
+  learnerTenantId: string | null,
+  requested: unknown,
+): Promise<string | null | undefined | "invalid_school"> {
+  if (requested === undefined) return undefined;
+  if (requested === null || requested === "") return null;
+  const [school] = await tx
+    .select({ id: schools.id, tenantId: schools.tenantId })
+    .from(schools)
+    .where(eq(schools.id, String(requested)));
+  if (!school || school.tenantId !== learnerTenantId) return "invalid_school";
+  return school.id as string;
+}
+
 /** Snapshot of the affiliation fields used for history previous/next blobs. */
-function affiliationSnapshot(row: Record<string, any>): Record<string, unknown> {
+export function affiliationSnapshot(row: Record<string, any>): Record<string, unknown> {
   return {
     schoolingMode: row.schoolingMode ?? row.schooling_mode ?? null,
     districtId: row.districtId ?? row.district_id ?? null,
@@ -649,21 +671,9 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
 
           // A tenant school id must exist in the learner's tenant — school
           // affiliation can never point at another tenant's school.
-          let schoolId: string | null | undefined = undefined;
-          if (body.schoolId !== undefined) {
-            if (body.schoolId === null || body.schoolId === "") {
-              schoolId = null;
-            } else {
-              const [school] = await tx
-                .select({ id: schools.id, tenantId: schools.tenantId })
-                .from(schools)
-                .where(eq(schools.id, String(body.schoolId)));
-              if (!school || school.tenantId !== learner.tenantId) {
-                return { kind: "invalid_school" };
-              }
-              schoolId = school.id;
-            }
-          }
+          const resolved = await resolveTenantSchoolId(tx, learner.tenantId, body.schoolId);
+          if (resolved === "invalid_school") return { kind: "invalid_school" };
+          const schoolId = resolved;
 
           const externalSchool =
             body.externalSchool !== undefined

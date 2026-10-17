@@ -83,6 +83,7 @@ import { Classwork } from "@mobile/screens/Classwork";
 import { ClassworkItem } from "@mobile/screens/ClassworkItem";
 import { TeacherWeekly } from "@mobile/screens/TeacherWeekly";
 import { ParentClasswork } from "@mobile/screens/ParentClasswork";
+import { ParentContinuity } from "@mobile/screens/ParentContinuity";
 import { Quizzes } from "@mobile/screens/Quizzes";
 import { Play } from "@mobile/screens/Play";
 import { TutorStage } from "@mobile/screens/TutorStage";
@@ -124,6 +125,7 @@ import { Settings } from "@mobile/screens/Settings";
 import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
 import { LearnerSurfaces } from "@mobile/screens/LearnerSurfaces";
 import { ParentSessions } from "@mobile/screens/ParentSessions";
+import { CorrectionNotice } from "@mobile/screens/CorrectionNotice";
 import { SessionReview } from "@mobile/screens/SessionReview";
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
@@ -450,6 +452,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     role === "parent" && screen === "learner-edit" ? <EditLearner tablet={tablet} /> :
     screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :
+    (role === "parent" || role === "teacher") && screen === "correction-notice" ? <CorrectionNotice /> :
     // Main Brain role surfaces (design handoff MB-11): parent gets the task
     // center + insights; teacher/therapist get the professional insights view.
     (role === "parent" || role === "caregiver") && screen === "brain" ? <ParentBrain tablet={tablet} /> :
@@ -521,6 +524,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
     role === "teacher" && screen === "classroom-sync" ? <TeacherWeekly tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "parent-classwork" ? <ParentClasswork tablet={tablet} /> :
+    role === "parent" && ["parent-continuity", "parent-continuity-draft", "parent-continuity-detail"].includes(screen) ? <ParentContinuity screen={screen} /> :
     role === "teacher" && screen === "assignments" ? <TeacherAssignments tablet={tablet} /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :

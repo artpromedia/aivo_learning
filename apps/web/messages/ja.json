@@ -1838,6 +1838,16 @@
         "gradeTitle": "おとなのひと手間が必要だよ",
         "gradeBody": "レッスンを始める前に、おとなが学年を設定する必要があるよ。AIVOアプリで更新してもらってね。",
         "gradeAction": "もう一度確認"
+      },
+      "withdrawal": {
+        "title": "このレッスンは更新中です",
+        "body": "このレッスンは更新中です。あとでまた確認できます。",
+        "completeBody": "学習内容は保存されています。このレッスンは更新中のため、今は進捗に反映されません。",
+        "tryLesson": "更新されたレッスンを試す",
+        "back": "ステージに戻る",
+        "keepSaved": "学習内容は保存されています。",
+        "tryUpdated": "学習内容は保存されています。更新されたレッスンを試せます。",
+        "teacherReview": "学習内容は保存されています。先生が確認します。"
       }
     },
     "specialNeeds": {
@@ -2901,7 +2911,14 @@
       "entryChangedBody": "開いたバージョンは古くなっています。最新のバージョンをはじめましょう。",
       "entryChangedRestart": "最新バージョンを始める",
       "entryWithdrawnTitle": "この課題は取り下げられました",
-      "entryWithdrawnBody": "先生がこの課題を取り下げました — 出すものはありません。"
+      "entryWithdrawnBody": "先生がこの課題を取り下げました — 出すものはありません。",
+      "savedWorkTitle": "このレッスンはです",
+      "savedWorkBody": "あなたのはされています。このレッスンはのため、まだにされません。",
+      "savedWorkTryLesson": "されたレッスンをす",
+      "savedWorkBack": "ステージにる",
+      "savedWorkKeepSaved": "あなたのはされています。",
+      "savedWorkTryUpdated": "あなたのはされています。されたレッスンをすことができます。",
+      "savedWorkTeacherReview": "あなたのはされています。がします。"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -7157,7 +7174,8 @@
       "assignments": "課題",
       "gradebook": "成績簿",
       "quizzes": "クイズ",
-      "classroomSync": "クラス同期"
+      "classroomSync": "クラス同期",
+      "reviewQueue": "レビューキュー"
     },
     "assignments": {
       "addCategory": "カテゴリを追加",
@@ -8114,11 +8132,30 @@
       "withdrawConfirm": "この課題を取り下げますか？完了済みの作業は残りますが、開いているリンクは無効になります。",
       "changeReason": "変更理由（任意）",
       "dueAt": "期限",
+      "dueAtPlaceholder": "YYYY-MM-DD",
       "save": "保存",
       "cancel": "キャンセル",
       "empty": "アダプティブ課題はまだありません。",
       "withdrawn": "取り下げ済み",
       "changedBy": "変更者：{teacher}"
+    },
+    "reviewQueue": {
+      "title": "レビュー待ちの回答",
+      "subtitle": "大人の判定待ちの自由記述ワーク。",
+      "learner": "学習者",
+      "learnerPlaceholder": "学習者ID",
+      "load": "キューを読み込む",
+      "empty": "レビューするものはありません — すべての回答に判定があります。",
+      "unavailable": "レビューキューは現在利用できません。",
+      "pending": "保留中",
+      "confirm": "正解として承認",
+      "confirmIncorrect": "不正解として承認",
+      "reject": "却下",
+      "decided": "判定を記録しました。",
+      "decideFailed": "判定を記録できませんでした。",
+      "responded": "回答",
+      "rubric": "ルーブリック",
+      "aiSuggestion": "AI提案（未適用）"
     }
   },
   "marketing": {
@@ -14473,7 +14510,25 @@
       "title": "{learner}のケアチーム",
       "deliveryWarnMsg": "{email} への招待を記録しましたが、メールを配信できませんでした。再送信できます。",
       "didNotWait": "まだありません — {name}のスタート地点はこれを待ちませんでした。届いたら、提案された更新として確認できます。",
-      "privacyRule": "各メンバーのステータスと、その入力が触れた項目は見えますが、本人が共有を選ばない限り回答そのものは見えません。相手があなたの回答を見る場合も同じルールです。"
+      "privacyRule": "各メンバーのステータスと、その入力が触れた項目は見えますが、本人が共有を選ばない限り回答そのものは見えません。相手があなたの回答を見る場合も同じルールです。",
+      "conflicts": {
+        "unavailable": "比較できません — 提出が1件のみ、または比較データがまだありません。",
+        "none": "比較済み — 貢献者間の相違はありません。",
+        "field": "{field}: 貢献者間で意見が異なります",
+        "notShared": "あなたには共有されていません",
+        "fieldLabels": {
+          "communicationMode": "コミュニケーション手段",
+          "deviceInteraction": "デバイス操作",
+          "responseMethod": "応答方法",
+          "attentionSpan": "注意持続時間",
+          "gradeLevel": "学年",
+          "subjectArea": "教科",
+          "therapyDiscipline": "療法領域"
+        }
+      },
+      "fieldsTouched": "入力が対象としたフィールド: {fields}",
+      "fieldsTouchedNone": "入力はプロフィールのフィールドを変更していません。",
+      "versions": "保存済みバージョン {count} 件"
     },
     "seats": {
       "title": "チームのアクセス",
@@ -15936,7 +15991,10 @@
       "sso": "シングルサインオン",
       "scim": "SCIM プロビジョニング",
       "baselinePolicies": "ベースラインポリシー",
-      "schoolLearners": "学習者"
+      "schoolLearners": "学習者",
+      "corrections": "修正",
+      "supportCases": "サポートケース",
+      "continuity": "継続リクエスト"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -17694,6 +17752,72 @@
         "termFallback": "学期 {number}",
         "breakFallback": "休暇",
         "skippedHeading": "スキップされた項目(休校ではないもの)"
+      }
+    },
+    "districtCorrections": {
+      "title": "コンテンツの修正",
+      "managedByPlatform": "修正はプラットフォームのコンテンツチームが管理します。",
+      "detailTitle": "インシデントの詳細",
+      "loading": "インシデントを読み込み中…",
+      "empty": "この組織で利用できる修正インシデントはありません。",
+      "notFound": "このインシデントは利用できません。",
+      "unavailable": "修正情報を読み込めませんでした。",
+      "forbidden": "利用できません",
+      "retry": "再試行",
+      "back": "インシデント一覧に戻る",
+      "status": "ステータス",
+      "scope": "対象範囲",
+      "reason": "理由",
+      "servingWindow": "提供期間",
+      "impact": "影響",
+      "coverage": "対象範囲",
+      "adjudications": "判定: 合計 {total} 件 · 配信済み {delivered} 件",
+      "noImpact": "影響レポートはまだありません。",
+      "jobs": "ジョブ",
+      "noJobs": "利用できるジョブはありません。",
+      "other": "その他",
+      "labels": {
+        "incidentKind": {
+          "content_version": "コンテンツバージョン",
+          "generated_script": "生成されたレッスンスクリプト",
+          "rubric_version": "ルーブリックのバージョン",
+          "scorer_version": "スコアラーのバージョン"
+        },
+        "incidentStatus": {
+          "identified": "特定済み",
+          "impact_previewed": "影響確認済み",
+          "quarantined": "隔離中",
+          "correcting": "修正中",
+          "recomputing": "再計算中",
+          "reconciling": "照合中",
+          "closed": "完了",
+          "cancelled": "取消"
+        },
+        "jobKind": {
+          "impact_scan": "影響スキャン",
+          "quarantine_fanout": "隔離配信",
+          "recompute": "再計算",
+          "reconcile": "照合"
+        },
+        "jobStatus": {
+          "pending": "保留中",
+          "running": "実行中",
+          "completed": "完了",
+          "failed": "失敗",
+          "dead_letter": "恒久的な失敗"
+        },
+        "impactCount": {
+          "knownAffected": "既知の影響対象",
+          "uncertainLineage": "系譜不明",
+          "alreadyCorrected": "修正済み",
+          "unaffected": "影響なし",
+          "learners": "学習者",
+          "tenants": "テナント"
+        },
+        "coverage": {
+          "complete": "完全",
+          "partial": "部分的"
+        }
       }
     }
   },
@@ -26984,7 +27108,9 @@
         "heading": "現在の指導上の推定",
         "bands": "自力バンド {independent} · 支援バンド {supported} · 指導バンド {instructional}",
         "sufficiency": "証拠 {level}",
-        "noExactGrade": "正確な学年相当は表示されません：この領域に適用できる検証済み尺度が設定されていないためです。"
+        "noExactGrade": "正確な学年相当は表示されません：この領域に適用できる検証済み尺度が設定されていないためです。",
+        "scaleExpiredNotice": "正確なスケールの主張を{date}に取り下げました：スケールが期限切れです。指導範囲は引き続き表示されます。",
+        "exactGrade": "正確な学年相当値 {value}（スケール有効期限 {expires}）。"
       },
       "nextChecks": {
         "heading": "次のチェック",
@@ -27140,7 +27266,7 @@
         "measuredCta": "修正を提案 →"
       },
       "bridgeWarmup": "このレッスンはぜんていスキルのみじかいウォームアップからはじまります。ターゲットのねんきゅうにはカウントされません。",
-      "bridgeFoundation": "{target}のまえに{plannedSessions}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。"
+      "bridgeFoundation": "{target}のまえに{low}–{high}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。"
     },
     "objectivePin": {
       "heading": "教師の目標ピン",
@@ -27161,7 +27287,7 @@
       },
       "foundation": {
         "title": "まずきそをつくるよ",
-        "body": "メインのもくひょうのまえに{plannedSessions}セッションかかるよ。"
+        "body": "メインのもくひょうのまえに{low}–{high}セッションかかるよ。"
       },
       "foundationNoCount": "メインのもくひょうのまえにすうセッションかかるよ。"
     },
@@ -27170,7 +27296,7 @@
         "body": "このレッスンはぜんていスキルのみじかいウォームアップからはじまります。ターゲットのねんきゅうにはカウントされません。"
       },
       "foundation": {
-        "body": "{target}のまえに{plannedSessions}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。",
+        "body": "{target}のまえに{low}–{high}セッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。",
         "bodyNoCount": "もくひょうのまえにすうセッションのぜんていスキルブロックがけいかくされています。ターゲットのねんきゅうにはカウントされません。"
       }
     },
@@ -27314,8 +27440,8 @@
     "accessEnded": {
       "title": "{learner}u306eu30d7u30edu30d5u30a3u30fcu30ebu3078u306eu30a2u30afu30bbu30b9u306f{date}u306bu7d42u4e86u3057u307eu3057u305fu3002",
       "body": "{date}u307eu3067u306bu8ffdu52a0u3057u305fu5185u5bb9u306fu3001u5f15u304du7d9au304du6a29u9650u306eu3042u308bu4ebau306e{learner}u306eu5c65u6b74u306bu6b8bu308au307eu3059u304cu3001u3053u3053u3067u306fu898bu3048u306au304fu306au308au307eu3059u3002",
-      "titleNoName": "\u3053\u306e\u5b66\u7fd2\u8005\u306e\u30d7\u30ed\u30d5\u30a3\u30fc\u30eb\u3078\u306e\u30a2\u30af\u30bb\u30b9\u306f{date}\u306b\u7d42\u4e86\u3057\u307e\u3057\u305f\u3002",
-      "bodyNoName": "{date}\u307e\u3067\u306b\u8ffd\u52a0\u3057\u305f\u5185\u5bb9\u306f\u3001\u5f15\u304d\u7d9a\u304d\u6a29\u9650\u306e\u3042\u308b\u4eba\u306e\u3053\u306e\u5b66\u7fd2\u8005\u306e\u5c65\u6b74\u306b\u6b8b\u308a\u307e\u3059\u304c\u3001\u3053\u3053\u3067\u306f\u898b\u3048\u306a\u304f\u306a\u308a\u307e\u3059\u3002"
+      "titleNoName": "この学習者のプロフィールへのアクセスは{date}に終了しました。",
+      "bodyNoName": "{date}までに追加した内容は、引き続き権限のある人のこの学習者の履歴に残りますが、ここでは見えなくなります。"
     },
     "queuedRejected": {
       "title": "u30aau30d5u30e9u30a4u30f3u3067u4fddu5b58u3057u305fu4feeu6b63u3092u9001u4fe1u3067u304du307eu305bu3093u3067u3057u305fu3002",
@@ -27430,5 +27556,581 @@
       "write": "あなたの文章"
     },
     "check": "チェック"
+  },
+  "correctionNotice": {
+    "eyebrow": "学習サポート",
+    "title": "学習状況のお知らせ",
+    "loading": "お知らせを読み込んでいます…",
+    "notAvailable": "このお知らせは表示できません。",
+    "notFound": "この学習のお知らせは見つかりませんでした。",
+    "unavailable": "現在お知らせを読み込めません。しばらくしてからもう一度お試しください。",
+    "whatChanged": "変更内容",
+    "savedWork": "保存済みの学習内容はそのまま残ります。この修正によって削除されることはありません。",
+    "skills": "学習の結果",
+    "before": "変更前",
+    "after": "変更後",
+    "noSkillReceipts": "スキルごとの変更はありません。",
+    "notAffected": "今回の修正は、この学習者の学習内容に影響していません。",
+    "reviewPending": "一部の記録が不明確なため、学習の専門スタッフが確認しています。",
+    "updated": "更新日時：{date}",
+    "skillRecomputed": "スキルの推定値を更新しました",
+    "skillReviewRequired": "専門スタッフが確認しています",
+    "skillRetracted": "以前の結果を取り消しました",
+    "skillUpdated": "更新しました"
+  },
+  "continuity": {
+    "overview": {
+      "title": "学習者の継続性",
+      "entryLink": "学校と支払いの継続性",
+      "intro": "学校とのリンクと,学習記録,共有許可,支払い責任に関する申請を確認します.",
+      "inFlight": "申請を処理中",
+      "links": "有効な学校リンク",
+      "activeLink": "有効な学校プログラムリンク",
+      "scope": "共有する情報",
+      "noScopes": "共有される情報はありません.",
+      "noLinks": "有効な学校リンクはありません.",
+      "start": "申請を開始",
+      "history": "申請履歴",
+      "noHistory": "継続性に関する申請はまだありません.",
+      "schoolLookupUnavailable": "移行先の学校を特定する方法がないため、ここからこの申請を開始できません.",
+      "noActiveLink": "終了できる有効な学校リンクはありません."
+    },
+    "kinds": {
+      "family_to_school_link": {
+        "title": "学校とリンク",
+        "description": "学習者の限定的な学校リンクを申請します."
+      },
+      "school_programme_exit": {
+        "title": "学校プログラムを終了",
+        "description": "有効な学校プログラムリンクの終了を申請します."
+      },
+      "school_change": {
+        "title": "学校を変更",
+        "description": "学校の変更を申請し,共有される可能性のある情報を確認します."
+      },
+      "payer_change": {
+        "title": "支払者を変更",
+        "description": "家庭の支払い責任の変更を申請します."
+      }
+    },
+    "draft": {
+      "title": "新しい継続性申請",
+      "unknownKind": "この申請タイプは利用できません.",
+      "activeLink": "終了する学校リンク",
+      "chooseLink": "有効な学校リンクを選択",
+      "activeLinkChoice": "有効な学校リンク {number}",
+      "householdTarget": "家庭が支払い責任を引き受けます.",
+      "householdPayer": "AIVO家庭",
+      "sponsorUnavailable": "学校スポンサーによる支払い変更には,受け入れ先の学校ディレクトリが必要です."
+    },
+    "states": {
+      "loading": "継続性情報を読み込み中",
+      "empty": "表示する情報はありません",
+      "forbidden": "この情報へのアクセス権がありません.",
+      "unavailable": "継続性情報は現在利用できません.",
+      "pending": "申請を処理中",
+      "partial": "一部の情報を利用できません",
+      "partialBody": "利用可能な情報を以下に表示します.残りを確認するには再読み込みしてください.",
+      "readUnavailable": "情報を読み込めませんでした.もう一度お試しください.",
+      "success": "継続性情報は最新です."
+    },
+    "actions": {
+      "reload": "再読み込み",
+      "reloadLatest": "最新情報を再読み込み",
+      "openTransition": "申請を開く",
+      "start": "申請を開始",
+      "createDraft": "下書きを作成",
+      "backToOverview": "継続性に戻る",
+      "preview": "プレビューを更新",
+      "approve": "このプレビューを承認",
+      "reject": "この申請を却下",
+      "commit": "承認済みの申請を続行",
+      "cancel": "申請をキャンセル",
+      "compensate": "修正を申請"
+    },
+    "errors": {
+      "inFlight": "別の継続性申請がすでに処理中です.",
+      "stalePreview": "このプレビューは最新ではありません.",
+      "staleVersion": "開いた後に申請が変更されました.",
+      "verificationRequired": "この決定の前に追加の確認が必要です.",
+      "scopeNotAllowed": "その共有範囲は許可されていません.",
+      "crossTenantDenied": "この申請は現在の学校の境界を越えられません.",
+      "partyNotRequired": "この段階であなたの決定は必要ありません.",
+      "decisionAlreadyRecorded": "決定はすでに記録されています.",
+      "notCompensable": "この領収情報は取り消せません.",
+      "generic": "申請を完了できませんでした.続行する前に最新情報を再読み込みしてください."
+    },
+    "headings": {
+      "learningRecords": "学習記録",
+      "sharingPermission": "共有許可",
+      "paymentResponsibility": "支払い責任"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "学習者の記録は現在の家庭テナントに保持されます.",
+        "sharing": "承認済みプレビューに記載された情報のみ共有できます."
+      },
+      "school_programme_exit": {
+        "learning": "学習者の履歴は家庭の記録に保持されます.",
+        "sharing": "承認済みプレビューの内容に従って有効な学校リンクを終了できます."
+      },
+      "school_change": {
+        "learning": "学習者の記録は現在の家庭テナントに保持されます.",
+        "sharing": "承認済みプレビューに記載された情報のみ共有できます."
+      },
+      "payer_change": {
+        "payment": "この申請で支払者が変更されます.",
+        "unchanged": "学習記録と共有許可は変更されません."
+      }
+    },
+    "scopes": {
+      "profile_basics": "基本プロフィール",
+      "progress_summary": "進捗の概要",
+      "mastery_estimates": "習得度の推定",
+      "accommodations_active": "有効な配慮",
+      "assessment_history": "評価履歴",
+      "iep_documents": "学習支援書類"
+    },
+    "previewSections": {
+      "shared": "共有",
+      "private": "非公開のまま",
+      "review": "確認が必要",
+      "unavailable": "利用不可"
+    },
+    "previewItems": {
+      "affiliation": "学校との所属",
+      "payer": "支払い責任",
+      "records": "学習記録",
+      "reassessment": "再評価",
+      "accountManagement": "アカウント管理",
+      "candidate": "候補者の記録",
+      "evidenceCompatibility": "証拠の適合性",
+      "guardianVerification": "保護者の確認",
+      "link": "学校とのリンク",
+      "planAssignment": "プランの割り当て",
+      "secondGuardian": "2人目の保護者",
+      "staff": "指定された職員"
+    },
+    "evidence": {
+      "compatible": "互換性あり",
+      "incompatible": "互換性なし",
+      "stale": "古い情報"
+    },
+    "statuses": {
+      "drafted": "下書き",
+      "previewed": "プレビュー準備完了",
+      "awaiting_decisions": "決定待ち",
+      "authorized": "承認済み",
+      "committing": "適用中",
+      "committed": "完了",
+      "cancelled": "キャンセル済み",
+      "compensated": "修正済み",
+      "failed": "要対応"
+    },
+    "other": "その他",
+    "detail": {
+      "title": "継続性申請",
+      "version": "申請バージョン",
+      "preview": "プレビュー",
+      "previewVersion": "プレビューバージョン",
+      "effects": "申請の影響",
+      "receipts": "操作の領収情報",
+      "outcome": "結果",
+      "externalStatus": "外部ステータス",
+      "affiliationUnchanged": "外部の学校所属は変更されていません.",
+      "none": "なし",
+      "evidence": "証拠の互換性",
+      "reassessment": "再評価の振り分け",
+      "yes": "はい",
+      "no": "いいえ",
+      "irreversibleWarning": "一部の外部操作は元に戻せない場合があります ({count}).",
+      "staleBody": "最新の申請とプレビューを再読み込みしてください.操作は自動で再試行されていません.",
+      "reason": "理由",
+      "commitPending": "申請を適用中です.このページで最終的な領収情報を確認します.",
+      "commitFailed": "未完了の操作があるため申請を停止しました.再開する前に各領収情報を確認してください.",
+      "previewPending": "プレビューはまだ生成されていません。生成すると何が変わるか確認できます。"
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {
+        "access_failure": "アクセスの問題",
+        "instructional_plateau": "学習の進展が停滞",
+        "repeated_uncertainty": "繰り返しの不確かさ",
+        "unresolved_conflict": "未解決の対立",
+        "nonclinical_support_need": "非臨床的な支援ニーズ"
+      },
+      "statuses": {
+        "open": "未対応",
+        "assigned": "割り当て済み",
+        "acknowledged": "受付済み",
+        "in_progress": "対応中",
+        "awaiting_outcome": "結果待ち",
+        "escalated": "上位に引き継ぎ済み",
+        "reviewer_unavailable": "レビュー担当者が不在",
+        "resolved": "解決済み",
+        "closed": "終了"
+      },
+      "urgencies": {
+        "routine": "通常",
+        "elevated": "高め",
+        "urgent": "緊急"
+      },
+      "actionKinds": {
+        "recommendation_applied": "推奨事項を適用",
+        "accommodation_requested": "配慮を依頼",
+        "instructional_adjustment": "指導の調整",
+        "human_session": "人によるセッション",
+        "access_fix": "アクセス修正",
+        "referral_nonclinical": "非臨床的な紹介"
+      },
+      "outcomeVerdicts": {
+        "improved": "改善",
+        "unchanged": "変化なし",
+        "worsened": "悪化",
+        "insufficient_evidence": "証拠不十分"
+      },
+      "closureReasons": {
+        "resolved_with_evidence": "証拠を伴う解決",
+        "no_longer_applicable": "該当しなくなった",
+        "duplicate_of": "次の重複",
+        "safeguarding_handoff": "保護担当への引き継ぎ",
+        "learner_left": "学習者が離れた"
+      },
+      "roles": {
+        "teacher": "教師",
+        "therapist": "セラピスト",
+        "case_manager": "ケースマネージャー",
+        "sped_lead": "特別支援教育責任者",
+        "school_admin": "学校管理者",
+        "district_admin": "学区管理者"
+      },
+      "availabilityStatuses": {
+        "available": "対応可能",
+        "on_leave": "休暇中"
+      }
+    },
+    "title": "サポートケース",
+    "intro": "非臨床のサポートケースを確認し, 調整します. 詳細には識別子と対応記録のみを表示し, 学習者の語りは表示しません.",
+    "queueTitle": "ケース一覧",
+    "filterStatus": "状態",
+    "all": "すべて",
+    "filterOwner": "担当者",
+    "allOwners": "すべて",
+    "mine": "自分の担当",
+    "specificOwner": "担当者 ID で指定",
+    "ownerUserId": "担当者ユーザー ID",
+    "learnerId": "学習者 ID",
+    "applyFilters": "絞り込みを適用",
+    "loading": "ケースを読み込み中...",
+    "forbidden": "このケース一覧へのアクセス権がありません.",
+    "unavailable": "サポートケースは現在利用できません.",
+    "empty": "条件に一致するケースはありません.",
+    "caseId": "ケース ID",
+    "category": "カテゴリ",
+    "status": "状態",
+    "urgency": "緊急度",
+    "owner": "担当者",
+    "sla": "次の期限",
+    "unassigned": "未割り当て",
+    "noDeadline": "期限はありません",
+    "backToQueue": "ケース一覧に戻る",
+    "notFound": "このサポートケースは見つかりません.",
+    "stale": "ケースは表示後に変更されました. 続行する前に最新の内容を再読み込みしてください.",
+    "reload": "最新の内容を再読み込み",
+    "saved": "変更を保存しました.",
+    "pending": "保存中...",
+    "timeline": "タイムライン",
+    "noEvents": "イベントはありません.",
+    "actionsTitle": "スタッフの対応",
+    "assign": "割り当て",
+    "acknowledge": "確認",
+    "recordAction": "実施した対応を記録",
+    "recordOutcome": "対応結果を記録",
+    "handoff": "引き継ぎ",
+    "resolve": "解決",
+    "close": "終了",
+    "reopen": "再開",
+    "noAvailableActions": "この役割とケース状態で利用できる操作はありません.",
+    "availabilityTitle": "自分の対応可能状況",
+    "availabilityNote": "ケース確認の対応可能状況を設定します. この画面では現在の設定を読み取れません.",
+    "availabilitySaved": "対応可能状況を保存しました.",
+    "actionHistory": "実施した対応と結果",
+    "noActions": "実施した対応は記録されていません.",
+    "appliedAt": "実施日時",
+    "outcomeDueAt": "結果確認期限",
+    "receipt": "証跡",
+    "outcome": "結果",
+    "notRecorded": "未記録",
+    "submit": "送信",
+    "version": "バージョン",
+    "ownerRole": "担当者の役割",
+    "toUserId": "引き継ぎ先のユーザー ID",
+    "toRole": "引き継ぎ先の役割",
+    "nextAction": "次の対応",
+    "nextActionDueAt": "次の対応期限",
+    "actionKind": "対応の種類",
+    "recommendationId": "推奨 ID",
+    "sessionRef": "セッション参照",
+    "requestId": "リクエスト ID",
+    "evidenceIds": "証拠 ID (カンマ区切り)",
+    "observedAt": "確認日時",
+    "verdict": "判定",
+    "actionId": "対応 ID",
+    "reason": "理由",
+    "duplicateOf": "重複ケース ID",
+    "safeguardingRef": "保護対応の参照",
+    "setAvailability": "対応可能状況を保存",
+    "availabilityStatus": "対応可能状況",
+    "from": "開始",
+    "until": "終了",
+    "backupUserId": "代理担当者ユーザー ID",
+    "errors": {
+      "NOT_FOUND": "許可された範囲内でケースが見つかりません.",
+      "STALE_VERSION": "最後の読み取り後にケースが変更されました. 最新の内容を再読み込みしてください. 変更は再試行されていません.",
+      "ILLEGAL_TRANSITION": "現在のケース状態からこの遷移はできません.",
+      "CLOSURE_CRITERIA_UNMET": "ケースが必要な終了条件を満たしていません.",
+      "ASSIGNEE_HAS_NO_ACCESS": "指定された担当者はこの学習者への有効なアクセス権がありません.",
+      "RECEIPT_REQUIRED": "有効な実施済み対応の証跡が必要です.",
+      "VALIDATION_FAILED": "送信されたフィールドのいずれかが無効です.",
+      "FORBIDDEN": "役割または有効な関係により, この操作は許可されていません.",
+      "UNAUTHENTICATED": "セッションが無効です. 再度サインインしてください.",
+      "SERVICE_UNREACHABLE": "サポートケースサービスに接続できません. 変更は確認されていません."
+    },
+    "validationErrors": {
+      "backupUserId": "自分以外の担当者を代理として選択してください.",
+      "from": "有効な開始日時を入力してください.",
+      "until": "有効な終了日時を入力してください.",
+      "dateRange": "終了日時は開始日時より後にしてください."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "継続リクエスト",
+    "filterLabel": "リクエストを絞り込む",
+    "filters": {
+      "pending": "保留中",
+      "authorized": "承認済み",
+      "committed": "適用済み",
+      "cancelled": "キャンセル済み"
+    },
+    "loading": "リクエストを読み込み中...",
+    "forbidden": "これらのリクエストを表示する権限がありません。",
+    "retry": "再試行",
+    "empty": "学校で待機中のリクエストはありません。",
+    "kind": "リクエスト種別: {kind}",
+    "learnerId": "学習者ID: {id}",
+    "pendingDecision": "保留中の判断: {party}",
+    "detailTitle": "継続リクエスト: {kind}",
+    "statusVersion": "状態: {status} · バージョン {version}",
+    "stale": "判断を保存する前にリクエストが変更されました。",
+    "reloadLatest": "最新の内容を再読み込み",
+    "back": "リクエスト一覧に戻る",
+    "shared": "共有される情報",
+    "private": "非公開のまま",
+    "review": "確認が必要",
+    "unavailable": "利用不可",
+    "saving": "保存中...",
+    "approve": "承認",
+    "reject": "拒否",
+    "rejectConfirmTitle": "このリクエストを拒否しますか？",
+    "confirmReject": "拒否を確定",
+    "cancel": "キャンセル",
+    "verification": {
+      "title": "確認情報",
+      "required": "アカウント管理を復旧するには、確認方法を選び、その参照情報を入力してください。",
+      "methodLabel": "確認方法",
+      "methodPlaceholder": "確認方法を選択",
+      "guardian": "保護者による確認",
+      "adminReview": "管理者による審査",
+      "referenceLabel": "確認参照情報"
+    },
+    "receiptTitle": "判断の記録",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "この学習者には別の継続リクエストが進行中です。",
+      "STALE_PREVIEW": "プレビューが最新ではありません。判断前に再読み込みしてください。",
+      "STALE_VERSION": "リクエストのバージョンが変更されました。最新の内容を読み込んでください。",
+      "ILLEGAL_TRANSITION": "このリクエストにはもう判断できません。",
+      "PARTY_NOT_REQUIRED": "このリクエストでは移行先管理者の判断は不要です。",
+      "DECISION_ALREADY_RECORDED": "このプレビューの判断はすでに記録されています。",
+      "VERIFICATION_REQUIRED": "この判断の前に確認が必要です。",
+      "SCOPE_NOT_ALLOWED": "このリクエストは許可された範囲外です。",
+      "CROSS_TENANT_DENIED": "このリクエストは別の組織に属しています。",
+      "NOT_COMPENSABLE": "要求された変更は元に戻せません。",
+      "AUTHORITY_REVOKED": "判断する権限が無効になっています。",
+      "IDEMPOTENCY_KEY_REUSED": "このリクエストキーは別のリクエストに使用済みです。",
+      "VALIDATION_FAILED": "判断内容が受け付けられませんでした。",
+      "NOT_FOUND": "継続リクエストが見つかりません。",
+      "FORBIDDEN": "このリクエストを判断する権限がありません。",
+      "SVC_403": "このリクエストを判断する権限がありません。",
+      "SVC_409": "リクエストが変更されました。最新の内容を読み込んでください。",
+      "VERSION_CONFLICT": "このリクエストはサーバー上で変更されました。判断する前に再読み込みしてください。",
+      "unknown": "判断を保存できませんでした。"
+    }
+  },
+  "measurement": {
+    "districtTitle": "学習の測定",
+    "listDescription": "測定プロトコルとコホート結果を読み取り専用で表示します。",
+    "protocols": "測定プロトコル",
+    "status": "ステータス",
+    "purpose": "目的",
+    "allStatuses": "すべてのステータス",
+    "allPurposes": "すべての目的",
+    "draft": "下書き",
+    "active": "有効",
+    "amended": "改訂済み",
+    "closed": "終了",
+    "operationalPilot": "運用パイロット",
+    "researchStudy": "研究",
+    "emptyList": "利用できる測定プロトコルはありません。",
+    "loading": "測定情報を読み込んでいます...",
+    "protocolForbidden": "この測定プロトコルを表示する権限がありません。",
+    "protocolUnavailable": "測定情報を一時的に利用できません。",
+    "protocolNotFound": "この測定プロトコルは見つかりませんでした。",
+    "reloadLatest": "最新情報を再読み込み",
+    "backToProtocols": "プロトコル一覧に戻る",
+    "version": "バージョン",
+    "amendments": "改訂",
+    "reviewerAssignments": "審査担当者",
+    "cohortFunnel": "コホートの進行状況",
+    "exports": "集計エクスポート",
+    "results": "コホート結果",
+    "noExports": "利用できる集計エクスポートはありません。",
+    "noResults": "コホート結果は返されていません。",
+    "insufficientEvidence": "証拠不十分",
+    "participation": "測定への参加",
+    "participants": "参加者",
+    "participationForbidden": "この学習者の参加情報を表示できません。",
+    "participationUnavailable": "参加情報を一時的に利用できません。",
+    "consentPurpose": "同意の目的",
+    "notReported": "報告なし",
+    "stage": "段階",
+    "exit": "退出",
+    "notExited": "退出記録なし",
+    "exitReason": "退出理由",
+    "observations": "観察件数",
+    "noObservations": "観察件数は返されていません。",
+    "window": "期間",
+    "independent": "独立",
+    "supported": "支援あり",
+    "accessBarrier": "アクセス障壁",
+    "notAssessed": "未評価",
+    "withdraw": "参加を取り消す",
+    "withdrawTitle": "参加を取り消しますか？",
+    "withdrawBody": "過去の観察記録は保持されます。この操作で終了するのは今後の参加のみです。",
+    "confirmWithdraw": "取り消す",
+    "cancel": "キャンセル",
+    "withdrawalRecorded": "取り消し結果",
+    "withdrawStale": "参加記録が変更された可能性があります。再試行する前に再読み込みしてください。",
+    "withdrawUnavailable": "取り消しを記録できませんでした。後でもう一度お試しください。",
+    "invitedUntracked": "未追跡 — 招待はAIVOの外部で送信されます"
+  },
+  "learnerSupportCases": {
+    "title": "支援ケース",
+    "loading": "支援ケースを読み込んでいます...",
+    "empty": "この学習者の支援ケースはありません。",
+    "unavailable": "支援ケースの情報は一時的に利用できません。",
+    "stale": "支援ケースの情報が古い可能性があります。最新の情報を再読み込みしてください。",
+    "reload": "最新の情報を再読み込み",
+    "category": "カテゴリ",
+    "status": "状態",
+    "signalCount": "シグナル",
+    "evidenceCounts": "根拠の件数",
+    "findingCount": "所見",
+    "observationCount": "観察",
+    "recommendationCount": "推奨",
+    "createdAt": "作成日時",
+    "updatedAt": "更新日時",
+    "lastSignalAt": "最新のシグナル",
+    "assignedAt": "割り当て日時",
+    "acknowledgedAt": "確認日時",
+    "nextActionDueAt": "次の対応期限",
+    "reviewDeadlineAt": "確認期限",
+    "resolvedAt": "解決日時",
+    "closedAt": "終了日時",
+    "notReported": "未報告"
+  },
+  "productSuccessLabels": {
+    "other": "その他",
+    "decision": "判断",
+    "party": "当事者",
+    "previewVersion": "プレビュー版",
+    "recordedAt": "記録日時",
+    "verificationMethod": "確認方法",
+    "pastObservationsKept": "過去の観察記録は保持されます",
+    "guardianWithdrawalReason": "この研究から辞退しました",
+    "unknownValue": "不明",
+    "suppressed": "非表示",
+    "yes": "はい",
+    "no": "いいえ",
+    "transitionKinds": {
+      "familyToSchoolLink": "家庭と学校の連携",
+      "schoolProgrammeExit": "学校プログラムからの退出",
+      "schoolChange": "転校",
+      "payerChange": "支払者の変更",
+      "duplicateReview": "重複の確認",
+      "accountManagerRecovery": "アカウント管理者の復旧"
+    },
+    "statuses": {
+      "drafted": "下書き作成済み",
+      "previewed": "プレビュー済み",
+      "awaitingDecisions": "判断待ち",
+      "authorized": "承認済み",
+      "committing": "処理中",
+      "committed": "処理完了",
+      "cancelled": "キャンセル済み",
+      "compensated": "補償済み",
+      "failed": "失敗",
+      "draft": "下書き",
+      "active": "有効",
+      "amended": "変更済み",
+      "closed": "終了",
+      "open": "未対応",
+      "assigned": "割り当て済み",
+      "acknowledged": "確認済み",
+      "inProgress": "進行中",
+      "awaitingOutcome": "結果待ち",
+      "escalated": "エスカレーション済み",
+      "reviewerUnavailable": "審査担当者が不在",
+      "resolved": "解決済み",
+      "ended": "終了"
+    },
+    "decisionParties": {
+      "sourceGuardian": "移行元の保護者",
+      "sourceAdmin": "移行元の管理者",
+      "destinationAdmin": "移行先の管理者",
+      "destinationGuardian": "移行先の保護者",
+      "platformReviewer": "プラットフォーム審査担当者",
+      "secondGuardian": "第二の保護者"
+    },
+    "decisions": {
+      "approve": "承認",
+      "reject": "却下"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "独立審査担当者",
+      "analyst": "分析担当者",
+      "dataSteward": "データ管理者"
+    },
+    "measurementStages": {
+      "eligible": "対象",
+      "invited": "招待済み",
+      "consented": "同意済み",
+      "enrolled": "登録済み",
+      "activated": "有効化済み",
+      "assessed": "評価済み",
+      "retained": "継続中"
+    },
+    "measurementExits": {
+      "withdrawn": "辞退",
+      "excluded": "除外",
+      "lostToFollowUp": "追跡不能"
+    },
+    "supportCategories": {
+      "accessFailure": "アクセスの問題",
+      "instructionalPlateau": "学習の停滞",
+      "repeatedUncertainty": "繰り返す不確かさ",
+      "unresolvedConflict": "未解決の競合",
+      "nonclinicalSupportNeed": "非臨床的な支援ニーズ"
+    }
   }
 }

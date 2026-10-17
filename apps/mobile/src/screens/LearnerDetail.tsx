@@ -5,7 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun } from "@mobile/shared";
 import type { BrainCloneState, ParentGradebook } from "@/lib/api";
 import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
-import { useApp, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
+import { useApp, useLearnerApiId, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
@@ -18,6 +18,8 @@ import { PinGate } from "@mobile/screens/PinGate";
 import { Icon } from "@mobile/icons";
 import { initialsFor } from "@mobile/presentation";
 import { learnerMetaLine } from "@mobile/learnerMeta";
+import { MeasurementParticipationCard } from "@mobile/components/MeasurementParticipationCard";
+import { LearnerSupportCasesCard } from "@mobile/components/LearnerSupportCasesCard";
 
 type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team" | "homework" | "gradebook";
 const TAB_IDS: readonly TabId[] = ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"];
@@ -39,7 +41,8 @@ const masteryLabel: Record<string, string> = { new: "masteryNew", building: "mas
 
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
-  const { detail, role, activeLearnerId, setScreen, navigate } = useApp();
+  const { detail, role, setScreen, navigate } = useApp();
+  const learnerApiId = useLearnerApiId();
   const intent = useRouteIntent("learner-detail");
   const t = useTranslations("mobile.pages.learnerDetail");
   const tMeta = useTranslations("mobile.components.learnerMeta");
@@ -49,7 +52,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   // arriving from a restored route or a bare link resolves to the learner the
   // rest of the app is showing. NEVER a hardcoded fallback identity: with no
   // learner at all, the honest pick-a-learner guard renders below.
-  const id = intent?.learnerContext ?? detail?.id ?? activeLearnerId ?? "";
+  const id = intent?.learnerContext ?? detail?.id ?? learnerApiId ?? "";
   // Tripwire (handoff §04.4): a profile opened for a specific learner NEVER
   // renders another learner. `id` derives from the intent first, so this can
   // only fire if the resolution above drifts — fail loudly in dev, not by
@@ -233,7 +236,15 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   );
                 }
                 const main =
-                  tab === "overview" ? (tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />) :
+                  tab === "overview" ? (
+                    <View style={{ gap: 14 }}>
+                      {tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />}
+                      {role === "parent" ? <MeasurementParticipationCard learnerId={id} /> : null}
+                      {(role === "parent" || role === "teacher") && detail?.kind === "learner"
+                        ? <LearnerSupportCasesCard learnerId={id} />
+                        : null}
+                    </View>
+                  ) :
                   tab === "goals" ? <Goals iep={iep.data} /> :
                   tab === "progress" ? (
                     <>

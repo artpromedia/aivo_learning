@@ -84,6 +84,55 @@ export async function requireCapability(
   return payload;
 }
 
+/**
+ * Allow when the actor holds ANY of `capabilities` (e.g. a read gated on
+ * `curriculum.read` OR `content.manage`). Same fail-closed decision, same
+ * structured denial as `requireCapability`; the denial names the FIRST
+ * capability (the canonical one for the route) so client tooling has one
+ * stable `required_capability` to reason about.
+ */
+export async function requireAnyCapability(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  capabilities: readonly [PlatformCapability, ...PlatformCapability[]],
+): Promise<PlatformActor | null> {
+  const auth = req.headers.authorization;
+  if (!auth || !auth.startsWith("Bearer ")) {
+    reply.code(401).send({ error: "missing_bearer_token" });
+    return null;
+  }
+  let payload: PlatformActor;
+  try {
+    payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as PlatformActor;
+  } catch {
+    reply.code(401).send({ error: "invalid_token" });
+    return null;
+  }
+  const decisions = capabilities.map((c) => decidePlatformCapability(payload, c));
+  const granted = decisions.find((d) => d.allowed);
+  if (granted) {
+    (req as FastifyRequest & { user?: PlatformActor }).user = payload;
+    return payload;
+  }
+  const decision = decisions[0] as Extract<ReturnType<typeof decidePlatformCapability>, { allowed: false }>;
+  const capability = capabilities[0];
+  denials.increment(1, { capability, reason: decision.reason, role: payload.role ?? "unknown" });
+  logger.warn(
+    platformDenialEvent(decision, payload, {
+      service: "admin-svc",
+      method: req.method,
+      path: req.url,
+    }) as Record<string, unknown>,
+    "platform capability denied",
+  );
+  reply.code(403).send({
+    error: "forbidden",
+    required_capability: capability,
+    reason: decision.reason,
+  });
+  return null;
+}
+
 /** preHandler form for routes that gate declaratively. */
 export function capabilityPreHandler(capability: PlatformCapability) {
   return async (req: FastifyRequest, reply: FastifyReply): Promise<void> => {

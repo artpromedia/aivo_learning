@@ -29,6 +29,7 @@ import { AppState } from "react-native";
 import { OfflineOutbox } from "@/lib/offline/offlineOutbox";
 import { LessonCache } from "@/lib/offline/lessonCache";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
+import * as api from "@/lib/api";
 import { secureKeyValueStore } from "./secureStorage";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
 import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
@@ -150,6 +151,16 @@ export async function flushOutbox(): Promise<void> {
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
       accountId: durableAccount,
+      revalidate: async (versions: string[]) => {
+        const result = await api.revalidateContent(versions);
+        if (result.status !== "success" || !result.data) throw new Error("Content status is unavailable");
+        return new Map(
+          result.data.results.map((answer) => [
+            answer.contentVersion,
+            { status: answer.status, incidentId: answer.incidentId },
+          ]),
+        );
+      },
     });
   } catch {
     /* flush must never throw into UI code — ops stay queued */

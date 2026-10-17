@@ -92,7 +92,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     optionalQuery: [],
     fragments: [],
     subviews: [],
-    evidence: ["useRouteIntent(", "params?.sessionId", "app.activeLearnerId"],
+    evidence: ["useRouteIntent(", "params?.sessionId", "useLearnerApiId("],
   },
   {
     // Parent read-only classwork mirror (ADR 0044) — learner-scoped read.
@@ -104,6 +104,14 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.learnerId"],
   },
   {
+    component: "ParentContinuity",
+    consumes: ["learnerId", "transitionId"],
+    optionalQuery: ["kind"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "intent?.params.learnerId", "intent?.params.transitionId", "intent?.query.kind", "api.getContinuityTransition("],
+  },
+  {
     // Classroom implementation view (design handoff 2026-09, Surface F2): a
     // link to one learner's duties opens THAT learner's active-version view.
     component: "TeacherImplementation",
@@ -112,6 +120,18 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     fragments: [],
     subviews: [],
     evidence: ["useRouteIntent(", "params.learnerId"],
+  },
+  {
+    component: "CorrectionNotice",
+    consumes: ["learnerId", "incidentId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: [
+      'useRouteIntent("correction-notice")',
+      "intent?.params.learnerId",
+      "intent?.params.incidentId",
+    ],
   },
   {
     component: "TutorStage",

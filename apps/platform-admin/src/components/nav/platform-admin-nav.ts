@@ -93,6 +93,9 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     items: [
       { navKey: "learners", href: "/platform/learners", icon: GraduationCap },
       { navKey: "content", href: "/platform/content", icon: BookOpen },
+      { navKey: "item-bank", href: "/platform/item-bank", icon: Database },
+      { navKey: "corrections", href: "/platform/corrections", icon: ShieldAlert },
+      { navKey: "content-sufficiency", href: "/platform/content/sufficiency", icon: BookOpenCheck },
       { navKey: "curriculum-mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
       // Curriculum alignment ops: ingestion parse queues, cross-tenant
       // coverage/fallback aggregates, stale sources, low-confidence drafts.
@@ -100,6 +103,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       // ADR 0014 (board 1i): readiness/sync/generation operational health —
       // source-mode counters, outbox backlog, certification scorecards.
       { navKey: "generation-health", href: "/platform/generation-health", icon: Gauge },
+      { navKey: "continuity", href: "/platform/continuity", icon: GitCompare },
     ],
   },
   {

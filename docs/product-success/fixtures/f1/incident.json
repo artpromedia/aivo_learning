@@ -1,0 +1,32 @@
+{
+  "replayed": false,
+  "incident": {
+    "id": "6120b211-a110-40aa-bc85-7c6047bb7c0e",
+    "incidentKey": "fractions-check-1-inverted-key-2026-09",
+    "tenantId": null,
+    "kind": "content_version",
+    "status": "identified",
+    "version": 1,
+    "affectedRef": {
+      "contentVersion": "cv1:3b9a5f0e5d9c7c1e0a1f8d2c4b6e8a0c2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a1b",
+      "itemIds": ["check-1"],
+      "subject": "Mathematics"
+    },
+    "servingWindow": { "start": "2026-09-01T00:00:00.000Z", "end": null },
+    "authoritativeRefs": {
+      "correctedKeys": { "check-1": "b" },
+      "replacementContentVersion": "cv1:9f0e1d2c3b4a59687766554433221100ffeeddccbbaa99887766554433221100",
+      "approvalRef": "content-review-2026-09-15"
+    },
+    "reason": "check-1 answer key inverted in the fractions lesson",
+    "openedBy": "2f0c9f1e-8b4d-4c6a-9e1f-0a2b3c4d5e6f",
+    "openedByRole": "PLATFORM_ADMIN",
+    "closedBy": null,
+    "closedAt": null,
+    "closureReason": null,
+    "adultExplanation": "We corrected a scoring error in one fractions activity. Your learner's work was fine; their estimate was recalculated.",
+    "createdAt": "2026-10-16T01:52:23.048Z",
+    "updatedAt": "2026-10-16T01:52:23.048Z",
+    "source": { "service": "learning-svc", "contract": "product-success/f1@1" }
+  }
+}

@@ -1838,6 +1838,16 @@
         "gradeTitle": "还差大人的一个小步骤",
         "gradeBody": "开始课程前需要大人设置你的年级。请他们在AIVO应用里更新。",
         "gradeAction": "再检查一次"
+      },
+      "withdrawal": {
+        "title": "本课程正在更新",
+        "body": "本课程正在更新。你可以稍后再来。",
+        "completeBody": "你的作业已保存——本课程正在更新，因此暂时不会影响你的学习进度。",
+        "tryLesson": "尝试更新后的课程",
+        "back": "返回课程阶段",
+        "keepSaved": "你的作业已保存。",
+        "tryUpdated": "你的作业已保存。你可以尝试更新后的课程。",
+        "teacherReview": "你的作业已保存。老师会查看。"
       }
     },
     "specialNeeds": {
@@ -2901,7 +2911,14 @@
       "entryChangedBody": "你打开的版本已经过时。改为开始最新版本吧。",
       "entryChangedRestart": "开始最新版本",
       "entryWithdrawnTitle": "这份作业已被收回",
-      "entryWithdrawnBody": "你的老师收回了这份作业 — 没有要交的东西。"
+      "entryWithdrawnBody": "你的老师收回了这份作业 — 没有要交的东西。",
+      "savedWorkTitle": "本节课正在更新",
+      "savedWorkBody": "。，。",
+      "savedWorkTryLesson": "尝试更新后的课程",
+      "savedWorkBack": "返回阶段列表",
+      "savedWorkKeepSaved": "你的学习进度已保存。",
+      "savedWorkTryUpdated": "。。",
+      "savedWorkTeacherReview": "。。"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -7157,7 +7174,8 @@
       "assignments": "作业",
       "gradebook": "成绩册",
       "quizzes": "测验",
-      "classroomSync": "课堂同步"
+      "classroomSync": "课堂同步",
+      "reviewQueue": "审阅队列"
     },
     "assignments": {
       "addCategory": "添加类别",
@@ -8114,11 +8132,30 @@
       "withdrawConfirm": "收回这份作业吗？学生保留已完成的作业，但已打开的链接将停止工作。",
       "changeReason": "修改原因（可选）",
       "dueAt": "截止日期",
+      "dueAtPlaceholder": "YYYY-MM-DD",
       "save": "保存",
       "cancel": "取消",
       "empty": "还没有自适应作业。",
       "withdrawn": "已收回",
       "changedBy": "由 {teacher}"
+    },
+    "reviewQueue": {
+      "title": "待审阅的回答",
+      "subtitle": "等待成人判定的开放式作业。",
+      "learner": "学习者",
+      "learnerPlaceholder": "学习者 ID",
+      "load": "加载队列",
+      "empty": "没有待审阅的内容 — 每个回答都已有判定。",
+      "unavailable": "审阅队列暂时不可用。",
+      "pending": "待处理",
+      "confirm": "确认为正确",
+      "confirmIncorrect": "确认为错误",
+      "reject": "驳回",
+      "decided": "判定已记录。",
+      "decideFailed": "无法记录判定。",
+      "responded": "回答",
+      "rubric": "评分量表",
+      "aiSuggestion": "AI 建议（未应用）"
     }
   },
   "marketing": {
@@ -14473,7 +14510,25 @@
       "title": "{learner} 的关护团队",
       "deliveryWarnMsg": "已记录发送给 {email} 的邀请，但邮件未能送达。您可以重新发送。",
       "didNotWait": "还没有——{name} 的起点没有等待这项内容。到达后，您将以建议更新的形式审核它。",
-      "privacyRule": "您能看到每个人的状态以及其输入涉及的字段——但看不到他们的回答，除非他们选择与您分享。同样的规则也适用于他们看到您的内容。"
+      "privacyRule": "您能看到每个人的状态以及其输入涉及的字段——但看不到他们的回答，除非他们选择与您分享。同样的规则也适用于他们看到您的内容。",
+      "conflicts": {
+        "unavailable": "无法比较 — 只有一份提交的答案，或暂无可比较的数据。",
+        "none": "已比较 — 照护团队成员之间没有分歧。",
+        "field": "{field}：照护团队成员意见不一",
+        "notShared": "未与您共享",
+        "fieldLabels": {
+          "communicationMode": "沟通方式",
+          "deviceInteraction": "设备交互",
+          "responseMethod": "回应方式",
+          "attentionSpan": "注意力持续时间",
+          "gradeLevel": "年级",
+          "subjectArea": "学科领域",
+          "therapyDiscipline": "治疗专业"
+        }
+      },
+      "fieldsTouched": "他们的回答涉及的字段：{fields}",
+      "fieldsTouchedNone": "他们的回答未涉及任何档案字段。",
+      "versions": "已保留 {count} 个版本"
     },
     "seats": {
       "title": "团队访问权限",
@@ -15936,7 +15991,10 @@
       "sso": "单点登录",
       "scim": "SCIM 开通配置",
       "baselinePolicies": "基线政策",
-      "schoolLearners": "学习者"
+      "schoolLearners": "学习者",
+      "corrections": "更正",
+      "supportCases": "支持案例",
+      "continuity": "连续性请求"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -17694,6 +17752,72 @@
         "termFallback": "学期 {number}",
         "breakFallback": "假期",
         "skippedHeading": "已跳过(非停课日)"
+      }
+    },
+    "districtCorrections": {
+      "title": "内容更正",
+      "managedByPlatform": "平台内容团队负责管理更正。",
+      "detailTitle": "事件详情",
+      "loading": "正在加载事件…",
+      "empty": "此组织暂无可用的更正事件。",
+      "notFound": "此事件不可用。",
+      "unavailable": "暂时无法加载更正。",
+      "forbidden": "不可用",
+      "retry": "重试",
+      "back": "返回事件列表",
+      "status": "状态",
+      "scope": "范围",
+      "reason": "原因",
+      "servingWindow": "提供时间范围",
+      "impact": "影响",
+      "coverage": "覆盖范围",
+      "adjudications": "裁定：共 {total} 项，已交付 {delivered} 项",
+      "noImpact": "暂无影响报告。",
+      "jobs": "任务",
+      "noJobs": "暂无可用任务。",
+      "other": "其他",
+      "labels": {
+        "incidentKind": {
+          "content_version": "内容版本",
+          "generated_script": "生成的课程脚本",
+          "rubric_version": "评分标准版本",
+          "scorer_version": "评分器版本"
+        },
+        "incidentStatus": {
+          "identified": "已识别",
+          "impact_previewed": "已预览影响",
+          "quarantined": "已隔离",
+          "correcting": "正在更正",
+          "recomputing": "正在重新计算",
+          "reconciling": "正在对账",
+          "closed": "已关闭",
+          "cancelled": "已取消"
+        },
+        "jobKind": {
+          "impact_scan": "影响扫描",
+          "quarantine_fanout": "隔离分发",
+          "recompute": "重新计算",
+          "reconcile": "对账"
+        },
+        "jobStatus": {
+          "pending": "待处理",
+          "running": "运行中",
+          "completed": "已完成",
+          "failed": "失败",
+          "dead_letter": "永久失败"
+        },
+        "impactCount": {
+          "knownAffected": "已知受影响",
+          "uncertainLineage": "来源不确定",
+          "alreadyCorrected": "已更正",
+          "unaffected": "未受影响",
+          "learners": "学习者",
+          "tenants": "租户"
+        },
+        "coverage": {
+          "complete": "完整",
+          "partial": "部分"
+        }
       }
     }
   },
@@ -26984,7 +27108,9 @@
         "heading": "当前教学估计",
         "bands": "独立水平 {independent} · 支持水平 {supported} · 教学水平 {instructional}",
         "sufficiency": "证据 {level}",
-        "noExactGrade": "不显示精确的年级等效值：该领域没有固定适用的已验证量表。"
+        "noExactGrade": "不显示精确的年级等效值：该领域没有固定适用的已验证量表。",
+        "scaleExpiredNotice": "已于{date}移除精确量表声明：量表已过期。仍显示指导范围。",
+        "exactGrade": "精确的年级等值 {value}（量表到期 {expires}）。"
       },
       "nextChecks": {
         "heading": "下一步检查",
@@ -27140,7 +27266,7 @@
         "measuredCta": "建议更正 →"
       },
       "bridgeWarmup": "本课程以简短的前置热身开始；永远不计入目标年级。",
-      "bridgeFoundation": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。"
+      "bridgeFoundation": "在 {target} 前计划了约 {low}–{high} 个课时的前置模块；永远不计入目标年级。"
     },
     "objectivePin": {
       "heading": "教师目标置顶",
@@ -27161,7 +27287,7 @@
       },
       "foundation": {
         "title": "先打好基础",
-        "body": "在主要目标前大约需要 {plannedSessions} 个课时。"
+        "body": "在主要目标前大约需要 {low}–{high} 个课时。"
       },
       "foundationNoCount": "在主要目标前需要几个课时。"
     },
@@ -27170,7 +27296,7 @@
         "body": "本课程以简短的前置热身开始；永远不计入目标年级。"
       },
       "foundation": {
-        "body": "在 {target} 前计划了约 {plannedSessions} 个课时的前置模块；永远不计入目标年级。",
+        "body": "在 {target} 前计划了约 {low}–{high} 个课时的前置模块；永远不计入目标年级。",
         "bodyNoCount": "在目标前计划了多个课时的前置模块；永远不计入目标年级。"
       }
     },
@@ -27314,8 +27440,8 @@
     "accessEnded": {
       "title": "u60a8u5bf9 {learner} u8d44u6599u7684u8bbfu95eeu4e8e {date} u7ec8u6b62u3002",
       "body": "u60a8u5728 {date} u4e4bu524du6dfbu52a0u7684u5185u5bb9u4ecd4fddu7559u5728 {learner} u7684u8bb0u5f55u4e2du4f9bu4ecd6709u6743u9650u7684u4ebau5458u67e5u770buff1bu4f46u60a8u5728u6b64u5904u4e0du518du80fdu770bu5230u3002",
-      "titleNoName": "\u60a8\u5bf9\u8be5\u5b66\u5458\u8d44\u6599\u7684\u8bbf\u95ee\u4e8e {date} \u7ec8\u6b62\u3002",
-      "bodyNoName": "\u60a8\u5728 {date} \u4e4b\u524d\u6dfb\u52a0\u7684\u5185\u5bb9\u4ecd\u4fdd\u7559\u5728\u8be5\u5b66\u5458\u7684\u8bb0\u5f55\u4e2d\u4f9b\u4ecd\u6709\u6743\u9650\u7684\u4eba\u5458\u67e5\u770b\uff1b\u4f46\u60a8\u5728\u6b64\u5904\u4e0d\u518d\u80fd\u770b\u5230\u3002"
+      "titleNoName": "您对该学员资料的访问于 {date} 终止。",
+      "bodyNoName": "您在 {date} 之前添加的内容仍保留在该学员的记录中供仍有权限的人员查看；但您在此处不再能看到。"
     },
     "queuedRejected": {
       "title": "u60a8u79bbu7ebfu4fddu5b58u7684u4feeu6b63u65e0u6cd5u53d1u9001u3002",
@@ -27430,5 +27556,581 @@
       "write": "你的作文"
     },
     "check": "检查"
+  },
+  "correctionNotice": {
+    "eyebrow": "学习支持",
+    "title": "学习情况更新",
+    "loading": "正在加载此更新…",
+    "notAvailable": "此更新暂不可用。",
+    "notFound": "找不到此学习情况更新。",
+    "unavailable": "暂时无法加载此更新，请稍后重试。",
+    "whatChanged": "发生了什么变化",
+    "savedWork": "已保存的学习内容会保留。此次更正不会将其删除。",
+    "skills": "学习成果",
+    "before": "调整前",
+    "after": "调整后",
+    "noSkillReceipts": "暂无技能层面的变化。",
+    "notAffected": "此次更正未影响这位学习者的学习内容。",
+    "reviewPending": "部分证据尚不明确，学习专员正在复核。",
+    "updated": "更新时间：{date}",
+    "skillRecomputed": "技能估值已更新",
+    "skillReviewRequired": "正在由专员审核",
+    "skillRetracted": "先前结果已移除",
+    "skillUpdated": "已更新"
+  },
+  "continuity": {
+    "overview": {
+      "title": "学习者连续性",
+      "entryLink": "学校与付款连续性",
+      "intro": "查看学校关联,以及有关学习记录、共享许可或付款责任的请求.",
+      "inFlight": "请求处理中",
+      "links": "有效的学校关联",
+      "activeLink": "有效的学校项目关联",
+      "scope": "共享的信息",
+      "noScopes": "没有共享任何信息.",
+      "noLinks": "没有有效的学校关联.",
+      "start": "发起请求",
+      "history": "请求历史",
+      "noHistory": "目前没有连续性请求.",
+      "schoolLookupUnavailable": "此处无法发起此请求，因为没有可用于识别目标学校的方式.",
+      "noActiveLink": "没有可结束的有效学校关联."
+    },
+    "kinds": {
+      "family_to_school_link": {
+        "title": "关联学校",
+        "description": "为学习者申请有限范围的学校关联."
+      },
+      "school_programme_exit": {
+        "title": "退出学校项目",
+        "description": "申请结束有效的学校项目关联."
+      },
+      "school_change": {
+        "title": "更换学校",
+        "description": "申请更换学校,并查看可能共享的信息."
+      },
+      "payer_change": {
+        "title": "更改付款方",
+        "description": "申请更改家庭的付款责任."
+      }
+    },
+    "draft": {
+      "title": "新的连续性请求",
+      "unknownKind": "此请求类型不可用.",
+      "activeLink": "要结束的学校关联",
+      "chooseLink": "选择一个有效的学校关联",
+      "activeLinkChoice": "有效的学校关联 {number}",
+      "householdTarget": "家庭将承担付款责任.",
+      "householdPayer": "AIVO 家庭",
+      "sponsorUnavailable": "学校赞助付款变更需要接收学校目录."
+    },
+    "states": {
+      "loading": "正在加载连续性信息",
+      "empty": "暂时没有信息",
+      "forbidden": "你无权查看此信息.",
+      "unavailable": "连续性信息目前不可用.",
+      "pending": "请求处理中",
+      "partial": "部分信息不可用",
+      "partialBody": "下方显示可用信息.请重新加载以查看其余信息.",
+      "readUnavailable": "无法加载信息,请重试.",
+      "success": "连续性信息已是最新."
+    },
+    "actions": {
+      "reload": "重新加载",
+      "reloadLatest": "重新加载最新内容",
+      "openTransition": "打开请求",
+      "start": "发起请求",
+      "createDraft": "创建草稿",
+      "backToOverview": "返回连续性页面",
+      "preview": "更新预览",
+      "approve": "批准此预览",
+      "reject": "拒绝此请求",
+      "commit": "继续已批准的请求",
+      "cancel": "取消请求",
+      "compensate": "申请更正"
+    },
+    "errors": {
+      "inFlight": "已有另一个连续性请求正在处理中.",
+      "stalePreview": "此预览已过期.",
+      "staleVersion": "请求自打开后已发生变化.",
+      "verificationRequired": "作出此决定前需要进一步验证.",
+      "scopeNotAllowed": "不允许使用此共享范围.",
+      "crossTenantDenied": "此请求不能跨越当前学校边界.",
+      "partyNotRequired": "此步骤不需要你作出决定.",
+      "decisionAlreadyRecorded": "已记录决定.",
+      "notCompensable": "此收据无法撤销.",
+      "generic": "无法完成请求.请重新加载最新信息后再继续."
+    },
+    "headings": {
+      "learningRecords": "学习记录",
+      "sharingPermission": "共享许可",
+      "paymentResponsibility": "付款责任"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "学习者记录仍保留在当前家庭租户中.",
+        "sharing": "只能共享已批准预览中列出的信息."
+      },
+      "school_programme_exit": {
+        "learning": "学习者的历史记录仍保留在家庭记录中.",
+        "sharing": "可按已批准的预览结束有效学校关联."
+      },
+      "school_change": {
+        "learning": "学习者记录仍保留在当前家庭租户中.",
+        "sharing": "只能共享已批准预览中列出的信息."
+      },
+      "payer_change": {
+        "payment": "此请求会更改付款方.",
+        "unchanged": "学习记录和共享许可均不会更改."
+      }
+    },
+    "scopes": {
+      "profile_basics": "基本资料",
+      "progress_summary": "进度摘要",
+      "mastery_estimates": "掌握度估算",
+      "accommodations_active": "有效的学习支持",
+      "assessment_history": "评估历史",
+      "iep_documents": "学习支持文件"
+    },
+    "previewSections": {
+      "shared": "共享",
+      "private": "保持私密",
+      "review": "需要审核",
+      "unavailable": "不可用"
+    },
+    "previewItems": {
+      "affiliation": "学校关联",
+      "payer": "付款责任",
+      "records": "学习记录",
+      "reassessment": "重新评估",
+      "accountManagement": "账户管理",
+      "candidate": "候选记录",
+      "evidenceCompatibility": "证据兼容性",
+      "guardianVerification": "监护人验证",
+      "link": "学校链接",
+      "planAssignment": "计划分配",
+      "secondGuardian": "第二位监护人",
+      "staff": "请求的工作人员"
+    },
+    "evidence": {
+      "compatible": "兼容",
+      "incompatible": "不兼容",
+      "stale": "已过期"
+    },
+    "statuses": {
+      "drafted": "草稿",
+      "previewed": "预览就绪",
+      "awaiting_decisions": "等待决定",
+      "authorized": "已批准",
+      "committing": "正在应用",
+      "committed": "已完成",
+      "cancelled": "已取消",
+      "compensated": "已更正",
+      "failed": "需要处理"
+    },
+    "other": "其他",
+    "detail": {
+      "title": "连续性请求",
+      "version": "请求版本",
+      "preview": "预览",
+      "previewVersion": "预览版本",
+      "effects": "此请求的影响",
+      "receipts": "操作收据",
+      "outcome": "结果",
+      "externalStatus": "外部状态",
+      "affiliationUnchanged": "外部学校关联未更改.",
+      "none": "无",
+      "evidence": "证据兼容性",
+      "reassessment": "已安排重新评估",
+      "yes": "是",
+      "no": "否",
+      "irreversibleWarning": "部分外部操作可能无法撤销 ({count}).",
+      "staleBody": "请重新加载最新请求和预览.系统未自动重试任何操作.",
+      "reason": "原因",
+      "commitPending": "正在应用请求.此页面将检查最终收据.",
+      "commitFailed": "请求因部分操作未完成而停止.继续前请检查每项收据.",
+      "previewPending": "预览尚未生成。生成后可查看将发生的变化。"
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {
+        "access_failure": "访问问题",
+        "instructional_plateau": "学习进展停滞",
+        "repeated_uncertainty": "反复出现的不确定",
+        "unresolved_conflict": "未解决的冲突",
+        "nonclinical_support_need": "非临床支持需求"
+      },
+      "statuses": {
+        "open": "开放",
+        "assigned": "已分配",
+        "acknowledged": "已确认接收",
+        "in_progress": "进行中",
+        "awaiting_outcome": "等待结果",
+        "escalated": "已升级",
+        "reviewer_unavailable": "审核人不可用",
+        "resolved": "已解决",
+        "closed": "已关闭"
+      },
+      "urgencies": {
+        "routine": "常规",
+        "elevated": "较高",
+        "urgent": "紧急"
+      },
+      "actionKinds": {
+        "recommendation_applied": "已应用建议",
+        "accommodation_requested": "已请求便利措施",
+        "instructional_adjustment": "教学调整",
+        "human_session": "人工辅导",
+        "access_fix": "访问修复",
+        "referral_nonclinical": "非临床转介"
+      },
+      "outcomeVerdicts": {
+        "improved": "改善",
+        "unchanged": "无变化",
+        "worsened": "变差",
+        "insufficient_evidence": "证据不足"
+      },
+      "closureReasons": {
+        "resolved_with_evidence": "有证据支持的解决",
+        "no_longer_applicable": "不再适用",
+        "duplicate_of": "重复项",
+        "safeguarding_handoff": "转交保护团队",
+        "learner_left": "学习者已离开"
+      },
+      "roles": {
+        "teacher": "教师",
+        "therapist": "治疗师",
+        "case_manager": "个案管理者",
+        "sped_lead": "特殊教育负责人",
+        "school_admin": "学校管理员",
+        "district_admin": "学区管理员"
+      },
+      "availabilityStatuses": {
+        "available": "可用",
+        "on_leave": "休假中"
+      }
+    },
+    "title": "支持案例",
+    "intro": "查看并协调非临床支持案例. 详情显示标识符和操作记录,不显示学习者叙述.",
+    "queueTitle": "案例队列",
+    "filterStatus": "状态",
+    "all": "全部",
+    "filterOwner": "负责人",
+    "allOwners": "全部",
+    "mine": "我的",
+    "specificOwner": "按负责人 ID",
+    "ownerUserId": "负责人用户 ID",
+    "learnerId": "学习者 ID",
+    "applyFilters": "应用筛选",
+    "loading": "正在加载案例...",
+    "forbidden": "你无权访问此案例队列.",
+    "unavailable": "支持案例暂时不可用.",
+    "empty": "没有符合这些筛选条件的案例.",
+    "caseId": "案例 ID",
+    "category": "类别",
+    "status": "状态",
+    "urgency": "紧急程度",
+    "owner": "负责人",
+    "sla": "下一个期限",
+    "unassigned": "未分配",
+    "noDeadline": "未提供期限",
+    "backToQueue": "返回案例队列",
+    "notFound": "未找到此支持案例.",
+    "stale": "案例在打开后已更改. 请先重新加载最新内容.",
+    "reload": "重新加载最新内容",
+    "saved": "更改已保存.",
+    "pending": "正在保存...",
+    "timeline": "时间线",
+    "noEvents": "没有可用事件.",
+    "actionsTitle": "工作人员操作",
+    "assign": "分配",
+    "acknowledge": "确认收到",
+    "recordAction": "记录已执行的操作",
+    "recordOutcome": "记录操作结果",
+    "handoff": "转交",
+    "resolve": "解决",
+    "close": "关闭",
+    "reopen": "重新打开",
+    "noAvailableActions": "你的角色和此案例状态下没有可用操作.",
+    "availabilityTitle": "我的可用状态",
+    "availabilityNote": "设置你审核案例的可用状态. 此页面无法读取当前设置.",
+    "availabilitySaved": "可用状态已保存.",
+    "actionHistory": "已执行的操作和结果",
+    "noActions": "没有已记录的操作.",
+    "appliedAt": "执行时间",
+    "outcomeDueAt": "结果检查期限",
+    "receipt": "凭据",
+    "outcome": "结果",
+    "notRecorded": "未记录",
+    "submit": "提交",
+    "version": "版本",
+    "ownerRole": "负责人角色",
+    "toUserId": "接收者用户 ID",
+    "toRole": "接收者角色",
+    "nextAction": "下一步操作",
+    "nextActionDueAt": "下一步操作期限",
+    "actionKind": "操作类型",
+    "recommendationId": "建议 ID",
+    "sessionRef": "会话引用",
+    "requestId": "请求 ID",
+    "evidenceIds": "证据 ID,用逗号分隔",
+    "observedAt": "观察时间",
+    "verdict": "判定",
+    "actionId": "操作 ID",
+    "reason": "原因",
+    "duplicateOf": "重复案例 ID",
+    "safeguardingRef": "保护流程引用",
+    "setAvailability": "保存可用状态",
+    "availabilityStatus": "可用状态",
+    "from": "开始时间",
+    "until": "结束时间",
+    "backupUserId": "备用审核者用户 ID",
+    "errors": {
+      "NOT_FOUND": "在你获授权的范围内找不到此案例.",
+      "STALE_VERSION": "案例自上次读取后已更改. 请重新加载最新内容;未重试此更改.",
+      "ILLEGAL_TRANSITION": "当前案例状态不允许此转换.",
+      "CLOSURE_CRITERIA_UNMET": "案例不符合所需的关闭条件.",
+      "ASSIGNEE_HAS_NO_ACCESS": "建议的负责人没有访问此学习者的有效权限.",
+      "RECEIPT_REQUIRED": "需要有效的已执行操作凭据.",
+      "VALIDATION_FAILED": "提交的一个或多个字段无效.",
+      "FORBIDDEN": "你的角色或有效关系不允许此操作.",
+      "UNAUTHENTICATED": "你的会话已失效. 请重新登录.",
+      "SERVICE_UNREACHABLE": "无法连接支持案例服务. 未确认任何更改."
+    },
+    "validationErrors": {
+      "backupUserId": "请选择你本人以外的备用人员.",
+      "from": "请输入有效的开始日期和时间.",
+      "until": "请输入有效的结束日期和时间.",
+      "dateRange": "结束时间必须晚于开始时间."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "连续性请求",
+    "filterLabel": "筛选请求",
+    "filters": {
+      "pending": "待处理",
+      "authorized": "已授权",
+      "committed": "已提交",
+      "cancelled": "已取消"
+    },
+    "loading": "正在加载请求...",
+    "forbidden": "您无权查看这些请求。",
+    "retry": "重试",
+    "empty": "您的学校没有待处理的请求。",
+    "kind": "请求类型：{kind}",
+    "learnerId": "学习者 ID：{id}",
+    "pendingDecision": "待处理决定：{party}",
+    "detailTitle": "连续性请求：{kind}",
+    "statusVersion": "状态：{status} · 版本 {version}",
+    "stale": "保存决定前，请求已发生变化。",
+    "reloadLatest": "重新加载最新内容",
+    "back": "返回请求列表",
+    "shared": "共享",
+    "private": "保持私密",
+    "review": "需要审核",
+    "unavailable": "不可用",
+    "saving": "正在保存...",
+    "approve": "批准",
+    "reject": "拒绝",
+    "rejectConfirmTitle": "拒绝此请求？",
+    "confirmReject": "确认拒绝",
+    "cancel": "取消",
+    "verification": {
+      "title": "验证详情",
+      "required": "要恢复账户管理，请选择验证方式并填写对应的参考编号。",
+      "methodLabel": "验证方式",
+      "methodPlaceholder": "选择验证方式",
+      "guardian": "监护人验证",
+      "adminReview": "管理员审核",
+      "referenceLabel": "验证参考编号"
+    },
+    "receiptTitle": "决定回执",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "此学习者已有另一个连续性请求正在处理。",
+      "STALE_PREVIEW": "预览已不是最新内容。请重新加载请求后再决定。",
+      "STALE_VERSION": "请求版本已更改。请重新加载最新请求后再决定。",
+      "ILLEGAL_TRANSITION": "此请求已无法作出决定。",
+      "PARTY_NOT_REQUIRED": "此请求不需要目标管理员作出决定。",
+      "DECISION_ALREADY_RECORDED": "此预览已记录决定。",
+      "VERIFICATION_REQUIRED": "此决定需要先完成验证。",
+      "SCOPE_NOT_ALLOWED": "此请求超出您的授权范围。",
+      "CROSS_TENANT_DENIED": "此请求属于其他组织。",
+      "NOT_COMPENSABLE": "无法撤销请求的更改。",
+      "AUTHORITY_REVOKED": "您已不再拥有对此请求作出决定的权限。",
+      "IDEMPOTENCY_KEY_REUSED": "此请求密钥已用于另一个请求。",
+      "VALIDATION_FAILED": "决定详情未通过验证。",
+      "NOT_FOUND": "找不到此连续性请求。",
+      "FORBIDDEN": "您无权对此请求作出决定。",
+      "SVC_403": "您无权对此请求作出决定。",
+      "SVC_409": "请求已更改。请重新加载最新版本后再决定。",
+      "VERSION_CONFLICT": "此请求已在服务器上更改。请在作出决定前重新加载。",
+      "unknown": "无法保存决定。"
+    }
+  },
+  "measurement": {
+    "districtTitle": "学习测量",
+    "listDescription": "只读查看测量方案和群组结果。",
+    "protocols": "测量方案",
+    "status": "状态",
+    "purpose": "用途",
+    "allStatuses": "所有状态",
+    "allPurposes": "所有用途",
+    "draft": "草稿",
+    "active": "进行中",
+    "amended": "已修订",
+    "closed": "已结束",
+    "operationalPilot": "运营试点",
+    "researchStudy": "研究项目",
+    "emptyList": "目前没有可用的测量方案。",
+    "loading": "正在加载测量信息...",
+    "protocolForbidden": "您无权查看此测量方案。",
+    "protocolUnavailable": "测量信息暂时不可用。",
+    "protocolNotFound": "找不到此测量方案。",
+    "reloadLatest": "重新加载最新信息",
+    "backToProtocols": "返回方案列表",
+    "version": "版本",
+    "amendments": "修订记录",
+    "reviewerAssignments": "审查人员分配",
+    "cohortFunnel": "群组流程",
+    "exports": "汇总导出",
+    "results": "群组结果",
+    "noExports": "目前没有可用的汇总导出。",
+    "noResults": "没有返回群组结果。",
+    "insufficientEvidence": "证据不足",
+    "participation": "测量参与情况",
+    "participants": "参与者",
+    "participationForbidden": "无法查看此学习者的参与信息。",
+    "participationUnavailable": "参与信息暂时不可用。",
+    "consentPurpose": "同意用途",
+    "notReported": "未提供",
+    "stage": "阶段",
+    "exit": "退出",
+    "notExited": "未记录退出",
+    "exitReason": "退出原因",
+    "observations": "观察计数",
+    "noObservations": "未返回观察计数。",
+    "window": "时间窗口",
+    "independent": "独立完成",
+    "supported": "获得支持",
+    "accessBarrier": "访问障碍",
+    "notAssessed": "未评估",
+    "withdraw": "退出参与",
+    "withdrawTitle": "要退出参与吗？",
+    "withdrawBody": "过去的观察记录会保留。此次操作仅结束今后的参与。",
+    "confirmWithdraw": "退出",
+    "cancel": "取消",
+    "withdrawalRecorded": "退出结果",
+    "withdrawStale": "参与记录可能已更改。请先重新加载，再尝试操作。",
+    "withdrawUnavailable": "无法记录退出操作。请稍后重试。",
+    "invitedUntracked": "未跟踪 — 邀请在 AIVO 之外发送"
+  },
+  "learnerSupportCases": {
+    "title": "支持案例",
+    "loading": "正在加载支持案例...",
+    "empty": "该学习者没有支持案例。",
+    "unavailable": "支持案例信息暂时不可用。",
+    "stale": "支持案例信息可能已过期。请重新加载最新信息。",
+    "reload": "重新加载最新信息",
+    "category": "类别",
+    "status": "状态",
+    "signalCount": "信号",
+    "evidenceCounts": "证据数量",
+    "findingCount": "发现",
+    "observationCount": "观察",
+    "recommendationCount": "建议",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间",
+    "lastSignalAt": "最近信号",
+    "assignedAt": "分配时间",
+    "acknowledgedAt": "确认时间",
+    "nextActionDueAt": "下项行动截止时间",
+    "reviewDeadlineAt": "复核截止时间",
+    "resolvedAt": "解决时间",
+    "closedAt": "关闭时间",
+    "notReported": "未报告"
+  },
+  "productSuccessLabels": {
+    "other": "其他",
+    "decision": "决定",
+    "party": "参与方",
+    "previewVersion": "预览版本",
+    "recordedAt": "记录时间",
+    "verificationMethod": "验证方式",
+    "pastObservationsKept": "过去的观察记录将予以保留",
+    "guardianWithdrawalReason": "您已退出本研究",
+    "unknownValue": "未知",
+    "suppressed": "已隐藏",
+    "yes": "是",
+    "no": "否",
+    "transitionKinds": {
+      "familyToSchoolLink": "家庭与学校关联",
+      "schoolProgrammeExit": "退出学校项目",
+      "schoolChange": "转学",
+      "payerChange": "付款方变更",
+      "duplicateReview": "重复记录审核",
+      "accountManagerRecovery": "账户管理员恢复"
+    },
+    "statuses": {
+      "drafted": "已创建草稿",
+      "previewed": "已预览",
+      "awaitingDecisions": "等待决定",
+      "authorized": "已授权",
+      "committing": "正在提交",
+      "committed": "已提交",
+      "cancelled": "已取消",
+      "compensated": "已补偿",
+      "failed": "失败",
+      "draft": "草稿",
+      "active": "进行中",
+      "amended": "已修订",
+      "closed": "已关闭",
+      "open": "未处理",
+      "assigned": "已分配",
+      "acknowledged": "已确认",
+      "inProgress": "处理中",
+      "awaitingOutcome": "等待结果",
+      "escalated": "已升级处理",
+      "reviewerUnavailable": "审核人员不可用",
+      "resolved": "已解决",
+      "ended": "已结束"
+    },
+    "decisionParties": {
+      "sourceGuardian": "来源监护人",
+      "sourceAdmin": "来源管理员",
+      "destinationAdmin": "目标管理员",
+      "destinationGuardian": "目标监护人",
+      "platformReviewer": "平台审核人员",
+      "secondGuardian": "第二监护人"
+    },
+    "decisions": {
+      "approve": "批准",
+      "reject": "拒绝"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "独立审核人员",
+      "analyst": "分析人员",
+      "dataSteward": "数据管理员"
+    },
+    "measurementStages": {
+      "eligible": "符合资格",
+      "invited": "已邀请",
+      "consented": "已同意",
+      "enrolled": "已登记",
+      "activated": "已启用",
+      "assessed": "已评估",
+      "retained": "持续参与"
+    },
+    "measurementExits": {
+      "withdrawn": "已退出",
+      "excluded": "已排除",
+      "lostToFollowUp": "失去后续联系"
+    },
+    "supportCategories": {
+      "accessFailure": "访问失败",
+      "instructionalPlateau": "教学进展停滞",
+      "repeatedUncertainty": "反复出现不确定性",
+      "unresolvedConflict": "未解决的冲突",
+      "nonclinicalSupportNeed": "非临床支持需求"
+    }
   }
 }

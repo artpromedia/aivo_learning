@@ -83,7 +83,7 @@ export function resolveEnvironmentIdentity(
   if (sentry) {
     return { name: sentry.replace(/^platform-admin-/, ""), source: "SENTRY_ENVIRONMENT" };
   }
-  for (const key of ["LEARNING_SVC_URL", "ADMIN_SVC_URL", "ASSESSMENT_SVC_URL", "IDENTITY_SVC_URL"]) {
+  for (const key of ["LEARNING_SVC_URL", "FAMILY_SVC_URL", "ADMIN_SVC_URL", "ASSESSMENT_SVC_URL", "IDENTITY_SVC_URL"]) {
     const raw = env[key]?.trim();
     if (!raw) continue;
     let host: string;

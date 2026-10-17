@@ -1,0 +1,100 @@
+# Native entry-check rhythm coverage (abc-design 2d): learner PIN sign-in →
+# open the entry check → wait for sounds (stable testID) → tap through the
+# timing task → assert the submitted-or-playback-failed state. NEVER a score.
+#
+# FIXTURE: MAESTRO_LEARNER_ID needs an entry check offer reachable — the
+# per-platform mutable-fixture preflight re-arms this before the flow runs
+# (same lease rules as learner-sign-in).
+appId: com.aivo.mobile
+name: entry-check-rhythm
+tags:
+  - android
+  - learner
+  - entry-check
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+# The learner shell is mounted — reach the entry check the way a learner
+# does: Learn tab → the cadence tutor card → the preview's entry-check
+# offer (web parity: EntryCheckOffer inside TutorPreviewClient).
+- tapOn:
+    id: "nav-tab-tutors"
+- scrollUntilVisible:
+    element:
+      text: "All tutors"
+    direction: DOWN
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "tutors-show-all"
+    commands:
+      - tapOn:
+          id: "tutors-show-all"
+- scrollUntilVisible:
+    element:
+      id: "tutors-card-cadence"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "tutors-card-cadence"
+- extendedWaitUntil:
+    visible:
+      id: "tutor-preview-root"
+    timeout: 30000
+# The preview's offer card: start/resume is the distinct CTA id — never the
+# runner's own `entry-check` root.
+- extendedWaitUntil:
+    visible:
+      id: "entry-check-offer-start"
+    timeout: 30000
+- tapOn:
+    id: "entry-check-offer-start"
+# The check runner mounts.
+- extendedWaitUntil:
+    visible:
+      id: "entry-check"
+    timeout: 30000
+# Sounds loaded: the sound-check tap surface (stable id) must appear before
+# any timing task can run — an audio engine that cannot start surfaces
+# playbackFailed, never a fabricated score.
+- extendedWaitUntil:
+    visible:
+      id: "sound-check-tap"
+    timeout: 30000
+# Tap through the sound check so the timing task activates.
+- tapOn:
+    id: "sound-check-tap"
+# The timing task card mounts by task id pattern; the tap target is stable.
+- extendedWaitUntil:
+    visible:
+      id: "timing-tap"
+    timeout: 30000
+- tapOn:
+    id: "timing-tap"
+# Submit when the tap count is non-zero — or take the playback-failed path
+# when audio never started. Either is a valid terminal state; a score is not.
+- runFlow:
+    when:
+      visible:
+        id: "timing-tap"
+    commands:
+      - tapOn:
+          id: "timing-tap"
+          optional: true
+# Assert the submitted OR playback-failed terminal surface — the done card
+# renders for a submitted entry check; playbackFailed renders the same
+# completion surface with the notAssessed note. No score assertions.
+- extendedWaitUntil:
+    visible:
+      id: "entry-check-done"
+    timeout: 30000
+- assertVisible:
+    id: "entry-check-done"

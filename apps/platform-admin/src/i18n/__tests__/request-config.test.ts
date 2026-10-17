@@ -76,6 +76,13 @@ describe("message loading (English per-key fallback by deep-merge)", () => {
       expect([...en].filter((k) => !merged.has(k)), locale).toEqual([]);
     }
   });
+
+  it("ships a localized Corrections nav label in every platform catalog", async () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      const messages = await loadMessages(locale) as { shell: { nav: { items: { corrections?: string } } } };
+      expect(messages.shell.nav.items.corrections, locale).toBeTruthy();
+    }
+  });
 });
 
 describe("clientMessages (catalog subset serialised to the browser)", () => {

@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, inArray, isNull, sql } from "drizzle-orm";
+import { desc, eq, and, inArray, isNull, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import {
   learnerParents,
@@ -18,7 +18,7 @@ import {
   therapistAssessments,
   caregiverObservations,
   parentAssessments,
-  contributionAcknowledgements,
+  contributionAcknowledgements, contributionSubmissionVersions,
   classrooms,
   classroomEnrollments,
   schools,
@@ -47,6 +47,7 @@ import {
   IEP_PROFILE_READ,
   INSIGHT_CONTRIBUTE,
   LEARNER_DETAIL_READ,
+  OBSERVATIONS_READ,
   PROGRESS_READ,
   THERAPY_GOALS_READ,
 } from "../lib/learner-read-access.js";
@@ -57,6 +58,7 @@ import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
   withSeatReservation,
   resolveEntitlementForLearner,
+  ensurePrimaryParentSeat,
   SeatLimitError,
 } from "../lib/collaboration-seats.js";
 import { toCollaborationLimitError, type CollaborationRole } from "@aivo/billing-entitlements";
@@ -470,9 +472,11 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
   // Checkpoint). Derivation is a pure helper (lib/contribution-status) so the
   // per-role rules are unit-tested without a DB.
   //
-  // Authz: parent-of-learner (verifyParentOwnership) or PLATFORM_ADMIN. A
-  // non-parent, non-admin caller gets 403 (regression test in
-  // collaboration.test.ts) — a teammate cannot enumerate the team roster.
+  // Authz: parent-of-learner (verifyParentOwnership) or PLATFORM_ADMIN get the
+  // full projection; an authorized non-parent care-team member (the
+  // OBSERVATIONS_READ authority set) gets the REDACTED projection — same shape,
+  // no submitted values. A caller with no relationship gets the 403 body
+  // (regression test in collaboration.test.ts).
   app.get(
     "/api/family/collaboration/:learnerId/contributions",
     { schema: getCollaborationByLearnerIdContributionsSchema },
@@ -481,20 +485,34 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
+      // WS3 redacted-hub read: the parent sees values; an authorized
+      // non-parent care-team member (teacher relationship / progress-scoped
+      // caregiver or therapist grant — the OBSERVATIONS_READ authority set)
+      // gets the same projection with sharedWithViewer:false and no values.
+      // No relationship at all still gets the single 403 body.
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied" });
+        const decision = await authorizeLearnerRead(db, claims, learnerId, OBSERVATIONS_READ);
+        if (!decision.allow) {
+          return reply.code(403).send({ error: "Access denied" });
+        }
       }
 
+      // The primary parent's seat is materialized on demand (idempotent) so
+      // the owner always shows in the hub — a learner created before the
+      // seat ledger existed has no learner_parents row yet.
+      await scoped(claims, (tx) => ensurePrimaryParentSeat(tx, learnerId)).catch(() => undefined);
       const [teachers, caregivers, therapists, parentSeats] = await Promise.all([
         db.select().from(learnerTeachers).where(eq(learnerTeachers.learnerId, learnerId)),
         db.select().from(learnerCaregivers).where(eq(learnerCaregivers.learnerId, learnerId)),
         db.select().from(learnerTherapists).where(eq(learnerTherapists.learnerId, learnerId)),
         db.select().from(learnerParents).where(eq(learnerParents.learnerId, learnerId)),
       ]);
-      // The hub tracks INVITED teammates; the primary parent's own seat
-      // (is_primary, no invite email) is the viewer, not a teammate.
-      const coParents = parentSeats.filter((p) => !p.isPrimary);
+      // The hub tracks every parent seat INCLUDING the primary: the owner's
+      // own submission is a contribution with versions, touched fields and
+      // informant conflicts like any teammate's. isPrimary stays on the wire
+      // so clients can label (or fold) the viewer's own row.
+      const coParents = parentSeats;
 
       // Resolve display names for accepted members (the invitee's account
       // name once they have one); pending invites show the email.
@@ -546,9 +564,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           kind: "parent" as const,
           email: p.parentEmail ?? "",
           displayName: p.userId ? (nameById.get(p.userId) ?? null) : null,
+          // The materialized primary seat is ACTIVE (not ACCEPTED); both are
+          // live member statuses on the wire.
           status: p.status as InviteStatus,
           acceptedAt: p.acceptedAt,
           memberUserId: p.userId,
+          isPrimary: p.isPrimary === true,
         })),
       ];
 
@@ -558,22 +579,100 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // parent_assessments — a co-parent's completion credits their seat.
       const [teacherRows, therapistRows, observationRows, parentAssessmentRows] = await Promise.all([
         db
-          .select({ submittedBy: teacherAssessments.submittedBy, completedAt: teacherAssessments.completedAt })
+          .select({ id: teacherAssessments.id, submittedBy: teacherAssessments.submittedBy, completedAt: teacherAssessments.completedAt, gradeLevel: teacherAssessments.gradeLevel, subjectArea: teacherAssessments.subjectArea })
           .from(teacherAssessments)
           .where(eq(teacherAssessments.learnerId, learnerId)),
         db
-          .select({ submittedBy: therapistAssessments.submittedBy, completedAt: therapistAssessments.completedAt })
+          .select({ id: therapistAssessments.id, submittedBy: therapistAssessments.submittedBy, completedAt: therapistAssessments.completedAt, therapyDiscipline: therapistAssessments.therapyDiscipline })
           .from(therapistAssessments)
           .where(eq(therapistAssessments.learnerId, learnerId)),
         db
-          .select({ submittedBy: caregiverObservations.submittedBy, date: caregiverObservations.date })
+          .select({ id: caregiverObservations.id, submittedBy: caregiverObservations.submittedBy, date: caregiverObservations.date })
           .from(caregiverObservations)
           .where(eq(caregiverObservations.learnerId, learnerId)),
         db
-          .select({ submittedBy: parentAssessments.submittedBy, completedAt: parentAssessments.completedAt })
+          .select({ id: parentAssessments.id, submittedBy: parentAssessments.submittedBy, completedAt: parentAssessments.completedAt, communicationMode: parentAssessments.communicationMode, deviceInteraction: parentAssessments.deviceInteraction, responseMethod: parentAssessments.responseMethod, attentionSpan: parentAssessments.attentionSpan })
           .from(parentAssessments)
           .where(eq(parentAssessments.learnerId, learnerId)),
       ]);
+
+      // WS3 — retained versions: metadata per source row (snapshot bodies stay
+      // server-side). Grouped by (sourceKind, sourceId), newest first.
+      const versionRows = await db
+        .select({
+          sourceKind: contributionSubmissionVersions.sourceKind,
+          sourceId: contributionSubmissionVersions.sourceId,
+          submittedBy: contributionSubmissionVersions.submittedBy,
+          version: contributionSubmissionVersions.version,
+          touchedFields: contributionSubmissionVersions.touchedFields,
+          createdAt: contributionSubmissionVersions.createdAt,
+        })
+        .from(contributionSubmissionVersions)
+        .where(eq(contributionSubmissionVersions.learnerId, learnerId))
+        .orderBy(desc(contributionSubmissionVersions.createdAt), desc(contributionSubmissionVersions.version));
+      const versionsBySource = new Map<string, { version: number; createdAt: string; touchedFields: string[] }[]>();
+      for (const v of versionRows) {
+        const key = `${v.sourceKind}:${v.sourceId}`;
+        const list = versionsBySource.get(key) ?? [];
+        list.push({ version: v.version, createdAt: (v.createdAt as Date).toISOString(), touchedFields: v.touchedFields ?? [] });
+        versionsBySource.set(key, list);
+      }
+      // Versions are attributed to the SUBMITTER, not the invite row: a
+      // member's history is every version row they authored, regardless of
+      // which source row it landed on (source ids differ per instrument).
+      const versionsBySubmitter = new Map<string, { version: number; createdAt: string; touchedFields: string[] }[]>();
+      for (const v of versionRows) {
+        if (!v.submittedBy) continue;
+        const kind = v.sourceKind === "parent_assessment" ? "parent"
+          : v.sourceKind === "teacher_assessment" ? "teacher"
+          : v.sourceKind === "therapist_assessment" ? "therapist"
+          : v.sourceKind === "caregiver_observation" ? "caregiver" : null;
+        if (!kind) continue;
+        const key = `${kind}:${v.submittedBy}`;
+        const list = versionsBySubmitter.get(key) ?? [];
+        list.push({ version: v.version, createdAt: (v.createdAt as Date).toISOString(), touchedFields: v.touchedFields ?? [] });
+        versionsBySubmitter.set(key, list);
+      }
+      // Per-instrument fixed-field conflict comparison across ≥2 submitters.
+
+      type InformantConflict = { field: string; submitters: { submittedBy: string | null; sharedWithViewer: boolean; value?: unknown }[] };
+      const latestBySubmitter = <T extends { submittedBy: string | null; completedAt?: Date | null }>(rows: T[]): T[] => {
+        const done = rows.filter((r) => r.completedAt !== undefined ? !!r.completedAt : true);
+        const by = new Map<string, T>();
+        for (const r of done) {
+          const k = r.submittedBy ?? "__anon__";
+          const prev = by.get(k);
+          const at = (r.completedAt as Date | null)?.getTime() ?? 0;
+          if (!prev || at >= ((prev.completedAt as Date | null)?.getTime() ?? 0)) by.set(k, r);
+        }
+        return [...by.values()];
+      };
+      const canViewValues = isParent || claims.role === "PLATFORM_ADMIN";
+      const conflictsFor = <T extends { submittedBy: string | null }>(latest: T[], fields: (keyof T)[]): InformantConflict[] | null => {
+        if (latest.length < 2) return null;
+        const out: InformantConflict[] = [];
+        for (const field of fields) {
+          const vals = new Set(latest.map((r) => JSON.stringify(r[field] ?? null)));
+          if (vals.size > 1) {
+            out.push({
+              field: String(field),
+              submitters: latest.map((r) => canViewValues
+                ? { submittedBy: r.submittedBy, sharedWithViewer: true, value: r[field] ?? null }
+                : { submittedBy: r.submittedBy, sharedWithViewer: false }),
+            });
+          }
+        }
+        return out;
+      };
+      const conflictsByKind = new Map<string, InformantConflict[] | null>([
+        ["parent", conflictsFor(latestBySubmitter(parentAssessmentRows), ["communicationMode", "deviceInteraction", "responseMethod", "attentionSpan"])],
+        ["teacher", conflictsFor(latestBySubmitter(teacherRows), ["gradeLevel", "subjectArea"])],
+        ["therapist", conflictsFor(latestBySubmitter(therapistRows), ["therapyDiscipline"])],
+      ]);
+      const memberVersionMeta = (m: { memberUserId?: string | null; kind: string }) => {
+        const vs = m.memberUserId ? (versionsBySubmitter.get(`${m.kind}:${m.memberUserId}`) ?? []) : [];
+        return { touchedFields: vs.length > 0 ? vs[0]!.touchedFields : null, versions: vs };
+      };
 
       const signals: ContributionSignal[] = [
         ...teacherRows
@@ -612,8 +711,16 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       }
 
       const statuses = deriveContributionStatus(members, signals, acknowledgedAtByEmail);
+      const enriched = statuses.map((s) => {
+        const member = members.find((m) => m.id === s.id);
+        return {
+          ...s,
+          ...memberVersionMeta(member ?? { kind: s.kind }),
+          informantConflicts: conflictsByKind.get(s.kind) ?? null,
+        };
+      });
       const voices = summariseVoices(statuses);
-      return { members: statuses, voices };
+      return { members: enriched, voices };
     },
   );
 

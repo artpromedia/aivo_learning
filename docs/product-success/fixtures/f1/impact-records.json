@@ -1,0 +1,10 @@
+{
+  "reportId": "0d4f7a2c-5e6b-4c8d-9a0b-1c2d3e4f5a6b",
+  "coverage": "complete",
+  "total": 3,
+  "records": [
+    { "recordKind": "intake_batch", "recordId": "b1f0…:attempt-1", "tenantId": "f3d2…", "learnerId": "7a6b…", "classification": "known_affected", "lineage": { "via": "content_version", "contentVersion": "cv1:3b9a…", "itemIds": ["check-1"] } },
+    { "recordKind": "mastery_observation", "recordId": "b1f0…:attempt-1:item:check-1:2026-09-10T10:04:10.000Z", "tenantId": "f3d2…", "learnerId": "7a6b…", "classification": "known_affected", "lineage": { "skillId": "math", "via": "content_version" } },
+    { "recordKind": "gradebook_entry", "recordId": "c2e1…", "tenantId": "f3d2…", "learnerId": "7a6b…", "classification": "known_affected", "lineage": { "via": "projection_of_affected_learner" } }
+  ]
+}

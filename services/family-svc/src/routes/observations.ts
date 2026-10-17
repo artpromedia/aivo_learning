@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { eq, desc } from "drizzle-orm";
-import { caregiverObservations } from "@aivo/db";
+import { caregiverObservations, recordSubmissionInsertVersion, nextSubmissionVersion, recordSubmissionVersion } from "@aivo/db";
 import type { CaregiverObservationCreatedPayload, ContributorRole } from "@aivo/events";
 import { EVENTS } from "@aivo/events";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
@@ -100,18 +100,30 @@ export async function registerObservationRoutes(app: FastifyInstance) {
 
     const tenantId = claims.tenantId || claims.sub;
 
-    const [obs] = await db
-      .insert(caregiverObservations)
-      .values({
+    const [obs] = await db.transaction(async (tx) => {
+      const [o] = await tx
+        .insert(caregiverObservations)
+        .values({
+          tenantId,
+          learnerId: body.learnerId,
+          submittedBy: claims.sub,
+          category: body.category || "General",
+          notes: body.notes,
+          mood: body.mood || null,
+          date: body.date ? new Date(body.date) : new Date(),
+        })
+        .returning();
+      await recordSubmissionInsertVersion(tx, {
         tenantId,
         learnerId: body.learnerId,
+        sourceKind: "caregiver_observation",
+        sourceId: o.id,
         submittedBy: claims.sub,
-        category: body.category || "General",
-        notes: body.notes,
-        mood: body.mood || null,
-        date: body.date ? new Date(body.date) : new Date(),
-      })
-      .returning();
+        snapshot: o as unknown as Record<string, unknown>,
+        touchedFields: ["category", "notes", ...(body.mood !== undefined ? ["mood"] : []), ...(body.date ? ["date"] : [])],
+      });
+      return [o];
+    });
 
     await emitFamilyAudit({
       db,
@@ -207,11 +219,29 @@ export async function registerObservationRoutes(app: FastifyInstance) {
           : existing.category;
       const nextMood = body.mood === undefined ? existing.mood : body.mood || null;
 
-      const [updated] = await db
-        .update(caregiverObservations)
-        .set({ notes: nextNotes, category: nextCategory, mood: nextMood })
-        .where(eq(caregiverObservations.id, id))
-        .returning();
+      const [updated] = await db.transaction(async (tx) => {
+        const version = await nextSubmissionVersion(tx, "caregiver_observation", "caregiver_observations", id);
+        const [u] = await tx
+          .update(caregiverObservations)
+          .set({ notes: nextNotes, category: nextCategory, mood: nextMood })
+          .where(eq(caregiverObservations.id, id))
+          .returning();
+        const touched: string[] = [];
+        if (nextNotes !== existing.notes) touched.push("notes");
+        if (nextCategory !== existing.category) touched.push("category");
+        if (nextMood !== existing.mood) touched.push("mood");
+        await recordSubmissionVersion(tx, {
+          tenantId: existing.tenantId,
+          learnerId: existing.learnerId,
+          sourceKind: "caregiver_observation",
+          sourceId: id,
+          submittedBy: u.submittedBy,
+          version,
+          snapshot: u as unknown as Record<string, unknown>,
+          touchedFields: touched,
+        });
+        return [u];
+      });
 
       // Append-only history: the prior values live in the audit detail so the
       // edit is fully traceable (the table itself is overwrite-in-place).

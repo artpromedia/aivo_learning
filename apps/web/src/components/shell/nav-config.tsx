@@ -127,7 +127,9 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.staff", href: "/admin/district/staff", icon: Users, roles: ["district_admin"] },
     { key: "admin.nav.schoolAdmins", href: "/admin/district/admins", icon: UserCog, roles: ["district_admin"] },
     { key: "admin.nav.activity", href: "/admin/district/activity", icon: ClipboardList, roles: ["district_admin"] },
+    { key: "admin.nav.corrections", href: "/admin/district/corrections", icon: ShieldCheck, roles: ["district_admin"] },
     { key: "admin.nav.analytics", href: "/admin/district/analytics", icon: TrendingUp, roles: ["district_admin"] },
+    { key: "admin.nav.continuity", href: "/admin/continuity", icon: HeartHandshake, roles: ["district_admin", "school_admin"] },
     // Evidence Program launch dashboard (EVIDENCE E1): activation, sessions,
     // accessibility matrix coverage, retention and the PMF scorecard, honestly
     // suppressed and provenance-stamped. audit:read gated.
@@ -174,11 +176,13 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.spedReviews", href: "/admin/school/sped/reviews", icon: CalendarClock, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.spedCaseload", href: "/admin/school/sped/caseload", icon: Users, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.spedInterventions", href: "/admin/school/sped/interventions", icon: LifeBuoy, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.supportCases", href: "/admin/school/support-cases", icon: LifeBuoy, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin", "sped_lead"] },
     // The learner directory (admin-estate pass): the destination the jump
     // palette's school learner hits open. Both school roles hold LearnerRead;
     // unlike staff, a SPED lead belongs here.
     { key: "admin.nav.schoolLearners", href: "/admin/school/learners", icon: GraduationCap, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.continuity", href: "/admin/continuity", icon: HeartHandshake, roles: ["school_admin"] },
     { key: "admin.nav.staff", href: "/admin/school/staff", icon: Users, roles: ["school_admin"] },
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
@@ -255,6 +259,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/district/compliance-packs",
         "/admin/district/interventions",
         "/admin/district/analytics",
+        "/admin/continuity",
       ],
     },
     {
@@ -306,12 +311,13 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/school/sped/reviews",
         "/admin/school/sped/caseload",
         "/admin/school/sped/interventions",
+        "/admin/school/support-cases",
       ],
     },
     {
       id: "insights-admin",
       labelKey: "admin.navGroups.insightsAdmin",
-      hrefs: ["/admin/school/reports", "/admin/school/notifications", "/admin/settings"],
+      hrefs: ["/admin/school/reports", "/admin/school/notifications", "/admin/continuity", "/admin/settings"],
     },
   ],
   sped_lead: [
@@ -324,6 +330,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/school/sped/reviews",
         "/admin/school/sped/caseload",
         "/admin/school/sped/interventions",
+        "/admin/school/support-cases",
       ],
     },
     {

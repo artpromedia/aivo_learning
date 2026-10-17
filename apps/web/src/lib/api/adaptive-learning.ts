@@ -213,7 +213,9 @@ export interface AdaptiveDomainDetail {
     text: string;
     confidenceTier: "none" | "early" | "moderate" | "high";
     volume: { independentItems: number; required: number; policyVersion: string };
-    exactGradeEquivalent: { shown: false; reason: string };
+    exactGradeEquivalent:
+      | { shown: false; reason: "no_validated_scale_pinned" | "scale_expired"; expiredAt?: string }
+      | { shown: true; value: number; precision: number; artifactId: string; expiresAt: string | null };
   };
   /** R6: server-classified provenance of the domain's external evidence.
    *  null = no external source; render the class verbatim, never re-derive. */
@@ -273,7 +275,7 @@ export interface SessionAdaptiveSummary {
     curriculumVersionId: string | null;
   } | null;
   /** D08 server-derived bridge naming (null = no bridge work planned). */
-  bridge: { kind: "warmup" | "foundation"; plannedSessions: number | null } | null;
+  bridge: { kind: "warmup" | "foundation"; plannedSessions: { low: number; high: number } | null } | null;
   conformance: { servedRole: ServedRole; fullyVerified: boolean; hardFailure: boolean; checks: Array<{ check: string; verdict: string; note: string }> } | null;
   independent: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number }>;
   supported: Array<{ skillId: string; standardCode: string | null; isBridge: boolean; attempted: number; correct: number; hintsUsed: number | null; supportLevel: number | null; outcome: AdaptiveSixState; reason: "hint_or_scaffold" | "access_barrier" | "prerequisite_gap" | "emerging" }>;

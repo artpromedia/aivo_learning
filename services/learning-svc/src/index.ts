@@ -45,6 +45,9 @@ import { registerMissionRoutes } from "./routes/mission.js";
 import { registerContentVariantRoutes } from "./routes/content-variants.js";
 import { registerLanguageCapabilityRoutes } from "./routes/language-capability.js";
 import { registerSettlementRoutes } from "./routes/settlement.js";
+import { registerCorrectionRoutes } from "./routes/corrections.js";
+import { registerDomainItemRoutes } from "./routes/domain-items.js";
+import { runPendingCorrectionJobsOnce } from "./services/corrections/jobs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 
 const logger = createLogger("learning-svc");
@@ -101,6 +104,10 @@ export async function buildApp() {
   registerContentVariantRoutes(app, db);
   registerLanguageCapabilityRoutes(app);
   registerSettlementRoutes(app, db);
+  // F1 — learning-error correction incidents (docs/product-success/feature-contracts.md#f1).
+  registerCorrectionRoutes(app, db);
+  // abc-design §A — domain item bank governance + adult review queue.
+  registerDomainItemRoutes(app, db);
   // Test-only fixture helpers (no-op unless LEARNING_TEST_MODE=1 with
   // FIXTURE_AUTH_TOKEN set, outside production).
   registerTestHelperRoutes(app, db);
@@ -197,6 +204,23 @@ export async function buildApp() {
         unclaimedSweepOutcome(await claimUnclaimedFinishedSessionsOnce(app, db, app.log, { graceMinutes: 15 })),
     });
     app.addHook("onClose", async () => unclaimedHandle.stop());
+
+    // F1: drive pending correction jobs (recompute / reconcile) one pass per
+    // tick — leased, checkpointed, resumable; a dead-lettered job stays
+    // visible until an operator replays it.
+    const correctionHandle = startSafeCron({
+      jobName: "learning-correction-jobs",
+      periodMs: 60 * 1000,
+      tickIntervalMs: 30 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await runPendingCorrectionJobsOnce(db);
+        return { status: stats.failed > 0 ? ("partial" as const) : ("ok" as const), sent: stats.completed, failed: stats.failed };
+      },
+    });
+    app.addHook("onClose", async () => correctionHandle.stop());
   }
 
   // Consumer side of the care-team revocation fan-out: drop a revoked member's

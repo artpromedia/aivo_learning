@@ -24,7 +24,7 @@ export function BridgeCopy({
 }: {
   kind: BridgeKind | null | undefined;
   audience: BridgeAudience;
-  plannedSessions?: number | null;
+  plannedSessions?: { low: number; high: number } | null;
   target?: string | null;
   authorisedBy?: string | null;
   date?: string | null;
@@ -40,7 +40,7 @@ export function BridgeCopy({
         <div className={tone} data-testid="bridge-copy-learner-foundation">
           <p>{t("learner.foundation.title")}</p>
           <p className="mt-0.5 font-normal text-amber-800">
-            {plannedSessions ? t("learner.foundation.body", { plannedSessions }) : t("learner.foundationNoCount")}
+            {plannedSessions ? t("learner.foundation.body", { low: plannedSessions.low, high: plannedSessions.high }) : t("learner.foundationNoCount")}
           </p>
         </div>
       );
@@ -68,7 +68,7 @@ export function BridgeCopy({
     if (kind === "foundation") {
       return (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900" data-testid="bridge-copy-parent-foundation">
-          {plannedSessions ? t("parent.foundation.body", { plannedSessions, target: target ?? "" }) : t("parent.foundation.bodyNoCount")}
+          {plannedSessions ? t("parent.foundation.body", { low: plannedSessions.low, high: plannedSessions.high, target: target ?? "" }) : t("parent.foundation.bodyNoCount")}
         </div>
       );
     }
@@ -84,7 +84,7 @@ export function BridgeCopy({
   return (
     <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800" data-testid="bridge-copy-staff-label">
       {t("staff.label")}
-      {kind === "foundation" && plannedSessions ? ` · ${plannedSessions}` : ""}
+      {kind === "foundation" && plannedSessions ? ` · ${plannedSessions.low}–${plannedSessions.high}` : ""}
     </span>
   );
 }

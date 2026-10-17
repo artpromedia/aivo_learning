@@ -1838,6 +1838,16 @@
         "gradeTitle": "Falta un pasito de un adulto",
         "gradeBody": "Un adulto debe configurar tu grado antes de empezar las lecciones. Pídele que lo actualice en su app de AIVO.",
         "gradeAction": "Revisar de nuevo"
+      },
+      "withdrawal": {
+        "title": "Esta lección se está renovando",
+        "body": "Esta lección se está actualizando. Puedes volver más tarde.",
+        "completeBody": "Tu trabajo está guardado — esta lección se está actualizando, así que todavía no cambiará tu progreso.",
+        "tryLesson": "Prueba la lección actualizada",
+        "back": "Volver a las etapas",
+        "keepSaved": "Tu trabajo está guardado.",
+        "tryUpdated": "Tu trabajo está guardado. Puedes probar la lección actualizada.",
+        "teacherReview": "Tu trabajo está guardado. Un docente lo revisará."
       }
     },
     "specialNeeds": {
@@ -2901,7 +2911,14 @@
       "entryChangedBody": "La versión que abriste está desactualizada. Empieza la más reciente.",
       "entryChangedRestart": "Empezar la versión más reciente",
       "entryWithdrawnTitle": "Esta tarea fue retirada",
-      "entryWithdrawnBody": "Tu docente retiró esta tarea — nada está pendiente."
+      "entryWithdrawnBody": "Tu docente retiró esta tarea — nada está pendiente.",
+      "savedWorkTitle": "Esta lección se está actualizando",
+      "savedWorkBody": "Tu trabajo está guardado. Esta lección se está actualizando, así que no cambiará tu progreso todavía.",
+      "savedWorkTryLesson": "Probar la lección actualizada",
+      "savedWorkBack": "Volver a las etapas",
+      "savedWorkKeepSaved": "Tu trabajo está guardado.",
+      "savedWorkTryUpdated": "Tu trabajo está guardado. Puedes probar la lección actualizada.",
+      "savedWorkTeacherReview": "Tu trabajo está guardado. Un maestro lo revisará."
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",
@@ -7157,7 +7174,8 @@
       "assignments": "Tareas",
       "gradebook": "Libro de calificaciones",
       "quizzes": "Cuestionarios",
-      "classroomSync": "Sincronización de aula"
+      "classroomSync": "Sincronización de aula",
+      "reviewQueue": "Cola de revisión"
     },
     "assignments": {
       "addCategory": "Agregar categoría",
@@ -8114,11 +8132,30 @@
       "withdrawConfirm": "¿Retirar esta tarea? Los estudiantes conservan el trabajo terminado; los enlaces abiertos dejan de funcionar.",
       "changeReason": "Motivo del cambio (opcional)",
       "dueAt": "Fecha de vencimiento",
+      "dueAtPlaceholder": "AAAA-MM-DD",
       "save": "Guardar",
       "cancel": "Cancelar",
       "empty": "Aún no hay tareas adaptativas.",
       "withdrawn": "Retirada",
       "changedBy": "por {teacher}"
+    },
+    "reviewQueue": {
+      "title": "Respuestas por revisar",
+      "subtitle": "Trabajo abierto pendiente de decisión de un adulto.",
+      "learner": "Estudiante",
+      "learnerPlaceholder": "ID del estudiante",
+      "load": "Cargar cola",
+      "empty": "Nada por revisar — todas las respuestas tienen decisión.",
+      "unavailable": "La cola de revisión no está disponible ahora.",
+      "pending": "Pendiente",
+      "confirm": "Confirmar correcta",
+      "confirmIncorrect": "Confirmar incorrecta",
+      "reject": "Rechazar",
+      "decided": "Decisión registrada.",
+      "decideFailed": "No se pudo registrar la decisión.",
+      "responded": "Respuesta",
+      "rubric": "Rúbrica",
+      "aiSuggestion": "Sugerencia de IA (sin aplicar)"
     }
   },
   "marketing": {
@@ -14473,7 +14510,25 @@
       "title": "Equipo de apoyo de {learner}",
       "deliveryWarnMsg": "Invitación a {email} registrada, pero no se pudo enviar el correo. Puedes reenviarla.",
       "didNotWait": "Nada todavía — el punto de partida de {name} no esperó a esto. Cuando llegue, lo revisarás como una actualización propuesta.",
-      "privacyRule": "Ves el estado de cada persona y qué campos tocó su aporte — nunca sus respuestas, salvo que eligieran compartirlas contigo. La misma regla aplica a lo que ellos ven de las tuyas."
+      "privacyRule": "Ves el estado de cada persona y qué campos tocó su aporte — nunca sus respuestas, salvo que eligieran compartirlas contigo. La misma regla aplica a lo que ellos ven de las tuyas.",
+      "conflicts": {
+        "unavailable": "No se puede comparar — solo hay una respuesta registrada o aún no hay datos para comparar.",
+        "none": "Comparado — no hay desacuerdo entre colaboradores.",
+        "field": "{field}: los colaboradores difieren",
+        "notShared": "no compartido contigo",
+        "fieldLabels": {
+          "communicationMode": "Modo de comunicación",
+          "deviceInteraction": "Interacción con el dispositivo",
+          "responseMethod": "Método de respuesta",
+          "attentionSpan": "Capacidad de atención",
+          "gradeLevel": "Nivel de grado",
+          "subjectArea": "Área temática",
+          "therapyDiscipline": "Disciplina terapéutica"
+        }
+      },
+      "fieldsTouched": "Campos que su respuesta tocó: {fields}",
+      "fieldsTouchedNone": "Su respuesta no tocó campos del perfil.",
+      "versions": "{count} versión(es) conservada(s) registradas"
     },
     "seats": {
       "title": "Acceso del equipo",
@@ -15936,7 +15991,10 @@
       "sso": "Inicio de sesión único",
       "scim": "Aprovisionamiento SCIM",
       "baselinePolicies": "Políticas de línea base",
-      "schoolLearners": "Estudiantes"
+      "schoolLearners": "Estudiantes",
+      "corrections": "Correcciones",
+      "supportCases": "Casos de apoyo",
+      "continuity": "Continuidad"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -17694,6 +17752,72 @@
         "termFallback": "Periodo {number}",
         "breakFallback": "Descanso",
         "skippedHeading": "Omitidos (no son cierres escolares)"
+      }
+    },
+    "districtCorrections": {
+      "title": "Correcciones de contenido",
+      "managedByPlatform": "El equipo de contenido de la plataforma gestiona las correcciones.",
+      "detailTitle": "Detalles de la incidencia",
+      "loading": "Cargando incidencias…",
+      "empty": "No hay incidencias de corrección para esta organización.",
+      "notFound": "Esta incidencia no está disponible.",
+      "unavailable": "No se pudieron cargar las correcciones.",
+      "forbidden": "No disponible",
+      "retry": "Intentar de nuevo",
+      "back": "Volver a las incidencias",
+      "status": "Estado",
+      "scope": "Ámbito",
+      "reason": "Motivo",
+      "servingWindow": "Periodo de publicación",
+      "impact": "Impacto",
+      "coverage": "Cobertura",
+      "adjudications": "Adjudicaciones: {total} en total · {delivered} entregadas",
+      "noImpact": "Aún no hay un informe de impacto.",
+      "jobs": "Trabajos",
+      "noJobs": "No hay trabajos disponibles.",
+      "other": "Otro",
+      "labels": {
+        "incidentKind": {
+          "content_version": "Versión de contenido",
+          "generated_script": "Guion de lección generado",
+          "rubric_version": "Versión de rúbrica",
+          "scorer_version": "Versión del evaluador"
+        },
+        "incidentStatus": {
+          "identified": "Identificada",
+          "impact_previewed": "Impacto previsualizado",
+          "quarantined": "En cuarentena",
+          "correcting": "En corrección",
+          "recomputing": "Recalculando",
+          "reconciling": "Conciliando",
+          "closed": "Cerrada",
+          "cancelled": "Cancelada"
+        },
+        "jobKind": {
+          "impact_scan": "Análisis de impacto",
+          "quarantine_fanout": "Distribución de cuarentena",
+          "recompute": "Recalcular",
+          "reconcile": "Conciliar"
+        },
+        "jobStatus": {
+          "pending": "Pendiente",
+          "running": "En curso",
+          "completed": "Completado",
+          "failed": "Fallido",
+          "dead_letter": "Error definitivo"
+        },
+        "impactCount": {
+          "knownAffected": "Afectados conocidos",
+          "uncertainLineage": "Linaje incierto",
+          "alreadyCorrected": "Ya corregidos",
+          "unaffected": "Sin afectación",
+          "learners": "Estudiantes",
+          "tenants": "Organizaciones"
+        },
+        "coverage": {
+          "complete": "Completa",
+          "partial": "Parcial"
+        }
       }
     }
   },
@@ -26984,7 +27108,9 @@
         "heading": "Estimación instruccional actual",
         "bands": "Banda independiente {independent} · banda con apoyo {supported} · banda instruccional {instructional}",
         "sufficiency": "evidencia {level}",
-        "noExactGrade": "No se muestra un equivalente de grado exacto: no hay una escala validada aplicable fijada para este dominio."
+        "noExactGrade": "No se muestra un equivalente de grado exacto: no hay una escala validada aplicable fijada para este dominio.",
+        "scaleExpiredNotice": "Afirmación de escala exacta retirada el {date}: la escala expiró. El rango instruccional sigue visible.",
+        "exactGrade": "Equivalente exacto de grado {value} (la escala expira {expires})."
       },
       "nextChecks": {
         "heading": "Próximas verificaciones",
@@ -27140,7 +27266,7 @@
         "measuredCta": "Sugerir una corrección →"
       },
       "bridgeWarmup": "Esta lección empieza con un breve repaso de prerrequisitos; nunca acredita el grado objetivo.",
-      "bridgeFoundation": "Se planea un bloque de prerrequisitos de unas {plannedSessions} sesiones antes de {target}; nunca acredita el grado objetivo."
+      "bridgeFoundation": "Se planea un bloque de prerrequisitos de unas {low}–{high} sesiones antes de {target}; nunca acredita el grado objetivo."
     },
     "objectivePin": {
       "heading": "Fijaciones de objetivos del docente",
@@ -27161,7 +27287,7 @@
       },
       "foundation": {
         "title": "Primero construimos la base",
-        "body": "Esto toma unas {plannedSessions} sesiones antes del objetivo principal."
+        "body": "Esto toma unas {low}–{high} sesiones antes del objetivo principal."
       },
       "foundationNoCount": "Esto toma unas sesiones antes del objetivo principal."
     },
@@ -27170,7 +27296,7 @@
         "body": "Esta lección empieza con un breve repaso de prerrequisitos; nunca acredita el grado objetivo."
       },
       "foundation": {
-        "body": "Se planea un bloque de prerrequisitos de unas {plannedSessions} sesiones antes de {target}; nunca acredita el grado objetivo.",
+        "body": "Se planea un bloque de prerrequisitos de unas {low}–{high} sesiones antes de {target}; nunca acredita el grado objetivo.",
         "bodyNoCount": "Se planea un bloque de prerrequisitos de varias sesiones antes del objetivo; nunca acredita el grado objetivo."
       }
     },
@@ -27430,5 +27556,581 @@
       "write": "Tu texto"
     },
     "check": "Comprobar"
+  },
+  "correctionNotice": {
+    "eyebrow": "Apoyo al aprendizaje",
+    "title": "Una actualización sobre el aprendizaje",
+    "loading": "Cargando esta actualización…",
+    "notAvailable": "Esta actualización no está disponible.",
+    "notFound": "No se encontró esta actualización.",
+    "unavailable": "No podemos cargar esta actualización ahora. Inténtalo de nuevo más tarde.",
+    "whatChanged": "Qué cambió",
+    "savedWork": "El trabajo guardado se conserva. Esta corrección no lo elimina.",
+    "skills": "Resultados de aprendizaje",
+    "before": "Antes",
+    "after": "Después",
+    "noSkillReceipts": "No hay cambios por habilidad para mostrar.",
+    "notAffected": "Esta corrección no afectó el trabajo de este estudiante.",
+    "reviewPending": "Algunas evidencias no están claras y un especialista las está revisando.",
+    "updated": "Actualizado {date}",
+    "skillRecomputed": "Estimación de la habilidad actualizada",
+    "skillReviewRequired": "Un especialista lo está revisando",
+    "skillRetracted": "Resultado anterior eliminado",
+    "skillUpdated": "Actualizado"
+  },
+  "continuity": {
+    "overview": {
+      "title": "Continuidad del estudiante",
+      "entryLink": "Continuidad escolar y de pagos",
+      "intro": "Revisa los vínculos escolares y las solicitudes sobre registros de aprendizaje, permisos para compartir o responsabilidad de pago.",
+      "inFlight": "Solicitud en curso",
+      "links": "Vínculos escolares activos",
+      "activeLink": "Vínculo activo con el programa escolar",
+      "scope": "Información compartida",
+      "noScopes": "No se comparte información.",
+      "noLinks": "No hay vínculos escolares activos.",
+      "start": "Iniciar una solicitud",
+      "history": "Historial de solicitudes",
+      "noHistory": "Aún no hay solicitudes de continuidad.",
+      "schoolLookupUnavailable": "Esta solicitud no se puede iniciar aquí porque no hay una forma de identificar la escuela de destino.",
+      "noActiveLink": "No hay un vínculo escolar activo que finalizar."
+    },
+    "kinds": {
+      "family_to_school_link": {
+        "title": "Vincular con una escuela",
+        "description": "Solicita un vínculo escolar limitado para el estudiante."
+      },
+      "school_programme_exit": {
+        "title": "Salir de un programa escolar",
+        "description": "Solicita finalizar un vínculo activo con un programa escolar."
+      },
+      "school_change": {
+        "title": "Cambiar de escuela",
+        "description": "Solicita un cambio de escuela y revisa qué información se puede compartir."
+      },
+      "payer_change": {
+        "title": "Cambiar quién paga",
+        "description": "Solicita cambiar la responsabilidad de pago del hogar."
+      }
+    },
+    "draft": {
+      "title": "Nueva solicitud de continuidad",
+      "unknownKind": "Este tipo de solicitud no está disponible.",
+      "activeLink": "Vínculo escolar que finalizar",
+      "chooseLink": "Elige un vínculo escolar activo",
+      "activeLinkChoice": "Vínculo escolar activo {number}",
+      "householdTarget": "El hogar asumirá la responsabilidad de pago.",
+      "householdPayer": "Hogar AIVO",
+      "sponsorUnavailable": "Los cambios a pagos patrocinados por una escuela requieren un directorio de escuelas receptoras."
+    },
+    "states": {
+      "loading": "Cargando información de continuidad",
+      "empty": "Aún no hay información",
+      "forbidden": "No tienes acceso a esta información.",
+      "unavailable": "La información de continuidad no está disponible ahora.",
+      "pending": "Solicitud en curso",
+      "partial": "Parte de la información no está disponible",
+      "partialBody": "A continuación se muestra la información disponible. Recarga para comprobar el resto.",
+      "readUnavailable": "No se pudo cargar la información. Inténtalo de nuevo.",
+      "success": "La información de continuidad está actualizada."
+    },
+    "actions": {
+      "reload": "Recargar",
+      "reloadLatest": "Recargar la versión más reciente",
+      "openTransition": "Abrir solicitud",
+      "start": "Iniciar solicitud",
+      "createDraft": "Crear borrador",
+      "backToOverview": "Volver a continuidad",
+      "preview": "Actualizar vista previa",
+      "approve": "Aprobar esta vista previa",
+      "reject": "Rechazar esta solicitud",
+      "commit": "Continuar con la solicitud aprobada",
+      "cancel": "Cancelar solicitud",
+      "compensate": "Solicitar corrección"
+    },
+    "errors": {
+      "inFlight": "Ya hay otra solicitud de continuidad en curso.",
+      "stalePreview": "Esta vista previa está desactualizada.",
+      "staleVersion": "La solicitud cambió desde que se abrió.",
+      "verificationRequired": "Se necesita más verificación antes de esta decisión.",
+      "scopeNotAllowed": "Ese alcance para compartir no está permitido.",
+      "crossTenantDenied": "Esta solicitud no puede cruzar el límite escolar actual.",
+      "partyNotRequired": "No eres una persona decisora requerida en este paso.",
+      "decisionAlreadyRecorded": "Ya se registró una decisión.",
+      "notCompensable": "Este recibo no se puede revertir.",
+      "generic": "No se pudo completar la solicitud. Recarga la información más reciente antes de continuar."
+    },
+    "headings": {
+      "learningRecords": "Registros de aprendizaje",
+      "sharingPermission": "Permiso para compartir",
+      "paymentResponsibility": "Responsabilidad de pago"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "El registro del estudiante permanece en el tenant familiar actual.",
+        "sharing": "Solo se puede compartir la información indicada en la vista previa aprobada."
+      },
+      "school_programme_exit": {
+        "learning": "El historial del estudiante permanece en el registro familiar.",
+        "sharing": "El vínculo escolar activo puede finalizar según la vista previa aprobada."
+      },
+      "school_change": {
+        "learning": "El registro del estudiante permanece en el tenant familiar actual.",
+        "sharing": "Solo se puede compartir la información indicada en la vista previa aprobada."
+      },
+      "payer_change": {
+        "payment": "Esta solicitud cambia quién paga.",
+        "unchanged": "Los registros de aprendizaje y los permisos para compartir no cambian."
+      }
+    },
+    "scopes": {
+      "profile_basics": "Perfil básico",
+      "progress_summary": "Resumen del progreso",
+      "mastery_estimates": "Estimaciones de dominio",
+      "accommodations_active": "Adaptaciones activas",
+      "assessment_history": "Historial de evaluaciones",
+      "iep_documents": "Documentos de apoyo al aprendizaje"
+    },
+    "previewSections": {
+      "shared": "Compartido",
+      "private": "Se mantiene privado",
+      "review": "Requiere revisión",
+      "unavailable": "No disponible"
+    },
+    "previewItems": {
+      "affiliation": "Afiliación escolar",
+      "payer": "Responsabilidad de pago",
+      "records": "Registros de aprendizaje",
+      "reassessment": "Nueva evaluación",
+      "accountManagement": "Administración de la cuenta",
+      "candidate": "Registro candidato",
+      "evidenceCompatibility": "Compatibilidad de la evidencia",
+      "guardianVerification": "Verificación del tutor",
+      "link": "Enlace escolar",
+      "planAssignment": "Asignación del plan",
+      "secondGuardian": "Segundo tutor",
+      "staff": "Miembro del personal solicitado"
+    },
+    "evidence": {
+      "compatible": "Coincidente",
+      "incompatible": "No coincidente",
+      "stale": "Desactualizada"
+    },
+    "statuses": {
+      "drafted": "Borrador",
+      "previewed": "Vista previa lista",
+      "awaiting_decisions": "En espera de decisiones",
+      "authorized": "Aprobada",
+      "committing": "Aplicando",
+      "committed": "Completada",
+      "cancelled": "Cancelada",
+      "compensated": "Corregida",
+      "failed": "Requiere atención"
+    },
+    "other": "Otro",
+    "detail": {
+      "title": "Solicitud de continuidad",
+      "version": "Versión de la solicitud",
+      "preview": "Vista previa",
+      "previewVersion": "Versión de la vista previa",
+      "effects": "Qué afecta esta solicitud",
+      "receipts": "Recibos de acciones",
+      "outcome": "Resultado",
+      "externalStatus": "Estado externo",
+      "affiliationUnchanged": "La afiliación con la escuela externa no cambió.",
+      "none": "Ninguno",
+      "evidence": "Compatibilidad de la evidencia",
+      "reassessment": "Nueva evaluación asignada",
+      "yes": "Sí",
+      "no": "No",
+      "irreversibleWarning": "Es posible que algunas acciones externas no se puedan revertir ({count}).",
+      "staleBody": "Recarga la solicitud y la vista previa más recientes. No se volvió a intentar ninguna acción.",
+      "reason": "Motivo",
+      "commitPending": "Se está aplicando la solicitud. Esta página comprobará los recibos finales.",
+      "commitFailed": "La solicitud se detuvo con acciones incompletas. Revisa cada recibo antes de continuar.",
+      "previewPending": "La vista previa aún no se ha generado. Genérala para ver qué cambiaría."
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {
+        "access_failure": "Problema de acceso",
+        "instructional_plateau": "Progreso de aprendizaje estancado",
+        "repeated_uncertainty": "Incertidumbre repetida",
+        "unresolved_conflict": "Conflicto sin resolver",
+        "nonclinical_support_need": "Necesidad de apoyo no clínico"
+      },
+      "statuses": {
+        "open": "Abierto",
+        "assigned": "Asignado",
+        "acknowledged": "Recepción confirmada",
+        "in_progress": "En curso",
+        "awaiting_outcome": "En espera de resultado",
+        "escalated": "Escalado",
+        "reviewer_unavailable": "Revisor no disponible",
+        "resolved": "Resuelto",
+        "closed": "Cerrado"
+      },
+      "urgencies": {
+        "routine": "Rutinaria",
+        "elevated": "Elevada",
+        "urgent": "Urgente"
+      },
+      "actionKinds": {
+        "recommendation_applied": "Recomendación aplicada",
+        "accommodation_requested": "Ajuste solicitado",
+        "instructional_adjustment": "Ajuste de instrucción",
+        "human_session": "Sesión con una persona",
+        "access_fix": "Corrección de acceso",
+        "referral_nonclinical": "Derivación no clínica"
+      },
+      "outcomeVerdicts": {
+        "improved": "Mejoró",
+        "unchanged": "Sin cambios",
+        "worsened": "Empeoró",
+        "insufficient_evidence": "Evidencia insuficiente"
+      },
+      "closureReasons": {
+        "resolved_with_evidence": "Resuelto con evidencia",
+        "no_longer_applicable": "Ya no corresponde",
+        "duplicate_of": "Duplicado de",
+        "safeguarding_handoff": "Derivación de protección",
+        "learner_left": "El estudiante se retiró"
+      },
+      "roles": {
+        "teacher": "Docente",
+        "therapist": "Terapeuta",
+        "case_manager": "Gestor de casos",
+        "sped_lead": "Responsable de educación especial",
+        "school_admin": "Administrador escolar",
+        "district_admin": "Administrador del distrito"
+      },
+      "availabilityStatuses": {
+        "available": "Disponible",
+        "on_leave": "De permiso"
+      }
+    },
+    "title": "Casos de apoyo",
+    "intro": "Revisa y coordina casos de apoyo no clínico. Los detalles muestran identificadores y acciones, no relatos del estudiante.",
+    "queueTitle": "Cola de casos",
+    "filterStatus": "Estado",
+    "all": "Todos",
+    "filterOwner": "Responsable",
+    "allOwners": "Todos",
+    "mine": "Míos",
+    "specificOwner": "Por ID de responsable",
+    "ownerUserId": "ID de usuario responsable",
+    "learnerId": "ID del estudiante",
+    "applyFilters": "Aplicar filtros",
+    "loading": "Cargando casos...",
+    "forbidden": "No tienes acceso a esta cola de casos.",
+    "unavailable": "Los casos de apoyo no están disponibles ahora.",
+    "empty": "Ningún caso coincide con estos filtros.",
+    "caseId": "ID del caso",
+    "category": "Categoría",
+    "status": "Estado",
+    "urgency": "Urgencia",
+    "owner": "Responsable",
+    "sla": "Próximo plazo",
+    "unassigned": "Sin asignar",
+    "noDeadline": "No hay plazo indicado",
+    "backToQueue": "Volver a la cola",
+    "notFound": "No se encontró este caso de apoyo.",
+    "stale": "El caso cambió desde que lo abriste. Recarga la versión más reciente antes de continuar.",
+    "reload": "Recargar lo más reciente",
+    "saved": "Cambios guardados.",
+    "pending": "Guardando...",
+    "timeline": "Cronología",
+    "noEvents": "No hay eventos disponibles.",
+    "actionsTitle": "Acciones del personal",
+    "assign": "Asignar",
+    "acknowledge": "Confirmar recepción",
+    "recordAction": "Registrar acción aplicada",
+    "recordOutcome": "Registrar resultado",
+    "handoff": "Transferir",
+    "resolve": "Resolver",
+    "close": "Cerrar",
+    "reopen": "Reabrir",
+    "noAvailableActions": "No hay acciones disponibles para tu rol y este estado.",
+    "availabilityTitle": "Mi disponibilidad",
+    "availabilityNote": "Indica tu disponibilidad para revisar casos. Esta pantalla no puede consultar el estado actual.",
+    "availabilitySaved": "Disponibilidad guardada.",
+    "actionHistory": "Acciones aplicadas y resultados",
+    "noActions": "No hay acciones aplicadas registradas.",
+    "appliedAt": "Aplicada el",
+    "outcomeDueAt": "Resultado pendiente para",
+    "receipt": "Comprobante",
+    "outcome": "Resultado",
+    "notRecorded": "Sin registrar",
+    "submit": "Enviar",
+    "version": "Versión",
+    "ownerRole": "Rol responsable",
+    "toUserId": "ID de usuario destinatario",
+    "toRole": "Rol destinatario",
+    "nextAction": "Próxima acción",
+    "nextActionDueAt": "Fecha límite de la próxima acción",
+    "actionKind": "Tipo de acción",
+    "recommendationId": "ID de recomendación",
+    "sessionRef": "Referencia de sesión",
+    "requestId": "ID de solicitud",
+    "evidenceIds": "IDs de evidencia separados por comas",
+    "observedAt": "Fecha de observación",
+    "verdict": "Veredicto",
+    "actionId": "ID de acción",
+    "reason": "Motivo",
+    "duplicateOf": "ID del caso duplicado",
+    "safeguardingRef": "Referencia de protección",
+    "setAvailability": "Guardar disponibilidad",
+    "availabilityStatus": "Estado de disponibilidad",
+    "from": "Desde",
+    "until": "Hasta",
+    "backupUserId": "ID del usuario de respaldo",
+    "errors": {
+      "NOT_FOUND": "No se encontró el caso dentro de tu ámbito autorizado.",
+      "STALE_VERSION": "El caso cambió desde la última lectura. Recarga lo más reciente; no se reintentó el cambio.",
+      "ILLEGAL_TRANSITION": "Esta transición no está permitida desde el estado actual.",
+      "CLOSURE_CRITERIA_UNMET": "El caso no cumple los criterios de cierre requeridos.",
+      "ASSIGNEE_HAS_NO_ACCESS": "El responsable propuesto no tiene acceso activo a este estudiante.",
+      "RECEIPT_REQUIRED": "Se requiere un comprobante válido de una acción aplicada.",
+      "VALIDATION_FAILED": "Uno o más campos enviados no son válidos.",
+      "FORBIDDEN": "Tu rol o relación activa no permite esta acción.",
+      "UNAUTHENTICATED": "Tu sesión ya no está disponible. Inicia sesión de nuevo.",
+      "SERVICE_UNREACHABLE": "No se pudo contactar el servicio de casos. No se confirmó ningún cambio."
+    },
+    "validationErrors": {
+      "backupUserId": "Elige a otra persona como respaldo.",
+      "from": "Introduce una fecha y hora de inicio válidas.",
+      "until": "Introduce una fecha y hora de fin válidas.",
+      "dateRange": "La hora de fin debe ser posterior a la de inicio."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "Solicitudes de continuidad",
+    "filterLabel": "Filtrar solicitudes",
+    "filters": {
+      "pending": "Pendientes",
+      "authorized": "Autorizadas",
+      "committed": "Completadas",
+      "cancelled": "Canceladas"
+    },
+    "loading": "Cargando solicitudes...",
+    "forbidden": "No tienes permiso para ver estas solicitudes.",
+    "retry": "Intentar de nuevo",
+    "empty": "No hay solicitudes esperando para tu escuela.",
+    "kind": "Tipo de solicitud: {kind}",
+    "learnerId": "ID del alumno: {id}",
+    "pendingDecision": "Decisión pendiente: {party}",
+    "detailTitle": "Solicitud de continuidad: {kind}",
+    "statusVersion": "Estado: {status} · versión {version}",
+    "stale": "La solicitud cambió antes de guardar tu decisión.",
+    "reloadLatest": "Cargar la versión más reciente",
+    "back": "Volver a las solicitudes",
+    "shared": "Compartido",
+    "private": "Se mantiene privado",
+    "review": "Requiere revisión",
+    "unavailable": "No disponible",
+    "saving": "Guardando...",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "rejectConfirmTitle": "¿Rechazar esta solicitud?",
+    "confirmReject": "Confirmar rechazo",
+    "cancel": "Cancelar",
+    "verification": {
+      "title": "Datos de verificación",
+      "required": "Para recuperar la gestión de la cuenta, elige cómo se realizó la verificación e indica su referencia.",
+      "methodLabel": "Método de verificación",
+      "methodPlaceholder": "Elige un método de verificación",
+      "guardian": "Verificación del tutor",
+      "adminReview": "Revisión administrativa",
+      "referenceLabel": "Referencia de verificación"
+    },
+    "receiptTitle": "Comprobante de decisión",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "Ya hay otra solicitud de continuidad en curso para este alumno.",
+      "STALE_PREVIEW": "La vista previa ya no está actualizada. Recarga la solicitud antes de decidir.",
+      "STALE_VERSION": "La versión cambió. Recarga la solicitud más reciente antes de decidir.",
+      "ILLEGAL_TRANSITION": "Esta solicitud ya no admite una decisión.",
+      "PARTY_NOT_REQUIRED": "Esta solicitud no requiere una decisión de la administración de destino.",
+      "DECISION_ALREADY_RECORDED": "Ya se registró una decisión para esta vista previa.",
+      "VERIFICATION_REQUIRED": "El servicio requiere verificación antes de esta decisión.",
+      "SCOPE_NOT_ALLOWED": "La solicitud está fuera de tu ámbito autorizado.",
+      "CROSS_TENANT_DENIED": "La solicitud pertenece a otra organización.",
+      "NOT_COMPENSABLE": "No se puede revertir el cambio solicitado.",
+      "AUTHORITY_REVOKED": "Tu autorización para decidir ya no está activa.",
+      "IDEMPOTENCY_KEY_REUSED": "La clave de solicitud ya se usó para otra solicitud.",
+      "VALIDATION_FAILED": "No se aceptaron los datos de la decisión.",
+      "NOT_FOUND": "No se encontró esta solicitud de continuidad.",
+      "FORBIDDEN": "No tienes permiso para decidir esta solicitud.",
+      "SVC_403": "No tienes permiso para decidir esta solicitud.",
+      "SVC_409": "La solicitud cambió. Recarga la versión más reciente antes de decidir.",
+      "VERSION_CONFLICT": "La solicitud cambió en el servidor. Recárgala antes de decidir.",
+      "unknown": "No se pudo guardar la decisión."
+    }
+  },
+  "measurement": {
+    "districtTitle": "Medición del aprendizaje",
+    "listDescription": "Protocolos de medición y resultados de cohortes de solo lectura.",
+    "protocols": "Protocolos de medición",
+    "status": "Estado",
+    "purpose": "Finalidad",
+    "allStatuses": "Todos los estados",
+    "allPurposes": "Todas las finalidades",
+    "draft": "Borrador",
+    "active": "Activo",
+    "amended": "Modificado",
+    "closed": "Cerrado",
+    "operationalPilot": "Piloto operativo",
+    "researchStudy": "Estudio de investigación",
+    "emptyList": "No hay protocolos de medición disponibles.",
+    "loading": "Cargando información de medición...",
+    "protocolForbidden": "No tienes acceso a este protocolo de medición.",
+    "protocolUnavailable": "La información de medición no está disponible temporalmente.",
+    "protocolNotFound": "No se encontró este protocolo de medición.",
+    "reloadLatest": "Volver a cargar los datos",
+    "backToProtocols": "Volver a los protocolos",
+    "version": "Versión",
+    "amendments": "Modificaciones",
+    "reviewerAssignments": "Asignaciones de revisión",
+    "cohortFunnel": "Recorrido de la cohorte",
+    "exports": "Exportaciones agregadas",
+    "results": "Resultados de la cohorte",
+    "noExports": "No hay exportaciones agregadas disponibles.",
+    "noResults": "No se devolvieron resultados de la cohorte.",
+    "insufficientEvidence": "Evidencia insuficiente",
+    "participation": "Participación en mediciones",
+    "participants": "Participantes",
+    "participationForbidden": "La información de participación no está disponible para este estudiante.",
+    "participationUnavailable": "La información de participación no está disponible temporalmente.",
+    "consentPurpose": "Finalidad del consentimiento",
+    "notReported": "No se informó",
+    "stage": "Etapa",
+    "exit": "Salida",
+    "notExited": "No se registró una salida",
+    "exitReason": "Motivo de salida",
+    "observations": "Recuentos de observaciones",
+    "noObservations": "No se devolvieron recuentos de observaciones.",
+    "window": "Período",
+    "independent": "Independiente",
+    "supported": "Con apoyo",
+    "accessBarrier": "Barrera de acceso",
+    "notAssessed": "No evaluado",
+    "withdraw": "Retirar la participación",
+    "withdrawTitle": "¿Retirar la participación?",
+    "withdrawBody": "Las observaciones anteriores se conservarán. Esto pone fin solo a la participación futura.",
+    "confirmWithdraw": "Retirar",
+    "cancel": "Cancelar",
+    "withdrawalRecorded": "Resultado del retiro",
+    "withdrawStale": "Este registro de participación podría haber cambiado. Vuelve a cargarlo antes de intentarlo de nuevo.",
+    "withdrawUnavailable": "No se pudo registrar el retiro. Inténtalo más tarde.",
+    "invitedUntracked": "Sin seguimiento — las invitaciones se envían fuera de AIVO"
+  },
+  "learnerSupportCases": {
+    "title": "Casos de apoyo",
+    "loading": "Cargando los casos de apoyo...",
+    "empty": "No hay casos de apoyo para este alumno.",
+    "unavailable": "La información de los casos de apoyo no está disponible temporalmente.",
+    "stale": "La información de los casos de apoyo puede estar desactualizada. Recarga la información más reciente.",
+    "reload": "Recargar lo más reciente",
+    "category": "Categoría",
+    "status": "Estado",
+    "signalCount": "Señales",
+    "evidenceCounts": "Recuentos de evidencia",
+    "findingCount": "Hallazgos",
+    "observationCount": "Observaciones",
+    "recommendationCount": "Recomendaciones",
+    "createdAt": "Creado",
+    "updatedAt": "Actualizado",
+    "lastSignalAt": "Última señal",
+    "assignedAt": "Asignado",
+    "acknowledgedAt": "Confirmado",
+    "nextActionDueAt": "Próxima acción pendiente",
+    "reviewDeadlineAt": "Fecha límite de revisión",
+    "resolvedAt": "Resuelto",
+    "closedAt": "Cerrado",
+    "notReported": "Sin informar"
+  },
+  "productSuccessLabels": {
+    "other": "Otro",
+    "decision": "Decisión",
+    "party": "Parte",
+    "previewVersion": "Versión de vista previa",
+    "recordedAt": "Registrado",
+    "verificationMethod": "Método de verificación",
+    "pastObservationsKept": "Se conservan las observaciones anteriores",
+    "guardianWithdrawalReason": "Te retiraste de este estudio",
+    "unknownValue": "Desconocido",
+    "suppressed": "Suprimido",
+    "yes": "Sí",
+    "no": "No",
+    "transitionKinds": {
+      "familyToSchoolLink": "Vínculo entre familia y escuela",
+      "schoolProgrammeExit": "Salida del programa escolar",
+      "schoolChange": "Cambio de escuela",
+      "payerChange": "Cambio de pagador",
+      "duplicateReview": "Revisión de duplicados",
+      "accountManagerRecovery": "Recuperación del gestor de cuenta"
+    },
+    "statuses": {
+      "drafted": "Borrador creado",
+      "previewed": "Vista previa creada",
+      "awaitingDecisions": "Pendiente de decisiones",
+      "authorized": "Autorizado",
+      "committing": "En ejecución",
+      "committed": "Ejecutado",
+      "cancelled": "Cancelado",
+      "compensated": "Compensado",
+      "failed": "Fallido",
+      "draft": "Borrador",
+      "active": "Activo",
+      "amended": "Modificado",
+      "closed": "Cerrado",
+      "open": "Abierto",
+      "assigned": "Asignado",
+      "acknowledged": "Confirmado",
+      "inProgress": "En curso",
+      "awaitingOutcome": "Pendiente del resultado",
+      "escalated": "Escalado",
+      "reviewerUnavailable": "Revisor no disponible",
+      "resolved": "Resuelto",
+      "ended": "Finalizado"
+    },
+    "decisionParties": {
+      "sourceGuardian": "Tutor de origen",
+      "sourceAdmin": "Administrador de origen",
+      "destinationAdmin": "Administrador de destino",
+      "destinationGuardian": "Tutor de destino",
+      "platformReviewer": "Revisor de la plataforma",
+      "secondGuardian": "Segundo tutor"
+    },
+    "decisions": {
+      "approve": "Aprobar",
+      "reject": "Rechazar"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "Revisor independiente",
+      "analyst": "Analista",
+      "dataSteward": "Responsable de datos"
+    },
+    "measurementStages": {
+      "eligible": "Apto",
+      "invited": "Invitado",
+      "consented": "Con consentimiento",
+      "enrolled": "Inscrito",
+      "activated": "Activado",
+      "assessed": "Evaluado",
+      "retained": "Continúa"
+    },
+    "measurementExits": {
+      "withdrawn": "Retirado",
+      "excluded": "Excluido",
+      "lostToFollowUp": "Sin seguimiento"
+    },
+    "supportCategories": {
+      "accessFailure": "Problema de acceso",
+      "instructionalPlateau": "Estancamiento educativo",
+      "repeatedUncertainty": "Incertidumbre reiterada",
+      "unresolvedConflict": "Conflicto sin resolver",
+      "nonclinicalSupportNeed": "Necesidad de apoyo no clínico"
+    }
   }
 }

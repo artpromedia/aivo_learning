@@ -112,7 +112,10 @@
           ]
         }
       ],
-      "permissions": []
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -135,14 +138,14 @@
             },
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "# Nitro Modules (react-native-iap v15 runtime): HybridObjects bind over JNI by name — keep the generated bindings.\n-keep class com.margelo.nitro.** { *; }\n-dontwarn com.margelo.nitro.**\n# Google Play Billing (react-native-iap): keep the billing client so purchase/entitlement flows survive obfuscation.\n-keep class com.android.billingclient.** { *; }\n# Local lesson-lock Expo module: lives outside expo.modules.* (not covered by expo-modules-core consumer rules); module class, DeviceAdminReceiver and provisioning activity must keep their names.\n-keep class com.aivo.lessonlock.** { *; }"
+            "extraProguardRules": "# Nitro Modules (react-native-iap v15 runtime): HybridObjects bind over JNI by name \u2014 keep the generated bindings.\n-keep class com.margelo.nitro.** { *; }\n-dontwarn com.margelo.nitro.**\n# Google Play Billing (react-native-iap): keep the billing client so purchase/entitlement flows survive obfuscation.\n-keep class com.android.billingclient.** { *; }\n# Local lesson-lock Expo module: lives outside expo.modules.* (not covered by expo-modules-core consumer rules); module class, DeviceAdminReceiver and provisioning activity must keep their names.\n-keep class com.aivo.lessonlock.** { *; }"
           }
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "AIVO opens your photo library only when you choose to upload a picture — like a homework page or a document photo — so it can be reviewed with you in the app. Photos you pick are used for that upload only.",
+          "photosPermission": "AIVO opens your photo library only when you choose to upload a picture \u2014 like a homework page or a document photo \u2014 so it can be reviewed with you in the app. Photos you pick are used for that upload only.",
           "cameraPermission": "AIVO uses the camera only when you tap to snap a photo of your homework so you can work through it together in the app. Photos are used for that upload only.",
           "microphonePermission": false
         }
@@ -163,7 +166,14 @@
           "color": "#7C3AED"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "extra": {
       "apiUrl": "https://app.aivolearning.com",

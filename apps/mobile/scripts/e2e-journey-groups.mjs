@@ -162,6 +162,17 @@ export const JOURNEY_GROUPS = {
       "deeplink-billing-upgrade-context",
     ],
   },
+  "entry-check": {
+    // entry-check-rhythm submits an entry check under the canonical learner —
+    // an entry-check write is a consumable (a second lane's preflight must
+    // not re-arm the same open check mid-run). The flow also depends on the
+    // converged music subject selection (cadence is expansion-tier): writing
+    // the selection is a subjects:learner.alpha write, so the lane holds that
+    // lease exclusively and its preflight re-arms it like every other lane.
+    mutates: ["learner.alpha.entry_check"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["entry-check-rhythm"],
+  },
   "learner-work": {
     // Learner alpha's lesson/homework/quiz progress — plus tenant.entitlements
     // (see the billing group note: the tutor cards these flows drive render

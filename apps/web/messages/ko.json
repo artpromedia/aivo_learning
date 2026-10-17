@@ -1838,6 +1838,16 @@
         "gradeTitle": "어른의 간단한 한 단계가 필요해요",
         "gradeBody": "수업을 시작하려면 어른이 학년을 설정해야 해요. AIVO 앱에서 업데이트해 달라고 부탁하세요.",
         "gradeAction": "다시 확인"
+      },
+      "withdrawal": {
+        "title": "이 수업은 새롭게 준비 중이에요",
+        "body": "이 수업은 업데이트 중이에요. 나중에 다시 와도 좋아요.",
+        "completeBody": "학습 내용은 저장되었어요. 이 수업은 업데이트 중이라 아직 학습 진도에 반영되지 않아요.",
+        "tryLesson": "업데이트된 수업 해보기",
+        "back": "단계 목록으로 돌아가기",
+        "keepSaved": "학습 내용이 저장되었어요.",
+        "tryUpdated": "학습 내용이 저장되었어요. 업데이트된 수업을 해볼 수 있어요.",
+        "teacherReview": "학습 내용이 저장되었어요. 선생님이 확인할 거예요."
       }
     },
     "specialNeeds": {
@@ -2901,7 +2911,14 @@
       "entryChangedBody": "연 버전이 오래됐어요. 최신 버전을 시작하세요.",
       "entryChangedRestart": "최신 버전 시작",
       "entryWithdrawnTitle": "이 과제는 취소됐어요",
-      "entryWithdrawnBody": "선생님이 이 과제를 회수했어요 — 낼 게 없어요."
+      "entryWithdrawnBody": "선생님이 이 과제를 회수했어요 — 낼 게 없어요.",
+      "savedWorkTitle": "이 레슨이 업데이트 중입니다",
+      "savedWorkBody": "작업이 저장되었습니다. 이 레슨이 업데이트 중이라 아직 진도에 반영되지 않습니다.",
+      "savedWorkTryLesson": "업데이트된 레슨 해보기",
+      "savedWorkBack": "스테이지로 돌아가기",
+      "savedWorkKeepSaved": "작업이 저장되었습니다.",
+      "savedWorkTryUpdated": "작업이 저장되었습니다. 업데이트된 레슨을 해볼 수 있습니다.",
+      "savedWorkTeacherReview": "작업이 저장되었습니다. 선생님이 확인합니다."
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",
@@ -7157,7 +7174,8 @@
       "assignments": "과제",
       "gradebook": "성적부",
       "quizzes": "퀴즈",
-      "classroomSync": "클래스 동기화"
+      "classroomSync": "클래스 동기화",
+      "reviewQueue": "검토 대기열"
     },
     "assignments": {
       "addCategory": "카테고리 추가",
@@ -8114,11 +8132,30 @@
       "withdrawConfirm": "이 과제를 취소할까요? 학습자의 완료한 작업은 유지되고 열린 링크는 작동하지 않습니다.",
       "changeReason": "변경 사유 (선택)",
       "dueAt": "마감일",
+      "dueAtPlaceholder": "YYYY-MM-DD",
       "save": "저장",
       "cancel": "취소",
       "empty": "아직 적응형 과제가 없어요.",
       "withdrawn": "취소됨",
       "changedBy": "{teacher} 님"
+    },
+    "reviewQueue": {
+      "title": "검토 대기 응답",
+      "subtitle": "성인의 판단을 기다리는 서술형 작업입니다.",
+      "learner": "학습자",
+      "learnerPlaceholder": "학습자 ID",
+      "load": "대기열 불러오기",
+      "empty": "검토할 항목이 없습니다 — 모든 응답에 판단이 있습니다.",
+      "unavailable": "지금은 검토 대기열을 사용할 수 없습니다.",
+      "pending": "대기 중",
+      "confirm": "정답으로 확인",
+      "confirmIncorrect": "오답으로 확인",
+      "reject": "거절",
+      "decided": "판단이 기록되었습니다.",
+      "decideFailed": "판단을 기록할 수 없었습니다.",
+      "responded": "응답",
+      "rubric": "루브릭",
+      "aiSuggestion": "AI 제안(미적용)"
     }
   },
   "marketing": {
@@ -14473,7 +14510,25 @@
       "title": "{learner}의 케어 팀",
       "deliveryWarnMsg": "{email} 님에 대한 초대가 기록되었지만 이메일을 전송하지 못했습니다. 다시 보낼 수 있습니다.",
       "didNotWait": "아직 없음 — {name}의 출발점은 이것을 기다리지 않았습니다. 도착하면 제안된 업데이트로 검토하게 됩니다.",
-      "privacyRule": "각 사람의 상태와 그 입력이 영향을 준 항목은 볼 수 있지만, 본인이 공유를 선택하지 않는 한 답변 자체는 볼 수 없습니다. 상대가 내 답변을 보는 경우에도 같은 규칙이 적용됩니다."
+      "privacyRule": "각 사람의 상태와 그 입력이 영향을 준 항목은 볼 수 있지만, 본인이 공유를 선택하지 않는 한 답변 자체는 볼 수 없습니다. 상대가 내 답변을 보는 경우에도 같은 규칙이 적용됩니다.",
+      "conflicts": {
+        "unavailable": "비교할 수 없습니다 — 제출이 하나뿐이거나 아직 비교할 데이터가 없습니다.",
+        "none": "비교 완료 — 기여자 간 불일치가 없습니다.",
+        "field": "{field}: 기여자 간 의견이 다릅니다",
+        "notShared": "공유되지 않음",
+        "fieldLabels": {
+          "communicationMode": "의사소통 방식",
+          "deviceInteraction": "기기 상호작용",
+          "responseMethod": "응답 방식",
+          "attentionSpan": "주의 지속 시간",
+          "gradeLevel": "학년",
+          "subjectArea": "교과 영역",
+          "therapyDiscipline": "치료 분야"
+        }
+      },
+      "fieldsTouched": "입력이 포함한 필드: {fields}",
+      "fieldsTouchedNone": "입력이 프로필 필드에 영향을 주지 않았습니다.",
+      "versions": "보관된 버전 {count}개 기록됨"
     },
     "seats": {
       "title": "팀 액세스",
@@ -15936,7 +15991,10 @@
       "sso": "싱글 사인온",
       "scim": "SCIM 프로비저닝",
       "baselinePolicies": "기초 평가 정책",
-      "schoolLearners": "학습자"
+      "schoolLearners": "학습자",
+      "corrections": "수정",
+      "supportCases": "지원 사례",
+      "continuity": "연속성 요청"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -17694,6 +17752,72 @@
         "termFallback": "학기 {number}",
         "breakFallback": "방학",
         "skippedHeading": "건너뛴 항목(휴교가 아닌 항목)"
+      }
+    },
+    "districtCorrections": {
+      "title": "콘텐츠 수정",
+      "managedByPlatform": "수정은 플랫폼 콘텐츠 팀에서 관리합니다.",
+      "detailTitle": "사건 세부 정보",
+      "loading": "사건을 불러오는 중…",
+      "empty": "이 조직에서 사용할 수 있는 수정 사건이 없습니다.",
+      "notFound": "이 사건을 사용할 수 없습니다.",
+      "unavailable": "수정 정보를 불러오지 못했어요.",
+      "forbidden": "사용할 수 없음",
+      "retry": "다시 시도",
+      "back": "사건 목록으로 돌아가기",
+      "status": "상태",
+      "scope": "범위",
+      "reason": "사유",
+      "servingWindow": "제공 기간",
+      "impact": "영향",
+      "coverage": "범위",
+      "adjudications": "판정: 총 {total}건 · 전달 {delivered}건",
+      "noImpact": "아직 영향 보고서가 없습니다.",
+      "jobs": "작업",
+      "noJobs": "사용할 수 있는 작업이 없습니다.",
+      "other": "기타",
+      "labels": {
+        "incidentKind": {
+          "content_version": "콘텐츠 버전",
+          "generated_script": "생성된 수업 스크립트",
+          "rubric_version": "루브릭 버전",
+          "scorer_version": "채점기 버전"
+        },
+        "incidentStatus": {
+          "identified": "식별됨",
+          "impact_previewed": "영향 미리보기 완료",
+          "quarantined": "격리됨",
+          "correcting": "수정 중",
+          "recomputing": "재계산 중",
+          "reconciling": "조정 중",
+          "closed": "종료됨",
+          "cancelled": "취소됨"
+        },
+        "jobKind": {
+          "impact_scan": "영향 분석",
+          "quarantine_fanout": "격리 배포",
+          "recompute": "재계산",
+          "reconcile": "조정"
+        },
+        "jobStatus": {
+          "pending": "대기 중",
+          "running": "실행 중",
+          "completed": "완료",
+          "failed": "실패",
+          "dead_letter": "영구 실패"
+        },
+        "impactCount": {
+          "knownAffected": "영향 확인됨",
+          "uncertainLineage": "계보 불확실",
+          "alreadyCorrected": "이미 수정됨",
+          "unaffected": "영향 없음",
+          "learners": "학습자",
+          "tenants": "테넌트"
+        },
+        "coverage": {
+          "complete": "완료",
+          "partial": "부분"
+        }
       }
     }
   },
@@ -26984,7 +27108,9 @@
         "heading": "현재 수업 추정",
         "bands": "독립 수준 {independent} · 지원 수준 {supported} · 수업 수준 {instructional}",
         "sufficiency": "증거 {level}",
-        "noExactGrade": "정확한 학년 환산값은 표시하지 않습니다. 이 영역에 적용 가능한 검증된 척도가 지정되어 있지 않기 때문입니다."
+        "noExactGrade": "정확한 학년 환산값은 표시하지 않습니다. 이 영역에 적용 가능한 검증된 척도가 지정되어 있지 않기 때문입니다.",
+        "scaleExpiredNotice": "{date} 정확한 척도 주장이 제거됨: 척도가 만료됨. 지도 범위는 계속 표시됨.",
+        "exactGrade": "정확한 학년 상당치 {value} (척도 만료 {expires})."
       },
       "nextChecks": {
         "heading": "다음 점검",
@@ -27140,7 +27266,7 @@
         "measuredCta": "수정 제안 →"
       },
       "bridgeWarmup": "이 수업은 짧은 선수학습 워밍업으로 시작합니다. 목표 학년 평가에는 절대 산정되지 않습니다.",
-      "bridgeFoundation": "{target} 전에 약 {plannedSessions}개 세션의 선수학습 블록이 계획되어 있습니다. 목표 학년 평가에는 절대 산정되지 않습니다."
+      "bridgeFoundation": "{target} 전에 약 {low}–{high}개 세션의 선수학습 블록이 계획되어 있습니다. 목표 학년 평가에는 절대 산정되지 않습니다."
     },
     "objectivePin": {
       "heading": "교사 목표 핀",
@@ -27161,7 +27287,7 @@
       },
       "foundation": {
         "title": "먼저 기초를 다져요",
-        "body": "주 목표 전에 약 {plannedSessions}개 세션이 필요해요."
+        "body": "주 목표 전에 약 {low}–{high}개 세션이 필요해요."
       },
       "foundationNoCount": "주 목표 전에 몇 개 세션이 필요해요."
     },
@@ -27170,7 +27296,7 @@
         "body": "이 수업은 짧은 선수학습 워밍업으로 시작합니다. 목표 학년 평가에는 절대 산정되지 않습니다."
       },
       "foundation": {
-        "body": "{target} 전에 약 {plannedSessions}개 세션의 선수학습 블록이 계획되어 있습니다. 목표 학년 평가에는 절대 산정되지 않습니다.",
+        "body": "{target} 전에 약 {low}–{high}개 세션의 선수학습 블록이 계획되어 있습니다. 목표 학년 평가에는 절대 산정되지 않습니다.",
         "bodyNoCount": "목표 전에 여러 세션의 선수학습 블록이 계획되어 있습니다. 목표 학년 평가에는 절대 산정되지 않습니다."
       }
     },
@@ -27430,5 +27556,581 @@
       "write": "내 글"
     },
     "check": "확인"
+  },
+  "correctionNotice": {
+    "eyebrow": "학습 지원",
+    "title": "학습 관련 안내",
+    "loading": "안내를 불러오는 중…",
+    "notAvailable": "이 안내를 볼 수 없습니다.",
+    "notFound": "이 학습 안내를 찾을 수 없습니다.",
+    "unavailable": "지금은 안내를 불러올 수 없습니다. 나중에 다시 시도해 주세요.",
+    "whatChanged": "변경된 내용",
+    "savedWork": "저장된 학습 내용은 유지됩니다. 이번 수정은 이를 삭제하지 않습니다.",
+    "skills": "학습 결과",
+    "before": "변경 전",
+    "after": "변경 후",
+    "noSkillReceipts": "표시할 기술별 변경 사항이 없습니다.",
+    "notAffected": "이번 수정은 이 학습자의 학습 내용에 영향을 주지 않았습니다.",
+    "reviewPending": "일부 근거가 명확하지 않아 학습 전문가가 검토하고 있습니다.",
+    "updated": "업데이트: {date}",
+    "skillRecomputed": "기술 추정치가 업데이트되었습니다",
+    "skillReviewRequired": "전문가가 검토하고 있습니다",
+    "skillRetracted": "이전 결과가 제거되었습니다",
+    "skillUpdated": "업데이트되었습니다"
+  },
+  "continuity": {
+    "overview": {
+      "title": "학습자 연속성",
+      "entryLink": "학교 및 결제 연속성",
+      "intro": "학교 연결과 학습 기록, 공유 권한 또는 결제 책임에 관한 요청을 확인하세요.",
+      "inFlight": "요청 진행 중",
+      "links": "활성 학교 연결",
+      "activeLink": "활성 학교 프로그램 연결",
+      "scope": "공유 정보",
+      "noScopes": "공유되는 정보가 없습니다.",
+      "noLinks": "활성 학교 연결이 없습니다.",
+      "start": "요청 시작",
+      "history": "요청 기록",
+      "noHistory": "아직 연속성 요청이 없습니다.",
+      "schoolLookupUnavailable": "대상 학교를 확인할 방법이 없어 여기서 이 요청을 시작할 수 없습니다.",
+      "noActiveLink": "종료할 활성 학교 연결이 없습니다."
+    },
+    "kinds": {
+      "family_to_school_link": {
+        "title": "학교 연결",
+        "description": "학습자를 위한 제한된 학교 연결을 요청합니다."
+      },
+      "school_programme_exit": {
+        "title": "학교 프로그램 종료",
+        "description": "활성 학교 프로그램 연결을 종료하도록 요청합니다."
+      },
+      "school_change": {
+        "title": "학교 변경",
+        "description": "학교 변경을 요청하고 공유될 수 있는 정보를 확인합니다."
+      },
+      "payer_change": {
+        "title": "결제 담당자 변경",
+        "description": "가정의 결제 책임 변경을 요청합니다."
+      }
+    },
+    "draft": {
+      "title": "새 연속성 요청",
+      "unknownKind": "이 요청 유형은 사용할 수 없습니다.",
+      "activeLink": "종료할 학교 연결",
+      "chooseLink": "활성 학교 연결을 선택하세요",
+      "activeLinkChoice": "활성 학교 연결 {number}",
+      "householdTarget": "가정이 결제 책임을 맡습니다.",
+      "householdPayer": "AIVO 가정",
+      "sponsorUnavailable": "학교 후원 결제 변경에는 수신 학교 디렉터리가 필요합니다."
+    },
+    "states": {
+      "loading": "연속성 정보 불러오는 중",
+      "empty": "아직 표시할 정보가 없습니다",
+      "forbidden": "이 정보에 접근할 수 없습니다.",
+      "unavailable": "현재 연속성 정보를 사용할 수 없습니다.",
+      "pending": "요청 진행 중",
+      "partial": "일부 정보를 사용할 수 없습니다",
+      "partialBody": "사용 가능한 정보는 아래에 표시됩니다. 나머지를 확인하려면 다시 불러오세요.",
+      "readUnavailable": "정보를 불러오지 못했습니다. 다시 시도하세요.",
+      "success": "연속성 정보가 최신 상태입니다."
+    },
+    "actions": {
+      "reload": "다시 불러오기",
+      "reloadLatest": "최신 정보 다시 불러오기",
+      "openTransition": "요청 열기",
+      "start": "요청 시작",
+      "createDraft": "초안 만들기",
+      "backToOverview": "연속성으로 돌아가기",
+      "preview": "미리 보기 업데이트",
+      "approve": "이 미리 보기 승인",
+      "reject": "이 요청 거부",
+      "commit": "승인된 요청 계속하기",
+      "cancel": "요청 취소",
+      "compensate": "수정 요청"
+    },
+    "errors": {
+      "inFlight": "다른 연속성 요청이 이미 진행 중입니다.",
+      "stalePreview": "이 미리 보기는 최신 정보가 아닙니다.",
+      "staleVersion": "요청을 연 이후 내용이 변경되었습니다.",
+      "verificationRequired": "이 결정을 내리기 전에 추가 확인이 필요합니다.",
+      "scopeNotAllowed": "해당 공유 범위는 허용되지 않습니다.",
+      "crossTenantDenied": "이 요청은 현재 학교 경계를 넘을 수 없습니다.",
+      "partyNotRequired": "이 단계에서 귀하의 결정은 필요하지 않습니다.",
+      "decisionAlreadyRecorded": "결정이 이미 기록되었습니다.",
+      "notCompensable": "이 영수증은 되돌릴 수 없습니다.",
+      "generic": "요청을 완료하지 못했습니다. 계속하기 전에 최신 정보를 다시 불러오세요."
+    },
+    "headings": {
+      "learningRecords": "학습 기록",
+      "sharingPermission": "공유 권한",
+      "paymentResponsibility": "결제 책임"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "학습자 기록은 현재 가족 테넌트에 유지됩니다.",
+        "sharing": "승인된 미리 보기에 나열된 정보만 공유할 수 있습니다."
+      },
+      "school_programme_exit": {
+        "learning": "학습자 이력은 가족 기록에 유지됩니다.",
+        "sharing": "승인된 미리 보기에 표시된 대로 활성 학교 연결을 종료할 수 있습니다."
+      },
+      "school_change": {
+        "learning": "학습자 기록은 현재 가족 테넌트에 유지됩니다.",
+        "sharing": "승인된 미리 보기에 나열된 정보만 공유할 수 있습니다."
+      },
+      "payer_change": {
+        "payment": "이 요청은 결제 담당자를 변경합니다.",
+        "unchanged": "학습 기록과 공유 권한은 변경되지 않습니다."
+      }
+    },
+    "scopes": {
+      "profile_basics": "기본 프로필",
+      "progress_summary": "진행 요약",
+      "mastery_estimates": "숙달도 추정",
+      "accommodations_active": "활성 학습 지원",
+      "assessment_history": "평가 기록",
+      "iep_documents": "학습 지원 문서"
+    },
+    "previewSections": {
+      "shared": "공유됨",
+      "private": "비공개 유지",
+      "review": "검토 필요",
+      "unavailable": "사용할 수 없음"
+    },
+    "previewItems": {
+      "affiliation": "학교 소속",
+      "payer": "결제 책임",
+      "records": "학습 기록",
+      "reassessment": "재평가",
+      "accountManagement": "계정 관리",
+      "candidate": "후보 기록",
+      "evidenceCompatibility": "증거 호환성",
+      "guardianVerification": "보호자 확인",
+      "link": "학교 연결",
+      "planAssignment": "플랜 할당",
+      "secondGuardian": "두 번째 보호자",
+      "staff": "요청된 교직원"
+    },
+    "evidence": {
+      "compatible": "호환",
+      "incompatible": "호환되지 않음",
+      "stale": "오래됨"
+    },
+    "statuses": {
+      "drafted": "초안",
+      "previewed": "미리 보기 준비됨",
+      "awaiting_decisions": "결정 대기 중",
+      "authorized": "승인됨",
+      "committing": "적용 중",
+      "committed": "완료",
+      "cancelled": "취소됨",
+      "compensated": "수정됨",
+      "failed": "확인 필요"
+    },
+    "other": "기타",
+    "detail": {
+      "title": "연속성 요청",
+      "version": "요청 버전",
+      "preview": "미리 보기",
+      "previewVersion": "미리 보기 버전",
+      "effects": "요청의 영향",
+      "receipts": "작업 영수증",
+      "outcome": "결과",
+      "externalStatus": "외부 상태",
+      "affiliationUnchanged": "외부 학교 소속은 변경되지 않았습니다.",
+      "none": "없음",
+      "evidence": "근거 호환성",
+      "reassessment": "재평가 전달",
+      "yes": "예",
+      "no": "아니요",
+      "irreversibleWarning": "일부 외부 작업은 되돌릴 수 없습니다 ({count}).",
+      "staleBody": "최신 요청과 미리 보기를 다시 불러오세요. 작업을 자동으로 재시도하지 않았습니다.",
+      "reason": "사유",
+      "commitPending": "요청을 적용하고 있습니다. 이 페이지에서 최종 영수증을 확인합니다.",
+      "commitFailed": "완료되지 않은 작업이 있어 요청이 중지되었습니다. 재개하기 전에 각 영수증을 확인하세요.",
+      "previewPending": "미리 보기가 아직 생성되지 않았습니다. 생성하면 무엇이 바뀌는지 확인할 수 있습니다."
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {
+        "access_failure": "접근 문제",
+        "instructional_plateau": "학습 진전 정체",
+        "repeated_uncertainty": "반복되는 불확실성",
+        "unresolved_conflict": "해결되지 않은 갈등",
+        "nonclinical_support_need": "비임상 지원 필요"
+      },
+      "statuses": {
+        "open": "열림",
+        "assigned": "배정됨",
+        "acknowledged": "접수 확인됨",
+        "in_progress": "진행 중",
+        "awaiting_outcome": "결과 대기 중",
+        "escalated": "상위 담당자에게 전달됨",
+        "reviewer_unavailable": "검토자 이용 불가",
+        "resolved": "해결됨",
+        "closed": "종료됨"
+      },
+      "urgencies": {
+        "routine": "일반",
+        "elevated": "높음",
+        "urgent": "긴급"
+      },
+      "actionKinds": {
+        "recommendation_applied": "추천 적용",
+        "accommodation_requested": "편의 조정 요청",
+        "instructional_adjustment": "수업 조정",
+        "human_session": "사람과의 세션",
+        "access_fix": "접근 수정",
+        "referral_nonclinical": "비임상 연계"
+      },
+      "outcomeVerdicts": {
+        "improved": "개선됨",
+        "unchanged": "변화 없음",
+        "worsened": "악화됨",
+        "insufficient_evidence": "증거 불충분"
+      },
+      "closureReasons": {
+        "resolved_with_evidence": "근거와 함께 해결",
+        "no_longer_applicable": "더 이상 해당 없음",
+        "duplicate_of": "다음 항목의 중복",
+        "safeguarding_handoff": "보호 담당자에게 인계",
+        "learner_left": "학습자가 떠남"
+      },
+      "roles": {
+        "teacher": "교사",
+        "therapist": "치료사",
+        "case_manager": "사례 관리자",
+        "sped_lead": "특수교육 책임자",
+        "school_admin": "학교 관리자",
+        "district_admin": "교육구 관리자"
+      },
+      "availabilityStatuses": {
+        "available": "가능",
+        "on_leave": "휴가 중"
+      }
+    },
+    "title": "지원 사례",
+    "intro": "비임상 지원 사례를 검토하고 조정합니다. 상세 정보에는 식별자와 조치 기록만 표시하며 학습자 서술은 표시하지 않습니다.",
+    "queueTitle": "사례 대기열",
+    "filterStatus": "상태",
+    "all": "전체",
+    "filterOwner": "담당자",
+    "allOwners": "전체",
+    "mine": "내 담당",
+    "specificOwner": "담당자 ID로 지정",
+    "ownerUserId": "담당자 사용자 ID",
+    "learnerId": "학습자 ID",
+    "applyFilters": "필터 적용",
+    "loading": "사례를 불러오는 중...",
+    "forbidden": "이 사례 대기열에 접근할 수 없습니다.",
+    "unavailable": "지원 사례를 지금 사용할 수 없습니다.",
+    "empty": "필터와 일치하는 사례가 없습니다.",
+    "caseId": "사례 ID",
+    "category": "범주",
+    "status": "상태",
+    "urgency": "긴급도",
+    "owner": "담당자",
+    "sla": "다음 기한",
+    "unassigned": "미배정",
+    "noDeadline": "기한 없음",
+    "backToQueue": "사례 대기열로 돌아가기",
+    "notFound": "지원 사례를 찾을 수 없습니다.",
+    "stale": "사례가 열린 후 변경되었습니다. 계속하기 전에 최신 내용을 다시 불러오세요.",
+    "reload": "최신 내용 다시 불러오기",
+    "saved": "변경 사항을 저장했습니다.",
+    "pending": "저장 중...",
+    "timeline": "타임라인",
+    "noEvents": "사용 가능한 이벤트가 없습니다.",
+    "actionsTitle": "직원 조치",
+    "assign": "배정",
+    "acknowledge": "확인",
+    "recordAction": "적용된 조치 기록",
+    "recordOutcome": "조치 결과 기록",
+    "handoff": "인계",
+    "resolve": "해결",
+    "close": "종료",
+    "reopen": "다시 열기",
+    "noAvailableActions": "현재 역할과 사례 상태에서는 사용할 수 있는 조치가 없습니다.",
+    "availabilityTitle": "내 가용성",
+    "availabilityNote": "사례 검토 가능 여부를 설정합니다. 이 화면에서는 현재 설정을 읽을 수 없습니다.",
+    "availabilitySaved": "가용성을 저장했습니다.",
+    "actionHistory": "적용된 조치와 결과",
+    "noActions": "기록된 적용 조치가 없습니다.",
+    "appliedAt": "적용 시간",
+    "outcomeDueAt": "결과 확인 기한",
+    "receipt": "영수증",
+    "outcome": "결과",
+    "notRecorded": "기록되지 않음",
+    "submit": "제출",
+    "version": "버전",
+    "ownerRole": "담당자 역할",
+    "toUserId": "수신 사용자 ID",
+    "toRole": "인계받는 사람의 역할",
+    "nextAction": "다음 조치",
+    "nextActionDueAt": "다음 조치 기한",
+    "actionKind": "조치 유형",
+    "recommendationId": "추천 ID",
+    "sessionRef": "세션 참조",
+    "requestId": "요청 ID",
+    "evidenceIds": "증거 ID, 쉼표로 구분",
+    "observedAt": "관찰 시간",
+    "verdict": "판정",
+    "actionId": "조치 ID",
+    "reason": "사유",
+    "duplicateOf": "중복 사례 ID",
+    "safeguardingRef": "보호 절차 참조",
+    "setAvailability": "가용성 저장",
+    "availabilityStatus": "가용성 상태",
+    "from": "시작",
+    "until": "종료",
+    "backupUserId": "대체 담당자 사용자 ID",
+    "errors": {
+      "NOT_FOUND": "허용된 범위에서 사례를 찾을 수 없습니다.",
+      "STALE_VERSION": "마지막 조회 이후 사례가 변경되었습니다. 최신 내용을 다시 불러오세요. 변경 사항은 재시도되지 않았습니다.",
+      "ILLEGAL_TRANSITION": "현재 사례 상태에서는 이 전환을 허용하지 않습니다.",
+      "CLOSURE_CRITERIA_UNMET": "사례가 필요한 종료 기준을 충족하지 않습니다.",
+      "ASSIGNEE_HAS_NO_ACCESS": "제안된 담당자는 이 학습자에 대한 활성 접근 권한이 없습니다.",
+      "RECEIPT_REQUIRED": "유효한 적용 조치 영수증이 필요합니다.",
+      "VALIDATION_FAILED": "제출한 필드 중 하나 이상이 유효하지 않습니다.",
+      "FORBIDDEN": "현재 역할 또는 관계에서는 이 조치를 허용하지 않습니다.",
+      "UNAUTHENTICATED": "세션을 사용할 수 없습니다. 다시 로그인하세요.",
+      "SERVICE_UNREACHABLE": "지원 사례 서비스에 연결할 수 없습니다. 변경 사항이 확인되지 않았습니다."
+    },
+    "validationErrors": {
+      "backupUserId": "본인이 아닌 사용자를 대체 담당자로 선택하세요.",
+      "from": "유효한 시작 날짜와 시간을 입력하세요.",
+      "until": "유효한 종료 날짜와 시간을 입력하세요.",
+      "dateRange": "종료 시간은 시작 시간 이후여야 합니다."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "학습 연속성 요청",
+    "filterLabel": "요청 필터",
+    "filters": {
+      "pending": "대기 중",
+      "authorized": "승인됨",
+      "committed": "적용됨",
+      "cancelled": "취소됨"
+    },
+    "loading": "요청을 불러오는 중...",
+    "forbidden": "이 요청을 볼 권한이 없습니다.",
+    "retry": "다시 시도",
+    "empty": "학교에서 대기 중인 요청이 없습니다.",
+    "kind": "요청 유형: {kind}",
+    "learnerId": "학습자 ID: {id}",
+    "pendingDecision": "대기 중인 결정: {party}",
+    "detailTitle": "연속성 요청: {kind}",
+    "statusVersion": "상태: {status} · 버전 {version}",
+    "stale": "결정을 저장하기 전에 요청이 변경되었습니다.",
+    "reloadLatest": "최신 내용 다시 불러오기",
+    "back": "요청으로 돌아가기",
+    "shared": "공유됨",
+    "private": "비공개 유지",
+    "review": "검토 필요",
+    "unavailable": "사용할 수 없음",
+    "saving": "저장 중...",
+    "approve": "승인",
+    "reject": "거부",
+    "rejectConfirmTitle": "이 요청을 거부할까요?",
+    "confirmReject": "거부 확인",
+    "cancel": "취소",
+    "verification": {
+      "title": "확인 정보",
+      "required": "계정 관리자 복구를 위해 확인 방법을 선택하고 참조 정보를 입력하세요.",
+      "methodLabel": "확인 방법",
+      "methodPlaceholder": "확인 방법 선택",
+      "guardian": "보호자 확인",
+      "adminReview": "관리자 검토",
+      "referenceLabel": "확인 참조 정보"
+    },
+    "receiptTitle": "결정 영수증",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "이 학습자에 대해 다른 연속성 요청이 이미 진행 중입니다.",
+      "STALE_PREVIEW": "미리보기가 최신 상태가 아닙니다. 결정하기 전에 요청을 다시 불러오세요.",
+      "STALE_VERSION": "요청 버전이 변경되었습니다. 최신 요청을 다시 불러오세요.",
+      "ILLEGAL_TRANSITION": "이 요청은 더 이상 결정할 수 없습니다.",
+      "PARTY_NOT_REQUIRED": "이 요청에는 대상 관리자의 결정이 필요하지 않습니다.",
+      "DECISION_ALREADY_RECORDED": "이 미리보기에 대한 결정이 이미 기록되었습니다.",
+      "VERIFICATION_REQUIRED": "이 결정을 내리기 전에 확인이 필요합니다.",
+      "SCOPE_NOT_ALLOWED": "이 요청은 허용된 범위 밖에 있습니다.",
+      "CROSS_TENANT_DENIED": "이 요청은 다른 조직에 속해 있습니다.",
+      "NOT_COMPENSABLE": "요청된 변경은 되돌릴 수 없습니다.",
+      "AUTHORITY_REVOKED": "요청을 결정할 권한이 더 이상 활성 상태가 아닙니다.",
+      "IDEMPOTENCY_KEY_REUSED": "이 요청 키는 이미 다른 요청에 사용되었습니다.",
+      "VALIDATION_FAILED": "결정 정보가 승인되지 않았습니다.",
+      "NOT_FOUND": "연속성 요청을 찾을 수 없습니다.",
+      "FORBIDDEN": "이 요청을 결정할 권한이 없습니다.",
+      "SVC_403": "이 요청을 결정할 권한이 없습니다.",
+      "SVC_409": "요청이 변경되었습니다. 최신 버전을 다시 불러오세요.",
+      "VERSION_CONFLICT": "서버에서 이 요청이 변경되었습니다. 결정하기 전에 다시 불러오세요.",
+      "unknown": "결정을 저장할 수 없습니다."
+    }
+  },
+  "measurement": {
+    "districtTitle": "학습 측정",
+    "listDescription": "측정 프로토콜과 코호트 결과를 읽기 전용으로 확인합니다.",
+    "protocols": "측정 프로토콜",
+    "status": "상태",
+    "purpose": "목적",
+    "allStatuses": "모든 상태",
+    "allPurposes": "모든 목적",
+    "draft": "초안",
+    "active": "활성",
+    "amended": "수정됨",
+    "closed": "종료됨",
+    "operationalPilot": "운영 파일럿",
+    "researchStudy": "연구",
+    "emptyList": "사용할 수 있는 측정 프로토콜이 없습니다.",
+    "loading": "측정 정보를 불러오는 중...",
+    "protocolForbidden": "이 측정 프로토콜을 볼 권한이 없습니다.",
+    "protocolUnavailable": "측정 정보를 일시적으로 사용할 수 없습니다.",
+    "protocolNotFound": "이 측정 프로토콜을 찾을 수 없습니다.",
+    "reloadLatest": "최신 정보 다시 불러오기",
+    "backToProtocols": "프로토콜 목록으로 돌아가기",
+    "version": "버전",
+    "amendments": "수정 내역",
+    "reviewerAssignments": "검토자 배정",
+    "cohortFunnel": "코호트 진행 단계",
+    "exports": "집계 내보내기",
+    "results": "코호트 결과",
+    "noExports": "사용할 수 있는 집계 내보내기가 없습니다.",
+    "noResults": "코호트 결과가 반환되지 않았습니다.",
+    "insufficientEvidence": "근거 부족",
+    "participation": "측정 참여",
+    "participants": "참여자",
+    "participationForbidden": "이 학습자의 참여 정보를 사용할 수 없습니다.",
+    "participationUnavailable": "참여 정보를 일시적으로 사용할 수 없습니다.",
+    "consentPurpose": "동의 목적",
+    "notReported": "보고되지 않음",
+    "stage": "단계",
+    "exit": "종료",
+    "notExited": "종료 기록 없음",
+    "exitReason": "종료 사유",
+    "observations": "관찰 횟수",
+    "noObservations": "반환된 관찰 횟수가 없습니다.",
+    "window": "기간",
+    "independent": "독립",
+    "supported": "지원받음",
+    "accessBarrier": "접근 장벽",
+    "notAssessed": "평가되지 않음",
+    "withdraw": "참여 철회",
+    "withdrawTitle": "참여를 철회할까요?",
+    "withdrawBody": "과거 관찰 기록은 보존됩니다. 이 작업은 향후 참여만 종료합니다.",
+    "confirmWithdraw": "철회",
+    "cancel": "취소",
+    "withdrawalRecorded": "철회 결과",
+    "withdrawStale": "참여 기록이 변경되었을 수 있습니다. 다시 시도하기 전에 새로 고침하세요.",
+    "withdrawUnavailable": "철회 내용을 기록하지 못했습니다. 나중에 다시 시도하세요.",
+    "invitedUntracked": "추적되지 않음 — 초대는 AIVO 외부에서 발송됩니다"
+  },
+  "learnerSupportCases": {
+    "title": "지원 사례",
+    "loading": "지원 사례를 불러오는 중...",
+    "empty": "이 학습자의 지원 사례가 없습니다.",
+    "unavailable": "지원 사례 정보를 일시적으로 사용할 수 없습니다.",
+    "stale": "지원 사례 정보가 최신이 아닐 수 있습니다. 최신 정보를 다시 불러오세요.",
+    "reload": "최신 정보 다시 불러오기",
+    "category": "분류",
+    "status": "상태",
+    "signalCount": "신호",
+    "evidenceCounts": "증거 수",
+    "findingCount": "발견 사항",
+    "observationCount": "관찰",
+    "recommendationCount": "권장 사항",
+    "createdAt": "생성",
+    "updatedAt": "업데이트",
+    "lastSignalAt": "최근 신호",
+    "assignedAt": "배정",
+    "acknowledgedAt": "확인",
+    "nextActionDueAt": "다음 조치 기한",
+    "reviewDeadlineAt": "검토 기한",
+    "resolvedAt": "해결",
+    "closedAt": "종료",
+    "notReported": "보고되지 않음"
+  },
+  "productSuccessLabels": {
+    "other": "기타",
+    "decision": "결정",
+    "party": "당사자",
+    "previewVersion": "미리보기 버전",
+    "recordedAt": "기록 시간",
+    "verificationMethod": "확인 방법",
+    "pastObservationsKept": "이전 관찰 기록은 보존됩니다",
+    "guardianWithdrawalReason": "이 연구에서 참여를 철회했습니다",
+    "unknownValue": "알 수 없음",
+    "suppressed": "비공개",
+    "yes": "예",
+    "no": "아니요",
+    "transitionKinds": {
+      "familyToSchoolLink": "가정-학교 연결",
+      "schoolProgrammeExit": "학교 프로그램 종료",
+      "schoolChange": "학교 변경",
+      "payerChange": "비용 부담자 변경",
+      "duplicateReview": "중복 검토",
+      "accountManagerRecovery": "계정 관리자 복구"
+    },
+    "statuses": {
+      "drafted": "초안 작성됨",
+      "previewed": "미리보기 완료",
+      "awaitingDecisions": "결정 대기 중",
+      "authorized": "승인됨",
+      "committing": "적용 중",
+      "committed": "적용 완료",
+      "cancelled": "취소됨",
+      "compensated": "보상 완료",
+      "failed": "실패",
+      "draft": "초안",
+      "active": "활성",
+      "amended": "수정됨",
+      "closed": "종료됨",
+      "open": "열림",
+      "assigned": "할당됨",
+      "acknowledged": "확인됨",
+      "inProgress": "진행 중",
+      "awaitingOutcome": "결과 대기 중",
+      "escalated": "상위 전달됨",
+      "reviewerUnavailable": "검토자 없음",
+      "resolved": "해결됨",
+      "ended": "종료됨"
+    },
+    "decisionParties": {
+      "sourceGuardian": "이전 보호자",
+      "sourceAdmin": "이전 관리자",
+      "destinationAdmin": "대상 관리자",
+      "destinationGuardian": "대상 보호자",
+      "platformReviewer": "플랫폼 검토자",
+      "secondGuardian": "두 번째 보호자"
+    },
+    "decisions": {
+      "approve": "승인",
+      "reject": "거부"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "독립 검토자",
+      "analyst": "분석가",
+      "dataSteward": "데이터 관리자"
+    },
+    "measurementStages": {
+      "eligible": "대상",
+      "invited": "초대됨",
+      "consented": "동의함",
+      "enrolled": "등록됨",
+      "activated": "활성화됨",
+      "assessed": "평가됨",
+      "retained": "참여 유지"
+    },
+    "measurementExits": {
+      "withdrawn": "철회됨",
+      "excluded": "제외됨",
+      "lostToFollowUp": "추적 불가"
+    },
+    "supportCategories": {
+      "accessFailure": "접근 실패",
+      "instructionalPlateau": "학습 정체",
+      "repeatedUncertainty": "반복되는 불확실성",
+      "unresolvedConflict": "해결되지 않은 충돌",
+      "nonclinicalSupportNeed": "비임상 지원 필요"
+    }
   }
 }

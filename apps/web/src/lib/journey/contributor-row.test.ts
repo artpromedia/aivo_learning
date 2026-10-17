@@ -53,16 +53,16 @@ describe("mapContributorRow (R3)", () => {
     expect(mapContributorRow({ inviteStatus: "expired" }).access).not.toBe("withdrawn");
   });
 
-  it("touchedFields are the learner-profile fields the input touched, [] when none", () => {
+  it("touchedFields are the learner-profile fields the input touched, null when the read has none", () => {
     expect(mapContributorRow({ touchedFields: ["communication", "sensory"] }).touchedFields).toEqual(["communication", "sensory"]);
-    expect(mapContributorRow({ inviteStatus: "pending" }).touchedFields).toEqual([]);
+    expect(mapContributorRow({ inviteStatus: "pending" }).touchedFields).toBeNull();
   });
 
-  it("conflicts are per-field informant value conflicts from real data, [] otherwise", () => {
+  it("conflicts are per-field informant value conflicts from real data, null otherwise", () => {
     const conflict = { field: "communication", values: [{ informant: "parent", sharedWithViewer: true, value: "aac" }, { informant: "teacher", sharedWithViewer: false }] };
     expect(mapContributorRow({ informantConflicts: [conflict] }).conflicts).toEqual([conflict]);
     // A live relationship plus a dead invite is a data note, NOT a conflict.
-    expect(mapContributorRow({ inviteStatus: "expired", relationshipStatus: "active" }).conflicts).toEqual([]);
+    expect(mapContributorRow({ inviteStatus: "expired", relationshipStatus: "active" }).conflicts).toBeNull();
   });
 });
 
@@ -73,5 +73,32 @@ describe("memberStatusInputs", () => {
     expect(mapContributorRow({ ...memberStatusInputs("revoked") }).access).toBe("revoked");
     expect(mapContributorRow({ ...memberStatusInputs("declined") }).submission?.state).toBe("declined");
     expect(mapContributorRow({ ...memberStatusInputs("expired") }).submission?.state).toBe("expired");
+  });
+});
+
+describe("WS3 contributor-row three-way states", () => {
+  it("null informantConflicts/touchedFields stay null (unavailable), distinct from []", () => {
+    const row = mapContributorRow({ inviteStatus: "accepted" });
+    expect(row.conflicts).toBeNull();
+    expect(row.touchedFields).toBeNull();
+  });
+
+  it("[] informantConflicts/touchedFields stay [] (authoritatively none)", () => {
+    const row = mapContributorRow({ inviteStatus: "accepted", informantConflicts: [], touchedFields: [] });
+    expect(row.conflicts).toEqual([]);
+    expect(row.touchedFields).toEqual([]);
+  });
+
+  it("non-empty conflicts and versions pass through", () => {
+    const versions = [{ version: 2, createdAt: "2026-10-02T00:00:00Z", touchedFields: ["notes"] }];
+    const row = mapContributorRow({
+      inviteStatus: "accepted",
+      informantConflicts: [{ field: "communicationMode", values: [{ informant: "u1", sharedWithViewer: true, value: "speech" }] }],
+      touchedFields: ["communicationMode"],
+      versions,
+    });
+    expect(row.conflicts).toHaveLength(1);
+    expect(row.touchedFields).toEqual(["communicationMode"]);
+    expect(row.versions).toEqual(versions);
   });
 });

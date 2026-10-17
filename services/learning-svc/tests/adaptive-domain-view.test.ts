@@ -159,3 +159,40 @@ test("Admin 2: conformance counts read the persisted contract/conformance facts 
   assert.equal(c.webLocalPrepareUses.observable, false);
   assert.equal(c.crossTenantCacheReads.byConstruction, 0);
 });
+
+test("WS4: pinned unexpired validated artifact passes the exact-grade-equivalent claim through", () => {
+  const d = buildDomainDetail(inputs({
+    scaleClaim: {
+      kind: "point", value: 4.5, resolution: 0.5, artifactId: "cal-math/1",
+      expiresAt: "2027-01-01T00:00:00Z", withdrawnAt: null, approved: true, now: "2026-10-15T12:00:00Z",
+    },
+  }));
+  assert.deepEqual(d.estimate.exactGradeEquivalent, {
+    shown: true, value: 4.5, precision: 0.5, artifactId: "cal-math/1", expiresAt: "2027-01-01T00:00:00Z",
+  });
+});
+
+test("WS4: an expired pinned artifact reports scale_expired with expiredAt", () => {
+  const d = buildDomainDetail(inputs({
+    scaleClaim: {
+      kind: "point", value: 4.5, resolution: 0.5, artifactId: "cal-math/1",
+      expiresAt: "2026-01-01T00:00:00Z", withdrawnAt: null, approved: true, now: "2026-10-15T12:00:00Z",
+    },
+  }));
+  assert.deepEqual(d.estimate.exactGradeEquivalent, {
+    shown: false, reason: "scale_expired", expiredAt: "2026-01-01T00:00:00Z",
+  });
+});
+
+test("WS4: no claim / unapproved / withdrawn stays no_validated_scale_pinned", () => {
+  assert.equal(buildDomainDetail(inputs()).estimate.exactGradeEquivalent.reason, "no_validated_scale_pinned");
+  for (const sc of [
+    { kind: "policy_band", value: null, resolution: null, artifactId: null, expiresAt: null, withdrawnAt: null, approved: true, now: "2026-10-15T12:00:00Z" },
+    { kind: "point", value: 4.5, resolution: 0.5, artifactId: "cal-math/1", expiresAt: null, withdrawnAt: "2026-10-01T00:00:00Z", approved: true, now: "2026-10-15T12:00:00Z" },
+    { kind: "point", value: 4.5, resolution: 0.5, artifactId: "cal-math/1", expiresAt: null, withdrawnAt: null, approved: false, now: "2026-10-15T12:00:00Z" },
+  ]) {
+    const d = buildDomainDetail(inputs({ scaleClaim: sc }));
+    assert.equal(d.estimate.exactGradeEquivalent.shown, false);
+    assert.equal(d.estimate.exactGradeEquivalent.reason, "no_validated_scale_pinned");
+  }
+});

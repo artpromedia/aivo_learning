@@ -306,6 +306,16 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     deepLink: "/teacher/calendar",
   },
   {
+    // abc-design §A: adult-review queue for open-ended scored work
+    // (writing, retell, expressive responses). Web console only — the
+    // reviewer surface lands on mobile when the bank ships there.
+    role: "teacher", id: "review-queue", route: "/teacher/review-queue", mobileScreen: "implementation",
+    labelKey: "teacher.nav.reviewQueue", nativeLabelKey: "mobile.nav.reviewQueue",
+    icon: "ListChecks", nativeIcon: "notes",
+    learnerScoped: false, priority: 1, desktopSection: "practice", tablet: "drawer", phoneTab: null,
+    deepLink: "/teacher/review-queue",
+  },
+  {
     role: "teacher", id: "reports", route: "/teacher/reports", mobileScreen: "reports",
     labelKey: "teacher.nav.reports", nativeLabelKey: "mobile.nav.reports",
     icon: "FileBarChart", nativeIcon: "reports",

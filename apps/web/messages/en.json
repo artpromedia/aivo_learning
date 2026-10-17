@@ -5243,6 +5243,16 @@
         "gradeTitle": "We need one quick grown-up step",
         "gradeBody": "A grown-up needs to set your grade level before lessons can start. Ask them to update it in their AIVO app.",
         "gradeAction": "Check again"
+      },
+      "withdrawal": {
+        "title": "This lesson is getting a refresh",
+        "body": "This lesson is being updated. You can come back to it later.",
+        "completeBody": "Your work is saved. This lesson is being updated, so it won't change your progress yet.",
+        "tryLesson": "Try the updated lesson",
+        "back": "Back to stages",
+        "keepSaved": "Your work is saved.",
+        "tryUpdated": "Your work is saved. You can try the updated lesson.",
+        "teacherReview": "Your work is saved. A teacher will take a look."
       }
     },
     "calm": {
@@ -6296,7 +6306,14 @@
       "entryChangedBody": "The version you opened is out of date. Start the latest version instead.",
       "entryChangedRestart": "Start the latest version",
       "entryWithdrawnTitle": "This assignment was removed",
-      "entryWithdrawnBody": "Your teacher took this assignment back, nothing is due."
+      "entryWithdrawnBody": "Your teacher took this assignment back, nothing is due.",
+      "savedWorkTitle": "This lesson is getting a refresh",
+      "savedWorkBody": "Your work is saved. This lesson is being updated, so it won't change your progress yet.",
+      "savedWorkTryLesson": "Try the updated lesson",
+      "savedWorkBack": "Back to stages",
+      "savedWorkKeepSaved": "Your work is saved.",
+      "savedWorkTryUpdated": "Your work is saved. You can try the updated lesson.",
+      "savedWorkTeacherReview": "Your work is saved. A teacher will take a look."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
@@ -7500,7 +7517,8 @@
       "messages": "Messages",
       "reports": "Reports",
       "settings": "Settings",
-      "classroomSync": "Classroom Sync"
+      "classroomSync": "Classroom Sync",
+      "reviewQueue": "Review queue"
     },
     "assignments": {
       "title": "Assignments & grades",
@@ -8457,11 +8475,30 @@
       "withdrawConfirm": "Withdraw this assignment? Learners keep their finished work; open links stop working.",
       "changeReason": "Change reason (optional)",
       "dueAt": "Due date",
+      "dueAtPlaceholder": "YYYY-MM-DD",
       "save": "Save",
       "cancel": "Cancel",
       "empty": "No adaptive assignments yet.",
       "withdrawn": "Withdrawn",
       "changedBy": "by {teacher}"
+    },
+    "reviewQueue": {
+      "title": "Responses to review",
+      "subtitle": "Open-ended work awaiting an adult decision.",
+      "learner": "Learner",
+      "learnerPlaceholder": "Learner ID",
+      "load": "Load queue",
+      "empty": "Nothing to review — every response has a decision.",
+      "unavailable": "The review queue is unavailable right now.",
+      "pending": "Pending",
+      "confirm": "Confirm correct",
+      "confirmIncorrect": "Confirm incorrect",
+      "reject": "Reject",
+      "decided": "Decision recorded.",
+      "decideFailed": "The decision could not be recorded.",
+      "responded": "Response",
+      "rubric": "Rubric",
+      "aiSuggestion": "AI suggestion (unapplied)"
     }
   },
   "therapist": {
@@ -9113,7 +9150,25 @@
       "invalidEmail": "Please enter a valid email address.",
       "deliveryWarnMsg": "Invitation to {email} recorded, but the email could not be delivered. You can resend it.",
       "didNotWait": "Nothing yet — {name}'s starting point did not wait for this. When it arrives, you'll review it as a proposed update.",
-      "privacyRule": "You see each person's status and which fields their input touched — never their answers, unless they chose to share them with you. The same rule applies to what they see of yours."
+      "privacyRule": "You see each person's status and which fields their input touched — never their answers, unless they chose to share them with you. The same rule applies to what they see of yours.",
+      "conflicts": {
+        "unavailable": "Can't compare — only one submission on file, or no comparison data yet.",
+        "none": "Compared — no disagreement between contributors.",
+        "field": "{field}: contributors differ",
+        "notShared": "not shared with you",
+        "fieldLabels": {
+          "communicationMode": "Communication mode",
+          "deviceInteraction": "Device interaction",
+          "responseMethod": "Response method",
+          "attentionSpan": "Attention span",
+          "gradeLevel": "Grade level",
+          "subjectArea": "Subject area",
+          "therapyDiscipline": "Therapy discipline"
+        }
+      },
+      "fieldsTouched": "Fields their input touched: {fields}",
+      "fieldsTouchedNone": "Their input touched no profile fields.",
+      "versions": "{count} retained version(s) on file"
     },
     "accept": {
       "secure": "Secure invitation",
@@ -9398,7 +9453,10 @@
       "exports": "Reports & exports",
       "sso": "Single sign-on",
       "scim": "SCIM provisioning",
-      "schoolLearners": "Learners"
+      "schoolLearners": "Learners",
+      "corrections": "Corrections",
+      "supportCases": "Support cases",
+      "continuity": "Continuity requests"
     },
     "residency": {
       "title": "Data residency",
@@ -12304,6 +12362,72 @@
         "termFallback": "Term {number}",
         "breakFallback": "Break",
         "skippedHeading": "Skipped (not school closures)"
+      }
+    },
+    "districtCorrections": {
+      "title": "Content corrections",
+      "managedByPlatform": "The platform content team manages corrections.",
+      "detailTitle": "Correction incident details",
+      "loading": "Loading incidents…",
+      "empty": "No correction incidents are available for this organization.",
+      "notFound": "This incident is not available.",
+      "unavailable": "We couldn't load corrections right now.",
+      "forbidden": "Not available",
+      "retry": "Try again",
+      "back": "Back to incidents",
+      "status": "Status",
+      "scope": "Scope",
+      "reason": "Reason",
+      "servingWindow": "Serving window",
+      "impact": "Impact",
+      "coverage": "Coverage",
+      "adjudications": "Adjudications: {total} total · {delivered} delivered",
+      "noImpact": "No impact report is available yet.",
+      "jobs": "Jobs",
+      "noJobs": "No jobs are available.",
+      "other": "Other",
+      "labels": {
+        "incidentKind": {
+          "content_version": "Content version",
+          "generated_script": "Generated lesson script",
+          "rubric_version": "Rubric version",
+          "scorer_version": "Scorer version"
+        },
+        "incidentStatus": {
+          "identified": "Identified",
+          "impact_previewed": "Impact previewed",
+          "quarantined": "Quarantined",
+          "correcting": "Correcting",
+          "recomputing": "Recomputing",
+          "reconciling": "Reconciling",
+          "closed": "Closed",
+          "cancelled": "Cancelled"
+        },
+        "jobKind": {
+          "impact_scan": "Impact scan",
+          "quarantine_fanout": "Quarantine distribution",
+          "recompute": "Recompute",
+          "reconcile": "Reconcile"
+        },
+        "jobStatus": {
+          "pending": "Pending",
+          "running": "Running",
+          "completed": "Completed",
+          "failed": "Failed",
+          "dead_letter": "Dead letter"
+        },
+        "impactCount": {
+          "knownAffected": "Known affected",
+          "uncertainLineage": "Uncertain lineage",
+          "alreadyCorrected": "Already corrected",
+          "unaffected": "Unaffected",
+          "learners": "Learners",
+          "tenants": "Tenants"
+        },
+        "coverage": {
+          "complete": "Complete",
+          "partial": "Partial"
+        }
       }
     }
   },
@@ -26982,7 +27106,9 @@
         "heading": "Current instructional estimate",
         "bands": "Independent band {independent} · supported band {supported} · instructional band {instructional}",
         "sufficiency": "evidence {level}",
-        "noExactGrade": "No exact grade-equivalent is shown: no applicable validated scale is pinned for this domain."
+        "noExactGrade": "No exact grade-equivalent is shown: no applicable validated scale is pinned for this domain.",
+        "scaleExpiredNotice": "Exact-scale claim removed {date}: the pinned scale expired. Instructional range is still shown.",
+        "exactGrade": "Exact grade-equivalent {value} (scale expires {expires})."
       },
       "nextChecks": {
         "heading": "Next checks",
@@ -27138,7 +27264,7 @@
         "measuredCta": "Suggest a correction →"
       },
       "bridgeWarmup": "This lesson starts with a short prerequisite warm-up; it never credits the target grade.",
-      "bridgeFoundation": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade."
+      "bridgeFoundation": "A prerequisite block of about {low}–{high} sessions is planned before {target}; it never credits the target grade."
     },
     "objectivePin": {
       "heading": "Teacher objective pins",
@@ -27159,7 +27285,7 @@
       },
       "foundation": {
         "title": "Building the foundation first",
-        "body": "This takes about {plannedSessions} sessions before the main goal."
+        "body": "This takes about {low}–{high} sessions before the main goal."
       },
       "foundationNoCount": "This takes a few sessions before the main goal."
     },
@@ -27168,7 +27294,7 @@
         "body": "This lesson starts with a short prerequisite warm-up; it never credits the target grade."
       },
       "foundation": {
-        "body": "A prerequisite block of about {plannedSessions} sessions is planned before {target}; it never credits the target grade.",
+        "body": "A prerequisite block of about {low}–{high} sessions is planned before {target}; it never credits the target grade.",
         "bodyNoCount": "A multi-session prerequisite block is planned before the target; it never credits the target grade."
       }
     },
@@ -27312,8 +27438,8 @@
     "accessEnded": {
       "title": "Your access to {learner}'s profile ended on {date}.",
       "body": "Anything you added before {date} stays in {learner}'s history for people who are still authorized; you won't see it here any more.",
-      "titleNoName": "Your access to this learner\u0027s profile ended on {date}.",
-      "bodyNoName": "Anything you added before {date} stays in this learner\u0027s history for people who are still authorized; you won\u0027t see it here any more."
+      "titleNoName": "Your access to this learner's profile ended on {date}.",
+      "bodyNoName": "Anything you added before {date} stays in this learner's history for people who are still authorized; you won't see it here any more."
     },
     "queuedRejected": {
       "title": "A correction you saved offline couldn't be sent.",
@@ -27428,5 +27554,581 @@
       "write": "Your writing"
     },
     "check": "Check"
+  },
+  "correctionNotice": {
+    "eyebrow": "Learning support",
+    "title": "A learning update",
+    "loading": "Loading this learning update…",
+    "notAvailable": "This update is not available.",
+    "notFound": "This learning update could not be found.",
+    "unavailable": "We’re having trouble loading this update. Please try again later.",
+    "whatChanged": "What changed",
+    "savedWork": "Saved work is kept. This correction does not delete it.",
+    "skills": "Learning outcomes",
+    "before": "Before",
+    "after": "After",
+    "noSkillReceipts": "There are no skill-level changes to show.",
+    "notAffected": "This correction did not affect this learner’s work.",
+    "reviewPending": "Some evidence is unclear and a learning specialist is reviewing it.",
+    "updated": "Updated {date}",
+    "skillRecomputed": "Skill estimate updated",
+    "skillReviewRequired": "Being reviewed by a specialist",
+    "skillRetracted": "Earlier result removed",
+    "skillUpdated": "Updated"
+  },
+  "continuity": {
+    "overview": {
+      "title": "Learner continuity",
+      "entryLink": "School and payment continuity",
+      "intro": "Review school links and requests about learning records, sharing permission, or payment responsibility.",
+      "inFlight": "Request in progress",
+      "links": "Active school links",
+      "activeLink": "Active school programme link",
+      "scope": "Shared information",
+      "noScopes": "No information is shared.",
+      "noLinks": "There are no active school links.",
+      "start": "Start a request",
+      "history": "Request history",
+      "noHistory": "There are no continuity requests yet.",
+      "schoolLookupUnavailable": "This request cannot be started here because there is no way to identify a destination school.",
+      "noActiveLink": "There is no active school link to end."
+    },
+    "kinds": {
+      "family_to_school_link": {
+        "title": "Link with a school",
+        "description": "Request a scoped school link for the learner."
+      },
+      "school_programme_exit": {
+        "title": "Leave a school programme",
+        "description": "Request to end an active school programme link."
+      },
+      "school_change": {
+        "title": "Change schools",
+        "description": "Request a school change and review what information may be shared."
+      },
+      "payer_change": {
+        "title": "Change who pays",
+        "description": "Request a change to household payment responsibility."
+      }
+    },
+    "draft": {
+      "title": "New continuity request",
+      "unknownKind": "This request type is not available.",
+      "activeLink": "School link to end",
+      "chooseLink": "Choose an active school link",
+      "activeLinkChoice": "Active school link {number}",
+      "householdTarget": "The household will take payment responsibility.",
+      "householdPayer": "AIVO household",
+      "sponsorUnavailable": "School-sponsored payment changes need a receiving school directory."
+    },
+    "states": {
+      "loading": "Loading continuity information",
+      "empty": "Nothing to show yet",
+      "forbidden": "You do not have access to this information.",
+      "unavailable": "Continuity information is unavailable right now.",
+      "pending": "Request in progress",
+      "partial": "Some information is unavailable",
+      "partialBody": "Available information is shown below. Try reloading to check the rest.",
+      "readUnavailable": "The information could not be loaded. Try again.",
+      "success": "Continuity information is up to date."
+    },
+    "actions": {
+      "reload": "Reload",
+      "reloadLatest": "Reload latest",
+      "openTransition": "Open request",
+      "start": "Start request",
+      "createDraft": "Create draft",
+      "backToOverview": "Back to continuity",
+      "preview": "Refresh preview",
+      "approve": "Approve this preview",
+      "reject": "Reject this request",
+      "commit": "Continue with approved request",
+      "cancel": "Cancel request",
+      "compensate": "Request correction"
+    },
+    "errors": {
+      "inFlight": "Another continuity request is already in progress.",
+      "stalePreview": "This preview is out of date.",
+      "staleVersion": "This request changed since it was opened.",
+      "verificationRequired": "More verification is needed before this decision.",
+      "scopeNotAllowed": "That sharing scope is not allowed.",
+      "crossTenantDenied": "This request cannot cross the current school boundary.",
+      "partyNotRequired": "You are not a required decision-maker for this step.",
+      "decisionAlreadyRecorded": "A decision has already been recorded.",
+      "notCompensable": "This receipt cannot be reversed.",
+      "generic": "The request could not be completed. Reload the latest information before continuing."
+    },
+    "headings": {
+      "learningRecords": "Learning records",
+      "sharingPermission": "Sharing permission",
+      "paymentResponsibility": "Payment responsibility"
+    },
+    "effects": {
+      "family_to_school_link": {
+        "learning": "The learner's record stays with the current family tenant.",
+        "sharing": "Only the information listed in the approved preview may be shared."
+      },
+      "school_programme_exit": {
+        "learning": "The learner's history stays with the family record.",
+        "sharing": "The active school link may end as shown in the approved preview."
+      },
+      "school_change": {
+        "learning": "The learner's record stays with the current family tenant.",
+        "sharing": "Only the information listed in the approved preview may be shared."
+      },
+      "payer_change": {
+        "payment": "This request changes who pays.",
+        "unchanged": "Learning records and sharing permission do not change."
+      }
+    },
+    "scopes": {
+      "profile_basics": "Basic profile",
+      "progress_summary": "Progress summary",
+      "mastery_estimates": "Mastery estimates",
+      "accommodations_active": "Active accommodations",
+      "assessment_history": "Assessment history",
+      "iep_documents": "Learning support documents"
+    },
+    "previewSections": {
+      "shared": "Shared",
+      "private": "Kept private",
+      "review": "Requires review",
+      "unavailable": "Unavailable"
+    },
+    "previewItems": {
+      "affiliation": "School affiliation",
+      "payer": "Payment responsibility",
+      "records": "Learning records",
+      "reassessment": "Reassessment",
+      "accountManagement": "Account management",
+      "candidate": "Candidate record",
+      "evidenceCompatibility": "Evidence compatibility",
+      "guardianVerification": "Guardian verification",
+      "link": "School link",
+      "planAssignment": "Plan assignment",
+      "secondGuardian": "Second guardian",
+      "staff": "Requested staff member"
+    },
+    "evidence": {
+      "compatible": "Compatible",
+      "incompatible": "Incompatible",
+      "stale": "Out of date"
+    },
+    "statuses": {
+      "drafted": "Draft",
+      "previewed": "Preview ready",
+      "awaiting_decisions": "Waiting for decisions",
+      "authorized": "Approved",
+      "committing": "Applying",
+      "committed": "Complete",
+      "cancelled": "Cancelled",
+      "compensated": "Corrected",
+      "failed": "Needs attention"
+    },
+    "other": "Other",
+    "detail": {
+      "title": "Continuity request",
+      "version": "Request version",
+      "preview": "Preview",
+      "previewVersion": "Preview version",
+      "effects": "What this request affects",
+      "receipts": "Action receipts",
+      "outcome": "Outcome",
+      "externalStatus": "External status",
+      "affiliationUnchanged": "The external school affiliation was not changed.",
+      "none": "None",
+      "evidence": "Evidence compatibility",
+      "reassessment": "Reassessment routed",
+      "yes": "Yes",
+      "no": "No",
+      "irreversibleWarning": "Some external actions may not be reversible ({count}).",
+      "staleBody": "Reload the latest request and preview. No action was retried.",
+      "reason": "Reason",
+      "commitPending": "The request is being applied. This page will check for the final receipts.",
+      "commitFailed": "The request stopped with one or more incomplete actions. Review each receipt before resuming.",
+      "previewPending": "The preview hasn’t been generated yet. Generate it to see what would change."
+    }
+  },
+  "supportCases": {
+    "values": {
+      "categories": {
+        "access_failure": "Access problem",
+        "instructional_plateau": "Learning progress has stalled",
+        "repeated_uncertainty": "Repeated uncertainty",
+        "unresolved_conflict": "Unresolved conflict",
+        "nonclinical_support_need": "Nonclinical support need"
+      },
+      "statuses": {
+        "open": "Open",
+        "assigned": "Assigned",
+        "acknowledged": "Acknowledged",
+        "in_progress": "In progress",
+        "awaiting_outcome": "Awaiting outcome",
+        "escalated": "Escalated",
+        "reviewer_unavailable": "Reviewer unavailable",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "urgencies": {
+        "routine": "Routine",
+        "elevated": "Elevated",
+        "urgent": "Urgent"
+      },
+      "actionKinds": {
+        "recommendation_applied": "Recommendation applied",
+        "accommodation_requested": "Accommodation requested",
+        "instructional_adjustment": "Instructional adjustment",
+        "human_session": "Human session",
+        "access_fix": "Access fix",
+        "referral_nonclinical": "Nonclinical referral"
+      },
+      "outcomeVerdicts": {
+        "improved": "Improved",
+        "unchanged": "Unchanged",
+        "worsened": "Worsened",
+        "insufficient_evidence": "Insufficient evidence"
+      },
+      "closureReasons": {
+        "resolved_with_evidence": "Resolved with evidence",
+        "no_longer_applicable": "No longer applicable",
+        "duplicate_of": "Duplicate of",
+        "safeguarding_handoff": "Safeguarding handoff",
+        "learner_left": "Learner left"
+      },
+      "roles": {
+        "teacher": "Teacher",
+        "therapist": "Therapist",
+        "case_manager": "Case manager",
+        "sped_lead": "Special education lead",
+        "school_admin": "School administrator",
+        "district_admin": "District administrator"
+      },
+      "availabilityStatuses": {
+        "available": "Available",
+        "on_leave": "On leave"
+      }
+    },
+    "title": "Support cases",
+    "intro": "Review and coordinate nonclinical support cases. Case details show identifiers and action records, not learner narrative.",
+    "queueTitle": "Case queue",
+    "filterStatus": "Status",
+    "all": "All",
+    "filterOwner": "Owner",
+    "allOwners": "All owners",
+    "mine": "Mine",
+    "specificOwner": "By owner ID",
+    "ownerUserId": "Owner user ID",
+    "learnerId": "Learner ID",
+    "applyFilters": "Apply filters",
+    "loading": "Loading cases...",
+    "forbidden": "You do not have access to this case queue.",
+    "unavailable": "Support cases are unavailable right now.",
+    "empty": "No cases match these filters.",
+    "caseId": "Case ID",
+    "category": "Category",
+    "status": "Status",
+    "urgency": "Urgency",
+    "owner": "Owner",
+    "sla": "Next deadline",
+    "unassigned": "Unassigned",
+    "noDeadline": "No deadline provided",
+    "backToQueue": "Back to case queue",
+    "notFound": "This support case was not found.",
+    "stale": "This case changed after you opened it. Reload latest before trying again.",
+    "reload": "Reload latest",
+    "saved": "Changes saved.",
+    "pending": "Saving...",
+    "timeline": "Timeline",
+    "noEvents": "No events are available.",
+    "actionsTitle": "Staff actions",
+    "assign": "Assign",
+    "acknowledge": "Acknowledge",
+    "recordAction": "Record applied action",
+    "recordOutcome": "Record action outcome",
+    "handoff": "Hand off",
+    "resolve": "Resolve",
+    "close": "Close",
+    "reopen": "Reopen",
+    "noAvailableActions": "No actions are available for your role and this case status.",
+    "availabilityTitle": "My availability",
+    "availabilityNote": "Set your availability for case review. The current setting is not available to this screen.",
+    "availabilitySaved": "Availability saved.",
+    "actionHistory": "Applied actions and outcomes",
+    "noActions": "No applied actions are recorded.",
+    "appliedAt": "Applied at",
+    "outcomeDueAt": "Outcome check due",
+    "receipt": "Receipt",
+    "outcome": "Outcome",
+    "notRecorded": "Not recorded",
+    "submit": "Submit",
+    "version": "Version",
+    "ownerRole": "Owner role",
+    "toUserId": "Recipient user ID",
+    "toRole": "Recipient role",
+    "nextAction": "Next action",
+    "nextActionDueAt": "Next action due",
+    "actionKind": "Action kind",
+    "recommendationId": "Recommendation ID",
+    "sessionRef": "Session reference",
+    "requestId": "Request ID",
+    "evidenceIds": "Evidence IDs, separated by commas",
+    "observedAt": "Observed at",
+    "verdict": "Verdict",
+    "actionId": "Action ID",
+    "reason": "Reason",
+    "duplicateOf": "Duplicate case ID",
+    "safeguardingRef": "Safeguarding reference",
+    "setAvailability": "Set availability",
+    "availabilityStatus": "Availability status",
+    "from": "From",
+    "until": "Until",
+    "backupUserId": "Backup reviewer user ID",
+    "errors": {
+      "NOT_FOUND": "The case could not be found in your authorized scope.",
+      "STALE_VERSION": "The case changed since the latest read. Reload latest; the change was not retried.",
+      "ILLEGAL_TRANSITION": "That transition is not allowed from the current case state.",
+      "CLOSURE_CRITERIA_UNMET": "The case does not meet the required closure criteria.",
+      "ASSIGNEE_HAS_NO_ACCESS": "The proposed owner has no active access to this learner.",
+      "RECEIPT_REQUIRED": "A valid applied-action receipt is required.",
+      "VALIDATION_FAILED": "One or more submitted fields are invalid.",
+      "FORBIDDEN": "Your role or active relationship does not permit this action.",
+      "UNAUTHENTICATED": "Your session is no longer available. Sign in again.",
+      "SERVICE_UNREACHABLE": "The support case service could not be reached. No change is confirmed."
+    },
+    "validationErrors": {
+      "backupUserId": "Choose someone other than yourself as backup.",
+      "from": "Enter a valid start date and time.",
+      "until": "Enter a valid end date and time.",
+      "dateRange": "End time must be after start time."
+    }
+  },
+  "continuityAdmin": {
+    "inboxTitle": "Continuity requests",
+    "filterLabel": "Filter requests",
+    "filters": {
+      "pending": "Pending",
+      "authorized": "Authorized",
+      "committed": "Committed",
+      "cancelled": "Cancelled"
+    },
+    "loading": "Loading continuity requests...",
+    "forbidden": "You do not have permission to view these requests.",
+    "retry": "Try again",
+    "empty": "No requests are waiting for your school.",
+    "kind": "Request type: {kind}",
+    "learnerId": "Learner ID: {id}",
+    "pendingDecision": "Pending decision: {party}",
+    "detailTitle": "Continuity request: {kind}",
+    "statusVersion": "Status: {status} · version {version}",
+    "stale": "This request changed before your decision was saved.",
+    "reloadLatest": "Reload latest",
+    "back": "Back to requests",
+    "shared": "Shared",
+    "private": "Kept private",
+    "review": "Requires review",
+    "unavailable": "Unavailable",
+    "saving": "Saving...",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectConfirmTitle": "Reject this request?",
+    "confirmReject": "Confirm rejection",
+    "cancel": "Cancel",
+    "verification": {
+      "title": "Verification details",
+      "required": "For account-manager recovery, choose how verification was performed and enter its reference.",
+      "methodLabel": "Verification method",
+      "methodPlaceholder": "Choose a verification method",
+      "guardian": "Guardian verification",
+      "adminReview": "Administrator review",
+      "referenceLabel": "Verification reference"
+    },
+    "receiptTitle": "Decision receipt",
+    "errors": {
+      "TRANSITION_IN_FLIGHT": "Another continuity request is already in progress for this learner.",
+      "STALE_PREVIEW": "The preview is no longer current. Reload the request before deciding.",
+      "STALE_VERSION": "The request version changed. Reload the latest request before deciding.",
+      "ILLEGAL_TRANSITION": "This request can no longer receive a decision.",
+      "PARTY_NOT_REQUIRED": "A destination administrator decision is not required for this request.",
+      "DECISION_ALREADY_RECORDED": "A decision has already been recorded for this preview.",
+      "VERIFICATION_REQUIRED": "The service requires verification before this decision.",
+      "SCOPE_NOT_ALLOWED": "This request is outside your permitted scope.",
+      "CROSS_TENANT_DENIED": "This request belongs to a different organization.",
+      "NOT_COMPENSABLE": "The requested change cannot be reversed.",
+      "AUTHORITY_REVOKED": "Your authority to decide this request is no longer active.",
+      "IDEMPOTENCY_KEY_REUSED": "This request key was already used for a different request.",
+      "VALIDATION_FAILED": "The decision details were not accepted.",
+      "NOT_FOUND": "This continuity request could not be found.",
+      "FORBIDDEN": "You are not allowed to decide this request.",
+      "SVC_403": "You do not have permission to decide this request.",
+      "SVC_409": "The request changed. Reload the latest version before deciding.",
+      "VERSION_CONFLICT": "This request changed on the server. Reload it before deciding.",
+      "unknown": "The decision could not be saved."
+    }
+  },
+  "measurement": {
+    "districtTitle": "Learning measurement",
+    "listDescription": "Read-only measurement protocols and cohort results.",
+    "protocols": "Measurement protocols",
+    "status": "Status",
+    "purpose": "Purpose",
+    "allStatuses": "All statuses",
+    "allPurposes": "All purposes",
+    "draft": "Draft",
+    "active": "Active",
+    "amended": "Amended",
+    "closed": "Closed",
+    "operationalPilot": "Operational pilot",
+    "researchStudy": "Research study",
+    "emptyList": "No measurement protocols are available.",
+    "loading": "Loading measurement information...",
+    "protocolForbidden": "You do not have access to this measurement protocol.",
+    "protocolUnavailable": "Measurement information is temporarily unavailable.",
+    "protocolNotFound": "This measurement protocol could not be found.",
+    "reloadLatest": "Reload latest",
+    "backToProtocols": "Back to protocols",
+    "version": "Version",
+    "amendments": "Amendments",
+    "reviewerAssignments": "Reviewer assignments",
+    "cohortFunnel": "Cohort funnel",
+    "exports": "Aggregate exports",
+    "results": "Cohort results",
+    "noExports": "No aggregate exports are available.",
+    "noResults": "No cohort results were returned.",
+    "insufficientEvidence": "Insufficient evidence",
+    "participation": "Measurement participation",
+    "participants": "Participants",
+    "participationForbidden": "Participation information is not available for this learner.",
+    "participationUnavailable": "Participation information is temporarily unavailable.",
+    "consentPurpose": "Consent purpose",
+    "notReported": "Not reported",
+    "stage": "Stage",
+    "exit": "Exit",
+    "notExited": "No exit recorded",
+    "exitReason": "Exit reason",
+    "observations": "Observation counts",
+    "noObservations": "No observation counts have been returned.",
+    "window": "Window",
+    "independent": "Independent",
+    "supported": "Supported",
+    "accessBarrier": "Access barrier",
+    "notAssessed": "Not assessed",
+    "withdraw": "Withdraw participation",
+    "withdrawTitle": "Withdraw participation?",
+    "withdrawBody": "Past observations will be kept. This withdraws the learner from future participation.",
+    "confirmWithdraw": "Withdraw",
+    "cancel": "Cancel",
+    "withdrawalRecorded": "Withdrawal result",
+    "withdrawStale": "This participation record may have changed. Reload it before trying again.",
+    "withdrawUnavailable": "Withdrawal could not be recorded. Try again later.",
+    "invitedUntracked": "Not tracked — invitations are sent outside AIVO"
+  },
+  "learnerSupportCases": {
+    "title": "Support cases",
+    "loading": "Loading support cases...",
+    "empty": "No support cases for this learner.",
+    "unavailable": "Support case information is temporarily unavailable.",
+    "stale": "Support case information may be out of date. Reload the latest information.",
+    "reload": "Reload latest",
+    "category": "Category",
+    "status": "Status",
+    "signalCount": "Signals",
+    "evidenceCounts": "Evidence counts",
+    "findingCount": "Findings",
+    "observationCount": "Observations",
+    "recommendationCount": "Recommendations",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "lastSignalAt": "Last signal",
+    "assignedAt": "Assigned",
+    "acknowledgedAt": "Acknowledged",
+    "nextActionDueAt": "Next action due",
+    "reviewDeadlineAt": "Review deadline",
+    "resolvedAt": "Resolved",
+    "closedAt": "Closed",
+    "notReported": "Not reported"
+  },
+  "productSuccessLabels": {
+    "other": "Other",
+    "decision": "Decision",
+    "party": "Party",
+    "previewVersion": "Preview version",
+    "recordedAt": "Recorded",
+    "verificationMethod": "Verification method",
+    "pastObservationsKept": "Past observations are kept",
+    "guardianWithdrawalReason": "You withdrew from this study",
+    "unknownValue": "Unknown",
+    "suppressed": "Suppressed",
+    "yes": "Yes",
+    "no": "No",
+    "transitionKinds": {
+      "familyToSchoolLink": "Family-to-school link",
+      "schoolProgrammeExit": "School programme exit",
+      "schoolChange": "School change",
+      "payerChange": "Payer change",
+      "duplicateReview": "Duplicate review",
+      "accountManagerRecovery": "Account-manager recovery"
+    },
+    "statuses": {
+      "drafted": "Drafted",
+      "previewed": "Previewed",
+      "awaitingDecisions": "Awaiting decisions",
+      "authorized": "Authorized",
+      "committing": "Committing",
+      "committed": "Committed",
+      "cancelled": "Cancelled",
+      "compensated": "Compensated",
+      "failed": "Failed",
+      "draft": "Draft",
+      "active": "Active",
+      "amended": "Amended",
+      "closed": "Closed",
+      "open": "Open",
+      "assigned": "Assigned",
+      "acknowledged": "Acknowledged",
+      "inProgress": "In progress",
+      "awaitingOutcome": "Awaiting outcome",
+      "escalated": "Escalated",
+      "reviewerUnavailable": "Reviewer unavailable",
+      "resolved": "Resolved",
+      "ended": "Ended"
+    },
+    "decisionParties": {
+      "sourceGuardian": "Source guardian",
+      "sourceAdmin": "Source administrator",
+      "destinationAdmin": "Destination administrator",
+      "destinationGuardian": "Destination guardian",
+      "platformReviewer": "Platform reviewer",
+      "secondGuardian": "Second guardian"
+    },
+    "decisions": {
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "reviewerRoles": {
+      "independentReviewer": "Independent reviewer",
+      "analyst": "Analyst",
+      "dataSteward": "Data steward"
+    },
+    "measurementStages": {
+      "eligible": "Eligible",
+      "invited": "Invited",
+      "consented": "Consented",
+      "enrolled": "Enrolled",
+      "activated": "Activated",
+      "assessed": "Assessed",
+      "retained": "Retained"
+    },
+    "measurementExits": {
+      "withdrawn": "Withdrawn",
+      "excluded": "Excluded",
+      "lostToFollowUp": "Lost to follow-up"
+    },
+    "supportCategories": {
+      "accessFailure": "Access failure",
+      "instructionalPlateau": "Instructional plateau",
+      "repeatedUncertainty": "Repeated uncertainty",
+      "unresolvedConflict": "Unresolved conflict",
+      "nonclinicalSupportNeed": "Nonclinical support need"
+    }
   }
 }

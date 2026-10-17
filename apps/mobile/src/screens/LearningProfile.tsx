@@ -21,7 +21,7 @@ import * as React from "react";
 import { View, Text, Pressable, ScrollView, TextInput, StyleSheet, AppState } from "react-native";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
-import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { Loading, EmptyState, ErrorState, PermissionDenied, AccessRevoked, SyncPendingBadge } from "@mobile/components/StateKit";
@@ -80,10 +80,11 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("parent.learningProfile");
   const tf = useTranslations("parent.learningProfile.fourAreas");
   const tc = useTranslations("common");
-  const { detail, activeLearnerId, setScreen } = useApp();
+  const { detail, setScreen } = useApp();
+  const learnerApiId = useLearnerApiId();
 
   const intent = useRouteIntent("learning-profile");
-  const learnerId = intent?.params.learnerId ?? (detail?.kind === "learner" ? detail.id : activeLearnerId ?? "");
+  const learnerId = intent?.params.learnerId ?? (detail?.kind === "learner" ? detail.id : learnerApiId ?? "");
 
   const roster = useGuardianLearners();
   const inRoster = roster.list.some((l) => l.id === learnerId);

@@ -784,7 +784,7 @@ export function canonicalProjection(c: CanonicalContract): StateProjection {
       baselineHeld: true,
     },
     entitlement: { planId: c.entitlement.planId },
-    subjectSelection: { selected: [...c.subjectSelection.selectedSubjectIds] },
+    subjectSelection: { selected: [...c.subjectSelection.selectedSubjectIds].sort() },
     roles: { ...c.roleMemberships },
   };
 }
@@ -3665,7 +3665,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         let action: FixtureEntry["action"] = "reused";
         // BEFORE snapshot of the one piece of state a device flow rewrites.
         observe("entitlement", { planId: sub.planId });
-        observe("subjectSelection", { selected: sub.selected.map(subjectName).sort() });
+        // The canonical hash projects the CONTRACT ids (sorted), so the
+        // observed snapshot uses ids too — comparing name to id would
+        // diverge on every selected subject.
+        observe("subjectSelection", { selected: sub.selected.map((o) => o.id).sort() });
 
         // 1. ENTITLEMENT: the subjects surface only exists on an ACTIVE Pro
         //    plan. When the ordinary read reports anything else, converge the
@@ -3792,7 +3795,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           subjectReport.selected = sub.selected.map(subjectName).sort();
           subjectReport.targetSubject = target ? subjectName(target) : undefined;
           subjectReport.targetUnselected = targetUnselected;
-          observe("subjectSelection", { selected: subjectReport.selected });
+          observe("subjectSelection", { selected: sub.selected.map((o) => o.id).sort() });
           observe("entitlement", { planId: sub.planId });
 
           postcondition(

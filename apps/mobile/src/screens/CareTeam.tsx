@@ -4,10 +4,11 @@ import {C, FONT, RADIUS, shadow, useSizeClass} from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } from "@mobile/shared";
 import type { BaselineReadiness, BaselineReadinessEntry } from "@/lib/api";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { DataState, ContributorStatusPills } from "@mobile/components/StateKit";
 import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
+import { conflictValues, type ContributionMemberWire, type InformantConflictWire } from "@/lib/api/wire/family";
 import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
@@ -44,7 +45,8 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   // only pass the 820px boolean.
   const derived = useSizeClass();
   tablet = sizeClass ? sizeClass !== "compact" : (tablet ?? derived !== "compact");
-  const { detail, activeLearnerId, setScreen, navigate } = useApp();
+  const { detail, setScreen, navigate } = useApp();
+  const learnerApiId = useLearnerApiId();
   const tc = useTranslations("common");
   const t = useTranslations("mobile.pages.careTeam");
   const tstep = useTranslations("parent.careTeam.step");
@@ -58,7 +60,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   // selection is the app-wide answer to "which learner", so it is the fallback.
   // Still no fallback IDENTITY: with neither, the guard below asks rather than
   // loading someone's team, and every read is re-authorized server-side.
-  const id = detail?.id ?? activeLearnerId ?? "";
+  const id = detail?.id ?? learnerApiId ?? "";
   // Web parity (team view): resolve the learner record so the header uses the
   // canonical first name rather than only the nav-passed detail title.
   const learner = useData<Learner | undefined>(() => (id ? api.getLearner(id) : Promise.resolve({ status: "success" as const, data: undefined })), [id], undefined);
@@ -72,6 +74,11 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   const [dueInput, setDueInput] = React.useState("");
   const [dueError, setDueError] = React.useState(false);
   const r = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
+  const contrib = useData<Map<string, ContributionMemberWire>>(
+    () => api.listContributions(id),
+    [id],
+    new Map(),
+  );
   // Canonical, server-authoritative per-role seat snapshot (parity with web).
   const ent = useData<TeamEntitlements | null>(() => api.getTeamEntitlements(id), [id], null);
   // Canonical baseline readiness (ADR 0014): the requirement column and the
@@ -326,6 +333,13 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
                           row={mapContributorRow({
                             ...memberStatusInputs(m.status),
                             required: reqInfo ? (reqInfo.required ? "required" : "optional") : null,
+                            informantConflicts:
+                              contrib.data?.get(m.id)?.informantConflicts?.map((c: InformantConflictWire) => ({
+                                field: c.field,
+                                values: conflictValues(c),
+                              })) ?? null,
+                            touchedFields: contrib.data?.get(m.id)?.touchedFields ?? null,
+                            versions: contrib.data?.get(m.id)?.versions ?? [],
                           })}
                         />
                         {/* Requirement rows show the canonical evidence claim;

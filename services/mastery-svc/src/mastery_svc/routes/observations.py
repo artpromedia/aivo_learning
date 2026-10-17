@@ -22,6 +22,7 @@ from mastery_svc.services.observation_intake import (
     adjudicate_batch,
     catalogue_version,
 )
+from mastery_svc.services.recompute import apply_adjudications
 
 router = APIRouter()
 
@@ -58,6 +59,31 @@ def intake(
                     "intakeId": verdict.get("intakeId"),
                     "contractVersion": CONTRACT_VERSION,
                 },
+            ),
+        )
+    return verdict
+
+
+@router.post("/adjudicate")
+def adjudicate(
+    body: dict[str, Any],
+    db: Annotated[Session, Depends(get_db)],
+    auth: Annotated[AuthClaims, Depends(require_auth)],
+) -> dict[str, Any]:
+    """F1 — record retraction/correction adjudications for one learner and
+    deterministically recompute every affected (learner, skill) from the
+    observation log (docs/product-success/feature-contracts.md#f1). Service
+    identity only: the incident owner (learning-svc) calls this through its
+    correction job; adults and learners never adjudicate evidence directly."""
+    _require_service(auth)
+    verdict = apply_adjudications(db, body)
+    if verdict.get("status") == "rejected":
+        raise HTTPException(
+            status_code=422,
+            detail=api_error(
+                "validation-failed",
+                f"adjudication rejected: {verdict.get('reasonCode')}",
+                details={"reasonCode": verdict.get("reasonCode"), "detail": verdict.get("detail")},
             ),
         )
     return verdict
