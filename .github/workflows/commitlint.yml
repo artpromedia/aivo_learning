@@ -91,6 +91,9 @@ jobs:
             "fix(db,assessment-svc): hash a bank rubric by content so the inventory verifies imported banks"
             "fix(db,assessment-svc): keep pre-0297 frozen banks re-importable and inventory coverage honest"
             "feat(db,assessment-svc): import reviewed Speech/SEL bank content with its measure"
+            # Git's default revert title ("Revert \"…\"") is not a conventional
+            # subject; rewriting the pushed commit would require a force-push.
+            "Revert \"fix(ci): converge the tutor-usage signal behind the subject selection\""
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0
