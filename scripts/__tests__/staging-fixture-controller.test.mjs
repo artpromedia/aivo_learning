@@ -39,6 +39,8 @@ import {
   FIXTURE_AUTH_MISSING_DETAIL,
   stagingTestModeDetail,
   parseRequiredState,
+  parseYamlSubset,
+  REARMED_RESOURCES,
   isLegacyDebrisName,
   fingerprint,
   scanForSecretLeaks,
@@ -142,6 +144,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     // in-app-notification fixture creates lands here, so the inbox-depth
     // top-up can be proven to run once, not on every converge.
     notifications: [], // { id, title, learnerId, link, readAt }
+    // learnerId -> the learner's latest music entry-check session (or absent):
+    // completed/skipped/open — any row hides the fresh offer. Seeded via
+    // seed.state.entryChecks = new Map([[learnerId, {status}]]).
+    entryChecks: new Map(),
     ...seed.state,
   };
   const calls = {
@@ -181,6 +187,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     baselineReadiness: [],
     teamEntitlements: [],
     focusEntitlement: [],
+    entryCheckReset: [],
   };
 
   const account = (email) => state.accounts.get(email);
@@ -702,8 +709,34 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         state.focusGranted.add(input.learnerId);
         return { granted: true, decision: "enterprise_contract", source: "contract" };
       },
+      async entryCheckReset(input) {
+        calls.entryCheckReset.push({ ...input });
+        // PRODUCTION-LIKE: deletes only that (tenant, learner, domain)'s
+        // sessions — idempotent, 0 on a second call.
+        const existing = state.entryChecks.get(input.learnerId);
+        state.entryChecks.delete(input.learnerId);
+        return { deletedSessions: existing ? 1 : 0 };
+      },
     };
   }
+
+  api.learning = {
+    // The ordinary adaptive-domains read: reports each domain's latest
+    // entry-check state — a leftover session survives here until reset.
+    async adaptiveDomains(session, learnerId) {
+      const ec = state.entryChecks.get(learnerId);
+      return {
+        domains: [
+          {
+            tutorSlug: "cadence",
+            entryCheck: ec
+              ? { available: false, status: ec.status, sessionId: ec.sessionId ?? `ec-${learnerId}` }
+              : { available: true, status: null, sessionId: null },
+          },
+        ],
+      };
+    },
+  };
 
   api.lessonShell = {
     async summaries(session, learnerId) {
@@ -744,6 +777,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       learnerReadiness: async () => { throw new FixtureRouteDarkError("web"); },
       proEntitlement: async () => { throw new FixtureRouteDarkError("family-svc"); },
       proEntitlementLocal: async () => { throw new FixtureRouteDarkError("web"); },
+      entryCheckReset: async () => { throw new FixtureRouteDarkError("learning-svc"); },
     };
   }
   if (capabilities.poisonInvites) {
@@ -3715,6 +3749,122 @@ test("a lane selecting billing.pro_upgrade_subject WITH the subjects lease re-ar
   const pc = pcOf(result, "subject-selection.exact");
   assert.equal(pc.status, "pass");
   assert.match(pc.detail, /re-armed this run/);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// learner.alpha.entry_check re-arm. A completed music entry check hides the
+// cadence offer forever and an abandoned open session resumes instead of
+// offering (run 39122462025), so the lane holding the lease resets to NONE.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ENTRY_CHECK_ONLY = [...PREFLIGHT_ALIASES, "learner.alpha.entry_check"];
+const ENTRY_CHECK_LEASES = ["subjects:learner.alpha", "parent.billing", "learner.alpha.entry_check"];
+
+async function entryCheckFixture({ entryCheck } = {}) {
+  const { api, calls, state, env } = await convergedFixture();
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  if (entryCheck) state.entryChecks.set(alphaId, { status: entryCheck, sessionId: `ec-seeded-${alphaId}` });
+  calls.entryCheckReset.length = 0;
+  return { api, calls, state, env, alphaId };
+}
+
+test("the entry-check holder resets a COMPLETED music session and re-verifies the offer is fresh", async () => {
+  const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: "completed" });
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.deepEqual(
+    calls.entryCheckReset.map((c) => ({ learnerId: c.learnerId, domain: c.domain })),
+    [{ learnerId: alphaId, domain: "music" }],
+    "exactly one reset for the contract domain",
+  );
+  assert.equal(state.entryChecks.has(alphaId), false, "the re-read observes the session gone");
+  assert.equal(pcOf(result, "entry-check.offerable").status, "pass");
+  assert.equal(entryOf(result.manifest, "learner.alpha.entry_check").verification.status, "verified");
+});
+
+test("the entry-check holder resets an OPEN leftover session (offered) too — a lane always starts fresh", async () => {
+  const { api, calls, env } = await entryCheckFixture({ entryCheck: "offered" });
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.equal(calls.entryCheckReset.length, 1, "an open session is drift, not a resumable offer");
+  assert.equal(pcOf(result, "entry-check.offerable").status, "pass");
+});
+
+test("the entry-check holder with NO session makes no reset call", async () => {
+  const { api, calls, env } = await entryCheckFixture();
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.deepEqual(calls.entryCheckReset, [], "nothing to reset — no fixture write");
+  assert.equal(pcOf(result, "entry-check.offerable").status, "pass");
+});
+
+test("a lane that does NOT hold learner.alpha.entry_check evaluates no entry-check postcondition and writes nothing", async () => {
+  const { api, calls, env } = await entryCheckFixture({ entryCheck: "completed" });
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard3", platform: "android",
+      only: PREFLIGHT_ALIASES, leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.equal(
+    result.postconditions.filter((pc) => pc.name.startsWith("entry-check.")).length,
+    0,
+    "no entry-check postcondition runs off the lease",
+  );
+  assert.deepEqual(calls.entryCheckReset, [], "a non-holder never resets");
+});
+
+test("a 404 on the entry-check reset route fails the lane with the not-deployed detail", async () => {
+  const { api, calls, state, env } = await convergedFixture({ capabilities: { darkFixtures: true } });
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  state.entryChecks.set(alphaId, { status: "completed", sessionId: `ec-seeded-${alphaId}` });
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }),
+  );
+  const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+  assert.match(
+    entry.verification.detail,
+    /fixture route POST \/api\/__test__\/entry-check-reset not deployed on staging/,
+  );
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REARMED_RESOURCES guard: every leaseable mutable domain a journey group's
+// `mutates` can hand a lane MUST have a re-arm in the controller — a mutable
+// domain without one can only ever satisfy a flow once (learner.alpha.iep
+// taught this via entry_check; the map is the anti-regression).
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("every lease resource a journey group mutates has a declared re-arm (REARMED_RESOURCES)", async () => {
+  const { JOURNEY_GROUPS } = await import("../../apps/mobile/scripts/e2e-journey-groups.mjs");
+  const contract = parseYamlSubset(REQUIRED_STATE);
+  const resources = new Set(
+    (contract.mutableLeases?.resources ?? []).map(String),
+  );
+  const mutated = new Set();
+  for (const def of Object.values(JOURNEY_GROUPS)) {
+    for (const domain of def.mutates ?? []) mutated.add(domain);
+  }
+  const missing = [...mutated].filter((d) => resources.has(d) && !(d in REARMED_RESOURCES));
+  assert.deepEqual(missing, [], `mutable lease resources with no re-arm: ${missing.join(", ")}`);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

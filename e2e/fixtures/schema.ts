@@ -57,6 +57,7 @@ export const FIXTURE_ALIASES = [
   "notification.destination_rows", // namespace-scoped session destination and legacy notification rows
   "session.completed_alpha", // completed lesson-shell session for learner.alpha (writes learner.alpha.progress)
   "focus.entitlement", // active contract Focus entitlement for learner.alpha
+  "learner.alpha.entry_check", // NO music entry-check session at lane start (the cadence offer stays reachable)
   // ── other required state ──────────────────────────────────────────────────
   "resource.article", // resource guide slug WITH a written article
   "caregiver.restricted", // caregiver account + a section its grant withholds

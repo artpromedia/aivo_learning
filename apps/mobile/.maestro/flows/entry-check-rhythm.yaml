@@ -3,8 +3,11 @@
 # tasks → finish with server-confirmed completion. NEVER assert a score.
 #
 # FIXTURE: MAESTRO_LEARNER_ID needs an entry check offer reachable — the
-# per-platform mutable-fixture preflight re-arms this before the flow runs
-# (same lease rules as learner-sign-in).
+# lane holds learner.alpha.entry_check exclusively and its shard preflight
+# converges learner.alpha.entry_check: learning-svc's
+# POST /api/__test__/entry-check-reset deletes any leftover music session
+# (a completed check hides the offer forever), re-verified through the
+# ordinary adaptive-domains read before the flow runs.
 appId: com.aivo.mobile
 name: entry-check-rhythm
 tags:
