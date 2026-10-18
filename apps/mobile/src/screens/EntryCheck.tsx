@@ -99,6 +99,7 @@ export function EntryCheck() {
   const [uncertain, setUncertain] = React.useState(false);
   const [reduceMotion, setReduceMotion] = React.useState(false);
   const taps = React.useRef<number[]>([]);
+  const [tapCount, setTapCount] = React.useState(0);
   const [beat, setBeat] = React.useState(-1);
   const [running, setRunning] = React.useState(false);
   const schedRef = React.useRef<TimingSchedule | null>(null);
@@ -166,11 +167,11 @@ export function EntryCheck() {
     const retry = attempts.filter((a) => a.taskId === task.taskId).length;
     const attemptKey = await keyFor(sessionId, `${task.taskId}:${retry}`);
     const r = await postEntryCheckAttempt(learnerId, sessionId, { attemptKey, taskId: task.taskId, ...input });
-    setBusy(false);
-    if (r.status !== "success" || !r.data) { setError(r.error?.message ?? t("entryCheck.unavailable")); return; }
+    if (r.status !== "success" || !r.data) { setBusy(false); setError(r.error?.message ?? t("entryCheck.unavailable")); return; }
     setUncertain(r.data.result === "inconclusive");
     setChoice(null);
     await load();
+    setBusy(false);
   };
 
   const act = async (fn: Promise<any>) => {
@@ -185,6 +186,7 @@ export function EntryCheck() {
   const startTiming = (task: TimingTask) => {
     schedRef.current?.stop();
     taps.current = [];
+    setTapCount(0);
     const s = scheduleTimingTask(
       { bpm: task.bpm, leadInBeats: task.leadInBeats, tapBeats: task.tapBeats, auditory: task.modality === "auditory" },
       (i) => { if (i >= 0) setBeat(i); },
@@ -194,7 +196,12 @@ export function EntryCheck() {
     setRunning(true);
     setBeat(-1);
   };
-  const tap = () => { if (running && schedRef.current) taps.current.push(entryClock()); };
+  const tap = () => {
+    if (running && schedRef.current) {
+      taps.current.push(entryClock());
+      setTapCount(taps.current.length);
+    }
+  };
   const finishTiming = (task: TimingTask) => {
     const s = schedRef.current;
     schedRef.current = null;
@@ -213,7 +220,7 @@ export function EntryCheck() {
     <View style={s.wrap} testID="entry-check">
       <Text style={s.pill}>{t("entryCheck.headerPill")}</Text>
       <Text style={s.title}>{t("entryCheck.title", { domain: session.domain })}</Text>
-      <Text style={s.progress} accessibilityLiveRegion="polite">{t("entryCheck.progressText", { n: progress?.position ?? 0, bound: session.bound })}</Text>
+      <Text testID={busy ? "entry-check-progress-loading" : "entry-check-progress"} style={s.progress} accessibilityLiveRegion="polite">{t("entryCheck.progressText", { n: progress?.position ?? 0, bound: session.bound })}</Text>
       <Rail position={progress?.position ?? 0} bound={session.bound} />
 
       {(session.status === "offered" || session.status === "access_setup") && (
@@ -221,7 +228,7 @@ export function EntryCheck() {
           <Text style={s.cardTitle}>{t("entryCheck.access.title")}</Text>
           <Text style={s.body}>{t("entryCheck.access.body")}</Text>
           {scPhase === "idle" ? (
-            <Btn label={t("entryCheck.access.play")} disabled={busy} onPress={() => void playSoundCheck()} />
+            <Btn testID="sound-check-play" label={t("entryCheck.access.play")} disabled={busy} onPress={() => void playSoundCheck()} />
           ) : (
             <View>
               <Text style={s.body} accessibilityLiveRegion="polite">{t("entryCheck.access.tapAlong", { beat: Math.max(0, scBeat + 1) })}</Text>
@@ -250,7 +257,7 @@ export function EntryCheck() {
               <>
                 <Text style={s.cardTitle}>{t("entryCheck.task.timing.title")}</Text>
                 <Text style={s.body}>{current.modality === "visual_pulse" ? t("entryCheck.task.timing.visualBody") : t("entryCheck.task.timing.body")}</Text>
-                <Btn label={t("entryCheck.task.timing.start")} disabled={busy} onPress={() => startTiming(current)} />
+                <Btn testID="entry-check-timing-start" label={t("entryCheck.task.timing.start")} disabled={busy} onPress={() => startTiming(current)} />
               </>
             ) : (
               <>
@@ -259,9 +266,9 @@ export function EntryCheck() {
                 </View>
                 <Text style={s.body}>{beat < current.leadInBeats ? t("entryCheck.task.timing.leadIn") : t("entryCheck.task.timing.tapNow")}</Text>
                 <Pressable testID="timing-tap" accessibilityRole="button" onPressIn={tap} style={s.bigTap}>
-                  <Text style={s.bigTapText}>{t("entryCheck.task.timing.tap", { count: taps.current.length })}</Text>
+                  <Text style={s.bigTapText}>{t("entryCheck.task.timing.tap", { count: tapCount })}</Text>
                 </Pressable>
-                <Btn label={t("entryCheck.task.timing.submit")} disabled={busy || taps.current.length === 0} onPress={() => finishTiming(current)} />
+                <Btn testID="entry-check-timing-submit" label={t("entryCheck.task.timing.submit")} disabled={busy || tapCount === 0} onPress={() => finishTiming(current)} />
               </>
             )
           ) : (
@@ -274,7 +281,7 @@ export function EntryCheck() {
                 ))}
               </View>
               {current.options.map((o) => (
-                <Pressable key={o.id} testID={`choice-${o.id}`} accessibilityRole="button" accessibilityState={{ selected: choice === o.id }}
+                <Pressable key={o.id} testID={`choice-${o.id}`} disabled={busy} accessibilityRole="button" accessibilityState={{ selected: choice === o.id }}
                   onPress={() => setChoice(o.id)} style={[s.option, choice === o.id && s.optionOn]}>
                   <View style={{ alignItems: "center", justifyContent: "center", minHeight: 30 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
@@ -284,7 +291,7 @@ export function EntryCheck() {
                   <Text style={s.optionName}>{o.pattern.map((p) => (p === "h" ? t("entryCheck.task.half") : t("entryCheck.task.quarter"))).join(", ")}</Text>
                 </Pressable>
               ))}
-              <Btn label={t("entryCheck.task.choice.submit")} disabled={busy || !choice} onPress={() => choice && void submit(current, { choiceId: choice })} />
+              <Btn testID="entry-check-choice-submit" label={t("entryCheck.task.choice.submit")} disabled={busy || !choice} onPress={() => choice && void submit(current, { choiceId: choice })} />
             </>
           )}
           <Pressable onPress={() => void submit(current, { playbackFailed: true })} accessibilityRole="button">
@@ -302,12 +309,12 @@ export function EntryCheck() {
       )}
 
       {session.status === "active" && !current && (
-        <Btn label={t("entryCheck.finish")} disabled={busy} onPress={() => act(completeEntryCheck(learnerId, sessionId))} />
+        <Btn testID="entry-check-finish" label={t("entryCheck.finish")} disabled={busy} onPress={() => act(completeEntryCheck(learnerId, sessionId))} />
       )}
 
       {done && (
         <View style={s.card} testID="entry-check-done">
-          <Text style={s.cardTitle}>{t(session.status === "skipped" ? "entryCheck.skipped.title" : "entryCheck.complete.title")}</Text>
+          <Text testID={session.status === "skipped" ? "entry-check-skipped" : "entry-check-completed"} style={s.cardTitle}>{t(session.status === "skipped" ? "entryCheck.skipped.title" : "entryCheck.complete.title")}</Text>
           <Text style={s.body}>{t(session.status === "skipped" ? "entryCheck.skipped.body" : "entryCheck.complete.body", { n: progress?.position ?? 0 })}</Text>
           {session.status === "completed" && <Text style={s.note}>{t("entryCheck.complete.notAssessed")}</Text>}
         </View>
@@ -324,9 +331,9 @@ export function EntryCheck() {
   );
 }
 
-function Btn({ label, onPress, disabled, ghost }: { label: string; onPress: () => void; disabled?: boolean; ghost?: boolean }) {
+function Btn({ label, onPress, disabled, ghost, testID }: { label: string; onPress: () => void; disabled?: boolean; ghost?: boolean; testID?: string }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.btn, ghost && s.btnGhost, disabled && { opacity: 0.5 }]}>
+    <Pressable testID={testID} onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.btn, ghost && s.btnGhost, disabled && { opacity: 0.5 }]}>
       <Text style={[s.btnText, ghost && { color: C.ink }]}>{label}</Text>
     </Pressable>
   );

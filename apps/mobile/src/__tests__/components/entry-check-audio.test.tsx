@@ -14,12 +14,13 @@ const mockAccessCheck = jest.fn();
 const mockPostAttempt = jest.fn();
 const mockRunSoundCheck = jest.fn();
 const mockSchedule = jest.fn();
+const mockComplete = jest.fn();
 
 jest.mock("@/lib/api/entry-check", () => ({
   getEntryCheck: (...a: unknown[]) => mockGet(...a),
   entryCheckAccessCheck: (...a: unknown[]) => mockAccessCheck(...a),
   postEntryCheckAttempt: (...a: unknown[]) => mockPostAttempt(...a),
-  completeEntryCheck: jest.fn(() => Promise.resolve({ status: "success", data: {} })),
+  completeEntryCheck: (...a: unknown[]) => mockComplete(...a),
   pauseEntryCheck: jest.fn(() => Promise.resolve({ status: "success", data: {} })),
   resumeEntryCheck: jest.fn(() => Promise.resolve({ status: "success", data: {} })),
   skipEntryCheck: jest.fn(() => Promise.resolve({ status: "success", data: {} })),
@@ -64,7 +65,77 @@ const timingTask = (modality: string) => ({ taskId: "t1", kind: "timing", modali
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockGet.mockResolvedValue(envelope(session()));
+  mockGet.mockReset().mockResolvedValue(envelope(session()));
+  mockComplete.mockReset().mockResolvedValue({ status: "success", data: {} });
+});
+
+test("a tap after the final scheduled beat immediately updates the count and enables submission", async () => {
+  mockGet.mockResolvedValue(envelope(
+    session({ status: "active", taskSet: "visual" }), timingTask("visual_pulse")));
+  mockSchedule.mockReturnValue({
+    beatTimes: [1000, 1750, 2500, 3250, 4000],
+    stop: jest.fn(),
+    playbackFailed: () => false,
+  });
+  render(<EntryCheck />);
+  fireEvent.press(await screen.findByText("Play the beat"));
+  expect(screen.getByText("That's my rhythm")).toBeDisabled();
+  fireEvent(screen.getByTestId("timing-tap"), "pressIn");
+  expect(screen.getByText("TAP (1)")).toBeTruthy();
+  expect(screen.getByText("That's my rhythm")).toBeEnabled();
+});
+
+test("sound check, timing and choice submissions finish only after server-confirmed completion", async () => {
+  const active = session({ status: "active", taskSet: "auditory" });
+  const choiceTask = {
+    taskId: "n1", kind: "choice", modality: "visual", pulse: [1, 1, 2],
+    options: [{ id: "a", pattern: ["q", "q", "h"] }, { id: "b", pattern: ["h", "q", "q"] }],
+  };
+  let resolveNextTask!: (value: ReturnType<typeof envelope>) => void;
+  const nextTask = new Promise<ReturnType<typeof envelope>>((resolve) => { resolveNextTask = resolve; });
+  let resolveComplete!: (value: ReturnType<typeof envelope>) => void;
+  const completion = new Promise<ReturnType<typeof envelope>>((resolve) => { resolveComplete = resolve; });
+  mockGet
+    .mockResolvedValueOnce(envelope(session()))
+    .mockReturnValueOnce(nextTask)
+    .mockResolvedValueOnce(envelope(active));
+  mockRunSoundCheck.mockResolvedValue(42);
+  mockAccessCheck.mockResolvedValue(envelope(active, timingTask("auditory")));
+  mockSchedule.mockReturnValue({
+    beatTimes: [1000, 1750, 2500, 3250, 4000], stop: jest.fn(), playbackFailed: () => false,
+  });
+  mockPostAttempt.mockResolvedValue({ status: "success", data: { result: "valid" } });
+  mockComplete.mockReturnValue(completion);
+  render(<EntryCheck />);
+
+  fireEvent.press(await screen.findByTestId("sound-check-play"));
+  fireEvent.press(await screen.findByTestId("entry-check-timing-start"));
+  const tap = await screen.findByTestId("timing-tap");
+  for (let i = 0; i < 4; i++) fireEvent(tap, "pressIn");
+  expect(screen.getByText("TAP (4)")).toBeTruthy();
+  fireEvent.press(screen.getByTestId("entry-check-timing-submit"));
+  await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(2));
+  expect(screen.getByTestId("entry-check-timing-start")).toBeDisabled();
+  expect(screen.queryByTestId("entry-check-progress")).toBeNull();
+  expect(screen.queryByTestId("entry-check-done")).toBeNull();
+  expect(mockPostAttempt).toHaveBeenNthCalledWith(1, "l1", "s1", expect.objectContaining({
+    taskId: "t1", deviceLatencyMs: 42, tapOffsetsMs: [1000, 1000, 1000, 1000],
+  }));
+
+  resolveNextTask(envelope(active, choiceTask));
+  fireEvent.press(await screen.findByTestId("choice-a"));
+  fireEvent.press(screen.getByTestId("entry-check-choice-submit"));
+  await waitFor(() => expect(mockPostAttempt).toHaveBeenNthCalledWith(
+    2, "l1", "s1", expect.objectContaining({ taskId: "n1", choiceId: "a" }),
+  ));
+  const finish = await screen.findByTestId("entry-check-finish");
+  await waitFor(() => expect(finish).toBeEnabled());
+  fireEvent.press(finish);
+  await waitFor(() => expect(mockComplete).toHaveBeenCalledWith("l1", "s1"));
+  expect(screen.queryByTestId("entry-check-done")).toBeNull();
+  resolveComplete(envelope(session({ status: "completed" })));
+  expect(await screen.findByTestId("entry-check-completed")).toBeTruthy();
+  expect(screen.queryByTestId("entry-check-skipped")).toBeNull();
 });
 
 test("sound check ok → access-check reports 'ok' with median latency, server picks auditory set", async () => {
@@ -144,6 +215,7 @@ test("a failed auditory beat submits playbackFailed instead of tap offsets", asy
   const tapBtn = await screen.findByTestId("timing-tap");
   fireEvent(tapBtn, "pressIn");
   await waitFor(() => screen.getByText("TAP (1)"), { timeout: 8000 });
+  await waitFor(() => expect(failed).toBe(true));
   fireEvent.press(screen.getByText("That's my rhythm"));
   await waitFor(() =>
     expect(mockPostAttempt).toHaveBeenCalledWith("l1", "s1", expect.objectContaining({
