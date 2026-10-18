@@ -113,6 +113,12 @@ family-svc-canonical survivor, so a ghost can never outlive the real learner.
 
 ## Lease model
 
+The `learner.alpha.entry_check` holder verifies a fresh offer through the
+ordinary Cadence domain read: `available=true`, `sessionId=null`, and
+`status=null` must all be explicit. Missing or malformed data is not an empty
+session and fails preflight. After a fixture reset, the same read must confirm
+these values; the reset response alone is never readiness evidence.
+
 Two distinct leases:
 
 **The run lease** `{namespace, platform, lane, leaseOwner, createdAt,

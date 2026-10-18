@@ -1561,7 +1561,7 @@ const DEFAULT_RESOURCE_SLUG = "building-reading-stamina-at-home";
 const BLOCKING_SCOPE: Record<Verb, "all" | readonly FixtureAlias[]> = {
   provision: "all",
   verify: "all",
-  reset: ["quiz.assigned_unsubmitted", "homework.ready", "lesson_run.beta_not_started", "billing.pro_upgrade_subject"],
+  reset: ["quiz.assigned_unsubmitted", "homework.ready", "lesson_run.beta_not_started", "billing.pro_upgrade_subject", "learner.alpha.entry_check"],
   renew: ["invite.identity_new_account", "invite.collaboration_existing_account"],
   cleanup: [],
   // Full convergence: every selected alias must come out verified — a failed
@@ -1578,6 +1578,7 @@ const BLOCKING_SCOPE: Record<Verb, "all" | readonly FixtureAlias[]> = {
     "learner.beta",
     "learner.setup_incomplete",
     "billing.pro_upgrade_subject",
+    "learner.alpha.entry_check",
   ],
 };
 
@@ -3970,6 +3971,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         return read.domains.find((d) => d.tutorSlug === "cadence")?.entryCheck ?? null;
       };
       let entryCheck = await musicEntryCheck();
+      if (entryCheck?.available !== true) {
+        throw new Error("Cadence Music entry-check policy is missing or unavailable in the ordinary domain read");
+      }
       if (entryCheck?.sessionId && convergesMutable) {
         if (!api.fixtures?.entryCheckReset) {
           throw new Error("entry-check reset fixture op is not wired (learning-svc POST /api/__test__/entry-check-reset)");
@@ -3980,15 +3984,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         entryCheck = await musicEntryCheck();
         action = "created";
       }
-      const offerable = !entryCheck?.sessionId;
+      const offerable = entryCheck?.available === true && entryCheck.sessionId === null && entryCheck.status === null;
       postcondition(
         "entry-check.offerable",
         offerable,
         offerable
           ? "learner.alpha has no music entry-check session — the cadence preview offers a fresh check"
-          : `learner.alpha music entry-check session ${entryCheck?.sessionId} remains (status=${entryCheck?.status ?? "?"}) — ` +
+          : `Cadence must expose an available Music check with sessionId=null and status=null; observed available=${entryCheck?.available}, sessionId=${entryCheck?.sessionId}, status=${entryCheck?.status} — ` +
               (convergesMutable
-                ? "the reset ran but the session persists"
+                ? "the ordinary domain read did not confirm a fresh offer"
                 : `verb "${verb}" does not re-arm mutable fixture state, so the session stays`),
       );
       if (offerable) {
@@ -4005,7 +4009,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         put(
           "learner.alpha.entry_check",
           action,
-          failedV("music entry-check session still present — the cadence offer cannot re-arm under this lane"),
+          failedV("ordinary Cadence domain read did not confirm an available Music check with no session"),
           { learnerId: alphaId },
         );
       }
