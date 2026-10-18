@@ -1331,6 +1331,23 @@ export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze
   "parent.notifications.read-state": "notification.destination_rows — inAppNotification + depth/read-state converge",
 });
 
+/**
+ * Lease resources that need NO re-arm because their flows create fresh state
+ * on every run — the lease only serializes concurrent writers. A resource
+ * sits in exactly ONE of this map or REARMED_RESOURCES; the guard test fails
+ * on neither (a mutable domain shipped without a re-arm story) and on both
+ * (a double classification).
+ */
+export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Object.freeze({
+  // Verified: /api/iep/authorable-learners lists every readable learner with
+  // hasIep/hasDraft flags (it never removes the learner), and POST
+  // /api/iep/create inserts a new iep_profiles draft unconditionally — no
+  // duplicate check. Prior IEPs can neither hide the learner from
+  // iep-create-learner-<id> nor reject the next draft.
+  "learner.alpha.iep":
+    "iep-lifecycle creates a NEW draft IEP each run; prior IEPs never hide the learner from iep-create or block the draft → eligibility → living path",
+});
+
 export class FixtureRouteDarkError extends Error {
   readonly svc: FixtureService;
   constructor(svc: FixtureService) {

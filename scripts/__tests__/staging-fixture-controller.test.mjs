@@ -41,6 +41,7 @@ import {
   parseRequiredState,
   parseYamlSubset,
   REARMED_RESOURCES,
+  REPEATABLE_LEASE_RESOURCES,
   isLegacyDebrisName,
   fingerprint,
   scanForSecretLeaks,
@@ -3853,7 +3854,7 @@ test("a 404 on the entry-check reset route fails the lane with the not-deployed 
 // taught this via entry_check; the map is the anti-regression).
 // ─────────────────────────────────────────────────────────────────────────────
 
-test("every lease resource a journey group mutates has a declared re-arm (REARMED_RESOURCES)", async () => {
+test("every lease resource a journey group mutates is re-armed OR repeatable — never neither, never both", async () => {
   const { JOURNEY_GROUPS } = await import("../../apps/mobile/scripts/e2e-journey-groups.mjs");
   const contract = parseYamlSubset(REQUIRED_STATE);
   const resources = new Set(
@@ -3863,8 +3864,14 @@ test("every lease resource a journey group mutates has a declared re-arm (REARME
   for (const def of Object.values(JOURNEY_GROUPS)) {
     for (const domain of def.mutates ?? []) mutated.add(domain);
   }
-  const missing = [...mutated].filter((d) => resources.has(d) && !(d in REARMED_RESOURCES));
-  assert.deepEqual(missing, [], `mutable lease resources with no re-arm: ${missing.join(", ")}`);
+  const unclassified = [...mutated].filter(
+    (d) => resources.has(d) && !(d in REARMED_RESOURCES) && !(d in REPEATABLE_LEASE_RESOURCES),
+  );
+  const doubled = [...mutated].filter(
+    (d) => resources.has(d) && d in REARMED_RESOURCES && d in REPEATABLE_LEASE_RESOURCES,
+  );
+  assert.deepEqual(unclassified, [], `mutable lease resources with no re-arm story: ${unclassified.join(", ")}`);
+  assert.deepEqual(doubled, [], `mutable lease resources classified both ways: ${doubled.join(", ")}`);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
