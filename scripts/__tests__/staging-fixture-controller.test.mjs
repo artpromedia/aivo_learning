@@ -3664,6 +3664,59 @@ test("a preflight that does NOT hold subjects:learner.alpha never re-arms the se
   assert.match(pcOf(other, "subject-selection.exact").detail, /does not hold the subject lease/);
 });
 
+test("a lane that did NOT select billing.pro_upgrade_subject evaluates no subject-selection postconditions", async () => {
+  // Mobile E2E 39088466606 android-shard2: the lane's --only excluded the
+  // alias, main's lane had legitimately reset the selection to [], and the
+  // subject-selection postconditions still gated a lane on mutable state it
+  // neither consumed nor leased. Only selecting lanes may check it.
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  await api.billing.putSubjects(session, alphaId, []); // live [] ≠ contract ["music"]
+  calls.putSubjects.length = 0;
+  const result = await runController(
+    ...opts("preflight", api, {
+      env,
+      leaseStore: new InMemoryLeaseStore(),
+      lane: "android-shard2",
+      platform: "android",
+      only: ["parent.primary", "learner.alpha", "learner.beta", "learner.setup_incomplete", "teacher.primary", "classroom.teacher_primary"],
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.equal(
+    result.postconditions.filter((pc) => pc.name.startsWith("subject-selection.")).length,
+    0,
+    "no subject-selection postcondition runs on a lane that did not select the alias",
+  );
+  assert.deepEqual(calls.putSubjects, [], "a non-selecting lane writes nothing");
+  assert.equal(
+    entryOf(result.manifest, "billing.pro_upgrade_subject").verification.status,
+    "not-selected",
+    "the alias reports its normal not-selected state",
+  );
+  assert.equal(result.manifest.subjectSelection, undefined, "no evaluated report is claimed");
+});
+
+test("a lane selecting billing.pro_upgrade_subject WITH the subjects lease re-arms the contract selection", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  await api.billing.putSubjects(session, alphaId, []); // live [] ≠ contract ["music"]
+  calls.putSubjects.length = 0;
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.deepEqual(calls.putSubjects, [{ learnerId: alphaId, subjects: ["music"] }], "one write, to the contract ids");
+  const pc = pcOf(result, "subject-selection.exact");
+  assert.equal(pc.status, "pass");
+  assert.match(pc.detail, /re-armed this run/);
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // BOUNDED therapist caseload (P06 review). Nightly 35815707186's android
 // shard 3 therapist-journey hierarchy (step 060): 17 client chips — 2 "Alpha
