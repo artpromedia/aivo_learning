@@ -25,6 +25,14 @@ tags:
     visible:
       id: "auth-clerk-start-screen"
     timeout: 20000
+# iOS can expose this ID while its tap target is clipped below the viewport.
+# Scroll it into the usable area before tapping; re-tapping alone cannot help.
+- scrollUntilVisible:
+    element:
+      id: "auth-learner-mode"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - tapOn:
     id: "auth-learner-mode"
 # One guarded re-tap before the hard wait: the same iOS swallowed-press race
