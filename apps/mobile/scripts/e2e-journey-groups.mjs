@@ -162,6 +162,22 @@ export const JOURNEY_GROUPS = {
       "deeplink-billing-upgrade-context",
     ],
   },
+  "entry-check": {
+    // entry-check-rhythm submits an entry check under the canonical learner —
+    // an entry-check write is a consumable (a second lane's preflight must
+    // not re-arm the same open check mid-run). The flow also depends on the
+    // converged music subject selection (cadence is expansion-tier): writing
+    // the selection is a subjects:learner.alpha write, so the lane holds that
+    // lease exclusively and its preflight re-arms it like every other lane.
+    // Declaring parent.billing (the surface the selection re-arm writes)
+    // both leases the implied subjects:learner.alpha exclusively AND merges
+    // this group into the billing unit, so the Pro subject-selection flow
+    // can never run in a parallel shard under it — and no other lane's
+    // converge can reset [music] mid-run (run 39059475167 attempt 2).
+    mutates: ["learner.alpha.entry_check", "parent.billing"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["entry-check-rhythm"],
+  },
   "learner-work": {
     // Learner alpha's lesson/homework/quiz progress — plus tenant.entitlements
     // (see the billing group note: the tutor cards these flows drive render
@@ -389,6 +405,10 @@ export function preflightAliasesForFlows(flowNames) {
   const { exclusive } = leaseDomainsForFlows(flowNames);
   const aliases = ["parent.primary", "learner.alpha", "learner.beta", "learner.setup_incomplete"];
   if (exclusive.includes("subjects:learner.alpha")) aliases.push("billing.pro_upgrade_subject");
+  // Same rule for the entry-check lease: only the lane that holds it may
+  // re-arm learner.alpha's music entry check (a completed check hides the
+  // offer forever, an abandoned open one resumes instead of offering).
+  if (exclusive.includes("learner.alpha.entry_check")) aliases.push("learner.alpha.entry_check");
   const names = flowNames.map(stem);
   if (names.includes("care-team-invitation-access")) aliases.push("care-team.beta.teacher-seat");
   if (names.includes("iep-lifecycle")) aliases.push("teacher.primary", "quiz.assigned_unsubmitted");

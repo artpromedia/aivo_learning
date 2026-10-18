@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -31,6 +32,7 @@ function fmtDuration(sec: number): string {
 export default function DistrictAnalyticsPage() {
   const t = useTranslations("admin.district.pages");
   const tc = useTranslations("common");
+  const tm = useTranslations("measurement");
   const eng = useResult(() => api.getDistrictEngagement(), []);
   const coh = useResult(() => api.getDistrictCohorts(), []);
   const mas = useResult(() => api.getDistrictMastery(), []);
@@ -53,6 +55,12 @@ export default function DistrictAnalyticsPage() {
       <p className="mb-5 text-sm text-muted-faint">
         {t("analyticsSub")} · {t("last30d")}
       </p>
+      <Link
+        href="/admin/district/measurement"
+        className="mb-5 inline-flex min-h-11 items-center rounded-xl border border-default bg-card px-4 text-sm font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        {tm("districtTitle")}
+      </Link>
 
       {/* engagement KPIs */}
       {eng.status === "loading" && <Loading label={tc("states.loading")} />}

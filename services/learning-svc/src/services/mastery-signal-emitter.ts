@@ -304,6 +304,14 @@ export interface StepObservation {
   correct: boolean;
   /** True when the answer came from solve-together (supported attempt). */
   supported?: boolean;
+  /** Item-bank evidence (§A): item id/version + scorer version. */
+  itemId?: string;
+  itemVersion?: number;
+  scorerVersion?: string;
+  /** Override the default lesson_step source (e.g. "adult_review"). */
+  source?: string;
+  /** Extra evidence metadata merged into the observation payload. */
+  meta?: Record<string, unknown>;
 }
 
 /**
@@ -346,8 +354,10 @@ export async function emitMasteryObservations(input: {
           correct: s.correct,
           // Supported attempts are marked so the model (and any future
           // analysis) can distinguish "not known" from "known with help".
-          source: s.supported ? "lesson_step_supported" : "lesson_step",
+          source: s.source ?? (s.supported ? "lesson_step_supported" : "lesson_step"),
           supported: s.supported === true,
+          ...(s.itemId ? { item_id: s.itemId, item_version: s.itemVersion, scorer_version: s.scorerVersion } : {}),
+          ...(s.meta ?? {}),
           event_id: `${stamp}:step:${s.stepId}`,
         }))
       : input.movements.map((m) => ({

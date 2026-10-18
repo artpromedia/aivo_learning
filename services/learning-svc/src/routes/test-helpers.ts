@@ -22,8 +22,17 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import crypto from "node:crypto";
-import { and, desc, eq, sql } from "drizzle-orm";
-import { brainStates, createDb, learnerProfiles, learners, lessonSessions } from "@aivo/db";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import {
+  brainStates,
+  createDb,
+  entryCheckAttempts,
+  entryCheckEvidence,
+  entryCheckSessions,
+  learnerProfiles,
+  learners,
+  lessonSessions,
+} from "@aivo/db";
 import { buildStagePlan } from "../services/stageplan-builder.js";
 
 type Db = ReturnType<typeof createDb>;
@@ -209,6 +218,70 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
       return reply.status(500).send({ error: "fixture seed failed" });
     }
   });
+
+  // Converge to "this learner has NO entry-check session for this domain":
+  // delete every entry_check_sessions row for (tenantId, learnerId, domain)
+  // — a completed check hides the offer card forever, and an open session
+  // abandoned mid-run makes the next lane resume instead of starting fresh —
+  // along with its attempts and evidence, in ONE transaction. The adaptive-
+  // domains read then reports the domain offerable again. Idempotent: a
+  // second call deletes nothing and still answers 200 { deletedSessions: 0 }.
+  app.post<{ Body: { learnerId?: string; domain?: string; tenantId?: string } }>(
+    "/api/__test__/entry-check-reset",
+    async (request, reply) => {
+      if (!fixtureGuard(request, reply)) return;
+
+      const body = request.body ?? {};
+      const learnerId = body.learnerId;
+      const domain = body.domain;
+      const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!learnerId || typeof learnerId !== "string" || !UUID.test(learnerId)) {
+        return reply.status(400).send({ error: "learnerId required (uuid)" });
+      }
+      if (!domain || typeof domain !== "string" || domain.trim().length === 0) {
+        return reply.status(400).send({ error: "domain required" });
+      }
+      if (body.tenantId !== undefined && (typeof body.tenantId !== "string" || !UUID.test(body.tenantId))) {
+        return reply.status(400).send({ error: "tenantId malformed (uuid)" });
+      }
+
+      const [learnerRow] = await db
+        .select({ id: learners.id, tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!learnerRow || (body.tenantId && body.tenantId !== learnerRow.tenantId)) {
+        return reply.status(404).send({ error: "learner not found" });
+      }
+      const tenantId = learnerRow.tenantId;
+
+      try {
+        const deletedSessions = await db.transaction(async (tx) => {
+          const sessions = await tx
+            .select({ id: entryCheckSessions.id })
+            .from(entryCheckSessions)
+            .where(
+              and(
+                eq(entryCheckSessions.tenantId, tenantId),
+                eq(entryCheckSessions.learnerId, learnerId),
+                eq(entryCheckSessions.domain, domain),
+              ),
+            );
+          const ids = sessions.map((s) => s.id);
+          if (ids.length === 0) return 0;
+          // Children first: attempts and evidence both reference session_id.
+          await tx.delete(entryCheckEvidence).where(inArray(entryCheckEvidence.sessionId, ids));
+          await tx.delete(entryCheckAttempts).where(inArray(entryCheckAttempts.sessionId, ids));
+          await tx.delete(entryCheckSessions).where(inArray(entryCheckSessions.id, ids));
+          return ids.length;
+        });
+        return reply.status(200).send({ deletedSessions });
+      } catch (err) {
+        app.log.error({ err: err instanceof Error ? err.message : String(err) }, "entry-check-reset fixture failed");
+        return reply.status(500).send({ error: "fixture reset failed" });
+      }
+    },
+  );
 
   // Converge to "this learner's lesson-shell brain gate is open": the shell's
   // prepare route (lesson-shell.ts) answers missing_brain when the learner has

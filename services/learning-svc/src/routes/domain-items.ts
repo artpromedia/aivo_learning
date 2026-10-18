@@ -1,0 +1,401 @@
+/**
+ * abc-design §A — domain item bank governance + adult review routes.
+ *
+ *   GET    /api/learning/domain-items                     list/filter (platform admin)
+ *   POST   /api/learning/domain-items                     create draft
+ *   POST   /api/learning/domain-items/:id/submit          draft -> in_review
+ *   POST   /api/learning/domain-items/:id/approve         in_review -> approved (reviewer != author)
+ *   POST   /api/learning/domain-items/:id/retire          approved/draft -> retired (reason required)
+ *   GET    /api/learning/domain-items/:id/stats           calibration stats + flag
+ *   GET    /api/learning/domain-items/serve               client-safe item payload (approved only)
+ *   GET    /api/learning/domain-reviews                   teacher/parent-authority review queue
+ *   POST   /api/learning/domain-reviews/:responseId/decide  confirm|reject
+ *
+ * answer_key is NEVER serialized: list/serve/detail all pass through
+ * `domainItemForClient` or an admin projection that also drops the key's
+ * content (admins see only that a key exists, not its value).
+ */
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { appendAudit, auditEvents, domainItems, domainItemResponses, domainItemStats, domainResponseReviews, learners, learnerTeachers, learnerTherapists } from "@aivo/db";
+import { extractAuth } from "../lib/tenant.js";
+import { decideDomainReview, domainItemForClient, loadDomainItem, type DomainItemRow } from "../services/domain-item-bank.js";
+import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
+
+const LOOSE = { additionalProperties: true } as const;
+
+function adminProjection(row: DomainItemRow) {
+  return {
+    ...domainItemForClient(row),
+    status: row.status,
+    authoredBy: row.authoredBy,
+    reviewedBy: row.reviewedBy,
+    hasAnswerKey: row.answerKey != null,
+  };
+}
+
+async function requirePlatformAdmin(request: FastifyRequest, reply: FastifyReply) {
+  const auth = await extractAuth(request);
+  if (!auth) {
+    reply.code(401).send({ error: "Authentication required" });
+    return null;
+  }
+  if (auth.role !== "PLATFORM_ADMIN" && auth.role !== "service") {
+    reply.code(403).send({ error: "platform_admin_required" });
+    return null;
+  }
+  return auth;
+}
+
+/**
+ * §A review-authority (review fix): an adult review may only be decided by
+ *   - a TEACHER or THERAPIST with an ACTIVE relationship to THIS learner
+ *     (learner_teachers / learner_therapists row, status ACCEPTED) — a bare
+ *     tenant match is NOT enough;
+ *   - a SCHOOL_ADMIN or DISTRICT_ADMIN in the learner's tenant;
+ *   - PLATFORM_ADMIN.
+ * Parents can never confirm/reject their own child's scores.
+ */
+async function activeTeacherLink(db: any, learnerId: string, userId: string, tenantId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: learnerTeachers.id })
+    .from(learnerTeachers)
+    .where(and(
+      eq(learnerTeachers.learnerId, learnerId),
+      eq(learnerTeachers.teacherUserId, userId),
+      eq(learnerTeachers.tenantId, tenantId),
+      eq(learnerTeachers.status, "ACCEPTED"),
+    ))
+    .limit(1);
+  return Boolean(row);
+}
+
+async function activeTherapistLink(db: any, learnerId: string, userId: string, tenantId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: learnerTherapists.id })
+    .from(learnerTherapists)
+    .where(and(
+      eq(learnerTherapists.learnerId, learnerId),
+      eq(learnerTherapists.therapistUserId, userId),
+      eq(learnerTherapists.tenantId, tenantId),
+      eq(learnerTherapists.status, "ACCEPTED"),
+    ))
+    .limit(1);
+  return Boolean(row);
+}
+
+async function reviewerCanAccess(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  db: any,
+  learnerId: string,
+) {
+  const auth = await extractAuth(request);
+  if (!auth?.tenantId) {
+    reply.code(401).send({ error: "Authentication required" });
+    return null;
+  }
+  const [row] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId)).limit(1);
+  if (!row) {
+    reply.code(404).send({ error: "Learner not found" });
+    return null;
+  }
+  const learnerTenant = row.tenantId as string;
+  const role = String(auth.role ?? "");
+  if (role === "PLATFORM_ADMIN" || role === "service") {
+    return { auth, tenantId: learnerTenant };
+  }
+  if (role === "SCHOOL_ADMIN" || role === "DISTRICT_ADMIN") {
+    if (auth.tenantId === learnerTenant) return { auth, tenantId: learnerTenant };
+    reply.code(403).send({ error: "Forbidden: tenant mismatch" });
+    return null;
+  }
+  if (role === "TEACHER" || role === "THERAPIST") {
+    if (auth.tenantId !== learnerTenant) {
+      reply.code(403).send({ error: "Forbidden: tenant mismatch" });
+      return null;
+    }
+    const linked = role === "TEACHER"
+      ? await activeTeacherLink(db, learnerId, auth.sub, learnerTenant)
+      : await activeTherapistLink(db, learnerId, auth.sub, learnerTenant);
+    if (!linked) {
+      reply.code(403).send({ error: "active_learner_relationship_required" });
+      return null;
+    }
+    return { auth, tenantId: learnerTenant };
+  }
+  reply.code(403).send({ error: "adult_review_authority_required" });
+  return null;
+}
+
+/** Every learner id the caller may review for — the roster queue's scope. */
+async function reviewerLearnerScope(
+  auth: { role?: string; sub: string; tenantId?: string },
+  db: any,
+): Promise<{ ok: true; learnerIds: string[] } | { ok: false; status: number; error: string }> {
+  const role = String(auth.role ?? "");
+  if (role === "PLATFORM_ADMIN" || role === "service" || role === "SCHOOL_ADMIN" || role === "DISTRICT_ADMIN") {
+    const rows = await db
+      .select({ learnerId: domainItemResponses.learnerId })
+      .from(domainItemResponses)
+      .innerJoin(domainResponseReviews, eq(domainResponseReviews.responseId, domainItemResponses.id))
+      .where(and(
+        eq(domainResponseReviews.status, "pending"),
+        role === "PLATFORM_ADMIN" || role === "service" ? undefined : eq(domainItemResponses.tenantId, auth.tenantId!),
+      ))
+      .groupBy(domainItemResponses.learnerId);
+    return { ok: true, learnerIds: rows.map((r: { learnerId: string }) => r.learnerId) };
+  }
+  if (role === "TEACHER" || role === "THERAPIST") {
+    const linkTable = role === "TEACHER" ? learnerTeachers : learnerTherapists;
+    const userCol = role === "TEACHER" ? learnerTeachers.teacherUserId : learnerTherapists.therapistUserId;
+    const rows = await db
+      .select({ learnerId: linkTable.learnerId })
+      .from(linkTable)
+      .where(and(eq(userCol, auth.sub), eq(linkTable.tenantId, auth.tenantId!), eq(linkTable.status, "ACCEPTED")));
+    return { ok: true, learnerIds: rows.map((r: { learnerId: string }) => r.learnerId) };
+  }
+  return { ok: false, status: 403, error: "adult_review_authority_required" };
+}
+
+/** Item-bank mutations audit like every other governed write — one
+ *  hash-chained row per decision, actor from the caller's JWT. Audit
+ *  failure must not break the mutation (same convention as emitLessonAudit).
+ */
+async function emitItemBankAudit(request: FastifyRequest, eventType: string, resourceId: string, details: Record<string, unknown>, db: any): Promise<void> {
+  const auth = (request as any).auth ?? {};
+  try {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: (auth.tenantId as string | undefined) ?? null,
+      userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
+      onBehalfOfId: null,
+      eventType,
+      resourceType: "domain_item",
+      resourceId,
+      details: { callerRole: auth.role ?? null, ...details },
+      ipAddress:
+        (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() || request.ip || null,
+      userAgent: request.headers["user-agent"] ?? null,
+    });
+  } catch {
+    /* non-fatal — the write itself is already committed */
+  }
+}
+
+export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
+  // ---- Governance: item bank console -------------------------------------
+
+  app.get("/api/learning/domain-items", { schema: { tags: ["DomainItems"], operationId: "listDomainItems", querystring: LOOSE } }, async (request, reply) => {
+    const auth = await requirePlatformAdmin(request, reply);
+    if (!auth) return;
+    const q = request.query as { schema?: string; status?: string; flagged?: string };
+    const conds = [];
+    if (q.schema) conds.push(eq(domainItems.schema, q.schema));
+    if (q.status) conds.push(eq(domainItems.status, q.status));
+    const rows = await db
+      .select()
+      .from(domainItems)
+      .where(conds.length ? and(...conds) : undefined)
+      .orderBy(domainItems.itemKey, domainItems.version)
+      .limit(500);
+    let items = (rows as DomainItemRow[]).map(adminProjection);
+    if (q.flagged === "true") {
+      const flagged = await db.select({ itemId: domainItemStats.itemId }).from(domainItemStats).where(sql`${domainItemStats.flaggedAt} is not null`);
+      const ids = new Set(flagged.map((f: { itemId: string }) => f.itemId));
+      items = items.filter((i) => ids.has(i.itemId));
+    }
+    return { items };
+  });
+
+  app.post("/api/learning/domain-items", { schema: { tags: ["DomainItems"], operationId: "createDomainItem", body: LOOSE } }, async (request, reply) => {
+    const auth = await requirePlatformAdmin(request, reply);
+    if (!auth) return;
+    const b = request.body as Record<string, unknown>;
+    if (typeof b.itemKey !== "string" || typeof b.schema !== "string" || typeof b.construct !== "string") {
+      return reply.code(400).send({ error: "invalid_item", required: ["itemKey", "schema", "construct"] });
+    }
+    const scoringMode = (b.scoringMode as string) ?? "unscored";
+    if (scoringMode === "auto" && !(b.schema in DOMAIN_SCORERS)) {
+      return reply.code(400).send({ error: "no_scorer_for_schema", schema: b.schema });
+    }
+    const [latest] = await db
+      .select({ version: domainItems.version })
+      .from(domainItems)
+      .where(eq(domainItems.itemKey, b.itemKey))
+      .orderBy(desc(domainItems.version))
+      .limit(1);
+    const version = typeof b.version === "number" ? b.version : (latest?.version ?? 0) + 1;
+    const [row] = await db
+      .insert(domainItems)
+      .values({
+        itemKey: b.itemKey,
+        version,
+        schema: b.schema,
+        construct: b.construct,
+        payload: b.payload ?? {},
+        answerKey: b.answerKey ?? null,
+        scoringMode,
+        rubric: b.rubric ?? null,
+        status: "draft",
+        authoredBy: auth.sub,
+      })
+      .returning();
+    await emitItemBankAudit(request, "DOMAIN_ITEM_CREATED", (row as DomainItemRow).id, { itemKey: b.itemKey, version, schema: b.schema, scoringMode }, db);
+    return adminProjection(row as DomainItemRow);
+  });
+
+  app.post("/api/learning/domain-items/:id/submit", { schema: { tags: ["DomainItems"], operationId: "submitDomainItem", params: LOOSE } }, async (request, reply) => {
+    const auth = await requirePlatformAdmin(request, reply);
+    if (!auth) return;
+    const { id } = request.params as { id: string };
+    const [row] = await db.select().from(domainItems).where(eq(domainItems.id, id)).limit(1);
+    if (!row) return reply.code(404).send({ error: "item_not_found" });
+    if (row.status !== "draft") return reply.code(409).send({ error: "not_a_draft", status: row.status });
+    await db.update(domainItems).set({ status: "in_review" }).where(eq(domainItems.id, id));
+    await emitItemBankAudit(request, "DOMAIN_ITEM_SUBMITTED", id, { itemKey: row.itemKey, version: row.version }, db);
+    return adminProjection({ ...(row as DomainItemRow), status: "in_review" });
+  });
+
+  app.post("/api/learning/domain-items/:id/approve", { schema: { tags: ["DomainItems"], operationId: "approveDomainItem", params: LOOSE } }, async (request, reply) => {
+    const auth = await requirePlatformAdmin(request, reply);
+    if (!auth) return;
+    const { id } = request.params as { id: string };
+    const [row] = await db.select().from(domainItems).where(eq(domainItems.id, id)).limit(1);
+    if (!row) return reply.code(404).send({ error: "item_not_found" });
+    if (row.status !== "in_review") return reply.code(409).send({ error: "not_in_review", status: row.status });
+    // Four-eyes rule, server-enforced: the approver must differ from the author.
+    if (row.authoredBy && row.authoredBy === auth.sub) {
+      return reply.code(403).send({ error: "author_cannot_approve" });
+    }
+    await db
+      .update(domainItems)
+      .set({ status: "approved", reviewedBy: auth.sub, approvedAt: new Date() })
+      .where(eq(domainItems.id, id));
+    await emitItemBankAudit(request, "DOMAIN_ITEM_APPROVED", id, { itemKey: row.itemKey, version: row.version, authoredBy: row.authoredBy }, db);
+    return adminProjection({ ...(row as DomainItemRow), status: "approved", reviewedBy: auth.sub });
+  });
+
+  app.post("/api/learning/domain-items/:id/retire", { schema: { tags: ["DomainItems"], operationId: "retireDomainItem", params: LOOSE, body: LOOSE } }, async (request, reply) => {
+    const auth = await requirePlatformAdmin(request, reply);
+    if (!auth) return;
+    const { id } = request.params as { id: string };
+    const reason = (request.body as { reason?: string })?.reason;
+    if (!reason) return reply.code(400).send({ error: "retire_reason_required" });
+    const [row] = await db.select().from(domainItems).where(eq(domainItems.id, id)).limit(1);
+    if (!row) return reply.code(404).send({ error: "item_not_found" });
+    if (row.status === "retired") return reply.code(409).send({ error: "already_retired" });
+    await db
+      .update(domainItems)
+      .set({ status: "retired", retiredAt: new Date(), retireReason: reason })
+      .where(eq(domainItems.id, id));
+    await emitItemBankAudit(request, "DOMAIN_ITEM_RETIRED", id, { itemKey: row.itemKey, version: row.version, reason }, db);
+    return adminProjection({ ...(row as DomainItemRow), status: "retired" });
+  });
+
+  app.get("/api/learning/domain-items/:id/stats", { schema: { tags: ["DomainItems"], operationId: "domainItemStats", params: LOOSE } }, async (request, reply) => {
+    const auth = await requirePlatformAdmin(request, reply);
+    if (!auth) return;
+    const { id } = request.params as { id: string };
+    const [stats] = await db.select().from(domainItemStats).where(eq(domainItemStats.itemId, id)).limit(1);
+    return { itemId: id, stats: stats ?? null };
+  });
+
+  // ---- Serving: client-safe item payload ---------------------------------
+
+  app.get("/api/learning/domain-items/serve", { schema: { tags: ["DomainItems"], operationId: "serveDomainItem", querystring: LOOSE } }, async (request, reply) => {
+    const q = request.query as { itemKey?: string; version?: string };
+    if (!q.itemKey) return reply.code(400).send({ error: "itemKey_required" });
+    const item = await loadDomainItem(db, q.itemKey, Number(q.version ?? "1"));
+    if (!item || item.status !== "approved") return reply.code(404).send({ error: "item_not_found" });
+    return domainItemForClient(item);
+  });
+
+  // ---- Adult review queue ------------------------------------------------
+
+  app.get("/api/learning/domain-reviews", { schema: { tags: ["DomainItems"], operationId: "listDomainReviews", querystring: LOOSE } }, async (request, reply) => {
+    const q = request.query as { learnerId?: string };
+    const auth = await extractAuth(request);
+    if (!auth?.tenantId) return reply.code(401).send({ error: "Authentication required" });
+
+    // Roster queue: without learnerId the caller gets the pending reviews
+    // for EVERY learner they are authorized for (teacher/therapist = their
+    // active-relationship roster; school/district/platform admins = their
+    // tenant scope), each row carrying the learner display name.
+    let learnerScope: string[];
+    if (q.learnerId) {
+      const access = await reviewerCanAccess(request, reply, db, q.learnerId);
+      if (!access) return;
+      learnerScope = [q.learnerId];
+    } else {
+      const scope = await reviewerLearnerScope({ role: auth.role, sub: auth.sub, tenantId: auth.tenantId }, db);
+      if (!scope.ok) return reply.code(scope.status).send({ error: scope.error });
+      learnerScope = scope.learnerIds;
+      if (learnerScope.length === 0) return { reviews: [] };
+    }
+    const rows = await db
+      .select({
+        reviewId: domainResponseReviews.id,
+        status: domainResponseReviews.status,
+        responseId: domainItemResponses.id,
+        learnerId: domainItemResponses.learnerId,
+        learnerName: learners.name,
+        sessionId: domainItemResponses.sessionId,
+        stepId: domainItemResponses.stepId,
+        itemId: domainItemResponses.itemId,
+        itemVersion: domainItemResponses.itemVersion,
+        response: domainItemResponses.response,
+        result: domainItemResponses.result,
+        createdAt: domainItemResponses.createdAt,
+        rubricVersion: domainResponseReviews.rubricVersion,
+        aiSuggestion: domainResponseReviews.aiSuggestion,
+      })
+      .from(domainResponseReviews)
+      .innerJoin(domainItemResponses, eq(domainResponseReviews.responseId, domainItemResponses.id))
+      .innerJoin(learners, eq(domainItemResponses.learnerId, learners.id))
+      .where(and(
+        inArray(domainItemResponses.learnerId, learnerScope),
+        eq(domainResponseReviews.status, "pending"),
+      ))
+      .orderBy(desc(domainItemResponses.createdAt))
+      .limit(200);
+    return { reviews: rows };
+  });
+
+  app.post("/api/learning/domain-reviews/:responseId/decide", { schema: { tags: ["DomainItems"], operationId: "decideDomainReview", params: LOOSE, body: LOOSE } }, async (request, reply) => {
+    const { responseId } = request.params as { responseId: string };
+    const body = request.body as { decision?: string; score?: { correct?: unknown } };
+    if (body.decision !== "confirmed" && body.decision !== "rejected") {
+      return reply.code(400).send({ error: "invalid_decision" });
+    }
+    if (body.decision === "confirmed" && typeof body.score?.correct !== "boolean") {
+      return reply.code(400).send({ error: "score_required", detail: "confirmed requires score.correct (boolean)" });
+    }
+    const [resp] = await db.select({
+      learnerId: domainItemResponses.learnerId,
+      tenantId: domainItemResponses.tenantId,
+      sessionId: domainItemResponses.sessionId,
+      stepId: domainItemResponses.stepId,
+      itemId: domainItemResponses.itemId,
+      itemVersion: domainItemResponses.itemVersion,
+    }).from(domainItemResponses).where(eq(domainItemResponses.id, responseId)).limit(1);
+    if (!resp) return reply.code(404).send({ error: "response_not_found" });
+    const access = await reviewerCanAccess(request, reply, db, resp.learnerId);
+    if (!access) return;
+    const decided = await decideDomainReview(db, {
+      responseId,
+      reviewerId: access.auth.sub,
+      decision: body.decision,
+      score: body.score,
+      skillId: resp.stepId,
+      learnerId: resp.learnerId,
+      tenantId: resp.tenantId,
+      sessionId: resp.sessionId,
+      stepId: resp.stepId,
+      itemId: resp.itemId ?? null,
+      itemVersion: resp.itemVersion,
+    });
+    if (!decided.ok) return reply.code(decided.status).send({ error: decided.error });
+    await emitItemBankAudit(request, body.decision === "confirmed" ? "DOMAIN_REVIEW_CONFIRMED" : "DOMAIN_REVIEW_REJECTED", responseId, { decision: body.decision }, db);
+    return { ok: true, confirmedResult: decided.confirmedResult };
+  });
+}

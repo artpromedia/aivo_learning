@@ -14,6 +14,10 @@ import { registerRecommendationRoutes, defaultStore } from "./routes/recommendat
 import { registerCandidateRoutes } from "./routes/candidates.js";
 import { registerProposeRoute } from "./routes/propose.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
+import { registerInternalEvidenceCorrectionRoutes } from "./routes/internal-evidence-corrections.js";
+import { registerInternalRebaselineRoutes } from "./routes/internal-rebaseline-requests.js";
+import { registerSupportCaseRoutes, type SupportCaseRouteDeps } from "./routes/support-cases.js";
+import { runSupportCaseSweepOnce } from "./services/support-cases/sweep.js";
 import { DrizzleRecommendationStore } from "./services/drizzle-recommendation-store.js";
 import { ProfileStore, type RecommendationStore } from "./services/recommendation-store.js";
 import { createObservationConsumer } from "./services/observation-consumer.js";
@@ -27,6 +31,7 @@ const SERVICE_NAME = "recommendation-svc";
 
 export interface BuildAppOptions {
   skipAuth?: boolean;
+  supportCaseResolveAccess?: SupportCaseRouteDeps["resolveAccess"];
   /** Inject a store (tests). Defaults to Postgres when DATABASE_URL is set,
    *  else the in-memory default shared by the route modules. */
   store?: RecommendationStore;
@@ -114,6 +119,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     registerProposeRoute(app);
   }
   registerInternalReportsRoutes(app, db ?? null);
+  // F1 — owner-side supersede after evidence corrections (docs/product-success/feature-contracts.md#f1).
+  registerInternalEvidenceCorrectionRoutes(app, db ?? null);
+  registerInternalRebaselineRoutes(app, db ?? null);
+  // F5 — human case resolution (docs/product-success/feature-contracts.md#f5):
+  // Drizzle store + canonical learner-access resolver over the same db; the
+  // in-memory store only without DATABASE_URL (dev/tests).
+  registerSupportCaseRoutes(app, {
+    ...(db ? { db } : {}),
+    ...(options.supportCaseResolveAccess ? { resolveAccess: options.supportCaseResolveAccess } : {}),
+    ...(store ? { recommendationStore: store } : {}),
+  });
 
   // Care-team observation loop: durable corroboration windows in Postgres
   // (observation_corroborations), cross-replica dedup via the store's
@@ -210,9 +226,29 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       store: effectiveStore,
       logger: logger as never,
     });
+    // F5 — case sweep (overdue acknowledgements → escalation route; owner on
+    // leave / access revoked → backup or reviewer_unavailable; outcome checks
+    // due). Fleet-safe like the monitor: advisory lock + run ledger.
+    const supportCaseSweep = startSafeCron({
+      jobName: "support-case-sweep",
+      periodMs: 15 * 60 * 1000,
+      tickIntervalMs: 5 * 60 * 1000,
+      lock,
+      ledger,
+      log: logger,
+      run: async () => {
+        const result = await runSupportCaseSweepOnce(db, new Date(), app.log);
+        return {
+          status: "ok" as const,
+          sent: result.escalated + result.reviewerUnavailable + result.outcomeChecksDue + result.reassigned,
+          failed: 0,
+        };
+      },
+    });
     app.addHook("onClose", async () => {
       outboxHandle.stop();
       stopMonitor();
+      supportCaseSweep.stop();
     });
     // Readiness surface: outbox backlog (degraded renders as delayed —
     // never as zero progress).

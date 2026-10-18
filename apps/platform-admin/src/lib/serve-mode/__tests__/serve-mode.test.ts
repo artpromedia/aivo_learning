@@ -50,6 +50,14 @@ describe("resolveEnvironmentIdentity", () => {
     ).toEqual({ name: "aivo-prod", source: "LEARNING_SVC_URL namespace" });
   });
 
+  it("derives the cluster namespace from the family service URL", () => {
+    expect(
+      resolveEnvironmentIdentity({
+        FAMILY_SVC_URL: "http://family-svc.aivo-staging.svc.cluster.local:3000",
+      }),
+    ).toEqual({ name: "aivo-staging", source: "FAMILY_SVC_URL namespace" });
+  });
+
   it("strips the surface prefix from SENTRY_ENVIRONMENT", () => {
     expect(resolveEnvironmentIdentity({ SENTRY_ENVIRONMENT: "platform-admin-prod" }).name).toBe("prod");
   });

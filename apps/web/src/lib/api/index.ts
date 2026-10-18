@@ -34,6 +34,23 @@ import type {
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
 } from "../contracts/types";
 import type {
+  ContentRevalidationAnswer,
+  CorrectionExplanation,
+  CorrectionIncident,
+  CorrectionIncidentDetail,
+  CorrectionIncidentList,
+} from "../contracts/corrections";
+import type {
+  ContinuityDecisionInput,
+  ContinuityEnvelope,
+  ContinuityLinksResponse,
+  ContinuityPreview,
+  ContinuityReceipt,
+  ContinuityTransitionsResponse,
+  CreateContinuityTransitionInput,
+  LearnerRecordLink,
+} from "../contracts/continuity";
+import type {
   BrainProfileChangeRecord,
   DistrictBrainStatusCounts,
   DistrictLearnerBrainStatus,
@@ -41,12 +58,48 @@ import type {
   TeamBrainSummary,
   TeamRole,
 } from "../brain-clone";
+import type {
+  ReviewerAvailability,
+  SupportCaseAction,
+  SupportCaseDetail,
+  SupportCaseFilters,
+  SupportCaseRecord,
+  SupportCaseWriteBody,
+} from "../contracts/support-cases";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 import { normalizeFreeActivation } from "./wire/free-activation";
 import { typedSessionNoteRefusal } from "./wire/session-notes";
+import type { LearnerSupportCaseList, LearnerSupportCaseListWire } from "./support-cases";
+export type {
+  LearnerSupportCase,
+  LearnerSupportCaseList,
+  LearnerSupportCaseListWire,
+  SupportCaseEvidenceCounts,
+  SupportCaseEvidenceRefs,
+} from "./support-cases";
 // Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
+export type {
+  MeasurementDenominators,
+  MeasurementExport,
+  MeasurementObservationCount,
+  MeasurementParticipation,
+  MeasurementParticipationList,
+  MeasurementProtocolDetail,
+  MeasurementProtocolList,
+  MeasurementProtocolListItem,
+  MeasurementProtocolPurpose,
+  MeasurementProtocolStatus,
+} from "./measurement";
+import type {
+  MeasurementExport,
+  MeasurementParticipationList,
+  MeasurementProtocolDetail,
+  MeasurementProtocolList,
+  MeasurementProtocolPurpose,
+  MeasurementProtocolStatus,
+} from "./measurement";
 export type {
   MainBrainFinding, FindingsReport, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
   DistrictAdaptiveDaily, DistrictAdaptiveRow,
@@ -76,7 +129,7 @@ import {
 import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
 import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
-import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
+import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, adaptContributions, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire, type ContributionsWire, type ContributionMemberWire } from "./wire/family";
 import { isAuthoritativePolicyDenial } from "./policy-denial";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
@@ -103,6 +156,114 @@ function resolve<T>(data: T, emptyVal: T): Promise<Result<T>> {
 function unavailable<T>(code: string, message: string, ref: string): Promise<Result<T>> {
   return Promise.resolve({ status: "error", error: { code, message, ref } });
 }
+
+export const getMeasurementProtocols = (filters: {
+  status?: MeasurementProtocolStatus;
+  purpose?: MeasurementProtocolPurpose;
+} = {}) => {
+  const query = new URLSearchParams();
+  if (filters.status) query.set("status", filters.status);
+  if (filters.purpose) query.set("purpose", filters.purpose);
+  const suffix = query.size ? `?${query.toString()}` : "";
+  return viaService<MeasurementProtocolList, MeasurementProtocolList>(
+    "research",
+    `/api/research/measurement/protocols${suffix}`,
+    (wire) => wire,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "Measurement protocols are unavailable.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+};
+
+export const getMeasurementProtocol = (protocolId: string) =>
+  viaService<MeasurementProtocolDetail, MeasurementProtocolDetail>(
+    "research",
+    `/api/research/measurement/protocols/${encodeURIComponent(protocolId)}`,
+    (wire) => wire,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "The measurement protocol is unavailable.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+
+export const getMeasurementProtocolExport = (protocolId: string, exportId: string) =>
+  viaService<{ export: MeasurementExport }, MeasurementExport>(
+    "research",
+    `/api/research/measurement/protocols/${encodeURIComponent(protocolId)}/exports/${encodeURIComponent(exportId)}`,
+    (wire) => wire.export,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "The aggregate export is unavailable.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+
+export const getLearnerMeasurementParticipation = (learnerId: string) =>
+  viaService<MeasurementParticipationList, MeasurementParticipationList>(
+    "research",
+    `/api/research/measurement/learners/${encodeURIComponent(learnerId)}/participation`,
+    (wire) => wire,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "Participation information is unavailable.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+
+export const withdrawLearnerMeasurementParticipation = (
+  learnerId: string,
+  participantId: string,
+) =>
+  viaServiceWrite<
+    { participant: Record<string, unknown> },
+    { participant: Record<string, unknown> }
+  >(
+    "research",
+    `/api/research/measurement/learners/${encodeURIComponent(learnerId)}/participation/${encodeURIComponent(participantId)}/withdraw`,
+    { method: "POST", body: {} },
+    (wire) => wire,
+    () => unavailable(
+      "RESEARCH_SERVICE_UNAVAILABLE",
+      "Withdrawal could not be recorded.",
+      "AIVO-RESEARCH-503",
+    ),
+  );
+
+export const getLearnerSupportCases = (learnerId: string) =>
+  viaService<LearnerSupportCaseListWire, LearnerSupportCaseList>(
+    "recommendations",
+    `/api/support-cases/learners/${encodeURIComponent(learnerId)}`,
+    (wire) => ({
+      cases: wire.cases.map((item) => ({
+        id: item.id,
+        category: item.category,
+        status: item.status,
+        signalCount: item.signalCount,
+        evidenceRefs: {
+          findingCount: item.evidenceRefs.findingCount ?? item.evidenceRefs.findingIds?.length,
+          observationCount: item.evidenceRefs.observationCount ?? item.evidenceRefs.observationIds?.length,
+          recommendationCount: item.evidenceRefs.recommendationCount ?? item.evidenceRefs.recommendationIds?.length,
+        },
+        lastSignalAt: item.lastSignalAt,
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+        assignedAt: item.assignedAt,
+        acknowledgedAt: item.acknowledgedAt,
+        nextActionDueAt: item.nextActionDueAt,
+        reviewDeadlineAt: item.reviewDeadlineAt,
+        resolvedAt: item.resolvedAt,
+        closedAt: item.closedAt,
+      })),
+    }),
+    () => unavailable(
+      "RECOMMENDATION_SERVICE_UNAVAILABLE",
+      "Support case information is unavailable.",
+      "AIVO-REC-503",
+    ),
+  );
 
 function adminBackendUnavailable<T>(): Promise<Result<T>> {
   return unavailable<T>("ADMIN_BACKEND_UNAVAILABLE", "Admin backend is unavailable.", "AIVO-ADMIN-503");
@@ -200,6 +361,84 @@ export async function downloadArtifact(
 }
 
 // ---------- parent / learner reads ----------
+export const getCorrectionExplanation = (
+  incidentId: string,
+  learnerId: string,
+): Promise<Result<CorrectionExplanation>> =>
+  viaService<CorrectionExplanation, CorrectionExplanation>(
+    "learning",
+    `/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}/explanation?learnerId=${encodeURIComponent(learnerId)}`,
+    (wire) => wire,
+    () =>
+      unavailable<CorrectionExplanation>(
+        "SERVICE_UNAVAILABLE",
+        "Correction explanations are unavailable.",
+        "AIVO-CORRECTIONS-503",
+      ),
+  );
+
+export const listCorrectionIncidents = (): Promise<Result<CorrectionIncidentList>> =>
+  viaService<CorrectionIncidentList, CorrectionIncidentList>(
+    "learning",
+    "/api/learning/corrections/incidents",
+    (wire) => wire,
+    () =>
+      unavailable<CorrectionIncidentList>(
+        "SERVICE_UNAVAILABLE",
+        "Correction incidents are unavailable.",
+        "AIVO-CORRECTIONS-503",
+      ),
+  );
+
+export const getCorrectionIncident = (incidentId: string): Promise<Result<CorrectionIncidentDetail>> =>
+  viaService<CorrectionIncidentDetail, CorrectionIncidentDetail>(
+    "learning",
+    `/api/learning/corrections/incidents/${encodeURIComponent(incidentId)}`,
+    (wire) => wire,
+    () =>
+      unavailable<CorrectionIncidentDetail>(
+        "SERVICE_UNAVAILABLE",
+        "Correction incident details are unavailable.",
+        "AIVO-CORRECTIONS-503",
+      ),
+  );
+
+export const revalidateContent = async (
+  contentVersions: string[],
+): Promise<Result<{ asOf: string; results: ContentRevalidationAnswer[] }>> => {
+  const uniqueVersions = [...new Set(contentVersions.filter((version) => version.length > 0))];
+  if (uniqueVersions.length === 0) {
+    return { status: "success", data: { asOf: new Date().toISOString(), results: [] } };
+  }
+
+  const results: ContentRevalidationAnswer[] = [];
+  let asOf = "";
+  for (let start = 0; start < uniqueVersions.length; start += 200) {
+    const chunk = uniqueVersions.slice(start, start + 200);
+    const response = await viaServiceWrite<
+      { asOf: string; results: ContentRevalidationAnswer[] },
+      { asOf: string; results: ContentRevalidationAnswer[] }
+    >(
+      "learning",
+      "/api/learning/content/revalidate",
+      { method: "POST", body: { contentVersions: chunk } },
+      (wire) => wire,
+      () =>
+        unavailable(
+          "SERVICE_UNAVAILABLE",
+          "Content status is unavailable.",
+          "AIVO-CONTENT-REVALIDATE-503",
+        ),
+    );
+    if (response.status !== "success" || !response.data) {
+      return response as Result<{ asOf: string; results: ContentRevalidationAnswer[] }>;
+    }
+    asOf = response.data.asOf;
+    results.push(...response.data.results);
+  }
+  return { status: "success", data: { asOf, results } };
+};
+
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
 // Flipped → family-svc: the parent's own learners (real names + grade bands). Falls back to
 // fixtures when FAMILY_SVC_URL is unset (BFF 503) or on SSR.
@@ -1394,6 +1633,11 @@ export const getTeamEntitlements = (id: ID) =>
 // Flipped → family-svc collaboration (real care team + invite).
 export const listTeamMembers = (id: ID) =>
   degradeSetupToEmpty(viaService<MembersWire, TeamMember[]>("family", `/api/family/collaboration/${encodeURIComponent(id)}/members`, adaptTeamMembers, () => resolve<TeamMember[]>([], [])), () => []);
+// Flipped → family-svc contribution hub (Sprint C-08 enriched feed): carries
+// the retained-version metadata + informant conflicts the members route can't
+// (WS3). Keyed by member id; an empty map is the honest "unavailable" answer.
+export const listContributions = (id: ID) =>
+  degradeSetupToEmpty(viaService<ContributionsWire, Map<string, ContributionMemberWire>>("family", `/api/family/collaboration/${encodeURIComponent(id)}/contributions`, adaptContributions, () => resolve(new Map(), new Map())), () => new Map());
 // Flipped → canonical per-learner team route (transactional seat enforcement +
 // plan-based limits). Same limits the seat-usage UI shows; web + mobile share
 // this client so both enforce identically. Role → plural path segment.
@@ -1436,6 +1680,86 @@ export const getInvite = (token: ID) =>
 export const respondToInvite = (token: ID, accept: boolean) =>
   viaServiceWrite<{ accepted: boolean }, { accepted: boolean }>("family", `/api/family/collaboration/invite/${encodeURIComponent(token)}/respond`, { method: "POST", body: { accept } }, (w) => w ?? { accepted: accept },
     () => unavailable<{ accepted: boolean }>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"));
+
+// F2 guardian continuity. These remain direct exports so parity and release
+// audits can verify the service routes consumed by web and native screens.
+export const listContinuityTransitions = (learnerId: string) =>
+  viaService<ContinuityTransitionsResponse, ContinuityTransitionsResponse>(
+    "family",
+    `/api/family/continuity/transitions?learnerId=${encodeURIComponent(learnerId)}`,
+    (wire) => wire,
+    () => unavailable<ContinuityTransitionsResponse>("CONTINUITY_UNAVAILABLE", "Continuity information is unavailable.", "AIVO-FAMILY-503"),
+  );
+
+export const listContinuityLinks = (learnerId: string) =>
+  viaService<ContinuityLinksResponse, LearnerRecordLink[]>(
+    "family",
+    `/api/family/continuity/links?learnerId=${encodeURIComponent(learnerId)}`,
+    (wire) => wire.links,
+    () => unavailable<LearnerRecordLink[]>("CONTINUITY_UNAVAILABLE", "Continuity links are unavailable.", "AIVO-FAMILY-503"),
+  );
+
+export const getContinuityTransition = (transitionId: string) =>
+  viaService<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}`,
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "Transition details are unavailable.", "AIVO-FAMILY-503"),
+  );
+
+export const createContinuityTransition = (input: CreateContinuityTransitionInput) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    "/api/family/continuity/transitions",
+    { method: "POST", body: input },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "A continuity request could not be created.", "AIVO-FAMILY-503"),
+  );
+
+export const previewContinuityTransition = (transitionId: string, expectedVersion: number) =>
+  viaServiceWrite<ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }, ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview`,
+    { method: "POST", body: { expectedVersion } },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope & { preview: ContinuityPreview; previewVersion: number }>("CONTINUITY_UNAVAILABLE", "A transition preview is unavailable.", "AIVO-FAMILY-503"),
+  );
+
+export const decideContinuityTransition = (transitionId: string, input: ContinuityDecisionInput) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/decisions`,
+    { method: "POST", body: input },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The decision could not be recorded.", "AIVO-FAMILY-503"),
+  );
+
+export const commitContinuityTransition = (transitionId: string, expectedVersion: number) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/commit`,
+    { method: "POST", body: { expectedVersion } },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be committed.", "AIVO-FAMILY-503"),
+  );
+
+export const cancelContinuityTransition = (transitionId: string, expectedVersion: number, reason: string) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/cancel`,
+    { method: "POST", body: { expectedVersion, reason } },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be cancelled.", "AIVO-FAMILY-503"),
+  );
+
+export const compensateContinuityTransition = (transitionId: string, expectedVersion: number, reason: string) =>
+  viaServiceWrite<ContinuityEnvelope, ContinuityEnvelope>(
+    "family",
+    `/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/compensate`,
+    { method: "POST", body: { expectedVersion, reason } },
+    (wire) => wire,
+    () => unavailable<ContinuityEnvelope>("CONTINUITY_UNAVAILABLE", "The transition could not be corrected.", "AIVO-FAMILY-503"),
+  );
 
 // ---------- sessions / calendar ----------
 // Flipped → family-svc (learner sessions from lesson_sessions).
@@ -6707,3 +7031,167 @@ export const listAssignableCurriculumTargets = () =>
     (w) => ({ learners: w?.learners ?? [], classrooms: w?.classrooms ?? [] }),
     () => unavailable<{ learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>(
       "FAMILY_SERVICE_UNAVAILABLE", "Your students are unavailable right now.", "AIVO-CURR-503"));
+
+// ---------- human support cases ----------
+const supportCaseUnavailable = <T>() =>
+  unavailable<T>("SUPPORT_CASES_UNAVAILABLE", "Support cases are unavailable right now.", "AIVO-CASES-503");
+
+export const listSupportCases = (filters: SupportCaseFilters) => {
+  const query = new URLSearchParams({ tenantId: filters.tenantId });
+  if (filters.status) query.set("status", filters.status);
+  if (filters.ownerUserId) query.set("ownerUserId", filters.ownerUserId);
+  if (filters.learnerId?.trim()) query.set("learnerId", filters.learnerId.trim());
+  return viaService<{ cases: SupportCaseRecord[] }, SupportCaseRecord[]>(
+    "recommendations",
+    `/api/support-cases?${query.toString()}`,
+    (wire) => wire.cases,
+    supportCaseUnavailable,
+  );
+};
+
+export const getSupportCase = (caseId: string) =>
+  viaService<SupportCaseDetail, SupportCaseDetail>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}`,
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const assignSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/assign`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const acknowledgeSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/acknowledge`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const recordSupportCaseAction = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<
+    { case: SupportCaseRecord; action: SupportCaseAction },
+    { case: SupportCaseRecord; action: SupportCaseAction }
+  >(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/actions`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const recordSupportCaseOutcome = (caseId: string, actionId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<
+    { case: SupportCaseRecord; action: SupportCaseAction },
+    { case: SupportCaseRecord; action: SupportCaseAction }
+  >(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/actions/${encodeURIComponent(actionId)}/outcome`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const handoffSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/handoff`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const resolveSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/resolve`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const closeSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/close`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const reopenSupportCase = (caseId: string, body: SupportCaseWriteBody) =>
+  viaServiceWrite<{ case: SupportCaseRecord }, { case: SupportCaseRecord }>(
+    "recommendations",
+    `/api/support-cases/${encodeURIComponent(caseId)}/reopen`,
+    { method: "POST", body },
+    (wire) => wire,
+    supportCaseUnavailable,
+  );
+
+export const setSupportCaseAvailability = (
+  userId: string,
+  body: { status: "available" | "on_leave"; from?: string; until?: string; backupUserId?: string },
+) =>
+  viaServiceWrite<{ availability: ReviewerAvailability }, ReviewerAvailability>(
+    "recommendations",
+    `/api/support-cases/reviewers/${encodeURIComponent(userId)}/availability`,
+    { method: "PUT", body },
+    (wire) => wire.availability,
+    supportCaseUnavailable,
+  );
+
+// ── Domain adult-review queue (abc-design §A) -------------------------------
+export interface DomainReviewQueueItem {
+  reviewId: string;
+  status: string;
+  responseId: string;
+  learnerId: string;
+  /** Server-provided display name on the roster queue (no learnerId param). */
+  learnerName?: string;
+  sessionId: string;
+  stepId: string;
+  itemId: string;
+  itemVersion: number;
+  response: unknown;
+  result: string;
+  createdAt: string;
+  rubricVersion: string | null;
+  aiSuggestion: unknown | null;
+}
+
+export const listDomainReviews = (learnerId?: string): Promise<Result<{ reviews: DomainReviewQueueItem[] }>> =>
+  viaService<{ reviews: DomainReviewQueueItem[] }, { reviews: DomainReviewQueueItem[] }>(
+    "learning",
+    `/api/learning/domain-reviews?learnerId=${learnerId ?? ""}`,
+    (wire) => wire,
+    () =>
+      unavailable<{ reviews: DomainReviewQueueItem[] }>(
+        "SERVICE_UNAVAILABLE",
+        "The review queue is unavailable.",
+        "AIVO-DOMAINREVIEWS-503",
+      ),
+  );
+
+export const decideDomainReview = (
+  responseId: string,
+  input: { decision: "confirmed" | "rejected"; score?: { correct: boolean } },
+): Promise<Result<{ ok: true; confirmedResult: boolean | null }>> =>
+  viaServiceWrite<{ ok: true; confirmedResult: boolean | null }, { ok: true; confirmedResult: boolean | null }>(
+    "learning",
+    `/api/learning/domain-reviews/${encodeURIComponent(responseId)}/decide`,
+    { method: "POST", body: input },
+    (wire) => wire,
+    () =>
+      unavailable<{ ok: true; confirmedResult: boolean | null }>(
+        "SERVICE_UNAVAILABLE",
+        "The review queue is unavailable.",
+        "AIVO-DOMAINREVIEWS-503",
+      ),
+  );

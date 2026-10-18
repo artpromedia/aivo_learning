@@ -310,6 +310,18 @@ export const stepSchema = z.object({
       construct: z.string().min(1),
       scored: z.boolean(),
       payload: z.record(z.unknown()),
+      /**
+       * abc-design §A: a banked item reference ({itemKey, version}). The
+       * server hydrates `payload` from the approved bank row at serve time
+       * and resolves the server-held answer key at score time — the key
+       * itself is never placed on the step or the client projection.
+       */
+      itemRef: z
+        .object({
+          itemKey: z.string().min(1),
+          version: z.number().int().min(1),
+        })
+        .optional(),
     })
     .optional(),
 });
@@ -569,6 +581,12 @@ export interface StepOutcome {
    */
   practice?: PracticeEvidence;
   practiceReason?: PracticeGuidedReason;
+  /**
+   * Set when this outcome was scored by the item bank (abc-design §A): the
+   * scoring item + scorer version ride the outcome so the mastery
+   * observation can name its evidence.
+   */
+  bankedItem?: { itemId: string; itemVersion: number; scorerVersion: string };
 }
 
 export interface LessonShellState {
@@ -697,8 +715,9 @@ export interface LessonGoal {
    * different target set — never inferred by clients. Absent = warmup wording.
    */
   bridgeKind?: "warmup" | "foundation" | "modified_curriculum" | null;
-  /** Sessions the planner expects the foundation bridge to span; null/0 = unknown. */
-  plannedSessions?: number | null;
+  /** Sessions the planner expects the foundation bridge to span, as a
+   *  {low,high} range from `foundation-plan@v1`; null = unknown/legacy. */
+  plannedSessions?: { low: number; high: number } | null;
 }
 
 export interface PrepareLessonResponse {
@@ -766,6 +785,18 @@ export interface PrepareLessonResponse {
   } | null;
   /** Resume candidate offered alongside `status: "resume"`. */
   resume?: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
+  /** F1: the served content version digest, echoed on ready/resume so the
+   * client can revalidate it before claiming credit (contract #f1). */
+  contentVersion?: string;
+  /** F1: live serving status of `contentVersion` — a quarantined version
+   * tells the resumed client what to do with saved work. */
+  contentStatus?: {
+    serving: boolean;
+    quarantined: boolean;
+    incidentId?: string;
+    savedWorkPolicy?: string;
+    replacementRef?: Record<string, unknown> | null;
+  };
   /** Learner-safe context for system-state screens (e.g. reset day for weekly limit). */
   stateContext?: Record<string, string | number | null>;
   // ---- content_variant_unavailable refusal context (migration 0232). All

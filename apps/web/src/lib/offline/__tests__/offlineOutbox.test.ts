@@ -134,6 +134,152 @@ describe("OfflineOutbox", () => {
     expect(await outbox.flush({ fetchFn: fn, apiBase: API })).toEqual({ sent: 0, kept: 0, deadLettered: 0 });
   });
 
+  it("sets a quarantined versioned completion aside without sending it", async () => {
+    await outbox.enqueue({
+      id: "lessonshell-complete:quarantined",
+      kind: "lessonshell.complete",
+      endpoint: "/api/learning/lesson-shell/quarantined/complete",
+      method: "POST",
+      body: { sessionId: "quarantined" },
+      context: { contentVersion: "cv-quarantined" },
+    });
+    const fetcher = fakeFetch([]);
+    const revalidate = vi.fn(async (versions: string[]) => {
+      expect(versions).toEqual(["cv-quarantined"]);
+      return new Map([["cv-quarantined", { status: "quarantined" as const, incidentId: "incident-1" }]]);
+    });
+
+    await outbox.flush({ fetchFn: fetcher.fn, apiBase: API, revalidate });
+
+    expect(fetcher.calls).toHaveLength(0);
+    expect(await outbox.list()).toEqual([]);
+    expect(await outbox.setAsideOperations()).toMatchObject([
+      { id: "lessonshell-complete:quarantined", reason: "content_quarantined", incidentId: "incident-1" },
+    ]);
+  });
+
+  it("sets a quarantined versioned completion aside when the answer has no incident id", async () => {
+    await outbox.enqueue({
+      id: "lessonshell-complete:quarantined-without-incident",
+      kind: "lessonshell.complete",
+      endpoint: "/api/learning/lesson-shell/quarantined/complete",
+      method: "POST",
+      body: { sessionId: "quarantined" },
+      context: { contentVersion: "cv-quarantined-no-incident" },
+    });
+    const fetcher = fakeFetch([]);
+
+    await outbox.flush({
+      fetchFn: fetcher.fn,
+      apiBase: API,
+      revalidate: async () => new Map([
+        ["cv-quarantined-no-incident", { status: "quarantined" as const }],
+      ]),
+    });
+
+    expect(fetcher.calls).toHaveLength(0);
+    expect(await outbox.list()).toEqual([]);
+    const [setAside] = await outbox.setAsideOperations();
+    expect(setAside).toMatchObject({
+      id: "lessonshell-complete:quarantined-without-incident",
+      reason: "content_quarantined",
+    });
+    expect(setAside).not.toHaveProperty("incidentId");
+  });
+
+  it("timestamps quarantined set-aside operations with the flush clock", async () => {
+    await outbox.enqueue({
+      id: "lessonshell-complete:flush-clock",
+      kind: "lessonshell.complete",
+      endpoint: "/api/learning/lesson-shell/flush-clock/complete",
+      method: "POST",
+      body: {},
+      context: { contentVersion: "cv-flush-clock" },
+    });
+
+    await outbox.flush({
+      fetchFn: fakeFetch([]).fn,
+      apiBase: API,
+      now: () => 1_789_012_345,
+      revalidate: async () =>
+        new Map([["cv-flush-clock", { status: "quarantined" as const, incidentId: "incident-clock" }]]),
+    });
+
+    expect(await outbox.setAsideOperations()).toMatchObject([
+      { id: "lessonshell-complete:flush-clock", setAsideAt: 1_789_012_345 },
+    ]);
+  });
+
+  it("fails closed for versioned ops without blocking legacy completions", async () => {
+    await outbox.enqueue({
+      id: "lessonshell-complete:versioned",
+      kind: "lessonshell.complete",
+      endpoint: "/api/learning/lesson-shell/versioned/complete",
+      method: "POST",
+      body: {},
+      context: { contentVersion: "cv-1" },
+    });
+    await queueLessonShellCompletion(outbox, "legacy");
+    const fetcher = fakeFetch([200]);
+    const revalidate = vi.fn(async () => {
+      throw new Error("service unavailable");
+    });
+
+    const result = await outbox.flush({ fetchFn: fetcher.fn, apiBase: API, revalidate });
+
+    expect(result.sent).toBe(1);
+    expect(fetcher.calls).toHaveLength(1);
+    expect(fetcher.calls[0].url).toContain("/lesson-shell/legacy/");
+    expect(await outbox.list()).toMatchObject([
+      { id: "lessonshell-complete:versioned", attempts: 0 },
+    ]);
+    expect(revalidate).toHaveBeenCalledTimes(1);
+  });
+
+  it("revalidates all versioned completions once per flush", async () => {
+    for (const version of ["cv-1", "cv-2"]) {
+      await outbox.enqueue({
+        id: `lessonshell-complete:${version}`,
+        kind: "lessonshell.complete",
+        endpoint: `/api/learning/lesson-shell/${version}/complete`,
+        method: "POST",
+        body: {},
+        context: { contentVersion: version },
+      });
+    }
+    const fetcher = fakeFetch([200, 200]);
+    const revalidate = vi.fn(async (versions: string[]) =>
+      new Map(versions.map((version) => [version, { status: "serving" as const }])),
+    );
+
+    await outbox.flush({ fetchFn: fetcher.fn, apiBase: API, revalidate });
+
+    expect(revalidate).toHaveBeenCalledTimes(1);
+    expect(revalidate).toHaveBeenCalledWith(["cv-1", "cv-2"]);
+    expect(fetcher.calls).toHaveLength(2);
+  });
+
+  it("fails closed when revalidation omits a queued content version", async () => {
+    await outbox.enqueue({
+      id: "lessonshell-complete:unanswered",
+      kind: "lessonshell.complete",
+      endpoint: "/api/learning/lesson-shell/unanswered/complete",
+      method: "POST",
+      body: {},
+      context: { contentVersion: "cv-missing" },
+    });
+    const fetcher = fakeFetch([]);
+    const result = await outbox.flush({
+      fetchFn: fetcher.fn,
+      apiBase: API,
+      revalidate: async () => new Map(),
+    });
+
+    expect(result.sent).toBe(0);
+    expect(fetcher.calls).toHaveLength(0);
+    expect(await outbox.list()).toMatchObject([{ id: "lessonshell-complete:unanswered", attempts: 0 }]);
+  });
+
   it("survives a corrupt stored value (degrades to empty, never throws)", async () => {
     await store.setItem("@aivo/outbox", "{not json");
     expect(await outbox.list()).toEqual([]);

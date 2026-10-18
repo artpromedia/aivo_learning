@@ -74,11 +74,14 @@ export async function bffMutate<T>(
       // `{ error, code, field }`), forward the structured hints so callers can
       // anchor the error against a specific input.
       const j = (await res.json().catch(() => ({}))) as {
-        error?: string;
+        error?: string | { code?: string; message?: string; fields?: Array<{ field?: string }> };
         message?: string;
         code?: string;
         field?: string;
       };
+      const nested = j.error && typeof j.error === "object" ? j.error : undefined;
+      const rawError = typeof j.error === "string" ? j.error : nested?.message;
+      const code = j.code ?? nested?.code;
       // Step-up requirement — surfaced FIRST, regardless of status code, so
       // the island can open <StepUpDialog/> and retry with a fresh grant.
       // Backends are inconsistent on the wire: most admin-svc routes reply
@@ -87,7 +90,7 @@ export async function bffMutate<T>(
       // to 403. Matching `code` OR `error`, case-insensitively, on ANY error
       // status is what makes every variant open the dialog instead of dying
       // as an opaque HTTP_4xx.
-      const marker = (j.code ?? j.error ?? "").toLowerCase();
+      const marker = (code ?? rawError ?? "").toLowerCase();
       if (marker === "step_up_required") {
         return { status: "error", error: "step_up_required" };
       }
@@ -101,13 +104,14 @@ export async function bffMutate<T>(
       if (res.status === 401) {
         return { status: "error", error: "HTTP_401" };
       }
-      const detail = String(j.error ?? j.message ?? "").trim();
+      const detail = String(rawError ?? j.message ?? "").trim();
       const out: { status: "error"; error: string; code?: string; field?: string } = {
         status: "error",
         error: detail || `HTTP_${res.status}`,
       };
-      if (typeof j.code === "string" && j.code) out.code = j.code;
+      if (typeof code === "string" && code) out.code = code;
       if (typeof j.field === "string" && j.field) out.field = j.field;
+      else if (nested?.fields?.[0]?.field) out.field = nested.fields[0].field;
       return out;
     }
     const data = (await res.json().catch(() => ({}))) as T;

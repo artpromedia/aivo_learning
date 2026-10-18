@@ -784,7 +784,7 @@ export function canonicalProjection(c: CanonicalContract): StateProjection {
       baselineHeld: true,
     },
     entitlement: { planId: c.entitlement.planId },
-    subjectSelection: { selected: [...c.subjectSelection.selectedSubjectIds] },
+    subjectSelection: { selected: [...c.subjectSelection.selectedSubjectIds].sort() },
     roles: { ...c.roleMemberships },
   };
 }
@@ -1140,6 +1140,25 @@ export interface ControllerApi {
     ): Promise<{ sessionId: string }>;
     complete(session: Session, sessionId: string): Promise<{ sessionId: string; status: string }>;
   };
+  /**
+   * learning-svc ordinary reads (session-scoped through the BFF) — the same
+   * endpoints the mobile app consumes. adaptiveDomains powers the
+   * learner.alpha.entry_check re-arm's observe/re-verify: it reports each
+   * adaptive domain's latest entry-check state, including sessions a
+   * completed/abandoned run left behind.
+   */
+  learning?: {
+    /** GET /api/bff/learning/api/learning/learners/:id/adaptive/domains — the read listAdaptiveDomains uses. */
+    adaptiveDomains(
+      session: Session,
+      learnerId: string,
+    ): Promise<{
+      domains: Array<{
+        tutorSlug: string;
+        entryCheck?: { available: boolean; status: string | null; sessionId: string | null } | null;
+      }>;
+    }>;
+  };
   // ── Staging fixture-control routes (/api/__test__/* via the BFF) ──────────
   /**
    * The staging fixture capability group. Every op maps 1:1 onto a service
@@ -1168,6 +1187,16 @@ export interface ControllerApi {
     homeworkAssignment(input: { learnerId: string; subject?: string; problems?: string[]; replaceExisting?: boolean }): Promise<{ assignmentId: string; status: "READY"; problemCount: number }>;
     /** learning-svc POST /api/__test__/lesson-session → 201 CONTENT_READY (not-started) session for the learner. */
     lessonSession(input: { learnerId: string; subject?: string; tutorSku?: string; tenantId?: string }): Promise<{ sessionId: string; status: "CONTENT_READY" }>;
+    /**
+     * learning-svc POST /api/__test__/entry-check-reset → 200 {deletedSessions}.
+     * Deletes the learner's entry-check sessions (+ attempts + evidence) for
+     * one domain in ONE transaction — the learner.alpha.entry_check re-arm:
+     * a completed check hides the cadence offer forever and an abandoned open
+     * session resumes instead of offering, so the lane starts from NONE.
+     * Idempotent (0 on a second call). A 404 answers when the route is not
+     * deployed on staging.
+     */
+    entryCheckReset(input: { learnerId: string; domain: string; tenantId?: string }): Promise<{ deletedSessions: number }>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
     brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
     /** WEB-LOCAL twin of brainState: the web app's own /api/lesson-shell/prepare gates on brain_states in ITS database, not learning-svc's. */
@@ -1278,6 +1307,47 @@ export function stagingTestModeDetail(svc: FixtureService): string {
  * (test mode off or wrong shared secret). The per-alias catch blocks surface
  * `message` verbatim as the alias's failure detail.
  */
+/**
+ * Lease resource → the fixture/postcondition that re-arms it. A resource a
+ * lane can hold EXCLUSIVELY while mutating is only safe to lease when the
+ * controller can return it to contract before the next lane runs; the guard
+ * test asserts every lease resource named in a journey group's `mutates`
+ * appears here so a new mutable domain can never ship without a re-arm.
+ */
+export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze({
+  "subjects:learner.alpha": "billing.pro_upgrade_subject — subject-selection.exact re-arms the exact selected set",
+  "parent.billing": "billing.pro_upgrade_subject — entitlement.exact re-arms the non-chargeable Pro assignment",
+  "tenant.entitlements": "billing.pro_upgrade_subject — proEntitlement + proEntitlementLocal converge the tenant projection",
+  "learner.alpha.progress": "session.completed_alpha — lessonShell prepare/complete re-arms a completed run",
+  "learner.alpha.focus": "focus.entitlement — focusEntitlement converges the contract Focus projection",
+  "lesson_run.beta": "lesson_run.beta_not_started — lessonSession fixture re-arms a not-started run",
+  "parent.roster": "parent.primary — learner roster converge + roster.removeLearner repair",
+  "parent.language-preferences": "language canonical heal — language.set returns the account to the contract locale",
+  "invite.collaboration": "invite.collaboration_existing_account — mintInvite renew + pending-invite housekeeping",
+  "learner.alpha.care-team": "therapist.primary — caseload bound invites/removes the fixture therapist link",
+  "learner.alpha.entry_check": "learner.alpha.entry_check — entryCheckReset + entry-check.offerable re-arm the fresh offer",
+  "learner.beta.care-team": "care-team.beta.teacher-seat — revokeCareMember frees the exact-email fixture seat",
+  "learner.baseline_handoff.baseline": "learner.baseline_handoff — baseline evidence converge for the transient learner",
+  "parent.notifications.read-state": "notification.destination_rows — inAppNotification + depth/read-state converge",
+});
+
+/**
+ * Lease resources that need NO re-arm because their flows create fresh state
+ * on every run — the lease only serializes concurrent writers. A resource
+ * sits in exactly ONE of this map or REARMED_RESOURCES; the guard test fails
+ * on neither (a mutable domain shipped without a re-arm story) and on both
+ * (a double classification).
+ */
+export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Object.freeze({
+  // Verified: /api/iep/authorable-learners lists every readable learner with
+  // hasIep/hasDraft flags (it never removes the learner), and POST
+  // /api/iep/create inserts a new iep_profiles draft unconditionally — no
+  // duplicate check. Prior IEPs can neither hide the learner from
+  // iep-create-learner-<id> nor reject the next draft.
+  "learner.alpha.iep":
+    "iep-lifecycle creates a NEW draft IEP each run; prior IEPs never hide the learner from iep-create or block the draft → eligibility → living path",
+});
+
 export class FixtureRouteDarkError extends Error {
   readonly svc: FixtureService;
   constructor(svc: FixtureService) {
@@ -1491,7 +1561,7 @@ const DEFAULT_RESOURCE_SLUG = "building-reading-stamina-at-home";
 const BLOCKING_SCOPE: Record<Verb, "all" | readonly FixtureAlias[]> = {
   provision: "all",
   verify: "all",
-  reset: ["quiz.assigned_unsubmitted", "homework.ready", "lesson_run.beta_not_started", "billing.pro_upgrade_subject"],
+  reset: ["quiz.assigned_unsubmitted", "homework.ready", "lesson_run.beta_not_started", "billing.pro_upgrade_subject", "learner.alpha.entry_check"],
   renew: ["invite.identity_new_account", "invite.collaboration_existing_account"],
   cleanup: [],
   // Full convergence: every selected alias must come out verified — a failed
@@ -1508,6 +1578,7 @@ const BLOCKING_SCOPE: Record<Verb, "all" | readonly FixtureAlias[]> = {
     "learner.beta",
     "learner.setup_incomplete",
     "billing.pro_upgrade_subject",
+    "learner.alpha.entry_check",
   ],
 };
 
@@ -3665,7 +3736,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         let action: FixtureEntry["action"] = "reused";
         // BEFORE snapshot of the one piece of state a device flow rewrites.
         observe("entitlement", { planId: sub.planId });
-        observe("subjectSelection", { selected: sub.selected.map(subjectName).sort() });
+        // The canonical hash projects the CONTRACT ids (sorted), so the
+        // observed snapshot uses ids too — comparing name to id would
+        // diverge on every selected subject. Only lanes that selected this
+        // alias observe the component at all: lanes are gated on state they
+        // select and lease, so a non-selecting lane must not pin
+        // state.converged on a selection it cannot write.
+        if (sel("billing.pro_upgrade_subject")) {
+          observe("subjectSelection", { selected: sub.selected.map((o) => o.id).sort() });
+        }
 
         // 1. ENTITLEMENT: the subjects surface only exists on an ACTIVE Pro
         //    plan. When the ordinary read reports anything else, converge the
@@ -3723,7 +3802,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         } else {
           postcondition("entitlement.exact", true, `learner.alpha holds the non-chargeable ${wantPlan} entitlement (ordinary billing read)`);
           // 2. SUBJECT SELECTION — the ONE mutable fixture, converged to an
-          //    EXACT set rather than nudged.
+          //    EXACT set rather than nudged. Only lanes that selected the
+          //    alias evaluate it: lanes are gated on the state they select
+          //    and lease, never on mutable state they neither consume nor
+          //    hold the subjects lease for.
+          if (sel("billing.pro_upgrade_subject")) {
           //
           //    The old code only deselected the PREFERRED subject when it
           //    happened to be selected. That left every OTHER selection a
@@ -3792,7 +3875,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           subjectReport.selected = sub.selected.map(subjectName).sort();
           subjectReport.targetSubject = target ? subjectName(target) : undefined;
           subjectReport.targetUnselected = targetUnselected;
-          observe("subjectSelection", { selected: subjectReport.selected });
+          observe("subjectSelection", { selected: sub.selected.map((o) => o.id).sort() });
           observe("entitlement", { planId: sub.planId });
 
           postcondition(
@@ -3854,11 +3937,93 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               { selectableCount: sub.selectable.length, selectedCount: sub.selected.length, planId: sub.planId },
             );
           }
+          }
         }
       } catch (err) {
         if (err !== null) {
           put("billing.pro_upgrade_subject", "reused", failedV(darkOr(err, "pro-subject convergence errored")));
         }
+      }
+    }
+  }
+
+  // ── learner.alpha.entry_check — NO music entry-check session at lane start ──
+  // A completed check hides the cadence offer forever and an abandoned open
+  // session resumes instead of offering (run 39122462025), so the contract is
+  // "no session at all". Only the lane holding the entry-check lease may
+  // evaluate or re-arm it — every other lane leaves the state untouched.
+  diagAlias("learner.alpha.entry_check");
+  if (!sel("learner.alpha.entry_check") || !holdsResource("learner.alpha.entry_check")) {
+    /* gated like billing.pro_upgrade_subject: lanes evaluate only what they select AND lease */
+  } else if (!session || !alphaId) {
+    put("learner.alpha.entry_check", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
+  } else if (!api.learning?.adaptiveDomains) {
+    put(
+      "learner.alpha.entry_check",
+      "reused",
+      failedV("unimplemented-api: adaptive domains read not wired (GET /api/learning/learners/:id/adaptive/domains via the BFF)"),
+    );
+  } else {
+    try {
+      let action: FixtureEntry["action"] = "reused";
+      const musicEntryCheck = async (): Promise<{ available: boolean; status: string | null; sessionId: string | null } | null> => {
+        const read = await api.learning!.adaptiveDomains(session, alphaId);
+        return read.domains.find((d) => d.tutorSlug === "cadence")?.entryCheck ?? null;
+      };
+      let entryCheck = await musicEntryCheck();
+      if (entryCheck?.available !== true) {
+        throw new Error("Cadence Music entry-check policy is missing or unavailable in the ordinary domain read");
+      }
+      if (entryCheck?.sessionId && convergesMutable) {
+        if (!api.fixtures?.entryCheckReset) {
+          throw new Error("entry-check reset fixture op is not wired (learning-svc POST /api/__test__/entry-check-reset)");
+        }
+        await api.fixtures.entryCheckReset({ learnerId: alphaId, domain: "music", tenantId: session.tenantId });
+        // RE-READ through the ordinary endpoint — the fixture response is
+        // never trusted; the postcondition verifies the session is gone.
+        entryCheck = await musicEntryCheck();
+        action = "created";
+      }
+      const offerable = entryCheck?.available === true && entryCheck.sessionId === null && entryCheck.status === null;
+      postcondition(
+        "entry-check.offerable",
+        offerable,
+        offerable
+          ? "learner.alpha has no music entry-check session — the cadence preview offers a fresh check"
+          : `Cadence must expose an available Music check with sessionId=null and status=null; observed available=${entryCheck?.available}, sessionId=${entryCheck?.sessionId}, status=${entryCheck?.status} — ` +
+              (convergesMutable
+                ? "the ordinary domain read did not confirm a fresh offer"
+                : `verb "${verb}" does not re-arm mutable fixture state, so the session stays`),
+      );
+      if (offerable) {
+        put(
+          "learner.alpha.entry_check",
+          action,
+          verified(
+            `learner.alpha has no music entry-check session${action === "created" ? " — reset cleared the leftover session" : ""} (ordinary adaptive-domains read)`,
+          ),
+          { learnerId: alphaId },
+          { sessionReset: action === "created" },
+        );
+      } else {
+        put(
+          "learner.alpha.entry_check",
+          action,
+          failedV("ordinary Cadence domain read did not confirm an available Music check with no session"),
+          { learnerId: alphaId },
+        );
+      }
+    } catch (err) {
+      if (err !== null) {
+        put(
+          "learner.alpha.entry_check",
+          "reused",
+          failedV(
+            isRouteDark(err)
+              ? `fixture route POST /api/__test__/entry-check-reset not deployed on staging (${err.message})`
+              : `entry-check convergence errored: ${err instanceof Error ? err.message : String(err)}`,
+          ),
+        );
       }
     }
   }

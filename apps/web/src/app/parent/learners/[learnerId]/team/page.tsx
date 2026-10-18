@@ -17,7 +17,9 @@ import { TeamSeatUsage } from "@/components/parent/TeamSeatUsage";
 import type { BaselineReadiness } from "@/lib/api";
 import { contributorRows, entryForMember } from "@/lib/readiness/model";
 import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
+import { conflictValues, type InformantConflictWire } from "@/lib/api/wire/family";
 import { ContributorStatusPills } from "@/components/brain/state-kit";
+import { ContributionMeta } from "@/components/team/ContributionMeta";
 import { RequirementChip } from "@/components/parent/readiness/RequirementChip";
 import { EvidenceStateBadge } from "@/components/parent/readiness/EvidenceStateBadge";
 import { TwoSwitchesPanel } from "@/components/parent/readiness/TwoSwitchesPanel";
@@ -67,6 +69,10 @@ export default function TeamHubPage() {
 
   const router = useRouter();
   const team = useResult(() => api.listTeamMembers(learnerId), [learnerId]);
+  // WS3 contribution hub: retained-version metadata + informant conflicts,
+  // keyed by member id. Absence (error/unconfigured) keeps every field
+  // unavailable — never inferred here.
+  const contrib = useResult(() => api.listContributions(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const ent = useResult(() => api.getTeamEntitlements(learnerId), [learnerId]);
   // Canonical baseline readiness (ADR 0014): the requirement column and the
@@ -290,6 +296,7 @@ export default function TeamHubPage() {
             // "contributed" badge stays only on non-requirement members (its
             // explicit "not requirement proof" semantics).
             const reqInfo = entryForMember(readiness, m.id);
+            const cm = contrib.data?.get(m.id);
             const hideLooseContributed = reqInfo !== null && m.status === "contributed";
             const stageLine =
               m.status === "contributed"
@@ -322,6 +329,9 @@ export default function TeamHubPage() {
                     row={mapContributorRow({
                       ...memberStatusInputs(m.status),
                       required: reqInfo ? (reqInfo.required ? "required" : "optional") : null,
+                      informantConflicts: cm?.informantConflicts?.map((c: InformantConflictWire) => ({ field: c.field, values: conflictValues(c) })) ?? null,
+                      touchedFields: cm?.touchedFields ?? null,
+                      ...(cm?.versions ? { versions: cm.versions } : {}),
                     })}
                   />
                 </div>
@@ -339,6 +349,12 @@ export default function TeamHubPage() {
                   {reqInfo && !reqInfo.required && m.status === "invited" && (
                     <div className="mt-1.5 text-xs text-muted">{t("didNotWait", { name })}</div>
                   )}
+                  {/* WS3 retained versions + informant conflicts — three honest
+                      states kept distinct: null = unavailable (pre-versioning
+                      or <2 submitters), [] = authoritatively none, non-empty =
+                      real data. Values render only when the server marked them
+                      sharedWithViewer. */}
+                  {cm && <ContributionMeta member={cm} />}
                 </div>
                 {reqInfo && readiness && (
                   <TwoSwitchesPanel

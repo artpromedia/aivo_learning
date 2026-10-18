@@ -184,9 +184,13 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   // Its owner (learner / tutor / mode, device-local) lets a return to this
   // tutor bring back a lesson finished before a kill (`pending`).
   const completionIntentStore = React.useMemo(() => {
-    const owner = learnerId ? { learnerId, tutorSlug: stageTutor, mode: sessionMode } : null;
     return {
       record: async (sessionId: string): Promise<boolean> => {
+        // F1: the served content version rides on the queued op so the flush
+        // revalidates it (content/revalidate) before replaying — a version
+        // quarantined while offline is set aside, never scored. `session`
+        // is declared below but this callback only runs after it exists.
+        const owner = learnerId ? { learnerId, tutorSlug: stageTutor, mode: sessionMode, contentVersion: session?.contentVersion ?? undefined } : null;
         await queueLessonShellCompletion(outbox, sessionId, owner ?? undefined);
         const id = lessonShellCompletionOpId(sessionId);
         return (await outbox.list()).some((op) => op.id === id);
@@ -197,7 +201,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       // Bounded: set-aside, stale (>24 h) or thrice-refused intents are not
       // brought back (they keep replaying until parked; the server's
       // unclaimed-completion sweeper finishes the claim otherwise).
-      pending: async (): Promise<string | null> => (owner ? pendingLessonShellCompletion(outbox, owner) : null),
+      pending: async (): Promise<string | null> => {
+        const owner = learnerId ? { learnerId, tutorSlug: stageTutor, mode: sessionMode } : null;
+        return owner ? pendingLessonShellCompletion(outbox, owner) : null;
+      },
       setAside: async (sessionId: string): Promise<void> => {
         await setAsideLessonShellCompletion(outbox, sessionId);
       },
@@ -600,6 +607,34 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
             <Text style={s.gateBtnText}>{t("states.unavailableCta")}</Text>
           </Pressable>
         </ScanTarget>
+      </View>
+    );
+  } else if (session.contentStatus?.quarantined === true) {
+    // F1: a served content version that is NOW quarantined renders the
+    // saved-work notice — the work is kept, never scored, and the
+    // replacement link replays prepare.
+    const savedWork = session.contentStatus.savedWorkPolicy === "keep_saved_work"
+      ? t("savedWorkKeepSaved")
+      : session.contentStatus.savedWorkPolicy === "resubmit_against_replacement"
+        ? t("savedWorkTryUpdated")
+        : session.contentStatus.savedWorkPolicy === "review_required"
+          ? t("savedWorkTeacherReview")
+          : null;
+    body = (
+      <View style={s.gate}>
+        <Text style={s.gateTitle}>{t("savedWorkTitle")}</Text>
+        <Text style={s.gateBody}>{t("savedWorkBody")}</Text>
+        {savedWork ? <Text style={[s.gateBody, { fontWeight: "700" }]}>{savedWork}</Text> : null}
+        <View style={{ flexDirection: "row", gap: 12, marginTop: 16 }}>
+          {session.contentStatus.replacementRef != null ? (
+            <ScanTarget onActivate={() => session.start({ startFresh: true })} label={t("savedWorkTryLesson")} radius={RADIUS.md}>
+              <View style={s.gateBtn}><Text style={s.gateBtnText}>{t("savedWorkTryLesson")}</Text></View>
+            </ScanTarget>
+          ) : null}
+          <ScanTarget onActivate={() => setScreen("home")} label={t("savedWorkBack")} radius={RADIUS.md}>
+            <View style={[s.gateBtn, { backgroundColor: "transparent", borderWidth: 1, borderColor: C.border }]}><Text style={[s.gateBtnText, { color: C.primary }]}>{t("savedWorkBack")}</Text></View>
+          </ScanTarget>
+        </View>
       </View>
     );
   } else if (session.status === "systemState" && session.systemState) {

@@ -20,6 +20,7 @@ import type {
  */
 
 export type * from "./types";
+export * from "./school-deployments";
 
 // --- Focus Ops (admin-svc, Phase 19) ----------------------------------------
 /** Cross-tenant remote release — rides the SAME evidence-gated
@@ -548,3 +549,29 @@ export interface ScheduleStatusMaintenanceInput {
 }
 export const scheduleStatusMaintenance = (input: ScheduleStatusMaintenanceInput) =>
   bffMutate<{ maintenance: { id: string } }>("POST", "status/api/statuspage/maintenances", input);
+
+// --- Domain item bank (abc-design §A, learning-svc via admin-svc BFF) ------
+
+export interface DomainItemRow {
+  itemId: string; itemKey: string; version: number; schema: string; construct: string;
+  scoringMode: string; status: string; authoredBy: string | null; reviewedBy: string | null;
+  hasAnswerKey: boolean; payload?: unknown;
+}
+
+export const listDomainItems = (filter: { schema?: string; status?: string; flagged?: boolean } = {}) => {
+  const qs = new URLSearchParams();
+  if (filter.schema) qs.set("schema", filter.schema);
+  if (filter.status) qs.set("status", filter.status);
+  if (filter.flagged) qs.set("flagged", "true");
+  const suffix = qs.toString() ? `?${qs}` : "";
+  return bffGet<{ items: DomainItemRow[] }>(`admin/api/admin-svc/domain-items${suffix}`, () => ({ items: [] }));
+};
+
+export const createDomainItem = (input: Record<string, unknown>) =>
+  bffMutate<DomainItemRow>("POST", "admin/api/admin-svc/domain-items", input);
+export const submitDomainItem = (id: string) =>
+  bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/submit`);
+export const approveDomainItem = (id: string) =>
+  bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/approve`);
+export const retireDomainItem = (id: string, reason: string) =>
+  bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/retire`, { reason });

@@ -65,6 +65,12 @@ describe("admin navigation never disappears", () => {
     }
   });
 
+  it("keeps the continuity inbox available to school and district admins only", () => {
+    expect(navItemsForRole("admin", "school_admin").map((item) => item.href)).toContain("/admin/continuity");
+    expect(navItemsForRole("admin", "district_admin").map((item) => item.href)).toContain("/admin/continuity");
+    expect(navItemsForRole("admin", "sped_lead").map((item) => item.href)).not.toContain("/admin/continuity");
+  });
+
   it("leads the SPED lead's tabs with their day: Today, Reviews, Caseload, Interventions (redesign Phase 11)", () => {
     // For a SPED lead the tabs are the shared /admin Today view plus their
     // deadline-driven consoles — not borrowed principal consoles.

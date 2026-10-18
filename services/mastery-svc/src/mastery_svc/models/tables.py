@@ -186,3 +186,56 @@ class MasteryObservationIntake(Base):
     result: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     received_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utcnow)
     adjudicated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class MasteryObservationAdjudication(Base):
+    """F1 (migration 0310) — the owner's retraction/correction ledger. One
+    row per (event_id, incident_key); the original ``mastery_observations``
+    row is never changed. ``apply_adjudications`` replays the (learner, skill)
+    log with these rows honoured and rewrites the mastery posterior from the
+    cold-start prior — deterministic, idempotent, attributable."""
+
+    __tablename__ = "mastery_observation_adjudications"
+    __table_args__ = (UniqueConstraint("event_id", "incident_key", name="uq_moa_event_incident"),)
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    tenant_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    learner_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    skill_id: Mapped[str] = mapped_column(String, nullable=False)
+    event_id: Mapped[str] = mapped_column(String, nullable=False)
+    incident_key: Mapped[str] = mapped_column(String, nullable=False)
+    # retract | correct
+    adjudication: Mapped[str] = mapped_column(String, nullable=False)
+    corrected_correct: Mapped[bool | None] = mapped_column(nullable=True)
+    original_correct: Mapped[bool | None] = mapped_column(nullable=True)
+    reason: Mapped[str] = mapped_column(String, nullable=False)
+    actor_id: Mapped[str] = mapped_column(String, nullable=False)
+    actor_role: Mapped[str] = mapped_column(String, nullable=False)
+    source_service: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utcnow)
+
+
+class LearnerSkillMasteryRecompute(Base):
+    """F1 (migration 0310) — append-only recompute ledger: one row per
+    (learner, skill, incident) replay with the before/after posterior and the
+    replay counts, so every correction is reproducible from the log."""
+
+    __tablename__ = "learner_skill_mastery_recomputes"
+    __table_args__ = (
+        UniqueConstraint("learner_id", "skill_id", "incident_key", name="uq_lsmr_learner_skill_incident"),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    tenant_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    learner_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    skill_id: Mapped[str] = mapped_column(String, nullable=False)
+    incident_key: Mapped[str] = mapped_column(String, nullable=False)
+    # recomputed | review_required | unchanged
+    outcome: Mapped[str] = mapped_column(String, nullable=False)
+    before: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    after: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    observations_replayed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    retracted: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    corrected: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    model_version: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utcnow)

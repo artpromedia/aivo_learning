@@ -1,0 +1,192 @@
+# Native entry-check rhythm coverage (abc-design 2d): learner PIN sign-in →
+# open the entry check → play the sound check → submit timing and choice
+# tasks → finish with server-confirmed completion. NEVER assert a score.
+#
+# FIXTURE: MAESTRO_LEARNER_ID needs an entry check offer reachable — the
+# lane holds learner.alpha.entry_check exclusively and its shard preflight
+# converges learner.alpha.entry_check: learning-svc's
+# POST /api/__test__/entry-check-reset deletes any leftover music session
+# (a completed check hides the offer forever), re-verified through the
+# ordinary adaptive-domains read before the flow runs.
+appId: com.aivo.mobile
+name: entry-check-rhythm
+tags:
+  - android
+  - learner
+  - entry-check
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+# The learner shell is mounted — reach the entry check the way a learner
+# does: Learn tab → the cadence tutor card → the preview's entry-check
+# offer (web parity: EntryCheckOffer inside TutorPreviewClient).
+- tapOn:
+    id: "nav-tab-tutors"
+- scrollUntilVisible:
+    element:
+      text: "All tutors"
+    direction: DOWN
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "tutors-show-all"
+    commands:
+      - tapOn:
+          id: "tutors-show-all"
+- scrollUntilVisible:
+    element:
+      id: "tutors-card-cadence"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "tutors-card-cadence"
+- extendedWaitUntil:
+    visible:
+      id: "tutor-preview-root"
+    timeout: 30000
+# The preview's offer card: start/resume is the distinct CTA id — never the
+# runner's own `entry-check` root.
+- extendedWaitUntil:
+    visible:
+      id: "entry-check-offer"
+    timeout: 30000
+# On compact phones the offer title appears before its CTA scrolls into view.
+- scrollUntilVisible:
+    element:
+      id: "entry-check-offer-start"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "entry-check-offer-start"
+# The check runner mounts.
+- extendedWaitUntil:
+    visible:
+      id: "entry-check"
+    timeout: 30000
+# Sound playback is learner-initiated, not automatic on screen entry.
+- extendedWaitUntil:
+    visible:
+      id: "access-setup"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "sound-check-play"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "sound-check-play"
+# The four-click surface is transient. A real playback failure selects the
+# server's visual task set; this flow never presses Skip or "I can't hear it".
+- repeat:
+    times: 4
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "sound-check-tap"
+          commands:
+            - tapOn:
+                id: "sound-check-tap"
+                optional: true
+# EC-MUSIC@v1 has five opportunities with at most two inconclusive retries
+# each. Drive the presented task, not an answer key; completion remains a
+# separate server action after the bounded sequence is exhausted.
+- repeat:
+    times: 15
+    commands:
+      - runFlow:
+          when:
+            notVisible:
+              id: "entry-check-finish"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "entry-check-progress"
+                direction: UP
+                timeout: 20000
+            - scrollUntilVisible:
+                element:
+                  id: "(entry-check-(timing-start|finish)|choice-.*)"
+                  enabled: true
+                direction: DOWN
+                timeout: 30000
+            - runFlow:
+                when:
+                  visible:
+                    id: "entry-check-timing-start"
+                commands:
+                  - extendedWaitUntil:
+                      visible:
+                        id: "entry-check-timing-start"
+                        enabled: true
+                      timeout: 30000
+                  - tapOn:
+                      id: "entry-check-timing-start"
+                  - scrollUntilVisible:
+                      element:
+                        id: "timing-tap"
+                      direction: DOWN
+                      timeout: 20000
+                      centerElement: true
+                  - repeat:
+                      times: 4
+                      commands:
+                        - tapOn:
+                            id: "timing-tap"
+                  - scrollUntilVisible:
+                      element:
+                        id: "entry-check-timing-submit"
+                      direction: DOWN
+                      timeout: 20000
+                  - tapOn:
+                      id: "entry-check-timing-submit"
+                      enabled: true
+            - runFlow:
+                when:
+                  visible:
+                    id: "choice-.*"
+                    enabled: true
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "choice-.*"
+                        index: 0
+                      direction: UP
+                      timeout: 20000
+                  - tapOn:
+                      id: "choice-.*"
+                      index: 0
+                  - scrollUntilVisible:
+                      element:
+                        id: "entry-check-choice-submit"
+                      direction: DOWN
+                      timeout: 20000
+                  - tapOn:
+                      id: "entry-check-choice-submit"
+                      enabled: true
+- scrollUntilVisible:
+    element:
+      id: "entry-check-finish"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "entry-check-finish"
+    enabled: true
+- extendedWaitUntil:
+    visible:
+      id: "entry-check-done"
+    timeout: 30000
+- assertVisible:
+    id: "entry-check-completed"
+- assertNotVisible:
+    id: "entry-check-skipped"

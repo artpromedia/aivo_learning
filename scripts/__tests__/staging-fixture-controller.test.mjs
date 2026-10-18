@@ -39,6 +39,9 @@ import {
   FIXTURE_AUTH_MISSING_DETAIL,
   stagingTestModeDetail,
   parseRequiredState,
+  parseYamlSubset,
+  REARMED_RESOURCES,
+  REPEATABLE_LEASE_RESOURCES,
   isLegacyDebrisName,
   fingerprint,
   scanForSecretLeaks,
@@ -114,6 +117,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     planLocalByLearner: new Map(),
     focusGranted: new Set(seed.state?.focusGranted ?? []),
     subjectCatalog: [
+      // The canonical contract selects music so cadence (the expansion tutor
+      // the entry-check journey opens) is unlocked for learner.alpha.
+      { id: "music", name: "Music" },
       { id: "science", name: "Science" },
       { id: "coding", name: "Coding" },
     ],
@@ -139,6 +145,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     // in-app-notification fixture creates lands here, so the inbox-depth
     // top-up can be proven to run once, not on every converge.
     notifications: [], // { id, title, learnerId, link, readAt }
+    // learnerId -> the learner's latest music entry-check session (or absent):
+    // completed/skipped/open — any row hides the fresh offer. Seeded via
+    // seed.state.entryChecks = new Map([[learnerId, {status}]]).
+    entryChecks: new Map(),
     ...seed.state,
   };
   const calls = {
@@ -178,6 +188,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     baselineReadiness: [],
     teamEntitlements: [],
     focusEntitlement: [],
+    entryCheckReset: [],
   };
 
   const account = (email) => state.accounts.get(email);
@@ -699,8 +710,34 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         state.focusGranted.add(input.learnerId);
         return { granted: true, decision: "enterprise_contract", source: "contract" };
       },
+      async entryCheckReset(input) {
+        calls.entryCheckReset.push({ ...input });
+        // PRODUCTION-LIKE: deletes only that (tenant, learner, domain)'s
+        // sessions — idempotent, 0 on a second call.
+        const existing = state.entryChecks.get(input.learnerId);
+        state.entryChecks.delete(input.learnerId);
+        return { deletedSessions: existing ? 1 : 0 };
+      },
     };
   }
+
+  api.learning = {
+    // The ordinary adaptive-domains read: reports each domain's latest
+    // entry-check state — a leftover session survives here until reset.
+    async adaptiveDomains(session, learnerId) {
+      const ec = state.entryChecks.get(learnerId);
+      return {
+        domains: [
+          {
+            tutorSlug: "cadence",
+            entryCheck: ec
+              ? { available: true, status: ec.status, sessionId: ec.sessionId ?? `ec-${learnerId}` }
+              : { available: true, status: null, sessionId: null },
+          },
+        ],
+      };
+    },
+  };
 
   api.lessonShell = {
     async summaries(session, learnerId) {
@@ -741,6 +778,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       learnerReadiness: async () => { throw new FixtureRouteDarkError("web"); },
       proEntitlement: async () => { throw new FixtureRouteDarkError("family-svc"); },
       proEntitlementLocal: async () => { throw new FixtureRouteDarkError("web"); },
+      entryCheckReset: async () => { throw new FixtureRouteDarkError("learning-svc"); },
     };
   }
   if (capabilities.poisonInvites) {
@@ -2022,6 +2060,31 @@ const THERAPIST_SESSION = { userId: "th-1", tenantId: "t-1", accessToken: "thera
 const PARENT_SESSION = { userId: "p-1", tenantId: "t-1", cookie: "aivo_session=parent-cookie-SECRET" };
 const LEARNER_UUID = "e50facc4-06d4-4837-9d45-4c6862310ded";
 
+test("adaptive domains transport preserves fresh and completed projections without defaulting missing fields", async () => {
+  for (const entryCheck of [
+    { available: true, status: null, sessionId: null },
+    { available: true, status: "completed", sessionId: "old-session" },
+  ]) {
+    const domains = [{ tutorSlug: "cadence", entryCheck }];
+    const t = fakeTransport([json200({ domains })]);
+    const result = await buildLiveApi(BASE, {}, t.transport).learning.adaptiveDomains(PARENT_SESSION, LEARNER_UUID);
+    assert.deepEqual(result, { domains });
+    assert.equal(t.sent[0].url, `${BASE}/api/bff/learning/api/learning/learners/${LEARNER_UUID}/adaptive/domains`);
+  }
+  for (const domain of [
+    null,
+    { entryCheck: { available: true, status: null, sessionId: null } },
+    { tutorSlug: "cadence", entryCheck: { available: true } },
+    { tutorSlug: "cadence", entryCheck: { available: true, status: null, sessionId: 42 } },
+  ]) {
+    const t = fakeTransport([json200({ domains: [domain] })]);
+    await assert.rejects(
+      buildLiveApi(BASE, {}, t.transport).learning.adaptiveDomains(PARENT_SESSION, LEARNER_UUID),
+      /adaptive domains read returned/,
+    );
+  }
+});
+
 test("baseline readiness reads the canonical assessment BFF endpoint", async () => {
   const t = fakeTransport([json200({ status: "ready", canStart: true })]);
   const api = buildLiveApi(BASE, {}, t.transport);
@@ -2567,7 +2630,7 @@ test("Android changes the subject selection; the iOS preflight restores the requ
   const androidPreflight = await runController(...opts("preflight", api, androidLane));
   assert.equal(androidPreflight.blockingFailures.length, 0);
   assert.equal(androidPreflight.manifest.subjectSelection.targetUnselected, true);
-  assert.deepEqual(androidPreflight.manifest.subjectSelection.selected, [], "the flow starts with nothing selected");
+  assert.deepEqual(androidPreflight.manifest.subjectSelection.selected, ["Music"], "the flow starts on the canonical selection");
 
   // 2. The Android device flow SAVES a subject and dies before its revert step
   //    — exactly the run that used to poison every later consumer.
@@ -2583,14 +2646,14 @@ test("Android changes the subject selection; the iOS preflight restores the requ
   const iosPreflight = await runController(...opts("preflight", api, iosLane));
   assert.equal(iosPreflight.blockingFailures.length, 0, "iOS starts clean instead of inheriting Android's write");
   assert.equal(iosPreflight.manifest.subjectSelection.reset, true, "the manifest records that it re-armed the state");
-  assert.deepEqual(iosPreflight.manifest.subjectSelection.selected, [], "back to the exact canonical set");
+  assert.deepEqual(iosPreflight.manifest.subjectSelection.selected, ["Music"], "back to the exact canonical set");
   assert.equal(iosPreflight.manifest.subjectSelection.targetUnselected, true);
   assert.equal(iosPreflight.manifest.subjectSelection.targetSubject, "Science");
   assert.equal(pcOf(iosPreflight, "subject-selection.exact").status, "pass");
   assert.equal(pcOf(iosPreflight, "subject-selection.target-unselected").status, "pass");
   assert.equal(iosPreflight.audit.subjectSelectionReset, true);
   // The live state agrees with the manifest — this is a real write, not a claim.
-  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, []);
+  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, [{ id: "music", name: "Music" }]);
 });
 
 test("the staging web workflow restores subjects left selected by a mobile lane", async () => {
@@ -2721,6 +2784,7 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
   assert.deepEqual(converge.audit.leasesReleased, [
     "invite.collaboration",
     "learner.alpha.care-team",
+    "learner.alpha.entry_check",
     "learner.alpha.focus",
     "learner.alpha.iep",
     "learner.alpha.progress",
@@ -3658,6 +3722,223 @@ test("a preflight that does NOT hold subjects:learner.alpha never re-arms the se
   assert.deepEqual(calls.putSubjects, [], "no subjects write without the subject lease");
   assert.deepEqual((await api.billing.subjects(session, alphaId)).selected.map((o) => o.name), ["Science"]);
   assert.match(pcOf(other, "subject-selection.exact").detail, /does not hold the subject lease/);
+});
+
+test("a lane that did NOT select billing.pro_upgrade_subject evaluates no subject-selection postconditions", async () => {
+  // Mobile E2E 39088466606 android-shard2: the lane's --only excluded the
+  // alias, main's lane had legitimately reset the selection to [], and the
+  // subject-selection postconditions still gated a lane on mutable state it
+  // neither consumed nor leased. Only selecting lanes may check it.
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  await api.billing.putSubjects(session, alphaId, []); // live [] ≠ contract ["music"]
+  calls.putSubjects.length = 0;
+  const result = await runController(
+    ...opts("preflight", api, {
+      env,
+      leaseStore: new InMemoryLeaseStore(),
+      lane: "android-shard2",
+      platform: "android",
+      only: ["parent.primary", "learner.alpha", "learner.beta", "learner.setup_incomplete", "teacher.primary", "classroom.teacher_primary"],
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.equal(
+    result.postconditions.filter((pc) => pc.name.startsWith("subject-selection.")).length,
+    0,
+    "no subject-selection postcondition runs on a lane that did not select the alias",
+  );
+  assert.deepEqual(calls.putSubjects, [], "a non-selecting lane writes nothing");
+  assert.equal(
+    entryOf(result.manifest, "billing.pro_upgrade_subject").verification.status,
+    "not-selected",
+    "the alias reports its normal not-selected state",
+  );
+  assert.equal(result.manifest.subjectSelection, undefined, "no evaluated report is claimed");
+});
+
+test("a lane selecting billing.pro_upgrade_subject WITH the subjects lease re-arms the contract selection", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  await api.billing.putSubjects(session, alphaId, []); // live [] ≠ contract ["music"]
+  calls.putSubjects.length = 0;
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.deepEqual(calls.putSubjects, [{ learnerId: alphaId, subjects: ["music"] }], "one write, to the contract ids");
+  const pc = pcOf(result, "subject-selection.exact");
+  assert.equal(pc.status, "pass");
+  assert.match(pc.detail, /re-armed this run/);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// learner.alpha.entry_check re-arm. A completed music entry check hides the
+// cadence offer forever and an abandoned open session resumes instead of
+// offering (run 39122462025), so the lane holding the lease resets to NONE.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ENTRY_CHECK_ONLY = [...PREFLIGHT_ALIASES, "learner.alpha.entry_check"];
+const ENTRY_CHECK_LEASES = ["subjects:learner.alpha", "parent.billing", "learner.alpha.entry_check"];
+
+async function entryCheckFixture({ entryCheck } = {}) {
+  const { api, calls, state, env } = await convergedFixture();
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  if (entryCheck) state.entryChecks.set(alphaId, { status: entryCheck, sessionId: `ec-seeded-${alphaId}` });
+  calls.entryCheckReset.length = 0;
+  return { api, calls, state, env, alphaId };
+}
+
+test("the entry-check holder resets a COMPLETED music session and re-verifies the offer is fresh", async () => {
+  const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: "completed" });
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.deepEqual(
+    calls.entryCheckReset.map((c) => ({ learnerId: c.learnerId, domain: c.domain })),
+    [{ learnerId: alphaId, domain: "music" }],
+    "exactly one reset for the contract domain",
+  );
+  assert.equal(state.entryChecks.has(alphaId), false, "the re-read observes the session gone");
+  assert.equal(pcOf(result, "entry-check.offerable").status, "pass");
+  assert.equal(entryOf(result.manifest, "learner.alpha.entry_check").verification.status, "verified");
+});
+
+test("the entry-check holder resets an OPEN leftover session (offered) too — a lane always starts fresh", async () => {
+  const { api, calls, env } = await entryCheckFixture({ entryCheck: "offered" });
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.equal(calls.entryCheckReset.length, 1, "an open session is drift, not a resumable offer");
+  assert.equal(pcOf(result, "entry-check.offerable").status, "pass");
+});
+
+test("the entry-check holder with NO session makes no reset call", async () => {
+  const { api, calls, env } = await entryCheckFixture();
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }),
+  );
+  assert.equal(result.blockingFailures.length, 0, JSON.stringify(result.blockingFailures));
+  assert.deepEqual(calls.entryCheckReset, [], "nothing to reset — no fixture write");
+  assert.equal(pcOf(result, "entry-check.offerable").status, "pass");
+});
+
+test("entry-check readiness rejects missing, unavailable, and inconsistent Cadence projections", async () => {
+  const projections = [
+    null,
+    { available: false, status: null, sessionId: null },
+    { available: true, status: "completed", sessionId: null },
+    { available: true },
+  ];
+  for (const entryCheck of projections) {
+    const { api, calls, env } = await entryCheckFixture();
+    api.learning.adaptiveDomains = async () => ({
+      domains: entryCheck ? [{ tutorSlug: "cadence", entryCheck }] : [],
+    });
+    const result = await runController(...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }));
+    assert.equal(entryOf(result.manifest, "learner.alpha.entry_check").verification.status, "failed", JSON.stringify(entryCheck));
+    assert.ok(result.blockingFailures.length > 0);
+    assert.equal(result.manifest.readiness.status, "not-ready");
+    assert.ok(result.manifest.readiness.required.includes("learner.alpha.entry_check"));
+    assert.deepEqual(calls.entryCheckReset, [], "an invalid projection cannot authorize a reset");
+  }
+});
+
+test("entry-check readiness rejects a reset whose ordinary re-read is missing or unchanged", async () => {
+  for (const missing of [false, true]) {
+    const { api, env } = await entryCheckFixture({ entryCheck: "completed" });
+    api.fixtures.entryCheckReset = async () => {
+      if (missing) api.learning.adaptiveDomains = async () => ({ domains: [] });
+      return { deletedSessions: 1 };
+    };
+    const result = await runController(...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }));
+    assert.equal(entryOf(result.manifest, "learner.alpha.entry_check").verification.status, "failed");
+    assert.ok(result.blockingFailures.length > 0, "the reset response is not readiness evidence");
+  }
+});
+
+test("a lane that does NOT hold learner.alpha.entry_check evaluates no entry-check postcondition and writes nothing", async () => {
+  const { api, calls, env } = await entryCheckFixture({ entryCheck: "completed" });
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard3", platform: "android",
+      only: PREFLIGHT_ALIASES, leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.equal(
+    result.postconditions.filter((pc) => pc.name.startsWith("entry-check.")).length,
+    0,
+    "no entry-check postcondition runs off the lease",
+  );
+  assert.deepEqual(calls.entryCheckReset, [], "a non-holder never resets");
+});
+
+test("a 404 on the entry-check reset route fails the lane with the not-deployed detail", async () => {
+  const { api, calls, state, env } = await convergedFixture({ capabilities: { darkFixtures: true } });
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  state.entryChecks.set(alphaId, { status: "completed", sessionId: `ec-seeded-${alphaId}` });
+  const result = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }),
+  );
+  const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+  assert.match(
+    entry.verification.detail,
+    /fixture route POST \/api\/__test__\/entry-check-reset not deployed on staging/,
+  );
+  assert.ok(result.blockingFailures.some((failure) => failure.alias === "learner.alpha.entry_check"));
+  assert.equal(result.manifest.readiness.status, "not-ready");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REARMED_RESOURCES guard: every leaseable mutable domain a journey group's
+// `mutates` can hand a lane MUST have a re-arm in the controller — a mutable
+// domain without one can only ever satisfy a flow once (learner.alpha.iep
+// taught this via entry_check; the map is the anti-regression).
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("every lease resource a journey group mutates is re-armed OR repeatable — never neither, never both", async () => {
+  const { JOURNEY_GROUPS } = await import("../../apps/mobile/scripts/e2e-journey-groups.mjs");
+  const contract = parseYamlSubset(REQUIRED_STATE);
+  const resources = new Set(
+    (contract.mutableLeases?.resources ?? []).map(String),
+  );
+  const mutated = new Set();
+  for (const def of Object.values(JOURNEY_GROUPS)) {
+    for (const domain of def.mutates ?? []) mutated.add(domain);
+  }
+  const unclassified = [...mutated].filter(
+    (d) => resources.has(d) && !(d in REARMED_RESOURCES) && !(d in REPEATABLE_LEASE_RESOURCES),
+  );
+  const doubled = [...mutated].filter(
+    (d) => resources.has(d) && d in REARMED_RESOURCES && d in REPEATABLE_LEASE_RESOURCES,
+  );
+  assert.deepEqual(unclassified, [], `mutable lease resources with no re-arm story: ${unclassified.join(", ")}`);
+  assert.deepEqual(doubled, [], `mutable lease resources classified both ways: ${doubled.join(", ")}`);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

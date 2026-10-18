@@ -160,6 +160,7 @@ export interface MembersWire {
 function memberStatus(s?: string): TeamMember["status"] {
   switch (s) {
     case "ACCEPTED":
+    case "ACTIVE":
       return "accepted";
     case "REVOKED":
       return "revoked";
@@ -174,16 +175,57 @@ function memberStatus(s?: string): TeamMember["status"] {
 function nameFromEmail(email: string): string {
   return email.split("@")[0] || "Member";
 }
+// ── Contribution hub (family-svc /api/family/collaboration/{learnerId}/contributions) ──
+/** One informant's value inside a per-field conflict. `sharedWithViewer`
+ *  comes from the server — a false means the value stays hidden from this
+ *  viewer and the row renders without it. */
+export interface InformantConflictWire {
+  field: string;
+  submitters?: { submittedBy: string | null; sharedWithViewer: boolean; value?: unknown }[];
+}
+export interface ContributionMemberWire {
+  id: string;
+  kind: "teacher" | "caregiver" | "therapist" | "parent";
+  displayName: string | null;
+  email: string;
+  status: string;
+  /** True on the owning parent's own seat (learners.parent_id). */
+  isPrimary?: boolean;
+  contributed: boolean;
+  lastContributionAt: string | null;
+  /** WS3 retained versions: null = no history exists (pre-versioning rows),
+   *  [] = authoritatively none. Never inferred client-side. */
+  touchedFields?: string[] | null;
+  versions?: { version: number; createdAt: string; touchedFields: string[] }[];
+  informantConflicts?: InformantConflictWire[] | null;
+}
+export interface ContributionsWire {
+  members?: ContributionMemberWire[];
+  voices?: { invited: number; contributed: number };
+}
+/** Keyed by invite/member id — the page joins these onto its member rows. */
+export function adaptContributions(w: ContributionsWire): Map<string, ContributionMemberWire> {
+  const out = new Map<string, ContributionMemberWire>();
+  for (const m of w.members ?? []) if (m.id) out.set(m.id, m);
+  return out;
+}
+
+/** family-svc `submitters[]` → the contributor-row `values[]` shape.
+ *  `informant` is the submitter's user id (nullable — never a guess). */
+export function conflictValues(c: InformantConflictWire): { informant: string; sharedWithViewer: boolean; value?: unknown }[] {
+  return (c.submitters ?? []).map((s) => ({ informant: s.submittedBy ?? "", sharedWithViewer: s.sharedWithViewer, ...(s.sharedWithViewer ? { value: s.value } : {}) }));
+}
+
 export function adaptTeamMembers(w: MembersWire): TeamMember[] {
   const out: TeamMember[] = [];
   for (const t of w.teachers ?? []) out.push({ id: t.id, name: nameFromEmail(t.teacherEmail ?? ""), email: t.teacherEmail ?? "", teamRole: "teacher", status: memberStatus(t.status), invitedAt: t.invitedAt, acceptedAt: t.acceptedAt ?? undefined });
   for (const c of w.caregivers ?? []) out.push({ id: c.id, name: nameFromEmail(c.caregiverEmail ?? ""), email: c.caregiverEmail ?? "", teamRole: "caregiver", status: memberStatus(c.status), invitedAt: c.invitedAt, acceptedAt: c.acceptedAt ?? undefined });
   for (const th of w.therapists ?? []) out.push({ id: th.id, name: nameFromEmail(th.therapistEmail ?? ""), email: th.therapistEmail ?? "", teamRole: "therapist", status: memberStatus(th.status), invitedAt: th.invitedAt, acceptedAt: th.acceptedAt ?? undefined });
-  // The primary parent's own seat is the viewer, not a teammate — only
-  // invited co-parent/guardian rows belong on the team surface.
+  // Every parent seat is a member — the primary parent's own seat included
+  // (their submission carries versions, touched fields and conflicts like a
+  // teammate's). isPrimary lets the UI label the viewer's row.
   for (const p of w.parents ?? []) {
-    if (p.isPrimary === true) continue;
-    out.push({ id: p.id, name: nameFromEmail(p.parentEmail ?? ""), email: p.parentEmail ?? "", teamRole: "parent", status: memberStatus(p.status), invitedAt: p.invitedAt, acceptedAt: p.acceptedAt ?? undefined });
+    out.push({ id: p.id, name: nameFromEmail(p.parentEmail ?? ""), email: p.parentEmail ?? "", teamRole: "parent", status: memberStatus(p.status), isPrimary: p.isPrimary === true, invitedAt: p.invitedAt, acceptedAt: p.acceptedAt ?? undefined });
   }
   return out;
 }

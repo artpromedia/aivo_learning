@@ -150,7 +150,7 @@ async function findUserByEmail(
  * sensitive_category from the catalogue when the catalogue marks the
  * permission sensitive, so the resolver doesn't need to re-look-up.
  */
-async function setPermissionsOnGrant(
+export async function setPermissionsOnGrant(
   tx: any,
   grantId: string,
   permissions: readonly string[],
@@ -168,7 +168,7 @@ async function setPermissionsOnGrant(
   );
 }
 
-async function recordStatusChange(
+export async function recordStatusChange(
   tx: any,
   tenantId: string,
   grantId: string,

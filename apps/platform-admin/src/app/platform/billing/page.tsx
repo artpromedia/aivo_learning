@@ -4,10 +4,13 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readBillingSource } from "@/lib/platform-api/server";
 import { BillingClient } from "./BillingClient";
+import { canAccessServiceCost } from "@/lib/platform-api/service-cost-access";
+import { getTranslations } from "next-intl/server";
 
 export default async function BillingPage() {
   const session = await requireConsole("billing");
   const canManage = mayManage(session, "billing");
+  const t = await getTranslations("serviceCost");
   // The stat strip reads the CURRENT summary server-side; the account list is
   // fetched by the grid through the cursor endpoint one page at a time, so the
   // full accounts array never crosses to the browser.
@@ -36,6 +39,14 @@ export default async function BillingPage() {
             >
               Payment recovery →
             </Link>
+            {canAccessServiceCost(session.role) && (
+              <Link
+                href="/platform/billing/service-cost"
+                className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+              >
+                {t("title")}
+              </Link>
+            )}
             {canManage ? null : <ReadOnlyPill />}
           </span>
         }

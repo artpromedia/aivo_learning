@@ -42,14 +42,21 @@ export interface ContributorRow {
    * Informant-value conflicts on learner-profile fields — different
    * contributors saying different things about the SAME field. Only from
    * real data the caller passes in; never inferred, never a plumbing note.
+   * Three-way: null = the read has no answer (pre-versioning submissions,
+   * <2 submitters to compare), [] = compared and found no disagreement,
+   * non-empty = real conflicts. Callers must keep null ≠ [] — null renders
+   * the "unavailable" copy, [] renders "none".
    */
-  conflicts: ContributorConflict[];
+  conflicts: ContributorConflict[] | null;
   /**
-   * The learner-profile fields this contributor's submitted input touched
-   * (e.g. communication, sensory) — from data the caller's read already
-   * carries, [] when it carries none.
+   * The learner-profile fields this contributor's latest submission touched
+   * — null when no version history exists (pre-versioning rows stay null,
+   * never []), [] only when a version row authoritatively lists none.
    */
-  touchedFields: string[];
+  touchedFields: string[] | null;
+  /** Version metadata (newest first) for this contributor's latest
+   *  submission — versions only, snapshot bodies stay server-side. */
+  versions?: Array<{ version: number; createdAt: string; touchedFields: string[] }>;
 }
 
 export interface ContributorConflict {
@@ -71,10 +78,13 @@ export interface ContributorRowInput extends InviteStateInput {
   inviteExpiresAt?: string | null;
   submittedAt?: string | null;
   instrumentVersion?: string | null;
-  /** Learner-profile fields this contributor's input touched, when the read carries them. */
-  touchedFields?: string[];
-  /** Per-field informant value conflicts, when the read carries them. */
-  informantConflicts?: ContributorConflict[];
+  /** Learner-profile fields this contributor's latest input touched.
+   *  null keeps "unavailable" distinct from []. */
+  touchedFields?: string[] | null;
+  /** Per-field informant value conflicts: null = unavailable, [] = none. */
+  informantConflicts?: ContributorConflict[] | null;
+  /** Submission version metadata (newest first), when the read carries it. */
+  versions?: Array<{ version: number; createdAt: string; touchedFields: string[] }>;
   /** True only when a source says the contributor withdrew THEMSELVES. */
   selfWithdrawn?: boolean;
 }
@@ -133,8 +143,9 @@ export function mapContributorRow(input: ContributorRowInput): ContributorRow {
     ...(input.reviewState
       ? { review: { state: input.reviewState, rev: input.reviewRev ?? null } }
       : {}),
-    conflicts: input.informantConflicts ?? [],
-    touchedFields: input.touchedFields ?? [],
+    conflicts: input.informantConflicts ?? null,
+    touchedFields: input.touchedFields ?? null,
+    ...(input.versions ? { versions: input.versions } : {}),
   };
 }
 

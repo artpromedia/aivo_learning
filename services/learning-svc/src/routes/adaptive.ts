@@ -34,6 +34,7 @@ import {
   lessonSessions,
   therapistAssessments,
   teacherObjectivePins,
+  measurementScaleArtifacts,
 } from "@aivo/db";
 import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
 import { resolveSubjectInstructionalContext, type LessonConformanceResult, type LessonInstructionContract } from "@aivo/pedagogy";
@@ -619,6 +620,51 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     }
   }
 
+  /**
+   * WS4 expired-scale passthrough — the claim already reaches learning-svc
+   * inside revision.academicPlacements[subjectKey].claim (composed by
+   * assessment-svc's adaptive-profile-writer); expiry is authoritative on
+   * the immutable artifact row's validityTo. No cross-service call.
+   */
+  async function scaleClaimFor(revision: any, subjectKey: string | null): Promise<DomainInputs["scaleClaim"]> {
+    if (!revision || !subjectKey) return null;
+    const placement = (revision.academicPlacements ?? {})[subjectKey];
+    const claim = placement?.claim;
+    if (!claim || !claim.artifact?.artifactId) return null;
+    let artifactRow: { validityTo: Date | null; withdrawnAt: Date | null; approvedAt: Date | null } | undefined;
+    try {
+      [artifactRow] = await db
+        .select({
+          validityTo: measurementScaleArtifacts.validityTo,
+          withdrawnAt: measurementScaleArtifacts.withdrawnAt,
+          approvedAt: measurementScaleArtifacts.approvedAt,
+        })
+        .from(measurementScaleArtifacts)
+        .where(eq(measurementScaleArtifacts.artifactId, claim.artifact.artifactId))
+        .limit(1);
+    } catch {
+      return null; // table unreadable → keep the honest default
+    }
+    const nowIso = new Date().toISOString();
+    if (!artifactRow) {
+      return {
+        kind: claim.kind ?? null, value: claim.value ?? null,
+        resolution: claim.resolution ?? null, artifactId: claim.artifact.artifactId,
+        expiresAt: null, withdrawnAt: null, approved: false, now: nowIso,
+      };
+    }
+    return {
+      kind: claim.kind ?? null,
+      value: claim.value ?? null,
+      resolution: claim.resolution ?? null,
+      artifactId: claim.artifact.artifactId,
+      expiresAt: artifactRow.validityTo ? new Date(artifactRow.validityTo).toISOString() : null,
+      withdrawnAt: artifactRow.withdrawnAt ? new Date(artifactRow.withdrawnAt).toISOString() : null,
+      approved: !!artifactRow.approvedAt,
+      now: nowIso,
+    };
+  }
+
   function academicFor(revision: any, subject: string, learnerGradeLevel: string | null): AcademicContextLike | null {
     if (!revision) return null;
     const ctx = resolveSubjectInstructionalContext({
@@ -675,6 +721,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     conformance: (r.contractConformance ?? null) as LessonConformanceResult | null,
     targetStandard: (r.targetStandard ?? null) as Record<string, unknown> | null,
     contentSource: r.contentSource ?? null,
+    foundationPlan: (r.foundationPlan ?? null) as LatestPlanLike["foundationPlan"],
   });
   const explanationRow = (r: any): ExplanationRowLike => ({
     id: r.id,
@@ -767,6 +814,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
           contractConformance: adaptiveLessonPlans.contractConformance,
           targetStandard: adaptiveLessonPlans.targetStandard,
           contentSource: adaptiveLessonPlans.contentSource,
+          foundationPlan: adaptiveLessonPlans.foundationPlan,
         })
         .from(adaptiveLessonPlans)
         .where(and(
@@ -859,6 +907,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       masteryRows: (mastery as any[]).map(masteryRow),
       skillEvidence: deriveSkillEvidenceState(sessions as any[], { now }),
       academic: academicFor(revision, shell.subject, opts.learnerGradeLevel ?? null),
+      scaleClaim: await scaleClaimFor(revision, subjectKey ?? null),
       sessions: (sessions as any[]).map(sessionRow),
       explanations: (explanations as any[]).map(explanationRow),
       entryCheck: {
@@ -913,7 +962,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
         noGlobalLevel: true,
         noMentalAge: true,
         noMasteryPercent: true,
-        exactGradeEquivalent: "requires_approved_scale_artifact_none_pinned",
+        exactGradeEquivalent: "shown_with_validated_pinned_artifact | scale_expired | no_validated_scale_pinned",
       },
     };
   });
@@ -954,6 +1003,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
           contractConformance: adaptiveLessonPlans.contractConformance,
           targetStandard: adaptiveLessonPlans.targetStandard,
           contentSource: adaptiveLessonPlans.contentSource,
+          foundationPlan: adaptiveLessonPlans.foundationPlan,
         })
         .from(adaptiveLessonPlans)
         .where(and(

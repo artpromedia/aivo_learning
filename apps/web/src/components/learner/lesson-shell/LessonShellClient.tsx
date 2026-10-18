@@ -10,6 +10,7 @@
 import * as React from "react";
 import { GoalCard } from "./GoalCard";
 import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
@@ -176,6 +177,7 @@ export function LessonShellClient({
   infrastructureDiagnostics = false,
 }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
+  const tStage = useTranslations("learner.stage");
   const router = useRouter();
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
@@ -503,6 +505,35 @@ export function LessonShellClient({
   const showStepCounter = stepCounterAllowed(started, uiState);
 
   // ---------------------------------------------------------------- states
+  // F1: a served content version that is NOW quarantined renders the same
+  // saved-work notice the stage surface uses for withdrawals — the work is
+  // kept, never scored, and the replacement link replays prepare.
+  if (view.contentStatus?.quarantined === true) {
+    const savedWork = view.contentStatus.savedWorkPolicy === "keep_saved_work"
+      ? tStage("withdrawal.keepSaved")
+      : view.contentStatus.savedWorkPolicy === "resubmit_against_replacement"
+        ? tStage("withdrawal.tryUpdated")
+        : view.contentStatus.savedWorkPolicy === "review_required"
+          ? tStage("withdrawal.teacherReview")
+          : null;
+    return (
+      <section role="status" className="mx-auto max-w-md rounded-2xl border border-subtle bg-white p-6 text-center shadow-card">
+        <h2 className="font-heading text-xl font-bold text-ink">{tStage("withdrawal.title")}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{tStage("withdrawal.completeBody")}</p>
+        {savedWork ? <p className="mt-2 text-sm font-semibold text-muted">{savedWork}</p> : null}
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          {view.contentStatus.replacementRef != null && (
+            <button type="button" onClick={() => window.location.reload()} className="rounded-pill bg-primary px-4 py-2 text-sm font-bold text-white">
+              {tStage("withdrawal.tryLesson")}
+            </button>
+          )}
+          <Link href="/learner/stages" className="rounded-pill border border-subtle px-4 py-2 text-sm font-bold text-primary">
+            {tStage("withdrawal.back")}
+          </Link>
+        </div>
+      </section>
+    );
+  }
   if (view.status === "loading") {
     return (
       <ShellStateRoot uiState={uiState}>

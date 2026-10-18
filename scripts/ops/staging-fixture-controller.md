@@ -113,6 +113,12 @@ family-svc-canonical survivor, so a ghost can never outlive the real learner.
 
 ## Lease model
 
+The `learner.alpha.entry_check` holder verifies a fresh offer through the
+ordinary Cadence domain read: `available=true`, `sessionId=null`, and
+`status=null` must all be explicit. Missing or malformed data is not an empty
+session and fails preflight. After a fixture reset, the same read must confirm
+these values; the reset response alone is never readiness evidence.
+
 Two distinct leases:
 
 **The run lease** `{namespace, platform, lane, leaseOwner, createdAt,
@@ -293,6 +299,7 @@ exist):
 | `baseline.completed` | learning-svc `/api/__test__/baseline-profile` `{learnerId, tenantId?}` for alpha AND beta | 200 reused / 201 created — minimal canonical `learner_profiles` row (lesson-shell `baseline_required` gate, mobile run 33412259339; the web `learner-readiness` evidence only feeds the web mirror's fallback store) |
 | `learner.alpha`/`beta`/`setup_incomplete` (readiness) | web `/api/__test__/learner-readiness` `{learnerId, direction: "ready"\|"setup_needed"}` | 200 `{status, assessed, baselined}` — status RE-DERIVED via `resolveSetupState` after the transactional evidence write/removal; the controller additionally re-reads the ordinary roster |
 | `billing.pro_upgrade_subject` (entitlement) | family-svc `/api/__test__/pro-entitlement` `{learnerId, planId?}` (canonical) + web `/api/__test__/pro-entitlement` (web-local twin) | 200 `{planId, status}` — a live, non-chargeable consumer plan assignment; verified through the ordinary subjects read |
+| `learner.alpha.entry_check` | learning-svc `/api/__test__/entry-check-reset` `{learnerId, domain, tenantId?}` | 200 `{deletedSessions}` — deletes every `entry_check_sessions` row for (tenantId, learnerId, domain) with its attempts and evidence in one transaction, so a completed or abandoned check can never hide the offer for the next lane; idempotent (0 on repeat) |
 
 These routes are converge **writes** with no read companion, so `provision`
 and `reset` call them; `verify` stays read-only and reports honestly that it

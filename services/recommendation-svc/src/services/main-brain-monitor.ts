@@ -58,6 +58,81 @@ import { monitorAgentMode, runMonitorAgent } from "./monitor-agent.js";
 import { buildSubjectRollups, loadCurriculumStandardTargets } from "./subject-rollups.js";
 import type { LearnerSignal } from "./recommendation-evidence-builder.js";
 import type { RecommendationStore } from "./recommendation-store.js";
+import { SupportCaseService } from "./support-cases/service.js";
+import { DrizzleSupportCaseStore } from "./support-cases/store.js";
+import { makeDbAccessProbe } from "./support-cases/sweep.js";
+
+/**
+ * F5 — ACTIONABLE findings also raise a support-case signal (in-process,
+ * same db). Repeated findings for the same (learner, category, subject,
+ * skill) MERGE into the open case; a notification fans out only on case
+ * creation and escalation, never per attempt.
+ */
+const SUPPORT_CASE_CATEGORY: Partial<Record<MonitorClassification, "access_failure" | "instructional_plateau" | "repeated_uncertainty">> = {
+  access_barrier: "access_failure",
+  plateau: "instructional_plateau",
+  prerequisite_gap: "instructional_plateau",
+  sustained_regression: "repeated_uncertainty",
+};
+
+async function raiseSupportCaseSignal(
+  db: Database,
+  log: LoggerLike,
+  input: {
+    tenantId: string;
+    schoolId: string | null;
+    learnerId: string;
+    findingType: MonitorClassification;
+    findingId: string;
+    subjectKey: string;
+    skillId: string;
+    now: Date;
+  },
+): Promise<void> {
+  const category = SUPPORT_CASE_CATEGORY[input.findingType];
+  if (!category) return;
+  try {
+    const service = new SupportCaseService({
+      store: new DrizzleSupportCaseStore(db),
+      hasAccess: makeDbAccessProbe(db),
+    });
+    const result = await service.ingestSignal(
+      {
+        tenantId: input.tenantId,
+        schoolId: input.schoolId,
+        learnerId: input.learnerId,
+        category,
+        subjectKey: input.subjectKey,
+        skillId: input.skillId,
+        evidence: { findingIds: [input.findingId] },
+        urgency:
+          input.findingType === "sustained_regression" || input.findingType === "access_barrier"
+            ? "elevated"
+            : "routine",
+        source: "recommendation-svc",
+      },
+      input.now,
+    );
+    log.info(
+      {
+        event: "support_case.signal",
+        learnerId: input.learnerId,
+        caseId: result.case.id,
+        created: result.created,
+        signalCount: result.case.signalCount,
+        findingType: input.findingType,
+      },
+      "[main-brain-monitor] support case signal recorded",
+    );
+  } catch (err) {
+    // The finding + recommendation stand; the case signal is retried by the
+    // next evaluation of this learner (open-dedup makes that idempotent).
+    log.warn(
+      { err: err instanceof Error ? err.message : String(err), learnerId: input.learnerId },
+      "[main-brain-monitor] support case signal failed",
+    );
+  }
+}
 
 const EVIDENCE_WINDOW_DAYS = 45;
 
@@ -310,8 +385,19 @@ export async function evaluateLearner(
     result.created += 1;
 
     // Actionable findings feed the recommendation pipeline as monitor
-    // signals — the SAME validated path all other evidence uses.
+    // signals — the SAME validated path all other evidence uses — and
+    // raise the F5 support-case signal (one open case per learner/key).
     if (ACTIONABLE.has(cls.type)) {
+      await raiseSupportCaseSignal(db, log, {
+        tenantId: learner.tenantId,
+        schoolId: learner.schoolId ?? null,
+        learnerId,
+        findingType: cls.type,
+        findingId: inserted.id,
+        subjectKey: window.subjectKey,
+        skillId: window.skillId,
+        now,
+      });
       monitorSignals.push({
         source: cls.type === "sustained_regression" ? "regression_check" : "monitor",
         metric: cls.type === "sustained_regression" ? "mastery_signal" : `monitor_${cls.type}`,

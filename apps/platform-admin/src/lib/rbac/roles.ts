@@ -82,9 +82,10 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "tutor-ops": "manage",
     "model-readiness": "manage",
     "generation-health": "manage",
+    continuity: "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
-    impersonation: "manage", support: "manage", content: "manage", access: "manage", emails: "manage",
-    pilots: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
+    impersonation: "manage", support: "manage", content: "manage", "content-sufficiency": "manage", "item-bank": "manage", access: "manage", emails: "manage",
+    pilots: "manage", corrections: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
     // Sales inbox (D01 §5 / C12): the public discovery + partner enquiry
     // queue. admin-svc itself admits only PLATFORM_ADMIN / SALES.
     leads: "manage",
@@ -134,7 +135,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     leads: "manage",
   },
   marketing: {
-    overview: "read", notifications: "read", content: "manage", "curriculum-mappings": "manage", tenants: "read",
+    overview: "read", notifications: "read", content: "manage", corrections: "manage", "content-sufficiency": "manage", "curriculum-mappings": "manage", "item-bank": "manage", tenants: "read",
     "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read", emails: "read",
     integrations: "read",
   },
@@ -280,9 +281,13 @@ export const NAV_MANAGE_PERMISSION: Record<string, Permission> = {
   impersonation: Permission.ImpersonationStart,
   support: Permission.SupportManage,
   content: Permission.ContentManage,
+  corrections: Permission.ContentManage,
+  "content-sufficiency": Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,
   "curriculum-ops": Permission.All,
+  "item-bank": Permission.ContentManage,
   "status-page": Permission.All,
+  continuity: Permission.All,
   emails: Permission.SecurityWrite,
   "focus-ops": Permission.DeviceManage,
   access: Permission.RoleGrant,
@@ -309,7 +314,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
     label: "Platform ops",
     keys: [
       "system-health", "status-page", "jobs", "notifications", "feature-flags", "platform-config", "support", "content",
-      "curriculum-mappings", "curriculum-ops", "impersonation", "emails", "integrations",
+      "corrections", "content-sufficiency", "curriculum-mappings", "curriculum-ops", "item-bank", "continuity", "impersonation", "emails", "integrations",
     ],
   },
   { label: "Governance", keys: ["access", "exports"] },
@@ -338,6 +343,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // mutation is re-authorized by status-page-svc itself (PLATFORM_ADMIN-only
   // writes via its own rbac).
   "status-page": Permission.PlatformRead,
+  continuity: Permission.All,
   // Read/manage split (capability convergence): SEEING job health is
   // jobs:read — jobs:manage doubling as the visibility permission is what
   // silently handed read-only Engineering the mutation grant.
@@ -386,7 +392,10 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   "focus-ops": Permission.PlatformRead,
   support: Permission.SupportRead,
   content: Permission.ContentManage,
+  corrections: Permission.ContentManage,
+  "content-sufficiency": Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,
+  "item-bank": Permission.ContentManage,
   // Curriculum ingestion/coverage ops feed — read-only observability, so the
   // broad platform-read permission gates the console; the identity-svc route
   // itself is PLATFORM_ADMIN-only.

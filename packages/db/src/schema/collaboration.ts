@@ -383,6 +383,40 @@ export const caregiverObservations = pgTable("caregiver_observations", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+/**
+ * WS3 retained versions (migration 0317): append-only snapshot journal for
+ * care-team submissions. Every insert and update on parent_assessments,
+ * teacher_assessments, therapist_assessments and caregiver_observations
+ * writes one row here in the same transaction — snapshot holds the full row
+ * after the write, touched_fields the authoritative changed keys. Rows are
+ * never updated or deleted.
+ */
+export const contributionSubmissionVersions = pgTable(
+  "contribution_submission_versions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    /** parent_assessment | caregiver_observation | teacher_assessment | therapist_assessment */
+    sourceKind: varchar("source_kind", { length: 40 }).notNull(),
+    sourceId: uuid("source_id").notNull(),
+    submittedBy: uuid("submitted_by").references(() => users.id),
+    version: integer("version").notNull(),
+    snapshot: jsonb("snapshot").default({}).notNull(),
+    touchedFields: text("touched_fields").array().default([]).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("uq_csv_source_version").on(t.sourceKind, t.sourceId, t.version),
+    index("idx_csv_tenant_learner").on(t.tenantId, t.learnerId),
+    index("idx_csv_source").on(t.sourceKind, t.sourceId),
+  ],
+);
+
 // Sprint 3 (invite-flows): teachers can invite parents. Inverse of
 // learner_teachers (which is parent-initiated). Today the invite always
 // targets an existing learner row; child name fields are kept for the

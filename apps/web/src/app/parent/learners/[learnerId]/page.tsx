@@ -12,10 +12,13 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { RecommendationApprovalsCard } from "@/components/parent/RecommendationApprovalsCard";
 import { AdaptationExplainabilityCard } from "@/components/parent/AdaptationExplainabilityCard";
+import { GuardianParticipationCard } from "@/components/measurement/GuardianParticipationCard";
+import { LearnerSupportCasesCard } from "@/components/shared/LearnerSupportCasesCard";
 
 export default function OverviewTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("parent.learnerProfile.overview");
+  const tContinuity = useTranslations("continuity");
   const tc = useTranslations("common");
 
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
@@ -59,6 +62,8 @@ export default function OverviewTab() {
       {/* Parent-approval-gated adaptive-learning candidates (recommendation-svc).
           Renders nothing when the service isn't wired in this topology. */}
       <RecommendationApprovalsCard learnerId={learnerId} />
+      <GuardianParticipationCard learnerId={learnerId} />
+      <LearnerSupportCasesCard learnerId={learnerId} />
       {/* Quiet entry to the tutor-memories review surface (Design: AIVO
           Parent Educator Review spec §1) — the page itself explains and
           honestly empties when the service isn't wired. */}
@@ -68,6 +73,13 @@ export default function OverviewTab() {
       >
         <NotebookPen className="size-[17px] shrink-0 text-primary" aria-hidden />
         <span className="flex-1">{t("tutorMemoriesLink")}</span>
+        <ChevronRight className="size-4 shrink-0 text-muted-faint" aria-hidden />
+      </Link>
+      <Link
+        href={`/parent/learners/${learnerId}/continuity`}
+        className="flex min-h-11 items-center gap-3 rounded-2xl border border-default bg-card px-4 py-3 text-[13.5px] font-extrabold text-ink-2 shadow-card hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span className="flex-1">{tContinuity("overview.entryLink")}</span>
         <ChevronRight className="size-4 shrink-0 text-muted-faint" aria-hidden />
       </Link>
       {/* Why lessons look the way they do: per-subject progress toward the

@@ -5,6 +5,7 @@ import {
   learnerFunctioningLevels,
   learnerCaregivers,
   learnerParents,
+  recordSubmissionInsertVersion,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
@@ -313,9 +314,10 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         sections: envelope.sections,
       };
 
-      const [assessment] = await db
-        .insert(parentAssessments)
-        .values({
+      const [assessment] = await db.transaction(async (tx: any) => {
+        const [row] = await tx
+          .insert(parentAssessments)
+          .values({
           tenantId: learnerTenantId,
           learnerId: body.learnerId,
           submittedBy: submitterId,
@@ -334,6 +336,17 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           completedAt: new Date(),
         })
         .returning();
+        await recordSubmissionInsertVersion(tx, {
+          tenantId: learnerTenantId,
+          learnerId: body.learnerId,
+          sourceKind: "parent_assessment",
+          sourceId: row.id,
+          submittedBy: row.submittedBy,
+          snapshot: row as unknown as Record<string, unknown>,
+          touchedFields: Object.keys(body).filter((k) => body[k as keyof typeof body] !== undefined),
+        });
+        return [row];
+      });
 
       // Sync outcome + lag to the canonical row (ADR 0014 phase 10 metrics).
       {

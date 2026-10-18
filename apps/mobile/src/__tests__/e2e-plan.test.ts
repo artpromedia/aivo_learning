@@ -27,7 +27,7 @@ import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { COMPOSED_FLOW_BOUNDS, loadBaseline, overheadFor, planBasis, planSeconds } from "../../scripts/e2e-timing-baseline.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
-import { buildUnits, writesOf, LOCALE_DOMAIN } from "../../scripts/e2e-journey-groups.mjs";
+import { buildUnits, writesOf, LOCALE_DOMAIN, leaseDomainsForFlows, preflightAliasesForFlows } from "../../scripts/e2e-journey-groups.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import {
   flowTestIdReferencesIn,
@@ -613,8 +613,8 @@ const scheduled = plan({ event: "schedule" });
 const shardsOf = (p: unknown, platform: string): Shard[] => shardMatrix(p, platform);
 
 // C5: seven Android journeys are included in the full suite.
-test("the nightly keeps its coverage: 64 Android / 36 iOS flows, each in exactly one shard", () => {
-  for (const [platform, expected] of [["android", 64], ["ios", 36]] as const) {
+test("the nightly keeps its coverage: 65 Android / 36 iOS flows, each in exactly one shard", () => {
+  for (const [platform, expected] of [["android", 65], ["ios", 36]] as const) {
     const selectedFlows = Object.keys(manifest({ suite: "full", platform }).flows).sort();
     assert.equal(selectedFlows.length, expected, `${platform} full-suite selection drifted`);
     assert.ok(selectedFlows.includes("iep-lifecycle.yaml"), `${platform} full suite must include IEP lifecycle`);
@@ -1048,8 +1048,11 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
 // (required-state.yaml leases.ttlMinutes) must outlast the LAST job that
 // adopts it at entry. P06 made both device jobs wait for every shard lane and
 // derived the shard caps from measured timings, so the device lanes adopt at
-// up to seed-preflight 35 + android-build 50 + android-e2e 170 + ios-e2e
-// 193 = 448 min (+45 queueing = 493 ≤ 540).
+// up to seed-preflight 35 + android-build 50 + android-e2e 176 + ios-e2e
+// 193 = 454 min (+45 queueing = 499 ≤ 540). The android-e2e number moved
+// when the entry-check group declared parent.billing and merged into the
+// billing unit (run 39059475167: a shard without the subjects lease lost
+// the [music] selection mid-run to a converging lane).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SEED_MANIFEST_ADOPTERS = ["android-e2e", "ios-e2e", "android-device-e2e", "ios-device-e2e"];
@@ -1119,7 +1122,7 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 448 min .*= 493 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 454 min .*= 499 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
@@ -1199,7 +1202,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 448 min, ios-device-e2e ≤ 448 min; latest \+ 45 min queueing = 493 min ≤ run lease 540 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 454 min, ios-device-e2e ≤ 454 min; latest \+ 45 min queueing = 499 min ≤ run lease 540 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });
@@ -1379,4 +1382,28 @@ test("a lane selecting notification.destination_rows also converges its declared
   // Transitivity: session.completed_alpha depends on learner.alpha, which the
   // structural table already pulls — the leaf's whole chain is converged.
   assert.ok(aliases.includes("learner.alpha"));
+});
+
+test("the entry-check lane leases subjects:learner.alpha exclusively and re-arms the selection", () => {
+  // entry-check-rhythm only reaches the cadence offer while the canonical
+  // [music] selection stands — run 39059475167 attempt 2: the shard held
+  // learner.alpha.entry_check but not subjects:learner.alpha, so #240's
+  // converge reset the selection to [] under the lane and all 9 flows died.
+  // Declaring the domain in mutates puts the lane under the exclusive
+  // subjects lease for its whole run and pulls billing.pro_upgrade_subject
+  // into its preflight aliases, so its converge re-arms [music] itself.
+  const domains = leaseDomainsForFlows(["entry-check-rhythm"]);
+  assert.ok(
+    domains.exclusive.includes("subjects:learner.alpha"),
+    `entry-check-rhythm must lease subjects:learner.alpha exclusively (got ${domains.exclusive})`,
+  );
+  assert.ok(domains.exclusive.includes("learner.alpha.entry_check"));
+  assert.ok(
+    preflightAliasesForFlows(["entry-check-rhythm"]).includes("billing.pro_upgrade_subject"),
+    "the subjects lease must pull the subject-selection alias into the lane preflight",
+  );
+  // …and the planner can never run the Pro subject-selection writer in a
+  // parallel shard under it: shared domains merge both groups into one unit.
+  const unit = buildUnits(["entry-check-rhythm", "parent-pro-subject-selection"]);
+  assert.equal(unit.length, 1, "entry-check and the billing group share one scheduling unit");
 });

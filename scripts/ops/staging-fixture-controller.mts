@@ -464,6 +464,7 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "e2e-learner-remove": "idempotent", // namespace-guarded removal: "already absent" is done
   "learner-remove": "idempotent", // same guard on the web roster mirror
   "fixture-lease": "idempotent", // ONE compare-and-set keyed on the read version
+  "entry-check-reset": "idempotent", // deletes by (tenant, learner, domain): "already absent" is done
 });
 
 export function buildFixturesApi(
@@ -639,6 +640,13 @@ export function buildFixturesApi(
       );
       if (!j.assignmentId) throw new Error("tutor-svc /api/__test__/homework-assignment answered without an assignmentId");
       return { assignmentId: j.assignmentId, status: j.status as "READY", problemCount: j.problemCount ?? 0 };
+    },
+    async entryCheckReset(input) {
+      const j = await testRoute<{ deletedSessions?: number }>("learning-svc", "entry-check-reset", input, [200]);
+      if (typeof j.deletedSessions !== "number") {
+        throw new Error("learning-svc /api/__test__/entry-check-reset answered without deletedSessions");
+      }
+      return { deletedSessions: j.deletedSessions };
     },
     async lessonSession(input) {
       const j = await testRoute<{ sessionId?: string; status?: string }>("learning-svc", "lesson-session", input, [201]);
@@ -1210,6 +1218,41 @@ export function buildLiveApi(
           throw new Error(`lesson-shell complete failed: HTTP ${r.status} ${why}`.trim());
         }
         return { sessionId: j.sessionId, status: j.status };
+      },
+    },
+    learning: {
+      async adaptiveDomains(session, learnerId) {
+        // The ordinary read the mobile listAdaptiveDomains uses — reports each
+        // adaptive domain's latest entry-check state so the entry_check re-arm
+        // observes and re-verifies through the product surface, never the
+        // fixture response.
+        const r = await req("GET", `/api/bff/learning/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains`, undefined, session);
+        const j = r.json as {
+          domains?: Array<{ tutorSlug?: unknown; entryCheck?: { available?: unknown; status?: unknown; sessionId?: unknown } | null }>;
+        } | null;
+        if (r.status !== 200 || !Array.isArray(j?.domains)) {
+          throw new Error(`adaptive domains read failed: HTTP ${r.status}`);
+        }
+        return {
+          domains: j.domains.map((d) => {
+            if (typeof d?.tutorSlug !== "string" || !d.tutorSlug) {
+              throw new Error("adaptive domains read returned a missing or invalid tutorSlug");
+            }
+            const entryCheck = d.entryCheck;
+            if (entryCheck == null) return { tutorSlug: d.tutorSlug, entryCheck: null };
+            if (
+              typeof entryCheck.available !== "boolean" ||
+              !(entryCheck.status === null || typeof entryCheck.status === "string") ||
+              !(entryCheck.sessionId === null || typeof entryCheck.sessionId === "string")
+            ) {
+              throw new Error("adaptive domains read returned a malformed entry-check projection");
+            }
+            return {
+              tutorSlug: d.tutorSlug,
+              entryCheck: { available: entryCheck.available, status: entryCheck.status, sessionId: entryCheck.sessionId },
+            };
+          }),
+        };
       },
     },
     invites: {

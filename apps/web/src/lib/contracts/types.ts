@@ -256,6 +256,9 @@ export interface TeamMember {
   // invited/accepted/contributed are active; expired/revoked/declined are
   // terminal states surfaced so the parent sees a definitive outcome.
   status: "invited" | "accepted" | "contributed" | "expired" | "revoked" | "declined";
+  /** True on the owning parent's own seat (learners.parent_id) — the member
+   *  list includes it so the parent's own versions/touched fields join. */
+  isPrimary?: boolean;
   provisioning?: "district" | "parent";
   invitedAt?: ISODate; acceptedAt?: ISODate; contributedAt?: ISODate;
 }
@@ -732,6 +735,13 @@ export interface LessonStageSession {
   beatProgress?: BeatProgress | null;
   /** Weekly-quota reservation opened by session-create (Free plan only). */
   usage?: StageSessionUsage | null;
+  contentStatus?: {
+    serving: boolean;
+    quarantined: boolean;
+    incidentId?: string;
+    savedWorkPolicy?: "keep_saved_work" | "resubmit_against_replacement" | "review_required";
+    replacementRef?: Record<string, unknown> | null;
+  };
 }
 
 /** CC-08: the server's verdict on submitted observations (never a mastery value). */
@@ -743,6 +753,12 @@ export interface CompletionObservationReceipt {
   verifiedItems: number;
   unverifiableItems: number;
   clientDisagreements: number;
+  masteryDerived?: boolean;
+  quarantined?: {
+    incidentId: string;
+    savedWorkPolicy: "keep_saved_work" | "resubmit_against_replacement" | "review_required";
+    replacementRef: Record<string, unknown> | null;
+  };
 }
 export interface BeatAdvanceInput {
   learnerId: ID;

@@ -60,6 +60,7 @@ const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
   // resolved the alias verifies "blocked: parent.primary session or
   // learner.alpha unresolved" (controller-core session.completed_alpha).
   "session.completed_alpha": ["learner.alpha"],
+  "learner.alpha.entry_check": ["learner.alpha"],
 };
 
 /**

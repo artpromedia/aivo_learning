@@ -43,7 +43,17 @@ export type LessonRunAuditEventType =
   | "SETTLEMENT_COMMAND_RECORDED"
   // Certified authored-variant matrix (0232): serving-policy mutations by
   // content tooling (service token), platform-global rows.
-  | "VARIANT_CERTIFICATION_UPSERTED";
+  | "VARIANT_CERTIFICATION_UPSERTED"
+  // F1 — learning-error correction incidents (docs/product-success/feature-contracts.md#f1)
+  | "CORRECTION_INCIDENT_OPENED"
+  | "CORRECTION_IMPACT_PREVIEWED"
+  | "CORRECTION_QUARANTINE_APPLIED"
+  | "CORRECTION_QUARANTINE_LIFTED"
+  | "CORRECTION_ADJUDICATIONS_RECORDED"
+  | "CORRECTION_JOB_REQUESTED"
+  | "CORRECTION_INCIDENT_CLOSED"
+  | "CORRECTION_INCIDENT_CANCELLED"
+  | "CORRECTION_EXECUTION_REFUSED";
 
 export interface EmitLessonAuditInput {
   db: any;

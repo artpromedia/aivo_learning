@@ -214,6 +214,10 @@ export interface LessonSessionView {
   awaitingNext: boolean;
   /** Free-plan weekly pool snapshot. */
   usage: { remainingSeconds: number | null; weeklyLimitSeconds?: number | null; resetsAt?: string | null; exhausted: boolean } | null;
+  /** F1: the served content version (null = server sent none). */
+  contentVersion: string | null;
+  /** F1: live serving status — quarantined → saved-work notice. */
+  contentStatus: PrepareLessonResponse["contentStatus"] | null;
   resume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
   summary: SessionSummary | null;
   /** breakReminders flag: nudge after this many steps without a break. */
@@ -1147,6 +1151,8 @@ export function useLessonSession(options: {
   const [chatOpen, setChatOpen] = React.useState(false);
   const [awaitingNext, setAwaitingNext] = React.useState(false);
   const [usage, setUsage] = React.useState<LessonSessionView["usage"]>(null);
+  const [contentVersion, setContentVersion] = React.useState<string | null>(null);
+  const [contentStatus, setContentStatus] = React.useState<PrepareLessonResponse["contentStatus"] | null>(null);
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
   const [breakNudge, setBreakNudge] = React.useState(false);
@@ -1665,6 +1671,10 @@ export function useLessonSession(options: {
       // general / unavailable + the server's reason). Absent block = the
       // server said nothing, so neither does the shell.
       setCurriculumContext(deriveCurriculumContext(data.curriculum));
+      // F1: served-content version + live serving status (quarantine
+      // revalidation). Absent = the server said nothing; never invented.
+      setContentVersion(typeof data.contentVersion === "string" ? data.contentVersion : null);
+      setContentStatus(data.contentStatus ?? null);
       setLesson(data.lesson ?? null);
       setEntryError(null);
       setEntryProgress(data.progress ?? null);
@@ -2698,6 +2708,8 @@ export function useLessonSession(options: {
     chatOpen,
     awaitingNext,
     usage,
+    contentVersion,
+    contentStatus,
     resume,
     summary,
     breakNudge,

@@ -238,7 +238,17 @@ export function EstimateCard({ estimate, domain }: { estimate: AdaptiveDomainDet
       <div className="mt-3">
         <EvidenceVolumeMeter items={estimate.volume.independentItems} required={estimate.volume.required} domain={domain} policyVersion={estimate.volume.policyVersion} />
       </div>
-      <p className="mt-2 text-[11.5px] text-muted">{t("noExactGrade")}</p>
+      {estimate.exactGradeEquivalent.shown ? (
+        <p className="mt-2 text-[11.5px] font-semibold text-ink">
+          {t("exactGrade", { value: estimate.exactGradeEquivalent.value, expires: estimate.exactGradeEquivalent.expiresAt ?? "—" })}
+        </p>
+      ) : estimate.exactGradeEquivalent.reason === "scale_expired" ? (
+        <p className="mt-2 text-[11.5px] text-muted">
+          {t("scaleExpiredNotice", { date: estimate.exactGradeEquivalent.expiredAt ?? "" })}
+        </p>
+      ) : (
+        <p className="mt-2 text-[11.5px] text-muted">{t("noExactGrade")}</p>
+      )}
     </Card>
   );
 }

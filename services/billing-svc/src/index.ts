@@ -42,6 +42,8 @@ import { registerLearnerBillingRoutes } from "./routes/learner-billing.js";
 import { registerHouseholdBillingRoutes } from "./routes/household-billing.js";
 import { registerFocusAddonRoutes } from "./routes/focus-addons.js";
 import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
+import { registerServiceCostRoutes } from "./routes/service-cost.js";
+import { registerEntitlementPreviewRoutes } from "./routes/entitlement-preview.js";
 import { drainOutboxOnce } from "./lib/outbox.js";
 import { runQuotaNotificationScan } from "./lib/quotaNotificationService.js";
 import { runExpiryBatchForScheduler } from "./lib/expiryReminderService.js";
@@ -150,6 +152,12 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   registerInternalReportsRoutes(app, db);
   registerBillingTestHelperRoutes(app, db);
   registerGovernanceRoutes(app, db);
+  // F6 — full service cost periods (FINANCE / PLATFORM_ADMIN; reads ai-svc's
+  // routing receipts + budget ledger, writes only service_cost_* tables).
+  registerServiceCostRoutes(app, db);
+  // F7 — entitlement-effect preview consulted by admin-svc school-deployment
+  // reviews (pure read over the tenant's current entitlement rows; no writes).
+  registerEntitlementPreviewRoutes(app, db);
 
   return app;
 }

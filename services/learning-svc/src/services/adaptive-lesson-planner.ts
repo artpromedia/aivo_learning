@@ -21,6 +21,7 @@ import {
   adaptiveLessonPlans,
   adaptiveMasteryEvidence,
   adaptiveNextActionDecisions,
+  lessonSessions,
 } from "@aivo/db";
 import {
   resolveAccessLevel,
@@ -43,6 +44,8 @@ import {
   type SkillSequencerDecision,
 } from "./skill-sequencer.js";
 import { resolveGradeTargets, type GradeTargetResolution } from "./grade-target.js";
+import { computeFoundationPlan, refreshFoundationStatuses, type FoundationPlan } from "./foundation-plan.js";
+import { deriveSkillEvidenceState } from "./skill-evidence-state.js";
 import { scaffoldLevelFor, type ScaffoldLevels } from "./scaffold-fading.js";
 
 export const PLANNER_VERSION = "adaptive-planner/1";
@@ -97,9 +100,23 @@ export interface PlanAdaptiveLessonInput {
    * (focus sets below) and supplies the mapping + prerequisite bridge only.
    */
   canonicalCurriculumTarget?: CanonicalCurriculumTargetLike | null;
+  /**
+   * abc-design §C: evidence + district policy for the `foundation-plan@v1`
+   *  rule. Absent → the plan carries no foundationPlan (legacy callers).
+   */
+  foundation?: {
+    evidenceBySkill: ReadonlyMap<string, import("./foundation-plan.js").FoundationSkillEvidence>;
+    medianGainPerSession: number | null;
+    policy: import("./foundation-plan.js").ResolvedFoundationPolicy;
+    masteryThreshold: number;
+  } | null;
 }
 
 export interface PlannedAdaptiveLesson {
+  /** abc-design §C: the `foundation-plan@v1` output for prerequisiteBridge.
+   *  null when the caller supplied no foundation inputs (non-persisted
+   *  planning calls such as the adaptive preview route). */
+  foundationPlan: import("./foundation-plan.js").FoundationPlan | null;
   targets: Extract<GradeTargetResolution, { ok: true }>;
   skill: NextSkillChoice | null;
   /** Workstream A7: the complete decision record behind `skill`. */
@@ -301,6 +318,17 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     });
   }
 
+  const foundationPlan = input.foundation
+    ? computeFoundationPlan({
+        prerequisiteSkillIds: prerequisiteBridge.map((b) => b.skillId),
+        evidenceBySkill: input.foundation.evidenceBySkill,
+        medianGainPerSession: input.foundation.medianGainPerSession,
+        policy: input.foundation.policy,
+        masteryThreshold: input.foundation.masteryThreshold,
+        now: new Date(),
+      })
+    : null;
+
   return {
     targets,
     skill,
@@ -310,6 +338,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     prerequisiteBridge,
     scaffoldRung,
     explanations,
+    foundationPlan,
     profileRevision: input.profileRevision ?? null,
     plannerVersion: PLANNER_VERSION,
   };
@@ -424,6 +453,7 @@ export async function persistAdaptiveLessonPlan(
     contentSource: args.contentSource ?? null,
     contentVersion: args.contentVersion ?? null,
     contentLocale: args.contentLocale ?? null,
+    foundationPlan: (args.plan.foundationPlan ?? null) as never,
   });
   if (args.plan.explanations.length > 0) {
     await db.insert(adaptiveExplainabilityEvents).values(
@@ -584,14 +614,40 @@ export async function completeAdaptiveLessonPlan(
   args: { lessonSessionId: string; scaffoldEnd: number },
 ): Promise<void> {
   const [row] = await db
-    .select({ id: adaptiveLessonPlans.id })
+    .select({
+      id: adaptiveLessonPlans.id,
+      learnerId: adaptiveLessonPlans.learnerId,
+      tutorKey: adaptiveLessonPlans.tutorKey,
+      foundationPlan: adaptiveLessonPlans.foundationPlan,
+    })
     .from(adaptiveLessonPlans)
     .where(eq(adaptiveLessonPlans.lessonSessionId, args.lessonSessionId))
     .orderBy(desc(adaptiveLessonPlans.createdAt))
     .limit(1);
   if (!row) return;
+
+  // abc-design §C: re-plan at completion — a prerequisite whose fresh
+  // evidence meets its exit criterion drops out (status "met"). This runs
+  // on the caller's transaction, so the status flip commits with the
+  // completion claim rather than racing it.
+  let foundationPlan = (row.foundationPlan ?? null) as FoundationPlan | null;
+  if (foundationPlan && foundationPlan.prerequisites.some((p) => p.status === "active")) {
+    const recent = await db
+      .select({ masteryAfter: lessonSessions.masteryAfter, completedAt: lessonSessions.completedAt })
+      .from(lessonSessions)
+      .where(and(
+        eq(lessonSessions.learnerId, row.learnerId),
+        eq(lessonSessions.tutorSku, row.tutorKey),
+        eq(lessonSessions.status, "COMPLETED"),
+      ))
+      .orderBy(desc(lessonSessions.completedAt))
+      .limit(50);
+    const evidence = deriveSkillEvidenceState(recent, { now: new Date() });
+    foundationPlan = refreshFoundationStatuses(foundationPlan, evidence, new Date());
+  }
+
   await db
     .update(adaptiveLessonPlans)
-    .set({ scaffoldEnd: args.scaffoldEnd, completedAt: new Date() })
+    .set({ scaffoldEnd: args.scaffoldEnd, completedAt: new Date(), foundationPlan })
     .where(and(eq(adaptiveLessonPlans.id, row.id)));
 }

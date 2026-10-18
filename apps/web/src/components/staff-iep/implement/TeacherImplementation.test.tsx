@@ -24,6 +24,7 @@ vi.mock("next-intl", () => {
   const lookup = (path: string): unknown =>
     path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), enMessages as Record<string, unknown>);
   return {
+    useFormatter: () => ({ dateTime: (value: Date) => value.toISOString() }),
     useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;
       const raw = lookup(full);

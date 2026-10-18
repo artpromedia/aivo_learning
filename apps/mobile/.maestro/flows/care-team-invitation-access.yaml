@@ -67,15 +67,22 @@ tags:
     direction: DOWN
     timeout: 30000
     centerElement: true
-- assertNotVisible:
-    id: "care-team-seat-.*-status-accepted"
+# The owning/primary parent seat legitimately renders status-accepted, so the
+# pending check is the invited seat's own status — an auto-accept would leave
+# no status-invited element and fail this assertion the same way.
+- assertVisible:
+    id: "care-team-seat-.*-status-invited"
 - scrollUntilVisible:
     element:
-      id: "care-team-seat-.*-remove"
+      id: "care-team-seat-.*-status-invited"
     direction: DOWN
     timeout: 20000
+# Remove is inside the invited seat's card, directly below its invited status —
+# the bare id regex would be ambiguous now that the primary seat also renders.
 - tapOn:
     id: "care-team-seat-.*-remove"
+    below:
+      id: "care-team-seat-.*-status-invited"
 - extendedWaitUntil:
     notVisible:
       id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
