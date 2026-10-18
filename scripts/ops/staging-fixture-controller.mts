@@ -464,6 +464,7 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "e2e-learner-remove": "idempotent", // namespace-guarded removal: "already absent" is done
   "learner-remove": "idempotent", // same guard on the web roster mirror
   "fixture-lease": "idempotent", // ONE compare-and-set keyed on the read version
+  "entry-check-reset": "idempotent", // deletes by (tenant, learner, domain): "already absent" is done
 });
 
 export function buildFixturesApi(
@@ -639,6 +640,13 @@ export function buildFixturesApi(
       );
       if (!j.assignmentId) throw new Error("tutor-svc /api/__test__/homework-assignment answered without an assignmentId");
       return { assignmentId: j.assignmentId, status: j.status as "READY", problemCount: j.problemCount ?? 0 };
+    },
+    async entryCheckReset(input) {
+      const j = await testRoute<{ deletedSessions?: number }>("learning-svc", "entry-check-reset", input, [200]);
+      if (typeof j.deletedSessions !== "number") {
+        throw new Error("learning-svc /api/__test__/entry-check-reset answered without deletedSessions");
+      }
+      return { deletedSessions: j.deletedSessions };
     },
     async lessonSession(input) {
       const j = await testRoute<{ sessionId?: string; status?: string }>("learning-svc", "lesson-session", input, [201]);
@@ -1210,6 +1218,31 @@ export function buildLiveApi(
           throw new Error(`lesson-shell complete failed: HTTP ${r.status} ${why}`.trim());
         }
         return { sessionId: j.sessionId, status: j.status };
+      },
+    },
+    learning: {
+      async adaptiveDomains(session, learnerId) {
+        // The ordinary read the mobile listAdaptiveDomains uses — reports each
+        // adaptive domain's latest entry-check state so the entry_check re-arm
+        // observes and re-verifies through the product surface, never the
+        // fixture response.
+        const r = await req("GET", `/api/bff/learning/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains`, undefined, session);
+        const j = r.json as {
+          domains?: Array<{ tutorSlug?: string; entryCheck?: { available?: boolean; status?: string | null; sessionId?: string | null } | null }>;
+        } | null;
+        if (r.status !== 200 || !Array.isArray(j?.domains)) {
+          throw new Error(`adaptive domains read failed: HTTP ${r.status}`);
+        }
+        return {
+          domains: j.domains
+            .filter((d): d is typeof d & { tutorSlug: string } => typeof d?.tutorSlug === "string")
+            .map((d) => ({
+              tutorSlug: d.tutorSlug,
+              entryCheck: d.entryCheck
+                ? { available: d.entryCheck.available === true, status: d.entryCheck.status ?? null, sessionId: d.entryCheck.sessionId ?? null }
+                : null,
+            })),
+        };
       },
     },
     invites: {

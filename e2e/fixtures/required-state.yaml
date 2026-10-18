@@ -494,6 +494,22 @@ aliases:
     verify:
       - ordinary parent Focus entitlement read reports granted=true
 
+  learner.alpha.entry_check:
+    kind: learner-state
+    subject: learner.alpha
+    writes: [learner.alpha.entry_check]
+    dependsOn: [learner.alpha]
+    converge:
+      - NO music entry-check session exists at lane start — a completed check
+        hides the cadence offer forever and an abandoned open session resumes
+        instead of offering, so any leftover session is drift
+      - learning-svc POST /api/__test__/entry-check-reset deletes the learner's
+        sessions + attempts + evidence for the domain in one transaction;
+        evaluated only by the lane holding the learner.alpha.entry_check lease
+    verify:
+      - the ordinary adaptive-domains read (entry-check.offerable) shows no
+        music session after the re-read
+
   invite.identity_new_account:
     kind: token
     lease: per-suite

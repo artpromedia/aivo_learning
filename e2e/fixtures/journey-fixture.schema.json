@@ -233,6 +233,7 @@
               "notification.destination_rows",
               "session.completed_alpha",
               "focus.entitlement",
+              "learner.alpha.entry_check",
               "resource.article",
               "caregiver.restricted",
               "billing.pro_upgrade_subject",

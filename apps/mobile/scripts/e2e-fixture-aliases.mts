@@ -54,6 +54,7 @@ const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
   // controller converges the plan before the learner-team invitation.
   "therapist.primary": ["learner.alpha", "billing.pro_upgrade_subject"],
   "billing.pro_upgrade_subject": ["learner.alpha"],
+  "learner.alpha.entry_check": ["learner.alpha"],
 };
 
 /** Env name → aliases whose bridge carries it (inverted ALIAS_ENV_BRIDGE). */

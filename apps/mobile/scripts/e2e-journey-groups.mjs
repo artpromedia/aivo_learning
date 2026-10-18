@@ -405,6 +405,10 @@ export function preflightAliasesForFlows(flowNames) {
   const { exclusive } = leaseDomainsForFlows(flowNames);
   const aliases = ["parent.primary", "learner.alpha", "learner.beta", "learner.setup_incomplete"];
   if (exclusive.includes("subjects:learner.alpha")) aliases.push("billing.pro_upgrade_subject");
+  // Same rule for the entry-check lease: only the lane that holds it may
+  // re-arm learner.alpha's music entry check (a completed check hides the
+  // offer forever, an abandoned open one resumes instead of offering).
+  if (exclusive.includes("learner.alpha.entry_check")) aliases.push("learner.alpha.entry_check");
   const names = flowNames.map(stem);
   if (names.includes("care-team-invitation-access")) aliases.push("care-team.beta.teacher-seat");
   if (names.includes("iep-lifecycle")) aliases.push("teacher.primary", "quiz.assigned_unsubmitted");
