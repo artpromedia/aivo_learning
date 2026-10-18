@@ -59,7 +59,7 @@ function setEnv(env: Env) {
  * these routes: the global auth hook (whose /api/__test__/ skip is part of
  * the contract under test) + the test-helper routes.
  */
-async function makeApp(env: Env, { withAuthHook = true } = {}) {
+async function makeApp(env: Env, { withAuthHook = true, withEntryCheckRoutes = false } = {}) {
   setEnv({ NODE_ENV: "test", ...env });
   const { default: Fastify } = await import("fastify");
   const { registerAuthHook } = await import("../../lib/tenant.js");
@@ -71,6 +71,10 @@ async function makeApp(env: Env, { withAuthHook = true } = {}) {
   const app = Fastify({ loggerInstance: logger as any });
   if (withAuthHook) registerAuthHook(app);
   registerTestHelperRoutes(app, db);
+  if (withEntryCheckRoutes) {
+    const { registerEntryCheckRoutes } = await import("../entry-check.js");
+    registerEntryCheckRoutes(app, db);
+  }
   await app.ready();
   return { app, db, warns };
 }
@@ -83,7 +87,7 @@ async function closeAll(app: { close(): Promise<unknown> }, db: unknown) {
 }
 
 /** Seed tenant + parent + learner (FK closure for lesson_sessions). */
-async function seedLearner(db: unknown): Promise<{ tenantId: string; learnerId: string }> {
+async function seedLearner(db: unknown): Promise<{ tenantId: string; learnerId: string; parentUserId: string }> {
   const { tenants, users, learners } = await import("@aivo/db");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const d = db as any;
@@ -114,7 +118,7 @@ async function seedLearner(db: unknown): Promise<{ tenantId: string; learnerId: 
     .insert(learners)
     .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Fixture Learner" })
     .returning();
-  return { tenantId: t.id as string, learnerId: l.id as string };
+  return { tenantId: t.id as string, learnerId: l.id as string, parentUserId: parent.id as string };
 }
 
 async function fixtureRows(db: unknown, learnerId: string) {
@@ -424,6 +428,172 @@ test("registration: LEARNING_TEST_MODE off → nothing registered, no warn", { s
     assert.equal(warns.length, 0);
   } finally {
     setEnv({ LEARNING_TEST_MODE: "1" });
+    await closeAll(app, db);
+  }
+});
+
+/** Seed one entry_check_sessions row (+optional attempts/evidence) for a learner+domain. */
+async function seedEntryCheck(
+  db: unknown,
+  o: { tenantId: string; learnerId: string; domain: string; status: string; createdByUserId: string; withRows?: boolean },
+): Promise<string> {
+  const { entryCheckAttempts, entryCheckEvidence, entryCheckSessions } = await import("@aivo/db");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const d = db as any;
+  const [s] = await d
+    .insert(entryCheckSessions)
+    .values({
+      tenantId: o.tenantId,
+      learnerId: o.learnerId,
+      domain: o.domain,
+      policyVersion: "test-v1",
+      constructs: ["rhythm"],
+      status: o.status,
+      bound: 3,
+      createdByUserId: o.createdByUserId,
+      ...(o.status === "completed" || o.status === "skipped" ? { completedAt: new Date() } : {}),
+    })
+    .returning();
+  if (o.withRows) {
+    await d.insert(entryCheckAttempts).values({
+      sessionId: s.id,
+      attemptKey: "att-1",
+      opportunityIndex: 1,
+      constructId: "rhythm",
+      taskId: "task-1",
+      modality: "auditory",
+      result: "valid",
+      scoreCorrect: true,
+    });
+    await d.insert(entryCheckEvidence).values({
+      sessionId: s.id,
+      tenantId: o.tenantId,
+      learnerId: o.learnerId,
+      domain: o.domain,
+      constructId: "rhythm",
+      evidenceClass: "provisional",
+      validCount: 1,
+      correctCount: 1,
+      policyVersion: "test-v1",
+    });
+  }
+  return s.id as string;
+}
+
+test("entry-check-reset: 404 without/with a wrong x-fixture-auth (never leaks existence)", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  try {
+    for (const headers of [undefined, { "x-fixture-auth": "nope" }]) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/__test__/entry-check-reset",
+        headers,
+        payload: { learnerId: "11111111-1111-1111-1111-111111111111", domain: "music" },
+      });
+      assert.equal(res.statusCode, 404);
+      assert.deepEqual(res.json(), { error: "Not found" });
+    }
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
+test("entry-check-reset: 400 on missing/malformed fields; 404 on unknown learner or tenant mismatch", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  try {
+    const { tenantId, learnerId } = await seedLearner(db);
+    const post = (payload: Record<string, unknown>) =>
+      app.inject({ method: "POST", url: "/api/__test__/entry-check-reset", headers: AUTH, payload });
+
+    assert.equal((await post({ learnerId })).statusCode, 400, "missing domain");
+    assert.equal((await post({ domain: "music" })).statusCode, 400, "missing learnerId");
+    assert.equal((await post({ learnerId: "not-a-uuid", domain: "music" })).statusCode, 400, "malformed learnerId");
+    assert.equal((await post({ learnerId, domain: "" })).statusCode, 400, "empty domain");
+
+    assert.equal(
+      (await post({ learnerId: "11111111-1111-1111-1111-111111111111", domain: "music" })).statusCode,
+      404,
+      "unknown learner",
+    );
+    assert.equal(
+      (await post({ learnerId, domain: "music", tenantId: "11111111-1111-1111-1111-111111111111" })).statusCode,
+      404,
+      "tenant mismatch never confirms the learner exists",
+    );
+    assert.equal(tenantId.length > 0, true);
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
+test("entry-check-reset: deletes only the target learner+domain and converges the offer fresh", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED, { withEntryCheckRoutes: true });
+  const { entryCheckAttempts, entryCheckEvidence, entryCheckSessions } = await import("@aivo/db");
+  const { eq, inArray } = await import("drizzle-orm");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const d = db as any;
+  try {
+    const { tenantId, learnerId, parentUserId } = await seedLearner(db);
+    const other = await seedLearner(db);
+
+    const targetMusic = await seedEntryCheck(d, {
+      tenantId, learnerId, domain: "music", status: "completed", createdByUserId: parentUserId, withRows: true,
+    });
+    const sameLearnerOther = await seedEntryCheck(d, {
+      tenantId, learnerId, domain: "reading", status: "active", createdByUserId: parentUserId, withRows: true,
+    });
+    const otherMusic = await seedEntryCheck(d, {
+      tenantId: other.tenantId, learnerId: other.learnerId, domain: "music", status: "completed",
+      createdByUserId: other.parentUserId, withRows: true,
+    });
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/__test__/entry-check-reset",
+      headers: AUTH,
+      payload: { learnerId, domain: "music" },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal((res.json() as { deletedSessions: number }).deletedSessions, 1);
+
+    // Target session + its attempts and evidence are gone.
+    const gone = await d.select().from(entryCheckSessions).where(eq(entryCheckSessions.id, targetMusic));
+    assert.equal(gone.length, 0);
+    assert.equal((await d.select().from(entryCheckAttempts).where(eq(entryCheckAttempts.sessionId, targetMusic))).length, 0);
+    assert.equal((await d.select().from(entryCheckEvidence).where(eq(entryCheckEvidence.sessionId, targetMusic))).length, 0);
+
+    // Survivors: same learner's other-domain session and the other learner's music session, rows intact.
+    const survivors = await d
+      .select({ id: entryCheckSessions.id })
+      .from(entryCheckSessions)
+      .where(inArray(entryCheckSessions.id, [sameLearnerOther, otherMusic]));
+    assert.deepEqual(survivors.map((r: { id: string }) => r.id).sort(), [sameLearnerOther, otherMusic].sort());
+    assert.equal((await d.select().from(entryCheckAttempts).where(eq(entryCheckAttempts.sessionId, sameLearnerOther))).length, 1);
+    assert.equal((await d.select().from(entryCheckEvidence).where(eq(entryCheckEvidence.sessionId, otherMusic))).length, 1);
+
+    // Idempotent: a second call deletes nothing.
+    const again = await app.inject({
+      method: "POST",
+      url: "/api/__test__/entry-check-reset",
+      headers: AUTH,
+      payload: { learnerId, domain: "music" },
+    });
+    assert.equal((again.json() as { deletedSessions: number }).deletedSessions, 0);
+
+    // The real offer route now mints a FRESH offered session (201) — exactly
+    // the state the entry-check flow needs at lane start. A real parent JWT
+    // (same in-process keypair verifyJWT resolves) carries the tenant check.
+    const { signJWT } = await import("@aivo/security");
+    const token = await signJWT({ sub: parentUserId, tenantId, role: "PARENT" });
+    const offer = await app.inject({
+      method: "POST",
+      url: `/api/learning/learners/${learnerId}/entry-check`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: { domain: "music" },
+    });
+    assert.equal(offer.statusCode, 201, offer.payload);
+    assert.equal((offer.json() as { session: { status: string } }).session.status, "offered");
+  } finally {
     await closeAll(app, db);
   }
 });
