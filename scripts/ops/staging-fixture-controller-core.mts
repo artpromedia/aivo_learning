@@ -3667,8 +3667,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         observe("entitlement", { planId: sub.planId });
         // The canonical hash projects the CONTRACT ids (sorted), so the
         // observed snapshot uses ids too — comparing name to id would
-        // diverge on every selected subject.
-        observe("subjectSelection", { selected: sub.selected.map((o) => o.id).sort() });
+        // diverge on every selected subject. Only lanes that selected this
+        // alias observe the component at all: lanes are gated on state they
+        // select and lease, so a non-selecting lane must not pin
+        // state.converged on a selection it cannot write.
+        if (sel("billing.pro_upgrade_subject")) {
+          observe("subjectSelection", { selected: sub.selected.map((o) => o.id).sort() });
+        }
 
         // 1. ENTITLEMENT: the subjects surface only exists on an ACTIVE Pro
         //    plan. When the ordinary read reports anything else, converge the
@@ -3726,7 +3731,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         } else {
           postcondition("entitlement.exact", true, `learner.alpha holds the non-chargeable ${wantPlan} entitlement (ordinary billing read)`);
           // 2. SUBJECT SELECTION — the ONE mutable fixture, converged to an
-          //    EXACT set rather than nudged.
+          //    EXACT set rather than nudged. Only lanes that selected the
+          //    alias evaluate it: lanes are gated on the state they select
+          //    and lease, never on mutable state they neither consume nor
+          //    hold the subjects lease for.
+          if (sel("billing.pro_upgrade_subject")) {
           //
           //    The old code only deselected the PREFERRED subject when it
           //    happened to be selected. That left every OTHER selection a
@@ -3856,6 +3865,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               target ? { subject: subjectName(target), subjectId: target.id } : {},
               { selectableCount: sub.selectable.length, selectedCount: sub.selected.length, planId: sub.planId },
             );
+          }
           }
         }
       } catch (err) {
