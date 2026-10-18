@@ -343,7 +343,15 @@ describe.skipIf(SKIP)("F4-B1 — protocol → activate → participants → obse
     // Never a learner id, pseudonym or raw value on the wire.
     for (const id of learnerIds) expect(res.body).not.toContain(id);
     expect(res.body).not.toContain(pseudonymFor(exposedLearner, `research-export:${tenantA}`, KEYRING));
-    expect(res.body).not.toContain("0.44");
+    // Raw values must not leak as DATA — assert structurally: a substring
+    // scan false-positives on serialized timestamps (":30.442Z" ~ "0.44").
+    const leafValues: unknown[] = [];
+    JSON.parse(res.body, (_k, v) => {
+      if (typeof v === "number" || typeof v === "string") leafValues.push(v);
+      return v;
+    });
+    expect(leafValues).not.toContain(0.44);
+    expect(leafValues).not.toContain("0.44");
 
     const owner = await app.inject({ method: "POST", url: `${BASE}/protocols/${protocolId}/exports`, headers: bearer(districtAToken), payload: { minimumObservations: 9 } });
     expect(owner.statusCode).toBe(201);
@@ -804,7 +812,13 @@ describe.skipIf(SKIP)("F4-B8 — protocol list and guardian participation", () =
     expect(participation.body).not.toContain("operator-only exclusion note");
     expect(participation.body).not.toContain(exposedLearner);
     expect(participation.body).not.toContain("pseudonym");
-    expect(participation.body).not.toContain("0.91");
+    const participationLeaves: unknown[] = [];
+    JSON.parse(participation.body, (_k, v) => {
+      if (typeof v === "number" || typeof v === "string") participationLeaves.push(v);
+      return v;
+    });
+    expect(participationLeaves).not.toContain(0.91);
+    expect(participationLeaves).not.toContain("0.91");
 
     const empty = await app.inject({
       method: "GET",
