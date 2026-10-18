@@ -1228,20 +1228,30 @@ export function buildLiveApi(
         // fixture response.
         const r = await req("GET", `/api/bff/learning/api/learning/learners/${encodeURIComponent(learnerId)}/adaptive/domains`, undefined, session);
         const j = r.json as {
-          domains?: Array<{ tutorSlug?: string; entryCheck?: { available?: boolean; status?: string | null; sessionId?: string | null } | null }>;
+          domains?: Array<{ tutorSlug?: unknown; entryCheck?: { available?: unknown; status?: unknown; sessionId?: unknown } | null }>;
         } | null;
         if (r.status !== 200 || !Array.isArray(j?.domains)) {
           throw new Error(`adaptive domains read failed: HTTP ${r.status}`);
         }
         return {
-          domains: j.domains
-            .filter((d): d is typeof d & { tutorSlug: string } => typeof d?.tutorSlug === "string")
-            .map((d) => ({
+          domains: j.domains.map((d) => {
+            if (typeof d?.tutorSlug !== "string" || !d.tutorSlug) {
+              throw new Error("adaptive domains read returned a missing or invalid tutorSlug");
+            }
+            const entryCheck = d.entryCheck;
+            if (entryCheck == null) return { tutorSlug: d.tutorSlug, entryCheck: null };
+            if (
+              typeof entryCheck.available !== "boolean" ||
+              !(entryCheck.status === null || typeof entryCheck.status === "string") ||
+              !(entryCheck.sessionId === null || typeof entryCheck.sessionId === "string")
+            ) {
+              throw new Error("adaptive domains read returned a malformed entry-check projection");
+            }
+            return {
               tutorSlug: d.tutorSlug,
-              entryCheck: d.entryCheck
-                ? { available: d.entryCheck.available === true, status: d.entryCheck.status ?? null, sessionId: d.entryCheck.sessionId ?? null }
-                : null,
-            })),
+              entryCheck: { available: entryCheck.available, status: entryCheck.status, sessionId: entryCheck.sessionId },
+            };
+          }),
         };
       },
     },

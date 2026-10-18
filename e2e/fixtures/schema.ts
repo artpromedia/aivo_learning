@@ -117,6 +117,7 @@ export const ALIAS_ENV_BRIDGE: Record<
   "lesson_run.beta_not_started": [{ env: "MAESTRO_LESSON_RUN_ID", secret: false }],
   "brain.approved": [],
   "baseline.completed": [],
+  "learner.alpha.entry_check": [],
   "invite.identity_new_account": [{ env: "MAESTRO_INVITE_TOKEN", secret: true }],
   "invite.collaboration_existing_account": [
     { env: "MAESTRO_COLLAB_INVITE_TOKEN", secret: true },

@@ -731,7 +731,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
           {
             tutorSlug: "cadence",
             entryCheck: ec
-              ? { available: false, status: ec.status, sessionId: ec.sessionId ?? `ec-${learnerId}` }
+              ? { available: true, status: ec.status, sessionId: ec.sessionId ?? `ec-${learnerId}` }
               : { available: true, status: null, sessionId: null },
           },
         ],
@@ -2059,6 +2059,31 @@ const bare429 = (retryAfter = "5") => new Response("slow down", { status: 429, h
 const THERAPIST_SESSION = { userId: "th-1", tenantId: "t-1", accessToken: "therapist-bearer-SECRET" };
 const PARENT_SESSION = { userId: "p-1", tenantId: "t-1", cookie: "aivo_session=parent-cookie-SECRET" };
 const LEARNER_UUID = "e50facc4-06d4-4837-9d45-4c6862310ded";
+
+test("adaptive domains transport preserves fresh and completed projections without defaulting missing fields", async () => {
+  for (const entryCheck of [
+    { available: true, status: null, sessionId: null },
+    { available: true, status: "completed", sessionId: "old-session" },
+  ]) {
+    const domains = [{ tutorSlug: "cadence", entryCheck }];
+    const t = fakeTransport([json200({ domains })]);
+    const result = await buildLiveApi(BASE, {}, t.transport).learning.adaptiveDomains(PARENT_SESSION, LEARNER_UUID);
+    assert.deepEqual(result, { domains });
+    assert.equal(t.sent[0].url, `${BASE}/api/bff/learning/api/learning/learners/${LEARNER_UUID}/adaptive/domains`);
+  }
+  for (const domain of [
+    null,
+    { entryCheck: { available: true, status: null, sessionId: null } },
+    { tutorSlug: "cadence", entryCheck: { available: true } },
+    { tutorSlug: "cadence", entryCheck: { available: true, status: null, sessionId: 42 } },
+  ]) {
+    const t = fakeTransport([json200({ domains: [domain] })]);
+    await assert.rejects(
+      buildLiveApi(BASE, {}, t.transport).learning.adaptiveDomains(PARENT_SESSION, LEARNER_UUID),
+      /adaptive domains read returned/,
+    );
+  }
+});
 
 test("baseline readiness reads the canonical assessment BFF endpoint", async () => {
   const t = fakeTransport([json200({ status: "ready", canStart: true })]);
@@ -3814,6 +3839,46 @@ test("the entry-check holder with NO session makes no reset call", async () => {
   assert.equal(pcOf(result, "entry-check.offerable").status, "pass");
 });
 
+test("entry-check readiness rejects missing, unavailable, and inconsistent Cadence projections", async () => {
+  const projections = [
+    null,
+    { available: false, status: null, sessionId: null },
+    { available: true, status: "completed", sessionId: null },
+    { available: true },
+  ];
+  for (const entryCheck of projections) {
+    const { api, calls, env } = await entryCheckFixture();
+    api.learning.adaptiveDomains = async () => ({
+      domains: entryCheck ? [{ tutorSlug: "cadence", entryCheck }] : [],
+    });
+    const result = await runController(...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }));
+    assert.equal(entryOf(result.manifest, "learner.alpha.entry_check").verification.status, "failed", JSON.stringify(entryCheck));
+    assert.ok(result.blockingFailures.length > 0);
+    assert.equal(result.manifest.readiness.status, "not-ready");
+    assert.ok(result.manifest.readiness.required.includes("learner.alpha.entry_check"));
+    assert.deepEqual(calls.entryCheckReset, [], "an invalid projection cannot authorize a reset");
+  }
+});
+
+test("entry-check readiness rejects a reset whose ordinary re-read is missing or unchanged", async () => {
+  for (const missing of [false, true]) {
+    const { api, env } = await entryCheckFixture({ entryCheck: "completed" });
+    api.fixtures.entryCheckReset = async () => {
+      if (missing) api.learning.adaptiveDomains = async () => ({ domains: [] });
+      return { deletedSessions: 1 };
+    };
+    const result = await runController(...opts("preflight", api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: "android-shard1", platform: "android",
+      only: ENTRY_CHECK_ONLY, leaseResources: ENTRY_CHECK_LEASES,
+    }));
+    assert.equal(entryOf(result.manifest, "learner.alpha.entry_check").verification.status, "failed");
+    assert.ok(result.blockingFailures.length > 0, "the reset response is not readiness evidence");
+  }
+});
+
 test("a lane that does NOT hold learner.alpha.entry_check evaluates no entry-check postcondition and writes nothing", async () => {
   const { api, calls, env } = await entryCheckFixture({ entryCheck: "completed" });
   const result = await runController(
@@ -3845,6 +3910,8 @@ test("a 404 on the entry-check reset route fails the lane with the not-deployed 
     entry.verification.detail,
     /fixture route POST \/api\/__test__\/entry-check-reset not deployed on staging/,
   );
+  assert.ok(result.blockingFailures.some((failure) => failure.alias === "learner.alpha.entry_check"));
+  assert.equal(result.manifest.readiness.status, "not-ready");
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
