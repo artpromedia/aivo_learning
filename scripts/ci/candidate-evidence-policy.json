@@ -304,8 +304,13 @@
               },
               "learning-svc": {
                 "src/routes/__tests__/test-helpers.test.ts": 9,
+                "tests/a03-science-cells-entry-check.integration.test.ts": 4,
+                "tests/a06-adaptive-actions.integration.test.ts": 6,
                 "tests/adaptive-routes.test.ts": 5,
+                "tests/adaptive-teaching-prepare.integration.test.ts": 5,
+                "tests/agentic-prepare.integration.test.ts": 3,
                 "tests/authored-variant-gate.test.ts": 8,
+                "tests/b3-concept-intake.integration.test.ts": 5,
                 "tests/completion-reconciler.test.ts": 2,
                 "tests/d02-domain-response.test.ts": 1,
                 "tests/d05-assignment-entry.test.ts": 2,
@@ -343,6 +348,7 @@
                 "tests/lesson-shell.test.ts": 9,
                 "tests/lesson-source-provenance.test.ts": 17,
                 "tests/p6-objective-pin.test.ts": 1,
+                "tests/r2-entry-integrity.integration.test.ts": 2,
                 "tests/teacher-target-preview.test.ts": 3,
                 "tests/usage-ledger.test.ts": 7,
                 "tests/weekly-plan-target.test.ts": 6
