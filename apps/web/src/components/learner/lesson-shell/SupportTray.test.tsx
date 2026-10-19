@@ -73,6 +73,8 @@ function baseProps(): SupportTrayProps {
     wide: true,
     revealedHints: [],
     hintsTotal: 4,
+    supportPending: null,
+    supportNotice: null,
     onReadAloud: vi.fn(),
     onAnotherWay: vi.fn(),
     onHint: vi.fn(),
@@ -273,6 +275,30 @@ describe("SupportTray", () => {
     expect(props.onAacInput).toHaveBeenCalled();
     expect(props.onSaveExit).toHaveBeenCalled();
     expect(props.onEmergencyAssist).toHaveBeenCalled();
+  });
+
+  it("marks live-support rows busy, ignores presses, and renders the current notice", () => {
+    const onHint = vi.fn();
+    const onAnotherWay = vi.fn();
+    render({
+      supportPending: "hint",
+      supportNotice: { control: "hint", kind: "failed" },
+      onHint,
+      onAnotherWay,
+    });
+    const hint = host.querySelector<HTMLButtonElement>('[data-tray-id="hint"]')!;
+    const anotherWay = host.querySelector<HTMLButtonElement>('[data-tray-id="show_differently"]')!;
+    expect(hint.getAttribute("aria-disabled")).toBe("true");
+    expect(hint.getAttribute("aria-busy")).toBe("true");
+    expect(anotherWay.getAttribute("aria-disabled")).toBe("true");
+    expect(anotherWay.getAttribute("aria-busy")).toBe("true");
+    act(() => {
+      hint.click();
+      anotherWay.click();
+    });
+    expect(onHint).not.toHaveBeenCalled();
+    expect(onAnotherWay).not.toHaveBeenCalled();
+    expect(host.querySelector('[data-testid="lesson-support-notice"]')?.getAttribute("role")).toBe("status");
   });
 
   it("the scratchpad row exists on its own, not because a caller wired a prop", () => {

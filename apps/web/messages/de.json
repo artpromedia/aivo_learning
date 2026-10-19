@@ -2294,6 +2294,7 @@
       "completeStars": "Sterne",
       "completeMinutes": "Minuten",
       "completeHints": "Tipps",
+      "completeReviewLater": "Wir schauen später noch einmal nach, ob es hängen geblieben ist.",
       "completeMastery": "Können",
       "completeNextUp": "Als Nächstes",
       "completeHomeworkTie": "Verbindung zu den Hausaufgaben",
@@ -2734,7 +2735,23 @@
           "save": "Wir konnten diese Lektion noch nicht speichern. Versuch es noch mal.",
           "answer": "Das wurde nicht gespeichert. Versuch es noch mal."
         },
-        "errorRetry": "Starten"
+        "errorRetry": "Starten",
+        "errorBack": "Zurück",
+        "resolverRetry": "Noch einmal versuchen",
+        "resolverError": {
+          "assignment_not_found": "Diese Lektion ist noch nicht für dich bereit. Bitte deinen Lehrer oder eine erwachsene Person, das zu prüfen.",
+          "objective_unconfirmed": "Diese Lektion ist noch nicht für dich bereit. Bitte deinen Lehrer oder eine erwachsene Person, das zu prüfen.",
+          "not_in_cohort": "Diese Lektion ist noch nicht für dich bereit. Bitte deinen Lehrer oder eine erwachsene Person, das zu prüfen.",
+          "holiday_item_not_found": "Diese Planaktivität ist gerade nicht verfügbar.",
+          "holiday_plan_not_active": "Diese Planaktivität ist gerade nicht verfügbar.",
+          "lesson_generation_unavailable": "Wir konnten diese Lektion nicht vorbereiten. Deine Arbeit ist gespeichert. Bitte versuche es bald erneut.",
+          "content_quarantined": "Diese Aktivität wird gerade aktualisiert. Bitte wähle eine andere."
+        }
+      },
+      "bridge": {
+        "buildIdea": "Lass uns eine Idee aufbauen, die dabei hilft.",
+        "thenBack": "Danach zurück zu: {goal}",
+        "backTo": "Zurück zu: {goal}"
       },
       "feedbackOkTitle": "Du hast es rausgetüftelt!",
       "feedbackRetryTitle": "Gut gedacht — noch nicht ganz",
@@ -2765,7 +2782,11 @@
         "nextHint": "Nächster Tipp",
         "reviewWithTutor": "Meinen Versuch mit {tutor} ansehen",
         "repeat": "Noch mal sagen",
-        "repeatSub": "Diesen Schritt noch mal anhören"
+        "repeatSub": "Diesen Schritt noch mal anhören",
+        "anotherWayUnavailable": "Für diesen Schritt gibt es noch keinen anderen Weg. Du kannst einen Tipp ausprobieren oder {tutor} fragen.",
+        "hintUnavailable": "Das waren alle Tipps für diesen Schritt. Du kannst {tutor} fragen oder eine Pause machen.",
+        "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+        "offline": "Für diese Hilfe brauchst du eine Internetverbindung. Deine Arbeit ist gespeichert."
       },
       "presym": {
         "hearIt": "Anhören",
@@ -5620,6 +5641,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "Lektionszusammenfassungen",
+      "inSessionEstimate": "Schätzung aus dieser Sitzung",
+      "estimateDisclaimer": "Kein nachgewiesenes Können – spätere Wiederholungen und unabhängige Überprüfungen entscheiden darüber.",
+      "independentSplit": "Selbstständig: {solo} · Mit Unterstützung: {supported}",
       "finished": "{learner} hat „{lesson}“ mit {tutor} abgeschlossen",
       "completedPill": "Lektion abgeschlossen",
       "statMinutes": "Minuten",
@@ -27086,6 +27110,8 @@
         "bridgeOnlyNote": "Die unterrichtete Lektion ist ein Grundbaustein der Klasse {objectiveGrade}. Sie ist eine Brücke zum Ziel der Klasse {grade} und zählt nicht dafür.",
         "unresolvedNote": "AIVO konnte für diesen Bereich noch kein Ziel der Klasse {grade} bestätigen; die Lehrplan-Festlegung ist zur Prüfung markiert.",
         "bridgeGrade": "Klasse {grade}",
+        "notCreditedYet": "Die Arbeit an diesem Ziel zählt noch nicht für das Ziel der Klasse {targetGrade}.",
+        "currentlyPractising": "Übt gerade: {skill}",
         "bridgeNeverCredits": "Eine Brücke wird nie dem Ziel angerechnet. Das Kind sieht ein Aufwärmen; Erwachsene sehen die Brücke und das Ziel, dem sie dient.",
         "readingDemand": "Leseanforderung: Text der Klasse {band} (getrennt vom Ziel)",
         "language": "Unterricht: {lang}",

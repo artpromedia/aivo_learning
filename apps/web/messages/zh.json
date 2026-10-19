@@ -2294,6 +2294,7 @@
       "completeStars": "星星",
       "completeMinutes": "分钟",
       "completeHints": "提示",
+      "completeReviewLater": "我们稍后会再来看看你是否还记得。",
       "completeMastery": "技能掌握度",
       "completeNextUp": "接下来",
       "completeHomeworkTie": "和作业的联系",
@@ -2734,7 +2735,23 @@
           "save": "这节课还没保存上。再试一次吧。",
           "answer": "刚才没保存上。再试一次吧。"
         },
-        "errorRetry": "这节课没能打开。再试一次吧。"
+        "errorRetry": "这节课没能打开。再试一次吧。",
+        "errorBack": "返回",
+        "resolverRetry": "再试一次",
+        "resolverError": {
+          "assignment_not_found": "这节课还没有准备好。请老师或大人帮忙检查一下。",
+          "objective_unconfirmed": "这节课还没有准备好。请老师或大人帮忙检查一下。",
+          "not_in_cohort": "这节课还没有准备好。请老师或大人帮忙检查一下。",
+          "holiday_item_not_found": "此计划活动目前不可用。",
+          "holiday_plan_not_active": "此计划活动目前不可用。",
+          "lesson_generation_unavailable": "我们没能准备好这节课。你的学习内容已保存，请稍后再试。",
+          "content_quarantined": "此活动正在更新。请选择其他活动。"
+        }
+      },
+      "bridge": {
+        "buildIdea": "我们来一起想出一个能帮上忙的点子。",
+        "thenBack": "然后回到：{goal}",
+        "backTo": "回到：{goal}"
       },
       "feedbackOkTitle": "你靠自己想出来了！",
       "feedbackRetryTitle": "想得很好 — 还差一点",
@@ -2765,7 +2782,11 @@
         "nextHint": "下一个提示",
         "reviewWithTutor": "和{tutor}一起回顾我的答案",
         "repeat": "再说一遍",
-        "repeatSub": "再听一遍这一步"
+        "repeatSub": "再听一遍这一步",
+        "anotherWayUnavailable": "这一步还没有准备好另一种方法。你可以试试提示，或问问{tutor}。",
+        "hintUnavailable": "这一步的提示已经全部用完。你可以问问{tutor}，也可以休息一下。",
+        "failed": "刚才没有成功，请再试一次。",
+        "offline": "此帮助需要网络连接。你的学习内容已保存。"
       },
       "presym": {
         "hearIt": "听一听",
@@ -5584,6 +5605,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "课程小结",
+      "inSessionEstimate": "本次课程中的估计值",
+      "estimateDisclaimer": "这并不代表已验证掌握——是否掌握要由后续复习和独立检查来判断。",
+      "independentSplit": "独立完成：{solo} · 在支持下：{supported}",
       "finished": "{learner}和{tutor}一起完成了《{lesson}》",
       "completedPill": "课程已完成",
       "statMinutes": "分钟",
@@ -27086,6 +27110,8 @@
         "bridgeOnlyNote": "正在教授的课程是 {objectiveGrade} 年级的基础模块。它是通往 {grade} 年级目标的桥接，不计入该目标。",
         "unresolvedNote": "AIVO 尚未能确认该领域的 {grade} 年级目标；课程固定已标记为待审核。",
         "bridgeGrade": "{grade} 年级",
+        "notCreditedYet": "这个目标上的学习目前还不计入{targetGrade}年级目标。",
+        "currentlyPractising": "目前正在练习：{skill}",
         "bridgeNeverCredits": "桥接永远不计入目标。学习者看到的是热身；成人看到的是桥接及其服务的目标。",
         "readingDemand": "阅读要求：{band} 年级文本（与目标分开）",
         "language": "授课语言：{lang}",

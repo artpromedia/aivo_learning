@@ -46,20 +46,21 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const tutorId = intent?.params.tutorId ?? stageTutor;
   const shell = getTutorShell(tutorId);
 
-  // D01 entry-check offer (web parity): only where a policy covers the
-  // domain (music ⇔ cadence) does the domain read get fetched — a tutor
-  // with no registered policy never pays the request.
+  // The domain summary is authoritative about entry-check availability and
+  // the subject key the offer endpoint accepts.
   const domains = useData(
-    () => (tutorId === "cadence" && learnerApiId ? listAdaptiveDomains(learnerApiId) : Promise.resolve({ status: "success" as const, data: null })),
-    [learnerApiId, tutorId],
+    () => (learnerApiId ? listAdaptiveDomains(learnerApiId) : Promise.resolve({ status: "success" as const, data: null })),
+    [learnerApiId],
     null,
   );
-  const entryCheck = tutorId === "cadence"
-    ? (domains.data?.domains ?? []).find((d) => d.tutorSlug === tutorId)?.entryCheck
+  const entryCheckSummary = domains.status === "success"
+    ? (domains.data?.domains ?? []).find(
+        (d) => d.tutorSlug === tutorId && d.entryCheck?.available && d.subjectKey !== null,
+      )
     : undefined;
+  const entryCheck = entryCheckSummary?.entryCheck;
   // A completed or skipped check never re-offers — available + open only.
-  const entryCheckAvailable = tutorId === "cadence"
-    && domains.status === "success"
+  const entryCheckAvailable = !!entryCheckSummary
     && !!entryCheck?.available
     && entryCheck?.status !== "completed"
     && entryCheck?.status !== "skipped";
@@ -254,7 +255,9 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
             <CapabilityTile emoji="💡" title={t("capAnotherTitle")} body={t("capAnotherBody")} grow={tablet} />
           </View>
 
-          {entryCheckAvailable && entryCheck ? <EntryCheckOfferCard entryCheck={entryCheck} /> : null}
+          {entryCheckAvailable && entryCheck && entryCheckSummary?.subjectKey ? (
+            <EntryCheckOfferCard entryCheck={entryCheck} domain={entryCheckSummary.subjectKey} />
+          ) : null}
 
           <View style={[s.btnRow, { justifyContent: "flex-start" }]}>
             <Pressable
@@ -291,7 +294,13 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
  * a localized, retryable error. "Not now" dismisses — never a fabricated
  * session id, never a check offered outside a policy domain.
  */
-function EntryCheckOfferCard({ entryCheck }: { entryCheck: { sessionId: string | null; status: string | null } }) {
+function EntryCheckOfferCard({
+  entryCheck,
+  domain,
+}: {
+  entryCheck: { sessionId: string | null; status: string | null };
+  domain: string;
+}) {
   const t = useTranslations("entryCheck");
   const { navigate } = useApp();
   const learnerId = useLearnerApiId();
@@ -320,7 +329,7 @@ function EntryCheckOfferCard({ entryCheck }: { entryCheck: { sessionId: string |
     if (inProgress && entryCheck.sessionId) { open(entryCheck.sessionId); return; }
     setBusy(true);
     setErr(false);
-    const r = await offerEntryCheck(learnerId, "music");
+    const r = await offerEntryCheck(learnerId, domain);
     setBusy(false);
     const sid = r.status === "success" ? r.data?.session?.id ?? null : null;
     if (sid) open(sid);
@@ -329,7 +338,7 @@ function EntryCheckOfferCard({ entryCheck }: { entryCheck: { sessionId: string |
 
   return (
     <View style={s.offerCard} testID="entry-check-offer">
-      <Text style={s.offerTitle}>{t("title", { domain: "music" })}</Text>
+      <Text style={s.offerTitle}>{t("title", { domain })}</Text>
       <Text style={s.offerBody}>{t("body")}</Text>
       <Text style={s.offerSub}>{t("sub")}</Text>
       <View style={[s.btnRow, { justifyContent: "flex-start" }]}>

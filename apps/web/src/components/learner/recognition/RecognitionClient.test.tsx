@@ -580,15 +580,12 @@ describe("CompleteOverlay quiet celebration", () => {
     }
   });
 
-  it("keeps every honest fact in quiet mode, including the mastery numbers", async () => {
+  it("keeps honest completion facts in quiet mode without a mastery estimate", async () => {
     const el = render(<CompleteOverlay summary={SUMMARY} tutor={TUTOR} quietCelebration />);
     await settle();
-    const bar = el.querySelector('[role="progressbar"]')!;
-    expect(bar.getAttribute("aria-valuenow")).toBe("62");
-    // The bar arrives at its value rather than growing into it.
-    const fill = bar.firstElementChild as HTMLElement;
-    expect(fill.style.width).toBe("62%");
-    expect(fill.className).not.toContain("transition");
+    expect(el.querySelector('[role="progressbar"]')).toBeNull();
+    expect(el.textContent).not.toContain("%");
+    expect(el.textContent).toContain("We'll check back later to see if it stuck.");
     expect(el.textContent).toContain("Fractions on a number line");
     expect(el.textContent).toContain("Comparing fractions");
   });

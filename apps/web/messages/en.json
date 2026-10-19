@@ -3604,6 +3604,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "Lesson summaries",
+      "inSessionEstimate": "In-session estimate",
+      "estimateDisclaimer": "Not verified mastery — later review and independent checks decide that.",
+      "independentSplit": "Independent {solo} · With support {supported}",
       "finished": "{learner} finished “{lesson}” with {tutor}",
       "completedPill": "Lesson completed",
       "statMinutes": "Minutes",
@@ -5689,6 +5692,7 @@
       "completeStars": "Stars",
       "completeMinutes": "Minutes",
       "completeHints": "Hints",
+      "completeReviewLater": "We'll check back later to see if it stuck.",
       "completeMastery": "Skill mastery",
       "completeNextUp": "Next up",
       "completeHomeworkTie": "Homework connection",
@@ -6129,7 +6133,23 @@
           "save": "We could not save this lesson yet. Try again.",
           "answer": "That did not save. Try again."
         },
-        "errorRetry": "Let’s try that again"
+        "errorRetry": "Let’s try that again",
+        "errorBack": "Go back",
+        "resolverRetry": "Try again",
+        "resolverError": {
+          "assignment_not_found": "This lesson isn't ready for you yet. Ask your teacher or grown-up to check it.",
+          "objective_unconfirmed": "This lesson isn't ready for you yet. Ask your teacher or grown-up to check it.",
+          "not_in_cohort": "This lesson isn't ready for you yet. Ask your teacher or grown-up to check it.",
+          "holiday_item_not_found": "This plan activity isn't available right now.",
+          "holiday_plan_not_active": "This plan activity isn't available right now.",
+          "lesson_generation_unavailable": "We couldn't get this lesson ready. Your work is saved. Please try again soon.",
+          "content_quarantined": "This activity is being updated. Please pick another one."
+        }
+      },
+      "bridge": {
+        "buildIdea": "Let's build one idea that will help with this.",
+        "thenBack": "Then back to: {goal}",
+        "backTo": "Back to: {goal}"
       },
       "feedbackOkTitle": "You reasoned it out!",
       "feedbackRetryTitle": "Good thinking, not there yet",
@@ -6160,7 +6180,11 @@
         "nextHint": "Next hint",
         "reviewWithTutor": "Review my attempt with {tutor}",
         "repeat": "Say it again",
-        "repeatSub": "Hear this step again"
+        "repeatSub": "Hear this step again",
+        "anotherWayUnavailable": "There isn't another way ready for this step yet. You can try a hint or ask {tutor}.",
+        "hintUnavailable": "That's all the hints for this step. You can ask {tutor} or take a break.",
+        "failed": "That didn't go through. Please try again.",
+        "offline": "This help needs a connection. Your work is saved."
       },
       "presym": {
         "hearIt": "Hear it",
@@ -27084,6 +27108,8 @@
         "bridgeOnlyNote": "The lesson being taught is a grade-{objectiveGrade} building block. It is a bridge toward the grade-{grade} goal and does not count toward it.",
         "unresolvedNote": "AIVO could not confirm a grade-{grade} objective for this domain yet; the curriculum pin is flagged for review.",
         "bridgeGrade": "grade {grade}",
+        "notCreditedYet": "Work at this objective does not count toward the grade {targetGrade} target yet.",
+        "currentlyPractising": "Currently practising: {skill}",
         "bridgeNeverCredits": "A bridge never credits the target. The learner sees a warm-up; adults see the bridge and the objective it serves.",
         "readingDemand": "Reading demand: grade-{band} text (separate from the target)",
         "language": "Instruction: {lang}",

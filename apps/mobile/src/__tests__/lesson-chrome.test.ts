@@ -16,28 +16,30 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../../.."); // apps/mobile/src/__tests__ → repo root
 const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8");
 
-test("App.tsx: phone lesson mode suppresses the greeting header and hands the stage the full column", () => {
+test("LearnerAppLayout: lesson mode suppresses the greeting header and keeps a stable stage slot", () => {
   const app = read("apps/mobile/App.tsx");
+  const layout = read("apps/mobile/src/components/LearnerAppLayout.tsx");
   // The lesson-mode branch exists and keys on the stage screens.
   assert.match(app, /const lessonMode = screen === "stage" \|\| screen === "tutor"/);
-  // In lesson mode the stage gets a flex column (it owns scrolling + footer)…
-  assert.match(app, /lessonMode \? \(\s*<View style=\{\{ flex: 1 \}\}>/);
-  // …and the greeting header renders only on the non-lesson branch.
-  const phoneBranch = app.slice(app.indexOf("const lessonMode"));
-  const headerIdx = phoneBranch.indexOf("<LearnerHeader />");
-  const elseIdx = phoneBranch.indexOf(") : (");
-  assert.ok(headerIdx > elseIdx, "LearnerHeader must live on the non-lesson branch only");
+  assert.match(app, /<LearnerAppLayout/);
+  // Lesson mode keeps the same flex body while width changes only toggle chrome.
+  assert.match(layout, /const shellBody = lessonMode \? \(\s*<View style=\{\{ flex: 1 \}\}>/);
+  assert.match(layout, /\{lessonMode \? null : <LearnerHeader tablet=\{tablet\} \/>\}/);
+  assert.match(layout, /tablet && showNav \? <NavRail role="learner" tier=\{theme\} \/> : null/);
+  assert.match(layout, /!tablet && showNav && !lessonMode \? <LearnerTabBar \/> : null/);
+  assert.match(layout, /<KeyboardAwareScrollView\s+testID="shell-body-learner"/);
 });
 
-test("TutorStage: phone owns its scroll and docks the ONE Support control in a safe-area footer", () => {
+test("TutorStage: one stable frame docks compact Support in a safe-area footer", () => {
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
   const frame = read("apps/mobile/src/components/PhoneLessonFrame.tsx");
-  // The stage renders its own phone column (PhoneLessonFrame, P06)…
+  // The stage uses the same frame across size classes…
   assert.match(stage, /<PhoneLessonFrame\s/);
-  // …with the W2 §4.7 Support FAB handed to the frame, which docks it below
-  // the column's ScrollView…
-  assert.match(stage, /fab=\{inLesson \? <SupportLauncher variant="fab"/);
-  assert.match(frame, /<\/ScrollView>\s*\{fab \? \(\s*<View\s+style=\{\[s\.fabSlot/);
+  // …with the W2 §4.7 Support FAB only in compact layout, below a
+  // keyboard-aware column…
+  assert.match(stage, /fab=\{compact && inLesson \? <SupportLauncher variant="fab"/);
+  assert.match(frame, /<\/KeyboardAwareScrollView>\s*\{fab \? \(\s*<View\s+style=\{\[s\.fabSlot/);
+  assert.match(frame, /<KeyboardAwareScrollView[\s\S]*?bottomOffset=\{24\}/);
   // …padded by the real safe-area insets (null-safe context, no throw).
   assert.match(frame, /SafeAreaInsetsContext/);
   assert.match(frame, /Math\.max\(insets\?\.bottom \?\? 0, 0\)/);
@@ -56,9 +58,11 @@ test("TutorStage: stage UI + AAC strip come from the SHARED presentation contrac
   assert.ok(!stage.includes("functioningLevel : 1"), "the retired ': 1' standard fallback must not come back");
   // Phone: top segment bar only when the contract says "top"…
   assert.match(stage, /shellPresentation\.stageUi === "top" \? \(\s*<StageRoadmap variant="top"/);
-  // …tablet: the "My lesson" side rail only when it says "side".
-  assert.match(stage, /shellPresentation\.stageUi === "side" \? \(/);
-  assert.match(stage, /<StageRoadmap variant="side"/);
+  // …expanded: the "My lesson" side rail only when the contract says "side".
+  assert.match(
+    stage,
+    /expanded && shellPresentation\.stageUi === "side" \? \(\s*<StageRoadmap\s+variant="side"/,
+  );
   // AAC quick words render per the contract's showAacStrip (W2 §4.8), or for
   // any learner who chose the AAC board as their way to answer (D1).
   assert.match(
@@ -79,7 +83,7 @@ test("48px target floor: W2 shell controls + chat composer (spec §2 target size
   // The Support launcher (56), sheet items (72), exit + read-aloud (44).
   assert.match(shellW2, /supportLauncher: \{[^}]*minHeight: 56/);
   assert.match(shellW2, /sheetItem: \{ minHeight: 72/);
-  assert.match(shellW2, /exitBtn: \{ minHeight: 44/);
+  assert.match(shellW2, /exitBtn: \{ minHeight: 48/);
   assert.match(shellW2, /readAloudBtn: \{ width: 44, height: 44/);
   const chat = read("apps/mobile/src/components/LessonChat.tsx");
   assert.match(chat, /chip: \{[^}]*minHeight: 48/);

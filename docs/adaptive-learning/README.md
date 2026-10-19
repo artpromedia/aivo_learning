@@ -31,3 +31,6 @@ lessons.** "The LLM will adapt it" is not an implementation.
 | [child-profile-teaching-wire-contract.md](./child-profile-teaching-wire-contract.md) | Frontend handoff: concept intake, prepare states, `/adapt`, entry checks, adult read models, agent plan/replan/outcome rendering rules |
 | [platform-promise-followup-oct-2026.md](./platform-promise-followup-oct-2026.md) | PF01–PF08 closure matrix, invariant owners, tutor plan/replan/outcome contracts and typed errors, migration 0321, historical-impact dry run, qualification statuses |
 | [tutor-objective-coverage-ledger.md](./tutor-objective-coverage-ledger.md) | Generated 14-tutor × pack × functioning-level objective-coverage ledger |
+| [child-profile-frontend-inventory.md](./child-profile-frontend-inventory.md) | F1 frontend-only inventory of the learner lesson shell, adult views, entry checks, launch routes, and tests |
+| [child-profile-frontend-consumer-contract.md](./child-profile-frontend-consumer-contract.md) | Frontend consumer contract for the child-profile adaptive teaching changes |
+| [pf-followup-frontend-closure.md](./pf-followup-frontend-closure.md) | Frontend closure matrix for the Platform Promise follow-up (PF01–PF08 and Prompt F2) |

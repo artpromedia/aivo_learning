@@ -197,6 +197,10 @@ describe("SessionReviewClient", () => {
       ),
     );
     await render(<SessionReviewClient learnerId="l1" sessionId="sess-1" />);
+    expect(text()).toContain("In-session estimate");
+    expect(text()).toContain("Not verified mastery — later review and independent checks decide that.");
+    expect(text()).toContain("Independent 3 · With support 1");
+    expect(text()).not.toContain("Skill mastery");
     expect(text()).toContain("Supports used");
     expect(text()).toContain("Hints × 2");
     expect(text()).toContain("Counts are from this session only.");

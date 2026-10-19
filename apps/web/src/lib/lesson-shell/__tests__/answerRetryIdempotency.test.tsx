@@ -52,7 +52,7 @@ const api = vi.hoisted(() => ({
 vi.mock("@/lib/api/lesson-shell", () => api);
 vi.mock("@/lib/lesson/source-label", () => ({ readContentProvenance: () => null }));
 
-import { useLessonSession } from "../useLessonSession";
+import { clientTimingForStep, prepareResolverErrorAction, useLessonSession } from "../useLessonSession";
 
 const lesson: Lesson = NOVA_TEMPLATES[0].lesson;
 const guided = lesson.steps.find((s): s is Step => s.kind === "guided")!;
@@ -258,6 +258,100 @@ describe("useLessonSession — one attempt key per attempt across transport retr
     expect(await answer({ choiceIndex: 1 })).not.toBeNull();
     const keys = answerCalls().map((c) => c.clientEventId);
     expect(keys[1]).not.toBe(keys[0]);
+  });
+});
+
+describe("useLessonSession — live support feedback and answer timing", () => {
+  it("does not send a second support request while one is pending", async () => {
+    await mount();
+    let resolveSupport!: (value: unknown) => void;
+    api.sendLessonShellEvent.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSupport = resolve;
+      }),
+    );
+
+    let firstRequest!: Promise<unknown>;
+    await act(async () => {
+      firstRequest = view.stuck();
+      await Promise.resolve();
+    });
+    expect(view.supportPending).toBe("hint");
+
+    let secondResult: unknown;
+    await act(async () => {
+      secondResult = await view.anotherWay();
+    });
+    expect(secondResult).toBeNull();
+    expect(api.sendLessonShellEvent).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveSupport(ok({ support: { kind: "hint", text: "Look at the first part." } }));
+      await firstRequest;
+    });
+    expect(view.supportPending).toBeNull();
+    expect(api.sendLessonShellEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports unavailable, failed, and offline support without claiming success", async () => {
+    await mount();
+
+    api.sendLessonShellEvent.mockResolvedValueOnce(ok({ support: null }));
+    await act(async () => {
+      await view.anotherWay();
+    });
+    expect(view.supportNotice).toEqual({ control: "another_way", kind: "none_available" });
+
+    api.sendLessonShellEvent.mockResolvedValueOnce(networkError);
+    await act(async () => {
+      await view.stuck();
+    });
+    expect(view.supportNotice).toEqual({ control: "hint", kind: "failed" });
+
+    await act(async () => {
+      window.dispatchEvent(new Event("offline"));
+    });
+    api.sendLessonShellEvent.mockResolvedValueOnce(networkError);
+    await act(async () => {
+      await view.anotherWay();
+    });
+    expect(view.supportNotice).toEqual({ control: "another_way", kind: "offline" });
+  });
+
+  it("sends bounded integer clientMs only when the step-start timestamp exists", async () => {
+    expect(clientTimingForStep(null, 10_000)).toEqual({});
+    expect(clientTimingForStep(0, 4_000_000)).toEqual({ clientMs: 3_600_000 });
+    expect(clientTimingForStep(2_000, 1_000)).toEqual({ clientMs: 0 });
+
+    const originalNow = Date.now;
+    try {
+      Date.now = () => 10_000;
+      api.answerLessonShellStep.mockImplementation(serverVerdict("correct"));
+      await mount();
+      Date.now = () => 12_345;
+      await answer({ choiceIndex: 1 });
+      expect(answerCalls()[0]).toMatchObject({ clientMs: 2_345 });
+    } finally {
+      Date.now = originalNow;
+    }
+  });
+});
+
+describe("prepare resolver error actions", () => {
+  it.each([
+    "assignment_not_found",
+    "objective_unconfirmed",
+    "not_in_cohort",
+    "holiday_item_not_found",
+    "holiday_plan_not_active",
+    "content_quarantined",
+  ] as const)("returns back for %s", (code) => {
+    expect(prepareResolverErrorAction(code)).toBe("back");
+  });
+
+  it("returns retry only for lesson generation being unavailable", () => {
+    expect(prepareResolverErrorAction("lesson_generation_unavailable")).toBe("retry");
+    expect(prepareResolverErrorAction("prepare")).toBeNull();
   });
 });
 

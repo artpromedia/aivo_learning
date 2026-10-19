@@ -2294,6 +2294,7 @@
       "completeStars": "Estrelas",
       "completeMinutes": "Minutos",
       "completeHints": "Dicas",
+      "completeReviewLater": "Vamos voltar mais tarde para ver se você se lembrou.",
       "completeMastery": "Domínio da habilidade",
       "completeNextUp": "A seguir",
       "completeHomeworkTie": "Conexão com o dever",
@@ -2734,7 +2735,23 @@
           "save": "Ainda não conseguimos salvar esta aula. Tente de novo.",
           "answer": "Isso não foi salvo. Tente de novo."
         },
-        "errorRetry": "Começar"
+        "errorRetry": "Começar",
+        "errorBack": "Voltar",
+        "resolverRetry": "Tentar novamente",
+        "resolverError": {
+          "assignment_not_found": "Esta lição ainda não está pronta para você. Peça ao professor ou a um adulto para conferir.",
+          "objective_unconfirmed": "Esta lição ainda não está pronta para você. Peça ao professor ou a um adulto para conferir.",
+          "not_in_cohort": "Esta lição ainda não está pronta para você. Peça ao professor ou a um adulto para conferir.",
+          "holiday_item_not_found": "Esta atividade do plano não está disponível agora.",
+          "holiday_plan_not_active": "Esta atividade do plano não está disponível agora.",
+          "lesson_generation_unavailable": "Não conseguimos preparar esta lição. Seu trabalho está salvo. Tente novamente em breve.",
+          "content_quarantined": "Esta atividade está sendo atualizada. Escolha outra, por favor."
+        }
+      },
+      "bridge": {
+        "buildIdea": "Vamos construir uma ideia que vai ajudar nisso.",
+        "thenBack": "Depois, de volta a: {goal}",
+        "backTo": "De volta a: {goal}"
       },
       "feedbackOkTitle": "Você raciocinou e conseguiu!",
       "feedbackRetryTitle": "Bem pensado — ainda não é isso",
@@ -2765,7 +2782,11 @@
         "nextHint": "Próxima dica",
         "reviewWithTutor": "Revisar minha tentativa com {tutor}",
         "repeat": "Repetir",
-        "repeatSub": "Ouvir este passo de novo"
+        "repeatSub": "Ouvir este passo de novo",
+        "anotherWayUnavailable": "Ainda não há outra forma pronta para esta etapa. Você pode tentar uma dica ou perguntar a {tutor}.",
+        "hintUnavailable": "Estas são todas as dicas desta etapa. Você pode perguntar a {tutor} ou fazer uma pausa.",
+        "failed": "Não foi possível concluir. Tente novamente.",
+        "offline": "Esta ajuda precisa de conexão. Seu trabalho está salvo."
       },
       "presym": {
         "hearIt": "Ouça",
@@ -5620,6 +5641,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "Resumos de lições",
+      "inSessionEstimate": "Estimativa desta sessão",
+      "estimateDisclaimer": "Não é domínio comprovado — revisões posteriores e verificações independentes é que vão determinar isso.",
+      "independentSplit": "De forma independente: {solo} · Com apoio: {supported}",
       "finished": "{learner} concluiu “{lesson}” com {tutor}",
       "completedPill": "Lição concluída",
       "statMinutes": "Minutos",
@@ -27086,6 +27110,8 @@
         "bridgeOnlyNote": "A lição ensinada é um bloco básico do {objectiveGrade}º ano. É uma ponte para a meta do {grade}º ano e não conta para ela.",
         "unresolvedNote": "A AIVO ainda não conseguiu confirmar um objetivo do {grade}º ano para este domínio; a fixação curricular foi marcada para revisão.",
         "bridgeGrade": "{grade}º ano",
+        "notCreditedYet": "O trabalho neste objetivo ainda não conta para a meta do {targetGrade}º ano.",
+        "currentlyPractising": "Praticando no momento: {skill}",
         "bridgeNeverCredits": "Uma ponte nunca credita o alvo. O aluno vê um aquecimento; os adultos veem a ponte e o objetivo que ela serve.",
         "readingDemand": "Demanda de leitura: texto do {band}º ano (separada do alvo)",
         "language": "Instrução: {lang}",

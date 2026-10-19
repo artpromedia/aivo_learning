@@ -45,7 +45,7 @@ import {
   trackFunnelEvent,
 } from "@mobile/analytics/productAnalytics";
 import { RoleBadge } from "@mobile/components/chrome";
-import { BottomTabs, NavSheet, NavRail, LearnerTabBar } from "@mobile/components/navchrome";
+import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useData } from "@mobile/useData";
@@ -57,7 +57,6 @@ import { _resetLearnerAnalytics, configureLearnerAnalytics } from "@/lib/learner
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
-import { LearnerHeader } from "@mobile/components/LearnerHeader";
 import { Splash } from "@mobile/screens/Splash";
 import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
@@ -119,7 +118,6 @@ import { LearnerWork } from "@mobile/screens/LearnerWork";
 import { Billing } from "@mobile/screens/Billing";
 import { ParentFocus } from "@mobile/screens/ParentFocus";
 import { FocusDeviceSetup } from "@mobile/screens/FocusDeviceSetup";
-import { FocusBlockedCard } from "@mobile/components/FocusSessionChrome";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 import { Settings } from "@mobile/screens/Settings";
 import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
@@ -145,6 +143,7 @@ import { topLevelScreens } from "@mobile/navigation/destinations";
 import { LinkRecovery } from "@mobile/screens/LinkRecovery";
 import { NavBadgeProvider } from "@mobile/navigation/navBadges";
 import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
+import { LearnerAppLayout } from "@mobile/components/LearnerAppLayout";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
 import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
@@ -252,7 +251,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
-    case "stage": case "tutor": body = <TutorStage tablet={tablet} />; break;
+    case "stage": case "tutor": body = <TutorStage />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     case "link-recovery": body = <LinkRecovery />; break;
     // Keep-It-Fresh delayed retrieval (LEARNER-RETENTION-03) — consumes the
@@ -266,76 +265,20 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     // servable plan envelope exists) — the home itself is unchanged.
     default: body = <TodayGate tablet={tablet} />;
   }
-  if (tablet) {
-    return (
-      <View style={{ flex: 1, flexDirection: "row", backgroundColor: theme.bg }} testID="auth-signed-in-shell">
-        {showNav ? <NavRail role="learner" tier={theme} /> : null}
-        <View style={{ flex: 1 }}>
-          <NavGuardDialog />
-          {/* The ONE supportive intercept card for every guard-blocked target. */}
-          <FocusBlockedCard />
-          <LearnerBackRow tint={theme.text} />
-          <LearnerHeader tablet />
-          {/* shell-body-learner: E2E anchor · the learner shell composed. */}
-          <KeyboardAwareScrollView testID="shell-body-learner" contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
-            <ScreenBody screen={screen}>{body}</ScreenBody>
-          </KeyboardAwareScrollView>
-        </View>
-      </View>
-    );
-  }
   // Lesson mode (Design: AIVO Learner Shell spec §2 · condensed lesson
-  // chrome): while the tutor stage is up on a phone, the greeting header is
-  // suppressed (the stage's own W2 shell header is the ONE header above the
-  // activity; LearnerBackRow keeps the back affordance) and the stage gets
-  // the full flex column so it can own scrolling and float the W2 Support
-  // control over the column (see TutorStage).
+  // chrome): the stage owns the full flex column at every width, while the
+  // stage itself chooses its responsive composition and scrolling.
   const lessonMode = screen === "stage" || screen === "tutor";
   return (
-    <View style={{ flex: 1, backgroundColor: theme.bg }} testID="auth-signed-in-shell">
-      <NavGuardDialog />
-      {/* The ONE supportive intercept card for every guard-blocked target. */}
-      <FocusBlockedCard />
-      <LearnerBackRow tint={theme.text} />
-      {lessonMode ? (
-        <View style={{ flex: 1 }}>
-          <ScreenBody screen={screen}>{body}</ScreenBody>
-        </View>
-      ) : (
-        <>
-          <LearnerHeader />
-          {/* shell-body-learner: the SAME E2E anchor the tablet branch carries —
-              "the learner shell composed" on either form factor (the tab bar
-              below is phone-only; the tablet renders the rail instead). */}
-          <KeyboardAwareScrollView
-            testID="shell-body-learner"
-            contentContainerStyle={{ padding: 18, paddingBottom: showNav ? 120 : 40, width: "100%" }}
-            showsVerticalScrollIndicator={false}
-            bottomOffset={24}
-          >
-            <ScreenBody screen={screen}>{body}</ScreenBody>
-          </KeyboardAwareScrollView>
-          {/* W1 §6: registry-driven learner tab bar (Home/Learn/Homework/
-              Rewards) with the pinned Calm control; suppressed entirely for
-              the no-nav profiles and while the lesson surface owns the
-              viewport. */}
-          {showNav ? <LearnerTabBar /> : null}
-        </>
-      )}
-    </View>
-  );
-}
-
-/** Learner back row · the learner header is a full-bleed greeting card with no
- *  chrome to host a control, so back sits above it and collapses to nothing at
- *  the root of the trail. */
-function LearnerBackRow({ tint }: { tint?: string }) {
-  const { canGoBack } = useApp();
-  if (!canGoBack) return null;
-  return (
-    <View style={{ paddingHorizontal: 12, paddingTop: 6 }}>
-      <BackButton tint={tint} />
-    </View>
+    <LearnerAppLayout
+      tablet={tablet}
+      showNav={showNav}
+      lessonMode={lessonMode}
+      theme={theme}
+      screen={screen}
+      body={body}
+      contentMaxWidth={contentWidth(screen)}
+    />
   );
 }
 

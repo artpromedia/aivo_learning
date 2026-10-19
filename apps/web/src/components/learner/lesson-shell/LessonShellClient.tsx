@@ -28,6 +28,7 @@ import {
 } from "@/components/home/contract";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { useStageSound } from "@/lib/lesson-shell/useStageSound";
@@ -495,7 +496,10 @@ export function LessonShellClient({
     awaitingNext: view.awaitingNext,
     onBreak: !!view.onBreak,
     online: view.online,
-    errorCode: view.errorCode ?? null,
+    errorCode:
+      view.errorCode === "prepare" || view.errorCode === "save" || view.errorCode === "answer"
+        ? view.errorCode
+        : null,
   };
   const uiState = deriveLessonShellUiState(sessionSnapshot);
   const started = lessonStarted(sessionSnapshot);
@@ -593,6 +597,25 @@ export function LessonShellClient({
             context={view.stateContext}
             onRetry={() => view.start()}
           />
+        </ShellStateRoot>
+      );
+    }
+    const resolverErrorAction = prepareResolverErrorAction(view.errorCode);
+    if (resolverErrorAction && view.errorCode) {
+      return (
+        <ShellStateRoot uiState={uiState}>
+          <div className="mx-auto max-w-md px-4 py-16 text-center">
+            <p role="alert" className="font-semibold text-ink">
+              {t(`session.resolverError.${view.errorCode}`)}
+            </p>
+            <button
+              type="button"
+              onClick={() => resolverErrorAction === "retry" ? view.start() : router.push("/learner/stages")}
+              className="mt-4 rounded-pill bg-violet-700 px-5 py-3 font-bold text-white"
+            >
+              {resolverErrorAction === "retry" ? t("session.resolverRetry") : t("session.errorBack")}
+            </button>
+          </div>
         </ShellStateRoot>
       );
     }
@@ -891,6 +914,25 @@ export function LessonShellClient({
       {/* WS8 E — today's goal in learner words; the warm-up chip is the only
           learner-visible trace of a prerequisite bridge. Server-provided. */}
       <GoalCard goal={view.lessonGoal} tutor={tutor} largeText={largeText} />
+      {view.lessonGoal?.goal && step.objectiveRole === "bridge" ? (
+        <div
+          data-testid="lesson-bridge-return"
+          className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-[13px] font-semibold text-violet-950"
+        >
+          <p>{t("bridge.buildIdea")}</p>
+          <p className="mt-1">{t("bridge.thenBack", { goal: view.lessonGoal.goal })}</p>
+        </div>
+      ) : null}
+      {view.lessonGoal?.goal &&
+      step.objectiveRole === "target" &&
+      lesson.steps[view.stepIndex - 1]?.objectiveRole === "bridge" ? (
+        <div
+          data-testid="lesson-bridge-return"
+          className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-[13px] font-semibold text-violet-950"
+        >
+          {t("bridge.backTo", { goal: view.lessonGoal.goal })}
+        </div>
+      ) : null}
 
       {/* Applied switch_modality (spec §2): one polite SR line per applied
           re-presentation of this step, same idea, new way, named plainly.
@@ -1010,9 +1052,15 @@ export function LessonShellClient({
         />
       )}
 
-      {(view.phase !== "idle" || view.feedback) && !isStageStep && (
+      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && (
         <div className="mt-4">
-          <FeedbackBanner phase={view.phase} text={view.feedback} onTryHint={() => void view.stuck()} />
+          <FeedbackBanner
+            phase={view.phase}
+            text={view.feedback}
+            onTryHint={() => void view.stuck()}
+            supportNotice={supportOpen ? null : view.supportNotice}
+            tutorName={tutor.name}
+          />
         </div>
       )}
 
@@ -1213,6 +1261,8 @@ export function LessonShellClient({
         wide={wideSupport}
         revealedHints={view.revealedHints}
         hintsTotal={step.hintCount ?? 0}
+        supportPending={view.supportPending}
+        supportNotice={supportOpen ? view.supportNotice : null}
         onReadAloud={() => readAloudWithSweep(readText)}
         onAnotherWay={() => void view.anotherWay()}
         onHint={() => void view.stuck()}
