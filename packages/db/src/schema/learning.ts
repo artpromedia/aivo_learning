@@ -14,6 +14,7 @@ import {
   primaryKey,
   index,
   uniqueIndex,
+  check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { learners } from "./learners.js";
@@ -425,7 +426,7 @@ export const tutorLearningPlans = pgTable(
       .notNull(),
     sessionId: uuid("session_id").references(() => tutorSessions.id),
     tutorKey: varchar("tutor_key", { length: 32 }).notNull(),
-    /** active | superseded | completed | abandoned. */
+    /** active | superseded | completed | abandoned | duplicate_root (0321). */
     status: varchar("status", { length: 16 }).default("active").notNull(),
     /** The full TutorLearningPlanV2 document (contract-validated). */
     document: jsonb("document").notNull(),
@@ -435,6 +436,12 @@ export const tutorLearningPlans = pgTable(
   },
   (t) => [
     uniqueIndex("tutor_learning_plans_plan_version_uq").on(t.planId, t.planVersion),
+    // Migration 0321 (PF06): one canonical ROOT plan per agent session —
+    // concurrent first creation resolves in the database. Pre-existing
+    // duplicate roots are kept as history with status 'duplicate_root'.
+    uniqueIndex("tutor_learning_plans_session_root_uq")
+      .on(t.sessionId)
+      .where(sql`"plan_version" = 1 AND "session_id" IS NOT NULL AND "status" <> 'duplicate_root'`),
     index("tutor_learning_plans_session_idx").on(t.sessionId),
     index("tutor_learning_plans_learner_idx").on(t.learnerId, t.tutorKey),
   ],
@@ -469,7 +476,18 @@ export const tutorOutcomeRecords = pgTable(
     document: jsonb("document").notNull(),
     /** Next scheduled retrieval checkpoint, denormalized for the scheduler. */
     nextReviewAt: timestamp("next_review_at", { withTimezone: true }),
+    /**
+     * Migration 0321 (PF06): `provisional` = written at session close with
+     * no per-segment evidence (enrichable by verified evidence); `final` =
+     * the explicit outcome boundary. Pre-0321 rows are `final`.
+     */
+    completeness: varchar("completeness", { length: 16 }).default("final").notNull(),
+    /** Compare-and-swap counter for enrichment of a provisional record. */
+    summaryRevision: integer("summary_revision").default(1).notNull(),
+    /** Documents this record replaced on enrichment (history, never lost). */
+    priorDocuments: jsonb("prior_documents").default([]).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     // Migration 0280: the one-record-per-session invariant is enforced by
@@ -480,6 +498,41 @@ export const tutorOutcomeRecords = pgTable(
       .where(sql`"session_id" IS NOT NULL`),
     index("tutor_outcome_records_learner_idx").on(t.learnerId, t.tutorKey),
     index("tutor_outcome_records_review_idx").on(t.nextReviewAt),
+    check("tutor_outcome_records_completeness_ck", sql`${t.completeness} IN ('provisional', 'final')`),
+  ],
+);
+
+/**
+ * Migration 0321 (PF04/PF05): the canonical consumption identity of a
+ * scoring receipt or lesson-shell verdict. A receipt backs at most ONE
+ * outcome record per tenant — across requests, retries, close/outcome
+ * ordering and sessions — so a replay can never create a second learning
+ * effect. Written in the same transaction as the outcome record.
+ */
+export const tutorOutcomeReceiptClaims = pgTable(
+  "tutor_outcome_receipt_claims",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    /** `surface_submit:<receiptId>` or `lesson_shell_step:<eventId>`. */
+    receiptKey: text("receipt_key").notNull(),
+    outcomeRecordId: uuid("outcome_record_id")
+      .references(() => tutorOutcomeRecords.id)
+      .notNull(),
+    sessionId: uuid("session_id")
+      .references(() => tutorSessions.id)
+      .notNull(),
+    segmentId: varchar("segment_id", { length: 96 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("tutor_outcome_receipt_claims_key_uq").on(t.tenantId, t.receiptKey),
+    index("tutor_outcome_receipt_claims_record_idx").on(t.outcomeRecordId),
   ],
 );
 
@@ -511,6 +564,14 @@ export const tutorScoringReceipts = pgTable(
     score: real("score"),
     /** sha256 hex over the scored response body — ties verdict to submission. */
     responseDigest: varchar("response_digest", { length: 64 }).notNull(),
+    /**
+     * Migration 0321 (PF04): the reviewed activity and exact pack version
+     * the served surface came from, copied from tutor_served_surfaces at
+     * verdict time. NULL on legacy receipts = unverified link.
+     */
+    activityId: text("activity_id"),
+    contentPackId: text("content_pack_id"),
+    contentPackVersion: text("content_pack_version"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
@@ -543,6 +604,10 @@ export const tutorServedSurfaces = pgTable(
     surfaceId: text("surface_id").notNull(),
     /** The SurfaceScoringSpec derived from the server-held content pack. */
     scoring: jsonb("scoring").notNull(),
+    /** Migration 0321 (PF04): served activity + exact pack version. */
+    activityId: text("activity_id"),
+    contentPackId: text("content_pack_id"),
+    contentPackVersion: text("content_pack_version"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [

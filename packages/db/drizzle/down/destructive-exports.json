@@ -390,5 +390,42 @@
       ],
       "where": "instruction_contract IS NOT NULL OR contract_digest IS NOT NULL OR contract_conformance IS NOT NULL"
     }
+  ],
+  "0321_tutor_evidence_lifecycle": [
+    {
+      "table": "tutor_outcome_receipt_claims"
+    },
+    {
+      "table": "tutor_outcome_records",
+      "columns": [
+        "id",
+        "session_id",
+        "completeness",
+        "summary_revision",
+        "prior_documents",
+        "updated_at"
+      ],
+      "where": "completeness <> 'final' OR summary_revision > 1 OR prior_documents <> '[]'::jsonb"
+    },
+    {
+      "table": "tutor_scoring_receipts",
+      "columns": [
+        "id",
+        "activity_id",
+        "content_pack_id",
+        "content_pack_version"
+      ],
+      "where": "activity_id IS NOT NULL OR content_pack_id IS NOT NULL"
+    },
+    {
+      "table": "tutor_served_surfaces",
+      "columns": [
+        "id",
+        "activity_id",
+        "content_pack_id",
+        "content_pack_version"
+      ],
+      "where": "activity_id IS NOT NULL OR content_pack_id IS NOT NULL"
+    }
   ]
 }

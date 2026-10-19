@@ -159,6 +159,28 @@ describe("validateTutorLearningPlanV2", () => {
     expect(validateTutorLearningPlanV2(validPlan())).toEqual([]);
   });
 
+  it("PF03/Q06: refuses segments whose skill is not the objective (unless an explicit bridge/probe)", () => {
+    const plan = validPlan();
+    plan.objective.skillIds = ["science.cell"];
+    for (const s of plan.segments) s.skillId = "science.other";
+    const codes = validateTutorLearningPlanV2(plan).map((i) => i.code);
+    expect(codes).toContain("segment_objective_mismatch");
+    expect(codes.filter((c) => c === "segment_objective_mismatch").length).toBe(plan.segments.length);
+  });
+
+  it("PF03: a prerequisite bridge teaches its own skill, returns to a real segment, never earns independent credit", () => {
+    const plan = validPlan();
+    plan.segments.splice(2, 0, segment({
+      segmentId: "b1", phase: "concept", skillId: "ccss-math.2.G.A.3",
+      objectiveRole: "prerequisite_bridge", returnToSegmentId: "s3",
+    }));
+    expect(validateTutorLearningPlanV2(plan)).toEqual([]);
+    plan.segments[2] = { ...plan.segments[2]!, returnToSegmentId: "nowhere" };
+    expect(validateTutorLearningPlanV2(plan).map((i) => i.code)).toContain("bridge_without_return");
+    plan.segments[2] = { ...plan.segments[2]!, returnToSegmentId: "s3", skillId: "ccss-math.3.NF.A.1" };
+    expect(validateTutorLearningPlanV2(plan).map((i) => i.code)).toContain("bridge_on_objective_skill");
+  });
+
   it("refuses a plan that skips required loop phases", () => {
     const plan = validPlan();
     plan.segments = plan.segments.filter((s) => s.phase !== "transfer" && s.phase !== "context");
@@ -457,11 +479,43 @@ describe("validateTutorOutcomeRecordV1", () => {
       result: "demonstrated",
       responseMethod: "selection",
       observedAt: "2026-09-01T00:22:00Z",
+      linkage: { linkStatus: "verified", unverifiedReasons: [], supportRecord: "server_recorded", answerExposed: false },
+      novelty: { verified: true, basis: "context_family_unexposed" },
     };
     expect(transferSatisfiesMastery(base)).toBe(true);
     expect(transferSatisfiesMastery({ ...base, evidenceChannel: "supported" })).toBe(false);
     expect(transferSatisfiesMastery({ ...base, result: "partial" })).toBe(false);
     expect(transferSatisfiesMastery({ ...base, novelContextFamily: "food sharing" })).toBe(false);
+  });
+
+  it("PF05/Q07: different context strings alone never establish transfer", () => {
+    const labelsOnly: TutorTransferEvidence = {
+      evidenceId: "t-2",
+      skillId: "s",
+      planId: "plan-1",
+      planVersion: 1,
+      segmentId: "s8",
+      sourceContextFamily: "food sharing",
+      novelContextFamily: "travel",
+      evidenceChannel: "independent",
+      result: "demonstrated",
+      responseMethod: "selection",
+      observedAt: "2026-09-01T00:22:00Z",
+    };
+    expect(transferSatisfiesMastery(labelsOnly)).toBe(false);
+    const linked = {
+      ...labelsOnly,
+      linkage: { linkStatus: "verified" as const, unverifiedReasons: [], supportRecord: "server_recorded" as const, answerExposed: false },
+    };
+    expect(transferSatisfiesMastery({ ...linked, novelty: { verified: false, basis: "activity_previously_exposed" } })).toBe(false);
+    expect(transferSatisfiesMastery({ ...linked, novelty: { verified: true, basis: "context_family_unexposed" } })).toBe(true);
+    expect(
+      transferSatisfiesMastery({
+        ...linked,
+        novelty: { verified: true, basis: "context_family_unexposed" },
+        linkage: { ...linked.linkage, supportRecord: "unrecorded" },
+      }),
+    ).toBe(false);
   });
 });
 
