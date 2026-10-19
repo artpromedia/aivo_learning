@@ -153,6 +153,52 @@ mustContain(
   "the R07 regression reproduction must stay executable",
 );
 
+// 8. Child-Profile Adaptive Teaching pack (Oct 2026, A01–A07):
+//    - A01/R6: the per-serve qualification decision replaces the global-only
+//      enforcement check, and an invalid setting fails CLOSED;
+//    - A04: homework runs the same planner/contract path (planHomeworkSupport
+//      — the contract block is no longer gated on lesson mode);
+//    - A05: the sequencer treats missing graph nodes as unresolved and the
+//      planner bridges through the bounded prerequisite walk;
+//    - A06/R4: help signals resolve through the deterministic action policy
+//      and the /adapt route persists versioned revisions;
+//    - A07: the governing profile lookup is typed (temporary failure is a
+//      recoverable state, never "planning without accommodations").
+mustContain(
+  "services/learning-svc/src/routes/lesson-shell.ts",
+  [
+    "decideServingQualification(",
+    "lookupGoverningProfile(",
+    "planHomeworkSupport(",
+    "profile_temporarily_unavailable",
+    "persistPrerequisiteFrontier(",
+    "/api/learning/lesson-shell/:sessionId/adapt",
+    "decideAdaptiveAction(",
+    "lessonShellPlanRevisions",
+  ],
+  "every serve (lesson and homework) is planned from a typed governing-profile lookup, checked under the per-serve qualification policy, persists its prerequisite frontier, and help signals change instruction through the versioned action policy",
+);
+mustContain(
+  "services/learning-svc/src/services/instruction-contract-enforcement.ts",
+  ['return { mode: "enforce", source: "invalid" }', "qualified_cell_always_enforces"],
+  "an invalid enforcement value fails closed, and a qualified cell always enforces (A01)",
+);
+mustContain(
+  "services/learning-svc/src/services/skill-sequencer.ts",
+  ['if (!p) return "unresolved";', '"prerequisite-assumed-provisional"'],
+  "a missing graph node is unresolved, never satisfied, and a below-band assumption is recorded as provisional (A05)",
+);
+mustContain(
+  "services/learning-svc/src/services/adaptive-lesson-planner.ts",
+  ["walkPrerequisites(", "prerequisiteWalk"],
+  "the planner bridges through the bounded, evidence-driven prerequisite walk (A05)",
+);
+mustContain(
+  "services/learning-svc/tests/a05-prerequisite-walk-planner.test.ts",
+  ['assert.equal(teach[0], "aivo.sci.living-things")'],
+  "the J3 below-band drill-down reproduction must stay executable",
+);
+
 // 6. The negative guarantees must stay tested.
 mustContain(
   "packages/pedagogy/src/__tests__/adaptive-resolvers.test.ts",

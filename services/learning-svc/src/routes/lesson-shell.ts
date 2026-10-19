@@ -35,6 +35,7 @@ import {
   lessonSessions,
   lessonShellEvents,
   lessonSessionSummaries,
+  lessonShellPlanRevisions,
 } from "@aivo/db";
 import { resolveAssignmentEntry } from "../services/assignment-entry.js";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
@@ -73,6 +74,13 @@ import {
   projectStepsForClient,
   projectSummaryForAudience,
   recordHint,
+  adaptiveLedgerOf,
+  applyAdaptation,
+  isItemExposed,
+  composeAdaptation,
+  inPlaceTextOf,
+  itemHistoryFor,
+  stepAffordancesFor,
   revealFor,
   RESPONSE_METHODS,
   resumeShell,
@@ -148,7 +156,9 @@ import { canonicalSubjectKey } from "@aivo/scoring";
 import {
   buildLessonInstructionContract,
   checkLessonConformance,
+  decideAdaptiveAction,
   skillCodeMatchesSkill,
+  type AdaptiveActionDecision,
   type PrerequisiteEvidenceStatus,
   extractProseFromLesson,
   fleschKincaidGrade,
@@ -172,6 +182,12 @@ import {
   type PriorFrontierRow,
 } from "../services/adaptive-teaching-prepare.js";
 import { conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
+import {
+  adaptiveContextFor,
+  CLIENT_ADAPT_SIGNALS,
+  isClientAdaptSignal,
+  revisionReasonFor,
+} from "../services/lesson-shell-adaptive.js";
 import type { ConceptContentBundle } from "../services/concepts/types.js";
 import {
   deriveSkillEvidenceState,
@@ -2707,7 +2723,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // C03: the server's own practice classification of this attempt —
         // stamped on the durable outcome AND (D01 §1) carried on the verdict
         // + its receipt snapshot, so no client derives mastery credit alone.
-        const practice = await practiceEvidenceFor(tx, sessionId, lesson, step);
+        // A06/J9: an item whose answer an adaptive action modelled (worked
+        // example, try-with-me) is guided practice from then on — across
+        // representations and resumes — never a fresh independent check.
+        const practice =
+          (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
+          (isItemExposed(prior, step.id) ? { mode: "guided" as const, reason: "answer_exposed_by_support" as const } : null);
         const applied = applyAnswer({
           state: prior,
           lesson,
@@ -2946,26 +2967,61 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
           break;
         }
-        case "another_way_requested": {
-          // C03 fix-3: the alternate representation is SERVED here from the
-          // stored step (the wire step carries `hasAnotherWay` only) and
+        case "another_way_requested":
+        case "explain_again_requested": {
+          // C03 fix-3: the FIRST another-way on an item is served here from
+          // the stored step (the wire step carries `hasAnotherWay` only) and
           // charged as one support rung — the same rule the stuck ladder
           // applies when it reaches the another-way rung — so the credit the
           // answer route computes rests on server-recorded hint levels.
+          //
+          // A06 (Child-Profile Adaptive Teaching pack): asking AGAIN, or
+          // "explain again", used to repeat the same line / only tick the
+          // clock. Both now run through the deterministic action policy and
+          // return a DIFFERENT representation, recorded in the adaptive
+          // ledger. This legacy route delivers it IN PLACE (a client that
+          // cannot apply replacementSteps never has its step list changed
+          // underneath it); the structural version is POST /adapt.
           const step = shellData.lesson.steps[state.stepIndex];
-          // The step's own line, else its scene's (`effectiveScaffolds`).
-          const anotherWay = step ? effectiveScaffolds(step).anotherWay : undefined;
-          if (anotherWay) {
-            supportText = anotherWay;
-            supportKind = "another_way";
-            state = recordHint(state, now, state.hintLevel + 1);
+          if (!step) {
+            state = tickClock(state, now);
+            break;
+          }
+          const firstAnotherWay =
+            body.eventType === "another_way_requested" && itemHistoryFor(state, step.id).representationsTried.length === 0;
+          const { ctx } = adaptiveContextFor({ ...shellData, state }, step);
+          const decision = decideAdaptiveAction({
+            signal: body.eventType === "another_way_requested" ? "explain_another_way" : "explain_again",
+            step: stepAffordancesFor(ctx),
+            history: itemHistoryFor(state, step.id),
+            prerequisiteAvailable: Boolean(ctx.prerequisite),
+          });
+          // Legacy first rung: the stored alternate or nothing at all.
+          const usable = !firstAnotherWay || decision.action === "alternate_explanation";
+          const composed = usable
+            ? composeAdaptation(ctx, decision, { nextPlanVersion: adaptiveLedgerOf(state).planVersion + 1 })
+            : null;
+          const text = composed ? inPlaceTextOf(composed) : null;
+          if (composed && text) {
+            supportText = text;
+            supportKind = decision.action === "alternate_explanation" ? "another_way" : decision.action;
+            // Record the representation (history rotates; no steps change).
+            state = applyAdaptation({
+              lesson: shellData.lesson,
+              state,
+              step,
+              decision,
+              composed: { insertedSteps: [], supportText: text, returnStepId: step.id },
+              requestId: body.clientEventId,
+              at: now.toISOString(),
+            }).state;
+            state = decision.chargesHint ? recordHint(state, now, state.hintLevel + 1) : tickClock(state, now);
           } else {
             state = tickClock(state, now);
           }
           break;
         }
         case "read_aloud_requested":
-        case "explain_again_requested":
         case "voice_fallback_used":
         case "chat_message":
           state = tickClock(state, now);
@@ -2990,6 +3046,225 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       support: supportText ? { kind: supportKind, text: supportText } : null,
       shellState: pickShellState(state),
     };
+  });
+
+  // ---- Adaptive actions (Child-Profile Adaptive Teaching pack A06/R4) ------
+  // POST /api/learning/lesson-shell/:sessionId/adapt
+  //   {signal, stepId, requestId, basePlanVersion, term?}
+  // A learner signal (help control, input failure, timeout, "I'm ready")
+  // resolves to ONE typed action through the deterministic policy; a
+  // structural action changes the served lesson through the same
+  // replacementSteps protocol the answer route uses, under a new plan
+  // version. Versioned (stale base → 409 with the current version + cursor,
+  // re-read, never overwrite), idempotent (a retried requestId replays the
+  // stored revision), and every decision — including a refusal — is a
+  // durable lesson_shell_plan_revisions row with its adult explanation.
+  app.post("/api/learning/lesson-shell/:sessionId/adapt", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "adaptLessonShellStep",
+      summary: "Apply the deterministic adaptive action for a learner signal (help control, input failure, timeout)",
+      body: LOOSE,
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const raw = (request.body ?? {}) as {
+      signal?: unknown; stepId?: unknown; requestId?: unknown; basePlanVersion?: unknown; term?: unknown;
+    };
+    if (!isClientAdaptSignal(raw.signal)) {
+      return reply.code(400).send({ error: "invalid_signal", code: "invalid_signal", allowed: CLIENT_ADAPT_SIGNALS });
+    }
+    if (typeof raw.stepId !== "string" || !raw.stepId) {
+      return reply.code(400).send({ error: "stepId is required", code: "invalid_request" });
+    }
+    if (!isValidAttemptKey(raw.requestId)) {
+      return reply.code(400).send({ error: "invalid_request_id", code: "invalid_request_id", message: ATTEMPT_KEY_INVALID_MESSAGE });
+    }
+    if (typeof raw.basePlanVersion !== "number" || !Number.isInteger(raw.basePlanVersion) || raw.basePlanVersion < 0) {
+      return reply.code(400).send({ error: "basePlanVersion must be a non-negative integer", code: "invalid_request" });
+    }
+    const signal = raw.signal;
+    const stepId = raw.stepId;
+    const requestId = raw.requestId as string;
+    const basePlanVersion = raw.basePlanVersion;
+    const term = typeof raw.term === "string" ? raw.term.slice(0, 80) : null;
+
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+
+    type AdaptOutcome =
+      | { kind: "reply"; status: 200 | 409; body: Record<string, unknown> }
+      | { kind: "applied"; body: Record<string, unknown>; event: Record<string, unknown>; tutorSlug: string };
+    let outcome: AdaptOutcome;
+    try {
+      outcome = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<AdaptOutcome> => {
+        if (!locked || !shellData) return { kind: "reply", status: 409, body: { error: "not_a_lesson_shell_session" } };
+        const now = new Date();
+        const ledger = adaptiveLedgerOf(shellData.state);
+
+        // 1. Idempotent replay: this request already produced a decision.
+        const [prior] = await tx
+          .select()
+          .from(lessonShellPlanRevisions)
+          .where(and(eq(lessonShellPlanRevisions.sessionId, sessionId), eq(lessonShellPlanRevisions.requestId, requestId)))
+          .limit(1);
+        if (prior) {
+          const inserted = new Set<string>(prior.insertedStepIds ?? []);
+          const startIdx = shellData.lesson.steps.findIndex((s) => inserted.has(s.id));
+          const decision = prior.decision as AdaptiveActionDecision & { supportText?: string | null };
+          return {
+            kind: "reply",
+            status: 200,
+            body: {
+              accepted: prior.disposition !== "refused",
+              replayed: true,
+              revision: revisionBody(prior),
+              support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
+              replacementSteps:
+                prior.disposition === "inserted" && startIdx >= 0
+                  ? projectStepsForClient(shellData.lesson.steps.slice(startIdx), shellData.renderProfile)
+                  : null,
+              learnerMessage: decision.learnerMessage,
+              planVersion: ledger.planVersion,
+              shellState: pickShellState(shellData.state),
+            },
+          };
+        }
+
+        // 2. Cursor + version validation: re-read rather than overwrite.
+        const step = shellData.lesson.steps[shellData.state.stepIndex];
+        if (shellData.state.completedAt || !step) {
+          return { kind: "reply", status: 409, body: { error: "lesson_completed", code: "lesson_completed", planVersion: ledger.planVersion } };
+        }
+        if (basePlanVersion !== ledger.planVersion) {
+          return {
+            kind: "reply",
+            status: 409,
+            body: { error: "plan_version_conflict", code: "plan_version_conflict", retryable: true, currentPlanVersion: ledger.planVersion, cursorStepId: step.id },
+          };
+        }
+        if (step.id !== stepId) {
+          return {
+            kind: "reply",
+            status: 409,
+            body: { error: "stale_cursor", code: "stale_cursor", retryable: true, cursorStepId: step.id, currentPlanVersion: ledger.planVersion },
+          };
+        }
+
+        // 3. Decide (pure policy) and compose (authored/reviewed material only).
+        const { ctx } = adaptiveContextFor(shellData, step);
+        const decision = decideAdaptiveAction({
+          signal,
+          term,
+          step: stepAffordancesFor(ctx),
+          history: itemHistoryFor(shellData.state, step.id),
+          prerequisiteAvailable: Boolean(ctx.prerequisite),
+        });
+        const composed = composeAdaptation(ctx, decision, { nextPlanVersion: ledger.planVersion + 1, term });
+
+        let lesson = shellData.lesson;
+        let state = shellData.state;
+        let remaining: Step[] | null = null;
+        let disposition: "inserted" | "in_place" | "refused" = "refused";
+        let supportText: string | null = null;
+        let newPlanVersion = ledger.planVersion;
+        if (composed) {
+          const applied = applyAdaptation({ lesson, state, step, decision, composed, requestId, at: now.toISOString() });
+          lesson = applied.lesson;
+          state = applied.state;
+          remaining = applied.remaining;
+          newPlanVersion = applied.planVersion;
+          disposition = applied.structural ? "inserted" : "in_place";
+          supportText = composed.supportText;
+        }
+        // Clock + support accounting: instructional support charges one rung
+        // of the hint ladder (the credit the answer route computes rests on
+        // it); access never does; a break opens the break timer.
+        if (disposition !== "refused" && decision.chargesHint) state = recordHint(state, now, state.hintLevel + 1);
+        else if (decision.action === "pause") state = startBreak(state, now);
+        else state = tickClock(state, now);
+
+        await saveShell(tx, sessionId, locked, { ...shellData, lesson, state });
+        const insertedStepIds = composed?.insertedSteps.map((s) => s.id) ?? [];
+        const reason = revisionReasonFor(decision);
+        const [revisionRow] = await tx
+          .insert(lessonShellPlanRevisions)
+          .values({
+            tenantId: access.tenantId,
+            learnerId: row.learnerId,
+            sessionId,
+            requestId,
+            basePlanVersion,
+            newPlanVersion,
+            disposition,
+            signal,
+            action: decision.action,
+            reason,
+            supportClass: decision.supportClass,
+            evidenceEffect: decision.evidenceEffect,
+            exposesAnswer: decision.exposesAnswer,
+            targetStepId: step.id,
+            insertedStepIds,
+            cursorStepId: insertedStepIds[0] ?? step.id,
+            returnStepId: composed?.returnStepId ?? step.id,
+            policyVersion: decision.policyVersion,
+            decision: { ...decision, supportText, refusalReason: composed ? null : "material_unavailable" },
+            contractDigest: shellData.instructionContractDigest ?? null,
+          })
+          .returning();
+        const body = {
+          accepted: disposition !== "refused",
+          replayed: false,
+          revision: revisionBody(revisionRow),
+          support: supportText ? { kind: decision.action, text: supportText } : null,
+          replacementSteps: remaining ? projectStepsForClient(remaining, shellData.renderProfile) : null,
+          learnerMessage: disposition === "refused" ? "Let's keep going — I'll find another way in a moment." : decision.learnerMessage,
+          // What the client may offer next (honest, from the decision).
+          nextActions:
+            decision.action === "response_mode_change"
+              ? { responseMethods: stepAffordancesFor(ctx).alternateResponseMethods }
+              : decision.action === "adult_help"
+                ? { options: ["pause", "ask_adult"] }
+                : null,
+          planVersion: newPlanVersion,
+          shellState: pickShellState(state),
+        };
+        return {
+          kind: "applied",
+          body,
+          tutorSlug: shellData.tutorSlug,
+          event: {
+            signal,
+            action: decision.action,
+            disposition,
+            supportClass: decision.supportClass,
+            evidenceEffect: decision.evidenceEffect,
+            exposesAnswer: decision.exposesAnswer,
+            basePlanVersion,
+            newPlanVersion,
+            reasonCodes: decision.reasonCodes,
+            policyVersion: decision.policyVersion,
+          },
+        };
+      });
+    } catch (err) {
+      if (isUniqueViolationError(err)) {
+        // A concurrent request took this request id or plan version first.
+        return reply.code(409).send({ error: "plan_version_conflict", code: "plan_version_conflict", retryable: true });
+      }
+      request.log.error({ event: "lesson_shell.adapt_failed", sessionId, err: String(err) }, "adaptive action commit failed; nothing was saved");
+      return reply.code(500).send({ error: "adapt_not_saved", retryable: true, requestId });
+    }
+    if (outcome.kind === "reply") return reply.code(outcome.status as 200 | 409).send(outcome.body);
+    await logShellEvent(db, {
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: outcome.tutorSlug,
+      eventType: "adaptive_action_applied", stepId, clientEventId: requestId, payload: outcome.event,
+    });
+    return outcome.body;
   });
 
   // ---- Response method (D1) -------------------------------------------------
@@ -4153,6 +4428,35 @@ async function practiceEvidenceFor(
   } catch {
     return null; // no ledger reachable → independent, the honest default
   }
+}
+
+/** Wire shape of a lesson_shell_plan_revisions row (A06/R4). */
+function revisionBody(r: any) {
+  const decision = (r?.decision ?? {}) as { reasonCodes?: string[] };
+  return {
+    requestId: r.requestId,
+    basePlanVersion: r.basePlanVersion,
+    newPlanVersion: r.newPlanVersion,
+    disposition: r.disposition,
+    action: r.action,
+    signal: r.signal,
+    reason: r.reason,
+    supportClass: r.supportClass,
+    evidenceEffect: r.evidenceEffect,
+    exposesAnswer: r.exposesAnswer,
+    targetStepId: r.targetStepId,
+    insertedStepIds: r.insertedStepIds ?? [],
+    cursorStepId: r.cursorStepId,
+    returnStepId: r.returnStepId,
+    reasonCodes: decision.reasonCodes ?? [],
+    policyVersion: r.policyVersion,
+  };
+}
+
+/** Postgres unique-violation (23505), however the driver wraps it. */
+function isUniqueViolationError(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "23505" || e?.cause?.code === "23505";
 }
 
 /**

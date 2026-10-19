@@ -41,6 +41,7 @@ import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-prev
 import { registerHolidayItemRoutes } from "./routes/holiday-items.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
 import { registerEntryCheckRoutes } from "./routes/entry-check.js";
+import { registerConceptRoutes } from "./routes/concepts.js";
 import { registerMissionRoutes } from "./routes/mission.js";
 import { registerContentVariantRoutes } from "./routes/content-variants.js";
 import { registerLanguageCapabilityRoutes } from "./routes/language-capability.js";
@@ -100,6 +101,7 @@ export async function buildApp() {
   registerHolidayItemRoutes(app, db);
   registerAdaptiveRoutes(app, db);
   registerEntryCheckRoutes(app, db);
+  registerConceptRoutes(app, db);
   registerMissionRoutes(app, db);
   registerContentVariantRoutes(app, db);
   registerLanguageCapabilityRoutes(app);
