@@ -6138,7 +6138,7 @@
           "not_in_cohort": "This lesson isn't ready for you yet. Ask your teacher or grown-up to check it.",
           "holiday_item_not_found": "This plan activity isn't available right now.",
           "holiday_plan_not_active": "This plan activity isn't available right now.",
-          "lesson_generation_unavailable": "We couldn't get this lesson ready. Your work is saved — please try again soon.",
+          "lesson_generation_unavailable": "We couldn't get this lesson ready. Your work is saved. Please try again soon.",
           "content_quarantined": "This activity is being updated. Please pick another one."
         }
       },

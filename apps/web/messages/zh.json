@@ -2743,7 +2743,7 @@
           "not_in_cohort": "这节课还没有准备好。请老师或大人帮忙检查一下。",
           "holiday_item_not_found": "此计划活动目前不可用。",
           "holiday_plan_not_active": "此计划活动目前不可用。",
-          "lesson_generation_unavailable": "我们没能准备好这节课。你的学习内容已保存——请稍后再试。",
+          "lesson_generation_unavailable": "我们没能准备好这节课。你的学习内容已保存，请稍后再试。",
           "content_quarantined": "此活动正在更新。请选择其他活动。"
         }
       },

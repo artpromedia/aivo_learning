@@ -2743,7 +2743,7 @@
           "not_in_cohort": "Diese Lektion ist noch nicht für dich bereit. Bitte deinen Lehrer oder eine erwachsene Person, das zu prüfen.",
           "holiday_item_not_found": "Diese Planaktivität ist gerade nicht verfügbar.",
           "holiday_plan_not_active": "Diese Planaktivität ist gerade nicht verfügbar.",
-          "lesson_generation_unavailable": "Wir konnten diese Lektion nicht vorbereiten. Deine Arbeit ist gespeichert — bitte versuche es bald erneut.",
+          "lesson_generation_unavailable": "Wir konnten diese Lektion nicht vorbereiten. Deine Arbeit ist gespeichert. Bitte versuche es bald erneut.",
           "content_quarantined": "Diese Aktivität wird gerade aktualisiert. Bitte wähle eine andere."
         }
       },

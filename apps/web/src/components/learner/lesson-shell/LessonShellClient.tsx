@@ -27,7 +27,8 @@ import {
   type LearnerPresentationMode,
 } from "@/components/home/contract";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
-import { prepareResolverErrorAction, useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { useStageSound } from "@/lib/lesson-shell/useStageSound";

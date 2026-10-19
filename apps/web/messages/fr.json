@@ -2743,7 +2743,7 @@
           "not_in_cohort": "Cette leçon n’est pas encore prête. Demande à ton enseignant ou à un adulte de vérifier.",
           "holiday_item_not_found": "Cette activité du programme n’est pas disponible pour le moment.",
           "holiday_plan_not_active": "Cette activité du programme n’est pas disponible pour le moment.",
-          "lesson_generation_unavailable": "Nous n’avons pas pu préparer cette leçon. Ton travail est enregistré — réessaie bientôt.",
+          "lesson_generation_unavailable": "Nous n’avons pas pu préparer cette leçon. Ton travail est enregistré. Réessaie bientôt.",
           "content_quarantined": "Cette activité est en cours de mise à jour. Choisis-en une autre."
         }
       },
