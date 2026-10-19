@@ -197,14 +197,26 @@ describe.skipIf(SKIP)("measurement audit emits", () => {
     expect(obsRows[0].userId).toBeNull();
     expect((obsRows[0].details as any).actorId).toBeTruthy();
     expect((obsRows[0].details as any).count).toBe(1);
-    expect(JSON.stringify(obsRows[0].details)).not.toContain("0.5");
+    const obsLeaves: unknown[] = [];
+    JSON.parse(JSON.stringify(obsRows[0].details), (_k, v) => {
+      if (typeof v === "number" || typeof v === "string") obsLeaves.push(v);
+      return v;
+    });
+    expect(obsLeaves).not.toContain(0.5);
+    expect(obsLeaves).not.toContain("0.5");
 
     const corr = await app.inject({ method: "POST", url: `${BASE}/protocols/${protocolId}/observations/${observationId}/correct`, headers: bearer(platformToken), payload: { value: 0.6, incidentKey: `corr-${RUN}`, reason: "re-scored" } });
     expect(corr.statusCode).toBe(200);
     const corrRows = await eventsOf("MEASUREMENT_OBSERVATION_CORRECTED", observationId);
     expect(corrRows).toHaveLength(1);
     expect((corrRows[0].details as any).changedFields).toEqual(expect.arrayContaining(["value", "reason"]));
-    expect(JSON.stringify(corrRows[0].details)).not.toContain("0.6");
+    const corrLeaves: unknown[] = [];
+    JSON.parse(JSON.stringify(corrRows[0].details), (_k, v) => {
+      if (typeof v === "number" || typeof v === "string") corrLeaves.push(v);
+      return v;
+    });
+    expect(corrLeaves).not.toContain(0.6);
+    expect(corrLeaves).not.toContain("0.6");
   });
 
   it("emits REVIEWER_ASSIGNED, REVIEW_SUBMITTED and EXPORT_CREATED (scope only)", async () => {
