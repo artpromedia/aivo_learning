@@ -26,6 +26,11 @@ import {
 import {
   resolveAccessLevel,
   resolveCurriculumTarget,
+  walkPrerequisites,
+  type PrerequisiteEvidenceStatus,
+  type PrerequisiteGraphNode,
+  type PrerequisiteWalkResult,
+  type PriorWalkState,
   type AccessPlan,
   type AccessProfile,
   type AdaptationExplanation,
@@ -36,10 +41,11 @@ import {
   type LessonInstructionContract,
   type MasteryEvidenceOutcome,
 } from "@aivo/pedagogy";
-import { canonicalSubjectKey } from "@aivo/scoring";
+import { canonicalSubjectKey, gradeBandIndex, normalizeGradeBand } from "@aivo/scoring";
 import {
   decideNextSkill,
   graphsForSubject,
+  SEQUENCER_VERSION,
   type NextSkillChoice,
   type SkillSequencerDecision,
 } from "./skill-sequencer.js";
@@ -48,7 +54,7 @@ import { computeFoundationPlan, refreshFoundationStatuses, type FoundationPlan }
 import { deriveSkillEvidenceState } from "./skill-evidence-state.js";
 import { scaffoldLevelFor, type ScaffoldLevels } from "./scaffold-fading.js";
 
-export const PLANNER_VERSION = "adaptive-planner/1";
+export const PLANNER_VERSION = "adaptive-planner/2";
 
 export interface PrerequisiteBridgeEntry {
   skillId: string;
@@ -101,6 +107,23 @@ export interface PlanAdaptiveLessonInput {
    */
   canonicalCurriculumTarget?: CanonicalCurriculumTargetLike | null;
   /**
+   * A05: classified concept evidence per skill for the prerequisite walk
+   * (canonical session evidence + entry-check evidence). Absent → derived
+   * from masteredSkillIds / gapSkillIds; everything else is unknown.
+   */
+  prerequisiteEvidence?: ReadonlyMap<string, PrerequisiteEvidenceStatus> | null;
+  /** Skills with credible evidence of a gap (regressed / not demonstrated / failed check). */
+  gapSkillIds?: ReadonlySet<string>;
+  /** The persisted walk for this target from earlier sessions (budgets carry over). */
+  priorWalk?: PriorWalkState | null;
+  /**
+   * B3: a resolved concept request (free text / selected concept). The
+   * concept's node IS the lesson target; its overlay links it to the
+   * subject's graph nodes for the prerequisite walk. A concept request is a
+   * supplemental goal: it never claims a classroom objective.
+   */
+  conceptTarget?: ConceptTargetInput | null;
+  /**
    * abc-design §C: evidence + district policy for the `foundation-plan@v1`
    *  rule. Absent → the plan carries no foundationPlan (legacy callers).
    */
@@ -110,6 +133,100 @@ export interface PlanAdaptiveLessonInput {
     policy: import("./foundation-plan.js").ResolvedFoundationPolicy;
     masteryThreshold: number;
   } | null;
+}
+
+export interface ConceptTargetInput {
+  conceptId: string;
+  label: string;
+  bundleId: string | null;
+  skill: { id: string; title: string; gradeBand: string; prerequisites: readonly string[]; standardCode: string | null };
+  overlayNodes: readonly PrerequisiteGraphNode[];
+  overlayEdges: Readonly<Record<string, readonly string[]>>;
+}
+
+/** Map the canonical per-skill evidence status onto the walk's vocabulary. */
+export function prerequisiteEvidenceFromSkillState(
+  status: import("./skill-evidence-state.js").SkillEvidenceStatus,
+): PrerequisiteEvidenceStatus {
+  switch (status) {
+    case "mastered_current":
+      return "met";
+    case "mastered_stale":
+      return "stale";
+    case "regressed":
+    case "not_demonstrated":
+      return "gap";
+    case "emerging":
+      return "unknown";
+  }
+}
+
+/**
+ * The node lookup the walk traverses: every graph the subject spans, plus a
+ * concept overlay (its nodes, and extra prerequisite edges onto existing
+ * graph nodes). Overlay edges extend a node's prerequisites; they never
+ * remove graph edges.
+ */
+export function walkGraphFor(
+  subject: string,
+  overlay?: { nodes: readonly PrerequisiteGraphNode[]; edges: Readonly<Record<string, readonly string[]>> } | null,
+): Map<string, PrerequisiteGraphNode> {
+  const map = new Map<string, PrerequisiteGraphNode>();
+  for (const g of graphsForSubject(subject)) {
+    for (const sk of g.skills) {
+      map.set(sk.id, {
+        id: sk.id,
+        title: sk.title,
+        gradeBand: sk.gradeBand,
+        prerequisites: [...(sk.prerequisites ?? [])],
+        standardCode: sk.frameworkRefs?.[0]?.code ?? null,
+      });
+    }
+  }
+  for (const n of overlay?.nodes ?? []) if (!map.has(n.id)) map.set(n.id, { ...n, prerequisites: [...n.prerequisites] });
+  for (const [id, extra] of Object.entries(overlay?.edges ?? {})) {
+    const node = map.get(id);
+    if (node) map.set(id, { ...node, prerequisites: [...new Set([...node.prerequisites, ...extra])] });
+  }
+  return map;
+}
+
+function bandIndexForWalk(band: string): number | null {
+  const n = normalizeGradeBand(band === "PRE_K" ? "K" : band);
+  return n ? gradeBandIndex(n) : null;
+}
+
+/** The decision record for a concept-request target (no sequencer walk). */
+function conceptDecision(concept: ConceptTargetInput): SkillSequencerDecision {
+  const selected: NextSkillChoice = {
+    skillId: concept.skill.id,
+    title: concept.skill.title,
+    gradeBand: concept.skill.gradeBand,
+    prerequisites: [...concept.skill.prerequisites],
+    frameworkRefs: concept.skill.standardCode ? [{ framework: "AIVO", code: concept.skill.standardCode }] : [],
+    graphTitle: `AIVO concept: ${concept.label}`,
+    graphFramework: "AIVO",
+  };
+  return {
+    sequencerVersion: SEQUENCER_VERSION,
+    totalConsidered: 1,
+    excludedCounts: {},
+    candidates: [
+      {
+        skillId: selected.skillId,
+        title: selected.title,
+        gradeBand: selected.gradeBand,
+        graphFramework: "AIVO",
+        eligible: true,
+        viaFallback: false,
+        reasonCodes: ["concept-request-target"],
+      },
+    ],
+    candidateDetailTruncated: false,
+    usedNearestBandFallback: false,
+    selected,
+    selectionReasonCodes: ["concept-request-target", `concept:${concept.conceptId}`],
+  };
 }
 
 export interface PlannedAdaptiveLesson {
@@ -126,6 +243,10 @@ export interface PlannedAdaptiveLesson {
   prerequisiteBridge: PrerequisiteBridgeEntry[];
   scaffoldRung: number;
   explanations: AdaptationExplanation[];
+  /** A05/B3: the bounded prerequisite walk behind the bridge (null when no skill). */
+  prerequisiteWalk: PrerequisiteWalkResult | null;
+  /** The concept request this plan teaches, when the lesson came from concept intake. */
+  conceptTarget: { conceptId: string; label: string; bundleId: string | null } | null;
   /** The approved profile revision this plan was built FROM (input pin). */
   profileRevision: { id: string; profileVersion: number } | null;
   plannerVersion: typeof PLANNER_VERSION;
@@ -146,19 +267,26 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   if (!targets.ok) return null;
 
   const canonical = input.canonicalCurriculumTarget ?? null;
-  const skillDecision = decideNextSkill({
-    subject: input.subject,
-    deliveryLevel: targets.deliveryLevel,
-    gradeTarget: targets.gradeTarget,
-    masteredSkillIds: input.masteredSkillIds,
-    recentSkillIds: input.recentSkillIds,
-    // Canonical-target focus: sequence WITHIN the published objective's
-    // skill refs / validated standards instead of the generic next skill.
-    focusSkillIds: canonical?.skillRefs?.length ? new Set(canonical.skillRefs) : undefined,
-    focusStandardCodes: canonical?.standardCodes?.length
-      ? new Set(canonical.standardCodes)
-      : undefined,
-  });
+  const concept = input.conceptTarget ?? null;
+  // B3: a resolved concept request names the target directly; the sequencer
+  // walk only runs when no concept was requested. The concept's own
+  // prerequisites are bridged by the walk below, never used to refuse it.
+  const skillDecision = concept
+    ? conceptDecision(concept)
+    : decideNextSkill({
+        subject: input.subject,
+        deliveryLevel: targets.deliveryLevel,
+        gradeTarget: targets.gradeTarget,
+        masteredSkillIds: input.masteredSkillIds,
+        recentSkillIds: input.recentSkillIds,
+        gapSkillIds: input.gapSkillIds,
+        // Canonical-target focus: sequence WITHIN the published objective's
+        // skill refs / validated standards instead of the generic next skill.
+        focusSkillIds: canonical?.skillRefs?.length ? new Set(canonical.skillRefs) : undefined,
+        focusStandardCodes: canonical?.standardCodes?.length
+          ? new Set(canonical.standardCodes)
+          : undefined,
+      });
   const skill = skillDecision.selected;
 
   const curriculumTarget = skill
@@ -199,22 +327,44 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
       standardCode: skill.frameworkRefs[0]?.code ?? null,
     });
   }
+  // A05/B3: the bounded, evidence-driven prerequisite walk replaces the old
+  // "first two unmastered direct prerequisites" bridge. Below-band
+  // prerequisites are a provisional hypothesis (lower probe priority, never
+  // mastery); a missing node is unresolved; cycles terminate; the full
+  // frontier persists across sessions and only a short prefix is bridged in
+  // this lesson.
+  let prerequisiteWalk: PrerequisiteWalkResult | null = null;
   if (skill) {
-    const graphSkills = new Map(
-      graphsForSubject(input.subject).flatMap((g) => g.skills.map((s) => [s.id, s] as const)),
+    const graph = walkGraphFor(
+      input.subject,
+      concept ? { nodes: concept.overlayNodes, edges: concept.overlayEdges } : null,
     );
-    for (const prereqId of skill.prerequisites) {
-      if (input.masteredSkillIds.has(prereqId)) continue;
-      const node = graphSkills.get(prereqId);
-      if (!node) continue;
+    const evidence = new Map<string, PrerequisiteEvidenceStatus>(input.prerequisiteEvidence ?? []);
+    for (const id of input.masteredSkillIds) if (!evidence.has(id)) evidence.set(id, "met");
+    for (const id of input.gapSkillIds ?? []) if (!evidence.has(id) || evidence.get(id) === "unknown") evidence.set(id, "gap");
+    prerequisiteWalk = walkPrerequisites({
+      targetSkillId: skill.skillId,
+      graph,
+      evidence,
+      reportedFloorIndex: bandIndexForWalk(targets.deliveryLevel),
+      bandIndexOf: bandIndexForWalk,
+      // The target is being taught because it is not yet mastered: its
+      // direct prerequisites are worth checking, nearest and in-band first.
+      targetNeedsDiagnosis: !input.masteredSkillIds.has(skill.skillId),
+      prior: input.priorWalk ?? null,
+    });
+    for (const item of prerequisiteWalk.inLessonBridge) {
+      if (prerequisiteBridge.some((b) => b.skillId === item.skillId)) continue;
       prerequisiteBridge.push({
-        skillId: prereqId,
-        title: node.title,
-        reason: `needed for ${skill.title}`,
-        gradeBand: node.gradeBand ?? null,
-        standardCode: node.frameworkRefs?.[0]?.code ?? null,
+        skillId: item.skillId,
+        title: item.title,
+        reason:
+          item.action === "teach"
+            ? `missing building block for ${skill.title} (evidence of a gap; return path ${item.returnPath.join(" → ")})`
+            : `needed for ${skill.title} — not yet checked; a quick check decides whether to teach it`,
+        gradeBand: item.gradeBand || null,
+        standardCode: item.standardCode,
       });
-      if (prerequisiteBridge.length >= (boundSkillIsBridge ? 3 : 2)) break; // a bridge, not a detour
     }
   }
 
@@ -304,6 +454,34 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
       teacherFacingSummary: `Target: ${curriculumTarget.framework} ${curriculumTarget.standardCode} (grade ${curriculumTarget.targetGrade}); delivery band ${targets.deliveryLevel}; source ${curriculumTarget.curriculumSource}.`,
     });
   }
+  if (concept) {
+    explanations.unshift({
+      decision: `concept request: ${concept.label}`,
+      reason: `the learner (or an adult) asked for “${concept.label}” (concept ${concept.conceptId}); it is taught as a supplemental goal and is not a pinned classroom objective`,
+      evidenceSources: [{ source: "lesson", detail: `concept-intake ${concept.conceptId}${concept.bundleId ? `; bundle ${concept.bundleId}` : "; no content bundle"}`, at: new Date().toISOString() }],
+      confidence: 0.9,
+      learnerFacingSummary: `Let's explore ${concept.label.toLowerCase()}.`,
+      parentFacingSummary: `Your child asked to learn about ${concept.label.toLowerCase()}. AIVO is teaching it as an extra goal; it does not replace or count as a classroom assignment.`,
+      teacherFacingSummary: `Supplemental concept goal ${concept.conceptId} (authority aivo_default; no curriculum version pinned).`,
+    });
+  }
+  if (prerequisiteWalk && (prerequisiteWalk.unresolvedReferences.length > 0 || prerequisiteWalk.status === "adult_review_recommended")) {
+    explanations.push({
+      decision: prerequisiteWalk.status === "adult_review_recommended" ? "prerequisite walk paused for adult review" : "unresolved prerequisite references",
+      reason:
+        prerequisiteWalk.status === "adult_review_recommended"
+          ? `the bounded prerequisite walk reached its limit (${prerequisiteWalk.reasonCodes.join(", ")}); further diagnosis needs an authorized adult`
+          : `${prerequisiteWalk.unresolvedReferences.length} prerequisite reference(s) are not in any graph (${prerequisiteWalk.unresolvedReferences.map((u) => u.skillId).join(", ")}); they are treated as unknown, never as mastered`,
+      evidenceSources: [{ source: "system", detail: `${prerequisiteWalk.walkVersion}; ${prerequisiteWalk.policyVersion}`, at: new Date().toISOString() }],
+      confidence: 0.7,
+      learnerFacingSummary: "We'll keep building step by step.",
+      parentFacingSummary:
+        prerequisiteWalk.status === "adult_review_recommended"
+          ? "AIVO has checked several building blocks for this goal and recommends a grown-up look at the plan together."
+          : "Some building blocks for this goal are not mapped yet; AIVO treats them as not yet known rather than assuming them.",
+      teacherFacingSummary: `Prerequisite walk ${prerequisiteWalk.status}: unresolved ${prerequisiteWalk.unresolvedReferences.map((u) => u.skillId).join(", ") || "none"}; ${prerequisiteWalk.reasonCodes.join(", ")}.`,
+    });
+  }
   if (prerequisiteBridge.length > (boundSkillIsBridge ? 1 : 0)) {
     explanations.push({
       decision: "prerequisite bridge added",
@@ -339,6 +517,8 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     scaffoldRung,
     explanations,
     foundationPlan,
+    prerequisiteWalk,
+    conceptTarget: concept ? { conceptId: concept.conceptId, label: concept.label, bundleId: concept.bundleId } : null,
     profileRevision: input.profileRevision ?? null,
     plannerVersion: PLANNER_VERSION,
   };
