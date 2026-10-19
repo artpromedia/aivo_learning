@@ -33,6 +33,7 @@ import type {
   StepAffordances,
 } from "@aivo/pedagogy";
 import { REPRESENTATION_LADDER } from "@aivo/pedagogy";
+import { effectiveScaffolds } from "./score.js";
 import type { AdaptiveShellLedger, Lesson, LessonShellState, ResponseMethod, Step } from "./types.js";
 
 /** Reviewed representations a concept bundle supplies for one step. */
@@ -147,7 +148,7 @@ export function stepAffordancesFor(ctx: AdaptiveContext): StepAffordances {
   const teach = teachSourceFor(ctx.lesson, ctx.step);
   const method = ctx.responseMethod ?? null;
   return {
-    hasAlternateExplanation: Boolean(reps.alternateExplanation ?? ctx.step.anotherWay),
+    hasAlternateExplanation: Boolean(reps.alternateExplanation ?? effectiveScaffolds(ctx.step).anotherWay),
     hasConcreteExample: Boolean(reps.concreteExample),
     hasDiagram: Boolean(reps.diagram ?? ctx.step.visual ?? teach?.visual),
     hasChunks: chunksFor(ctx) !== null,
@@ -226,7 +227,8 @@ export function composeAdaptation(ctx: AdaptiveContext, decision: AdaptiveAction
   const action: AdaptiveActionKind = decision.action;
   switch (action) {
     case "alternate_explanation":
-      return inPlace(reps.alternateExplanation ?? step.anotherWay ?? null);
+      // The step's own line, else its scene's (`effectiveScaffolds`).
+      return inPlace(reps.alternateExplanation ?? effectiveScaffolds(step).anotherWay ?? null);
     case "access_read_aloud":
       return inPlace(step.readAloud ?? step.prompt);
     case "clarify_term": {
@@ -299,7 +301,9 @@ export function composeAdaptation(ctx: AdaptiveContext, decision: AdaptiveAction
           objectiveRole: "bridge",
           brainWhy: "This idea is a building block for the question you were on. We'll come right back to it.",
         },
-        { ...p.check, id: idFor(`prereq-check`), objectiveRole: "bridge", isCheck: true, purpose: "independent_check" },
+        // constructId names the prerequisite the check evidences, so its
+        // credit is recorded against that skill — never the target.
+        { ...p.check, id: idFor(`prereq-check`), objectiveRole: "bridge", constructId: p.skillId, isCheck: true, purpose: "independent_check" },
       ]);
     }
     case "independent_check": {
@@ -313,6 +317,21 @@ export function composeAdaptation(ctx: AdaptiveContext, decision: AdaptiveAction
     case "continue":
       return { insertedSteps: [], supportText: null, returnStepId: step.id };
   }
+}
+
+/**
+ * The same change as learner-facing text, for a surface that cannot apply
+ * replacement steps (the legacy `/event` route): the inserted teaching
+ * card's prompt and chunks, in order, de-duplicated.
+ */
+export function inPlaceTextOf(composed: ComposedAdaptation): string | null {
+  if (composed.supportText) return composed.supportText;
+  const lines: string[] = [];
+  for (const st of composed.insertedSteps) {
+    if (st.kind !== "teach") continue;
+    for (const line of [st.prompt, ...(st.chunks ?? [])]) if (line && !lines.includes(line)) lines.push(line);
+  }
+  return lines.length ? lines.join("\n") : null;
 }
 
 /**

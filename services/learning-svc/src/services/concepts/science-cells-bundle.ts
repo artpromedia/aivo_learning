@@ -61,6 +61,8 @@ const template: ConceptContentBundle["template"] = {
         masteryDelta: 4,
         purpose: "entry_check",
         objectiveRole: "bridge",
+        // Evidence for the "living things are made of cells" prerequisite.
+        constructId: "ngss.MS-LS1-1.g6",
         brainWhy: "We start with something you already know about living things.",
       },
       {
@@ -304,15 +306,18 @@ export const SCIENCE_CELLS_BUNDLE: ConceptContentBundle = {
   template,
   representations: {
     cl2: {
+      prerequisiteSkillId: "aivo.sci.living-things",
       concreteExample: "A goldfish eats, grows and makes more goldfish — it is alive, so it is made of cells. A rock never eats or grows.",
       chunks: ["Living things grow, use energy and make more of themselves.", "Everything that is alive is made of cells.", "So: is the goldfish, the rock or the toy alive?"],
     },
     cl3: {
+      prerequisiteSkillId: "aivo.sci.living-things",
       alternateExplanation: "Think of a living thing as built from tiny living pieces. Each piece is a cell, and each cell does the jobs of staying alive on its own.",
       concreteExample: "If you looked at a thin slice of onion skin under a microscope, you would see many small cells lined up next to each other.",
       chunks: ["Living things are made of cells.", "A cell is tiny — usually too small to see.", "Some living things are one cell; you are trillions."],
     },
     cl4: {
+      prerequisiteSkillId: "aivo.sci.structure-function",
       alternateExplanation: "A cell has a boundary (the membrane), a place that stores its instructions (the nucleus), and parts that release energy (mitochondria).",
       concreteExample: "When you eat, your cells use mitochondria to release energy from that food — that energy helps you run and think.",
       chunks: [
@@ -323,6 +328,7 @@ export const SCIENCE_CELLS_BUNDLE: ConceptContentBundle = {
       diagramId: "animal-cell-model",
     },
     cl5: {
+      prerequisiteSkillId: "aivo.sci.boundary-idea",
       alternateExplanation: "The question asks about going in and out. The part that does that job is the one at the edge: the cell membrane.",
       concreteExample: "When a cell takes in water or sugar, those materials cross the cell membrane.",
       diagramId: "animal-cell-model",
@@ -330,6 +336,7 @@ export const SCIENCE_CELLS_BUNDLE: ConceptContentBundle = {
       misconceptionByChoice: { 1: "nucleus_is_brain" },
     },
     cl6: {
+      prerequisiteSkillId: "aivo.sci.structure-function",
       alternateExplanation: "Start with what's the same: membrane, nucleus, mitochondria. Then add two plant extras: a stiff wall outside the membrane, and — in many plant cells — chloroplasts.",
       concreteExample: "Celery is crunchy partly because of its stiff cell walls. Your skin is soft and stretchy — animal cells have no walls.",
       chunks: [
@@ -340,6 +347,7 @@ export const SCIENCE_CELLS_BUNDLE: ConceptContentBundle = {
       diagramId: "plant-animal-comparison",
     },
     cl7: {
+      prerequisiteSkillId: "aivo.sci.boundary-idea",
       alternateExplanation: "A wall and a membrane are different layers. The plant cell keeps its membrane and adds a wall around it.",
       concreteExample: "Peel apart the layers in your mind: wall on the outside, membrane right inside it, then the inside of the cell.",
       diagramId: "plant-cell-model",
@@ -347,6 +355,7 @@ export const SCIENCE_CELLS_BUNDLE: ConceptContentBundle = {
       misconceptionByChoice: { 1: "membrane_wall_confusion", 2: "membrane_wall_confusion" },
     },
     cl8: {
+      prerequisiteSkillId: "aivo.sci.structure-function",
       alternateExplanation: "Both plants and animals need energy to grow and stay alive, so both kinds of cells have the part that releases energy.",
       concreteExample: "A growing sunflower needs energy just like a running dog does — both use mitochondria.",
       diagramId: "plant-animal-comparison",
@@ -354,6 +363,7 @@ export const SCIENCE_CELLS_BUNDLE: ConceptContentBundle = {
       misconceptionByChoice: { 1: "walls_only_in_plants", 2: "all_plant_cells_have_chloroplasts" },
     },
     cl9: {
+      prerequisiteSkillId: "aivo.sci.structure-function",
       alternateExplanation: "Chloroplasts are for using light. No light underground means a root cell has no use for them.",
       concreteExample: "A carrot is orange, not green — the carrot root's cells don't have the green chloroplasts leaves have.",
       diagramId: "plant-cell-model",
@@ -367,6 +377,118 @@ export const SCIENCE_CELLS_BUNDLE: ConceptContentBundle = {
       misconceptionByChoice: { 1: "membrane_wall_confusion", 2: "all_plant_cells_have_chloroplasts" },
     },
   },
+  prerequisiteTeaching: [
+    {
+      skillId: "aivo.sci.boundary-idea",
+      title: "A boundary separates inside from outside",
+      chunks: [
+        "A boundary is the edge that separates the inside of something from the outside.",
+        "Your skin is a boundary for your body. A fence is a boundary for a garden.",
+        "Some things have more than one layer at the edge — like a balloon inside a box. The balloon is one layer; the box is another layer outside it.",
+      ],
+      check: {
+        id: "pre-boundary-check",
+        stage: "practice",
+        kind: "mcq",
+        prompt: "An egg has a hard shell, and just inside the shell is a thin, soft skin. How many layers are at the egg's edge?",
+        simplePrompt: "Shell outside, thin skin inside. How many layers?",
+        choices: [{ t: "Two — the shell and the thin skin inside it", correct: true }, { t: "One — the shell replaces the skin" }, { t: "None — an egg has no edge" }],
+        reduced: [0, 1],
+        hints: ["Is the thin skin still there under the shell?"],
+        anotherWay: "Peel an egg in your mind: first the hard shell, then a thin skin, then the inside. Two layers at the edge.",
+        feedbackRight: "Yes — two layers: an outer one and an inner one. Cells can have layers like that too.",
+        masteryDelta: 0,
+      },
+    },
+    {
+      skillId: "aivo.sci.structure-function",
+      title: "A part of a living thing can have a job",
+      chunks: [
+        "Living things are made of parts, and each part can have a job.",
+        "Your heart pumps blood. A plant's roots take in water. A bird's wings help it fly.",
+        "When you learn a new part, ask: what job does it do?",
+      ],
+      check: {
+        id: "pre-function-check",
+        stage: "practice",
+        kind: "mcq",
+        prompt: "A fish has gills. What job do gills do?",
+        simplePrompt: "What do a fish's gills do?",
+        choices: [{ t: "Help the fish get oxygen from water", correct: true }, { t: "Give the fish its color" }, { t: "Gills don't have a job" }],
+        reduced: [0, 1],
+        hints: ["Fish live underwater. What do they need to breathe?"],
+        anotherWay: "Gills are like the fish's lungs: they take oxygen out of the water.",
+        feedbackRight: "Right — the gills' job is to get oxygen. Every part can have a job.",
+        masteryDelta: 0,
+      },
+    },
+    {
+      skillId: "ngss.MS-LS1-1.g6",
+      title: "Living things are made of cells",
+      chunks: [
+        "Every living thing is made of one or more cells.",
+        "Plants, animals, mushrooms and bacteria are all made of cells. Rocks, metal and plastic are not.",
+        "Cells are usually too small to see without a microscope.",
+      ],
+      check: {
+        id: "pre-cells-check",
+        stage: "practice",
+        kind: "mcq",
+        prompt: "Which of these is made of cells?",
+        simplePrompt: "Which one is made of cells?",
+        choices: [{ t: "A blade of grass", correct: true }, { t: "A glass bottle" }, { t: "A coin" }],
+        reduced: [0, 1],
+        hints: ["Which one is alive?"],
+        anotherWay: "Grass grows and needs water — it is alive, so it is made of cells.",
+        feedbackRight: "Yes — the grass is alive, so it is made of cells.",
+        masteryDelta: 0,
+      },
+    },
+    {
+      skillId: "aivo.sci.living-things",
+      title: "What makes something alive",
+      chunks: [
+        "Living things grow, need energy (like food or sunlight), and can make more of their own kind.",
+        "A dog and a tree are alive. A rock is not — it doesn't grow, eat or make more rocks.",
+      ],
+      check: {
+        id: "pre-living-check",
+        stage: "practice",
+        kind: "mcq",
+        prompt: "Which one is a living thing?",
+        simplePrompt: "Which one is alive?",
+        choices: [{ t: "A sunflower", correct: true }, { t: "A toy car" }, { t: "A pebble" }],
+        reduced: [0, 1],
+        hints: ["Which one grows and needs water and light?"],
+        anotherWay: "A sunflower grows from a seed and needs water and light — it's alive.",
+        feedbackRight: "Yes — a sunflower is alive.",
+        masteryDelta: 0,
+      },
+    },
+  ],
+  freshChecks: [
+    {
+      id: "cl-fresh-1",
+      stage: "show",
+      kind: "mcq",
+      prompt: "A student says: “Animal cells have no boundary, because they have no cell wall.” What is wrong with that idea?",
+      simplePrompt: "Do animal cells have a boundary?",
+      noHintPenalty: true,
+      choices: [
+        { t: "Animal cells have a cell membrane as their boundary", correct: true },
+        { t: "Nothing — animal cells have no boundary" },
+        { t: "Animal cells use their nucleus as a boundary" },
+      ],
+      reduced: [0, 1],
+      hints: ["Which layer do ALL cells have?"],
+      anotherWay: "Every cell has a cell membrane around it. A wall is an extra layer plant cells have outside the membrane.",
+      feedbackRight: "Exactly — the membrane is every cell's boundary; the wall is extra.",
+      masteryDelta: 12,
+      isCheck: true,
+      purpose: "independent_check",
+      objectiveRole: "target",
+    },
+  ],
   misconceptions: [
     {
       id: "membrane_wall_confusion",
@@ -471,6 +593,8 @@ function bundleDigest(bundle: ConceptContentBundle): string {
     version: AUTHORED_BUNDLE_TEXT_VERSION,
     template: bundle.template,
     representations: bundle.representations,
+    prerequisiteTeaching: bundle.prerequisiteTeaching,
+    freshChecks: bundle.freshChecks,
     glossary: bundle.glossary,
     diagrams: bundle.diagrams,
   });

@@ -524,6 +524,88 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   };
 }
 
+/**
+ * A04 (Child-Profile Adaptive Teaching pack): homework traverses the SAME
+ * profile → access plan → contract → conformance → plan-row path as a
+ * lesson. Its objective is the learner's own confirmed homework, so there is
+ * no skill walk and no curriculum target is claimed (the decision record
+ * says so); what homework gains is the governed access plan — reading
+ * demand, response modes, required accommodations, scaffold rung — and a
+ * persisted, versioned plan/contract like every other serve.
+ */
+export function planHomeworkSupport(input: {
+  learnerId: string;
+  tenantId: string;
+  tutorSlug: string;
+  subject: string;
+  alignment: unknown;
+  learnerGradeLevel: string | null;
+  functioningLevel: string;
+  activeAccommodations: readonly string[];
+  scaffoldLevels: ScaffoldLevels | null;
+  /** The homework template's skill code + the adaptation band (unchanged scaffold lookup). */
+  scaffoldSkillCode: string;
+  difficultyBand: string;
+  accessProfile?: Partial<AccessProfile> | null;
+  cognitiveProfile?: Partial<CognitiveLearningProfile> | null;
+  profileRevision?: { id: string; profileVersion: number } | null;
+  baseline?: PlanAdaptiveLessonInput["baseline"];
+  /** The confirmed homework objective, when the intake carried one. */
+  homeworkObjectiveText: string | null;
+}): PlannedAdaptiveLesson | null {
+  const targets = resolveGradeTargets({
+    alignment: input.alignment,
+    learnerGradeLevel: input.learnerGradeLevel,
+    subject: input.subject,
+  });
+  if (!targets.ok) return null;
+  const scaffoldRung = scaffoldLevelFor(input.scaffoldLevels, input.scaffoldSkillCode, input.difficultyBand);
+  const { plan: accessPlan, explanations } = resolveAccessLevel({
+    subjectKey: canonicalSubjectKey(input.subject) ?? input.subject,
+    targetGrade: targets.gradeTarget,
+    deliveryLevel: targets.deliveryLevel,
+    accessProfile: input.accessProfile ?? null,
+    cognitiveProfile: input.cognitiveProfile ?? null,
+    functioningLevel: input.functioningLevel,
+    activeAccommodations: input.activeAccommodations,
+    baseline: input.baseline,
+    scaffoldRung,
+  });
+  explanations.unshift({
+    decision: "homework support: learner's own assignment",
+    reason: `homework help for ${input.homeworkObjectiveText ? `“${input.homeworkObjectiveText}”` : "the learner's confirmed homework"}; no curriculum objective is claimed and no skill walk runs — the governed access plan still applies`,
+    evidenceSources: [{ source: "lesson", detail: "homework mode", at: new Date().toISOString() }],
+    confidence: 0.9,
+    learnerFacingSummary: "We'll work through your homework, step by step.",
+    parentFacingSummary: "AIVO is helping with your child's own homework using the same supports from their approved profile (reading level, response options, accommodations). Homework help does not count as mastering a new standard.",
+    teacherFacingSummary: `Homework support; access plan applied (reading demand ${accessPlan.readingDemand}); no target standard credited.`,
+  });
+  return {
+    targets,
+    skill: null,
+    skillDecision: {
+      sequencerVersion: SEQUENCER_VERSION,
+      totalConsidered: 0,
+      excludedCounts: {},
+      candidates: [],
+      candidateDetailTruncated: false,
+      usedNearestBandFallback: false,
+      selected: null,
+      selectionReasonCodes: ["homework-mode-no-walk"],
+    },
+    curriculumTarget: null,
+    accessPlan,
+    prerequisiteBridge: [],
+    scaffoldRung,
+    explanations,
+    foundationPlan: null,
+    prerequisiteWalk: null,
+    conceptTarget: null,
+    profileRevision: input.profileRevision ?? null,
+    plannerVersion: PLANNER_VERSION,
+  };
+}
+
 function difficultyBandOf(targets: Extract<GradeTargetResolution, { ok: true }>): string {
   return targets.deliveryLevel === targets.gradeTarget ? "on_grade" : "below_grade";
 }

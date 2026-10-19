@@ -14,7 +14,7 @@
  * served only where the draft-content policy allows it (never by default
  * in production), and its serves are labelled unqualified practice.
  */
-import type { LessonTemplate } from "@aivo/lesson-shell";
+import type { LessonTemplate, Step } from "@aivo/lesson-shell";
 import type { ConceptMapping, PrerequisiteGraphNode } from "@aivo/pedagogy";
 
 export type BundleReviewStatus = "draft_pending_review" | "reviewed";
@@ -68,6 +68,16 @@ export interface StepRepresentations {
   workedExample?: string[];
   /** Misconceptions a wrong choice on this step signals (choice index → id). */
   misconceptionByChoice?: Record<number, string>;
+  /** The prerequisite node this step most directly rests on (for a prerequisite branch). */
+  prerequisiteSkillId?: string;
+}
+
+/** Reviewed teaching + a fresh check for one prerequisite node (A06 prerequisite branch). */
+export interface PrerequisiteTeaching {
+  skillId: string;
+  title: string;
+  chunks: string[];
+  check: Step;
 }
 
 export interface BundleSourcePin {
@@ -97,6 +107,10 @@ export interface ConceptContentBundle {
   overlayEdges: Record<string, string[]>;
   template: LessonTemplate;
   representations: Record<string, StepRepresentations>;
+  /** Reviewed prerequisite teaching, keyed by overlay/graph node id. */
+  prerequisiteTeaching: PrerequisiteTeaching[];
+  /** Spare never-served independent items for the target (fresh checks after exposure). */
+  freshChecks: Step[];
   misconceptions: ConceptMisconception[];
   /** term → plain-language definition. */
   glossary: Record<string, string>;

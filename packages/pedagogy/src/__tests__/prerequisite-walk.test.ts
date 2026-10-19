@@ -66,7 +66,7 @@ describe("walkPrerequisites", () => {
     expect(r.reasonCodes).toContain("below-band-node-examined-on-need");
   });
 
-  it("probes before teaching when the target needs diagnosis; nearer and in-band probes first", () => {
+  it("with no established gap, a target needing diagnosis probes nearer and in-band prerequisites first", () => {
     const r = walkPrerequisites({
       targetSkillId: "sci.cells.parts",
       graph: CELLS,
@@ -146,6 +146,20 @@ describe("walkPrerequisites", () => {
       prior: { targetSkillId: "sci.cells.parts", probesUsed: 0, sessionsUsed: PREREQUISITE_WALK_POLICY.maxSessionsBeforeAdultReview },
     });
     expect(late.status).toBe("adult_review_recommended");
+  });
+
+  it("established gaps are taught before unknown prerequisites are probed", () => {
+    const r = walkPrerequisites({
+      targetSkillId: "sci.cells.parts",
+      graph: CELLS,
+      evidence: ev({ "sci.cells.building-blocks": "gap", "sci.living-nonliving": "met" }),
+      targetNeedsDiagnosis: true,
+    });
+    expect(r.status).toBe("teach_prerequisite");
+    expect(r.frontier.map((f) => [f.skillId, f.action])).toEqual([
+      ["sci.cells.building-blocks", "teach"],
+      ["sci.structure-function", "probe"],
+    ]);
   });
 
   it("keeps supported-only, stale and conflicting evidence distinct from met", () => {

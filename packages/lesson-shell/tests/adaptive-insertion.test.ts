@@ -101,6 +101,7 @@ describe("adaptive insertion", () => {
     const composed = composeAdaptation(ctx, decision, { nextPlanVersion: 3 })!;
     expect(composed.insertedSteps.map((s) => s.objectiveRole)).toEqual(["bridge", "bridge"]);
     expect(composed.insertedSteps[1]!.isCheck).toBe(true);
+    expect(composed.insertedSteps[1]!.constructId).toBe("aivo.sci.boundary-idea");
     expect(composed.returnStepId).toBe(step.id);
   });
 

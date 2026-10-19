@@ -21,11 +21,12 @@
  *     explicit, versioned policy, and the consumed budget carries across
  *     sessions so a restart cannot reset it.
  *
- * Output is an ordered frontier — DIAGNOSE (probe) nodes nearest the target
- * first, then TEACH nodes foundations-first — each with its return path to
- * the target, so the lesson can teach the smallest useful missing
- * prerequisite, check it, and climb back. Only a short prefix is bridged
- * inside one lesson; the rest persists as a multi-session foundation plan.
+ * Output is an ordered frontier — established gaps to TEACH, foundations
+ * first, then unknown prerequisites to DIAGNOSE (probe), nearest the target
+ * and in-band first — each with its return path to the target, so the
+ * lesson teaches the smallest useful missing prerequisite, checks it, and
+ * climbs back. Only a short prefix is bridged inside one lesson; the rest
+ * persists as a multi-session foundation plan.
  *
  * Pure and deterministic: no I/O, no clock. The caller loads graph and
  * evidence; this module only decides.
@@ -178,7 +179,7 @@ export interface PrerequisiteWalkResult {
   targetFound: boolean;
   status: PrerequisiteWalkStatus;
   nodes: WalkNode[];
-  /** Ordered: probes nearest the target first, then teach items foundations-first. */
+  /** Ordered: teach items foundations-first, then probes nearest the target first. */
   frontier: FrontierItem[];
   /** The prefix of the frontier bridged inside THIS lesson. */
   inLessonBridge: FrontierItem[];
@@ -377,16 +378,16 @@ export function walkPrerequisites(input: PrerequisiteWalkInput): PrerequisiteWal
     returnPath: returnPathOf(n.skillId),
   });
   const frontier: FrontierItem[] = [
-    ...probes.map((n) => toItem(n, "probe")),
     ...teachOrder.map((id) => toItem(nodes.get(id)!, "teach")),
+    ...probes.map((n) => toItem(n, "probe")),
   ];
 
   let status: PrerequisiteWalkStatus;
   if (sessionsUsed >= policy.maxSessionsBeforeAdultReview && frontier.length > 0) {
     reasonCodes.add("session-budget-exhausted");
     status = "adult_review_recommended";
-  } else if (probes.length > 0) status = "diagnose";
-  else if (teachOrder.length > 0) status = "teach_prerequisite";
+  } else if (teachOrder.length > 0) status = "teach_prerequisite";
+  else if (probes.length > 0) status = "diagnose";
   else if (budgetHit && probeCandidates.length > 0) status = "adult_review_recommended";
   else if (unresolvedReferences.length > 0) status = "unresolved";
   else status = "clear";
