@@ -303,6 +303,14 @@ Use these exact labels; never infer "understands cells" from completion.
 
 ## 6. Agent plan, replan and outcome (platform follow-up PF02–PF06)
 
+`POST /api/learning/lesson-shell/prepare` now returns the `agentic` block on
+ready lessons from learning-svc too (it used to come only from the web-local
+mirror). Keep treating it exactly as before: open the agent session only on
+`available: true` with a `sessionRoute`, send `lessonRunId` = the prepare
+`sessionId`. The agent plan is bound to that lesson's own objective; when it
+cannot be, the session opens with no plan — never show a plan goal the
+lesson does not teach.
+
 The tutor-svc agent routes changed shape in the follow-up pack; the full
 request/response fixtures and every typed error are in
 [platform-promise-followup-oct-2026.md §3](./platform-promise-followup-oct-2026.md#3-contracts-fixtures-typed-errors-and-version-rules).

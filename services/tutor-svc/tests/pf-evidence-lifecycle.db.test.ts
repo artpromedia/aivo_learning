@@ -120,17 +120,48 @@ async function call(method: "GET" | "POST", url: string, payload?: Record<string
 }
 
 /** A lesson run (lesson_sessions row) whose served lesson has the given steps. */
-async function lessonRun(steps: Array<{ id: string; stage: string; objectiveRole?: string; constructId?: string }>, skillCode: string) {
+/** The skill learning-svc's planner bound for these synthetic lesson runs
+ *  (a skill-graph id a reviewed Sage pack can teach end to end). */
+const LESSON_TARGET_SKILL = "ccss-writing.K.W.1";
+
+/**
+ * A lesson run (lesson_sessions row) whose served lesson has the given
+ * steps, plus learning-svc's persisted plan row for it — the server-held
+ * objective an agent session over this run must plan against. Pass
+ * `targetSkill: null` for a run with no plan row.
+ */
+async function lessonRun(
+  steps: Array<{ id: string; stage: string; objectiveRole?: string; constructId?: string }>,
+  skillCode: string,
+  opts: { targetSkill?: string | null; learnerId?: string } = {},
+) {
+  const learnerId = opts.learnerId ?? h.learnerId;
   const [row] = await h.db
     .insert(h.t.lessonSessions)
     .values({
       tenantId: h.tenantId,
-      learnerId: h.learnerId,
+      learnerId,
       tutorSku: "AGENT_SAGE",
       subject: "ela",
       sessionData: { lessonShell: { lesson: { skillCode, steps } } },
     } as any)
     .returning();
+  const targetSkill = opts.targetSkill === undefined ? LESSON_TARGET_SKILL : opts.targetSkill;
+  if (targetSkill !== null) {
+    await h.db.insert(h.t.adaptiveLessonPlans).values({
+      tenantId: h.tenantId,
+      learnerId,
+      lessonSessionId: row.id,
+      subjectId: "ela",
+      tutorKey: "sage",
+      plannerVersion: "adaptive-planner/2",
+      targetStandard: { targetSkillId: targetSkill },
+      accessPlan: {},
+      scaffoldStart: 0,
+      masteryEvidencePlan: [{ skillId: targetSkill }],
+      instructionContract: { skills: { targetSkill: { id: targetSkill } } },
+    } as any);
+  }
   return row.id as string;
 }
 
@@ -273,6 +304,47 @@ describe("Q11/Q12 — plan creation and replan are atomic; resume is version-pin
     assert.equal(res.body.recovery.action, "compose_new_plan");
     const rows = await h.db.select().from(h.t.tutorLearningPlans).where(eq(h.t.tutorLearningPlans.sessionId, sessionId));
     assert.equal(rows.length, 1);
+  });
+});
+
+/* --------------------- agent plan ↔ lesson run objective ------------------- */
+
+describe("Q13 — an agent session plans the lesson run's own objective", { skip: SKIP }, () => {
+  it("binds the plan to the run's server-held target skill; a client objective is ignored", async () => {
+    const run = await lessonRun([{ id: "s1", stage: "practice" }], "unmapped.code");
+    const sessionId = await agentSession(run);
+    asParent();
+    const res = await call("POST", `/api/tutor/agent/session/${sessionId}/plan`, {
+      gradeBand: "K",
+      objectiveSkillIds: ["ccss-ela.K.RF.2"],
+    });
+    assert.equal(res.status, 200, JSON.stringify(res.body).slice(0, 300));
+    assert.deepEqual(res.body.plan.objective.skillIds, [LESSON_TARGET_SKILL]);
+    for (const seg of res.body.plan.segments) {
+      if (seg.objectiveRole === "target") assert.equal(seg.skillId, LESSON_TARGET_SKILL);
+    }
+    const audits = await h.db.select().from(h.t.auditEvents);
+    const created = audits.find((a: any) => a.eventType === "TUTOR_LEARNING_PLAN_CREATED" && JSON.stringify(a).includes(sessionId));
+    assert.ok(created, "plan creation audited");
+    assert.match(JSON.stringify(created), /"objectiveSource":"lesson_run"/);
+  });
+
+  it("an objective outside the tutor's graphs, a run without a plan, or another learner's run binds NO plan", async () => {
+    asParent();
+    const cases: Array<[string, string]> = [
+      [await lessonRun([], "x", { targetSkill: "aivo.sci.cells.parts-functions" }), "skill_not_in_tutor_graphs"],
+      [await lessonRun([], "x", { targetSkill: null }), "no_lesson_plan"],
+      [await lessonRun([], "x", { learnerId: h.otherLearnerId }), "lesson_run_not_found"],
+    ];
+    for (const [run, reason] of cases) {
+      const sessionId = await agentSession(run);
+      const res = await call("POST", `/api/tutor/agent/session/${sessionId}/plan`, { gradeBand: "K" });
+      assert.equal(res.status, 409, `${reason}: ${JSON.stringify(res.body).slice(0, 200)}`);
+      assert.equal(res.body.code, "objective_unmapped");
+      assert.equal(res.body.reason, reason);
+      const rows = await h.db.select().from(h.t.tutorLearningPlans).where(eq(h.t.tutorLearningPlans.sessionId, sessionId));
+      assert.equal(rows.length, 0, `${reason}: no substitute plan`);
+    }
   });
 });
 

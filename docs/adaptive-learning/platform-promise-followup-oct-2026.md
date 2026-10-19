@@ -25,7 +25,7 @@ summary → next instruction`
 
 | Arrow | Canonical owner (source path) | Enforced now | Gap that remains (owner) |
 |---|---|---|---|
-| Authorized objective | `loadAuthorizedLearner` (`services/tutor-svc/src/lib/scope.ts`); plan composition `composeAndPersistPlanForSession` (`src/routes/learningPlan.ts`) | Every plan/replan/outcome call re-authorizes tenant + learner relationship; objective = explicit `objectiveSkillIds` or the least-mastered skill a reviewed pack can teach end-to-end | Objective handoff from learning-svc's `LessonInstructionContract` into the agent plan is not wired (agent open still derives its own objective) — tutor-svc + learning-svc owners |
+| Authorized objective | `loadAuthorizedLearner` (`services/tutor-svc/src/lib/scope.ts`); plan composition `composeAndPersistPlanForSession` (`src/routes/learningPlan.ts`) | Every plan/replan/outcome call re-authorizes tenant + learner relationship; a session opened for a lesson run plans **that run's** target skill, read server-side from learning-svc's plan row (`src/lib/lesson-run-objective.ts`); unmappable runs get no plan (`objective_unmapped`); sessions without a lesson run use an explicit objective or the least-mastered skill a reviewed pack can teach end-to-end | — |
 | → eligible versioned activity | `composeLearningPlan` + `validatePlanAgainstContent` (`src/agent/planner.ts`); `resolvePinnedContentPack` (`src/routes/learningPlan.ts`) | Every segment teaches an objective skill (or is an explicit probe/bridge); activity skill/phase/response semantics validated against the pack and graph; replan uses the **exact** pinned pack id+version(+digest) | Content gaps per tutor/level — see [tutor-objective-coverage-ledger.md](./tutor-objective-coverage-ledger.md) (content owners) |
 | → actual rendered variant | surface path: `src/routes/tutorSurface.ts` records `activity_id` + pack id/version on `tutor_served_surfaces` | Served activity identity is server-held | The deterministic surface planner (`planSession`) still serves from the starter pack, not from the agent plan's segments (tutor-svc deterministic engine owner); lesson-shell steps are learning-svc content with no reviewed mapping to plan skills |
 | → valid learner response | `POST /api/tutor/surface-submit` (`src/routes/surfaceSubmit.ts`, served spec only); lesson-shell answer route (learning-svc) | Unchanged from F13 (server-held answer key; inline client scores refused) | — |
@@ -188,9 +188,9 @@ record it writes is now `completeness: "provisional"` and proves no criterion.
 | `cd packages/db && npx tsx scripts/check-schema-drift.ts` | OK (732 tables) |
 | `cd packages/db && node scripts/generate-down-migrations.mjs --check` | OK (339 down files) |
 | `node scripts/check-adaptive-no-bypass.mjs` | passed |
-| `cd services/tutor-svc && DATABASE_URL=… npx tsx --test tests/*.test.ts` | **1097/1097** pass, 0 skipped (baseline before this change: 1061/1061) |
+| `cd services/tutor-svc && DATABASE_URL=… npx tsx --test tests/*.test.ts` | **1100/1100** pass, 0 skipped (baseline before this change: 1061/1061) |
 | `cd services/tutor-svc && DATABASE_URL=… npx tsx --test tests/pf-evidence-lifecycle.db.test.ts` (×5) | 9/9 each run |
-| `cd services/learning-svc && DATABASE_URL=… npx tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts` | **706/706** (shares the changed `@aivo/db` schema) |
+| `cd services/learning-svc && DATABASE_URL=… npx tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts` | **712/712** (shares the changed `@aivo/db` schema; includes agentic discovery) |
 | `cd packages/lesson-shell && npx vitest run` | **387/387** |
 | `cd apps/web && npx vitest run src/server/__tests__/ src/server/services/lesson-shell/` ; `npx tsc --noEmit -p .` | 1380 passed, 6 skipped (pre-existing DB-gated); tsc clean; includes the new mirror test (5/5) |
 | `cd services/tutor-svc && npx tsx scripts/objective-coverage-ledger.ts` | regenerates the ledger |
@@ -251,7 +251,7 @@ historical summaries were relied on, scope a learning-svc correction incident
 | Delayed-retrieval evidence producer for scheduled reviews | `retrieval` stays `pending` (correct), `criteriaMet` cannot become true from live traffic yet | tutor-svc scheduler |
 | Objective-bound content for Nova, Chrono, Lingua and most high-support levels | no agent plan is bound; sessions run on deterministic tutoring | content owners — see the ledger |
 | Deterministic fallback (`planSession` in the surface/session routes) is not objective-bound | Q13 fallback parity is **not** closed for that path | tutor-svc deterministic engine |
-| learning-svc prepare never returns `agentic.sessionRoute`; only the web-local mirror does | the PF03–PF06 agent plan/outcome pipeline does not run on the primary lesson path at all today | product/release owner decision + learning-svc |
+| learning-svc prepare never returned `agentic.sessionRoute`; only the web-local mirror did | **fixed here on the owner's instruction**: prepare now advertises tutor-svc's availability decision on fresh/resumed/replayed lessons, and the agent plan binds to the lesson run's objective; activating it in an environment still needs `TUTOR_AGENTIC_MODE` (currently OFF, certification-held) with a sealed live-model scorecard for the deployed image and per-tutor `AGENT_ENABLED_TUTORS` | release owner (activation) |
 | Web-local prepare mirror stripped assignment/intake/holiday/concept fields | **fixed here** — refused as recoverable `tutor_unavailable` (`entry_requires_learning_service`); test `apps/web/src/server/__tests__/q13-mirror-pinned-entry.test.ts` | — |
 | Interest-tagged reviewed content | no plan claims an interest example | content owners |
 | Exposure history comes from tutor outcome records only (not lesson-shell exposure) | novelty can be under-detected for activities seen only in lesson-shell runs | tutor-svc + learning-svc |

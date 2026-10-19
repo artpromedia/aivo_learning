@@ -249,6 +249,7 @@ import {
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
 import { resolveLanguageContext, type LanguageContext } from "../services/language-context.js";
 import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
+import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -754,6 +755,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
     const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
+    // Agentic discovery runs alongside the gate chain (bounded, never
+    // throws) and is only awaited on the ready paths: a lesson the learner
+    // can start tells the client whether tutor-svc may run an agent session
+    // over it. Absent/unavailable keeps the deterministic lesson unchanged.
+    const agenticProbe = resolveAgenticForPrepare(tutorSlug);
 
     // ---- D05 entry source (additive) ---------------------------------------
     // Resolved BEFORE the gate chain: a withdrawn or re-versioned assignment
@@ -797,6 +803,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           entry: replaySession.shell.entry ?? null,
           progress: progressFor(replaySession.shell),
           stepIndex: replaySession.shell.state.stepIndex ?? 0,
+          agentic: await agenticProbe,
         };
       }
       assignmentEntry = {
@@ -1137,6 +1144,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           profileStatus: profileLookup.status,
           reconciliation: resumeReconciliation(resumed.governingProfileRevisionId, approvedRevision?.id ?? null, requiredAccommodations),
           planVersion: resumed.state.adaptive?.planVersion ?? 0,
+          agentic: await agenticProbe,
         });
       }
       // Fall through to fresh prepare when the resume target evaporated.
@@ -2602,6 +2610,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         : null,
       planVersion: 0,
+      agentic: await agenticProbe,
     });
   });
 

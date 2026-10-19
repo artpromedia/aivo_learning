@@ -881,9 +881,19 @@ export function registerAgentSessionRoutes(
     // tutor or missing reviewed pack never blocks the session (deterministic
     // tutoring is the designed degradation), and POST /plan stays idempotent
     // against the row this writes.
+    // The outcome is recorded on the open audit: a session bound to a lesson
+    // run whose objective has no tutor-svc mapping or content runs without
+    // a plan, and operators can see exactly why.
+    let planBinding: { outcome: string; reason?: string } = { outcome: "not_attempted" };
     try {
-      await composeAndPersistPlanForSession(db, request, session, body);
+      const composed = await composeAndPersistPlanForSession(db, request, session, body);
+      planBinding = {
+        outcome: composed.outcome,
+        ...(composed.outcome === "objective_unmapped" ? { reason: composed.reason } : {}),
+      };
     } catch (err) {
+      const code = (err as { code?: unknown } | null)?.code;
+      planBinding = { outcome: typeof code === "string" ? code : "error" };
       request.log?.warn?.(
         { err: err instanceof Error ? err.message : String(err), sessionId: session.id },
         "plan-at-open composition failed (non-blocking)",
@@ -923,6 +933,7 @@ export function registerAgentSessionRoutes(
       details: {
         tutorKey,
         lessonRunId,
+        planBinding,
         functioningLevel: negotiated,
         profileState,
         deliveryLevel,

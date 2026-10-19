@@ -60,6 +60,7 @@ import { isScaffoldAllowedByEnv } from "../lib/learnerContext.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { parseObservationRefs, resolveReceiptObservation } from "../lib/receipt-observation.js";
+import { resolveLessonRunObjective } from "../lib/lesson-run-objective.js";
 
 const REVISION_REASONS = new Set<string>(TUTOR_PLAN_REVISION_REASONS);
 
@@ -314,7 +315,10 @@ export type PlanComposition =
   | { outcome: "created"; plan: TutorLearningPlanV2 }
   | { outcome: "existing"; plan: TutorLearningPlanV2 }
   | { outcome: "not_plannable"; detail: string }
-  | { outcome: "content_unavailable"; detail: string };
+  | { outcome: "content_unavailable"; detail: string }
+  /** The session is bound to a lesson run whose objective cannot be mapped
+   *  onto this tutor's skill graphs — no plan rather than another goal. */
+  | { outcome: "objective_unmapped"; detail: string; reason: string };
 
 /**
  * F06c: the composition core of POST /plan, extracted so the agent open
@@ -377,9 +381,30 @@ export async function composeAndPersistPlanForSession(
     recentMisconceptions: await loadRecentMisconceptions(db, session.learnerId, tutorKey),
   });
   const priorExposedActivityIds = await loadPriorExposures(db, session.learnerId, tutorKey, sessionId);
-  const objectiveSkillIds = Array.isArray(body.objectiveSkillIds)
-    ? (body.objectiveSkillIds as string[]).filter((s) => typeof s === "string").slice(0, 4)
-    : undefined;
+  // A session opened for a lesson run plans THAT run's objective, read from
+  // learning-svc's persisted plan row — never the client's body and never an
+  // objective the planner picks on its own (the tutor model is told it).
+  let objectiveSkillIds: string[] | undefined;
+  let objectiveSource: "lesson_run" | "request" | "derived" = "derived";
+  if (typeof agentState.lessonRunId === "string" && agentState.lessonRunId) {
+    const lessonObjective = await resolveLessonRunObjective(
+      db,
+      { tenantId: session.tenantId, learnerId: session.learnerId, lessonRunId: agentState.lessonRunId },
+      graphsForDefinition(def),
+    );
+    if (lessonObjective.status !== "bound") {
+      return {
+        outcome: "objective_unmapped",
+        reason: lessonObjective.reason,
+        detail: `lesson run ${agentState.lessonRunId} has no objective this tutor can plan (${lessonObjective.reason}${lessonObjective.skillIds ? `: ${lessonObjective.skillIds.join(", ")}` : ""})`,
+      };
+    }
+    objectiveSkillIds = lessonObjective.skillIds;
+    objectiveSource = "lesson_run";
+  } else if (Array.isArray(body.objectiveSkillIds)) {
+    objectiveSkillIds = (body.objectiveSkillIds as string[]).filter((s) => typeof s === "string").slice(0, 4);
+    objectiveSource = "request";
+  }
   let plan: TutorLearningPlanV2 | null = null;
   let resolved = candidates[0]!;
   const gaps: PlannerError[] = [];
@@ -450,6 +475,8 @@ export async function composeAndPersistPlanForSession(
         planId: plan.planId,
         contentPackSource: resolved.source,
         contentPack: `${resolved.pack.id}@${resolved.pack.version}`,
+        objectiveSource,
+        lessonRunId: agentState.lessonRunId ?? null,
         skippedPacksWithoutObjectiveLoop: gaps.length,
         pedagogyPackVersion: pedagogyPack.packVersion,
         segments: plan.segments.length,
@@ -485,6 +512,9 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
       }
       if (result.outcome === "content_unavailable") {
         return reply.code(409).send({ error: result.detail, code: "CONTENT_UNAVAILABLE" });
+      }
+      if (result.outcome === "objective_unmapped") {
+        return reply.code(409).send({ error: result.detail, code: "objective_unmapped", reason: result.reason });
       }
       return {
         created: result.outcome === "created",

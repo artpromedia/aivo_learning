@@ -45,16 +45,34 @@ mirror `/api/lesson-shell/prepare` (`apps/web/src/server/services/lesson-shell/s
 | Web-local mirror fallback | hidden behind every `dual()` call | `store.ts` prepare; refused for production learners unless `AIVO_WEB_LOCAL_LESSON_SHELL=true` | **Was a bypass**: its schema stripped `entrySource`/`assignmentId`/`assignmentVersion`/`intakeId`/`holidayPlanItemId`/`conceptId`, so a pinned entry became an ordinary lesson. **Fixed** in this change: a pinned entry is refused as a recoverable `tutor_unavailable` (`reason: entry_requires_learning_service`), no session written (`apps/web/src/server/__tests__/q13-mirror-pinned-entry.test.ts`; 4/5 cases fail on the old code) |
 | Legacy beat-runner | `TutorStageClient` → `/api/learning/sessions` | learning-svc `routes/sessions.ts` | **No**, but no page renders it (unused) |
 
-**Agent session reachability (decision needed).** The tutor-svc agent session
-— where the objective-bound plan, replan and outcome pipeline of the
-follow-up pack runs — is opened by the client only when prepare returns
-`agentic.sessionRoute` (server-authoritative discovery; absent = unavailable,
-`packages/lesson-shell/src/types.ts`). Only the web-local mirror sets it (it
-asks tutor-svc `GET /api/tutor/agent/availability`); **learning-svc's prepare
-never does**. So on the primary path no agent session opens. Making
-learning-svc ask the same availability endpoint would turn agentic tutoring
-on wherever tutor-svc's rollout allows — a production-behaviour change left
-to the owner, not made here.
+**Agent session reachability (enabled on the owner's instruction).** The
+tutor-svc agent session — where the objective-bound plan, replan and outcome
+pipeline of the follow-up pack runs — is opened by the client only when
+prepare returns `agentic.sessionRoute` (server-authoritative discovery;
+absent = unavailable, `packages/lesson-shell/src/types.ts`). Previously only
+the web-local mirror set it, so on the primary path no agent session opened.
+Now learning-svc's prepare asks the same `GET /api/tutor/agent/availability`
+(`services/learning-svc/src/services/agentic-discovery.ts`, 1.5 s budget,
+started in parallel with the gate chain, never throws) and returns `agentic`
+on fresh, resumed and assignment-replayed lessons. tutor-svc still decides:
+the rollout flag, the live-model evidence gate and the per-tutor gate must
+all pass, and `/open` re-checks them. `TUTOR_SVC_URL` reaches learning-svc in
+staging/production through the shared `aivo-svc-urls` ConfigMap; unset means
+`{ available: false }` and the deterministic lesson is unchanged.
+
+The agent plan is bound to **the lesson run's own objective**: tutor-svc
+reads learning-svc's persisted plan row for that run (`adaptive_lesson_plans`
+— the instruction contract's target skill, else the mastery-evidence plan's
+skill; tenant + learner scoped) and plans only that skill
+(`services/tutor-svc/src/lib/lesson-run-objective.ts`). A client-sent
+objective is ignored for a lesson-bound session; a run with no plan row, no
+target skill, a skill outside the tutor's graphs, or another learner's run
+gets **no plan** (`objective_unmapped`, recorded on the open audit as
+`planBinding`), never a substitute goal. Tests:
+`services/learning-svc/tests/agentic-discovery.test.ts` (3),
+`…/agentic-prepare.integration.test.ts` (3, real Postgres + stand-in
+tutor-svc), `services/tutor-svc/tests/pf-evidence-lifecycle.db.test.ts`
+(Q13 binding, 2), `…/agent-session-route.test.ts` (plan-at-open, 2).
 
 ---
 
@@ -115,14 +133,14 @@ services, or with a real model; those columns are **not run** for every row.
 
 | Command | Result |
 |---|---|
-| `cd services/learning-svc && DATABASE_URL=… npx tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts` | **706/706** pass, 0 skipped (real Postgres; includes the corrected R2 confirm contract) |
+| `cd services/learning-svc && DATABASE_URL=… npx tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts` | **712/712** pass, 0 skipped (real Postgres; includes the corrected R2 confirm contract and agentic discovery) |
 | `cd packages/pedagogy && npx vitest run` | 10 files, **104/104** |
 | `cd packages/lesson-shell && npx vitest run` | 36 files, **387/387** — after fixing a regression from `d338666d`: the event-vocabulary test did not list the new runtime-owned `adaptive_action_applied` event (1 failure before the fix) |
 | `cd packages/serving-coverage && npx vitest run` | **6/6** |
 | `cd apps/web && npx vitest run src/server/__tests__/q13-mirror-pinned-entry.test.ts` | **5/5** (4 of 5 fail against the pre-fix mirror) |
 | `cd apps/web && npx vitest run src/server/__tests__/ src/server/services/lesson-shell/` ; `npx tsc --noEmit -p .` | 192 files passed, 2 skipped; 1380 tests passed, 6 skipped (DB-certification suites without `DATABASE_URL`, pre-existing); tsc clean |
 | `node scripts/check-adaptive-no-bypass.mjs` | passed |
-| `cd services/tutor-svc && DATABASE_URL=… npx tsx --test tests/*.test.ts` | 1097/1097 (includes the follow-up pack) |
+| `cd services/tutor-svc && DATABASE_URL=… npx tsx --test tests/*.test.ts` | 1100/1100 (includes the follow-up pack and lesson-run objective binding) |
 
 ## 6. Remaining blockers and owners
 
@@ -131,7 +149,7 @@ services, or with a real model; those columns are **not run** for every row.
 | Human review of the cells bundle and EC-SCI-CELLS items (both `draft_pending_review`) | science content reviewer |
 | Model/content qualification for any serving cell (A08) | ML evaluation owner |
 | `learning-svc/src/routes/sessions.ts` reconciliation with the governed contract (A04) — currently unused by any page | learning-svc |
-| Learning-svc prepare does not advertise `agentic`, so the tutor-svc agent plan pipeline never opens on the primary path (decision: enable availability discovery or keep agentic off) | product/release owner + learning-svc |
+| Turning agentic tutoring on in an environment: the code now discovers it, but `TUTOR_AGENTIC_MODE` is **OFF** in `infra/k8s/base/enterprise/feature-flags-configmap.yaml` and certification-held — tutor-svc refuses to boot with it on without a sealed live-model scorecard bound to the deployed image digests (`.github/workflows/agent-certification.yml`, `docs/quality/agent-certification.md`) plus per-tutor `AGENT_ENABLED_TUTORS` | release owner |
 | Homework helper (tutor-svc `homework.ts`) and in-lesson chat (web-local brain turn) bypass the governed prepare contract | tutor-svc / web owners |
 | Concept intake, supplemental practice and `?resume=` have no UI caller | Prompt F (Devin) |
 | Second unrelated concept per subject; objective-complete content for Nova, Chrono, Lingua and high-support levels | content owners |
