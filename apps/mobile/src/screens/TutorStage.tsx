@@ -848,18 +848,18 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       step.objectiveRole === "bridge" ? (
         <View
           testID="lesson-bridge-return"
-          style={{ backgroundColor: "#F5F3FF", borderColor: "#DDD6FE", borderRadius: 12, borderWidth: 1, marginBottom: 12, padding: 12 }}
+          style={{ backgroundColor: C.assistantWash, borderColor: C.primaryBorderLight, borderRadius: 12, borderWidth: 1, marginBottom: 12, padding: 12 }}
         >
-          <Text style={{ color: "#312E81", fontWeight: "700" }}>{t("bridge.buildIdea")}</Text>
-          <Text style={{ color: "#312E81", marginTop: 4 }}>{t("bridge.thenBack", { goal: session.lessonGoal.goal })}</Text>
+          <Text style={{ color: C.indigoDarkest, fontWeight: "700" }}>{t("bridge.buildIdea")}</Text>
+          <Text style={{ color: C.indigoDarkest, marginTop: 4 }}>{t("bridge.thenBack", { goal: session.lessonGoal.goal })}</Text>
         </View>
       ) : step.objectiveRole === "target" &&
         session.lesson.steps[session.stepIndex - 1]?.objectiveRole === "bridge" ? (
           <View
             testID="lesson-bridge-return"
-            style={{ backgroundColor: "#F5F3FF", borderColor: "#DDD6FE", borderRadius: 12, borderWidth: 1, marginBottom: 12, padding: 12 }}
+            style={{ backgroundColor: C.assistantWash, borderColor: C.primaryBorderLight, borderRadius: 12, borderWidth: 1, marginBottom: 12, padding: 12 }}
           >
-            <Text style={{ color: "#312E81", fontWeight: "700" }}>
+            <Text style={{ color: C.indigoDarkest, fontWeight: "700" }}>
               {t("bridge.backTo", { goal: session.lessonGoal.goal })}
             </Text>
           </View>

@@ -609,9 +609,9 @@ export function SupportSheet({
             <View
               accessibilityLiveRegion="polite"
               testID="lesson-support-notice"
-              style={{ backgroundColor: "#F5F3FF", borderRadius: 12, marginTop: 10, padding: 12 }}
+              style={{ backgroundColor: C.assistantWash, borderRadius: 12, marginTop: 10, padding: 12 }}
             >
-              <Text style={{ color: "#4338CA", fontSize: 13, fontWeight: "600", lineHeight: 19 }}>
+              <Text style={{ color: C.indigoDeep, fontSize: 13, fontWeight: "600", lineHeight: 19 }}>
                 {supportNotice.kind === "none_available"
                   ? supportNotice.control === "hint"
                     ? t("hintUnavailable", { tutor: tutor.name })
