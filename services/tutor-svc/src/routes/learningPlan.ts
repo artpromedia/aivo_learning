@@ -56,6 +56,15 @@ import { parseObservationRefs, resolveReceiptObservation } from "../lib/receipt-
 
 const REVISION_REASONS = new Set<string>(TUTOR_PLAN_REVISION_REASONS);
 
+/** Client-supplied replan idempotency key (same charset rule as attempt keys). */
+const REQUEST_ID_RE = /^[A-Za-z0-9._-]{1,128}$/;
+
+/** Postgres unique-violation (23505), however the driver wraps it. */
+function isUniqueViolation(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}
+
 /** Learner-safe projection of a plan (no provenance, no hypotheses). */
 export function learnerPlanView(plan: TutorLearningPlanV2): Record<string, unknown> {
   return {
@@ -328,6 +337,16 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
   });
 
   // ── POST /replan — server-authoritative revision ──────────────────────
+  //
+  // Child-Profile Adaptive Teaching pack (R4): a replan is a versioned,
+  // idempotent write. The caller may name its own `requestId`: a retry of
+  // a request that already committed replays the stored revision instead of
+  // refusing it as stale. The new version row, the supersede of its base
+  // and the audit event commit in ONE transaction; a concurrent revision
+  // that wins the (plan_id, plan_version) unique index turns this request
+  // into a 409 carrying the current version — the caller re-reads, nothing
+  // is overwritten. A learner caller may request a replan (help controls)
+  // but can never claim `requestedBy: "adult"`.
   app.post("/api/tutor/agent/session/:sessionId/replan", async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const body = (request.body ?? {}) as Record<string, unknown>;
@@ -345,6 +364,26 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
         error: "targetSegmentId, a known reason, and integer basePlanVersion are required",
       });
     }
+    const clientRequestId = body.requestId;
+    if (clientRequestId != null && (typeof clientRequestId !== "string" || !REQUEST_ID_RE.test(clientRequestId))) {
+      return reply.code(400).send({ error: "requestId must be 1-128 characters of [A-Za-z0-9._-]", code: "invalid_request_id" });
+    }
+    const requestId = typeof clientRequestId === "string" ? clientRequestId : randomUUID();
+
+    // Idempotent replay: this request already committed a revision.
+    if (typeof clientRequestId === "string") {
+      const [prior] = await db
+        .select()
+        .from(tutorLearningPlans)
+        .where(
+          and(
+            eq(tutorLearningPlans.sessionId, sessionId),
+            sql`${tutorLearningPlans.revision}->>'requestId' = ${clientRequestId}`,
+          ),
+        )
+        .limit(1);
+      if (prior?.revision) return { revision: prior.revision as TutorPlanRevision, replayed: true };
+    }
 
     const row = await loadLatestPlanRow(db, sessionId);
     if (!row) return reply.code(404).send({ error: "no learning plan for this session" });
@@ -358,18 +397,21 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
       return reply.code(409).send({ error: `revision material unavailable for "${tutorKey}"` });
     }
 
+    const requestedBy: TutorReplanRequest["requestedBy"] =
+      body.requestedBy === "adult" && !isLearnerCaller(request)
+        ? "adult"
+        : body.requestedBy === "deterministic_engine"
+          ? "deterministic_engine"
+          : "turn_agent";
     const replanRequest: TutorReplanRequest = {
-      requestId: randomUUID(),
+      requestId,
       planId: plan.planId,
       basePlanVersion,
       targetSegmentId,
       reason: reason as TutorReplanRequest["reason"],
       misconceptionId:
         typeof body.misconceptionId === "string" ? body.misconceptionId : undefined,
-      requestedBy:
-        body.requestedBy === "deterministic_engine" || body.requestedBy === "adult"
-          ? body.requestedBy
-          : "turn_agent",
+      requestedBy,
     };
     const revision: TutorPlanRevision = composePlanRevision({
       plan,
@@ -377,43 +419,65 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
       contentPack,
       pedagogyPack,
     });
-    if (revision.disposition !== "refused") {
-      const revised = applyPlanRevision(plan, revision, replanRequest);
-      await db.insert(tutorLearningPlans).values({
-        planId: revised.planId,
-        planVersion: revised.planVersion,
-        tenantId: session.tenantId,
-        learnerId: session.learnerId,
-        sessionId,
-        tutorKey,
-        status: "active",
-        document: revised,
-        revision,
+    if (revision.disposition === "refused") {
+      // Honest refusal (stale base, unknown segment, no material): the
+      // current version rides along so the caller can re-read and retry.
+      return { revision, currentPlanVersion: plan.planVersion };
+    }
+    const revised = applyPlanRevision(plan, revision, replanRequest);
+    try {
+      await db.transaction(async (tx: any) => {
+        await tx.insert(tutorLearningPlans).values({
+          planId: revised.planId,
+          planVersion: revised.planVersion,
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          tutorKey,
+          status: "active",
+          document: revised,
+          revision,
+        });
+        await tx
+          .update(tutorLearningPlans)
+          .set({ status: "superseded" })
+          .where(
+            and(
+              eq(tutorLearningPlans.planId, plan.planId),
+              eq(tutorLearningPlans.planVersion, plan.planVersion),
+            ),
+          );
+        await emitTutorAudit({
+          db: tx,
+          request,
+          eventType: "TUTOR_LEARNING_PLAN_REVISED",
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          details: {
+            planId: plan.planId,
+            requestId,
+            basePlanVersion,
+            newPlanVersion: revision.newPlanVersion,
+            disposition: revision.disposition,
+            reason: replanRequest.reason,
+            requestedBy,
+            misconceptionId: replanRequest.misconceptionId ?? null,
+          },
+        });
       });
-      await db
-        .update(tutorLearningPlans)
-        .set({ status: "superseded" })
-        .where(
-          and(
-            eq(tutorLearningPlans.planId, plan.planId),
-            eq(tutorLearningPlans.planVersion, plan.planVersion),
-          ),
-        );
-      await emitTutorAudit({
-        db,
-        request,
-        eventType: "TUTOR_LEARNING_PLAN_REVISED",
-        tenantId: session.tenantId,
-        learnerId: session.learnerId,
-        sessionId,
-        details: {
-          planId: plan.planId,
-          newPlanVersion: revision.newPlanVersion,
-          disposition: revision.disposition,
-          reason: replanRequest.reason,
-          misconceptionId: replanRequest.misconceptionId ?? null,
-        },
-      });
+    } catch (err) {
+      if (isUniqueViolation(err)) {
+        // A concurrent revision took this version first: re-read, never overwrite.
+        const latest = await loadLatestPlanRow(db, sessionId);
+        return reply.code(409).send({
+          error: "plan_version_conflict",
+          code: "plan_version_conflict",
+          retryable: true,
+          currentPlanVersion: latest?.planVersion ?? null,
+        });
+      }
+      throw err;
     }
     return { revision };
   });
