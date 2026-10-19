@@ -96,6 +96,7 @@ export * from "./help-center.js";
 export * from "./lesson-shell.js";
 export * from "./adaptive.js";
 export * from "./entry-check.js";
+export * from "./adaptive-teaching.js";
 export * from "./main-brain.js";
 export * from "./assessment-bank.js";
 export * from "./measurement-scale-artifacts.js";
