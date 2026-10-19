@@ -6,8 +6,8 @@ objective-bound planning, routing and session lifecycle) in `tutor-svc`,
 PR #244) and **PF08** (phone/tablet design and device QA) belong to the
 release and frontend owners (Prompts V2/F2) and were not touched here.
 
-Branch `claude/zen-curie-rxuemn`; commits `b9a9b08c` (contracts + migration
-0321) and `9946b7c9` (tutor-svc). Synthetic learners only. Nothing was
+Branch `claude/zen-curie-rxuemn`; commits `1849098f` (contracts + migration
+0321) and `1a7827eb` (tutor-svc). Synthetic learners only. Nothing was
 deployed and nothing in this document is a learner outcome.
 
 Status vocabulary used throughout, kept separate on purpose:
