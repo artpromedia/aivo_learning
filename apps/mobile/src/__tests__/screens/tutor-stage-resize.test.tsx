@@ -98,7 +98,17 @@ jest.mock("@mobile/components/LessonLiveRail", () => {
   const { View } = jest.requireActual("react-native");
   return { LessonLiveRail: () => <View testID="lesson-live-rail" /> };
 });
-jest.mock("@mobile/components/AttemptSyncCard", () => ({ AttemptSyncCard: () => null }));
+jest.mock("@mobile/components/AttemptSyncCard", () => {
+  const { Text, View } = jest.requireActual("react-native");
+  return {
+    AttemptSyncCard: ({ state }: { state: { phase: string } | null }) =>
+      state ? (
+        <View testID="attempt-sync-card">
+          <Text>{state.phase}</Text>
+        </View>
+      ) : null,
+  };
+});
 jest.mock("@mobile/components/PhoneLessonFrame", () => ({
   PhoneLessonFrame: ({ children, fab, back }: { children: React.ReactNode; fab?: React.ReactNode; back?: React.ReactNode }) => {
     const { View } = jest.requireActual("react-native");
@@ -108,7 +118,7 @@ jest.mock("@mobile/components/PhoneLessonFrame", () => ({
 
 jest.mock("@mobile/components/lessonShell", () => {
   const React = jest.requireActual("react");
-  const { Text, TextInput, View } = jest.requireActual("react-native");
+  const { Pressable, Text, TextInput, View } = jest.requireActual("react-native");
   return {
     AacQuickWords: () => null,
     AgentOfferSheet: () => null,
@@ -120,7 +130,7 @@ jest.mock("@mobile/components/lessonShell", () => {
     PrimaryCtaLabel: () => null,
     ResumeCard: () => null,
     SystemStateCard: () => null,
-    StepActivity: ({ step, onAnswer }: { step: unknown; onAnswer: (answer: unknown) => void }) => {
+    StepActivity: ({ step, onAnswer }: { step: { kind: string }; onAnswer: (answer: unknown) => void }) => {
       const [value, setValue] = React.useState("");
       React.useState(() => {
         mockStepActivityMounts.count += 1;
@@ -134,6 +144,15 @@ jest.mock("@mobile/components/lessonShell", () => {
             onChangeText={setValue}
             accessibilityLabel="response"
           />
+          {step.kind === "speak" ? (
+            <Pressable
+              testID="lesson-speak-attest"
+              accessibilityRole="button"
+              onPress={() => onAnswer({ saidAloud: true })}
+            >
+              <Text>I said it</Text>
+            </Pressable>
+          ) : null}
           <Text testID="response-control">{String(step ? "present" : "missing")}</Text>
           <Text testID="answer-callback-status">{String(onAnswer === mockOnAnswer)}</Text>
         </View>
@@ -250,12 +269,31 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => {
   return {
     prepareResolverErrorAction: () => null,
     useLessonSession: () => session,
+    __mockSession: session,
   };
 });
+
+const mockSession = jest.requireMock("@/lib/lesson-shell/useLessonSession").__mockSession as {
+  step: { id: string; kind: string; prompt: string; responseMethod?: string };
+  lesson: { id: string; title: string; steps: { id: string; kind: string; prompt: string; responseMethod?: string }[] };
+  online: boolean;
+  attemptSync: { phase: string } | null;
+  start: jest.Mock;
+  retryAnswer: jest.Mock;
+  resume: jest.Mock;
+};
 
 beforeEach(() => {
   mockWindow.width = 390;
   mockStepActivityMounts.count = 0;
+  const step = { id: "step-1", kind: "intake", prompt: "Type your answer", responseMethod: "type" };
+  mockSession.step = step;
+  mockSession.lesson = { id: "lesson-1", title: "Practice", steps: [step] };
+  mockSession.online = true;
+  mockSession.attemptSync = null;
+  mockSession.start.mockClear();
+  mockSession.retryAnswer.mockClear();
+  mockSession.resume.mockClear();
   mockOnAnswer.mockClear();
 });
 
@@ -280,6 +318,53 @@ test("keeps typed response state and activity mounted while responsive compositi
     else expect(screen.getByTestId("support-pill")).toBeTruthy();
   }
 
+  expect(mockStepActivityMounts.count).toBe(1);
+  expect(mockOnAnswer).not.toHaveBeenCalled();
+});
+
+test("keeps an offline awaiting attempt and its activity mounted across resize", () => {
+  mockSession.online = false;
+  mockSession.attemptSync = { phase: "awaiting" };
+
+  const view = render(<TutorStage />);
+  const expectOfflineAttempt = () => {
+    expect(screen.getByTestId("attempt-sync-card")).toBeTruthy();
+    expect(screen.getByText("offlineBanner")).toBeTruthy();
+  };
+
+  expectOfflineAttempt();
+  for (const width of [1024, 390]) {
+    act(() => {
+      mockWindow.width = width;
+      view.rerender(<TutorStage />);
+    });
+    expectOfflineAttempt();
+  }
+
+  expect(mockStepActivityMounts.count).toBe(1);
+  expect(mockOnAnswer).not.toHaveBeenCalled();
+  expect(mockSession.retryAnswer).not.toHaveBeenCalled();
+  expect(mockSession.start).not.toHaveBeenCalled();
+  expect(mockSession.resume).not.toHaveBeenCalled();
+});
+
+test("keeps speak typed fallback and attestation visible across compact and expanded widths", () => {
+  const step = { id: "step-1", kind: "speak", prompt: "Say it", responseMethod: "speak" };
+  mockSession.step = step;
+  mockSession.lesson = { id: "lesson-1", title: "Practice", steps: [step] };
+
+  const view = render(<TutorStage />);
+  const typedResponse = screen.getByTestId("typed-response");
+  fireEvent.changeText(typedResponse, "my spoken answer");
+  expect(screen.getByRole("button", { name: "I said it" })).toBeTruthy();
+
+  act(() => {
+    mockWindow.width = 1024;
+    view.rerender(<TutorStage />);
+  });
+
+  expect(screen.getByTestId("typed-response").props.value).toBe("my spoken answer");
+  expect(screen.getByRole("button", { name: "I said it" })).toBeTruthy();
   expect(mockStepActivityMounts.count).toBe(1);
   expect(mockOnAnswer).not.toHaveBeenCalled();
 });
