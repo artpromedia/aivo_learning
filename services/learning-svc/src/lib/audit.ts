@@ -53,7 +53,10 @@ export type LessonRunAuditEventType =
   | "CORRECTION_JOB_REQUESTED"
   | "CORRECTION_INCIDENT_CLOSED"
   | "CORRECTION_INCIDENT_CANCELLED"
-  | "CORRECTION_EXECUTION_REFUSED";
+  | "CORRECTION_EXECUTION_REFUSED"
+  // Child-profile adaptive teaching (B3): an unmapped concept request opened
+  // or re-counted a tenant coverage task (concept_coverage_requests).
+  | "CONCEPT_COVERAGE_REQUESTED";
 
 export interface EmitLessonAuditInput {
   db: any;
@@ -62,6 +65,9 @@ export interface EmitLessonAuditInput {
   tenantId: string;
   learnerId: string;
   sessionId?: string | null;
+  /** Resource the event is about; defaults to the lesson session. */
+  resourceType?: string;
+  resourceId?: string | null;
   details?: Record<string, unknown>;
 }
 
@@ -73,8 +79,8 @@ export async function emitLessonAudit(input: EmitLessonAuditInput): Promise<void
       userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
       onBehalfOfId: null,
       eventType: input.eventType,
-      resourceType: "lesson_session",
-      resourceId: input.sessionId ?? null,
+      resourceType: input.resourceType ?? "lesson_session",
+      resourceId: input.resourceId !== undefined ? input.resourceId : (input.sessionId ?? null),
       details: {
         learnerId: input.learnerId,
         callerRole: auth.role ?? null,

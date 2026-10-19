@@ -9,6 +9,7 @@
  *   - unresolved: an unmapped request records ONE de-duplicated, tenant-
  *     scoped coverage request (count increments, no learner identity) and
  *     answers honestly; another tutor's concept is named, not fabricated;
+ *   - every coverage write is audited without repeating the request text;
  *   - invalid input → 400; unknown tutor → 404;
  *   - adult read models refuse learner callers.
  *
@@ -100,6 +101,17 @@ test("unresolved: one de-duplicated coverage request per tenant, no learner iden
   assert.equal(rows.length, 1);
   assert.equal(rows[0].normalizedText, "plate tectonics");
   assert.equal("learnerId" in rows[0], false, "a coverage request carries no learner identity");
+  // Release gate: every coverage write is audited (actor-accountable), and
+  // the audit row never repeats the child's own words.
+  const { auditEvents } = await import("@aivo/db");
+  const { and: andOp } = await import("drizzle-orm");
+  const audits = await db
+    .select()
+    .from(auditEvents)
+    .where(andOp(eq(auditEvents.tenantId, fam.tenantId), eq(auditEvents.eventType, "CONCEPT_COVERAGE_REQUESTED")));
+  assert.equal(audits.length, 2, "one audit row per coverage write (opened, then re-counted)");
+  assert.ok(audits.every((a: any) => a.resourceType === "concept_coverage_request" && a.resourceId === rows[0].id));
+  assert.ok(!JSON.stringify(audits).toLowerCase().includes("tectonics"), "the request text is not copied into the audit log");
 
   const other = await resolve(fam, { text: "spreadsheet cells", tutorSlug: "spark" });
   assert.equal(other.body.status, "unresolved");

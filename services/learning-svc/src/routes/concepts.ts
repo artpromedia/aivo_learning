@@ -42,6 +42,7 @@ import { requireLearnerAccess } from "../lib/tenant.js";
 import { CONCEPT_REGISTRY, conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
 import { conceptTargetFrom } from "../services/adaptive-teaching-prepare.js";
 import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
+import { emitLessonAudit } from "../lib/audit.js";
 
 function isLearnerCaller(request: unknown): boolean {
   return (request as { auth?: { role?: string } }).auth?.role === "LEARNER";
@@ -108,6 +109,27 @@ export function registerConceptRoutes(app: FastifyInstance, db: any) {
         coverageRequest = row ?? null;
       } catch (err) {
         request.log.warn({ event: "concepts.coverage_request_failed", err: String(err) }, "coverage request could not be recorded");
+      }
+      if (coverageRequest) {
+        // Who caused the write is accountable data; the child's own words are
+        // not repeated here (the coverage row holds only the normalized text).
+        await emitLessonAudit({
+          db,
+          request,
+          eventType: "CONCEPT_COVERAGE_REQUESTED",
+          tenantId: access.tenantId,
+          learnerId,
+          resourceType: "concept_coverage_request",
+          resourceId: coverageRequest.id,
+          details: {
+            coverageRequestId: coverageRequest.id,
+            requestCount: coverageRequest.requestCount,
+            reason: resolution.coverageTask.reason,
+            subjectKey: resolution.coverageTask.tutorSubjectKey ?? "unscoped",
+            tutorSlug,
+            registryVersion: resolution.coverageTask.registryVersion,
+          },
+        });
       }
       return reply.send({
         status: "unresolved",
