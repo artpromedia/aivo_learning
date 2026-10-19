@@ -12,7 +12,8 @@ tags:
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 - tapOn:
     id: "nav-tab-more"
-- tapOn: "Updates"
+- tapOn:
+    id: "more-item-notifications"
 - extendedWaitUntil:
     visible:
       id: "notif-root"

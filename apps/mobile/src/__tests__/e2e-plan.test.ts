@@ -1360,6 +1360,30 @@ test("mobile-e2e reruns use the fixture-producing attempt and certify the latest
   }
 });
 
+test("a lane selecting notification.destination_rows also converges its declared dependsOn", async () => {
+  // Run 39059817414 attempt 2's seed-preflight picked
+  // notification.destination_rows without session.completed_alpha and the
+  // controller refused: "blocked: session.completed_alpha must verify before
+  // notification destinations". The alias selection now closes transitively
+  // over every dependsOn required-state.yaml declares, so the --only list can
+  // never starve a selected alias of the dependency the controller requires.
+  // @ts-expect-error — plain .mts module, resolved at runtime by the node runner
+  const { selectedAliases } = await import("../../scripts/e2e-fixture-aliases.mts");
+  const aliases = selectedAliases({
+    suite: "smoke",
+    platforms: ["android"],
+    flowsByPlatform: { android: ["messages-notification-destinations.yaml"] },
+  });
+  assert.ok(aliases.includes("notification.destination_rows"), "the flow's own alias is selected");
+  assert.ok(
+    aliases.includes("session.completed_alpha"),
+    `its declared dependsOn must ride along (got ${aliases.join(",")})`,
+  );
+  // Transitivity: session.completed_alpha depends on learner.alpha, which the
+  // structural table already pulls — the leaf's whole chain is converged.
+  assert.ok(aliases.includes("learner.alpha"));
+});
+
 test("the entry-check lane leases subjects:learner.alpha exclusively and re-arms the selection", () => {
   // entry-check-rhythm only reaches the cadence offer while the canonical
   // [music] selection stands — run 39059475167 attempt 2: the shard held

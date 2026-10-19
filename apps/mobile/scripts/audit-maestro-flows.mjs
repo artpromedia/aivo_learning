@@ -53,6 +53,40 @@ function catalogStrings() {
 }
 
 const STRINGS = catalogStrings();
+const CATALOG_JSON = JSON.parse(readFileSync(CATALOG, "utf8"));
+const NAV_REGISTRY = join(ROOT, "..", "..", "packages", "nav-registry", "src", "registry.ts");
+
+/** Resolve a dotted i18n key ("mobile.nav.messages") to its English string. */
+function catalogLookup(key) {
+  let node = CATALOG_JSON;
+  for (const part of key.split(".")) {
+    node = node?.[part];
+    if (node == null) return null;
+  }
+  return typeof node === "string" ? node : null;
+}
+
+/**
+ * Labels of nav destinations that carry a live badge. On iOS the badge merges
+ * into the row's single accessibility label ("Notes, 1 new" —
+ * navchrome.tsx `mobile.nav.badgeLabel`), so a text selector on the bare
+ * label fails whenever staging has a count. These must be reached by their
+ * `nav-tab-*` / `more-item-*` ids instead.
+ */
+function badgeCapableLabels() {
+  const labels = new Set();
+  if (!existsSync(NAV_REGISTRY)) return labels;
+  const registry = readFileSync(NAV_REGISTRY, "utf8");
+  for (const match of registry.matchAll(/\{[^{}]*badgeSource:[^{}]*\}/gs)) {
+    for (const keyMatch of match[0].matchAll(/(?:labelKey|nativeLabelKey):\s*"([^"]+)"/g)) {
+      const resolved = catalogLookup(keyMatch[1]);
+      if (resolved) labels.add(resolved);
+    }
+  }
+  return labels;
+}
+
+const BADGE_CAPABLE_LABELS = badgeCapableLabels();
 
 /**
  * Does this asserted literal appear in the app's copy?
@@ -182,6 +216,17 @@ for (const dir of FLOW_DIRS) {
       if (isNativeClearButtonLabel) return;
       // A pure ${VAR} tapOn target (a learner's name from the seed) is not copy.
       if (/^\$\{[^}]*\}$/.test(literal)) return;
+
+      // A bare badge-capable nav label collapses into "Label, N new" on iOS.
+      if (BADGE_CAPABLE_LABELS.has(literal)) {
+        findings.push({
+          file,
+          line: i + 1,
+          kind: "badge-fragile",
+          detail: `"${literal}" is a badge-capable nav label; select by nav-tab-*/more-item-* id — the badge merges into the a11y label ("${literal}, N new")`,
+        });
+        return;
+      }
 
       if (isRegexish(literal)) { unverifiable++; return; }
       // Strip placeholders before matching: "${NAME} at a glance" → "at a glance".

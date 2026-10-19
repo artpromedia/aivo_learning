@@ -30,9 +30,11 @@ tags:
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 
 # ── Depth 1: another destination ─────────────────────────────────────────────
-- tapOn: "Messages"
+- tapOn:
+    id: "nav-tab-messages"
 - extendedWaitUntil:
-    visible: "Messages"
+    visible:
+      id: "messages-root"
     timeout: 20000
 
 # ── Depth 2: a contextual screen pushed from the More menu ───────────────────
@@ -59,7 +61,8 @@ tags:
 # not out of the app.
 - back
 - extendedWaitUntil:
-    visible: "Messages"
+    visible:
+      id: "messages-root"
     timeout: 20000
 
 # Back again leaves Messages for the destination it was launched from — the
