@@ -953,7 +953,7 @@ const w = StyleSheet.create({
   subjectPill: { borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 },
   subjectPillText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase" },
   headerPromise: { fontSize: 12, fontWeight: "600", color: C.warmInkSoft, marginTop: 2, fontFamily: FONT.body },
-  exitBtn: { minHeight: 44, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#fff", paddingHorizontal: 13, alignItems: "center", justifyContent: "center" },
+  exitBtn: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#fff", paddingHorizontal: 13, alignItems: "center", justifyContent: "center" },
   exitBtnText: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft },
   disabled: { opacity: 0.6 },
 
@@ -1015,12 +1015,12 @@ const w = StyleSheet.create({
   methodAdultNote: { backgroundColor: C.stateDegradedBg, borderWidth: 1.5, borderColor: C.stateDegradedFg, borderRadius: RADIUS.lg, padding: 12, marginTop: 10 },
   methodAdultNoteTitle: { fontSize: 13, fontWeight: "800", color: C.stateDegradedFg },
   methodAdultNoteBody: { fontSize: 12.5, fontWeight: "600", color: C.stateDegradedFg, marginTop: 3, fontFamily: FONT.body },
-  methodAdultBtn: { minHeight: 44, alignSelf: "flex-start", borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.stateDegradedFg, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 8 },
+  methodAdultBtn: { minHeight: 48, alignSelf: "flex-start", borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.stateDegradedFg, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 8 },
   methodAdultBtnText: { fontSize: 13, fontWeight: "800", color: C.stateDegradedFg },
   hintBox: { backgroundColor: C.sessionSavingBg, borderWidth: 1.5, borderColor: C.sessionSavingBorder, borderRadius: RADIUS.lg, padding: 12, marginTop: 12 },
   hintHeader: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: C.sessionSavingFg, marginBottom: 4 },
   hintText: { fontSize: 13, fontWeight: "600", color: C.warnInkBrown, lineHeight: 19, fontFamily: FONT.body, marginBottom: 10 },
-  hintBtn: { minHeight: 44, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.sessionSavingBorder, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  hintBtn: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.sessionSavingBorder, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   hintBtnText: { fontSize: 13, fontWeight: "800", color: C.sessionSavingFg },
 
   // W2 §3 Pre-Symbolic screen (zero animation by construction).

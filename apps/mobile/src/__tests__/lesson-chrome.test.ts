@@ -79,7 +79,7 @@ test("48px target floor: W2 shell controls + chat composer (spec §2 target size
   // The Support launcher (56), sheet items (72), exit + read-aloud (44).
   assert.match(shellW2, /supportLauncher: \{[^}]*minHeight: 56/);
   assert.match(shellW2, /sheetItem: \{ minHeight: 72/);
-  assert.match(shellW2, /exitBtn: \{ minHeight: 44/);
+  assert.match(shellW2, /exitBtn: \{ minHeight: 48/);
   assert.match(shellW2, /readAloudBtn: \{ width: 44, height: 44/);
   const chat = read("apps/mobile/src/components/LessonChat.tsx");
   assert.match(chat, /chip: \{[^}]*minHeight: 48/);

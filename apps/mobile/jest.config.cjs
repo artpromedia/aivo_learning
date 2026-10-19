@@ -20,7 +20,11 @@ const expoPreset = require("jest-expo/jest-preset");
 module.exports = {
   preset: "jest-expo",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
-  testMatch: ["<rootDir>/src/__tests__/components/**/*.test.tsx"],
+  testMatch: [
+    "<rootDir>/src/__tests__/components/**/*.test.tsx",
+    "<rootDir>/src/__tests__/screens/**/*.test.tsx",
+    "<rootDir>/src/__tests__/App-shell.test.tsx",
+  ],
   // ONE mapper object only — a duplicate `moduleNameMapper` key silently
   // replaces the earlier one (that bug dropped the `.js`-strip rule and
   // broke every suite importing a workspace package).

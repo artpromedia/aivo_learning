@@ -267,6 +267,7 @@ function viewAt(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+  mockWindow.width = 360;
   mockSetScreen.mockClear();
   (sendLessonShellEventDurable as jest.Mock).mockClear();
   mockQueuedOps = [];
@@ -287,15 +288,16 @@ beforeEach(() => {
  * in-step view for handler assertions.
  */
 async function renderSettled(view: Record<string, unknown> = {}, opts: { tablet?: boolean } = {}) {
+  mockWindow.width = opts.tablet ? 1100 : 360;
   mockView = viewAt({ status: "loading", step: null, lesson: null, tutor: null, sessionId: null });
-  render(<TutorStage tablet={opts.tablet} />);
+  render(<TutorStage />);
   await waitFor(() => expect(screen.getByText(/is getting your lesson ready/, Q)).toBeTruthy(), WAIT);
   // Flush the profile read + envelope hydration while no step is active.
   await act(async () => {});
   await act(async () => {});
   const settled = viewAt(view);
   mockView = settled;
-  screen.rerender(<TutorStage tablet={opts.tablet} />);
+  screen.rerender(<TutorStage />);
   return settled;
 }
 
