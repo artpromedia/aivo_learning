@@ -555,10 +555,14 @@ export type ShellPhase = (typeof SHELL_PHASES)[number];
  *     narration was reached (completed, or progress past the scene start);
  *   - `worked_example_served`: the narrating script was served with the
  *     session (the key was on the device) but the ledger cannot confirm the
- *     learner reached it (no events, skipped early, not started).
+ *     learner reached it (no events, skipped early, not started);
+ *   - `answer_exposed_by_support`: an adaptive action (worked example on the
+ *     item, try-with-me) modelled this item's answer, recorded in the
+ *     durable `adaptive.exposedItemIds` ledger — the item can no longer be
+ *     a fresh independent check, across representations and resumes.
  */
 export type PracticeEvidence = "independent" | "guided";
-export type PracticeGuidedReason = "worked_example_narrated" | "worked_example_served";
+export type PracticeGuidedReason = "worked_example_narrated" | "worked_example_served" | "answer_exposed_by_support";
 
 export interface StepOutcome {
   stepId: string;
@@ -641,6 +645,25 @@ export interface LessonShellState {
       practice?: "guided";
     }>;
   };
+  /**
+   * Adaptive action ledger (Child-Profile Adaptive Teaching pack, A06/R4;
+   * see adaptive-insertion.ts). Optional for sessions persisted before it:
+   * absent reads as plan version 0, nothing exposed, nothing tried.
+   */
+  adaptive?: AdaptiveShellLedger;
+}
+
+/** Durable per-session record of adaptive actions (server-owned). */
+export interface AdaptiveShellLedger {
+  /** Bumped by every STRUCTURAL revision; clients send it back as basePlanVersion. */
+  planVersion: number;
+  /** Items whose answer an adaptive action modelled: never independent evidence again. */
+  exposedItemIds: string[];
+  /** Per-item strategy history (keyed by the item's root step id). */
+  items: Record<string, { representationsTried: string[]; representationsNotHelpful: string[]; reteaches: number }>;
+  reteachesInSession: number;
+  /** The most recent decision, for adult surfaces and resume. */
+  lastAction: { requestId: string; action: string; signal: string; at: string; stepId: string } | null;
 }
 
 // ---------------------------------------------------------------------------

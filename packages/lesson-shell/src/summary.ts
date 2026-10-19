@@ -88,6 +88,10 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
     (o) => guided(o) && (o.practiceReason === "worked_example_narrated" || o.practiceReason === "worked_example_served"),
   ).length;
   if (workedExampleSteps > 0) scaffoldsUsed.push({ name: "worked_example", count: workedExampleSteps });
+  // An adaptive action (worked example / try-with-me) modelled the item's
+  // answer: the pass is supported practice and adults see that support.
+  const answerExposedSteps = graded.filter((o) => guided(o) && o.practiceReason === "answer_exposed_by_support").length;
+  if (answerExposedSteps > 0) scaffoldsUsed.push({ name: "answer_modelled", count: answerExposedSteps });
 
   return {
     learnerId: input.learnerId,
