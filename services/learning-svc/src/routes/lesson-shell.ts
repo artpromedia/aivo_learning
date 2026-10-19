@@ -617,19 +617,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
     if (!access) return;
     // R2: only a PENDING intake can be confirmed (a rejected or already-
-    // confirmed intake is not silently re-bound), and the client may only
-    // name the homework's title — the server keeps the detected subject and
-    // tutor. Uploaded/typed homework is untrusted task content: it can never
-    // carry policy, routing or profile fields into the lesson objective.
+    // confirmed intake is not silently re-bound), and the confirming adult
+    // may only STATE the goal in words (title, objectiveText) — the server
+    // keeps the detected subject and tutor, and a client-supplied standard
+    // code / skill ids / curriculum version / grade (an unverified official
+    // claim) never binds. Uploaded/typed homework is untrusted task content:
+    // it can never carry policy, routing or profile fields into the lesson
+    // objective.
     if (intake.status !== "pending") {
       return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending", status: intake.status });
     }
     const guess = (intake.objectiveGuess ?? {}) as Record<string, unknown>;
-    const clientTitle =
-      body.objective && typeof body.objective === "object" && typeof (body.objective as { title?: unknown }).title === "string"
-        ? (body.objective as { title: string }).title.trim().slice(0, 200)
-        : "";
-    const confirmedObjective = { ...guess, ...(clientTitle ? { title: clientTitle } : {}) };
+    const stated = (key: "title" | "objectiveText"): string => {
+      const o = body.objective as Record<string, unknown> | null | undefined;
+      const v = o && typeof o === "object" ? o[key] : undefined;
+      // Plain words only: control characters stripped, bounded length.
+      return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 200) : "";
+    };
+    const clientTitle = stated("title");
+    const clientObjectiveText = stated("objectiveText");
+    const confirmedObjective = {
+      ...guess,
+      ...(clientTitle ? { title: clientTitle } : {}),
+      ...(clientObjectiveText ? { objectiveText: clientObjectiveText } : {}),
+    };
     const [confirmed] = await db
       .update(homeworkIntakes)
       .set({

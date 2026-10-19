@@ -439,6 +439,13 @@ export interface PrepareInput {
   mode: "lesson" | "homework";
   resumeSessionId?: string;
   startFresh?: boolean;
+  /**
+   * Objective-pinning entry fields the caller sent (assignment, confirmed
+   * intake, holiday item, concept). This mirror cannot validate or bind any
+   * of them, so a pinned entry is refused as a recoverable state instead of
+   * being served as an ordinary lesson (platform follow-up Q13 / R5).
+   */
+  pinnedEntryFields?: readonly string[];
 }
 
 export async function prepareShellSession(db: Db, actor: Actor, input: PrepareInput): Promise<PrepareLessonResponse> {
@@ -483,6 +490,19 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     .from(s.learners)
     .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)));
   if (!learnerRow) return state("learner_inactive");
+
+  if (input.pinnedEntryFields && input.pinnedEntryFields.length > 0) {
+    // A fallback never switches the learner to an unrelated goal: the
+    // assigned / homework / holiday / concept objective is only bound by
+    // learning-svc. No session row is created; the retry reaches it again.
+    return state("tutor_unavailable", {
+      stateContext: {
+        reason: "entry_requires_learning_service",
+        detail: [...input.pinnedEntryFields].sort().join(","),
+        retryable: 1,
+      },
+    });
+  }
 
   if (!servePolicy.allowed) {
     // Truthful recoverable state: the learning service is the only
