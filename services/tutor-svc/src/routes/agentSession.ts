@@ -1175,9 +1175,9 @@ export function registerAgentSessionRoutes(
     // yet, compose the MINIMAL honest TutorOutcomeRecord — no per-segment
     // observations were carried on the wire, so no correctness is invented:
     // the record anchors the retention schedule and the supports the agent
-    // actually rendered, nothing more. Receipt-backed evidence arrives via
-    // POST /outcome (adult/service callers), which this defers to when one
-    // already exists.
+    // actually rendered, nothing more. PF06: it is stored as PROVISIONAL —
+    // receipt-backed evidence arriving later via POST /outcome enriches it
+    // (never blocked by it), and an outcome that already exists is kept.
     let outcomeRecord: TutorOutcomeRecordV1 | null = null;
     let outcomePlan: TutorLearningPlanV2 | null = null;
     let outcomeNextReviewAt: Date | null = null;
@@ -1197,12 +1197,16 @@ export function registerAgentSessionRoutes(
               ...(countAccepted("offer_break") > 0 ? ["break"] : []),
               ...(countAccepted("switch_modality") > 0 ? ["modality_switch"] : []),
             ];
+            // PF06: PROVISIONAL — closing a session proves no criterion;
+            // POST /outcome is the finalization boundary and enriches this
+            // record in place (history kept) with verified evidence.
             outcomeRecord = composeOutcomeRecord({
               plan,
               sessionId,
               observations: [],
               misconceptions: [],
               supportsUsed: supportsRendered,
+              completeness: "provisional",
             });
             outcomePlan = plan;
             const anchoredAt = new Date(outcomeRecord.retentionSchedule.anchoredAt ?? Date.now());
@@ -1290,6 +1294,7 @@ export function registerAgentSessionRoutes(
             planVersion: outcomeRecord.planVersion,
             document: outcomeRecord,
             nextReviewAt: outcomeNextReviewAt,
+            completeness: "provisional",
           })
           .onConflictDoNothing({
             target: tutorOutcomeRecords.sessionId,

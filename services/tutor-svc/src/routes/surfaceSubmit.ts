@@ -220,6 +220,11 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
             segmentId:
               typeof body.segmentId === "string" ? body.segmentId.slice(0, 64) : null,
             scoringMode: servedSpec.mode,
+            // PF04: copied from the served row — never from the body.
+            activityId: typeof servedRow?.activityId === "string" ? servedRow.activityId : null,
+            contentPackId: typeof servedRow?.contentPackId === "string" ? servedRow.contentPackId : null,
+            contentPackVersion:
+              typeof servedRow?.contentPackVersion === "string" ? servedRow.contentPackVersion : null,
             correct: result.correct,
             score: typeof result.score === "number" ? result.score : null,
             responseDigest,

@@ -53,6 +53,12 @@ export function renderPedagogyContext(input: PedagogyContextInput): string | nul
     }
   }
 
+  // The objective precedes the watch-list so the bounded block can never
+  // truncate away WHAT this session teaches.
+  if (input.plan?.objective) {
+    lines.push(`Session objective: ${input.plan.objective.statement}`);
+  }
+
   const hypotheses = input.plan?.misconceptionHypotheses ?? [];
   if (hypotheses.length > 0) {
     const byId = new Map(pack.misconceptionTaxonomy.map((m) => [m.id, m]));
@@ -67,10 +73,6 @@ export function renderPedagogyContext(input: PedagogyContextInput): string | nul
     if (rendered.length > 0) {
       lines.push("Misconceptions to watch this session:", ...rendered);
     }
-  }
-
-  if (input.plan?.objective) {
-    lines.push(`Session objective: ${input.plan.objective.statement}`);
   }
 
   const toolRules = pack.toolPolicy.rules.slice(0, 3);

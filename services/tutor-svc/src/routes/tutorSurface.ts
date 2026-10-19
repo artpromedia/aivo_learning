@@ -143,6 +143,11 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
                   tutorKey,
                   surfaceId: s.surfaceId,
                   scoring: s.scoring,
+                  // PF04: the served activity + exact pack version, so a
+                  // receipt can be verified against a plan segment's content.
+                  activityId: s.activityId,
+                  contentPackId: contentPack.id,
+                  contentPackVersion: contentPack.version,
                 })),
               );
             } catch (err) {

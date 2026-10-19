@@ -35,6 +35,7 @@ import { composeLearningPlan } from "../src/agent/planner.js";
 import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
 import { mathTutor } from "../src/modes/mathTutor.js";
 import { getStarterContentPack } from "../src/content-packs/index.js";
+import { objectiveFixturePack } from "./helpers/objective-fixture-pack.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -367,8 +368,13 @@ function makeFakeDb(opts: {
             };
           }
           if (table === tutorLearningPlans) {
-            opts.captured.planInserts.push(v);
-            return { returning: () => Promise.resolve([{ id: "plan-row-1", ...v }]) };
+            // The root insert arbitrates on the session-root unique index
+            // (migration 0321) through onConflictDoNothing.
+            const insertRow = () => {
+              opts.captured.planInserts.push(v);
+              return Promise.resolve([{ id: "plan-row-1", ...v }]);
+            };
+            return { returning: insertRow, onConflictDoNothing: () => ({ returning: insertRow }) };
           }
           if (table === auditEvents) {
             opts.captured.auditInserts.push(v);
@@ -748,7 +754,9 @@ describe("POST /api/tutor/agent/session/open", () => {
   });
 
   // ── F06c: the pre-session plan binds at open, server-side ───────────────
-  it("open composes and persists plan v1 when a reviewed pack matches (plan-at-open)", async () => {
+  it("open does NOT bind a filler plan when no reviewed pack can teach one objective (PF03)", async () => {
+    // Nova's reviewed K packs are skill samplers: no skill has its own
+    // instruction → guided → independent → transfer → reflection loop.
     const app = makeApp({
       sessionRow: null,
       captured,
@@ -759,6 +767,22 @@ describe("POST /api/tutor/agent/session/open", () => {
       method: "POST",
       url: "/api/tutor/agent/session/open",
       payload: openPayload({ gradeBand: "K" }),
+    });
+    assert.equal(res.statusCode, 200, "the session still opens (deterministic tutoring)");
+    assert.equal(captured.planInserts.length, 0, "no plan whose segments teach another skill");
+  });
+
+  it("open composes and persists plan v1 when a reviewed pack can teach the objective (plan-at-open)", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K", tutorKey: "sage" }),
     });
     assert.equal(res.statusCode, 200);
     assert.equal(captured.planInserts.length, 1, "plan v1 inserted at open");
@@ -1622,7 +1646,7 @@ describe("POST /api/tutor/agent/session/:sessionId/close", () => {
       tutorKey: "nova",
       def: mathTutor,
       pedagogyPack: novaPedagogyPack,
-      contentPack: getStarterContentPack("nova")!,
+      contentPack: objectiveFixturePack(),
       adaptiveState: state,
       tenantId: TENANT,
       learnerId: LEARNER,
@@ -1668,6 +1692,9 @@ describe("POST /api/tutor/agent/session/:sessionId/close", () => {
     assert.equal(row.document.masteryEvidence.length, 0);
     assert.equal(row.document.transferEvidence.length, 0);
     assert.deepEqual(row.document.supportsUsed, ["scaffold"]);
+    // PF06: closing a session proves no criterion — the record is provisional.
+    assert.equal((row as { completeness?: string }).completeness, "provisional");
+    assert.equal((row.document as { completeness?: string }).completeness, "provisional");
     assert.ok(row.document.retentionSchedule.anchoredAt, "retention schedule anchored");
     assert.ok(row.nextReviewAt instanceof Date, "review checkpoint scheduled");
   });

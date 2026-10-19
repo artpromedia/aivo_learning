@@ -16,8 +16,8 @@ import type { TutorLearningPlanV2 } from "@aivo/aivo-intelligence-contracts";
 import { registerLearningPlanRoutes } from "../src/routes/learningPlan.js";
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { composeLearningPlan } from "../src/agent/planner.js";
-import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
-import { mathTutor } from "../src/modes/mathTutor.js";
+import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
+import { elaTutor } from "../src/modes/elaTutor.js";
 import { getStarterContentPack } from "../src/content-packs/index.js";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
@@ -27,20 +27,22 @@ const PARENT = "44444444-4444-4444-8444-444444444444";
 const LEARNER_USER = "66666666-6666-4666-8666-666666666666";
 const NOW = () => new Date("2026-10-19T12:00:00Z");
 
+// A REAL reviewed pack that can teach one objective through the whole loop
+// (PF03): replan resolves the plan's pinned pack by exact id + version.
 function makePlan(): TutorLearningPlanV2 {
   const state = buildAdaptiveStateV2({
-    brainContext: { grade_band: "K", functioning_level_profile: { level: "SUPPORTED" }, mastery_levels: {} },
-    functioningLevel: "SUPPORTED",
-    def: mathTutor,
+    brainContext: { grade_band: "K", functioning_level_profile: { level: "STANDARD" }, mastery_levels: {} },
+    functioningLevel: "STANDARD",
+    def: elaTutor,
     aiPersonalizationConsent: false,
     now: NOW,
   });
   let n = 0;
   return composeLearningPlan({
-    tutorKey: "nova",
-    def: mathTutor,
-    pedagogyPack: novaPedagogyPack,
-    contentPack: getStarterContentPack("nova")!,
+    tutorKey: "sage",
+    def: elaTutor,
+    pedagogyPack: getPedagogyPack("sage")!,
+    contentPack: getStarterContentPack("sage")!,
     adaptiveState: state,
     tenantId: TENANT,
     learnerId: LEARNER,
@@ -69,7 +71,7 @@ interface Store {
 
 function fakeDb(plan: TutorLearningPlanV2, store: Store): any {
   store.rows.push({ planId: plan.planId, planVersion: plan.planVersion, status: "active", document: plan, revision: null, sessionId: SESSION });
-  const session = { id: SESSION, tenantId: TENANT, learnerId: LEARNER, sessionType: "agent_lesson", completedAt: null, agentState: { tutorKey: "nova" } };
+  const session = { id: SESSION, tenantId: TENANT, learnerId: LEARNER, sessionType: "agent_lesson", completedAt: null, agentState: { tutorKey: "sage" } };
   const learnerRow = { id: LEARNER, tenantId: TENANT, parentId: PARENT, userId: LEARNER_USER, schoolId: null, districtId: null };
   let selectsOnPlans = 0;
   const db: any = {
@@ -107,8 +109,22 @@ function fakeDb(plan: TutorLearningPlanV2, store: Store): any {
         },
       };
     },
-    update() {
-      return { set: () => ({ where: () => Promise.resolve([]) }) };
+    update(table: unknown) {
+      return {
+        set: (values: any) => ({
+          where: () => {
+            // The CAS supersede: only the ACTIVE latest row transitions.
+            const run = () => {
+              if (table !== tutorLearningPlans) return [];
+              const base = [...store.rows].sort((a, b) => b.planVersion - a.planVersion)[0];
+              if (!base || base.status !== "active") return [];
+              base.status = values.status ?? base.status;
+              return [{ id: "plan-row" }];
+            };
+            return Object.assign(Promise.resolve(undefined), { returning: () => Promise.resolve(run()) });
+          },
+        }),
+      };
     },
     transaction: async (fn: (tx: any) => Promise<unknown>) => {
       store.transactions++;
@@ -165,7 +181,7 @@ describe("POST /replan — versioned, idempotent, conflict-safe (R4)", () => {
     const store: Store = { rows: [], audits: [], transactions: 0, conflictOnInsert: true };
     const a = app(fakeDb(plan, store), PARENT_AUTH);
     const target = plan.segments.find((s) => s.phase === "concept")!.segmentId;
-    const res = await replan(a, { targetSegmentId: target, reason: "prerequisite_gap", basePlanVersion: plan.planVersion, requestId: "help-2" });
+    const res = await replan(a, { targetSegmentId: target, reason: "representation_ineffective", basePlanVersion: plan.planVersion, requestId: "help-2" });
     assert.equal(res.statusCode, 409);
     assert.equal(res.json().code, "plan_version_conflict");
     assert.equal(res.json().currentPlanVersion, plan.planVersion);
@@ -190,9 +206,38 @@ describe("POST /replan — versioned, idempotent, conflict-safe (R4)", () => {
     const target = plan.segments.find((s) => s.phase === "concept")!.segmentId;
     const res = await replan(a, { targetSegmentId: target, reason: "representation_ineffective", basePlanVersion: plan.planVersion, requestedBy: "adult", requestId: "help-3" });
     assert.equal(res.statusCode, 200);
+    // PF06: attribution is derived from the verified caller, not the body.
+    assert.equal(res.json().revision.requestedBy, "learner");
     const audit = store.audits.find((x: any) => x.eventType === "TUTOR_LEARNING_PLAN_REVISED") as any;
-    const details = audit?.details ?? audit?.payload ?? audit?.metadata ?? null;
-    if (details) assert.notEqual(details.requestedBy, "adult");
+    assert.ok(audit, "revision audited");
+    const details = audit.details ?? audit.payload ?? audit.metadata;
+    assert.equal(details.requestedBy, "learner");
+    assert.equal(details.actor.role, "LEARNER");
+  });
+
+  it("PF06: the same requestId with different request content is a 409, never a replay", async () => {
+    const plan = makePlan();
+    const store: Store = { rows: [], audits: [], transactions: 0, conflictOnInsert: false };
+    const a = app(fakeDb(plan, store), PARENT_AUTH);
+    const target = plan.segments.find((s) => s.phase === "concept")!.segmentId;
+    const first = await replan(a, { targetSegmentId: target, reason: "representation_ineffective", basePlanVersion: plan.planVersion, requestId: "help-9" });
+    assert.equal(first.statusCode, 200);
+    const reused = await replan(a, { targetSegmentId: target, reason: "frustration", basePlanVersion: plan.planVersion, requestId: "help-9" });
+    assert.equal(reused.statusCode, 409);
+    assert.equal(reused.json().code, "idempotency_key_conflict");
+  });
+
+  it("PF03/Q12: a plan whose pinned content version is gone gets an explicit recovery, never a substitute", async () => {
+    const plan = makePlan();
+    plan.provenance.contentPackRefs[0]!.version = "0.0.1-withdrawn";
+    const store: Store = { rows: [], audits: [], transactions: 0, conflictOnInsert: false };
+    const a = app(fakeDb(plan, store), PARENT_AUTH);
+    const target = plan.segments.find((s) => s.phase === "concept")!.segmentId;
+    const res = await replan(a, { targetSegmentId: target, reason: "representation_ineffective", basePlanVersion: plan.planVersion, requestId: "help-10" });
+    assert.equal(res.statusCode, 409);
+    assert.equal(res.json().code, "pinned_content_unavailable");
+    assert.equal(res.json().recovery.action, "compose_new_plan");
+    assert.equal(store.rows.length, 1, "nothing written under the old provenance");
   });
 
   it("refuses a malformed requestId before reading anything", async () => {

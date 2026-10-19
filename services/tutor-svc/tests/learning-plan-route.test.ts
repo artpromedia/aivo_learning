@@ -20,7 +20,9 @@ import Fastify, { type FastifyInstance } from "fastify";
 import {
   learnerAccessGrants,
   learners,
+  lessonSessions,
   lessonShellEvents,
+  tutorOutcomeReceiptClaims,
   tutorLearningPlans,
   tutorOutcomeRecords,
   tutorScoringReceipts,
@@ -31,9 +33,10 @@ import type { TutorLearningPlanV2, TutorOutcomeRecordV1 } from "@aivo/aivo-intel
 import { registerLearningPlanRoutes } from "../src/routes/learningPlan.js";
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { composeLearningPlan } from "../src/agent/planner.js";
+import { composeOutcomeRecord } from "../src/agent/outcome-updater.js";
 import { novaPedagogyPack } from "../src/agent/pedagogy/nova.pedagogy.js";
 import { mathTutor } from "../src/modes/mathTutor.js";
-import { getStarterContentPack } from "../src/content-packs/index.js";
+import { objectiveFixturePack } from "./helpers/objective-fixture-pack.js";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
 const LEARNER = "11111111-1111-4111-8111-111111111111";
@@ -65,7 +68,7 @@ function makePlan(): TutorLearningPlanV2 {
     tutorKey: "nova",
     def: mathTutor,
     pedagogyPack: novaPedagogyPack,
-    contentPack: getStarterContentPack("nova")!,
+    contentPack: objectiveFixturePack(),
     adaptiveState: state,
     tenantId: TENANT,
     learnerId: LEARNER,
@@ -115,7 +118,14 @@ function makeFakeDb(opts: {
   /** Simulate losing the unique-index arbitration to a concurrent close:
    *  the insert lands nothing and the winner's row becomes visible. */
   outcomeInsertConflicts?: boolean;
+  /** lesson_sessions rows (the served lesson the shell steps belong to). */
+  lessonRows?: Record<string, unknown>[];
+  /** Pre-existing receipt claims (migration 0321). */
+  claimRows?: Array<Record<string, unknown>>;
+  /** The agent session's bound lesson run (agentState.lessonRunId). */
+  lessonRunId?: string | null;
 }) {
+  const claimRows = opts.claimRows ?? [];
   const shellQueues = [...(opts.lessonShellQueues ?? [])];
   const receiptQueues = opts.receiptQueues ? [...opts.receiptQueues] : null;
   const outcomeRows = [...(opts.outcomeRecordRows ?? [])];
@@ -125,7 +135,12 @@ function makeFakeDb(opts: {
     learnerId: LEARNER,
     sessionType: "agent_lesson",
     completedAt: null,
-    agentState: { tutorKey: "nova", negotiatedLevel: "SUPPORTED" },
+    startedAt: new Date("2026-09-01T12:00:00Z"),
+    agentState: {
+      tutorKey: "nova",
+      negotiatedLevel: "SUPPORTED",
+      lessonRunId: opts.lessonRunId === undefined ? SHELL_SESSION : opts.lessonRunId,
+    },
   };
   const planRow = {
     id: "plan-row-1",
@@ -154,6 +169,8 @@ function makeFakeDb(opts: {
             return rowChain(() => rows);
           }
           if (table === learnerAccessGrants) return rowChain(() => opts.grantRows ?? []);
+          if (table === lessonSessions) return rowChain(() => opts.lessonRows ?? []);
+          if (table === tutorOutcomeReceiptClaims) return rowChain(() => claimRows);
           return rowChain(() => []);
         },
       };
@@ -170,7 +187,7 @@ function makeFakeDb(opts: {
                   if (opts.outcomeInsertConflicts) {
                     // Concurrent close committed first: this insert lands
                     // nothing and its row is what re-selects afterwards.
-                    outcomeRows.push({ id: "winner-1", sessionId: SESSION });
+                    outcomeRows.push({ id: "winner-1", sessionId: SESSION, completeness: "provisional", summaryRevision: 1 });
                     return Promise.resolve([]);
                   }
                   opts.captured.outcomeRecordInserts.push(v);
@@ -183,6 +200,18 @@ function makeFakeDb(opts: {
             opts.captured.auditInserts.push(v);
             return { returning: () => Promise.resolve([{ id: "audit-1", ...v }]) };
           }
+          if (table === tutorOutcomeReceiptClaims) {
+            // UNIQUE (tenant_id, receipt_key) arbiter.
+            return {
+              onConflictDoNothing: () => ({
+                returning: () => {
+                  if (claimRows.some((c) => c.receiptKey === v.receiptKey)) return Promise.resolve([]);
+                  claimRows.push(v);
+                  return Promise.resolve([{ id: `claim-${claimRows.length}` }]);
+                },
+              }),
+            };
+          }
           return { returning: () => Promise.resolve([v]) };
         },
       };
@@ -191,6 +220,16 @@ function makeFakeDb(opts: {
       return {
         set(values: Record<string, unknown>) {
           if (table === tutorLearningPlans) opts.captured.planUpdates.push(values);
+          if (table === tutorOutcomeRecords) {
+            // CAS enrichment of a provisional record (summary_revision).
+            const row = outcomeRows[0] as Record<string, unknown> | undefined;
+            const ok = !!row && row.completeness === "provisional";
+            if (ok) {
+              opts.captured.outcomeRecordInserts.push({ ...row, ...values, enrichedFrom: row!.id });
+              Object.assign(row!, values);
+            }
+            return { where: () => ({ returning: () => Promise.resolve(ok ? [{ id: row!.id }] : []) }) };
+          }
           return {
             where: () => ({
               returning: () => Promise.resolve([]),
@@ -386,7 +425,20 @@ describe("POST /outcome — receipt-reference contract (F13)", () => {
       makeFakeDb({
         captured,
         plan,
-        lessonShellQueues: [[answerEvent], [{ id: "sc-1" }, { id: "sc-2" }]],
+        lessonShellQueues: [
+          [answerEvent],
+          [
+            { id: "sc-1", eventType: "scaffold_applied" },
+            { id: "sc-2", eventType: "scaffold_applied" },
+          ],
+        ],
+        lessonRows: [
+          {
+            id: SHELL_SESSION,
+            learnerId: LEARNER,
+            sessionData: { lessonShell: { lesson: { skillCode: "MATH.K.CC", steps: [{ id: "step-3", stage: "practice" }] } } },
+          },
+        ],
       }),
       SERVICE_AUTH,
     );
@@ -409,6 +461,11 @@ describe("POST /outcome — receipt-reference contract (F13)", () => {
     assert.ok(evidence.signalSources.includes(`receipt:${SHELL_EVENT}`));
     // Two scaffold_applied siblings → assistance recorded → supported channel.
     assert.equal(evidence.evidenceChannel, "supported");
+    // PF04: the lesson-shell skill code has no reviewed mapping onto the
+    // plan's skill graph — kept as evidence, never counted for criteria.
+    assert.equal(evidence.linkage?.linkStatus, "unverified");
+    assert.deepEqual(evidence.linkage?.unverifiedReasons, ["no_reviewed_scoring_mapping"]);
+    assert.equal(evidence.linkage?.supportRecord, "server_recorded");
   });
 
   it("replays idempotently when an outcome record already exists", async () => {
@@ -418,17 +475,27 @@ describe("POST /outcome — receipt-reference contract (F13)", () => {
       makeFakeDb({
         captured,
         plan,
-        outcomeRecordRows: [{ id: "existing-1", sessionId: SESSION }],
+        outcomeRecordRows: [
+          {
+            id: "existing-1",
+            sessionId: SESSION,
+            completeness: "final",
+            document: composeOutcomeRecord({ plan, sessionId: SESSION, observations: [], misconceptions: [], supportsUsed: [] }),
+          },
+        ],
       }),
       SERVICE_AUTH,
     );
     const res = await postOutcome(app, { observations: [] });
     assert.equal(res.statusCode, 200);
-    assert.deepEqual(res.json(), { created: false, outcomeRecordId: "existing-1" });
+    const body = res.json() as { created: boolean; replayed: boolean; outcomeRecordId: string };
+    assert.equal(body.created, false);
+    assert.equal(body.replayed, true);
+    assert.equal(body.outcomeRecordId, "existing-1");
     assert.equal(captured.outcomeRecordInserts.length, 0);
   });
 
-  it("a concurrent close winning the insert race replays as created:false with the winner's id", async () => {
+  it("a concurrent close winning the insert race is ENRICHED, not ignored (PF06)", async () => {
     // The idempotency pre-read saw NO record (race window), but the unique
     // partial index (migration 0280) arbitrates the insert: this write
     // lands nothing and the route defers to the surviving row instead of
@@ -454,13 +521,17 @@ describe("POST /outcome — receipt-reference contract (F13)", () => {
       ],
     });
     assert.equal(res.statusCode, 200, res.body);
-    assert.deepEqual(res.json(), { created: false, outcomeRecordId: "winner-1" });
-    assert.equal(captured.outcomeRecordInserts.length, 0, "the losing write persisted nothing");
-    assert.equal(captured.planUpdates.length, 0, "the loser never flips plan status");
+    const body = res.json() as { created: boolean; enriched: boolean; outcomeRecordId: string };
+    // The close's provisional record won the insert; the verified evidence
+    // ENRICHES it in place instead of being silently dropped.
+    assert.equal(body.created, false);
+    assert.equal(body.enriched, true);
+    assert.equal(body.outcomeRecordId, "winner-1");
+    assert.equal(captured.outcomeRecordInserts.length, 1);
+    assert.equal(captured.outcomeRecordInserts[0]!.completeness, "final");
     assert.equal(
       captured.auditInserts.filter((a) => a.eventType === "TUTOR_OUTCOME_RECORD_WRITTEN").length,
-      0,
-      "no write audit for a record that never landed",
+      1,
     );
   });
 });
@@ -482,7 +553,7 @@ describe("POST /outcome — receipt segment binding and single-use (F13)", () =>
       ],
     });
     assert.equal(res.statusCode, 422);
-    assert.equal(res.json().code, "unverified_observation");
+    assert.equal(res.json().code, "receipt_segment_mismatch");
     assert.equal(captured.outcomeRecordInserts.length, 0);
   });
 
