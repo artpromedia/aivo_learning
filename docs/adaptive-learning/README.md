@@ -27,3 +27,7 @@ lessons.** "The LLM will adapt it" is not an implementation.
 | [redteam-oct-2026-reproductions.md](./redteam-oct-2026-reproductions.md) | R02–R07 reproductions (before/after), classification, DB effects |
 | [operator-handoff-pr1.md](./operator-handoff-pr1.md) | What is implemented / integration-tested / serving-qualified / production-authorized / outcome-measured — kept separate |
 | [ws8-design-implementation.md](./ws8-design-implementation.md) | Workstream 8: design handoff → route → component → stored read model map (web, mobile, admin), deferred items, verification run |
+| [child-profile-teaching-report-oct-2026.md](./child-profile-teaching-report-oct-2026.md) | Child-profile adaptive teaching pack (A01–A08, J1–J12): source-to-route inventory, versioned schemas, implementation and verification report |
+| [child-profile-teaching-wire-contract.md](./child-profile-teaching-wire-contract.md) | Frontend handoff: concept intake, prepare states, `/adapt`, entry checks, adult read models, agent plan/replan/outcome rendering rules |
+| [platform-promise-followup-oct-2026.md](./platform-promise-followup-oct-2026.md) | PF01–PF08 closure matrix, invariant owners, tutor plan/replan/outcome contracts and typed errors, migration 0321, historical-impact dry run, qualification statuses |
+| [tutor-objective-coverage-ledger.md](./tutor-objective-coverage-ledger.md) | Generated 14-tutor × pack × functioning-level objective-coverage ledger |
