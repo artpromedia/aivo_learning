@@ -435,7 +435,7 @@ test.each([
   ["not_in_cohort", "This lesson isn't ready for you yet. Ask your teacher or grown-up to check it.", "Go back"],
   ["holiday_item_not_found", "This plan activity isn't available right now.", "Go back"],
   ["holiday_plan_not_active", "This plan activity isn't available right now.", "Go back"],
-  ["lesson_generation_unavailable", "We couldn't get this lesson ready. Your work is saved — please try again soon.", "Try again"],
+  ["lesson_generation_unavailable", "We couldn't get this lesson ready. Your work is saved. Please try again soon.", "Try again"],
   ["content_quarantined", "This activity is being updated. Please pick another one.", "Go back"],
 ] as const)("renders localized prepare recovery for %s", (code, message, action) => {
   mockView = viewAt({ status: "error", errorCode: code as never });
