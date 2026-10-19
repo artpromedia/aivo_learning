@@ -29,6 +29,14 @@ and the contract types. Learner tutoring also imports the shared
 `@/lib/tutor-stage/useBeatRunner`, so web and mobile submit to the same lesson
 session, beat telemetry, completion, and brain-turn APIs.
 
+Workspace imports also need source aliases in `babel.config.js` and matching
+`tsconfig.json` paths, including transitive imports such as
+`lesson-shell` -> `@aivo/pedagogy`. This standalone npm app cannot rely on
+pnpm workspace links or prebuilt package outputs on EAS. The alias regression
+test covers the shared lesson selector and pedagogy sources as well as mobile
+sources; validate both Android and iOS production bundles when adding shared
+runtime dependencies.
+
 `next-intl` is web-only, so `src/i18n.tsx` is a tiny ICU-lite shim with the same
 surface the components rely on — `useTranslations(ns)` → `t(key, vals)` +
 `t.raw(key)` — reading the same catalog. Mobile copy lives under the `mobile.*`
