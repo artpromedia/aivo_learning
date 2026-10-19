@@ -63,8 +63,8 @@ const cadenceUnlocked = () => ok([
   { id: "cadence", name: "Cadence", subject: "music", emoji: "🎵", color: "", tier: "expansion", surface: "choice", unlocked: true },
 ]);
 
-const domainsWith = (entryCheck: unknown) =>
-  ok({ learnerId: "l-1", domains: [{ tutorSlug: "cadence", subject: "Music", entryCheck }] });
+const domainsWith = (entryCheck: unknown, tutorSlug = "cadence", subjectKey: string | null = "music") =>
+  ok({ learnerId: "l-1", domains: [{ tutorSlug, subject: "Music", subjectKey, entryCheck }] });
 
 const available = (sessionId: string | null = null, status: string | null = null) => ({
   available: true, reason: null, sessionId, status,
@@ -179,14 +179,16 @@ test("an empty learner id never calls the domain read or the offer", async () =>
   expect(screen.queryByTestId("entry-check-offer-start")).toBeNull();
 });
 
-test("a non-policy tutor never fetches the domain read", async () => {
+test("a non-Cadence tutor with an available check uses its subject key", async () => {
   mockIntent = intentFor("nova");
   mockListTutors.mockReturnValue(ok([
     { id: "nova", name: "Nova", subject: "math", emoji: "🔢", color: "", tier: "core", surface: "number_line", unlocked: true },
     { id: "cadence", name: "Cadence", subject: "music", emoji: "🎵", color: "", tier: "expansion", surface: "choice", unlocked: true },
   ]));
+  mockListDomains.mockReturnValue(domainsWith(available(), "nova", "science"));
+  mockOffer.mockReturnValue(ok({ session: { id: "sess-nova" } }));
   render(<TutorPreview />);
   await screen.findByTestId("tutor-preview-root", undefined, WAIT);
-  expect(mockListDomains).not.toHaveBeenCalled();
-  expect(screen.queryByTestId("entry-check-offer")).toBeNull();
+  fireEvent.press(await screen.findByTestId("entry-check-offer-start", undefined, WAIT));
+  await waitFor(() => expect(mockOffer).toHaveBeenCalledWith("l-1", "science"), WAIT);
 });

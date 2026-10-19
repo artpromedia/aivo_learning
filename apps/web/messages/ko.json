@@ -2734,7 +2734,23 @@
           "save": "이 수업을 아직 저장하지 못했어요. 다시 해 보세요.",
           "answer": "저장되지 않았어요. 다시 해 보세요."
         },
-        "errorRetry": "시작"
+        "errorRetry": "시작",
+        "errorBack": "뒤로",
+        "resolverRetry": "다시 시도",
+        "resolverError": {
+          "assignment_not_found": "아직 이 수업을 시작할 준비가 되지 않았어요. 선생님이나 보호자에게 확인해 달라고 해요.",
+          "objective_unconfirmed": "아직 이 수업을 시작할 준비가 되지 않았어요. 선생님이나 보호자에게 확인해 달라고 해요.",
+          "not_in_cohort": "아직 이 수업을 시작할 준비가 되지 않았어요. 선생님이나 보호자에게 확인해 달라고 해요.",
+          "holiday_item_not_found": "이 계획 활동은 지금 이용할 수 없어요.",
+          "holiday_plan_not_active": "이 계획 활동은 지금 이용할 수 없어요.",
+          "lesson_generation_unavailable": "수업을 준비하지 못했어요. 학습 내용은 저장되어 있으니 잠시 후 다시 시도해 주세요.",
+          "content_quarantined": "이 활동을 업데이트하고 있어요. 다른 활동을 골라 주세요."
+        }
+      },
+      "bridge": {
+        "buildIdea": "도움이 될 아이디어 하나를 함께 만들어 봐요.",
+        "thenBack": "그다음 다시: {goal}",
+        "backTo": "다시 돌아갈 곳: {goal}"
       },
       "feedbackOkTitle": "스스로 생각해서 풀었네요!",
       "feedbackRetryTitle": "잘 생각했어요 — 조금만 더",
@@ -2765,7 +2781,11 @@
         "nextHint": "다음 힌트",
         "reviewWithTutor": "{tutor}와 내가 푼 것 돌아보기",
         "repeat": "다시 말해 줘",
-        "repeatSub": "이 단계를 다시 들어요"
+        "repeatSub": "이 단계를 다시 들어요",
+        "anotherWayUnavailable": "이 단계에는 아직 다른 풀이가 준비되지 않았어요. 힌트를 보거나 {tutor}에게 물어볼 수 있어요.",
+        "hintUnavailable": "이 단계의 힌트가 모두 끝났어요. {tutor}에게 묻거나 잠시 쉬어도 돼요.",
+        "failed": "요청이 처리되지 않았어요. 다시 시도해 주세요.",
+        "offline": "이 도움말을 보려면 인터넷 연결이 필요해요. 학습 내용은 저장되어 있어요."
       },
       "presym": {
         "hearIt": "들어 보기",
@@ -27086,6 +27106,8 @@
         "bridgeOnlyNote": "가르치는 수업은 {objectiveGrade}학년의 기초 단원입니다. {grade}학년 목표로 가는 브리지이며 그 목표에 반영되지 않습니다.",
         "unresolvedNote": "AIVO가 이 영역의 {grade}학년 목표를 아직 확인하지 못했습니다. 교육과정 지정이 검토 대상으로 표시되었습니다.",
         "bridgeGrade": "{grade}학년",
+        "notCreditedYet": "이 목표에서의 학습은 아직 {targetGrade}학년 목표에 반영되지 않아요.",
+        "currentlyPractising": "현재 연습 중: {skill}",
         "bridgeNeverCredits": "브리지는 절대 목표에 반영되지 않습니다. 학습자에게는 워밍업으로, 어른에게는 브리지와 그것이 돕는 목표로 보입니다.",
         "readingDemand": "읽기 요구 수준: {band}학년 텍스트 (목표와 별개)",
         "language": "수업 언어: {lang}",

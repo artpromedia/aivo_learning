@@ -45,6 +45,7 @@ import type {
   SupportRepresentation,
   SupportRepresentationId,
 } from "@/components/home/contract";
+import type { LessonSessionView } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
@@ -389,6 +390,8 @@ export interface SupportSheetProps {
   /** SERVER-revealed hints for the current step (view.revealedHints). */
   revealedHints: string[];
   hintsTotal: number;
+  supportPending: LessonSessionView["supportPending"];
+  supportNotice: LessonSessionView["supportNotice"];
   onClose: () => void;
   onReadAloud: () => void;
   onAnotherWay: () => void;
@@ -436,6 +439,8 @@ export function SupportSheet({
   presentation,
   revealedHints,
   hintsTotal,
+  supportPending,
+  supportNotice,
   onClose,
   onReadAloud,
   onAnotherWay,
@@ -483,6 +488,7 @@ export function SupportSheet({
   const tileMinHeight = (rep: SupportRepresentation) =>
     Math.max(rep === "iconic" ? 84 : 72, presentation.vars.hitTarget);
   const press = (item: SupportItem, rep: SupportRepresentation) => {
+    if (supportPending && (item.id === "hint" || item.id === "show_differently")) return;
     trackLearnerEvent("support_used", { id: item.id, representation: rep });
     item.onPress();
   };
@@ -534,12 +540,15 @@ export function SupportSheet({
             <View style={w.sheetGrid}>
               {items.map((item) => {
                 const rep = representationFor(item.id);
+                const isSupportPending =
+                  supportPending !== null && (item.id === "hint" || item.id === "show_differently");
                 return (
                   <ScanTarget key={item.id} onActivate={() => press(item, rep)} label={item.label} radius={RADIUS.md} style={w.sheetCell}>
                     <Pressable
                       onPress={() => press(item, rep)}
                       accessibilityRole="button"
                       accessibilityLabel={item.label}
+                      accessibilityState={{ disabled: isSupportPending, busy: isSupportPending }}
                       testID={`support-item-${item.id}`}
                       style={[w.sheetItem, { minHeight: tileMinHeight(rep) }]}
                     >
@@ -594,6 +603,21 @@ export function SupportSheet({
                   </Text>
                 </Pressable>
               </ScanTarget>
+            </View>
+          ) : null}
+          {supportNotice ? (
+            <View
+              accessibilityLiveRegion="polite"
+              testID="lesson-support-notice"
+              style={{ backgroundColor: "#F5F3FF", borderRadius: 12, marginTop: 10, padding: 12 }}
+            >
+              <Text style={{ color: "#4338CA", fontSize: 13, fontWeight: "600", lineHeight: 19 }}>
+                {supportNotice.kind === "none_available"
+                  ? supportNotice.control === "hint"
+                    ? t("hintUnavailable", { tutor: tutor.name })
+                    : t("anotherWayUnavailable", { tutor: tutor.name })
+                  : t(supportNotice.kind)}
+              </Text>
             </View>
           ) : null}
           {/* The Modal window occludes the app-root scan bar, host the

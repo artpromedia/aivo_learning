@@ -1,8 +1,8 @@
 "use client";
 /**
  * D01 entry-check offer (design handoff §15/§16, brief P2b). Shown on the
- * learner music (Cadence) tutor start surface when the domain summary says
- * a check is available — Start offers the session and routes to the runner;
+ * learner tutor start surface when the domain summary says a check is
+ * available — Start offers the session and routes to the runner;
  * "Not now" dismisses without creating anything. Read-only on adults.
  */
 import { useState } from "react";

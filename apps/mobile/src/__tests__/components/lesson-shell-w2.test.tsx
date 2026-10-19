@@ -1,6 +1,7 @@
 import * as React from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
+import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 
 const mockWindow = { width: 360, height: 640, scale: 1, fontScale: 1 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -116,6 +117,17 @@ let mockView: Record<string, unknown> = {};
 // intent store), captured so the wiring can be asserted.
 let mockSessionOptions: Record<string, any> = {};
 jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
+  prepareResolverErrorAction: (code: string | null) => {
+    if (code === "lesson_generation_unavailable") return "retry";
+    return [
+      "assignment_not_found",
+      "objective_unconfirmed",
+      "not_in_cohort",
+      "holiday_item_not_found",
+      "holiday_plan_not_active",
+      "content_quarantined",
+    ].includes(code ?? "") ? "back" : null;
+  },
   useLessonSession: (options: Record<string, any>) => {
     mockSessionOptions = options;
     return mockView;
@@ -191,6 +203,8 @@ function viewAt(overrides: Record<string, unknown> = {}) {
     feedback: null,
     revealedHints: [],
     anotherWayText: null,
+    supportPending: null,
+    supportNotice: null,
     encouragement: null,
     showMeText: null,
     stars: 0,
@@ -359,6 +373,87 @@ test("support FAB opens the sheet; the hint entry drives the REAL server ladder 
   await waitFor(() => expect(screen.getByTestId("lesson-support-sheet", Q)).toBeTruthy(), WAIT);
   fireEvent.press(screen.getByTestId("support-item-hint", Q));
   expect(mockView.stuck).toHaveBeenCalledTimes(1);
+});
+
+test("support notice is visible and live-support rows expose busy state and ignore presses", async () => {
+  mockView = viewAt({
+    supportPending: "another_way",
+    supportNotice: { control: "another_way", kind: "none_available" },
+  });
+  render(<TutorStage />);
+  await openSupportSheet();
+  expect(screen.getByTestId("lesson-support-notice", Q)).toBeTruthy();
+  expect(screen.getByTestId("support-item-hint", Q).props.accessibilityState).toEqual({
+    disabled: true,
+    busy: true,
+  });
+  expect(screen.getByTestId("support-item-show_differently", Q).props.accessibilityState).toEqual({
+    disabled: true,
+    busy: true,
+  });
+  fireEvent.press(screen.getByTestId("support-item-hint", Q));
+  fireEvent.press(screen.getByTestId("support-item-show_differently", Q));
+  expect(mockView.stuck).not.toHaveBeenCalled();
+  expect(mockView.anotherWay).not.toHaveBeenCalled();
+});
+
+test("support notice is shown in FeedbackBanner when the sheet is closed", async () => {
+  mockView = viewAt({ supportNotice: { control: "hint", kind: "offline" } });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-support-notice", Q)).toBeTruthy(), WAIT);
+});
+
+test("bridge work and the first return-to-target step carry learner-safe framing", () => {
+  mockView = viewAt({
+    step: { ...STEP, objectiveRole: "bridge" },
+    lessonGoal: { goal: "Compare fractions", warmUp: null, role: "bridge", supports: [] },
+  });
+  const first = render(<TutorStage />);
+  expect(screen.getByTestId("lesson-bridge-return", Q)).toBeTruthy();
+  expect(screen.getByText("Let's build one idea that will help with this.", Q)).toBeTruthy();
+  expect(screen.getByText("Then back to: Compare fractions", Q)).toBeTruthy();
+  first.unmount();
+
+  const target = { ...STEP, id: "target-step", objectiveRole: "target" };
+  mockView = viewAt({
+    step: target,
+    stepIndex: 3,
+    lesson: {
+      ...LESSON,
+      steps: [...LESSON.steps.slice(0, 2), { ...STEP, objectiveRole: "bridge" }, target, LESSON.steps[3]],
+    },
+    lessonGoal: { goal: "Compare fractions", warmUp: null, role: "target", supports: [] },
+  });
+  render(<TutorStage />);
+  expect(screen.getByTestId("lesson-bridge-return", Q)).toBeTruthy();
+  expect(screen.getByText("Back to: Compare fractions", Q)).toBeTruthy();
+});
+
+test.each([
+  ["assignment_not_found", "This lesson isn't ready for you yet. Ask your teacher or grown-up to check it.", "Go back"],
+  ["objective_unconfirmed", "This lesson isn't ready for you yet. Ask your teacher or grown-up to check it.", "Go back"],
+  ["not_in_cohort", "This lesson isn't ready for you yet. Ask your teacher or grown-up to check it.", "Go back"],
+  ["holiday_item_not_found", "This plan activity isn't available right now.", "Go back"],
+  ["holiday_plan_not_active", "This plan activity isn't available right now.", "Go back"],
+  ["lesson_generation_unavailable", "We couldn't get this lesson ready. Your work is saved — please try again soon.", "Try again"],
+  ["content_quarantined", "This activity is being updated. Please pick another one.", "Go back"],
+] as const)("renders localized prepare recovery for %s", (code, message, action) => {
+  mockView = viewAt({ status: "error", errorCode: code as never });
+  const result = render(<TutorStage />);
+  expect(screen.getByText(message)).toBeTruthy();
+  expect(screen.getByText(action)).toBeTruthy();
+  expect(prepareResolverErrorAction(code)).toBe(code === "lesson_generation_unavailable" ? "retry" : "back");
+  result.unmount();
+});
+
+test("save and exit only sends one request when pressed repeatedly", async () => {
+  mockView = viewAt();
+  render(<TutorStage />);
+  await openSupportSheet();
+  const saveExit = screen.getByTestId("support-item-save_exit", Q);
+  fireEvent.press(saveExit);
+  fireEvent.press(saveExit);
+  expect(mockView.exitAndSave).toHaveBeenCalledTimes(1);
 });
 
 test("support sheet keeps its header fixed, scrolls every item, and leaves the phone footer mounted", async () => {

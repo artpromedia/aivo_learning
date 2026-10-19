@@ -2734,7 +2734,23 @@
           "save": "このレッスンはまだ保存できていません。もういちどやってみてね。",
           "answer": "これは保存できませんでした。もういちどやってみてね。"
         },
-        "errorRetry": "はじめる"
+        "errorRetry": "はじめる",
+        "errorBack": "戻る",
+        "resolverRetry": "もう一度試す",
+        "resolverError": {
+          "assignment_not_found": "このレッスンはまだ準備できていません。先生や大人の人に確認してもらいましょう。",
+          "objective_unconfirmed": "このレッスンはまだ準備できていません。先生や大人の人に確認してもらいましょう。",
+          "not_in_cohort": "このレッスンはまだ準備できていません。先生や大人の人に確認してもらいましょう。",
+          "holiday_item_not_found": "このプランのアクティビティは現在利用できません。",
+          "holiday_plan_not_active": "このプランのアクティビティは現在利用できません。",
+          "lesson_generation_unavailable": "レッスンを準備できませんでした。学習内容は保存されています。少ししてからもう一度お試しください。",
+          "content_quarantined": "このアクティビティは更新中です。別のものを選んでください。"
+        }
+      },
+      "bridge": {
+        "buildIdea": "役に立つ考えをひとつ作ってみましょう。",
+        "thenBack": "そのあと戻るのは：{goal}",
+        "backTo": "戻るのは：{goal}"
       },
       "feedbackOkTitle": "じぶんで考えて解けたね！",
       "feedbackRetryTitle": "よく考えたね — あと少し",
@@ -2765,7 +2781,11 @@
         "nextHint": "つぎのヒント",
         "reviewWithTutor": "じぶんの答えを{tutor}とふりかえる",
         "repeat": "もういちど言って",
-        "repeatSub": "このステップをもういちど聞く"
+        "repeatSub": "このステップをもういちど聞く",
+        "anotherWayUnavailable": "このステップには、まだべつのやり方がありません。ヒントをためすか、{tutor}に聞いてみましょう。",
+        "hintUnavailable": "このステップのヒントはこれで全部です。{tutor}に聞くか、ひと休みしましょう。",
+        "failed": "うまくいきませんでした。もう一度やってみてください。",
+        "offline": "このサポートにはインターネット接続が必要です。学習内容は保存されています。"
       },
       "presym": {
         "hearIt": "聞いてみる",
@@ -27086,6 +27106,8 @@
         "bridgeOnlyNote": "教えているレッスンは{objectiveGrade}年生の基礎単元です。{grade}年生の目標へのブリッジであり、その達成には数えられません。",
         "unresolvedNote": "AIVOはこの領域で{grade}年生の目標をまだ確認できていません。カリキュラムの設定はレビュー対象としてマークされています。",
         "bridgeGrade": "{grade}年生",
+        "notCreditedYet": "この目標の学習は、まだ{targetGrade}年生の目標には反映されません。",
+        "currentlyPractising": "現在練習中：{skill}",
         "bridgeNeverCredits": "ブリッジが目標に数えられることはありません。学習者にはウォームアップとして、大人にはブリッジとそれが支える目標として表示されます。",
         "readingDemand": "読解の要求水準：{band}年生の文章（目標とは別）",
         "language": "指導言語：{lang}",

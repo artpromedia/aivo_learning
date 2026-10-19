@@ -79,12 +79,21 @@ const listLessonRuns = vi.fn<(id: string) => Promise<Result<LessonRun[]>>>();
 const listTutorsForLearner = vi.fn<(id: string) => Promise<Result<Tutor[]>>>();
 const requestParentUpgrade = vi.fn<() => Promise<Result<unknown>>>();
 const prepareLessonShell = vi.fn();
+const listAdaptiveDomains = vi.fn();
+const offerEntryCheck = vi.fn();
 vi.mock("@/lib/api", () => ({
   getLearner: (id: string) => getLearner(id),
   listLessonRuns: (id: string) => listLessonRuns(id),
   listTutorsForLearner: (id: string) => listTutorsForLearner(id),
   requestParentUpgrade: () => requestParentUpgrade(),
 }));
+vi.mock("@/lib/api/adaptive-learning", () => ({
+  listAdaptiveDomains: (...args: unknown[]) => listAdaptiveDomains(...args),
+}));
+vi.mock("@/lib/api/entry-check", () => ({
+  offerEntryCheck: (...args: unknown[]) => offerEntryCheck(...args),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 vi.mock("@/lib/api/lesson-shell", () => ({
   // Named so an accidental prepare on the preview path is a visible failure.
@@ -141,12 +150,12 @@ const INTERESTS: LearnerInterestsPayload = {
 let root: Root | null = null;
 let host: HTMLElement;
 
-async function mount(): Promise<HTMLElement> {
+async function mount(tutorId = "cadence"): Promise<HTMLElement> {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
-    root!.render(<TutorPreviewClient learnerId="learner-1" tutorId="cadence" />);
+    root!.render(<TutorPreviewClient learnerId="learner-1" tutorId={tutorId} />);
   });
   return host;
 }
@@ -162,12 +171,15 @@ beforeEach(() => {
   listTutorsForLearner.mockReset();
   requestParentUpgrade.mockReset();
   prepareLessonShell.mockReset();
+  listAdaptiveDomains.mockReset();
+  offerEntryCheck.mockReset();
   getLearnerInterests.mockReset();
   trackLearnerEvent.mockReset();
 
   getLearner.mockResolvedValue({ status: "success", data: learner() });
   listTutorsForLearner.mockResolvedValue({ status: "success", data: [cadence(true)] });
   listLessonRuns.mockResolvedValue({ status: "success", data: [] });
+  listAdaptiveDomains.mockResolvedValue({ status: "success", data: { domains: [] } });
   getLearnerInterests.mockResolvedValue({ status: "success", data: INTERESTS });
 });
 
@@ -213,6 +225,29 @@ describe("sample activities (board 4e)", () => {
       0,
     );
   });
+});
+
+it("offers a non-Cadence tutor's available entry check with its subject key", async () => {
+  const nova = { ...cadence(true), id: "nova", name: "Nova", subject: "math" } as Tutor;
+  listTutorsForLearner.mockResolvedValue({ status: "success", data: [nova] });
+  listAdaptiveDomains.mockResolvedValue({
+    status: "success",
+    data: {
+      domains: [
+        { tutorSlug: "nova", subjectKey: "science", entryCheck: { available: true } },
+      ],
+    },
+  });
+  offerEntryCheck.mockResolvedValue({
+    status: "success",
+    data: { session: { id: "entry-session" } },
+  });
+  const el = await mount("nova");
+  expect(el.querySelector('[data-testid="entry-check-offer"]')).toBeTruthy();
+  await act(async () => {
+    el.querySelector<HTMLButtonElement>('[data-testid="entry-check-start"]')!.click();
+  });
+  expect(offerEntryCheck).toHaveBeenCalledWith("learner-1", "science");
 });
 
 describe("why line from real fields only", () => {

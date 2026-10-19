@@ -2734,7 +2734,23 @@
           "save": "Nous n'avons pas encore pu enregistrer cette leçon. Réessaie.",
           "answer": "Ça ne s'est pas enregistré. Réessaie."
         },
-        "errorRetry": "Commencer"
+        "errorRetry": "Commencer",
+        "errorBack": "Retour",
+        "resolverRetry": "Réessayer",
+        "resolverError": {
+          "assignment_not_found": "Cette leçon n’est pas encore prête. Demande à ton enseignant ou à un adulte de vérifier.",
+          "objective_unconfirmed": "Cette leçon n’est pas encore prête. Demande à ton enseignant ou à un adulte de vérifier.",
+          "not_in_cohort": "Cette leçon n’est pas encore prête. Demande à ton enseignant ou à un adulte de vérifier.",
+          "holiday_item_not_found": "Cette activité du programme n’est pas disponible pour le moment.",
+          "holiday_plan_not_active": "Cette activité du programme n’est pas disponible pour le moment.",
+          "lesson_generation_unavailable": "Nous n’avons pas pu préparer cette leçon. Ton travail est enregistré — réessaie bientôt.",
+          "content_quarantined": "Cette activité est en cours de mise à jour. Choisis-en une autre."
+        }
+      },
+      "bridge": {
+        "buildIdea": "Construisons une idée qui va nous aider.",
+        "thenBack": "Puis, retour à : {goal}",
+        "backTo": "Retour à : {goal}"
       },
       "feedbackOkTitle": "Tu as trouvé en raisonnant !",
       "feedbackRetryTitle": "Bonne réflexion — pas encore ça",
@@ -2765,7 +2781,11 @@
         "nextHint": "Indice suivant",
         "reviewWithTutor": "Revoir mon essai avec {tutor}",
         "repeat": "Répète-le",
-        "repeatSub": "Réécouter cette étape"
+        "repeatSub": "Réécouter cette étape",
+        "anotherWayUnavailable": "Il n’y a pas encore d’autre méthode prête pour cette étape. Tu peux essayer un indice ou demander à {tutor}.",
+        "hintUnavailable": "Tu as vu tous les indices pour cette étape. Tu peux demander à {tutor} ou faire une pause.",
+        "failed": "Ça n’a pas marché. Réessaie, s’il te plaît.",
+        "offline": "Cette aide nécessite une connexion. Ton travail est enregistré."
       },
       "presym": {
         "hearIt": "Écoute",
@@ -27086,6 +27106,8 @@
         "bridgeOnlyNote": "La leçon enseignée est une brique de base de niveau {objectiveGrade}. C'est une passerelle vers l'objectif de niveau {grade} et elle ne compte pas pour celui-ci.",
         "unresolvedNote": "AIVO n'a pas encore pu confirmer un objectif de niveau {grade} pour ce domaine ; l'épinglage du programme est signalé pour révision.",
         "bridgeGrade": "niveau {grade}",
+        "notCreditedYet": "Le travail sur cet objectif ne compte pas encore pour l’objectif du niveau {targetGrade}.",
+        "currentlyPractising": "En cours de pratique : {skill}",
         "bridgeNeverCredits": "Une passerelle ne crédite jamais la cible. L'apprenant voit un échauffement ; les adultes voient la passerelle et l'objectif qu'elle sert.",
         "readingDemand": "Exigence de lecture : texte de niveau {band} (distincte de la cible)",
         "language": "Enseignement : {lang}",

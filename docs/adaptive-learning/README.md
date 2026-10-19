@@ -27,3 +27,5 @@ lessons.** "The LLM will adapt it" is not an implementation.
 | [redteam-oct-2026-reproductions.md](./redteam-oct-2026-reproductions.md) | R02–R07 reproductions (before/after), classification, DB effects |
 | [operator-handoff-pr1.md](./operator-handoff-pr1.md) | What is implemented / integration-tested / serving-qualified / production-authorized / outcome-measured — kept separate |
 | [ws8-design-implementation.md](./ws8-design-implementation.md) | Workstream 8: design handoff → route → component → stored read model map (web, mobile, admin), deferred items, verification run |
+| [child-profile-frontend-inventory.md](./child-profile-frontend-inventory.md) | F1 frontend-only inventory of the learner lesson shell, adult views, entry checks, launch routes, and tests |
+| [child-profile-frontend-consumer-contract.md](./child-profile-frontend-consumer-contract.md) | Frontend consumer contract for the child-profile adaptive teaching changes |

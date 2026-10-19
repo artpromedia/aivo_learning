@@ -8,8 +8,9 @@
 import * as React from "react";
 import { describe, it, expect } from "vitest";
 import { renderWithIntl } from "@/test/render-with-intl";
-import { ExternalEvidenceChip } from "./DomainPanels";
+import { ExternalEvidenceChip, TargetObjectiveCard } from "./DomainPanels";
 import { ObjectivePinSection } from "./ObjectivePinSection";
+import type { AdaptiveDomainDetail } from "@/lib/api/adaptive-learning";
 
 describe("ExternalEvidenceChip (R6)", () => {
   it("renders the governed SLP record as measured with its date", async () => {
@@ -39,4 +40,37 @@ describe("ObjectivePinSection (Admin 3)", () => {
     );
     expect(container.querySelector('[data-testid="objective-pin-section"]')).toBeTruthy();
   });
+});
+
+it("shows the grade-credit limitation and currently practising skill", async () => {
+  const target = {
+    targetStatus: "validated",
+    creditsTargetGrade: false,
+    targetGrade: "5",
+    enrolledGrade: "5",
+    objectiveGradeBand: null,
+    authority: null,
+    sourceType: null,
+    curriculumVersionId: null,
+    unitTitle: null,
+    objectiveText: "Compare fractions",
+    standardCodes: [],
+    framework: null,
+    plannerTargetSource: null,
+    remediation: null,
+    bridgeSkills: [],
+    boundSkill: { id: "skill-1", title: "Equivalent fractions", gradeBand: "4", standardCode: null },
+    readingDemand: "4",
+    requiredAccommodations: [],
+    instructionLanguage: "en",
+    contractDigest: "digest",
+    contractVersion: "v1",
+    builtAt: "2026-01-01T00:00:00Z",
+    servedRole: "target",
+    contentSource: null,
+    lessonSessionId: "session-1",
+  } as unknown as NonNullable<AdaptiveDomainDetail["target"]>;
+  const { container } = await renderWithIntl(<TargetObjectiveCard target={target} learnerId="l1" />);
+  expect(container.textContent).toContain("Work at this objective does not count toward the grade 5 target yet.");
+  expect(container.textContent).toContain("Currently practising: Equivalent fractions");
 });

@@ -19,7 +19,7 @@ import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/less
 // `Lesson` / `Step` mean here.
 import type {
   LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
-import type { StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
+import type { LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
@@ -1066,7 +1066,7 @@ function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["vis
  * keep their calm treatments. Revealed hints / another-way / encouragement
  * stay visible in the calm panel below, exactly as the server sent them.
  */
-export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint }: {
+export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint, supportNotice, tutorName }: {
   phase: StepPhase;
   feedback: string | null;
   revealedHints: string[];
@@ -1074,10 +1074,21 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
   encouragement: string | null;
   /** Retry-card action, advances the real hint ladder (session.stuck). */
   onTryHint?: () => void;
+  supportNotice?: LessonSessionView["supportNotice"];
+  tutorName?: string;
 }) {
   const t = useTranslations("learner.lesson");
   const hasSupportPanel = revealedHints.length > 0 || Boolean(anotherWayText) || Boolean(encouragement);
-  if (!feedback && !hasSupportPanel) return null;
+  if (!feedback && !hasSupportPanel && !supportNotice) return null;
+  const supportNoticeText = supportNotice
+    ? supportNotice.kind === "none_available"
+      ? supportNotice.control === "hint"
+        ? t("support.hintUnavailable", { tutor: tutorName ?? "" })
+        : t("support.anotherWayUnavailable", { tutor: tutorName ?? "" })
+      : supportNotice.kind === "offline"
+        ? t("support.offline")
+        : t("support.failed")
+    : null;
 
   let card: React.ReactNode = null;
   if (feedback && phase === "right") {
@@ -1125,6 +1136,11 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
 
   return (
     <View>
+      {supportNoticeText ? (
+        <View accessibilityLiveRegion="polite" testID="lesson-support-notice">
+          <Text style={s.bannerBody}>{supportNoticeText}</Text>
+        </View>
+      ) : null}
       {card}
       {hasSupportPanel ? (
         <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite">

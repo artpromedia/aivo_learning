@@ -129,7 +129,33 @@ export interface StuckSupport {
  * should ever be shown, and an English literal in a shared hook is not
  * something nine locales can translate.
  */
-export type LessonSessionErrorCode = "prepare" | "save" | "answer";
+export type PrepareResolverErrorCode =
+  | "assignment_not_found"
+  | "objective_unconfirmed"
+  | "not_in_cohort"
+  | "holiday_item_not_found"
+  | "holiday_plan_not_active"
+  | "lesson_generation_unavailable"
+  | "content_quarantined";
+
+export type LessonSessionErrorCode = "prepare" | "save" | "answer" | PrepareResolverErrorCode;
+
+const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
+  "assignment_not_found",
+  "objective_unconfirmed",
+  "not_in_cohort",
+  "holiday_item_not_found",
+  "holiday_plan_not_active",
+  "lesson_generation_unavailable",
+  "content_quarantined",
+];
+
+export function prepareResolverErrorAction(
+  code: LessonSessionErrorCode | null,
+): "back" | "retry" | null {
+  if (code === "lesson_generation_unavailable") return "retry";
+  return PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode) ? "back" : null;
+}
 
 /**
  * The language the lesson is actually served in, straight from prepare
@@ -199,6 +225,11 @@ export interface LessonSessionView {
   /** Hints revealed for the current step, in order. */
   revealedHints: string[];
   anotherWayText: string | null;
+  supportPending: "hint" | "another_way" | null;
+  supportNotice: {
+    control: "hint" | "another_way";
+    kind: "none_available" | "failed" | "offline";
+  } | null;
   /** Encouragement from the stuck ladder once hints are exhausted. */
   encouragement: string | null;
   /** Show-me rung text (the answer modelled; the learner still taps it). */
@@ -361,6 +392,14 @@ export interface LessonSessionView {
    * the learner forward.
    */
   agentSurface: { surfaceType: string; spec: Record<string, unknown> } | null;
+}
+
+export function clientTimingForStep(
+  startedAt: number | null,
+  now = Date.now(),
+): { clientMs?: number } {
+  if (startedAt === null) return {};
+  return { clientMs: Math.min(3_600_000, Math.max(0, Math.round(now - startedAt))) };
 }
 
 export interface LessonSessionActions {
@@ -1140,6 +1179,8 @@ export function useLessonSession(options: {
   const [reveal, setReveal] = React.useState<AnswerReveal | null>(null);
   const [revealedHints, setRevealedHints] = React.useState<string[]>([]);
   const [anotherWayText, setAnotherWayText] = React.useState<string | null>(null);
+  const [supportPending, setSupportPending] = React.useState<"hint" | "another_way" | null>(null);
+  const [supportNotice, setSupportNotice] = React.useState<LessonSessionView["supportNotice"]>(null);
   const [encouragement, setEncouragement] = React.useState<string | null>(null);
   const [showMeText, setShowMeText] = React.useState<string | null>(null);
   const [stars, setStars] = React.useState(0);
@@ -1284,7 +1325,8 @@ export function useLessonSession(options: {
   const stepIndexRef = React.useRef(0);
   const agentRef = React.useRef<{ sessionRoute: string; agentSessionId: string } | null>(null);
   /** Wall-clock when the current step came on stage (secondsOnBeat). */
-  const stepStartedAtRef = React.useRef(Date.now());
+  const stepStartedAtRef = React.useRef<number | null>(null);
+  const supportPendingRef = React.useRef<"hint" | "another_way" | null>(null);
   /** The machine's advance authorization from the last verdict, consumed by
    *  the learner's Next tap, or by the agent's accepted `advance`, which
    *  auto-taps the SAME flow (declared here, before the applier, so the
@@ -1533,7 +1575,9 @@ export function useLessonSession(options: {
       if (!agent) return;
       const observation = buildAgentObservation({
         ...args,
-        secondsOnBeat: Math.max(0, Math.round((Date.now() - stepStartedAtRef.current) / 1000)),
+        secondsOnBeat: stepStartedAtRef.current === null
+          ? 0
+          : Math.max(0, Math.round((Date.now() - stepStartedAtRef.current) / 1000)),
       });
       if (!observation) return;
       const entry: DeferredObservation = { agent, observation, stepIndex: args.stepIndex, attempts: 0 };
@@ -1545,6 +1589,11 @@ export function useLessonSession(options: {
   );
 
   const step = lesson?.steps[stepIndex] ?? null;
+  const supportStepIdRef = React.useRef<string | null>(step?.id ?? null);
+  supportStepIdRef.current = step?.id ?? null;
+  React.useEffect(() => {
+    setSupportNotice(null);
+  }, [step?.id]);
   // Render assignment (same pattern as statusRef): the async agent applier
   // must judge against the step actually on stage when the decision lands.
   stepRef.current = step;
@@ -1630,10 +1679,14 @@ export function useLessonSession(options: {
       if (cancelled) return;
       startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
-        setStatus("error");
-        setErrorCode("prepare");
         const d = result.error?.details as { code?: string; error?: { code?: string; currentVersion?: number }; currentVersion?: number } | undefined;
         const code = d?.code ?? d?.error?.code;
+        setStatus("error");
+        setErrorCode(
+          PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode)
+            ? (code as PrepareResolverErrorCode)
+            : "prepare",
+        );
         if (code === "assignment_changed" || code === "assignment_withdrawn") {
           setEntryError({ code, currentVersion: d?.currentVersion ?? d?.error?.currentVersion });
         }
@@ -2155,6 +2208,7 @@ export function useLessonSession(options: {
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
           inputMode,
           clientEventId,
+          ...clientTimingForStep(stepStartedAtRef.current),
           // D02/D03: a domain surface's structured response — persisted
           // verbatim; unscored while the schema has no scorer.
           ...(opts?.domainResponse ? { domainResponse: opts.domainResponse } : {}),
@@ -2375,28 +2429,54 @@ export function useLessonSession(options: {
   }, [advanceTo]);
 
   const stuck = React.useCallback(async (): Promise<StuckSupport | null> => {
-    if (!sessionId || !step) return null;
+    if (!sessionId || !step || supportPendingRef.current !== null) return null;
+    const requestedStepId = step.id;
+    supportPendingRef.current = "hint";
+    setSupportPending("hint");
     // Deliberately LIVE (not durable-queued): the server's response carries
     // the next support rung the learner sees right now. Replaying a queued
     // hint_requested later would advance the server ladder invisibly and
     // charge hints nobody saw. Offline, the tap simply does nothing and the
     // banner explains why.
-    const result = await sendLessonShellEvent(sessionId, {
-      eventType: "hint_requested",
-      stepId: step.id,
-      clientEventId: eid(),
-    });
-    if (result.status === "success" && result.data?.support) {
-      const support = result.data.support;
-      setHintsUsedTotal((h) => h + (support.kind === "encourage" ? 0 : 1));
-      if (support.kind === "another_way") setAnotherWayText(support.text);
-      else if (support.kind === "show_me") setShowMeText(support.text);
-      else if (support.kind === "encourage") setEncouragement(support.text);
-      else setRevealedHints((prev) => (prev.includes(support.text) ? prev : [...prev, support.text]));
-      return { kind: support.kind, text: support.text };
+    try {
+      const result = await sendLessonShellEvent(sessionId, {
+        eventType: "hint_requested",
+        stepId: requestedStepId,
+        clientEventId: eid(),
+      });
+      if (supportStepIdRef.current !== requestedStepId) return null;
+      if (result.status === "success" && result.data) {
+        if (!result.data.support) {
+          setSupportNotice({ control: "hint", kind: "none_available" });
+          return null;
+        }
+        const support = result.data.support;
+        setSupportNotice(null);
+        setHintsUsedTotal((h) => h + (support.kind === "encourage" ? 0 : 1));
+        if (support.kind === "another_way") setAnotherWayText(support.text);
+        else if (support.kind === "show_me") setShowMeText(support.text);
+        else if (support.kind === "encourage") setEncouragement(support.text);
+        else setRevealedHints((prev) => (prev.includes(support.text) ? prev : [...prev, support.text]));
+        return { kind: support.kind, text: support.text };
+      }
+      setSupportNotice({
+        control: "hint",
+        kind: !online || (typeof navigator !== "undefined" && navigator.onLine === false) ? "offline" : "failed",
+      });
+      return null;
+    } catch {
+      if (supportStepIdRef.current === requestedStepId) {
+        setSupportNotice({
+          control: "hint",
+          kind: !online || (typeof navigator !== "undefined" && navigator.onLine === false) ? "offline" : "failed",
+        });
+      }
+      return null;
+    } finally {
+      supportPendingRef.current = null;
+      setSupportPending(null);
     }
-    return null;
-  }, [sessionId, step]);
+  }, [online, sessionId, step]);
 
   /**
    * D1: pick how to answer. The choice lands in the UI FIRST and always
@@ -2422,24 +2502,50 @@ export function useLessonSession(options: {
   );
 
   const anotherWay = React.useCallback(async (): Promise<StuckSupport | null> => {
-    if (!sessionId || !step) return null;
+    if (!sessionId || !step || supportPendingRef.current !== null) return null;
+    const requestedStepId = step.id;
+    supportPendingRef.current = "another_way";
+    setSupportPending("another_way");
     // C03 fix-3: the alternate representation is SERVED by the server from
     // the stored step (the wire step carries `hasAnotherWay` only) and
     // charged as one support rung, so — like `stuck` — this is LIVE, never
     // durable-queued: a replay later would charge a rung nobody saw.
-    const result = await sendLessonShellEvent(sessionId, {
-      eventType: "another_way_requested",
-      stepId: step.id,
-      clientEventId: eid(),
-    });
-    if (result.status === "success" && result.data?.support) {
-      const support = result.data.support;
-      setHintsUsedTotal((h) => h + 1);
-      setAnotherWayText(support.text);
-      return { kind: support.kind, text: support.text };
+    try {
+      const result = await sendLessonShellEvent(sessionId, {
+        eventType: "another_way_requested",
+        stepId: requestedStepId,
+        clientEventId: eid(),
+      });
+      if (supportStepIdRef.current !== requestedStepId) return null;
+      if (result.status === "success" && result.data) {
+        if (!result.data.support) {
+          setSupportNotice({ control: "another_way", kind: "none_available" });
+          return null;
+        }
+        const support = result.data.support;
+        setSupportNotice(null);
+        setHintsUsedTotal((h) => h + 1);
+        setAnotherWayText(support.text);
+        return { kind: support.kind, text: support.text };
+      }
+      setSupportNotice({
+        control: "another_way",
+        kind: !online || (typeof navigator !== "undefined" && navigator.onLine === false) ? "offline" : "failed",
+      });
+      return null;
+    } catch {
+      if (supportStepIdRef.current === requestedStepId) {
+        setSupportNotice({
+          control: "another_way",
+          kind: !online || (typeof navigator !== "undefined" && navigator.onLine === false) ? "offline" : "failed",
+        });
+      }
+      return null;
+    } finally {
+      supportPendingRef.current = null;
+      setSupportPending(null);
     }
-    return null;
-  }, [sessionId, step]);
+  }, [online, sessionId, step]);
 
   const readAloud = React.useCallback(
     (text: string, opts?: { lang?: string }) => {
@@ -2697,6 +2803,8 @@ export function useLessonSession(options: {
     reveal,
     revealedHints,
     anotherWayText,
+    supportPending,
+    supportNotice,
     encouragement,
     showMeText,
     stars,

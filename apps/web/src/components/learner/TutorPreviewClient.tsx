@@ -104,15 +104,14 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
   const { resolution } = presentation;
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
-  // D01: the entry-check offer surfaces only where a policy covers the domain
-  // (music ⇔ cadence) and the domain read says a check is available.
-  const domains = useResult(
-    () => (tutorId === "cadence" ? listAdaptiveDomains(learnerId) : Promise.resolve({ status: "success" as const, data: null })),
-    [learnerId, tutorId],
-  );
-  const entryCheckAvailable = tutorId === "cadence"
-    && domains.status === "success"
-    && (domains.data?.domains ?? []).some((d) => d.tutorSlug === tutorId && d.entryCheck?.available);
+  // The domain summary is authoritative about which tutor has an entry check
+  // and which subject key the offer endpoint accepts.
+  const domains = useResult(() => listAdaptiveDomains(learnerId), [learnerId]);
+  const entryCheckSummary = domains.status === "success"
+    ? (domains.data?.domains ?? []).find((d) => d.tutorSlug === tutorId && d.entryCheck?.available)
+    : undefined;
+  const entryCheckDomain = entryCheckSummary?.subjectKey ?? null;
+  const entryCheckAvailable = !!entryCheckSummary && !!entryCheckDomain;
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
   const shell = getTutorShell(tutorId)!;
@@ -483,7 +482,9 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                 {td("themeChip", { interest: theme.label })}
               </p>
             )}
-            {entryCheckAvailable ? <EntryCheckOffer learnerId={learnerId} domain="music" /> : null}
+            {entryCheckAvailable && entryCheckDomain ? (
+              <EntryCheckOffer learnerId={learnerId} domain={entryCheckDomain} />
+            ) : null}
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <Link
                 href={`/learner/stage/${tutorId}`}
