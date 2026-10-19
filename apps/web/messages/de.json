@@ -2294,6 +2294,7 @@
       "completeStars": "Sterne",
       "completeMinutes": "Minuten",
       "completeHints": "Tipps",
+      "completeReviewLater": "Wir schauen später noch einmal nach, ob es hängen geblieben ist.",
       "completeMastery": "Können",
       "completeNextUp": "Als Nächstes",
       "completeHomeworkTie": "Verbindung zu den Hausaufgaben",
@@ -5640,6 +5641,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "Lektionszusammenfassungen",
+      "inSessionEstimate": "Schätzung aus dieser Sitzung",
+      "estimateDisclaimer": "Kein nachgewiesenes Können – spätere Wiederholungen und unabhängige Überprüfungen entscheiden darüber.",
+      "independentSplit": "Selbstständig: {solo} · Mit Unterstützung: {supported}",
       "finished": "{learner} hat „{lesson}“ mit {tutor} abgeschlossen",
       "completedPill": "Lektion abgeschlossen",
       "statMinutes": "Minuten",

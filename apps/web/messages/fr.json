@@ -2294,6 +2294,7 @@
       "completeStars": "Étoiles",
       "completeMinutes": "Minutes",
       "completeHints": "Indices",
+      "completeReviewLater": "Nous reviendrons plus tard pour voir si tu t’en souviens.",
       "completeMastery": "Maîtrise de la compétence",
       "completeNextUp": "La suite",
       "completeHomeworkTie": "Lien avec les devoirs",
@@ -5640,6 +5641,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "Résumés de leçons",
+      "inSessionEstimate": "Estimation pendant la séance",
+      "estimateDisclaimer": "Ce n’est pas une maîtrise vérifiée — les révisions ultérieures et les vérifications indépendantes en décideront.",
+      "independentSplit": "En autonomie : {solo} · Avec soutien : {supported}",
       "finished": "{learner} a terminé « {lesson} » avec {tutor}",
       "completedPill": "Leçon terminée",
       "statMinutes": "Minutes",

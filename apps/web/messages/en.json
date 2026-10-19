@@ -3604,6 +3604,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "Lesson summaries",
+      "inSessionEstimate": "In-session estimate",
+      "estimateDisclaimer": "Not verified mastery — later review and independent checks decide that.",
+      "independentSplit": "Independent {solo} · With support {supported}",
       "finished": "{learner} finished “{lesson}” with {tutor}",
       "completedPill": "Lesson completed",
       "statMinutes": "Minutes",
@@ -5689,6 +5692,7 @@
       "completeStars": "Stars",
       "completeMinutes": "Minutes",
       "completeHints": "Hints",
+      "completeReviewLater": "We'll check back later to see if it stuck.",
       "completeMastery": "Skill mastery",
       "completeNextUp": "Next up",
       "completeHomeworkTie": "Homework connection",

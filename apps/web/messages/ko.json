@@ -2294,6 +2294,7 @@
       "completeStars": "별",
       "completeMinutes": "분",
       "completeHints": "힌트",
+      "completeReviewLater": "나중에 잘 기억하고 있는지 다시 확인해 볼게요.",
       "completeMastery": "실력 익히기",
       "completeNextUp": "다음에 할 것",
       "completeHomeworkTie": "숙제와의 연결",
@@ -5497,6 +5498,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "레슨 요약",
+      "inSessionEstimate": "이번 수업 중 추정치",
+      "estimateDisclaimer": "숙달이 확인된 것은 아닙니다. 이후 복습과 독립적인 확인으로 판단합니다.",
+      "independentSplit": "독립적으로: {solo} · 도움을 받아: {supported}",
       "finished": "{learner} 님이 {tutor}와(과) 함께 “{lesson}” 레슨을 마쳤습니다",
       "completedPill": "레슨 완료",
       "statMinutes": "분",

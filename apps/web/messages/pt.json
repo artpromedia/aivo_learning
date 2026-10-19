@@ -2294,6 +2294,7 @@
       "completeStars": "Estrelas",
       "completeMinutes": "Minutos",
       "completeHints": "Dicas",
+      "completeReviewLater": "Vamos voltar mais tarde para ver se você se lembrou.",
       "completeMastery": "Domínio da habilidade",
       "completeNextUp": "A seguir",
       "completeHomeworkTie": "Conexão com o dever",
@@ -5640,6 +5641,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "Resumos de lições",
+      "inSessionEstimate": "Estimativa desta sessão",
+      "estimateDisclaimer": "Não é domínio comprovado — revisões posteriores e verificações independentes é que vão determinar isso.",
+      "independentSplit": "De forma independente: {solo} · Com apoio: {supported}",
       "finished": "{learner} concluiu “{lesson}” com {tutor}",
       "completedPill": "Lição concluída",
       "statMinutes": "Minutos",

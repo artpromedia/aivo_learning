@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { HOMEWORK_SHELL, getTutorShell, type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell";
+import { type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell";
 import type { SyncState } from "@/lib/lesson-shell/readiness";
 import { Button } from "@/components/primitives/Button";
 import { cn } from "@/lib/cn";
@@ -13,8 +13,7 @@ import {
 import { tutorInk } from "./identity";
 
 /**
- * Lesson-complete celebration (state 11): stat tiles, the mastery
- * before/after bar under the tutor's own meter label, the "how it felt"
+ * Lesson-complete celebration (state 11): stat tiles, the "how it felt"
  * confidence line, the session's story chips (struggle told as story, never
  * penalty), next-up and homework connection, then the two exits. Rendered only
  * after the completion write succeeded, never a fake celebration.
@@ -25,7 +24,6 @@ import { tutorInk } from "./identity";
  * matters most. When it is on, this screen keeps every honest fact and drops
  * the party: no confetti mark, no animation, no sound (there is none here to
  * begin with, and none may be added), and the heading becomes a plain line.
- * The mastery bar renders at its final value rather than growing into it.
  *
  * At most ONE celebration animation plays per completion, and only when the
  * device has not asked for reduced motion. The two looping floaty sparkles
@@ -59,34 +57,7 @@ export function CompleteOverlay({
   const t = useTranslations("learner.lesson");
   const tr = useTranslations("learner.recognition");
   const { quiet, reduceMotion } = useQuietCelebration({ override: quietCelebration });
-  const from = Math.max(0, Math.min(100, Math.round(summary.masteryFrom)));
-  const to = Math.max(0, Math.min(100, Math.round(summary.masteryTo)));
   const headingId = React.useId();
-  const [barPct, setBarPct] = React.useState(from);
-
-  // Registry-driven meter label (design: AIVO Learner Shell spec §2): the
-  // identity payload carries meterLabel (homework frame → "homework",
-  // Harmony → "feeling"). Old payloads without it keep the legacy fallbacks:
-  // the homework-desk frame string match, then the client-side registry
-  // lookup, so nothing changes for sessions prepared before the field.
-  const meterKind =
-    tutor.meterLabel ??
-    (tutor.shell === HOMEWORK_SHELL.shell ? "homework" : getTutorShell(tutor.slug)?.meterLabel);
-  const meterLabel =
-    meterKind === "homework" ? t("masteryHomework") : meterKind === "feeling" ? t("masteryFeeling") : t("completeMastery");
-
-  // Growing the bar is part of the celebration, so quiet mode and reduced
-  // motion both get the finished value straight away. The NUMBER is identical
-  // either way: only the way it arrives changes.
-  const animateBar = !quiet && !reduceMotion;
-  React.useEffect(() => {
-    if (!animateBar) {
-      setBarPct(to);
-      return;
-    }
-    const raf = requestAnimationFrame(() => setBarPct(to));
-    return () => cancelAnimationFrame(raf);
-  }, [to, animateBar]);
 
   const tiles = [
     { label: t("completeStars"), value: summary.stars, emoji: "⭐" },
@@ -99,7 +70,7 @@ export function CompleteOverlay({
   // graded work. Only then does the overlay claim anything was "checked",
   // and only with the server's own numbers. Absent ⇒ the line and the chip
   // simply do not exist; nothing here ever says "mastered".
-  const independent = summary.independent ?? null;
+  const independent = summary.scored === true ? summary.independent ?? null : null;
   const gradedTotal = independent ? independent.solo + independent.supported : 0;
 
   return (
@@ -163,35 +134,11 @@ export function CompleteOverlay({
           ))}
         </div>
 
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-[12px] font-extrabold text-muted">
-            <span>{meterLabel}</span>
-            <span>
-              {from}% → {to}%
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={to}
-            aria-label={meterLabel}
-            aria-valuetext={`${from}% → ${to}%`}
-            className="mt-1.5 h-3 overflow-hidden rounded-pill bg-slate-100"
-          >
-            <div
-              className={cn(
-                "h-full rounded-pill",
-                animateBar && "motion-safe:transition-[width] motion-safe:ease-out",
-              )}
-              style={{
-                width: `${barPct}%`,
-                background: tutor.color,
-                ...(animateBar ? { transitionDuration: "var(--dur-slow)" } : {}),
-              }}
-            />
-          </div>
-        </div>
+        {summary.completed && (
+          <p data-testid="complete-review-later" className="mt-4 text-center text-[13px] font-semibold text-muted">
+            {t("completeReviewLater")}
+          </p>
+        )}
 
         {summary.confidence.start && summary.confidence.end && (
           // Both ends or neither. The line reads "how it felt: {start} to

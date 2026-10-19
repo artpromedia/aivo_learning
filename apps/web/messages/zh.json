@@ -2294,6 +2294,7 @@
       "completeStars": "星星",
       "completeMinutes": "分钟",
       "completeHints": "提示",
+      "completeReviewLater": "我们稍后会再来看看你是否还记得。",
       "completeMastery": "技能掌握度",
       "completeNextUp": "接下来",
       "completeHomeworkTie": "和作业的联系",
@@ -5604,6 +5605,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "课程小结",
+      "inSessionEstimate": "本次课程中的估计值",
+      "estimateDisclaimer": "这并不代表已验证掌握——是否掌握要由后续复习和独立检查来判断。",
+      "independentSplit": "独立完成：{solo} · 在支持下：{supported}",
       "finished": "{learner}和{tutor}一起完成了《{lesson}》",
       "completedPill": "课程已完成",
       "statMinutes": "分钟",

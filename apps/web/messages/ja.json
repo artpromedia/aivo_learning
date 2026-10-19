@@ -2294,6 +2294,7 @@
       "completeStars": "スター",
       "completeMinutes": "分",
       "completeHints": "ヒント",
+      "completeReviewLater": "あとで、ちゃんと覚えているか確かめようね。",
       "completeMastery": "スキルのマスター度",
       "completeNextUp": "つぎは",
       "completeHomeworkTie": "宿題とのつながり",
@@ -5640,6 +5641,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "レッスンのまとめ",
+      "inSessionEstimate": "このセッション中の推定値",
+      "estimateDisclaimer": "習得が確認されたわけではありません。後日の復習と独立した確認で判断します。",
+      "independentSplit": "自力で：{solo} · サポートあり：{supported}",
       "finished": "{learner}さんが{tutor}と「{lesson}」を修了しました",
       "completedPill": "レッスン修了",
       "statMinutes": "分",

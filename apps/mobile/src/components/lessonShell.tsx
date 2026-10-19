@@ -1544,6 +1544,8 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
 export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onDone: () => void }) {
   const t = useTranslations("learner.lesson");
   const conf = summary.confidence;
+  const independent = summary.scored === true ? summary.independent : undefined;
+  const gradedTotal = independent ? independent.solo + independent.supported : 0;
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("completeTitle")}</Text>
@@ -1551,8 +1553,18 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
         <Stat label={t("completeStars")} value={`⭐ ${summary.stars}`} />
         <Stat label={t("completeMinutes")} value={String(summary.mins)} />
         <Stat label={t("completeHints")} value={String(summary.hintsUsed)} />
-        <Stat label={t("completeMastery")} value={`${summary.masteryFrom}→${summary.masteryTo}`} />
       </View>
+      {independent && gradedTotal > 0 ? (
+        <View style={s.completeEvidence}>
+          <Text style={s.completeChecked}>{t("completeChecked")}</Text>
+          <Text testID="complete-independent" style={s.completeEvidenceText}>
+            {t("completeIndependent", { solo: independent.solo, total: gradedTotal })}
+          </Text>
+        </View>
+      ) : null}
+      {summary.completed ? (
+        <Text testID="complete-review-later" style={s.completeReviewLater}>{t("completeReviewLater")}</Text>
+      ) : null}
       {/* Confidence journey (design: "How it felt" on the completion sheet).
           Rendered only from REAL captured check-in/reflect chips, a missing
           side shows a dash, never an invented feeling. */}
@@ -1677,6 +1689,10 @@ const s = StyleSheet.create({
   stat: { flex: 1, backgroundColor: C.primaryWash4, borderRadius: RADIUS.md, padding: 10, alignItems: "center" },
   statValue: { fontWeight: "800", fontSize: 15, color: C.ink },
   statLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
+  completeEvidence: { alignItems: "center", marginTop: 4 },
+  completeChecked: { color: C.successInkDeep, fontSize: 11.5, fontWeight: "800" },
+  completeEvidenceText: { color: C.ink, fontSize: 13, fontWeight: "800", marginTop: 3 },
+  completeReviewLater: { color: C.muted, fontFamily: FONT.body, fontSize: 13, lineHeight: 19, marginTop: 12, textAlign: "center" },
 
   // Completion confidence line ("How it felt: … → …").
   confRow: { backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.primaryBorderMuted, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 14, alignItems: "center", marginBottom: 10 },

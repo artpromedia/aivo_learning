@@ -2294,6 +2294,7 @@
       "completeStars": "النجوم",
       "completeMinutes": "الدقائق",
       "completeHints": "التلميحات",
+      "completeReviewLater": "سنعود لاحقًا لنتأكد مما إذا كانت الفكرة قد ثبتت.",
       "completeMastery": "إتقان المهارة",
       "completeNextUp": "التالي",
       "completeHomeworkTie": "الصلة بالواجب",
@@ -5640,6 +5641,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "ملخّصات الدروس",
+      "inSessionEstimate": "تقدير خلال الجلسة",
+      "estimateDisclaimer": "هذا ليس إتقانًا مؤكدًا — فالمراجعة اللاحقة والاختبارات المستقلة هي ما يحددان ذلك.",
+      "independentSplit": "مستقلًا {solo} · مع الدعم {supported}",
       "finished": "أنهى {learner} درس «{lesson}» مع {tutor}",
       "completedPill": "اكتمل الدرس",
       "statMinutes": "الدقائق",

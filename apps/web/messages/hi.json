@@ -2294,6 +2294,7 @@
       "completeStars": "सितारे",
       "completeMinutes": "मिनट",
       "completeHints": "हिंट",
+      "completeReviewLater": "हम बाद में फिर देखेंगे कि यह बात याद रही या नहीं।",
       "completeMastery": "कौशल पर पकड़",
       "completeNextUp": "अब आगे",
       "completeHomeworkTie": "होमवर्क से जुड़ाव",
@@ -5640,6 +5641,9 @@
     },
     "lessonSummary": {
       "sectionTitle": "पाठ सारांश",
+      "inSessionEstimate": "इस सत्र का अनुमान",
+      "estimateDisclaimer": "यह प्रमाणित महारत नहीं है—बाद की समीक्षा और स्वतंत्र जाँच से ही यह तय होगा।",
+      "independentSplit": "स्वतंत्र रूप से: {solo} · सहायता से: {supported}",
       "finished": "{learner} ने {tutor} के साथ “{lesson}” पूरा किया",
       "completedPill": "पाठ पूरा हुआ",
       "statMinutes": "मिनट",

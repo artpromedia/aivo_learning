@@ -102,10 +102,10 @@ afterEach(() => {
 });
 
 describe("CompleteOverlay — scored vs unscored honesty", () => {
-  it("renders the checked chip + independent split ONLY from server evidence", () => {
+  it("renders the checked chip + independent split only from scored server evidence", () => {
     render(
       <CompleteOverlay
-        summary={{ ...baseSummary, independent: { solo: 8, supported: 2 } }}
+        summary={{ ...baseSummary, scored: true, independent: { solo: 8, supported: 2 } }}
         tutor={tutor}
         quietCelebration
       />,
@@ -113,6 +113,9 @@ describe("CompleteOverlay — scored vs unscored honesty", () => {
     const line = host!.querySelector('[data-testid="complete-independent"]');
     expect(line?.textContent).toBe("8 of 10 answered on your own");
     expect(host!.textContent).toContain("Checked by Aivo");
+    expect(host!.querySelector('[role="progressbar"]')).toBeNull();
+    expect(host!.textContent).not.toContain("%");
+    expect(host!.textContent).toContain("We'll check back later to see if it stuck.");
   });
 
   it("says NOTHING scored when the summary carries no independent split", () => {
@@ -121,18 +124,32 @@ describe("CompleteOverlay — scored vs unscored honesty", () => {
     expect(host!.textContent).not.toContain("Checked by Aivo");
   });
 
-  it("renders the explicit unscored card ONLY on scored === false", () => {
-    render(<CompleteOverlay summary={{ ...baseSummary, scored: false }} tutor={tutor} quietCelebration />);
+  it("renders no score split or estimate for an unscored completion", () => {
+    render(
+      <CompleteOverlay
+        summary={{ ...baseSummary, scored: false, independent: { solo: 3, supported: 1 } }}
+        tutor={tutor}
+        quietCelebration
+      />,
+    );
     const card = host!.querySelector('[data-testid="complete-unscored"]');
     expect(card?.textContent).toContain("Not scored");
     expect(card?.textContent).toContain("doesn't change what you practice next");
     expect(host!.textContent).not.toContain("Checked by Aivo");
+    expect(host!.querySelector('[data-testid="complete-independent"]')).toBeNull();
+    expect(host!.querySelector('[role="progressbar"]')).toBeNull();
+    expect(host!.textContent).not.toContain("%");
   });
 
   it("a legacy summary without the scored field renders NEITHER claim", () => {
     render(<CompleteOverlay summary={baseSummary} tutor={tutor} quietCelebration />);
     expect(host!.querySelector('[data-testid="complete-unscored"]')).toBeNull();
     expect(host!.querySelector('[data-testid="complete-independent"]')).toBeNull();
+  });
+
+  it("shows the review-later line only for completed sessions", () => {
+    render(<CompleteOverlay summary={{ ...baseSummary, completed: false }} tutor={tutor} quietCelebration />);
+    expect(host!.querySelector('[data-testid="complete-review-later"]')).toBeNull();
   });
 
   it("scored === true with the split renders the checked card and no unscored card", () => {
