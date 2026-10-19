@@ -611,21 +611,38 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     },
   }, async (request, reply) => {
     const { intakeId } = request.params as { intakeId: string };
-    const body = (request.body ?? {}) as { objective?: Record<string, unknown> };
+    const body = (request.body ?? {}) as { objective?: unknown };
     const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
     if (!intake) return reply.code(404).send({ error: "not found" });
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId);
     if (!access) return;
+    // R2: only a PENDING intake can be confirmed (a rejected or already-
+    // confirmed intake is not silently re-bound), and the client may only
+    // name the homework's title — the server keeps the detected subject and
+    // tutor. Uploaded/typed homework is untrusted task content: it can never
+    // carry policy, routing or profile fields into the lesson objective.
+    if (intake.status !== "pending") {
+      return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending", status: intake.status });
+    }
+    const guess = (intake.objectiveGuess ?? {}) as Record<string, unknown>;
+    const clientTitle =
+      body.objective && typeof body.objective === "object" && typeof (body.objective as { title?: unknown }).title === "string"
+        ? (body.objective as { title: string }).title.trim().slice(0, 200)
+        : "";
+    const confirmedObjective = { ...guess, ...(clientTitle ? { title: clientTitle } : {}) };
     const [confirmed] = await db
       .update(homeworkIntakes)
       .set({
         status: "confirmed",
-        confirmedObjective: body.objective ?? intake.objectiveGuess,
+        confirmedObjective,
         confirmedBy: (request as any).auth?.sub ?? null,
         confirmedAt: new Date(),
       })
-      .where(eq(homeworkIntakes.id, intakeId))
+      .where(and(eq(homeworkIntakes.id, intakeId), eq(homeworkIntakes.status, "pending")))
       .returning();
+    if (!confirmed) {
+      return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending" });
+    }
     return { intakeId: confirmed.id, status: confirmed.status, objective: confirmed.confirmedObjective, tutorSlug: confirmed.tutorSlug };
   });
 
