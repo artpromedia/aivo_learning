@@ -797,6 +797,14 @@
         "f1-learning-error-correction-and-recall": [
           "tests/f1-learning-corrections.test.ts",
           "tests/lesson-shell-quarantine.test.ts"
+        ],
+        "child-profile-adaptive-teaching": [
+          "tests/a03-science-cells-entry-check.integration.test.ts",
+          "tests/a06-adaptive-actions.integration.test.ts",
+          "tests/adaptive-teaching-prepare.integration.test.ts",
+          "tests/agentic-prepare.integration.test.ts",
+          "tests/b3-concept-intake.integration.test.ts",
+          "tests/r2-entry-integrity.integration.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -971,6 +979,30 @@
         },
         {
           "file": "tests/lesson-shell-quarantine.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/a03-science-cells-entry-check.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/a06-adaptive-actions.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/adaptive-teaching-prepare.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/agentic-prepare.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/b3-concept-intake.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/r2-entry-integrity.integration.test.ts",
           "minCases": 2
         }
       ]
