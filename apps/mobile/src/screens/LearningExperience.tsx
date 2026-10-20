@@ -390,23 +390,37 @@ export function ParentSupportRequests() {
 }
 
 export function CoLearningLearnerPanel({ sessionId }: { sessionId: string }) {
-  const { currentUser, logout } = useApp();
+  const { logout, intent } = useApp();
   const t = useTranslations("learningExperience");
   const coLearningAvailable = useLearningExperienceAvailability("coLearning");
-  const [invitation, setInvitation] = React.useState<{ invitationId: string; code: string; expiresAt: string } | null>(null);
+  const [runtimeAvailable, setRuntimeAvailable] = React.useState(true);
+  const offerSessionId = intent?.query.coLearningSessionId;
+  const [invitation, setInvitation] = React.useState<{ invitationId: string; coLearningId: string; sessionId: string; code: string; expiresAt: string; status: string; nextActions: string[] } | null>(null);
+  const [shownCode, setShownCode] = React.useState("");
   const [seconds, setSeconds] = React.useState(0);
-  const [active, setActive] = React.useState(false);
+  const [learnerState, setLearnerState] = React.useState<import("@aivo/aivo-intelligence-contracts").CoLearningLearnerView | null>(null);
   const [message, setMessage] = React.useState("");
-  const create = async () => { const result = await lx.createCoLearningInvitation(sessionId); if (result.ok) { setInvitation(result.data); setSeconds(Math.max(0, Math.floor((Date.parse(result.data.expiresAt) - Date.now()) / 1000))); } };
+  const create = async () => { const result = await lx.createCoLearningInvitation(sessionId); if (result.ok) { setInvitation(result.data); setShownCode(result.data.code); setLearnerState({ contract: "co-learning/v1", sessionId: result.data.sessionId, status: result.data.status as import("@aivo/aivo-intelligence-contracts").CoLearningStatus, version: 1, mode: "paired_device", adultPresent: false, adultDisplayName: null, invite: { code: result.data.code, expiresAt: result.data.expiresAt }, nextActions: result.data.nextActions as import("@aivo/aivo-intelligence-contracts").CoLearningLearnerView["nextActions"] }); setSeconds(Math.max(0, Math.floor((Date.parse(result.data.expiresAt) - Date.now()) / 1000))); } else if (result.kind === "unavailable") setRuntimeAvailable(false); };
   React.useEffect(() => {
-    const poll = () => { if (coLearningAvailable) void lx.getLearnerCoLearningStatus(sessionId).then((r) => setActive(r.ok && r.data.active)); };
+    const poll = () => { if (coLearningAvailable && runtimeAvailable && invitation) void lx.getLearnerCoLearningStatus(invitation.sessionId).then((r) => { if (r.ok && "nextActions" in r.data) setLearnerState(r.data); else if (!r.ok && r.kind === "unavailable") setRuntimeAvailable(false); }); };
+    if (!invitation) return;
     poll();
-    const handle = setInterval(poll, 10_000);
+    const handle = setInterval(poll, 5000);
     return () => clearInterval(handle);
-  }, [sessionId, coLearningAvailable]);
+  }, [invitation?.sessionId, coLearningAvailable, runtimeAvailable]);
+  React.useEffect(() => {
+    if (!coLearningAvailable || !runtimeAvailable || typeof offerSessionId !== "string") return;
+    const poll = () => void lx.getLearnerCoLearningStatus(offerSessionId).then((r) => {
+      if (r.ok && "nextActions" in r.data) setLearnerState(r.data);
+      else if (!r.ok && r.kind === "unavailable") setRuntimeAvailable(false);
+    });
+    poll();
+    const handle = setInterval(poll, 5000);
+    return () => clearInterval(handle);
+  }, [offerSessionId, coLearningAvailable, runtimeAvailable]);
   React.useEffect(() => { if (!invitation) return; const handle = setInterval(() => setSeconds(Math.max(0, Math.floor((Date.parse(invitation.expiresAt) - Date.now()) / 1000))), 1000); return () => clearInterval(handle); }, [invitation]);
-  if (!coLearningAvailable) return null;
-  return <View style={styles.card}><Heading>{t("coLearning.learner.title")}</Heading>{active ? <Notice>{t("coLearning.learner.adultHelping")}</Notice> : null}<Button label={t("coLearning.learner.ask")} onPress={() => void create()} />{invitation ? <View><Text accessibilityLabel={t("coLearning.learner.codeLabel")} style={styles.title}>{invitation.code}</Text><Text style={styles.body}>{t("coLearning.learner.expiresIn", { seconds })}</Text><Button label={t("coLearning.learner.handoff")} onPress={() => void AsyncStorage.setItem(LEARNING_EXPERIENCE_HANDOFF_KEY, JSON.stringify({ segments: ["parent", "co-learning"], query: { invitationId: invitation.invitationId }, fragment: null, source: "internal_link", receivedAt: new Date().toISOString() })).then(logout)} /></View> : null}<Button label={t("coLearning.learner.keepGoing")} onPress={() => void lx.requestCoLearningHelp(sessionId).then((r) => setMessage(r.ok ? t("coLearning.learner.supportedRoute") : t("coLearning.sessionUnavailable")))} />{message ? <Text style={styles.body}>{message}</Text> : null}</View>;
+  if (!coLearningAvailable || !runtimeAvailable) return null;
+  return <View style={styles.card}><Heading>{t("coLearning.learner.title")}</Heading>{learnerState?.adultPresent ? <Notice>{t("coLearning.learner.adultHelping")}</Notice> : null}{learnerState?.nextActions.includes("accept_adult") ? <View><Notice>{t("coLearning.learnerOffer")}</Notice><Button label={t("coLearning.learnerAccept")} onPress={() => void lx.acceptCoLearningOffer(learnerState.sessionId).then((r) => { if (r.ok) setLearnerState(r.data); else if (r.kind === "unavailable") setRuntimeAvailable(false); })} /><Button label={t("coLearning.learnerDecline")} onPress={() => void lx.declineCoLearningOffer(learnerState.sessionId).then((r) => { if (r.ok) setLearnerState(r.data); else if (r.kind === "unavailable") setRuntimeAvailable(false); })} /></View> : null}<Button label={t("coLearning.learner.ask")} onPress={() => void create()} />{invitation && learnerState?.sessionId === invitation.sessionId && learnerState.status === "invited" ? <View><Text accessibilityLabel={t("coLearning.learnerCodeLabel")} style={styles.title}>{shownCode}</Text><Text style={styles.body}>{t("coLearning.learner.expiresIn", { seconds })}</Text><Button label={t("coLearning.learnerShowAgain")} onPress={() => void lx.rotateCoLearningInviteCode(invitation.sessionId).then((r) => { if (r.ok) { setLearnerState(r.data); setShownCode(r.data.invite?.code ?? ""); } else if (r.kind === "unavailable") setRuntimeAvailable(false); })} /><Button label={t("coLearning.learner.handoff")} onPress={() => void AsyncStorage.setItem(LEARNING_EXPERIENCE_HANDOFF_KEY, JSON.stringify({ segments: ["parent", "co-learning"], query: { code: shownCode }, fragment: null, source: "internal_link", receivedAt: new Date().toISOString() })).then(logout)} /></View> : null}{learnerState?.nextActions.includes("keep_going_with_tutor") ? <Notice>{t("coLearning.learner.keepGoing")}</Notice> : null}{message ? <Text style={styles.body}>{message}</Text> : null}</View>;
 }
 
 export function ClassroomLearnerBanner() {
@@ -422,25 +436,34 @@ export function ClassroomLearnerBanner() {
 export function ParentCoLearningJoin() {
   const t = useTranslations("learningExperience");
   const { intent, navigate } = useApp();
-  const [code, setCode] = React.useState("");
+  const featureAvailable = useLearningExperienceAvailability("coLearning");
+  const [code, setCode] = React.useState(intent?.query.code ?? "");
   const [error, setError] = React.useState("");
-  const invitationId = intent?.query.invitationId;
-  const join = React.useCallback(async (body: { code?: string; invitationId?: string }) => {
+  const [runtimeAvailable, setRuntimeAvailable] = React.useState(true);
+  const join = React.useCallback(async (body: { code?: string }) => {
     const result = await lx.joinCoLearning(body);
     if (result.ok) navigate("parent-co-learning-session", { intent: navIntent({ canonicalPath: `/parent/co-learning/${result.data.coLearningId}`, role: "parent", screen: "parent-co-learning-session", params: { coLearningId: result.data.coLearningId }, parentDestination: "home" }) });
     else {
-      const code = result.error ?? (typeof result.body === "object" && result.body !== null && "error" in result.body ? String(result.body.error) : "joinFailed");
-      const known = ["invitation_expired", "not_linked", "wrong_learner", "wrong_tenant", "already_joined"].includes(code);
-      setError(t(`coLearning.errors.${known ? code : "joinFailed"}`));
+      if (result.kind === "unavailable") { setRuntimeAvailable(false); return; }
+      const code = result.error ?? "joinFailed";
+      const copy: Record<string, string> = {
+        invite_expired: "invitationExpired",
+        invite_attempts_exhausted: "invitationExpired",
+        adult_relationship_required: "notLinked",
+        adult_not_invited: "wrongLearner",
+        invite_invalid: "joinFailed",
+      };
+      setError(t(`coLearning.errors.${copy[code] ?? "joinFailed"}`));
     }
   }, [navigate, t]);
-  React.useEffect(() => { if (invitationId) void join({ invitationId }); }, [invitationId, join]);
-  return <Page title={t("coLearning.joinTitle")}><Field label={t("coLearning.codeLabel")} value={code} onChangeText={(value) => setCode(value.toUpperCase().slice(0, 6))} autoCapitalize="characters" autoComplete="off" /><Button label={t("coLearning.join")} onPress={() => void join({ code })} primary disabled={code.length !== 6} />{error ? <Notice>{error}</Notice> : null}</Page>;
+  if (!featureAvailable || !runtimeAvailable) return <Page title={t("coLearning.joinTitle")}><Notice>{t("coLearning.sessionUnavailable")}</Notice></Page>;
+  return <Page title={t("coLearning.joinTitle")}><Field label={t("coLearning.learnerCodeLabel")} value={code} onChangeText={(value) => setCode(value.toUpperCase().slice(0, 8))} autoCapitalize="characters" autoComplete="off" /><Button label={t("coLearning.join")} onPress={() => void join({ code })} primary disabled={code.length !== 8} />{error ? <Notice>{error}</Notice> : null}</Page>;
 }
 
 export function ParentCoLearningSession() {
   const t = useTranslations("learningExperience");
   const { intent, navigate } = useApp();
+  const featureAvailable = useLearningExperienceAvailability("coLearning");
   const id = intent?.params.coLearningId ?? "";
   const [session, setSession] = React.useState<CoLearningSession | null>(null);
   const [coach, setCoach] = React.useState<CoachView | null>(null);
@@ -449,14 +472,101 @@ export function ParentCoLearningSession() {
   const [exposure, setExposure] = React.useState<boolean | "unsure">("unsure");
   const [debrief, setDebrief] = React.useState<Debrief | null>(null);
   const [message, setMessage] = React.useState("");
-  const load = React.useCallback(async () => { const s = await lx.getCoLearningSession(id); if (s.ok) setSession(s.data); if (confirmed) { const c = await lx.getCoLearningCoach(id); if (c.ok && c.data.asOf && (!coach || c.data.version >= coach.version)) setCoach(c.data); } }, [id, confirmed, coach]);
+  const [runtimeAvailable, setRuntimeAvailable] = React.useState(true);
+  const load = React.useCallback(async () => {
+    if (!featureAvailable || !runtimeAvailable) return;
+    const s = await lx.getCoLearningSession(id);
+    if (!s.ok) {
+      if (s.kind === "unavailable") setRuntimeAvailable(false);
+      else if (s.kind === "forbidden" || s.kind === "expired") {
+        setCoach(null);
+        setConfirmed(false);
+        setMessage(t("coLearning.sessionUnavailable"));
+      }
+      return;
+    }
+    if (!("learnerId" in s.data)) return;
+    setSession(s.data);
+    if (confirmed && s.data.status === "active") {
+      const c = await lx.getCoLearningCoach(id);
+      if (c.ok && (!coach || c.data.version >= coach.version)) setCoach(c.data);
+      else if (!c.ok && c.kind === "unavailable") setRuntimeAvailable(false);
+      else if (!c.ok && (c.kind === "forbidden" || c.kind === "expired")) {
+        setCoach(null);
+        setConfirmed(false);
+        setMessage(t("coLearning.sessionUnavailable"));
+      }
+    } else setCoach(null);
+  }, [id, confirmed, coach, featureAvailable, runtimeAvailable, t]);
   React.useEffect(() => { void load(); if (!confirmed) return; const handle = setInterval(() => void load(), 5000); return () => clearInterval(handle); }, [load, confirmed]);
   const confirm = () => setConfirmed(true);
-  const saveObservation = async () => { if (!observation) return; const result = await lx.recordCoLearningObservation(id, { kind: observation, helpGiven: [], answerExposed: exposure === true }); setMessage(result.ok ? "" : t("coLearning.observationFailed")); };
-  const finish = async () => { const result = await lx.endCoLearning(id); if (result.ok) setDebrief(result.data); else setMessage(t("coLearning.finishFailed")); };
-  if (!session) return <Page title={t("coLearning.loading")}><Notice>{t("coLearning.loading")}</Notice></Page>;
-  if (!confirmed) return <Page title={t("coLearning.confirmTitle", { name: session.learner.displayName, objective: session.objective.label })}><Button label={t("coLearning.confirm")} onPress={confirm} primary /><Button label={t("coLearning.notMyChild")} onPress={() => void lx.leaveCoLearning(id, "wrong_learner").then((r) => r.ok ? navigate("parent-co-learning") : setMessage(t("coLearning.sessionUnavailable")))} /></Page>;
-  return <Page title={t("coLearning.joinTitle")}><View style={styles.card}><Heading>{t("coLearning.goal")}</Heading><Text style={styles.body}>{coach?.goalExplanation}</Text><Heading>{t("coLearning.currentStep")}</Heading><Text style={styles.body}>{coach?.currentStep.label}</Text>{coach?.lessonState === "independent_check" ? <Notice>{t("coLearning.independentCheck")}</Notice> : coach?.cue ? <View><Heading>{t("coLearning.trySaying")}</Heading>{coach.cue.answerBearing ? <Text style={styles.body}>{t("coLearning.answerBearing")}</Text> : null}<Text style={styles.body}>{coach.cue.text}</Text></View> : null}<Heading>{t("coLearning.listenFor")}</Heading>{coach?.listenFor.map((item) => <Text key={item} style={styles.body}>{item}</Text>)}{coach?.options.map((option) => <Button key={option} label={t(`coLearning.option.${option}`)} onPress={() => option === "hand_back" ? void lx.handBackCoLearning(id, session.version) : option === "request_support" ? setMessage(t("coLearning.sessionUnavailable")) : setObservation(option)} />)}<Heading>{t("coLearning.observationTitle")}</Heading>{(["tried_independently", "needed_prompt", "needed_demo", "did_not_try", "other"] as const).map((kind) => <Button key={kind} label={t(`coLearning.observation.${kind}`)} onPress={() => setObservation(kind)} />)}<Text style={styles.body}>{t("coLearning.didTheySeeAnswer")}</Text>{(["true", "false", "unsure"] as const).map((value) => <Button key={value} label={t(`coLearning.exposure.${value}`)} onPress={() => setExposure(value === "unsure" ? "unsure" : value === "true")} />)}<Button label={t("coLearning.saveObservation")} onPress={() => void saveObservation()} /><Button label={t("coLearning.finish")} onPress={() => void finish()} primary />{message ? <Notice>{message}</Notice> : null}{debrief ? <View><Heading>{t("coLearning.debrief.title")}</Heading><Text style={styles.body}>{debrief.demonstrated.join(", ")}</Text><Text style={styles.body}>{debrief.neededSupport.join(", ")}</Text>{debrief.exposure !== "none" ? <Notice>{t("coLearning.debrief.freshQuestion")}</Notice> : null}</View> : null}</View></Page>;
+  React.useEffect(() => {
+    if (!confirmed || session?.status !== "active") return;
+    const handle = setInterval(() => void lx.heartbeatCoLearning(id).then((r) => {
+      if (!r.ok && r.kind === "unavailable") setRuntimeAvailable(false);
+      else if (!r.ok && (r.kind === "forbidden" || r.kind === "expired")) {
+        setCoach(null);
+        setConfirmed(false);
+        setMessage(t("coLearning.sessionUnavailable"));
+      }
+    }), 30_000);
+    return () => clearInterval(handle);
+  }, [confirmed, id, session?.status, t]);
+  const saveObservation = async () => { if (!observation) return; const result = await lx.recordCoLearningObservation(id, { kind: observation, answerExposed: exposure, stepId: coach?.currentStep?.stepId }); setMessage(result.ok ? "" : t("coLearning.observationFailed")); };
+  const finish = async () => { const result = await lx.endCoLearning(id); if (result.ok) setDebrief(result.data); else if (result.kind === "unavailable") setRuntimeAvailable(false); else setMessage(t("coLearning.finishFailed")); };
+  if (!featureAvailable || !runtimeAvailable) return <Page title={t("coLearning.joinTitle")}><Notice>{t("coLearning.sessionUnavailable")}</Notice></Page>;
+  if (!session) return <Page title={t("coLearning.loading")}><Notice>{message || t("coLearning.loading")}</Notice></Page>;
+  if (!confirmed) return <Page title={t("coLearning.confirm")}><Button label={t("coLearning.confirm")} onPress={confirm} primary /><Button label={t("coLearning.notMyChild")} onPress={() => void lx.leaveCoLearning(id, "wrong_learner").then((r) => r.ok ? navigate("parent-co-learning") : setMessage(t("coLearning.sessionUnavailable")))} /></Page>;
+  return <Page title={t("coLearning.joinTitle")}>
+    <View style={styles.card}>
+      {session.status === "active" ? <>
+        <Heading>{t("coLearning.goal")}</Heading>
+        <Text style={styles.body}>{coach?.goal.objective}</Text>
+        <Heading>{t("coLearning.currentStep")}</Heading>
+        <Text style={styles.body}>{coach?.currentStep?.prompt}</Text>
+        {coach?.answerBearingWithheld
+          ? <Notice>{t("coLearning.answersWithheld")}</Notice>
+          : coach?.cue ? <View>
+            <Heading>{t("coLearning.trySaying")}</Heading>
+            {coach.cue.answerBearing ? <Text style={styles.body}>{t("coLearning.answerBearing")}</Text> : null}
+            <Text style={styles.body}>{coach.cue.text}</Text>
+          </View> : null}
+        <Heading>{t("coLearning.listenFor")}</Heading>
+        {coach?.lookFor ? <Text style={styles.body}>{coach.lookFor.text}</Text> : null}
+        {coach?.options.filter((option) => option.available).map((option) => (
+          <Button
+            key={option.action}
+            label={t(`coLearning.option.${option.action === "request_human_support" ? "request_support" : option.action}`)}
+            onPress={() => void lx.sendCoLearningAction(id, option.action, coach.version, coach.currentStep?.stepId).then((r) => {
+              if (r.ok) void load();
+              else if (r.kind === "unavailable") setRuntimeAvailable(false);
+              else if (r.kind === "conflict") void load();
+              else setMessage(t("coLearning.sessionUnavailable"));
+            })}
+          />
+        ))}
+        <Heading>{t("coLearning.observationTitle")}</Heading>
+        {(["tried_independently", "needed_prompt", "needed_demo", "did_not_try", "other"] as const).map((kind) => (
+          <Button key={kind} label={t(`coLearning.observation.${kind}`)} onPress={() => setObservation(kind)} />
+        ))}
+        <Text style={styles.body}>{t("coLearning.didTheySeeAnswer")}</Text>
+        {(["true", "false", "unsure"] as const).map((value) => (
+          <Button key={value} label={t(`coLearning.exposure.${value}`)} onPress={() => setExposure(value === "unsure" ? "unsure" : value === "true")} />
+        ))}
+        <Button label={t("coLearning.saveObservation")} onPress={() => void saveObservation()} />
+        <Button label={t("coLearning.finish")} onPress={() => void finish()} primary />
+      </> : <Notice>{t(session.status === "ended" ? "coLearning.states.ended" : session.status === "expired" ? "coLearning.states.expired" : "coLearning.sessionUnavailable")}</Notice>}
+      {message ? <Notice>{message}</Notice> : null}
+      {debrief ? <View>
+        <Heading>{t("coLearning.debrief.title")}</Heading>
+        <Text style={styles.body}>{t("coLearning.debrief.demonstrated")}: {debrief.demonstrated.map((item) => item.stepId).join(", ")}</Text>
+        <Text style={styles.body}>{t("coLearning.debrief.neededSupport")}: {debrief.neededSupport.map((item) => `${item.stepId} (${item.effect})`).join(", ")}</Text>
+        {debrief.followUp ? <Text style={styles.body}>{t("coLearning.debrief.followUp", { text: debrief.followUp.title })}</Text> : null}
+        <Text style={styles.body}>{t("coLearning.debrief.nextCheck", { label: debrief.nextCheck.note })}</Text>
+        <Notice>{t("coLearning.observationNotValidated")}</Notice>
+      </View> : null}
+    </View>
+  </Page>;
 }
 
 export function TeacherTeach() {

@@ -61,6 +61,7 @@ jest.mock("@mobile/lib/learning-experience/capabilities", () => ({
 jest.mock("@mobile/lib/learning-experience/api", () => ({
   addPortfolioEntry: jest.fn(),
   acceptTutorSuggestion: jest.fn(),
+  acceptCoLearningOffer: jest.fn(),
   completeMilestone: jest.fn(),
   completeProject: jest.fn(),
   createClassGroup: jest.fn(),
@@ -75,6 +76,7 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   getClassroomLive: jest.fn(),
   getCoLearningCoach: jest.fn(),
   getCoLearningSession: jest.fn(),
+  heartbeatCoLearning: jest.fn(),
   getLearnerClassroomSession: jest.fn(),
   getLearnerCoLearningStatus: jest.fn(),
   getLearnerGoals: jest.fn(),
@@ -88,11 +90,13 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   getTeacherClasses: jest.fn(),
   getPortfolio: jest.fn(),
   handBackCoLearning: jest.fn(),
+  declineCoLearningOffer: jest.fn(),
   joinCoLearning: jest.fn(),
   leaveCoLearning: jest.fn(),
   listProjectTemplates: jest.fn(),
   listProjects: jest.fn(),
   recordCoLearningObservation: jest.fn(),
+  rotateCoLearningInviteCode: jest.fn(),
   requestCoLearningHelp: jest.fn(),
   requestTutorFeedback: jest.fn(),
   resolveArtifactConflict: jest.fn(),
@@ -102,6 +106,7 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   saveReflection: jest.fn(),
   saveSupportCard: jest.fn(),
   sendClassroomCommand: jest.fn(),
+  sendCoLearningAction: jest.fn(),
   sharePortfolioEntry: jest.fn(),
   shareSupportCard: jest.fn(),
   updateClassGroup: jest.fn(),
@@ -223,11 +228,11 @@ beforeEach(() => {
   api.getClassroomLive.mockResolvedValue(ok(liveFixture));
   api.sendClassroomCommand.mockResolvedValue(ok({ command: { disposition: "applied" }, session: {}, replayed: false }));
   api.getOfflineCatalog.mockResolvedValue(ok({ packages: [] }));
-  api.getLearnerCoLearningStatus.mockResolvedValue(ok({ active: false }));
-  api.createCoLearningInvitation.mockResolvedValue(ok({ invitationId: "inv-1", code: "ABC123", expiresAt: new Date(Date.now() + 60_000).toISOString() }));
-  api.joinCoLearning.mockResolvedValue(failed("forbidden", "not_linked", { error: "not_linked" }));
-  api.getCoLearningSession.mockResolvedValue(ok({ coLearningId: "co-learning-1", learner: { learnerId: "learner-1", displayName: "Ari" }, objective: { label: "Plants" }, state: "active", version: 2 }));
-  api.getCoLearningCoach.mockResolvedValue(ok({ version: 1, asOf: new Date().toISOString(), goalExplanation: "Learn about plants", currentStep: { label: "Look closely" }, lessonState: "independent_check", cue: { text: "SECRET COACH CUE", answerBearing: true }, listenFor: [], options: [] }));
+  api.getLearnerCoLearningStatus.mockResolvedValue(ok({ contract: "co-learning/v1", sessionId: "co-learning-1", status: "invited", version: 1, mode: "paired_device", adultPresent: false, adultDisplayName: null, invite: null, nextActions: ["keep_going_with_tutor"] }));
+  api.createCoLearningInvitation.mockResolvedValue(ok({ invitationId: "inv-1", coLearningId: "co-learning-1", sessionId: "co-learning-1", code: "ABC12345", expiresAt: new Date(Date.now() + 60_000).toISOString(), status: "invited", nextActions: ["keep_going_with_tutor"] }));
+  api.joinCoLearning.mockResolvedValue(failed("forbidden", "invite_expired", { error: { code: "invite_expired" } }));
+  api.getCoLearningSession.mockResolvedValue(ok({ contract: "co-learning/v1", sessionId: "co-learning-1", learnerId: "learner-1", lessonSessionId: "lesson-1", status: "active", version: 2, mode: "paired_device", initiatedBy: "learner", joinedByMe: true, joinedAt: null, handedBackAt: null, inviteExpiresAt: null, endedAt: null, debriefAvailable: false }));
+  api.getCoLearningCoach.mockResolvedValue(ok({ contract: "co-learning-cues/v1", sessionId: "co-learning-1", status: "active", version: 1, lessonSessionId: "lesson-1", lessonStateVersion: 1, language: { instruction: null, ui: null }, adultRole: "guardian", goal: { objective: "Learn about plants", whyItMatters: null, skillCode: null }, currentStep: { stepId: "step-1", kind: "lesson", stage: null, prompt: "Look closely", isCheck: true, position: { index: 0, total: 1 } }, cue: { text: "SECRET COACH CUE", source: "authored_hint", answerBearing: true }, lookFor: null, itemEffect: "unconfirmed", freshCheckRequired: true, answerBearingWithheld: true, options: [], cuePolicy: { version: "co-learning-cues/v1", contentReview: "reviewed" } }));
   api.leaveCoLearning.mockResolvedValue(ok({}));
 });
 
@@ -378,16 +383,16 @@ describe("mobile learning-experience screens", () => {
 
   it("maps parent join errors and confirms before showing the coach, hiding an independent-check cue", async () => {
     render(<ParentCoLearningJoin />);
-    fireEvent.changeText(screen.getByLabelText("coLearning.codeLabel"), "ABC123");
+    fireEvent.changeText(screen.getByLabelText("coLearning.learnerCodeLabel"), "ABC12345");
     fireEvent.press(screen.getByLabelText("coLearning.join"));
-    expect(await screen.findByText("coLearning.errors.not_linked")).toBeTruthy();
+    expect(await screen.findByText("coLearning.errors.invitationExpired")).toBeTruthy();
 
     mockIntent.query = {};
     const sessionView = render(<ParentCoLearningSession />);
     await screen.findByLabelText("coLearning.confirm");
     expect(screen.queryByText("SECRET COACH CUE")).toBeNull();
     fireEvent.press(screen.getByLabelText("coLearning.confirm"));
-    expect(await screen.findByText("coLearning.independentCheck")).toBeTruthy();
+    expect(await screen.findByText("coLearning.answersWithheld")).toBeTruthy();
     expect(screen.queryByText("SECRET COACH CUE")).toBeNull();
     sessionView.unmount();
   });
@@ -397,6 +402,35 @@ describe("mobile learning-experience screens", () => {
     fireEvent.press(await screen.findByLabelText("coLearning.notMyChild"));
     await waitFor(() => expect(api.leaveCoLearning).toHaveBeenCalledWith("co-learning-1", "wrong_learner"));
     expect(mockNavigate).toHaveBeenCalledWith("parent-co-learning");
+  });
+
+  it("shows adult offers on the learner surface and accepts through the session action", async () => {
+    mockIntent.query.coLearningSessionId = "offer-1";
+    api.getLearnerCoLearningStatus.mockResolvedValue(ok({
+      contract: "co-learning/v1",
+      sessionId: "offer-1",
+      status: "invited",
+      version: 1,
+      mode: "paired_device",
+      adultPresent: false,
+      adultDisplayName: "Caregiver",
+      invite: null,
+      nextActions: ["accept_adult", "decline_adult"],
+    }));
+    api.acceptCoLearningOffer.mockResolvedValue(ok({
+      contract: "co-learning/v1",
+      sessionId: "offer-1",
+      status: "active",
+      version: 2,
+      mode: "paired_device",
+      adultPresent: true,
+      adultDisplayName: "Caregiver",
+      invite: null,
+      nextActions: ["keep_going_with_tutor"],
+    }));
+    render(<CoLearningLearnerPanel sessionId="lesson-1" />);
+    fireEvent.press(await screen.findByLabelText("coLearning.learnerAccept"));
+    await waitFor(() => expect(api.acceptCoLearningOffer).toHaveBeenCalledWith("offer-1"));
   });
 
   it("keeps the live board on the current session and sequence, labels stale evidence, and handles stale commands", async () => {

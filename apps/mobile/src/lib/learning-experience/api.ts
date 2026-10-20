@@ -14,6 +14,21 @@ import {
   submitLearnerVoiceReflection,
   updateLearnerVoiceGoal,
 } from "@/lib/api/learning-experience/learner-voice";
+import {
+  acceptCoLearningOffer as acceptCoLearningOfferRequest,
+  createCoLearningInvitation as createCoLearningInvitationRequest,
+  declineCoLearningOffer as declineCoLearningOfferRequest,
+  endCoLearning as endCoLearningRequest,
+  getCoLearningCoach as getCoLearningCoachRequest,
+  getCoLearningSession as getCoLearningSessionRequest,
+  heartbeatCoLearning as heartbeatCoLearningRequest,
+  joinCoLearning as joinCoLearningRequest,
+  leaveCoLearning as leaveCoLearningRequest,
+  recordCoLearningObservation as recordCoLearningObservationRequest,
+  rotateCoLearningInviteCode as rotateCoLearningInviteCodeRequest,
+  sendCoLearningAction as sendCoLearningActionRequest,
+} from "@/lib/api/learning-experience/co-learning";
+import type { AdultCoLearningStatus, CoLearningStatusView } from "@/lib/api/learning-experience/co-learning";
 import type { Result } from "@/lib/contracts/types";
 import type { ClassroomReview as ApiClassroomReview } from "@/lib/api/learning-experience/classroom";
 import type {
@@ -34,10 +49,16 @@ const artifactVersions = new Map<string, number>();
 function fromVoiceResult<T>(result: Result<T>): LxResult<T> {
   if (result.status === "success" && result.data !== undefined) return { ok: true, data: result.data };
   const error = result.error;
+  const status = null;
+  const code = error?.code ?? "";
   return {
     ok: false,
-    kind: error?.code === "workload_conflict" || error?.code === "stale_version" ? "conflict" : "invalid",
-    status: null,
+    kind: code === "feature_disabled" ? "unavailable"
+      : ["adult_token_required", "adult_relationship_required", "adult_not_invited", "co_learning_not_found", "invite_invalid"].includes(code) ? "forbidden"
+        : ["co_learning_already_live", "stale_version", "illegal_transition", "idempotency_key_conflict", "workload_conflict", "stale_version"].includes(code) ? "conflict"
+          : code === "invite_expired" ? "expired"
+            : "invalid",
+    status,
     error: error?.code ?? null,
     body: error?.details ?? null,
   };
@@ -645,76 +666,95 @@ export function acknowledgeSupportRequest(learnerId: string, shareId: string, st
   return acknowledgeLearnerVoiceShare(learnerId, shareId, status).then(fromVoiceResult);
 }
 
-export async function createCoLearningInvitation(lessonSessionId: string): Promise<LxResult<any>> {
+export async function createCoLearningInvitation(lessonSessionId: string): Promise<LxResult<{ invitationId: string; coLearningId: string; sessionId: string; code: string; expiresAt: string; status: string; nextActions: string[] }>> {
   const key = `co-learning:${lessonSessionId}`;
-  const result = await lxCall<any>(`${LEARNING}/co-learning/sessions`, {
-    method: "POST", idempotencyKey: intentKey(key),
-    body: { clientRequestId: intentKey(key), lessonSessionId, mode: "paired_device" },
-  });
+  const result = fromVoiceResult(await createCoLearningInvitationRequest(lessonSessionId, "paired_device", intentKey(key)));
   if (!result.ok) return result;
   finishIntent(key);
-  const session = result.data.session ?? result.data;
-  const invite = result.data.invite ?? session.invite;
+  if (!("invite" in result.data)) return { ok: false, kind: "invalid", status: null, error: "learner_invite_unavailable", body: null };
+  const invite = result.data.invite;
   return { ok: true, data: {
-    invitationId: session.sessionId, coLearningId: session.sessionId, sessionId: session.sessionId,
-    code: invite?.code ?? "", expiresAt: invite?.expiresAt ?? "",
+    invitationId: result.data.sessionId, coLearningId: result.data.sessionId, sessionId: result.data.sessionId,
+    code: invite?.code ?? "", expiresAt: invite?.expiresAt ?? "", status: result.data.status, nextActions: result.data.nextActions,
   } };
 }
 
 export function getLearnerCoLearningStatus(sessionId: string) {
-  return lxCall<any>(`${LEARNING}/co-learning/sessions/${encode(sessionId)}`).then((result) => result.ok
-    ? { ok: true as const, data: { active: result.data.status === "active" && result.data.adultPresent, state: result.data.status } }
-    : result);
+  return getCoLearningSessionRequest(sessionId).then(fromVoiceResult);
 }
 
-export function joinCoLearning(input: { code?: string; invitationId?: string }) {
-  return lxCall<any>(`${LEARNING}/co-learning/join`, { method: "POST", body: input }).then((result) => result.ok
-    ? { ok: true as const, data: { ...result.data, coLearningId: result.data.sessionId, state: result.data.status } }
-    : result);
+export function rotateCoLearningInviteCode(sessionId: string) {
+  return rotateCoLearningInviteCodeRequest(sessionId).then(fromVoiceResult);
 }
 
-export function getCoLearningSession(sessionId: string): Promise<LxResult<CoLearningSession>> {
-  return lxCall<any>(`${LEARNING}/co-learning/sessions/${encode(sessionId)}`).then((result) => result.ok
-    ? { ok: true as const, data: {
-      coLearningId: result.data.sessionId, sessionId: result.data.sessionId, status: result.data.status,
-      version: result.data.version, learnerId: result.data.learnerId, lessonSessionId: result.data.lessonSessionId,
-    } as CoLearningSession }
-    : result);
+export function acceptCoLearningOffer(sessionId: string) {
+  return acceptCoLearningOfferRequest(sessionId).then(fromVoiceResult);
+}
+
+export function declineCoLearningOffer(sessionId: string) {
+  return declineCoLearningOfferRequest(sessionId).then(fromVoiceResult);
+}
+
+export function joinCoLearning(input: { code?: string }) {
+  return joinCoLearningRequest(input.code ?? "").then((result) => {
+    const mapped = fromVoiceResult(result);
+    return mapped.ok ? { ok: true as const, data: { ...mapped.data, coLearningId: mapped.data.sessionId, state: mapped.data.status } } : mapped;
+  });
+}
+
+export function getCoLearningSession(sessionId: string): Promise<LxResult<CoLearningStatusView>> {
+  return getCoLearningSessionRequest(sessionId).then(fromVoiceResult);
 }
 
 export function getCoLearningCoach(sessionId: string): Promise<LxResult<CoachView>> {
-  return lxCall<any>(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/coach`).then((result) => result as LxResult<CoachView>);
+  return getCoLearningCoachRequest(sessionId).then(fromVoiceResult);
 }
 
-export function recordCoLearningObservation(sessionId: string, input: { kind: string; helpGiven: string[]; answerExposed: boolean }) {
-  const observations: Record<string, string> = {
+export function recordCoLearningObservation(sessionId: string, input: { kind: string; answerExposed: boolean | "unsure"; stepId?: string }) {
+  const observations: Record<string, "demonstrated" | "partial" | "not_yet" | "not_observed"> = {
     tried_independently: "demonstrated", needed_prompt: "partial", needed_demo: "partial", did_not_try: "not_yet", other: "not_observed",
   };
   const key = `co-learning-observation:${sessionId}:${input.kind}:${input.answerExposed}`;
-  return lxCall(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/observations`, {
-    method: "POST", idempotencyKey: intentKey(key),
-    body: { clientEventId: intentKey(key), observation: observations[input.kind] ?? "not_observed", helpGiven: input.answerExposed ? ["showed_answer"] : [] },
-  }).then((result) => { if (result.ok) finishIntent(key); return result; });
+  return recordCoLearningObservationRequest(sessionId, {
+    ...(input.stepId ? { stepId: input.stepId } : {}),
+    observation: observations[input.kind] ?? "not_observed",
+    helpGiven: [input.answerExposed === true ? "showed_answer" : input.answerExposed === "unsure" ? "not_sure" : "none"],
+  }, intentKey(key)).then((response) => {
+    const result = fromVoiceResult(response);
+    if (result.ok) finishIntent(key);
+    return result;
+  });
+}
+
+export function sendCoLearningAction(sessionId: string, action: Parameters<typeof sendCoLearningActionRequest>[1]["action"], expectedVersion: number, stepId?: string) {
+  return sendCoLearningActionRequest(sessionId, { action, expectedVersion, ...(stepId ? { stepId } : {}) }).then(fromVoiceResult);
+}
+
+export function heartbeatCoLearning(sessionId: string) {
+  return heartbeatCoLearningRequest(sessionId).then(fromVoiceResult);
 }
 
 export function endCoLearning(sessionId: string): Promise<LxResult<Debrief>> {
-  return lxCall<{ debrief?: Debrief }>(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/end`, { method: "POST" })
-    .then((result) => result.ok && result.data.debrief ? { ok: true as const, data: result.data.debrief } : result as any);
+  return endCoLearningRequest(sessionId).then((response) => {
+    const result = fromVoiceResult(response);
+    if (!result.ok) return result;
+    const data = result.data as AdultCoLearningStatus & { debrief?: Debrief | null };
+    return data.debrief
+      ? { ok: true as const, data: data.debrief }
+      : { ok: false as const, kind: "invalid" as const, status: 409, error: "debrief_unavailable", body: null };
+  });
 }
 
-export function leaveCoLearning(sessionId: string, reason: string) {
-  void reason;
-  return lxCall(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/end`, { method: "POST" });
+export function leaveCoLearning(sessionId: string, _reason: string) {
+  return leaveCoLearningRequest(sessionId).then(fromVoiceResult);
 }
 
 export function requestCoLearningHelp(sessionId: string) {
-  return lxCall(`${LEARNING}/co-learning/sessions/${encode(sessionId)}`);
+  return getCoLearningSessionRequest(sessionId).then(fromVoiceResult);
 }
 
 export function handBackCoLearning(sessionId: string, expectedVersion: number) {
-  return lxCall(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/actions`, {
-    method: "POST", body: { clientEventId: Crypto.randomUUID(), action: "hand_back", expectedVersion },
-  });
+  return sendCoLearningAction(sessionId, "hand_back", expectedVersion);
 }
 
 export async function getTeacherClasses() {

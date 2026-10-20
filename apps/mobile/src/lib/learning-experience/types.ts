@@ -1,4 +1,8 @@
 import type {
+  CoLearningAdultRelationship as ContractCoLearningAdultRelationship,
+  CoLearningCoachView,
+  CoLearningDebrief,
+  CoLearningStatus,
   ContributionKind as ContractContributionKind,
   LearnerExpression,
   LearnerGoalStatus as ContractLearnerGoalStatus,
@@ -10,11 +14,12 @@ import type {
   SuggestionSource,
   SuggestionStatus,
 } from "@aivo/aivo-intelligence-contracts";
+import type { AdultCoLearningStatus } from "@/lib/api/learning-experience/co-learning";
 
 export type { LearnerExpression };
 export type LearnerGoalStatus = ContractLearnerGoalStatus;
 export type ProjectStatus = ContractProjectStatus;
-export type CoLearningAdultRelationship = "parent" | "caregiver" | "teacher" | "therapist";
+export type CoLearningAdultRelationship = ContractCoLearningAdultRelationship;
 export type ContributionKind = ContractContributionKind;
 
 export interface ArtifactRevision {
@@ -124,36 +129,10 @@ export interface SupportAudience {
   label: string;
   policyRequiredAdult: boolean;
 }
-export type CoLearningState = "invited" | "active" | "handed_back" | "adult_disconnected" | "ended" | "expired" | "revoked";
-export interface CoLearningSession {
-  coLearningId: string;
-  sessionId: string;
-  state: CoLearningState;
-  status: CoLearningState;
-  version: number;
-  learnerId: string;
-  lessonSessionId: string;
-  learner: { learnerId: string; displayName: string };
-  adultRole?: CoLearningAdultRelationship;
-  objective: { objectiveId: string; label: string; subject?: string };
-}
-export interface CoachView {
-  asOf: string;
-  version: number;
-  goalExplanation: string;
-  currentStep: { stepId: string; label: string; phase: string };
-  cue: { text: string; answerBearing: boolean } | null;
-  listenFor: string[];
-  options: string[];
-  lessonState: "in_step" | "on_break" | "independent_check" | "complete";
-}
-export interface Debrief {
-  demonstrated: string[];
-  neededSupport: string[];
-  offscreenFollowUp: { text: string; materials: string[]; optional: true } | null;
-  nextCheck: { label: string; dueAt: string | null } | null;
-  exposure: "none" | "answer_exposed" | "unconfirmed";
-}
+export type CoLearningState = CoLearningStatus;
+export type CoLearningSession = AdultCoLearningStatus;
+export type CoachView = CoLearningCoachView;
+export type Debrief = CoLearningDebrief;
 export interface OfflineSupport { localPractice: boolean; artifactEditing: boolean; speech: "unsupported" | "on_device"; generation: "unsupported" }
 export type OfflineManifest = ContractOfflineManifest & { supports?: OfflineSupport };
 export interface OfflineOp {
