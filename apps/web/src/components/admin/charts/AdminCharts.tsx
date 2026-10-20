@@ -17,15 +17,20 @@
  */
 import {
   categoryPresentation,
+  areaPath,
+  bars,
+  donutArcs,
   formatAxisTicks,
   formatMetric,
+  linePath,
   markerIndices,
   METRIC_FORMATS,
+  niceCeil,
   observedSegments,
   tickIndices,
   type MetricFormat,
+  type Pt,
 } from "@aivo/admin-contracts";
-import { areaPath, bars, donutArcs, linePath, niceCeil, type Pt } from "./geometry";
 import type { ReactNode } from "react";
 
 const defaultFormatNumber = (n: number) => formatMetric(n, METRIC_FORMATS.count, "en-US") ?? "—";
