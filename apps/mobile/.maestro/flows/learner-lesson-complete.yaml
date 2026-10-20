@@ -399,11 +399,13 @@ tags:
 - extendedWaitUntil:
     visible: "You did it!.*"
     timeout: 60000
-# The summary is the durable one: mastery movement is rendered on the card.
-# Assert it before revealing Done, which scrolls the stat off a small phone's viewport.
+# The summary is the durable one. The learner card no longer shows a mastery
+# number (an in-session estimate is not verified learning); a completed
+# summary renders the review-later line instead. Assert it before revealing
+# Done, which scrolls it off a small phone's viewport.
 - scrollUntilVisible:
     element:
-      text: "Skill mastery.*"
+      id: "complete-review-later"
     direction: DOWN
     timeout: 10000
 # Same offscreen class, one screen later: the completion card's Done control
