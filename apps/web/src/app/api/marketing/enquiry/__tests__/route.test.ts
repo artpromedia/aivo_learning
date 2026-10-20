@@ -90,7 +90,13 @@ describe("POST /api/marketing/enquiry", () => {
   it("honeypot: 200 with a null reference, nothing forwarded", async () => {
     const res = await post({ ...VALID, hp: "http://spam.example" });
     expect(res.status).toBe(200);
-    expect(await json(res)).toEqual({ status: "success", data: { success: true, reference: null, duplicate: false } });
+    expect(await json(res)).toEqual({
+      status: "success",
+      data: {
+        success: true, reference: null, duplicate: false, status: "received", appointment: null,
+        nextStep: { code: "team_reply_with_proposed_times", replyWithinBusinessDays: 1 },
+      },
+    });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -144,7 +150,13 @@ describe("POST /api/marketing/enquiry", () => {
     fetchMock.mockResolvedValue(ok({ success: true, reference: "AIVO-1A2B3C4D", duplicate: false }));
     const res = await post({ ...VALID, name: "  Jordan Ellis  " });
     expect(res.status).toBe(200);
-    expect(await json(res)).toEqual({ status: "success", data: { success: true, reference: "AIVO-1A2B3C4D", duplicate: false } });
+    expect(await json(res)).toEqual({
+      status: "success",
+      data: {
+        success: true, reference: "AIVO-1A2B3C4D", duplicate: false, status: "received", appointment: null,
+        nextStep: { code: "team_reply_with_proposed_times", replyWithinBusinessDays: 1 },
+      },
+    });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]![0]).toBe("http://comms.test/api/comms/public/demo-request");
@@ -165,7 +177,7 @@ describe("POST /api/marketing/enquiry", () => {
   it("a replay comes back as duplicate:true with the original reference", async () => {
     fetchMock.mockResolvedValue(ok({ success: true, reference: "AIVO-1A2B3C4D", duplicate: true }));
     const body = await json(await post(VALID));
-    expect(body.data).toEqual({ success: true, reference: "AIVO-1A2B3C4D", duplicate: true });
+    expect(body.data).toMatchObject({ success: true, reference: "AIVO-1A2B3C4D", duplicate: true, status: "received", appointment: null });
   });
 
   it("C12: the upstream wait is bounded — a hung comms-svc is 502 COMMS_UNREACHABLE (timeout), never a spinner", async () => {
@@ -219,5 +231,61 @@ describe("POST /api/marketing/enquiry", () => {
     expect(forwarded.source).toBe("partner_enquiry_page");
     expect(forwarded.role).toBe("foundation");
     expect("hp" in forwarded).toBe(false);
+  });
+
+  // ── UX pack 2026-10-19 (M-2): truthful receipt + recoverable failures ──────
+
+  it("a receipt is a received request with its genuine next step — never an appointment", async () => {
+    fetchMock.mockResolvedValue(ok({ success: true, reference: "AIVO-5E6F7A8B", duplicate: false }));
+    const body = await json(await post({ ...VALID, kind: "partner", role: "foundation" }));
+    expect(body.data).toEqual({
+      success: true,
+      reference: "AIVO-5E6F7A8B",
+      duplicate: false,
+      status: "received",
+      appointment: null,
+      nextStep: { code: "partnerships_team_reply", replyWithinBusinessDays: 1 },
+    });
+  });
+
+  it("a failed rate-limit store answers a JSON envelope (503 unavailable), fails closed, forwards nothing", async () => {
+    rlMock.mockRejectedValue(new Error("REDIS_URL unset"));
+    const res = await post(VALID);
+    expect(res.status).toBe(503);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    const body = await json(res);
+    expect(body.error?.code).toBe("COMMS_UNREACHABLE");
+    expect(body.error?.details?.reason).toBe("protection_unavailable");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("an upstream schema rejection naming a visitor field comes back as VALIDATION with the FORM field", async () => {
+    fetchMock.mockResolvedValueOnce(
+      ok({ statusCode: 400, code: "FST_ERR_VALIDATION", error: "Bad Request", message: 'body/email must match format "email"' }, 400),
+    );
+    let body = await json(await post(VALID));
+    expect(body.error?.code).toBe("VALIDATION");
+    expect(body.error?.details?.fields).toEqual(["email"]);
+
+    fetchMock.mockResolvedValueOnce(
+      ok({ statusCode: 400, code: "FST_ERR_VALIDATION", error: "Bad Request", message: "body/company must NOT have more than 255 characters" }, 400),
+    );
+    body = await json(await post(VALID));
+    expect(body.error?.details?.fields).toEqual(["organization"]);
+
+    fetchMock.mockResolvedValueOnce(
+      ok({ statusCode: 400, code: "FST_ERR_VALIDATION", error: "Bad Request", message: "body must have required property 'name'" }, 400),
+    );
+    body = await json(await post(VALID));
+    expect(body.error?.details?.fields).toEqual(["name"]);
+  });
+
+  it("an upstream rejection of an INTERNAL field stays ENQUIRY_FAILED (nothing for the visitor to fix)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      ok({ statusCode: 400, code: "FST_ERR_VALIDATION", error: "Bad Request", message: "body/source must NOT have more than 100 characters" }, 400),
+    );
+    const res = await post(VALID);
+    expect(res.status).toBe(400);
+    expect((await json(res)).error?.code).toBe("ENQUIRY_FAILED");
   });
 });

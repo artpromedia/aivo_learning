@@ -6524,7 +6524,16 @@ export const submitEnquiry = (input: {
   idempotencyKey: string;
   hp?: string;
 }, init?: { signal?: AbortSignal }) =>
-  call<{ success: boolean; reference: string | null; duplicate: boolean }>("/api/marketing/enquiry", { method: "POST", body: JSON.stringify(input), signal: init?.signal });
+  // `status` / `appointment` / `nextStep` (UX pack M-2) say what the receipt
+  // IS: a received request with its next step, never a booked meeting.
+  call<{
+    success: boolean;
+    reference: string | null;
+    duplicate: boolean;
+    status?: "received";
+    appointment?: null;
+    nextStep?: { code: "team_reply_with_proposed_times" | "partnerships_team_reply"; replyWithinBusinessDays: number };
+  }>("/api/marketing/enquiry", { method: "POST", body: JSON.stringify(input), signal: init?.signal });
 
 // ---------- AIVO Pad waitlist + refundable deposits (design_handoff_aivo_pad) ----------
 // Public intake persists to the BFF's own store (no session): sign-up (409 = already on the
