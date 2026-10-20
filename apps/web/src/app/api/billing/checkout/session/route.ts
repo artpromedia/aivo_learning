@@ -15,6 +15,7 @@
  * success). A missing/unknown price for the requested plan is likewise a loud,
  * actionable error.
  */
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import {
@@ -37,6 +38,7 @@ import * as s from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
 import { encodeFocusAddonPlan } from "@/server/services/billing/focusAddons";
 import { scopeLocalLearner, loadLocalAssignment } from "@/server/services/billing/learnerPlanReads";
+import { journeyReturnUrl } from "@/server/services/billing/checkoutReturn";
 import { authorizeEnrollment, certificationRequestContext, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
 
 export const runtime = "nodejs";
@@ -67,6 +69,16 @@ const Body = z.object({
   learnerId: z.string().min(1),
   selectedSubjects: z.array(z.string()).max(20).default([]),
   termsAccepted: z.boolean().optional(),
+  /**
+   * Where Stripe returns the parent (plan purchase only). The signup journey
+   * (onboarding PlanStep) passes the step AFTER plan selection so a new
+   * parent resumes onboarding instead of landing on the billing page.
+   * Honored only when same-origin and under the journey prefixes
+   * (server/services/billing/checkoutReturn.ts); anything else falls back to
+   * the billing defaults (never an open redirect).
+   */
+  successUrl: z.string().max(2048).optional(),
+  cancelUrl: z.string().max(2048).optional(),
 });
 
 /**
@@ -231,10 +243,26 @@ export async function POST(req: Request) {
     // Idempotent per (tenant, actor, learner, plan, day) so a double-click on the
     // upgrade CTA reuses the same Checkout Session instead of opening two.
     const day = new Date().toISOString().slice(0, 10);
-    const idempotencyKey = `bff-checkout:${actor.tenantId}:${actor.id}:${learnerId}:${planId}:${day}`;
-
-    const successUrl = `${appBaseUrl(req)}/parent/billing/success?learnerId=${encodeURIComponent(learnerId)}&plan=${encodeURIComponent(planId)}&session_id={CHECKOUT_SESSION_ID}`;
-    const cancelUrl = `${appBaseUrl(req)}/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}&plan=${encodeURIComponent(planId)}&canceled=1`;
+    const baseUrl = appBaseUrl(req);
+    // The signup journey's own return URLs win when they validate (UX pack
+    // 2026-10-19, M-2: plan selection must hand back into onboarding, not
+    // strand a new parent on the billing page); otherwise the billing defaults.
+    const journeySuccess = journeyReturnUrl(parsed.data.successUrl, baseUrl);
+    const journeyCancel = journeyReturnUrl(parsed.data.cancelUrl, baseUrl);
+    const successUrl =
+      journeySuccess ??
+      `${baseUrl}/parent/billing/success?learnerId=${encodeURIComponent(learnerId)}&plan=${encodeURIComponent(planId)}&session_id={CHECKOUT_SESSION_ID}`;
+    const cancelUrl =
+      journeyCancel ??
+      `${baseUrl}/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}&plan=${encodeURIComponent(planId)}&canceled=1`;
+    // Stripe rejects an idempotency key reused with different parameters, so
+    // journey-specific return URLs get their own key suffix; the default
+    // flow keeps its historical key unchanged.
+    const returnSuffix =
+      journeySuccess || journeyCancel
+        ? `:${createHash("sha256").update(`${successUrl}|${cancelUrl}`).digest("hex").slice(0, 12)}`
+        : "";
+    const idempotencyKey = `bff-checkout:${actor.tenantId}:${actor.id}:${learnerId}:${planId}:${day}${returnSuffix}`;
 
     let session: { id: string; url: string };
     try {

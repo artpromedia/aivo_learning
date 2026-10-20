@@ -5,12 +5,21 @@ import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { WelcomeScreen } from "@/components/auth/clerk/WelcomeScreen";
 import { maskEmail, emailDomainTail } from "@/components/auth/clerk/mask";
+import { PLAN_CATALOG } from "@aivo/billing-entitlements";
+import { isSignupPlanId } from "@/lib/api/signupPlan";
 
 /**
  * E — parent bootstrap landing. The exchange has ALREADY assigned PARENT
  * server-side (no role UI anywhere); this screen only collects consent +
  * attestation and hands off to the existing onboarding flow. Non-parents and
  * signed-out visitors never see it.
+ *
+ * Plan handoff (UX pack 2026-10-19, M-2): a plan chosen on a pricing CTA
+ * (`/signup?plan=…` → sealed auth state → exchange → `/welcome?plan=…`) is
+ * carried into the SAME journey the legacy signup uses — learner setup with
+ * `?plan=`, then plan selection preselects it — instead of being dropped at
+ * the parent home. Only real signup plan ids are carried or announced; an
+ * unknown slug gets no "plan saved" banner, because nothing was saved.
  */
 export default async function WelcomePage({
   searchParams,
@@ -23,13 +32,15 @@ export default async function WelcomePage({
   if (session.role !== "parent") redirect(roleHome(session.role));
 
   const { plan } = await searchParams;
-  // Display-only slug (the plan itself is validated server-side by identity/billing).
-  const safePlan = plan && /^[a-z0-9_-]{1,32}$/i.test(plan) ? plan : null;
+  // Only a real signup plan id is carried forward (billing re-validates at
+  // selection/checkout); the banner names it by its catalog display name.
+  const carriedPlan = isSignupPlanId(plan) ? plan : null;
   const email = session.email ?? null;
   return (
     <AuthScreenShell>
       <WelcomeScreen
-        plan={safePlan}
+        plan={carriedPlan ? PLAN_CATALOG[carriedPlan].displayName : null}
+        carriedPlan={carriedPlan}
         maskedEmail={email ? maskEmail(email) : null}
         srEmailTail={email ? emailDomainTail(email) : undefined}
       />

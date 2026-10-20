@@ -30,6 +30,16 @@ import {
   type PlanId,
 } from "@aivo/billing-entitlements";
 
+/**
+ * Billing intervals the signup → checkout handoff can actually charge.
+ * `startSignupCheckout` sends no interval and both checkout routes (billing-svc
+ * and the web fallback) create MONTHLY subscriptions, so this is monthly only.
+ * Marketing may offer an annual price ONLY when "annual" is listed here (UX
+ * pack 2026-10-19, M-2: no plan/price mismatch between the card and checkout)
+ * — add it in the same change that carries the interval end to end.
+ */
+export const SIGNUP_CHECKOUT_INTERVALS: readonly ("monthly" | "annual")[] = ["monthly"];
+
 /** Plans a parent may carry through /signup?plan=… (enterprise is contact-sales). */
 export type SignupPlanId = "free" | "pro" | "premium";
 
@@ -113,7 +123,7 @@ export function catalogSignupPlans(): SignupPlanView[] {
 }
 
 /** Wire shape of one plan from GET /api/billing/plans (billing-svc catalog). */
-interface PlanWire {
+export interface PlanWire {
   id?: string;
   name?: string;
   amountCents?: number | null;
@@ -183,12 +193,49 @@ function extractWirePlans(payload: PlansPayload | null): PlanWire[] | null {
 }
 
 /**
+ * How the plan views relate to the canonical catalog:
+ *   - "live"             — served by billing and consistent with PLAN_CATALOG;
+ *   - "catalog_fallback" — billing unreadable; the canonical catalog renders;
+ *   - "catalog_mismatch" — billing SERVED economics (price, trial length, card
+ *     policy) that disagree with PLAN_CATALOG. The public pricing surface
+ *     degrades to no figures in this case (family-pricing `catalog_mismatch`),
+ *     so the plan step must not render a price either surface disagrees on:
+ *     the views fall back to the catalog and the UI withholds paid figures.
+ */
+export type SignupPlanConsistency = "live" | "catalog_fallback" | "catalog_mismatch";
+
+/** Family plans whose economics must agree between the served and canonical catalogs. */
+const CONSISTENCY_PLAN_IDS: readonly PlanId[] = ["free", "pro", "premium"];
+
+/**
+ * Served wire plans agree with PLAN_CATALOG on every customer-visible economic
+ * fact both surfaces render (mirrors family-pricing `servedMatchesCanonical`).
+ */
+export function wirePlansMatchCanonical(wire: readonly PlanWire[]): boolean {
+  for (const id of CONSISTENCY_PLAN_IDS) {
+    const w = wire.find((p) => p.id === id);
+    if (!w) return false;
+    const def = PLAN_CATALOG[id];
+    if (w.amountCents !== undefined && w.amountCents !== def.amountCents) return false;
+    if (typeof w.trialDays === "number" && w.trialDays !== def.trialDays) return false;
+    if (typeof w.requiresPaymentMethodForTrial === "boolean" && w.requiresPaymentMethodForTrial !== def.requiresPaymentMethodForTrial) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * Fetch the live plan catalog. Tries the same-origin BFF route first, then the
  * BFF service proxy; on any failure returns the canonical PLAN_CATALOG so the
  * plan step keeps working in self-contained mode. `live` tells the UI whether
- * to show the "built-in catalog" notice.
+ * to show the "built-in catalog" notice; `consistency` says why it is not live.
  */
-export async function fetchSignupPlans(): Promise<{ plans: SignupPlanView[]; live: boolean }> {
+export async function fetchSignupPlans(): Promise<{
+  plans: SignupPlanView[];
+  live: boolean;
+  consistency: SignupPlanConsistency;
+}> {
   const paths = ["/api/billing/plans", "/api/bff/billing/api/billing/plans"];
   for (const path of paths) {
     try {
@@ -200,13 +247,18 @@ export async function fetchSignupPlans(): Promise<{ plans: SignupPlanView[]; liv
       const payload = (await res.json().catch(() => null)) as PlansPayload | null;
       const wire = extractWirePlans(payload);
       if (!wire) continue;
+      // A served catalog that disagrees with the canonical one is a
+      // cross-system drift, not a source to render from (UX pack M-2).
+      if (!wirePlansMatchCanonical(wire)) {
+        return { plans: catalogSignupPlans(), live: false, consistency: "catalog_mismatch" };
+      }
       const plans = adaptWirePlans(wire);
-      if (plans) return { plans, live: true };
+      if (plans) return { plans, live: true, consistency: "live" };
     } catch {
       /* fall through to the next source */
     }
   }
-  return { plans: catalogSignupPlans(), live: false };
+  return { plans: catalogSignupPlans(), live: false, consistency: "catalog_fallback" };
 }
 
 /** Envelope both the Next BFF routes and billing-svc responses can be read from. */

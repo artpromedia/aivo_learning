@@ -3,6 +3,7 @@ import enMessages from "../../../../messages/en.json";
 import { catalogFactsFromPlans, planFeatureRows } from "../plan-feature-rows";
 import type { CatalogFacts, FamilyPlanVM } from "../family-pricing-types";
 import { extractIcuTokens } from "../../../../scripts/i18n/icu";
+import { planDecision } from "@/lib/marketing/plan-decision";
 
 /**
  * The plan-card inclusion rows are derived, never typed: each fixture below
@@ -24,6 +25,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
+  decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
 
