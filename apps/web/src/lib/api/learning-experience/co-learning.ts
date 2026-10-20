@@ -16,6 +16,12 @@ import { learningRead, learningWrite, newIdempotencyKey } from "./transport";
 export type CoachView = CoLearningCoachView;
 export type Debrief = CoLearningDebrief;
 
+export interface AdultLessonSummary {
+  title: string;
+  subject: string | null;
+  goal: { objective: string; whyItMatters: string | null };
+}
+
 export interface AdultCoLearningStatus {
   contract: "co-learning/v1";
   sessionId: string;
@@ -31,6 +37,7 @@ export interface AdultCoLearningStatus {
   inviteExpiresAt: string | null;
   endedAt: string | null;
   debriefAvailable: boolean;
+  lesson?: AdultLessonSummary | null;
 }
 
 export type CoLearningStatusView = CoLearningLearnerView | AdultCoLearningStatus;

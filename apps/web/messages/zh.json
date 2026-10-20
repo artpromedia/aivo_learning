@@ -28208,6 +28208,12 @@
     }
   },
   "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "小组重新讲解",
+      "catch_up_for_missed_session": "补上错过的课程",
+      "address_misconception": "澄清一个误解",
+      "continue_to_next_objective": "继续下一个目标"
+    },
     "shared": {
       "actions": { "tryAgain": "重试", "goBack": "返回" },
       "offline": "你当前处于离线状态。请检查网络连接后重试。",
@@ -28307,6 +28313,10 @@
       "answersWithheld": "孩子独立完成任务时，答案会保持隐藏。",
       "observationNotValidated": "你的记录会作为成人观察保存，而不会作为已验证的学习证据。",
       "confirmDescription": "请先确认你要帮助 {learnerName}，再查看指导内容。",
+      "lessonTitleLabel": "课程",
+      "lessonSubjectLabel": "科目",
+      "lessonObjectiveLabel": "目标",
+      "lessonWhyItMattersLabel": "重要原因",
       "learnerOffer": "一位成人提出帮助你完成本节课程。",
       "learnerAccept": "接受",
       "learnerDecline": "暂时不要",

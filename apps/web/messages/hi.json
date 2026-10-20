@@ -28208,6 +28208,12 @@
     }
   },
   "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "छोटे समूह में फिर से पढ़ाएँ",
+      "catch_up_for_missed_session": "छूटी हुई कक्षा पूरी करें",
+      "address_misconception": "गलत धारणा स्पष्ट करें",
+      "continue_to_next_objective": "अगले उद्देश्य पर आगे बढ़ें"
+    },
     "shared": {
       "actions": { "tryAgain": "फिर से कोशिश करें", "goBack": "वापस जाएँ" },
       "offline": "आप ऑफ़लाइन हैं। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
@@ -28307,6 +28313,10 @@
       "answersWithheld": "आपका बच्चा जब स्वयं काम कर रहा हो, तब उत्तर छिपे रहते हैं।",
       "observationNotValidated": "आपकी टिप्पणियाँ वयस्क अवलोकन के रूप में सहेजी जाती हैं, सत्यापित सीखने के प्रमाण के रूप में नहीं।",
       "confirmDescription": "मार्गदर्शन देखने से पहले पुष्टि करें कि आप {learnerName} की मदद करने आए हैं।",
+      "lessonTitleLabel": "पाठ",
+      "lessonSubjectLabel": "विषय",
+      "lessonObjectiveLabel": "उद्देश्य",
+      "lessonWhyItMattersLabel": "यह क्यों मायने रखता है",
       "learnerOffer": "एक वयस्क ने इस पाठ में मदद की पेशकश की है।",
       "learnerAccept": "स्वीकार करें",
       "learnerDecline": "अभी नहीं",

@@ -28208,6 +28208,12 @@
     }
   },
   "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "Reensinar em grupo pequeno",
+      "catch_up_for_missed_session": "Recuperar uma aula perdida",
+      "address_misconception": "Esclarecer um equívoco",
+      "continue_to_next_objective": "Continuar para o próximo objetivo"
+    },
     "shared": {
       "actions": { "tryAgain": "Tentar novamente", "goBack": "Voltar" },
       "offline": "Você está offline. Verifique sua conexão e tente novamente.",
@@ -28307,6 +28313,10 @@
       "answersWithheld": "As respostas ficam ocultas enquanto seu filho trabalha por conta própria.",
       "observationNotValidated": "Suas anotações são salvas como observações de um adulto, não como evidências de aprendizagem verificadas.",
       "confirmDescription": "Confirme que você veio ajudar {learnerName} antes de ver as orientações.",
+      "lessonTitleLabel": "Lição",
+      "lessonSubjectLabel": "Matéria",
+      "lessonObjectiveLabel": "Objetivo",
+      "lessonWhyItMattersLabel": "Por que isso importa",
       "learnerOffer": "Um adulto se ofereceu para ajudar nesta aula.",
       "learnerAccept": "Aceitar",
       "learnerDecline": "Agora não",

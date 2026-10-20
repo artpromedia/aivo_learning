@@ -28208,6 +28208,12 @@
     }
   },
   "learningExperience": {
+    "recommendationKinds": {
+      "small_group_reteach": "少人数で復習する",
+      "catch_up_for_missed_session": "欠席した授業を補う",
+      "address_misconception": "誤解を解消する",
+      "continue_to_next_objective": "次の目標に進む"
+    },
     "shared": {
       "actions": { "tryAgain": "もう一度試す", "goBack": "戻る" },
       "offline": "オフラインです。接続を確認して、もう一度お試しください。",
@@ -28307,6 +28313,10 @@
       "answersWithheld": "お子さまが自分で取り組んでいる間、答えは表示されません。",
       "observationNotValidated": "メモは大人の観察として保存され、検証済みの学習証拠にはなりません。",
       "confirmDescription": "ガイダンスを見る前に、{learnerName}を手伝うことを確認してください。",
+      "lessonTitleLabel": "レッスン",
+      "lessonSubjectLabel": "教科",
+      "lessonObjectiveLabel": "目標",
+      "lessonWhyItMattersLabel": "その理由",
       "learnerOffer": "大人がこのレッスンの手助けを申し出ています。",
       "learnerAccept": "承諾",
       "learnerDecline": "今はしない",

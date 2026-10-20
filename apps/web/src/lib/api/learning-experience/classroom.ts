@@ -137,6 +137,7 @@ export interface ClassroomReview {
   workToReview: Array<{ helpRequestId: string; learnerId: string; kind: string; status: string; createdAt: string }>;
   nextTeaching: Array<{
     kind: string;
+    title: string;
     reason: string;
     learnerIds: string[];
     approveVia: { method: "POST"; path: string; body: Record<string, unknown> } | null;
