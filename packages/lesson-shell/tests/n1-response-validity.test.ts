@@ -22,6 +22,26 @@ const score = (response: Record<string, unknown>, extra: Partial<Step> = {}) =>
     hintsUsed: 0,
   });
 describe("N1 invalid notation and unqualified speech (T01–T03)", () => {
+  it("keeps choice and tap-count scoring available on a step with a numeric scene", () => {
+    const scene = { answer: { kind: "count", target: 3 } } as NonNullable<
+      Step["scene"]
+    >;
+    expect(
+      score(
+        { choiceIndex: 0 },
+        { kind: "mcq", choices: [{ t: "Three", correct: true }], scene },
+      ),
+    ).toMatchObject({ result: "correct", advance: true });
+    expect(
+      score({ count: 3 }, { kind: "move", moves: 3, scene }),
+    ).toMatchObject({ result: "correct", advance: true });
+    expect(
+      score(
+        { choiceIndex: 1 },
+        { kind: "mcq", choices: [{ t: "Three", correct: true }], scene },
+      ).responseInterpretation,
+    ).toBeUndefined();
+  });
   it("does not accept truncated numeric prefixes", () => {
     const scene = { answer: { kind: "count", target: 3 } } as NonNullable<
       Step["scene"]

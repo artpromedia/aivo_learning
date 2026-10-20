@@ -86,6 +86,11 @@ test(
         (await readSpeechCapturePolicy(db, learner.id, input)).responseLanguage,
         "ar",
       );
+      assert.equal(
+        (await readSpeechCapturePolicy(db, learner.id, { legacy: "true" }))
+          .allowed,
+        true,
+      );
       shell.state.stepIndex = 1;
       await db
         .update(s.lessonSessions)
@@ -99,6 +104,11 @@ test(
         .update(s.consents)
         .set({ revokedAt: new Date() })
         .where(eq(s.consents.id, consent.id));
+      assert.equal(
+        (await readSpeechCapturePolicy(db, learner.id, { legacy: "true" }))
+          .allowed,
+        false,
+      );
       assert.equal(
         (
           await readSpeechCapturePolicy(db, learner.id, {
@@ -122,39 +132,33 @@ test(
   async () => {
     const { db, tenant, user, learner } = await seed();
     const now = new Date("2026-10-20T00:30:00Z");
-    await db
-      .insert(s.holidayLearningPreferences)
-      .values({
-        tenantId: tenant.id,
-        learnerId: learner.id,
-        parentId: user.id,
-        timezone: "America/Chicago",
-        maxMinutesPerDay: 15,
-        restDays: ["2026-10-19"],
-      });
-    await db
-      .insert(s.teacherLessonAssignments)
-      .values({
-        tenantId: tenant.id,
-        teacherId: user.id,
-        title: "Synthetic school work",
-        subject: "math",
-        learnerIds: [learner.id],
-        metadata: { estimatedMinutes: 20 },
-        dueAt: new Date(now.getTime() + 60 * 60_000),
-      });
-    await db
-      .insert(s.lessonSessions)
-      .values({
-        tenantId: tenant.id,
-        learnerId: learner.id,
-        tutorSku: "nova",
-        subject: "math",
-        status: "COMPLETED",
-        contentType: "LESSON",
-        durationSeconds: 600,
-        completedAt: new Date(now.getTime() - 30 * 60_000),
-      } as any);
+    await db.insert(s.holidayLearningPreferences).values({
+      tenantId: tenant.id,
+      learnerId: learner.id,
+      parentId: user.id,
+      timezone: "America/Chicago",
+      maxMinutesPerDay: 15,
+      restDays: ["2026-10-19"],
+    });
+    await db.insert(s.teacherLessonAssignments).values({
+      tenantId: tenant.id,
+      teacherId: user.id,
+      title: "Synthetic school work",
+      subject: "math",
+      learnerIds: [learner.id],
+      metadata: { estimatedMinutes: 20 },
+      dueAt: new Date(now.getTime() + 60 * 60_000),
+    });
+    await db.insert(s.lessonSessions).values({
+      tenantId: tenant.id,
+      learnerId: learner.id,
+      tutorSku: "nova",
+      subject: "math",
+      status: "COMPLETED",
+      contentType: "LESSON",
+      durationSeconds: 600,
+      completedAt: new Date(now.getTime() - 30 * 60_000),
+    } as any);
     const context = await readLearnerDayContext(db, learner.id, tenant.id, now);
     assert.equal(context.availableMinutes, 15);
     assert.equal(context.assignments.length, 1);

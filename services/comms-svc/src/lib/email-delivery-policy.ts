@@ -6,11 +6,9 @@ import {
   parentNotificationPreferences,
   users,
 } from "@aivo/db";
-import {
-  civilDayWindow,
-  validTimeZone,
-} from "@aivo/aivo-intelligence-contracts";
+import { civilDayWindow } from "@aivo/aivo-intelligence-contracts";
 import { pushDeliveryDecision } from "./push-delivery-policy.js";
+import { resolveNotificationTimezone } from "./notification-timezone.js";
 import type { ReservedEmailRow } from "./email-outbox.js";
 
 export async function deliverEmailWithPolicy<T>(
@@ -44,8 +42,12 @@ export async function deliverEmailWithPolicy<T>(
     .from(users)
     .where(sql`lower(${users.email}) = lower(${row.to_email})`)
     .limit(2);
+  if (matches.length === 0) {
+    // Invitations and other transactional messages legitimately precede an account.
+    // The durable outbox still owns retries and expiry; no preferences are invented.
+    return { status: "provider_accepted", result: await send() };
+  }
   if (matches.length !== 1) {
-    if (essential) return { status: "provider_accepted", result: await send() };
     return {
       status: "suppressed",
       reason: "recipient_preferences_unavailable",
@@ -61,11 +63,7 @@ export async function deliverEmailWithPolicy<T>(
       .from(parentNotificationPreferences)
       .where(eq(parentNotificationPreferences.parentId, user.id));
     const prefs = prefsRow?.prefs ?? {};
-    const tz = validTimeZone(prefs.quietHours?.timezone)
-      ? prefs.quietHours.timezone
-      : validTimeZone(user.timezone)
-        ? user.timezone
-        : null;
+    const tz = await resolveNotificationTimezone(tx, user.id, prefs);
     const attempts = await tx
       .select({ at: dispatches.attemptedAt })
       .from(dispatches)
@@ -74,7 +72,7 @@ export async function deliverEmailWithPolicy<T>(
           eq(dispatches.userId, user.id),
           eq(dispatches.channel, "email"),
           isNotNull(dispatches.attemptedAt),
-          gte(dispatches.attemptedAt, tz ? civilDayWindow(now, tz).start : now),
+          gte(dispatches.attemptedAt, civilDayWindow(now, tz).start),
         ),
       )
       .orderBy(sql`${dispatches.attemptedAt} DESC`);
@@ -82,7 +80,7 @@ export async function deliverEmailWithPolicy<T>(
     const perCategory = prefs[category] ?? {};
     const email = prefs.email ?? {};
 
-    const digestDaily = (email.digest ?? "daily") === "daily";
+    const digestDaily = email.digest === "daily";
     const mapped = {
       ...prefs,
       push: {

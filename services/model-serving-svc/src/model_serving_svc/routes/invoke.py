@@ -58,14 +58,6 @@ from typing import Any
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse, Response
-from model_serving_svc.contracts import AIVO_MODEL_FAMILY
-from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
-from model_serving_svc.runtime_identity import digest_matches, runtime_headers, stage_rank
-from model_serving_svc.scorecard_authority import (
-    TRAFFIC_BINDING_ORDER_SQL,
-    TRAFFIC_BINDING_SQL,
-    traffic_binding_issues,
-)
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
@@ -73,7 +65,15 @@ from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 
 from model_serving_svc import admission, guardrail_hook, kill_switch, observability, serving_ceiling
+from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
+from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
+from model_serving_svc.runtime_identity import digest_matches, runtime_headers, stage_rank
+from model_serving_svc.scorecard_authority import (
+    TRAFFIC_BINDING_ORDER_SQL,
+    TRAFFIC_BINDING_SQL,
+    traffic_binding_issues,
+)
 from model_serving_svc.workload_identity import WorkloadPrincipal, require_invoke
 
 router = APIRouter()
@@ -142,7 +142,12 @@ async def _post_to_runtime(url: str, body: dict[str, Any], timeout: float) -> tu
         )
     if resp.status_code != 200:
         return resp.status_code, None
-    return resp.status_code, resp.json()
+    try:
+        return resp.status_code, resp.json()
+    except ValueError:
+        # A malformed completed HTTP response is a finished runtime failure,
+        # not an unconfirmed call that should retain a shared capacity lease.
+        return 502, None
 
 
 async def _client_disconnected(request: Request) -> bool:
@@ -457,6 +462,8 @@ async def invoke(
             return _unavailable(model_id, [f"egress-policy-denied:{exc.reason}"])
 
         remaining = admitted.deadline_at - time.monotonic()
+        if remaining <= 0:
+            return _unavailable(model_id, ["deadline-exceeded"], status=504)
         started = time.monotonic()
         try:
             if lease.shared_lease is not None:
@@ -476,6 +483,9 @@ async def invoke(
             observability.record_admission(model_id, "cancelled")
             return Response(status_code=_CLIENT_CLOSED_REQUEST)
         except httpx.HTTPError as exc:
+            if lease.shared_lease is not None and isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)):
+                # No runtime request was accepted; there is no inference to retain.
+                lease.shared_lease.complete_runtime()
             runtime_failed = True
             return _unavailable(
                 model_id,
@@ -600,9 +610,7 @@ async def shadow_invoke(
         async def disconnected() -> bool:
             return await _client_disconnected(request)
 
-        if lease.shared_lease is not None:
-            lease.shared_lease.begin_runtime()
-        served = await _call_runtime(model_id, forward_body, admitted.deadline_at, disconnected)
+        served = await _call_runtime(model_id, forward_body, admitted.deadline_at, disconnected, shared_lease=lease.shared_lease)
         if served is _GONE:
             observability.record_admission(model_id, "cancelled")
             return Response(status_code=_CLIENT_CLOSED_REQUEST)
@@ -610,8 +618,6 @@ async def shadow_invoke(
             runtime_failed = True
             return _unavailable(model_id, [f"runtime-unavailable:{model_id}"])
 
-        if lease.shared_lease is not None:
-            lease.shared_lease.complete_runtime()
         # F07-A: the SERVED (production) output is gated by the same
         # fail-closed identity guard as /invoke — the receipt below attaches
         # the production identity, so it must be runtime-proven first. The
@@ -648,21 +654,18 @@ async def shadow_invoke(
             shadow_url = os.environ.get(shadow_runtime_key)
             shadow_output: Any = None
             if shadow_url and is_egress_allowed(shadow_url):
-                if lease.shared_lease is not None:
-                    lease.shared_lease.begin_runtime()
                 shadow_output = await _call_runtime(
                     model_id,
                     forward_body,
                     admitted.deadline_at,
                     disconnected,
                     url=shadow_url,
+                    shared_lease=lease.shared_lease,
                 )
                 if shadow_output is _GONE:
                     observability.record_admission(model_id, "cancelled")
                     return Response(status_code=_CLIENT_CLOSED_REQUEST)
                 if shadow_output is not None:
-                    if lease.shared_lease is not None:
-                        lease.shared_lease.complete_runtime()
                     # A leaking shadow candidate is recorded as unavailable for
                     # the comparison, never carried in the diagnostic block.
                     shadow_output, shadow_post = guardrail_hook.post_invoke(
@@ -707,6 +710,7 @@ async def _call_runtime(
     disconnected: Any,
     *,
     url: str | None = None,
+    shared_lease: Any = None,
 ) -> Any:
     """Best-effort runtime call for the shadow path: None on any failure
     (a shadow evaluation must never affect the caller), the sentinel
@@ -719,7 +723,11 @@ async def _call_runtime(
     except EgressDenied:
         return None
     remaining = deadline_at - time.monotonic()
+    if remaining <= 0:
+        return None
     try:
+        if shared_lease is not None:
+            shared_lease.begin_runtime()
         status_code, output = await admission.run_bounded(
             lambda: _post_to_runtime(runtime, body, min(_runtime_timeout_seconds(), remaining)),
             deadline_seconds=remaining,
@@ -727,8 +735,16 @@ async def _call_runtime(
         )
     except admission.ClientGone:
         return _GONE
-    except (admission.DeadlineExceeded, httpx.HTTPError):
+    except httpx.HTTPError as exc:
+        if shared_lease is not None and isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)):
+            shared_lease.complete_runtime()
         return None
+    except admission.DeadlineExceeded:
+        return None
+    if shared_lease is not None:
+        # A received HTTP error is a finished call too. Only timeout/disconnect
+        # or ambiguous transport failure retains the conservative shared lease.
+        shared_lease.complete_runtime()
     if status_code != 200:
         return None
     return output

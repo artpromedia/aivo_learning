@@ -6,7 +6,7 @@ import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 export async function readSpeechCapturePolicy(
   db: any,
   learnerId: string,
-  input: { sessionId?: string; turnId?: string },
+  input: { sessionId?: string; turnId?: string; legacy?: string },
 ) {
   const [learner] = await db
     .select()
@@ -46,6 +46,23 @@ export async function readSpeechCapturePolicy(
     (consent.effectiveUntil && consent.effectiveUntil <= now)
   )
     return denied("purpose_consent_required");
+  if (
+    input.legacy === "true" &&
+    !input.sessionId &&
+    !input.turnId &&
+    (process.env.AIVO_LEGACY_SPEECH_UPLOADS ?? "on").toLowerCase() === "on"
+  ) {
+    // Compatibility for the shipped hook: current organization/purpose consent
+    // is still authoritative, but this shape cannot attest a capture generation.
+    return {
+      version: "speech-capture/legacy-v1",
+      allowed: true,
+      reason: "legacy_client_compatibility",
+      learnerId,
+      tenantId: learner.tenantId,
+      responseLanguage: null,
+    };
+  }
   if (
     !input.sessionId ||
     !/^[0-9a-f-]{36}$/i.test(input.sessionId) ||

@@ -186,7 +186,7 @@ async def transcribe(
 ) -> TranscribeResponse:
     async def capture_policy_check():
         return await require_capture_upload(tenant_id=principal.tenant_id, authorization=learner_authorization if principal.kind == "service" else authorization,
-            session_id=req.session_id, turn_id=req.turn_id, generation=req.capture_generation, locale=req.locale)
+            session_id=req.session_id, turn_id=req.turn_id, generation=req.capture_generation, locale=req.locale, allow_legacy=True)
     await capture_policy_check()
     logger.info("transcribe capture authorized kind=%s", principal.kind)
     try:

@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,12 +21,15 @@ class CapacitySigningTests(unittest.TestCase):
     def test_only_verified_context_can_sign_and_gateway_checks_the_real_rsa_signature(
         self,
     ):
-        from model_serving_svc.jws_verify import (
-            JwkKey,
-            b64url_decode,
-            b64url_encode,
-            verify_signature,
-        )
+        # Explicit cross-service contract source; the AI service does not install
+        # the model-serving Python package as an application dependency.
+        with patch.object(sys, "path", [str(Path(__file__).resolve().parents[2] / "model-serving-svc" / "src"), *sys.path]):
+            from model_serving_svc.jws_verify import (
+                JwkKey,
+                b64url_decode,
+                b64url_encode,
+                verify_signature,
+            )
 
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         public = key.public_key().public_numbers()

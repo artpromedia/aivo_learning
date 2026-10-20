@@ -16,7 +16,12 @@
  *
  * The functions here are pure; the runtime owns persistence.
  */
-import { evaluateSceneAnswer, interpretNumeric, type NumericInterpretation, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import {
+  evaluateSceneAnswer,
+  interpretNumeric,
+  type NumericInterpretation,
+  type SceneResponse,
+} from "@aivo/content-pack/scene-answer";
 import type { Choice, Step } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 
@@ -48,12 +53,14 @@ export interface ScoreInput {
   hintsUsed: number;
 }
 
-export type ResponseInterpretation = NumericInterpretation | {
-  version: "speech-interpretation/v1";
-  raw: string | null;
-  status: "unscored";
-  reason: "qualified_scorer_required" | "participation_only";
-};
+export type ResponseInterpretation =
+  | NumericInterpretation
+  | {
+      version: "speech-interpretation/v1";
+      raw: string | null;
+      status: "unscored";
+      reason: "qualified_scorer_required" | "participation_only";
+    };
 
 export interface ScoreOutcome {
   scoringVersion?: "response-validity/v1";
@@ -105,7 +112,9 @@ function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
   // Scene-backed steps (any kind): the scene's deterministic answer rule
   // wins whenever the renderer submitted a scene response.
   if (step.scene && answer.sceneResponse) {
-    return evaluateSceneAnswer(step.scene, answer.sceneResponse) !== "incorrect";
+    return (
+      evaluateSceneAnswer(step.scene, answer.sceneResponse) !== "incorrect"
+    );
   }
   switch (step.kind) {
     case "mcq":
@@ -127,12 +136,17 @@ function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
     case "move":
       // Movement has no failure state — the client submits once the
       // learner reaches the target, at their own pace, never on a timer.
-      return typeof answer.count === "number" && answer.count >= (step.moves ?? 1);
+      return (
+        typeof answer.count === "number" && answer.count >= (step.moves ?? 1)
+      );
     case "manipulate": {
       // Deterministic scene evaluation — the server re-checks what the
       // Stage already checked; a model is never consulted.
       if (!step.scene) return false;
-      return evaluateSceneAnswer(step.scene, answer.sceneResponse ?? {}) !== "incorrect";
+      return (
+        evaluateSceneAnswer(step.scene, answer.sceneResponse ?? {}) !==
+        "incorrect"
+      );
     }
     default:
       return true;
@@ -140,13 +154,23 @@ function isAnswerCorrect(step: Step, answer: RawAnswer): boolean {
 }
 
 /** True when the step is graded for THIS tutor (unscored tutors accept everything). */
-export function isGradedStep(step: Step, shell: Pick<TutorShellDefinition, "scoringMode">): boolean {
-  if (step.kind === "welcome" || step.kind === "checkin" || step.kind === "reflect" || step.kind === "teach" || step.kind === "intake") {
+export function isGradedStep(
+  step: Step,
+  shell: Pick<TutorShellDefinition, "scoringMode">,
+): boolean {
+  if (
+    step.kind === "welcome" ||
+    step.kind === "checkin" ||
+    step.kind === "reflect" ||
+    step.kind === "teach" ||
+    step.kind === "intake"
+  ) {
     return false;
   }
   if (shell.scoringMode === "unscored_reflective") return false;
   // Exit tickets without choices (Echo/Harmony feelings exits) are check-ins.
-  if (step.kind === "exit" && !(step.choices ?? []).some((c) => c.correct)) return false;
+  if (step.kind === "exit" && !(step.choices ?? []).some((c) => c.correct))
+    return false;
   if (step.kind === "speak" && shell.scoringMode === "gentle") return true; // encouragement only below
   return true;
 }
@@ -161,14 +185,17 @@ export function isGradedStep(step: Step, shell: Pick<TutorShellDefinition, "scor
  * step authors none of its own. Steps built by `sceneToStep` already carry
  * them; this makes hand-authored scene steps behave identically.
  */
-export function effectiveScaffolds(step: Pick<Step, "hints" | "anotherWay" | "feedbackRight" | "scene">): {
+export function effectiveScaffolds(
+  step: Pick<Step, "hints" | "anotherWay" | "feedbackRight" | "scene">,
+): {
   hints: string[];
   anotherWay: string | undefined;
   feedbackRight: string | undefined;
 } {
   const scene = step.scene;
   return {
-    hints: step.hints.length > 0 ? step.hints : scene?.nudge ? [scene.nudge] : [],
+    hints:
+      step.hints.length > 0 ? step.hints : scene?.nudge ? [scene.nudge] : [],
     anotherWay: step.anotherWay ?? scene?.another,
     feedbackRight: step.feedbackRight ?? scene?.win,
   };
@@ -178,8 +205,34 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   const { shell, answer, priorAttempts, hintsUsed } = input;
   // The server's scaffold copy: the step's own lines, else its scene's.
   const step: Step = { ...input.step, ...effectiveScaffolds(input.step) };
-  const fullDelta = step.masteryDelta ?? (step.isCheck ? DEFAULT_DELTA + 4 : DEFAULT_DELTA);
+  const fullDelta =
+    step.masteryDelta ?? (step.isCheck ? DEFAULT_DELTA + 4 : DEFAULT_DELTA);
 
+  // A transcript, a confirmation tap and token overlap cannot establish
+  // semantic/pronunciation correctness. Qualified item-bank scoring remains
+  // upstream of this fallback. Participation is saved with zero learning credit.
+  if (
+    step.kind === "speak" &&
+    (!step.scene || !answer.sceneResponse || step.scene.answer.kind === "none")
+  ) {
+    return {
+      result: "accepted",
+      masteryDelta: 0,
+      starsDelta: shell.scoringMode === "gentle" ? 1 : 0,
+      revealHint: null,
+      revealAnotherWay: null,
+      advance: true,
+      feedback: "Your response is saved. We can check the idea another way.",
+      responseInterpretation: {
+        version: "speech-interpretation/v1",
+        raw: answer.transcript ?? answer.text ?? null,
+        status: "unscored",
+        reason: answer.saidAloud
+          ? "participation_only"
+          : "qualified_scorer_required",
+      },
+    };
+  }
   if (!isGradedStep(step, shell) || step.scene?.answer.kind === "none") {
     return {
       result: "accepted",
@@ -192,20 +245,28 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
     };
   }
 
-  // A transcript, a confirmation tap and token overlap cannot establish
-  // semantic/pronunciation correctness. Qualified item-bank scoring remains
-  // upstream of this fallback. Participation is saved with zero learning credit.
-  if (step.kind === "speak" && (!step.scene || !answer.sceneResponse)) {
-    return { result: "accepted", masteryDelta: 0, starsDelta: shell.scoringMode === "gentle" ? 1 : 0, revealHint: null, revealAnotherWay: null, advance: true,
-      feedback: "Your response is saved. We can check the idea another way.",
-      responseInterpretation: { version: "speech-interpretation/v1", raw: answer.transcript ?? answer.text ?? null, status: "unscored", reason: answer.saidAloud ? "participation_only" : "qualified_scorer_required" } };
-  }
   const rule = step.scene?.answer;
-  if (rule?.kind === "count" || rule?.kind === "range") {
-    const parsed = interpretNumeric(answer.sceneResponse?.value, rule.kind, rule.numericGrammar);
+  if (
+    (rule?.kind === "count" || rule?.kind === "range") &&
+    answer.sceneResponse?.value !== undefined
+  ) {
+    const parsed = interpretNumeric(
+      answer.sceneResponse?.value,
+      rule.kind,
+      rule.numericGrammar,
+    );
     if (parsed.status !== "valid") {
-      return { result: "accepted", masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: false,
-        feedback: "I could not read that number. You can edit it or use another response method.", responseInterpretation: parsed };
+      return {
+        result: "accepted",
+        masteryDelta: 0,
+        starsDelta: 0,
+        revealHint: null,
+        revealAnotherWay: null,
+        advance: false,
+        feedback:
+          "I could not read that number. You can edit it or use another response method.",
+        responseInterpretation: parsed,
+      };
     }
   }
   const correct = isAnswerCorrect(step, answer);
@@ -214,7 +275,10 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   // always land as accepted — half-weight mastery, a star, and never a
   // correctness verdict in either direction (design §3 credit ladder:
   // "submissions accepted, half-weight mastery, no wrong states, no timers").
-  if (shell.scoringMode === "gentle" && (step.kind === "speak" || step.kind === "move")) {
+  if (
+    shell.scoringMode === "gentle" &&
+    (step.kind === "speak" || step.kind === "move")
+  ) {
     return {
       result: "accepted",
       masteryDelta: Math.round(fullDelta * 0.5),
@@ -232,7 +296,8 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
 
   if (correct) {
     const usedHelp = hintsUsed > 0 || priorAttempts > 0;
-    const forgiveFirstHint = Boolean(step.noHintPenalty) && hintsUsed <= 1 && priorAttempts === 0;
+    const forgiveFirstHint =
+      Boolean(step.noHintPenalty) && hintsUsed <= 1 && priorAttempts === 0;
     const credit = usedHelp && !forgiveFirstHint ? 0.5 : 1;
     return {
       result: "correct",
@@ -251,7 +316,8 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       masteryDelta: 0,
       starsDelta: 0,
       revealHint: step.hints[0] ?? null,
-      revealAnotherWay: step.hints.length === 0 ? (step.anotherWay ?? null) : null,
+      revealAnotherWay:
+        step.hints.length === 0 ? (step.anotherWay ?? null) : null,
       advance: false,
       feedback: pick(TRY_AGAIN, step.id),
     };
@@ -262,7 +328,8 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
     result: "support",
     masteryDelta: Math.round(fullDelta * 0.25),
     starsDelta: 0,
-    revealHint: step.hints[Math.min(1, Math.max(step.hints.length - 1, 0))] ?? null,
+    revealHint:
+      step.hints[Math.min(1, Math.max(step.hints.length - 1, 0))] ?? null,
     revealAnotherWay: step.anotherWay ?? null,
     advance: true,
     feedback: WITH_SUPPORT,
@@ -274,11 +341,17 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
  * when the step has no determinable answer (nothing honest to show).
  */
 function showMeText(step: Step): string | null {
-  const correctChoices = (step.choices ?? []).filter((c) => c.correct).map((c) => c.t);
+  const correctChoices = (step.choices ?? [])
+    .filter((c) => c.correct)
+    .map((c) => c.t);
   if (correctChoices.length > 0) {
     return `Watch me — it's “${correctChoices.join("”, “")}”. Now you tap it so your hands learn it too.`;
   }
-  if ((step.kind === "order" || step.kind === "pads") && step.items?.length && step.answer?.length) {
+  if (
+    (step.kind === "order" || step.kind === "pads") &&
+    step.items?.length &&
+    step.answer?.length
+  ) {
     const sequence = step.answer.map((i) => step.items![i]?.t).filter(Boolean);
     if (sequence.length === step.answer.length) {
       return `Watch me — the order is ${sequence.join(", ")}. Now you tap it so your hands learn it too.`;
@@ -293,7 +366,10 @@ function showMeText(step: Step): string | null {
  * help-credit rules apply) → courage to guess for steps with nothing to
  * show. Every reveal increments hintsUsed (the runtime records the event).
  */
-export function nextStuckSupport(stored: Step, hintLevel: number): {
+export function nextStuckSupport(
+  stored: Step,
+  hintLevel: number,
+): {
   kind: "hint" | "another_way" | "show_me" | "encourage";
   text: string;
   nextHintLevel: number;
@@ -301,15 +377,27 @@ export function nextStuckSupport(stored: Step, hintLevel: number): {
   // The server's scaffold copy: the step's own lines, else its scene's.
   const step: Step = { ...stored, ...effectiveScaffolds(stored) };
   if (hintLevel < step.hints.length) {
-    return { kind: "hint", text: step.hints[hintLevel], nextHintLevel: hintLevel + 1 };
+    return {
+      kind: "hint",
+      text: step.hints[hintLevel],
+      nextHintLevel: hintLevel + 1,
+    };
   }
   if (step.anotherWay && hintLevel === step.hints.length) {
-    return { kind: "another_way", text: step.anotherWay, nextHintLevel: hintLevel + 1 };
+    return {
+      kind: "another_way",
+      text: step.anotherWay,
+      nextHintLevel: hintLevel + 1,
+    };
   }
   const rungsBeforeShowMe = step.hints.length + (step.anotherWay ? 1 : 0);
   const show = showMeText(step);
   if (show && hintLevel <= rungsBeforeShowMe) {
-    return { kind: "show_me", text: show, nextHintLevel: rungsBeforeShowMe + 1 };
+    return {
+      kind: "show_me",
+      text: show,
+      nextHintLevel: rungsBeforeShowMe + 1,
+    };
   }
   return {
     kind: "encourage",
@@ -318,12 +406,22 @@ export function nextStuckSupport(stored: Step, hintLevel: number): {
   };
 }
 
-
 /** Versioned interpretation accompanies persisted verdicts and both client transports. */
 export function scoreAnswer(input: ScoreInput): ScoreOutcome {
   const outcome = scoreInterpretedAnswer(input);
   const rule = input.step.scene?.answer;
-  const numeric = rule?.kind === "count" || rule?.kind === "range"
-    ? interpretNumeric(input.answer.sceneResponse?.value, rule.kind, rule.numericGrammar) : undefined;
-  return { ...outcome, scoringVersion: "response-validity/v1", ...(numeric ? { responseInterpretation: numeric } : {}) };
+  const numeric =
+    (rule?.kind === "count" || rule?.kind === "range") &&
+    input.answer.sceneResponse?.value !== undefined
+      ? interpretNumeric(
+          input.answer.sceneResponse?.value,
+          rule.kind,
+          rule.numericGrammar,
+        )
+      : undefined;
+  return {
+    ...outcome,
+    scoringVersion: "response-validity/v1",
+    ...(numeric ? { responseInterpretation: numeric } : {}),
+  };
 }

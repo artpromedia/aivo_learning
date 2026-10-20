@@ -689,16 +689,13 @@ async def try_self_hosted(
     headers, auth_blocker = gateway_auth_headers()
     _counters["attempted"] += 1
 
-    def _fall_back(reason: str) -> None:
+    def _fall_back(reason: str, *, plane_failure: bool = True) -> None:
         _counters["fell_back"] += 1
-        _record_outcome(model_id, served=False)
-        # Any fallback cause (no deployment, transport failure, bad token,
-        # junk body) will almost certainly recur within the window, so every
-        # fallback opens this model's breaker. 30 s (default) of suppressed
-        # probes is the cost; sparing every learner request a doomed HTTP
-        # round-trip is the benefit. AIVO_SELF_HOSTED_RETRY_SECONDS=0
-        # disables the back-off.
-        retry = _retry_seconds()
+        # A request-specific admission/auth/context error is not evidence that
+        # this model is unhealthy for every other tenant. It cannot halt a canary.
+        if plane_failure:
+            _record_outcome(model_id, served=False)
+        retry = _retry_seconds() if plane_failure else 0.0
         if retry > 0:
             _suppressed_until[model_id] = time.monotonic() + retry
         logger.warning(
@@ -724,7 +721,7 @@ async def try_self_hosted(
         from .capacity_context import capacity_headers
         headers = capacity_headers(model_id, payload, tenant_id, headers)
     except (ValueError, OSError, KeyError, TypeError):
-        _fall_back("capacity-context-unavailable")
+        _fall_back("capacity-context-unavailable", plane_failure=False)
         return None
 
     try:
@@ -768,10 +765,11 @@ async def try_self_hosted(
             codes = resp.json().get("unavailable", {}).get("reasonCodes", [])
         except Exception:
             codes = []
-        _fall_back(f"unavailable:{','.join(str(c) for c in codes) or 'unspecified'}")
+        request_scoped = any(str(code).startswith(("shared-capacity-", "capacity-context-", "admission:", "rate-", "quota-")) for code in codes)
+        _fall_back(f"unavailable:{','.join(str(c) for c in codes) or 'unspecified'}", plane_failure=not request_scoped)
         return None
     if resp.status_code != 200:
-        _fall_back(f"http_{resp.status_code}")
+        _fall_back(f"http_{resp.status_code}", plane_failure=resp.status_code not in {400, 401, 403, 413, 422, 429})
         return None
 
     try:

@@ -303,6 +303,7 @@
                 "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts": 5
               },
               "learning-svc": {
+                "tests/n5-learning-lifecycle.test.ts": 3,
                 "src/routes/__tests__/test-helpers.test.ts": 9,
                 "tests/a03-science-cells-entry-check.integration.test.ts": 4,
                 "tests/a06-adaptive-actions.integration.test.ts": 6,
@@ -370,6 +371,7 @@
                 "src/__tests__/lms-oauth-connect-routes.test.ts": 5
               },
               "assessment-svc": {
+                "test/n5-document-retention.test.ts": 4,
                 "test/adult-capability.test.ts": 4,
                 "test/assessment-bank-db.test.ts": 4,
                 "test/bank-inventory.test.ts": 11,
