@@ -15,6 +15,7 @@ import {
   ParentPortfolio,
   TeacherTeach,
   TeacherTeachLive,
+  TeacherTeachReview,
 } from "@mobile/screens/LearningExperience";
 
 let mockUserId = "learner-1";
@@ -61,6 +62,7 @@ jest.mock("@mobile/lib/learning-experience/capabilities", () => ({
 jest.mock("@mobile/lib/learning-experience/api", () => ({
   addPortfolioEntry: jest.fn(),
   acceptTutorSuggestion: jest.fn(),
+  approveClassroomNextTeaching: jest.fn(),
   acceptCoLearningOffer: jest.fn(),
   completeMilestone: jest.fn(),
   completeProject: jest.fn(),
@@ -75,6 +77,7 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   getClassPrepare: jest.fn(),
   getClassroomLive: jest.fn(),
   getClassroomGroupsForClass: jest.fn(),
+  getClassroomReview: jest.fn(),
   getCoLearningCoach: jest.fn(),
   getCoLearningSession: jest.fn(),
   heartbeatCoLearning: jest.fn(),
@@ -484,6 +487,30 @@ describe("mobile learning-experience screens", () => {
     await waitFor(() => expect(api.updateClassGroup).toHaveBeenCalledWith("class-1", "group-1", { name: "Garden team", learnerIds: ["learner-1"], baseVersion: 4 }));
     fireEvent.press(screen.getByLabelText("classroom.deleteGroup"));
     await waitFor(() => expect(api.deleteClassGroup).toHaveBeenCalledWith("class-1", "group-1"));
+  });
+
+  it("approves classroom review recommendations only through the server-provided route", async () => {
+    const approveVia = { method: "POST" as const, path: "/api/learning/assignments" as const, body: { assignmentId: "assignment-1", action: "approve" } };
+    api.getClassroomReview.mockResolvedValue(ok({
+      contract: "classroom-review/v1",
+      sessionId: "session-1",
+      status: "ended",
+      asOf: "2026-01-01T00:00:00.000Z",
+      assignment: { id: "assignment-1", version: 2, title: "Plant needs", objectiveRef: "plants" },
+      attendance: {},
+      understanding: [],
+      misconceptions: [],
+      misconceptionsReason: null,
+      needsCheckIn: [],
+      workToReview: [],
+      nextTeaching: [{ kind: "review", reason: "Review what plants need.", learnerIds: [], approveVia }],
+    }));
+    api.approveClassroomNextTeaching.mockResolvedValue(ok({ approved: true }));
+    render(<TeacherTeachReview />);
+    await waitFor(() => expect(screen.getByText("Review what plants need.")).toBeTruthy());
+    fireEvent.press(screen.getByText("classroom.approveRecommendation"));
+    await waitFor(() => expect(api.approveClassroomNextTeaching).toHaveBeenCalledWith(approveVia));
+    await waitFor(() => expect(screen.getByText("classroom.approved")).toBeTruthy());
   });
 
   it("shows an honest unavailable download state and queued attempts as Waiting to check", async () => {

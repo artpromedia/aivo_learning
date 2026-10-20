@@ -28619,6 +28619,8 @@
         "connectionValues": { "online": "Online", "stale": "Connection may be slow", "offline": "Offline" },
         "reviewTitle": "Class review",
         "nextTeaching": "Next teaching",
+        "approveRecommendation": "Approve recommendation",
+        "approved": "Recommendation approved.",
         "misconceptions": "Misconceptions to revisit",
         "checkIns": "Learners to check in with",
         "workToReview": "Work to review",

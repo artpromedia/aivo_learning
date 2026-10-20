@@ -659,6 +659,25 @@ export function TeacherTeachReview() {
   const { intent } = useApp();
   type ClassroomReview = Extract<Awaited<ReturnType<typeof lx.getClassroomReview>>, { ok: true }>["data"];
   const [review, setReview] = React.useState<ClassroomReview | null>(null);
+  const [approvingIndex, setApprovingIndex] = React.useState<number | null>(null);
+  const [approvalMessage, setApprovalMessage] = React.useState("");
   React.useEffect(() => { const id = intent?.params.sessionId; if (id) void lx.getClassroomReview(id).then((r) => r.ok && setReview(r.data)); }, [intent?.params.sessionId]);
-  return <Page title={t("classroom.reviewTitle")}>{review ? <><Heading>{t("classroom.nextTeaching")}</Heading>{review.nextTeaching.map((item, index) => <Text key={index} style={styles.body}>{item.reason}</Text>)}<Heading>{t("classroom.misconceptions")}</Heading>{review.misconceptions.map((item, index) => <Text key={index} style={styles.body}>{item.label}</Text>)}<Heading>{t("classroom.checkIns")}</Heading>{review.needsCheckIn.map((item) => <Text key={item.learnerId} style={styles.body}>{item.displayName}</Text>)}<Heading>{t("classroom.workToReview")}</Heading>{review.workToReview.map((item) => <Text key={item.helpRequestId} style={styles.body}>{t("classroom.workItem")}</Text>)}</> : <Notice>{t("classroom.unavailable")}</Notice>}</Page>;
+  const approve = async (approveVia: NonNullable<ClassroomReview["nextTeaching"][number]["approveVia"]>, index: number) => {
+    const sessionId = intent?.params.sessionId;
+    setApprovingIndex(index);
+    setApprovalMessage("");
+    try {
+      const result = await lx.approveClassroomNextTeaching(approveVia);
+      if (result.ok) {
+        setApprovalMessage(t("classroom.approved"));
+        if (sessionId) {
+          const refreshed = await lx.getClassroomReview(sessionId);
+          if (refreshed.ok) setReview(refreshed.data);
+        }
+      } else setApprovalMessage(t("classroom.commandFailed"));
+    } finally {
+      setApprovingIndex(null);
+    }
+  };
+  return <Page title={t("classroom.reviewTitle")}>{review ? <><Heading>{t("classroom.nextTeaching")}</Heading>{review.nextTeaching.map((item, index) => <View key={`${item.kind}-${index}`}><Text style={styles.body}>{item.reason}</Text>{item.approveVia ? <Button label={t("classroom.approveRecommendation")} onPress={() => void approve(item.approveVia!, index)} disabled={approvingIndex !== null} /> : null}</View>)}{approvalMessage ? <Notice>{approvalMessage}</Notice> : null}<Heading>{t("classroom.misconceptions")}</Heading>{review.misconceptions.map((item, index) => <Text key={index} style={styles.body}>{item.label}</Text>)}<Heading>{t("classroom.checkIns")}</Heading>{review.needsCheckIn.map((item) => <Text key={item.learnerId} style={styles.body}>{item.displayName}</Text>)}<Heading>{t("classroom.workToReview")}</Heading>{review.workToReview.map((item) => <Text key={item.helpRequestId} style={styles.body}>{t("classroom.workItem")}</Text>)}</> : <Notice>{t("classroom.unavailable")}</Notice>}</Page>;
 }
