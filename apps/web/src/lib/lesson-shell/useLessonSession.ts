@@ -2741,7 +2741,7 @@ export function useLessonSession(options: {
         () => handOff(),
       );
     },
-    [explainerSurface, queueExplainerEvent, sessionId],
+    [explainerSurface, learnerId, queueExplainerEvent, sessionId],
   );
 
   const beginExplainer = React.useCallback(() => {
