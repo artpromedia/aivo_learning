@@ -1,4 +1,7 @@
-import { linePoints, linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
+import { linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
+import { observedSegments, trendMarkerIndices } from "@aivo/admin-contracts";
+
+export const fmtNumber = (value: number) => new Intl.NumberFormat("en-US").format(value);
 
 /**
  * Dependency-free SVG chart kit for the platform-admin console — v2, the
@@ -55,10 +58,12 @@ export function ChartDataTable({
   caption,
   columns,
   rows,
+  emptyLabel = "—",
 }: {
   caption: string;
   columns: string[];
   rows: (string | number)[][];
+  emptyLabel?: string;
 }) {
   return (
     <details className="mt-2">
@@ -80,7 +85,7 @@ export function ChartDataTable({
               <tr key={i} className="border-t border-plane-50">
                 {r.map((cell, j) => (
                   <td key={j} className={j === 0 ? "px-3 py-1.5 font-semibold text-slate-600" : "px-3 py-1.5 tabular-nums text-ink"}>
-                    {typeof cell === "number" ? cell.toLocaleString("en-US") : cell}
+                    {typeof cell === "number" ? fmtNumber(cell) : cell || emptyLabel}
                   </td>
                 ))}
               </tr>
@@ -96,7 +101,7 @@ export function ChartDataTable({
 
 export interface TrendSeriesV2 {
   label: string;
-  values: number[];
+  values: Array<number | null>;
 }
 
 export function AccessibleTrendChart({
@@ -117,11 +122,15 @@ export function AccessibleTrendChart({
   series: TrendSeriesV2[];
   height?: number;
 }) {
+  if (series.some((item) => item.values.length !== labels.length)) {
+    return <p role="status" className="text-sm font-semibold text-aivo-error">Chart data is incomplete — values unavailable, not zero.</p>;
+  }
   const W = 640;
   const H = height;
-  const padX = 34; // room for y-axis tick values
+  const padX = 60;
   const padY = 14;
-  const rawMax = Math.max(1, ...series.flatMap((s) => s.values));
+  const rawMax = Math.max(1, ...series.flatMap((s) => s.values.filter((value): value is number =>
+    typeof value === "number" && Number.isFinite(value))));
   const max = niceCeil(rawMax);
   const baselineY = H - padY;
   const plotH = H - padY * 2;
@@ -130,8 +139,15 @@ export function AccessibleTrendChart({
     value: Math.round(max * t),
   }));
 
+  const pointAt = (index: number, value: number) => ({
+    x: padX + (index / Math.max(1, labels.length - 1)) * (W - padX - 8),
+    y: baselineY - (value / max) * plotH,
+  });
+  const labelIndices = [...new Set([0, Math.floor(labels.length / 2), labels.length - 1])]
+    .filter((index) => labels[index] !== undefined);
   return (
     <div>
+      <div className="relative">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full"
@@ -140,47 +156,35 @@ export function AccessibleTrendChart({
       >
         <title id={`${id}-title`}>{title}</title>
         <desc id={`${id}-desc`}>{description}</desc>
-        {ticks.map((t) => (
-          <g key={t.y}>
-            <line x1={padX} x2={W} y1={t.y} y2={t.y} className="stroke-chart-grid" strokeWidth={1} />
-            <text x={padX - 6} y={t.y + 3.5} textAnchor="end" className="fill-chart-axis" style={{ fontSize: 10, fontWeight: 700 }}>
-              {t.value.toLocaleString("en-US")}
-            </text>
-          </g>
-        ))}
+        {ticks.map((t) => <line key={t.y} x1={padX} x2={W - 8} y1={t.y} y2={t.y} className="stroke-chart-grid" strokeWidth={1} />)}
         {series.map((s, si) => {
           const style = SERIES_STYLE[si % SERIES_STYLE.length];
-          const pts = linePoints(s.values, { width: W - padX, height: H, padX: 4, padY, min: 0, max }).map((p) => ({
-            x: p.x + padX,
-            y: p.y,
-          }));
-          if (pts.length === 0) return null;
-          const markerEvery = Math.max(1, Math.ceil(pts.length / 16));
+          const segments = observedSegments(s.values);
+          const points = segments.map((segment) =>
+            Array.from({ length: segment.end - segment.start + 1 }, (_, offset) => {
+              const index = segment.start + offset;
+              return pointAt(index, s.values[index] as number);
+            }));
+          const markerIndices = new Set(trendMarkerIndices(s.values));
           return (
             <g key={s.label}>
-              {si === 0 ? <path d={areaPath(pts, baselineY)} className={style.fill} fillOpacity={0.08} /> : null}
-              <path
-                d={linePath(pts)}
-                fill="none"
-                strokeWidth={2.25}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                strokeDasharray={style.dash}
-                className={style.stroke}
-              />
-              {pts
-                .filter((_, i) => i % markerEvery === 0 || i === pts.length - 1)
-                .map((p, i) => (
-                  <Marker key={i} shape={style.marker} x={p.x} y={p.y} className={style.fill} />
-                ))}
+              {points.map((pts, index) => (
+                <g key={index}>
+                  {si === 0 && pts.length > 1 ? <path d={areaPath(pts, baselineY)} className={style.fill} fillOpacity={0.08} /> : null}
+                  {pts.length > 1 ? <path d={linePath(pts)} fill="none" strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={style.dash} className={style.stroke} /> : null}
+                </g>
+              ))}
+              {s.values.map((value, index) => markerIndices.has(index) && typeof value === "number" && Number.isFinite(value)
+                ? <Marker key={index} shape={style.marker} {...pointAt(index, value)} className={style.fill} />
+                : null)}
             </g>
           );
         })}
       </svg>
-      <div className="mt-1 flex items-center justify-between pl-[34px] text-[10.5px] font-semibold text-slate-400">
-        <span>{labels[0]}</span>
-        {labels.length > 2 ? <span>{labels[Math.floor(labels.length / 2)]}</span> : null}
-        <span>{labels[labels.length - 1]}</span>
+      {ticks.map((tick) => <span key={tick.y} className="absolute text-xs font-semibold text-slate-500" style={{ insetInlineStart: 0, top: `${tick.y / H * 100}%`, transform: "translateY(-50%)" }}>{fmtNumber(tick.value)}</span>)}
+      </div>
+      <div className="mt-1 flex justify-between pl-[60px] pr-2 text-xs font-semibold text-slate-500" dir="ltr">
+        {labelIndices.map((index) => <span key={index} dir="auto">{labels[index]}</span>)}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="text-[11px] font-bold text-slate-400">{unit}</span>
@@ -198,7 +202,8 @@ export function AccessibleTrendChart({
       <ChartDataTable
         caption={`${title} — exact values`}
         columns={["Day", ...series.map((s) => s.label)]}
-        rows={labels.map((l, i) => [l, ...series.map((s) => s.values[i] ?? 0)])}
+        rows={labels.map((label, i) => [label, ...series.map((s) =>
+          typeof s.values[i] === "number" && Number.isFinite(s.values[i]) ? fmtNumber(s.values[i] as number) : "—")])}
       />
     </div>
   );
@@ -230,38 +235,48 @@ export function AccessibleBarsChart({
   const W = 640;
   const H = height;
   const padY = 6;
-  const rects = bars(data.map((d) => d.value), { width: W, height: H, gap: Math.max(8, 640 / Math.max(1, data.length) / 3), padY });
+  const horizontal = data.length > 4 || data.some((datum) => datum.label.length > 14);
+  const maxValue = Math.max(1, ...data.map((datum) => Number.isFinite(datum.value) ? datum.value : 0));
+  const rects = bars(data.map((d) => Number.isFinite(d.value) ? d.value : 0), { width: W, height: H, gap: Math.max(8, 640 / Math.max(1, data.length) / 3), padY });
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" preserveAspectRatio="none" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
-        <title id={`${id}-title`}>{title}</title>
-        <desc id={`${id}-desc`}>{description}</desc>
-        <line x1={0} x2={W} y1={H - padY} y2={H - padY} className="stroke-chart-grid" strokeWidth={1} />
-        {rects.map((r, i) => (
-          <rect
-            key={i}
-            x={r.x}
-            y={r.y}
-            width={r.width}
-            height={Math.max(r.height, data[i].value > 0 ? 2 : 0)}
-            rx={5}
-            className={data[i].tone ? TONE_FILL[data[i].tone!] : "fill-series-1"}
-          />
-        ))}
-      </svg>
-      <div className="mt-2 grid text-center text-[10.5px] font-semibold text-slate-500" style={{ gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` }}>
-        {data.map((d) => (
-          <div key={d.label} className="min-w-0">
-            <div className="truncate" title={d.label}>{d.label}</div>
-            <div className="font-extrabold tabular-nums text-ink">{d.value.toLocaleString("en-US")}</div>
+      {horizontal ? (
+        <div role="list" aria-label={`${title}. ${description}`} className="space-y-2">
+          {data.map((datum) => (
+            <div key={datum.label} role="listitem" className="grid grid-cols-[minmax(0,1.3fr)_minmax(3rem,2fr)_auto] items-center gap-2 text-xs">
+              <span className="break-words text-slate-600">{datum.label}</span>
+              <span className="h-3 overflow-hidden rounded-full bg-plane-100">
+                <span className={`block h-full rounded-full ${TONE_LEGEND[datum.tone ?? "neutral"] === "bg-chart-6" && !datum.tone ? "bg-series-1" : TONE_LEGEND[datum.tone ?? "neutral"]}`} style={{ width: `${Math.max(0, Number.isFinite(datum.value) ? datum.value : 0) / maxValue * 100}%` }} />
+              </span>
+              <strong className="min-w-[3rem] text-end tabular-nums text-ink">{Number.isFinite(datum.value) ? fmtNumber(datum.value) : "—"}</strong>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" preserveAspectRatio="none" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+            <title id={`${id}-title`}>{title}</title>
+            <desc id={`${id}-desc`}>{description}</desc>
+            <line x1={0} x2={W} y1={H - padY} y2={H - padY} className="stroke-chart-grid" strokeWidth={1} />
+            {rects.map((r, i) => (
+              <rect key={i} x={r.x} y={r.y} width={r.width} height={Math.max(r.height, data[i].value > 0 ? 2 : 0)} rx={5} className={data[i].tone ? TONE_FILL[data[i].tone!] : "fill-series-1"} />
+            ))}
+          </svg>
+          <div className="mt-2 grid text-center text-xs font-semibold text-slate-500" style={{ gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` }}>
+            {data.map((datum) => (
+              <div key={datum.label} className="min-w-0 break-words px-1">
+                {datum.label}
+                <div className="font-extrabold tabular-nums text-ink">{Number.isFinite(datum.value) ? fmtNumber(datum.value) : "—"}</div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </>
+      )}
       <div className="mt-1 text-[11px] font-bold text-slate-400">{unit}</div>
       <ChartDataTable
         caption={`${title} — exact values`}
         columns={["Category", unit]}
-        rows={data.map((d) => [d.label, d.value])}
+        rows={data.map((d) => [d.label, Number.isFinite(d.value) ? fmtNumber(d.value) : "—"])}
       />
     </div>
   );
@@ -294,8 +309,9 @@ export function AccessibleDonutChart({
   size?: number;
   thickness?: number;
 }) {
-  const total = slices.reduce((s, x) => s + Math.max(0, x.value), 0);
-  const arcs = donutArcs(slices.map((s) => s.value), { size, thickness });
+  const values = slices.map((slice) => Number.isFinite(slice.value) ? Math.max(0, slice.value) : 0);
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const arcs = donutArcs(values, { size, thickness });
   const r = size / 2 - thickness / 2;
   return (
     <div>
@@ -318,21 +334,21 @@ export function AccessibleDonutChart({
             ) : null,
           )}
           <text x={size / 2} y={size / 2 - 4} textAnchor="middle" className="fill-ink font-heading" style={{ fontSize: 21, fontWeight: 600 }}>
-            {total.toLocaleString("en-US")}
+            {fmtNumber(total)}
           </text>
-          <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-chart-axis" style={{ fontSize: 10.5, fontWeight: 700 }}>
+          <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-chart-axis" style={{ fontSize: 12, fontWeight: 700 }}>
             {centerLabel}
           </text>
         </svg>
         <ul className="min-w-0 flex-1 space-y-1.5">
           {slices.map((s, i) => {
-            const pct = total > 0 ? Math.round((Math.max(0, s.value) / total) * 100) : 0;
+            const pct = total > 0 ? Math.round((values[i] / total) * 100) : 0;
             return (
-              <li key={s.label} className="flex items-center gap-2 text-[12.5px]">
+              <li key={s.label} className="flex items-start gap-2 text-xs">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${SLICE_LEGEND[i % SLICE_LEGEND.length]}`} />
-                <span className="min-w-0 flex-1 truncate text-slate-600">{s.label}</span>
-                <span className="font-bold tabular-nums text-ink">{s.value.toLocaleString("en-US")}</span>
-                <span className="w-9 text-right tabular-nums text-slate-400">{pct}%</span>
+                <span className="min-w-0 flex-1 break-words text-slate-600">{s.label}</span>
+                <span className="shrink-0 font-bold tabular-nums text-ink">{Number.isFinite(s.value) ? fmtNumber(s.value) : "—"}</span>
+                <span className="shrink-0 text-right tabular-nums text-slate-500">{pct}%</span>
               </li>
             );
           })}
@@ -341,7 +357,7 @@ export function AccessibleDonutChart({
       <ChartDataTable
         caption={`${title} — exact values`}
         columns={["Category", "Count", "Share"]}
-        rows={slices.map((s) => [s.label, s.value, total > 0 ? `${Math.round((Math.max(0, s.value) / total) * 100)}%` : "0%"])}
+        rows={slices.map((s, i) => [s.label, Number.isFinite(s.value) ? fmtNumber(s.value) : "—", total > 0 ? `${Math.round((values[i] / total) * 100)}%` : "0%"])}
       />
     </div>
   );

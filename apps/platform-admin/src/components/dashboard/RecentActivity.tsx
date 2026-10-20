@@ -27,7 +27,7 @@ export function RecentActivity({ activity }: { activity: ActivityView }) {
       {!readable ? (
         <p className="mt-4 rounded-card border border-dashed border-plane-300 bg-white px-4 py-5 text-center text-[12.5px] font-semibold text-slate-600">
           {activity.state === "permission_limited"
-            ? "Limited by backend policy for your role."
+            ? "Your role does not include access to recent activity."
             : "Couldn’t read the audit log — activity is unavailable, not empty."}
         </p>
       ) : activity.rows.length === 0 ? (

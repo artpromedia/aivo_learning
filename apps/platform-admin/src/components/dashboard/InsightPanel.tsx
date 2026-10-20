@@ -14,7 +14,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
   if (!isReadable(panel.state)) {
     const label =
       panel.state === "permission_limited"
-        ? "Limited by backend policy for your role."
+        ? "Your role does not include access to this data."
         : panel.state === "not_configured"
           ? "This integration is not configured in this environment."
           : "Couldn’t read this source — values are unavailable, not zero.";

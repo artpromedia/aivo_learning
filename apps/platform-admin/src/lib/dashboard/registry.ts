@@ -929,6 +929,7 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
           .slice(0, 5)
           .map((p) => ({
             id: p.tenantId,
+            href: `/platform/pilots?tab=Active&pilot=${encodeURIComponent(p.tenantId)}`,
             cells: [
               { text: p.districtName ?? p.tenantId, strong: true },
               { text: p.seatLimit == null ? fmtInt(p.seatsUsed) : `${fmtInt(p.seatsUsed)} / ${fmtInt(p.seatLimit)}` },

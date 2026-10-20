@@ -122,7 +122,7 @@ export interface QueueCell {
 export interface QueueView {
   title: string;
   columns: string[];
-  rows: { id: string; cells: QueueCell[] }[];
+  rows: { id: string; href?: string; cells: QueueCell[] }[];
   /** Total rows in the read (rows above are the top slice). */
   totalInRead: number;
   console: { href: string; label: string };

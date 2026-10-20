@@ -44,6 +44,62 @@ describe("accessible chart contract", () => {
     expect(html).toContain("stroke-dasharray");
   });
 
+  it("keeps gaps, zeros, singleton observations, and sparse samples truthful", () => {
+    for (const values of [
+      [null, null, null],
+      [0, 0, 0],
+      [7],
+      Array.from({ length: 32 }, (_, index) => index === 1 ? 11 : null),
+    ] as Array<Array<number | null>>) {
+      const html = renderToStaticMarkup(
+        <AccessibleTrendChart
+          id="sparse"
+          title="Sparse trend"
+          description="Observed values"
+          unit="learners"
+          labels={values.map((_, index) => `Day ${index}`)}
+          series={[{ label: "Learners", values }]}
+        />,
+      );
+      expect(html).not.toMatch(/NaN|undefined/);
+      if (values.every((value) => value === null)) expect(html).toContain("—");
+      if (values.includes(0)) expect(html).toContain(">0<");
+    }
+  });
+
+  it("shows the unavailable message instead of padding incomplete series", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleTrendChart
+        id="incomplete"
+        title="Trend"
+        description="Incomplete"
+        unit="learners"
+        labels={["Day 1", "Day 2"]}
+        series={[{ label: "Learners", values: [5] }]}
+      />,
+    );
+    expect(html).toContain("Chart data is incomplete — values unavailable, not zero.");
+    expect(html).not.toContain("<svg");
+  });
+
+  it("keeps long labels and exact large values visible for many bar categories", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleBarsChart
+        id="many-bars"
+        title="Learners"
+        description="Counts by category"
+        unit="learners"
+        data={Array.from({ length: 8 }, (_, index) => ({
+          label: index === 0 ? "A long category that should wrap" : `Group ${index}`,
+          value: index === 0 ? 1_234_567 : 0,
+        }))}
+      />,
+    );
+    expect(html).toContain("A long category that should wrap");
+    expect(html).toContain("1,234,567");
+    expect(html).not.toMatch(/NaN|undefined/);
+  });
+
   it("keeps bars↔table parity and labels the unit", () => {
     const html = renderToStaticMarkup(
       <AccessibleBarsChart
@@ -115,11 +171,11 @@ describe("KPI card truthful states", () => {
     expect(html).not.toContain(">0<");
   });
 
-  it("says Limited by policy for a backend refusal", () => {
+  it("uses role-oriented copy for a permission refusal", () => {
     const html = renderToStaticMarkup(
       <PrimaryKpiCard kpi={{ ...base, value: null, state: "permission_limited" }} />,
     );
-    expect(html).toContain("Limited by policy");
+    expect(html).toContain("Not included in your role");
   });
 
   it("shows provenance (source + freshness) on every card", () => {
