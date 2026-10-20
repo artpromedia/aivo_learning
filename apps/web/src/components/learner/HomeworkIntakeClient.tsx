@@ -296,8 +296,9 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
     ...(pres.showTypedPath
       ? [{ id: "type", emoji: "⌨️", label: msg("optType", "Type it in"), sub: msg("optTypeSub", "one question at a time"), onPress: () => textRef.current?.focus() }]
       : []),
-    // Voice renders ONLY where SpeechRecognition really exists; it dictates
-    // into the same free-text intake below.
+    // Voice renders ONLY where SpeechRecognition really exists and a per-turn
+    // capture policy allows it (N2 fails closed); it dictates into the same
+    // free-text intake below.
     ...(pres.showTypedPath && speech.supported && speech.eligible
       ? [{
           id: "voice",

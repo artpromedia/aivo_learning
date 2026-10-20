@@ -327,10 +327,12 @@ describe("HomeworkWorkspace", () => {
     expect(host.querySelector('[data-testid="homework-exit-btn"]')).toBeTruthy();
   });
 
-  it("D10 response bar offers dictation only where speech recognition really exists", async () => {
+  it("D10 response bar offers no dictation without a per-turn capture policy, even where speech recognition exists", async () => {
     await render();
     expect(host.querySelector('[data-testid="homework-response-bar"]')).toBeTruthy();
-    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeTruthy();
+    // N2: capture fails closed unless a session/turn capture policy owns it.
+    // Homework binds no such policy, so recognition alone never shows a mic.
+    expect(host.querySelector('[data-testid="homework-say-it"]')).toBeNull();
     // Scratchpad and read-aloud sit in the same bar (board 4a).
     expect(host.querySelector('[data-testid="homework-scratchpad"]')).toBeTruthy();
     expect(host.querySelector('[data-testid="homework-read-to-me"]')).toBeTruthy();

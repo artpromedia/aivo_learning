@@ -25,6 +25,7 @@
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { pendingAttemptStorageKey } from "../pendingAttemptStore";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -492,7 +493,7 @@ describe("useLessonSession — C04 fix 1: the attempt key survives a client rest
     expect(answerCalls()[1].clientEventId).toBe(lostKey); // the SAME attempt, not attempt #2
     expect(answerCalls()[1].response).toEqual({ choiceIndex: 1 });
     expect(view.attemptSync?.phase).toBe("committed");
-    expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")).toBeNull(); // spent
+    expect(window.localStorage.getItem(pendingAttemptStorageKey("l1"))).toBeNull(); // spent
 
     // A later attempt (verdict landed → next step) is a fresh key again.
     api.answerLessonShellStep.mockImplementationOnce(serverVerdict("correct"));
@@ -507,7 +508,7 @@ describe("useLessonSession — C04 fix 1: the attempt key survives a client rest
     await mount();
     expect(await answer({ choiceIndex: 1 })).toBeNull();
     const lostKey = answerCalls()[0].clientEventId;
-    expect(JSON.parse(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")!)["sess-1"].clientEventId).toBe(lostKey);
+    expect(JSON.parse(window.localStorage.getItem(pendingAttemptStorageKey("l1"))!)["sess-1"].clientEventId).toBe(lostKey);
 
     // D01 fix 6: the restarted instance resends the remembered key itself (queued before the mount).
     api.answerLessonShellStep.mockResolvedValueOnce({ status: "error" as const, error: { code: "SVC_409", message: "idempotency_key_reused", ref: "x", details: { error: "idempotency_key_reused" } } });
@@ -519,7 +520,7 @@ describe("useLessonSession — C04 fix 1: the attempt key survives a client rest
     expect(answerCalls()).toHaveLength(2);
     expect(answerCalls()[1].clientEventId).toBe(lostKey);
     expect(view.attemptSync?.phase).toBe("failed");
-    expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")).toBeNull();
+    expect(window.localStorage.getItem(pendingAttemptStorageKey("l1"))).toBeNull();
 
     api.answerLessonShellStep.mockImplementationOnce(serverVerdict("correct"));
     await answer({ choiceIndex: 0 });

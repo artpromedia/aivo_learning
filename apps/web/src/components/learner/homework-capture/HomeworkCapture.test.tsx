@@ -141,7 +141,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(text()).not.toContain("Tell me about it");
   });
 
-  it("voice option renders where SpeechRecognition really exists", async () => {
+  it("voice option stays ABSENT where SpeechRecognition exists but no per-turn capture policy owns it (N2)", async () => {
     (window as { SpeechRecognition?: unknown }).SpeechRecognition = class {
       lang = "";
       interimResults = false;
@@ -153,7 +153,8 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       stop() {}
     };
     await render();
-    expect(buttonByText("Tell me about it")).toBeTruthy();
+    expect(text()).toContain("Type it in");
+    expect(buttonByText("Tell me about it")).toBeUndefined();
   });
 
   it("upload failure (tutor-svc absent) renders the truthful unavailable state with the typed path intact", async () => {

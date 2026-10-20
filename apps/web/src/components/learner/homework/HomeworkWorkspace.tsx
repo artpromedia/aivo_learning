@@ -293,8 +293,9 @@ export function HomeworkWorkspace({
   const readAloud = speechSupported ? () => speak(text) : null;
 
   // Board 4a response bar: dictation into the SAME typed draft. It renders
-  // only where the browser really has speech recognition, so there is never a
-  // microphone button that cannot listen.
+  // only where the browser really has speech recognition AND a per-turn
+  // capture policy allows it (N2 fails closed), so there is never a
+  // microphone button that cannot or may not listen.
   const dictate = useSpeechRecognition((transcript) => {
     setTyped((v) => {
       const current = (v[index] ?? "").trim();

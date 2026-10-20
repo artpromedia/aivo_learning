@@ -33,6 +33,7 @@
 };
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { pendingAttemptStorageKey } from "@/lib/lesson-shell/pendingAttemptStore";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -330,7 +331,7 @@ describe("verify-6 probe — P1: a scene-owned (Stage) attempt across a tab rest
     expect(sync()?.dataset.receiptId).toBe(`row-${firstKey}`);
     expect(alerts()).toHaveLength(0);
     expect(nextButton(), "the verdict advanced the shell to 'Next'").toBeTruthy();
-    expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1"), "the record is spent").toBeNull();
+    expect(window.localStorage.getItem(pendingAttemptStorageKey("l1")), "the record is spent").toBeNull();
   });
 });
 
