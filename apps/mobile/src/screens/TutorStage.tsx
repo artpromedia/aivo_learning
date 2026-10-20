@@ -39,6 +39,7 @@ import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSe
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
+import { CoLearningLearnerPanel } from "@mobile/screens/LearningExperience";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
@@ -564,6 +565,7 @@ export function TutorStage() {
       {session.sessionId && learnerId ? (
         <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} />
       ) : null}
+      {session.sessionId ? <CoLearningLearnerPanel sessionId={session.sessionId} /> : null}
     </View>
   );
 

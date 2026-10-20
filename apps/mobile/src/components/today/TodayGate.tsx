@@ -9,6 +9,7 @@ import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { isPlanServable } from "@mobile/lib/todayPlan";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { TodayScreen } from "./TodayScreen";
+import { ClassroomLearnerBanner } from "@mobile/screens/LearningExperience";
 
 /**
  * Today gate — native twin of web TodayGate (LEARNER-TODAY-01). Decides
@@ -74,28 +75,32 @@ export function TodayGate({ tablet }: { tablet?: boolean }) {
   // the plan read to finish before their home renders.
   const modeKnown = isLearnerPresentationProfile(presentationMode);
   if (!modeKnown || presentationMode === "pre_symbolic") {
-    return <LearnerHome tablet={tablet} />;
+    return <View><ClassroomLearnerBanner /><LearnerHome tablet={tablet} /></View>;
   }
 
   if (!envelope) {
     return (
       <View testID="today-skeleton" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <ClassroomLearnerBanner />
         <Skeleton lines={4} />
       </View>
     );
   }
 
   if (!isPlanServable(envelope)) {
-    return <LearnerHome tablet={tablet} />;
+    return <View><ClassroomLearnerBanner /><LearnerHome tablet={tablet} /></View>;
   }
 
   return (
-    <TodayScreen
-      envelope={{ ...envelope, data: envelope.data! }}
-      reload={load}
-      // The learner's REAL density, from the same tierTheme table the rest of
-      // the app uses — not a fixed target constant.
-      density={{ hitTarget: a11y.hitTarget, motionBudget: a11y.motionBudget }}
-    />
+    <View>
+      <ClassroomLearnerBanner />
+      <TodayScreen
+        envelope={{ ...envelope, data: envelope.data! }}
+        reload={load}
+        // The learner's REAL density, from the same tierTheme table the rest of
+        // the app uses — not a fixed target constant.
+        density={{ hitTarget: a11y.hitTarget, motionBudget: a11y.motionBudget }}
+      />
+    </View>
   );
 }

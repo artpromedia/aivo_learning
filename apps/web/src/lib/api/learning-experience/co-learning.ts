@@ -103,6 +103,16 @@ export function handBackCoLearning(coLearningId: string, baseVersion: number): P
   });
 }
 
+export function leaveCoLearning(
+  coLearningId: string,
+  reason: "wrong_learner" | "done",
+): Promise<LxResult<null>> {
+  return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/leave`, {
+    method: "POST",
+    body: { reason },
+  });
+}
+
 export function endCoLearning(coLearningId: string, baseVersion: number): Promise<LxResult<Debrief>> {
   return lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/end`, {
     method: "POST",

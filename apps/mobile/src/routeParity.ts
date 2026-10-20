@@ -36,6 +36,11 @@ export interface MobileRouteParity {
 export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRouteParity>> = {
   learner: {
     "": { mobileScreen: "home", component: "LearnerHome" },
+    projects: { mobileScreen: "lx-projects", component: "LearnerProjects" },
+    "projects/[projectId]": { mobileScreen: "lx-project-workspace", component: "LearnerProjectWorkspace" },
+    portfolio: { mobileScreen: "lx-portfolio", component: "LearnerPortfolio" },
+    voice: { mobileScreen: "lx-voice", component: "LearnerVoice" },
+    downloads: { mobileScreen: "lx-downloads", component: "LearnerDownloads" },
     // Learner-context adaptive warm-up (web /learner/baseline). Hosts the SAME
     // server-authoritative runner the parent onboarding flow uses; only the
     // identity source and the completion landing differ.
@@ -101,6 +106,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   parent: {
     "": { mobileScreen: "home", component: "ParentHome" },
+    portfolio: { mobileScreen: "parent-lx-portfolio", component: "ParentPortfolio" },
+    "support-requests": { mobileScreen: "parent-support-requests", component: "ParentSupportRequests" },
+    "co-learning": { mobileScreen: "parent-co-learning", component: "ParentCoLearningJoin", queryKeys: ["invitationId"] },
+    "co-learning/[coLearningId]": { mobileScreen: "parent-co-learning-session", component: "ParentCoLearningSession" },
     // Web's upgrade landing (LearnerPlanManager) = per-learner plan card, Free
     // weekly-usage meter, and the Pro additional-subject picker (server-
     // authoritative getLearnerSubjects/setLearnerSubjects). The mobile Billing
@@ -260,6 +269,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
   },
   teacher: {
     "": { mobileScreen: "home", component: "TeacherHome" },
+    teach: { mobileScreen: "teacher-teach", component: "TeacherTeach" },
+    "teach/[sessionId]": { mobileScreen: "teacher-teach-live", component: "TeacherTeachLive" },
+    "teach/[sessionId]/review": { mobileScreen: "teacher-teach-review", component: "TeacherTeachReview" },
     assignments: { mobileScreen: "assignments", component: "TeacherAssignments" },
     calendar: { mobileScreen: "calendar", component: "TeacherCalendar" },
     // Weekly Learning (D03/D07, 2026-09-17 handoff): context chips, the

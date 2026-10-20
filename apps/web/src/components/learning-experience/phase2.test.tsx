@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => ({
   getCoach: vi.fn(),
   observation: vi.fn(),
   handback: vi.fn(),
+  leave: vi.fn(),
   end: vi.fn(),
   debrief: vi.fn(),
   classes: vi.fn(),
@@ -63,6 +64,7 @@ vi.mock("@/lib/api/learning-experience/co-learning", () => ({
   getCoLearningCoach: mocks.getCoach,
   recordCoLearningObservation: mocks.observation,
   handBackCoLearning: mocks.handback,
+  leaveCoLearning: mocks.leave,
   endCoLearning: mocks.end,
   getCoLearningDebrief: mocks.debrief,
 }));
@@ -147,6 +149,7 @@ beforeEach(() => {
   mocks.getCoach.mockResolvedValue(ok(coach()));
   mocks.observation.mockResolvedValue(ok({ observationId: "obs-1", countsAs: "observation" }));
   mocks.handback.mockResolvedValue(ok({ ...session(), state: "handed_back" }));
+  mocks.leave.mockResolvedValue(ok(null));
   mocks.end.mockResolvedValue(ok({
     contractVersion: "lx.v1", demonstrated: ["Named a half"], neededSupport: ["A hint"],
     offscreenFollowUp: { text: "Try a recipe", materials: [], optional: true }, nextCheck: { label: "Tomorrow", dueAt: null }, exposure: "answer_exposed",
@@ -220,6 +223,15 @@ describe("Phase 2 co-learning", () => {
     await flush();
     expect(host.textContent).toContain("Let them try on their own now.");
     expect(host.textContent).not.toContain("PRIVATE_COACH_CUE");
+  });
+
+  it("leaves the adult binding before returning when the learner is not their child", async () => {
+    render(<ParentCoLearningSession coLearningId="co-1" />);
+    await flush();
+    click("That’s not my child");
+    await flush();
+    expect(mocks.leave).toHaveBeenCalledWith("co-1", "wrong_learner");
+    expect(mocks.push).toHaveBeenCalledWith("/parent/co-learning");
   });
 
   it("posts an unsure answer-exposure observation and finishes with the fresh-question debrief", async () => {

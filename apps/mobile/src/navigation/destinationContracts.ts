@@ -29,6 +29,46 @@ export interface DestinationContract {
 
 export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
+    component: "LearnerProjectWorkspace",
+    consumes: ["projectId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.projectId"],
+  },
+  {
+    component: "ParentCoLearningJoin",
+    consumes: [],
+    optionalQuery: ["invitationId"],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.query.invitationId"],
+  },
+  {
+    component: "ParentCoLearningSession",
+    consumes: ["coLearningId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.coLearningId"],
+  },
+  {
+    component: "TeacherTeachLive",
+    consumes: ["sessionId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.sessionId"],
+  },
+  {
+    component: "TeacherTeachReview",
+    consumes: ["sessionId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["intent?.params.sessionId"],
+  },
+  {
     component: "LearnerDetail",
     consumes: ["learnerId"],
     optionalQuery: ["change", "run"],

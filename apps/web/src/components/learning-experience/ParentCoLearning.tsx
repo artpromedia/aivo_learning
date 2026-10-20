@@ -11,6 +11,7 @@ import {
   getCoLearningDebrief,
   handBackCoLearning,
   joinCoLearning,
+  leaveCoLearning,
   recordCoLearningObservation,
   type CoachView,
   type CoLearningSession,
@@ -149,9 +150,14 @@ export function ParentCoLearningSession({ coLearningId }: { coLearningId: string
     return (
       <main className="mx-auto max-w-xl space-y-4 p-5">
         <h1 className="text-2xl font-black">{t("confirmTitle", { name: session.learner.displayName, objective: session.objective.label })}</h1>
+        {error ? <p role="alert">{error}</p> : null}
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={() => { setConfirmed(true); void refreshCoach(); }} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("confirm")}</button>
-          <button type="button" onClick={() => router.push("/parent/co-learning")} className="min-h-11 rounded-xl border border-default px-4 font-bold">{t("notMyChild")}</button>
+          <button type="button" onClick={async () => {
+            const result = await leaveCoLearning(coLearningId, "wrong_learner");
+            if (result.ok) router.push("/parent/co-learning");
+            else setError(t("sessionUnavailable"));
+          }} className="min-h-11 rounded-xl border border-default px-4 font-bold">{t("notMyChild")}</button>
         </div>
       </main>
     );

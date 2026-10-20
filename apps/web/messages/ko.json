@@ -28319,6 +28319,6 @@
       "reviewTitle": "수업 검토", "nextTeaching": "다음 수업 내용", "misconceptions": "다시 살펴볼 오개념", "checkIns": "확인할 학습자", "workToReview": "검토할 과제", "projectWork": "프로젝트 작업", "assignmentWork": "과제 검토 열기", "workItem": "작업", "learnerPaused": "선생님이 수업을 일시 중지했어요. 지금은 기다려 주세요.", "learnerGroup": "선생님 그룹과 함께 공부하고 있어요.",
       "evidenceValues": { "none": "아직 근거 없음", "emerging": "발달 중", "secure": "안정적으로 습득함" }, "signalValues": { "progressing": "진행 중", "insufficient_evidence": "아직 판단할 근거가 부족해요", "misconception": "다시 설명해야 해요" }
     },
-    "offline": { "title": "다운로드 가능한 수업", "loading": "사용 가능 여부 확인 중…", "appOnly": "다운로드 수업은 휴대폰과 태블릿의 AIVO 앱에서 이용할 수 있어요.", "size": "크기", "bytes": "바이트", "languages": "언어", "accessModes": "접근 방식", "supports": "지원 기능", "localPractice": "오프라인 연습", "artifactEditing": "작업 편집", "yes": "예", "no": "아니요", "availableInApp": "AIVO 앱에서 이용 가능", "speech": "음성", "generation": "생성", "onDeviceSpeech": "기기 내 음성", "unsupported": "지원하지 않음" }
+    "offline": { "title": "다운로드 가능한 수업", "loading": "사용 가능 여부 확인 중…", "appOnly": "다운로드 수업은 휴대폰과 태블릿의 AIVO 앱에서 이용할 수 있어요.", "nativeUnavailable": "이 앱 버전에서는 다운로드를 사용할 수 없습니다.", "size": "크기", "bytes": "바이트", "languages": "언어", "accessModes": "접근 방식", "supports": "지원 기능", "localPractice": "오프라인 연습", "artifactEditing": "작업 편집", "yes": "예", "no": "아니요", "availableInApp": "AIVO 앱에서 이용 가능", "speech": "음성", "generation": "생성", "onDeviceSpeech": "기기 내 음성", "unsupported": "지원하지 않음" }
   }
 }

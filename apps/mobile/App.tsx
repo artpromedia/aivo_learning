@@ -68,6 +68,11 @@ import { EntryCheck } from "@mobile/screens/EntryCheck";
 // "setup") and the nav registry.
 import { LearnerMyWork } from "@mobile/screens/LearnerMyWork";
 import { LearnerSetup } from "@mobile/screens/LearnerSetup";
+import {
+  LearnerProjects, LearnerProjectWorkspace, LearnerPortfolio, LearnerVoice, LearnerDownloads,
+  ParentPortfolio, ParentSupportRequests, ParentCoLearningJoin, ParentCoLearningSession,
+  TeacherTeach, TeacherTeachLive, TeacherTeachReview,
+} from "@mobile/screens/LearningExperience";
 import { clearSessionPrefsNative } from "@mobile/lib/learnerSetupStore";
 import { Tutors } from "@mobile/screens/Tutors";
 import { TutorPreview } from "@mobile/screens/TutorPreview";
@@ -232,6 +237,18 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     // renderable for any in-flight stack entry, but routeParity resolves
     // /learner/classwork to "work" now, mirroring the web redirect.
     case "work": body = <LearnerMyWork tablet={tablet} />; break;
+    case "lx-projects": body = <LearnerProjects tablet={tablet} />; break;
+    case "lx-project-workspace": body = <LearnerProjectWorkspace tablet={tablet} />; break;
+    case "lx-portfolio": body = <LearnerPortfolio />; break;
+    case "lx-voice": body = <LearnerVoice />; break;
+    case "lx-downloads": body = <LearnerDownloads />; break;
+    case "parent-lx-portfolio": body = <ParentPortfolio />; break;
+    case "parent-support-requests": body = <ParentSupportRequests />; break;
+    case "parent-co-learning": body = <ParentCoLearningJoin />; break;
+    case "parent-co-learning-session": body = <ParentCoLearningSession />; break;
+    case "teacher-teach": body = <TeacherTeach />; break;
+    case "teacher-teach-live": body = <TeacherTeachLive />; break;
+    case "teacher-teach-review": body = <TeacherTeachReview />; break;
     case "classwork": body = <Classwork tablet={tablet} />; break;
     case "classwork-item": body = <ClassworkItem tablet={tablet} />; break;
     case "quizzes": body = <Quizzes tablet={tablet} />; break;

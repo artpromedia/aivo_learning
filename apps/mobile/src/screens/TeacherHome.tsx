@@ -18,6 +18,7 @@ import {
   PriorityInbox,
 } from "@mobile/components/home/HomeKit";
 import { resolveTeacherPrimary, type HomeTask } from "@/components/home/contract";
+import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 
 /** Teacher home / class roster — REAL: listStudentsForTeacher → LearnerDetail.
  *  On the roster (students) view, "Add learner" opens the provisioning screen
@@ -223,6 +224,7 @@ export function TeacherHome() {
     return (
       <View>
         {header}
+        <LxCapabilityLinks variant="teacher" />
         {primary}
         <HomeMobileSection>
           <PriorityInbox
