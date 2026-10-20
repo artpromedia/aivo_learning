@@ -17349,7 +17349,10 @@
         "emptyDistrict": "現在、対応が必要な拠点はありません。",
         "emptySchool": "現在、対応が必要な学習者・クラスはありません。",
         "emptySped": "現在、期限を迎える SPED の義務はありません。",
-        "pausedDetail": "中断の間、学校別の詳細は一時停止しています。"
+        "pausedDetail": "中断の間、学校別の詳細は一時停止しています。",
+        "action": {
+          "open": "{name}を開く"
+        }
       },
       "activity": {
         "heading": "最近のアクティビティ（監査済み）",

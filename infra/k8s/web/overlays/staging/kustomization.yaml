@@ -69,6 +69,26 @@ patches:
       # strict-lock lane must start real browser Focus sessions (base stays
       # "false"; production rollout follows docs/focus/rollout.md).
       - { op: replace, path: /data/AIVO_FEATURE_FOCUS_SESSIONS, value: "true" }
+      # Marketing approval flags for STAGING — this environment's explicit
+      # decision (today equal to the base FLAG_DEFAULTS). Flips need the flag
+      # owner, and legal sign-off for trust.* / named partners; see
+      # infra/k8s/web/base/feature-flags-configmap.yaml. Validated in CI by
+      # apps/web marketing-flags-deploy.test.ts.
+      - op: replace
+        path: /data/MARKETING_FLAGS
+        value: >-
+          {"pricing.annual.enabled": false,
+          "pricing.scholarship.enabled": false,
+          "pricing.pilot.state": "gated",
+          "focus.readiness": false,
+          "pad.readiness": "field",
+          "pad.bundles.approved": false,
+          "pad.institutional.contractBacked": false,
+          "trust.soc2.status": "in_progress",
+          "trust.pentest.status": "planned",
+          "trust.acr.status": "planned",
+          "partners.namedRelationships.enabled": false,
+          "locale.ar.published": false}
 
 configMapGenerator:
   - name: web-env

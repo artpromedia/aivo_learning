@@ -76,4 +76,21 @@ describe("AdminDataGrid query ⇄ router search params", () => {
 
     expect(fetcher.mock.calls.at(-1)?.[0].tab).toBe("Sent");
   });
+
+  it("keeps the dashboard return context (?from=) when the operator changes tabs", async () => {
+    window.history.replaceState(null, "", "/platform/support?tab=Failed&from=%2Fplatform%3Fperiod%3D7d");
+    search = "tab=Failed&from=%2Fplatform%3Fperiod%3D7d";
+    const fetcher = vi.fn(async (_q: GridQueryState) => EMPTY_PAGE);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await render(fetcher);
+
+    const sentTab = Array.from(container.querySelectorAll('[role="tab"]')).find((el) => el.textContent === "Sent") as HTMLElement;
+    await act(async () => sentTab.click());
+
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get("tab")).toBe("Sent");
+    expect(params.get("from")).toBe("/platform?period=7d");
+  });
 });

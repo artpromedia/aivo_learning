@@ -70,3 +70,15 @@ export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): st
   if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_AUD) missing.push("CF_ACCESS_AUD");
   return missing;
 }
+
+/**
+ * The exact commit this image was built from (Dockerfile runner: ARG
+ * GIT_COMMIT → ENV GIT_SHA), surfaced by /api/health for release
+ * verification (UX pack 2026-10-19, Q01/Q17). Null outside image builds or
+ * when CI passed no commit — a release check treats null as "identity
+ * unknown", never a match.
+ */
+export function releaseSha(raw: string | undefined): string | null {
+  const v = (raw ?? "").trim();
+  return v && v !== "unknown" ? v : null;
+}

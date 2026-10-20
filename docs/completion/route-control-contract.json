@@ -3006,7 +3006,7 @@
         },
         {
           "route": "/learners/[learnerId]/iep",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/page.tsx",
           "persona": "staff",
           "controls": [
             {
@@ -3195,19 +3195,19 @@
         },
         {
           "route": "/learners/[learnerId]/iep/agent",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/agent/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/agent/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/agent/drafts/[draftId]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/agent/drafts/[draftId]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/agent/drafts/[draftId]/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/create",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/create/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/create/page.tsx",
           "persona": "staff",
           "controls": [
             {
@@ -3235,25 +3235,25 @@
         },
         {
           "route": "/learners/[learnerId]/iep/evidence",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/evidence/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/evidence/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/goals/[goalId]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/goals/[goalId]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/goals/[goalId]/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/goals/[goalId]/plan",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/goals/[goalId]/plan/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/goals/[goalId]/plan/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/ingestion",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/ingestion/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/ingestion/page.tsx",
           "persona": "staff",
           "controls": [
             {
@@ -3288,19 +3288,19 @@
         },
         {
           "route": "/learners/[learnerId]/iep/meetings/[id]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/meetings/[id]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/meetings/[id]/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/notices/[id]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/notices/[id]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/notices/[id]/page.tsx",
           "persona": "staff",
           "controls": []
         },
         {
           "route": "/learners/[learnerId]/iep/readiness",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/readiness/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/readiness/page.tsx",
           "persona": "staff",
           "controls": [
             {
@@ -3342,7 +3342,7 @@
         },
         {
           "route": "/learners/[learnerId]/iep/recommendations/[id]",
-          "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/recommendations/[id]/page.tsx",
+          "file": "apps/web/src/app/(iep-workspace)/learners/[learnerId]/iep/recommendations/[id]/page.tsx",
           "persona": "staff",
           "controls": []
         },

@@ -17349,7 +17349,10 @@
         "emptyDistrict": "Aucun site ne nécessite d'attention pour le moment.",
         "emptySchool": "Aucun apprenant ni classe ne nécessite d'attention pour le moment.",
         "emptySped": "Aucune obligation SPED n'est à échéance pour le moment.",
-        "pausedDetail": "Le détail par école est en pause pendant l'interruption."
+        "pausedDetail": "Le détail par école est en pause pendant l'interruption.",
+        "action": {
+          "open": "Ouvrir {name}"
+        }
       },
       "activity": {
         "heading": "Activité récente (auditée)",

@@ -16,13 +16,28 @@ import { Button } from "@/components/primitives/Button";
 import { Banner } from "./Banner";
 import { ConsentCheck } from "./ConsentCheck";
 import { FocusHeading } from "./FocusHeading";
+import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
+
+/**
+ * Where Continue goes. With a carried plan the parent enters the canonical
+ * signup journey — learner setup → plan selection (which preselects the
+ * plan) — exactly as the legacy signup does; without one, the parent home
+ * hosts the add-learner entry.
+ */
+export function welcomeContinueHref(carriedPlan: SignupPlanId | null | undefined): string {
+  return carriedPlan ? `/onboarding/learner/new?plan=${carriedPlan}` : "/parent/home";
+}
 
 export function WelcomeScreen({
   plan,
+  carriedPlan = null,
   maskedEmail,
   srEmailTail,
 }: {
+  /** Display name of the carried plan (banner only). */
   plan?: string | null;
+  /** The validated plan id chosen before sign-up; carried into onboarding. */
+  carriedPlan?: SignupPlanId | null;
   /** Masked verified email; null for a phone-only bootstrap. */
   maskedEmail: string | null;
   srEmailTail?: string;
@@ -40,9 +55,12 @@ export function WelcomeScreen({
       return;
     }
     setPending(true);
-    // The parent home hosts the existing add-learner onboarding entry — no
-    // learner/tenant/subscription is created here (canonical flows own that).
-    router.push("/parent/home");
+    // No learner/tenant/subscription is created here (canonical flows own
+    // that). A carried plan also rides sessionStorage, the same fallback the
+    // legacy SignupForm uses, so plan selection preselects it even if the
+    // query parameter is lost between steps.
+    if (carriedPlan) rememberSignupPlan(carriedPlan);
+    router.push(welcomeContinueHref(carriedPlan));
   };
 
   return (

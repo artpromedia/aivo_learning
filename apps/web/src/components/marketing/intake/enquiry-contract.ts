@@ -50,4 +50,55 @@ export type EnquiryErrorCode = (typeof ENQUIRY_ERROR_CODES)[number];
 
 export const ENQUIRY_CONFLICT_CORRECTION = "resubmit_with_new_key" as const;
 
-export type EnquiryReceipt = { success: true; reference: string | null; duplicate: boolean };
+/**
+ * What a successful submission IS (UX pack 2026-10-19, M-2): a request
+ * received into the sales queue. There is no scheduling workflow behind the
+ * intake (no booking table, status or endpoint), so a receipt can never claim
+ * an appointment — `appointment` is typed `null` and the status vocabulary
+ * has no "booked"/"scheduled" value. A UI that wants to say "Book" must first
+ * gain a workflow that returns a confirmed slot here.
+ */
+export type EnquiryReceiptStatus = "received";
+
+/** The reply commitment the received-state copy states; one source for copy and receipt. */
+export const ENQUIRY_REPLY_WITHIN_BUSINESS_DAYS = 1;
+
+/** The genuine next step after a received request, per intake kind. */
+export type EnquiryNextStepCode = "team_reply_with_proposed_times" | "partnerships_team_reply";
+
+export interface EnquiryNextStep {
+  code: EnquiryNextStepCode;
+  replyWithinBusinessDays: number;
+}
+
+export const ENQUIRY_NEXT_STEP: Record<EnquiryKind, EnquiryNextStep> = {
+  // Discovery: the team replies with proposed times; nothing is booked yet.
+  discovery: { code: "team_reply_with_proposed_times", replyWithinBusinessDays: ENQUIRY_REPLY_WITHIN_BUSINESS_DAYS },
+  partner: { code: "partnerships_team_reply", replyWithinBusinessDays: ENQUIRY_REPLY_WITHIN_BUSINESS_DAYS },
+};
+
+/**
+ * The success payload. `reference` is the visitor-facing receipt id from the
+ * committed intake row (null ONLY for the honeypot, which never forwards).
+ */
+export type EnquiryReceipt = {
+  success: true;
+  reference: string | null;
+  duplicate: boolean;
+  status: EnquiryReceiptStatus;
+  appointment: null;
+  nextStep: EnquiryNextStep;
+};
+
+/**
+ * Upstream (comms-svc) body field → the form field a visitor can fix. A
+ * schema rejection naming one of these comes back as VALIDATION with that
+ * field, so the form can mark it inline instead of a generic failure.
+ */
+export const ENQUIRY_UPSTREAM_FIELD: Record<string, "name" | "email" | "organization" | "role" | "message"> = {
+  name: "name",
+  email: "email",
+  company: "organization",
+  role: "role",
+  message: "message",
+};

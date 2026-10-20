@@ -173,3 +173,34 @@ data:
   AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "false"
   AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "false"
   AIVO_FEATURE_LEARNER_VOICE: "false"
+  # ── Marketing approval flags (apps/web/src/lib/marketing/flags.ts) ────────
+  # They gate what PUBLIC pages may show: annual pricing, scholarships, the
+  # pilot offer, Focus/Pad readiness, assurance statuses (SOC 2, pentest,
+  # ACR), named partners and the Arabic locale. Until 2026-10-20 this was set
+  # in NO environment, so every deployment silently ran on FLAG_DEFAULTS and
+  # nobody could tell an intended "off" from missing configuration. It is now
+  # declared: here as the fail-safe BASE (= FLAG_DEFAULTS, no behavior
+  # change) and re-declared in the staging and production overlays, which is
+  # where an environment's decision is made.
+  #   • Every key must be present with a valid value. flags.ts falls back to
+  #     the default PER KEY on a bad value, so a typo would silently revert;
+  #     apps/web marketing-flags-deploy.test.ts fails CI on any of that.
+  #   • A flip needs its owner (FLAG_OWNERS); trust.* and
+  #     partners.namedRelationships.enabled need recorded legal sign-off
+  #     (LEGAL_SIGNOFF_REQUIRED). pricing.annual.enabled stays inert until the
+  #     signup checkout can charge annually (SIGNUP_CHECKOUT_INTERVALS).
+  #   • Verify a deployment: GET /api/release → flags.marketing shows
+  #     source "env" and the resolved values.
+  MARKETING_FLAGS: >-
+    {"pricing.annual.enabled": false,
+    "pricing.scholarship.enabled": false,
+    "pricing.pilot.state": "gated",
+    "focus.readiness": false,
+    "pad.readiness": "field",
+    "pad.bundles.approved": false,
+    "pad.institutional.contractBacked": false,
+    "trust.soc2.status": "in_progress",
+    "trust.pentest.status": "planned",
+    "trust.acr.status": "planned",
+    "partners.namedRelationships.enabled": false,
+    "locale.ar.published": false}

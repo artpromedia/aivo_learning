@@ -1,3 +1,4 @@
+import type { MetricFormat } from "@aivo/admin-contracts";
 import type { PlatformRole } from "@/lib/rbac/roles";
 import type {
   AiCostRow, AuditRow, BillingRow, ContentItemRow, CouponAnalytics, CurriculumMappingRow,
@@ -91,6 +92,18 @@ export interface PanelBase {
   insight: string;
   drill?: { href: string; label: string };
   methodology?: string;
+  /**
+   * How every plotted value formats — axes, totals, legend, insight and the
+   * "View as table" output all use this ONE definition (UX pack A-2). The
+   * control plane formats in PLATFORM_FORMAT_LOCALE.
+   */
+  format: MetricFormat;
+  /**
+   * Why an unreadable panel has no data, when the builder itself withheld it
+   * (e.g. "invalid_series": the source broke the series contract, so nothing
+   * is drawn rather than something plausible and wrong).
+   */
+  reasonCode?: string;
 }
 
 export interface TrendPanel extends PanelBase {
@@ -119,10 +132,29 @@ export interface QueueCell {
   strong?: boolean;
 }
 
+/**
+ * A row's link to the record it names (UX pack A-1). Present ONLY when the
+ * owning console can open that record by id for this role; the console and
+ * its backend re-authorize the read. `label` is the named action ("Open
+ * case") — rendered on the identifying cell, never as a whole-row click.
+ */
+export interface QueueRecordLink {
+  href: string;
+  label: string;
+}
+
+export interface QueueRow {
+  id: string;
+  cells: QueueCell[];
+  record?: QueueRecordLink;
+}
+
 export interface QueueView {
   title: string;
   columns: string[];
-  rows: { id: string; cells: QueueCell[] }[];
+  rows: QueueRow[];
+  /** Index of the cell that names the record — where `record` links render. */
+  identityColumn: number;
   /** Total rows in the read (rows above are the top slice). */
   totalInRead: number;
   console: { href: string; label: string };

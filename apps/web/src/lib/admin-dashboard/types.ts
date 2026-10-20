@@ -24,7 +24,7 @@ import type {
   CustomerAdminRole,
   PeriodResolution,
 } from "@aivo/admin-contracts";
-import type { OrgKind } from "@aivo/admin-contracts";
+import type { MetricFormat, OrgKind } from "@aivo/admin-contracts";
 
 export type {
   AcademicPeriod,
@@ -41,6 +41,18 @@ export type {
 export interface IntlText {
   key: string;
   params?: Record<string, string | number>;
+}
+
+/**
+ * A raw number plus its metric definition (UX pack A-2 / UX-07). Travels
+ * beside a pre-formatted `value`/`text` so the component can format it in
+ * the viewer's ACTIVE locale with the shared `formatMetric` — the
+ * pre-formatted string is the deterministic en-US fallback, not the
+ * customer presentation.
+ */
+export interface MetricValue {
+  value: number;
+  format: MetricFormat;
 }
 
 /** The verified scope a dashboard is built for. Derived from the session, never the request. */
@@ -81,6 +93,8 @@ export interface KpiView {
    * without a countable zero) — the card renders its state word instead.
    */
   value: string | null;
+  /** The same figure as a raw number + format; present exactly when `value` is. */
+  metric?: MetricValue;
   /** Optional unit line under the value (localized). */
   caption?: IntlText;
   state: AdminReadState;
@@ -165,6 +179,18 @@ interface PanelBase {
   insight: IntlText;
   drill?: { href: string; label: IntlText };
   methodology?: IntlText;
+  /**
+   * How every plotted value formats — axes, totals, legend, insight params
+   * and the "View as table" output share this ONE definition, formatted in
+   * the viewer's locale (UX pack A-2).
+   */
+  format: MetricFormat;
+  /**
+   * Why an unreadable panel carries no data when the BUILDER withheld it
+   * (e.g. "invalid_series": the source broke the series contract, so
+   * nothing is drawn rather than something plausible and wrong).
+   */
+  reasonCode?: string;
 }
 
 export interface TrendPanelView extends PanelBase {
@@ -198,14 +224,32 @@ export interface QueueCellView {
   /** Either raw data text (names, dates) or a localizable key. */
   text?: string;
   textKey?: IntlText;
+  /** A numeric cell's raw value + format, for locale-aware rendering. */
+  metric?: MetricValue;
   tone?: PanelTone;
   strong?: boolean;
+}
+
+export interface QueueRowView {
+  id: string;
+  /**
+   * The record this row names, in the console that owns it — present ONLY
+   * when that destination exists and the role may open it. Carries the
+   * dashboard's campus (`?school=` for an explicitly selected campus) and
+   * return context (`?from=`); the destination re-authorizes the read.
+   */
+  href?: string;
+  /** Named action for the record link (e.g. "Open {name}"), when the row names it. */
+  actionLabel?: IntlText;
+  cells: QueueCellView[];
 }
 
 export interface QueueView {
   title: IntlText;
   columns: IntlText[];
-  rows: Array<{ id: string; href?: string; cells: QueueCellView[] }>;
+  rows: QueueRowView[];
+  /** Index of the cell that names the record — where the record link renders. */
+  identityColumn: number;
   /** Total rows in the read — rows above are the top slice ("showing N of M"). */
   totalInRead: number;
   /** True when the underlying aggregation itself was truncated server-side. */

@@ -15,16 +15,27 @@
  * receipt, never a booked meeting.
  *
  * Defences mirror ../contact/route.ts: honeypot `hp` and a per-IP window.
+ *
+ * UX pack 2026-10-19 (M-2): the success payload states what happened and
+ * what happens next — `status: "received"`, `appointment: null` and a typed
+ * `nextStep` — so no surface can render a received request as a booked
+ * meeting. A failed rate-limit store answers a JSON envelope (the form keeps
+ * the draft and offers the email fallback) instead of a bare 500, and an
+ * upstream schema rejection that names a visitor-fixable field comes back as
+ * VALIDATION with that field.
  */
 import { NextResponse } from "next/server";
 import { checkRateLimitPolicy } from "@/server/core/ratelimit";
 import {
   ENQUIRY_CONFLICT_CORRECTION,
   ENQUIRY_KINDS,
+  ENQUIRY_NEXT_STEP,
   ENQUIRY_ROLES,
+  ENQUIRY_UPSTREAM_FIELD,
   ENQUIRY_UPSTREAM_TIMEOUT_MS,
   IDEMPOTENCY_KEY_RE,
   type EnquiryKind,
+  type EnquiryReceipt,
   type EnquiryRole,
 } from "@/components/marketing/intake/enquiry-contract";
 
@@ -57,13 +68,38 @@ function clientIp(req: Request): string {
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
+/** The success payload: a received request with its genuine next step — never an appointment. */
+function receipt(kind: EnquiryKind, reference: string | null, duplicate: boolean): EnquiryReceipt {
+  return { success: true, reference, duplicate, status: "received", appointment: null, nextStep: ENQUIRY_NEXT_STEP[kind] };
+}
+
+/**
+ * Visitor-fixable fields named by an upstream schema rejection. Fastify's
+ * default validation body carries the failing path in `message`
+ * ("body/email must match format \"email\"", "body must have required
+ * property 'name'"); internal fields (source, idempotencyKey) never map.
+ */
+function upstreamValidationFields(body: unknown): string[] {
+  const message = typeof (body as { message?: unknown } | null)?.message === "string" ? (body as { message: string }).message : "";
+  const named = new Set<string>();
+  for (const m of message.matchAll(/body\/(\w+)/g)) named.add(m[1]);
+  for (const m of message.matchAll(/required property '(\w+)'/g)) named.add(m[1]);
+  const fields = new Set<string>();
+  for (const upstreamField of named) {
+    const formField = ENQUIRY_UPSTREAM_FIELD[upstreamField];
+    if (formField) fields.add(formField);
+  }
+  return [...fields];
+}
+
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return jsonError("BAD_REQUEST", "Body must be JSON", 400);
 
   // Honeypot — quietly 200 so bots get no signal, never forward.
   if (typeof body.hp === "string" && body.hp.trim().length > 0) {
-    return NextResponse.json({ status: "success", data: { success: true, reference: null, duplicate: false } });
+    const hpKind = (ENQUIRY_KINDS as readonly string[]).includes(str(body.kind)) ? (str(body.kind) as EnquiryKind) : "discovery";
+    return NextResponse.json({ status: "success", data: receipt(hpKind, null, false) });
   }
 
   const kind = str(body.kind);
@@ -84,9 +120,20 @@ export async function POST(req: Request) {
   if (!IDEMPOTENCY_KEY_RE.test(idempotencyKey)) fields.push("idempotencyKey");
   if (fields.length > 0) return jsonError("VALIDATION", "Some fields need attention", 400, { fields });
 
-  const rl = await checkRateLimitPolicy([
-    { scope: "ip", id: clientIp(req), bucket: "mkt:enquiry", limit: RATE_LIMIT, windowMs: RATE_WINDOW_MS },
-  ]);
+  let rl: Awaited<ReturnType<typeof checkRateLimitPolicy>>;
+  try {
+    rl = await checkRateLimitPolicy([
+      { scope: "ip", id: clientIp(req), bucket: "mkt:enquiry", limit: RATE_LIMIT, windowMs: RATE_WINDOW_MS },
+    ]);
+  } catch {
+    // The abuse window could not be evaluated (e.g. the shared store is
+    // down). Fail CLOSED — comms-svc has no limiter of its own — but answer
+    // the same unavailable envelope the form already handles: the draft is
+    // kept, the email fallback is offered, and a retry is safe (same key).
+    return jsonError("COMMS_UNREACHABLE", "The intake is temporarily unavailable", 503, {
+      reason: "protection_unavailable",
+    });
+  }
   if (!rl.ok) {
     const res = jsonError("RATE_LIMITED", "Too many requests — please try again shortly", 429, {
       retryAfterSeconds: rl.retryAfterSeconds,
@@ -146,6 +193,13 @@ export async function POST(req: Request) {
     return res;
   }
   if (!upstream.ok) {
+    if (upstream.status === 400) {
+      // A schema rejection naming a field the visitor can fix is a
+      // VALIDATION, so the form marks it inline (draft kept) rather than
+      // showing an unexplained failure.
+      const fields = upstreamValidationFields(await upstream.json().catch(() => null));
+      if (fields.length > 0) return jsonError("VALIDATION", "Some fields need attention", 400, { fields });
+    }
     return jsonError("ENQUIRY_FAILED", "We couldn't send your request", upstream.status >= 500 ? 502 : 400);
   }
   const json = (await upstream.json().catch(() => null)) as { reference?: unknown; duplicate?: unknown } | null;
@@ -155,6 +209,6 @@ export async function POST(req: Request) {
   }
   return NextResponse.json({
     status: "success",
-    data: { success: true, reference: json.reference, duplicate: json.duplicate === true },
+    data: receipt(kind as EnquiryKind, json.reference, json.duplicate === true),
   });
 }
