@@ -19,8 +19,8 @@ export function requestLogPath(req: any): string {
   return typeof req.routeOptions?.url === "string" ? req.routeOptions.url.split("?")[0] : "unmatched";
 }
 
-export function registerObservabilityPlugin(app: any, serviceName: string) {
-  const logger = createLogger(serviceName);
+export function registerObservabilityPlugin(app: any, serviceName: string, options?: { logger?: ReturnType<typeof createLogger> }) {
+  const logger = options?.logger ?? createLogger(serviceName);
   const requestsTotal = createCounter("http_requests_total", ["method", "path", "status"]);
   const requestDuration = createHistogram("http_request_duration_seconds", undefined, [
     "method",

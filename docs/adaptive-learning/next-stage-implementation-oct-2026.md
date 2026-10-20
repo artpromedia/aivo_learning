@@ -86,8 +86,8 @@ Qualification HOLD: several synthetic class starts, mixed text/voice and noisy b
 
 Local checks used pinned source from PR #249 plus these changes, synthetic records and controlled storage/provider seams. The workspace was a materialized source snapshot, not a complete installed monorepo. No full-repository build/test, native PostgreSQL server or deployment ran locally. PGlite ran actual PostgreSQL SQL in one local engine with the relevant FK closure; it is not native or multi-process qualification.
 
-- Vitest: numeric interpretation, fallback scorer/state machine, existing score suite, civil-day allocation/DST, lifecycle schema classification, actual Fastify log hooks and pure speech policy.
-- Database Node suites: dispatch provider spies, canonical capture/day context, durable storage deletion/fence recovery, atomic export store claims, tutor FK lifecycle/rollback/classification holds and shared capacity SQL ceilings/drift.
+- Vitest: numeric interpretation, fallback scorer/state machine, existing score suite, civil-day allocation/DST, lifecycle schema classification and pure speech policy.
+- Node suites: actual Fastify log hooks/metrics and dispatch provider spies; database suites cover canonical capture/day context, durable storage deletion/fence recovery, atomic export store claims, tutor FK lifecycle/rollback/classification holds and shared capacity SQL ceilings/drift.
 - Python unittest: upload consent/language refusals; real RSA signing checked by the gateway verifier; concurrent verified request context; capacity context/policy, state outage, cancellation cleanup and conservative runtime lease hold/telemetry.
 - Scoped strict TypeScript checks pass for interpretation/scoring/state, civil-day/calendar helpers, dispatch policy, learning lifecycle and export claim modules. Broad service/frontend typechecks remain CI work.
 - Isolated 0322–0324 upgrade/rollback/upgrade column-shape and aggregate-query syntax smoke passed in PGlite; this is not complete-journal/native rollback certification.
@@ -97,7 +97,7 @@ T01–T03 have isolated scorer/interpreter evidence. T04/T06 have backend policy
 
 ### Recorded local commands and outcomes
 
-The following focused runs passed: **31 Vitest cases**, **12 Node policy/ASR cases**, **11 database cases** (PGlite), and **11 Python unittest cases**. The corrected notification seam was rerun: its 3 pure-policy and 2 database/provider-spy cases pass. Scoped strict TypeScript and isolated migration smoke also pass. No skip is counted as a pass.
+The following focused runs passed: **29 Vitest cases**, **14 Node policy/ASR/log cases**, **11 database cases** (PGlite), and **11 Python unittest cases**. The corrected notification seam was rerun: its 3 pure-policy and 2 database/provider-spy cases pass. Scoped strict TypeScript and isolated migration smoke also pass. No skip is counted as a pass.
 
 CI/native commands committed with the change include:
 
@@ -107,7 +107,7 @@ pnpm --filter @aivo/db run db:migrate
 node scripts/ci/db-certification.mjs run --service family-svc --out db-certification
 node scripts/ci/db-certification.mjs run --service assessment-svc --out db-certification
 node scripts/ci/db-certification.mjs run --service learning-svc --out db-certification
-pnpm --filter @aivo/comms-svc exec tsx --test tests/n4-push-dispatch.test.ts ../model-serving-svc/tests/shared-capacity-db.test.ts ../data-governance-svc/src/__tests__/n5-download-claim.test.ts ../data-governance-svc/src/__tests__/n5-download-process.test.ts
+pnpm --filter @aivo/comms-svc exec tsx --test tests/n4-push-dispatch.test.ts tests/n5-access-log.test.ts ../model-serving-svc/tests/shared-capacity-db.test.ts ../data-governance-svc/src/__tests__/n5-download-claim.test.ts ../data-governance-svc/src/__tests__/n5-download-process.test.ts
 PYTHONPATH=services/ai-svc/src:services/model-serving-svc/src python -m unittest discover -s services/ai-svc/tests -p test_capacity_signing.py
 PYTHONPATH=services/ai-svc/src python -m unittest discover -s services/ai-svc/tests -p test_capture_upload_policy.py
 PYTHONPATH=services/model-serving-svc/src python -m unittest discover -s services/model-serving-svc/tests -p 'test_*capacity*.py'

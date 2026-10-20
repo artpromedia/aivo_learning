@@ -22,6 +22,16 @@ export async function deliverEmailWithPolicy<T>(
   | { status: "provider_accepted"; result: T }
   | { status: "suppressed" | "deferred"; reason: string; nextAttemptAt?: Date }
 > {
+  const createdAt = new Date(row.created_at ?? now);
+  const declaredExpiry = row.metadata?.expiresAt
+    ? Date.parse(row.metadata.expiresAt)
+    : createdAt.getTime() + 24 * 3_600_000;
+  if (!Number.isFinite(createdAt.getTime()) || !Number.isFinite(declaredExpiry))
+    return { status: "suppressed", reason: "expiry_unavailable" };
+  const expiresAt = new Date(
+    Math.min(createdAt.getTime() + 24 * 3_600_000, declaredExpiry),
+  );
+  if (expiresAt <= now) return { status: "suppressed", reason: "expired" };
   // Only a fixed server-rendered authentication template can be essential.
   // A raw message's tag, metadata or urgency never grants this exemption.
   const essential =
@@ -71,9 +81,7 @@ export async function deliverEmailWithPolicy<T>(
     const category = (row.template_alias ?? row.tag ?? "other").slice(0, 60);
     const perCategory = prefs[category] ?? {};
     const email = prefs.email ?? {};
-    const expiresAt = new Date(
-      new Date(row.created_at ?? now).getTime() + 24 * 3_600_000,
-    );
+
     const digestDaily = (email.digest ?? "daily") === "daily";
     const mapped = {
       ...prefs,
@@ -82,7 +90,10 @@ export async function deliverEmailWithPolicy<T>(
         maxPerDay: digestDaily ? 1 : email.maxPerDay,
         minIntervalMinutes: digestDaily ? 1440 : email.minIntervalMinutes,
       },
-      [category]: { ...perCategory, push: perCategory === false ? false : perCategory.email },
+      [category]: {
+        ...perCategory,
+        push: perCategory === false ? false : perCategory.email,
+      },
     };
     const relevant = await notificationStillRelevant(
       tx,
@@ -110,7 +121,7 @@ export async function deliverEmailWithPolicy<T>(
         reason: "marketing_disabled",
         nextAttemptAt: null,
       };
-    if (essential)
+    if (essential && relevant)
       policy = {
         status: "eligible",
         reason: "governed_authentication_template",

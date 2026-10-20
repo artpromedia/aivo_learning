@@ -35,7 +35,6 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 
-from ..services.capture_upload_policy import require_capture_upload
 from ..auth import _security, require_auth, require_internal_service
 from ..services.budget_caps import (
     BudgetExceeded,
@@ -44,6 +43,7 @@ from ..services.budget_caps import (
     require_tenant_budget,
     tenant_budget_required_envelope,
 )
+from ..services.capture_upload_policy import require_capture_upload
 from ..services.media_gateway import (
     STT_MODEL_PRIORITY,
     MediaEgressFailed,

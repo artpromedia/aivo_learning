@@ -6,13 +6,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+
 from ai_svc.services.capacity_context import (
     VERIFIED_CAPACITY_CLASS,
     VERIFIED_CAPACITY_TENANT,
     capacity_headers,
 )
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
 
 
 class CapacitySigningTests(unittest.TestCase):
@@ -28,7 +29,8 @@ class CapacitySigningTests(unittest.TestCase):
 
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         public = key.public_key().public_numbers()
-        integer = lambda n: b64url_encode(n.to_bytes((n.bit_length() + 7) // 8, "big"))
+        def integer(n):
+            return b64url_encode(n.to_bytes((n.bit_length() + 7) // 8, "big"))
         jwk = JwkKey.from_jwk(
             {
                 "kid": "synthetic",

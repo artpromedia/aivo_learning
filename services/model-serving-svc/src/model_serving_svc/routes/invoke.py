@@ -58,15 +58,7 @@ from typing import Any
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse, Response
-from sqlalchemy import text
-from sqlalchemy.exc import ProgrammingError
-from sqlalchemy.orm import Session
-from starlette.concurrency import run_in_threadpool
-from starlette.requests import Request
-
-from model_serving_svc import admission, guardrail_hook, kill_switch, observability, serving_ceiling
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
-from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
 from model_serving_svc.runtime_identity import digest_matches, runtime_headers, stage_rank
 from model_serving_svc.scorecard_authority import (
@@ -74,6 +66,14 @@ from model_serving_svc.scorecard_authority import (
     TRAFFIC_BINDING_SQL,
     traffic_binding_issues,
 )
+from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
+from starlette.requests import Request
+
+from model_serving_svc import admission, guardrail_hook, kill_switch, observability, serving_ceiling
+from model_serving_svc.db import registry_query
 from model_serving_svc.workload_identity import WorkloadPrincipal, require_invoke
 
 router = APIRouter()
@@ -251,7 +251,7 @@ async def _admit(
                 raise
             except BaseException as exc:
                 lease.release(ok=True)
-                if isinstance(exc, __import__("asyncio").CancelledError):
+                if not isinstance(exc, Exception):
                     raise
                 raise admission.AdmissionRefused(503, "shared-capacity-context-unavailable", 2.0) from None
     except admission.AdmissionRefused as exc:

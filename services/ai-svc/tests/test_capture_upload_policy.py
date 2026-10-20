@@ -3,8 +3,9 @@ import unittest
 from unittest.mock import patch
 
 import httpx
-from ai_svc.services.capture_upload_policy import require_capture_upload
 from fastapi import HTTPException
+
+from ai_svc.services.capture_upload_policy import require_capture_upload
 
 
 class CaptureUploadPolicyTests(unittest.IsolatedAsyncioTestCase):
