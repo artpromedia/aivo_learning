@@ -137,7 +137,7 @@ export async function HeroSection() {
                 {/* muted-strong: plain muted is 4.33 on the violet-50 tile — under AA. */}
                 <p className="font-body text-xs font-semibold text-muted-strong">{t("card.lessonMeta")}</p>
               </div>
-              <span className="shrink-0 rounded-pill bg-gradient-primary-br px-3.5 py-2 font-body text-xs font-extrabold text-ink-inverse">
+              <span className="shrink-0 rounded-pill border border-violet-200 bg-violet-50 px-3.5 py-2 font-body text-xs font-extrabold text-violet-800">
                 {t("card.start")}
               </span>
             </div>

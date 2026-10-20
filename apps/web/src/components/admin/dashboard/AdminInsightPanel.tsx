@@ -65,6 +65,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         unit={unit}
         labels={labels}
         series={panel.series.map((s) => ({ label: ft(t, s.label), values: s.values }))}
+        formatNumber={(value) => format.number(value)}
         tableLabel={t("admin.dashboard.chart.viewAsTable")}
         tableEmptyLabel={t("admin.dashboard.chart.noObservation")}
       />
@@ -77,6 +78,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         description={description}
         unit={unit}
         data={panel.data.map((d) => ({ label: ftLabel(t, d.label), value: d.value, tone: d.tone }))}
+        formatNumber={(value) => format.number(value)}
         tableLabel={t("admin.dashboard.chart.viewAsTable")}
       />
     );
@@ -88,6 +90,8 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         description={description}
         slices={panel.slices.map((s) => ({ label: ftLabel(t, s.label), value: s.value }))}
         centerLabel={ft(t, panel.centerLabel)}
+        formatNumber={(value) => format.number(value)}
+        formatPercent={(value) => format.number(value, { style: "percent" })}
         tableLabel={t("admin.dashboard.chart.viewAsTable")}
         shareLabel={t("admin.dashboard.chart.share")}
       />
@@ -113,7 +117,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
             >
               ⓘ
             </summary>
-            <p className="absolute end-0 top-full z-10 mt-1 w-64 rounded-card border border-default bg-card p-3 text-xs text-ink shadow-card">
+            <p className="absolute end-0 top-full z-10 mt-1 w-[min(16rem,calc(100vw-2rem))] rounded-card border border-default bg-card p-3 text-xs text-ink shadow-card">
               {ft(t, panel.methodology)}
             </p>
           </details>

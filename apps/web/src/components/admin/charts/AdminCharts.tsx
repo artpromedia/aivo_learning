@@ -21,9 +21,15 @@ import {
   donutArcs,
   linePath,
   niceCeil,
+  observedSegments,
+  trendMarkerIndices,
   type Pt,
 } from "@aivo/admin-contracts";
 import type { ReactNode } from "react";
+
+const defaultFormatNumber = (n: number) => new Intl.NumberFormat("en-US").format(n);
+const formatSafeNumber = (n: number, formatNumber: (n: number) => string) =>
+  Number.isFinite(n) ? formatNumber(n) : "—";
 
 /** Color + dash + marker per series — color is never the only channel. */
 export const SERIES_STYLE = [
@@ -43,10 +49,12 @@ export function ChartDataTable({
   caption,
   columns,
   rows,
+  formatNumber = defaultFormatNumber,
 }: {
   caption: string;
   columns: string[];
   rows: (string | number)[][];
+  formatNumber?: (n: number) => string;
 }) {
   return (
     <details className="mt-2 text-sm">
@@ -73,7 +81,7 @@ export function ChartDataTable({
               <tr key={i}>
                 {row.map((cell, j) => (
                   <td key={j} className="border-b border-default px-2 py-1 text-muted">
-                    {cell}
+                    {typeof cell === "number" ? formatSafeNumber(cell, formatNumber) : cell}
                   </td>
                 ))}
               </tr>
@@ -105,6 +113,7 @@ export function AdminTrendChart({
   series,
   tableLabel,
   tableEmptyLabel,
+  formatNumber = defaultFormatNumber,
   height = 180,
 }: {
   id: string;
@@ -112,110 +121,124 @@ export function AdminTrendChart({
   description: string;
   unit: string;
   labels: string[];
-  series: Array<{ label: string; values: Array<number | null> }>;
+  series: Array<{ label: string; values: Array<number | null | undefined> }>;
   tableLabel: string;
   tableEmptyLabel: string;
+  formatNumber?: (n: number) => string;
   height?: number;
 }) {
+  if (series.some((s) => s.values.length !== labels.length)) {
+    return (
+      <figure>
+        <p role="status" className="text-sm text-muted">
+          Chart data is incomplete — values unavailable, not zero.
+        </p>
+      </figure>
+    );
+  }
   const width = 640;
-  const padX = 34;
+  const padX = 56;
   const padY = 16;
   const innerW = width - padX * 2;
   const innerH = height - padY * 2;
-  const allValues = series.flatMap((s) => s.values.filter((v): v is number => v !== null));
+  const allValues = series.flatMap((s) =>
+    s.values.filter((v): v is number => typeof v === "number" && Number.isFinite(v)),
+  );
   const max = niceCeil(Math.max(1, ...allValues));
   const n = Math.max(1, labels.length - 1);
   const pointAt = (index: number, value: number): Pt => ({
     x: padX + (index / n) * innerW,
     y: padY + innerH - (value / max) * innerH,
   });
-  // Split each series into contiguous observed segments (gaps break lines).
-  const segmentsOf = (values: Array<number | null>): Pt[][] => {
-    const segments: Pt[][] = [];
-    let current: Pt[] = [];
-    values.forEach((v, i) => {
-      if (v === null) {
-        if (current.length > 0) segments.push(current);
-        current = [];
-      } else {
-        current.push(pointAt(i, v));
-      }
-    });
-    if (current.length > 0) segments.push(current);
-    return segments;
-  };
-  const markerEvery = Math.max(1, Math.ceil(labels.length / 16));
   const midIndex = Math.floor(labels.length / 2);
+  const ticks = [0, 0.5, 1].map((fraction) => ({
+    y: padY + innerH - fraction * innerH,
+    value: Math.round(fraction * max),
+  }));
+  const labelIndices = [0, midIndex, labels.length - 1]
+    .filter((index, position, values) => labels[index] !== undefined && values.indexOf(index) === position);
   return (
     <figure>
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-labelledby={`${id}-title ${id}-desc`}
-        className="w-full"
-      >
-        <title id={`${id}-title`}>{title}</title>
-        <desc id={`${id}-desc`}>{description}</desc>
-        {[0, 0.5, 1].map((f) => {
-          const y = padY + innerH - f * innerH;
-          return (
-            <g key={f}>
-              <line x1={padX} x2={width - padX} y1={y} y2={y} className="stroke-slate-200" strokeWidth={1} />
-              <text x={padX - 6} y={y + 4} textAnchor="end" className="fill-slate-500 text-[10px]">
-                {Math.round(f * max)}
-              </text>
-            </g>
-          );
-        })}
-        {series.map((s, si) => {
-          const style = SERIES_STYLE[si % SERIES_STYLE.length];
-          const segments = segmentsOf(s.values);
-          return (
-            <g key={s.label}>
-              {si === 0 &&
-                segments.map((seg, gi) =>
-                  seg.length > 1 ? (
+      <div className="relative">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-labelledby={`${id}-title ${id}-desc`}
+          className="w-full"
+        >
+          <title id={`${id}-title`}>{title}</title>
+          <desc id={`${id}-desc`}>{description}</desc>
+          {ticks.map((tick) => (
+            <line
+              key={tick.y}
+              x1={padX}
+              x2={width - padX}
+              y1={tick.y}
+              y2={tick.y}
+              className="stroke-slate-200"
+              strokeWidth={1}
+            />
+          ))}
+          {series.map((s, si) => {
+            const style = SERIES_STYLE[si % SERIES_STYLE.length];
+            const segments = observedSegments(s.values);
+            const markers = new Set(trendMarkerIndices(s.values));
+            const pointsBySegment = segments.map((segment) =>
+              Array.from({ length: segment.end - segment.start + 1 }, (_, offset) => {
+                const index = segment.start + offset;
+                return pointAt(index, s.values[index] as number);
+              }),
+            );
+            return (
+              <g key={s.label}>
+                {si === 0 &&
+                  pointsBySegment.map((points, index) =>
+                    points.length > 1 ? (
+                      <path
+                        key={`area-${index}`}
+                        d={areaPath(points, padY + innerH)}
+                        className={`${style.fill} opacity-10`}
+                      />
+                    ) : null,
+                  )}
+                {pointsBySegment.map((points, index) =>
+                  points.length > 1 ? (
                     <path
-                      key={`area-${gi}`}
-                      d={areaPath(seg, padY + innerH)}
-                      className={`${style.fill} opacity-10`}
+                      key={`line-${index}`}
+                      d={linePath(points)}
+                      fill="none"
+                      strokeWidth={2}
+                      strokeDasharray={style.dash}
+                      className={style.stroke}
                     />
                   ) : null,
                 )}
-              {segments.map((seg, gi) =>
-                seg.length > 1 ? (
-                  <path
-                    key={`line-${gi}`}
-                    d={linePath(seg)}
-                    fill="none"
-                    strokeWidth={2}
-                    strokeDasharray={style.dash}
-                    className={style.stroke}
-                  />
-                ) : null,
-              )}
-              {s.values.map((v, i) =>
-                v !== null && (i % markerEvery === 0 || i === labels.length - 1) ? (
-                  <Marker key={i} shape={style.marker} {...pointAt(i, v)} className={style.fill} />
-                ) : null,
-              )}
-            </g>
-          );
-        })}
-        {[0, midIndex, labels.length - 1]
-          .filter((i, idx, arr) => labels[i] !== undefined && arr.indexOf(i) === idx)
-          .map((i) => (
-            <text
-              key={i}
-              x={padX + (i / n) * innerW}
-              y={height - 2}
-              textAnchor="middle"
-              className="fill-slate-500 text-[10px]"
-            >
-              {labels[i]}
-            </text>
-          ))}
-      </svg>
+                {s.values.map((value, index) =>
+                  markers.has(index) && typeof value === "number" && Number.isFinite(value) ? (
+                    <Marker key={index} shape={style.marker} {...pointAt(index, value)} className={style.fill} />
+                  ) : null,
+                )}
+              </g>
+            );
+          })}
+        </svg>
+        {ticks.map((tick) => (
+          <span
+            key={tick.y}
+            className="absolute text-xs font-semibold text-muted"
+            style={{ insetInlineStart: 0, top: `${(tick.y / height) * 100}%`, transform: "translateY(-50%)" }}
+          >
+            {formatNumber(tick.value)}
+          </span>
+        ))}
+      </div>
+      <div
+        className="mt-1 flex justify-between text-xs font-semibold text-muted"
+        style={{ marginInlineStart: padX, marginInlineEnd: padX }}
+        dir="ltr"
+      >
+        {labelIndices.map((index) => <span key={index} dir="auto">{labels[index]}</span>)}
+      </div>
       <figcaption className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         <span>{unit}</span>
         {series.map((s, si) => {
@@ -236,8 +259,13 @@ export function AdminTrendChart({
         columns={[title, ...series.map((s) => s.label)]}
         rows={labels.map((label, i) => [
           label,
-          ...series.map((s) => (s.values[i] === null ? tableEmptyLabel : String(s.values[i]))),
+          ...series.map((s) =>
+            typeof s.values[i] === "number" && Number.isFinite(s.values[i])
+              ? formatNumber(s.values[i] as number)
+              : tableEmptyLabel,
+          ),
         ])}
+        formatNumber={formatNumber}
       />
     </figure>
   );
@@ -250,6 +278,8 @@ export function AdminBarsChart({
   unit,
   data,
   tableLabel,
+  tableEmptyLabel = "—",
+  formatNumber = defaultFormatNumber,
   height = 150,
 }: {
   id: string;
@@ -258,39 +288,80 @@ export function AdminBarsChart({
   unit: string;
   data: Array<{ label: string; value: number; tone?: "ok" | "warn" | "danger" | "neutral" }>;
   tableLabel: string;
+  tableEmptyLabel?: string;
+  formatNumber?: (n: number) => string;
   height?: number;
 }) {
   const width = 640;
+  const horizontal = data.length > 4 || data.some((datum) => datum.label.length > 14);
+  const maxValue = Math.max(1, ...data.map((datum) => Number.isFinite(datum.value) ? datum.value : 0));
   const rects = bars(
-    data.map((d) => d.value),
+    data.map((d) => Number.isFinite(d.value) ? d.value : 0),
     { width, height, gap: 14, padY: 8 },
   );
   return (
     <figure>
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${id}-title ${id}-desc`} className="w-full">
-        <title id={`${id}-title`}>{title}</title>
-        <desc id={`${id}-desc`}>{description}</desc>
-        <line x1={0} x2={width} y1={height - 1} y2={height - 1} className="stroke-slate-200" />
-        {rects.map((r, i) => (
-          <rect
-            key={i}
-            x={r.x}
-            y={data[i].value > 0 ? Math.min(r.y, height - 3) : r.y}
-            width={r.width}
-            height={data[i].value > 0 ? Math.max(r.height, 2) : r.height}
-            rx={4}
-            className={data[i].tone ? TONE_FILL[data[i].tone!] : "fill-primary"}
-          />
-        ))}
-      </svg>
-      <figcaption className="mt-1 grid gap-x-3 text-xs text-muted" style={{ gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` }}>
-        {data.map((d) => (
-          <span key={d.label} className="truncate text-center" title={d.label}>
-            {d.label} · <strong className="text-ink">{d.value.toLocaleString("en-US")}</strong>
-          </span>
-        ))}
-      </figcaption>
-      <ChartDataTable caption={tableLabel} columns={[title, unit]} rows={data.map((d) => [d.label, d.value])} />
+      {horizontal ? (
+        <div role="list" aria-label={`${title}. ${description}`} className="space-y-2">
+          {data.map((datum) => {
+            const value = Number.isFinite(datum.value) ? datum.value : null;
+            const fill = datum.tone ? TONE_FILL[datum.tone] : "fill-primary";
+            return (
+              <div key={datum.label} role="listitem" className="grid grid-cols-[minmax(0,1.3fr)_minmax(3rem,2fr)_auto] items-center gap-2 text-xs">
+                <span className="break-words text-muted">{datum.label}</span>
+                <span className="h-3 overflow-hidden rounded-full bg-slate-100">
+                  <span
+                    className={`block h-full rounded-full ${fill.replace(/^fill-/, "bg-")}`}
+                    style={{ width: `${value === null ? 0 : Math.max(0, value) / maxValue * 100}%` }}
+                  />
+                </span>
+                <strong className="min-w-[3rem] text-end tabular-nums text-ink">
+                  {value === null ? tableEmptyLabel : formatNumber(value)}
+                </strong>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${id}-title ${id}-desc`} className="w-full">
+            <title id={`${id}-title`}>{title}</title>
+            <desc id={`${id}-desc`}>{description}</desc>
+            <line x1={0} x2={width} y1={height - 1} y2={height - 1} className="stroke-slate-200" />
+            {rects.map((rect, index) => (
+              <rect
+                key={index}
+                x={rect.x}
+                y={data[index].value > 0 ? Math.min(rect.y, height - 3) : rect.y}
+                width={rect.width}
+                height={data[index].value > 0 ? Math.max(rect.height, 2) : rect.height}
+                rx={4}
+                className={data[index].tone ? TONE_FILL[data[index].tone!] : "fill-primary"}
+              />
+            ))}
+          </svg>
+          <figcaption className="mt-1 grid gap-x-3 text-xs text-muted" style={{ gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` }}>
+            {data.map((datum) => (
+              <span key={datum.label} className="min-w-0 break-words px-1 text-center">
+                {datum.label}
+                <strong className="block tabular-nums text-ink">
+                  {Number.isFinite(datum.value) ? formatNumber(datum.value) : tableEmptyLabel}
+                </strong>
+              </span>
+            ))}
+          </figcaption>
+        </>
+      )}
+      <div className="mt-1 text-xs text-muted">{unit}</div>
+      <ChartDataTable
+        caption={tableLabel}
+        columns={[title, unit]}
+        rows={data.map((datum) => [
+          datum.label,
+          Number.isFinite(datum.value) ? formatNumber(datum.value) : tableEmptyLabel,
+        ])}
+        formatNumber={formatNumber}
+      />
     </figure>
   );
 }
@@ -303,6 +374,8 @@ export function AdminDonutChart({
   centerLabel,
   tableLabel,
   shareLabel,
+  formatNumber = defaultFormatNumber,
+  formatPercent = (value) => `${Math.round(value * 100)}%`,
   size = 156,
   thickness = 24,
 }: {
@@ -313,14 +386,14 @@ export function AdminDonutChart({
   centerLabel: string;
   tableLabel: string;
   shareLabel: string;
+  formatNumber?: (n: number) => string;
+  formatPercent?: (n: number) => string;
   size?: number;
   thickness?: number;
 }) {
-  const arcs = donutArcs(
-    slices.map((s) => s.value),
-    { size, thickness },
-  );
-  const total = slices.reduce((sum, s) => sum + s.value, 0);
+  const values = slices.map((slice) => Number.isFinite(slice.value) ? Math.max(0, slice.value) : 0);
+  const arcs = donutArcs(values, { size, thickness });
+  const total = values.reduce((sum, value) => sum + value, 0);
   const FILLS = ["fill-primary", "fill-teal-500", "fill-amber-400", "fill-slate-300"];
   return (
     <figure className="flex flex-wrap items-center gap-5">
@@ -331,24 +404,24 @@ export function AdminDonutChart({
           <path key={i} d={arc.d} className={FILLS[i % FILLS.length]} />
         ))}
         <text x={size / 2} y={size / 2 - 2} textAnchor="middle" className="fill-ink text-lg font-bold">
-          {total.toLocaleString("en-US")}
+          {formatNumber(total)}
         </text>
-        <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-slate-500 text-[10px]">
+        <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-slate-500 text-xs">
           {centerLabel}
         </text>
       </svg>
       <div className="min-w-0 flex-1">
         <ul className="space-y-1 text-sm">
           {slices.map((s, i) => (
-            <li key={s.label} className="flex items-center gap-2">
+            <li key={s.label} className="flex items-start gap-2 text-xs">
               <svg viewBox="0 0 10 10" className="h-2.5 w-2.5 shrink-0" aria-hidden="true">
                 <rect width={10} height={10} rx={2} className={FILLS[i % FILLS.length]} />
               </svg>
-              <span className="truncate text-muted">{s.label}</span>
-              <span className="ms-auto font-semibold tabular-nums text-ink">
-                {s.value.toLocaleString("en-US")}
+              <span className="min-w-0 flex-1 break-words text-muted">{s.label}</span>
+              <span className="shrink-0 text-end font-semibold tabular-nums text-ink">
+                {formatSafeNumber(s.value, formatNumber)}
                 <span className="ms-1 font-normal text-muted">
-                  {total > 0 ? `(${Math.round((s.value / total) * 100)}%)` : ""}
+                  {total > 0 ? `(${formatPercent(values[i] / total)})` : ""}
                 </span>
               </span>
             </li>
@@ -357,7 +430,12 @@ export function AdminDonutChart({
         <ChartDataTable
           caption={tableLabel}
           columns={[title, centerLabel, shareLabel]}
-          rows={slices.map((s) => [s.label, s.value, total > 0 ? `${Math.round((s.value / total) * 100)}%` : "—"])}
+          rows={slices.map((s, i) => [
+            s.label,
+            Number.isFinite(s.value) ? formatNumber(s.value) : "—",
+            total > 0 ? formatPercent(values[i] / total) : "—",
+          ])}
+          formatNumber={formatNumber}
         />
       </div>
     </figure>

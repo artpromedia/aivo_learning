@@ -127,6 +127,12 @@ describe("IntakeForm (discovery)", () => {
     render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);
     await click(submitButton());
     expect(submitMock).not.toHaveBeenCalled();
+    const summary = q('[role="alert"]');
+    expect(summary.textContent).toContain(copy.validation.summary);
+    expect(document.activeElement).toBe(summary);
+    for (const field of ["name", "email", "organization", "role"] as const) {
+      expect(summary.querySelector(`a[href="#intake-${field}"]`)).not.toBeNull();
+    }
     for (const field of ["name", "email", "organization", "role"] as const) {
       expect(q(`#intake-${field}`).getAttribute("aria-invalid")).toBe("true");
       expect(q(`#intake-${field}-error`).textContent).toContain(copy.validation[field]);
@@ -134,6 +140,7 @@ describe("IntakeForm (discovery)", () => {
     expect(q('[data-testid="intake-form"]').getAttribute("data-phase")).toBe("idle");
     // fixing a field clears its own error
     await typeInto(q("#intake-name"), "Jordan");
+    expect(q<HTMLInputElement>("#intake-name").value).toBe("Jordan");
     expect(q("#intake-name").getAttribute("aria-invalid")).toBe("false");
   });
 

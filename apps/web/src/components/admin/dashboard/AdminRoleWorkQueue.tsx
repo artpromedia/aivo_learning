@@ -91,7 +91,7 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
                         className={`border-b border-default px-2 py-2 ${cell.strong ? "font-semibold text-ink" : "text-muted"}`}
                       >
                         {i === 0 && row.href ? (
-                          <Link href={row.href} className="hover:text-primary hover:underline">
+                          <Link href={row.href} className="underline underline-offset-2 hover:text-primary">
                             {inner}
                           </Link>
                         ) : (

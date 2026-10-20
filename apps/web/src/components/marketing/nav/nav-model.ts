@@ -17,6 +17,8 @@ export interface NavItem {
   href: string;
   /** i18n key suffix under `marketing.nav.notes` — a small qualifier chip. */
   note?: "readinessGated" | "device";
+  /** i18n key suffix under `marketing.nav.descriptions`. */
+  description?: string;
   /** Hidden until the named approval flag is on. */
   requiresFlag?: "locale.ar.published";
 }
@@ -33,15 +35,15 @@ export const NAV: readonly NavGroup[] = [
     id: "platform",
     key: "platform",
     items: [
-      { key: "howItWorks", href: "/platform" },
-      { key: "learnerProfile", href: "/platform/learner-profile" },
-      { key: "tutors", href: "/platform/tutors" },
-      { key: "teams", href: "/platform/teams" },
-      { key: "insights", href: "/platform/insights" },
-      { key: "iepSupport", href: "/platform/iep-support" },
-      { key: "focus", href: "/platform/focus", note: "readinessGated" },
-      { key: "aivoPad", href: "/aivo-pad", note: "device" },
-      { key: "whyAivo", href: "/why-aivo" },
+      { key: "howItWorks", href: "/platform", description: "howItWorks" },
+      { key: "learnerProfile", href: "/platform/learner-profile", description: "learnerProfile" },
+      { key: "tutors", href: "/platform/tutors", description: "tutors" },
+      { key: "teams", href: "/platform/teams", description: "teams" },
+      { key: "insights", href: "/platform/insights", description: "insights" },
+      { key: "iepSupport", href: "/platform/iep-support", description: "iepSupport" },
+      { key: "focus", href: "/platform/focus", note: "readinessGated", description: "focus" },
+      { key: "aivoPad", href: "/aivo-pad", note: "device", description: "aivoPad" },
+      { key: "whyAivo", href: "/why-aivo", description: "whyAivo" },
     ],
   },
   {

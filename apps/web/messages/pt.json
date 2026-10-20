@@ -8222,6 +8222,17 @@
         "terms": "Termos",
         "coppa": "Aviso COPPA",
         "ferpa": "Aviso FERPA"
+      },
+      "descriptions": {
+        "howItWorks": "Da primeira avaliação às aulas diárias",
+        "learnerProfile": "Como a Aivo aprende o que funciona para seu filho",
+        "tutors": "Guias por matéria que se adaptam ao estudante",
+        "teams": "Compartilhe o progresso com professores e terapeutas",
+        "insights": "Resumos de progresso para orientar adultos",
+        "iepSupport": "Prática e registros alinhados às metas do IEP",
+        "focus": "Recurso adicional para atenção e ritmo",
+        "aivoPad": "Um tablet de aprendizagem feito para a Aivo",
+        "whyAivo": "O que torna a Aivo diferente"
       }
     },
     "hero": {
@@ -11807,7 +11818,7 @@
     "cta": {
       "startFree": "Comece grátis",
       "startFreeForMyLearner": "Comece grátis para meu aluno",
-      "bookDiscoveryCall": "Agende uma conversa de descoberta",
+      "bookDiscoveryCall": "Solicitar uma conversa de descoberta",
       "explorePartnership": "Explore uma parceria",
       "seeFirstJourney": "Veja a primeira jornada de aprendizado Aivo",
       "seeFamilyPricing": "Veja os preços para famílias",
@@ -11871,7 +11882,7 @@
           "subtitle": "Do Perfil do Aluno dela · atualizado após cada sessão",
           "lessonTitle": "Aquecimento de frações com Nova",
           "lessonMeta": "15 min · ritmo de sessão curta · apoio de áudio ativado",
-          "start": "Começar",
+          "start": "A seguir",
           "whyLabel": "Por que isto, por que agora",
           "why": "Maya confundiu 3/4 e 4/3 na terça-feira. Nova reensina com barras visuais de frações antes de apresentar material novo.",
           "transparency": "Os adultos também veem esse raciocínio. Nada é uma caixa-preta."
@@ -11903,7 +11914,7 @@
           "institution": {
             "title": "Escolas e instituições",
             "job": "\"Ofereça apoio diário a uma população definida de alunos e leve evidências de implementação ao meu conselho.\"",
-            "cta": "Agendar uma chamada de descoberta"
+            "cta": "Solicitar uma conversa de descoberta"
           },
           "partner": {
             "title": "Fornecedores e parceiros estratégicos",
@@ -13040,7 +13051,7 @@
         "hero": {
           "eyebrow": "Preços para famílias",
           "title": "Comece grátis. Faça o upgrade só quando valer a pena.",
-          "lede": "Todas as famílias começam no plano gratuito e veem sessões reais antes de qualquer conversa sobre pagamento. Os preços abaixo vêm do catálogo de planos ativo, nunca de texto de marketing.",
+          "lede": "Todas as famílias começam no plano gratuito e experimentam sessões reais antes de conversar sobre pagamentos.",
           "note": "Planos mensais. Cancele quando quiser."
         },
         "scholarship": {
@@ -13577,7 +13588,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "Agende uma chamada de descoberta | Aivo Learning",
+          "title": "Solicitar uma conversa de descoberta | Aivo Learning",
           "description": "Uma sessão de trabalho, não uma apresentação de vendas: sua população de estudantes, seu desafio, seus critérios de sucesso. Respondemos em um dia útil."
         },
         "breadcrumb": "Descoberta",
@@ -13701,7 +13712,8 @@
             "email": "Informe um e-mail de trabalho válido.",
             "organization": "Informe sua organização.",
             "role": "Escolha o tipo de organização.",
-            "message": "Esta mensagem é longa demais."
+            "message": "Esta mensagem é longa demais.",
+            "summary": "Corrija os seguintes campos:"
           }
         }
       },
@@ -14015,7 +14027,8 @@
             "email": "Informe um e-mail de trabalho válido.",
             "organization": "Informe sua organização.",
             "role": "Escolha o tipo de organização.",
-            "message": "Esta mensagem é longa demais."
+            "message": "Esta mensagem é longa demais.",
+            "summary": "Corrija os seguintes campos:"
           }
         }
       },
@@ -14273,15 +14286,12 @@
           "points": [
             "Sessões adaptativas com as matérias principais",
             "O Perfil de Aprendizagem Adaptativa Aivo completo",
-            "Resumos de progresso em linguagem simples",
-            "Sua conta de responsável — convide cuidadores, professores e terapeutas em um plano pago"
+            "Resumos de progresso em linguagem simples"
           ]
         },
         "pro": {
           "for": "Para avançar com foco",
           "points": [
-            "Mais tempo de ensino semanal",
-            "Disciplinas adicionais à sua escolha",
             "Prática e documentação de IEP alinhadas aos objetivos",
             "Relatórios completos com exportação"
           ]
@@ -14289,9 +14299,6 @@
         "premium": {
           "for": "Tudo desbloqueado",
           "points": [
-            "Todo o tempo de instrução disponível da Aivo",
-            "Todas as matérias e todos os tutores",
-            "O conjunto completo de assentos de colaboração",
             "Suporte prioritário"
           ]
         }
@@ -14408,7 +14415,7 @@
       "school": {
         "title": "Você é uma escola?",
         "body": "Pilotos, apoio à implementação e medidas de sucesso são tratados em uma conversa separada.",
-        "cta": "Agendar uma conversa inicial"
+        "cta": "Solicitar uma conversa de descoberta"
       },
       "band": {
         "title": "Comece pela aprendizagem, não por um compromisso de assinatura.",

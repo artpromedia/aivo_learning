@@ -8222,6 +8222,17 @@
         "terms": "Términos",
         "coppa": "Aviso de COPPA",
         "ferpa": "Aviso de FERPA"
+      },
+      "descriptions": {
+        "howItWorks": "De la primera evaluación a las lecciones diarias",
+        "learnerProfile": "Cómo Aivo descubre qué funciona para tu hijo",
+        "tutors": "Guías por materia que se adaptan a cada estudiante",
+        "teams": "Comparte avances con docentes y terapeutas",
+        "insights": "Resúmenes de progreso para orientar a los adultos",
+        "iepSupport": "Práctica y registros alineados con objetivos IEP",
+        "focus": "Complemento de apoyo a la atención y el ritmo",
+        "aivoPad": "Una tableta de aprendizaje para Aivo",
+        "whyAivo": "Qué hace diferente a Aivo"
       }
     },
     "hero": {
@@ -11807,7 +11818,7 @@
     "cta": {
       "startFree": "Empieza gratis",
       "startFreeForMyLearner": "Empieza gratis para mi estudiante",
-      "bookDiscoveryCall": "Reserva una llamada de descubrimiento",
+      "bookDiscoveryCall": "Solicitar una llamada de descubrimiento",
       "explorePartnership": "Explora una alianza",
       "seeFirstJourney": "Ve la primera experiencia de aprendizaje de Aivo",
       "seeFamilyPricing": "Ve los precios para familias",
@@ -11871,7 +11882,7 @@
           "subtitle": "De su Perfil del Estudiante · actualizado después de cada sesión",
           "lessonTitle": "Calentamiento de fracciones con Nova",
           "lessonMeta": "15 min · ritmo de sesiones cortas · apoyo de audio activado",
-          "start": "Comenzar",
+          "start": "A continuación",
           "whyLabel": "Por qué esto, por qué ahora",
           "why": "Maya confundió 3/4 y 4/3 el martes. Nova vuelve a enseñar con barras visuales de fracciones antes del material nuevo.",
           "transparency": "Los adultos también ven este razonamiento. Nada es una caja negra."
@@ -11903,7 +11914,7 @@
           "institution": {
             "title": "Escuelas e instituciones",
             "job": "\"Brinda a una población definida de estudiantes apoyo diario, y presenta evidencia de implementación a mi consejo directivo.\"",
-            "cta": "Reservar una llamada de descubrimiento"
+            "cta": "Solicitar una llamada de descubrimiento"
           },
           "partner": {
             "title": "Proveedores y socios estratégicos",
@@ -13040,7 +13051,7 @@
         "hero": {
           "eyebrow": "Precios para familias",
           "title": "Empieza gratis. Mejora tu plan solo cuando lo merezca.",
-          "lede": "Cada familia empieza con el plan gratuito y ve sesiones reales antes de cualquier conversación sobre pagos. Los precios a continuación vienen del catálogo de planes en vivo, nunca de textos de marketing.",
+          "lede": "Cada familia empieza con el plan gratuito y prueba sesiones reales antes de hablar sobre pagos.",
           "note": "Planes mensuales. Cancela cuando quieras."
         },
         "scholarship": {
@@ -13577,7 +13588,7 @@
       },
       "discovery": {
         "meta": {
-          "title": "Reserva una llamada de descubrimiento | Aivo Learning",
+          "title": "Solicitar una llamada de descubrimiento | Aivo Learning",
           "description": "Una sesión de trabajo, no un discurso de venta: tu población de estudiantes, tu desafío, tus criterios de éxito. Respondemos en un día hábil."
         },
         "breadcrumb": "Descubrimiento",
@@ -13701,7 +13712,8 @@
             "email": "Añade un correo de trabajo válido.",
             "organization": "Añade tu organización.",
             "role": "Elige el tipo de organización.",
-            "message": "Este mensaje es demasiado largo."
+            "message": "Este mensaje es demasiado largo.",
+            "summary": "Corrige los siguientes campos:"
           }
         }
       },
@@ -14015,7 +14027,8 @@
             "email": "Añade un correo de trabajo válido.",
             "organization": "Añade tu organización.",
             "role": "Elige el tipo de organización.",
-            "message": "Este mensaje es demasiado largo."
+            "message": "Este mensaje es demasiado largo.",
+            "summary": "Corrige los siguientes campos:"
           }
         }
       },
@@ -14273,15 +14286,12 @@
           "points": [
             "Sesiones adaptativas con las materias principales",
             "El Perfil de Aprendizaje Adaptativo de Aivo completo",
-            "Resúmenes de progreso en lenguaje sencillo",
-            "Tu cuenta de familia; invita a cuidadores, docentes y terapeutas en un plan de pago"
+            "Resúmenes de progreso en lenguaje sencillo"
           ]
         },
         "pro": {
           "for": "Para avanzar con foco",
           "points": [
-            "Más tiempo de instrucción semanal",
-            "Materias adicionales de tu elección",
             "Práctica y documentación IEP alineadas con los objetivos",
             "Informes completos con exportación"
           ]
@@ -14289,9 +14299,6 @@
         "premium": {
           "for": "Todo desbloqueado",
           "points": [
-            "Todo el tiempo de instrucción incluido de Aivo",
-            "Todas las materias y todos los tutores",
-            "El conjunto completo de espacios de colaboración",
             "Soporte prioritario"
           ]
         }
@@ -14408,7 +14415,7 @@
       "school": {
         "title": "¿Eres un colegio?",
         "body": "Los pilotos, el apoyo a la implementación y las medidas de éxito se gestionan en una conversación aparte.",
-        "cta": "Reservar una llamada de descubrimiento"
+        "cta": "Solicitar una llamada de descubrimiento"
       },
       "band": {
         "title": "Empieza por el aprendizaje, no por un compromiso de suscripción.",
