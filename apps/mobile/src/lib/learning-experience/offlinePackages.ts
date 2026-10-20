@@ -46,7 +46,13 @@ export interface OfflineManifestKeySet {
   algorithm: "Ed25519";
   signatureFormat: string;
   canonicalization: string;
-  keys: Array<{ keyId: string; publicKey: string }>;
+  keys: Array<{
+    keyId: string;
+    algorithm: "Ed25519";
+    publicKeyRaw: string;
+    status: "current" | "previous";
+    ephemeral: boolean;
+  }>;
 }
 export interface OfflinePackageStore {
   list(accountId: string): Promise<OfflinePackageRecord[]>;

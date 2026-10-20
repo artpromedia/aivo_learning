@@ -13,9 +13,11 @@ import {
   type OfflinePackageStore,
   type OfflinePackageTransport,
 } from "../../lib/learning-experience/offlinePackages";
+import { createManifestSignatureVerifier } from "../../lib/learning-experience/manifestSignatureVerifier";
 import type { OfflineOperationStore, QueuedOfflineOperation } from "../../lib/learning-experience/offlineOperations";
 import type { OfflineManifest } from "../../lib/learning-experience/types";
 import type { LxResult } from "../../lib/learning-experience/transportTypes";
+import signatureVector from "../fixtures/offline-manifest-signature-vector.json";
 
 const test = it;
 const hash = "a".repeat(64);
@@ -51,8 +53,55 @@ const keys: OfflineManifestKeySet = {
   algorithm: "Ed25519",
   signatureFormat: "ed25519:<keyId>:<base64>",
   canonicalization: "canonical-json",
-  keys: [{ keyId: "key-1", publicKey: "public-key" }],
+  keys: [{ keyId: "key-1", algorithm: "Ed25519", publicKeyRaw: "AA==", status: "current", ephemeral: false }],
 };
+
+const vectorKeys: OfflineManifestKeySet = {
+  algorithm: "Ed25519",
+  signatureFormat: "ed25519:<keyId>:<base64>",
+  canonicalization: "canonical-json",
+  keys: [{
+    keyId: signatureVector.keyId,
+    algorithm: "Ed25519",
+    publicKeyRaw: signatureVector.publicKeyRaw,
+    status: "current",
+    ephemeral: false,
+  }],
+};
+
+function tamper(value: unknown): unknown {
+  if (typeof value === "string") return `${value}-tampered`;
+  if (typeof value === "number") return value + 1;
+  if (typeof value === "boolean") return !value;
+  if (Array.isArray(value)) return [...value, "tampered"];
+  if (value && typeof value === "object") return { ...value, tampered: true };
+  return "tampered";
+}
+
+test("verifies the fixed offline manifest signature vector and rejects tampering", async () => {
+  const verifier = createManifestSignatureVerifier(() => false);
+  const manifest = signatureVector.manifest as OfflineManifest;
+  assert.equal(await verifier.verify(manifest, vectorKeys), true);
+
+  for (const [field, value] of Object.entries(manifest)) {
+    if (field === "signature") continue;
+    assert.equal(await verifier.verify({ ...manifest, [field]: tamper(value) } as OfflineManifest, vectorKeys), false, `tampered ${field} must fail`);
+  }
+  assert.equal(await verifier.verify({ ...manifest, signature: `${manifest.signature}x` }, vectorKeys), false);
+  const [vectorKey] = vectorKeys.keys;
+  const changedPublicKey = `${vectorKey.publicKeyRaw[0] === "A" ? "B" : "A"}${vectorKey.publicKeyRaw.slice(1)}`;
+  assert.equal(await verifier.verify(manifest, { ...vectorKeys, keys: [{ ...vectorKey, publicKeyRaw: changedPublicKey }] }), false);
+});
+
+test("rejects ephemeral offline manifest keys in production", async () => {
+  const verifier = createManifestSignatureVerifier(() => true);
+  const manifest = signatureVector.manifest as OfflineManifest;
+  const ephemeralKeys = {
+    ...vectorKeys,
+    keys: vectorKeys.keys.map((key) => ({ ...key, ephemeral: true })),
+  };
+  assert.equal(await verifier.verify(manifest, ephemeralKeys), false);
+});
 
 function success<T>(data: T): LxResult<T> {
   return { ok: true, data };
