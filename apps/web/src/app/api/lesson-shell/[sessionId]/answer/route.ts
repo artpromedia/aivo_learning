@@ -224,6 +224,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
         // every replay resolve; its payload snapshots the verdict verbatim.
         const verdictSnapshot: VerdictSnapshot = {
           result: outcome.result,
+          scoringVersion: outcome.scoringVersion,
+          responseInterpretation: outcome.responseInterpretation,
           feedback: outcome.feedback,
           revealHint: outcome.revealHint,
           revealAnotherWay: outcome.revealAnotherWay,
@@ -359,3 +361,4 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
     return ok({ ...committed.response, usage: committed.fresh ? usageSnapshot : committed.response.usage });
   });
 }
+

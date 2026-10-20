@@ -1,3 +1,4 @@
+import type { ResponseInterpretation } from "./score.js";
 /**
  * Adaptive Lesson Shell: the shared contract between the learning brain,
  * the lesson runtime (learning-svc + the web in-process fallback) and the
@@ -565,6 +566,8 @@ export type PracticeEvidence = "independent" | "guided";
 export type PracticeGuidedReason = "worked_example_narrated" | "worked_example_served" | "answer_exposed_by_support";
 
 export interface StepOutcome {
+  scoringVersion?: "response-validity/v1";
+  responseInterpretation?: ResponseInterpretation;
   stepId: string;
   kind: StepKind;
   stage: LessonStage;
@@ -967,6 +970,8 @@ export interface AnswerReveal {
 }
 
 export interface AnswerResponse {
+  scoringVersion?: "response-validity/v1";
+  responseInterpretation?: ResponseInterpretation;
   result: AnswerResult;
   /** Learner-facing feedback line (encourage, never shame). */
   feedback: string;
@@ -1280,3 +1285,4 @@ export interface LessonTemplate {
   difficultyBand: DifficultyBand;
   lesson: Lesson;
 }
+

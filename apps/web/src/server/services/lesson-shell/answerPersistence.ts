@@ -215,6 +215,8 @@ export async function findShellEvent(db: DbLike, sessionId: string, clientEventI
 export type VerdictSnapshot = Pick<
   AnswerResponse,
   | "result"
+  | "scoringVersion"
+  | "responseInterpretation"
   | "feedback"
   | "revealHint"
   | "revealAnotherWay"
@@ -413,3 +415,4 @@ export async function legacyReplay(tx: DbLike, scope: AnswerScope, current: Shel
   if (appliedKey) return replayCommittedAttempt(tx, scope, current, step, appliedKey, null);
   return { fresh: false, state: null, response: { ...duplicateAnswerResponse(current, step.id), receipt: null, replayed: true } };
 }
+

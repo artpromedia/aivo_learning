@@ -2820,6 +2820,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // response is replayed verbatim, never re-derived.
         const verdictSnapshot: VerdictSnapshot = {
           result: outcome.result,
+          scoringVersion: outcome.scoringVersion,
+          responseInterpretation: outcome.responseInterpretation,
           feedback: outcome.feedback,
           revealHint: outcome.revealHint,
           revealAnotherWay: outcome.revealAnotherWay,
@@ -4542,6 +4544,8 @@ function pickShellState(state: LessonShellState) {
 type VerdictSnapshot = Pick<
   AnswerResponse,
   | "result"
+  | "scoringVersion"
+  | "responseInterpretation"
   | "feedback"
   | "revealHint"
   | "revealAnotherWay"
@@ -4786,3 +4790,4 @@ function normalizeRow(row: Record<string, unknown>): Record<string, unknown> {
 }
 
 void IS_PROD;
+

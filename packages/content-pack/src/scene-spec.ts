@@ -171,6 +171,18 @@ export type SceneContainer = z.infer<typeof sceneContainerSchema>;
  * The deterministic success rule. Engine code — never a model — evaluates
  * it (GROUNDRULES; Session 4 §3).
  */
+/** Accepted input notation is an authoring decision, independent of display locale. */
+export const numericGrammarSchema = z.object({
+  version: z.literal("numeric/v1"),
+  decimal: z.enum([".", ",", "٫"]),
+  grouping: z.enum([",", ".", "٬", "space"]).optional(),
+  fraction: z.boolean().optional(),
+  exponent: z.boolean().optional(),
+  percent: z.boolean().optional(),
+  canonicalUnit: z.string().min(1).max(32).optional(),
+  units: z.array(z.object({ label: z.string().min(1).max(32), multiplier: z.number().finite().positive() }).strict()).min(1).max(16).optional(),
+}).strict();
+
 export const sceneAnswerSchema = z.discriminatedUnion("kind", [
   /** Pick the correct option (number pad or choice chips). */
   z
@@ -188,7 +200,7 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
   /** Enter/say the target count (tap counter, numeric entry). */
-  z.object({ kind: z.literal("count"), target: z.number().int().min(0) }).strict(),
+  z.object({ kind: z.literal("count"), target: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), numericGrammar: numericGrammarSchema.optional() }).strict(),
   /** Complete when every source rests in a zone that accepts it. */
   z.object({ kind: z.literal("placement") }).strict(),
   /** Echo the pad pattern back in order (rhythm scenes). */
@@ -203,8 +215,9 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("range"),
-      target: z.number(),
-      tolerance: z.number().min(0),
+      target: z.number().finite(),
+      tolerance: z.number().finite().min(0),
+      numericGrammar: numericGrammarSchema.optional(),
     })
     .strict(),
   /** Match every named value exactly (grapher m/b, coordinate x/y/area…). */
@@ -466,3 +479,4 @@ export function validateSceneSpec(candidate: unknown): SceneSpecValidation {
     issues: parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
   };
 }
+
