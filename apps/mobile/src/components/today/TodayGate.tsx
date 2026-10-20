@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
-import type { SourceEnvelope, TodayPlanVM } from "@aivo/adaptive-states";
+import type { SourceEnvelope } from "@aivo/adaptive-states";
+import type { TodayPlanApiVM } from "@/lib/api/adaptive-plan";
 import { isLearnerPresentationProfile } from "@aivo/learner-ui/presentation";
 import { fetchTodayPlan } from "@/lib/api/adaptive-plan";
 import { Skeleton } from "@mobile/components/StateKit";
@@ -40,7 +41,7 @@ import { TodayScreen } from "./TodayScreen";
  * `envelope` null forever — a permanent skeleton with no error and no retry.
  */
 export function TodayGate({ tablet }: { tablet?: boolean }) {
-  const [envelope, setEnvelope] = React.useState<SourceEnvelope<TodayPlanVM> | null>(null);
+  const [envelope, setEnvelope] = React.useState<SourceEnvelope<TodayPlanApiVM> | null>(null);
   const { presentationMode, a11y } = useLearnerProfile();
   const generation = React.useRef(0);
 

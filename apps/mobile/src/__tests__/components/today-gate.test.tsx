@@ -124,6 +124,14 @@ test("a live envelope with items renders the Today plan, not the fallback home",
   expect(screen.getByTestId("plan-card-build")).toBeTruthy();
 });
 
+test("older Today payload stays readable and workload additions remain optional", async () => {
+  mockEnvelope = { state: "live", data: planVM([planItem()]), asOf: "2026-08-27T00:00:00Z" };
+  render(<TodayGate />);
+  await waitFor(() => expect(screen.getByTestId("today-plan-root")).toBeTruthy(), WAIT);
+  expect(screen.getByText("Next step with Sage")).toBeTruthy();
+  expect(screen.queryByText("Today's plan may be incomplete")).toBeNull();
+});
+
 test("a degraded envelope with items is still servable (honest fallback banner, not a hard fail)", async () => {
   mockEnvelope = { state: "degraded", data: planVM([planItem()]), reason: "fallback-policy" };
   render(<TodayGate />);

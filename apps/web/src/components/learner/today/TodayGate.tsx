@@ -57,7 +57,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { SourceEnvelope, TodayPlanVM } from "@aivo/adaptive-states";
+import type { SourceEnvelope } from "@aivo/adaptive-states";
+import type { TodayPlanApiVM } from "@/lib/api/adaptive-plan";
 import { fetchTodayPlan } from "@/lib/api/adaptive-plan";
 import { HomeSkeleton } from "@/components/home";
 import { LearnerHomeV2 } from "@/components/learner/LearnerHomeV2";
@@ -83,7 +84,7 @@ export function TodayGate({
   // what "narrow" means.
   const narrow = useMediaFlag("(max-width: 699px)", false);
   const home = presentation.homePresentation({ narrow });
-  const [envelope, setEnvelope] = useState<SourceEnvelope<TodayPlanVM> | null>(null);
+  const [envelope, setEnvelope] = useState<SourceEnvelope<TodayPlanApiVM> | null>(null);
   const generation = useRef(0);
   const controller = useRef<AbortController | null>(null);
 

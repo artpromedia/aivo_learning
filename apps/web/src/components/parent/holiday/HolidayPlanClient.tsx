@@ -51,6 +51,7 @@ import { cn } from "@/lib/cn";
 const LIVE_STATUSES = new Set(["DRAFT", "APPROVED", "ACTIVE", "PAUSED"]);
 const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday"];
 const WEEKEND = ["saturday", "sunday"];
+const ALL_DAYS = [...WEEKDAYS, ...WEEKEND];
 const SUBJECTS = ["math", "reading", "writing", "science"] as const;
 const FOCUS_MODES = ["review", "maintain", "prepare", "balanced"] as const;
 
@@ -134,6 +135,7 @@ function PreferencesForm({
   const { toast } = useToast();
   const [days, setDays] = React.useState<string[]>([...WEEKDAYS]);
   const [minutes, setMinutes] = React.useState(20);
+  const [restDays, setRestDays] = React.useState<string[]>([]);
   const [subjects, setSubjects] = React.useState<string[]>(["math", "reading"]);
   const [focus, setFocus] = React.useState<(typeof FOCUS_MODES)[number]>(initialFocus ?? "balanced");
   const [busy, setBusy] = React.useState(false);
@@ -145,6 +147,7 @@ function PreferencesForm({
   const prefs: Partial<HolidayPreferences> = {
     availableDays: days,
     maxMinutesPerDay: minutes,
+    restDays,
     emphasizeSubjects: subjects,
     excludeSubjects: SUBJECTS.filter((s) => !subjects.includes(s)),
     focus,
@@ -192,6 +195,51 @@ function PreferencesForm({
         <Button variant="ghost" size="sm" aria-label={t("wizard.moreMinutes")} onClick={() => setMinutes((m) => Math.min(90, m + 5))}>+</Button>
       </div>
       <p className="mt-1 text-[12px] font-semibold text-muted">{t("wizard.minutesNote")}</p>
+      <p className="mt-3 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.shortSessionLabel")}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {[5, 10, 15].map((value) => (
+          <button
+            key={value}
+            type="button"
+            className={chip(minutes === value)}
+            aria-pressed={minutes === value}
+            onClick={() => setMinutes(value)}
+          >
+            {t("wizard.minutesValue", { minutes: value })}
+          </button>
+        ))}
+      </div>
+      <p className="mt-4 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.restDaysLabel")}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={chip(WEEKDAYS.every((day) => restDays.includes(day)))}
+          aria-pressed={WEEKDAYS.every((day) => restDays.includes(day))}
+          onClick={() => setRestDays(WEEKDAYS.every((day) => restDays.includes(day))
+            ? restDays.filter((day) => !WEEKDAYS.includes(day))
+            : [...new Set([...restDays, ...WEEKDAYS])])}
+        >
+          {t("wizard.restWeekdays")}
+        </button>
+        <button
+          type="button"
+          className={chip(WEEKEND.every((day) => restDays.includes(day)))}
+          aria-pressed={WEEKEND.every((day) => restDays.includes(day))}
+          onClick={() => setRestDays(WEEKEND.every((day) => restDays.includes(day))
+            ? restDays.filter((day) => !WEEKEND.includes(day))
+            : [...new Set([...restDays, ...WEEKEND])])}
+        >
+          {t("wizard.restWeekends")}
+        </button>
+        <button
+          type="button"
+          className={chip(ALL_DAYS.every((day) => restDays.includes(day)))}
+          aria-pressed={ALL_DAYS.every((day) => restDays.includes(day))}
+          onClick={() => setRestDays(ALL_DAYS.every((day) => restDays.includes(day)) ? [] : ALL_DAYS)}
+        >
+          {t("wizard.restEveryDay")}
+        </button>
+      </div>
 
       <p className="mt-4 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.subjectsLabel")}</p>
       <div className="mt-2 flex flex-wrap gap-2">

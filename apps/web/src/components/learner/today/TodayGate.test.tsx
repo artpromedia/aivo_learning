@@ -41,6 +41,7 @@ vi.mock("next-intl", () => {
       if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
       return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
     },
+    useLocale: () => "en",
   };
 });
 
@@ -244,5 +245,70 @@ describe("TodayGate — support presentation decides the composition", () => {
       for (let i = 0; i < 10; i += 1) await Promise.resolve();
     });
     expect(fetchTodayPlan).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows learner-safe workload guidance, required work, deferred reasons, and plan-local dates", async () => {
+    const item = PLAN.items[0];
+    fetchTodayPlan.mockResolvedValue({
+      state: "live",
+      data: {
+        ...PLAN,
+        day: "2026-01-15",
+        timezone: "Pacific/Auckland",
+        workloadSourceState: "partial",
+        workload: {
+          availableMinutes: 20,
+          completedMinutes: 0,
+          remainingMinutes: 10,
+          recommendedIds: [item.id],
+          requiredIds: ["required-1"],
+          deferred: [
+            { id: "budget", reason: "time_budget" },
+            { id: "rest", reason: "rest_day" },
+            { id: "unknown", reason: "accounting_partial" },
+          ],
+          conflict: {
+            kind: "adult_reprioritization_required",
+            requiredKnownMinutes: 35,
+            unknownRequiredDurations: 1,
+          },
+        },
+        requiredWork: [{
+          id: "required-1",
+          title: "Read chapter",
+          minutes: 15,
+          dueAt: "2026-01-15T09:00:00.000Z",
+          requiredToday: true,
+          href: "/learner/lesson/required",
+        }],
+        deferredItems: [
+          { ...item, id: "budget", title: "Extra practice" },
+          { ...item, id: "rest", title: "Reading break" },
+          { ...item, id: "unknown", title: "Science activity" },
+        ],
+        optionalItems: [],
+      },
+    });
+    await render();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Thursday, January 15");
+    expect(text).toContain("Needed today");
+    expect(text).toContain("Read chapter");
+    expect(text).toContain("Due");
+    expect(text).toContain("About 10 minutes left today");
+    expect(text).toContain("Today's plan may be incomplete");
+    expect(text).toContain("A grown-up will help choose what comes first");
+    expect(text).not.toContain("35");
+    expect(text).not.toContain("1 unknown");
+    expect(text).toContain("Saved for another day so today stays manageable");
+    expect(text).toContain("Today is a rest day");
+    expect(text).toContain("We'll fit this in when we know more");
+  });
+
+  it("keeps rendering an older plan payload without optional workload fields", async () => {
+    await render();
+    expect(document.body.textContent).toContain("Fractions on a number line");
+    expect(document.body.textContent).not.toContain("Today's plan may be incomplete");
+    expect(document.body.textContent).not.toContain("Needed today");
   });
 });
