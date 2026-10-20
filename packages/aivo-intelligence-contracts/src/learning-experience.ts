@@ -248,6 +248,13 @@ export interface CoLearningCoachView {
   lookFor: { text: string; answerBearing: boolean } | null;
   itemEffect: CoLearningItemEffect;
   freshCheckRequired: boolean;
+  /**
+   * True when answer-bearing cue/lookFor were withheld: they are served only
+   * while the adult is actively coaching (and serving them marks the item
+   * `unconfirmed`). After hand-back or during a break the next item stays a
+   * genuinely fresh independent check.
+   */
+  answerBearingWithheld: boolean;
   options: CoLearningActionOption[];
   /** Cue provenance: derived from the served step; reviewed-content status of the lesson. */
   cuePolicy: { version: "co-learning-cues/v1"; contentReview: "reviewed" | "draft_pending_review" | "unknown" };

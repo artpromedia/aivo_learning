@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS "co_learning_events" (
   "learner_id" uuid NOT NULL,
   "co_learning_session_id" uuid NOT NULL REFERENCES "co_learning_sessions"("id"),
   "lesson_session_id" uuid NOT NULL,
-  "kind" text NOT NULL CHECK ("kind" IN ('invited','accepted','declined','joined','action','observation','handed_back','resumed','paused','ended','expired','cancelled','support_requested','disconnected','reconnected','followup')),
+  "kind" text NOT NULL CHECK ("kind" IN ('invited','accepted','declined','joined','action','observation','handed_back','resumed','paused','ended','expired','cancelled','support_requested','disconnected','reconnected','followup','cues_viewed')),
   "action" text CHECK ("action" IS NULL OR "action" IN ('wait','ask_question','demonstrate_example','offer_hint','take_break','hand_back','resume_coaching','request_human_support')),
   "actor_kind" text NOT NULL CHECK ("actor_kind" IN ('adult','learner','system')),
   "actor_user_id" uuid,

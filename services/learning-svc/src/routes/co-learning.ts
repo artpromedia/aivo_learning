@@ -672,8 +672,36 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
         itemEffect: await itemEffectFor(session.lessonSessionId, step?.id ?? null),
         supportConfigured: supportConfigured(),
       });
+      // The adult now holds this item's answer and we cannot confirm it was
+      // not shared: record the item as `unconfirmed` (idempotent per item)
+      // BEFORE the answer-bearing content leaves the server, so the child's
+      // attempt on it can never count as a fresh independent check — even
+      // after a hand-back or a break (answer-bearing content is withheld then).
+      if (step && (view.cue?.answerBearing || view.lookFor?.answerBearing)) {
+        const root = itemRootOf(step.id);
+        await db
+          .insert(coLearningEvents)
+          .values({
+            tenantId: session.tenantId,
+            learnerId: session.learnerId,
+            coLearningSessionId: session.id,
+            lessonSessionId: session.lessonSessionId,
+            kind: "cues_viewed",
+            actorKind: "adult",
+            actorUserId: joined.caller.sub,
+            stepId: step.id,
+            itemRootId: root,
+            helpGiven: [],
+            itemEffect: "unconfirmed",
+            clientEventId: `cues:${root}`,
+            requestDigest: stableDigest({ cues: root }),
+          })
+          .onConflictDoNothing();
+        view.itemEffect = maxItemEffect(view.itemEffect, "unconfirmed");
+        view.freshCheckRequired = true;
+      }
       await db.update(coLearningSessions).set({ adultLastSeenAt: now() }).where(eq(coLearningSessions.id, session.id));
-      await audit(request, "CO_LEARNING_CUES_READ", session, { stepId: step?.id ?? null });
+      await audit(request, "CO_LEARNING_CUES_READ", session, { stepId: step?.id ?? null, answerBearingServed: view.freshCheckRequired && !view.answerBearingWithheld });
       reply.header("cache-control", "private, no-store");
       return view;
     } finally {
@@ -772,7 +800,10 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
         const currentStepId = shell?.lesson.steps[shell.state.stepIndex]?.id ?? null;
         const stepId = (body.stepId as string | undefined) ?? currentStepId;
         if (!help.length && ACTION_DEFAULT_HELP[action]) help = [ACTION_DEFAULT_HELP[action]!];
-        const itemEffect = ACTION_EVENT[action] || action === "request_human_support" ? "none" : coLearningHelpEffect(help);
+        // Help the adult reports is ALWAYS evaluated, whatever the action: a
+        // hand-back / break / support request that carries "showed_answer"
+        // still exposes the item (it must never re-credit as independent).
+        const itemEffect = coLearningHelpEffect(help);
         const digest = stableDigest({ action, stepId, help, expectedVersion: body.expectedVersion ?? null });
 
         const outcome = await db.transaction(async (tx: any) => {
@@ -991,14 +1022,18 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
       session = joined.session;
     }
     session = await expireIfLapsed(session!);
-    if (session.status === "ended" && session.debrief) return { debrief: session.debrief, replayed: true, ...adultStatusView(session) };
+    // The debrief is ADULT data (help given, observations): a learner who ends
+    // (or re-ends) the session gets the learner-safe view, never the debrief.
+    if (session.status === "ended" && session.debrief)
+      return caller.role === "LEARNER" ? { ...learnerView(session, null), replayed: true } : { debrief: session.debrief, replayed: true, ...adultStatusView(session) };
     if (session.status === "invited") {
       const [row] = await db
         .update(coLearningSessions)
         .set({ status: "cancelled", inviteCodeHash: null, endReason: caller.role === "LEARNER" ? "cancelled_by_learner" : "cancelled_by_adult", version: sql`${coLearningSessions.version} + 1`, updatedAt: now() })
         .where(and(eq(coLearningSessions.id, session.id), eq(coLearningSessions.status, "invited")))
         .returning();
-      return { ...adultStatusView((row ?? session) as SessionRow), debrief: null };
+      const cancelled = (row ?? session) as SessionRow;
+      return caller.role === "LEARNER" ? learnerView(cancelled, null) : { ...adultStatusView(cancelled), debrief: null };
     }
     if (!JOINED_STATUSES.includes(session.status as CoLearningStatus)) return refuse(reply, 409, "illegal_transition", "this co-learning session is already closed");
     const { row: lessonRow, shell } = await lessonShellFor(session.lessonSessionId);
@@ -1090,6 +1125,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     });
     if ("error" in result) return refuse(reply, 409, "illegal_transition", "this co-learning session is already closed");
     await audit(request, "CO_LEARNING_ENDED", result.session, { endedBy: caller.role === "LEARNER" ? "learner" : "adult", replayed: Boolean(result.replayed) });
+    if (caller.role === "LEARNER") return { ...learnerView(result.session, null), replayed: Boolean(result.replayed) };
     return { ...adultStatusView(result.session), debrief: result.session.debrief, replayed: Boolean(result.replayed) };
   });
 

@@ -317,9 +317,34 @@ test("A11: pause/resume/group/stop with personal breaks preserved, stale and exp
   // Individual stop/resume; a stop never overrides a personal break.
   assert.equal((await command(f.teacherA.token, sessionId, { kind: "stop_learner", learnerId: cy.learnerId })).body.command.disposition, "applied");
   assert.equal((await me(cy.token, sessionId)).body.effectiveState, "stopped");
+  // The teacher's stop and the learner's break have separate owners: the stop
+  // is recorded while the break still shows; ending the break RESTORES the
+  // stop (a learner break never clears a teacher stop); only the teacher's
+  // resume clears it.
   const stopBen = await command(f.teacherA.token, sessionId, { kind: "stop_learner", learnerId: ben.learnerId });
-  assert.equal(stopBen.body.command.disposition, "refused");
-  assert.equal(stopBen.body.command.refusalReason, "learner_personal_state_preserved");
+  assert.equal(stopBen.body.command.disposition, "applied");
+  assert.equal((await me(ben.token, sessionId)).body.effectiveState, "personal_break", "the learner's break still shows");
+  await call(ben.token, "POST", `/api/learning/classroom-sessions/${sessionId}/me/break`, { on: false });
+  assert.equal((await me(ben.token, sessionId)).body.effectiveState, "stopped", "ending a break restores the teacher's stop");
+  // An access hold sits on top of break/stop and lifts only when EVERY open
+  // access issue is resolved; resolving never clears the learner's break.
+  await call(ben.token, "POST", `/api/learning/classroom-sessions/${sessionId}/me/break`, { on: true });
+  await call(ben.token, "POST", `/api/learning/classroom-sessions/${sessionId}/me/access-issue`, { clientRequestId: "ben-acc-1" });
+  await call(ben.token, "POST", `/api/learning/classroom-sessions/${sessionId}/me/access-issue`, { clientRequestId: "ben-acc-2" });
+  assert.equal((await me(ben.token, sessionId)).body.effectiveState, "access_hold");
+  const benAccess = await db
+    .select()
+    .from(schema.classroomHelpRequests)
+    .where(and(eq(schema.classroomHelpRequests.liveSessionId, sessionId), eq(schema.classroomHelpRequests.learnerId, ben.learnerId), eq(schema.classroomHelpRequests.kind, "access_issue")));
+  assert.equal(benAccess.length, 2);
+  await call(f.teacherA.token, "POST", `/api/learning/help-requests/${benAccess[0].id}/resolve`);
+  assert.equal((await me(ben.token, sessionId)).body.effectiveState, "access_hold", "another access issue is still open");
+  await call(f.teacherA.token, "POST", `/api/learning/help-requests/${benAccess[1].id}/resolve`);
+  assert.equal((await me(ben.token, sessionId)).body.effectiveState, "personal_break", "resolving the hold restores the learner's break");
+  await call(ben.token, "POST", `/api/learning/classroom-sessions/${sessionId}/me/break`, { on: false });
+  assert.equal((await me(ben.token, sessionId)).body.effectiveState, "stopped");
+  await command(f.teacherA.token, sessionId, { kind: "resume_learner", learnerId: ben.learnerId });
+  assert.equal((await me(ben.token, sessionId)).body.effectiveState, "working");
   await command(f.teacherA.token, sessionId, { kind: "resume_class" });
   assert.equal((await me(cy.token, sessionId)).body.effectiveState, "stopped", "class resume does not clear an individual stop");
   await command(f.teacherA.token, sessionId, { kind: "resume_learner", learnerId: cy.learnerId });

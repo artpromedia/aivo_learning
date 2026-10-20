@@ -195,8 +195,8 @@ All suites are registered in `scripts/ci/db-certification-manifest.json`
 
 | ID | Backend evidence (suite → cases) | Status | Remaining requirement |
 |---|---|---|---|
-| A01 | `lx-a01-connected-journey` (science) | see §5.1 | device run of the same journey; pilot |
-| A02 | `lx-a01-connected-journey` (math, grade 3, AAC/selection) | see §5.1 | device run |
+| A01 | `lx-a01-connected-journey` (science) 1/1 | integrated (backend) | frontend + device run of the same journey; pilot |
+| A02 | `lx-a01-connected-journey` (math, grade 3, AAC/selection) 1/1 | integrated (backend) | frontend + device run |
 | A03 | `lx-e1-co-learning` A03 case; `co-learn-route` (tutor-svc 3/3) | integrated | device pairing UX |
 | A04 | `lx-e1-co-learning` A04 case (real answer route) + cue unit tests | integrated | screen-reader leak audit of adult cues (frontend) |
 | A05 | `lx-e1-co-learning` A05 case | integrated | device |
@@ -214,16 +214,54 @@ All suites are registered in `scripts/ci/db-certification-manifest.json`
 | A17 | `lx-e5-learner-voice` A17 | integrated | device + accessibility |
 | A18 | `lx-e5-learner-voice` A18 | integrated | IEP `sped_accommodations` not read (iep-svc owner) |
 | A19 | `lx-e2` workload case; composer tests; `lx-a01` step 8 | integrated | N4 delivery of the new notification tasks not verified end-to-end |
-| A20 | `lx-a20-learning-experience-lifecycle` 3/3 | integrated for the new classes | **hold**: learners named on a teacher assignment are not erasable until `teacher_lesson_assignments` gets a reviewed redaction disposition (pre-existing) |
+| A20 | `lx-a20-learning-experience-lifecycle` 3/3 | integrated for the new classes | **hold (pre-existing)**: a realistic learner is not exportable/erasable until the nine `review_required` classes in §5.1 get reviewed dispositions (e.g. a redaction rule for `teacher_lesson_assignments.learner_ids`) |
 | A21 | — | **not run** | iPhone / Android phone / iPad / Android tablet / desktop runs (Devin + device lab) |
 | A22 | idempotent replay / duplicate submit / interrupted upload cases across suites | partially integrated | app-kill + reconnect on device |
 | A23 | flag-off cases in every suite; up → down(5) → up | partially integrated | **not run**: representative class-start concurrency through the N6 shared-capacity owner; budgets need observed baselines |
 | A24 | — | **not run** | authorized pilot; no observations exist and none are invented |
 
-### 5.1 Connected journey
+### 5.1 Connected journey (A01/A02) and regression
 
-Filled from the A01/A02 suite run (see commit history for the run that
-updates this section).
+`tests/lx-a01-connected-journey.integration.test.ts` builds the REAL
+learning-svc and family-svc apps on one migrated database and runs one
+parameterized journey twice — **A01** grade 7 science (spark,
+`science.cells.plant-animal`, MS-LS1-2; text + photo of physical work;
+guardian helper) and **A02** grade 3 mathematics (nova; AAC/selection goal and
+reflection; caregiver helper) — with no subject-specific branches:
+roster-checked assignment → authorized goal → teacher prepare + live session →
+existing assignment lesson prepare + class join → child-initiated co-learning
+(cues adult-only; assisted item guided; fresh item after hand-back
+independent; debrief) → project revisions + photo + revision-pinned feedback
+→ portfolio share pinned while private edits continue → AAC reflection +
+shared support card acknowledged → teacher signals/review → session end
+(stale command refused) → one workload path in `learner-day-context/v1`.
+Identity (learner, tenant, objective, lesson session, project, revision) and
+attribution are asserted at every handoff. Result: 2/2, three consecutive
+runs.
+
+Lifecycle finding from the journey: for a **realistic** learner the N5 owner
+refuses export/erasure today because these **pre-existing** classes are
+populated and still `review_required`: `adaptive_event_outbox`,
+`brain_states`, `classroom_enrollments`, `learner_caregivers`,
+`learner_plan_assignments`, `learner_profiles`, `learner_teachers`,
+`notification_tasks`, `teacher_lesson_assignments`. None of the new E1–E5
+classes is a blocker (asserted). The new classes' export/erasure is proven in
+isolation by A20.
+
+Full-suite regression on the integrated tree (before the review fixes, fresh
+databases): learning-svc **756/756**, family-svc **635 pass / 0 fail / 8
+skipped** (pre-existing skips), tutor-svc **1103/1103**. The re-run after the
+review fixes is recorded in the commit that lands them.
+
+### 5.2 Adversarial review (independent reviewer agent) — all fixed
+
+| # | Finding | Severity | Fix | Regression |
+|---|---|---|---|---|
+| 1 | Help reported with `hand_back` / `take_break` / `resume_coaching` / `request_human_support` (e.g. `showed_answer`) was stored with `itemEffect: none` (operator precedence) → the exposed item counted independent | high (false mastery) | help is always evaluated | `lx-e1` review-regressions case (would fail on the old code) |
+| 2 | `/coach` served the answer key without recording anything; after a break / hand-back the same item counted independent, and answer keys kept flowing for "fresh" items | high (false mastery) | serving answer-bearing content while `active` records the item `unconfirmed` (`cues_viewed` event, idempotent per item); answer-bearing fields withheld outside `active` (`answerBearingWithheld`) | same case |
+| 3 | Offline reconcile forwarded client-declared `contributions` (incl. `byUserId`), letting a device relabel an accepted AI block as learner-authored | medium (false mastery) | provenance never taken from the device; one shared `declaredAdultContribution` rule for online + offline | `lx-e4-offline-artifact-provenance` (real E2 writer) |
+| 4 | A learner ending co-learning received the adult debrief | medium (adult-only exposure) | learners get the learner view on end/replay | `lx-e1` review-regressions case |
+| 5 | A learner's break cleared a teacher stop; an access issue overwrote break/stop; resolving one of two access issues lifted the hold | medium (state) | three independent owners (`learner_break`, `teacher_stopped`, hold derived from open access issues) materialized into `personal_state` | `lx-e3` A11 case |
 
 ## 6. Screenshots, recordings, accessibility
 
@@ -274,7 +312,7 @@ No pilot was run; no participant observation exists. Holds that block a
 
 1. Device/browser evidence (A21) and production-like native builds — none.
 2. Qualified content review of every `draft_pending_review` asset.
-3. Pre-existing lifecycle hold: `teacher_lesson_assignments.learner_ids`.
+3. Pre-existing lifecycle hold: nine populated `review_required` classes (§5.1) block export/erasure of a realistic learner.
 4. Capacity qualification at class start (A23) via the N6 owner.
 5. Tutor-svc producers for project feedback/suggestions; forwarding of
    qualified artifact evidence (`pending_canonical_intake`) to mastery-svc.

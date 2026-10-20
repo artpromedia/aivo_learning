@@ -33,6 +33,18 @@ import { stableDigest } from "../../lib/learning-experience.js";
 export type ArtifactBlock = { id: string; type: "text" | "media" | "drawing"; text?: string; mediaId?: string };
 export type ArtifactContent = { blocks: ArtifactBlock[] };
 
+/**
+ * The ONLY provenance a client may declare: an adult says whether they
+ * entered work for the learner or wrote down the learner's own words. A
+ * learner never declares provenance (the server derives learner authorship),
+ * and no client ever supplies contribution kinds for other blocks or a
+ * `byUserId` — online routes and offline reconciliation share this rule.
+ */
+export function declaredAdultContribution(value: unknown): RevisionProvenance["contributions"] | null {
+  const kind = value === "scribed_learner_words" ? "adult_scribed_learner_words" : value === "entered_for_learner" ? "adult_entered_for_learner" : null;
+  return kind ? [{ kind, blockIds: [] }] : null;
+}
+
 export interface RevisionWire {
   id: string;
   artifactId: string;

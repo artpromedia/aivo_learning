@@ -62,11 +62,11 @@ copies.
 | `POST /api/learning/co-learning/join` `{code}` | adult | `410 invite_expired`, `429 invite_attempts_exhausted`, `403 adult_relationship_required / adult_not_invited`. |
 | `POST .../sessions/:id/accept` · `/decline` | learner | Adult offer. |
 | `GET .../sessions/:id` | learner → `CoLearningLearnerView`; adult → status | Poll ~5 s while `invited`/`active`. `nextActions` always has a usable path when nobody joins / the adult left. |
-| `GET .../sessions/:id/coach` | joined adult only | `CoLearningCoachView` (`Cache-Control: no-store`). Answer-bearing fields flagged — adult surface only. |
+| `GET .../sessions/:id/coach` | joined adult only | `CoLearningCoachView` (`Cache-Control: no-store`). Answer-bearing fields flagged — adult surface only. They are served **only while `status: active`**; serving them marks that item `unconfirmed` (the child's attempt on it is supported practice). In `handed_back` / `paused` they are withheld (`answerBearingWithheld: true`, `lookFor: null`) so the next item stays a fresh independent check — show "Answers are hidden while your child works on their own". |
 | `POST .../sessions/:id/actions` `{clientEventId, action, stepId?, helpGiven?, expectedVersion?}` | joined adult | wait · ask_question · demonstrate_example · offer_hint · take_break · hand_back · resume_coaching · request_human_support (`supportRequest.status` may be `unavailable` → show next actions). |
 | `POST .../sessions/:id/observations` `{clientEventId, stepId?, observation, helpGiven[], note?}` | joined adult | Low-effort chips; `evidenceStatus: adult_observation_not_validated` — never show as a score. |
 | `POST .../sessions/:id/heartbeat` | joined adult | Every ~30 s (presence window 120 s). Reconnect = same session id; never search "latest session". |
-| `POST .../sessions/:id/end` · `GET .../debrief` | adult or learner / adult | `co-learning-debrief/v1`: demonstrated vs needed support, observations, optional follow-up, next check. |
+| `POST .../sessions/:id/end` · `GET .../debrief` | adult or learner / adult | Adults receive `co-learning-debrief/v1` (demonstrated vs needed support, observations, optional follow-up, next check); a **learner** ending the session receives only the learner view — never render the debrief on a learner surface. Help chips sent with `hand_back` / `take_break` still count (e.g. `showed_answer` exposes the item). |
 | `POST /api/learning/co-learning/followups/:id` `{status, observation?, expectedVersion}` | adult | Follow-up is optional (`optional: true`). |
 | `GET /api/learning/co-learning/learners/:learnerId/live` | linked adult | Parent-home entry point. |
 
@@ -113,7 +113,7 @@ implementer's verified report). Client duties:
 | `GET .../:id/review` | teacher | Approve next teaching via the provided `approveVia` (existing assignment route). |
 | `POST .../:id/lead` · `/end` | co-teacher / teacher | Takeover; end. |
 | `GET /api/learning/learner/classroom-sessions` | learner | "Class is live" card → existing lesson-shell prepare with the assignment. |
-| `POST .../:id/join` `{lessonSessionId?}` · `GET .../:id/me` · `POST .../me/ack|break|access-issue|heartbeat` · `POST .../:id/help-requests` | learner | `/me.effectiveState` drives the banner (`working · class_paused · group_instruction · personal_break · stopped · access_hold · not_joined · ended`). Ack the highest applied seq. Essential access controls stay usable in every paused state. |
+| `POST .../:id/join` `{lessonSessionId?}` · `GET .../:id/me` · `POST .../me/ack|break|access-issue|heartbeat` · `POST .../:id/help-requests` | learner | `/me.effectiveState` drives the banner (`working · class_paused · group_instruction · personal_break · stopped · access_hold · not_joined · ended`). The learner's break, a teacher stop and an access hold are independent: ending a break can reveal an earlier teacher stop; the hold lifts only when every access issue is resolved. Ack the highest applied seq. Essential access controls stay usable in every paused state. |
 | `GET .../:id/stream` (SSE) | teacher / learner | Optional push; `/me` polling (~5 s) is the baseline. Ignore any event whose session id ≠ the current session. |
 
 ## E4 — download for later (`learning-svc`, `offline-package/v1`, `offline-manifest/v1`, `offline-reconcile/v1`)
@@ -149,6 +149,10 @@ catalog returns — never claim native parity):
    `403 account_mismatch` / `device_mismatch`; unknown grant → `404
    grant_not_found` + `remove_download_preserve_work`). Reflections are not
    offline ops — post them to E5 with their own key on reconnect.
+   `artifact_revision` ops carry `{artifactId, clientRevisionId, baseRevisionId, content, mediaIds?, changeNote?}`;
+   provenance is derived server-side (an adult account must add
+   `adultContribution: "entered_for_learner" | "scribed_learner_words"`).
+   Never send `contributions` — they are ignored.
 
 ## E5 — my learning, my voice (`family-svc`, `learner-voice/v1`)
 

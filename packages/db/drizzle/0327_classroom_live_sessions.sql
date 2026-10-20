@@ -15,8 +15,10 @@
 --    command sequence. Commands carry session id + seq + expiry, so a delayed
 --    pause can never reach a later lesson.
 -- 4. classroom_session_participants — attendance/join status kept apart
---    from understanding; the learner's own break/access hold survives a
---    teacher resume.
+--    from understanding. The learner's break (learner_break), the teacher's
+--    stop (teacher_stopped) and the access hold (derived from open
+--    access_issue requests) are independent; personal_state materializes
+--    them so no actor can clear another's state.
 -- 5. classroom_session_commands / classroom_help_requests — idempotent
 --    ordered command ledger and explicit help requests.
 
@@ -100,6 +102,8 @@ CREATE TABLE IF NOT EXISTS "classroom_session_participants" (
   "lesson_session_id" uuid,
   "personal_state" text DEFAULT 'working' NOT NULL CHECK ("personal_state" IN ('working','personal_break','stopped','access_hold')),
   "personal_state_reason" text,
+  "learner_break" boolean DEFAULT false NOT NULL,
+  "teacher_stopped" boolean DEFAULT false NOT NULL,
   "joined_at" timestamp with time zone,
   "last_seen_at" timestamp with time zone,
   "left_at" timestamp with time zone,

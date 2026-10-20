@@ -536,3 +536,74 @@ test("human support goes through F5 or is honestly unavailable; live entry is re
     process.env.AIVO_FEATURE_CO_LEARNING_COACH = "true";
   }
 });
+
+test("review regressions: help reported on a transition still marks the item; served answer cues mark it unconfirmed and are withheld outside active coaching; a learner never receives the debrief", { skip: SKIP }, async () => {
+  const { coLearningPracticeForStep } = await import("../src/services/co-learning/practice.js");
+
+  // (1) hand_back carrying showed_answer exposes the item (was silently "none").
+  const famA = await seedFamily({ grade: "7", subject: "science" });
+  const lessonA = await scienceLesson(famA);
+  const itemA = await advanceToChoiceItem(famA, lessonA);
+  const askA = await childAsks(famA, lessonA);
+  assert.equal((await call(famA.parentToken, "POST", "/api/learning/co-learning/join", { code: askA.body.invite.code })).status, 200);
+  const hb = await call(famA.parentToken, "POST", `/api/learning/co-learning/sessions/${askA.body.sessionId}/actions`, {
+    clientEventId: "hb-shown",
+    action: "hand_back",
+    helpGiven: ["showed_answer"],
+  });
+  assert.equal(hb.status, 200, JSON.stringify(hb.body));
+  assert.equal(hb.body.status, "handed_back");
+  assert.equal(hb.body.itemEffect, "exposed");
+  assert.deepEqual(await coLearningPracticeForStep(db, lessonA, itemA.id), { mode: "guided", reason: "adult_co_learning" });
+  await answerCurrent(famA, lessonA, "after-hb-shown");
+  const outA = (await stored(lessonA)).state.outcomes.find((o: any) => o.stepId === itemA.id);
+  assert.equal(outA.practice, "guided", "an answer the adult showed is never an independent check");
+
+  // (2) reading answer-bearing cues while coaching marks the item unconfirmed;
+  // a break or hand-back withholds answer-bearing content so later items stay fresh.
+  const famB = await seedFamily({ grade: "7", subject: "science" });
+  const lessonB = await scienceLesson(famB);
+  const itemB = await advanceToChoiceItem(famB, lessonB);
+  const askB = await childAsks(famB, lessonB);
+  const sidB = askB.body.sessionId;
+  assert.equal((await call(famB.parentToken, "POST", "/api/learning/co-learning/join", { code: askB.body.invite.code })).status, 200);
+  const coach = await call(famB.parentToken, "GET", `/api/learning/co-learning/sessions/${sidB}/coach`);
+  assert.equal(coach.body.lookFor.answerBearing, true);
+  assert.equal(coach.body.itemEffect, "unconfirmed");
+  assert.equal(coach.body.freshCheckRequired, true);
+  assert.equal(coach.body.answerBearingWithheld, false);
+  const brk = await call(famB.parentToken, "POST", `/api/learning/co-learning/sessions/${sidB}/actions`, { clientEventId: "brk-1", action: "take_break" });
+  assert.equal(brk.body.status, "paused");
+  assert.deepEqual(await coLearningPracticeForStep(db, lessonB, itemB.id), { mode: "guided", reason: "adult_co_learning" }, "the item the adult saw the answer for stays guided after a break");
+  const paused = await call(famB.parentToken, "GET", `/api/learning/co-learning/sessions/${sidB}/coach`);
+  assert.equal(paused.status, 200);
+  assert.equal(paused.body.lookFor, null, "answer-bearing content is withheld during a break");
+  assert.ok(!paused.body.cue || paused.body.cue.answerBearing === false);
+  assert.equal(paused.body.answerBearingWithheld, true);
+  await answerCurrent(famB, lessonB, "after-break");
+  const outB = (await stored(lessonB)).state.outcomes.find((o: any) => o.stepId === itemB.id);
+  assert.equal(outB.practice, "guided");
+  // The next item was never shown with its answer: independent after the break.
+  let shell = await stored(lessonB);
+  for (let guard = 0; guard < 20; guard++) {
+    shell = await stored(lessonB);
+    const cur = shell.lesson.steps[shell.state.stepIndex]!;
+    await answerCurrent(famB, lessonB, `fresh-b-${guard}`);
+    if (isScoredKind(cur.kind) && cur.id !== itemB.id) break;
+  }
+  shell = await stored(lessonB);
+  const fresh = shell.state.outcomes.filter((o: any) => isScoredKind(o.kind) && o.stepId !== itemB.id).at(-1);
+  assert.ok(fresh);
+  assert.equal(fresh.practice, undefined, "a fresh item the adult never saw answered counts independently");
+
+  // (4) a learner ending the session gets the learner view, never the adult debrief.
+  const endedByLearner = await call(famB.learnerToken, "POST", `/api/learning/co-learning/sessions/${sidB}/end`);
+  assert.equal(endedByLearner.status, 200, JSON.stringify(endedByLearner.body));
+  assert.equal("debrief" in endedByLearner.body, false);
+  assert.doesNotMatch(endedByLearner.raw, /neededSupport|adultObservations|showed_answer|unconfirmed/);
+  const again = await call(famB.learnerToken, "POST", `/api/learning/co-learning/sessions/${sidB}/end`);
+  assert.equal("debrief" in again.body, false, "re-ending replays the learner view only");
+  const adultDebrief = await call(famB.parentToken, "GET", `/api/learning/co-learning/sessions/${sidB}/debrief`);
+  assert.equal(adultDebrief.status, 200);
+  assert.ok(adultDebrief.body.neededSupport.some((n: any) => n.stepId === itemB.id && n.effect === "unconfirmed"));
+});

@@ -56,6 +56,7 @@ import { ADULT_RELS, CREATE_PROJECT_RELS, OWNER_RELS, READ_RELS, REVIEW_RELS, WR
 import { PROJECT_SUBJECT_KEYS, buildCapabilityMatrix, capabilityFor, findRubric, findTemplate } from "../services/projects/templates.js";
 import {
   compareRevisions,
+  declaredAdultContribution,
   reconcileArtifact,
   toRevisionWire,
   writeArtifactRevision,
@@ -578,10 +579,6 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     }
   });
 
-  const declaredAdultContribution = (b: any): RevisionProvenance["contributions"] | null => {
-    const kind = b.adultContribution === "scribed_learner_words" ? "adult_scribed_learner_words" : b.adultContribution === "entered_for_learner" ? "adult_entered_for_learner" : null;
-    return kind ? [{ kind, blockIds: [] }] : null;
-  };
 
   app.post<{ Params: { artifactId: string }; Body: any }>("/api/learning/artifacts/:artifactId/revisions", async (request, reply) => {
     const done = timeRoute("projects", "revision_save");
@@ -592,7 +589,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       const { row: a, scope } = loaded;
       const b: any = request.body ?? {};
       const authorKind = scope.relationship === "self" ? "learner" : "adult";
-      const contributions = authorKind === "adult" ? declaredAdultContribution(b) : undefined;
+      const contributions = authorKind === "adult" ? declaredAdultContribution(b.adultContribution) : undefined;
       if (authorKind === "adult" && !contributions)
         return refuse(reply, 400, "adult_contribution_required", "say whether you entered work for the learner or wrote down the learner's own words", { fields: ["adultContribution"] });
       const result = await writeArtifactRevision(db, {
@@ -646,7 +643,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const { row: a, scope } = loaded;
     const b: any = request.body ?? {};
     const authorKind = scope.relationship === "self" ? "learner" : "adult";
-    const contributions = authorKind === "adult" ? declaredAdultContribution(b) : undefined;
+    const contributions = authorKind === "adult" ? declaredAdultContribution(b.adultContribution) : undefined;
     if (authorKind === "adult" && !contributions) return refuse(reply, 400, "adult_contribution_required", "say how you helped");
     if (!Number.isInteger(b.expectedVersion) || !Array.isArray(b.keepRevisionIds) || b.keepRevisionIds.length !== 2)
       return refuse(reply, 400, "invalid_reconcile", "expectedVersion and two keepRevisionIds are required");

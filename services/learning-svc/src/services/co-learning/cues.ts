@@ -170,6 +170,10 @@ export function buildCoachView(input: CoachViewInput): CoLearningCoachView {
   const { lesson, state } = input.lessonShell;
   const step = lesson.steps[state.stepIndex] ?? null;
   const freshCheckRequired = input.itemEffect === "exposed" || input.itemEffect === "unconfirmed";
+  // Answer-bearing content only while the adult is actively coaching.
+  const withhold = input.status !== "active";
+  const cue = step ? deriveCue(lesson, step) : null;
+  const lookFor = step ? deriveLookFor(step) : null;
   return {
     contract: "co-learning-cues/v1",
     sessionId: input.sessionId,
@@ -190,10 +194,11 @@ export function buildCoachView(input: CoachViewInput): CoLearningCoachView {
           position: { index: state.stepIndex, total: lesson.steps.length },
         }
       : null,
-    cue: step ? deriveCue(lesson, step) : null,
-    lookFor: step ? deriveLookFor(step) : null,
+    cue: cue && !(withhold && cue.answerBearing) ? cue : null,
+    lookFor: lookFor && !(withhold && lookFor.answerBearing) ? lookFor : null,
     itemEffect: input.itemEffect,
     freshCheckRequired,
+    answerBearingWithheld: withhold && Boolean(cue?.answerBearing || lookFor?.answerBearing),
     options: deriveOptions({ step, lesson, status: input.status, supportConfigured: input.supportConfigured }),
     cuePolicy: {
       version: "co-learning-cues/v1",

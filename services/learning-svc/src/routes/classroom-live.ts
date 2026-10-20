@@ -71,6 +71,7 @@ import {
   rosterCounts,
   type ClassroomRow,
 } from "../services/classroom/authority.js";
+import { recomputePersonalState } from "../services/classroom/personal-state.js";
 import {
   accessNeeds,
   expireIfDue,
@@ -817,14 +818,9 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     if (!scope) return;
     const on = ((req.body ?? {}) as { on?: unknown }).on === true;
     const p = scope.participant;
-    // The learner's break only moves between working/personal_break: it never
-    // clears a teacher stop or an unresolved access issue.
-    const next = on ? (p.personalState === "working" || p.personalState === "stopped" ? "personal_break" : p.personalState) : p.personalState === "personal_break" ? "working" : p.personalState;
-    const [updated] = await db
-      .update(classroomSessionParticipants)
-      .set({ personalState: next, personalStateReason: on ? "learner_break" : null, lastSeenAt: new Date(), updatedAt: new Date(), version: sql`${classroomSessionParticipants.version} + 1` })
-      .where(eq(classroomSessionParticipants.id, p.id))
-      .returning();
+    // The learner owns only their break flag: turning it off restores a
+    // teacher stop or an open access hold, never clears them.
+    const updated = await db.transaction((tx: any) => recomputePersonalState(tx, p.id, { learnerBreak: on, lastSeenAt: new Date() }));
     await publish(scope.session.id, { type: "participant", learnerId: p.learnerId });
     return learnerStateBody(db, scope.session, updated);
   });
@@ -839,12 +835,9 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
         .insert(classroomHelpRequests)
         .values({ tenantId: scope.session.tenantId, learnerId: scope.self.learnerId, liveSessionId: scope.session.id, kind: "access_issue", status: "open", clientRequestId })
         .onConflictDoNothing();
-      const [u] = await tx
-        .update(classroomSessionParticipants)
-        .set({ personalState: "access_hold", personalStateReason: "access_issue_reported", updatedAt: new Date(), version: sql`${classroomSessionParticipants.version} + 1` })
-        .where(eq(classroomSessionParticipants.id, scope.participant.id))
-        .returning();
-      return u;
+      // The hold is derived from open access issues; the learner's break and a
+      // teacher stop are kept underneath it.
+      return recomputePersonalState(tx, scope.participant.id);
     });
     await publish(scope.session.id, { type: "help", learnerId: scope.self.learnerId });
     return learnerStateBody(db, scope.session, updated);
@@ -932,18 +925,16 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
         .set({ status: "resolved", resolvedAt: new Date(), acknowledgedByUserId: scope.help.acknowledgedByUserId ?? scope.caller.sub, acknowledgedAt: scope.help.acknowledgedAt ?? new Date() })
         .where(and(eq(classroomHelpRequests.id, scope.help.id), inArray(classroomHelpRequests.status, ["open", "acknowledged"])))
         .returning();
-      // An access issue that a teacher resolved releases ONLY the access hold.
-      if (u && u.kind === "access_issue")
-        await tx
-          .update(classroomSessionParticipants)
-          .set({ personalState: "working", personalStateReason: null, updatedAt: new Date(), version: sql`${classroomSessionParticipants.version} + 1` })
-          .where(
-            and(
-              eq(classroomSessionParticipants.liveSessionId, u.liveSessionId),
-              eq(classroomSessionParticipants.learnerId, u.learnerId),
-              eq(classroomSessionParticipants.personalState, "access_hold"),
-            ),
-          );
+      // Resolving an access issue re-derives the state: the hold lifts only when
+      // no other access issue is open, and the learner's break / a teacher
+      // stop underneath it are restored, never cleared.
+      if (u && u.kind === "access_issue") {
+        const [p] = await tx
+          .select({ id: classroomSessionParticipants.id })
+          .from(classroomSessionParticipants)
+          .where(and(eq(classroomSessionParticipants.liveSessionId, u.liveSessionId), eq(classroomSessionParticipants.learnerId, u.learnerId)));
+        if (p) await recomputePersonalState(tx, p.id);
+      }
       return u ?? scope.help;
     });
     await publish(scope.session.id, { type: "help", learnerId: row.learnerId });
@@ -1025,20 +1016,13 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
               .select()
               .from(classroomSessionParticipants)
               .where(and(eq(classroomSessionParticipants.liveSessionId, session.id), eq(classroomSessionParticipants.learnerId, learnerId!)));
-            const from = kind === "stop_learner" ? "working" : "stopped";
-            if (!p || p.personalState !== from) {
+            // The teacher owns only the stop flag: a resume never clears the
+            // learner's break or an open access hold (they still show).
+            if (!p) {
               commandDisposition = "refused";
-              refusalReason = !p ? "learner_not_participating" : "learner_personal_state_preserved";
+              refusalReason = "learner_not_participating";
             } else {
-              await tx
-                .update(classroomSessionParticipants)
-                .set({
-                  personalState: kind === "stop_learner" ? "stopped" : "working",
-                  personalStateReason: kind === "stop_learner" ? "teacher_stop" : null,
-                  updatedAt: now,
-                  version: sql`${classroomSessionParticipants.version} + 1`,
-                })
-                .where(eq(classroomSessionParticipants.id, p.id));
+              await recomputePersonalState(tx, p.id, { teacherStopped: kind === "stop_learner" });
             }
             break;
           }

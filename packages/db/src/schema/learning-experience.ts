@@ -101,7 +101,7 @@ export const coLearningEvents = pgTable(
       .notNull()
       .references(() => coLearningSessions.id),
     lessonSessionId: uuid("lesson_session_id").notNull(),
-    /** joined | accepted | declined | action | observation | handed_back | resumed | paused | ended | expired | support_requested | disconnected | reconnected */
+    /** joined | accepted | declined | action | observation | handed_back | resumed | paused | ended | expired | support_requested | disconnected | reconnected | followup | cues_viewed (answer-bearing cues served → item unconfirmed) */
     kind: text("kind").notNull(),
     /** For kind=action: a CO_LEARNING_ADULT_ACTIONS value. */
     action: text("action"),
@@ -628,9 +628,13 @@ export const classroomSessionParticipants = pgTable(
     joinStatus: text("join_status").notNull(),
     /** The learner's own assignment-bound lesson session (existing lesson-shell owner). */
     lessonSessionId: uuid("lesson_session_id"),
-    /** working | personal_break | stopped | access_hold */
+    /** working | personal_break | stopped | access_hold — materialized from the three owners below. */
     personalState: text("personal_state").notNull().default("working"),
     personalStateReason: text("personal_state_reason"),
+    /** Owned by the learner (/me/break). */
+    learnerBreak: boolean("learner_break").notNull().default(false),
+    /** Owned by the teacher (stop_learner / resume_learner). */
+    teacherStopped: boolean("teacher_stopped").notNull().default(false),
     joinedAt: ts("joined_at"),
     lastSeenAt: ts("last_seen_at"),
     leftAt: ts("left_at"),

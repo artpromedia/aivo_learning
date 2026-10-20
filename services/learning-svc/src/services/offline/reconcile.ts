@@ -262,6 +262,13 @@ async function replayArtifactRevision(
   const content = p.content as { blocks?: unknown } | undefined;
   if (typeof p.artifactId !== "string" || typeof p.clientRevisionId !== "string" || !content || !Array.isArray(content.blocks))
     return { disposition: "invalid", reason: "artifact_revision_payload_invalid", result: {} };
+  // Provenance is never taken from the device: a learner's offline save is
+  // learner-authored as derived by the owner; an adult account must declare
+  // one of the two whitelisted kinds (same rule as the online route).
+  const { declaredAdultContribution } = await import("../projects/revisions.js");
+  const adultContribution = input.authorKind === "adult" ? declaredAdultContribution(p.adultContribution) : undefined;
+  if (input.authorKind === "adult" && !adultContribution)
+    return { disposition: "invalid", reason: "adult_contribution_required", result: { preserved: op.payload } };
   const writer = await loadRevisionWriter();
   if (!writer) return { disposition: "preserved_unscored", reason: "artifact_owner_unavailable", result: { preserved: op.payload } };
   const out = await writer(db, {
@@ -276,7 +283,7 @@ async function replayArtifactRevision(
     mediaIds: Array.isArray(p.mediaIds) ? (p.mediaIds as unknown[]).filter((m): m is string => typeof m === "string") : [],
     deviceId: input.deviceId.slice(0, 80),
     changeNote: typeof p.changeNote === "string" ? p.changeNote.slice(0, 280) : null,
-    contributions: Array.isArray(p.contributions) ? (p.contributions as unknown[]) : undefined,
+    contributions: adultContribution ?? undefined,
     accessSupports: Array.isArray(p.accessSupports) ? (p.accessSupports as unknown[]).filter((s): s is string => typeof s === "string") : undefined,
   });
   const revisionId = out.revision?.id ?? null;
