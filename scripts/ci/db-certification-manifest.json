@@ -825,6 +825,9 @@
         ],
         "lx-e1-co-learning": [
           "tests/lx-e1-co-learning.integration.test.ts"
+        ],
+        "lx-a20-learning-experience-lifecycle": [
+          "tests/lx-a20-learning-experience-lifecycle.integration.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -1004,6 +1007,10 @@
         {
           "file": "tests/lesson-source-provenance.test.ts",
           "minCases": 17
+        },
+        {
+          "file": "tests/lx-a20-learning-experience-lifecycle.integration.test.ts",
+          "minCases": 3
         },
         {
           "file": "tests/lx-e1-co-learning.integration.test.ts",
