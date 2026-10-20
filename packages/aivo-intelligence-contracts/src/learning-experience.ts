@@ -726,7 +726,12 @@ export interface OfflineManifest {
   notAfter: string;
   serverTime: string;
   policy: OfflineValidityPolicy;
-  /** HMAC-SHA256 over the canonical manifest (server key); verified on contact. */
+  /**
+   * `ed25519:<keyId>:<base64>` over canonical JSON (sorted keys, no `signature`,
+   * UTF-8). Verify on the device with `publicKeyRaw` from
+   * GET /api/learning/offline/manifest-keys; test vector:
+   * services/learning-svc/tests/fixtures/offline-manifest-signature-vector.json.
+   */
   signature: string;
 }
 

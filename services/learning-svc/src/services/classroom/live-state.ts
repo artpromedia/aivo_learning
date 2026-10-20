@@ -311,10 +311,14 @@ export async function sessionReview(db: any, session: LiveSessionRow, assignment
     .filter((v) => v.participant.joinStatus !== "joined" && v.participant.joinStatus !== "removed")
     .map((v) => v.participant.learnerId);
   const objective = assignment.objectiveSnapshot ?? {};
+  // Each suggestion carries its own teacher-facing `title` (English); `kind`
+  // stays the stable key for localized copy. `approveVia.body.title` is the
+  // name of the assignment approval would create, not the suggestion's title.
   const nextTeaching: Array<Record<string, unknown>> = [];
   if (followUpIds.length)
     nextTeaching.push({
       kind: "small_group_reteach",
+      title: `Small-group reteach: ${assignment.title}`,
       reason: "consecutive_incorrect_checks",
       learnerIds: followUpIds,
       approveVia: {
@@ -326,6 +330,7 @@ export async function sessionReview(db: any, session: LiveSessionRow, assignment
   if (catchUpIds.length)
     nextTeaching.push({
       kind: "catch_up_for_missed_session",
+      title: `Catch-up for the missed session: ${assignment.title}`,
       reason: "did_not_join",
       learnerIds: catchUpIds,
       approveVia: {
@@ -335,10 +340,10 @@ export async function sessionReview(db: any, session: LiveSessionRow, assignment
       },
     });
   for (const m of misconceptions)
-    nextTeaching.push({ kind: "address_misconception", reason: "evidence_backed_misconception", misconceptionId: m.misconceptionId, learnerIds: m.learnerIds, approveVia: null });
+    nextTeaching.push({ kind: "address_misconception", title: `Address a misconception: ${m.label}`, reason: "evidence_backed_misconception", misconceptionId: m.misconceptionId, learnerIds: m.learnerIds, approveVia: null });
   const evidenced = views.filter((v) => v.evidence.attempted >= 2);
   if (evidenced.length && !followUpIds.length)
-    nextTeaching.push({ kind: "continue_to_next_objective", reason: "no_check_in_evidence", learnerIds: evidenced.map((v) => v.participant.learnerId), approveVia: null });
+    nextTeaching.push({ kind: "continue_to_next_objective", title: "Continue to the next objective", reason: "no_check_in_evidence", learnerIds: evidenced.map((v) => v.participant.learnerId), approveVia: null });
   return {
     contract: "classroom-review/v1" as const,
     sessionId: session.id,
