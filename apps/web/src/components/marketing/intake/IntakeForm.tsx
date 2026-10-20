@@ -440,7 +440,7 @@ export function IntakeForm({
             tabIndex={-1}
             role="alert"
             aria-labelledby="intake-error-summary-title"
-            className="rounded-input border border-red-300 bg-red-50 p-4 text-sm text-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+            className="scroll-mt-24 rounded-input border border-red-300 bg-red-50 p-4 text-sm text-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
           >
             <p id="intake-error-summary-title" className="font-bold">{t("validation.summary")}</p>
             <ul className="mt-2 list-inside list-disc">
