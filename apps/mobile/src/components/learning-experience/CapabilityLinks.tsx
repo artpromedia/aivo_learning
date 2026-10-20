@@ -31,15 +31,17 @@ export function LxCapabilityLinks({ variant, learnerId }: { variant: Variant; le
   const items = routes[variant];
   return (
     <View style={styles.container} accessibilityLabel={t(variant === "parent" ? "links.parentNavLabel" : "links.learnerNavLabel")}>
-      {items.map((item) => <CapabilityLink
-          key={item.path}
-          experience={item.experience}
-          label={t(item.key)}
-          onPress={() => navigate(item.screen, {
+      {/* canonicalPath is the row's literal `path` ("/learner/projects", …) —
+          the route-intent audit resolves it to the table above. */}
+      {items.map(({ experience, key, path, screen }) => <CapabilityLink
+          key={path}
+          experience={experience}
+          label={t(key)}
+          onPress={() => navigate(screen, {
             intent: navIntent({
-              canonicalPath: item.path,
+              canonicalPath: path,
               role,
-              screen: item.screen,
+              screen,
               parentDestination: variant === "parent" ? "home" : variant === "teacher" ? "home" : "work",
               ...(learnerId || activeLearnerId ? { learnerContext: learnerId ?? activeLearnerId } : {}),
             }),

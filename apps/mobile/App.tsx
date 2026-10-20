@@ -68,11 +68,21 @@ import { EntryCheck } from "@mobile/screens/EntryCheck";
 // "setup") and the nav registry.
 import { LearnerMyWork } from "@mobile/screens/LearnerMyWork";
 import { LearnerSetup } from "@mobile/screens/LearnerSetup";
-import {
-  LearnerProjects, LearnerProjectWorkspace, LearnerPortfolio, LearnerVoice, LearnerDownloads,
-  ParentPortfolio, ParentSupportRequests, ParentCoLearningJoin, ParentCoLearningSession,
-  TeacherTeach, TeacherTeachLive, TeacherTeachReview,
-} from "@mobile/screens/LearningExperience";
+// Complete Learning Experience destinations (projects/portfolio, learner
+// voice, downloads, co-learning, classroom live) — one screen per file, the
+// same routeParity convention as every other destination.
+import { LearnerProjects } from "@mobile/screens/LearnerProjects";
+import { LearnerProjectWorkspace } from "@mobile/screens/LearnerProjectWorkspace";
+import { LearnerPortfolio } from "@mobile/screens/LearnerPortfolio";
+import { LearnerVoice } from "@mobile/screens/LearnerVoice";
+import { LearnerDownloads } from "@mobile/screens/LearnerDownloads";
+import { ParentPortfolio } from "@mobile/screens/ParentPortfolio";
+import { ParentSupportRequests } from "@mobile/screens/ParentSupportRequests";
+import { ParentCoLearningJoin } from "@mobile/screens/ParentCoLearningJoin";
+import { ParentCoLearningSession } from "@mobile/screens/ParentCoLearningSession";
+import { TeacherTeach } from "@mobile/screens/TeacherTeach";
+import { TeacherTeachLive } from "@mobile/screens/TeacherTeachLive";
+import { TeacherTeachReview } from "@mobile/screens/TeacherTeachReview";
 import { clearSessionPrefsNative } from "@mobile/lib/learnerSetupStore";
 import { Tutors } from "@mobile/screens/Tutors";
 import { TutorPreview } from "@mobile/screens/TutorPreview";

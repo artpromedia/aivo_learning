@@ -3,21 +3,18 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import * as lx from "@mobile/lib/learning-experience/api";
 import type { Project } from "@mobile/lib/learning-experience/types";
-import {
-  CoLearningLearnerPanel,
-  LearnerDownloads,
-  LearnerDownloadsLifecycle,
-  LearnerPortfolio,
-  LearnerProjectWorkspace,
-  LearnerProjects,
-  LearnerVoice,
-  ParentCoLearningJoin,
-  ParentCoLearningSession,
-  ParentPortfolio,
-  TeacherTeach,
-  TeacherTeachLive,
-  TeacherTeachReview,
-} from "@mobile/screens/LearningExperience";
+import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
+import { LearnerDownloads, LearnerDownloadsLifecycle } from "@mobile/screens/LearnerDownloads";
+import { LearnerPortfolio } from "@mobile/screens/LearnerPortfolio";
+import { LearnerProjectWorkspace } from "@mobile/screens/LearnerProjectWorkspace";
+import { LearnerProjects } from "@mobile/screens/LearnerProjects";
+import { LearnerVoice } from "@mobile/screens/LearnerVoice";
+import { ParentCoLearningJoin } from "@mobile/screens/ParentCoLearningJoin";
+import { ParentCoLearningSession } from "@mobile/screens/ParentCoLearningSession";
+import { ParentPortfolio } from "@mobile/screens/ParentPortfolio";
+import { TeacherTeach } from "@mobile/screens/TeacherTeach";
+import { TeacherTeachLive } from "@mobile/screens/TeacherTeachLive";
+import { TeacherTeachReview } from "@mobile/screens/TeacherTeachReview";
 
 let mockUserId = "learner-1";
 let mockIntent: { params: Record<string, string>; query: Record<string, string> } = {
@@ -49,6 +46,10 @@ jest.mock("@mobile/AppContext", () => ({
     navigate: mockNavigate,
     logout: mockLogout,
   }),
+  // The screens read identity through the fail-closed session hooks; mirror
+  // the real hooks over the same mocked session.
+  useSessionUserId: () => mockUserId,
+  useLearnerApiId: () => mockUserId,
 }));
 
 jest.mock("@mobile/components/LearnerPicker", () => ({

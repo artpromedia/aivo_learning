@@ -39,7 +39,7 @@ import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSe
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
-import { CoLearningLearnerPanel } from "@mobile/screens/LearningExperience";
+import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";

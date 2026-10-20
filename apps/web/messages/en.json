@@ -28274,6 +28274,7 @@
         "revoke": "Revoke",
         "revoked": "Revoked",
         "revisionUnavailable": "This version can’t be opened right now.",
+        "previewUnavailable": "We couldn’t show this preview yet. Try again in a little while.",
         "shareFailed": "We couldn’t share this version yet.",
         "shareSuccess": "This portfolio version was shared.",
         "shareThisVersion": "Share this version",
@@ -28369,6 +28370,8 @@
         "yourWork": "Your work",
         "artifactTextLabel": "{title} text",
         "saveVersion": "Save a new version",
+        "revisionSaved": "Your new version is saved.",
+        "revisionSaveFailed": "We couldn’t save this version yet. Your words are still here.",
         "versionConflict": "Version conflict",
         "workChangedElsewhere": "Your work changed somewhere else",
         "yourVersion": "Your version",
@@ -28608,6 +28611,10 @@
         "skippedBreak": "{count} learners stay on their own break",
         "staleCommand": "The class changed — check and try again.",
         "commandFailed": "We couldn’t apply that class change.",
+        "commandDisposition": {
+          "applied": "Class change applied.",
+          "refused": "That class change wasn’t applied."
+        },
         "liveTitle": "Live class",
         "attendance": "Attendance",
         "connection": "Connection",

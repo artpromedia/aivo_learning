@@ -9,7 +9,7 @@ import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { isPlanServable } from "@mobile/lib/todayPlan";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { TodayScreen } from "./TodayScreen";
-import { ClassroomLearnerBanner } from "@mobile/screens/LearningExperience";
+import { ClassroomLearnerBanner } from "@mobile/components/learning-experience/ClassroomLearnerBanner";
 
 /**
  * Today gate — native twin of web TodayGate (LEARNER-TODAY-01). Decides
