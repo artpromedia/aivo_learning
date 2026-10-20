@@ -73,7 +73,9 @@ copies.
 Evidence rule you must reflect in copy: while the adult is coaching, answers
 are **supported** practice; after hand-back only a **fresh** item can show
 independent understanding (`freshCheckRequired`). Follow-up templates are
-`draft_pending_review` — label them as suggestions.
+`draft_pending_review` until a qualified reviewer approves them — read
+`reviewStatus` on each follow-up (never hard-code it) and label draft ones as
+suggestions. The generic cue policy's `contentReview` works the same way.
 
 ## E2 — projects and portfolio (`learning-svc`, `learner-project/v1`, `learner-portfolio/v1`)
 
@@ -92,6 +94,16 @@ implementer's verified report). Client duties:
   `PUT /api/learning/media/:id/content` (raw bytes; retry the same PUT on
   failure) → `ready` | `rejected` (reason). Offer accessible alternatives
   (alt text, transcript) at intent time.
+- Template and rubric `reviewStatus` in the capability matrix, and
+  `rubricReviewStatus` / `evidenceClass` on a rubric review, change when a
+  qualified human review is recorded (no deploy). Show draft rubrics as
+  "feedback only — not counted as learning evidence" and read the status
+  from the response every time.
+- Operator console (optional, platform admin only):
+  `GET /api/learning/content-reviews/items` lists each item's status and the
+  reviewer groups still missing. Recording (`POST /api/learning/content-reviews`)
+  must be a deliberate admin action entering a signed reviewer's decision;
+  never auto-submit it.
 - Feedback carries `currency: current | stale` — present stale feedback as
   "about an earlier version".
 - Suggestions: only the **learner** accepts/rejects; label tutor (AI) and

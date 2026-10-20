@@ -6,8 +6,11 @@
  * no qualified learning/content reviewer has signed it off, so nothing built
  * on it may be presented as reviewed and a rubric review against it can
  * never qualify canonical evidence (qualifyArtifactEvidence → not_eligible,
- * reason rubric_not_reviewed). A reviewer flips `reviewStatus` per version;
- * tests prove the reviewed path through `setRubricRegistryOverride`.
+ * reason rubric_not_reviewed). The code never claims `reviewed`: a qualified
+ * human review recorded against the item's exact digest
+ * (learning_content_reviews, services/content-review) makes it reviewed, and
+ * any later edit returns it to draft. `setRubricRegistryOverride` remains a
+ * test seam only.
  *
  * Subjects come from the canonical entitlement subject catalog
  * (`SUBJECT_CATALOG`, @aivo/billing-entitlements) — the same list the 14
@@ -134,7 +137,7 @@ const LEVELS = (subject: string) => ({
   extending: `Applies the ${subject} idea to a new example`,
 });
 
-const SHIPPED_RUBRICS: readonly ProjectRubric[] = [
+export const SHIPPED_RUBRICS: readonly ProjectRubric[] = [
   {
     key: "science-explanation",
     version: 1,
@@ -236,7 +239,16 @@ function cell(subjectKey: string, method: ProjectResponseMethod): ProjectCapabil
   };
 }
 
-export function buildCapabilityMatrix() {
+/** Human-review status overlay (services/content-review); shipped content is draft until a review record matches its digest. */
+export interface ContentReviewOverlay {
+  templates?: ReadonlyMap<string, ContentReviewStatus>;
+  rubrics?: ReadonlyMap<string, ContentReviewStatus>;
+}
+
+const overlaid = (own: ContentReviewStatus, map: ReadonlyMap<string, ContentReviewStatus> | undefined, key: string): ContentReviewStatus =>
+  own === "reviewed" ? own : (map?.get(key) ?? own);
+
+export function buildCapabilityMatrix(review: ContentReviewOverlay = {}) {
   const cells: ProjectCapabilityCell[] = [];
   for (const subjectKey of PROJECT_SUBJECT_KEYS) for (const method of PROJECT_RESPONSE_METHODS) cells.push(cell(subjectKey, method));
   return {
@@ -251,7 +263,7 @@ export function buildCapabilityMatrix() {
     templates: PROJECT_TEMPLATES.map((t) => ({
       key: t.key,
       version: t.version,
-      reviewStatus: t.reviewStatus,
+      reviewStatus: overlaid(t.reviewStatus, review.templates, t.key),
       title: t.title,
       drivingQuestion: t.drivingQuestion,
       subjectKeys: t.subjectKeys,
@@ -261,8 +273,13 @@ export function buildCapabilityMatrix() {
       rubricKeys: t.rubricKeys,
       adultNote: t.adultNote,
     })),
-    rubrics: listRubrics(),
+    rubrics: listRubrics().map((r) => ({ ...r, reviewStatus: overlaid(r.reviewStatus, review.rubrics, r.key) })),
   };
+}
+
+/** True when `rubric` is the shipped object (not a test override): only shipped content can carry a human review. */
+export function isShippedRubric(rubric: ProjectRubric): boolean {
+  return SHIPPED_RUBRICS.includes(rubric);
 }
 
 export function capabilityFor(subjectKey: string, method: ProjectResponseMethod): ProjectCapabilityCell | null {
