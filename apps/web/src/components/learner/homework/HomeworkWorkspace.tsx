@@ -630,7 +630,7 @@ export function HomeworkWorkspace({
               className="mt-3.5 flex flex-wrap items-center gap-2"
               data-testid="homework-response-bar"
             >
-              {dictate.supported && (
+              {dictate.supported && dictate.eligible && (
                 <button
                   type="button"
                   onClick={() => (dictate.listening ? dictate.stop() : dictate.start())}

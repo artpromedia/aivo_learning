@@ -2549,6 +2549,20 @@
       "hearIt": "Anhören",
       "ccLine": "CC: „{text}“",
       "speakFallback": "Ich hab’s gesagt — Tippen zählt auch",
+      "responseInterpretation": {
+        "invalid": "Ich konnte diese Zahl nicht lesen. Kannst du sie noch einmal schreiben?",
+        "ambiguous": "Diese Zahl könnte mehr als eine Bedeutung haben. Kannst du sie anders schreiben?",
+        "unsupported": "Schreibe sie als einfache Zahl.",
+        "unscoredSpeech": "Danke, dass du es gesagt hast!"
+      },
+      "speechCapture": {
+        "requestingPermission": "Mikrofonberechtigung wird angefragt…",
+        "finishing": "Wird fertiggestellt…",
+        "cancelled": "Aufnahme abgebrochen.",
+        "failed": "Mikrofon nicht verfügbar. Du kannst deine Antwort eintippen.",
+        "done": "Fertig",
+        "cancel": "Abbrechen"
+      },
       "sayItPractice": "Sag es laut — und wenn du fertig bist, tippe auf den Knopf unten!",
       "stage": {
         "a11yDelete": "Löschen",

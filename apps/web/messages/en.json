@@ -5947,6 +5947,20 @@
       "hearIt": "Hear it",
       "ccLine": "CC: “{text}”",
       "speakFallback": "I said it, tap counts too",
+      "responseInterpretation": {
+        "invalid": "I couldn't read that number. Can you write it again?",
+        "ambiguous": "That number could mean more than one thing. Can you write it another way?",
+        "unsupported": "Try writing it as a plain number.",
+        "unscoredSpeech": "Thanks for saying it!"
+      },
+      "speechCapture": {
+        "requestingPermission": "Requesting microphone permission…",
+        "finishing": "Finishing…",
+        "cancelled": "Recording cancelled.",
+        "failed": "Microphone unavailable. You can type your answer instead.",
+        "done": "Done",
+        "cancel": "Cancel"
+      },
       "sayItPractice": "Say it out loud, and when you have, tap the button below!",
       "stage": {
         "a11yDelete": "Delete",

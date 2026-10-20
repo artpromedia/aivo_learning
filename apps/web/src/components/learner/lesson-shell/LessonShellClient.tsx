@@ -729,6 +729,12 @@ export function LessonShellClient({
   // ---------------------------------------------------------------- inStep
   const step = view.step;
   const lesson = view.lesson;
+  const responseInterpretation = view.lastAnswer?.verdict.responseInterpretation;
+  const hasNonJudgmentalInterpretation =
+    (responseInterpretation?.version === "numeric-interpretation/v1" &&
+      responseInterpretation.status !== "valid") ||
+    (responseInterpretation?.version === "speech-interpretation/v1" &&
+      responseInterpretation.status === "unscored");
   if (view.status !== "inStep" || !step || !lesson) {
     return (
       <ShellStateRoot uiState="error-terminal">
@@ -998,6 +1004,8 @@ export function LessonShellClient({
           onStuck={view.stuck}
           explainerSlot={explainerSlot}
           responseMethod={view.responseMethod}
+          sessionId={view.sessionId}
+          turnId={step.id}
           online={view.online}
           hostVerdict={view.lastAnswer}
           onDiscardUnverified={view.discardAttempt}
@@ -1057,6 +1065,7 @@ export function LessonShellClient({
           <FeedbackBanner
             phase={view.phase}
             text={view.feedback}
+            responseInterpretation={responseInterpretation}
             onTryHint={() => void view.stuck()}
             supportNotice={supportOpen ? null : view.supportNotice}
             tutorName={tutor.name}
@@ -1064,7 +1073,7 @@ export function LessonShellClient({
         </div>
       )}
 
-      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement || view.showMeText) && !isStageStep && (
+      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement || view.showMeText) && !isStageStep && !hasNonJudgmentalInterpretation && (
         <div className="mt-4">
           <HintPanel
             hints={view.revealedHints}
@@ -1224,6 +1233,9 @@ export function LessonShellClient({
               <TalkBar
                 tutor={tutor}
                 isSpeakStep={isSpeakStep}
+                sessionId={view.sessionId}
+                turnId={step.id}
+                captureEnabled={realSpeechCapture}
                 onAnswerText={(text) => void view.answer({ text }, "type")}
                 onChatText={(text) => {
                   view.logChat(text);

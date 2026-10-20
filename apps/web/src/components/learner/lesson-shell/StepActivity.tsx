@@ -48,6 +48,8 @@ export interface StepActivityProps {
    * chosen, and every step offers exactly what it already offered.
    */
   responseMethod?: ResponseMethod | null;
+  sessionId?: string | null;
+  turnId?: string | null;
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
@@ -124,6 +126,8 @@ export function StepActivity({
   onLearnerEvent,
   explainerSlot,
   responseMethod,
+  sessionId,
+  turnId,
   online,
   hostVerdict,
   onDiscardUnverified,
@@ -304,6 +308,8 @@ export function StepActivity({
           largeText={largeText}
           realSpeechCapture={!!realSpeechCapture}
           responseMethod={responseMethod}
+          sessionId={sessionId}
+          turnId={turnId}
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
           onVoiceUnsupported={onVoiceUnsupported}
           onHearModel={onHearModel}

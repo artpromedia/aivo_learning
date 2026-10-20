@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import type { AnswerResponse } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "./identity";
 import type { LessonSessionView, StepPhase } from "@/lib/lesson-shell/useLessonSession";
@@ -20,6 +21,7 @@ export function FeedbackBanner({
   onTryHint,
   supportNotice,
   tutorName,
+  responseInterpretation,
 }: {
   phase: StepPhase;
   text: string | null;
@@ -27,8 +29,29 @@ export function FeedbackBanner({
   onTryHint?: () => void;
   supportNotice?: LessonSessionView["supportNotice"];
   tutorName?: string;
+  responseInterpretation?: AnswerResponse["responseInterpretation"];
 }) {
   const t = useTranslations("learner.lesson");
+  if (
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+  ) {
+    return (
+      <div role="status" className="rounded-[16px] border border-subtle bg-surface px-4 py-3.5 text-[14.5px] font-bold text-ink" data-testid="response-interpretation-guidance">
+        {t(`responseInterpretation.${responseInterpretation.status}`)}
+      </div>
+    );
+  }
+  if (
+    responseInterpretation?.version === "speech-interpretation/v1" &&
+    responseInterpretation.status === "unscored"
+  ) {
+    return (
+      <div role="status" className="rounded-[16px] border border-subtle bg-surface px-4 py-3.5 text-[14.5px] font-bold text-ink" data-testid="response-interpretation-guidance">
+        {t("responseInterpretation.unscoredSpeech")}
+      </div>
+    );
+  }
   const supportNoticeLine = supportNotice ? (
     <p role="status" aria-live="polite" data-testid="lesson-support-notice">
       {supportNotice.kind === "none_available"

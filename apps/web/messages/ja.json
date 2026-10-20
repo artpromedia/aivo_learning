@@ -2549,6 +2549,20 @@
       "hearIt": "聞いてみる",
       "ccLine": "字幕: 「{text}」",
       "speakFallback": "言えたよ — タップでもOK",
+      "responseInterpretation": {
+        "invalid": "この数字を読み取れなかったよ。もう一度書いてくれる？",
+        "ambiguous": "この数字にはいくつかの意味があるかもしれないよ。別の書き方で書いてくれる？",
+        "unsupported": "普通の数字で書いてみてね。",
+        "unscoredSpeech": "言ってくれてありがとう！"
+      },
+      "speechCapture": {
+        "requestingPermission": "マイクの許可を確認しています…",
+        "finishing": "終了しています…",
+        "cancelled": "録音をキャンセルしました。",
+        "failed": "マイクを使えません。答えを入力できます。",
+        "done": "完了",
+        "cancel": "キャンセル"
+      },
       "sayItPractice": "声に出して言ってみよう。言えたら、下のボタンをタップしてね！",
       "stage": {
         "a11yDelete": "けす",

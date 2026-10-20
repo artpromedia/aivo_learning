@@ -2549,6 +2549,20 @@
       "hearIt": "Ouça",
       "ccLine": "Legenda: “{text}”",
       "speakFallback": "Eu disse — tocar também conta",
+      "responseInterpretation": {
+        "invalid": "Não consegui ler esse número. Você pode escrevê-lo de novo?",
+        "ambiguous": "Esse número pode significar mais de uma coisa. Você pode escrevê-lo de outro jeito?",
+        "unsupported": "Tente escrever como um número simples.",
+        "unscoredSpeech": "Obrigado por dizer isso!"
+      },
+      "speechCapture": {
+        "requestingPermission": "Solicitando permissão para usar o microfone…",
+        "finishing": "Finalizando…",
+        "cancelled": "Gravação cancelada.",
+        "failed": "Microfone indisponível. Você pode digitar sua resposta.",
+        "done": "Pronto",
+        "cancel": "Cancelar"
+      },
       "sayItPractice": "Diga em voz alta — e quando tiver dito, toque no botão abaixo!",
       "stage": {
         "a11yDelete": "Apagar",

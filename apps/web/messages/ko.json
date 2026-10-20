@@ -2549,6 +2549,20 @@
       "hearIt": "들어 보기",
       "ccLine": "자막: “{text}”",
       "speakFallback": "말했어요 — 탭도 인정돼요",
+      "responseInterpretation": {
+        "invalid": "이 숫자를 읽지 못했어요. 다시 써 볼래요?",
+        "ambiguous": "이 숫자는 여러 가지 뜻일 수 있어요. 다른 방식으로 써 볼래요?",
+        "unsupported": "일반 숫자로 써 보세요.",
+        "unscoredSpeech": "말해 줘서 고마워요!"
+      },
+      "speechCapture": {
+        "requestingPermission": "마이크 권한을 요청하고 있어요…",
+        "finishing": "마무리하고 있어요…",
+        "cancelled": "녹음이 취소됐어요.",
+        "failed": "마이크를 사용할 수 없어요. 답을 입력해도 돼요.",
+        "done": "완료",
+        "cancel": "취소"
+      },
       "sayItPractice": "소리 내어 말해 보세요. 다 말했으면 아래 버튼을 눌러 주세요!",
       "stage": {
         "a11yDelete": "지우기",

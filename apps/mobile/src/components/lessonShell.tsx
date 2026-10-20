@@ -139,6 +139,7 @@ export interface StepActivityProps {
    * resend until that verdict lands, so nothing is refused as "busy".
    */
   hostPending?: boolean;
+  responseInterpretation?: AnswerResponse["responseInterpretation"];
 }
 
 /** The card-internal prompt line, honoring the W2 PromptCard suppression. */
@@ -506,12 +507,21 @@ function MoveCard(props: StepActivityProps) {
  * and the learner never earns unassisted credit for work this device
  * cannot render (A06). Authoring keeps those web-first for v1 (ADR-003).
  */
-function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, onAnswer }: StepActivityProps) {
+function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, onAnswer, responseInterpretation }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const scene = step.scene;
   const answer = scene?.answer;
   const [picked, setPicked] = React.useState<number | null>(null);
   const [entry, setEntry] = React.useState("");
+  const entryRef = React.useRef<TextInput>(null);
+  const clarificationStatus =
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+      ? responseInterpretation.status
+      : null;
+  React.useEffect(() => {
+    if (clarificationStatus) entryRef.current?.focus();
+  }, [clarificationStatus]);
   const large = Boolean(renderProfile?.largeText);
   const prompt = promptFor(step, renderProfile) || scene?.prompt || "";
   const support = phase === "support";
@@ -565,15 +575,16 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, o
   if (answer.kind === "count" || answer.kind === "range") {
     const submitEntry = () => {
       if (entry === "" || awaitingNext) return;
-      void onAnswer({ sceneResponse: { value: Number.parseInt(entry, 10) } }, "tap");
+      void onAnswer({ sceneResponse: { value: entry } }, "tap");
     };
     return (
       <View style={s.card}>
         <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
         <TextInput
+          ref={entryRef}
           value={entry}
-          onChangeText={(text) => setEntry(text.replace(/[^0-9]/g, "").slice(0, 3))}
-          keyboardType="number-pad"
+          onChangeText={setEntry}
+          keyboardType="decimal-pad"
           editable={!awaitingNext}
           accessibilityLabel={t("stage.myAnswer")}
           style={s.sceneEntry}
@@ -1066,7 +1077,7 @@ function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["vis
  * keep their calm treatments. Revealed hints / another-way / encouragement
  * stay visible in the calm panel below, exactly as the server sent them.
  */
-export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint, supportNotice, tutorName }: {
+export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint, supportNotice, tutorName, responseInterpretation }: {
   phase: StepPhase;
   feedback: string | null;
   revealedHints: string[];
@@ -1076,8 +1087,29 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
   onTryHint?: () => void;
   supportNotice?: LessonSessionView["supportNotice"];
   tutorName?: string;
+  responseInterpretation?: AnswerResponse["responseInterpretation"];
 }) {
   const t = useTranslations("learner.lesson");
+  if (
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+  ) {
+    return (
+      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
+        <Text style={s.bannerText}>{t(`responseInterpretation.${responseInterpretation.status}`)}</Text>
+      </View>
+    );
+  }
+  if (
+    responseInterpretation?.version === "speech-interpretation/v1" &&
+    responseInterpretation.status === "unscored"
+  ) {
+    return (
+      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
+        <Text style={s.bannerText}>{t("responseInterpretation.unscoredSpeech")}</Text>
+      </View>
+    );
+  }
   const hasSupportPanel = revealedHints.length > 0 || Boolean(anotherWayText) || Boolean(encouragement);
   if (!feedback && !hasSupportPanel && !supportNotice) return null;
   const supportNoticeText = supportNotice

@@ -2269,6 +2269,14 @@ export function useLessonSession(options: {
         pendingAttemptRef.current = null;
         void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
         const verdict: AnswerResponse = result.data;
+        const interpretation = verdict.responseInterpretation;
+        const uninterpretableNumber =
+          interpretation?.version === "numeric-interpretation/v1" &&
+          interpretation.status !== "valid";
+        const unscoredSpeech =
+          interpretation?.version === "speech-interpretation/v1" &&
+          interpretation.status === "unscored";
+        const nonJudgmentalInterpretation = uninterpretableNumber || unscoredSpeech;
         // D01 §1 (fix 4): a discarded attempt whose send DID land is a
         // committed attempt like any other (the server scored it); the
         // discard only ever cancels a resend, never a receipt.
@@ -2281,11 +2289,13 @@ export function useLessonSession(options: {
         // carries the mark, so a Stage holding no snapshot (a tab restore /
         // app restart) still renders it; a live send's verdict never does.
         setLastAnswer({ attemptKey: clientEventId, verdict, ...(restored ? { restored: true } : {}) });
-        setStars(verdict.stars);
-        setMasteryEst(verdict.masteryEst);
+        if (!nonJudgmentalInterpretation) {
+          setStars(verdict.stars);
+          setMasteryEst(verdict.masteryEst);
+        }
         // D05 §16: the verdict's progress rows replace the prepare snapshot.
         const verdictProgress = (verdict as unknown as { progress?: typeof entryProgress }).progress;
-        if (verdictProgress) setEntryProgress(verdictProgress);
+        if (verdictProgress && !nonJudgmentalInterpretation) setEntryProgress(verdictProgress);
         if (verdict.usage) {
           setUsage((prev) => ({
             remainingSeconds: verdict.usage!.remainingSeconds,
@@ -2295,7 +2305,7 @@ export function useLessonSession(options: {
           }));
         }
         const engineAppliedReplacementSteps = Boolean(verdict.replacementSteps && lesson);
-        if (verdict.replacementSteps && lesson) {
+        if (verdict.replacementSteps && lesson && !nonJudgmentalInterpretation) {
           setLesson(applyReplacementSteps(lesson, stepIndex, verdict.replacementSteps));
         }
         setFeedback(verdict.feedback);
@@ -2313,8 +2323,10 @@ export function useLessonSession(options: {
         // engine's own ADAPT/RETEACH continuation was applied above.
         // Recorded BEFORE the observation fires so the decision that comes
         // back is judged against the verdict that prompted it.
-        lastVerdictRef.current = { result: verdict.result, engineAppliedReplacementSteps };
-        if (lesson) {
+        lastVerdictRef.current = nonJudgmentalInterpretation
+          ? null
+          : { result: verdict.result, engineAppliedReplacementSteps };
+        if (lesson && !nonJudgmentalInterpretation) {
           observeForAgent({
             step,
             stepIndex,
@@ -2342,12 +2354,19 @@ export function useLessonSession(options: {
                 },
           });
         }
-        if (verdict.result === "incorrect") {
+        if (uninterpretableNumber || verdict.advance === false) {
+          pendingAdvanceRef.current = null;
+          setPhase("idle");
+          setAwaitingNext(false);
+          setFinishArmed(false);
+          return verdict;
+        }
+        if (!unscoredSpeech && verdict.result === "incorrect") {
           setPhase("wrong");
           setHintsUsedTotal((h) => h + (verdict.revealHint ? 1 : 0));
           return verdict; // retry same step, no advance
         }
-        setPhase(verdict.result === "correct" ? "right" : verdict.result === "support" ? "support" : "accepted");
+        setPhase(unscoredSpeech ? "accepted" : verdict.result === "correct" ? "right" : verdict.result === "support" ? "support" : "accepted");
         pendingAdvanceRef.current = { nextIndex: verdict.nextStepIndex, completed: verdict.completed };
         setAwaitingNext(true);
         // P04: the SERVER said this verdict completes the lesson — the armed

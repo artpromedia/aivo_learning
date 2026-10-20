@@ -912,6 +912,7 @@ export function TutorStage() {
         onDiscardUnverified={session.discardAttempt}
         hostUnavailable={attemptUnavailable}
         hostPending={attemptPending}
+        responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
       />
     );
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable
@@ -951,6 +952,7 @@ export function TutorStage() {
           encouragement={session.encouragement}
           supportNotice={supportOpen ? null : session.supportNotice}
           tutorName={tutorName}
+          responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
           // W2 §4.6 retry card: "Try a hint" advances the REAL server ladder.
           onTryHint={() => void session.stuck()}
         />

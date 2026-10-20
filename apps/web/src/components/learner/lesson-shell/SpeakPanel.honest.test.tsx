@@ -39,6 +39,7 @@ import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => {
     const t = (key: string, vals?: Record<string, unknown>) =>
       vals ? `${key}:${JSON.stringify(vals)}` : key;
@@ -49,13 +50,17 @@ vi.mock("next-intl", () => ({
 
 const speechState = {
   supported: false,
+  eligible: true,
   listening: false,
+  captureState: "idle",
   // The real hook's reason channel. `permissionDenied` is set ONLY by the
   // browser reporting not-allowed/service-not-allowed — the panel has no other
   // route into the mic-denied UI.
   permissionDenied: false,
   noSpeechHeard: false,
   start: vi.fn(),
+  finish: vi.fn(),
+  cancel: vi.fn(),
   stop: vi.fn(),
 };
 vi.mock("@/lib/useSpeech", () => ({
@@ -63,6 +68,8 @@ vi.mock("@/lib/useSpeech", () => ({
 }));
 
 import { SpeakPanel } from "./SpeakPanel";
+import { TalkBar } from "./TalkBar";
+import { FeedbackBanner } from "./FeedbackBanner";
 
 const tutor = {
   slug: "nova",
@@ -83,7 +90,7 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
-  Object.assign(speechState, { supported: false, listening: false, permissionDenied: false, noSpeechHeard: false });
+  Object.assign(speechState, { supported: false, eligible: true, listening: false, captureState: "idle", permissionDenied: false, noSpeechHeard: false });
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -110,6 +117,22 @@ function render(realSpeechCapture: boolean, onAnswer = vi.fn(), renderStep: Step
     );
   });
   return onAnswer;
+}
+
+function renderTalkBar() {
+  act(() => {
+    root.render(
+      <TalkBar
+        tutor={tutor}
+        isSpeakStep
+        sessionId="session-1"
+        turnId="turn-1"
+        captureEnabled
+        onAnswerText={vi.fn()}
+        onChatText={vi.fn()}
+      />,
+    );
+  });
 }
 
 const buttons = () => Array.from(container.querySelectorAll("button"));
@@ -175,10 +198,76 @@ describe("SpeakPanel practice mode (no capture consent)", () => {
 describe("SpeakPanel capture mode (flag AND consent, resolved upstream)", () => {
   it("renders the real mic when capture is on and supported", () => {
     speechState.supported = true;
+    speechState.eligible = true;
     render(true);
     expect(container.querySelector('[aria-label="a11y.micButton"]')).toBeTruthy();
     expect(container.textContent).not.toContain("sayItPractice");
     speechState.supported = false;
+  });
+
+  it("keeps SpeakPanel on its typed fallback when policy says capture is ineligible", () => {
+    speechState.supported = true;
+    speechState.eligible = false;
+    render(true);
+    expect(container.querySelector('[aria-label="a11y.micButton"]')).toBeNull();
+    expect(container.querySelector("input")).toBeTruthy();
+    expect(speechState.start).not.toHaveBeenCalled();
+  });
+
+  it("keeps TalkBar on its typed fallback when policy says capture is ineligible", () => {
+    speechState.supported = true;
+    speechState.eligible = false;
+    renderTalkBar();
+    expect(container.querySelector('[aria-label="voice"]')).toBeNull();
+    expect(container.querySelector("input")).toBeTruthy();
+    expect(speechState.start).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["invalid", "responseInterpretation.invalid"],
+    ["ambiguous", "responseInterpretation.ambiguous"],
+    ["unsupported", "responseInterpretation.unsupported"],
+  ] as const)("shows neutral guidance for numeric %s and never the retry verdict", (status, key) => {
+    act(() => {
+      root.render(
+        <FeedbackBanner
+          phase="wrong"
+          text="Incorrect answer"
+          responseInterpretation={{
+            version: "numeric-interpretation/v1",
+            raw: "not-a-number",
+            grammar: { version: "numeric/v1", decimal: "." },
+            status,
+            reason: "raw_parser_reason_must_not_render",
+            value: null,
+            unit: null,
+          }}
+        />,
+      );
+    });
+    expect(container.querySelector('[data-testid="response-interpretation-guidance"]')?.textContent).toBe(key);
+    expect(container.textContent).not.toContain("Incorrect answer");
+    expect(container.textContent).not.toContain("raw_parser_reason_must_not_render");
+  });
+
+  it("uses participation copy instead of a verdict for unscored speech", () => {
+    act(() => {
+      root.render(
+        <FeedbackBanner
+          phase="wrong"
+          text="Incorrect answer"
+          responseInterpretation={{
+            version: "speech-interpretation/v1",
+            raw: null,
+            status: "unscored",
+            reason: "qualified_scorer_required",
+          }}
+        />,
+      );
+    });
+    expect(container.querySelector('[data-testid="response-interpretation-guidance"]')?.textContent).toBe("responseInterpretation.unscoredSpeech");
+    expect(container.textContent).not.toContain("Incorrect answer");
+    expect(container.textContent).not.toContain("qualified_scorer_required");
   });
 
   it("renders the honest unsupported note when capture is on but the device cannot listen", () => {

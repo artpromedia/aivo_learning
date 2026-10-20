@@ -23,6 +23,8 @@ interface FakeRecognition {
   continuous: boolean;
   start: () => void;
   stop: () => void;
+  abort: () => void;
+  onstart: (() => void) | null;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onend: (() => void) | null;
   onerror: ((e?: { error?: unknown }) => void) | null;
@@ -30,6 +32,8 @@ interface FakeRecognition {
 
 let instances: FakeRecognition[] = [];
 let startThrows = false;
+let policyAllowed = true;
+let policyLanguage = "es-MX";
 
 function installFakeRecognition() {
   class Fake implements FakeRecognition {
@@ -39,10 +43,13 @@ function installFakeRecognition() {
     onresult: FakeRecognition["onresult"] = null;
     onend: FakeRecognition["onend"] = null;
     onerror: FakeRecognition["onerror"] = null;
+    onstart: FakeRecognition["onstart"] = null;
     start() {
       if (startThrows) throw new Error("InvalidStateError");
+      this.onstart?.();
     }
     stop() {}
+    abort() {}
     constructor() {
       instances.push(this);
     }
@@ -57,22 +64,40 @@ let root: Root;
 let hook: Hook;
 let transcripts: string[];
 
-function Probe({ lang }: { lang?: string }) {
-  hook = useSpeechRecognition((text) => transcripts.push(text), lang);
+function Probe({ lang, turnId = "turn-1" }: { lang?: string; turnId?: string }) {
+  hook = useSpeechRecognition((text) => transcripts.push(text), {
+    sessionId: "session-1",
+    turnId,
+    captureEnabled: true,
+    locale: lang,
+  });
   return null;
 }
 
-function mount(lang?: string) {
-  act(() => {
-    root.render(<Probe lang={lang} />);
+async function renderProbe(lang?: string, turnId = "turn-1") {
+  await act(async () => {
+    root.render(<Probe lang={lang} turnId={turnId} />);
   });
+  await act(async () => {
+    await vi.waitFor(() => expect(hook.policy?.responseLanguage).toBe(policyLanguage));
+  });
+}
+
+async function mount(lang?: string, turnId?: string) {
+  await renderProbe(lang, turnId);
 }
 
 beforeEach(() => {
   instances = [];
   transcripts = [];
   startThrows = false;
+  policyAllowed = true;
+  policyLanguage = "es-MX";
   installFakeRecognition();
+  vi.stubGlobal("fetch", vi.fn(async () => ({
+    ok: true,
+    json: async () => ({ allowed: policyAllowed, responseLanguage: policyLanguage }),
+  })));
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -82,12 +107,13 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
 describe("useSpeechRecognition — return shape", () => {
-  it("keeps the original fields (start/stop/listening/supported) — additive change only", () => {
-    mount();
+  it("keeps the original fields (start/stop/listening/supported) — additive change only", async () => {
+    await mount();
     expect(typeof hook.start).toBe("function");
     expect(typeof hook.stop).toBe("function");
     expect(hook.listening).toBe(false);
@@ -98,9 +124,9 @@ describe("useSpeechRecognition — return shape", () => {
     expect(hook.noSpeechHeard).toBe(false);
   });
 
-  it("reports supported:false with no SpeechRecognition on window (SSR/jsdom-safe)", () => {
+  it("reports supported:false with no SpeechRecognition on window (SSR/jsdom-safe)", async () => {
     delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
-    mount();
+    await mount();
     expect(hook.supported).toBe(false);
     let started: boolean | undefined;
     act(() => {
@@ -112,8 +138,8 @@ describe("useSpeechRecognition — return shape", () => {
 });
 
 describe("useSpeechRecognition — real permission denial", () => {
-  it("surfaces 'not-allowed' as permissionDenied — a refusal is no longer a silent stop", () => {
-    mount();
+  it("surfaces 'not-allowed' as permissionDenied — a refusal is no longer a silent stop", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
@@ -126,8 +152,8 @@ describe("useSpeechRecognition — real permission denial", () => {
     expect(hook.listening).toBe(false);
   });
 
-  it("surfaces 'service-not-allowed' as permissionDenied too", () => {
-    mount();
+  it("surfaces 'service-not-allowed' as permissionDenied too", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
@@ -137,8 +163,8 @@ describe("useSpeechRecognition — real permission denial", () => {
     expect(hook.permissionDenied).toBe(true);
   });
 
-  it("onend after onerror does NOT erase the reason", () => {
-    mount();
+  it("onend after onerror does NOT erase the reason", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
@@ -150,8 +176,8 @@ describe("useSpeechRecognition — real permission denial", () => {
     expect(hook.listening).toBe(false);
   });
 
-  it("a plain stop with no error leaves permissionDenied false — never a fabricated denial", () => {
-    mount();
+  it("a plain stop with no error leaves permissionDenied false — never a fabricated denial", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
@@ -164,8 +190,8 @@ describe("useSpeechRecognition — real permission denial", () => {
 });
 
 describe("useSpeechRecognition — the other reasons stay distinct", () => {
-  it("'no-speech' is its own state, never a denial", () => {
-    mount();
+  it("'no-speech' is its own state, never a denial", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
@@ -177,8 +203,8 @@ describe("useSpeechRecognition — the other reasons stay distinct", () => {
     expect(hook.permissionDenied).toBe(false);
   });
 
-  it("an unrecognised code collapses to 'other' — we never invent a cause", () => {
-    mount();
+  it("an unrecognised code collapses to 'other' — we never invent a cause", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
@@ -190,8 +216,8 @@ describe("useSpeechRecognition — the other reasons stay distinct", () => {
     expect(hook.noSpeechHeard).toBe(false);
   });
 
-  it("a missing error code collapses to 'other' rather than throwing", () => {
-    mount();
+  it("a missing error code collapses to 'other' rather than throwing", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
@@ -203,8 +229,8 @@ describe("useSpeechRecognition — the other reasons stay distinct", () => {
 });
 
 describe("useSpeechRecognition — start()", () => {
-  it("clears a previous reason so a granted permission is not shadowed by a stale denial", () => {
-    mount();
+  it("keeps a real permission denial fail-closed instead of restarting capture", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
@@ -212,17 +238,19 @@ describe("useSpeechRecognition — start()", () => {
       instances[0].onerror?.({ error: "not-allowed" });
     });
     expect(hook.permissionDenied).toBe(true);
+    let restarted: boolean | undefined;
     act(() => {
-      hook.start();
+      restarted = hook.start();
     });
-    expect(hook.error).toBeNull();
-    expect(hook.permissionDenied).toBe(false);
-    expect(hook.listening).toBe(true);
+    expect(restarted).toBe(false);
+    expect(hook.error).toBe("not-allowed");
+    expect(hook.permissionDenied).toBe(true);
+    expect(instances).toHaveLength(1);
   });
 
-  it("a synchronous start() throw stops the UI claiming to listen", () => {
+  it("a synchronous start() throw stops the UI claiming to listen", async () => {
     startThrows = true;
-    mount();
+    await mount();
     let started: boolean | undefined;
     act(() => {
       started = hook.start();
@@ -233,14 +261,87 @@ describe("useSpeechRecognition — start()", () => {
     expect(hook.permissionDenied).toBe(false);
   });
 
-  it("still delivers transcripts", () => {
-    mount();
+  it("still delivers transcripts", async () => {
+    await mount();
     act(() => {
       hook.start();
     });
     act(() => {
       instances[0].onresult?.({ results: [[{ transcript: "sun" }]] });
+      hook.finish();
+      instances[0].onend?.();
     });
     expect(transcripts).toEqual(["sun"]);
+  });
+});
+
+describe("useSpeechRecognition — capture ownership", () => {
+  it("fails closed when the server policy denies capture", async () => {
+    policyAllowed = false;
+    await mount("en-US", "turn-denied");
+    let started: boolean | undefined;
+    act(() => {
+      started = hook.start();
+    });
+    expect(started).toBe(false);
+    expect(instances).toHaveLength(0);
+    expect(transcripts).toEqual([]);
+  });
+
+  it("ignores a prior turn's late events after a newer recording starts and finishes only its own transcript", async () => {
+    await mount("fr-FR", "turn-A");
+    act(() => {
+      hook.start();
+    });
+    const turnA = instances[0];
+    const lateResult = turnA.onresult;
+    const lateError = turnA.onerror;
+    const lateEnd = turnA.onend;
+
+    await renderProbe("fr-FR", "turn-B");
+    act(() => {
+      hook.start();
+      instances[1].onstart?.();
+    });
+    const turnB = instances[1];
+    act(() => {
+      lateResult?.({ results: [[{ transcript: "stale A" }]] });
+      lateError?.({ error: "not-allowed" });
+      lateEnd?.();
+    });
+    expect(hook.listening).toBe(true);
+    expect(transcripts).toEqual([]);
+
+    act(() => {
+      turnB.onresult?.({ results: [[{ transcript: "current B" }]] });
+      hook.finish();
+      turnB.onend?.();
+    });
+    expect(transcripts).toEqual(["current B"]);
+    expect(hook.listening).toBe(false);
+  });
+
+  it("uses the policy response language and discards a pending transcript after language changes", async () => {
+    policyLanguage = "fr-CA";
+    await mount("ja-JP", "turn-language");
+    act(() => {
+      hook.start();
+    });
+    const firstRecording = instances[0];
+    const lateResult = firstRecording.onresult;
+    const lateEnd = firstRecording.onend;
+    expect(firstRecording.lang).toBe("fr-CA");
+
+    policyLanguage = "de-DE";
+    await renderProbe("de-DE", "turn-language");
+    act(() => {
+      lateResult?.({ results: [[{ transcript: "stale language" }]] });
+      lateEnd?.();
+    });
+    expect(transcripts).toEqual([]);
+    act(() => {
+      hook.start();
+    });
+    expect(instances[1].lang).toBe("de-DE");
   });
 });

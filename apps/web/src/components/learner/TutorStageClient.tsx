@@ -58,7 +58,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
   const runner = useBeatRunner({ learnerId, tutorId, enabled: Boolean(tutor?.unlocked) });
   const [composer, setComposer] = React.useState("");
   const { speak } = useSpeech();
-  const { start: startMic, stop: stopMic, listening, supported: micSupported } = useSpeechRecognition((text) => setComposer(text));
+  const { start: startMic, stop: stopMic, listening, supported: micSupported, eligible: micEligible } = useSpeechRecognition((text) => setComposer(text));
 
   if (tutors.status === "loading") {
     return <div className="grid place-items-center py-24"><Loading label={tc("states.loading")} /></div>;
@@ -317,7 +317,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
             </div>
 
             <div className="ml-[58px] flex items-center gap-3">
-              {micSupported && (
+              {micSupported && micEligible && (
                 <button
                   type="button"
                   onClick={toggleMic}

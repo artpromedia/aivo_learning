@@ -298,7 +298,7 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
       : []),
     // Voice renders ONLY where SpeechRecognition really exists; it dictates
     // into the same free-text intake below.
-    ...(pres.showTypedPath && speech.supported
+    ...(pres.showTypedPath && speech.supported && speech.eligible
       ? [{
           id: "voice",
           emoji: "🎤",

@@ -2549,6 +2549,20 @@
       "hearIt": "Écoute",
       "ccLine": "CC : « {text} »",
       "speakFallback": "Je l’ai dit — taper compte aussi",
+      "responseInterpretation": {
+        "invalid": "Je n’ai pas pu lire ce nombre. Peux-tu l’écrire à nouveau ?",
+        "ambiguous": "Ce nombre peut avoir plusieurs sens. Peux-tu l’écrire autrement ?",
+        "unsupported": "Essaie de l’écrire comme un nombre simple.",
+        "unscoredSpeech": "Merci de l’avoir dit !"
+      },
+      "speechCapture": {
+        "requestingPermission": "Demande d’autorisation du microphone…",
+        "finishing": "Finalisation…",
+        "cancelled": "Enregistrement annulé.",
+        "failed": "Microphone indisponible. Tu peux écrire ta réponse.",
+        "done": "Terminé",
+        "cancel": "Annuler"
+      },
       "sayItPractice": "Dis-le à voix haute — et quand c'est fait, appuie sur le bouton ci-dessous !",
       "stage": {
         "a11yDelete": "Effacer",

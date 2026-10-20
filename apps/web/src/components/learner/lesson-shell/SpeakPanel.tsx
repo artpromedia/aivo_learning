@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Mic, Send, Volume2 } from "lucide-react";
 import type { AnswerRequest, ResponseMethod, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { UnavailableCard } from "@aivo/learner-ui";
@@ -32,6 +32,8 @@ export interface SpeakPanelProps {
    * mounted either way, so this changes the starting point, never the offer.
    */
   responseMethod?: ResponseMethod | null;
+  sessionId?: string | null;
+  turnId?: string | null;
   onAnswer: (
     response: Record<string, unknown>,
     /** The shared wire enum, never a hand-narrowed copy of it. */
@@ -82,10 +84,12 @@ type AnswerMode = "say" | "type";
  * read a real AnalyserNode or not exist), and the "▶ Hear me" playback (see the
  * mic-denied block for why capture-to-blob has no consent basis here).
  */
-export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCapture, responseMethod, onAnswer, onVoiceUnsupported, onHearModel }: SpeakPanelProps) {
+export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCapture, responseMethod, sessionId, turnId, onAnswer, onVoiceUnsupported, onHearModel }: SpeakPanelProps) {
+  const locale = useLocale();
   const t = useTranslations("learner.lesson");
   const [typed, setTyped] = React.useState("");
   const [heard, setHeard] = React.useState<string | null>(null);
+  const [dictated, setDictated] = React.useState(false);
   const [mode, setMode] = React.useState<AnswerMode>(responseMethod === "type" ? "type" : "say");
   /** A tap on the attestation is honestly a switch/AAC/partner/look tap when
    *  that is how the learner is reaching controls this session. */
@@ -95,15 +99,26 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
   const tapAttestRef = React.useRef<HTMLButtonElement | null>(null);
   const howToRef = React.useRef<HTMLDivElement | null>(null);
 
-  const onAnswerRef = React.useRef(onAnswer);
-  onAnswerRef.current = onAnswer;
-  const { start, stop, listening, supported, permissionDenied, noSpeechHeard } = useSpeechRecognition((text) => {
-    if (!realSpeechCapture) return;
-    const transcript = text.trim();
-    if (!transcript) return;
-    setHeard(transcript);
-    onAnswerRef.current({ transcript }, "voice");
-  });
+  const {
+    start,
+    finish,
+    cancel,
+    listening,
+    supported,
+    permissionDenied,
+    noSpeechHeard,
+    captureState,
+    eligible,
+  } = useSpeechRecognition(
+    (text) => {
+      const transcript = text.trim();
+      if (!transcript) return;
+      setHeard(transcript);
+      setTyped(transcript);
+      setDictated(true);
+    },
+    { sessionId, turnId, captureEnabled: realSpeechCapture, locale },
+  );
 
   React.useEffect(() => {
     if (realSpeechCapture && !supported) onVoiceUnsupported();
@@ -121,7 +136,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
    * denial.
    */
   const micDenied = realSpeechCapture && supported && Boolean(permissionDenied);
-  const captureLive = realSpeechCapture && supported && !micDenied;
+  const captureLive = realSpeechCapture && supported && eligible && !micDenied;
   const micActive = captureLive && listening;
   /** Reassurance belongs to the modes where the learner is actually trying. */
   const speakUsable = realSpeechCapture ? captureLive : true;
@@ -130,8 +145,10 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
     event.preventDefault();
     const text = typed.trim();
     if (!text || awaitingNext) return;
-    onAnswer({ text }, "type");
+    onAnswer(dictated ? { transcript: text } : { text }, dictated ? "voice" : "type");
     setTyped("");
+    setDictated(false);
+    setHeard(null);
   };
 
   const chooseType = () => {
@@ -216,10 +233,10 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
               <button
                 type="button"
                 data-testid="lesson-speak-record"
-                disabled={awaitingNext}
+                disabled={awaitingNext || listening || captureState === "requesting_permission" || captureState === "finishing"}
                 aria-label={t("a11y.micButton")}
                 aria-pressed={micActive}
-                onClick={() => (listening ? stop() : start())}
+                onClick={() => void start()}
                 className={cn(
                   "grid size-28 place-items-center rounded-full bg-gradient-primary text-white shadow-purple transition disabled:opacity-60",
                   micActive && "ring-8 ring-primary/20 motion-safe:animate-pulse-soft",
@@ -241,8 +258,28 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
                     style={{ background: tutor.color }}
                   />
                 )}
-                {micActive ? t("micListening") : t("micTap")}
+                {captureState === "requesting_permission"
+                  ? t("speechCapture.requestingPermission")
+                  : captureState === "finishing"
+                    ? t("speechCapture.finishing")
+                    : captureState === "cancelled"
+                      ? t("speechCapture.cancelled")
+                      : captureState === "failed"
+                        ? t("speechCapture.failed")
+                        : micActive
+                          ? t("micListening")
+                          : t("micTap")}
               </div>
+              {captureState === "listening" || captureState === "requesting_permission" || captureState === "finishing" ? (
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={finish} disabled={!listening} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}>
+                    {t("speechCapture.done")}
+                  </button>
+                  <button type="button" onClick={() => cancel()} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}>
+                    {t("speechCapture.cancel")}
+                  </button>
+                </div>
+              ) : null}
               {/* "I heard nothing" is its own truth, not a failure, not a denial. */}
               {Boolean(noSpeechHeard) && !listening && (
                 <p role="status" className="max-w-[360px] text-center text-[13px] font-bold" style={{ color: INK_SOFT }}>
@@ -251,7 +288,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
               )}
               {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
               {heard && (
-                <p className="rounded-pill bg-surface px-4 py-1.5 text-[13px] font-bold text-ink">{t("micHeard", { transcript: heard })}</p>
+                  <p className="rounded-pill bg-surface px-4 py-1.5 text-[13px] font-bold text-ink">{t("micHeard", { transcript: heard })}</p>
               )}
             </>
           ) : micDenied ? (

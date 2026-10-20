@@ -2549,6 +2549,20 @@
       "hearIt": "听一听",
       "ccLine": "字幕:“{text}”",
       "speakFallback": "我说过了 — 点按也算数",
+      "responseInterpretation": {
+        "invalid": "我看不懂这个数字。你能再写一次吗？",
+        "ambiguous": "这个数字可能有不止一种意思。你能换一种方式写吗？",
+        "unsupported": "试着把它写成普通数字。",
+        "unscoredSpeech": "谢谢你说出来！"
+      },
+      "speechCapture": {
+        "requestingPermission": "正在请求麦克风权限…",
+        "finishing": "正在完成…",
+        "cancelled": "录音已取消。",
+        "failed": "麦克风不可用。你可以改为输入答案。",
+        "done": "完成",
+        "cancel": "取消"
+      },
       "sayItPractice": "大声说出来——说完后，点击下面的按钮！",
       "stage": {
         "a11yDelete": "删除",
