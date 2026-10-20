@@ -1,8 +1,9 @@
 /**
  * Scoped loaders for E2 routes: look the record up by id, then authorize the
  * caller against the record's OWN learner through the canonical relationship
- * resolver (authorizeLearnerFor) on every request. A record id never grants
- * scope by itself, and the record's tenant must equal the learner's tenant.
+ * gate (requireLearnerRelationshipAccess) on every request. A record id never
+ * grants scope by itself, and the record's tenant must equal the learner's
+ * tenant.
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
@@ -16,7 +17,7 @@ import {
   learnerProjectSuggestions,
   learnerProjects,
 } from "@aivo/db";
-import { UUID_RE, authorizeLearnerFor, refuse, type AuthorizedLearnerScope } from "../../lib/learning-experience.js";
+import { UUID_RE, refuse, requireLearnerRelationshipAccess, type AuthorizedLearnerScope } from "../../lib/learning-experience.js";
 
 export const READ_RELS: readonly LearnerRelationship[] = ["self", "guardian", "teacher", "caregiver", "therapist"];
 export const CREATE_PROJECT_RELS: readonly LearnerRelationship[] = ["self", "guardian", "teacher"];
@@ -46,7 +47,7 @@ async function scopedBy<T extends { learnerId: string; tenantId: string }>(
     refuse(reply, 404, notFound, "not found");
     return null;
   }
-  const scope = await authorizeLearnerFor(db, req, reply, row.learnerId, rels, opts);
+  const scope = await requireLearnerRelationshipAccess(db, req, reply, row.learnerId, rels, opts);
   if (!scope) return null;
   if (scope.tenantId !== row.tenantId) {
     refuse(reply, 404, notFound, "not found");

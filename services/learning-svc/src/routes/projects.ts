@@ -41,12 +41,12 @@ import {
 import {
   CLIENT_KEY_RE,
   UUID_RE,
-  authorizeLearnerFor,
   emitExperienceEvent,
   experienceEnabled,
   featureDisabled,
   isUniqueViolation,
   refuse,
+  requireLearnerRelationshipAccess,
   sha256Hex,
   stableDigest,
   timeRoute,
@@ -259,8 +259,9 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const done = timeRoute("projects", "create");
     try {
       if (!enabled()) return featureDisabled(reply, "projects");
-      const scope = await authorizeLearnerFor(db, request, reply, request.params.learnerId, CREATE_PROJECT_RELS);
+      const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, CREATE_PROJECT_RELS);
       if (!scope) return;
+      const caller = scope.caller;
       const b: any = request.body ?? {};
       const clientRequestId = typeof b.clientRequestId === "string" && CLIENT_KEY_RE.test(b.clientRequestId) ? b.clientRequestId : null;
       const template = typeof b.templateKey === "string" ? findTemplate(b.templateKey) : null;
@@ -330,7 +331,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
               templateKey: template?.key ?? null,
               templateVersion: template?.version ?? null,
               status,
-              createdByUserId: scope.caller.sub,
+              createdByUserId: caller.sub,
               createdByKind: scope.relationship === "self" ? "learner" : "adult",
               clientRequestId,
             })
@@ -371,7 +372,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   });
 
   app.get<{ Params: { learnerId: string } }>("/api/learning/learners/:learnerId/projects", async (request, reply) => {
-    const scope = await authorizeLearnerFor(db, request, reply, request.params.learnerId, READ_RELS);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, READ_RELS);
     if (!scope) return;
     const rows = await db
       .select()
@@ -392,7 +393,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   });
 
   app.get<{ Params: { learnerId: string } }>("/api/learning/learners/:learnerId/projects/work-items", async (request, reply) => {
-    const scope = await authorizeLearnerFor(db, request, reply, request.params.learnerId, READ_RELS);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, READ_RELS);
     if (!scope) return;
     return { contract: CONTRACT, items: await listProjectWorkItems(db, scope.learnerId, scope.tenantId) };
   });
@@ -505,6 +506,8 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       .insert(milestones)
       .values({ tenantId: p.tenantId, learnerId: p.learnerId, projectId: p.id, position, title, objectiveRef: typeof b.objectiveRef === "string" ? b.objectiveRef.slice(0, 128) : null, estimatedMinutes: minutes, dueAt: due ? new Date(due) : null, status: "planned" })
       .returning();
+    // Milestone rows carry no author column; the audit row is the record of who planned it.
+    await emitLessonAudit({ db, request, eventType: "PROJECT_MILESTONE_ADDED", tenantId: p.tenantId, learnerId: p.learnerId, resourceType: "learner_project_milestone", resourceId: m.id, details: { projectId: p.id, position, relationship: loaded.scope.relationship } });
     return reply.code(201).send({ contract: CONTRACT, milestone: milestoneWire(m) });
   });
 
@@ -554,6 +557,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       const [current] = await db.select({ version: milestones.version }).from(milestones).where(eq(milestones.id, m.id));
       return refuse(reply, 409, "stale_version", "this milestone changed; re-read it", { currentVersion: current?.version });
     }
+    await emitLessonAudit({ db, request, eventType: "PROJECT_MILESTONE_UPDATED", tenantId: m.tenantId, learnerId: m.learnerId, resourceType: "learner_project_milestone", resourceId: m.id, details: { projectId: m.projectId, fields: Object.keys(patch), relationship: loaded.scope.relationship } });
     return { contract: CONTRACT, milestone: milestoneWire(updated) };
   });
 
@@ -577,6 +581,8 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         : refuse(reply, 409, "idempotency_key_conflict", "this request id was used for a different artifact");
     try {
       const [a] = await db.insert(artifacts).values({ tenantId: p.tenantId, learnerId: p.learnerId, projectId: p.id, kind: b.kind, title, status: "active", clientRequestId: b.clientRequestId }).returning();
+      // Artifact rows carry no author column; the audit row is the record of who started the work.
+      await emitLessonAudit({ db, request, eventType: "PROJECT_ARTIFACT_CREATED", tenantId: p.tenantId, learnerId: p.learnerId, resourceType: "learner_project_artifact", resourceId: a.id, details: { projectId: p.id, kind: a.kind, relationship: loaded.scope.relationship } });
       return reply.code(201).send({ contract: CONTRACT, artifact: artifactWire(a) });
     } catch (err) {
       if (!isUniqueViolation(err)) throw err;
@@ -593,6 +599,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       const loaded = await loadArtifact(db, request, reply, request.params.artifactId, WRITE_RELS);
       if (!loaded) return;
       const { row: a, scope } = loaded;
+      const caller = scope.caller;
       const b: any = request.body ?? {};
       const authorKind = scope.relationship === "self" ? "learner" : "adult";
       const contributions = authorKind === "adult" ? declaredAdultContribution(b.adultContribution) : undefined;
@@ -602,7 +609,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         tenantId: a.tenantId,
         learnerId: a.learnerId,
         artifactId: a.id,
-        actorUserId: scope.caller.sub,
+        actorUserId: caller.sub,
         authorKind,
         clientRevisionId: b.clientRevisionId,
         baseRevisionId: typeof b.baseRevisionId === "string" ? b.baseRevisionId : null,
@@ -647,6 +654,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const loaded = await loadArtifact(db, request, reply, request.params.artifactId, WRITE_RELS);
     if (!loaded) return;
     const { row: a, scope } = loaded;
+    const caller = scope.caller;
     const b: any = request.body ?? {};
     const authorKind = scope.relationship === "self" ? "learner" : "adult";
     const contributions = authorKind === "adult" ? declaredAdultContribution(b.adultContribution) : undefined;
@@ -657,7 +665,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       tenantId: a.tenantId,
       learnerId: a.learnerId,
       artifactId: a.id,
-      actorUserId: scope.caller.sub,
+      actorUserId: caller.sub,
       authorKind,
       clientRevisionId: b.clientRevisionId,
       keepRevisionIds: [b.keepRevisionIds[0], b.keepRevisionIds[1]],
@@ -670,6 +678,17 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         await emitExperienceEvent(tx, { feature: "projects", event: "revision_reconciled", tenantId: a.tenantId, aggregateType: "learner_project_revision", aggregateId: r.revision!.id, transitionKey: "merged", contract: CONTRACT });
       },
     });
+    if (result.disposition === "saved")
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "PROJECT_REVISION_RECONCILED",
+        tenantId: a.tenantId,
+        learnerId: a.learnerId,
+        resourceType: "learner_project_revision",
+        resourceId: result.revision!.id,
+        details: { artifactId: a.id, authorKind, relationship: scope.relationship },
+      });
     return revisionResultReply(reply, result);
   });
 
@@ -700,6 +719,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const loaded = await loadProject(db, request, reply, request.params.projectId, WRITE_RELS);
     if (!loaded) return;
     const { row: p, scope } = loaded;
+    const caller = scope.caller;
     const b: any = request.body ?? {};
     if (!(typeof b.uploadKey === "string" && CLIENT_KEY_RE.test(b.uploadKey))) return refuse(reply, 400, "invalid_media_intent", "uploadKey is required");
     const check = checkMediaIntent(b.kind, b.mime, b.bytes, b.sha256);
@@ -729,11 +749,12 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         storageKey: newMediaStorageKey(p.tenantId),
         status: "pending_upload",
         uploadKey: b.uploadKey,
-        uploadedByUserId: scope.caller.sub,
+        uploadedByUserId: caller.sub,
         altText: typeof b.altText === "string" ? b.altText.slice(0, 280) : null,
         transcript: typeof b.transcript === "string" ? b.transcript.slice(0, 5000) : null,
       })
       .returning();
+    await emitLessonAudit({ db, request, eventType: "PROJECT_MEDIA_RECORDED", tenantId: p.tenantId, learnerId: p.learnerId, resourceType: "learner_project_media", resourceId: row.id, details: { outcome: "pending_upload", kind: row.kind, relationship: scope.relationship } });
     return reply.code(201).send({ contract: CONTRACT, media: mediaWire(row), upload: { method: "PUT", path: `/api/learning/media/${row.id}/content` } });
   });
 
@@ -836,7 +857,8 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const loaded = await loadArtifact(db, request, reply, request.params.artifactId, ADULT_RELS, { allowService: true });
     if (!loaded) return;
     const { row: a, scope } = loaded;
-    if (scope.relationship === "service" && scope.caller.serviceName !== "tutor-svc") return refuse(reply, 403, "service_caller_not_allowed", "only the tutor service may add tutor feedback");
+    const caller = scope.caller;
+    if (scope.relationship === "service" && caller.serviceName !== "tutor-svc") return refuse(reply, 403, "service_caller_not_allowed", "only the tutor service may add tutor feedback");
     const b: any = request.body ?? {};
     const body = str(b.body, 2000);
     if (!(typeof b.clientRequestId === "string" && CLIENT_KEY_RE.test(b.clientRequestId)) || !UUID_RE.test(String(b.revisionId)) || !body)
@@ -855,7 +877,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         : refuse(reply, 409, "idempotency_key_conflict", "this request id was used for different feedback");
     const [row] = await db
       .insert(feedback)
-      .values({ tenantId: a.tenantId, learnerId: a.learnerId, artifactId: a.id, revisionId: rev.id, authorKind: author.authorKind, authorUserId: scope.relationship === "service" ? null : scope.caller.sub, tutorSlug: author.tutorSlug, body, criterionRefs, clientRequestId: b.clientRequestId })
+      .values({ tenantId: a.tenantId, learnerId: a.learnerId, artifactId: a.id, revisionId: rev.id, authorKind: author.authorKind, authorUserId: scope.relationship === "service" ? null : caller.sub, tutorSlug: author.tutorSlug, body, criterionRefs, clientRequestId: b.clientRequestId })
       .returning();
     await emitLessonAudit({ db, request, eventType: "PROJECT_FEEDBACK_ADDED", tenantId: a.tenantId, learnerId: a.learnerId, resourceType: "learner_project_feedback", resourceId: row.id, details: { artifactId: a.id, authorKind: author.authorKind } });
     return reply.code(201).send({ contract: CONTRACT, feedback: feedbackWire(row, a.headRevisionId) });
@@ -866,7 +888,8 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const loaded = await loadArtifact(db, request, reply, request.params.artifactId, ADULT_RELS, { allowService: true });
     if (!loaded) return;
     const { row: a, scope } = loaded;
-    if (scope.relationship === "service" && scope.caller.serviceName !== "tutor-svc") return refuse(reply, 403, "service_caller_not_allowed", "only the tutor service may add tutor suggestions");
+    const caller = scope.caller;
+    if (scope.relationship === "service" && caller.serviceName !== "tutor-svc") return refuse(reply, 403, "service_caller_not_allowed", "only the tutor service may add tutor suggestions");
     const b: any = request.body ?? {};
     if (!(typeof b.clientRequestId === "string" && CLIENT_KEY_RE.test(b.clientRequestId)) || !UUID_RE.test(String(b.baseRevisionId)) || !["replace", "insert", "remove", "comment"].includes(b.kind))
       return refuse(reply, 400, "invalid_suggestion", "clientRequestId, baseRevisionId and kind are required");
@@ -894,7 +917,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         baseRevisionId: base.id,
         source: author.authorKind === "tutor_ai" ? "tutor_ai" : "adult",
         tutorSlug: author.tutorSlug,
-        proposedByUserId: scope.relationship === "service" ? null : scope.caller.sub,
+        proposedByUserId: scope.relationship === "service" ? null : caller.sub,
         kind: b.kind,
         blockId,
         proposedText,
@@ -903,6 +926,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         clientRequestId: b.clientRequestId,
       })
       .returning();
+    await emitLessonAudit({ db, request, eventType: "PROJECT_SUGGESTION_ADDED", tenantId: a.tenantId, learnerId: a.learnerId, resourceType: "learner_project_suggestion", resourceId: row.id, details: { artifactId: a.id, baseRevisionId: base.id, kind: row.kind, source: row.source } });
     return reply.code(201).send({ contract: CONTRACT, suggestion: suggestionWire(row) });
   });
 
@@ -911,6 +935,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const loaded = await loadSuggestion(db, request, reply, request.params.suggestionId, ["self"]);
     if (!loaded) return;
     const { row: s, scope } = loaded;
+    const caller = scope.caller;
     const b: any = request.body ?? {};
     if (b.decision !== "accept" && b.decision !== "reject") return refuse(reply, 400, "invalid_decision", "decision is accept or reject");
     if (s.status !== "proposed") {
@@ -924,7 +949,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const decide = async (status: "accepted" | "rejected" | "stale", resultingRevisionId: string | null = null) => {
       const [row] = await db
         .update(suggestions)
-        .set({ status, decidedAt: new Date(), decidedByUserId: scope.caller.sub, resultingRevisionId })
+        .set({ status, decidedAt: new Date(), decidedByUserId: caller.sub, resultingRevisionId })
         .where(and(eq(suggestions.id, s.id), eq(suggestions.status, "proposed")))
         .returning();
       if (row && status !== "stale")
@@ -967,7 +992,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       tenantId: a.tenantId,
       learnerId: a.learnerId,
       artifactId: a.id,
-      actorUserId: scope.caller.sub,
+      actorUserId: caller.sub,
       authorKind: "learner",
       clientRevisionId,
       baseRevisionId: s.baseRevisionId,
@@ -1022,6 +1047,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const loaded = await loadRevision(db, request, reply, request.params.revisionId, REVIEW_RELS);
     if (!loaded) return;
     const { row: rev, scope } = loaded;
+    const caller = scope.caller;
     const b: any = request.body ?? {};
     if (!["not_yet", "developing", "secure", "extending"].includes(b.level)) return refuse(reply, 400, "invalid_level", "level is not_yet, developing, secure or extending");
     const rubric = typeof b.rubricKey === "string" ? findRubric(b.rubricKey) : null;
@@ -1055,7 +1081,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       subjectKey: criterion.subjectKey,
       objectiveRef: criterion.objectiveRef,
       level: b.level,
-      reviewerUserId: scope.caller.sub,
+      reviewerUserId: caller.sub,
       reviewerRelationship: scope.relationship,
       evidenceClass: qualification.evidenceClass,
       qualificationReasons: reasons,

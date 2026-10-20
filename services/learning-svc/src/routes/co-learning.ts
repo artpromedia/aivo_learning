@@ -63,7 +63,6 @@ import type { Lesson, LessonShellState } from "@aivo/lesson-shell";
 import {
   CLIENT_KEY_RE,
   UUID_RE,
-  authorizeLearnerFor,
   callerOf,
   emitExperienceEvent,
   experienceEnabled,
@@ -72,6 +71,7 @@ import {
   newShortCode,
   normalizeShortCode,
   refuse,
+  requireLearnerRelationshipAccess,
   sha256Hex,
   stableDigest,
   timeRoute,
@@ -351,7 +351,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
         const { row: lesson, shell } = await lessonShellFor(lessonSessionId);
         if (!lesson || (!caller.isService && caller.tenantId !== lesson.tenantId)) return refuse(reply, 404, "lesson_session_not_found", "lesson session not found");
         const isLearner = caller.role === "LEARNER";
-        const scope = await authorizeLearnerFor(db, request, reply, lesson.learnerId, isLearner ? ["self"] : ADULT_RELATIONSHIPS);
+        const scope = await requireLearnerRelationshipAccess(db, request, reply, lesson.learnerId, isLearner ? ["self"] : ADULT_RELATIONSHIPS);
         if (!scope) return;
         if (LESSON_NOT_LIVE.has(lesson.status) || !shell) {
           return refuse(reply, 409, "lesson_session_not_live", "co-learning joins a lesson that is still in progress", { recovery: { action: "start_lesson" } });
@@ -472,7 +472,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
     const session = await loadSession(request.params.id);
     if (hiddenFrom(caller, session)) return refuse(reply, 404, "co_learning_not_found", "co-learning session not found");
-    const scope = await authorizeLearnerFor(db, request, reply, session!.learnerId, ["self"]);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, session!.learnerId, ["self"]);
     if (!scope) return;
     if (session!.status !== "invited" || session!.initiatedBy !== "learner") return refuse(reply, 409, "illegal_transition", "only a waiting help request has a code");
     const code = newShortCode(CO_LEARNING_INVITE_POLICY.codeLength);
@@ -585,7 +585,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
       if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
       let session = await loadSession(request.params.id);
       if (hiddenFrom(caller, session)) return refuse(reply, 404, "co_learning_not_found", "co-learning session not found");
-      const scope = await authorizeLearnerFor(db, request, reply, session!.learnerId, ["self"]);
+      const scope = await requireLearnerRelationshipAccess(db, request, reply, session!.learnerId, ["self"]);
       if (!scope) return;
       session = await expireIfLapsed(session!);
       if (session.initiatedBy !== "adult") return refuse(reply, 409, "illegal_transition", "only an adult's offer to join is accepted here");
@@ -658,7 +658,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     let session = await loadSession(request.params.id);
     if (hiddenFrom(caller, session)) return refuse(reply, 404, "co_learning_not_found", "co-learning session not found");
     const isLearner = caller.role === "LEARNER";
-    const scope = await authorizeLearnerFor(db, request, reply, session!.learnerId, isLearner ? ["self"] : ADULT_RELATIONSHIPS);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, session!.learnerId, isLearner ? ["self"] : ADULT_RELATIONSHIPS);
     if (!scope) return;
     session = await expireIfLapsed(session!);
     if (isLearner) return learnerView(session, null);
@@ -1038,7 +1038,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     let session = await loadSession(request.params.id);
     if (hiddenFrom(caller, session)) return refuse(reply, 404, "co_learning_not_found", "co-learning session not found");
     if (caller.role === "LEARNER") {
-      const scope = await authorizeLearnerFor(db, request, reply, session!.learnerId, ["self"]);
+      const scope = await requireLearnerRelationshipAccess(db, request, reply, session!.learnerId, ["self"]);
       if (!scope) return;
     } else {
       const joined = await requireJoinedAdult(request, reply, session!.id);
@@ -1228,7 +1228,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
 
   // ── 11. adult entry from the parent/teacher home ─────────────────────────
   app.get<{ Params: { learnerId: string } }>("/api/learning/co-learning/learners/:learnerId/live", async (request, reply) => {
-    const scope = await authorizeLearnerFor(db, request, reply, request.params.learnerId, ADULT_RELATIONSHIPS);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, ADULT_RELATIONSHIPS);
     if (!scope) return;
     const lessons = await db
       .select({

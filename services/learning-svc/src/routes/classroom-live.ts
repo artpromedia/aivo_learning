@@ -29,6 +29,7 @@ import {
   LEARNING_EXPERIENCE_CONTRACTS,
   classroomCommandDisposition,
   groupNameIsNeutral,
+  signalFreshness,
   type ClassroomCommandKind,
 } from "@aivo/aivo-intelligence-contracts";
 import {
@@ -134,6 +135,17 @@ async function audit(db: any, request: FastifyRequest, eventType: LessonRunAudit
   await emitLessonAudit({ db, request, eventType, tenantId, learnerId: "", resourceType: "classroom", resourceId, details });
 }
 
+/** Learner-side session actions: attributed to the signed-in learner and the live session (ids + categories only). */
+async function learnerAudit(
+  db: any,
+  request: FastifyRequest,
+  eventType: LessonRunAuditEventType,
+  scope: { self: { learnerId: string }; session: LiveSessionRow },
+  details: Record<string, unknown>,
+) {
+  await emitLessonAudit({ db, request, eventType, tenantId: scope.session.tenantId, learnerId: scope.self.learnerId, resourceType: "classroom_live_session", resourceId: scope.session.id, details });
+}
+
 async function publish(sessionId: string, payload: Record<string, unknown>): Promise<void> {
   try {
     const bus = await getRealtimeBus();
@@ -143,8 +155,13 @@ async function publish(sessionId: string, payload: Record<string, unknown>): Pro
   }
 }
 
-/** Teacher-side gate: caller + class authority (re-run every request). */
-async function teacherScope(db: any, req: FastifyRequest, reply: FastifyReply, classroomId: string): Promise<{ caller: Caller; classroom: ClassroomRow; role: "lead" | "co_teacher" } | null> {
+/**
+ * Teacher-side gate (re-run every request): an authenticated human caller in
+ * the classroom's own tenant who is its teacher of record or an active
+ * co-teacher (resolveClassroomAuthority). Sends the refusal itself and
+ * returns null when denied.
+ */
+async function requireClassTeacherAccess(db: any, req: FastifyRequest, reply: FastifyReply, classroomId: string): Promise<{ caller: Caller; classroom: ClassroomRow; role: "lead" | "co_teacher" } | null> {
   const caller = callerOf(req);
   if (!caller) {
     refuse(reply, 401, "authentication_required", "sign in to continue");
@@ -168,7 +185,7 @@ async function sessionTeacherScope(db: any, req: FastifyRequest, reply: FastifyR
     refuse(reply, 404, "session_not_found", "session not found");
     return null;
   }
-  const scope = await teacherScope(db, req, reply, session.classroomId);
+  const scope = await requireClassTeacherAccess(db, req, reply, session.classroomId);
   if (!scope) return null;
   return { ...scope, session };
 }
@@ -339,7 +356,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
   });
 
   app.get("/api/learning/classes/:classroomId/roster", async (req: Req, reply) => {
-    const scope = await teacherScope(db, req, reply, req.params.classroomId);
+    const scope = await requireClassTeacherAccess(db, req, reply, req.params.classroomId);
     if (!scope) return;
     const roster = await classroomRoster(db, scope.classroom);
     await audit(db, req, "CLASSROOM_ROSTER_READ", scope.classroom.tenantId, scope.classroom.id, { role: scope.role, count: roster.length });
@@ -378,8 +395,9 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
         await audit(db, req, "CLASSROOM_CO_TEACHER_CHANGED", classroom.tenantId, classroom.id, { change: "added", userId, replay: !row });
         return reply.code(row ? 201 : 200).send({ contract: CONTRACT, classroomId: classroom.id, userId, status: "active", replayed: !row });
       } catch (err) {
-        if (isUniqueViolation(err)) return { contract: CONTRACT, classroomId: classroom.id, userId, status: "active", replayed: true };
-        throw err;
+        if (!isUniqueViolation(err)) throw err;
+        await audit(db, req, "CLASSROOM_CO_TEACHER_CHANGED", classroom.tenantId, classroom.id, { change: "added", userId, replay: true });
+        return { contract: CONTRACT, classroomId: classroom.id, userId, status: "active", replayed: true };
       }
     }
     const removed = await db
@@ -390,12 +408,18 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     await audit(db, req, "CLASSROOM_CO_TEACHER_CHANGED", classroom.tenantId, classroom.id, { change: "removed", userId, replay: removed.length === 0 });
     return { contract: CONTRACT, classroomId: classroom.id, userId, status: "removed", replayed: removed.length === 0 };
   };
-  app.put("/api/learning/classes/:classroomId/co-teachers/:userId", (req: Req, reply) => coTeacherChange(req, reply, true));
-  app.delete("/api/learning/classes/:classroomId/co-teachers/:userId", (req: Req, reply) => coTeacherChange(req, reply, false));
+  // Explicit handlers (not a bare expression arrow) so the shared, audited
+  // grant/revoke path is visible from each registration.
+  app.put("/api/learning/classes/:classroomId/co-teachers/:userId", async (req: Req, reply) => {
+    return coTeacherChange(req, reply, true);
+  });
+  app.delete("/api/learning/classes/:classroomId/co-teachers/:userId", async (req: Req, reply) => {
+    return coTeacherChange(req, reply, false);
+  });
 
   // ── Prepare ────────────────────────────────────────────────────────────────
   app.get("/api/learning/classes/:classroomId/prepare", async (req: Req, reply) => {
-    const scope = await teacherScope(db, req, reply, req.params.classroomId);
+    const scope = await requireClassTeacherAccess(db, req, reply, req.params.classroomId);
     if (!scope) return;
     const assignmentId = String(req.query.assignmentId ?? "");
     if (!UUID_RE.test(assignmentId)) return refuse(reply, 400, "invalid_assignment_id", "assignmentId must be a uuid");
@@ -460,7 +484,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
   };
 
   app.get("/api/learning/classes/:classroomId/groups", async (req: Req, reply) => {
-    const scope = await teacherScope(db, req, reply, req.params.classroomId);
+    const scope = await requireClassTeacherAccess(db, req, reply, req.params.classroomId);
     if (!scope) return;
     const rows = await db
       .select()
@@ -471,7 +495,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
   });
 
   app.post("/api/learning/classes/:classroomId/groups", async (req: Req, reply) => {
-    const scope = await teacherScope(db, req, reply, req.params.classroomId);
+    const scope = await requireClassTeacherAccess(db, req, reply, req.params.classroomId);
     if (!scope) return;
     if (!experienceEnabled(FLAG)) return featureDisabled(reply, "classroom");
     const body = (req.body ?? {}) as { clientRequestId?: string; objectiveRef?: string; displayName?: string; learnerIds?: string[] };
@@ -517,7 +541,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
       refuse(reply, 404, "group_not_found", "group not found");
       return null;
     }
-    const scope = await teacherScope(db, req, reply, group.classroomId);
+    const scope = await requireClassTeacherAccess(db, req, reply, group.classroomId);
     if (!scope) return null;
     return { ...scope, group };
   };
@@ -587,7 +611,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
   app.post("/api/learning/classes/:classroomId/live-sessions", async (req: Req, reply) => {
     const done = timeRoute("classroom", "start_session");
     try {
-      const scope = await teacherScope(db, req, reply, req.params.classroomId);
+      const scope = await requireClassTeacherAccess(db, req, reply, req.params.classroomId);
       if (!scope) return;
       if (!experienceEnabled(FLAG)) return featureDisabled(reply, "classroom");
       const body = (req.body ?? {}) as { clientRequestId?: string; assignmentId?: string };
@@ -750,11 +774,18 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
         })
         .where(eq(classroomSessionParticipants.id, scope.participant.id))
         .returning();
+      const lateJoin = scope.participant.joinStatus === "expected" && scope.session.commandSeq > 0;
+      await learnerAudit(db, req, "CLASSROOM_SESSION_JOINED", scope, {
+        classroomId: scope.session.classroomId,
+        previousJoinStatus: scope.participant.joinStatus,
+        lateJoin,
+        lessonSessionLinked: lessonSessionId !== null,
+      });
       const [assignment] = await db.select().from(teacherLessonAssignments).where(eq(teacherLessonAssignments.id, scope.session.assignmentId));
       await publish(scope.session.id, { type: "participant", learnerId: scope.self.learnerId });
       return {
         ...(await learnerStateBody(db, scope.session, updated)),
-        lateJoin: scope.participant.joinStatus === "expected" && scope.session.commandSeq > 0,
+        lateJoin,
         lessonEntry: assignment ? lessonEntryFor(scope.self.learnerId, assignment) : null,
       };
     } finally {
@@ -785,7 +816,11 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     const scope = await learnerScope(db, req, reply, req.params.sessionId);
     if (!scope) return;
     const now = new Date();
+    // The teacher sees `connection_stale` once presence goes stale; a routine
+    // heartbeat is not audited, but the reconnect that clears that signal is.
+    const prior = signalFreshness(scope.participant.lastSeenAt ?? null, now);
     await db.update(classroomSessionParticipants).set({ lastSeenAt: now }).where(eq(classroomSessionParticipants.id, scope.participant.id));
+    if (prior === "stale" || prior === "unavailable") await learnerAudit(db, req, "CLASSROOM_CONNECTION_RESTORED", scope, { previousPresence: prior });
     return { contract: CONTRACT, sessionId: scope.session.id, status: scope.session.status, latestSeq: scope.session.commandSeq, serverTime: now.toISOString() };
   });
 
@@ -810,6 +845,9 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
       .update(classroomSessionParticipants)
       .set({ lastAckedSeq: sql`GREATEST(${classroomSessionParticipants.lastAckedSeq}, ${seq})`, lastSeenAt: now })
       .where(eq(classroomSessionParticipants.id, scope.participant.id));
+    // One row per newly acknowledged command (a re-sent ack of an older seq moves nothing).
+    if (seq > scope.participant.lastAckedSeq)
+      await learnerAudit(db, req, "CLASSROOM_COMMAND_ACKNOWLEDGED", scope, { seq, disposition, previousAckedSeq: scope.participant.lastAckedSeq });
     return { contract: CONTRACT, sessionId: scope.session.id, seq, disposition, applied: disposition === "applied" };
   });
 
@@ -821,6 +859,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     // The learner owns only their break flag: turning it off restores a
     // teacher stop or an open access hold, never clears them.
     const updated = await db.transaction((tx: any) => recomputePersonalState(tx, p.id, { learnerBreak: on, lastSeenAt: new Date() }));
+    if (p.learnerBreak !== on) await learnerAudit(db, req, "CLASSROOM_BREAK_CHANGED", scope, { on, personalState: updated?.personalState ?? null });
     await publish(scope.session.id, { type: "participant", learnerId: p.learnerId });
     return learnerStateBody(db, scope.session, updated);
   });
@@ -830,15 +869,18 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     if (!scope) return;
     const clientRequestId = String(((req.body ?? {}) as { clientRequestId?: unknown }).clientRequestId ?? "");
     if (!CLIENT_KEY_RE.test(clientRequestId)) return refuse(reply, 400, "invalid_client_request_id", "clientRequestId required");
-    const updated = await db.transaction(async (tx: any) => {
-      await tx
+    const { updated, created } = await db.transaction(async (tx: any) => {
+      const [inserted] = await tx
         .insert(classroomHelpRequests)
         .values({ tenantId: scope.session.tenantId, learnerId: scope.self.learnerId, liveSessionId: scope.session.id, kind: "access_issue", status: "open", clientRequestId })
-        .onConflictDoNothing();
+        .onConflictDoNothing()
+        .returning({ id: classroomHelpRequests.id });
       // The hold is derived from open access issues; the learner's break and a
       // teacher stop are kept underneath it.
-      return recomputePersonalState(tx, scope.participant.id);
+      return { updated: await recomputePersonalState(tx, scope.participant.id), created: inserted ?? null };
     });
+    // A replayed clientRequestId changes nothing and is not re-audited.
+    if (created) await learnerAudit(db, req, "CLASSROOM_HELP_REQUESTED", scope, { helpRequestId: created.id, kind: "access_issue", personalState: updated?.personalState ?? null });
     await publish(scope.session.id, { type: "help", learnerId: scope.self.learnerId });
     return learnerStateBody(db, scope.session, updated);
   });
@@ -864,7 +906,10 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
           .from(classroomHelpRequests)
           .where(and(eq(classroomHelpRequests.liveSessionId, scope.session.id), eq(classroomHelpRequests.learnerId, scope.self.learnerId), eq(classroomHelpRequests.clientRequestId, body.clientRequestId!)))
       )[0];
-    if (created) await publish(scope.session.id, { type: "help", learnerId: scope.self.learnerId });
+    if (created) {
+      await learnerAudit(db, req, "CLASSROOM_HELP_REQUESTED", scope, { helpRequestId: created.id, kind: created.kind });
+      await publish(scope.session.id, { type: "help", learnerId: scope.self.learnerId });
+    }
     return reply.code(created ? 201 : 200).send({
       contract: CONTRACT,
       helpRequestId: row.id,

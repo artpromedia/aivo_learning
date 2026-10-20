@@ -24,13 +24,13 @@ import { PORTFOLIO_SHARE_AUDIENCES, type PortfolioShareAudience } from "@aivo/ai
 import {
   CLIENT_KEY_RE,
   UUID_RE,
-  authorizeLearnerFor,
   callerOf,
   emitExperienceEvent,
   experienceEnabled,
   featureDisabled,
   isUniqueViolation,
   refuse,
+  requireLearnerRelationshipAccess,
 } from "../lib/learning-experience.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { OWNER_RELS, iso, loadEntry } from "../services/projects/access.js";
@@ -101,7 +101,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
   // -------------------------------------------------------------------------
   app.post<{ Params: { learnerId: string }; Body: any }>("/api/learning/learners/:learnerId/portfolio/entries", async (request, reply) => {
     if (!enabled()) return featureDisabled(reply, "portfolio");
-    const scope = await authorizeLearnerFor(db, request, reply, request.params.learnerId, ["self"]);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, ["self"]);
     if (!scope) return;
     const b: any = request.body ?? {};
     const title = typeof b.title === "string" && b.title.trim().length > 0 && b.title.trim().length <= 120 ? b.title.trim() : null;
@@ -138,7 +138,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
   });
 
   app.get<{ Params: { learnerId: string } }>("/api/learning/learners/:learnerId/portfolio/entries", async (request, reply) => {
-    const scope = await authorizeLearnerFor(db, request, reply, request.params.learnerId, OWNER_RELS);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, OWNER_RELS);
     if (!scope) return;
     const rows = await db
       .select()
@@ -199,6 +199,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     }
     if (!Object.keys(patch).length) return { contract: CONTRACT, entry: entryWire(e) };
     let updated: any;
+    let revokedShareIds: string[] = [];
     await db.transaction(async (tx: any) => {
       [updated] = await tx
         .update(entries)
@@ -206,15 +207,22 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
         .where(and(eq(entries.id, e.id), eq(entries.version, b.expectedVersion)))
         .returning();
       if (updated && revokeShares)
-        await tx
-          .update(shares)
-          .set({ status: "revoked", revokedAt: new Date(), revokedByUserId: loaded.scope.caller.sub })
-          .where(and(eq(shares.entryId, e.id), eq(shares.status, "active")));
+        revokedShareIds = (
+          await tx
+            .update(shares)
+            .set({ status: "revoked", revokedAt: new Date(), revokedByUserId: loaded.scope.caller.sub })
+            .where(and(eq(shares.entryId, e.id), eq(shares.status, "active")))
+            .returning({ id: shares.id })
+        ).map((s: { id: string }) => s.id);
     });
     if (!updated) {
       const [current] = await db.select({ version: entries.version }).from(entries).where(eq(entries.id, e.id));
       return refuse(reply, 409, "stale_version", "this entry changed; re-read it", { currentVersion: current?.version });
     }
+    await emitLessonAudit({ db, request, eventType: "PORTFOLIO_ENTRY_UPDATED", tenantId: e.tenantId, learnerId: e.learnerId, resourceType: "learner_portfolio_entry", resourceId: e.id, details: { fields: Object.keys(patch), sharesRevoked: revokedShareIds.length } });
+    // Removing an entry withdraws every live share of it; each withdrawal is audited like a direct revoke.
+    for (const shareId of revokedShareIds)
+      await emitLessonAudit({ db, request, eventType: "PORTFOLIO_SHARE_REVOKED", tenantId: e.tenantId, learnerId: e.learnerId, resourceType: "learner_portfolio_share", resourceId: shareId, details: { by: loaded.scope.relationship, reason: "entry_removed" } });
     return { contract: CONTRACT, entry: entryWire(updated), sharesRevoked: revokeShares };
   });
 
@@ -246,6 +254,9 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     const members = await resolveShareAudience(db, scope.learnerId, scope.learner.userId, audience, typeof b.userId === "string" ? b.userId : null);
     const [rev] = await db.select().from(revisions).where(eq(revisions.id, e.revisionId)).limit(1);
     const mediaRows = await mediaOfRevision(rev);
+    // A preview shows exactly which work would reach which adults: audited
+    // (ids and audience only) so a later share can be traced to what was shown.
+    await emitLessonAudit({ db, request, eventType: "PORTFOLIO_SHARE_PREVIEWED", tenantId: e.tenantId, learnerId: e.learnerId, resourceType: "learner_portfolio_entry", resourceId: e.id, details: { audience, revisionId: rev.id, audienceSize: members.length } });
     return {
       contract: CONTRACT,
       entryId: e.id,
@@ -310,7 +321,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     if (!UUID_RE.test(request.params.shareId)) return refuse(reply, 404, "share_not_found", "not found");
     const [s] = await db.select().from(shares).where(eq(shares.id, request.params.shareId)).limit(1);
     if (!s) return refuse(reply, 404, "share_not_found", "not found");
-    const scope = await authorizeLearnerFor(db, request, reply, s.learnerId, OWNER_RELS);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, s.learnerId, OWNER_RELS);
     if (!scope) return;
     if (s.status !== "active") return { contract: CONTRACT, share: shareWire(s), replayed: true };
     let row: any;
@@ -425,7 +436,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
   // Export (existing policy: learner self or guardian)
   // -------------------------------------------------------------------------
   app.get<{ Params: { learnerId: string } }>("/api/learning/learners/:learnerId/portfolio/export", async (request, reply) => {
-    const scope = await authorizeLearnerFor(db, request, reply, request.params.learnerId, OWNER_RELS);
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, OWNER_RELS);
     if (!scope) return;
     const rows = await db.select().from(entries).where(and(eq(entries.tenantId, scope.tenantId), eq(entries.learnerId, scope.learnerId), ne(entries.status, "removed"))).orderBy(asc(entries.position));
     const revIds = rows.map((r: any) => r.revisionId);

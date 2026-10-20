@@ -166,8 +166,13 @@ async function learnerSelf(db: any, request: FastifyRequest, reply: FastifyReply
   };
 }
 
-/** An adult with a live relationship from `allowed`; cross-tenant/unknown → 404. */
-async function adultFor(
+/**
+ * Adult-side gate: an authenticated non-learner caller in the learner's own
+ * tenant (resolveLearnerAccess denies cross-tenant first) with a live
+ * relationship from `allowed`; cross-tenant/unknown → 404, wrong relationship
+ * → 403. Sends the refusal itself and returns null when denied.
+ */
+async function requireAdultVoiceAccess(
   db: any,
   request: FastifyRequest,
   reply: FastifyReply,
@@ -840,7 +845,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
   }
 
   app.get<{ Params: { learnerId: string } }>("/api/family/learners/:learnerId/voice/shared", { schema: S.adultSharedVoiceSchema }, async (request, reply) => {
-    const adult = await adultFor(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
+    const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
     if (!adult) return;
     const shares = await visibleShares(adult.subject, adult.claims.sub, adult.relationships);
     await audit(db, request, adult.claims, adult.subject, "LEARNER_VOICE_SHARED_READ", null, { relationship: adult.relationship, count: shares.length });
@@ -851,7 +856,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/voice/shares/:id/acknowledge",
     { schema: S.acknowledgeLearnerVoiceShareSchema },
     async (request, reply) => {
-      const adult = await adultFor(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
+      const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
       if (!adult) return;
       const status = (request.body as { status?: string } | undefined)?.status;
       if (status !== "acknowledged" && status !== "routed_for_review")
@@ -893,7 +898,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/voice/support-card/shared-view",
     { schema: S.adultSupportCardViewSchema },
     async (request, reply) => {
-      const adult = await adultFor(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
+      const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
       if (!adult) return;
       const card = (await visibleShares(adult.subject, adult.claims.sub, adult.relationships)).find((s: any) => s.subjectKind === "support_card");
       if (card) await audit(db, request, adult.claims, adult.subject, "LEARNER_VOICE_SHARED_READ", card.id, { relationship: adult.relationship, view: "support_card" });
@@ -906,13 +911,13 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
   );
 
   app.post<{ Params: { learnerId: string } }>("/api/family/learners/:learnerId/voice/goals", { schema: S.adultAssistedGoalSchema }, async (request, reply) => {
-    const adult = await adultFor(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
+    const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
     if (!adult) return;
     return createGoal(request, reply, adult.claims, adult.subject);
   });
 
   app.post<{ Params: { learnerId: string } }>("/api/family/learners/:learnerId/voice/reflections", { schema: S.adultAssistedReflectionSchema }, async (request, reply) => {
-    const adult = await adultFor(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
+    const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
     if (!adult) return;
     return createReflection(request, reply, adult.claims, adult.subject);
   });
@@ -921,14 +926,14 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/voice/support-card/revisions",
     { schema: S.adultAssistedSupportCardSchema },
     async (request, reply) => {
-      const adult = await adultFor(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
+      const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
       if (!adult) return;
       return createSupportCardRevision(request, reply, adult.claims, adult.subject);
     },
   );
 
   app.get<{ Params: { learnerId: string } }>("/api/family/learners/:learnerId/voice/review-items", { schema: S.adultReviewItemsSchema }, async (request, reply) => {
-    const adult = await adultFor(db, request, reply, request.params.learnerId, ["guardian", "teacher"]);
+    const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ["guardian", "teacher"]);
     if (!adult) return;
     const items = await db
       .select()
@@ -945,7 +950,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/voice/review-items/:id/resolve",
     { schema: S.resolveReviewItemSchema },
     async (request, reply) => {
-      const adult = await adultFor(db, request, reply, request.params.learnerId, ["guardian", "teacher"]);
+      const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ["guardian", "teacher"]);
       if (!adult) return;
       const body = (request.body ?? {}) as { resolution?: string };
       if (body.resolution !== "resolved" && body.resolution !== "declined")

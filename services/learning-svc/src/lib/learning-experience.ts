@@ -117,12 +117,16 @@ export interface AuthorizedLearnerScope {
 }
 
 /**
- * Relationship-checked learner authorization. `allowed` lists the
- * relationships this route serves; a service caller must be explicitly
- * allowed and present a matching x-tenant-id. Sends the refusal itself and
- * returns null when denied.
+ * Relationship-checked learner authorization — the learner-scope gate for
+ * every learning-experience route (named after the service's require*Access
+ * gate convention, cf. lib/tenant.ts requireLearnerAccess). The caller must be
+ * authenticated, in the learner's tenant (resolveLearnerAccess denies
+ * cross-tenant before any relationship is considered) and hold one of the
+ * `allowed` relationships; a service caller must be explicitly allowed and
+ * present a matching x-tenant-id. Sends the refusal itself and returns null
+ * when denied.
  */
-export async function authorizeLearnerFor(
+export async function requireLearnerRelationshipAccess(
   db: unknown,
   req: FastifyRequest,
   reply: FastifyReply,
