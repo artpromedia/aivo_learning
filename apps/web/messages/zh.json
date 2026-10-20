@@ -28326,15 +28326,19 @@
       "debrief": { "title": "会话摘要", "demonstrated": "孩子展示的内容", "neededSupport": "需要的支持", "followUp": "建议的后续安排：{text}", "nextCheck": "下次检查：{label}", "freshQuestion": "我们会用一个新问题检查孩子能否独立完成。" }
     },
     "classroom": {
-      "unavailable": "目前无法获取课堂信息。", "prepareTitle": "备课", "chooseClass": "选择班级", "chooseObjective": "选择学习目标", "groupFailed": "暂时无法保存小组。", "startFailed": "无法开始课堂会话。",
+      "unavailable": "目前无法获取课堂信息。", "prepareTitle": "备课", "chooseClass": "选择班级", "chooseObjective": "选择学习目标", "chooseAssignment": "选择作业", "groupFailed": "暂时无法保存小组。", "startFailed": "无法开始课堂会话。",
       "learners": "学习者", "evidence": "学习证据", "prerequisiteGap": "可能需要关注先修知识", "noPrerequisiteGap": "未发现先修知识缺口", "accessNeeds": "访问需求", "assignmentState": "作业状态", "none": "无",
-      "groups": "临时小组", "groupNameWarning": "学生可以看到小组名称——请勿使用支持需求标签。", "groupName": "小组名称", "renameGroup": "重命名小组", "createGroup": "创建小组", "deleteGroup": "删除小组", "previews": "课程预览", "startSession": "开始课堂", "loading": "正在加载课堂信息…",
+      "groups": "临时小组", "groupNameWarning": "学生可以看到小组名称——请勿使用支持需求标签。", "groupName": "小组名称", "renameGroup": "重命名小组", "createGroup": "创建小组", "deleteGroup": "删除小组", "previews": "课程预览", "startSession": "开始课堂", "joinClass": "加入课程", "loading": "正在加载课堂信息…",
       "newHelpRequests": "{count} 个新的帮助请求", "applied": "已应用于 {count} 人", "skipped": "已跳过 {count} 人", "skippedBreak": "{count} 名学习者继续个人休息", "staleCommand": "课堂已更改——请检查后重试。", "commandFailed": "无法应用此课堂更改。", "liveTitle": "课堂进行中",
       "attendance": "出勤", "connection": "连接", "personalBreak": "正在个人休息", "accessIssue": "已报告访问问题", "helpAsked": "{minutes} 分钟前请求帮助", "evidenceFreshness": "学习信号", "evidenceStale": "信息可能已过期", "evidenceUnknown": "目前信息不足，无法判断",
       "pauseAll": "暂停全部", "resumeAll": "恢复全部", "review": "课堂回顾", "pauseLearner": "暂停学习者", "resumeLearner": "恢复学习者", "startGroup": "开始小组活动", "endGroup": "结束小组活动", "endSession": "结束课堂",
-      "attendanceValues": { "joined": "已加入", "not_joined": "尚未加入", "absent": "缺席", "left": "已离开" }, "connectionValues": { "online": "在线", "stale": "连接可能较慢", "offline": "离线" },
+      "attendanceValues": { "joined": "已加入", "not_joined": "尚未加入", "expected": "预期加入", "removed": "已移除", "absent": "缺席", "left": "已离开" }, "connectionValues": { "online": "在线", "stale": "连接可能较慢", "offline": "离线" },
       "reviewTitle": "课堂回顾", "nextTeaching": "后续教学", "misconceptions": "需要再次讲解的误解", "checkIns": "需要跟进的学习者", "workToReview": "待批阅的作品", "projectWork": "项目作品", "assignmentWork": "打开作业批阅", "workItem": "作品", "learnerPaused": "老师暂停了课堂——请先停下。", "learnerGroup": "你正在和老师的小组一起学习。",
-      "evidenceValues": { "none": "暂无学习证据", "emerging": "正在发展", "secure": "已掌握" }, "signalValues": { "progressing": "正在进步", "insufficient_evidence": "目前证据不足", "misconception": "需要再次讲解" }
+      "evidenceValues": { "none": "暂无学习证据", "emerging": "正在发展", "secure": "已掌握" },
+      "signalValues": { "progressing": "正在进步", "insufficient_evidence": "目前证据不足", "help_requested": "请求了帮助", "access_issue": "报告了访问问题", "needs_check_in_evidence": "沟通一下可能有帮助", "connection_stale": "连接可能较慢", "not_joined": "尚未加入", "on_personal_break": "正在个人休息" },
+      "classMode": "课堂模式", "classModeValues": { "individual": "独立学习", "class_paused": "课堂已暂停", "group_instruction": "与老师的小组学习" },
+      "effectiveStateValues": { "working": "正在学习课程", "class_paused": "老师暂停了课堂——请先停下。", "group_instruction": "你正在和老师的小组一起学习。", "personal_break": "正在个人休息", "stopped": "老师暂停了你的学习。", "access_hold": "报告了访问问题", "not_joined": "尚未加入", "ended": "课堂已结束" },
+      "freshnessValues": { "fresh": "最新", "aging": "可能逐渐过期", "stale": "信息可能已过期", "unavailable": "目前信息不足，无法判断" }, "classLiveTitle": "你的课堂正在进行"
     },
     "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "nativeUnavailable": "此版本的应用不支持下载。", "waitingToCheck": "等待检查", "needsConnection": "重新连接以查看这份作品。你的作品仍保存在这里。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持" }
   }

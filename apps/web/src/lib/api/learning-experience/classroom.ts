@@ -1,146 +1,289 @@
-import { lxCall, type LxResult } from "./transport";
-
-const LEARNING = "/api/bff/learning/api/learning";
-
-export interface ClassroomObjective {
-  objectiveId: string;
-  label: string;
-  subject: string;
-}
+import type {
+  ClassroomCommandKind,
+  ClassroomLearnerSignal,
+  ClassroomSessionStatus,
+  EffectiveClassroomState,
+} from "@aivo/aivo-intelligence-contracts";
+import type { Result } from "@/lib/contracts/types";
+import { learningRead, learningWrite, newIdempotencyKey } from "./transport";
 
 export interface TeacherClass {
-  classId: string;
+  classroomId: string;
   name: string;
+  subject: string | null;
+  gradeLevel: string | null;
   role: "lead" | "co_teacher";
-  learnerCount: number;
+  rosterCount: number;
+  liveSessionId: string | null;
+}
+
+export interface TeacherAssignment {
+  id: string;
+  title: string;
+  subject: string;
+  status: string;
+  version: number;
+  objectiveSnapshot: Record<string, unknown> | null;
+  learnerIds: string[];
 }
 
 export interface ClassroomPrepare {
-  objective: ClassroomObjective;
+  contract: string;
+  audience: "teacher_only";
+  classroom: { classroomId: string; name: string; role: "lead" | "co_teacher" };
+  assignment: {
+    assignmentId: string;
+    version: number;
+    status: string;
+    title: string;
+    subject: string;
+    objectiveSnapshot: unknown;
+    objectiveRef: string | null;
+  };
   learners: Array<{
     learnerId: string;
     displayName: string;
+    inAssignment: boolean;
+    evidence: unknown;
     accessNeeds: string[];
-    evidence: "none" | "emerging" | "secure";
-    prerequisiteGap: boolean;
+    preview: { method: "GET"; path: string };
+    supportCard: { service: "family-svc"; path: string };
   }>;
-  previews: Array<{ experienceId: string; label: string }>;
-  assignments: Array<{ assignmentId: string; version: number; state: string }>;
+  representativePreview: { method: "GET"; path: string } | null;
+  evidenceNote: string;
+}
+
+export interface ClassroomGroup {
+  groupId: string;
+  classroomId: string;
+  objectiveRef: string;
+  displayName: string;
+  status: "active" | "dissolved";
+  version: number;
+  learnerIds: string[];
+  createdAt: string;
+  dissolvedAt: string | null;
+}
+
+export interface ClassroomRoster {
+  contract: string;
+  classroomId: string;
+  role: "lead" | "co_teacher";
+  learners: Array<{ learnerId: string; displayName: string; enrolledAt: string }>;
 }
 
 export interface ClassroomSession {
-  contractVersion: "lx.v1";
   sessionId: string;
-  classId: string;
-  objectiveId: string;
-  state: "active" | "paused" | "ended";
-  seq: number;
+  classroomId: string;
+  assignmentId: string;
+  assignmentVersion: number;
+  objectiveRef: string | null;
+  status: ClassroomSessionStatus;
+  classMode: "individual" | "class_paused" | "group_instruction";
+  groupInstructionGroupId: string | null;
+  latestSeq: number;
+  version: number;
+  startedAt: string;
+  endsBy: string;
+  endedAt: string | null;
+  endReason: string | null;
+  role?: "lead" | "co_teacher";
 }
 
-export interface ClassroomLive {
-  contractVersion: "lx.v1";
+export interface ClassroomLiveSignals {
+  contract: string;
   sessionId: string;
-  classId: string;
-  seq: number;
-  state: "active" | "paused" | "ended";
+  status: ClassroomSessionStatus;
+  classMode: ClassroomSession["classMode"];
   asOf: string;
-  learners: Array<{
-    learnerId: string;
-    displayName: string;
-    attendance: "joined" | "not_joined" | "absent" | "left";
-    connection: "online" | "stale" | "offline";
-    personalBreak: boolean;
-    accessIssue: boolean;
-    helpRequest: { requestedAt: string } | null;
-    evidenceSignal: { kind: "progressing" | "insufficient_evidence" | "misconception"; observedAt: string } | null;
+  learners: ClassroomLearnerSignal[];
+  note: string;
+}
+
+export interface ClassroomCommandResponse {
+  command: {
+    commandId: string;
+    sessionId: string;
+    seq: number;
+    kind: ClassroomCommandKind;
+    targetKind: "all" | "group" | "learner";
     groupId: string | null;
-  }>;
+    learnerId: string | null;
+    issuedAt: string;
+    expiresAt: string;
+    disposition: "applied" | "refused";
+    refusalReason: string | null;
+  };
+  session: ClassroomSession;
+  replayed: boolean;
 }
 
 export interface ClassroomReview {
-  nextTeaching: Array<{ text: string; evidenceRefs: string[] }>;
-  misconceptions: Array<{ label: string; learnerCount: number; evidenceRefs: string[] }>;
-  checkIns: Array<{ learnerId: string; displayName: string; reason: string }>;
-  workToReview: Array<{ learnerId: string; projectId?: string; revisionId?: string; assignmentId?: string }>;
+  contract: "classroom-review/v1";
+  sessionId: string;
+  status: ClassroomSessionStatus;
+  asOf: string;
+  assignment: { id: string; version: number; title: string; objectiveRef: string | null };
+  attendance: Record<string, number>;
+  understanding: Array<{
+    learnerId: string;
+    displayName: string;
+    joinStatus: string;
+    evidence: { attempted: number; correct: number; supported: number; lastEvidenceAt: string | null; status: string };
+  }>;
+  misconceptions: Array<{ misconceptionId: string; label: string; learnerIds: string[]; evidenceCount: number; lastObservedAt: string }>;
+  misconceptionsReason: string | null;
+  needsCheckIn: Array<{ learnerId: string; displayName: string; reasons: string[] }>;
+  workToReview: Array<{ helpRequestId: string; learnerId: string; kind: string; status: string; createdAt: string }>;
+  nextTeaching: Array<{
+    kind: string;
+    reason: string;
+    learnerIds: string[];
+    approveVia: { method: "POST"; path: string; body: Record<string, unknown> } | null;
+    misconceptionId?: string;
+  }>;
 }
 
-export function listTeacherClasses(): Promise<LxResult<{ classes: TeacherClass[] }>> {
-  return lxCall("/api/bff/family/api/family/teacher/classes");
+export interface LearnerClassroomSession {
+  sessionId: string;
+  classroomName: string;
+  assignmentId: string;
+  assignmentVersion: number;
+  joinStatus: string;
+  effectiveState: EffectiveClassroomState;
+  join: { method: "POST"; path: string };
+  lessonEntry: {
+    action: "prepare_lesson";
+    path: string;
+    body: { assignmentId: string; assignmentVersion: number; tutorSlug?: string };
+  } | null;
 }
 
-export function listClassroomObjectives(classId: string): Promise<LxResult<{ objectives: ClassroomObjective[] }>> {
-  return lxCall(`${LEARNING}/classes/${encodeURIComponent(classId)}/objectives`);
+export interface LearnerClassroomState {
+  sessionId: string;
+  status: ClassroomSessionStatus;
+  classMode: ClassroomSession["classMode"];
+  effectiveState: EffectiveClassroomState;
+  personalState: string;
+  joinStatus: string;
+  commandsSince: Array<{ seq: number; kind: ClassroomCommandKind }>;
+  lastAckedSeq: number;
+  latestSeq: number;
+  serverTime: string;
+  accessControlsAvailable: boolean;
 }
 
-export function getClassroomPrepare(classId: string, objectiveId: string): Promise<LxResult<ClassroomPrepare>> {
-  return lxCall(`${LEARNING}/classes/${encodeURIComponent(classId)}/prepare?objectiveId=${encodeURIComponent(objectiveId)}`);
+export function listTeacherClasses(): Promise<Result<{ contract: string; classes: TeacherClass[] }>> {
+  return learningRead("/api/learning/teacher/classes");
+}
+
+export function listTeacherAssignments(): Promise<Result<TeacherAssignment[]>> {
+  return learningRead("/api/learning/assignments");
+}
+
+export function getClassroomRoster(classroomId: string): Promise<Result<ClassroomRoster>> {
+  return learningRead(`/api/learning/classes/${encodeURIComponent(classroomId)}/roster`);
+}
+
+export function getClassroomPrepare(classroomId: string, assignmentId: string): Promise<Result<ClassroomPrepare>> {
+  return learningRead(
+    `/api/learning/classes/${encodeURIComponent(classroomId)}/prepare?assignmentId=${encodeURIComponent(assignmentId)}`,
+  );
+}
+
+export function getClassroomGroups(classroomId: string): Promise<Result<{ contract: string; groups: ClassroomGroup[] }>> {
+  return learningRead(`/api/learning/classes/${encodeURIComponent(classroomId)}/groups`);
 }
 
 export function createClassroomGroup(
-  classId: string,
-  input: { objectiveId: string; name: string; learnerIds: string[] },
-): Promise<LxResult<{ groupId: string; version: number }>> {
-  return lxCall(`${LEARNING}/classes/${encodeURIComponent(classId)}/groups`, { method: "POST", body: input });
+  classroomId: string,
+  input: { objectiveRef: string; displayName: string; learnerIds: string[]; clientRequestId?: string },
+): Promise<Result<ClassroomGroup>> {
+  return learningWrite(`/api/learning/classes/${encodeURIComponent(classroomId)}/groups`, "POST", {
+    ...input,
+    clientRequestId: input.clientRequestId ?? newIdempotencyKey(),
+  });
 }
 
 export function updateClassroomGroup(
-  classId: string,
   groupId: string,
-  input: { objectiveId: string; name: string; learnerIds: string[] },
-): Promise<LxResult<{ groupId: string; version: number }>> {
-  return lxCall(`${LEARNING}/classes/${encodeURIComponent(classId)}/groups/${encodeURIComponent(groupId)}`, {
-    method: "PATCH",
-    body: input,
-  });
+  input: { expectedVersion: number; displayName?: string; addLearnerIds?: string[]; removeLearnerIds?: string[] },
+): Promise<Result<ClassroomGroup>> {
+  return learningWrite(`/api/learning/groups/${encodeURIComponent(groupId)}`, "PATCH", input);
 }
 
-export function deleteClassroomGroup(classId: string, groupId: string): Promise<LxResult<unknown>> {
-  return lxCall(`${LEARNING}/classes/${encodeURIComponent(classId)}/groups/${encodeURIComponent(groupId)}`, {
-    method: "DELETE",
-  });
+export function dissolveClassroomGroup(groupId: string): Promise<Result<ClassroomGroup>> {
+  return learningWrite(`/api/learning/groups/${encodeURIComponent(groupId)}/dissolve`, "POST");
 }
 
 export function createClassroomSession(input: {
-  classId: string;
-  objectiveId: string;
-  assignmentIds: string[];
-}): Promise<LxResult<ClassroomSession>> {
-  return lxCall(`${LEARNING}/classroom/sessions`, { method: "POST", body: input });
+  classroomId: string;
+  assignmentId: string;
+  clientRequestId?: string;
+}): Promise<Result<ClassroomSession>> {
+  return learningWrite(`/api/learning/classes/${encodeURIComponent(input.classroomId)}/live-sessions`, "POST", {
+    clientRequestId: input.clientRequestId ?? newIdempotencyKey(),
+    assignmentId: input.assignmentId,
+  });
 }
 
-export function getClassroomLive(sessionId: string): Promise<LxResult<ClassroomLive>> {
-  return lxCall(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/live`);
+export function getClassroomSession(sessionId: string): Promise<Result<ClassroomSession>> {
+  return learningRead(`/api/learning/classroom-sessions/${encodeURIComponent(sessionId)}`);
+}
+
+export function getClassroomSignals(sessionId: string): Promise<Result<ClassroomLiveSignals>> {
+  return learningRead(`/api/learning/classroom-sessions/${encodeURIComponent(sessionId)}/signals`);
 }
 
 export function sendClassroomCommand(
   sessionId: string,
   input: {
-    type: "pause_all" | "resume_all" | "start_group" | "end_group" | "pause_learner" | "resume_learner" | "end_session";
-    targets?: { groupId?: string; learnerIds?: string[] };
-    expectedSeq: number;
+    kind: ClassroomCommandKind;
+    targetKind?: "all" | "group" | "learner";
+    groupId?: string;
+    learnerId?: string;
+    clientCommandId?: string;
   },
-): Promise<LxResult<{
-  commandId: string;
-  seq: number;
-  expiresAt: string;
-  applied: string[];
-  skipped: Array<{ learnerId: string; reason: "personal_break" | "access_issue" | "not_joined" }>;
-}>> {
-  return lxCall(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/commands`, {
-    method: "POST",
-    body: input,
+): Promise<Result<ClassroomCommandResponse>> {
+  const { clientCommandId = newIdempotencyKey(), ...command } = input;
+  return learningWrite(`/api/learning/classroom-sessions/${encodeURIComponent(sessionId)}/commands`, "POST", {
+    ...command,
+    clientCommandId,
   });
 }
 
-export function getClassroomReview(sessionId: string): Promise<LxResult<ClassroomReview>> {
-  return lxCall(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/review`);
+export function getClassroomReview(sessionId: string): Promise<Result<ClassroomReview>> {
+  return learningRead(`/api/learning/classroom-sessions/${encodeURIComponent(sessionId)}/review`);
 }
 
-export function getLearnerClassroomSession(): Promise<LxResult<{
-  active: boolean;
-  sessionId?: string;
-  state?: "joined" | "paused_by_teacher" | "group" | "ended";
-  assignmentId?: string;
+export function getLearnerClassroomSessions(): Promise<Result<{ contract: string; sessions: LearnerClassroomSession[] }>> {
+  return learningRead("/api/learning/learner/classroom-sessions");
+}
+
+export function getLearnerClassroomState(sessionId: string): Promise<Result<LearnerClassroomState>> {
+  return learningRead(`/api/learning/classroom-sessions/${encodeURIComponent(sessionId)}/me`);
+}
+
+export function acknowledgeClassroomSequence(sessionId: string, seq: number): Promise<Result<{ sessionId: string; seq: number; applied: boolean }>> {
+  return learningWrite(`/api/learning/classroom-sessions/${encodeURIComponent(sessionId)}/me/ack`, "POST", { seq });
+}
+
+export function joinLearnerClassroomSession(sessionId: string): Promise<Result<{
+  sessionId: string;
+  effectiveState: EffectiveClassroomState;
+  lessonEntry: LearnerClassroomSession["lessonEntry"];
 }>> {
-  return lxCall(`${LEARNING}/classroom/my-session`);
+  return learningWrite(`/api/learning/classroom-sessions/${encodeURIComponent(sessionId)}/join`, "POST");
+}
+
+export function approveClassroomRecommendation(
+  approveVia: { method: "POST"; path: string; body: Record<string, unknown> },
+): Promise<Result<unknown>> {
+  if (approveVia.method !== "POST" || approveVia.path !== "/api/learning/assignments") {
+    return Promise.resolve({
+      status: "error",
+      error: { code: "UNSUPPORTED_APPROVAL_ROUTE", message: "The recommendation cannot be approved from this screen." },
+    });
+  }
+  return learningWrite(approveVia.path, approveVia.method, approveVia.body);
 }

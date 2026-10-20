@@ -44,6 +44,16 @@ const mocks = vi.hoisted(() => ({
   review: vi.fn(),
   myClassroom: vi.fn(),
   catalog: vi.fn(),
+  assignments: vi.fn(),
+  groupsRead: vi.fn(),
+  rosterRead: vi.fn(),
+  sessionRead: vi.fn(),
+  signalsRead: vi.fn(),
+  learnerSessions: vi.fn(),
+  learnerState: vi.fn(),
+  acknowledge: vi.fn(),
+  joinClass: vi.fn(),
+  approveRecommendation: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -75,23 +85,30 @@ vi.mock("@/lib/api/learning-experience/co-learning", () => ({
 
 vi.mock("@/lib/api/learning-experience/classroom", () => ({
   listTeacherClasses: mocks.classes,
-  listClassroomObjectives: mocks.objectives,
+  listTeacherAssignments: mocks.assignments,
   getClassroomPrepare: mocks.prepare,
+  getClassroomGroups: mocks.groupsRead,
+  getClassroomRoster: mocks.rosterRead,
   createClassroomGroup: mocks.createGroup,
   updateClassroomGroup: mocks.updateGroup,
-  deleteClassroomGroup: mocks.deleteGroup,
+  dissolveClassroomGroup: mocks.deleteGroup,
   createClassroomSession: mocks.createSession,
-  getClassroomLive: mocks.live,
+  getClassroomSession: mocks.sessionRead,
+  getClassroomSignals: mocks.signalsRead,
   sendClassroomCommand: mocks.command,
   getClassroomReview: mocks.review,
-  getLearnerClassroomSession: mocks.myClassroom,
+  getLearnerClassroomSessions: mocks.learnerSessions,
+  getLearnerClassroomState: mocks.learnerState,
+  acknowledgeClassroomSequence: mocks.acknowledge,
+  joinLearnerClassroomSession: mocks.joinClass,
+  approveClassroomRecommendation: mocks.approveRecommendation,
 }));
 
 vi.mock("@/lib/api/learning-experience/offline", () => ({ getOfflineCatalog: mocks.catalog }));
 
 import { CoLearningLearnerPanel } from "./CoLearningLearnerPanel";
 import { ParentCoLearningJoin, ParentCoLearningSession } from "./ParentCoLearning";
-import { ClassroomLearnerBanner, TeacherTeachLive, TeacherTeachPrepare } from "./ClassroomExperience";
+import { ClassroomLearnerBanner, ClassroomLiveCard, TeacherTeachLive, TeacherTeachPrepare } from "./ClassroomExperience";
 import { DownloadsExperience } from "./DownloadsExperience";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -181,21 +198,55 @@ beforeEach(() => {
   mocks.leave.mockResolvedValue(success(session()));
   mocks.end.mockResolvedValue(success({ ...session({ status: "ended", debriefAvailable: true }), debrief: debrief() }));
   mocks.debrief.mockResolvedValue(success(debrief()));
-  mocks.classes.mockResolvedValue(ok({ classes: [{ classId: "class-1", name: "Math", role: "lead", learnerCount: 2 }, { classId: "class-2", name: "Reading", role: "lead", learnerCount: 1 }] }));
-  mocks.objectives.mockResolvedValue(ok({ objectives: [{ objectiveId: "obj-1", label: "Fractions", subject: "math" }] }));
-  mocks.prepare.mockImplementation(async (classId: string) => ok({
-    objective: { objectiveId: "obj-1", label: "Fractions", subject: "math" },
-    learners: [{ learnerId: classId, displayName: classId === "class-1" ? "Mina" : "Noah", accessNeeds: [], evidence: "emerging", prerequisiteGap: true }],
-    previews: [{ experienceId: "exp-1", label: "Fraction lesson" }], assignments: [{ assignmentId: "a-1", version: 1, state: "ready" }],
+  mocks.classes.mockResolvedValue(success({ contract: "classroom/v1", classes: [
+    { classroomId: "class-1", name: "Math", subject: "math", gradeLevel: "4", role: "lead", rosterCount: 2, liveSessionId: null },
+    { classroomId: "class-2", name: "Reading", subject: "reading", gradeLevel: "4", role: "lead", rosterCount: 1, liveSessionId: null },
+  ] }));
+  mocks.assignments.mockResolvedValue(success([
+    { id: "a-1", title: "Fractions", subject: "math", status: "active", version: 1, objectiveSnapshot: {}, learnerIds: ["learner-class-1"] },
+    { id: "a-2", title: "Fractions", subject: "math", status: "active", version: 1, objectiveSnapshot: {}, learnerIds: ["learner-class-2"] },
+  ]));
+  mocks.prepare.mockImplementation(async (classId: string, assignmentId: string) => success({
+    contract: "classroom-prepare/v1",
+    audience: "teacher_only",
+    classroom: { classroomId: classId, name: classId === "class-1" ? "Math" : "Reading", role: "lead" },
+    assignment: { assignmentId, version: 1, status: "active", title: "Fractions", subject: "math", objectiveSnapshot: {}, objectiveRef: "objective-1" },
+    learners: [{ learnerId: `learner-${classId}`, displayName: classId === "class-1" ? "Mina" : "Noah", inAssignment: true, evidence: { status: "emerging" }, accessNeeds: [], preview: { method: "GET", path: "/preview" }, supportCard: { service: "family-svc", path: "/support" } }],
+    representativePreview: null,
+    evidenceNote: "Evidence reflects recorded observations only.",
   }));
-  mocks.createGroup.mockResolvedValue(ok({ groupId: "g-1", version: 1 }));
-  mocks.updateGroup.mockResolvedValue(ok({ groupId: "g-1", version: 2 }));
-  mocks.deleteGroup.mockResolvedValue(ok({}));
-  mocks.createSession.mockResolvedValue(ok({ sessionId: "teach-1", classId: "class-1", objectiveId: "obj-1", state: "active", seq: 1 }));
-  mocks.live.mockResolvedValue(ok(live()));
-  mocks.command.mockResolvedValue(ok({ commandId: "cmd-1", seq: 2, expiresAt: "", applied: ["kid-1"], skipped: [] }));
-  mocks.review.mockResolvedValue(ok({ nextTeaching: [], misconceptions: [], checkIns: [], workToReview: [] }));
-  mocks.myClassroom.mockResolvedValue(ok({ active: false }));
+  mocks.groupsRead.mockResolvedValue(success({ contract: "classroom-groups/v1", groups: [] }));
+  mocks.rosterRead.mockImplementation(async (classroomId: string) => success({
+    contract: "classroom-roster/v1", classroomId, role: "lead",
+    learners: [{ learnerId: `learner-${classroomId}`, displayName: classroomId === "class-1" ? "Mina" : "Noah", enrolledAt: "" }],
+  }));
+  mocks.createGroup.mockResolvedValue(success({ groupId: "g-1" }));
+  mocks.updateGroup.mockResolvedValue(success({ groupId: "g-1" }));
+  mocks.deleteGroup.mockResolvedValue(success({ groupId: "g-1" }));
+  mocks.createSession.mockResolvedValue(success({ sessionId: "teach-1" }));
+  mocks.sessionRead.mockResolvedValue(success({
+    sessionId: "teach-1", classroomId: "class-1", assignmentId: "a-1", assignmentVersion: 1, objectiveRef: "objective-1",
+    status: "live", classMode: "individual", groupInstructionGroupId: null, latestSeq: 1, version: 1,
+    startedAt: new Date().toISOString(), endsBy: new Date(Date.now() + 3600000).toISOString(), endedAt: null, endReason: null,
+  }));
+  mocks.signalsRead.mockResolvedValue(success({
+    contract: "classroom-signals/v1", sessionId: "teach-1", status: "live", classMode: "individual", asOf: new Date().toISOString(),
+    learners: [{ learnerId: "kid-1", displayName: "Ari", joinStatus: "joined", effectiveState: "working", signals: [
+      { kind: "progressing", freshness: "fresh", observedAt: new Date().toISOString() },
+    ] }],
+    note: "Signals are observations, not diagnoses.",
+  }));
+  mocks.command.mockResolvedValue(success({ command: { disposition: "applied" } }));
+  mocks.review.mockResolvedValue(success({
+    contract: "classroom-review/v1", sessionId: "teach-1", status: "ended", asOf: new Date().toISOString(),
+    assignment: { id: "a-1", version: 1, title: "Fractions", objectiveRef: "objective-1" },
+    attendance: { joined: 1 }, understanding: [], misconceptions: [], misconceptionsReason: null, needsCheckIn: [], workToReview: [], nextTeaching: [],
+  }));
+  mocks.learnerSessions.mockResolvedValue(success({ contract: "classroom-learner-sessions/v1", sessions: [] }));
+  mocks.learnerState.mockResolvedValue(success({ sessionId: "teach-1", latestSeq: 0, effectiveState: "working" }));
+  mocks.acknowledge.mockResolvedValue(success({ sessionId: "teach-1", seq: 1, applied: true }));
+  mocks.joinClass.mockResolvedValue(success({ sessionId: "teach-1", effectiveState: "working", lessonEntry: null }));
+  mocks.approveRecommendation.mockResolvedValue(success({ approved: true }));
   mocks.catalog.mockResolvedValue(ok({ packages: [] }));
 });
 afterEach(() => {
@@ -364,79 +415,133 @@ describe("E1 co-learning contract flows", () => {
   });
 });
 
-describe("Phase 2 classroom and downloads", () => {
-  it("clears the previous class prepare view when the teacher switches classes", async () => {
+describe("E3 classroom contract flows", () => {
+  it("clears prepare data when changing class and uses existing assignments", async () => {
     render(<TeacherTeachPrepare />);
     await flush();
     setValue(host.querySelector<HTMLSelectElement>("select")!, "class-1");
     await flush();
-    setValue(host.querySelectorAll("select")[1]!, "obj-1");
+    setValue(host.querySelectorAll("select")[1]!, "a-1");
     await flush();
     expect(host.textContent).toContain("Mina");
     expect(host.textContent).toContain("Students can see group names");
     setValue(host.querySelector<HTMLSelectElement>("select")!, "class-2");
     await flush();
     expect(host.textContent).not.toContain("Mina");
-    setValue(host.querySelectorAll("select")[1]!, "obj-1");
+    setValue(host.querySelectorAll("select")[1]!, "a-2");
     await flush();
     expect(host.textContent).toContain("Noah");
   });
 
-  it("ignores live payloads for another session and lower sequence numbers", async () => {
+  it("starts an existing assignment session and routes to the server-returned session id", async () => {
+    render(<TeacherTeachPrepare />);
+    await flush();
+    setValue(host.querySelector<HTMLSelectElement>("select")!, "class-1");
+    await flush();
+    setValue(host.querySelectorAll("select")[1]!, "a-1");
+    await flush();
+    click("Start class session");
+    await flush();
+    expect(mocks.createSession).toHaveBeenCalledWith({
+      classroomId: "class-1",
+      assignmentId: "a-1",
+      clientRequestId: expect.any(String),
+    });
+    expect(mocks.push).toHaveBeenCalledWith("/teacher/teach/teach-1");
+  });
+
+  it("routes to the existing session returned with session_already_live", async () => {
+    mocks.createSession.mockResolvedValue({
+      status: "error",
+      error: {
+        code: "session_already_live",
+        ref: "AIVO-SVC-409",
+        details: { retryable: false, body: { error: { code: "session_already_live", sessionId: "existing-session" } } },
+      },
+    });
+    render(<TeacherTeachPrepare />);
+    await flush();
+    setValue(host.querySelector<HTMLSelectElement>("select")!, "class-1");
+    await flush();
+    setValue(host.querySelectorAll("select")[1]!, "a-1");
+    await flush();
+    click("Start class session");
+    await flush();
+    expect(mocks.push).toHaveBeenCalledWith("/teacher/teach/existing-session");
+  });
+
+  it("polls signals at ten seconds, ignores mismatched sessions, and rejects lower sequence state", async () => {
     vi.useFakeTimers();
-    mocks.live
-      .mockResolvedValueOnce(ok(live({ sessionId: "other-session", learners: [{ learnerId: "x", displayName: "Wrong", attendance: "joined", connection: "online" }] })))
-      .mockResolvedValueOnce(ok(live({ seq: 3, learners: [{ learnerId: "x", displayName: "Correct", attendance: "joined", connection: "online", personalBreak: false, accessIssue: false, helpRequest: null, evidenceSignal: null, groupId: null }] })))
-      .mockResolvedValueOnce(ok(live({ seq: 2, learners: [{ learnerId: "x", displayName: "Stale", attendance: "joined", connection: "online", personalBreak: false, accessIssue: false, helpRequest: null, evidenceSignal: null, groupId: null }] })));
+    const currentSignals = {
+      contract: "classroom-signals/v1", sessionId: "teach-1", status: "live", classMode: "individual",
+      asOf: new Date().toISOString(), note: "Signals are observations.",
+      learners: [{ learnerId: "kid-1", displayName: "Correct", joinStatus: "joined", effectiveState: "working",
+        signals: [{ kind: "progressing", freshness: "fresh", observedAt: new Date().toISOString() }] }],
+    };
+    mocks.sessionRead
+      .mockResolvedValueOnce(success({ sessionId: "teach-1", classroomId: "class-1", assignmentId: "a-1", assignmentVersion: 1, objectiveRef: "o",
+        status: "live", classMode: "individual", groupInstructionGroupId: null, latestSeq: 3, version: 1, startedAt: "", endsBy: "", endedAt: null, endReason: null }))
+      .mockResolvedValueOnce(success({ sessionId: "teach-1", classroomId: "class-1", assignmentId: "a-1", assignmentVersion: 1, objectiveRef: "o",
+        status: "live", classMode: "individual", groupInstructionGroupId: null, latestSeq: 4, version: 1, startedAt: "", endsBy: "", endedAt: null, endReason: null }))
+      .mockResolvedValueOnce(success({ sessionId: "teach-1", classroomId: "class-1", assignmentId: "a-1", assignmentVersion: 1, objectiveRef: "o",
+        status: "live", classMode: "individual", groupInstructionGroupId: null, latestSeq: 2, version: 1, startedAt: "", endsBy: "", endedAt: null, endReason: null }));
+    mocks.signalsRead
+      .mockResolvedValueOnce(success({ ...currentSignals, sessionId: "wrong-session", learners: [{ ...currentSignals.learners[0], displayName: "Wrong" }] }))
+      .mockResolvedValueOnce(success(currentSignals))
+      .mockResolvedValueOnce(success({ ...currentSignals, learners: [{ ...currentSignals.learners[0], displayName: "Stale" }] }));
     render(<TeacherTeachLive sessionId="teach-1" />);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
-    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
-    expect(host.textContent).toContain("Correct");
-    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
-    expect(host.textContent).not.toContain("Stale");
     expect(host.textContent).not.toContain("Wrong");
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(host.textContent).toContain("Correct");
+    expect(host.querySelector('[data-freshness="fresh"]')).not.toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(host.textContent).not.toContain("Stale");
   });
 
-  it("shows unknown evidence freshness, skipped breaks, and the stale-command recovery", async () => {
+  it("closes a teacher view when a command reports a stale session", async () => {
     vi.useFakeTimers();
-    mocks.live.mockResolvedValue(ok(live({
-      learners: [
-        { learnerId: "kid-1", displayName: "Ari", attendance: "joined", connection: "online", personalBreak: true, accessIssue: false,
-          helpRequest: null, evidenceSignal: null, groupId: null },
-        { learnerId: "kid-2", displayName: "Bea", attendance: "joined", connection: "stale", personalBreak: false, accessIssue: false,
-          helpRequest: null, evidenceSignal: { kind: "progressing", observedAt: new Date(Date.now() - 180_000).toISOString() }, groupId: null },
-      ],
-    })));
-    mocks.command
-      .mockResolvedValueOnce(ok({ commandId: "cmd-1", seq: 2, expiresAt: "", applied: ["Ari"], skipped: [{ learnerId: "kid-2", reason: "personal_break" }] }))
-      .mockResolvedValueOnce({ ok: false, kind: "conflict", status: 409, error: "stale_command", body: { error: "stale_command" } });
+    mocks.command.mockResolvedValue({
+      status: "error",
+      error: { code: "stale_session", ref: "AIVO-SVC-409", details: { retryable: false, body: { error: { code: "stale_session" } } } },
+    });
     render(<TeacherTeachLive sessionId="teach-1" />);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
-    expect(host.textContent).toContain("Not enough to tell yet");
-    expect(host.textContent).toContain("May be out of date");
-    await act(async () => { click("Pause all"); await vi.advanceTimersByTimeAsync(0); });
-    expect(host.textContent).toContain("1 learners stay on their own break");
-    await act(async () => { click("Pause all"); await vi.advanceTimersByTimeAsync(0); });
+    await act(async () => { click("Pause all"); await flush(); });
     expect(host.textContent).toContain("The class changed — check and try again.");
+    expect(host.querySelector("button")).toBeNull();
   });
 
-  it("hides the learner classroom banner on failure and shows the app-only downloads state without buttons", async () => {
-    mocks.myClassroom.mockResolvedValue(ok({ active: true, state: "paused_by_teacher", sessionId: "teach-1" }));
-    render(<ClassroomLearnerBanner learnerId="kid-1" />);
+  it("acknowledges the highest sequence only for the requested classroom session", async () => {
+    mocks.learnerSessions.mockResolvedValue(success({ contract: "classroom-learner-sessions/v1", sessions: [
+      { sessionId: "teach-1", classroomName: "Math", assignmentId: "a-1", assignmentVersion: 1, joinStatus: "joined", effectiveState: "class_paused", join: { method: "POST", path: "/join" }, lessonEntry: null },
+    ] }));
+    mocks.learnerState.mockResolvedValue(success({ sessionId: "teach-1", latestSeq: 9, effectiveState: "class_paused" }));
+    render(<ClassroomLearnerBanner assignmentId="a-1" enabled />);
     await flush();
-    expect(host.textContent).toContain("Your teacher paused the class — hands off for now.");
-    act(() => root!.unmount());
-    root = null;
-    host.remove();
+    expect(host.textContent).toContain("Your teacher paused the class");
+    expect(mocks.acknowledge).toHaveBeenCalledWith("teach-1", 9);
+  });
 
-    mocks.myClassroom.mockResolvedValue({ ok: false, kind: "unavailable", status: 503, error: null, body: null });
-    render(<ClassroomLearnerBanner learnerId="kid-1" />);
+  it("joins the server-listed class and opens its assignment lesson route", async () => {
+    mocks.learnerSessions.mockResolvedValue(success({ contract: "classroom-learner-sessions/v1", sessions: [
+      { sessionId: "teach-1", classroomName: "Math", assignmentId: "a-1", assignmentVersion: 2, joinStatus: "expected", effectiveState: "not_joined", join: { method: "POST", path: "/join" },
+        lessonEntry: { action: "prepare_lesson", path: "/prepare", body: { assignmentId: "a-1", assignmentVersion: 2, tutorSlug: "nova" } } },
+    ] }));
+    mocks.joinClass.mockResolvedValue(success({ sessionId: "teach-1", effectiveState: "working", lessonEntry: {
+      action: "prepare_lesson", path: "/prepare", body: { assignmentId: "a-1", assignmentVersion: 2, tutorSlug: "nova" },
+    } }));
+    render(<ClassroomLiveCard enabled />);
     await flush();
-    expect(host.textContent).toBe("");
-    act(() => root!.unmount());
-    root = null;
-    host.remove();
+    click("Join lesson");
+    await flush();
+    expect(mocks.joinClass).toHaveBeenCalledWith("teach-1");
+    expect(mocks.push).toHaveBeenCalledWith("/learner/stage/nova?mode=homework&assignmentId=a-1&assignmentVersion=2");
+  });
+});
 
+describe("web downloads availability", () => {
+  it("shows the app-only downloads state without buttons", async () => {
     mocks.capabilities.caps.offlinePackages = { state: "enabled", platforms: ["ios", "android"] };
     render(<DownloadsExperience learnerId="kid-1" />);
     await flush();

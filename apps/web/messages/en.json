@@ -28571,6 +28571,7 @@
         "prepareTitle": "Prepare to teach",
         "chooseClass": "Choose a class",
         "chooseObjective": "Choose a learning goal",
+        "chooseAssignment": "Choose an assignment",
         "groupFailed": "We couldn’t save this group yet.",
         "startFailed": "We couldn’t start the class session yet.",
         "learners": "Learners",
@@ -28588,6 +28589,7 @@
         "deleteGroup": "Delete group",
         "previews": "Lesson previews",
         "startSession": "Start class session",
+        "joinClass": "Join lesson",
         "loading": "Loading class information…",
         "newHelpRequests": "{count} new help requests",
         "applied": "Applied to {count}",
@@ -28612,7 +28614,7 @@
         "startGroup": "Start group",
         "endGroup": "End group",
         "endSession": "End class session",
-        "attendanceValues": { "joined": "Present", "not_joined": "Not joined", "absent": "Absent", "left": "Left" },
+        "attendanceValues": { "joined": "Present", "not_joined": "Not joined", "expected": "Expected", "removed": "Removed", "absent": "Absent", "left": "Left" },
         "connectionValues": { "online": "Online", "stale": "Connection may be slow", "offline": "Offline" },
         "reviewTitle": "Class review",
         "nextTeaching": "Next teaching",
@@ -28625,7 +28627,21 @@
         "learnerPaused": "Your teacher paused the class — hands off for now.",
         "learnerGroup": "You’re working with your teacher’s group.",
         "evidenceValues": { "none": "No evidence yet", "emerging": "Emerging", "secure": "Secure" },
-        "signalValues": { "progressing": "Progressing", "insufficient_evidence": "Not enough evidence yet", "misconception": "Needs another explanation" }
+        "signalValues": {
+          "progressing": "Progressing", "insufficient_evidence": "Not enough evidence yet", "help_requested": "Asked for help",
+          "access_issue": "Access issue reported", "needs_check_in_evidence": "A check-in may help", "connection_stale": "Connection may be slow",
+          "not_joined": "Not joined", "on_personal_break": "On a personal break"
+        },
+        "classMode": "Class mode",
+        "classModeValues": { "individual": "Independent work", "class_paused": "Class paused", "group_instruction": "Teacher group" },
+        "effectiveStateValues": {
+          "working": "Working on the lesson", "class_paused": "Your teacher paused the class — hands off for now.",
+          "group_instruction": "You’re working with your teacher’s group.", "personal_break": "On a personal break",
+          "stopped": "Your teacher paused your work.", "access_hold": "Access issue reported",
+          "not_joined": "Not joined", "ended": "Class session ended"
+        },
+        "freshnessValues": { "fresh": "Fresh", "aging": "May be getting out of date", "stale": "May be out of date", "unavailable": "Not enough to tell yet" },
+        "classLiveTitle": "Your class is live"
       },
       "offline": {
         "title": "Downloadable lessons",
