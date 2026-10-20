@@ -1,0 +1,80 @@
+{
+  "description": "Fixed Ed25519 test vector for offline-manifest/v1. A device verifier MUST accept `manifest` with `signature`, reproduce `signingInput` exactly (sorted keys, no `signature`, undefined dropped, JSON.stringify, UTF-8), and reject any tampered field. Generated once with a throwaway key; the private key was discarded.",
+  "algorithm": "Ed25519",
+  "keyId": "test-vector-2026-10",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEACN+oBNa3sMJfpVeXEVHc1vRg3qr+B2/zkMQJvsAKkSs=\n-----END PUBLIC KEY-----\n",
+  "publicKeyRaw": "CN+oBNa3sMJfpVeXEVHc1vRg3qr+B2/zkMQJvsAKkSs=",
+  "signingInput": "{\"accessModes\":[\"read_aloud\",\"visuals\"],\"accountUserId\":\"c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f\",\"assets\":[{\"assetId\":\"lesson\",\"bytes\":18234,\"kind\":\"lesson_json\",\"language\":\"en\",\"mime\":\"application/json\",\"required\":true,\"servesAccessModes\":[],\"sha256\":\"0c8f4e2a6b1d9c3f7e5a0b4d8c2f6e1a9b3d7c5f0e4a8b2d6c1f9e3a7b5d0c4e\"},{\"assetId\":\"narration-en\",\"bytes\":402113,\"kind\":\"audio\",\"language\":\"en\",\"mime\":\"audio/mpeg\",\"required\":false,\"servesAccessModes\":[\"read_aloud\"],\"sha256\":\"7e3a1c5f9b2d6e0a4c8f1b5d9e3a7c0f2b6d4e8a1c5f9b3d7e0a2c6f4b8d1e5a\"}],\"contentVersion\":\"cv1:9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0\",\"contract\":\"offline-manifest/v1\",\"deviceIdHash\":\"4c1f8d2e6a9b3c7f0e5d1a2b8c4f6e9d3a7b0c5e1f2d8a6b4c9e3f7a0d5b1c2e\",\"grantId\":\"6f1c2a9e-3b7d-4c51-9a20-0d8e5f4b7c11\",\"issuedAt\":\"2026-10-20T12:00:00.000Z\",\"languages\":[\"en\",\"es\"],\"learnerId\":\"a7c3e1f2-9b48-4d6a-b5e0-3f2c1d0e9a87\",\"lessonSessionId\":\"e9d8c7b6-a5f4-4e3d-9c2b-1a0f9e8d7c6b\",\"localFeedback\":\"practice_only\",\"notAfter\":\"2026-10-27T12:00:00.000Z\",\"objectives\":[{\"label\":\"Células vegetales y animales — plant & animal cells\",\"ref\":\"science.cells.plant-animal\"}],\"packageId\":\"2b9e7d40-5a1f-4c3e-8d6b-91f0a2c3e4d5\",\"packageKey\":\"science.cells.plant-animal\",\"packageVersion\":3,\"policy\":{\"maxOfflineHours\":72,\"rollbackToleranceSeconds\":300,\"validDays\":7},\"serverTime\":\"2026-10-20T12:00:00.000Z\",\"supportedInteractions\":[\"choice\",\"tap\",\"read_aloud_prerecorded\"],\"totalBytes\":420347,\"unavailableInteractions\":[\"open_ended_generation\",\"live_speech_scoring\",\"live_tutor_chat\",\"uncached_media\"]}",
+  "manifest": {
+    "policy": {
+      "validDays": 7,
+      "rollbackToleranceSeconds": 300,
+      "maxOfflineHours": 72
+    },
+    "contract": "offline-manifest/v1",
+    "grantId": "6f1c2a9e-3b7d-4c51-9a20-0d8e5f4b7c11",
+    "packageId": "2b9e7d40-5a1f-4c3e-8d6b-91f0a2c3e4d5",
+    "packageKey": "science.cells.plant-animal",
+    "packageVersion": 3,
+    "learnerId": "a7c3e1f2-9b48-4d6a-b5e0-3f2c1d0e9a87",
+    "accountUserId": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+    "deviceIdHash": "4c1f8d2e6a9b3c7f0e5d1a2b8c4f6e9d3a7b0c5e1f2d8a6b4c9e3f7a0d5b1c2e",
+    "lessonSessionId": "e9d8c7b6-a5f4-4e3d-9c2b-1a0f9e8d7c6b",
+    "contentVersion": "cv1:9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0",
+    "objectives": [
+      {
+        "ref": "science.cells.plant-animal",
+        "label": "Células vegetales y animales — plant & animal cells"
+      }
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "accessModes": [
+      "read_aloud",
+      "visuals"
+    ],
+    "supportedInteractions": [
+      "choice",
+      "tap",
+      "read_aloud_prerecorded"
+    ],
+    "unavailableInteractions": [
+      "open_ended_generation",
+      "live_speech_scoring",
+      "live_tutor_chat",
+      "uncached_media"
+    ],
+    "localFeedback": "practice_only",
+    "assets": [
+      {
+        "sha256": "0c8f4e2a6b1d9c3f7e5a0b4d8c2f6e1a9b3d7c5f0e4a8b2d6c1f9e3a7b5d0c4e",
+        "assetId": "lesson",
+        "kind": "lesson_json",
+        "mime": "application/json",
+        "bytes": 18234,
+        "required": true,
+        "servesAccessModes": [],
+        "language": "en"
+      },
+      {
+        "assetId": "narration-en",
+        "kind": "audio",
+        "mime": "audio/mpeg",
+        "bytes": 402113,
+        "sha256": "7e3a1c5f9b2d6e0a4c8f1b5d9e3a7c0f2b6d4e8a1c5f9b3d7e0a2c6f4b8d1e5a",
+        "required": false,
+        "servesAccessModes": [
+          "read_aloud"
+        ],
+        "language": "en"
+      }
+    ],
+    "totalBytes": 420347,
+    "issuedAt": "2026-10-20T12:00:00.000Z",
+    "notAfter": "2026-10-27T12:00:00.000Z",
+    "serverTime": "2026-10-20T12:00:00.000Z",
+    "signature": "ed25519:test-vector-2026-10:JioEJoj1H7s3TG1GeTmcHsywIl4S1kWGSWkJ/uY5qk/5yGnbe5uABRck7QusEy3LJCitNGPYs1pPIXWg6zfoAA=="
+  }
+}

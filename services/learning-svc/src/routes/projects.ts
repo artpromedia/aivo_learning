@@ -53,7 +53,8 @@ import {
 } from "../lib/learning-experience.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { ADULT_RELS, CREATE_PROJECT_RELS, OWNER_RELS, READ_RELS, REVIEW_RELS, WRITE_RELS, iso, loadArtifact, loadMedia, loadProject, loadRevision, loadSuggestion } from "../services/projects/access.js";
-import { PROJECT_SUBJECT_KEYS, buildCapabilityMatrix, capabilityFor, findRubric, findTemplate } from "../services/projects/templates.js";
+import { PROJECT_SUBJECT_KEYS, PROJECT_TEMPLATES, SHIPPED_RUBRICS, buildCapabilityMatrix, capabilityFor, findRubric, findTemplate, isShippedRubric } from "../services/projects/templates.js";
+import { effectiveReviewStatus, reviewStatusesFor } from "../services/content-review/status.js";
 import {
   compareRevisions,
   declaredAdultContribution,
@@ -244,7 +245,12 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   // -------------------------------------------------------------------------
   // Capability matrix, templates and rubrics (declared before work starts)
   // -------------------------------------------------------------------------
-  app.get("/api/learning/projects/capabilities", async () => buildCapabilityMatrix());
+  app.get("/api/learning/projects/capabilities", async () =>
+    buildCapabilityMatrix({
+      templates: await reviewStatusesFor(db, "project_template", PROJECT_TEMPLATES.map((t) => t.key)),
+      rubrics: await reviewStatusesFor(db, "project_rubric", SHIPPED_RUBRICS.map((r) => r.key)),
+    }),
+  );
 
   // -------------------------------------------------------------------------
   // Projects
@@ -1025,8 +1031,12 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const [p] = await db.select().from(projects).where(eq(projects.id, a.projectId)).limit(1);
     const projectRefs = new Set(((p.objectiveRefs as any[]) ?? []).map((o) => o.ref));
     const objectiveAuthorized = criterion.objectiveRef !== null && projectRefs.has(criterion.objectiveRef);
+    // Shipped rubrics are draft in code; only a qualified human review of the
+    // exact rubric digest makes them reviewed (applied here automatically).
+    const rubricReviewStatus =
+      rubric.reviewStatus === "reviewed" ? "reviewed" : isShippedRubric(rubric) ? await effectiveReviewStatus(db, "project_rubric", rubric.key) : rubric.reviewStatus;
     const qualification = qualifyArtifactEvidence({
-      rubricReviewStatus: rubric.reviewStatus,
+      rubricReviewStatus,
       criterionSubjectKey: criterion.subjectKey,
       objectiveRef: objectiveAuthorized ? criterion.objectiveRef : null,
       provenance: rev.provenance as RevisionProvenance,
@@ -1040,7 +1050,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       revisionId: rev.id,
       rubricKey: rubric.key,
       rubricVersion: rubric.version,
-      rubricReviewStatus: rubric.reviewStatus,
+      rubricReviewStatus,
       criterionKey: criterion.key,
       subjectKey: criterion.subjectKey,
       objectiveRef: criterion.objectiveRef,
@@ -1062,7 +1072,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     await emitLessonAudit({ db, request, eventType: "PROJECT_RUBRIC_REVIEWED", tenantId: rev.tenantId, learnerId: rev.learnerId, resourceType: "learner_project_rubric_review", resourceId: row.id, details: { evidenceClass: row.evidenceClass, reviewer: scope.relationship } });
     return reply.code(201).send({
       contract: CONTRACT,
-      review: { id: row.id, revisionId: row.revisionId, rubricKey: row.rubricKey, rubricVersion: row.rubricVersion, criterionKey: row.criterionKey, level: row.level, evidenceClass: row.evidenceClass, qualificationReasons: row.qualificationReasons, evidenceStatus: row.evidenceStatus },
+      review: { id: row.id, revisionId: row.revisionId, rubricKey: row.rubricKey, rubricVersion: row.rubricVersion, rubricReviewStatus: row.rubricReviewStatus, criterionKey: row.criterionKey, level: row.level, evidenceClass: row.evidenceClass, qualificationReasons: row.qualificationReasons, evidenceStatus: row.evidenceStatus },
       // Honest framing for the client: a review qualifies evidence for the
       // canonical owner; it never moves mastery here.
       masteryWritten: false,

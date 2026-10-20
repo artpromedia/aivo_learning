@@ -848,3 +848,45 @@ export const offlineReconciliationOps = pgTable(
     index("offline_reconciliation_ops_learner_idx").on(t.tenantId, t.learnerId, t.receivedAt),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Qualified human content review (0330) — not learner data
+// ---------------------------------------------------------------------------
+
+/**
+ * Append-only human review of ONE exact content version, bound by digest
+ * (like content-pack PackReview). Effective review status is derived in
+ * learning-svc (services/content-review); a content change silently stops
+ * matching and the item returns to draft_pending_review.
+ */
+export const learningContentReviews = pgTable(
+  "learning_content_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** project_template | project_rubric | co_learning_followup | co_learning_cue_set */
+    contentKind: text("content_kind").notNull(),
+    contentKey: text("content_key").notNull(),
+    contentVersion: integer("content_version").notNull(),
+    contentDigest: text("content_digest").notNull(),
+    /** The HUMAN reviewer (SSO subject / email) — never a service identity. */
+    reviewerId: varchar("reviewer_id", { length: 255 }).notNull(),
+    reviewerName: varchar("reviewer_name", { length: 200 }).notNull(),
+    /** certified_teacher | sped_specialist | speech_language_pathologist | family_engagement_specialist | curriculum_specialist */
+    reviewerQualification: text("reviewer_qualification").notNull(),
+    /** e.g. "Science, grades 6–8, state teaching licence" — what makes them qualified. */
+    qualificationDetail: varchar("qualification_detail", { length: 300 }).notNull(),
+    /** approved | changes_requested */
+    decision: text("decision").notNull(),
+    standardsChecked: jsonb("standards_checked").notNull().default(emptyArray),
+    notes: varchar("notes", { length: 2000 }),
+    reviewedAt: ts("reviewed_at").notNull(),
+    /** The authenticated operator who entered the human's review. */
+    recordedByUserId: uuid("recorded_by_user_id").notNull(),
+    clientRequestId: text("client_request_id").notNull(),
+    recordedAt: ts("recorded_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("learning_content_reviews_client_uq").on(t.clientRequestId),
+    index("learning_content_reviews_item_idx").on(t.contentKind, t.contentKey, t.contentVersion, t.contentDigest),
+  ],
+);
