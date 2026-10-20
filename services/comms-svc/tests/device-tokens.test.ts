@@ -28,11 +28,30 @@ async function bootstrap() {
   return { app, db };
 }
 
-async function teardown(app: any, db: any, userId: string) {
-  const { deviceTokens } = await import("@aivo/db");
+/** A real users row: a pushed device belongs to an account (the durable
+ *  push dispatch references users). */
+async function realUser(db: any) {
+  const { tenants, users } = await import("@aivo/db");
+  const [tenant] = await db
+    .insert(tenants)
+    .values({ name: "Device token synthetic", type: "B2C_FAMILY" } as any)
+    .returning();
+  const [user] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "Synthetic", role: "PARENT", email: `${crypto.randomUUID()}@test.local` } as any)
+    .returning();
+  return { userId: user.id as string, tenantId: tenant.id as string };
+}
+
+async function teardown(app: any, db: any, userId: string, tenantId?: string) {
+  const { deviceTokens, tenants, users } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   try {
     await db.delete(deviceTokens).where(eq(deviceTokens.userId, userId));
+    if (tenantId) {
+      await db.delete(users).where(eq(users.id, userId));
+      await db.delete(tenants).where(eq(tenants.id, tenantId));
+    }
   } catch {
     /* ignore */
   }
@@ -58,7 +77,7 @@ async function adminToken() {
 
 test("device tokens: register → resolve+fan-out → unregister", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const userId = crypto.randomUUID();
+  const { userId, tenantId } = await realUser(db);
   const token = `fcm_${crypto.randomBytes(12).toString("hex")}`;
   try {
     const uTok = await userToken(userId);
@@ -113,10 +132,11 @@ test("device tokens: register → resolve+fan-out → unregister", { skip: SKIP 
       headers: { authorization: `Bearer ${aTok}`, "content-type": "application/json" },
       payload: { userId, title: "Hi again" },
     });
-    assert.equal(push2.json().status, "no_devices");
+    assert.equal(push2.json().status, "suppressed");
+    assert.equal(push2.json().reason, "no_devices");
     assert.equal(push2.json().sent, 0);
   } finally {
-    await teardown(app, db, userId);
+    await teardown(app, db, userId, tenantId);
   }
 });
 
@@ -151,7 +171,7 @@ test(
   },
 );
 
-test("push: unknown user with no devices returns no_devices", { skip: SKIP }, async () => {
+test("push: unknown user with no devices is suppressed as no_devices", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const userId = crypto.randomUUID();
   try {
@@ -163,7 +183,8 @@ test("push: unknown user with no devices returns no_devices", { skip: SKIP }, as
       payload: { userId, title: "Nobody home" },
     });
     assert.equal(push.statusCode, 200);
-    assert.equal(push.json().status, "no_devices");
+    assert.equal(push.json().status, "suppressed");
+    assert.equal(push.json().reason, "no_devices");
   } finally {
     await teardown(app, db, userId);
   }
@@ -175,7 +196,7 @@ test("pushToUser is a safe no-op when the user has no devices", { skip: SKIP }, 
   const userId = crypto.randomUUID();
   try {
     const r = await pushToUser(db, userId, { title: "Hi", body: "There", data: { link: "/x" } });
-    assert.deepEqual(r, { sent: 0, devices: 0, pruned: 0 });
+    assert.deepEqual(r, { status: "suppressed", reason: "no_devices", sent: 0, devices: 0, pruned: 0 });
   } finally {
     await teardown(app, db, userId);
   }
@@ -184,7 +205,7 @@ test("pushToUser is a safe no-op when the user has no devices", { skip: SKIP }, 
 test("pushToUser resolves a registered device for fan-out (event → push chokepoint)", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const { pushToUser, registerDeviceToken } = await import("../src/lib/device-tokens.js");
-  const userId = crypto.randomUUID();
+  const { userId, tenantId } = await realUser(db);
   try {
     await registerDeviceToken(db, {
       userId,
@@ -198,6 +219,6 @@ test("pushToUser resolves a registered device for fan-out (event → push chokep
     const r = await pushToUser(db, userId, { title: "Baseline complete", data: { link: "/parent/home" } });
     assert.equal(r.devices, 1);
   } finally {
-    await teardown(app, db, userId);
+    await teardown(app, db, userId, tenantId);
   }
 });

@@ -59,6 +59,10 @@ export async function queuePushForUser(
   now = new Date(),
 ): Promise<PushDeliveryOutcome> {
   try {
+    // No registered device: nothing to deliver now or on a retry, so the push
+    // stays the documented safe no-op and writes no durable dispatch row.
+    if (!(await listDeviceTargets(db, userId)).length)
+      return empty("suppressed", "no_devices");
     const data: Record<string, string> = {};
     for (const key of [
       "category",

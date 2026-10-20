@@ -792,8 +792,14 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
       ...(dayContext?.projectWork ?? []).map((w) => ({ id: w.id, minutes: w.minutes, required: false, priority: 3 })),
       ...composed.items.filter((i) => i.kind !== "reset" && i.itemState !== "completed").map((i) => ({ id: i.id, minutes: i.estMinutes ?? null, required: false, priority: i.kind === "resume" ? 1 : i.kind === "review" ? 2 : 3 }))] });
   const recommended = new Set(workload.recommendedIds);
-  const visible = composed.items.filter((i) => i.kind === "reset" || i.itemState === "completed" || recommended.has(i.id));
-  const deferredItems = composed.items.filter((i) => i.kind !== "reset" && i.itemState !== "completed" && !recommended.has(i.id));
+  // Unknown capacity (no saved daily limit, or no day context) never invents a
+  // time fit, but it does not hide the day's work either: the composed plan
+  // stays visible with its own known-estimate total, and the explicit
+  // capacity_unknown deferrals still travel on `workload`. A known limit and
+  // rest/offline days (capacity 0) keep the allocator's recommendation.
+  const capacityUnknown = workload.remainingMinutes === null;
+  const visible = capacityUnknown ? composed.items : composed.items.filter((i) => i.kind === "reset" || i.itemState === "completed" || recommended.has(i.id));
+  const deferredItems = capacityUnknown ? [] : composed.items.filter((i) => i.kind !== "reset" && i.itemState !== "completed" && !recommended.has(i.id));
   return {
     plan: {
       day: planDate, timezone, workloadSourceState: !dayContext ? "unavailable" : dayContext.truncated || identityAccountingPartial || dayContext.timezoneSource === "unavailable" ? "partial" : "live",
@@ -805,10 +811,10 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
       optionalItems: deferredItems.filter(i => workload.deferred.some(d => d.id === i.id && d.reason === "capacity_unknown")),
       greetingName,
       ageBand,
-      estMinutesTotal: workload.remainingMinutes === null || identityAccountingPartial || !!dayContext?.truncated || [...completed.values()].some(c => c.minutes === null) ? null : workload.recommendedMinutes,
+      estMinutesTotal: capacityUnknown ? composed.estMinutesTotal : identityAccountingPartial || !!dayContext?.truncated || [...completed.values()].some(c => c.minutes === null) ? null : workload.recommendedMinutes,
       // The coverage travels to the client so the greeting can say whether
       // the total covers the whole plan.
-      estMinutesKnownOf: { known: workload.recommendedIds.length, total: workload.recommendedIds.length + workload.deferred.filter(d => d.reason === "duration_unknown").length },
+      estMinutesKnownOf: capacityUnknown ? composed.estMinutesKnownOf : { known: workload.recommendedIds.length, total: workload.recommendedIds.length + workload.deferred.filter(d => d.reason === "duration_unknown").length },
       items: visible,
       planId: planRow.id,
       asOf: now.toISOString(),
