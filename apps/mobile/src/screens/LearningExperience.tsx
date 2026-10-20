@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CO_LEARNING_INVITE_POLICY } from "@aivo/aivo-intelligence-contracts";
 import { LEARNING_EXPERIENCE_HANDOFF_KEY, useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
+import { useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { navIntent } from "@mobile/routeParity";
 import { currentDurableAccount } from "@mobile/lib/offline";
 import { C, FONT, RADIUS } from "@mobile/theme";
@@ -28,6 +29,7 @@ import {
   offlinePackageStore,
 } from "@mobile/lib/learning-experience/persistence";
 import { hashOfflinePackageFile, nativeOfflinePackageFileSystem } from "@mobile/lib/learning-experience/nativeFileSystem";
+import { productionManifestSignatureVerifier } from "@mobile/lib/learning-experience/manifestSignatureVerifier";
 import type { ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, Debrief, LearnerGoal, PortfolioEntry, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard } from "@mobile/lib/learning-experience/types";
 import type { ClassroomPrepare } from "@/lib/api/learning-experience/classroom";
 import type { ClassroomGroup } from "@/lib/api/learning-experience/classroom";
@@ -371,7 +373,7 @@ function PortfolioScreen({ parent }: { parent: boolean }) {
 }
 
 export function LearnerDownloads() {
-  return <LearnerDownloadsLifecycle />;
+  return <LearnerDownloadsLifecycle verifier={productionManifestSignatureVerifier} />;
 }
 
 export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSignatureVerifier } = {}) {
@@ -709,6 +711,7 @@ export function ParentCoLearningJoin() {
 export function ParentCoLearningSession() {
   const t = useTranslations("learningExperience");
   const { intent, navigate } = useApp();
+  const { list: linkedLearners, loading: linkedLearnersLoading } = useGuardianLearners();
   const featureAvailable = useLearningExperienceAvailability("coLearning");
   const id = intent?.params.coLearningId ?? "";
   const [session, setSession] = React.useState<CoLearningSession | null>(null);
@@ -719,6 +722,10 @@ export function ParentCoLearningSession() {
   const [debrief, setDebrief] = React.useState<Debrief | null>(null);
   const [message, setMessage] = React.useState("");
   const [runtimeAvailable, setRuntimeAvailable] = React.useState(true);
+  const linkedLearner = session ? linkedLearners.find((learner) => learner.id === session.learnerId) : undefined;
+  const learnerName = linkedLearner
+    ? [linkedLearner.firstName, linkedLearner.lastName].filter(Boolean).join(" ")
+    : "";
   const load = React.useCallback(async () => {
     if (!featureAvailable || !runtimeAvailable) return;
     const s = await lx.getCoLearningSession(id);
@@ -762,7 +769,17 @@ export function ParentCoLearningSession() {
   const finish = async () => { const result = await lx.endCoLearning(id); if (result.ok) setDebrief(result.data); else if (result.kind === "unavailable") setRuntimeAvailable(false); else setMessage(t("coLearning.finishFailed")); };
   if (!featureAvailable || !runtimeAvailable) return <Page title={t("coLearning.joinTitle")}><Notice>{t("coLearning.sessionUnavailable")}</Notice></Page>;
   if (!session) return <Page title={t("coLearning.loading")}><Notice>{message || t("coLearning.loading")}</Notice></Page>;
-  if (!confirmed) return <Page title={t("coLearning.confirm")}><Button label={t("coLearning.confirm")} onPress={confirm} primary /><Button label={t("coLearning.notMyChild")} onPress={() => void lx.leaveCoLearning(id, "wrong_learner").then((r) => r.ok ? navigate("parent-co-learning") : setMessage(t("coLearning.sessionUnavailable")))} /></Page>;
+  if (!confirmed) return <Page title={t("coLearning.confirm")}>
+    {linkedLearner
+      ? <Text style={styles.body}>{t("coLearning.confirmDescription", { learnerName })}</Text>
+      : <Notice>{linkedLearnersLoading ? t("coLearning.loading") : t("coLearning.errors.notLinked")}</Notice>}
+    {linkedLearner && session.lesson?.title ? <Text style={styles.body}>{t("coLearning.lessonTitleLabel")}: {session.lesson.title}</Text> : null}
+    {linkedLearner && session.lesson?.subject ? <Text style={styles.body}>{t("coLearning.lessonSubjectLabel")}: {session.lesson.subject}</Text> : null}
+    {linkedLearner && session.lesson?.goal.objective ? <Text style={styles.body}>{t("coLearning.lessonObjectiveLabel")}: {session.lesson.goal.objective}</Text> : null}
+    {linkedLearner && session.lesson?.goal.whyItMatters ? <Text style={styles.body}>{t("coLearning.lessonWhyItMattersLabel")}: {session.lesson.goal.whyItMatters}</Text> : null}
+    {linkedLearner ? <Button label={t("coLearning.confirm")} onPress={confirm} primary /> : null}
+    {!linkedLearnersLoading ? <Button label={t("coLearning.notMyChild")} onPress={() => void lx.leaveCoLearning(id, "wrong_learner").then((r) => r.ok ? navigate("parent-co-learning") : setMessage(t("coLearning.sessionUnavailable")))} /> : null}
+  </Page>;
   return <Page title={t("coLearning.joinTitle")}>
     <View style={styles.card}>
       {session.status === "active" ? <>
@@ -900,6 +917,7 @@ export function TeacherTeachLive() {
 
 export function TeacherTeachReview() {
   const t = useTranslations("learningExperience");
+  const tRecommendation = useTranslations("learningExperience.recommendationKinds");
   const { intent } = useApp();
   type ClassroomReview = Extract<Awaited<ReturnType<typeof lx.getClassroomReview>>, { ok: true }>["data"];
   const [review, setReview] = React.useState<ClassroomReview | null>(null);
@@ -923,5 +941,11 @@ export function TeacherTeachReview() {
       setApprovingIndex(null);
     }
   };
-  return <Page title={t("classroom.reviewTitle")}>{review ? <><Heading>{t("classroom.nextTeaching")}</Heading>{review.nextTeaching.map((item, index) => <View key={`${item.kind}-${index}`}><Text style={styles.body}>{item.reason}</Text>{item.approveVia ? <Button label={t("classroom.approveRecommendation")} onPress={() => void approve(item.approveVia!, index)} disabled={approvingIndex !== null} /> : null}</View>)}{approvalMessage ? <Notice>{approvalMessage}</Notice> : null}<Heading>{t("classroom.misconceptions")}</Heading>{review.misconceptions.map((item, index) => <Text key={index} style={styles.body}>{item.label}</Text>)}<Heading>{t("classroom.checkIns")}</Heading>{review.needsCheckIn.map((item) => <Text key={item.learnerId} style={styles.body}>{item.displayName}</Text>)}<Heading>{t("classroom.workToReview")}</Heading>{review.workToReview.map((item) => <Text key={item.helpRequestId} style={styles.body}>{t("classroom.workItem")}</Text>)}</> : <Notice>{t("classroom.unavailable")}</Notice>}</Page>;
+  const localizedRecommendationKinds = new Set([
+    "small_group_reteach",
+    "catch_up_for_missed_session",
+    "address_misconception",
+    "continue_to_next_objective",
+  ]);
+  return <Page title={t("classroom.reviewTitle")}>{review ? <><Heading>{t("classroom.nextTeaching")}</Heading>{review.nextTeaching.map((item, index) => <View key={`${item.kind}-${index}`}><Heading>{localizedRecommendationKinds.has(item.kind) ? tRecommendation(item.kind) : item.title}</Heading><Text style={styles.body}>{item.reason}</Text>{item.approveVia ? <Button label={t("classroom.approveAssignment", { title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title : item.kind })} onPress={() => void approve(item.approveVia!, index)} disabled={approvingIndex !== null} /> : null}</View>)}{approvalMessage ? <Notice>{approvalMessage}</Notice> : null}<Heading>{t("classroom.misconceptions")}</Heading>{review.misconceptions.map((item, index) => <Text key={index} style={styles.body}>{item.label}</Text>)}<Heading>{t("classroom.checkIns")}</Heading>{review.needsCheckIn.map((item) => <Text key={item.learnerId} style={styles.body}>{item.displayName}</Text>)}<Heading>{t("classroom.workToReview")}</Heading>{review.workToReview.map((item) => <Text key={item.helpRequestId} style={styles.body}>{t("classroom.workItem")}</Text>)}</> : <Notice>{t("classroom.unavailable")}</Notice>}</Page>;
 }

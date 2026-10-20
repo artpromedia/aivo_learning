@@ -6,6 +6,7 @@ import type { Project } from "@mobile/lib/learning-experience/types";
 import {
   CoLearningLearnerPanel,
   LearnerDownloads,
+  LearnerDownloadsLifecycle,
   LearnerPortfolio,
   LearnerProjectWorkspace,
   LearnerProjects,
@@ -28,6 +29,14 @@ const mockLogout = jest.fn();
 const mockStrings: Record<string, string> = {
   "offline.waitingToCheck": "Waiting to check",
   "offline.needsConnection": "Reconnect to review this work. Your work is still here.",
+  "coLearning.confirmDescription": "Confirm helping {learnerName} before coaching.",
+  "coLearning.lessonTitleLabel": "Lesson",
+  "coLearning.lessonSubjectLabel": "Subject",
+  "coLearning.lessonObjectiveLabel": "Goal",
+  "coLearning.lessonWhyItMattersLabel": "Why it matters",
+  "coLearning.errors.notLinked": "This learner is not linked to the current parent account.",
+  "classroom.approveAssignment": "Create assignment: {title}",
+  "small_group_reteach": "Small-group reteach",
 };
 const mockStorage = new Map<string, string>();
 
@@ -42,9 +51,17 @@ jest.mock("@mobile/AppContext", () => ({
   }),
 }));
 
+jest.mock("@mobile/components/LearnerPicker", () => ({
+  useGuardianLearners: () => ({
+    list: [{ id: "learner-1", firstName: "Ari", lastName: "Rivera" }],
+    loading: false,
+  }),
+}));
+
 jest.mock("@mobile/i18n", () => ({
   useTranslations: () => {
-    const translate = ((mockKey: string) => mockStrings[mockKey] ?? mockKey) as ((mockKey: string) => string) & { raw: (mockKey: string) => unknown };
+    const translate = ((mockKey: string, mockValues?: Record<string, string>) =>
+      Object.entries(mockValues ?? {}).reduce((message, [key, value]) => message.replaceAll(`{${key}}`, value), mockStrings[mockKey] ?? mockKey)) as ((mockKey: string, mockValues?: Record<string, string>) => string) & { raw: (mockKey: string) => unknown };
     translate.raw = (_mockKey: string) => ({ start: "Start with a small step" });
     return translate;
   },
@@ -251,7 +268,7 @@ beforeEach(() => {
   api.getLearnerCoLearningStatus.mockResolvedValue(ok({ contract: "co-learning/v1", sessionId: "co-learning-1", status: "invited", version: 1, mode: "paired_device", adultPresent: false, adultDisplayName: null, invite: null, nextActions: ["keep_going_with_tutor"] }));
   api.createCoLearningInvitation.mockResolvedValue(ok({ invitationId: "inv-1", coLearningId: "co-learning-1", sessionId: "co-learning-1", code: "ABC12345", expiresAt: new Date(Date.now() + 60_000).toISOString(), status: "invited", nextActions: ["keep_going_with_tutor"] }));
   api.joinCoLearning.mockResolvedValue(failed("forbidden", "invite_expired", { error: { code: "invite_expired" } }));
-  api.getCoLearningSession.mockResolvedValue(ok({ contract: "co-learning/v1", sessionId: "co-learning-1", learnerId: "learner-1", lessonSessionId: "lesson-1", status: "active", version: 2, mode: "paired_device", initiatedBy: "learner", joinedByMe: true, joinedAt: null, handedBackAt: null, inviteExpiresAt: null, endedAt: null, debriefAvailable: false }));
+  api.getCoLearningSession.mockResolvedValue(ok({ contract: "co-learning/v1", sessionId: "co-learning-1", learnerId: "learner-1", lessonSessionId: "lesson-1", status: "active", version: 2, mode: "paired_device", initiatedBy: "learner", joinedByMe: true, joinedAt: null, handedBackAt: null, inviteExpiresAt: null, endedAt: null, debriefAvailable: false, lesson: { title: "Fractions warm-up", subject: "math", goal: { objective: "Review fractions", whyItMatters: "Build fluency" } } }));
   api.getCoLearningCoach.mockResolvedValue(ok({ contract: "co-learning-cues/v1", sessionId: "co-learning-1", status: "active", version: 1, lessonSessionId: "lesson-1", lessonStateVersion: 1, language: { instruction: null, ui: null }, adultRole: "guardian", goal: { objective: "Learn about plants", whyItMatters: null, skillCode: null }, currentStep: { stepId: "step-1", kind: "lesson", stage: null, prompt: "Look closely", isCheck: true, position: { index: 0, total: 1 } }, cue: { text: "SECRET COACH CUE", source: "authored_hint", answerBearing: true }, lookFor: null, itemEffect: "unconfirmed", freshCheckRequired: true, answerBearingWithheld: true, options: [], cuePolicy: { version: "co-learning-cues/v1", contentReview: "reviewed" } }));
   api.leaveCoLearning.mockResolvedValue(ok({}));
 });
@@ -436,7 +453,11 @@ describe("mobile learning-experience screens", () => {
     mockIntent.query = {};
     const sessionView = render(<ParentCoLearningSession />);
     await screen.findByLabelText("coLearning.confirm");
+    expect(screen.getByText("Confirm helping Ari Rivera before coaching.")).toBeTruthy();
+    expect(screen.getByText("Lesson: Fractions warm-up")).toBeTruthy();
+    expect(screen.getByText("Goal: Review fractions")).toBeTruthy();
     expect(screen.queryByText("SECRET COACH CUE")).toBeNull();
+    expect(api.getCoLearningCoach).not.toHaveBeenCalled();
     fireEvent.press(screen.getByLabelText("coLearning.confirm"));
     expect(await screen.findByText("coLearning.answersWithheld")).toBeTruthy();
     expect(screen.queryByText("SECRET COACH CUE")).toBeNull();
@@ -523,7 +544,7 @@ describe("mobile learning-experience screens", () => {
   });
 
   it("approves classroom review recommendations only through the server-provided route", async () => {
-    const approveVia = { method: "POST" as const, path: "/api/learning/assignments" as const, body: { assignmentId: "assignment-1", action: "approve" } };
+    const approveVia = { method: "POST" as const, path: "/api/learning/assignments" as const, body: { assignmentId: "assignment-1", action: "approve", title: "Plant needs follow-up" } };
     api.getClassroomReview.mockResolvedValue(ok({
       contract: "classroom-review/v1",
       sessionId: "session-1",
@@ -536,12 +557,13 @@ describe("mobile learning-experience screens", () => {
       misconceptionsReason: null,
       needsCheckIn: [],
       workToReview: [],
-      nextTeaching: [{ kind: "review", reason: "Review what plants need.", learnerIds: [], approveVia }],
+      nextTeaching: [{ kind: "small_group_reteach", title: "Small-group reteach: Plants", reason: "Review what plants need.", learnerIds: [], approveVia }],
     }));
     api.approveClassroomNextTeaching.mockResolvedValue(ok({ approved: true }));
     render(<TeacherTeachReview />);
+    await waitFor(() => expect(screen.getByText("Small-group reteach")).toBeTruthy());
     await waitFor(() => expect(screen.getByText("Review what plants need.")).toBeTruthy());
-    fireEvent.press(screen.getByText("classroom.approveRecommendation"));
+    fireEvent.press(screen.getByText("Create assignment: Plant needs follow-up"));
     await waitFor(() => expect(api.approveClassroomNextTeaching).toHaveBeenCalledWith(approveVia));
     await waitFor(() => expect(screen.getByText("classroom.approved")).toBeTruthy());
   });
@@ -557,7 +579,7 @@ describe("mobile learning-experience screens", () => {
       packageVersion: "v1",
       pendingValidation: true,
     }]));
-    render(<LearnerDownloads />);
+    render(<LearnerDownloadsLifecycle />);
     expect(await screen.findByText("Can't verify downloads on this build yet.")).toBeTruthy();
     expect(await screen.findByText("Waiting to check")).toBeTruthy();
   });
@@ -576,7 +598,7 @@ describe("mobile learning-experience screens", () => {
       notAvailableOffline: ["feedback"],
       localFeedback: "practice_only",
     }] }));
-    render(<LearnerDownloads />);
+    render(<LearnerDownloadsLifecycle />);
     expect(await screen.findByText("Can't verify downloads on this build yet.")).toBeTruthy();
     expect(screen.queryByText("offline.availableInApp")).toBeNull();
     expect(api.createOfflineGrant).not.toHaveBeenCalled();
