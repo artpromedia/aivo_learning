@@ -59,6 +59,12 @@ describe("markerIndices — reducing density never erases data", () => {
     });
   }
 
+  for (const c of CATEGORY_CASES) {
+    it(`${c.id}: category presentation matches the rendering fixture`, () => {
+      expect(categoryPresentation(c.data)).toBe(c.presentation);
+    });
+  }
+
   it("samples interior points up to the budget", () => {
     const values = Array.from({ length: 100 }, (_, i) => i);
     const marks = markerIndices(values, 10);

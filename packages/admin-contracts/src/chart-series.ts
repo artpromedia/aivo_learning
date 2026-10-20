@@ -1,7 +1,7 @@
 /**
  * Chart DATA contract (UX pack 2026-10-19, A-2 / UX-06). Pure, shared by both
- * admin surfaces. Where chart-geometry.ts owns pixels, this module owns
- * truth: which values may be drawn, which points must stay visible, and
+ * admin surfaces. UI-specific pixel geometry stays app-owned; this module
+ * owns truth: which values may be drawn, which points must stay visible, and
  * whether a series is well-formed enough to draw at all.
  *
  * Rules encoded here:

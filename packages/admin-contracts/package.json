@@ -43,10 +43,6 @@
       "types": "./dist/provenance.d.ts",
       "import": "./dist/provenance.js"
     },
-    "./chart-geometry": {
-      "types": "./dist/chart-geometry.d.ts",
-      "import": "./dist/chart-geometry.js"
-    },
     "./metric-format": {
       "types": "./dist/metric-format.d.ts",
       "import": "./dist/metric-format.js"
