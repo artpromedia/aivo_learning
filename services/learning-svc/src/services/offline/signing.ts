@@ -28,6 +28,8 @@ export interface PublishedManifestKey {
   keyId: string;
   algorithm: "Ed25519";
   publicKeyPem: string;
+  /** The same key as 32 raw bytes, base64 — what device Ed25519 libraries verify with (no ASN.1 parsing). */
+  publicKeyRaw: string;
   status: "current" | "previous";
   ephemeral: boolean;
 }
@@ -86,15 +88,30 @@ export function manifestSigner(): ManifestSigner | null {
   return devSigner;
 }
 
+/** Raw 32-byte Ed25519 public key (base64) from a PEM, or null when it is not an Ed25519 key. */
+export function rawEd25519PublicKey(publicKeyPem: string): string | null {
+  try {
+    const key = createPublicKey(publicKeyPem);
+    if (key.asymmetricKeyType !== "ed25519") return null;
+    const x = key.export({ format: "jwk" }).x;
+    return x ? Buffer.from(x, "base64url").toString("base64") : null;
+  } catch {
+    return null;
+  }
+}
+
 export function publishedManifestKeys(): PublishedManifestKey[] {
   const out: PublishedManifestKey[] = [];
   const current = manifestSigner();
-  if (current) out.push({ keyId: current.keyId, algorithm: "Ed25519", publicKeyPem: current.publicKeyPem, status: "current", ephemeral: current.ephemeral });
+  const currentRaw = current ? rawEd25519PublicKey(current.publicKeyPem) : null;
+  if (current && currentRaw) out.push({ keyId: current.keyId, algorithm: "Ed25519", publicKeyPem: current.publicKeyPem, publicKeyRaw: currentRaw, status: "current", ephemeral: current.ephemeral });
   try {
     const previous = JSON.parse(process.env.AIVO_OFFLINE_MANIFEST_PREVIOUS_KEYS ?? "[]") as Array<{ keyId?: unknown; publicKeyPem?: unknown }>;
     for (const p of Array.isArray(previous) ? previous : []) {
-      if (typeof p.keyId === "string" && typeof p.publicKeyPem === "string" && p.keyId !== current?.keyId)
-        out.push({ keyId: p.keyId, algorithm: "Ed25519", publicKeyPem: p.publicKeyPem, status: "previous", ephemeral: false });
+      // A previous key that is not a valid Ed25519 public key can verify nothing: not published.
+      const raw = typeof p.publicKeyPem === "string" ? rawEd25519PublicKey(p.publicKeyPem) : null;
+      if (typeof p.keyId === "string" && typeof p.publicKeyPem === "string" && raw && p.keyId !== current?.keyId)
+        out.push({ keyId: p.keyId, algorithm: "Ed25519", publicKeyPem: p.publicKeyPem, publicKeyRaw: raw, status: "previous", ephemeral: false });
     }
   } catch {
     // A malformed rotation list publishes only the current key.

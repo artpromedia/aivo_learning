@@ -615,6 +615,14 @@ test("manifest signature verifies with the published key and fails when tampered
   assert.equal(keys.status, 200);
   assert.equal(keys.body.keys[0].algorithm, "Ed25519");
   assert.equal(signing.verifyManifestSignature(manifest, keys.body.keys), true);
+  // Devices verify with the raw 32-byte key (see tests/fixtures/offline-manifest-signature-vector.json).
+  const published = keys.body.keys.find((k: any) => manifest.signature.startsWith(`ed25519:${k.keyId}:`));
+  const spki = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(published.publicKeyRaw, "base64")]);
+  const { signature: sig, ...unsigned } = manifest;
+  assert.equal(
+    crypto.verify(null, Buffer.from(signing.canonicalJson(unsigned), "utf8"), crypto.createPublicKey({ key: spki, format: "der", type: "spki" }), Buffer.from(sig.split(":")[2], "base64")),
+    true,
+  );
   assert.equal(signing.verifyManifestSignature({ ...manifest, notAfter: new Date(Date.now() + 365 * 86_400_000).toISOString() }, keys.body.keys), false);
   assert.equal(signing.verifyManifestSignature({ ...manifest, learnerId: crypto.randomUUID() }, keys.body.keys), false);
   assert.ok(!JSON.stringify(manifest).includes('"correct"'));

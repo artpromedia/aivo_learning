@@ -61,7 +61,7 @@ copies.
 | `POST /api/learning/co-learning/sessions/:id/invite-code` | learner | Re-show = rotate (old code dies). GET never returns a code. |
 | `POST /api/learning/co-learning/join` `{code}` | adult | `410 invite_expired`, `429 invite_attempts_exhausted`, `403 adult_relationship_required / adult_not_invited`. |
 | `POST .../sessions/:id/accept` · `/decline` | learner | Adult offer. |
-| `GET .../sessions/:id` | learner → `CoLearningLearnerView`; adult → status | Poll ~5 s while `invited`/`active`. `nextActions` always has a usable path when nobody joins / the adult left. |
+| `GET .../sessions/:id` | learner → `CoLearningLearnerView`; adult → status | Poll ~5 s while `invited`/`active`. `nextActions` always has a usable path when nobody joins / the adult left. The adult status (also returned by `join` and by an adult's offer) carries `lesson: {title, subject, goal: {objective, whyItMatters}} \| null` so the confirm step can name the child **and** what they are learning; heartbeat/actions/end responses omit it. |
 | `GET .../sessions/:id/coach` | joined adult only | `CoLearningCoachView` (`Cache-Control: no-store`). Answer-bearing fields flagged — adult surface only. They are served **only while `status: active`**; serving them marks that item `unconfirmed` (the child's attempt on it is supported practice). In `handed_back` / `paused` they are withheld (`answerBearingWithheld: true`, `lookFor: null`) so the next item stays a fresh independent check — show "Answers are hidden while your child works on their own". |
 | `POST .../sessions/:id/actions` `{clientEventId, action, stepId?, helpGiven?, expectedVersion?}` | joined adult | wait · ask_question · demonstrate_example · offer_hint · take_break · hand_back · resume_coaching · request_human_support (`supportRequest.status` may be `unavailable` → show next actions). |
 | `POST .../sessions/:id/observations` `{clientEventId, stepId?, observation, helpGiven[], note?}` | joined adult | Low-effort chips; `evidenceStatus: adult_observation_not_validated` — never show as a score. |
@@ -73,7 +73,9 @@ copies.
 Evidence rule you must reflect in copy: while the adult is coaching, answers
 are **supported** practice; after hand-back only a **fresh** item can show
 independent understanding (`freshCheckRequired`). Follow-up templates are
-`draft_pending_review` — label them as suggestions.
+`draft_pending_review` until a qualified reviewer approves them — read
+`reviewStatus` on each follow-up (never hard-code it) and label draft ones as
+suggestions. The generic cue policy's `contentReview` works the same way.
 
 ## E2 — projects and portfolio (`learning-svc`, `learner-project/v1`, `learner-portfolio/v1`)
 
@@ -92,6 +94,16 @@ implementer's verified report). Client duties:
   `PUT /api/learning/media/:id/content` (raw bytes; retry the same PUT on
   failure) → `ready` | `rejected` (reason). Offer accessible alternatives
   (alt text, transcript) at intent time.
+- Template and rubric `reviewStatus` in the capability matrix, and
+  `rubricReviewStatus` / `evidenceClass` on a rubric review, change when a
+  qualified human review is recorded (no deploy). Show draft rubrics as
+  "feedback only — not counted as learning evidence" and read the status
+  from the response every time.
+- Operator console (optional, platform admin only):
+  `GET /api/learning/content-reviews/items` lists each item's status and the
+  reviewer groups still missing. Recording (`POST /api/learning/content-reviews`)
+  must be a deliberate admin action entering a signed reviewer's decision;
+  never auto-submit it.
 - Feedback carries `currency: current | stale` — present stale feedback as
   "about an earlier version".
 - Suggestions: only the **learner** accepts/rejects; label tutor (AI) and
@@ -110,7 +122,7 @@ implementer's verified report). Client duties:
 | `POST /api/learning/classes/:classroomId/live-sessions` `{clientRequestId, assignmentId}` | lead / co-teacher | `409 session_already_live` returns the existing id. |
 | `POST /api/learning/classroom-sessions/:id/commands` `{clientCommandId, kind, targetKind, groupId?, learnerId?}` | lead / co-teacher | pause_class · resume_class · start/end_group_instruction · stop/resume_learner · end_session. `409 stale_session` after end. |
 | `GET .../:id/signals` | teacher | Poll ~10 s; render each signal kind distinctly with its `freshness` (never one "struggling" label). |
-| `GET .../:id/review` | teacher | Approve next teaching via the provided `approveVia` (existing assignment route). |
+| `GET .../:id/review` | teacher | Each `nextTeaching` item has its own `title` (English, never names a learner); `kind` is the stable key for localized copy (`small_group_reteach` · `catch_up_for_missed_session` · `address_misconception` · `continue_to_next_objective`). `approveVia.body.title` is the name of the assignment approval would create — not the suggestion's title. Approve via the provided `approveVia` (existing assignment route); `approveVia: null` means there is nothing to approve here. |
 | `POST .../:id/lead` · `/end` | co-teacher / teacher | Takeover; end. |
 | `GET /api/learning/learner/classroom-sessions` | learner | "Class is live" card → existing lesson-shell prepare with the assignment. |
 | `POST .../:id/join` `{lessonSessionId?}` · `GET .../:id/me` · `POST .../me/ack|break|access-issue|heartbeat` · `POST .../:id/help-requests` | learner | `/me.effectiveState` drives the banner (`working · class_paused · group_instruction · personal_break · stopped · access_hold · not_joined · ended`). The learner's break, a teacher stop and an access hold are independent: ending a break can reveal an earlier teacher stop; the hold lifts only when every access issue is resolved. Ack the highest applied seq. Essential access controls stay usable in every paused state. |
@@ -125,7 +137,13 @@ catalog returns — never claim native parity):
    languages, access modes, what works offline / what does not, platform row.
 2. `POST /api/learning/offline/grants` `{clientRequestId, learnerId, packageId, deviceId, platform, freeBytes}`
    → signed `manifest` + asset URLs. Verify the Ed25519 signature with
-   `GET /api/learning/offline/manifest-keys` and store the manifest in secure
+   `GET /api/learning/offline/manifest-keys`: each key has `publicKeyRaw`
+   (32 bytes, base64) for device libraries such as `@noble/curves/ed25519`;
+   the signing input is canonical JSON (sorted keys, no `signature`,
+   `undefined` dropped, UTF-8). Check your verifier against
+   `services/learning-svc/tests/fixtures/offline-manifest-signature-vector.json`
+   (must accept it and reject any tampered field). Never trust a key with
+   `ephemeral: true` in a production build. Store the manifest in secure
    storage scoped to **the signed-in account** (SecureStore values are ~2 KB:
    store assets in the file system, the manifest + keys in SecureStore).
 3. Download assets with `GET .../grants/:id/assets/:assetId` (supports

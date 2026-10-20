@@ -488,6 +488,12 @@ test("A12: distinct, fresh/stale signals; access issue precedence; help acknowle
   const reteach = review.body.nextTeaching.find((n: any) => n.kind === "small_group_reteach");
   assert.deepEqual(reteach.learnerIds, [ben.learnerId]);
   assert.equal(reteach.approveVia.path, "/api/learning/assignments");
+  // Every suggestion has its own title, distinct from the assignment approval would create.
+  assert.match(reteach.title, /^Small-group reteach: /);
+  assert.notEqual(reteach.title, reteach.approveVia.body.title);
+  assert.ok(review.body.nextTeaching.every((n: any) => typeof n.title === "string" && n.title.length > 0));
+  const names = review.body.understanding.map((u: any) => u.displayName).filter(Boolean);
+  assert.ok(!review.body.nextTeaching.some((n: any) => names.some((name: string) => n.title.includes(name))), "titles never name a learner");
   const approved = await call(f.teacherA.token, "POST", reteach.approveVia.path, reteach.approveVia.body);
   assert.equal(approved.status, 201, JSON.stringify(approved.body));
   assert.deepEqual(approved.body.learnerIds, [ben.learnerId]);

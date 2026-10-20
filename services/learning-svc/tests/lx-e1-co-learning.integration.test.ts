@@ -242,6 +242,7 @@ test("A03 pairing: intended child only, single-use, bounded, expiring, no takeov
   const r1 = await call(unlinked.token, "POST", "/api/learning/co-learning/join", { code });
   assert.equal(r1.status, 403);
   assert.equal(r1.body.error.code, "adult_relationship_required");
+  assert.equal(r1.body.lesson, undefined, "an unlinked adult learns nothing about the lesson");
 
   const foreign = await seedFamily({ grade: "7", subject: "science" });
   const r2 = await call(foreign.parentToken, "POST", "/api/learning/co-learning/join", { code });
@@ -255,6 +256,15 @@ test("A03 pairing: intended child only, single-use, bounded, expiring, no takeov
   assert.equal(joined.body.status, "active");
   assert.equal(joined.body.learnerId, fam.learnerId, "joined the intended child");
   assert.equal(joined.body.joinedByMe, true);
+  // The adult confirms which child AND which lesson: title, subject and goal
+  // from the served lesson, never step content or answer keys.
+  const servedLesson = (await stored(lessonId)).lesson as any;
+  assert.equal(joined.body.lesson.title, servedLesson.title);
+  assert.equal(joined.body.lesson.subject, "science");
+  assert.deepEqual(joined.body.lesson.goal, { objective: servedLesson.objective, whyItMatters: servedLesson.why });
+  assert.deepEqual(Object.keys(joined.body.lesson).sort(), ["goal", "subject", "title"]);
+  const confirmView = await call(fam.parentToken, "GET", `/api/learning/co-learning/sessions/${ask.body.sessionId}`);
+  assert.deepEqual(confirmView.body.lesson, joined.body.lesson, "the confirm screen reads the same lesson summary");
 
   const second = await coParent(fam);
   const reuse = await call(second.token, "POST", "/api/learning/co-learning/join", { code });

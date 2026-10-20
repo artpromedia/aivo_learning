@@ -837,6 +837,9 @@
         ],
         "lx-e4-offline-artifact-provenance": [
           "tests/lx-e4-offline-artifact-provenance.integration.test.ts"
+        ],
+        "lx-content-reviews": [
+          "tests/lx-content-reviews.integration.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -1024,6 +1027,10 @@
         {
           "file": "tests/lx-a20-learning-experience-lifecycle.integration.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "tests/lx-content-reviews.integration.test.ts",
+          "minCases": 4
         },
         {
           "file": "tests/lx-e1-co-learning.integration.test.ts",
