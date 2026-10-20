@@ -1048,8 +1048,8 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
 // (required-state.yaml leases.ttlMinutes) must outlast the LAST job that
 // adopts it at entry. P06 made both device jobs wait for every shard lane and
 // derived the shard caps from measured timings, so the device lanes adopt at
-// up to seed-preflight 35 + android-build 50 + android-e2e 176 + ios-e2e
-// 193 = 454 min (+45 queueing = 499 ≤ 540). The android-e2e number moved
+// up to seed-preflight 65 + android-build 50 + android-e2e 176 + ios-e2e
+// 193 = 484 min (+45 queueing = 529 ≤ 540). The android-e2e number moved
 // when the entry-check group declared parent.billing and merged into the
 // billing unit (run 39059475167: a shard without the subjects lease lost
 // the [music] selection mid-run to a converging lane).
@@ -1122,7 +1122,7 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 454 min .*= 499 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 484 min .*= 529 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
@@ -1140,21 +1140,21 @@ test("manifestAdoptionChain: each adopter's worst-case entry follows the needs g
   });
   assert.deepEqual(
     both.adoptions.map((a: Adoption) => [a.job, a.atMinutes]),
-    [["android-e2e", 85], ["ios-e2e", 225], ["android-device-e2e", 395], ["ios-device-e2e", 395]],
+    [["android-e2e", 115], ["ios-e2e", 255], ["android-device-e2e", 425], ["ios-device-e2e", 425]],
   );
-  assert.equal(both.latest.path, "seed-preflight 35 + android-build 50 + android-e2e 140 + ios-e2e 170");
+  assert.equal(both.latest.path, "seed-preflight 65 + android-build 50 + android-e2e 140 + ios-e2e 170");
   // ios-build (60) dominates a short Android pipeline.
   const buildBound = manifestAdoptionChain({ androidShards: shards(5), iosShards: shards(50), iosDevices: lane });
-  assert.equal(buildBound.adoptions.find((a: Adoption) => a.job === "ios-e2e").atMinutes, 95);
-  assert.deepEqual(buildBound.latest, { job: "ios-device-e2e", atMinutes: 145, path: "seed-preflight 35 + ios-build 60 + ios-e2e 50" });
+  assert.equal(buildBound.adoptions.find((a: Adoption) => a.job === "ios-e2e").atMinutes, 125);
+  assert.deepEqual(buildBound.latest, { job: "ios-device-e2e", atMinutes: 175, path: "seed-preflight 65 + ios-build 60 + ios-e2e 50" });
   // Android-only: the device lane adopts after the android shards.
   const androidOnly = manifestAdoptionChain({ androidShards: shards(60), androidDevices: lane });
-  assert.deepEqual(androidOnly.latest, { job: "android-device-e2e", atMinutes: 145, path: "seed-preflight 35 + android-build 50 + android-e2e 60" });
+  assert.deepEqual(androidOnly.latest, { job: "android-device-e2e", atMinutes: 175, path: "seed-preflight 65 + android-build 50 + android-e2e 60" });
   assert.throws(
-    () => assertRunLeaseCoversAdoptions(androidOnly, 145 + RUN_LEASE_QUEUE_MARGIN_MINUTES - 1),
-    /android-device-e2e adopts at up to 145 min/,
+    () => assertRunLeaseCoversAdoptions(androidOnly, 175 + RUN_LEASE_QUEUE_MARGIN_MINUTES - 1),
+    /android-device-e2e adopts at up to 175 min/,
   );
-  assert.doesNotThrow(() => assertRunLeaseCoversAdoptions(androidOnly, 145 + RUN_LEASE_QUEUE_MARGIN_MINUTES));
+  assert.doesNotThrow(() => assertRunLeaseCoversAdoptions(androidOnly, 175 + RUN_LEASE_QUEUE_MARGIN_MINUTES));
   // No adopter: nothing to cover.
   const none = manifestAdoptionChain({});
   assert.equal(none.latest, null);
@@ -1202,7 +1202,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 454 min, ios-device-e2e ≤ 454 min; latest \+ 45 min queueing = 499 min ≤ run lease 540 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 484 min, ios-device-e2e ≤ 484 min; latest \+ 45 min queueing = 529 min ≤ run lease 540 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });
@@ -1264,7 +1264,7 @@ test("mobile-e2e.yml binds every certification manifest to the plan digest and t
   assert.match(planJob, /--release-sha "\$RELEASE_SHA" --changed-files "\$CHANGED_FILES" --record-out "\$RUNNER_TEMP\/e2e-test-plan\.json"/);
   assert.match(planJob, /name: e2e-test-plan-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/);
   const preflight = jobs.get("seed-preflight")!.text;
-  assert.match(preflight, /RELEASE_VERIFY_OUT: \$\{\{ runner\.temp \}\}\/served-release\.json\n\s*run: node scripts\/e2e\/staging-release-verify\.mjs/);
+  assert.match(preflight, /RELEASE_VERIFY_OUT: \$\{\{ runner\.temp \}\}\/served-release\.json\n(?:\s+#.*\n)+\s+GITHUB_TOKEN: \$\{\{ github\.token \}\}\n\s+DEPLOY_WAIT_MAX_S: "1800"\n\s+run: node scripts\/e2e\/staging-release-verify\.mjs/);
   assert.match(preflight, /name: served-release-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/);
   for (const [job, lane] of [
     ["android-e2e-cert", "android"],

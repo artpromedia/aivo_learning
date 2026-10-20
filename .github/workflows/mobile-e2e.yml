@@ -379,11 +379,11 @@ jobs:
     # lease.exclusive. The wait IS the serialization the lease pool provides;
     # it has to be sized to the peer's legitimate window, and the job timeout
     # has to leave room for the converge's own work after the wait.
-    # 75 not 35: release verification now ALSO waits out an in-progress
-    # Deploy — Staging rollout (DEPLOY_WAIT_MAX_S=2400, bounded by the script)
+    # 65 not 35: release verification now ALSO waits out an in-progress
+    # Deploy — Staging rollout (DEPLOY_WAIT_MAX_S=1800, bounded by the script)
     # instead of failing the run that raced it; the timeout has to cover the
     # lease wait AND a full deploy wait back-to-back plus the converge itself.
-    timeout-minutes: 75
+    timeout-minutes: 65
     # actions: read so staging-release-verify can ask the Actions API whether
     # a deploy run's rollout jobs are still in progress; contents: read for
     # checkout. Nothing else in this job needs a broader scope.
@@ -681,7 +681,7 @@ jobs:
           # Lets the script wait out an in-progress Deploy — Staging rollout
           # (bounded) instead of failing the run that raced it.
           GITHUB_TOKEN: ${{ github.token }}
-          DEPLOY_WAIT_MAX_S: "2400"
+          DEPLOY_WAIT_MAX_S: "1800"
         run: node scripts/e2e/staging-release-verify.mjs
 
       - name: Upload the served-release record (verified service SHAs)

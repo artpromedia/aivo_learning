@@ -30,7 +30,8 @@
  *      on — the exact-release lane is dispatched by its own still-running
  *      deploy run, so waiting on "run in_progress" alone would deadlock
  *      on itself. Env: DEPLOY_WORKFLOW (default deploy-staging.yml),
- *      DEPLOY_WAIT_MAX_S (default 2400), DEPLOY_POLL_S (default 30),
+ *      DEPLOY_WAIT_MAX_S (default 1800 — the observed straggler was ~17
+ *      min), DEPLOY_POLL_S (default 30),
  *      GITHUB_TOKEN (or GH_TOKEN), GITHUB_REPOSITORY, GITHUB_API_URL.
  *      Missing credentials or any API error skip the wait and fail closed
  *      exactly as before — the wait is an availability improvement, never
@@ -55,7 +56,7 @@ const MODE = process.env.MODE === "consistent" ? "consistent" : "strict";
 const RETRIES = Number(process.env.RETRIES || 5);
 const RETRY_DELAY_S = Number(process.env.RETRY_DELAY_S || 15);
 const DEPLOY_WORKFLOW = process.env.DEPLOY_WORKFLOW || "deploy-staging.yml";
-const DEPLOY_WAIT_MAX_S = Number(process.env.DEPLOY_WAIT_MAX_S ?? 2400);
+const DEPLOY_WAIT_MAX_S = Number(process.env.DEPLOY_WAIT_MAX_S ?? 1800);
 const DEPLOY_POLL_S = Number(process.env.DEPLOY_POLL_S ?? 30);
 const API = (process.env.GITHUB_API_URL || "https://api.github.com").replace(/\/$/, "");
 const REPO = process.env.GITHUB_REPOSITORY || "";
