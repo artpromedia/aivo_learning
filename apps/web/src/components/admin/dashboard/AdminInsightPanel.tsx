@@ -66,6 +66,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         labels={labels}
         series={panel.series.map((s) => ({ label: ft(t, s.label), values: s.values }))}
         formatNumber={(value) => format.number(value)}
+        formatAxisNumber={(value) => format.number(value, { notation: "compact" })}
         tableLabel={t("admin.dashboard.chart.viewAsTable")}
         tableEmptyLabel={t("admin.dashboard.chart.noObservation")}
       />

@@ -54,6 +54,24 @@ describe("admin chart rendering", () => {
     expect(html).not.toContain("<svg");
   });
 
+  it("uses compact large-number ticks while retaining exact table values", () => {
+    const html = render(
+      <AdminTrendChart
+        id="large-trend"
+        title="Trend"
+        description="Large values"
+        unit="learners"
+        labels={["Monday", "Tuesday"]}
+        series={[{ label: "Learners", values: [0, 1_234_567] }]}
+        tableLabel="View as table"
+        tableEmptyLabel="—"
+        formatNumber={formatDe}
+      />,
+    );
+    expect(html).toContain(">1.2M<");
+    expect(html).toContain(">1.234.567<");
+  });
+
   it("wraps long labels and many categories while keeping localized exact values", () => {
     const html = render(
       <AdminBarsChart

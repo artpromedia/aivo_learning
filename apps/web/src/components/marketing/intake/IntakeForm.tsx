@@ -151,6 +151,7 @@ export function IntakeForm({
   const t = useTranslations(NS[kind]);
   const [draft, setDraft] = React.useState<Draft>(EMPTY);
   const [errors, setErrors] = React.useState<Errors>({});
+  const [invalidSubmitCount, setInvalidSubmitCount] = React.useState(0);
   const [phase, setPhase] = React.useState<Phase>({ kind: "idle" });
   // Bot honeypot — humans never fill `hp`; the BFF answers 200 but never forwards it.
   const [hp, setHp] = React.useState("");
@@ -184,8 +185,8 @@ export function IntakeForm({
     if (phase.kind === "received") receivedRef.current?.focus();
   }, [phase]);
   React.useEffect(() => {
-    if (FIELD_ORDER.some((field) => errors[field])) errorSummaryRef.current?.focus();
-  }, [errors]);
+    if (invalidSubmitCount > 0) errorSummaryRef.current?.focus();
+  }, [invalidSubmitCount]);
 
   const set =
     (field: Field) =>
@@ -397,6 +398,12 @@ export function IntakeForm({
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const next = validate(draft);
+    if (hasErrors(next)) {
+      setErrors(next);
+      setInvalidSubmitCount((count) => count + 1);
+      return;
+    }
     void submit();
   };
 

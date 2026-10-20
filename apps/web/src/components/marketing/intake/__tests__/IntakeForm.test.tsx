@@ -139,7 +139,10 @@ describe("IntakeForm (discovery)", () => {
     }
     expect(q('[data-testid="intake-form"]').getAttribute("data-phase")).toBe("idle");
     // fixing a field clears its own error
-    await typeInto(q("#intake-name"), "Jordan");
+    const nameInput = q<HTMLInputElement>("#intake-name");
+    await act(async () => nameInput.focus());
+    await typeInto(nameInput, "Jordan");
+    expect(document.activeElement).toBe(nameInput);
     expect(q<HTMLInputElement>("#intake-name").value).toBe("Jordan");
     expect(q("#intake-name").getAttribute("aria-invalid")).toBe("false");
   });

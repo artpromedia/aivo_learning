@@ -20,7 +20,6 @@ import {
   bars,
   donutArcs,
   linePath,
-  niceCeil,
   observedSegments,
   trendMarkerIndices,
   type Pt,
@@ -28,6 +27,8 @@ import {
 import type { ReactNode } from "react";
 
 const defaultFormatNumber = (n: number) => new Intl.NumberFormat("en-US").format(n);
+const defaultFormatAxisNumber = (n: number) =>
+  new Intl.NumberFormat("en-US", { notation: "compact" }).format(n);
 const formatSafeNumber = (n: number, formatNumber: (n: number) => string) =>
   Number.isFinite(n) ? formatNumber(n) : "—";
 
@@ -43,6 +44,13 @@ export const TONE_FILL: Record<"ok" | "warn" | "danger" | "neutral", string> = {
   warn: "fill-amber-500",
   danger: "fill-red-500",
   neutral: "fill-slate-400",
+};
+
+const TONE_BG: Record<"ok" | "warn" | "danger" | "neutral", string> = {
+  ok: "bg-emerald-500",
+  warn: "bg-amber-500",
+  danger: "bg-red-500",
+  neutral: "bg-slate-400",
 };
 
 export function ChartDataTable({
@@ -114,6 +122,7 @@ export function AdminTrendChart({
   tableLabel,
   tableEmptyLabel,
   formatNumber = defaultFormatNumber,
+  formatAxisNumber = defaultFormatAxisNumber,
   height = 180,
 }: {
   id: string;
@@ -125,6 +134,7 @@ export function AdminTrendChart({
   tableLabel: string;
   tableEmptyLabel: string;
   formatNumber?: (n: number) => string;
+  formatAxisNumber?: (n: number) => string;
   height?: number;
 }) {
   if (series.some((s) => s.values.length !== labels.length)) {
@@ -137,14 +147,14 @@ export function AdminTrendChart({
     );
   }
   const width = 640;
-  const padX = 56;
+  const padX = 8;
   const padY = 16;
   const innerW = width - padX * 2;
   const innerH = height - padY * 2;
   const allValues = series.flatMap((s) =>
     s.values.filter((v): v is number => typeof v === "number" && Number.isFinite(v)),
   );
-  const max = niceCeil(Math.max(1, ...allValues));
+  const max = Math.max(1, ...allValues);
   const n = Math.max(1, labels.length - 1);
   const pointAt = (index: number, value: number): Pt => ({
     x: padX + (index / n) * innerW,
@@ -159,7 +169,7 @@ export function AdminTrendChart({
     .filter((index, position, values) => labels[index] !== undefined && values.indexOf(index) === position);
   return (
     <figure>
-      <div className="relative">
+      <div className="relative ps-12">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
@@ -225,16 +235,21 @@ export function AdminTrendChart({
         {ticks.map((tick) => (
           <span
             key={tick.y}
-            className="absolute text-xs font-semibold text-muted"
-            style={{ insetInlineStart: 0, top: `${(tick.y / height) * 100}%`, transform: "translateY(-50%)" }}
+            className="absolute text-end text-xs font-semibold text-muted"
+            style={{
+              insetInlineStart: 0,
+              width: "2.75rem",
+              top: `${(tick.y / height) * 100}%`,
+              transform: "translateY(-50%)",
+            }}
           >
-            {formatNumber(tick.value)}
+            {formatAxisNumber(tick.value)}
           </span>
         ))}
       </div>
       <div
         className="mt-1 flex justify-between text-xs font-semibold text-muted"
-        style={{ marginInlineStart: padX, marginInlineEnd: padX }}
+        style={{ marginInlineStart: "3rem" }}
         dir="ltr"
       >
         {labelIndices.map((index) => <span key={index} dir="auto">{labels[index]}</span>)}
@@ -305,13 +320,13 @@ export function AdminBarsChart({
         <div role="list" aria-label={`${title}. ${description}`} className="space-y-2">
           {data.map((datum) => {
             const value = Number.isFinite(datum.value) ? datum.value : null;
-            const fill = datum.tone ? TONE_FILL[datum.tone] : "fill-primary";
+            const fill = datum.tone ? TONE_BG[datum.tone] : "bg-primary";
             return (
               <div key={datum.label} role="listitem" className="grid grid-cols-[minmax(0,1.3fr)_minmax(3rem,2fr)_auto] items-center gap-2 text-xs">
                 <span className="break-words text-muted">{datum.label}</span>
                 <span className="h-3 overflow-hidden rounded-full bg-slate-100">
                   <span
-                    className={`block h-full rounded-full ${fill.replace(/^fill-/, "bg-")}`}
+                    className={`block h-full rounded-full ${fill}`}
                     style={{ width: `${value === null ? 0 : Math.max(0, value) / maxValue * 100}%` }}
                   />
                 </span>
