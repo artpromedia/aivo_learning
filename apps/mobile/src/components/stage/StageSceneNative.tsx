@@ -142,7 +142,12 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   /** One help request on the wire at a time. */
   const helpPendingRef = React.useRef(false);
   const mountedRef = React.useRef(true);
-  React.useEffect(() => () => void (mountedRef.current = false), []);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   /** The value the server revealed on solve-together (rendered in the celebration). */
   const [revealedValue, setRevealedValue] = React.useState<string | null>(null);
   const stateRef = React.useRef(state);

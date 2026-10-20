@@ -267,7 +267,10 @@ function setOnline(next: boolean) {
 }
 
 describe("LessonShellClient numeric StageScene interpretation verdict", () => {
-  it("clears the keypad checking overlay for the supplied invalid-interpretation response", async () => {
+  it.each([
+    { name: "invalid interpretation", status: "invalid" as const },
+    { name: "valid but incorrect", status: "valid" as const },
+  ])("clears the keypad checking overlay under StrictMode for $name", async ({ status }) => {
     const numberScene: SceneSpec = {
       ...ALL_TUTORS_SCENES[0],
       answer: { kind: "range", target: 5, tolerance: 0 },
@@ -306,7 +309,11 @@ describe("LessonShellClient numeric StageScene interpretation verdict", () => {
     );
 
     await act(async () => {
-      root.render(<LessonShellClient learnerId="liam" tutorSlug="nova" />);
+      root.render(
+        <React.StrictMode>
+          <LessonShellClient learnerId="liam" tutorSlug="nova" />
+        </React.StrictMode>,
+      );
     });
     await settle();
     await settle();
@@ -347,8 +354,12 @@ describe("LessonShellClient numeric StageScene interpretation verdict", () => {
           scoringVersion: "response-validity/v1",
           responseInterpretation: {
             version: "numeric-interpretation/v1",
-            status: "invalid",
-            reason: "fixture_raw_reason_code",
+            raw: "1",
+            grammar: { version: "numeric/v1", decimal: "." },
+            status,
+            reason: status === "invalid" ? "fixture_raw_reason_code" : "parsed",
+            value: status === "valid" ? 1 : null,
+            unit: null,
           },
           result: "incorrect",
           feedback: "Try again.",
@@ -369,10 +380,15 @@ describe("LessonShellClient numeric StageScene interpretation verdict", () => {
 
     expect(host.querySelector('[data-testid="stage-awaiting"]')).toBeNull();
     expect(sync()).toBeNull();
-    expect(text()).toContain("I couldn't read that number. Can you write it again?");
-    expect(text()).not.toContain("Try again.");
-    expect(text()).not.toContain("FIXTURE HINT");
-    expect(text()).not.toContain("fixture_raw_reason_code");
+    if (status === "invalid") {
+      expect(text()).toContain("I couldn't read that number. Can you write it again?");
+      expect(text()).not.toContain("Try again.");
+      expect(text()).not.toContain("FIXTURE HINT");
+      expect(text()).not.toContain("fixture_raw_reason_code");
+    } else {
+      expect(text()).toContain("FIXTURE HINT: look closely.");
+      expect(text()).not.toContain("I couldn't read that number.");
+    }
   });
 });
 
