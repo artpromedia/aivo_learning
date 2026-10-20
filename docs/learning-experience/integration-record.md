@@ -283,6 +283,11 @@ fixes (fresh databases, final code `9931ce0b2`): learning-svc full suite
 **760/760**; targeted re-runs E1 9/9, E1 cues 7/7, E2 11/11, E3 6/6, E4 6/6,
 E4×E2 provenance 1/1, A01/A02 2/2, A20 3/3, F1 with the mastery model on 5/5,
 E5 7/7, tutor-svc co-learn 3/3, schema↔migration parity 1/1, contracts 15/15.
+With the content-review mechanism (`8703868df`, migration 0330, fresh
+database): learning-svc full suite **764/764**; content reviews 4/4, E1 9/9,
+E2 11/11, E4 6/6, E4×E2 provenance 1/1, A01/A02 2/2 (content reviews run
+first, as in CI), schema↔migration parity 1/1, `db:check:down` (348 down
+files), 0330 down → up verified, packages/db 168 pass / 30 skipped.
 Known pre-existing failures outside this change: 2 `apps/web` composer cases
 (`composes resume + review…`, `REGRESSION: the plan total…`) fail
 identically on the integration base without these edits.
