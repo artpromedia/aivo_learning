@@ -49,5 +49,5 @@ jobs:
           tests/n4-push-dispatch.test.ts tests/n5-access-log.test.ts
           tests/n4-review-compatibility.test.ts
           tests/n6-shared-capacity-db.test.ts
-          ../data-governance-svc/src/__tests__/n5-download-claim.test.ts
-          ../data-governance-svc/src/__tests__/n5-download-process.test.ts
+          ../data-governance-svc/test/n5-download-claim.test.ts
+          ../data-governance-svc/test/n5-download-process.test.ts

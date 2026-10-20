@@ -1,4 +1,5 @@
 import { readSpeechCapturePolicy } from "../services/speech-capture-policy.js";
+import { learnerCapturePolicySchema, learnerDayContextSchema } from "./next-stage-schemas.js";
 import { readLearnerDayContext } from "../services/learner-day-context.js";
 import { resolveLearnerCalendar } from "@aivo/db";
 import { civilDayWindow } from "@aivo/aivo-intelligence-contracts";
@@ -258,13 +259,13 @@ async function requireLearnerSelf(
 export async function registerLearnerInterestRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
-  app.get("/api/family/learner/capture-policy", async (request: any, reply: any) => {
+  app.get("/api/family/learner/capture-policy", { schema: learnerCapturePolicySchema }, async (request: any, reply: any) => {
     const self = await requireLearnerSelf(db, request, reply);
     if (!self) return;
     return readSpeechCapturePolicy(db, self.learnerId, request.query ?? {});
   });
 
-  app.get("/api/family/learner/day-context", async (request: any, reply: any) => {
+  app.get("/api/family/learner/day-context", { schema: learnerDayContextSchema }, async (request: any, reply: any) => {
     const self = await requireLearnerSelf(db, request, reply);
     if (!self) return;
     const [learner] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, self.learnerId));

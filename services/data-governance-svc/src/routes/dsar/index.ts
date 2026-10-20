@@ -50,6 +50,7 @@ import { purgeSubjectExportArtifacts } from "../../lib/export-artifact-purge.js"
 import {
   exportArtifactStore,
   hashToken,
+  tokenMatches,
   mintDownloadToken,
 } from "../../services/export-artifact-store.js";
 
@@ -606,7 +607,15 @@ export function registerDsarRoutes(app: FastifyInstance): void {
       // authorized link remint creates a new generation; this token never reopens.
       const tokenHash = hashToken(token);
       const artifact = await exportArtifactStore.claimDownload(job, tokenHash, new Date());
-      if (!artifact?.storageRef) return reply.code(403).send({ error: "download unavailable — request a new link" });
+      if (!artifact?.storageRef) {
+        // Preserve the public contract for a valid, consumed generation while
+        // keeping wrong/expired/replaced bearer tokens indistinguishable.
+        const current = await exportArtifactStore.getById(job);
+        if (current?.status === "ready" && tokenMatches(token, current.downloadTokenHash) && current.downloadedAt && current.downloadExpiresAt && current.downloadExpiresAt > new Date()) {
+          return reply.code(410).send({ error: "download already used — request a new link" });
+        }
+        return reply.code(403).send({ error: "download unavailable — request a new link" });
+      }
       let body: Buffer;
       try {
         body = await readArtifact(artifact.storageRef);

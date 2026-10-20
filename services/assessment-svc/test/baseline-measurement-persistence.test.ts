@@ -292,14 +292,34 @@ test("finalize persists guessing-aware SubjectMeasurements + measurement provena
       assert.equal(parsed.success, true, `${key}: ${JSON.stringify(parsed.error?.issues ?? [])}`);
     }
   }
-  // Guessing-aware (3-PL kernel) values differ from the frozen 2-PL shadow.
+  // Verify both persisted values against the pinned bank. Distinct raw
+  // estimates can round to the same tenth, so inequality of the display
+  // maps is not a valid assertion (the kernel's golden tests prove c matters).
   const shadow = after.state.estimatorShadow.legacySubjectThetas2pl as Record<string, number>;
   const compat = profile.subject_thetas as Record<string, number>;
   assert.equal(compat.sel, undefined, "no academic θ for SEL in the compat map");
-  assert.ok(
-    Object.keys(compat).some((k) => shadow[k] !== undefined && shadow[k] !== compat[k]),
-    `guessing moved no subject: ${JSON.stringify(compat)} vs ${JSON.stringify(shadow)}`,
-  );
+  const { estimateSubjectThetas, legacySubjectThetas2pl } = await import("@aivo/adaptive-baseline");
+  const pin = after.state.bankRef;
+  assert.ok(pin?.bankId && pin?.bankVersion, "the run retains its frozen bank pin");
+  const bankRows = await rows(sql`
+    SELECT i.* FROM assessment_bank_items i
+    JOIN assessment_bank_versions v ON v.id = i.bank_version_id
+    WHERE v.bank_id = ${pin.bankId} AND v.version = ${pin.bankVersion}
+  `);
+  assert.ok(bankRows.length > 0, "the exact pinned bank is available for replay");
+  const { difficultyForItem } = await import("../src/services/baseline-difficulty.js");
+  const replayBank = bankRows.map((r: any) => {
+    const { difficulty, discrimination, guessing } = difficultyForItem({ skillId: r.skill_id, learnerGradeBand: "3", authoredIrt: { a: r.irt_a, b: r.irt_b, c: r.irt_c } });
+    return { id: r.item_key, skillId: r.skill_id, subjectId: r.subject, difficulty, discrimination, guessing,
+      modalities: r.modalities, lightReading: r.light_reading };
+  });
+  const replayState = { administered: after.state.discovery
+    ? ["math", "ela.reading", "ela.writing"].flatMap((key) => after.state.discovery.sections[key]?.run?.administered ?? [])
+    : after.state.run.administered };
+  const expected = estimateSubjectThetas(replayState, replayBank, { mode: "sgd", priorTheta: 0 });
+  const academic = Object.fromEntries(Object.entries(expected).filter(([key]) => !["sel", "social", "speech"].includes(key)));
+  assert.deepEqual(compat, academic, "the persisted compatibility map comes from the guessing-aware kernel");
+  assert.deepEqual(shadow, legacySubjectThetas2pl(replayState, replayBank), "the frozen shadow stays 2-PL");
   for (const [raw, theta] of Object.entries(compat)) {
     const canonical = raw === "social_studies" ? "social-studies" : raw;
     // (+ 0: JSON has no -0.)

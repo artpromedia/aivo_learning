@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import {
   selectExportArtifactStore,
   hashToken,
-} from "../services/export-artifact-store.js";
+} from "../src/services/export-artifact-store.js";
 import { createDb } from "@aivo/db";
 const skip = !process.env.DATABASE_URL;
 if (skip && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1")

@@ -10,7 +10,23 @@ import {
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import { readLearnerDayContext } from "../src/services/learner-day-context.js";
 import { readSpeechCapturePolicy } from "../src/services/speech-capture-policy.js";
+import {
+  learnerCapturePolicySchema,
+  learnerDayContextSchema,
+} from "../src/routes/next-stage-schemas.js";
 const skip = dbSuiteSkip();
+async function roundTrip(schema: any, payload: unknown) {
+  const Fastify = (await import("fastify")).default;
+  const app = Fastify({ logger: false });
+  try {
+    app.get("/read", { schema }, async () => payload);
+    const result = await app.inject("/read");
+    assert.equal(result.statusCode, 200, result.body);
+    assert.deepEqual(result.json(), JSON.parse(JSON.stringify(payload)));
+  } finally {
+    await app.close();
+  }
+}
 async function seed() {
   const db = s.createDb(process.env.DATABASE_URL!);
   const [tenant] = await db
@@ -86,6 +102,14 @@ test(
         (await readSpeechCapturePolicy(db, learner.id, input)).responseLanguage,
         "ar",
       );
+      await roundTrip(
+        learnerCapturePolicySchema,
+        await readSpeechCapturePolicy(db, learner.id, input),
+      );
+      await roundTrip(
+        learnerCapturePolicySchema,
+        await readSpeechCapturePolicy(db, learner.id, { legacy: "true" }),
+      );
       assert.equal(
         (await readSpeechCapturePolicy(db, learner.id, { legacy: "true" }))
           .allowed,
@@ -160,6 +184,7 @@ test(
       completedAt: new Date(now.getTime() - 30 * 60_000),
     } as any);
     const context = await readLearnerDayContext(db, learner.id, tenant.id, now);
+    await roundTrip(learnerDayContextSchema, context);
     assert.equal(context.availableMinutes, 15);
     assert.equal(context.assignments.length, 1);
     assert.equal(context.completed[0].minutes, 10);
