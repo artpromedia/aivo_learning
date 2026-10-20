@@ -495,9 +495,12 @@ test("media deletion drain: confirmed delete or already-absent completes; failur
   assert.ok(done.every((t: any) => t.status === "deleted"));
 
   const failingKey = `projects/${f.tenantId}/${randomUUID()}`;
-  await db.insert(s.learnerMediaDeletionTasks).values({ tenantId: f.tenantId, storageKey: failingKey, reason: "erasure" });
-  const broken = { ...storage, delete: async () => { throw new Error("bucket unavailable"); } };
+  // One clock: the task is due at exactly the instant the simulated drains
+  // start from (a DB now() default carries microseconds a JS Date cannot, so
+  // a same-millisecond first drain could otherwise skip it).
   let now = new Date();
+  await db.insert(s.learnerMediaDeletionTasks).values({ tenantId: f.tenantId, storageKey: failingKey, reason: "erasure", nextRetryAt: now });
+  const broken = { ...storage, delete: async () => { throw new Error("bucket unavailable"); } };
   for (let i = 0; i < MEDIA_DELETION_MAX_ATTEMPTS; i++) {
     await drainMediaDeletionTasksOnce(db, broken, { limit: 500, now });
     now = new Date(now.getTime() + 7 * 3_600_000);

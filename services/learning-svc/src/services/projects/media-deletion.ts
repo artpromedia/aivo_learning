@@ -8,7 +8,7 @@
  * Failures retry with exponential backoff; after MAX_ATTEMPTS the task moves
  * to `review` (an operator decides) and never silently disappears.
  */
-import { and, asc, eq, lte } from "drizzle-orm";
+import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { learnerMediaDeletionTasks as tasks } from "@aivo/db";
 import type { MediaStorage } from "./media-storage.js";
 
@@ -34,7 +34,11 @@ export async function drainMediaDeletionTasksOnce(
   const due = await db
     .select({ id: tasks.id })
     .from(tasks)
-    .where(and(eq(tasks.status, "pending"), lte(tasks.nextRetryAt, now)))
+    // Due-ness is judged on the DATABASE clock unless a caller pins `now`:
+    // next_retry_at defaults to now() at microsecond precision, and a JS Date
+    // truncated to the millisecond would skip a task queued in the same
+    // millisecond (and app/DB clock skew would delay or advance every task).
+    .where(and(eq(tasks.status, "pending"), lte(tasks.nextRetryAt, opts.now ?? sql`now()`)))
     .orderBy(asc(tasks.nextRetryAt))
     .limit(Math.max(1, Math.min(opts.limit ?? 50, 500)));
   for (const { id } of due) {
