@@ -21,12 +21,17 @@ const lxMocks = vi.hoisted(() => ({
   completeProject: vi.fn(),
   getProjectCapabilities: vi.fn(),
   listSupportAudiences: vi.fn(),
-  listLearnerGoals: vi.fn(),
-  getSupportCard: vi.fn(),
-  updateSupportCard: vi.fn(),
-  shareSupportCard: vi.fn(),
-  revokeSupportShare: vi.fn(),
-  submitLearnerReflection: vi.fn(),
+  getLearnerVoiceOverview: vi.fn(),
+  getLearnerSupportCard: vi.fn(),
+  createLearnerVoiceGoal: vi.fn(),
+  updateLearnerVoiceGoal: vi.fn(),
+  createSupportCardRevision: vi.fn(),
+  previewLearnerVoiceShare: vi.fn(),
+  createLearnerVoiceShare: vi.fn(),
+  revokeLearnerVoiceShare: vi.fn(),
+  submitLearnerVoiceReflection: vi.fn(),
+  listAdultSharedVoice: vi.fn(),
+  acknowledgeLearnerVoiceShare: vi.fn(),
   saveArtifactRevision: vi.fn(),
   resolveArtifactConflict: vi.fn(),
   decideProjectSuggestion: vi.fn(),
@@ -63,16 +68,22 @@ vi.mock("@/lib/api/learning-experience/projects", () => ({
 
 vi.mock("@/lib/api/learning-experience/learner-voice", () => ({
   listSupportAudiences: lxMocks.listSupportAudiences,
-  listLearnerGoals: lxMocks.listLearnerGoals,
-  getSupportCard: lxMocks.getSupportCard,
-  updateSupportCard: lxMocks.updateSupportCard,
-  shareSupportCard: lxMocks.shareSupportCard,
-  revokeSupportShare: lxMocks.revokeSupportShare,
-  submitLearnerReflection: lxMocks.submitLearnerReflection,
+  getLearnerVoiceOverview: lxMocks.getLearnerVoiceOverview,
+  getLearnerSupportCard: lxMocks.getLearnerSupportCard,
+  createLearnerVoiceGoal: lxMocks.createLearnerVoiceGoal,
+  updateLearnerVoiceGoal: lxMocks.updateLearnerVoiceGoal,
+  createSupportCardRevision: lxMocks.createSupportCardRevision,
+  previewLearnerVoiceShare: lxMocks.previewLearnerVoiceShare,
+  createLearnerVoiceShare: lxMocks.createLearnerVoiceShare,
+  revokeLearnerVoiceShare: lxMocks.revokeLearnerVoiceShare,
+  submitLearnerVoiceReflection: lxMocks.submitLearnerVoiceReflection,
+  listAdultSharedVoice: lxMocks.listAdultSharedVoice,
+  acknowledgeLearnerVoiceShare: lxMocks.acknowledgeLearnerVoiceShare,
 }));
 
 import { CapabilityLinks } from "./CapabilityLinks";
 import { AdultPortfolio } from "./AdultPortfolio";
+import { AdultSupportRequests } from "./AdultSupportRequests";
 import { PortfolioExperience } from "./PortfolioExperience";
 import { ProjectWorkspace } from "./ProjectWorkspace";
 import { ProjectsExperience } from "./ProjectsExperience";
@@ -149,6 +160,27 @@ function setupProjectReads() {
   lxMocks.listSupportAudiences.mockResolvedValue({ ok: true, data: { audiences: [] } });
 }
 
+const supportCard = {
+  revisionId: "card-revision-4",
+  revision: 4,
+  strengths: [{ key: null, expression: { mode: "text" as const, value: "I notice details", symbolRefs: [] } }],
+  preferences: [],
+  usefulSupports: [],
+  requests: [],
+  shares: [],
+};
+
+function setupVoiceReads() {
+  lxMocks.getLearnerVoiceOverview.mockResolvedValue({
+    status: "success",
+    data: { goals: [], shares: [], reviewItems: [], policy: {} },
+  });
+  lxMocks.getLearnerSupportCard.mockResolvedValue({
+    status: "success",
+    data: { card: supportCard, currentRevision: 4 },
+  });
+}
+
 beforeEach(() => {
   localStorage.clear();
   lxMocks.capabilities = {
@@ -166,12 +198,17 @@ beforeEach(() => {
     lxMocks.completeProject,
     lxMocks.getProjectCapabilities,
     lxMocks.listSupportAudiences,
-    lxMocks.listLearnerGoals,
-    lxMocks.getSupportCard,
-    lxMocks.updateSupportCard,
-    lxMocks.shareSupportCard,
-    lxMocks.revokeSupportShare,
-    lxMocks.submitLearnerReflection,
+    lxMocks.getLearnerVoiceOverview,
+    lxMocks.getLearnerSupportCard,
+    lxMocks.createLearnerVoiceGoal,
+    lxMocks.updateLearnerVoiceGoal,
+    lxMocks.createSupportCardRevision,
+    lxMocks.previewLearnerVoiceShare,
+    lxMocks.createLearnerVoiceShare,
+    lxMocks.revokeLearnerVoiceShare,
+    lxMocks.submitLearnerVoiceReflection,
+    lxMocks.listAdultSharedVoice,
+    lxMocks.acknowledgeLearnerVoiceShare,
     lxMocks.saveArtifactRevision,
     lxMocks.resolveArtifactConflict,
     lxMocks.decideProjectSuggestion,
@@ -183,6 +220,7 @@ beforeEach(() => {
     lxMocks.sharePortfolioEntry,
     lxMocks.revokePortfolioShare,
   ]) mock.mockReset();
+  setupVoiceReads();
 });
 
 afterEach(() => {
@@ -487,132 +525,188 @@ describe("reflection and portfolio sharing", () => {
     expect(container!.textContent).toContain("This was unshared.");
   });
 
-  it("requires a support-card preview before sharing and preserves fields on policy conflict", async () => {
-    lxMocks.listLearnerGoals.mockResolvedValue({ ok: true, data: { goals: [] } });
-    lxMocks.getSupportCard.mockResolvedValue({
-      ok: true,
-      data: { version: 4, strengths: ["I notice details"], preferences: [], helpfulSupport: [], requests: [], shares: [] },
+  it("posts skipped reflections to the family service without answers", async () => {
+    lxMocks.submitLearnerVoiceReflection.mockResolvedValue({ status: "success", data: { reflection: {} } });
+    render(<VoiceExperience learnerId="account-1" workKind="project" workId="project-1" />);
+    await settle();
+    click("Skip");
+    await settle();
+
+    expect(lxMocks.submitLearnerVoiceReflection).toHaveBeenCalledWith(expect.objectContaining({
+      projectId: "project-1",
+      responses: {},
+      skipped: true,
+    }));
+  });
+
+  it("offers only the server's workload choices and retries the selected choice", async () => {
+    lxMocks.createLearnerVoiceGoal
+      .mockResolvedValueOnce({
+        status: "error",
+        error: {
+          code: "workload_conflict",
+          message: "not rendered",
+          details: { body: { options: ["reduce_minutes", "save_without_time", "ask_adult"] } },
+        },
+      })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: {
+          goal: {
+            id: "goal-1",
+            statement: { mode: "selection", value: "help", symbolRefs: [] },
+            nextStep: null,
+            objectiveRefs: [],
+            projectId: null,
+            status: "paused",
+            minutesPerWeek: 180,
+            workloadFit: "exceeds_capacity",
+            contributorKind: "learner",
+            version: 1,
+            updatedAt: "2025-01-01T00:00:00.000Z",
+          },
+          workload: { fit: "exceeds_capacity", capacity: {} },
+          reviewItems: [],
+        },
+      });
+    render(<VoiceExperience learnerId="account-1" />);
+    await settle();
+    click("Get help with something");
+    setValueAndDispatch(container!.querySelector<HTMLInputElement>("#voice-minutes-per-week")!, "180");
+    click("Add my goal");
+    await settle();
+
+    expect(container!.textContent).toContain("Reduce the time");
+    expect(container!.textContent).toContain("Save without time");
+    expect(container!.textContent).toContain("Ask a grown-up");
+    click("Ask a grown-up");
+    await settle();
+    expect(lxMocks.createLearnerVoiceGoal).toHaveBeenLastCalledWith(expect.objectContaining({
+      statement: { mode: "selection", value: "help", symbolRefs: [] },
+      minutesPerWeek: 180,
+      onWorkloadConflict: "save_paused_and_ask_adult",
+    }));
+    expect(container!.textContent).toContain("Paused");
+  });
+
+  it("requires preview before sharing and keeps edited fields when the server reports a support-card conflict", async () => {
+    const revisedCard = {
+      ...supportCard,
+      revisionId: "card-revision-5",
+      revision: 5,
+      strengths: [
+        ...supportCard.strengths,
+        { key: null, expression: { mode: "text" as const, value: "More time", symbolRefs: [] } },
+      ],
+    };
+    lxMocks.createSupportCardRevision.mockResolvedValue({
+      status: "success",
+      data: {
+        card: revisedCard,
+        revisionId: "card-revision-5",
+        conflicts: [{ learnerMessage: "A grown-up will help with this." }],
+        authoritativeSupportsChanged: false,
+      },
     });
-    lxMocks.listSupportAudiences.mockResolvedValue({
-      ok: true,
-      data: { audiences: [{ relationshipId: "teacher-1", kind: "teacher", label: "My teacher", policyRequiredAdult: true }] },
+    lxMocks.previewLearnerVoiceShare.mockResolvedValue({
+      status: "success",
+      data: {
+        subjectKind: "support_card",
+        subjectId: "card-revision-5",
+        audienceKind: "teachers",
+        preview: { strengths: revisedCard.strengths },
+        audience: [{ userId: "teacher-1", displayName: "My teacher", relationship: "teacher" }],
+        audienceAvailable: true,
+        policyNotice: { required: false, basis: "not_required", guardiansAlsoNotified: false, notice: null },
+        previewDigest: "a".repeat(64),
+      },
     });
-    lxMocks.updateSupportCard.mockResolvedValue({
-      ok: true,
-      data: { version: 5, strengths: ["I notice details", "More time"], preferences: [], helpfulSupport: [], requests: [], shares: [] },
-    });
-    lxMocks.shareSupportCard.mockResolvedValue({
-      ok: false,
-      kind: "conflict",
-      status: 409,
-      error: "policy_conflict",
-      body: { learnerMessage: "A grown-up will help with this." },
+    lxMocks.createLearnerVoiceShare.mockResolvedValue({
+      status: "error",
+      error: { code: "audience_unavailable", message: "not rendered", details: {} },
     });
     render(<VoiceExperience learnerId="account-1" />);
     await settle();
 
     expect(container!.textContent).toContain("I notice details");
     expect(container!.textContent).not.toContain("Share my card");
-    const strengthInput = container!.querySelector<HTMLInputElement>("#support-strengths");
-    setValueAndDispatch(strengthInput!, "More time");
-    click("Add");
-    click("Preview before sharing");
-    const selector = container!.querySelector<HTMLSelectElement>("select");
-    setValueAndDispatch(selector!, "teacher-1");
-    click("Preview before sharing");
-    click("Share my card");
-    await settle();
-
-    expect(lxMocks.shareSupportCard).toHaveBeenCalledWith({
-      learnerId: "account-1",
-      relationshipIds: ["teacher-1"],
-      cardVersion: 5,
-    });
-    expect(container!.textContent).toContain("A grown-up will help with this.");
-    expect(container!.textContent).toContain("I notice details");
-  });
-
-  it("saves edited support-card fields before sharing the previewed card", async () => {
-    lxMocks.listLearnerGoals.mockResolvedValue({ ok: true, data: { goals: [] } });
-    lxMocks.getSupportCard.mockResolvedValue({
-      ok: true,
-      data: { version: 4, strengths: ["I notice details"], preferences: [], helpfulSupport: [], requests: [], shares: [] },
-    });
-    lxMocks.listSupportAudiences.mockResolvedValue({
-      ok: true,
-      data: { audiences: [{ relationshipId: "guardian-1", kind: "guardian", label: "My grown-up", policyRequiredAdult: false }] },
-    });
-    lxMocks.updateSupportCard.mockResolvedValue({
-      ok: true,
-      data: { version: 5, strengths: ["I notice details", "More time"], preferences: [], helpfulSupport: [], requests: [], shares: [] },
-    });
-    lxMocks.shareSupportCard.mockResolvedValue({
-      ok: true,
-      data: {
-        shareId: "share-1",
-        cardVersion: 5,
-        audience: [{ relationshipId: "guardian-1", label: "My grown-up" }],
-        state: "sent",
-        acknowledgedAt: null,
-        reviewTaskId: null,
-      },
-    });
-    render(<VoiceExperience learnerId="account-1" />);
-    await settle();
-
     setValueAndDispatch(container!.querySelector<HTMLInputElement>("#support-strengths")!, "More time");
     click("Add");
+    setValueAndDispatch(container!.querySelector<HTMLSelectElement>("select")!, "teachers");
     click("Preview before sharing");
-    setValueAndDispatch(container!.querySelector<HTMLSelectElement>("select")!, "guardian-1");
-    click("Preview before sharing");
+    await settle();
+    expect(lxMocks.createSupportCardRevision).toHaveBeenCalledWith(expect.objectContaining({
+      expectedRevision: 4,
+      strengths: [
+        { key: null, expression: { mode: "text", value: "I notice details", symbolRefs: [] } },
+        { key: null, expression: { mode: "text", value: "More time", symbolRefs: [] } },
+      ],
+    }));
+    expect(lxMocks.previewLearnerVoiceShare).toHaveBeenCalledWith({
+      subjectKind: "support_card",
+      subjectId: "card-revision-5",
+      audience: "teachers",
+    });
     click("Share my card");
     await settle();
 
-    expect(lxMocks.updateSupportCard).toHaveBeenCalledWith({
-      learnerId: "account-1",
-      baseVersion: 4,
-      strengths: ["I notice details", "More time"],
-      preferences: [],
-      helpfulSupport: [],
-      requests: [],
-    });
-    expect(lxMocks.shareSupportCard).toHaveBeenCalledWith({
-      learnerId: "account-1",
-      relationshipIds: ["guardian-1"],
-      cardVersion: 5,
-    });
+    expect(lxMocks.createLearnerVoiceShare).toHaveBeenCalledWith(expect.objectContaining({
+      subjectKind: "support_card",
+      subjectId: "card-revision-5",
+      audience: "teachers",
+      previewDigest: "a".repeat(64),
+    }));
+    expect(container!.textContent).toContain("A grown-up will help with this.");
     expect(container!.textContent).toContain("More time");
-    expect(container!.textContent).toContain("Shared");
   });
 
-  it("updates a support-card share to revoked after the revoke request succeeds", async () => {
-    lxMocks.listLearnerGoals.mockResolvedValue({ ok: true, data: { goals: [] } });
-    lxMocks.getSupportCard.mockResolvedValue({
-      ok: true,
-      data: {
-        version: 2,
-        strengths: [],
-        preferences: [],
-        helpfulSupport: [],
-        requests: [],
-        shares: [{
-          shareId: "share-1",
-          cardVersion: 2,
-          audience: [{ relationshipId: "guardian-1", label: "My grown-up" }],
-          state: "sent",
-          acknowledgedAt: null,
-          reviewTaskId: null,
-        }],
-      },
-    });
-    lxMocks.listSupportAudiences.mockResolvedValue({ ok: true, data: { audiences: [] } });
-    lxMocks.revokeSupportShare.mockResolvedValue({ ok: true, data: {} });
+  it("revokes an active support-card share", async () => {
+    const activeShare = {
+      id: "share-1",
+      subjectKind: "support_card",
+      subjectId: "card-revision-4",
+      audience: "guardians",
+      status: "active",
+      ackStatus: "pending",
+      createdByKind: "learner",
+      preview: {},
+    };
+    lxMocks.getLearnerVoiceOverview
+      .mockResolvedValueOnce({ status: "success", data: { goals: [], shares: [activeShare], reviewItems: [], policy: {} } })
+      .mockResolvedValueOnce({ status: "success", data: { goals: [], shares: [{ ...activeShare, status: "revoked" }], reviewItems: [], policy: {} } });
+    lxMocks.revokeLearnerVoiceShare.mockResolvedValue({ status: "success", data: { share: { ...activeShare, status: "revoked" } } });
     render(<VoiceExperience learnerId="account-1" />);
     await settle();
     click("Revoke");
     await settle();
 
-    expect(lxMocks.revokeSupportShare).toHaveBeenCalledWith("share-1");
+    expect(lxMocks.revokeLearnerVoiceShare).toHaveBeenCalledWith("share-1");
     expect(container!.textContent).toContain("No longer shared");
+  });
+
+  it("shows adult attribution and acknowledges shared support", async () => {
+    const share = {
+      id: "share-2",
+      subjectKind: "support_card",
+      subjectId: "card-revision-4",
+      audience: "guardians",
+      status: "active",
+      ackStatus: "pending",
+      createdByKind: "adult_assisted",
+      preview: { strengths: [{ expression: { value: "I like building" } }] },
+    };
+    lxMocks.listAdultSharedVoice.mockResolvedValue({
+      status: "success",
+      data: { shares: [share] },
+    });
+    lxMocks.acknowledgeLearnerVoiceShare.mockResolvedValue({ status: "success", data: { share: { ...share, ackStatus: "acknowledged" } } });
+    render(<AdultSupportRequests learners={[{ id: "learner-1", name: "Sam" }]} />);
+    await settle();
+
+    expect(container!.textContent).toContain("Written with help from a grown-up");
+    expect(container!.textContent).toContain("I like building");
+    click("Acknowledge");
+    await settle();
+    expect(lxMocks.acknowledgeLearnerVoiceShare).toHaveBeenCalledWith("learner-1", "share-2");
   });
 });

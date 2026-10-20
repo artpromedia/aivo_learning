@@ -28243,6 +28243,8 @@
       "title": "サポートの依頼", "description": "確認した内容を確認してください。メモは任意です。",
       "empty": "現在、確認するサポートの依頼はありません。", "shared": "サポートカードが共有されました",
       "sharedBy": "{learner}がサポートカードを共有しました", "status": "状態：{state}", "note": "メモ（任意）", "acknowledge": "確認",
+      "writtenWithHelp": "{helper}の協力で記入", "attributionAdult": "大人", "attributionLearner": "学習者",
+      "audiences": { "guardians": "保護者", "teachers": "教師", "care_team": "ケアチーム" },
       "states": { "sent": "新規", "acknowledged": "確認済み", "routed_for_review": "確認待ち", "revoked": "共有解除済み" }
     },
     "projects": {
@@ -28277,9 +28279,14 @@
       "goalUpdateFailed": "目標をまだ更新できませんでした。", "cardSaved": "サポートカードを保存しました。いつでも変更できます。",
       "cardSaveFailed": "サポートカードをまだ保存できませんでした。", "cardShared": "サポートカードを共有しました。",
       "policyConflictFallback": "大人が一緒に確認します", "cardShareFailed": "カードをまだ共有できませんでした。",
+      "staleShareVersion": "カードが変更されました。最新バージョンを確認し、共有前にもう一度プレビューしてください。",
+      "shareAudienceUnavailable": "現在、このグループの人はカードを見られません。別のグループを選んでください。",
+      "goalStateUnavailable": "この目標は変更できなくなりました。",
       "opening": "学習スペースを開いています…", "title": "自分の目標と気持ち", "subtitle": "選択はいつでも変更できます。",
       "goalFor": "目標：{objective}", "goalsTitle": "自分の目標", "noGoals": "目標を追加するとここに表示されます。",
       "saveChanges": "変更を保存", "cancel": "キャンセル", "nextStep": "次のステップ：{step}", "overBudget": "今週は少し多いかも。どれか一つ選びますか？",
+      "minutesPerWeek": "週あたりの時間（分）", "goalStates": { "active": "進行中", "paused": "一時停止", "done": "完了", "withdrawn": "取り下げ" },
+      "workloadChoices": { "reduce_minutes": "時間を減らす", "save_without_time": "時間を指定せず保存", "ask_adult": "大人に相談する" },
       "changeWords": "言葉を変更", "pause": "一時停止", "startAgain": "もう一度始める", "done": "完了", "goalPrompt": "したいこと…",
       "goalChoices": { "practice": "何かを練習する", "project": "プロジェクトを完成させる", "independent": "自分でやってみる", "help": "何かについて助けてもらう" },
       "optionalGoalWords": "自分の言葉を追加（任意）", "goalConnectObjective": "この目標は{objective}に関連付けられます。",

@@ -28243,6 +28243,8 @@
       "title": "Pedidos de apoio", "description": "Confirme o que você viu. A observação é opcional.",
       "empty": "Não há pedidos de apoio para revisar agora.", "shared": "Um cartão de apoio foi compartilhado",
       "sharedBy": "{learner} compartilhou um cartão de apoio", "status": "Situação: {state}", "note": "Observação (opcional)", "acknowledge": "Confirmar",
+      "writtenWithHelp": "Escrito com a ajuda de {helper}", "attributionAdult": "um adulto", "attributionLearner": "o aluno",
+      "audiences": { "guardians": "Responsáveis", "teachers": "Professores", "care_team": "Equipe de apoio" },
       "states": { "sent": "Novo", "acknowledged": "Confirmado", "routed_for_review": "Aguardando análise", "revoked": "Não é mais compartilhado" }
     },
     "projects": {
@@ -28277,9 +28279,14 @@
       "goalUpdateFailed": "Ainda não foi possível atualizar sua meta.", "cardSaved": "Seu cartão de apoio foi salvo. Você pode alterá-lo quando quiser.",
       "cardSaveFailed": "Ainda não foi possível salvar seu cartão de apoio.", "cardShared": "Seu cartão de apoio foi compartilhado.",
       "policyConflictFallback": "Um adulto vai analisar isso com você", "cardShareFailed": "Ainda não foi possível compartilhar seu cartão.",
+      "staleShareVersion": "Seu cartão mudou. Confira a versão mais recente e visualize novamente antes de compartilhar.",
+      "shareAudienceUnavailable": "Ninguém deste grupo pode ver o cartão agora. Escolha outro grupo.",
+      "goalStateUnavailable": "Este objetivo não pode mais ser alterado.",
       "opening": "Abrindo seu espaço de aprendizagem…", "title": "Minhas metas e minha voz", "subtitle": "Você pode mudar suas escolhas quando quiser.",
       "goalFor": "Meta para: {objective}", "goalsTitle": "Minhas metas", "noGoals": "Suas metas aparecerão aqui quando você adicionar uma.",
       "saveChanges": "Salvar alterações", "cancel": "Cancelar", "nextStep": "Próxima etapa: {step}", "overBudget": "É muita coisa para esta semana — quer escolher uma?",
+      "minutesPerWeek": "Minutos por semana", "goalStates": { "active": "Ativo", "paused": "Pausado", "done": "Concluído", "withdrawn": "Retirado" },
+      "workloadChoices": { "reduce_minutes": "Reduzir o tempo", "save_without_time": "Salvar sem informar o tempo", "ask_adult": "Pedir ajuda a um adulto" },
       "changeWords": "Mudar minhas palavras", "pause": "Pausar", "startAgain": "Começar de novo", "done": "Terminei", "goalPrompt": "Quero…",
       "goalChoices": { "practice": "Praticar algo", "project": "Concluir meu projeto", "independent": "Tentar por conta própria", "help": "Pedir ajuda com algo" },
       "optionalGoalWords": "Adicione suas próprias palavras (opcional)", "goalConnectObjective": "Esta meta pode ser vinculada a {objective}.",

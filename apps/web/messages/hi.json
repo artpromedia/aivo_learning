@@ -28243,6 +28243,8 @@
       "title": "सहायता अनुरोध", "description": "जो आपने देखा है उसकी पुष्टि करें। नोट लिखना वैकल्पिक है।",
       "empty": "अभी देखने के लिए कोई सहायता अनुरोध नहीं है।", "shared": "सहायता कार्ड साझा किया गया",
       "sharedBy": "{learner} ने सहायता कार्ड साझा किया", "status": "स्थिति: {state}", "note": "नोट (वैकल्पिक)", "acknowledge": "पुष्टि करें",
+      "writtenWithHelp": "{helper} की मदद से लिखा गया", "attributionAdult": "किसी बड़े की", "attributionLearner": "सीखने वाले की",
+      "audiences": { "guardians": "अभिभावक", "teachers": "शिक्षक", "care_team": "देखभाल टीम" },
       "states": { "sent": "नया", "acknowledged": "पुष्टि की गई", "routed_for_review": "समीक्षा की प्रतीक्षा में", "revoked": "अब साझा नहीं है" }
     },
     "projects": {
@@ -28277,9 +28279,14 @@
       "goalUpdateFailed": "आपका लक्ष्य अभी अपडेट नहीं कर पाए।", "cardSaved": "आपका सहायता कार्ड सहेजा गया। आप इसे कभी भी बदल सकते हैं।",
       "cardSaveFailed": "आपका सहायता कार्ड अभी सहेज नहीं पाए।", "cardShared": "आपका सहायता कार्ड साझा किया गया।",
       "policyConflictFallback": "कोई बड़ा व्यक्ति इसे आपके साथ देखेगा", "cardShareFailed": "आपका कार्ड अभी साझा नहीं हो पाया।",
+      "staleShareVersion": "आपका कार्ड बदल गया है। साझा करने से पहले नवीनतम संस्करण देखें और उसका पूर्वावलोकन फिर से करें।",
+      "shareAudienceUnavailable": "इस समूह में अभी कोई भी कार्ड नहीं देख सकता। कोई दूसरा समूह चुनें।",
+      "goalStateUnavailable": "अब इस लक्ष्य को बदला नहीं जा सकता।",
       "opening": "आपका सीखने का स्थान खुल रहा है…", "title": "मेरे लक्ष्य और मेरी बात", "subtitle": "आप अपनी पसंद कभी भी बदल सकते हैं।",
       "goalFor": "लक्ष्य: {objective}", "goalsTitle": "मेरे लक्ष्य", "noGoals": "लक्ष्य जोड़ने पर यहाँ दिखेंगे।",
       "saveChanges": "बदलाव सहेजें", "cancel": "रद्द करें", "nextStep": "अगला चरण: {step}", "overBudget": "इस सप्ताह के लिए यह बहुत है — क्या आप एक चुनना चाहेंगे?",
+      "minutesPerWeek": "प्रति सप्ताह मिनट", "goalStates": { "active": "सक्रिय", "paused": "रुका हुआ", "done": "पूरा", "withdrawn": "वापस लिया गया" },
+      "workloadChoices": { "reduce_minutes": "समय कम करें", "save_without_time": "समय के बिना सहेजें", "ask_adult": "किसी बड़े से पूछें" },
       "changeWords": "अपने शब्द बदलें", "pause": "रोकें", "startAgain": "फिर शुरू करें", "done": "मैंने पूरा किया", "goalPrompt": "मैं चाहता हूँ कि…",
       "goalChoices": { "practice": "कुछ अभ्यास करना", "project": "अपना प्रोजेक्ट पूरा करना", "independent": "खुद कोशिश करना", "help": "किसी चीज़ में मदद लेना" },
       "optionalGoalWords": "अपने शब्द जोड़ें (वैकल्पिक)", "goalConnectObjective": "यह लक्ष्य {objective} से जुड़ सकता है।",

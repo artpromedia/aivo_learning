@@ -28243,6 +28243,8 @@
       "title": "Demandes de soutien", "description": "Confirme ce que tu as vu. La note est facultative.",
       "empty": "Aucune demande de soutien à examiner pour le moment.", "shared": "Une fiche de soutien a été partagée",
       "sharedBy": "{learner} a partagé une fiche de soutien", "status": "État : {state}", "note": "Note (facultative)", "acknowledge": "Confirmer",
+      "writtenWithHelp": "Écrit avec l’aide de {helper}", "attributionAdult": "un adulte", "attributionLearner": "l’apprenant",
+      "audiences": { "guardians": "Responsables", "teachers": "Enseignants", "care_team": "Équipe de soutien" },
       "states": { "sent": "Nouvelle", "acknowledged": "Confirmée", "routed_for_review": "En attente d’examen", "revoked": "N’est plus partagée" }
     },
     "projects": {
@@ -28277,9 +28279,14 @@
       "goalUpdateFailed": "Nous n’avons pas encore pu mettre à jour ton objectif.", "cardSaved": "Ta fiche de soutien est enregistrée. Tu peux la modifier à tout moment.",
       "cardSaveFailed": "Nous n’avons pas encore pu enregistrer ta fiche de soutien.", "cardShared": "Ta fiche de soutien a été partagée.",
       "policyConflictFallback": "Un adulte va regarder cela avec toi", "cardShareFailed": "Nous n’avons pas encore pu partager ta fiche.",
+      "staleShareVersion": "Ta fiche a changé. Vérifie la dernière version et affiche à nouveau l’aperçu avant de la partager.",
+      "shareAudienceUnavailable": "Personne dans ce groupe ne peut voir la fiche pour le moment. Choisis un autre groupe.",
+      "goalStateUnavailable": "Cet objectif ne peut plus être modifié.",
       "opening": "Ouverture de ton espace d’apprentissage…", "title": "Mes objectifs et ma voix", "subtitle": "Tu peux modifier tes choix à tout moment.",
       "goalFor": "Objectif pour : {objective}", "goalsTitle": "Mes objectifs", "noGoals": "Tes objectifs s’afficheront ici lorsque tu en ajouteras un.",
       "saveChanges": "Enregistrer les modifications", "cancel": "Annuler", "nextStep": "Prochaine étape : {step}", "overBudget": "C’est beaucoup pour cette semaine — veux-tu en choisir un ?",
+      "minutesPerWeek": "Minutes par semaine", "goalStates": { "active": "Actif", "paused": "En pause", "done": "Terminé", "withdrawn": "Retiré" },
+      "workloadChoices": { "reduce_minutes": "Réduire le temps", "save_without_time": "Enregistrer sans durée", "ask_adult": "Demander à un adulte" },
       "changeWords": "Modifier mes mots", "pause": "Mettre en pause", "startAgain": "Recommencer", "done": "J’ai terminé", "goalPrompt": "Je veux…",
       "goalChoices": { "practice": "M’exercer à quelque chose", "project": "Terminer mon projet", "independent": "Essayer par moi-même", "help": "Obtenir de l’aide pour quelque chose" },
       "optionalGoalWords": "Ajoute tes propres mots (facultatif)", "goalConnectObjective": "Cet objectif peut être lié à {objective}.",

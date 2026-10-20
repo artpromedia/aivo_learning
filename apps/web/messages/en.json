@@ -28286,6 +28286,14 @@
         "status": "Status: {state}",
         "note": "Note (optional)",
         "acknowledge": "Acknowledge",
+        "writtenWithHelp": "Written with help from {helper}",
+        "attributionAdult": "a grown-up",
+        "attributionLearner": "the learner",
+        "audiences": {
+          "guardians": "Guardians",
+          "teachers": "Teachers",
+          "care_team": "Care team"
+        },
         "states": {
           "sent": "New",
           "acknowledged": "Acknowledged",
@@ -28385,6 +28393,9 @@
         "cardShared": "Your support card was shared.",
         "policyConflictFallback": "A grown-up will look at this with you",
         "cardShareFailed": "We couldn’t share your card yet.",
+        "staleShareVersion": "Your card changed. Review the latest version and preview it again before sharing.",
+        "shareAudienceUnavailable": "No one in this group can see the card right now. Choose another group.",
+        "goalStateUnavailable": "This goal can’t be changed anymore.",
         "opening": "Opening your learning space…",
         "title": "My goals & voice",
         "subtitle": "You can change your choices any time.",
@@ -28395,6 +28406,18 @@
         "cancel": "Cancel",
         "nextStep": "Next step: {step}",
         "overBudget": "That’s a lot for this week — want to pick one?",
+        "minutesPerWeek": "Minutes per week",
+        "goalStates": {
+          "active": "Active",
+          "paused": "Paused",
+          "done": "Done",
+          "withdrawn": "Withdrawn"
+        },
+        "workloadChoices": {
+          "reduce_minutes": "Reduce the time",
+          "save_without_time": "Save without time",
+          "ask_adult": "Ask a grown-up"
+        },
         "changeWords": "Change my words",
         "pause": "Pause",
         "startAgain": "Start again",

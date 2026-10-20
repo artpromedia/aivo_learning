@@ -28242,6 +28242,8 @@
       "title": "Unterstützungsanfragen", "description": "Bestätige, was du gesehen hast. Eine Notiz ist optional.",
       "empty": "Zurzeit gibt es keine Unterstützungsanfragen.", "shared": "Eine Unterstützungskarte wurde geteilt",
       "sharedBy": "{learner} hat eine Unterstützungskarte geteilt", "status": "Bearbeitungsstand: {state}", "note": "Notiz (optional)", "acknowledge": "Bestätigen",
+      "writtenWithHelp": "Mit Hilfe von {helper} verfasst", "attributionAdult": "einer erwachsenen Person", "attributionLearner": "der lernenden Person",
+      "audiences": { "guardians": "Erziehungsberechtigte", "teachers": "Lehrkräfte", "care_team": "Betreuungsteam" },
       "states": { "sent": "Neu", "acknowledged": "Bestätigt", "routed_for_review": "Wird überprüft", "revoked": "Nicht mehr geteilt" }
     },
     "projects": {
@@ -28276,9 +28278,14 @@
       "goalUpdateFailed": "Dein Ziel konnte noch nicht aktualisiert werden.", "cardSaved": "Deine Unterstützungskarte ist gespeichert. Du kannst sie jederzeit ändern.",
       "cardSaveFailed": "Deine Unterstützungskarte konnte noch nicht gespeichert werden.", "cardShared": "Deine Unterstützungskarte wurde geteilt.",
       "policyConflictFallback": "Ein Erwachsener schaut sich das mit dir an", "cardShareFailed": "Deine Karte konnte noch nicht geteilt werden.",
+      "staleShareVersion": "Die Karte wurde geändert. Prüfe die aktuelle Version und erstelle vor dem Teilen eine neue Vorschau.",
+      "shareAudienceUnavailable": "Niemand in dieser Gruppe kann die Karte gerade sehen. Wähle eine andere Gruppe.",
+      "goalStateUnavailable": "Dieses Ziel kann nicht mehr geändert werden.",
       "opening": "Dein Lernbereich wird geöffnet…", "title": "Meine Ziele und meine Stimme", "subtitle": "Du kannst deine Auswahl jederzeit ändern.",
       "goalFor": "Ziel für: {objective}", "goalsTitle": "Meine Ziele", "noGoals": "Deine Ziele werden hier angezeigt, sobald du eines hinzufügst.",
       "saveChanges": "Änderungen speichern", "cancel": "Abbrechen", "nextStep": "Nächster Schritt: {step}", "overBudget": "Das ist viel für diese Woche — möchtest du eines auswählen?",
+      "minutesPerWeek": "Minuten pro Woche", "goalStates": { "active": "Aktiv", "paused": "Pausiert", "done": "Erledigt", "withdrawn": "Zurückgezogen" },
+      "workloadChoices": { "reduce_minutes": "Zeit reduzieren", "save_without_time": "Ohne Zeitangabe speichern", "ask_adult": "Eine erwachsene Person fragen" },
       "changeWords": "Meine Worte ändern", "pause": "Pausieren", "startAgain": "Erneut starten", "done": "Ich bin fertig", "goalPrompt": "Ich möchte …",
       "goalChoices": { "practice": "Etwas üben", "project": "Mein Projekt abschließen", "independent": "Es allein versuchen", "help": "Bei etwas Hilfe bekommen" },
       "optionalGoalWords": "Eigene Worte hinzufügen (optional)", "goalConnectObjective": "Dieses Ziel kann mit {objective} verknüpft werden.",

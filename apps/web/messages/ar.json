@@ -28243,6 +28243,8 @@
       "title": "طلبات الدعم", "description": "أكّد ما شاهدته. الملاحظة اختيارية.",
       "empty": "لا توجد طلبات دعم لمراجعتها الآن.", "shared": "تمت مشاركة بطاقة دعم",
       "sharedBy": "شارك {learner} بطاقة دعم", "status": "الحالة: {state}", "note": "ملاحظة (اختيارية)", "acknowledge": "تأكيد",
+      "writtenWithHelp": "كُتبت بمساعدة {helper}", "attributionAdult": "شخص بالغ", "attributionLearner": "المتعلم",
+      "audiences": { "guardians": "الأوصياء", "teachers": "المعلمون", "care_team": "فريق الرعاية" },
       "states": { "sent": "جديد", "acknowledged": "تم التأكيد", "routed_for_review": "بانتظار المراجعة", "revoked": "لم تعد مشتركة" }
     },
     "projects": {
@@ -28277,9 +28279,14 @@
       "goalUpdateFailed": "لم نتمكن من تحديث هدفك بعد.", "cardSaved": "تم حفظ بطاقة الدعم. يمكنك تغييرها في أي وقت.",
       "cardSaveFailed": "لم نتمكن من حفظ بطاقة الدعم بعد.", "cardShared": "تمت مشاركة بطاقة الدعم.",
       "policyConflictFallback": "سيراجع شخص بالغ هذا الأمر معك", "cardShareFailed": "لم نتمكن من مشاركة بطاقتك بعد.",
+      "staleShareVersion": "تغيرت البطاقة. راجع أحدث نسخة واعرضها مرة أخرى قبل المشاركة.",
+      "shareAudienceUnavailable": "لا يمكن لأي شخص في هذه المجموعة رؤية البطاقة الآن. اختر مجموعة أخرى.",
+      "goalStateUnavailable": "لم يعد من الممكن تغيير هذا الهدف.",
       "opening": "جارٍ فتح مساحة التعلم…", "title": "أهدافي وصوتي", "subtitle": "يمكنك تغيير اختياراتك في أي وقت.",
       "goalFor": "الهدف من أجل: {objective}", "goalsTitle": "أهدافي", "noGoals": "ستظهر أهدافك هنا عند إضافة هدف.",
       "saveChanges": "حفظ التغييرات", "cancel": "إلغاء", "nextStep": "الخطوة التالية: {step}", "overBudget": "هذا كثير لهذا الأسبوع — هل تريد اختيار هدف واحد؟",
+      "minutesPerWeek": "دقائق في الأسبوع", "goalStates": { "active": "نشط", "paused": "متوقف مؤقتًا", "done": "مكتمل", "withdrawn": "مسحوب" },
+      "workloadChoices": { "reduce_minutes": "تقليل الوقت", "save_without_time": "الحفظ دون تحديد وقت", "ask_adult": "طلب مساعدة شخص بالغ" },
       "changeWords": "تغيير كلماتي", "pause": "إيقاف مؤقت", "startAgain": "البدء من جديد", "done": "انتهيت", "goalPrompt": "أريد أن…",
       "goalChoices": { "practice": "أتدرب على شيء", "project": "أنهي مشروعي", "independent": "أحاول بنفسي", "help": "أحصل على مساعدة في شيء" },
       "optionalGoalWords": "أضف كلماتك (اختياري)", "goalConnectObjective": "يمكن ربط هذا الهدف بـ {objective}.",

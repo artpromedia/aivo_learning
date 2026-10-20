@@ -28243,6 +28243,8 @@
       "title": "支持请求", "description": "确认你看到的情况。备注为可选。",
       "empty": "目前没有需要查看的支持请求。", "shared": "有人共享了一张支持卡",
       "sharedBy": "{learner}共享了一张支持卡", "status": "状态：{state}", "note": "备注（可选）", "acknowledge": "确认",
+      "writtenWithHelp": "由{helper}协助填写", "attributionAdult": "成人", "attributionLearner": "学习者",
+      "audiences": { "guardians": "监护人", "teachers": "教师", "care_team": "支持团队" },
       "states": { "sent": "新请求", "acknowledged": "已确认", "routed_for_review": "等待审核", "revoked": "已取消共享" }
     },
     "projects": {
@@ -28277,9 +28279,14 @@
       "goalUpdateFailed": "暂时无法更新你的目标。", "cardSaved": "支持卡已保存。你随时可以更改。",
       "cardSaveFailed": "暂时无法保存支持卡。", "cardShared": "支持卡已共享。",
       "policyConflictFallback": "大人会和你一起查看此内容", "cardShareFailed": "暂时无法共享支持卡。",
+      "staleShareVersion": "支持卡已更改。请查看最新版本，并在共享前重新预览。",
+      "shareAudienceUnavailable": "该群组中的人目前无法查看此卡。请选择其他群组。",
+      "goalStateUnavailable": "此目标已无法更改。",
       "opening": "正在打开你的学习空间…", "title": "我的目标和想法", "subtitle": "你随时可以更改自己的选择。",
       "goalFor": "目标：{objective}", "goalsTitle": "我的目标", "noGoals": "添加目标后会显示在这里。",
       "saveChanges": "保存更改", "cancel": "取消", "nextStep": "下一步：{step}", "overBudget": "这周的事情有点多——要不要选一项？",
+      "minutesPerWeek": "每周分钟数", "goalStates": { "active": "进行中", "paused": "已暂停", "done": "已完成", "withdrawn": "已撤回" },
+      "workloadChoices": { "reduce_minutes": "减少时间", "save_without_time": "不填写时间并保存", "ask_adult": "询问成人" },
       "changeWords": "修改我的文字", "pause": "暂停", "startAgain": "重新开始", "done": "我完成了", "goalPrompt": "我想要……",
       "goalChoices": { "practice": "练习一项内容", "project": "完成我的项目", "independent": "自己尝试", "help": "寻求某方面的帮助" },
       "optionalGoalWords": "添加你自己的文字（可选）", "goalConnectObjective": "此目标可以关联到{objective}。",
