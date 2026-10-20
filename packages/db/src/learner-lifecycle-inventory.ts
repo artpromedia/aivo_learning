@@ -248,6 +248,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["classroomHelpRequests", "classroom_help_requests", ["learner_id"], "learning-svc/export+erase"],
+  ["classroomSessionCommands", "classroom_session_commands", ["learner_id"], "learning-svc/export+erase"],
+  ["classroomSessionParticipants", "classroom_session_participants", ["learner_id"], "learning-svc/export+erase"],
+  ["coLearningEvents", "co_learning_events", ["learner_id"], "learning-svc/export+erase"],
+  ["coLearningFollowups", "co_learning_followups", ["learner_id"], "learning-svc/export+erase"],
+  ["coLearningSessions", "co_learning_sessions", ["learner_id"], "learning-svc/export+erase"],
   [
     "collaborationInvites",
     "collaboration_invites",
@@ -479,6 +485,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "assessment-svc/document-subscriber",
   ],
+  ["instructionalGroupMembers", "instructional_group_members", ["learner_id"], "learning-svc/export+erase"],
   ["interventions", "interventions", ["learner_id"], "review_required"],
   ["languageProfiles", "language_profiles", ["learner_id"], "review_required"],
   [
@@ -536,6 +543,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["learnerGoals", "learner_goals", ["learner_id"], "learning-svc/export+erase"],
   [
     "learnerInstructionalQueue",
     "learner_instructional_queue",
@@ -603,6 +611,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["learnerPortfolioEntries", "learner_portfolio_entries", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerPortfolioShares", "learner_portfolio_shares", ["learner_id"], "learning-svc/export+erase"],
   [
     "learnerPrerequisiteFrontiers",
     "learner_prerequisite_frontiers",
@@ -616,12 +626,21 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["learnerProfiles", "learner_profiles", ["learner_id"], "review_required"],
+  ["learnerProjectArtifactRevisions", "learner_project_artifact_revisions", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerProjectArtifacts", "learner_project_artifacts", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerProjectFeedback", "learner_project_feedback", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerProjectMedia", "learner_project_media", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerProjectMilestones", "learner_project_milestones", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerProjectRubricReviews", "learner_project_rubric_reviews", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerProjectSuggestions", "learner_project_suggestions", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerProjects", "learner_projects", ["learner_id"], "learning-svc/export+erase"],
   [
     "learnerRecordLinks",
     "learner_record_links",
     ["learner_id"],
     "review_required",
   ],
+  ["learnerReflections", "learner_reflections", ["learner_id"], "learning-svc/export+erase"],
   ["learnerSettings", "learner_settings", ["learner_id"], "review_required"],
   [
     "learnerSkillMastery",
@@ -660,6 +679,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["learnerSupportCardRevisions", "learner_support_card_revisions", ["learner_id"], "learning-svc/export+erase"],
   ["learnerTeachers", "learner_teachers", ["learner_id"], "review_required"],
   [
     "learnerTherapists",
@@ -673,6 +693,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["learnerVoiceReviewItems", "learner_voice_review_items", ["learner_id"], "learning-svc/export+erase"],
+  ["learnerVoiceShares", "learner_voice_shares", ["learner_id"], "learning-svc/export+erase"],
   [
     "learnerWeeklyUsage",
     "learner_weekly_usage",
@@ -814,6 +836,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["offlinePackageGrants", "offline_package_grants", ["learner_id"], "learning-svc/export+erase"],
+  ["offlineReconciliationOps", "offline_reconciliation_ops", ["learner_id"], "learning-svc/export+erase"],
   [
     "parentAssessments",
     "parent_assessments",

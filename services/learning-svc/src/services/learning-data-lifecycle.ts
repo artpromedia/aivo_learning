@@ -5,6 +5,33 @@ import * as s from "@aivo/db";
 import { and, eq, inArray, or } from "drizzle-orm";
 
 export const LEARNING_DATA = [
+  // Complete Learning Experience E1–E5 (0325–0329), children before parents.
+  // Project media bytes are physically disposed through
+  // learner_media_deletion_tasks (queued in the erase transaction below).
+  ["co_learning_events", s.coLearningEvents],
+  ["co_learning_followups", s.coLearningFollowups],
+  ["co_learning_sessions", s.coLearningSessions],
+  ["learner_portfolio_shares", s.learnerPortfolioShares],
+  ["learner_portfolio_entries", s.learnerPortfolioEntries],
+  ["learner_project_rubric_reviews", s.learnerProjectRubricReviews],
+  ["learner_project_feedback", s.learnerProjectFeedback],
+  ["learner_project_suggestions", s.learnerProjectSuggestions],
+  ["learner_project_artifact_revisions", s.learnerProjectArtifactRevisions],
+  ["learner_project_artifacts", s.learnerProjectArtifacts],
+  ["learner_project_media", s.learnerProjectMedia],
+  ["learner_project_milestones", s.learnerProjectMilestones],
+  ["learner_projects", s.learnerProjects],
+  ["instructional_group_members", s.instructionalGroupMembers],
+  ["classroom_help_requests", s.classroomHelpRequests],
+  ["classroom_session_commands", s.classroomSessionCommands],
+  ["classroom_session_participants", s.classroomSessionParticipants],
+  ["offline_reconciliation_ops", s.offlineReconciliationOps],
+  ["offline_package_grants", s.offlinePackageGrants],
+  ["learner_voice_review_items", s.learnerVoiceReviewItems],
+  ["learner_voice_shares", s.learnerVoiceShares],
+  ["learner_reflections", s.learnerReflections],
+  ["learner_goals", s.learnerGoals],
+  ["learner_support_card_revisions", s.learnerSupportCardRevisions],
   ["notification_push_dispatches", s.notificationPushDispatches],
   ["tutor_outcome_receipt_claims", s.tutorOutcomeReceiptClaims],
   ["tutor_scoring_receipts", s.tutorScoringReceipts],
@@ -188,6 +215,30 @@ export async function learningData(
     const seriesIds = await selectIds(s.cbmSeries);
     await child("cbm_probes", s.cbmProbes, s.cbmProbes.seriesId, seriesIds);
     await collect("cbm_series", s.cbmSeries, scope(s.cbmSeries));
+    // E2 media: queue every stored object for physical deletion in THIS
+    // transaction (opaque keys, no learner identity) before the rows go, so a
+    // committed erasure can never orphan bytes; the deletion sweeper only
+    // completes a task on a confirmed delete or already-absent object.
+    if (erase) {
+      const media = await tx
+        .select({ storageKey: s.learnerProjectMedia.storageKey })
+        .from(s.learnerProjectMedia)
+        .where(scope(s.learnerProjectMedia));
+      if (media.length)
+        await tx
+          .insert(s.learnerMediaDeletionTasks)
+          .values(media.map((m: { storageKey: string }) => ({ tenantId, storageKey: m.storageKey, reason: "erasure" })))
+          .onConflictDoNothing();
+      counts.learner_media_deletion_queued = media.length;
+    }
+    // E4: offline copies on disconnected devices cannot be erased remotely.
+    // Report how many live grants existed; the device purges on its next
+    // contact because the grant id no longer resolves (treated as revoked).
+    const liveGrants = await tx
+      .select({ id: s.offlinePackageGrants.id })
+      .from(s.offlinePackageGrants)
+      .where(and(scope(s.offlinePackageGrants), inArray(s.offlinePackageGrants.status, ["issued", "ready"])));
+    counts.offline_device_copies_unconfirmed = liveGrants.length;
     const runIds = await selectIds(s.lessonRuns);
     await child(
       "generated_lesson_plans",

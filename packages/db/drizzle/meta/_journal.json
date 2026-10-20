@@ -2276,6 +2276,41 @@
       "when": 1792526401324,
       "tag": "0324_shared_gateway_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 325,
+      "version": "7",
+      "when": 1792526401325,
+      "tag": "0325_co_learning_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 326,
+      "version": "7",
+      "when": 1792526401326,
+      "tag": "0326_learner_projects_portfolio",
+      "breakpoints": true
+    },
+    {
+      "idx": 327,
+      "version": "7",
+      "when": 1792526401327,
+      "tag": "0327_classroom_live_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1792526401328,
+      "tag": "0328_offline_learning_packages",
+      "breakpoints": true
+    },
+    {
+      "idx": 329,
+      "version": "7",
+      "when": 1792526401329,
+      "tag": "0329_learner_voice",
+      "breakpoints": true
     }
   ]
 }
