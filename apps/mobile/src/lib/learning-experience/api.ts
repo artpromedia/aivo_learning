@@ -1,6 +1,6 @@
 import * as Crypto from "expo-crypto";
 import * as FileSystem from "expo-file-system/legacy";
-import { VOICE_SHARE_AUDIENCES, type LearnerExpression, type ReflectionPrompt, type VoiceShareAudience } from "@aivo/aivo-intelligence-contracts";
+import { PORTFOLIO_SHARE_AUDIENCES, VOICE_SHARE_AUDIENCES, type LearnerExpression, type PortfolioShareAudience, type ReflectionPrompt, type VoiceShareAudience } from "@aivo/aivo-intelligence-contracts";
 import {
   acknowledgeLearnerVoiceShare,
   createLearnerVoiceGoal,
@@ -17,7 +17,7 @@ import {
 import type { Result } from "@/lib/contracts/types";
 import type { ClassroomReview as ApiClassroomReview } from "@/lib/api/learning-experience/classroom";
 import type {
-  ArtifactContent, ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, Debrief, LearnerGoal,
+  ArtifactContent, ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, ContributionKind, Debrief, LearnerGoal,
   OfflineManifest, OfflineOpResult, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
 } from "./types";
 import { lxCall, type LxResult } from "./transport";
@@ -56,13 +56,35 @@ function finishIntent(key: string): void {
   keys.delete(key);
 }
 
+function decodeBase64(value: string): Uint8Array {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const clean = value.replace(/[^A-Za-z0-9+/]/g, "").replace(/=+$/, "");
+  const bytes = new Uint8Array(Math.floor(clean.length * 3 / 4));
+  let buffer = 0;
+  let bits = 0;
+  let offset = 0;
+  for (const character of clean) {
+    buffer = (buffer << 6) | alphabet.indexOf(character);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes[offset++] = (buffer >> bits) & 0xff;
+    }
+  }
+  return bytes.subarray(0, offset);
+}
+
+function hexDigest(bytes: ArrayBuffer): string {
+  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 function contributionKinds(value: unknown): ArtifactRevision["contributions"] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     const kind = typeof item === "string" ? item : item && typeof item === "object" ? (item as { kind?: unknown }).kind : null;
     if (typeof kind !== "string") return [];
     return [{
-      by: kind.includes("adult") ? "adult" as const : kind.includes("ai_") ? "ai_suggestion_accepted" as const : "learner" as const,
+      kind: kind as ContributionKind,
       actorLabel: kind.includes("adult") ? "Grown-up" : kind.includes("ai_") ? "Tutor" : "Me",
     }];
   });
@@ -281,9 +303,61 @@ export function completeProject(projectId: string, baseVersion: number): Promise
   }).then((result) => result.ok ? getProject(projectId) : result);
 }
 
-export function uploadProjectPhoto(projectId: string, uri: string, altText = ""): Promise<LxResult<{ state: string }>> {
-  void projectId; void uri; void altText;
-  return Promise.resolve({ ok: false, kind: "unavailable", status: null, error: "photo_upload_unavailable", body: null });
+export async function uploadProjectPhoto(projectId: string, uri: string, altText = "", mime?: string): Promise<LxResult<{ mediaId: string; state: string; reason?: string }>> {
+  const description = altText.trim();
+  const extension = uri.split("?")[0].split(".").pop()?.toLowerCase();
+  const detectedMime = mime ?? (extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : ["jpg", "jpeg"].includes(extension ?? "") ? "image/jpeg" : "");
+  if (!description) return { ok: false, kind: "invalid", status: 400, error: "media_alt_text_required", body: null };
+  if (!["image/jpeg", "image/png", "image/webp"].includes(detectedMime)) {
+    return { ok: false, kind: "invalid", status: 415, error: "media_type_not_allowed", body: null };
+  }
+  try {
+    const info = await FileSystem.getInfoAsync(uri);
+    if (!info.exists || !("size" in info) || !info.size || info.size > 8 * 1024 * 1024) {
+      return { ok: false, kind: "invalid", status: info.exists ? 413 : 400, error: "invalid_media_size", body: null };
+    }
+    const base64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
+    const bytes = decodeBase64(base64);
+    if (bytes.byteLength !== info.size) {
+      return { ok: false, kind: "invalid", status: 400, error: "media_size_mismatch", body: null };
+    }
+    const digestInput = new Uint8Array(new ArrayBuffer(bytes.byteLength));
+    digestInput.set(bytes);
+    const sha256 = hexDigest(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, digestInput.buffer));
+    const key = `project-media:${projectId}:${info.size}:${detectedMime}:${description}:${sha256}`;
+    const uploadKey = intentKey(key);
+    const intent = await lxCall<{ media: { id: string; status: string }; upload: { method: string; path: string } }>(
+      `${LEARNING}/projects/${encode(projectId)}/media/intents`,
+      {
+        method: "POST",
+        idempotencyKey: uploadKey,
+        body: { uploadKey, kind: "photo", mime: detectedMime, bytes: info.size, sha256, altText: description },
+      },
+    );
+    if (!intent.ok) return intent;
+    const uploadPath = intent.data.upload.path.startsWith("/api/learning/")
+      ? `/api/bff/learning${intent.data.upload.path}`
+      : intent.data.upload.path;
+    const uploaded = await lxCall<{ media: { id: string; status: string; rejectionReason?: string | null } }>(uploadPath, {
+      method: "PUT",
+      idempotencyKey: uploadKey,
+      body: bytes,
+      rawBody: true,
+      contentType: detectedMime,
+    });
+    if (!uploaded.ok) return uploaded;
+    finishIntent(key);
+    return {
+      ok: true,
+      data: {
+        mediaId: uploaded.data.media.id,
+        state: uploaded.data.media.status,
+        reason: uploaded.data.media.rejectionReason ?? undefined,
+      },
+    };
+  } catch {
+    return { ok: false, kind: "unavailable", status: null, error: "photo_upload_unavailable", body: null };
+  }
 }
 
 export function saveReflection(input: {
@@ -318,9 +392,10 @@ export async function getPortfolio(learnerId: string): Promise<LxResult<{ entrie
       revisionId: String(item.revisionId), title: String(item.title ?? ""),
       visibility: item.status === "shared" ? "shared" as const : "private" as const,
       shares: (item.shares ?? []).map((share: any) => ({
-        shareId: String(share.id), revisionId: String(share.revisionId), audience: share.audience,
+        shareId: String(share.id), revisionId: String(share.revisionId),
+        audience: [{ kind: share.audience as PortfolioShareAudience, label: (share.audienceNames ?? []).join(", ") || share.audience }],
         audienceNames: share.audienceNames ?? [], state: share.status, createdAt: share.createdAt,
-        copyNotice: share.copyNotice,
+        copyNotice: share.copyNotice, downloadedCopies: share.downloadedCopies,
       })),
     } as PortfolioEntry;
     portfolioCache.set(mapped.entryId, mapped);
@@ -329,55 +404,103 @@ export async function getPortfolio(learnerId: string): Promise<LxResult<{ entrie
   return { ok: true, data: { entries } };
 }
 
-export async function getSharedPortfolio(): Promise<LxResult<{ entries: PortfolioEntry[] }>> {
-  const result = await lxCall<{ shares: any[] }>(`${LEARNING}/portfolio/shared-with-me`);
+export async function getSharedPortfolio(learnerId: string): Promise<LxResult<{ entries: PortfolioEntry[] }>> {
+  const result = await lxCall<{ shares: any[] }>(`${LEARNING}/portfolio/shared-with-me?${q("learnerId", learnerId)}`);
   if (!result.ok) return result;
-  return { ok: true, data: { entries: result.data.shares.map((share: any) => ({
-    entryId: String(share.entryId), projectId: String(share.projectId ?? ""), artifactId: String(share.artifactId ?? ""),
-    revisionId: String(share.revisionId), title: String(share.title ?? ""), visibility: "shared", shares: [],
-  })) } };
+  const entries = result.data.shares.map((share: any) => {
+    const entry: PortfolioEntry = {
+      entryId: String(share.entryId), projectId: String(share.projectId ?? ""), artifactId: String(share.artifactId ?? ""),
+      revisionId: String(share.revisionId), title: String(share.title ?? ""), visibility: "shared",
+      shares: [{
+      shareId: String(share.id ?? share.shareId), revisionId: String(share.revisionId),
+        audience: [{ kind: share.audience as PortfolioShareAudience, label: String(share.audience) }],
+        audienceNames: [], state: share.status, createdAt: String(share.createdAt ?? ""),
+      }],
+    };
+    portfolioCache.set(entry.entryId, entry);
+    return entry;
+  });
+  return { ok: true, data: { entries } };
 }
 
 export async function getPinnedRevision(entryId: string): Promise<LxResult<ArtifactRevision>> {
   const entry = portfolioCache.get(entryId);
   if (!entry) return { ok: false, kind: "invalid", status: 404, error: "portfolio_entry_not_found", body: null };
+  const shareId = entry.shares[0]?.shareId;
+  if (shareId) {
+    const shared = await lxCall<{ revision: any }>(`${LEARNING}/portfolio/shares/${encode(shareId)}`);
+    return shared.ok ? { ok: true, data: revisionView(shared.data.revision) } : shared;
+  }
   const result = await lxCall<{ revisions: any[] }>(`${LEARNING}/artifacts/${encode(entry.artifactId)}/revisions`);
   if (!result.ok) return result;
   const revision = result.data.revisions.find((item) => item.id === entry.revisionId);
   return revision ? { ok: true, data: revisionView(revision) } : { ok: false, kind: "invalid", status: 404, error: "revision_not_found", body: null };
 }
 
-export function addPortfolioEntry(input: { learnerId?: string; projectId: string; artifactId?: string; revisionId: string; title?: string }) {
+export function addPortfolioEntry(input: { learnerId: string; projectId: string; artifactId: string; revisionId: string; title: string }) {
   const key = `portfolio-entry:${input.learnerId}:${input.projectId}:${input.revisionId}`;
   return lxCall<{ entry: any }>(`${LEARNING}/learners/${encode(input.learnerId ?? "active")}/portfolio/entries`, {
     method: "POST", idempotencyKey: intentKey(key),
-    body: { clientRequestId: intentKey(key), artifactId: input.artifactId, revisionId: input.revisionId, title: input.title ?? input.projectId },
+    body: { clientRequestId: intentKey(key), artifactId: input.artifactId, revisionId: input.revisionId, title: input.title },
   }).then((result) => {
-    if (result.ok) finishIntent(key);
-    return result;
+    if (!result.ok) return result;
+    finishIntent(key);
+    const entry = result.data.entry;
+    const mapped: PortfolioEntry = {
+      entryId: String(entry.id), projectId: String(entry.projectId ?? input.projectId), artifactId: String(entry.artifactId),
+      revisionId: String(entry.revisionId), title: String(entry.title), visibility: "private", shares: [],
+    };
+    portfolioCache.set(mapped.entryId, mapped);
+    return { ok: true as const, data: mapped };
+  });
+}
+
+function portfolioAudience(kind: string): PortfolioShareAudience | null {
+  const audience = kind === "guardian" ? "guardians" : kind === "teacher" ? "teachers" : kind === "care_team" ? "care_team" : null;
+  return audience && PORTFOLIO_SHARE_AUDIENCES.includes(audience) ? audience : null;
+}
+
+export function previewPortfolioShare(entryId: string, kind: string) {
+  const audience = portfolioAudience(kind);
+  if (!audience) return Promise.resolve({ ok: false as const, kind: "invalid" as const, status: 400, error: "invalid_audience", body: null });
+  return lxCall<any>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares/preview`, {
+    method: "POST", body: { audience },
+  }).then((result) => {
+    if (!result.ok) return result;
+    if (!result.data.audienceAvailable) {
+      return { ok: false as const, kind: "invalid" as const, status: 422, error: "share_audience_unauthorized", body: result.data };
+    }
+    return { ok: true as const, data: {
+      revision: revisionView(result.data.revision),
+      copyNotice: String(result.data.copyNotice ?? ""),
+      members: result.data.members ?? [],
+    } };
   });
 }
 
 export function sharePortfolioEntry(entryId: string, input: { audience: Array<{ kind: "guardian" | "teacher" | "care_team"; relationshipId: string }>; revisionId: string }) {
   const entry = portfolioCache.get(entryId);
   if (!entry) return Promise.resolve({ ok: false as const, kind: "invalid" as const, status: 404, error: "portfolio_entry_not_found", body: null });
-  const key = `portfolio-share:${entryId}:${input.revisionId}:${JSON.stringify(input.audience)}`;
-  return lxCall<any>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares/preview`, {
-    method: "POST", body: { revisionId: input.revisionId, audience: input.audience },
-  }).then((preview) => {
+  const audience = portfolioAudience(input.audience[0]?.kind ?? "");
+  if (!audience) return Promise.resolve({ ok: false as const, kind: "invalid" as const, status: 400, error: "invalid_audience", body: null });
+  const key = `portfolio-share:${entryId}:${input.revisionId}:${audience}`;
+  return previewPortfolioShare(entryId, input.audience[0].kind).then((preview) => {
     if (!preview.ok) return preview;
+    const requestId = intentKey(key);
     return lxCall<{ share: any; members?: Array<{ displayName: string }>; copyNotice?: string }>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares`, {
-      method: "POST", idempotencyKey: intentKey(key),
-      body: { clientRequestId: intentKey(key), audience: input.audience, previewDigest: preview.data.previewDigest },
+      method: "POST", idempotencyKey: requestId,
+      body: { clientRequestId: requestId, audience },
     }).then((result) => {
       if (!result.ok) return result;
       finishIntent(key);
       const share = result.data.share;
+      const audienceNames = result.data.members?.map((member: { displayName: string }) => member.displayName) ?? preview.data.members.map((member: { displayName: string }) => member.displayName);
       return { ok: true as const, data: {
         shareId: String(share.id), revisionId: String(share.revisionId),
-        audience: input.audience.map(({ kind }) => ({ kind, label: result.data.members?.map((member) => member.displayName).join(", ") ?? kind })),
+        audience: [{ kind: audience, label: audienceNames.join(", ") || audience }],
+        audienceNames,
         state: "active" as const, createdAt: String(share.createdAt ?? ""),
-        downloadedCopies: share.downloadedCopies, copyNotice: result.data.copyNotice,
+        downloadedCopies: share.downloadedCopies, copyNotice: result.data.copyNotice ?? preview.data.copyNotice,
       } satisfies PortfolioShare };
     });
   });

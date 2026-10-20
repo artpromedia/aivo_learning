@@ -1,10 +1,21 @@
-import type { LearnerExpression, LearnerGoalStatus as ContractLearnerGoalStatus, OfflineManifest as ContractOfflineManifest } from "@aivo/aivo-intelligence-contracts";
+import type {
+  ContributionKind as ContractContributionKind,
+  LearnerExpression,
+  LearnerGoalStatus as ContractLearnerGoalStatus,
+  MilestoneStatus as ContractMilestoneStatus,
+  OfflineManifest as ContractOfflineManifest,
+  PortfolioShareAudience,
+  ProjectResponseMethod,
+  ProjectStatus as ContractProjectStatus,
+  SuggestionSource,
+  SuggestionStatus,
+} from "@aivo/aivo-intelligence-contracts";
 
 export type { LearnerExpression };
 export type LearnerGoalStatus = ContractLearnerGoalStatus;
-export type ProjectStatus = "draft" | "active" | "completed" | "archived";
+export type ProjectStatus = ContractProjectStatus;
 export type CoLearningAdultRelationship = "parent" | "caregiver" | "teacher" | "therapist";
-export type ContributionKind = "learner" | "adult" | "ai_suggestion_accepted";
+export type ContributionKind = ContractContributionKind;
 
 export interface ArtifactRevision {
   revisionId: string;
@@ -12,7 +23,7 @@ export interface ArtifactRevision {
   createdAt: string;
   deviceLabel?: string;
   content: ArtifactContent;
-  contributions: Array<{ by: ContributionKind; actorLabel: string; span?: [number, number] }>;
+  contributions: Array<{ kind: ContributionKind; actorLabel: string; span?: [number, number] }>;
 }
 export type ArtifactContent =
   | { kind: "text"; text: string }
@@ -22,7 +33,7 @@ export type ArtifactContent =
 export interface Feedback {
   feedbackId: string;
   revisionId: string;
-  source: "tutor" | "teacher" | "adult";
+  source: "tutor_ai" | "adult";
   text: string;
   currency: "current" | "stale";
   createdAt: string;
@@ -34,7 +45,7 @@ export interface Project {
   question: string;
   objectives: Array<{ objectiveId: string; label: string; subject: string }>;
   state: ProjectStatus;
-  milestones: Array<{ milestoneId: string; label: string; state: "todo" | "done"; dueAt?: string | null; version: number }>;
+  milestones: Array<{ milestoneId: string; label: string; state: ContractMilestoneStatus; dueAt?: string | null; version: number }>;
   artifacts: Array<{
     artifactId: string;
     title: string;
@@ -44,7 +55,7 @@ export interface Project {
     conflict: null | { theirs: string; yours: string };
   }>;
   feedback: Feedback[];
-  suggestions: Array<{ suggestionId: string; revisionId: string; source: "tutor" | "adult"; text: string; state: "open" | "accepted" | "rejected" | "stale" }>;
+  suggestions: Array<{ suggestionId: string; revisionId: string; source: SuggestionSource; text: string; state: SuggestionStatus }>;
   workload?: { plannerItemId: string | null };
   evidence?: { state: "not_evaluated" | "pending_review" | "linked"; criteria: string[] };
 }
@@ -57,7 +68,7 @@ export interface ProjectSummary {
 export interface ProjectTemplate {
   templateId: string; title: string; question: string; objectiveIds?: string[];
   objectives?: Array<{ objectiveId: string; label: string; subject: string }>;
-  subjectKeys?: string[]; responseMethods?: string[]; milestones?: unknown[]; objectiveRefs?: unknown[];
+  subjectKeys?: string[]; responseMethods?: ProjectResponseMethod[]; milestones?: unknown[]; objectiveRefs?: unknown[];
 }
 export interface PortfolioEntry {
   entryId: string;
@@ -72,8 +83,9 @@ export interface PortfolioEntry {
 export interface PortfolioShare {
   shareId: string;
   revisionId: string;
-  audience: Array<{ kind: string; label: string }>;
-  state: "active" | "revoked" | "acknowledged";
+  audience: Array<{ kind: PortfolioShareAudience | string; label: string }>;
+  audienceNames?: string[];
+  state: "active" | "revoked" | "expired" | "acknowledged";
   createdAt: string;
   downloadedCopies?: number;
   copyNotice?: string;

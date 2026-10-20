@@ -6,4 +6,6 @@ export interface LxCallInit {
   method?: string;
   body?: unknown;
   idempotencyKey?: string;
+  rawBody?: boolean;
+  contentType?: string;
 }

@@ -102,6 +102,7 @@ export function LearnerProjectWorkspace({ tablet = false }: Props) {
   const [reflection, setReflection] = React.useState("");
   const [altText, setAltText] = React.useState("");
   const [photoUri, setPhotoUri] = React.useState<string | null>(null);
+  const [photoMime, setPhotoMime] = React.useState<string | null>(null);
   const [conflict, setConflict] = React.useState<ProjectConflict | null>(null);
   const [message, setMessage] = React.useState("");
   const [portfolioMessage, setPortfolioMessage] = React.useState("");
@@ -155,7 +156,13 @@ export function LearnerProjectWorkspace({ tablet = false }: Props) {
   };
   const addToPortfolio = async () => {
     if (!artifact || !revisionId) return;
-    const result = await lx.addPortfolioEntry({ projectId, revisionId });
+    const result = await lx.addPortfolioEntry({
+      learnerId: currentUser?.userId ?? "",
+      projectId,
+      artifactId: artifact.artifactId,
+      revisionId,
+      title: artifact.title || project?.question || "",
+    });
     setPortfolioMessage(result.ok ? t("portfolio.entryPrivate") : t("projects.addToPortfolioFailed"));
   };
   const capture = async () => {
@@ -163,15 +170,18 @@ export function LearnerProjectWorkspace({ tablet = false }: Props) {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) { setMessage(t("projects.photoUploadUnavailable")); return; }
     const result = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"] });
-    if (!result.canceled) setPhotoUri(result.assets[0]?.uri ?? null);
+    if (!result.canceled) {
+      setPhotoUri(result.assets[0]?.uri ?? null);
+      setPhotoMime(result.assets[0]?.mimeType ?? null);
+    }
   };
   return <Page title={project.question}><View style={tablet ? styles.row : styles.column}>
     <View style={styles.column}><View style={styles.card}><Heading>{t("projects.yourWork")}</Heading>{artifact ? <Field label={t("projects.artifactTextLabel", { title: artifact.title })} value={text} onChangeText={saveDraft} multiline /> : <Notice>{t("projects.differentWorkKind")}</Notice>}<Button label={t("projects.saveVersion")} onPress={() => void save()} primary />{message ? <Notice>{message}</Notice> : null}
       {conflict ? <View style={styles.card}><Heading>{t("projects.versionConflict")}</Heading><View style={tablet ? styles.row : styles.column}><Notice>{`${t("projects.yourVersion")}: ${conflict.mine}`}</Notice><Notice>{`${t("projects.otherVersion")}: ${conflict.theirs}`}</Notice></View><Button label={t("projects.keepMine")} onPress={() => void resolveConflict(conflict.mineRevisionId, conflict.theirsRevisionId)} /><Button label={t("projects.keepOther")} onPress={() => void resolveConflict(conflict.theirsRevisionId, conflict.mineRevisionId)} /><Button label={t("projects.putBothTogether")} onPress={() => void resolveConflict(conflict.theirsRevisionId, undefined, `${conflict.theirs}\n\n${conflict.mine}`)} /></View> : null}
-      <Field label={t("projects.photoDescriptionRequired")} value={altText} onChangeText={setAltText} /><Button label={t("projects.addPhoto")} onPress={() => void capture()} disabled={!altText.trim()} />{photoUri ? <Button label={t("projects.choosePhoto")} onPress={() => void lx.uploadProjectPhoto(projectId, photoUri, altText).then((r) => setMessage(r.ok ? t(`projects.photoStates.${r.data.state}`) : t("projects.photoUploadUnavailable")))} /> : null}
+      <Field label={t("projects.photoDescriptionRequired")} value={altText} onChangeText={setAltText} /><Button label={t("projects.addPhoto")} onPress={() => void capture()} disabled={!altText.trim()} />{photoUri ? <Button label={t("projects.choosePhoto")} onPress={() => void lx.uploadProjectPhoto(projectId, photoUri, altText, photoMime ?? undefined).then((r) => setMessage(r.ok ? t(`projects.photoStates.${r.data.state}`) : t("projects.photoUploadUnavailable")))} /> : null}
     </View></View>
-    <View style={styles.column}><View style={styles.card}><Heading>{t("projects.versionHistory")}</Heading>{artifact?.revisions.map((revision) => <View key={revision.revisionId} style={styles.notice}><Text style={styles.body}>{new Date(revision.createdAt).toLocaleString()}</Text>{revision.content.kind === "text" ? <Text style={styles.body}>{revision.content.text}</Text> : null}<View style={styles.row}>{revision.contributions.map((contribution, index) => <Text key={`${revision.revisionId}-${index}`} style={styles.body}>{t(`projects.contributions.${contribution.by === "learner" ? "me" : contribution.by === "adult" ? "adultHelped" : "acceptedTutorIdea"}`)}</Text>)}</View></View>)}</View><View style={styles.card}><Heading>{t("projects.feedback")}</Heading>{project.feedback.length ? project.feedback.map((item) => <Notice key={item.feedbackId}>{`${item.text}${item.revisionId !== revisionId ? ` — ${t("projects.earlierVersion")}` : ""}`}</Notice>) : <Text style={styles.body}>{t("projects.noFeedback")}</Text>}<Button label={t("projects.askTutorFeedback")} onPress={() => void lx.requestTutorFeedback(projectId, revisionId).then((r) => setMessage(r.ok ? t("projects.feedbackRequestSent") : t("projects.feedbackRequestFailed")))} /></View>
-      <View style={styles.card}><Heading>{t("projects.tutorIdeas")}</Heading>{project.suggestions.filter((s) => s.state === "open").map((suggestion) => <View key={suggestion.suggestionId}><Text style={styles.body}>{suggestion.text}</Text><Button label={t("projects.accept")} onPress={() => void lx.decideSuggestion(projectId, suggestion.suggestionId, "accept").then((r) => { if (r.ok) void reload(); })} /><Button label={t("projects.notNow")} onPress={() => void lx.decideSuggestion(projectId, suggestion.suggestionId, "reject").then((r) => { if (r.ok) void reload(); })} /></View>)}</View>
+    <View style={styles.column}><View style={styles.card}><Heading>{t("projects.versionHistory")}</Heading>{artifact?.revisions.map((revision) => <View key={revision.revisionId} style={styles.notice}><Text style={styles.body}>{new Date(revision.createdAt).toLocaleString()}</Text>{revision.content.kind === "text" ? <Text style={styles.body}>{revision.content.text}</Text> : null}<View style={styles.row}>{revision.contributions.map((contribution, index) => <Text key={`${revision.revisionId}-${index}`} style={styles.body}>{t(`projects.contributions.${contribution.kind === "learner_authored" ? "me" : contribution.kind === "adult_suggestion_accepted" || contribution.kind === "adult_entered_for_learner" || contribution.kind === "adult_scribed_learner_words" ? "adultHelped" : "acceptedTutorIdea"}`)}</Text>)}</View></View>)}</View><View style={styles.card}><Heading>{t("projects.feedback")}</Heading>{project.feedback.length ? project.feedback.map((item) => <Notice key={item.feedbackId}>{`${item.text}${item.revisionId !== revisionId ? ` — ${t("projects.earlierVersion")}` : ""}`}</Notice>) : <Text style={styles.body}>{t("projects.noFeedback")}</Text>}<Button label={t("projects.askTutorFeedback")} onPress={() => void lx.requestTutorFeedback(projectId, revisionId).then((r) => setMessage(r.ok ? t("projects.feedbackRequestSent") : t("projects.feedbackRequestFailed")))} /></View>
+      <View style={styles.card}><Heading>{t("projects.tutorIdeas")}</Heading>{project.suggestions.filter((s) => s.state === "proposed").map((suggestion) => <View key={suggestion.suggestionId}><Text style={styles.body}>{suggestion.text}</Text><Button label={t("projects.accept")} onPress={() => void lx.decideSuggestion(projectId, suggestion.suggestionId, "accept").then((r) => { if (r.ok) void reload(); })} /><Button label={t("projects.notNow")} onPress={() => void lx.decideSuggestion(projectId, suggestion.suggestionId, "reject").then((r) => { if (r.ok) void reload(); })} /></View>)}</View>
       <View style={styles.card}><Heading>{t("projects.milestones")}</Heading>{project.milestones.map((milestone) => <Button key={milestone.milestoneId} label={`${milestone.label} — ${milestone.state === "done" ? t("projects.done") : t("projects.markDone")}`} onPress={() => void lx.completeMilestone(projectId, milestone.milestoneId, project.version).then((r) => { if (r.ok) void reload(); })} />)}<Heading>{t("projects.finishReflection")}</Heading><Field label={t("reflection.tried")} value={reflection} onChangeText={setReflection} multiline /><Button label={t("projects.finishProject")} primary onPress={() => void finish(false)} /><Button label={t("reflection.skip")} onPress={() => void finish(true)} /><Button label={t("projects.addToPortfolio")} onPress={() => void addToPortfolio()} />{portfolioMessage ? <Notice>{portfolioMessage}</Notice> : null}</View>
     </View></View></Page>;
 }
@@ -222,12 +232,13 @@ type PinnedRevisionState =
 
 function PortfolioScreen({ parent }: { parent: boolean }) {
   const t = useTranslations("learningExperience");
-  const { currentUser } = useApp();
-  const learnerId = currentUser?.userId ?? "";
+  const { currentUser, activeLearnerId } = useApp();
+  const learnerId = parent ? activeLearnerId ?? "" : currentUser?.userId ?? "";
   const [entries, setEntries] = React.useState<PortfolioEntry[] | null>(null);
   const [revisions, setRevisions] = React.useState<Record<string, PinnedRevisionState>>({});
   const [audiences, setAudiences] = React.useState<SupportAudience[]>([]);
   const [selectedAudience, setSelectedAudience] = React.useState<Record<string, string>>({});
+  const [previewedAudience, setPreviewedAudience] = React.useState<Record<string, string>>({});
   const [previewEntryId, setPreviewEntryId] = React.useState<string | null>(null);
   const [message, setMessage] = React.useState("");
   React.useEffect(() => {
@@ -237,7 +248,7 @@ function PortfolioScreen({ parent }: { parent: boolean }) {
         if (active && result.ok) setAudiences(result.data.audiences);
       });
     }
-    const request = parent ? lx.getSharedPortfolio() : lx.getPortfolio(learnerId);
+    const request = parent ? lx.getSharedPortfolio(learnerId) : lx.getPortfolio(learnerId);
     void request.then(async (result) => {
       if (!active) return;
       if (!result.ok) {
@@ -291,9 +302,20 @@ function PortfolioScreen({ parent }: { parent: boolean }) {
           {showPinnedRevision()}
           {!parent ? <>
             <Text style={styles.body}>{t("portfolio.chooseWhoCanSee")}</Text>
-            {audiences.filter((item) => ["guardian", "teacher", "care_team"].includes(item.kind)).map((item) => <Button key={item.relationshipId} label={item.label} selected={audienceId === item.relationshipId} onPress={() => setSelectedAudience((old) => ({ ...old, [entry.entryId]: item.relationshipId }))} />)}
+            {audiences.filter((item) => ["guardian", "teacher", "care_team"].includes(item.kind)).map((item) => <Button key={item.relationshipId} label={item.label} selected={audienceId === item.relationshipId} onPress={() => {
+              setSelectedAudience((old) => ({ ...old, [entry.entryId]: item.relationshipId }));
+              setPreviewedAudience((old) => ({ ...old, [entry.entryId]: "" }));
+              void lx.previewPortfolioShare(entry.entryId, item.kind).then((result) => {
+                if (!result.ok) {
+                  setMessage(t("portfolio.shareFailed"));
+                  return;
+                }
+                setRevisions((old) => ({ ...old, [entry.entryId]: { state: "ready", revision: result.data.revision } }));
+                setPreviewedAudience((old) => ({ ...old, [entry.entryId]: item.relationshipId }));
+              });
+            }} />)}
             {audience ? <Notice>{t("portfolio.preview", { audience: audience.label, title: entry.title })}</Notice> : null}
-            <Button label={t("portfolio.shareThisVersion")} disabled={!audience || pinned.state !== "ready"} onPress={() => {
+            <Button label={t("portfolio.shareThisVersion")} disabled={!audience || pinned.state !== "ready" || previewedAudience[entry.entryId] !== audienceId} onPress={() => {
               if (!audience) return;
               void lx.sharePortfolioEntry(entry.entryId, {
                 audience: [{ kind: audience.kind as "guardian" | "teacher" | "care_team", relationshipId: audience.relationshipId }],

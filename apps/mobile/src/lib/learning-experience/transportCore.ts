@@ -38,7 +38,8 @@ export function createLxTransport(deps: LxTransportDependencies) {
     }
     const headers: Record<string, string> = { accept: "application/json", ...deps.authHeaders() };
     const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
-    if (init.body !== undefined && !isFormData) headers["content-type"] = "application/json";
+    if (init.body !== undefined && init.rawBody) headers["content-type"] = init.contentType ?? "application/octet-stream";
+    else if (init.body !== undefined && !isFormData) headers["content-type"] = "application/json";
     if (method !== "GET") headers["Idempotency-Key"] = init.idempotencyKey ?? deps.newIdempotencyKey();
     let response: Response;
     try {
@@ -46,7 +47,9 @@ export function createLxTransport(deps: LxTransportDependencies) {
         method,
         headers,
         credentials: "include",
-        ...(init.body === undefined ? {} : { body: isFormData ? (init.body as FormData) : JSON.stringify(init.body) }),
+        ...(init.body === undefined ? {} : {
+          body: isFormData ? (init.body as FormData) : init.rawBody ? (init.body as BodyInit) : JSON.stringify(init.body),
+        }),
       });
     } catch {
       return { ok: false, kind: "offline", status: null, error: null, body: null };

@@ -34,6 +34,7 @@ jest.mock("@mobile/AppContext", () => ({
   LEARNING_EXPERIENCE_HANDOFF_KEY: "learning-experience-handoff",
   useApp: () => ({
     currentUser: { userId: mockUserId },
+    activeLearnerId: "learner-1",
     intent: mockIntent,
     navigate: mockNavigate,
     logout: mockLogout,
@@ -53,6 +54,7 @@ jest.mock("@mobile/lib/learning-experience/capabilities", () => ({
     status: "ready",
     caps: { offlinePackages: { platforms: ["ios", "android"] } },
   }),
+  useLearningExperienceAvailability: () => true,
   isLxEnabled: () => true,
 }));
 
@@ -78,6 +80,7 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   getLearnerGoals: jest.fn(),
   getOfflineCatalog: jest.fn(),
   getPinnedRevision: jest.fn(),
+  previewPortfolioShare: jest.fn(),
   getProject: jest.fn(),
   getSharedPortfolio: jest.fn(),
   getSupportAudiences: jest.fn(),
@@ -132,7 +135,7 @@ const projectFixture = {
       parentRevisionId: null,
       createdAt: "2026-01-01T00:00:00.000Z",
       content: { kind: "text" as const, text: "Starting plan" },
-      contributions: [{ by: "learner" as const, actorLabel: "Me" }],
+      contributions: [{ kind: "learner_authored" as const, actorLabel: "Me" }],
     }],
   }],
   milestones: [],
@@ -202,6 +205,11 @@ beforeEach(() => {
   api.getSharedPortfolio.mockResolvedValue(ok({ entries: [] }));
   api.getSupportAudiences.mockResolvedValue(ok({ audiences: [] }));
   api.getPinnedRevision.mockResolvedValue(ok({ revisionId: "pinned-revision", content: { kind: "text", text: "Pinned garden plan" } }));
+  api.previewPortfolioShare.mockResolvedValue(ok({
+    revision: { revisionId: "pinned-revision", content: { kind: "text", text: "Pinned garden plan" } },
+    copyNotice: "portfolio.downloadedCopiesNotice",
+    members: [{ displayName: "Caregiver" }],
+  }));
   api.revokePortfolioShare.mockResolvedValue(ok({}));
   api.getLearnerGoals.mockResolvedValue(ok({ goals: [] }));
   api.getSupportCard.mockResolvedValue(failed("not_found"));
@@ -213,7 +221,7 @@ beforeEach(() => {
   api.deleteClassGroup.mockResolvedValue(ok({}));
   api.createClassSession.mockResolvedValue(ok({ sessionId: "session-1", classId: "class-1", objectiveId: "objective-1", state: "active", seq: 1 }));
   api.getClassroomLive.mockResolvedValue(ok(liveFixture));
-  api.sendClassroomCommand.mockResolvedValue(ok({ commandId: "command-1", seq: 4, expiresAt: "", applied: ["learner-1"], skipped: [{ learnerId: "learner-2", reason: "personal_break" }] }));
+  api.sendClassroomCommand.mockResolvedValue(ok({ command: { disposition: "applied" }, session: {}, replayed: false }));
   api.getOfflineCatalog.mockResolvedValue(ok({ packages: [] }));
   api.getLearnerCoLearningStatus.mockResolvedValue(ok({ active: false }));
   api.createCoLearningInvitation.mockResolvedValue(ok({ invitationId: "inv-1", code: "ABC123", expiresAt: new Date(Date.now() + 60_000).toISOString() }));
@@ -280,7 +288,13 @@ describe("mobile learning-experience screens", () => {
     expect(await screen.findByText("projects.contributions.me")).toBeTruthy();
     expect(screen.getByText(/projects\.earlierVersion/)).toBeTruthy();
     fireEvent.press(screen.getByLabelText("projects.addToPortfolio"));
-    await waitFor(() => expect(api.addPortfolioEntry).toHaveBeenCalledWith({ projectId: "project-1", revisionId: "base-revision" }));
+    await waitFor(() => expect(api.addPortfolioEntry).toHaveBeenCalledWith({
+      learnerId: "learner-1",
+      projectId: "project-1",
+      artifactId: "artifact-1",
+      revisionId: "base-revision",
+      title: "Garden plan",
+    }));
     fireEvent.press(await screen.findByLabelText("reflection.skip"));
     await waitFor(() => expect(api.completeProject).toHaveBeenCalledWith("project-1", 7));
     expect(api.saveReflection).not.toHaveBeenCalled();
@@ -306,11 +320,14 @@ describe("mobile learning-experience screens", () => {
     expect(screen.getByText("portfolio.downloadedCopiesNotice")).toBeTruthy();
 
     fireEvent.press(await screen.findByLabelText("Caregiver"));
+    await waitFor(() => expect(api.previewPortfolioShare).toHaveBeenCalledWith("entry-1", "guardian"));
+    await waitFor(() => expect(screen.getByLabelText("portfolio.shareThisVersion").props.accessibilityState?.disabled).toBe(false));
     fireEvent.press(screen.getByLabelText("portfolio.shareThisVersion"));
     await waitFor(() => expect(api.sharePortfolioEntry).toHaveBeenCalledWith("entry-1", {
       audience: [{ kind: "guardian", relationshipId: "guardian-1" }],
       revisionId: "pinned-revision",
     }));
+    expect(api.previewPortfolioShare.mock.invocationCallOrder[0]).toBeLessThan(api.sharePortfolioEntry.mock.invocationCallOrder[0]);
     fireEvent.press(screen.getAllByLabelText("portfolio.revoke")[0]);
     await waitFor(() => expect(api.revokePortfolioShare).toHaveBeenCalledWith("share-1"));
   });
@@ -321,6 +338,7 @@ describe("mobile learning-experience screens", () => {
     const { getByText } = render(<ParentPortfolio />);
     expect(await screen.findByText("portfolio.thisWasUnshared")).toBeTruthy();
     expect(getByText("portfolio.pinnedVersion")).toBeTruthy();
+    expect(api.getSharedPortfolio).toHaveBeenCalledWith("learner-1");
   });
 
   it("posts reflection Skip with skipped true", async () => {
@@ -381,7 +399,7 @@ describe("mobile learning-experience screens", () => {
     expect(mockNavigate).toHaveBeenCalledWith("parent-co-learning");
   });
 
-  it("keeps the live board on the current session and sequence, labels stale evidence, and summarizes command skips", async () => {
+  it("keeps the live board on the current session and sequence, labels stale evidence, and handles stale commands", async () => {
     jest.useFakeTimers();
     let poll = 0;
     api.getClassroomLive.mockImplementation(async () => {
@@ -402,7 +420,7 @@ describe("mobile learning-experience screens", () => {
 
     fireEvent.press(screen.getByLabelText("classroom.pauseAll"));
     await waitFor(() => expect(api.sendClassroomCommand).toHaveBeenCalledWith("session-1", { type: "pause_all", expectedSeq: 3 }));
-    expect(screen.getByText(/classroom\.applied.*classroom\.skipped.*classroom\.skippedBreak/)).toBeTruthy();
+    expect(screen.getByText("classroom.commandDisposition.applied")).toBeTruthy();
     fireEvent.press(screen.getByLabelText("classroom.startGroup"));
     await waitFor(() => expect(api.sendClassroomCommand).toHaveBeenLastCalledWith("session-1", { type: "start_group", targets: { groupId: "group-1" }, expectedSeq: 3 }));
     api.sendClassroomCommand.mockResolvedValue(failed("conflict", "stale_command", { error: "stale_command" }));
