@@ -8,11 +8,101 @@ import {
   iepSourceDocuments,
 } from "@aivo/db";
 import { eq } from "drizzle-orm";
-import { deleteIepDocumentDurably } from "../src/jobs/iep-document-retention.js";
+import { deleteIepDocumentDurably, runIepDocumentRetentionOnce } from "../src/jobs/iep-document-retention.js";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 const skip = dbSuiteSkip();
 if (skip && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1")
   throw new Error("N5 requires DATABASE_URL");
+
+test(
+  "N5 a historical review tombstone completes only after an idempotent storage delete; holds still win",
+  { skip },
+  async () => {
+    const db = createDb(process.env.DATABASE_URL!);
+    try {
+      const [tenant] = await db
+        .insert(tenants)
+        .values({ name: "Synthetic historical deletion" })
+        .returning();
+      const [user] = await db
+        .insert(users)
+        .values({
+          tenantId: tenant.id,
+          role: "LEARNER",
+          name: "Synthetic",
+          email: `${crypto.randomUUID()}@test.local`,
+        })
+        .returning();
+      const [learner] = await db
+        .insert(learners)
+        .values({
+          tenantId: tenant.id,
+          userId: user.id,
+          parentId: user.id,
+          name: "Synthetic",
+        } as any)
+        .returning();
+      const deletedAt = new Date("2026-10-01T12:00Z");
+      const [doc] = await db
+        .insert(iepSourceDocuments)
+        .values({
+          tenantId: tenant.id,
+          learnerId: learner.id,
+          fileName: "synthetic.pdf",
+          mimeType: "application/pdf",
+          sizeBytes: 1,
+          sha256: "a".repeat(64),
+          storageKey: "historical-synthetic",
+          deletedAt,
+          deletionStatus: "review",
+          legalHold: true,
+        })
+        .returning();
+      let calls = 0;
+      const remove = async (key: string) => {
+        assert.equal(key, doc.storageKey);
+        calls++;
+      };
+      assert.equal(
+        await deleteIepDocumentDurably(db, doc.id, new Date(), remove),
+        "held",
+      );
+      assert.equal(calls, 0);
+    await db.insert(iepSourceDocuments).values({ tenantId: tenant.id, learnerId: learner.id, fileName: "held.pdf", mimeType: "application/pdf", sizeBytes: 1, sha256: "b".repeat(64), storageKey: "held-synthetic", legalHold: true, retentionMode: "retain_30d", retainUntil: deletedAt });
+    assert.ok((await runIepDocumentRetentionOnce(db)).skippedLegalHold >= 1);
+      await db
+        .update(iepSourceDocuments)
+        .set({ legalHold: false })
+        .where(eq(iepSourceDocuments.id, doc.id));
+      const now = new Date();
+      assert.equal(
+        await deleteIepDocumentDurably(db, doc.id, now, async () => {
+          calls++;
+          throw new Error("controlled");
+        }),
+        "retrying",
+      );
+      assert.equal(
+        await deleteIepDocumentDurably(
+          db,
+          doc.id,
+          new Date(now.getTime() + 31_000),
+          remove,
+        ),
+        "completed",
+      );
+      const [completed] = await db
+        .select()
+        .from(iepSourceDocuments)
+        .where(eq(iepSourceDocuments.id, doc.id));
+      assert.equal(completed.deletionStatus, "completed");
+      assert.equal(completed.deletedAt?.getTime(), deletedAt.getTime());
+      assert.equal(calls, 2);
+    } finally {
+      await (db as any).$client?.end?.();
+    }
+  },
+);
 test(
   "T13 storage errors retain a durable locator and retry state; a later confirmed delete completes",
   { skip },

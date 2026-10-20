@@ -25,7 +25,7 @@ _lock = threading.Lock()
 _probes: dict[tuple[str, str], int] = {}
 _waits: dict[str, dict[str, Any]] = {}
 _pool: dict[tuple[str, str], float] = {}
-_as_of = 0.0
+_state = {"as_of": 0.0}
 
 
 def probe(work: str, state: str, wait: float | None = None) -> None:
@@ -46,7 +46,6 @@ def probe(work: str, state: str, wait: float | None = None) -> None:
 
 
 def observe_pool(rows: list[Any]) -> None:
-    global _as_of  # process-local last observation, shared SQL is the authority
     with _lock:
         for work in _CLASSES:
             for field in (
@@ -66,7 +65,7 @@ def observe_pool(rows: list[Any]) -> None:
                 _pool[(work, "oldest_wait_seconds")] = float(row["age"] or 0)
             _pool[(work, "active_tenants")] = float(row["active_tenants"])
             _pool[(work, "peak_tenant_active")] = float(row["peak_tenant_active"])
-        _as_of = time.time()
+        _state["as_of"] = time.time()
 
 
 def text_lines(labels: Any) -> list[str]:
@@ -93,5 +92,5 @@ def text_lines(labels: Any) -> list[str]:
             lines.append(
                 f"aivo_shared_capacity_{field}{labels({'workload_class': work})} {value}"
             )
-        lines.append(f"aivo_shared_capacity_observed_at_seconds {_as_of}")
+        lines.append(f"aivo_shared_capacity_observed_at_seconds {_state['as_of']}")
         return lines

@@ -200,6 +200,18 @@ test(
       "provider_accepted",
     );
     assert.equal(calls, 1);
+    const expired = await deliverEmailWithPolicy(
+      db,
+      {
+        ...row,
+        send_kind: "template",
+        template_alias: "mfa_code",
+        created_at: new Date(Date.now() - 2 * 86_400_000),
+      },
+      spy,
+    );
+    assert.equal(expired.status, "suppressed");
+    assert.equal(calls, 1);
     await (db as any).$client?.end?.();
   },
 );

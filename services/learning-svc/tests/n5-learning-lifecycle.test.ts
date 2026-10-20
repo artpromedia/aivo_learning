@@ -14,6 +14,56 @@ const skip = dbSuiteSkip();
 if (skip && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1")
   throw new Error("N5 requires DATABASE_URL");
 
+test(
+  "N5 adult subjects have empty learning data; unknown, child and wrong-tenant aliases still require resolution",
+  { skip },
+  async () => {
+    const db = s.createDb(process.env.DATABASE_URL!);
+    try {
+      const [tenant] = await db
+        .insert(s.tenants)
+        .values({ name: "Synthetic adult lifecycle" })
+        .returning();
+      const [user] = await db
+        .insert(s.users)
+        .values({
+          tenantId: tenant.id,
+          role: "PARENT",
+          name: "Synthetic",
+          email: `${randomUUID()}@test.local`,
+        })
+        .returning();
+      for (const erase of [false, true])
+        assert.deepEqual(
+          await learningData(
+            db,
+            { subjectId: user.id, tenantId: tenant.id },
+            erase,
+          ),
+          { counts: {}, bundle: {} },
+        );
+      await assert.rejects(
+        learningData(db, { subjectId: randomUUID(), tenantId: tenant.id }),
+        /alias_review_required/,
+      );
+      await assert.rejects(
+        learningData(db, { subjectId: user.id, tenantId: randomUUID() }),
+        /alias_review_required/,
+      );
+      await db
+        .update(s.users)
+        .set({ role: "LEARNER" })
+        .where(eq(s.users.id, user.id));
+      await assert.rejects(
+        learningData(db, { subjectId: user.id, tenantId: tenant.id }),
+        /alias_review_required/,
+      );
+    } finally {
+      await (db as any).$client?.end?.();
+    }
+  },
+);
+
 test("T15 every FK child of owned session/outcome parents has an explicit lifecycle disposition", () => {
   const owned = new Set<string>(
     [...LEARNING_DATA, ...LEARNING_PARENTS].map(([name]) => name),
@@ -77,17 +127,15 @@ test(
       })
       .returning();
     const planId = randomUUID();
-    await db
-      .insert(s.tutorLearningPlans)
-      .values({
-        tenantId: tenant.id,
-        learnerId: learner.id,
-        sessionId: session.id,
-        planId,
-        planVersion: 1,
-        tutorKey: "nova",
-        document: {},
-      });
+    await db.insert(s.tutorLearningPlans).values({
+      tenantId: tenant.id,
+      learnerId: learner.id,
+      sessionId: session.id,
+      planId,
+      planVersion: 1,
+      tutorKey: "nova",
+      document: {},
+    });
     const [record] = await db
       .insert(s.tutorOutcomeRecords)
       .values({
@@ -100,16 +148,14 @@ test(
         document: {},
       })
       .returning();
-    await db
-      .insert(s.tutorOutcomeReceiptClaims)
-      .values({
-        tenantId: tenant.id,
-        learnerId: learner.id,
-        sessionId: session.id,
-        outcomeRecordId: record.id,
-        receiptKey: randomUUID(),
-        segmentId: "synthetic",
-      });
+    await db.insert(s.tutorOutcomeReceiptClaims).values({
+      tenantId: tenant.id,
+      learnerId: learner.id,
+      sessionId: session.id,
+      outcomeRecordId: record.id,
+      receiptKey: randomUUID(),
+      segmentId: "synthetic",
+    });
     const subject = { subjectId: user.id, tenantId: tenant.id };
     await db.insert(s.learnerSettings).values({ learnerId: learner.id });
     await assert.rejects(
@@ -124,23 +170,19 @@ test(
     assert.equal(exported.counts.tutor_outcome_records, 1);
     assert.equal(exported.counts.tutor_outcome_receipt_claims, 1);
     const scratchId = randomUUID();
-    await db
-      .insert(s.scratchPadSessions)
-      .values({
-        id: scratchId,
-        tenantId: tenant.id,
-        learnerId: user.id,
-        mode: "draw",
-        template: "blank",
-      });
-    await db
-      .insert(s.scratchPadArtifacts)
-      .values({
-        id: randomUUID(),
-        sessionId: scratchId,
-        tenantId: tenant.id,
-        storageKey: `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic.json`,
-      });
+    await db.insert(s.scratchPadSessions).values({
+      id: scratchId,
+      tenantId: tenant.id,
+      learnerId: user.id,
+      mode: "draw",
+      template: "blank",
+    });
+    await db.insert(s.scratchPadArtifacts).values({
+      id: randomUUID(),
+      sessionId: scratchId,
+      tenantId: tenant.id,
+      storageKey: `scratch-pad/${tenant.id}/${user.id}/${scratchId}/synthetic.json`,
+    });
     await assert.rejects(
       learningData(db, subject, true),
       /owner_review_required:scratch_pad_sessions/,

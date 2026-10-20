@@ -991,7 +991,7 @@
         },
         {
           "file": "tests/n5-learning-lifecycle.test.ts",
-          "minCases": 2
+          "minCases": 3
         },
         {
           "file": "tests/p6-objective-pin.test.ts",
@@ -1360,7 +1360,7 @@
         },
         {
           "file": "test/n5-document-retention.test.ts",
-          "minCases": 3
+          "minCases": 4
         },
         {
           "file": "test/official-evidence-materializer.test.ts",

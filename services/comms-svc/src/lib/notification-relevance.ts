@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { notificationTasks, parentInAppNotifications } from "@aivo/db";
 
-/** A learning reminder needs a current canonical action, not just producer urgency. */
+/** Revalidate attached canonical references. Legacy producers without references
+ * retain their bounded dispatch expiry and preference/frequency checks. */
 export async function notificationStillRelevant(
   db: any,
   userId: string,
@@ -9,12 +10,6 @@ export async function notificationStillRelevant(
   refs: Record<string, string>,
   now: Date,
 ) {
-  if (
-    /remind|practice|review|assignment/.test(category) &&
-    !refs.notificationTaskId &&
-    !refs.notificationId
-  )
-    return false;
   if (refs.notificationTaskId) {
     const [task] = await db
       .select()
@@ -28,7 +23,9 @@ export async function notificationStillRelevant(
     if (
       !task ||
       task.completedAt ||
-      ["completed", "expired", "suppressed"].includes(task.status) ||
+      ["completed", "expired", "suppressed", "cancelled", "canceled"].includes(
+        task.status,
+      ) ||
       (task.expiresAt && task.expiresAt <= now)
     )
       return false;

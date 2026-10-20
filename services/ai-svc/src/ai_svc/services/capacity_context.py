@@ -46,7 +46,7 @@ def capacity_headers(
     if os.environ.get("AIVO_SHARED_CAPACITY", "off").lower() != "on":
         return headers
     from cryptography.hazmat.primitives import hashes, serialization
-    from cryptography.hazmat.primitives.asymmetric import padding
+    from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
     bearer = headers.get("authorization", "").removeprefix("Bearer ")
     try:
@@ -74,6 +74,8 @@ def capacity_headers(
     key = serialization.load_pem_private_key(
         Path(os.environ["AIVO_CAPACITY_CONTEXT_KEY_FILE"]).read_bytes(), password=None
     )
+    if not isinstance(key, rsa.RSAPrivateKey):
+        raise ValueError("capacity_rsa_signing_key_required")
     now = int(time.time())
     claims = {
         "iss": issuer,
@@ -128,10 +130,11 @@ class VerifiedCapacityContextMiddleware:
         ):
             await self.app(scope, receive, send)
             return
-        from ai_svc.auth import require_auth
         from fastapi import HTTPException
         from fastapi.security import HTTPAuthorizationCredentials
         from starlette.datastructures import Headers
+
+        from ai_svc.auth import require_auth
 
         headers = Headers(scope=scope)
         forwarded = headers.get("x-aivo-learner-authorization")

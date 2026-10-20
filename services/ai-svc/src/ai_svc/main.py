@@ -4,7 +4,6 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from ._observability import add_observability
-from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .certification.verify import verify_agentic_boot
 from .error_envelopes import install_error_envelope_handlers
 from .routes.baseline_images import router as baseline_images_router
@@ -24,6 +23,7 @@ from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
 from .routes.term_syllabus import router as term_syllabus_router
 from .routes.transcribe import router as transcribe_router
 from .routes.tutor_agent import router as tutor_agent_router
+from .services.capacity_context import VerifiedCapacityContextMiddleware
 
 app = FastAPI(
     title="AIVO AI Service",

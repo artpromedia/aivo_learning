@@ -1,5 +1,5 @@
 import { createDb } from "@aivo/db";
-import { selectExportArtifactStore } from "../services/export-artifact-store.js";
+import { selectExportArtifactStore } from "../src/services/export-artifact-store.js";
 const db = createDb(process.env.DATABASE_URL!);
 try {
   const store = selectExportArtifactStore(db);

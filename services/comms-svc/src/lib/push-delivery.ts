@@ -15,18 +15,15 @@ import {
 import {
   notificationPushDispatches as dispatches,
   parentNotificationPreferences,
-  users,
 } from "@aivo/db";
-import {
-  civilDayWindow,
-  validTimeZone,
-} from "@aivo/aivo-intelligence-contracts";
+import { civilDayWindow } from "@aivo/aivo-intelligence-contracts";
 import {
   listDeviceTargets,
   deleteInvalidTokens,
   type PushMessage,
 } from "./device-tokens.js";
 import { pushDeliveryDecision } from "./push-delivery-policy.js";
+import { resolveNotificationTimezone } from "./notification-timezone.js";
 import type { PushTarget } from "../providers/push-router.js";
 
 export interface PushDeliveryOutcome {
@@ -175,21 +172,13 @@ export async function dispatchPushRow(
           nextAttemptAt: row.nextAttemptAt.toISOString(),
         },
       };
-    const [user] = await tx
-      .select({ timezone: users.timezone })
-      .from(users)
-      .where(eq(users.id, row.userId));
     const [preference] = await tx
       .select()
       .from(parentNotificationPreferences)
       .where(eq(parentNotificationPreferences.parentId, row.userId));
     const prefs = preference?.prefs ?? {};
-    const timezone = validTimeZone(prefs.quietHours?.timezone)
-      ? prefs.quietHours.timezone
-      : validTimeZone(user?.timezone)
-        ? user.timezone
-        : null;
-    const start = timezone ? civilDayWindow(now, timezone).start : now;
+    const timezone = await resolveNotificationTimezone(tx, row.userId, prefs);
+    const start = civilDayWindow(now, timezone).start;
     const attempts = await tx
       .select({ at: dispatches.attemptedAt })
       .from(dispatches)

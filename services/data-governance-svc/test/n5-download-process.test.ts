@@ -8,7 +8,7 @@ import { createDb } from "@aivo/db";
 import {
   selectExportArtifactStore,
   hashToken,
-} from "../services/export-artifact-store.js";
+} from "../src/services/export-artifact-store.js";
 const skip = !/^postgres(?:ql)?:/.test(process.env.DATABASE_URL ?? "");
 if (skip && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1")
   throw new Error("Native PostgreSQL is required for the N5 process race");

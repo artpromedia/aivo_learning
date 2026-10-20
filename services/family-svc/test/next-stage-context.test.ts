@@ -10,7 +10,23 @@ import {
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import { readLearnerDayContext } from "../src/services/learner-day-context.js";
 import { readSpeechCapturePolicy } from "../src/services/speech-capture-policy.js";
+import {
+  learnerCapturePolicySchema,
+  learnerDayContextSchema,
+} from "../src/routes/next-stage-schemas.js";
 const skip = dbSuiteSkip();
+async function roundTrip(schema: any, payload: unknown) {
+  const Fastify = (await import("fastify")).default;
+  const app = Fastify({ logger: false });
+  try {
+    app.get("/read", { schema }, async () => payload);
+    const result = await app.inject("/read");
+    assert.equal(result.statusCode, 200, result.body);
+    assert.deepEqual(result.json(), JSON.parse(JSON.stringify(payload)));
+  } finally {
+    await app.close();
+  }
+}
 async function seed() {
   const db = s.createDb(process.env.DATABASE_URL!);
   const [tenant] = await db
@@ -86,6 +102,19 @@ test(
         (await readSpeechCapturePolicy(db, learner.id, input)).responseLanguage,
         "ar",
       );
+      await roundTrip(
+        learnerCapturePolicySchema,
+        await readSpeechCapturePolicy(db, learner.id, input),
+      );
+      await roundTrip(
+        learnerCapturePolicySchema,
+        await readSpeechCapturePolicy(db, learner.id, { legacy: "true" }),
+      );
+      assert.equal(
+        (await readSpeechCapturePolicy(db, learner.id, { legacy: "true" }))
+          .allowed,
+        true,
+      );
       shell.state.stepIndex = 1;
       await db
         .update(s.lessonSessions)
@@ -99,6 +128,11 @@ test(
         .update(s.consents)
         .set({ revokedAt: new Date() })
         .where(eq(s.consents.id, consent.id));
+      assert.equal(
+        (await readSpeechCapturePolicy(db, learner.id, { legacy: "true" }))
+          .allowed,
+        false,
+      );
       assert.equal(
         (
           await readSpeechCapturePolicy(db, learner.id, {
@@ -122,40 +156,35 @@ test(
   async () => {
     const { db, tenant, user, learner } = await seed();
     const now = new Date("2026-10-20T00:30:00Z");
-    await db
-      .insert(s.holidayLearningPreferences)
-      .values({
-        tenantId: tenant.id,
-        learnerId: learner.id,
-        parentId: user.id,
-        timezone: "America/Chicago",
-        maxMinutesPerDay: 15,
-        restDays: ["2026-10-19"],
-      });
-    await db
-      .insert(s.teacherLessonAssignments)
-      .values({
-        tenantId: tenant.id,
-        teacherId: user.id,
-        title: "Synthetic school work",
-        subject: "math",
-        learnerIds: [learner.id],
-        metadata: { estimatedMinutes: 20 },
-        dueAt: new Date(now.getTime() + 60 * 60_000),
-      });
-    await db
-      .insert(s.lessonSessions)
-      .values({
-        tenantId: tenant.id,
-        learnerId: learner.id,
-        tutorSku: "nova",
-        subject: "math",
-        status: "COMPLETED",
-        contentType: "LESSON",
-        durationSeconds: 600,
-        completedAt: new Date(now.getTime() - 30 * 60_000),
-      } as any);
+    await db.insert(s.holidayLearningPreferences).values({
+      tenantId: tenant.id,
+      learnerId: learner.id,
+      parentId: user.id,
+      timezone: "America/Chicago",
+      maxMinutesPerDay: 15,
+      restDays: ["2026-10-19"],
+    });
+    await db.insert(s.teacherLessonAssignments).values({
+      tenantId: tenant.id,
+      teacherId: user.id,
+      title: "Synthetic school work",
+      subject: "math",
+      learnerIds: [learner.id],
+      metadata: { estimatedMinutes: 20 },
+      dueAt: new Date(now.getTime() + 60 * 60_000),
+    });
+    await db.insert(s.lessonSessions).values({
+      tenantId: tenant.id,
+      learnerId: learner.id,
+      tutorSku: "nova",
+      subject: "math",
+      status: "COMPLETED",
+      contentType: "LESSON",
+      durationSeconds: 600,
+      completedAt: new Date(now.getTime() - 30 * 60_000),
+    } as any);
     const context = await readLearnerDayContext(db, learner.id, tenant.id, now);
+    await roundTrip(learnerDayContextSchema, context);
     assert.equal(context.availableMinutes, 15);
     assert.equal(context.assignments.length, 1);
     assert.equal(context.completed[0].minutes, 10);

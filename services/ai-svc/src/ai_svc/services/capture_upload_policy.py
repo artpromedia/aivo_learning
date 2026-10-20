@@ -18,14 +18,19 @@ async def require_capture_upload(
     generation: str | None,
     locale: str | None,
     client: httpx.AsyncClient | None = None,
+    allow_legacy: bool = False,
 ) -> dict[str, Any]:
+    # Transitional shape used by the shipped stage-runtime hook. Partial new
+    # metadata is never downgraded to this lane. Retire after the client rollout.
+    legacy = (
+        allow_legacy
+        and all(value is None for value in (session_id, turn_id, generation))
+        and os.environ.get("AIVO_LEGACY_SPEECH_UPLOADS", "on").lower() == "on"
+    )
     if (
         not authorization
         or not authorization.startswith("Bearer ")
-        or not session_id
-        or not turn_id
-        or not generation
-        or not locale
+        or (not legacy and (not session_id or not turn_id or not generation or not locale))
     ):
         raise HTTPException(
             status_code=403, detail="capture_authorization_context_required"
@@ -38,7 +43,7 @@ async def require_capture_upload(
         try:
             response = await connection.get(
                 f"{base}/api/family/learner/capture-policy",
-                params={"sessionId": session_id, "turnId": turn_id},
+                params={"legacy": "true"} if legacy else {"sessionId": session_id, "turnId": turn_id},
                 headers={"authorization": authorization},
                 timeout=5.0,
             )
@@ -49,15 +54,16 @@ async def require_capture_upload(
             ) from None
         if (
             response.status_code != 200
-            or policy.get("version") != "speech-capture/v1"
+            or policy.get("version") != ("speech-capture/legacy-v1" if legacy else "speech-capture/v1")
             or not policy.get("allowed")
             or policy.get("tenantId") != tenant_id
-            or policy.get("sessionId") != session_id
-            or policy.get("turnId") != turn_id
+            or (not legacy and (policy.get("sessionId") != session_id or policy.get("turnId") != turn_id))
         ):
             raise HTTPException(status_code=403, detail="capture_not_authorized")
+        if legacy:
+            return policy
         expected = str(policy.get("responseLanguage") or "").lower()
-        language = locale.lower().replace("_", "-")
+        language = (locale or "").lower().replace("_", "-")
         if not expected or not (
             language == expected
             or ("-" not in expected and language.startswith(expected + "-"))

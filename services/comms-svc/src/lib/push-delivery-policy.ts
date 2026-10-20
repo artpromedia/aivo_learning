@@ -36,7 +36,8 @@ export function pushDeliveryDecision(input: {
     reason,
     nextAttemptAt: null,
   });
-  if (!validNotificationPreferences(prefs)) return suppress("preferences_invalid");
+  if (!validNotificationPreferences(prefs))
+    return suppress("preferences_invalid");
   if (input.expiresAt <= now) return suppress("expired");
   if (!input.relevant) return suppress("no_longer_relevant");
   if (prefs.push?.enabled === false) return suppress("push_disabled");
@@ -67,8 +68,7 @@ export function pushDeliveryDecision(input: {
     ? prefs.quietHours.timezone
     : validTimeZone(input.timezone)
       ? input.timezone
-      : null;
-  if (!tz) return suppress("timezone_unavailable");
+      : "UTC";
   const defer = (reason: string, until: Date) =>
     until < input.expiresAt
       ? { status: "deferred" as const, reason, nextAttemptAt: until }

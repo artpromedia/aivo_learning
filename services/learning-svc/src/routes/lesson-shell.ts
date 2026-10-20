@@ -2820,8 +2820,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // response is replayed verbatim, never re-derived.
         const verdictSnapshot: VerdictSnapshot = {
           result: outcome.result,
-          scoringVersion: outcome.scoringVersion,
-          responseInterpretation: outcome.responseInterpretation,
+          scoringVersion: "scoringVersion" in outcome ? outcome.scoringVersion : undefined,
+          responseInterpretation: "responseInterpretation" in outcome ? outcome.responseInterpretation : undefined,
           feedback: outcome.feedback,
           revealHint: outcome.revealHint,
           revealAnotherWay: outcome.revealAnotherWay,

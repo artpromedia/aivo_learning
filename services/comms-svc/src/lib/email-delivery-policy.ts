@@ -6,11 +6,9 @@ import {
   parentNotificationPreferences,
   users,
 } from "@aivo/db";
-import {
-  civilDayWindow,
-  validTimeZone,
-} from "@aivo/aivo-intelligence-contracts";
+import { civilDayWindow } from "@aivo/aivo-intelligence-contracts";
 import { pushDeliveryDecision } from "./push-delivery-policy.js";
+import { resolveNotificationTimezone } from "./notification-timezone.js";
 import type { ReservedEmailRow } from "./email-outbox.js";
 
 export async function deliverEmailWithPolicy<T>(
@@ -22,6 +20,16 @@ export async function deliverEmailWithPolicy<T>(
   | { status: "provider_accepted"; result: T }
   | { status: "suppressed" | "deferred"; reason: string; nextAttemptAt?: Date }
 > {
+  const createdAt = new Date(row.created_at ?? now);
+  const declaredExpiry = row.metadata?.expiresAt
+    ? Date.parse(row.metadata.expiresAt)
+    : createdAt.getTime() + 24 * 3_600_000;
+  if (!Number.isFinite(createdAt.getTime()) || !Number.isFinite(declaredExpiry))
+    return { status: "suppressed", reason: "expiry_unavailable" };
+  const expiresAt = new Date(
+    Math.min(createdAt.getTime() + 24 * 3_600_000, declaredExpiry),
+  );
+  if (expiresAt <= now) return { status: "suppressed", reason: "expired" };
   // Only a fixed server-rendered authentication template can be essential.
   // A raw message's tag, metadata or urgency never grants this exemption.
   const essential =
@@ -34,8 +42,12 @@ export async function deliverEmailWithPolicy<T>(
     .from(users)
     .where(sql`lower(${users.email}) = lower(${row.to_email})`)
     .limit(2);
+  if (matches.length === 0) {
+    // Invitations and other transactional messages legitimately precede an account.
+    // The durable outbox still owns retries and expiry; no preferences are invented.
+    return { status: "provider_accepted", result: await send() };
+  }
   if (matches.length !== 1) {
-    if (essential) return { status: "provider_accepted", result: await send() };
     return {
       status: "suppressed",
       reason: "recipient_preferences_unavailable",
@@ -51,11 +63,7 @@ export async function deliverEmailWithPolicy<T>(
       .from(parentNotificationPreferences)
       .where(eq(parentNotificationPreferences.parentId, user.id));
     const prefs = prefsRow?.prefs ?? {};
-    const tz = validTimeZone(prefs.quietHours?.timezone)
-      ? prefs.quietHours.timezone
-      : validTimeZone(user.timezone)
-        ? user.timezone
-        : null;
+    const tz = await resolveNotificationTimezone(tx, user.id, prefs);
     const attempts = await tx
       .select({ at: dispatches.attemptedAt })
       .from(dispatches)
@@ -64,17 +72,15 @@ export async function deliverEmailWithPolicy<T>(
           eq(dispatches.userId, user.id),
           eq(dispatches.channel, "email"),
           isNotNull(dispatches.attemptedAt),
-          gte(dispatches.attemptedAt, tz ? civilDayWindow(now, tz).start : now),
+          gte(dispatches.attemptedAt, civilDayWindow(now, tz).start),
         ),
       )
       .orderBy(sql`${dispatches.attemptedAt} DESC`);
     const category = (row.template_alias ?? row.tag ?? "other").slice(0, 60);
     const perCategory = prefs[category] ?? {};
     const email = prefs.email ?? {};
-    const expiresAt = new Date(
-      new Date(row.created_at ?? now).getTime() + 24 * 3_600_000,
-    );
-    const digestDaily = (email.digest ?? "daily") === "daily";
+
+    const digestDaily = email.digest === "daily";
     const mapped = {
       ...prefs,
       push: {
@@ -82,7 +88,10 @@ export async function deliverEmailWithPolicy<T>(
         maxPerDay: digestDaily ? 1 : email.maxPerDay,
         minIntervalMinutes: digestDaily ? 1440 : email.minIntervalMinutes,
       },
-      [category]: { ...perCategory, push: perCategory === false ? false : perCategory.email },
+      [category]: {
+        ...perCategory,
+        push: perCategory === false ? false : perCategory.email,
+      },
     };
     const relevant = await notificationStillRelevant(
       tx,
@@ -110,7 +119,7 @@ export async function deliverEmailWithPolicy<T>(
         reason: "marketing_disabled",
         nextAttemptAt: null,
       };
-    if (essential)
+    if (essential && relevant)
       policy = {
         status: "eligible",
         reason: "governed_authentication_template",

@@ -77,7 +77,23 @@ export async function learningData(
             : undefined,
         ),
       );
-    if (!rows.length) throw new Error("learning_subject_alias_review_required");
+    if (!rows.length) {
+      // Adult DSARs fan out to every subscriber. A verified non-learner user
+      // has no child learning data; unresolved/wrong-tenant aliases still fail.
+      const [user] = await tx
+        .select({ role: s.users.role })
+        .from(s.users)
+        .where(
+          and(
+            eq(s.users.id, uid),
+            subject.tenantId
+              ? eq(s.users.tenantId, subject.tenantId)
+              : undefined,
+          ),
+        );
+      if (user && user.role !== "LEARNER") return { counts: {}, bundle: {} };
+      throw new Error("learning_subject_alias_review_required");
+    }
     if (!subject.tenantId && new Set(rows.map((r: any) => r.tenantId)).size > 1)
       throw new Error("learning_subject_tenant_required");
     const aliases: string[] = [
