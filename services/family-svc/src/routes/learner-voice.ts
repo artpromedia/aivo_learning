@@ -113,7 +113,7 @@ function sendInputError(reply: FastifyReply, err: unknown) {
 }
 
 function voiceEnabled(): boolean {
-  return (resolveEnterpriseFlags(process.env) as unknown as Record<string, boolean>).learnerVoice === true;
+  return resolveEnterpriseFlags(process.env).learnerVoice === true;
 }
 
 function featureDisabled(reply: FastifyReply) {

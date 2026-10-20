@@ -31,7 +31,17 @@ export type ExperienceFeature = "co_learning" | "projects" | "portfolio" | "clas
 
 /** Read at request time so a ConfigMap flip / kill switch applies without a restart. */
 export function experienceEnabled(flag: ExperienceFlag): boolean {
-  return (resolveEnterpriseFlags(process.env) as unknown as Record<string, boolean>)[flag] === true;
+  const flags = resolveEnterpriseFlags(process.env);
+  switch (flag) {
+    case "coLearningCoach":
+      return flags.coLearningCoach === true;
+    case "learnerProjectsPortfolio":
+      return flags.learnerProjectsPortfolio === true;
+    case "classroomLiveSessions":
+      return flags.classroomLiveSessions === true;
+    case "offlineLearningPackages":
+      return flags.offlineLearningPackages === true;
+  }
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
