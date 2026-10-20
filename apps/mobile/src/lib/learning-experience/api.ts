@@ -1,143 +1,725 @@
+import * as Crypto from "expo-crypto";
+import * as FileSystem from "expo-file-system/legacy";
+import { VOICE_SHARE_AUDIENCES, type LearnerExpression, type ReflectionPrompt, type VoiceShareAudience } from "@aivo/aivo-intelligence-contracts";
+import {
+  acknowledgeLearnerVoiceShare,
+  createLearnerVoiceGoal,
+  createLearnerVoiceShare,
+  createSupportCardRevision,
+  getLearnerSupportCard,
+  getLearnerVoiceOverview,
+  listAdultSharedVoice,
+  previewLearnerVoiceShare,
+  revokeLearnerVoiceShare,
+  submitLearnerVoiceReflection,
+  updateLearnerVoiceGoal,
+} from "@/lib/api/learning-experience/learner-voice";
+import type { Result } from "@/lib/contracts/types";
+import type { ClassroomReview as ApiClassroomReview } from "@/lib/api/learning-experience/classroom";
 import type {
-  ArtifactRevision, ClassroomLive, CoachView, CoLearningSession, Debrief, LearnerGoal, LxCapabilities,
-  OfflineManifest, OfflineOp, OfflineOpResult, PortfolioEntry, PortfolioShare, Project, ProjectSummary,
-  ProjectTemplate, SupportAudience, SupportCard,
+  ArtifactContent, ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, Debrief, LearnerGoal,
+  OfflineManifest, OfflineOpResult, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
 } from "./types";
 import { lxCall, type LxResult } from "./transport";
 
 const LEARNING = "/api/bff/learning/api/learning";
 const FAMILY = "/api/bff/family/api/family";
-const TUTOR = "/api/bff/tutor/api/tutor";
-const CONTENT = "/api/bff/content/api/content";
-const q = (key: string, value: string) => `${key}=${encodeURIComponent(value)}`;
+const encode = encodeURIComponent;
+const q = (key: string, value: string) => `${key}=${encode(value)}`;
+const keys = new Map<string, string>();
+const templateCache = new Map<string, ProjectTemplate>();
+const portfolioCache = new Map<string, PortfolioEntry>();
+const artifactVersions = new Map<string, number>();
 
-export const getLxCapabilities = (learnerId?: string) =>
-  lxCall<LxCapabilities>(`/api/bff/learning/api/learning/experience-capabilities${learnerId ? `?${q("learnerId", learnerId)}` : ""}`);
+function fromVoiceResult<T>(result: Result<T>): LxResult<T> {
+  if (result.status === "success" && result.data !== undefined) return { ok: true, data: result.data };
+  const error = result.error;
+  return {
+    ok: false,
+    kind: error?.code === "workload_conflict" || error?.code === "stale_version" ? "conflict" : "invalid",
+    status: null,
+    error: error?.code ?? null,
+    body: error?.details ?? null,
+  };
+}
 
-export const listProjects = (learnerId: string) =>
-  lxCall<{ projects: ProjectSummary[] }>(`${LEARNING}/projects?${q("learnerId", learnerId)}`);
-export const listProjectTemplates = (learnerId: string) =>
-  lxCall<{ templates: ProjectTemplate[] }>(`${LEARNING}/projects/templates?${q("learnerId", learnerId)}`);
-export const createProject = (body: { learnerId: string; templateId: string; objectiveIds: string[]; question: string }) =>
-  lxCall<Project>(`${LEARNING}/projects`, { method: "POST", body });
-export const getProject = (projectId: string) =>
-  lxCall<Project>(`${LEARNING}/projects/${encodeURIComponent(projectId)}`);
-export const completeMilestone = (projectId: string, milestoneId: string, baseVersion: number) =>
-  lxCall(`${LEARNING}/projects/${encodeURIComponent(projectId)}/milestones/${encodeURIComponent(milestoneId)}/complete`, { method: "POST", body: { baseVersion } });
-export const completeProject = (projectId: string, baseVersion: number) =>
-  lxCall<Project>(`${LEARNING}/projects/${encodeURIComponent(projectId)}/complete`, { method: "POST", body: { baseVersion } });
-export const saveArtifactRevision = (projectId: string, artifactId: string, body: { baseRevisionId: string; content: ArtifactRevision["content"]; clientEditId: string }) =>
-  lxCall<ArtifactRevision>(`${LEARNING}/projects/${encodeURIComponent(projectId)}/artifacts/${encodeURIComponent(artifactId)}/revisions`, {
-    method: "POST",
-    body,
-    idempotencyKey: body.clientEditId,
+function intentKey(key: string): string {
+  let value = keys.get(key);
+  if (!value) {
+    value = Crypto.randomUUID();
+    keys.set(key, value);
+  }
+  return value;
+}
+
+function finishIntent(key: string): void {
+  keys.delete(key);
+}
+
+function contributionKinds(value: unknown): ArtifactRevision["contributions"] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const kind = typeof item === "string" ? item : item && typeof item === "object" ? (item as { kind?: unknown }).kind : null;
+    if (typeof kind !== "string") return [];
+    return [{
+      by: kind.includes("adult") ? "adult" as const : kind.includes("ai_") ? "ai_suggestion_accepted" as const : "learner" as const,
+      actorLabel: kind.includes("adult") ? "Grown-up" : kind.includes("ai_") ? "Tutor" : "Me",
+    }];
   });
-export const resolveArtifactConflict = (projectId: string, artifactId: string, body: { keepRevisionId: string; discardRevisionId?: string; mergedContent?: ArtifactRevision["content"] }) =>
-  lxCall(`${LEARNING}/projects/${encodeURIComponent(projectId)}/artifacts/${encodeURIComponent(artifactId)}/resolve`, { method: "POST", body });
-export const requestTutorFeedback = (projectId: string, revisionId: string, tutorId?: string) =>
-  lxCall(`${LEARNING}/projects/${encodeURIComponent(projectId)}/feedback-requests`, { method: "POST", body: { revisionId, ...(tutorId ? { tutorId } : {}) } });
-export const decideSuggestion = (projectId: string, suggestionId: string, decision: "accept" | "reject") =>
-  lxCall(`${LEARNING}/projects/${encodeURIComponent(projectId)}/suggestions/${encodeURIComponent(suggestionId)}/decision`, { method: "POST", body: { decision } });
-export const uploadProjectPhoto = (projectId: string, uri: string, altText: string) => {
-  const form = new FormData();
-  form.append("altText", altText);
-  form.append("file", { uri, name: "project-photo.jpg", type: "image/jpeg" } as unknown as Blob);
-  return lxCall<{ uploadId: string; state: "pending_upload" | "processing" | "ready" | "rejected"; reason?: string }>(
-    `${LEARNING}/projects/${encodeURIComponent(projectId)}/uploads`, { method: "POST", body: form },
+}
+
+function revisionView(revision: any): ArtifactRevision {
+  const blocks = Array.isArray(revision?.content?.blocks) ? revision.content.blocks : [];
+  const first = blocks[0] ?? {};
+  const content: ArtifactContent = first.type === "media"
+    ? { kind: "photo", mediaId: String(first.mediaId ?? ""), altText: String(first.altText ?? "") }
+    : first.type === "drawing"
+      ? { kind: "drawing", mediaId: String(first.mediaId ?? "") }
+      : { kind: "text", text: blocks.map((block: any) => String(block.text ?? "")).join("\n") };
+  return {
+    revisionId: String(revision?.id ?? revision?.revisionId ?? ""),
+    parentRevisionId: revision?.baseRevisionId ?? revision?.parentRevisionIds?.[0] ?? null,
+    createdAt: String(revision?.createdAt ?? ""),
+    content,
+    contributions: contributionKinds(revision?.provenance?.contributions ?? revision?.contributions),
+  };
+}
+
+function projectView(response: any): Project {
+  const wire = response?.project ?? response;
+  const artifacts = Array.isArray(response?.artifacts) ? response.artifacts : [];
+  const milestones = Array.isArray(response?.milestones) ? response.milestones : [];
+  return {
+    projectId: String(wire.id ?? wire.projectId ?? ""),
+    learnerId: String(wire.learnerId ?? ""),
+    version: Number(wire.version ?? 0),
+    question: String(wire.drivingQuestion ?? wire.question ?? ""),
+    objectives: (wire.objectiveRefs ?? []).map((item: any) => ({
+      objectiveId: String(item.ref ?? item.objectiveId ?? ""),
+      label: String(item.label ?? item.ref ?? ""),
+      subject: String(item.subjectKey ?? item.subject ?? ""),
+    })),
+    state: wire.status ?? wire.state,
+    milestones: milestones.map((item: any) => ({
+      milestoneId: String(item.id ?? item.milestoneId ?? ""),
+      label: String(item.title ?? item.label ?? ""),
+      state: item.status ?? item.state ?? "planned",
+      version: Number(item.version ?? wire.version ?? 0),
+    })),
+    artifacts: artifacts.map((item: any) => {
+      const revisions = (Array.isArray(item.revisions) ? item.revisions : [
+        ...(Array.isArray(item.conflictedRevisions) ? item.conflictedRevisions : []),
+        ...(item.head ? [item.head] : []),
+      ]).map(revisionView);
+      const feedback = Array.isArray(item.feedback) ? item.feedback : [];
+      const suggestions = Array.isArray(item.openSuggestions) ? item.openSuggestions : [];
+      return {
+        artifactId: String(item.id ?? item.artifactId ?? ""),
+        title: String(item.title ?? ""),
+        currentRevisionId: String(item.headRevisionId ?? item.currentRevisionId ?? ""),
+        version: Number(item.version ?? 0),
+        revisions,
+        conflict: revisions.length > 1 ? { theirs: revisions[0], mine: revisions[1] } : null,
+      };
+    }),
+    feedback: artifacts.flatMap((item: any) => (item.feedback ?? []).map((feedback: any) => ({
+      feedbackId: String(feedback.id ?? ""),
+      revisionId: String(feedback.revisionId ?? ""),
+      source: feedback.authorKind === "adult" ? "adult" as const : "tutor_ai" as const,
+      text: String(feedback.body ?? ""),
+      currency: feedback.currency === "stale" ? "stale" as const : "current" as const,
+      createdAt: String(feedback.createdAt ?? ""),
+    }))),
+    suggestions: artifacts.flatMap((item: any) => (item.openSuggestions ?? []).map((suggestion: any) => ({
+      suggestionId: String(suggestion.id ?? ""),
+      revisionId: String(suggestion.baseRevisionId ?? ""),
+      source: suggestion.source === "adult" ? "adult" as const : "tutor_ai" as const,
+      text: String(suggestion.proposedText ?? ""),
+      state: suggestion.status ?? "proposed",
+    }))),
+  };
+}
+
+export async function listProjects(learnerId: string): Promise<LxResult<{ projects: ProjectSummary[] }>> {
+  const result = await lxCall<{ projects: any[] }>(`${LEARNING}/learners/${encode(learnerId)}/projects`);
+  if (!result.ok) return result;
+  return { ok: true, data: { projects: result.data.projects.map((project) => ({
+    projectId: String(project.id), question: String(project.drivingQuestion), state: project.status, updatedAt: project.updatedAt,
+  })) } };
+}
+
+export async function listProjectTemplates(_learnerId: string): Promise<LxResult<{ templates: ProjectTemplate[] }>> {
+  const result = await lxCall<{ templates: any[] }>(`${LEARNING}/projects/capabilities`);
+  if (!result.ok) return result;
+  const templates = result.data.templates.map((template: any) => {
+    const mapped = {
+      templateId: String(template.key),
+      key: String(template.key),
+      title: String(template.title),
+      question: String(template.drivingQuestion),
+      reviewStatus: template.reviewStatus,
+      subjectKeys: template.subjectKeys ?? [],
+      responseMethods: template.responseMethods ?? [],
+      milestones: template.milestones ?? [],
+      objectiveRefs: template.objectiveRefs ?? [],
+      objectiveIds: (template.objectiveRefs ?? []).map((item: any) => String(item.ref)),
+    } as ProjectTemplate;
+    templateCache.set(mapped.templateId, mapped);
+    return mapped;
+  });
+  return { ok: true, data: { templates } };
+}
+
+export async function createProject(input: { learnerId: string; templateId: string; objectiveIds: string[]; question: string }): Promise<LxResult<Project>> {
+  const key = `project:${input.learnerId}:${input.templateId}:${input.question}`;
+  const template = templateCache.get(input.templateId);
+  const result = await lxCall<{ project: any; milestones?: any[] }>(
+    `${LEARNING}/learners/${encode(input.learnerId)}/projects`,
+    {
+      method: "POST",
+      idempotencyKey: intentKey(key),
+      body: {
+        clientRequestId: intentKey(key),
+        templateKey: input.templateId,
+        title: input.question.slice(0, 120),
+        drivingQuestion: input.question,
+        objectiveRefs: input.objectiveIds,
+        subjectKeys: template?.subjectKeys ?? [],
+        responseMethods: template?.responseMethods ?? [],
+        milestones: template?.milestones ?? [],
+      },
+    },
   );
-};
-export const saveProjectReflection = (projectId: string, body: { text?: string; mode: string; skipped: boolean }) =>
-  lxCall(`${LEARNING}/projects/${encodeURIComponent(projectId)}/reflection`, { method: "POST", body });
+  if (!result.ok) return result;
+  finishIntent(key);
+  return { ok: true, data: projectView(result.data) };
+}
 
-export const getPortfolio = (learnerId: string) =>
-  lxCall<{ entries: PortfolioEntry[] }>(`${LEARNING}/portfolio?${q("learnerId", learnerId)}`);
-export const getSharedPortfolio = () =>
-  lxCall<{ entries: PortfolioEntry[] }>(`${LEARNING}/portfolio/shared-with-me`);
-export const getPinnedRevision = (entryId: string) =>
-  lxCall<ArtifactRevision>(`${LEARNING}/portfolio/entries/${encodeURIComponent(entryId)}/revision`);
-export const addPortfolioEntry = (body: { projectId: string; revisionId: string; reflection?: string }) =>
-  lxCall<PortfolioEntry>(`${LEARNING}/portfolio/entries`, { method: "POST", body });
-export const sharePortfolioEntry = (entryId: string, body: { audience: Array<{ kind: "guardian" | "teacher" | "care_team"; relationshipId: string }>; revisionId: string }) =>
-  lxCall<PortfolioShare>(`${LEARNING}/portfolio/entries/${encodeURIComponent(entryId)}/shares`, { method: "POST", body });
-export const revokePortfolioShare = (shareId: string) =>
-  lxCall(`${LEARNING}/portfolio/shares/${encodeURIComponent(shareId)}`, { method: "DELETE" });
+export async function getProject(projectId: string): Promise<LxResult<Project>> {
+  const result = await lxCall<any>(`${LEARNING}/projects/${encode(projectId)}`);
+  if (!result.ok) return result;
+  const project = result.data.project ?? result.data;
+  const artifacts = await Promise.all((result.data.artifacts ?? []).map(async (artifact: any) => {
+    const revisions = await lxCall<{ revisions: any[] }>(`${LEARNING}/artifacts/${encode(artifact.id)}/revisions`);
+    if (!revisions.ok) return { ...artifact, revisions: [] };
+    return { ...artifact, revisions: revisions.data.revisions };
+  }));
+  const mapped = projectView({ ...result.data, project, artifacts });
+  for (const artifact of mapped.artifacts) artifactVersions.set(artifact.artifactId, artifact.version);
+  return { ok: true, data: mapped };
+}
 
-export const getLearnerGoals = (learnerId: string) =>
-  lxCall<{ goals: LearnerGoal[] }>(`${FAMILY}/learner/goals?${q("learnerId", learnerId)}`);
-export const createLearnerGoal = (body: { learnerId: string; text?: string; mode: "text" | "speech" | "picture" | "choice" | "aac"; choiceId?: string; objectiveId?: string; projectId?: string }) =>
-  lxCall<LearnerGoal>(`${FAMILY}/learner/goals`, { method: "POST", body });
-export const updateLearnerGoal = (goalId: string, body: { baseVersion: number; text?: string; state?: "active" | "paused" | "done" }) =>
-  lxCall<LearnerGoal>(`${FAMILY}/learner/goals/${encodeURIComponent(goalId)}`, { method: "PATCH", body });
-export const saveReflection = (body: { learnerId: string; workRef: { kind: string; id: string }; tried?: string; helped?: string; nextTry?: string; helpWanted?: string; mode: string; skipped: boolean; assistedBy?: "adult" }) =>
-  lxCall(`${FAMILY}/learner/reflections`, { method: "POST", body });
-export const getSupportCard = (learnerId: string) =>
-  lxCall<SupportCard>(`${FAMILY}/learner/support-card?${q("learnerId", learnerId)}`);
-export const saveSupportCard = (body: { learnerId: string; baseVersion: number; strengths: string[]; preferences: string[]; helpfulSupport: string[]; requests: string[] }) =>
-  lxCall<SupportCard>(`${FAMILY}/learner/support-card`, { method: "PUT", body });
-export const getSupportAudiences = (learnerId: string) =>
-  lxCall<{ audiences: SupportAudience[] }>(`${FAMILY}/learner/support-card/audiences?${q("learnerId", learnerId)}`);
-export const shareSupportCard = (body: { learnerId: string; relationshipIds: string[]; cardVersion: number }) =>
-  lxCall(`${FAMILY}/learner/support-card/shares`, { method: "POST", body });
-export const revokeSupportShare = (shareId: string) =>
-  lxCall(`${FAMILY}/learner/support-card/shares/${encodeURIComponent(shareId)}`, { method: "DELETE" });
-export const getAdultSupportRequests = () =>
-  lxCall<{ requests: Array<{ shareId: string; learnerName: string; sharedBy: string; state: string; card: SupportCard }> }>(`${FAMILY}/adult/support-requests`);
-export const acknowledgeSupportRequest = (shareId: string, note?: string) =>
-  lxCall(`${FAMILY}/adult/support-requests/${encodeURIComponent(shareId)}/acknowledge`, { method: "POST", body: { ...(note ? { note } : {}) } });
+function wireContent(content: ArtifactContent) {
+  if (content.kind === "text") return { blocks: [{ id: "text", type: "text", text: content.text }] };
+  if (content.kind === "photo" || content.kind === "audio") return { blocks: [{ id: content.kind, type: "media", mediaId: content.mediaId }] };
+  return { blocks: [{ id: "drawing", type: "drawing", mediaId: content.mediaId }] };
+}
 
-export const createCoLearningInvitation = (sessionId: string) =>
-  lxCall<{ invitationId: string; code: string; expiresAt: string; sessionId: string }>(`${TUTOR}/co-learning/invitations`, { method: "POST", body: { sessionId } });
-export const joinCoLearning = (body: { code?: string; invitationId?: string }) =>
-  lxCall<CoLearningSession>(`${TUTOR}/co-learning/join`, { method: "POST", body });
-export const getCoLearningSession = (coLearningId: string) =>
-  lxCall<CoLearningSession>(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}`);
-export const getCoLearningCoach = (coLearningId: string) =>
-  lxCall<CoachView>(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/coach`);
-export const recordCoLearningObservation = (coLearningId: string, body: { kind: string; helpGiven: string[]; note?: string; answerExposed: boolean | "unsure" }) =>
-  lxCall(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/observations`, { method: "POST", body });
-export const handBackCoLearning = (coLearningId: string, baseVersion: number) =>
-  lxCall<CoLearningSession>(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/handback`, { method: "POST", body: { baseVersion } });
-export const leaveCoLearning = (coLearningId: string, reason: "wrong_learner" | "done") =>
-  lxCall<null>(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/leave`, { method: "POST", body: { reason } });
-export const endCoLearning = (coLearningId: string, baseVersion: number) =>
-  lxCall<Debrief>(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/end`, { method: "POST", body: { baseVersion } });
-export const getCoLearningDebrief = (coLearningId: string) =>
-  lxCall<Debrief>(`${TUTOR}/co-learning/${encodeURIComponent(coLearningId)}/debrief`);
-export const getLearnerCoLearningStatus = (sessionId: string) =>
-  lxCall<{ active: boolean; adultRole?: CoLearningSession["adultRole"]; state?: CoLearningSession["state"] }>(`${TUTOR}/session/${encodeURIComponent(sessionId)}/co-learning`);
-export const requestCoLearningHelp = (sessionId: string) =>
-  lxCall(`${TUTOR}/co-learning/help-requests`, { method: "POST", body: { sessionId } });
+export async function saveArtifactRevision(
+  _projectId: string,
+  artifactId: string,
+  input: { baseRevisionId: string | null; content: ArtifactContent; clientEditId?: string },
+): Promise<LxResult<ArtifactRevision>> {
+  const clientRevisionId = input.clientEditId ?? Crypto.randomUUID();
+  const result = await lxCall<{ revision: any }>(`${LEARNING}/artifacts/${encode(artifactId)}/revisions`, {
+    method: "POST",
+    idempotencyKey: clientRevisionId,
+    body: { baseRevisionId: input.baseRevisionId, clientRevisionId, content: wireContent(input.content) },
+  });
+  return result.ok ? { ok: true, data: revisionView(result.data.revision) } : result;
+}
 
-export const getTeacherClasses = () =>
-  lxCall<{ classes: Array<{ classId: string; name: string; role: "lead" | "co_teacher"; learnerCount: number }> }>(`${FAMILY}/teacher/classes`);
-export const getClassObjectives = (classId: string) =>
-  lxCall<{ objectives: Array<{ objectiveId: string; label: string; subject: string }> }>(`${LEARNING}/classes/${encodeURIComponent(classId)}/objectives`);
-export const getClassPrepare = (classId: string, objectiveId: string) =>
-  lxCall<{ objective: { objectiveId: string; label: string; subject: string }; learners: Array<{ learnerId: string; displayName: string; accessNeeds: string[]; evidence: string; prerequisiteGap: boolean }>; previews: Array<{ experienceId: string; label: string }>; assignments: Array<{ assignmentId: string; version: number; state: string }> }>(`${LEARNING}/classes/${encodeURIComponent(classId)}/prepare?${q("objectiveId", objectiveId)}`);
-export const createClassGroup = (classId: string, body: { objectiveId: string; name: string; learnerIds: string[] }) =>
-  lxCall<{ groupId: string; version: number }>(`${LEARNING}/classes/${encodeURIComponent(classId)}/groups`, { method: "POST", body });
-export const updateClassGroup = (classId: string, groupId: string, body: { name?: string; learnerIds?: string[]; baseVersion: number }) =>
-  lxCall(`${LEARNING}/classes/${encodeURIComponent(classId)}/groups/${encodeURIComponent(groupId)}`, { method: "PATCH", body });
-export const deleteClassGroup = (classId: string, groupId: string) =>
-  lxCall(`${LEARNING}/classes/${encodeURIComponent(classId)}/groups/${encodeURIComponent(groupId)}`, { method: "DELETE" });
-export const createClassSession = (body: { classId: string; objectiveId: string; assignmentIds: string[] }) =>
-  lxCall<{ sessionId: string; classId: string; objectiveId: string; state: string; seq: number }>(`${LEARNING}/classroom/sessions`, { method: "POST", body });
-export const getClassroomLive = (sessionId: string) =>
-  lxCall<ClassroomLive>(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/live`);
-export const sendClassroomCommand = (sessionId: string, body: { type: "pause_all" | "resume_all" | "start_group" | "end_group" | "pause_learner" | "resume_learner" | "end_session"; targets?: { groupId?: string; learnerIds?: string[] }; expectedSeq: number }) =>
-  lxCall<{ commandId: string; seq: number; expiresAt: string; applied: string[]; skipped: Array<{ learnerId: string; reason: string }> }>(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/commands`, { method: "POST", body });
-export const getClassroomReview = (sessionId: string) =>
-  lxCall<{ nextTeaching: Array<{ text: string; evidenceRefs: string[] }>; misconceptions: Array<{ label: string; learnerCount: number; evidenceRefs: string[] }>; checkIns: Array<{ learnerId: string; displayName: string; reason: string }>; workToReview: Array<{ learnerId: string; projectId?: string; revisionId?: string; assignmentId?: string }> }>(`${LEARNING}/classroom/sessions/${encodeURIComponent(sessionId)}/review`);
-export const getLearnerClassroomSession = () =>
-  lxCall<{ active: boolean; sessionId?: string; state?: "joined" | "paused_by_teacher" | "group" | "ended"; assignmentId?: string }>(`${LEARNING}/classroom/my-session`);
+export function resolveArtifactConflict(
+  _projectId: string,
+  artifactId: string,
+  input: { keepRevisionId: string; discardRevisionId?: string; mergedContent?: ArtifactContent },
+): Promise<LxResult<unknown>> {
+  const key = `reconcile:${artifactId}:${input.keepRevisionId}:${input.discardRevisionId}:${JSON.stringify(input.mergedContent ?? null)}`;
+  return lxCall(`${LEARNING}/artifacts/${encode(artifactId)}/reconcile`, {
+    method: "POST",
+    idempotencyKey: intentKey(key),
+    body: {
+      clientRevisionId: intentKey(key),
+      keepRevisionIds: [input.keepRevisionId, ...(input.discardRevisionId ? [input.discardRevisionId] : [])],
+      expectedVersion: artifactVersions.get(artifactId) ?? 0,
+      ...(input.mergedContent ? { content: wireContent(input.mergedContent) } : {}),
+    },
+  }).then((result) => {
+    if (result.ok) finishIntent(key);
+    return result;
+  });
+}
 
-export const getOfflineCatalog = (learnerId: string) =>
-  lxCall<{ packages: Array<{ packageId: string; version: string; title: string; objectives: string[]; sizeBytes: number; accessModes: string[]; languages: string[]; supports: OfflineManifest["supports"] }> }>(`${CONTENT}/offline/catalog?${q("learnerId", learnerId)}`);
-export const authorizeOfflinePackage = (packageId: string, body: { learnerId: string; version: string; platform: "ios" | "android" }) =>
-  lxCall<OfflineManifest>(`${CONTENT}/offline/packages/${encodeURIComponent(packageId)}/authorize`, { method: "POST", body });
-export const reconcileOfflineOperations = (
-  body: { learnerId: string; packageId: string; packageVersion: string; deviceId: string; ops: OfflineOp[] },
-  options?: { idempotencyKey?: string },
-) => lxCall<{ results: OfflineOpResult[] }>(`${LEARNING}/offline/reconcile`, { method: "POST", body, ...options });
+export function requestTutorFeedback(projectId: string, revisionId: string) {
+  return getProject(projectId).then((project) => {
+    if (!project.ok) return project;
+    const artifact = project.data.artifacts.find((item) => item.revisions.some((revision) => revision.revisionId === revisionId));
+    if (!artifact) return { ok: false as const, kind: "invalid" as const, status: 400, error: "artifact_required", body: null };
+    const key = `feedback:${artifact.artifactId}:${revisionId}`;
+    return lxCall(`${LEARNING}/artifacts/${encode(artifact.artifactId)}/feedback`, {
+      method: "POST", idempotencyKey: intentKey(key),
+      body: { clientRequestId: intentKey(key), revisionId, body: "Please give feedback on this version." },
+    }).then((result) => { if (result.ok) finishIntent(key); return result; });
+  });
+}
+
+export function decideSuggestion(_projectId: string, suggestionId: string, decision: "accept" | "reject") {
+  const key = `suggestion:${suggestionId}:${decision}`;
+  return lxCall(`${LEARNING}/suggestions/${encode(suggestionId)}/decision`, {
+    method: "POST", idempotencyKey: intentKey(key),
+    body: { decision, ...(decision === "accept" ? { clientRevisionId: intentKey(key) } : {}) },
+  }).then((result) => { if (result.ok) finishIntent(key); return result; });
+}
+
+export function completeMilestone(_projectId: string, milestoneId: string, baseVersion: number) {
+  return lxCall(`${LEARNING}/milestones/${encode(milestoneId)}`, { method: "PATCH", body: { expectedVersion: baseVersion, status: "done" } });
+}
+
+export function completeProject(projectId: string, baseVersion: number): Promise<LxResult<Project>> {
+  return lxCall<{ project: any }>(`${LEARNING}/projects/${encode(projectId)}`, {
+    method: "PATCH", body: { expectedVersion: baseVersion, status: "completed" },
+  }).then((result) => result.ok ? getProject(projectId) : result);
+}
+
+export function uploadProjectPhoto(projectId: string, uri: string, altText = ""): Promise<LxResult<{ state: string }>> {
+  void projectId; void uri; void altText;
+  return Promise.resolve({ ok: false, kind: "unavailable", status: null, error: "photo_upload_unavailable", body: null });
+}
+
+export function saveReflection(input: {
+  learnerId: string; workRef: { kind: string; id: string }; tried?: string; helped?: string;
+  nextTry?: string; helpWanted?: string; mode: string; skipped: boolean; assistedBy?: string;
+}) {
+  const key = `reflection:${input.workRef.kind}:${input.workRef.id}:${input.skipped}:${input.tried ?? ""}`;
+  const responses: Record<string, LearnerExpression> = {};
+  const mode = input.assistedBy ? "adult_scribed" : "text";
+  if (input.tried) responses.tried = { mode, value: input.tried.slice(0, 280), symbolRefs: [] };
+  if (input.helped) responses.helped = { mode, value: input.helped.slice(0, 280), symbolRefs: [] };
+  if (input.nextTry) responses.try_next = { mode, value: input.nextTry.slice(0, 280), symbolRefs: [] };
+  if (input.helpWanted) responses.help_wanted = { mode, value: input.helpWanted.slice(0, 280), symbolRefs: [] };
+  return submitLearnerVoiceReflection({
+    clientRequestId: intentKey(key),
+    ...(input.workRef.kind === "project" ? { projectId: input.workRef.id } : { lessonSessionId: input.workRef.id }),
+    responses: input.skipped ? {} : responses as Partial<Record<ReflectionPrompt, LearnerExpression>>,
+    skipped: input.skipped,
+  }).then((response) => {
+    const result = fromVoiceResult(response);
+    if (result.ok) finishIntent(key);
+    return result;
+  });
+}
+
+export async function getPortfolio(learnerId: string): Promise<LxResult<{ entries: PortfolioEntry[] }>> {
+  const result = await lxCall<{ entries: any[] }>(`${LEARNING}/learners/${encode(learnerId)}/portfolio/entries`);
+  if (!result.ok) return result;
+  const entries = result.data.entries.map((item: any) => {
+    const mapped = {
+      entryId: String(item.id), projectId: String(item.projectId), artifactId: String(item.artifactId),
+      revisionId: String(item.revisionId), title: String(item.title ?? ""),
+      visibility: item.status === "shared" ? "shared" as const : "private" as const,
+      shares: (item.shares ?? []).map((share: any) => ({
+        shareId: String(share.id), revisionId: String(share.revisionId), audience: share.audience,
+        audienceNames: share.audienceNames ?? [], state: share.status, createdAt: share.createdAt,
+        copyNotice: share.copyNotice,
+      })),
+    } as PortfolioEntry;
+    portfolioCache.set(mapped.entryId, mapped);
+    return mapped;
+  });
+  return { ok: true, data: { entries } };
+}
+
+export async function getSharedPortfolio(): Promise<LxResult<{ entries: PortfolioEntry[] }>> {
+  const result = await lxCall<{ shares: any[] }>(`${LEARNING}/portfolio/shared-with-me`);
+  if (!result.ok) return result;
+  return { ok: true, data: { entries: result.data.shares.map((share: any) => ({
+    entryId: String(share.entryId), projectId: String(share.projectId ?? ""), artifactId: String(share.artifactId ?? ""),
+    revisionId: String(share.revisionId), title: String(share.title ?? ""), visibility: "shared", shares: [],
+  })) } };
+}
+
+export async function getPinnedRevision(entryId: string): Promise<LxResult<ArtifactRevision>> {
+  const entry = portfolioCache.get(entryId);
+  if (!entry) return { ok: false, kind: "invalid", status: 404, error: "portfolio_entry_not_found", body: null };
+  const result = await lxCall<{ revisions: any[] }>(`${LEARNING}/artifacts/${encode(entry.artifactId)}/revisions`);
+  if (!result.ok) return result;
+  const revision = result.data.revisions.find((item) => item.id === entry.revisionId);
+  return revision ? { ok: true, data: revisionView(revision) } : { ok: false, kind: "invalid", status: 404, error: "revision_not_found", body: null };
+}
+
+export function addPortfolioEntry(input: { learnerId?: string; projectId: string; artifactId?: string; revisionId: string; title?: string }) {
+  const key = `portfolio-entry:${input.learnerId}:${input.projectId}:${input.revisionId}`;
+  return lxCall<{ entry: any }>(`${LEARNING}/learners/${encode(input.learnerId ?? "active")}/portfolio/entries`, {
+    method: "POST", idempotencyKey: intentKey(key),
+    body: { clientRequestId: intentKey(key), artifactId: input.artifactId, revisionId: input.revisionId, title: input.title ?? input.projectId },
+  }).then((result) => {
+    if (result.ok) finishIntent(key);
+    return result;
+  });
+}
+
+export function sharePortfolioEntry(entryId: string, input: { audience: Array<{ kind: "guardian" | "teacher" | "care_team"; relationshipId: string }>; revisionId: string }) {
+  const entry = portfolioCache.get(entryId);
+  if (!entry) return Promise.resolve({ ok: false as const, kind: "invalid" as const, status: 404, error: "portfolio_entry_not_found", body: null });
+  const key = `portfolio-share:${entryId}:${input.revisionId}:${JSON.stringify(input.audience)}`;
+  return lxCall<any>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares/preview`, {
+    method: "POST", body: { revisionId: input.revisionId, audience: input.audience },
+  }).then((preview) => {
+    if (!preview.ok) return preview;
+    return lxCall<{ share: any; members?: Array<{ displayName: string }>; copyNotice?: string }>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares`, {
+      method: "POST", idempotencyKey: intentKey(key),
+      body: { clientRequestId: intentKey(key), audience: input.audience, previewDigest: preview.data.previewDigest },
+    }).then((result) => {
+      if (!result.ok) return result;
+      finishIntent(key);
+      const share = result.data.share;
+      return { ok: true as const, data: {
+        shareId: String(share.id), revisionId: String(share.revisionId),
+        audience: input.audience.map(({ kind }) => ({ kind, label: result.data.members?.map((member) => member.displayName).join(", ") ?? kind })),
+        state: "active" as const, createdAt: String(share.createdAt ?? ""),
+        downloadedCopies: share.downloadedCopies, copyNotice: result.data.copyNotice,
+      } satisfies PortfolioShare };
+    });
+  });
+}
+
+export function revokePortfolioShare(shareId: string) {
+  return lxCall(`${LEARNING}/portfolio/shares/${encode(shareId)}/revoke`, { method: "POST" });
+}
+
+function textExpression(value: string): LearnerExpression { return { mode: "text", value: value.slice(0, 280), symbolRefs: [] }; }
+
+export async function getLearnerGoals(_learnerId: string): Promise<LxResult<{ goals: LearnerGoal[] }>> {
+  const result = fromVoiceResult(await getLearnerVoiceOverview());
+  if (!result.ok) return result;
+  return { ok: true, data: { goals: result.data.goals.map((goal) => ({
+    goalId: goal.id, version: goal.version, text: goal.statement.value ?? "", state: goal.status,
+    nextStep: goal.nextStep?.value ?? null,
+    workloadFit: goal.workloadFit === "exceeds_capacity" ? "over_budget" : goal.workloadFit,
+  })) } };
+}
+
+export async function getSupportCard(learnerId: string): Promise<LxResult<SupportCard>> {
+  void learnerId;
+  const result = fromVoiceResult(await getLearnerSupportCard());
+  if (!result.ok) return result;
+  const card = result.data.card ?? { revisionId: null, revision: result.data.currentRevision, strengths: [], preferences: [], usefulSupports: [], requests: [] };
+  return { ok: true, data: {
+    version: card.revision,
+    strengths: card.strengths.map((item) => item.expression?.value ?? item.key ?? ""),
+    preferences: card.preferences.map((item) => item.expression.value ?? ""),
+    helpfulSupport: card.usefulSupports.map((item) => item.expression.value ?? ""),
+    requests: card.requests.map((item) => item.expression?.value ?? item.requestKey),
+    shares: (card.shares ?? []).map((share) => ({
+      shareId: share.id, cardVersion: card.revision,
+      audience: [], state: share.ackStatus === "routed_for_review" ? "routed_for_review" : share.ackStatus === "acknowledged" ? "acknowledged" : "sent",
+      acknowledgedAt: share.acknowledgedAt,
+    })),
+  } };
+}
+
+export async function getSupportAudiences(_learnerId: string): Promise<LxResult<{ audiences: SupportAudience[] }>> {
+  return { ok: true, data: { audiences: VOICE_SHARE_AUDIENCES.map((kind) => ({
+    relationshipId: kind, kind, label: kind, policyRequiredAdult: false,
+  })) } };
+}
+
+export function createLearnerGoal(input: {
+  learnerId: string; text?: string; mode: string; choiceId?: string; objectiveId?: string;
+  projectId?: string; minutesPerWeek?: number | null; onWorkloadConflict?: "refuse" | "save_paused_and_ask_adult";
+}) {
+  const key = `goal:${input.learnerId}:${input.text ?? input.choiceId ?? ""}`;
+  const statement: LearnerExpression = input.text ? textExpression(input.text) : { mode: "selection", value: input.choiceId ?? "", symbolRefs: [] };
+  return createLearnerVoiceGoal({
+    clientRequestId: intentKey(key), statement,
+    ...(input.objectiveId ? { objectiveRefs: [input.objectiveId] } : {}),
+    ...(input.projectId ? { projectId: input.projectId } : {}),
+    ...(input.minutesPerWeek !== undefined ? { minutesPerWeek: input.minutesPerWeek } : {}),
+    ...(input.onWorkloadConflict ? { onWorkloadConflict: input.onWorkloadConflict } : {}),
+  }).then((response) => {
+    const result = fromVoiceResult(response);
+    if (!result.ok) return result;
+    finishIntent(key);
+    const goal = result.data.goal;
+    return { ok: true as const, data: {
+      goalId: goal.id, version: goal.version, text: goal.statement.value ?? "", state: goal.status,
+      nextStep: goal.nextStep?.value ?? null,
+      workloadFit: goal.workloadFit === "exceeds_capacity" ? "over_budget" : goal.workloadFit,
+    } as LearnerGoal };
+  });
+}
+
+export function updateLearnerGoal(goalId: string, input: { baseVersion: number; state: "paused" | "active" | "done" }) {
+  return updateLearnerVoiceGoal(goalId, { expectedVersion: input.baseVersion, status: input.state }).then((response) => {
+    const result = fromVoiceResult(response);
+    return result.ok ? { ok: true as const, data: {
+      goalId: result.data.goal.id, version: result.data.goal.version, text: result.data.goal.statement.value ?? "",
+      state: result.data.goal.status, nextStep: result.data.goal.nextStep?.value ?? null,
+      workloadFit: result.data.goal.workloadFit === "exceeds_capacity" ? "over_budget" : result.data.goal.workloadFit,
+    } as LearnerGoal } : result;
+  });
+}
+
+export function saveSupportCard(input: { learnerId: string; baseVersion: number; strengths: string[]; preferences: string[]; helpfulSupport: string[]; requests: string[] }) {
+  const key = `support-card:${input.learnerId}:${input.baseVersion}:${JSON.stringify([input.strengths, input.preferences, input.helpfulSupport, input.requests])}`;
+  return createSupportCardRevision({
+    clientRequestId: intentKey(key), expectedRevision: input.baseVersion,
+    strengths: input.strengths.map((value) => ({ key: null, expression: textExpression(value) })),
+    preferences: input.preferences.map((value) => ({ context: "general", expression: textExpression(value) })),
+    usefulSupports: input.helpfulSupport.map((value) => ({ expression: textExpression(value), example: null })),
+    requests: input.requests.map((value) => ({ requestKey: "own_words", expression: textExpression(value), context: null })),
+  }).then((response) => {
+    const result = fromVoiceResult(response);
+    if (!result.ok) return result;
+    finishIntent(key);
+    return { ok: true as const, data: result.data };
+  });
+}
+
+export function shareSupportCard(input: {
+  learnerId: string; relationshipIds: string[]; cardVersion: number; revisionId?: string;
+}): Promise<LxResult<unknown>> {
+  const audience = input.relationshipIds[0] as VoiceShareAudience | undefined;
+  const key = `support-share:${input.learnerId}:${input.cardVersion}:${audience ?? ""}`;
+  return getLearnerSupportCard().then((cardResponse) => {
+    const cardResult = fromVoiceResult(cardResponse);
+    if (!cardResult.ok || !audience || !cardResult.data.card?.revisionId) {
+      return cardResult.ok
+        ? { ok: false as const, kind: "invalid" as const, status: 404, error: "support_card_not_found", body: null }
+        : cardResult;
+    }
+    const subjectId = input.revisionId ?? cardResult.data.card.revisionId;
+    return previewLearnerVoiceShare({ subjectKind: "support_card", subjectId, audience }).then((previewResponse) => {
+      const preview = fromVoiceResult(previewResponse);
+      if (!preview.ok) return preview;
+      return createLearnerVoiceShare({
+        clientRequestId: intentKey(key),
+        subjectKind: "support_card",
+        subjectId: preview.data.subjectId,
+        audience,
+        previewDigest: preview.data.previewDigest,
+      }).then((shareResponse) => {
+        const result = fromVoiceResult(shareResponse);
+        if (result.ok) finishIntent(key);
+        return result;
+      });
+    });
+  });
+}
+
+export function revokeSupportShare(shareId: string) {
+  return revokeLearnerVoiceShare(shareId).then(fromVoiceResult);
+}
+
+export function getAdultSupportRequests(learnerId: string) {
+  return listAdultSharedVoice(learnerId).then((response) => {
+    const result = fromVoiceResult(response);
+    return result.ok ? { ok: true as const, data: { requests: result.data.shares } } : result;
+  });
+}
+
+export function acknowledgeSupportRequest(learnerId: string, shareId: string, status: "acknowledged" | "routed_for_review" = "acknowledged") {
+  return acknowledgeLearnerVoiceShare(learnerId, shareId, status).then(fromVoiceResult);
+}
+
+export async function createCoLearningInvitation(lessonSessionId: string): Promise<LxResult<any>> {
+  const key = `co-learning:${lessonSessionId}`;
+  const result = await lxCall<any>(`${LEARNING}/co-learning/sessions`, {
+    method: "POST", idempotencyKey: intentKey(key),
+    body: { clientRequestId: intentKey(key), lessonSessionId, mode: "paired_device" },
+  });
+  if (!result.ok) return result;
+  finishIntent(key);
+  const session = result.data.session ?? result.data;
+  const invite = result.data.invite ?? session.invite;
+  return { ok: true, data: {
+    invitationId: session.sessionId, coLearningId: session.sessionId, sessionId: session.sessionId,
+    code: invite?.code ?? "", expiresAt: invite?.expiresAt ?? "",
+  } };
+}
+
+export function getLearnerCoLearningStatus(sessionId: string) {
+  return lxCall<any>(`${LEARNING}/co-learning/sessions/${encode(sessionId)}`).then((result) => result.ok
+    ? { ok: true as const, data: { active: result.data.status === "active" && result.data.adultPresent, state: result.data.status } }
+    : result);
+}
+
+export function joinCoLearning(input: { code?: string; invitationId?: string }) {
+  return lxCall<any>(`${LEARNING}/co-learning/join`, { method: "POST", body: input }).then((result) => result.ok
+    ? { ok: true as const, data: { ...result.data, coLearningId: result.data.sessionId, state: result.data.status } }
+    : result);
+}
+
+export function getCoLearningSession(sessionId: string): Promise<LxResult<CoLearningSession>> {
+  return lxCall<any>(`${LEARNING}/co-learning/sessions/${encode(sessionId)}`).then((result) => result.ok
+    ? { ok: true as const, data: {
+      coLearningId: result.data.sessionId, sessionId: result.data.sessionId, status: result.data.status,
+      version: result.data.version, learnerId: result.data.learnerId, lessonSessionId: result.data.lessonSessionId,
+    } as CoLearningSession }
+    : result);
+}
+
+export function getCoLearningCoach(sessionId: string): Promise<LxResult<CoachView>> {
+  return lxCall<any>(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/coach`).then((result) => result as LxResult<CoachView>);
+}
+
+export function recordCoLearningObservation(sessionId: string, input: { kind: string; helpGiven: string[]; answerExposed: boolean }) {
+  const observations: Record<string, string> = {
+    tried_independently: "demonstrated", needed_prompt: "partial", needed_demo: "partial", did_not_try: "not_yet", other: "not_observed",
+  };
+  const key = `co-learning-observation:${sessionId}:${input.kind}:${input.answerExposed}`;
+  return lxCall(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/observations`, {
+    method: "POST", idempotencyKey: intentKey(key),
+    body: { clientEventId: intentKey(key), observation: observations[input.kind] ?? "not_observed", helpGiven: input.answerExposed ? ["showed_answer"] : [] },
+  }).then((result) => { if (result.ok) finishIntent(key); return result; });
+}
+
+export function endCoLearning(sessionId: string): Promise<LxResult<Debrief>> {
+  return lxCall<{ debrief?: Debrief }>(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/end`, { method: "POST" })
+    .then((result) => result.ok && result.data.debrief ? { ok: true as const, data: result.data.debrief } : result as any);
+}
+
+export function leaveCoLearning(sessionId: string, reason: string) {
+  void reason;
+  return lxCall(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/end`, { method: "POST" });
+}
+
+export function requestCoLearningHelp(sessionId: string) {
+  return lxCall(`${LEARNING}/co-learning/sessions/${encode(sessionId)}`);
+}
+
+export function handBackCoLearning(sessionId: string, expectedVersion: number) {
+  return lxCall(`${LEARNING}/co-learning/sessions/${encode(sessionId)}/actions`, {
+    method: "POST", body: { clientEventId: Crypto.randomUUID(), action: "hand_back", expectedVersion },
+  });
+}
+
+export async function getTeacherClasses() {
+  const result = await lxCall<{ classes: any[] }>(`${LEARNING}/teacher/classes`);
+  return result.ok ? { ok: true as const, data: { classes: result.data.classes.map((item) => ({
+    classId: item.classroomId, name: item.name, role: item.role, learnerCount: item.rosterCount,
+  })) } } : result;
+}
+
+export async function getClassObjectives(_classroomId: string) {
+  const result = await lxCall<{ assignments: any[] }>(`${LEARNING}/assignments`);
+  return result.ok ? { ok: true as const, data: { objectives: result.data.assignments.map((item) => ({
+    objectiveId: item.id, label: item.title, subject: item.subject,
+  })) } } : result;
+}
+
+export function getClassPrepare(classroomId: string, assignmentId: string): Promise<LxResult<any>> {
+  return lxCall<any>(`${LEARNING}/classes/${encode(classroomId)}/prepare?${q("assignmentId", assignmentId)}`);
+}
+
+export function createClassGroup(classroomId: string, input: { objectiveId: string; name: string; learnerIds: string[] }) {
+  return lxCall<{ group: { id: string; version: number } }>(`${LEARNING}/classes/${encode(classroomId)}/groups`, {
+    method: "POST", body: { clientRequestId: Crypto.randomUUID(), objectiveRef: input.objectiveId, displayName: input.name, learnerIds: input.learnerIds },
+  }).then((result) => result.ok ? { ok: true as const, data: { groupId: result.data.group.id, version: result.data.group.version } } : result);
+}
+
+export function updateClassGroup(classroomId: string, groupId: string, input: { name: string; learnerIds: string[]; baseVersion: number }) {
+  void classroomId;
+  return lxCall(`${LEARNING}/groups/${encode(groupId)}`, {
+    method: "PATCH", body: { expectedVersion: input.baseVersion, displayName: input.name },
+  });
+}
+
+export function deleteClassGroup(classroomId: string, groupId: string) {
+  void classroomId;
+  return lxCall(`${LEARNING}/groups/${encode(groupId)}/dissolve`, { method: "POST" });
+}
+
+export function createClassSession(input: { classId: string; objectiveId: string; assignmentIds: string[] }) {
+  const key = `classroom-session:${input.classId}:${input.assignmentIds[0] ?? input.objectiveId}`;
+  return lxCall<any>(`${LEARNING}/classes/${encode(input.classId)}/live-sessions`, {
+    method: "POST", idempotencyKey: intentKey(key),
+    body: { clientRequestId: intentKey(key), assignmentId: input.assignmentIds[0] ?? input.objectiveId },
+  }).then((result) => { if (result.ok) finishIntent(key); return result; });
+}
+
+export async function getClassroomLive(sessionId: string): Promise<LxResult<ClassroomLive>> {
+  const [session, signals] = await Promise.all([
+    lxCall<any>(`${LEARNING}/classroom-sessions/${encode(sessionId)}`),
+    lxCall<any>(`${LEARNING}/classroom-sessions/${encode(sessionId)}/signals`),
+  ]);
+  if (!session.ok) return session;
+  if (!signals.ok) return signals;
+  if (session.data.sessionId !== sessionId || signals.data.sessionId !== sessionId) {
+    return { ok: false, kind: "invalid", status: 409, error: "stale_session", body: null };
+  }
+  return { ok: true, data: { ...signals.data, seq: session.data.latestSeq, learners: signals.data.learners } };
+}
+
+export function sendClassroomCommand(sessionId: string, input: { type: string; targets?: { learnerIds?: string[]; groupId?: string }; expectedSeq: number }) {
+  const commandMap: Record<string, string> = {
+    pause_all: "pause_class", resume_all: "resume_class", start_group: "start_group_instruction",
+    end_group: "end_group_instruction", pause_learner: "stop_learner", resume_learner: "resume_learner", end_session: "end_session",
+  };
+  const key = `classroom-command:${sessionId}:${input.type}:${input.expectedSeq}`;
+  return lxCall<{ command: { disposition: string } }>(`${LEARNING}/classroom-sessions/${encode(sessionId)}/commands`, {
+    method: "POST", idempotencyKey: intentKey(key),
+    body: {
+      clientCommandId: intentKey(key), kind: commandMap[input.type] ?? input.type,
+      targetKind: input.targets?.groupId ? "group" : input.targets?.learnerIds?.length ? "learner" : "all",
+      ...(input.targets?.groupId ? { groupId: input.targets.groupId } : {}),
+      ...(input.targets?.learnerIds?.[0] ? { learnerId: input.targets.learnerIds[0] } : {}),
+    },
+  }).then((result) => {
+    if (!result.ok) return result;
+    finishIntent(key);
+    return { ok: true as const, data: result.data };
+  });
+}
+
+export function getClassroomReview(sessionId: string): Promise<LxResult<ApiClassroomReview>> {
+  return lxCall<ApiClassroomReview>(`${LEARNING}/classroom-sessions/${encode(sessionId)}/review`);
+}
+
+export function getLearnerClassroomSession() {
+  return lxCall<{ active: boolean; state: string }>(`${LEARNING}/learner/classroom-sessions`);
+}
+
+export function getOfflineCatalog(learnerId: string): Promise<LxResult<{ packages: Array<{ packageId: string; version: string; title: string; sizeBytes: number; accessModes: string[]; languages: string[]; supports: NonNullable<OfflineManifest["supports"]> }> }>> {
+  return lxCall(`${LEARNING}/offline/catalog?${q("learnerId", learnerId)}`);
+}
+
+export function reconcileOfflineOperations(input: {
+  learnerId: string; packageId: string; packageVersion: string; deviceId: string; ops: unknown[];
+}, init?: { idempotencyKey?: string }) {
+  return lxCall<{ results: OfflineOpResult[] }>(`${LEARNING}/offline/grants/${encode(input.packageId)}/reconcile`, {
+    method: "POST", idempotencyKey: init?.idempotencyKey,
+    body: { deviceId: input.deviceId, ops: input.ops },
+  });
+}
+
+export function createOfflineGrant(input: {
+  learnerId: string; packageId: string; deviceId: string; platform: "ios" | "android" | "web"; freeBytes: number;
+}) {
+  const key = `offline-grant:${input.learnerId}:${input.packageId}:${input.deviceId}`;
+  return lxCall<{ grant: any; manifest: OfflineManifest; assetUrls: Array<{ assetId: string; url: string }> }>(
+    `${LEARNING}/offline/grants`,
+    {
+      method: "POST", idempotencyKey: intentKey(key),
+      body: { clientRequestId: intentKey(key), ...input },
+    },
+  ).then((result) => { if (result.ok) finishIntent(key); return result; });
+}
+
+export function getOfflineManifestKeys() {
+  return lxCall<{ algorithm: "Ed25519"; signatureFormat: string; canonicalization: string; keys: Array<{ keyId: string; publicKey: string }> }>(`${LEARNING}/offline/manifest-keys`);
+}
+
+export function markOfflineGrantReady(grantId: string, deviceId: string, verified: Array<{ assetId: string; sha256: string; bytes: number }>, freeBytes: number) {
+  return lxCall(`${LEARNING}/offline/grants/${encode(grantId)}/ready`, { method: "POST", body: { deviceId, verified, freeBytes } });
+}
+
+export function contactOfflineGrant(grantId: string, input: { deviceId: string; deviceNow: string; lastServerTime: string; monotonicElapsedSinceContactMs: number }) {
+  return lxCall(`${LEARNING}/offline/grants/${encode(grantId)}/contact`, { method: "POST", body: input });
+}
+
+export function reconcileOfflineGrant(grantId: string, input: { deviceId: string; ops: unknown[] }) {
+  return lxCall(`${LEARNING}/offline/grants/${encode(grantId)}/reconcile`, { method: "POST", body: input });
+}
 
 export type AnyLxResult = LxResult<unknown>;

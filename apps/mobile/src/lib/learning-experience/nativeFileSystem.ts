@@ -27,7 +27,8 @@ export const nativeOfflinePackageFileSystem: OfflinePackageFileSystem = {
     try {
       const result = resumeData ? await task.resumeAsync() : await task.downloadAsync();
       if (!result) throw new Error("Download interrupted");
-      return { uri: result.uri, bytes: result.headers?.["content-length"] ? Number(result.headers["content-length"]) : 0 };
+      const info = await FileSystem.getInfoAsync(result.uri);
+      return { uri: result.uri, bytes: info.exists && "size" in info ? info.size : 0 };
     } finally {
       activeDownloads.delete(destination);
     }

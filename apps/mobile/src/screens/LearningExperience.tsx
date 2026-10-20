@@ -8,7 +8,7 @@ import { navIntent } from "@mobile/routeParity";
 import { currentDurableAccount } from "@mobile/lib/offline";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import * as lx from "@mobile/lib/learning-experience/api";
-import { isLxEnabled, useLxCapabilities } from "@mobile/lib/learning-experience/capabilities";
+import { useLearningExperienceAvailability } from "@mobile/lib/learning-experience/capabilities";
 import { newIdempotencyKey } from "@mobile/lib/learning-experience/transport";
 import { offlinePackageDownloadsAvailable } from "@mobile/lib/learning-experience/offlinePackages";
 import { offlineOperationMessage, type QueuedOfflineOperation } from "@mobile/lib/learning-experience/offlineOperations";
@@ -193,7 +193,8 @@ export function LearnerVoice() {
   const [audiences, setAudiences] = React.useState<SupportAudience[]>([]);
   const [audienceId, setAudienceId] = React.useState("");
   const [message, setMessage] = React.useState("");
-  const caps = useLxCapabilities(learnerId);
+  const voiceAvailable = useLearningExperienceAvailability("learnerVoice");
+  const caps = { status: voiceAvailable ? "ready" : "failed" };
   React.useEffect(() => {
     if (!learnerId) return;
     void Promise.all([lx.getLearnerGoals(learnerId), lx.getSupportCard(learnerId), lx.getSupportAudiences(learnerId)]).then(([g, c, a]) => {
@@ -333,18 +334,18 @@ function PortfolioScreen({ parent }: { parent: boolean }) {
 export function LearnerDownloads() {
   const t = useTranslations("learningExperience");
   const { currentUser } = useApp();
-  const caps = useLxCapabilities(currentUser?.userId);
+  const offlineAvailable = useLearningExperienceAvailability("offlinePackages");
   const accountId = currentDurableAccount() ?? currentUser?.userId ?? "";
   const [packages, setPackages] = React.useState<Array<{ packageId: string; version: string; title: string; sizeBytes: number; accessModes: string[]; languages: string[]; supports: OfflineManifest["supports"] }>>([]);
   const [operations, setOperations] = React.useState<QueuedOfflineOperation[]>([]);
-  React.useEffect(() => { if (currentUser?.userId && isLxEnabled(caps, "offlinePackages")) void lx.getOfflineCatalog(currentUser.userId).then((r) => r.ok && setPackages(r.data.packages)); }, [currentUser?.userId, caps.status]);
+  React.useEffect(() => { if (currentUser?.userId && offlineAvailable) void lx.getOfflineCatalog(currentUser.userId).then((r) => r.ok && setPackages(r.data.packages)); }, [currentUser?.userId, offlineAvailable]);
   React.useEffect(() => {
     if (!accountId) return;
     let active = true;
     void offlineOperationStore.list(accountId).then((items) => { if (active) setOperations(items); }).catch(() => undefined);
     return () => { active = false; };
   }, [accountId]);
-  const supported = isLxEnabled(caps, "offlinePackages") && caps.status === "ready" && !!caps.caps?.offlinePackages.platforms.includes(Platform.OS === "ios" ? "ios" : "android");
+  const supported = offlineAvailable;
   const queueNotices = operations.flatMap((operation) => {
     const state = offlineOperationMessage(operation);
     return state ? [<Notice key={operation.opId}>{t(`offline.${state === "waiting_to_check" ? "waitingToCheck" : "needsConnection"}`)}</Notice>] : [];
@@ -355,38 +356,43 @@ export function LearnerDownloads() {
 
 export function ParentSupportRequests() {
   const t = useTranslations("learningExperience");
-  const [requests, setRequests] = React.useState<Array<{ shareId: string; learnerName: string; state: string }>>([]);
-  const [note, setNote] = React.useState("");
-  React.useEffect(() => { void lx.getAdultSupportRequests().then((r) => r.ok && setRequests(r.data.requests)); }, []);
-  return <Page title={t("supportRequests.title")}><Text style={styles.body}>{t("supportRequests.description")}</Text>{requests.length ? requests.map((request) => <View key={request.shareId} style={styles.card}><Heading>{t("supportRequests.sharedBy", { learner: request.learnerName })}</Heading><Text style={styles.body}>{t(`supportRequests.states.${request.state}`)}</Text><Field label={t("supportRequests.note")} value={note} onChangeText={setNote} /><Button label={t("supportRequests.acknowledge")} onPress={() => void lx.acknowledgeSupportRequest(request.shareId, note).then((r) => r.ok && setRequests((old) => old.filter((item) => item.shareId !== request.shareId)))} /></View>) : <Notice>{t("supportRequests.empty")}</Notice>}</Page>;
+  const { activeLearnerId } = useApp();
+  const [requests, setRequests] = React.useState<Array<{ shareId: string; state: string; subjectKind: string }>>([]);
+  React.useEffect(() => {
+    if (!activeLearnerId) { setRequests([]); return; }
+    void lx.getAdultSupportRequests(activeLearnerId).then((result) => result.ok && setRequests(result.data.requests.map((share) => ({
+      shareId: share.id, state: share.ackStatus, subjectKind: share.subjectKind,
+    }))));
+  }, [activeLearnerId]);
+  return <Page title={t("supportRequests.title")}><Text style={styles.body}>{t("supportRequests.description")}</Text>{requests.length ? requests.map((request) => <View key={request.shareId} style={styles.card}><Heading>{t(`supportRequests.audiences.${request.subjectKind}`)}</Heading><Text style={styles.body}>{t(`supportRequests.states.${request.state}`)}</Text><Button label={t("supportRequests.acknowledge")} onPress={() => activeLearnerId && void lx.acknowledgeSupportRequest(activeLearnerId, request.shareId).then((result) => result.ok && setRequests((old) => old.filter((item) => item.shareId !== request.shareId)))} /></View>) : <Notice>{t("supportRequests.empty")}</Notice>}</Page>;
 }
 
 export function CoLearningLearnerPanel({ sessionId }: { sessionId: string }) {
   const { currentUser, logout } = useApp();
   const t = useTranslations("learningExperience");
-  const capability = useLxCapabilities(currentUser?.userId);
+  const coLearningAvailable = useLearningExperienceAvailability("coLearning");
   const [invitation, setInvitation] = React.useState<{ invitationId: string; code: string; expiresAt: string } | null>(null);
   const [seconds, setSeconds] = React.useState(0);
   const [active, setActive] = React.useState(false);
   const [message, setMessage] = React.useState("");
   const create = async () => { const result = await lx.createCoLearningInvitation(sessionId); if (result.ok) { setInvitation(result.data); setSeconds(Math.max(0, Math.floor((Date.parse(result.data.expiresAt) - Date.now()) / 1000))); } };
   React.useEffect(() => {
-    const poll = () => { if (isLxEnabled(capability, "coLearning")) void lx.getLearnerCoLearningStatus(sessionId).then((r) => setActive(r.ok && r.data.active)); };
+    const poll = () => { if (coLearningAvailable) void lx.getLearnerCoLearningStatus(sessionId).then((r) => setActive(r.ok && r.data.active)); };
     poll();
     const handle = setInterval(poll, 10_000);
     return () => clearInterval(handle);
-  }, [sessionId, capability.status]);
+  }, [sessionId, coLearningAvailable]);
   React.useEffect(() => { if (!invitation) return; const handle = setInterval(() => setSeconds(Math.max(0, Math.floor((Date.parse(invitation.expiresAt) - Date.now()) / 1000))), 1000); return () => clearInterval(handle); }, [invitation]);
-  if (!isLxEnabled(capability, "coLearning")) return null;
+  if (!coLearningAvailable) return null;
   return <View style={styles.card}><Heading>{t("coLearning.learner.title")}</Heading>{active ? <Notice>{t("coLearning.learner.adultHelping")}</Notice> : null}<Button label={t("coLearning.learner.ask")} onPress={() => void create()} />{invitation ? <View><Text accessibilityLabel={t("coLearning.learner.codeLabel")} style={styles.title}>{invitation.code}</Text><Text style={styles.body}>{t("coLearning.learner.expiresIn", { seconds })}</Text><Button label={t("coLearning.learner.handoff")} onPress={() => void AsyncStorage.setItem(LEARNING_EXPERIENCE_HANDOFF_KEY, JSON.stringify({ segments: ["parent", "co-learning"], query: { invitationId: invitation.invitationId }, fragment: null, source: "internal_link", receivedAt: new Date().toISOString() })).then(logout)} /></View> : null}<Button label={t("coLearning.learner.keepGoing")} onPress={() => void lx.requestCoLearningHelp(sessionId).then((r) => setMessage(r.ok ? t("coLearning.learner.supportedRoute") : t("coLearning.sessionUnavailable")))} />{message ? <Text style={styles.body}>{message}</Text> : null}</View>;
 }
 
 export function ClassroomLearnerBanner() {
   const t = useTranslations("learningExperience");
   const { currentUser } = useApp();
-  const caps = useLxCapabilities(currentUser?.userId);
+  const classroomAvailable = useLearningExperienceAvailability("classroom");
   const [state, setState] = React.useState<"paused_by_teacher" | "group" | null>(null);
-  React.useEffect(() => { if (!isLxEnabled(caps, "classroom")) return; void lx.getLearnerClassroomSession().then((r) => setState(r.ok && r.data.active && (r.data.state === "paused_by_teacher" || r.data.state === "group") ? r.data.state : null)); }, [caps.status]);
+  React.useEffect(() => { if (!classroomAvailable) return; void lx.getLearnerClassroomSession().then((r) => setState(r.ok && r.data.active && (r.data.state === "paused_by_teacher" || r.data.state === "group") ? r.data.state : null)); }, [classroomAvailable]);
   if (!state) return null;
   return <View accessibilityLabel={t(`classroom.learner${state === "group" ? "Group" : "Paused"}`)} style={styles.notice}><Text style={styles.body}>{t(`classroom.learner${state === "group" ? "Group" : "Paused"}`)}</Text></View>;
 }
@@ -424,8 +430,8 @@ export function ParentCoLearningSession() {
   const load = React.useCallback(async () => { const s = await lx.getCoLearningSession(id); if (s.ok) setSession(s.data); if (confirmed) { const c = await lx.getCoLearningCoach(id); if (c.ok && c.data.asOf && (!coach || c.data.version >= coach.version)) setCoach(c.data); } }, [id, confirmed, coach]);
   React.useEffect(() => { void load(); if (!confirmed) return; const handle = setInterval(() => void load(), 5000); return () => clearInterval(handle); }, [load, confirmed]);
   const confirm = () => setConfirmed(true);
-  const saveObservation = async () => { if (!observation) return; const result = await lx.recordCoLearningObservation(id, { kind: observation, helpGiven: [], answerExposed: exposure }); setMessage(result.ok ? "" : t("coLearning.observationFailed")); };
-  const finish = async () => { const result = await lx.endCoLearning(id, session?.version ?? 0); if (result.ok) setDebrief(result.data); else setMessage(t("coLearning.finishFailed")); };
+  const saveObservation = async () => { if (!observation) return; const result = await lx.recordCoLearningObservation(id, { kind: observation, helpGiven: [], answerExposed: exposure === true }); setMessage(result.ok ? "" : t("coLearning.observationFailed")); };
+  const finish = async () => { const result = await lx.endCoLearning(id); if (result.ok) setDebrief(result.data); else setMessage(t("coLearning.finishFailed")); };
   if (!session) return <Page title={t("coLearning.loading")}><Notice>{t("coLearning.loading")}</Notice></Page>;
   if (!confirmed) return <Page title={t("coLearning.confirmTitle", { name: session.learner.displayName, objective: session.objective.label })}><Button label={t("coLearning.confirm")} onPress={confirm} primary /><Button label={t("coLearning.notMyChild")} onPress={() => void lx.leaveCoLearning(id, "wrong_learner").then((r) => r.ok ? navigate("parent-co-learning") : setMessage(t("coLearning.sessionUnavailable")))} /></Page>;
   return <Page title={t("coLearning.joinTitle")}><View style={styles.card}><Heading>{t("coLearning.goal")}</Heading><Text style={styles.body}>{coach?.goalExplanation}</Text><Heading>{t("coLearning.currentStep")}</Heading><Text style={styles.body}>{coach?.currentStep.label}</Text>{coach?.lessonState === "independent_check" ? <Notice>{t("coLearning.independentCheck")}</Notice> : coach?.cue ? <View><Heading>{t("coLearning.trySaying")}</Heading>{coach.cue.answerBearing ? <Text style={styles.body}>{t("coLearning.answerBearing")}</Text> : null}<Text style={styles.body}>{coach.cue.text}</Text></View> : null}<Heading>{t("coLearning.listenFor")}</Heading>{coach?.listenFor.map((item) => <Text key={item} style={styles.body}>{item}</Text>)}{coach?.options.map((option) => <Button key={option} label={t(`coLearning.option.${option}`)} onPress={() => option === "hand_back" ? void lx.handBackCoLearning(id, session.version) : option === "request_support" ? setMessage(t("coLearning.sessionUnavailable")) : setObservation(option)} />)}<Heading>{t("coLearning.observationTitle")}</Heading>{(["tried_independently", "needed_prompt", "needed_demo", "did_not_try", "other"] as const).map((kind) => <Button key={kind} label={t(`coLearning.observation.${kind}`)} onPress={() => setObservation(kind)} />)}<Text style={styles.body}>{t("coLearning.didTheySeeAnswer")}</Text>{(["true", "false", "unsure"] as const).map((value) => <Button key={value} label={t(`coLearning.exposure.${value}`)} onPress={() => setExposure(value === "unsure" ? "unsure" : value === "true")} />)}<Button label={t("coLearning.saveObservation")} onPress={() => void saveObservation()} /><Button label={t("coLearning.finish")} onPress={() => void finish()} primary />{message ? <Notice>{message}</Notice> : null}{debrief ? <View><Heading>{t("coLearning.debrief.title")}</Heading><Text style={styles.body}>{debrief.demonstrated.join(", ")}</Text><Text style={styles.body}>{debrief.neededSupport.join(", ")}</Text>{debrief.exposure !== "none" ? <Notice>{t("coLearning.debrief.freshQuestion")}</Notice> : null}</View> : null}</View></Page>;
@@ -493,12 +499,7 @@ export function TeacherTeachLive() {
     if (!live) return;
     const result = await lx.sendClassroomCommand(sessionId, { type, ...(targets ? { targets } : {}), expectedSeq: live.seq });
     if (result.ok) {
-      const skipped = result.data.skipped;
-      const breakCount = skipped.filter((item) => item.reason === "personal_break").length;
-      const skippedMessage = skipped.length
-        ? `${t("classroom.skipped", { count: skipped.length })}${breakCount ? ` · ${t("classroom.skippedBreak", { count: breakCount })}` : ""}`
-        : "";
-      setMessage(`${t("classroom.applied", { count: result.data.applied.length })}${skippedMessage ? ` · ${skippedMessage}` : ""}`);
+      setMessage(t(`classroom.commandDisposition.${result.data.command.disposition}`));
       return;
     }
     if (result.kind === "conflict" && result.error === "stale_command") {
@@ -521,5 +522,5 @@ export function TeacherTeachReview() {
   type ClassroomReview = Extract<Awaited<ReturnType<typeof lx.getClassroomReview>>, { ok: true }>["data"];
   const [review, setReview] = React.useState<ClassroomReview | null>(null);
   React.useEffect(() => { const id = intent?.params.sessionId; if (id) void lx.getClassroomReview(id).then((r) => r.ok && setReview(r.data)); }, [intent?.params.sessionId]);
-  return <Page title={t("classroom.reviewTitle")}>{review ? <><Heading>{t("classroom.nextTeaching")}</Heading>{review.nextTeaching.map((item, index) => <Text key={index} style={styles.body}>{item.text}</Text>)}<Heading>{t("classroom.misconceptions")}</Heading>{review.misconceptions.map((item, index) => <Text key={index} style={styles.body}>{item.label}</Text>)}<Heading>{t("classroom.checkIns")}</Heading>{review.checkIns.map((item) => <Text key={item.learnerId} style={styles.body}>{item.displayName}</Text>)}<Heading>{t("classroom.workToReview")}</Heading>{review.workToReview.map((item, index) => <Text key={index} style={styles.body}>{item.projectId ? t("classroom.projectWork") : t("classroom.workItem")}</Text>)}</> : <Notice>{t("classroom.unavailable")}</Notice>}</Page>;
+  return <Page title={t("classroom.reviewTitle")}>{review ? <><Heading>{t("classroom.nextTeaching")}</Heading>{review.nextTeaching.map((item, index) => <Text key={index} style={styles.body}>{item.reason}</Text>)}<Heading>{t("classroom.misconceptions")}</Heading>{review.misconceptions.map((item, index) => <Text key={index} style={styles.body}>{item.label}</Text>)}<Heading>{t("classroom.checkIns")}</Heading>{review.needsCheckIn.map((item) => <Text key={item.learnerId} style={styles.body}>{item.displayName}</Text>)}<Heading>{t("classroom.workToReview")}</Heading>{review.workToReview.map((item) => <Text key={item.helpRequestId} style={styles.body}>{t("classroom.workItem")}</Text>)}</> : <Notice>{t("classroom.unavailable")}</Notice>}</Page>;
 }

@@ -4,8 +4,7 @@ import { useTranslations } from "@mobile/i18n";
 import { useApp } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { C } from "@mobile/theme";
-import { isLxEnabled, useLxCapabilities } from "@mobile/lib/learning-experience/capabilities";
-import type { LxExperience } from "@mobile/lib/learning-experience/types";
+import { useLearningExperienceAvailability, type LxExperience } from "@mobile/lib/learning-experience/capabilities";
 
 type Variant = "learner" | "parent" | "teacher";
 const routes: Record<Variant, Array<{ experience: LxExperience; key: string; path: string; screen: string }>> = {
@@ -29,16 +28,13 @@ export function LxCapabilityLinks({ variant, learnerId }: { variant: Variant; le
   const t = useTranslations("learningExperience");
   const { navigate, activeLearnerId } = useApp();
   const role = variant === "learner" ? "learner" : variant === "parent" ? "parent" : "teacher";
-  const capabilities = useLxCapabilities(learnerId ?? activeLearnerId ?? undefined);
-  const visible = routes[variant].filter((item) => isLxEnabled(capabilities, item.experience));
-  if (!visible.length) return null;
+  const items = routes[variant];
   return (
     <View style={styles.container} accessibilityLabel={t(variant === "parent" ? "links.parentNavLabel" : "links.learnerNavLabel")}>
-      {visible.map((item) => (
-        <Pressable
+      {items.map((item) => <CapabilityLink
           key={item.path}
-          accessibilityRole="button"
-          accessibilityLabel={t(item.key)}
+          experience={item.experience}
+          label={t(item.key)}
           onPress={() => navigate(item.screen, {
             intent: navIntent({
               canonicalPath: item.path,
@@ -48,13 +44,17 @@ export function LxCapabilityLinks({ variant, learnerId }: { variant: Variant; le
               ...(learnerId || activeLearnerId ? { learnerContext: learnerId ?? activeLearnerId } : {}),
             }),
           })}
-          style={styles.link}
-        >
-          <Text allowFontScaling style={styles.text}>{t(item.key)}</Text>
-        </Pressable>
-      ))}
+        />)}
     </View>
   );
+}
+
+function CapabilityLink({ experience, label, onPress }: { experience: LxExperience; label: string; onPress: () => void }) {
+  const available = useLearningExperienceAvailability(experience);
+  if (!available) return null;
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.link}>
+    <Text allowFontScaling style={styles.text}>{label}</Text>
+  </Pressable>;
 }
 
 const styles = StyleSheet.create({

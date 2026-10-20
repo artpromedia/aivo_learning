@@ -1,12 +1,14 @@
 import type { LxCallInit, LxErrorKind, LxResult } from "./transportTypes";
+import { markLearningExperienceDisabled } from "./capabilities";
 
 function errorValue(body: unknown): string | null {
   if (!body || typeof body !== "object") return null;
   const error = (body as { error?: unknown }).error;
   if (typeof error === "string") return error;
-  if (error && typeof error === "object" && typeof (error as { message?: unknown }).message === "string") {
-    return (error as { message: string }).message;
+  if (error && typeof error === "object" && typeof (error as { code?: unknown }).code === "string") {
+    return (error as { code: string }).code;
   }
+  if (typeof (body as { code?: unknown }).code === "string") return (body as { code: string }).code;
   return null;
 }
 
@@ -18,10 +20,6 @@ function classify(status: number, body: unknown): LxErrorKind | null {
   if (status === 410) return "expired";
   if (status >= 400 && status < 500) return "invalid";
   if (status >= 500) return "unavailable";
-  if (status >= 200 && status < 300 && body && typeof body === "object") {
-    const version = (body as { contractVersion?: unknown }).contractVersion;
-    if (version !== undefined && version !== "lx.v1") return "unavailable";
-  }
   return null;
 }
 
@@ -57,6 +55,13 @@ export function createLxTransport(deps: LxTransportDependencies) {
     let body: unknown = null;
     if (text) {
       try { body = JSON.parse(text) as unknown; } catch { body = null; }
+    }
+    if (response.status === 503 && errorValue(body) === "feature_disabled") {
+      if (path.includes("/co-learning/")) markLearningExperienceDisabled("coLearning");
+      else if (path.includes("/projects/") || path.includes("/portfolio/")) markLearningExperienceDisabled("projects");
+      else if (path.includes("/classroom") || path.includes("/classes/")) markLearningExperienceDisabled("classroom");
+      else if (path.includes("/offline/")) markLearningExperienceDisabled("offlinePackages");
+      else if (path.includes("/voice/")) markLearningExperienceDisabled("learnerVoice");
     }
     const kind = classify(response.status, body);
     if (kind) return { ok: false, kind, status: response.status, error: errorValue(body), body };

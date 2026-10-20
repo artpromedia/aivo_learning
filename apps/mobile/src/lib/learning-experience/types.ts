@@ -1,14 +1,10 @@
-export type LxCapabilityState = "enabled" | "disabled" | "unsupported" | "pending_consent";
-export type LxExperience = "coLearning" | "projects" | "classroom" | "offlinePackages" | "learnerVoice";
+import type { LearnerExpression, LearnerGoalStatus as ContractLearnerGoalStatus, OfflineManifest as ContractOfflineManifest } from "@aivo/aivo-intelligence-contracts";
 
-export interface LxCapabilities {
-  contractVersion: "lx.v1";
-  coLearning: { state: LxCapabilityState; reasonCode?: string };
-  projects: { state: LxCapabilityState; reasonCode?: string };
-  classroom: { state: LxCapabilityState; reasonCode?: string };
-  offlinePackages: { state: LxCapabilityState; platforms: Array<"ios" | "android" | "web">; reasonCode?: string };
-  learnerVoice: { state: LxCapabilityState; reasonCode?: string };
-}
+export type { LearnerExpression };
+export type LearnerGoalStatus = ContractLearnerGoalStatus;
+export type ProjectStatus = "draft" | "active" | "completed" | "archived";
+export type CoLearningAdultRelationship = "parent" | "caregiver" | "teacher" | "therapist";
+export type ContributionKind = "learner" | "adult" | "ai_suggestion_accepted";
 
 export interface ArtifactRevision {
   revisionId: string;
@@ -16,7 +12,7 @@ export interface ArtifactRevision {
   createdAt: string;
   deviceLabel?: string;
   content: ArtifactContent;
-  contributions: Array<{ by: "learner" | "adult" | "ai_suggestion_accepted"; actorLabel: string; span?: [number, number] }>;
+  contributions: Array<{ by: ContributionKind; actorLabel: string; span?: [number, number] }>;
 }
 export type ArtifactContent =
   | { kind: "text"; text: string }
@@ -28,28 +24,29 @@ export interface Feedback {
   revisionId: string;
   source: "tutor" | "teacher" | "adult";
   text: string;
+  currency: "current" | "stale";
   createdAt: string;
 }
 export interface Project {
-  contractVersion: "lx.v1";
   projectId: string;
   learnerId: string;
   version: number;
   question: string;
   objectives: Array<{ objectiveId: string; label: string; subject: string }>;
-  state: "draft" | "active" | "completed" | "archived";
-  milestones: Array<{ milestoneId: string; label: string; state: "todo" | "done"; dueAt: string | null }>;
+  state: ProjectStatus;
+  milestones: Array<{ milestoneId: string; label: string; state: "todo" | "done"; dueAt?: string | null; version: number }>;
   artifacts: Array<{
     artifactId: string;
     title: string;
     currentRevisionId: string;
+    version: number;
     revisions: ArtifactRevision[];
     conflict: null | { theirs: string; yours: string };
   }>;
   feedback: Feedback[];
-  suggestions: Array<{ suggestionId: string; revisionId: string; source: "tutor"; text: string; state: "open" | "accepted" | "rejected" }>;
-  workload: { plannerItemId: string | null };
-  evidence: { state: "not_evaluated" | "pending_review" | "linked"; criteria: string[] };
+  suggestions: Array<{ suggestionId: string; revisionId: string; source: "tutor" | "adult"; text: string; state: "open" | "accepted" | "rejected" | "stale" }>;
+  workload?: { plannerItemId: string | null };
+  evidence?: { state: "not_evaluated" | "pending_review" | "linked"; criteria: string[] };
 }
 export interface ProjectSummary {
   projectId: string;
@@ -57,10 +54,15 @@ export interface ProjectSummary {
   state: Project["state"];
   updatedAt?: string;
 }
-export interface ProjectTemplate { templateId: string; title: string; question: string; objectiveIds?: string[]; objectives?: Array<{ objectiveId: string; label: string; subject: string }> }
+export interface ProjectTemplate {
+  templateId: string; title: string; question: string; objectiveIds?: string[];
+  objectives?: Array<{ objectiveId: string; label: string; subject: string }>;
+  subjectKeys?: string[]; responseMethods?: string[]; milestones?: unknown[]; objectiveRefs?: unknown[];
+}
 export interface PortfolioEntry {
   entryId: string;
   projectId: string;
+  artifactId: string;
   revisionId: string;
   title: string;
   reflection?: string;
@@ -71,16 +73,17 @@ export interface PortfolioShare {
   shareId: string;
   revisionId: string;
   audience: Array<{ kind: string; label: string }>;
-  state: "active" | "revoked";
+  state: "active" | "revoked" | "acknowledged";
   createdAt: string;
   downloadedCopies?: number;
+  copyNotice?: string;
 }
 export interface LearnerGoal {
   goalId: string;
   version: number;
   text: string;
-  mode: string;
-  state: "active" | "paused" | "done";
+  mode?: string;
+  state: LearnerGoalStatus;
   objective?: { objectiveId: string; label: string };
   projectId?: string;
   nextStep: string | null;
@@ -92,9 +95,10 @@ export interface SupportShare {
   audience: Array<{ relationshipId: string; label: string }>;
   state: "sent" | "acknowledged" | "routed_for_review" | "revoked";
   acknowledgedAt: string | null;
-  reviewTaskId: string | null;
+  reviewTaskId?: string | null;
 }
 export interface SupportCard {
+  revisionId?: string | null;
   version: number;
   strengths: string[];
   preferences: string[];
@@ -110,52 +114,36 @@ export interface SupportAudience {
 }
 export type CoLearningState = "invited" | "active" | "handed_back" | "adult_disconnected" | "ended" | "expired" | "revoked";
 export interface CoLearningSession {
-  contractVersion: "lx.v1";
   coLearningId: string;
   sessionId: string;
   state: CoLearningState;
+  status: CoLearningState;
   version: number;
+  learnerId: string;
+  lessonSessionId: string;
   learner: { learnerId: string; displayName: string };
-  adultRole: "parent" | "caregiver" | "teacher" | "therapist";
-  objective: { objectiveId: string; label: string; subject: string };
-  device: "paired" | "shared";
-  joinedAt: string | null;
-  expiresAt: string | null;
+  adultRole?: CoLearningAdultRelationship;
+  objective: { objectiveId: string; label: string; subject?: string };
 }
 export interface CoachView {
-  contractVersion: "lx.v1";
   asOf: string;
   version: number;
   goalExplanation: string;
   currentStep: { stepId: string; label: string; phase: string };
   cue: { text: string; answerBearing: boolean } | null;
   listenFor: string[];
-  options: Array<"wait" | "ask_question" | "demonstrate_example" | "offer_hint" | "take_break" | "hand_back" | "request_support">;
+  options: string[];
   lessonState: "in_step" | "on_break" | "independent_check" | "complete";
 }
 export interface Debrief {
-  contractVersion: "lx.v1";
   demonstrated: string[];
   neededSupport: string[];
   offscreenFollowUp: { text: string; materials: string[]; optional: true } | null;
   nextCheck: { label: string; dueAt: string | null } | null;
   exposure: "none" | "answer_exposed" | "unconfirmed";
 }
-export interface OfflineSupport {
-  localPractice: boolean;
-  artifactEditing: boolean;
-  speech: "unsupported" | "on_device";
-  generation: "unsupported";
-}
-export interface OfflineManifest {
-  contractVersion: "lx.v1";
-  packageId: string;
-  version: string;
-  learnerId: string;
-  assets: Array<{ assetId: string; url: string; sha256: string; bytes: number; required: boolean; kind: "lesson" | "audio" | "image" | "captions" | "alt_text" }>;
-  policy: { validUntil: string; maxOfflineHours: number; serverIssuedAt: string };
-  supports: OfflineSupport;
-}
+export interface OfflineSupport { localPractice: boolean; artifactEditing: boolean; speech: "unsupported" | "on_device"; generation: "unsupported" }
+export type OfflineManifest = ContractOfflineManifest & { supports?: OfflineSupport };
 export interface OfflineOp {
   opId: string;
   kind: "attempt" | "artifact_revision" | "reflection";
@@ -168,19 +156,17 @@ export interface OfflineOpResult {
   reason?: string;
 }
 export interface ClassroomLive {
-  contractVersion: "lx.v1";
   sessionId: string;
-  classId: string;
+  classroomId: string;
   seq: number;
+  status: string;
   state: "active" | "paused" | "ended";
+  classMode: "individual" | "class_paused" | "group_instruction";
   asOf: string;
   learners: Array<{
-    learnerId: string;
-    displayName: string;
+    learnerId: string; displayName: string;
     attendance: "joined" | "not_joined" | "absent" | "left";
-    connection: "online" | "stale" | "offline";
-    personalBreak: boolean;
-    accessIssue: boolean;
+    connection: "online" | "stale" | "offline"; personalBreak: boolean; accessIssue: boolean;
     helpRequest: { requestedAt: string } | null;
     evidenceSignal: { kind: "progressing" | "insufficient_evidence" | "misconception"; observedAt: string } | null;
     groupId: string | null;

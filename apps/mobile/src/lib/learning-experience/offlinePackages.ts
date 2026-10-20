@@ -1,4 +1,5 @@
 import type { OfflineManifest } from "./types";
+import { evaluateOfflineValidity, type OfflineGrantStatus } from "@aivo/aivo-intelligence-contracts";
 
 export type OfflineFailureReason = "storage_full" | "integrity" | "not_eligible" | "network";
 export type OfflinePackageStatus =
@@ -26,6 +27,8 @@ export interface OfflinePackageRecord {
   status: OfflinePackageStatus;
   files: Record<string, OfflineAssetFile>;
   lastAuthorizedAt: string;
+  lastContactMonotonicMs?: number;
+  grantStatus?: OfflineGrantStatus;
 }
 export interface OfflinePackageStore {
   list(accountId: string): Promise<OfflinePackageRecord[]>;
@@ -46,22 +49,29 @@ export interface OfflinePackageFileSystem {
   cancel?(accountId: string, packageId: string): Promise<void>;
 }
 export type HashFile = (uri: string) => Promise<string>;
+export interface ManifestSignatureVerifier {
+  verify(manifest: OfflineManifest, keys: unknown): Promise<boolean>;
+}
 
-export function offlinePackageDownloadsAvailable(hashFile?: HashFile): boolean {
-  return typeof hashFile === "function";
+export function offlinePackageDownloadsAvailable(hashFile?: HashFile, verifier?: ManifestSignatureVerifier): boolean {
+  return typeof hashFile === "function" && typeof verifier?.verify === "function";
 }
 
 export function offlinePolicyValid(
-  policy: OfflineManifest["policy"],
+  manifest: OfflineManifest,
   lastAuthorizedAt: string,
   nowMs: number,
+  monotonicElapsedSinceContactMs = 0,
 ): boolean {
-  const issuedAt = Date.parse(policy.serverIssuedAt);
-  const validUntil = Date.parse(policy.validUntil);
-  const authorizedAt = Date.parse(lastAuthorizedAt);
-  return Number.isFinite(issuedAt) && Number.isFinite(validUntil) && Number.isFinite(authorizedAt) &&
-    nowMs >= issuedAt && nowMs <= validUntil &&
-    nowMs - authorizedAt <= policy.maxOfflineHours * 60 * 60 * 1000;
+  const validity = evaluateOfflineValidity({
+    grantStatus: "ready",
+    notAfter: new Date(manifest.notAfter),
+    lastServerTime: new Date(lastAuthorizedAt || manifest.serverTime),
+    deviceNow: new Date(nowMs),
+    monotonicElapsedSinceContactMs,
+    policy: manifest.policy,
+  });
+  return validity.valid;
 }
 
 export async function checkOfflinePackageValidity(
@@ -70,10 +80,20 @@ export async function checkOfflinePackageValidity(
   currentVersion: string,
   nowMs: number,
   store: OfflinePackageStore,
+  monotonicNowMs = globalThis.performance?.now?.() ?? 0,
 ): Promise<OfflinePackageRecord | null> {
   const record = await store.get(accountId, packageId);
   if (!record) return null;
-  if (!offlinePolicyValid(record.manifest.policy, record.lastAuthorizedAt, nowMs)) record.status = { state: "expired" };
+  const elapsed = Math.max(0, monotonicNowMs - (record.lastContactMonotonicMs ?? monotonicNowMs));
+  const validity = evaluateOfflineValidity({
+    grantStatus: record.grantStatus ?? "ready",
+    notAfter: new Date(record.manifest.notAfter),
+    lastServerTime: new Date(record.lastAuthorizedAt || record.manifest.serverTime),
+    deviceNow: new Date(nowMs),
+    monotonicElapsedSinceContactMs: elapsed,
+    policy: record.manifest.policy,
+  });
+  if (!validity.valid) record.status = { state: "expired" };
   else if (record.version !== currentVersion) record.status = { state: "update_needed" };
   await store.put(record);
   return record;
@@ -86,21 +106,34 @@ export async function downloadOfflinePackage(
   fs: OfflinePackageFileSystem,
   hashFile: HashFile,
   nowMs = Date.now(),
+  options: {
+    verifier?: ManifestSignatureVerifier;
+    manifestKeys?: unknown;
+    assetUrls?: Record<string, string>;
+    onReady?: (verified: Array<{ assetId: string; sha256: string; bytes: number }>) => Promise<boolean>;
+    monotonicNowMs?: number;
+  } = {},
 ): Promise<OfflinePackageRecord> {
   const previous = await store.get(accountId, manifest.packageId);
-  const record: OfflinePackageRecord = previous?.version === manifest.version
+  const packageVersion = String(manifest.packageVersion);
+  const record: OfflinePackageRecord = previous?.version === packageVersion
     ? { ...previous, manifest, lastAuthorizedAt: new Date(nowMs).toISOString() }
     : {
       accountId,
       packageId: manifest.packageId,
-      version: manifest.version,
+      version: packageVersion,
       manifest,
       status: { state: "not_downloaded" },
       files: {},
       lastAuthorizedAt: new Date(nowMs).toISOString(),
     };
-  if (!offlinePolicyValid(manifest.policy, new Date(nowMs).toISOString(), nowMs)) {
+  if (!offlinePolicyValid(manifest, manifest.serverTime, nowMs)) {
     record.status = { state: "expired" };
+    await store.put(record);
+    return record;
+  }
+  if (!options.verifier || !options.manifestKeys || !await options.verifier.verify(manifest, options.manifestKeys)) {
+    record.status = { state: "failed", reason: "integrity" };
     await store.put(record);
     return record;
   }
@@ -122,7 +155,9 @@ export async function downloadOfflinePackage(
         continue;
       }
       const destination = fs.destination(accountId, manifest.packageId, asset.assetId);
-      const downloaded = await fs.download(asset.url, destination, existing?.resumeData, (assetBytes, _assetTotal, resumeData) => {
+      const url = options.assetUrls?.[asset.assetId];
+      if (!url) throw new Error("Asset URL unavailable");
+      const downloaded = await fs.download(url, destination, existing?.resumeData, (assetBytes, _assetTotal, resumeData) => {
         record.files[asset.assetId] = {
           uri: destination,
           bytes: assetBytes,
@@ -138,6 +173,11 @@ export async function downloadOfflinePackage(
         sha256Verified: false,
         ...(downloaded.resumeData ? { resumeData: downloaded.resumeData } : {}),
       };
+      if (downloaded.bytes !== asset.bytes) {
+        record.status = { state: "failed", reason: "integrity" };
+        await store.put(record);
+        return record;
+      }
       if (asset.required) {
         record.status = { state: "verifying" };
         await store.put(record);
@@ -153,12 +193,19 @@ export async function downloadOfflinePackage(
       record.status = { state: "downloading", bytesDone, bytesTotal };
       await store.put(record);
     }
+    const verified = manifest.assets
+      .filter((asset) => asset.required)
+      .map((asset) => ({ assetId: asset.assetId, sha256: asset.sha256, bytes: record.files[asset.assetId]?.bytes ?? 0 }));
     const requiredVerified = manifest.assets
       .filter((asset) => asset.required)
       .every((asset) => record.files[asset.assetId]?.sha256Verified);
-    if (!requiredVerified) {
+    const serverReady = requiredVerified && options.onReady ? await options.onReady(verified) : false;
+    if (!serverReady) {
       record.status = { state: "failed", reason: "integrity" };
     } else {
+      record.grantStatus = "ready";
+      record.lastAuthorizedAt = new Date(nowMs).toISOString();
+      record.lastContactMonotonicMs = options.monotonicNowMs ?? globalThis.performance?.now?.() ?? 0;
       record.status = { state: "ready" };
     }
   } catch {
