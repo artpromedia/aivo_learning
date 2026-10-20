@@ -17284,7 +17284,10 @@
         "emptyDistrict": "지금 주의가 필요한 기관이 없습니다.",
         "emptySchool": "지금 주의가 필요한 학습자나 학급이 없습니다.",
         "emptySped": "지금 기한이 도래한 SPED 의무가 없습니다.",
-        "pausedDetail": "중단 기간 동안 학교별 세부 정보가 일시 중지되어 있습니다."
+        "pausedDetail": "중단 기간 동안 학교별 세부 정보가 일시 중지되어 있습니다.",
+        "action": {
+          "open": "{name} 열기"
+        }
       },
       "activity": {
         "heading": "최근 활동(감사 기록)",

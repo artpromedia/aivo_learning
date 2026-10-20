@@ -26,6 +26,7 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "en" }));
 import { SITE_URL, softwareApplicationSchema, familyPlanSoftwareOffers, padProductSchema } from "../seo";
 import { AIVO_PAD_CONFIG, AIVO_PAD_VARIANTS, type AivoPadConfig } from "@/lib/aivo-pad";
 import type { FamilyPricingViewModel, FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
+import { planDecision } from "@/lib/marketing/plan-decision";
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../public");
 
@@ -45,6 +46,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
+  decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
 const PLANS = [

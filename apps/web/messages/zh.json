@@ -17284,7 +17284,10 @@
         "emptyDistrict": "目前没有站点需要关注。",
         "emptySchool": "目前没有学习者或班级需要关注。",
         "emptySped": "目前没有到期的 SPED 义务。",
-        "pausedDetail": "中断期间，学校层级的详细数据已暂停显示。"
+        "pausedDetail": "中断期间，学校层级的详细数据已暂停显示。",
+        "action": {
+          "open": "打开{name}"
+        }
       },
       "activity": {
         "heading": "近期活动（已审计）",

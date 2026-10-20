@@ -45,6 +45,7 @@ import { emitBillingAudit } from "../lib/audit.js";
 import { couponsCreated, couponsRedeemed } from "../lib/metrics.js";
 import { pickAttribution } from "../lib/attribution.js";
 import { provisionTenantEntitlement } from "../lib/provision-tenant.js";
+import { buildCouponDailySeries, couponSeriesWindowStart, type CouponDayRow } from "../lib/coupon-series.js";
 import { consumeRateLimit, rateLimitHeaders } from "@aivo/rate-limit";
 import {
   listCouponsSchema,
@@ -515,16 +516,24 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
           LIMIT 50
         `)) as Rows,
       );
-      const last30Days = asRows(
-        (await db.execute(sql`
-          SELECT to_char(date_trunc('day', redeemed_at), 'YYYY-MM-DD') AS day,
-            COUNT(*) FILTER (WHERE status = 'succeeded')::int AS succeeded,
-            COUNT(*) FILTER (WHERE status = 'failed')::int AS failed
-          FROM billing_coupon_redemptions
-          WHERE redeemed_at > NOW() - interval '30 days'
-          GROUP BY 1
-          ORDER BY 1
-        `)) as Rows,
+      // Dense, UTC-keyed 30-day window (lib/coupon-series.ts): days with no
+      // ledger rows are observed zeros, so the series is zero-filled here and
+      // consumers can enforce contiguity instead of plotting a sparse list.
+      const now = new Date();
+      const windowStartIso = couponSeriesWindowStart(now).toISOString();
+      const last30Days = buildCouponDailySeries(
+        asRows(
+          (await db.execute(sql`
+            SELECT to_char(date_trunc('day', redeemed_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day,
+              COUNT(*) FILTER (WHERE status = 'succeeded')::int AS succeeded,
+              COUNT(*) FILTER (WHERE status = 'failed')::int AS failed
+            FROM billing_coupon_redemptions
+            WHERE redeemed_at >= ${windowStartIso}::timestamptz
+            GROUP BY 1
+            ORDER BY 1
+          `)) as Rows,
+        ) as CouponDayRow[],
+        now,
       );
       const failureReasons = asRows(
         (await db.execute(sql`

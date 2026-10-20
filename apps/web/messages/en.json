@@ -11887,7 +11887,10 @@
         "emptyDistrict": "No site needs attention right now.",
         "emptySchool": "No learner or class needs attention right now.",
         "emptySped": "No SPED obligation is due right now.",
-        "pausedDetail": "School-level detail is paused during the interruption."
+        "pausedDetail": "School-level detail is paused during the interruption.",
+        "action": {
+          "open": "Open {name}"
+        }
       },
       "activity": {
         "heading": "Recent activity (audited)",

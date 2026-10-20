@@ -142,6 +142,60 @@ describe("F-34 BFF checkout session route", () => {
     expect(rows[0].plan).toBe("pro");
   });
 
+  it("UX pack M-2: hands back into the signup journey when the plan step passes same-origin return URLs", async () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown, init?: RequestInit) => {
+        calls.push({ url: String(url), init });
+        return { ok: true, status: 200, json: async () => ({ id: "cs_test_journey", url: "https://checkout.stripe.com/c/cs_test_journey" }) } as unknown as Response;
+      }),
+    );
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    const res = await POST(
+      req({
+        tenantId: T,
+        planId: "pro",
+        learnerId: "learner-9",
+        termsAccepted: true,
+        successUrl: "http://localhost/onboarding/assessment?learnerId=learner-9",
+        cancelUrl: "http://localhost/onboarding/plan?learnerId=learner-9&plan=pro&checkout=cancelled",
+      }),
+    );
+    expect(res.status).toBe(200);
+    const form = new URLSearchParams(String(calls[0].init?.body));
+    expect(form.get("success_url")).toBe("http://localhost/onboarding/assessment?learnerId=learner-9");
+    expect(form.get("cancel_url")).toBe("http://localhost/onboarding/plan?learnerId=learner-9&plan=pro&checkout=cancelled");
+    // A journey-specific session never reuses the default flow's idempotency key.
+    const key = String((calls[0].init?.headers as Record<string, string>)["idempotency-key"] ?? "");
+    expect(key).toMatch(/:[0-9a-f]{12}$/);
+  });
+
+  it("UX pack M-2: ignores off-origin / off-journey return URLs and keeps the billing defaults", async () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown, init?: RequestInit) => {
+        calls.push({ url: String(url), init });
+        return { ok: true, status: 200, json: async () => ({ id: "cs_test_default", url: "https://checkout.stripe.com/c/cs_test_default" }) } as unknown as Response;
+      }),
+    );
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    await POST(
+      req({
+        tenantId: T,
+        planId: "premium",
+        learnerId: "learner-9",
+        termsAccepted: true,
+        successUrl: "https://evil.example/onboarding/assessment",
+        cancelUrl: "http://localhost/admin/district",
+      }),
+    );
+    const form = new URLSearchParams(String(calls[0].init?.body));
+    expect(form.get("success_url")).toContain("http://localhost/parent/billing/success?learnerId=learner-9&plan=premium");
+    expect(form.get("cancel_url")).toContain("http://localhost/parent/billing/upgrade?learnerId=learner-9&plan=premium&canceled=1");
+  });
+
   it("fails LOUD (502) and records a failed intent when Stripe rejects the request", async () => {
     vi.stubGlobal(
       "fetch",

@@ -10,7 +10,9 @@ import {
 import { readServedBillingCatalog, type ServedBillingCatalog, type ReadOptions } from "@/server/services/billing/publicCatalog";
 import { formatCents } from "@/lib/billing/householdEstimator";
 import { appHostUrl } from "@/lib/marketing-links";
+import { SIGNUP_CHECKOUT_INTERVALS } from "@/lib/api/signupPlan";
 import { flag } from "./flags";
+import { planDecision } from "./plan-decision";
 import { catalogFacts, getMarketingPricing, type MarketingPlan } from "./pricing";
 import type {
   FamilyPlanId,
@@ -46,7 +48,10 @@ export { paidPlans, savingsRenderable } from "./family-pricing-types";
  *   - billing unreachable/unconfigured/malformed → `policy: null`, annual
  *     unavailable, plans still canonical (never fabricated);
  *   - annual renders only when the flag is on AND billing serves annual
- *     amounts for every paid plan that equal the canonical annual rule.
+ *     amounts for every paid plan that equal the canonical annual rule AND
+ *     the signup checkout can charge an annual interval
+ *     (SIGNUP_CHECKOUT_INTERVALS) — a card must never show a price the
+ *     handoff cannot complete.
  */
 
 const FAMILY_PLAN_IDS: readonly FamilyPlanId[] = ["free", "pro", "premium"];
@@ -111,9 +116,17 @@ function policyFromServed(served: ServedBillingCatalog | null): { policy: Househ
   return { policy: { version: wire.version, tiers }, state: active ? "active" : "flat" };
 }
 
-/** Annual is real only when the flag is on AND billing serves the canonical annual amount for every paid plan. */
-function annualFromServed(flagOn: boolean, served: ServedBillingCatalog | null, local: readonly MarketingPlan[]): boolean {
-  if (!flagOn || !served) return false;
+/**
+ * Annual is real only when the flag is on AND billing serves the canonical
+ * annual amount for every paid plan AND the signup checkout can charge it.
+ */
+function annualFromServed(
+  flagOn: boolean,
+  served: ServedBillingCatalog | null,
+  local: readonly MarketingPlan[],
+  checkoutIntervals: readonly ("monthly" | "annual")[],
+): boolean {
+  if (!flagOn || !served || !checkoutIntervals.includes("annual")) return false;
   return local
     .filter((p) => p.selfServeCheckout && (p.amountCents ?? 0) > 0)
     .every((p) => {
@@ -168,12 +181,19 @@ function toFamilyPlan(plan: MarketingPlan, annualAvailable: boolean): FamilyPlan
     selfServeCheckout: plan.selfServeCheckout,
     featured: plan.id === "pro",
     signupHref: appHostUrl(`/signup?plan=${plan.id}`),
+    decision: planDecision(plan.id, { annualAmountCents }),
   };
 }
 
 export interface FamilyPricingOptions {
   /** Forwarded to the served-catalog reader (tests). */
   read?: ReadOptions;
+  /**
+   * Intervals the signup checkout can charge. Defaults to the real handoff
+   * capability (SIGNUP_CHECKOUT_INTERVALS); tests override it to prove the
+   * annual gate opens only when checkout can complete an annual purchase.
+   */
+  checkoutIntervals?: readonly ("monthly" | "annual")[];
 }
 
 export async function getFamilyPricingViewModel(opts: FamilyPricingOptions = {}): Promise<FamilyPricingViewModel> {
@@ -189,7 +209,12 @@ export async function getFamilyPricingViewModel(opts: FamilyPricingOptions = {})
     return degradedVm("catalog_mismatch", local.catalogVersion);
   }
 
-  const annualAvailable = annualFromServed(local.annualAvailable, served, local.plans);
+  const annualAvailable = annualFromServed(
+    local.annualAvailable,
+    served,
+    local.plans,
+    opts.checkoutIntervals ?? SIGNUP_CHECKOUT_INTERVALS,
+  );
   const { policy, state } = policyFromServed(served);
   const plans = local.plans.map((p) => toFamilyPlan(p, annualAvailable)).filter((p): p is FamilyPlanVM => p !== null);
 

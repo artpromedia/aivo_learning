@@ -1,4 +1,6 @@
 import {
+  METRIC_FORMATS,
+  formatMetric,
   ageBetween as sharedAgeBetween,
   isReadable as sharedIsReadable,
   pctOf as sharedPctOf,
@@ -70,13 +72,24 @@ export function ageBetween(sourceIso: string | undefined, readAtIso: string): st
   return sharedAgeBetween(sourceIso, readAtIso);
 }
 
-/** Deterministic en-US formatting (server locale must not change a numeral). */
+/**
+ * The control plane's ONE formatting locale. Platform Admin is an internal,
+ * English-only operator console, so numerals are pinned (a server's ambient
+ * locale must not change a figure) — but they go through the SAME shared
+ * metric formatter the customer console uses, so precision and units follow
+ * the metric definition on both surfaces (UX pack A-2 / UX-07). Chart
+ * components format axis/legend/table values with this locale and the
+ * panel's `format`.
+ */
+export const PLATFORM_FORMAT_LOCALE = "en-US";
+
+/** Deterministic en-US count formatting (server locale must not change a numeral). */
 export function fmtInt(n: number): string {
-  return n.toLocaleString("en-US");
+  return formatMetric(n, METRIC_FORMATS.count, PLATFORM_FORMAT_LOCALE) ?? "—";
 }
 
 export function fmtMoney(n: number): string {
-  return `$${Math.round(n).toLocaleString("en-US")}`;
+  return formatMetric(n, METRIC_FORMATS.usd, PLATFORM_FORMAT_LOCALE) ?? "—";
 }
 
 export function fmtMoneyCents(cents: number): string {

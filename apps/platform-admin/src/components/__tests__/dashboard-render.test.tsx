@@ -228,7 +228,7 @@ describe("insight panel degraded chrome", () => {
   it("renders explicit unavailable chrome, never an empty plot", () => {
     const panel: PanelView = {
       kind: "bars", id: "p1", title: "Subscription status", unit: "accounts",
-      periodLabel: "Current snapshot", state: "unavailable",
+      periodLabel: "Current snapshot", state: "unavailable", format: { kind: "count" },
       source: "admin-svc · billing accounts", readAt: READ_AT,
       insight: "Billing accounts unreadable.", data: [],
     };

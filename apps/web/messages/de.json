@@ -17284,7 +17284,10 @@
         "emptyDistrict": "Derzeit erfordert kein Standort Aufmerksamkeit.",
         "emptySchool": "Derzeit erfordert kein Lernender und keine Klasse Aufmerksamkeit.",
         "emptySped": "Derzeit ist keine SPED-Pflicht fällig.",
-        "pausedDetail": "Details auf Schulebene sind während der Unterbrechung pausiert."
+        "pausedDetail": "Details auf Schulebene sind während der Unterbrechung pausiert.",
+        "action": {
+          "open": "{name} öffnen"
+        }
       },
       "activity": {
         "heading": "Letzte Aktivität (auditiert)",

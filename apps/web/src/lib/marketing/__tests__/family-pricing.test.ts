@@ -189,10 +189,22 @@ describe("getFamilyPricingViewModel — annual availability", () => {
     expect(vm.plans.every((p) => p.annualAmountCents === null && p.annualDisplayPrice === null)).toBe(true);
   });
 
-  it("is true only with the flag on AND served canonical annual amounts for every paid plan", async () => {
+  it("stays false with the flag on and served annual amounts while signup checkout charges monthly only (UX pack M-2)", async () => {
     process.env.MARKETING_FLAGS = JSON.stringify({ "pricing.annual.enabled": true });
     const vm = await getFamilyPricingViewModel({ read: { fetchImpl: stubFetch(servedCatalog()), noCache: true } });
+    // The handoff cannot charge an annual interval, so no card may show one.
+    expect(vm.annualAvailable).toBe(false);
+    expect(vm.plans.every((p) => p.annualAmountCents === null && p.decision.charge.annualAmountCents === null)).toBe(true);
+  });
+
+  it("is true only with the flag on AND served canonical annual amounts for every paid plan AND annual checkout", async () => {
+    process.env.MARKETING_FLAGS = JSON.stringify({ "pricing.annual.enabled": true });
+    const vm = await getFamilyPricingViewModel({
+      read: { fetchImpl: stubFetch(servedCatalog()), noCache: true },
+      checkoutIntervals: ["monthly", "annual"],
+    });
     expect(vm.annualAvailable).toBe(true);
+    expect(vm.plans.find((p) => p.id === "pro")!.decision.charge.annualAmountCents).toBe(listAmountCentsForPlan("pro", "annual"));
     const pro = vm.plans.find((p) => p.id === "pro")!;
     expect(pro.annualAmountCents).toBe(listAmountCentsForPlan("pro", "annual"));
     expect(pro.annualDisplayPrice).toBe(`$${(listAmountCentsForPlan("pro", "annual") / 100).toFixed(2)}`);
@@ -201,10 +213,13 @@ describe("getFamilyPricingViewModel — annual availability", () => {
 
   it("stays false when the flag is on but billing is unreachable or serves no annual amount", async () => {
     process.env.MARKETING_FLAGS = JSON.stringify({ "pricing.annual.enabled": true });
-    const down = await getFamilyPricingViewModel({ read: { fetchImpl: stubFetch({}, 503), noCache: true } });
+    const down = await getFamilyPricingViewModel({ read: { fetchImpl: stubFetch({}, 503), noCache: true }, checkoutIntervals: ["monthly", "annual"] });
     expect(down.annualAvailable).toBe(false);
     const plans = servedPlans().map((p) => (p.id === "premium" ? { ...p, annualAmountCents: null } : p));
-    const partial = await getFamilyPricingViewModel({ read: { fetchImpl: stubFetch(servedCatalog({ plans })), noCache: true } });
+    const partial = await getFamilyPricingViewModel({
+      read: { fetchImpl: stubFetch(servedCatalog({ plans })), noCache: true },
+      checkoutIntervals: ["monthly", "annual"],
+    });
     expect(partial.annualAvailable).toBe(false);
   });
 });

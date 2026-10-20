@@ -13,6 +13,7 @@ import {
   type BulkAction, type GridDensity, type GridFetcher, type GridFilter, type GridPage,
   type GridQueryState, type SavedView,
 } from "@aivo/admin-contracts/grid";
+import { preserveNavParams } from "@aivo/admin-contracts/record-links";
 import { COPY } from "@/copy";
 import { cn } from "@/lib/cn";
 
@@ -113,7 +114,10 @@ export function AdminDataGrid<Row extends { id: string }>({
   const setQuery = useCallback((next: GridQueryState) => {
     setQueryRaw(next);
     if (typeof window !== "undefined") {
-      const params = serializeQuery(next);
+      // Keep the navigation context (?from=) a dashboard deep link brought
+      // in — rewriting the grid query must not strand the operator without
+      // their way back (UX pack A-1).
+      const params = preserveNavParams(serializeQuery(next), window.location.search);
       const search = params.toString();
       const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
       window.history.replaceState(window.history.state, "", url);
