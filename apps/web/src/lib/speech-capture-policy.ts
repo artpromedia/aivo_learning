@@ -1,7 +1,8 @@
-/** N2: document capability is separate from product consent and session eligibility. */
+/** Document capability is separate from product consent and session eligibility. */
 export function speechPermissionsPolicy(canonicalPath: string): string {
   const stage = /^\/learner\/stage\/[a-z][a-z0-9-]*\/?$/.test(canonicalPath);
-  return `camera=(), microphone=${stage ? "(self)" : "()"}, geolocation=(), browsing-topics=()`;
+  const homework = /^\/learner\/homework(?:\/[A-Za-z0-9][A-Za-z0-9_-]*)?\/?$/.test(canonicalPath);
+  return `camera=(), microphone=${stage || homework ? "(self)" : "()"}, geolocation=(), browsing-topics=()`;
 }
 export function captureEligibility(facts: {
   organizationEnabled: boolean;

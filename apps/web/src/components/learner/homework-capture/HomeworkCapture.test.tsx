@@ -2,8 +2,8 @@
 /**
  * Homework capture + review (Aivo redesign W3 phases 1–3) — the journey's
  * truthfulness locks:
- *  1. the voice option renders ONLY where SpeechRecognition really exists
- *     (it feeds the same free-text intake; no dead mic button anywhere);
+ *  1. the voice option renders only where recognition exists, the server
+ *     allows the intake context, and responseLanguage is available;
  *  2. an upload against an absent tutor-svc renders the truthful
  *     unavailable state — kid-terms copy, the typed path as the primary
  *     alternate, and the raw wire cause NEVER in the DOM;
@@ -92,14 +92,32 @@ async function flush(times = 20) {
   for (let i = 0; i < times; i++) await new Promise((r) => setTimeout(r, 0));
 }
 
-async function render() {
+async function render(speechCaptureEnabled = false) {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
-    root!.render(<HomeworkIntakeClient learnerId="learner-1" />);
+    root!.render(
+      <HomeworkIntakeClient
+        learnerId="learner-1"
+        speechCaptureEnabled={speechCaptureEnabled}
+      />,
+    );
     await flush();
   });
+}
+
+function installRecognition() {
+  (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition = class {
+    lang = "";
+    interimResults = false;
+    continuous = false;
+    onresult: unknown = null;
+    onend: unknown = null;
+    onerror: unknown = null;
+    start() {}
+    stop() {}
+  };
 }
 
 async function pickFile(testId: string, file: File) {
@@ -128,6 +146,7 @@ afterEach(() => {
   act(() => root?.unmount());
   host?.remove();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
   presOverride = null;
   presCalls.length = 0;
   delete (window as { SpeechRecognition?: unknown }).SpeechRecognition;
@@ -141,20 +160,71 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     expect(text()).not.toContain("Tell me about it");
   });
 
-  it("voice option stays ABSENT where SpeechRecognition exists but no per-turn capture policy owns it (N2)", async () => {
-    (window as { SpeechRecognition?: unknown }).SpeechRecognition = class {
-      lang = "";
-      interimResults = false;
-      continuous = false;
-      onresult: unknown = null;
-      onend: unknown = null;
-      onerror: unknown = null;
-      start() {}
-      stop() {}
-    };
-    await render();
+  it("keeps voice absent when the intake policy is unavailable", async () => {
+    installRecognition();
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false })));
+    await render(true);
     expect(text()).toContain("Type it in");
     expect(buttonByText("Tell me about it")).toBeUndefined();
+  });
+
+  it("keeps the voice option absent when the backend denies capture", async () => {
+    installRecognition();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ allowed: false, responseLanguage: "en-US" }),
+      })),
+    );
+
+    await render(true);
+
+    expect(buttonByText("Tell me about it")).toBeUndefined();
+  });
+
+  it("keeps the voice option absent when the server has not supplied a response language", async () => {
+    installRecognition();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ allowed: true, responseLanguage: null }),
+      })),
+    );
+
+    await render(true);
+
+    expect(buttonByText("Tell me about it")).toBeUndefined();
+  });
+
+  it("does not request policy or render a voice option when capture is disabled", async () => {
+    installRecognition();
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ allowed: true, responseLanguage: "en-US" }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await render(false);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(buttonByText("Tell me about it")).toBeUndefined();
+  });
+
+  it("renders the voice option only with recognition and an allowed policy language", async () => {
+    installRecognition();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ allowed: true, responseLanguage: "en-US" }),
+      })),
+    );
+
+    await render(true);
+
+    expect(buttonByText("Tell me about it")).toBeTruthy();
   });
 
   it("upload failure (tutor-svc absent) renders the truthful unavailable state with the typed path intact", async () => {

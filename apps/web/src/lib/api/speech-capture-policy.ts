@@ -4,12 +4,27 @@ export interface SpeechCapturePolicy {
   responseLanguage: string | null;
 }
 
-export async function getSpeechCapturePolicy(
-  sessionId: string,
-  turnId: string,
+export type SpeechCaptureContext =
+  | { kind: "lesson"; sessionId: string; turnId: string }
+  | { kind: "homework"; homeworkSessionId: string; problemIndex: number }
+  | { kind: "homework_intake" };
+
+export async function getSpeechCapturePolicyForContext(
+  context: SpeechCaptureContext,
   signal?: AbortSignal,
 ): Promise<SpeechCapturePolicy | null> {
-  const query = new URLSearchParams({ sessionId, turnId });
+  const query = new URLSearchParams();
+  if (context.kind === "lesson") {
+    query.set("sessionId", context.sessionId);
+    query.set("turnId", context.turnId);
+  } else if (context.kind === "homework") {
+    query.set("context", "homework");
+    query.set("homeworkSessionId", context.homeworkSessionId);
+    query.set("problemIndex", String(context.problemIndex));
+  } else {
+    query.set("context", "homework_intake");
+  }
+
   try {
     const response = await fetch(
       `/api/bff/family/api/family/learner/capture-policy?${query.toString()}`,
@@ -27,4 +42,15 @@ export async function getSpeechCapturePolicy(
   } catch {
     return null;
   }
+}
+
+export function getSpeechCapturePolicy(
+  sessionId: string,
+  turnId: string,
+  signal?: AbortSignal,
+): Promise<SpeechCapturePolicy | null> {
+  return getSpeechCapturePolicyForContext(
+    { kind: "lesson", sessionId, turnId },
+    signal,
+  );
 }

@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { getSpeechCapturePolicy, type SpeechCapturePolicy } from "@/lib/api/speech-capture-policy";
+import {
+  getSpeechCapturePolicyForContext,
+  type SpeechCaptureContext,
+  type SpeechCapturePolicy,
+} from "@/lib/api/speech-capture-policy";
 import { captureEligibility } from "@/lib/speech-capture-policy";
 
 /**
@@ -112,19 +116,29 @@ export type SpeechCaptureState =
 export interface SpeechRecognitionOptions {
   sessionId?: string | null;
   turnId?: string | null;
+  captureContext?: SpeechCaptureContext;
   captureEnabled?: boolean;
   locale?: string;
 }
 
 interface ActiveRecognition {
   id: number;
-  sessionId: string;
-  turnId: string;
   responseLanguage: string;
   contextKey: string;
   recognition: InstanceType<RecognitionCtor>;
   transcript: string;
   finishing: boolean;
+}
+
+function serializeSpeechCaptureContext(context: SpeechCaptureContext | null): string {
+  if (!context) return "";
+  if (context.kind === "lesson") {
+    return JSON.stringify(["lesson", context.sessionId, context.turnId]);
+  }
+  if (context.kind === "homework") {
+    return JSON.stringify(["homework", context.homeworkSessionId, context.problemIndex]);
+  }
+  return JSON.stringify(["homework_intake"]);
 }
 
 export function useSpeechRecognition(
@@ -136,7 +150,46 @@ export function useSpeechRecognition(
   const sessionId = options.sessionId ?? null;
   const turnId = options.turnId ?? null;
   const captureEnabled = options.captureEnabled === true;
-  const policyRequestKey = `${sessionId ?? ""}:${turnId ?? ""}:${captureEnabled}:${localeHint ?? ""}`;
+  const captureContextKind = options.captureContext?.kind ?? null;
+  const explicitSessionId =
+    options.captureContext?.kind === "lesson" ? options.captureContext.sessionId : null;
+  const explicitTurnId =
+    options.captureContext?.kind === "lesson" ? options.captureContext.turnId : null;
+  const homeworkSessionId =
+    options.captureContext?.kind === "homework" ? options.captureContext.homeworkSessionId : null;
+  const problemIndex =
+    options.captureContext?.kind === "homework" ? options.captureContext.problemIndex : null;
+  const effectiveContext = React.useMemo<SpeechCaptureContext | null>(() => {
+    if (
+      captureContextKind === "lesson" &&
+      explicitSessionId !== null &&
+      explicitTurnId !== null
+    ) {
+      return { kind: "lesson", sessionId: explicitSessionId, turnId: explicitTurnId };
+    }
+    if (
+      captureContextKind === "homework" &&
+      homeworkSessionId !== null &&
+      problemIndex !== null
+    ) {
+      return { kind: "homework", homeworkSessionId, problemIndex };
+    }
+    if (captureContextKind === "homework_intake") return { kind: "homework_intake" };
+    if (!captureContextKind && sessionId && turnId) {
+      return { kind: "lesson", sessionId, turnId };
+    }
+    return null;
+  }, [
+    captureContextKind,
+    explicitSessionId,
+    explicitTurnId,
+    homeworkSessionId,
+    problemIndex,
+    sessionId,
+    turnId,
+  ]);
+  const serializedContext = serializeSpeechCaptureContext(effectiveContext);
+  const policyRequestKey = `${serializedContext}:${captureEnabled}:${localeHint ?? ""}`;
   const [listening, setListening] = React.useState(false);
   const [captureState, setCaptureState] = React.useState<SpeechCaptureState>("idle");
   const [permission, setPermission] = React.useState<"unknown" | "granted" | "denied">("unknown");
@@ -157,19 +210,19 @@ export function useSpeechRecognition(
   const supported = !!Ctor;
 
   React.useEffect(() => {
-    if (!captureEnabled || !sessionId || !turnId) {
+    if (!captureEnabled || !effectiveContext) {
       setPolicyState(null);
       return;
     }
     const controller = new AbortController();
     setPolicyState(null);
-    void getSpeechCapturePolicy(sessionId, turnId, controller.signal).then((result) => {
+    void getSpeechCapturePolicyForContext(effectiveContext, controller.signal).then((result) => {
       if (!controller.signal.aborted) setPolicyState({ key: policyRequestKey, policy: result });
     });
     return () => controller.abort();
-  }, [captureEnabled, sessionId, turnId, localeHint, policyRequestKey]);
+  }, [captureEnabled, effectiveContext, localeHint, policyRequestKey]);
 
-  const contextKey = `${sessionId ?? ""}:${turnId ?? ""}:${policy?.allowed === true}:${policy?.responseLanguage ?? ""}:${captureEnabled}:${localeHint ?? ""}`;
+  const contextKey = `${serializedContext}:${policy?.allowed === true}:${policy?.responseLanguage ?? ""}:${captureEnabled}:${localeHint ?? ""}`;
   const contextKeyRef = React.useRef(contextKey);
   contextKeyRef.current = contextKey;
   React.useEffect(() => {
@@ -235,8 +288,7 @@ export function useSpeechRecognition(
     if (
       !Ctor ||
       activeRef.current ||
-      !sessionId ||
-      !turnId ||
+      !effectiveContext ||
       !policy?.allowed ||
       !policy.responseLanguage ||
       !(eligibility.mayStart || eligibility.mayRequestPermission)
@@ -250,8 +302,6 @@ export function useSpeechRecognition(
     rec.continuous = false;
     const active: ActiveRecognition = {
       id: generation,
-      sessionId,
-      turnId,
       responseLanguage: policy.responseLanguage,
       contextKey,
       recognition: rec,
@@ -318,7 +368,7 @@ export function useSpeechRecognition(
       return false;
     }
     return true;
-  }, [Ctor, contextKey, eligibility.mayRequestPermission, eligibility.mayStart, permission, policy, sessionId, turnId]);
+  }, [Ctor, contextKey, effectiveContext, eligibility.mayRequestPermission, eligibility.mayStart, permission, policy]);
 
   React.useEffect(() => {
     mountedRef.current = true;
