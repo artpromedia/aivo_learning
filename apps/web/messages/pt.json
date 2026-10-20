@@ -3732,7 +3732,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "Feito para você hoje",
-      "madeForYouPartial": "Feito para você hoje · cerca de {minutes} minutos até agora"
+      "madeForYouPartial": "Feito para você hoje · cerca de {minutes} minutos até agora",
+      "planDay": "Hoje · {date}",
+      "todayPlan": "Plano de hoje",
+      "neededToday": "Necessário hoje",
+      "canWait": "Pode esperar",
+      "remainingToday": "Cerca de {minutes} minutos restantes hoje",
+      "planMayBeIncomplete": "O plano de hoje pode estar incompleto",
+      "adultWillHelp": "Um adulto ajudará a escolher o que vem primeiro",
+      "dueAt": "Prazo: {date}",
+      "savedForAnotherDay": "Guardado para outro dia para manter o dia de hoje tranquilo",
+      "restDay": "Hoje é dia de descanso",
+      "fitWhenWeKnowMore": "Vamos encaixar quando soubermos mais"
     },
     "whyThis": {
       "title": "Por que isso agora",
@@ -5448,7 +5459,25 @@
           }
         ],
         "sms": "SMS",
-        "title": "Preferências de notificação"
+        "title": "Preferências de notificação",
+        "marketing": "Promoções",
+        "marketingDesc": "Permitir e-mails promocionais e de marketing.",
+        "quietHoursTitle": "Horário de silêncio",
+        "quietHoursDesc": "Escolha quando as notificações devem aguardar.",
+        "quietHoursEnabled": "Ativar horário de silêncio",
+        "quietHoursStart": "Hora de início",
+        "quietHoursEnd": "Hora de término",
+        "recipientTimeZone": "Seu fuso horário: {timezone}",
+        "quietHoursPreview": "Silêncio das {start} às {end}, no seu horário.",
+        "quietHoursOvernightPreview": "Silêncio das {start} às {end}, no seu horário; mensagens noturnas aguardam até de manhã.",
+        "quietHoursAllDay": "Silêncio o dia todo no seu fuso horário.",
+        "frequencyTitle": "Frequência",
+        "emailFrequency": "Frequência de e-mail",
+        "atMostOnePerDay": "No máximo uma por dia",
+        "customFrequency": "Usar frequência personalizada",
+        "digestNotAssembled": "Isso limita a frequência de entrega; não monta um resumo por e-mail.",
+        "maxPerDay": "Máximo de notificações {channel} por dia",
+        "minInterval": "Intervalo mínimo entre notificações {channel} (minutos)"
       },
       "privacyTab": {
         "consentBody": "Altere quais dados e recursos de IA você permite por aluno.",
@@ -6814,7 +6843,12 @@
         "subjectsNote": "Se pular uma matéria, ela fica de fora, a menos que a turma exija.",
         "focusLabel": "Foco",
         "seePlan": "Ver o plano da AIVO →",
-        "previewing": "Montando o plano…"
+        "previewing": "Montando o plano…",
+        "shortSessionLabel": "Opções de sessão curta",
+        "restDaysLabel": "Dias de descanso",
+        "restWeekdays": "Descansar nos dias úteis",
+        "restWeekends": "Descansar nos fins de semana",
+        "restEveryDay": "Descansar todos os dias"
       },
       "previewFailedTitle": "Não conseguimos montar o plano agora",
       "previewFailedBody": "O serviço de recomendação não respondeu. Sua escolha de recesso e preferências ficaram salvas — nada a refazer. Tente de novo em instantes.",

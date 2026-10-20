@@ -3732,7 +3732,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "오늘 너를 위해 준비했어",
-      "madeForYouPartial": "오늘 너를 위해 준비했어 · 지금까지 약 {minutes}분"
+      "madeForYouPartial": "오늘 너를 위해 준비했어 · 지금까지 약 {minutes}분",
+      "planDay": "오늘 · {date}",
+      "todayPlan": "오늘의 계획",
+      "neededToday": "오늘 필요한 일",
+      "canWait": "나중에 해도 돼요",
+      "remainingToday": "오늘 약 {minutes}분 남았어요",
+      "planMayBeIncomplete": "오늘 계획이 완전하지 않을 수 있어요",
+      "adultWillHelp": "어른이 무엇을 먼저 할지 함께 정할 거예요",
+      "dueAt": "기한 {date}",
+      "savedForAnotherDay": "오늘을 편안하게 보내도록 다른 날로 미뤘어요",
+      "restDay": "오늘은 쉬는 날이에요",
+      "fitWhenWeKnowMore": "더 알게 되면 계획할게요"
     },
     "whyThis": {
       "title": "왜 이걸 다음에 할까요",
@@ -5305,7 +5316,25 @@
           }
         ],
         "sms": "SMS",
-        "title": "알림 환경설정"
+        "title": "알림 환경설정",
+        "marketing": "마케팅",
+        "marketingDesc": "프로모션 및 마케팅 이메일 허용.",
+        "quietHoursTitle": "알림 조용한 시간",
+        "quietHoursDesc": "알림을 기다리게 할 시간을 선택하세요.",
+        "quietHoursEnabled": "조용한 시간 사용",
+        "quietHoursStart": "시작 시간",
+        "quietHoursEnd": "종료 시간",
+        "recipientTimeZone": "내 시간대: {timezone}",
+        "quietHoursPreview": "내 시간 기준 {start}~{end}에는 조용히 합니다.",
+        "quietHoursOvernightPreview": "내 시간 기준 {start}~{end}에는 조용히 하고 밤중 알림은 아침까지 기다립니다.",
+        "quietHoursAllDay": "내 시간대에서 하루 종일 조용히 합니다.",
+        "frequencyTitle": "빈도",
+        "emailFrequency": "이메일 빈도",
+        "atMostOnePerDay": "하루 최대 한 번",
+        "customFrequency": "직접 빈도 설정",
+        "digestNotAssembled": "전달 빈도를 제한하며 이메일 요약을 만들지는 않습니다.",
+        "maxPerDay": "하루 최대 {channel} 알림 수",
+        "minInterval": "{channel} 알림 최소 간격(분)"
       },
       "privacyTab": {
         "consentBody": "학습자별로 허용하는 데이터와 AI 기능을 변경하세요.",
@@ -6814,7 +6843,12 @@
         "subjectsNote": "뺀 과목은 학급에서 요구하지 않는 한 계획에 들어가지 않아요.",
         "focusLabel": "중점",
         "seePlan": "AIVO의 계획 보기 →",
-        "previewing": "계획 만드는 중…"
+        "previewing": "계획 만드는 중…",
+        "shortSessionLabel": "짧은 세션 선택",
+        "restDaysLabel": "휴식일",
+        "restWeekdays": "평일 휴식",
+        "restWeekends": "주말 휴식",
+        "restEveryDay": "매일 휴식"
       },
       "previewFailedTitle": "지금은 계획을 만들 수 없어요",
       "previewFailedBody": "추천 서비스가 응답하지 않았어요. 방학 선택과 설정은 저장되어 있어 다시 할 필요 없어요. 잠시 후 다시 시도해 주세요.",

@@ -2723,11 +2723,22 @@ export const markNotificationRead = (ids: ID[] | { all: true }) => {
   );
 };
 
+export interface NotificationChannelPreferences {
+  enabled?: boolean;
+  digest?: string;
+  marketing?: boolean;
+  sessionReminders?: boolean;
+  progressUpdates?: boolean;
+  maxPerDay?: number;
+  minIntervalMinutes?: number;
+}
+
 export interface NotificationPreferences {
-  email?: { enabled?: boolean; digest?: string; marketing?: boolean };
-  push?: { enabled?: boolean; sessionReminders?: boolean; progressUpdates?: boolean };
-  sms?: { enabled?: boolean; available?: boolean };
-  [key: string]: unknown;
+  email?: NotificationChannelPreferences;
+  push?: NotificationChannelPreferences;
+  sms?: NotificationChannelPreferences & { available?: boolean };
+  quietHours?: { enabled: boolean; start?: string; end?: string; timezone?: string };
+  [category: string]: unknown;
 }
 
 export const getNotificationPreferences = (userId: ID) =>

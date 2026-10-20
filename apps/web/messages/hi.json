@@ -3732,7 +3732,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "आज तुम्हारे लिए बनाया गया",
-      "madeForYouPartial": "आज तुम्हारे लिए बनाया गया · अब तक लगभग {minutes} मिनट"
+      "madeForYouPartial": "आज तुम्हारे लिए बनाया गया · अब तक लगभग {minutes} मिनट",
+      "planDay": "आज · {date}",
+      "todayPlan": "आज की योजना",
+      "neededToday": "आज ज़रूरी",
+      "canWait": "बाद में कर सकते हैं",
+      "remainingToday": "आज लगभग {minutes} मिनट बाकी",
+      "planMayBeIncomplete": "आज की योजना अधूरी हो सकती है",
+      "adultWillHelp": "कोई बड़ा यह चुनने में मदद करेगा कि पहले क्या करें",
+      "dueAt": "अंतिम तारीख {date}",
+      "savedForAnotherDay": "आज को आसान रखने के लिए दूसरे दिन के लिए रखा गया",
+      "restDay": "आज आराम का दिन है",
+      "fitWhenWeKnowMore": "और जानकारी मिलने पर इसे शामिल करेंगे"
     },
     "whyThis": {
       "title": "यह अगला क्यों",
@@ -5448,7 +5459,25 @@
           }
         ],
         "sms": "SMS",
-        "title": "सूचना प्राथमिकताएँ"
+        "title": "सूचना प्राथमिकताएँ",
+        "marketing": "मार्केटिंग",
+        "marketingDesc": "प्रचार और मार्केटिंग ईमेल की अनुमति दें।",
+        "quietHoursTitle": "शांत समय",
+        "quietHoursDesc": "चुनें कि सूचनाएँ कब प्रतीक्षा करें।",
+        "quietHoursEnabled": "शांत समय चालू करें",
+        "quietHoursStart": "शुरू होने का समय",
+        "quietHoursEnd": "समाप्त होने का समय",
+        "recipientTimeZone": "आपका समय क्षेत्र: {timezone}",
+        "quietHoursPreview": "आपके समय के अनुसार {start} से {end} तक शांति रहेगी।",
+        "quietHoursOvernightPreview": "आपके समय के अनुसार {start} से {end} तक शांति रहेगी; रात के संदेश सुबह तक प्रतीक्षा करेंगे।",
+        "quietHoursAllDay": "आपके समय क्षेत्र में पूरे दिन शांति रहेगी।",
+        "frequencyTitle": "आवृत्ति",
+        "emailFrequency": "ईमेल आवृत्ति",
+        "atMostOnePerDay": "दिन में अधिकतम एक बार",
+        "customFrequency": "कस्टम आवृत्ति चुनें",
+        "digestNotAssembled": "यह भेजने की आवृत्ति सीमित करता है; ईमेल सारांश नहीं बनाता।",
+        "maxPerDay": "प्रतिदिन अधिकतम {channel} सूचनाएँ",
+        "minInterval": "{channel} सूचनाओं के बीच न्यूनतम अंतर (मिनट)"
       },
       "privacyTab": {
         "consentBody": "बदलें कि आप प्रति शिक्षार्थी किस डेटा और AI सुविधाओं की अनुमति देते हैं।",
@@ -6814,7 +6843,12 @@
         "subjectsNote": "छोड़ा गया विषय योजना से बाहर रहता है, जब तक कक्षा उसे न माँगे।",
         "focusLabel": "फ़ोकस",
         "seePlan": "AIVO की योजना देखें →",
-        "previewing": "योजना बन रही है…"
+        "previewing": "योजना बन रही है…",
+        "shortSessionLabel": "छोटे सत्र के विकल्प",
+        "restDaysLabel": "आराम के दिन",
+        "restWeekdays": "सप्ताह के दिनों में आराम",
+        "restWeekends": "सप्ताहांत में आराम",
+        "restEveryDay": "हर दिन आराम"
       },
       "previewFailedTitle": "अभी योजना नहीं बन सकी",
       "previewFailedBody": "सुझाव सेवा ने जवाब नहीं दिया। आपकी छुट्टी की पसंद और प्राथमिकताएँ सहेज ली गई हैं — कुछ दोहराना नहीं है। थोड़ी देर में फिर आज़माएँ।",

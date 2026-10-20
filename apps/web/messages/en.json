@@ -2745,7 +2745,25 @@
             "label": "Billing",
             "desc": "Receipts and payment alerts."
           }
-        ]
+        ],
+        "marketing": "Marketing",
+        "marketingDesc": "Allow promotional and marketing email.",
+        "quietHoursTitle": "Quiet hours",
+        "quietHoursDesc": "Choose when notifications wait.",
+        "quietHoursEnabled": "Enable quiet hours",
+        "quietHoursStart": "Start time",
+        "quietHoursEnd": "End time",
+        "recipientTimeZone": "Your time zone: {timezone}",
+        "quietHoursPreview": "Quiet from {start} to {end} your time.",
+        "quietHoursOvernightPreview": "Quiet from {start} to {end} your time; overnight messages wait until morning.",
+        "quietHoursAllDay": "Quiet all day in your time zone.",
+        "frequencyTitle": "Frequency",
+        "emailFrequency": "Email frequency",
+        "atMostOnePerDay": "At most one per day",
+        "customFrequency": "Use a custom frequency",
+        "digestNotAssembled": "This limits delivery frequency; it does not assemble an email digest.",
+        "maxPerDay": "Maximum {channel} notifications per day",
+        "minInterval": "Minimum interval for {channel} notifications (minutes)"
       },
       "privacyTab": {
         "consentTitle": "Consent",
@@ -4577,7 +4595,12 @@
         "subjectsNote": "Skip a subject and it stays out unless the class requires it.",
         "focusLabel": "Focus",
         "seePlan": "See AIVO's plan →",
-        "previewing": "Building the plan…"
+        "previewing": "Building the plan…",
+        "shortSessionLabel": "Short-session choices",
+        "restDaysLabel": "Rest days",
+        "restWeekdays": "Rest weekdays",
+        "restWeekends": "Rest weekends",
+        "restEveryDay": "Rest every day"
       },
       "previewFailedTitle": "We couldn't build the plan right now",
       "previewFailedBody": "The recommendation service didn't answer. Your break choice and preferences are saved — nothing to redo. Try again in a moment.",
@@ -7130,7 +7153,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "Made for you today",
-      "madeForYouPartial": "Made for you today · about {minutes} minutes so far"
+      "madeForYouPartial": "Made for you today · about {minutes} minutes so far",
+      "planDay": "Today · {date}",
+      "todayPlan": "Today's plan",
+      "neededToday": "Needed today",
+      "canWait": "Can wait",
+      "remainingToday": "About {minutes} minutes left today",
+      "planMayBeIncomplete": "Today's plan may be incomplete",
+      "adultWillHelp": "A grown-up will help choose what comes first",
+      "dueAt": "Due {date}",
+      "savedForAnotherDay": "Saved for another day so today stays manageable",
+      "restDay": "Today is a rest day",
+      "fitWhenWeKnowMore": "We'll fit this in when we know more"
     },
     "whyThis": {
       "title": "Why this next",

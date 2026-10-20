@@ -3732,7 +3732,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "今日きみのために用意したよ",
-      "madeForYouPartial": "今日きみのために用意したよ · いまのところ約 {minutes} 分"
+      "madeForYouPartial": "今日きみのために用意したよ · いまのところ約 {minutes} 分",
+      "planDay": "今日 · {date}",
+      "todayPlan": "今日のプラン",
+      "neededToday": "今日必要なこと",
+      "canWait": "後回しにできます",
+      "remainingToday": "今日はあと約 {minutes} 分です",
+      "planMayBeIncomplete": "今日のプランは不完全な場合があります",
+      "adultWillHelp": "大人が何を先にするか一緒に選びます",
+      "dueAt": "期限：{date}",
+      "savedForAnotherDay": "今日は無理のないよう、別の日に回しました",
+      "restDay": "今日は休息日です",
+      "fitWhenWeKnowMore": "分かったら予定に入れます"
     },
     "whyThis": {
       "title": "なぜこれが次なの",
@@ -5448,7 +5459,25 @@
           }
         ],
         "sms": "SMS",
-        "title": "通知の設定"
+        "title": "通知の設定",
+        "marketing": "マーケティング",
+        "marketingDesc": "宣伝・マーケティングメールを許可します。",
+        "quietHoursTitle": "おやすみ時間",
+        "quietHoursDesc": "通知を待機させる時間を選びます。",
+        "quietHoursEnabled": "おやすみ時間を有効にする",
+        "quietHoursStart": "開始時刻",
+        "quietHoursEnd": "終了時刻",
+        "recipientTimeZone": "タイムゾーン：{timezone}",
+        "quietHoursPreview": "あなたの時間で {start} から {end} まで通知を控えます。",
+        "quietHoursOvernightPreview": "あなたの時間で {start} から {end} まで通知を控えます。夜間のメッセージは朝まで待機します。",
+        "quietHoursAllDay": "あなたのタイムゾーンで終日通知を控えます。",
+        "frequencyTitle": "頻度",
+        "emailFrequency": "メールの頻度",
+        "atMostOnePerDay": "1日あたり最大1回",
+        "customFrequency": "頻度をカスタマイズ",
+        "digestNotAssembled": "配信頻度を制限します。メールダイジェストは作成しません。",
+        "maxPerDay": "1日あたりの {channel} 通知上限",
+        "minInterval": "{channel} 通知の最小間隔（分）"
       },
       "privacyTab": {
         "consentBody": "学習者ごとに許可するデータとAI機能を変更します。",
@@ -6814,7 +6843,12 @@
         "subjectsNote": "外した教科は、クラスで必要な場合を除き計画に入りません。",
         "focusLabel": "重点",
         "seePlan": "AIVO の計画を見る →",
-        "previewing": "計画を作成中…"
+        "previewing": "計画を作成中…",
+        "shortSessionLabel": "短時間セッションの選択肢",
+        "restDaysLabel": "休息日",
+        "restWeekdays": "平日を休みにする",
+        "restWeekends": "週末を休みにする",
+        "restEveryDay": "毎日休みにする"
       },
       "previewFailedTitle": "いまは計画を作成できません",
       "previewFailedBody": "推薦サービスが応答しませんでした。休みの選択と設定は保存済みで、やり直しは不要です。少ししてからもう一度お試しください。",

@@ -3732,7 +3732,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "今天为你准备的",
-      "madeForYouPartial": "今天为你准备的 · 目前约 {minutes} 分钟"
+      "madeForYouPartial": "今天为你准备的 · 目前约 {minutes} 分钟",
+      "planDay": "今天 · {date}",
+      "todayPlan": "今日计划",
+      "neededToday": "今天需要完成",
+      "canWait": "可以稍后",
+      "remainingToday": "今天还剩约 {minutes} 分钟",
+      "planMayBeIncomplete": "今日计划可能不完整",
+      "adultWillHelp": "大人会帮忙决定先做什么",
+      "dueAt": "截止时间：{date}",
+      "savedForAnotherDay": "留到另一天，让今天更轻松",
+      "restDay": "今天是休息日",
+      "fitWhenWeKnowMore": "了解更多后再安排"
     },
     "whyThis": {
       "title": "为什么是这个",
@@ -5412,7 +5423,25 @@
           }
         ],
         "sms": "短信",
-        "title": "通知偏好"
+        "title": "通知偏好",
+        "marketing": "营销邮件",
+        "marketingDesc": "允许促销和营销邮件。",
+        "quietHoursTitle": "安静时段",
+        "quietHoursDesc": "选择通知等待的时间。",
+        "quietHoursEnabled": "启用安静时段",
+        "quietHoursStart": "开始时间",
+        "quietHoursEnd": "结束时间",
+        "recipientTimeZone": "你的时区：{timezone}",
+        "quietHoursPreview": "按你的时间，{start} 至 {end} 保持安静。",
+        "quietHoursOvernightPreview": "按你的时间，{start} 至 {end} 保持安静；夜间消息会等到早上。",
+        "quietHoursAllDay": "按你的时区全天保持安静。",
+        "frequencyTitle": "频率",
+        "emailFrequency": "电子邮件频率",
+        "atMostOnePerDay": "每天最多一次",
+        "customFrequency": "使用自定义频率",
+        "digestNotAssembled": "此设置限制发送频率，不会生成邮件摘要。",
+        "maxPerDay": "每天最多 {channel} 通知数",
+        "minInterval": "{channel} 通知的最短间隔（分钟）"
       },
       "privacyTab": {
         "consentBody": "更改你为每位学习者允许使用的数据和 AI 功能。",
@@ -6814,7 +6843,12 @@
         "subjectsNote": "跳过的科目不会安排，除非班级有要求。",
         "focusLabel": "侧重",
         "seePlan": "看 AIVO 的计划 →",
-        "previewing": "正在生成计划…"
+        "previewing": "正在生成计划…",
+        "shortSessionLabel": "短时学习选项",
+        "restDaysLabel": "休息日",
+        "restWeekdays": "工作日休息",
+        "restWeekends": "周末休息",
+        "restEveryDay": "每天休息"
       },
       "previewFailedTitle": "现在没法生成计划",
       "previewFailedBody": "推荐服务没有响应。您的假期选择和偏好已保存——无需重来。请稍后再试。",

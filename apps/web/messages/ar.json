@@ -3732,7 +3732,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "أُعدَّ لك اليوم",
-      "madeForYouPartial": "أُعدَّ لك اليوم · نحو {minutes} دقيقة حتى الآن"
+      "madeForYouPartial": "أُعدَّ لك اليوم · نحو {minutes} دقيقة حتى الآن",
+      "planDay": "اليوم · {date}",
+      "todayPlan": "خطة اليوم",
+      "neededToday": "المطلوب اليوم",
+      "canWait": "يمكن الانتظار",
+      "remainingToday": "بقي نحو {minutes} دقيقة اليوم",
+      "planMayBeIncomplete": "قد تكون خطة اليوم غير مكتملة",
+      "adultWillHelp": "سيساعدك شخص بالغ في اختيار ما يبدأ أولًا",
+      "dueAt": "الموعد {date}",
+      "savedForAnotherDay": "تم تأجيله ليوم آخر حتى يبقى اليوم مريحًا",
+      "restDay": "اليوم يوم راحة",
+      "fitWhenWeKnowMore": "سنرتب ذلك عندما نعرف المزيد"
     },
     "whyThis": {
       "title": "لماذا هذا التالي",
@@ -5448,7 +5459,25 @@
           }
         ],
         "sms": "الرسائل النصية",
-        "title": "تفضيلات الإشعارات"
+        "title": "تفضيلات الإشعارات",
+        "marketing": "التسويق",
+        "marketingDesc": "السماح برسائل البريد الترويجية والتسويقية.",
+        "quietHoursTitle": "ساعات الهدوء",
+        "quietHoursDesc": "اختر متى تنتظر الإشعارات.",
+        "quietHoursEnabled": "تفعيل ساعات الهدوء",
+        "quietHoursStart": "وقت البدء",
+        "quietHoursEnd": "وقت الانتهاء",
+        "recipientTimeZone": "منطقتك الزمنية: {timezone}",
+        "quietHoursPreview": "هدوء من {start} إلى {end} حسب توقيتك.",
+        "quietHoursOvernightPreview": "هدوء من {start} إلى {end} حسب توقيتك؛ تنتظر رسائل الليل حتى الصباح.",
+        "quietHoursAllDay": "هدوء طوال اليوم في منطقتك الزمنية.",
+        "frequencyTitle": "التكرار",
+        "emailFrequency": "تكرار البريد الإلكتروني",
+        "atMostOnePerDay": "مرة واحدة كحد أقصى يوميًا",
+        "customFrequency": "استخدام تكرار مخصص",
+        "digestNotAssembled": "يحد هذا من وتيرة الإرسال ولا ينشئ ملخصًا بالبريد.",
+        "maxPerDay": "الحد الأقصى لإشعارات {channel} يوميًا",
+        "minInterval": "الحد الأدنى للفاصل بين إشعارات {channel} (بالدقائق)"
       },
       "privacyTab": {
         "consentBody": "غيّر البيانات وميزات الذكاء الاصطناعي التي تسمح بها لكل متعلّم.",
@@ -6814,7 +6843,12 @@
         "subjectsNote": "المادة المتخطاة تبقى خارج الخطة ما لم يتطلبها الصف.",
         "focusLabel": "التركيز",
         "seePlan": "عرض خطة AIVO ←",
-        "previewing": "جارٍ إنشاء الخطة…"
+        "previewing": "جارٍ إنشاء الخطة…",
+        "shortSessionLabel": "خيارات الجلسة القصيرة",
+        "restDaysLabel": "أيام الراحة",
+        "restWeekdays": "راحة أيام الأسبوع",
+        "restWeekends": "راحة عطلة نهاية الأسبوع",
+        "restEveryDay": "راحة كل يوم"
       },
       "previewFailedTitle": "تعذّر إنشاء الخطة الآن",
       "previewFailedBody": "لم تستجب خدمة التوصيات. اختيار العطلة وتفضيلاتك محفوظة — لا شيء لإعادته. حاول مجددًا بعد لحظات.",

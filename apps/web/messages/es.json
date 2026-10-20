@@ -3732,7 +3732,18 @@
       "metaLineNoMinutes": "{tutor} · {subject}",
       "metaLineTutorOnly": "{tutor}",
       "madeForYouNoEstimate": "Hecho para ti hoy",
-      "madeForYouPartial": "Hecho para ti hoy · unos {minutes} minutos hasta ahora"
+      "madeForYouPartial": "Hecho para ti hoy · unos {minutes} minutos hasta ahora",
+      "planDay": "Hoy · {date}",
+      "todayPlan": "Plan de hoy",
+      "neededToday": "Necesario hoy",
+      "canWait": "Puede esperar",
+      "remainingToday": "Quedan unos {minutes} minutos hoy",
+      "planMayBeIncomplete": "El plan de hoy puede estar incompleto",
+      "adultWillHelp": "Una persona adulta ayudará a elegir qué va primero",
+      "dueAt": "Vence {date}",
+      "savedForAnotherDay": "Se guarda para otro día para que hoy sea llevadero",
+      "restDay": "Hoy es un día de descanso",
+      "fitWhenWeKnowMore": "Lo organizaremos cuando sepamos más"
     },
     "whyThis": {
       "title": "Por qué esto ahora",
@@ -5448,7 +5459,25 @@
           }
         ],
         "sms": "SMS",
-        "title": "Preferencias de notificación"
+        "title": "Preferencias de notificación",
+        "marketing": "Promociones",
+        "marketingDesc": "Permitir correos promocionales y de marketing.",
+        "quietHoursTitle": "Horas de silencio",
+        "quietHoursDesc": "Elige cuándo se pausan las notificaciones.",
+        "quietHoursEnabled": "Activar horas de silencio",
+        "quietHoursStart": "Hora de inicio",
+        "quietHoursEnd": "Hora de fin",
+        "recipientTimeZone": "Tu zona horaria: {timezone}",
+        "quietHoursPreview": "Silencio de {start} a {end}, en tu horario.",
+        "quietHoursOvernightPreview": "Silencio de {start} a {end}, en tu horario; los mensajes nocturnos esperan hasta la mañana.",
+        "quietHoursAllDay": "Silencio todo el día en tu zona horaria.",
+        "frequencyTitle": "Frecuencia",
+        "emailFrequency": "Frecuencia del correo",
+        "atMostOnePerDay": "Como máximo una al día",
+        "customFrequency": "Usar una frecuencia personalizada",
+        "digestNotAssembled": "Esto limita la frecuencia; no crea un resumen por correo.",
+        "maxPerDay": "Máximo de notificaciones de {channel} al día",
+        "minInterval": "Intervalo mínimo para notificaciones de {channel} (minutos)"
       },
       "privacyTab": {
         "consentBody": "Cambia qué datos y funciones de IA permites por estudiante.",
@@ -6814,7 +6843,12 @@
         "subjectsNote": "Si omites una materia, queda fuera salvo que la clase la requiera.",
         "focusLabel": "Enfoque",
         "seePlan": "Ver el plan de AIVO →",
-        "previewing": "Creando el plan…"
+        "previewing": "Creando el plan…",
+        "shortSessionLabel": "Opciones de sesión corta",
+        "restDaysLabel": "Días de descanso",
+        "restWeekdays": "Descansar entre semana",
+        "restWeekends": "Descansar los fines de semana",
+        "restEveryDay": "Descansar todos los días"
       },
       "previewFailedTitle": "No pudimos crear el plan ahora",
       "previewFailedBody": "El servicio de recomendaciones no respondió. Tu elección de descanso y tus preferencias quedaron guardadas — no hay nada que rehacer. Inténtalo de nuevo en un momento.",

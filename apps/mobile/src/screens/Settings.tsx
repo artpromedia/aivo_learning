@@ -6,7 +6,7 @@ import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
 import type { AccountLinkProvider, AccountDeletionRequestView } from "@/lib/api";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData, present } from "@mobile/useData";
 import { DataState, Skeleton, ErrorState } from "@mobile/components/StateKit";
@@ -17,10 +17,23 @@ import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import * as SecureStore from "expo-secure-store";
 import { Icon } from "@mobile/icons";
 import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
+import { formatQuietHoursPreview, localTimeZone } from "@/lib/notification-preferences-display";
 
+type ChannelPrefs = {
+  enabled?: boolean;
+  sessionReminders?: boolean;
+  progressUpdates?: boolean;
+  marketing?: boolean;
+  digest?: string;
+  maxPerDay?: number;
+  minIntervalMinutes?: number;
+  available?: boolean;
+};
 type Prefs = {
-  push?: { enabled?: boolean; sessionReminders?: boolean; progressUpdates?: boolean };
-  email?: { enabled?: boolean; digest?: string; marketing?: boolean };
+  push?: ChannelPrefs;
+  email?: ChannelPrefs;
+  sms?: ChannelPrefs;
+  quietHours?: { enabled: boolean; start?: string; end?: string; timezone?: string };
   [key: string]: unknown;
 };
 
@@ -46,6 +59,8 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   const { role, currentUser, setScreen, navigate, logout } = useApp();
   const intent = useRouteIntent("settings");
   const t = useTranslations("mobile.pages.settings");
+  const tn = useTranslations("parent.settings.notifPrefs");
+  const { locale: notificationLocale } = useLocale();
   const errorText = useErrorText();
   // /parent/settings?tab=billing (ADR 0021): mobile hosts billing management
   // on its dedicated Billing screen (documented IA difference), so the tab
@@ -116,8 +131,8 @@ export function Settings({ tablet }: { tablet?: boolean }) {
     }
   };
 
-  const persistPush = async (patch: NonNullable<Prefs["push"]>) => {
-    const next: Prefs = { ...(prefs.data ?? {}), push: { ...(prefs.data?.push ?? {}), ...patch } };
+  const persistNotification = async (patch: Partial<Prefs>) => {
+    const next: Prefs = { ...(prefs.data ?? {}), ...patch };
     const res = await api.updateNotificationPreferences(userId, next);
     if (res.status === "success") {
       prefs.reload();
@@ -126,6 +141,8 @@ export function Settings({ tablet }: { tablet?: boolean }) {
       flash(errorText(res.error, t("prefSaveFailed")));
     }
   };
+  const persistChannel = (channel: "email" | "push" | "sms", patch: Partial<ChannelPrefs>) =>
+    void persistNotification({ [channel]: { ...prefs.data?.[channel], ...patch } });
 
   const signOutDevice = async (sessionId: string) => {
     const res = await api.signOutSession(sessionId);
@@ -148,6 +165,21 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   };
 
   const push = prefs.data?.push ?? {};
+  const email = prefs.data?.email ?? {};
+  const sms = prefs.data?.sms ?? {};
+  const quietHours = prefs.data?.quietHours ?? { enabled: false };
+  const timeZone = quietHours.timezone ?? localTimeZone();
+  const quietPreview = quietHours.enabled
+    ? formatQuietHoursPreview(quietHours.start ?? "21:00", quietHours.end ?? "07:00", timeZone, notificationLocale)
+    : null;
+  const persistQuietHours = (patch: Partial<NonNullable<Prefs["quietHours"]>>) =>
+    void persistNotification({
+      quietHours: {
+        ...quietHours,
+        ...patch,
+        timezone: patch.timezone ?? timeZone,
+      },
+    });
 
   return (
     <View>
@@ -179,20 +211,143 @@ export function Settings({ tablet }: { tablet?: boolean }) {
             <Text style={s.cardTitle}>{t("notifications")}</Text>
             <Text style={s.cardSub}>{t("notificationsSub")}</Text>
             <ToggleRow
-              title={t("progressUpdatesTitle")}
-              desc={t("progressUpdatesDesc")}
-              value={push.progressUpdates !== false}
+              title={tn("email")}
+              value={email.enabled !== false}
               disabled={prefs.status === "loading"}
-              onValueChange={(v) => void persistPush({ progressUpdates: v })}
+              onValueChange={(v) => void persistNotification({ email: { ...email, enabled: v } })}
+            />
+            <ToggleRow
+              title={tn("marketing")}
+              desc={tn("marketingDesc")}
+              value={email.marketing === true}
+              disabled={prefs.status === "loading" || email.enabled === false}
+              onValueChange={(v) => persistChannel("email", { marketing: v })}
             />
             <Divider />
             <ToggleRow
-              title={t("sessionRemindersTitle")}
-              desc={t("sessionRemindersDesc")}
+              title={tn("push")}
+              value={push.enabled !== false}
+              disabled={prefs.status === "loading"}
+              onValueChange={(v) => void persistNotification({ push: { ...push, enabled: v } })}
+            />
+            <ToggleRow
+              title={tn("rows.0.label")}
+              desc={tn("rows.0.desc")}
+              value={push.progressUpdates !== false}
+              disabled={prefs.status === "loading"}
+              onValueChange={(v) => persistChannel("push", { progressUpdates: v })}
+            />
+            <Divider />
+            <ToggleRow
+              title={tn("rows.2.label")}
+              desc={tn("rows.2.desc")}
               value={push.sessionReminders !== false}
               disabled={prefs.status === "loading"}
-              onValueChange={(v) => void persistPush({ sessionReminders: v })}
+              onValueChange={(v) => persistChannel("push", { sessionReminders: v })}
             />
+            <Divider />
+            <ToggleRow
+              title={tn("sms")}
+              value={sms.enabled === true}
+              disabled={prefs.status === "loading" || sms.available === false}
+              onValueChange={(v) => void persistNotification({ sms: { ...sms, enabled: v } })}
+            />
+            <Divider />
+            <Text style={s.label}>{tn("quietHoursTitle")}</Text>
+            <Text style={s.cardSub}>{tn("quietHoursDesc")}</Text>
+            <ToggleRow
+              title={tn("quietHoursEnabled")}
+              value={quietHours.enabled}
+              disabled={prefs.status === "loading"}
+              onValueChange={(enabled) => persistQuietHours({
+                enabled,
+                start: quietHours.start ?? "21:00",
+                end: quietHours.end ?? "07:00",
+              })}
+            />
+            <Text style={s.cardSub}>{tn("recipientTimeZone", { timezone: timeZone })}</Text>
+            {quietHours.enabled ? (
+              <View style={{ flexDirection: "row", gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>{tn("quietHoursStart")}</Text>
+                  <TextInput
+                    accessibilityLabel={tn("quietHoursStart")}
+                    value={quietHours.start ?? "21:00"}
+                    onChangeText={(start) => persistQuietHours({ start })}
+                    style={s.input}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>{tn("quietHoursEnd")}</Text>
+                  <TextInput
+                    accessibilityLabel={tn("quietHoursEnd")}
+                    value={quietHours.end ?? "07:00"}
+                    onChangeText={(end) => persistQuietHours({ end })}
+                    style={s.input}
+                  />
+                </View>
+              </View>
+            ) : null}
+            {quietHours.enabled && quietPreview ? (
+              <Text style={s.cardSub}>
+                {quietPreview.allDay
+                  ? tn("quietHoursAllDay", { start: quietPreview.start })
+                  : quietPreview.crossesMidnight
+                    ? tn("quietHoursOvernightPreview", { start: quietPreview.start, end: quietPreview.end })
+                    : tn("quietHoursPreview", { start: quietPreview.start, end: quietPreview.end })}
+              </Text>
+            ) : null}
+            <Divider />
+            <Text style={s.label}>{tn("frequencyTitle")}</Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={prefs.status === "loading" || email.enabled === false}
+              onPress={() => persistChannel("email", email.digest === "daily" || email.digest === undefined
+                ? { digest: "custom", maxPerDay: email.maxPerDay ?? 5, minIntervalMinutes: email.minIntervalMinutes ?? 60 }
+                : { digest: "daily", maxPerDay: 1, minIntervalMinutes: 1440 })}
+              style={s.linkRow}
+            >
+              <Text style={s.rowTitle}>
+                {email.digest === "daily" || email.digest === undefined ? tn("atMostOnePerDay") : tn("customFrequency")}
+              </Text>
+            </Pressable>
+            <Text style={s.cardSub}>{tn("digestNotAssembled")}</Text>
+            {([
+              { key: "email", values: email, disabled: prefs.status === "loading" || email.enabled === false || email.digest === undefined || email.digest === "daily" },
+              { key: "push", values: push, disabled: prefs.status === "loading" || push.enabled === false },
+              { key: "sms", values: sms, disabled: prefs.status === "loading" || sms.enabled !== true || sms.available === false },
+            ] as const).map(({ key, values, disabled }) => (
+              <View key={key} style={{ flexDirection: "row", gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>{tn("maxPerDay", { channel: tn(key) })}</Text>
+                  <TextInput
+                    accessibilityLabel={tn("maxPerDay", { channel: tn(key) })}
+                    keyboardType="number-pad"
+                    value={String(values.maxPerDay ?? (key === "push" ? 12 : 5))}
+                    editable={!disabled}
+                    onEndEditing={({ nativeEvent }) => {
+                      const value = Number.parseInt(nativeEvent.text, 10);
+                      if (Number.isInteger(value) && value >= 1 && value <= 1440) persistChannel(key, { maxPerDay: value });
+                    }}
+                    style={s.input}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.label}>{tn("minInterval", { channel: tn(key) })}</Text>
+                  <TextInput
+                    accessibilityLabel={tn("minInterval", { channel: tn(key) })}
+                    keyboardType="number-pad"
+                    value={String(values.minIntervalMinutes ?? (key === "push" ? 15 : 60))}
+                    editable={!disabled}
+                    onEndEditing={({ nativeEvent }) => {
+                      const value = Number.parseInt(nativeEvent.text, 10);
+                      if (Number.isInteger(value) && value >= 1 && value <= 1440) persistChannel(key, { minIntervalMinutes: value });
+                    }}
+                    style={s.input}
+                  />
+                </View>
+              </View>
+            ))}
           </Card>
 
           {/* Language & region. Reads the SAME account-scoped record the web writes, so a
@@ -564,12 +719,12 @@ function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: str
   );
 }
 
-function ToggleRow({ title, desc, value, disabled, onValueChange }: { title: string; desc: string; value: boolean; disabled?: boolean; onValueChange: (v: boolean) => void }) {
+function ToggleRow({ title, desc, value, disabled, onValueChange }: { title: string; desc?: string; value: boolean; disabled?: boolean; onValueChange: (v: boolean) => void }) {
   return (
     <View style={s.toggleRow}>
       <View style={{ flex: 1 }}>
         <Text style={s.rowTitle}>{title}</Text>
-        <Text style={s.rowSub}>{desc}</Text>
+        {desc ? <Text style={s.rowSub}>{desc}</Text> : null}
       </View>
       <Switch value={value} disabled={disabled} onValueChange={onValueChange} trackColor={{ true: C.primary, false: C.slateBorder }} thumbColor="#fff" />
     </View>
