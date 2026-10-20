@@ -11,6 +11,7 @@ import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData, present } from "@mobile/useData";
 import { DataState, Skeleton, ErrorState } from "@mobile/components/StateKit";
 import { Card, GradientButton, Tag } from "@mobile/components/ui";
+import { NotificationLimitInput } from "@mobile/components/NotificationLimitInput";
 import { LanguageSettings } from "@mobile/components/LanguageSettings";
 import { FamilyLanguageSheet } from "@mobile/components/FamilyLanguageSheet";
 import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
@@ -131,18 +132,20 @@ export function Settings({ tablet }: { tablet?: boolean }) {
     }
   };
 
-  const persistNotification = async (patch: Partial<Prefs>) => {
+  const persistNotification = async (patch: Partial<Prefs>): Promise<boolean> => {
     const next: Prefs = { ...(prefs.data ?? {}), ...patch };
     const res = await api.updateNotificationPreferences(userId, next);
     if (res.status === "success") {
       prefs.reload();
       flash(t("prefSaved"));
+      return true;
     } else {
       flash(errorText(res.error, t("prefSaveFailed")));
+      return false;
     }
   };
   const persistChannel = (channel: "email" | "push" | "sms", patch: Partial<ChannelPrefs>) =>
-    void persistNotification({ [channel]: { ...prefs.data?.[channel], ...patch } });
+    persistNotification({ [channel]: { ...prefs.data?.[channel], ...patch } });
 
   const signOutDevice = async (sessionId: string) => {
     const res = await api.signOutSession(sessionId);
@@ -320,29 +323,23 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               <View key={key} style={{ flexDirection: "row", gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.label}>{tn("maxPerDay", { channel: tn(key) })}</Text>
-                  <TextInput
+                  <NotificationLimitInput
                     accessibilityLabel={tn("maxPerDay", { channel: tn(key) })}
                     keyboardType="number-pad"
-                    value={String(values.maxPerDay ?? (key === "push" ? 12 : 5))}
+                    value={values.maxPerDay ?? (key === "push" ? 12 : 5)}
                     editable={!disabled}
-                    onEndEditing={({ nativeEvent }) => {
-                      const value = Number.parseInt(nativeEvent.text, 10);
-                      if (Number.isInteger(value) && value >= 1 && value <= 1440) persistChannel(key, { maxPerDay: value });
-                    }}
+                    onCommit={(value) => persistChannel(key, { maxPerDay: value })}
                     style={s.input}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.label}>{tn("minInterval", { channel: tn(key) })}</Text>
-                  <TextInput
+                  <NotificationLimitInput
                     accessibilityLabel={tn("minInterval", { channel: tn(key) })}
                     keyboardType="number-pad"
-                    value={String(values.minIntervalMinutes ?? (key === "push" ? 15 : 60))}
+                    value={values.minIntervalMinutes ?? (key === "push" ? 15 : 60)}
                     editable={!disabled}
-                    onEndEditing={({ nativeEvent }) => {
-                      const value = Number.parseInt(nativeEvent.text, 10);
-                      if (Number.isInteger(value) && value >= 1 && value <= 1440) persistChannel(key, { minIntervalMinutes: value });
-                    }}
+                    onCommit={(value) => persistChannel(key, { minIntervalMinutes: value })}
                     style={s.input}
                   />
                 </View>

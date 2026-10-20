@@ -178,7 +178,7 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
         </Pressable>
       </View>
       {planDay ? <Text style={s.planDay}>{t("planDay", { date: planDay })}</Text> : null}
-      {typeof plan.workload?.remainingMinutes === "number" ? (
+      {!plan.workload?.conflict && typeof plan.workload?.remainingMinutes === "number" ? (
         <Text style={s.infoLine}>{t("remainingToday", { minutes: plan.workload.remainingMinutes })}</Text>
       ) : null}
       {plan.workloadSourceState && plan.workloadSourceState !== "live" ? (

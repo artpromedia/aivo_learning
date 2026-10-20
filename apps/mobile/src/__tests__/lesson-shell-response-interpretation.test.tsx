@@ -105,4 +105,32 @@ describe("response interpretation guidance", () => {
     expect(view.getByTestId("lesson-speak-attest")).toBeTruthy();
     expect(onAnswer).not.toHaveBeenCalled();
   });
+
+  it("keeps native typed text in the mounted SpeakCard after submission", () => {
+    const onAnswer = jest.fn();
+    const view = render(
+      <StepActivity
+        {...({
+          step: { id: "speak-step", kind: "speak", micSeed: "The cat sat.", micLabel: "Say it." },
+          tutor,
+          phase: "idle",
+          awaitingNext: false,
+          onAnswer,
+          onVoiceUnsupported: jest.fn(),
+          responseInterpretation: {
+            version: "numeric-interpretation/v1",
+            status: "invalid",
+            reason: "raw_parser_reason_must_not_render",
+          },
+        } as any)}
+      />,
+    );
+    const input = view.getByPlaceholderText("Type it instead");
+    fireEvent.changeText(input, "1/0");
+    fireEvent.press(view.getByText("Send"));
+
+    expect(onAnswer.mock.calls[0]?.[0]).toEqual({ text: "1/0" });
+    expect(onAnswer.mock.calls[0]?.[1]).toBe("type");
+    expect(view.getByPlaceholderText("Type it instead").props.value).toBe("1/0");
+  });
 });
