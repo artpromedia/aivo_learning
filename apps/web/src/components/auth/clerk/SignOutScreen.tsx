@@ -11,6 +11,7 @@ import { useClerk } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { FocusHeading } from "./FocusHeading";
+import { purgeLessonShellClientStores } from "@/lib/lesson-shell/clientStoreScope";
 
 export function SignOutScreen() {
   const t = useTranslations("auth.signout");
@@ -20,6 +21,7 @@ export function SignOutScreen() {
   React.useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
+    purgeLessonShellClientStores();
     void clerk
       .signOut()
       .catch(() => {

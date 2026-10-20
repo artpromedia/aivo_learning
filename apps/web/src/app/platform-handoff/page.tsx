@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ShieldCheck } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
-import { signOutAction } from "@/lib/auth/actions";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { readPlatformSurfaceNotice } from "@/lib/auth/platform-notice";
 
 /**
@@ -57,14 +57,14 @@ export default async function PlatformHandoffPage() {
         >
           {t("cta")}
         </a>
-        <form action={signOutAction} className="mt-4">
+        <SignOutForm className="mt-4">
           <button
             type="submit"
             className="text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("signOut")}
           </button>
-        </form>
+        </SignOutForm>
       </div>
     </div>
   );

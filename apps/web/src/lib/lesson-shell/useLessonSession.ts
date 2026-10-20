@@ -606,8 +606,6 @@ function isAttemptKeyReused(error: { code?: string; message?: string; details?: 
 // `options.pendingAttemptStore` (SecureStore-backed on device). Absent /
 // blocked storage degrades to the in-memory key, never throws. Cleared the
 // moment a verdict lands.
-const DEFAULT_PENDING_ATTEMPT_STORE: PendingAttemptStore = createLocalStoragePendingAttemptStore();
-
 /**
  * D01 §1 (fix 6): the exact send a remembered device record describes —
  * the response parsed back out of the canonical scoped input the key is
@@ -1157,6 +1155,10 @@ export function useLessonSession(options: {
     connectivity,
     completionIntentStore,
   } = options;
+  const defaultPendingAttemptStore = React.useMemo(
+    () => createLocalStoragePendingAttemptStore(undefined, learnerId),
+    [learnerId],
+  );
   const injectedOnline = connectivity ? connectivity.online : undefined;
 
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
@@ -1279,8 +1281,8 @@ export function useLessonSession(options: {
   const pendingAttemptRef = React.useRef<PendingAttempt | null>(null);
   // The device record behind the in-memory key (C04 fix 3: injectable so a
   // runtime without localStorage keeps the attempt across an app restart).
-  const pendingStoreRef = React.useRef<PendingAttemptStore>(pendingAttemptStore ?? DEFAULT_PENDING_ATTEMPT_STORE);
-  pendingStoreRef.current = pendingAttemptStore ?? DEFAULT_PENDING_ATTEMPT_STORE;
+  const pendingStoreRef = React.useRef<PendingAttemptStore>(pendingAttemptStore ?? defaultPendingAttemptStore);
+  pendingStoreRef.current = pendingAttemptStore ?? defaultPendingAttemptStore;
   /** C04: agent observations whose delivery died on the network, keyed by
    *  receipt. Retried on reconnect and before the next observation; the
    *  server keys its decision on the receipt and the applier on the
@@ -2020,7 +2022,7 @@ export function useLessonSession(options: {
     setOnline(navigator.onLine !== false);
     const flushTick = () => {
       if (navigator.onLine === false) return;
-      void flushLessonShellEventOutbox();
+      void flushLessonShellEventOutbox(learnerId);
     };
     const handleOnline = () => {
       setOnline(true);
@@ -2041,7 +2043,7 @@ export function useLessonSession(options: {
       window.removeEventListener("offline", handleOffline);
       window.clearInterval(interval);
     };
-  }, [flushDeferredObservations, hasInjectedConnectivity]);
+  }, [flushDeferredObservations, hasInjectedConnectivity, learnerId]);
 
   // ---- Honest sync chip source (RT D1 S2/S3) -------------------------------
   // Mirror the durable outbox size: every enqueue, flush and drop notifies
@@ -2055,7 +2057,7 @@ export function useLessonSession(options: {
       if (typeof pendingLessonShellEventCount !== "function") return;
       const update = () => {
         try {
-          setPendingSyncCount(pendingLessonShellEventCount());
+          setPendingSyncCount(pendingLessonShellEventCount(learnerId));
         } catch {
           // Blocked storage reads degrade to "no queue visible", never a crash.
         }
@@ -2071,7 +2073,7 @@ export function useLessonSession(options: {
     } catch {
       return;
     }
-  }, []);
+  }, [learnerId]);
 
   const syncState = deriveSyncState(online, pendingSyncCount);
 
@@ -2581,10 +2583,10 @@ export function useLessonSession(options: {
           eventType: "read_aloud_requested",
           stepId: step?.id,
           clientEventId: eid(),
-        });
+        }, learnerId);
       }
     },
-    [sessionId, speak, step?.id],
+    [learnerId, sessionId, speak, step?.id],
   );
 
   const startBreak = React.useCallback(async () => {
@@ -2593,16 +2595,16 @@ export function useLessonSession(options: {
     setBreaks((b) => b + 1);
     stepsSinceBreakRef.current = 0;
     if (sessionId) {
-      await sendLessonShellEventDurable(sessionId, { eventType: "break_started", stepId: step?.id, clientEventId: eid() });
+      await sendLessonShellEventDurable(sessionId, { eventType: "break_started", stepId: step?.id, clientEventId: eid() }, learnerId);
     }
-  }, [sessionId, step?.id]);
+  }, [learnerId, sessionId, step?.id]);
 
   const endBreak = React.useCallback(async () => {
     setOnBreak(false);
     if (sessionId) {
-      await sendLessonShellEventDurable(sessionId, { eventType: "break_ended", stepId: step?.id, clientEventId: eid() });
+      await sendLessonShellEventDurable(sessionId, { eventType: "break_ended", stepId: step?.id, clientEventId: eid() }, learnerId);
     }
-  }, [sessionId, step?.id]);
+  }, [learnerId, sessionId, step?.id]);
 
   const exitAndSave = React.useCallback(async () => {
     // Phase 9: leaving mid-lesson is the cleanup path, the agent session
@@ -2659,9 +2661,9 @@ export function useLessonSession(options: {
         stepId: step?.id,
         payload: { length: message.length },
         clientEventId: eid(),
-      });
+      }, learnerId);
     },
-    [sessionId, step?.id],
+    [learnerId, sessionId, step?.id],
   );
 
   const voiceFallback = React.useCallback(() => {
@@ -2670,8 +2672,8 @@ export function useLessonSession(options: {
       eventType: "voice_fallback_used",
       stepId: step?.id,
       clientEventId: eid(),
-    });
-  }, [sessionId, step?.id]);
+    }, learnerId);
+  }, [learnerId, sessionId, step?.id]);
 
   /**
    * LearnerEvent stream sink (Session 4): stage_* events, persisted per session.
@@ -2698,9 +2700,9 @@ export function useLessonSession(options: {
         stepId: step?.id,
         payload,
         clientEventId: eid(),
-      });
+      }, learnerId);
     },
-    [sessionId, step?.id],
+    [learnerId, sessionId, step?.id],
   );
 
   // ---- Explainer slice (ADR 0017) -----------------------------------------
@@ -2722,7 +2724,7 @@ export function useLessonSession(options: {
       };
       const handOff = () => {
         if (queueExplainerEvent) void queueExplainerEvent(sessionId, body).catch(() => {});
-        else queueLessonShellExplainerEvent(sessionId, body);
+        else queueLessonShellExplainerEvent(sessionId, body, learnerId);
       };
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         handOff();

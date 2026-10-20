@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 import { initialsFrom } from "@aivo/identity-display";
 import type { User } from "@/lib/contracts/types";
-import { signOutAction } from "@/lib/auth/actions";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
@@ -77,7 +77,7 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
         >
           <Avatar src={user.avatarUrl} initials={initialsFrom(user.name) || user.initials} alt={user.name} size="sm" />
         </Link>
-        <form action={signOutAction}>
+        <SignOutForm>
           <button
             type="submit"
             // Below `sm` the label collapses to the icon alone — the
@@ -89,7 +89,7 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
             <LogOut className="size-4" aria-hidden />
             <span className="hidden sm:inline">{t("auth.shell.signOut")}</span>
           </button>
-        </form>
+        </SignOutForm>
       </div>
     </header>
   );

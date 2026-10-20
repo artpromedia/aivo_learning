@@ -114,6 +114,18 @@ describe("aggregate layout (web localStorage)", () => {
     store.write("sess-1", null);
     expect(storage.map.has(PENDING_ATTEMPT_STORAGE_KEY)).toBe(false);
   });
+
+  it("isolates pending attempts by account", () => {
+    const storage = memoryStorage();
+    const first = createLocalStoragePendingAttemptStore(() => storage, "learner-a");
+    const second = createLocalStoragePendingAttemptStore(() => storage, "learner-b");
+
+    first.write("sess-1", attempt(1));
+
+    expect(first.read("sess-1")).toEqual(attempt(1));
+    expect(second.read("sess-1")).toBeNull();
+    expect(storage.map.has(`${PENDING_ATTEMPT_STORAGE_KEY}.learner-a`)).toBe(true);
+  });
 });
 
 describe("key-value adapter (native runtimes)", () => {
