@@ -828,6 +828,9 @@
         ],
         "lx-a20-learning-experience-lifecycle": [
           "tests/lx-a20-learning-experience-lifecycle.integration.test.ts"
+        ],
+        "lx-e2-projects-portfolio": [
+          "tests/lx-e2-projects-portfolio.integration.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -1015,6 +1018,10 @@
         {
           "file": "tests/lx-e1-co-learning.integration.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "tests/lx-e2-projects-portfolio.integration.test.ts",
+          "minCases": 11
         },
         {
           "file": "tests/lx-e3-classroom-live.integration.test.ts",

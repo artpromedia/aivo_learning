@@ -1,10 +1,49 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import {
   resolveLearnerCalendar,
   teacherLessonAssignments,
   assignmentCompletionLedger,
   lessonSessions,
+  learnerProjects,
+  learnerProjectMilestones,
 } from "@aivo/db";
+
+/**
+ * E2 project work: each ACTIVE project contributes at most its next open
+ * milestone under `project-milestone:<projectId>:<milestoneId>` — the same
+ * identity and rule as learning-svc's listProjectWorkItems — so the day
+ * planner's id merge counts it once and it never doubles as an assignment.
+ * Project work is never `required`; unknown minutes stay null.
+ */
+async function readProjectWork(db: any, learnerId: string, tenantId: string) {
+  const active = await db
+    .select({ id: learnerProjects.id, title: learnerProjects.title })
+    .from(learnerProjects)
+    .where(and(eq(learnerProjects.tenantId, tenantId), eq(learnerProjects.learnerId, learnerId), eq(learnerProjects.status, "active")))
+    .limit(51);
+  if (!active.length) return { items: [], truncated: false };
+  const open = await db
+    .select()
+    .from(learnerProjectMilestones)
+    .where(and(inArray(learnerProjectMilestones.projectId, active.slice(0, 50).map((p: any) => p.id)), inArray(learnerProjectMilestones.status, ["planned", "in_progress"])))
+    .orderBy(asc(learnerProjectMilestones.position));
+  const items = [];
+  for (const p of active.slice(0, 50)) {
+    const next = open.find((m: any) => m.projectId === p.id);
+    if (!next) continue;
+    items.push({
+      id: `project-milestone:${p.id}:${next.id}`,
+      projectId: p.id,
+      milestoneId: next.id,
+      projectTitle: p.title,
+      title: next.title,
+      minutes: Number.isInteger(next.estimatedMinutes) && next.estimatedMinutes > 0 ? next.estimatedMinutes : null,
+      dueAt: next.dueAt ? new Date(next.dueAt).toISOString() : null,
+      required: false,
+    });
+  }
+  return { items, truncated: active.length > 50 };
+}
 
 /** Read model only. Assignment versions/deadlines remain with learning-svc. */
 export async function readLearnerDayContext(
@@ -42,12 +81,13 @@ export async function readLearnerDayContext(
     )
     .orderBy(desc(lessonSessions.completedAt))
     .limit(201);
+  const projectWork = await readProjectWork(db, learnerId, tenantId);
   return {
     version: "learner-day-context/v1",
     learnerId,
     ...calendar,
     asOf: now.toISOString(),
-    truncated: assignments.length > 100 || completed.length > 200,
+    truncated: assignments.length > 100 || completed.length > 200 || projectWork.truncated,
     assignments: assignments.slice(0, 100).map((a: any) => ({
       id: `assignment:${a.id}:${a.version}`,
       assignmentId: a.id,
@@ -64,6 +104,8 @@ export async function readLearnerDayContext(
       // Completing related practice never erases this school's obligation.
       required: true,
     })),
+    // Additive (E2): learner project milestones, read model only.
+    projectWork: projectWork.items,
     completed: completed
       .slice(0, 200)
       .map((s: any) => ({

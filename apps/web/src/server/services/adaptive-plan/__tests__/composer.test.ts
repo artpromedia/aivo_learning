@@ -16,7 +16,7 @@
  *   • the plan is deterministic per (tenant, learner, day): one row, stable
  *     id, same items on re-read; cross-tenant state never leaks in.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import type { Step } from "@aivo/lesson-shell";
 import { createTestDb, type Db } from "../../../db/client";
@@ -33,6 +33,14 @@ import {
   toReviewCheckVM,
   RETENTION_POLICY_VERSION,
 } from "../composer";
+
+// The family-svc day context is absent by default (no upstream configured),
+// exactly as before; individual tests can supply one.
+const dayContextMock = vi.hoisted(() => ({ value: null as unknown }));
+vi.mock("../dayContext", () => ({ readDayContext: async () => dayContextMock.value }));
+afterEach(() => {
+  dayContextMock.value = null;
+});
 
 const NOW = new Date("2026-08-27T12:00:00.000Z");
 const TENANT_A = "tenant-a";
@@ -320,5 +328,42 @@ describe("readTodayPlan", () => {
     const bound = second.plan.items.find((i) => i.id === choice.id);
     expect(bound?.kind).toBe("build");
     expect(bound?.href).toBe("/learner/stage/" + target);
+  });
+});
+
+describe("E2 project work in the one workload path", () => {
+  const P = "11111111-1111-4111-8111-111111111111";
+  const M = "22222222-2222-4222-8222-222222222222";
+  const item = { id: `project-milestone:${P}:${M}`, projectId: P, milestoneId: M, projectTitle: "My cell guide", title: "Label the parts you know", minutes: 20, dueAt: null, required: false as const };
+  const context = (projectWork: unknown[]) => ({
+    version: "learner-day-context/v1", learnerId: LEARNER_A, timezone: "UTC", timezoneSource: "family_calendar",
+    availableMinutes: 60, restDays: [], offlineDays: [], truncated: false, assignments: [], completed: [], projectWork,
+  });
+
+  it("plans a project milestone once, under its stable identity, and consumes its time once", async () => {
+    // A duplicated identity (e.g. a stale mirror) never doubles the work or its minutes.
+    dayContextMock.value = context([item, { ...item }]);
+    const { plan } = await readTodayPlan(db, actorA, NOW);
+    expect(plan.projectWork).toHaveLength(2);
+    expect(new Set(plan.projectWork.map((w) => w.id)).size).toBe(1);
+    expect(plan.workload.recommendedIds.filter((id) => id === item.id)).toHaveLength(1);
+    expect(plan.workload.requiredIds).not.toContain(item.id);
+    expect(plan.projectWork[0]).toMatchObject({ recommended: true, href: `/learner/projects/${P}` });
+    // Project work is planned, not a second Today card.
+    expect(plan.items.some((i) => i.id === item.id)).toBe(false);
+  });
+
+  it("an unknown duration stays unknown and is deferred rather than invented", async () => {
+    dayContextMock.value = context([{ ...item, minutes: null }]);
+    const { plan } = await readTodayPlan(db, actorA, NOW);
+    expect(plan.workload.deferred).toContainEqual({ id: item.id, reason: "duration_unknown" });
+    expect(plan.projectWork[0].recommended).toBe(false);
+  });
+
+  it("a rest day recommends no project work", async () => {
+    dayContextMock.value = { ...context([item]), restDays: ["2026-08-27"] };
+    const { plan } = await readTodayPlan(db, actorA, NOW);
+    expect(plan.workload.recommendedIds).not.toContain(item.id);
+    expect(plan.workload.deferred).toContainEqual({ id: item.id, reason: "rest_day" });
   });
 });

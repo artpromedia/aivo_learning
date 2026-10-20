@@ -659,6 +659,8 @@ export interface TodayPlanRead {
     pendingReviewCount: number; pendingReviewCountIsLowerBound: boolean;
     optionalItems: TodayPlanItemVM[];
     requiredWork: Array<{ id: string; title: string; minutes: number | null; dueAt: string | null; requiredToday: boolean; href: string | null }>;
+    /** E2 project milestones: one per active project, planned through the same allocator (never a second Today task). */
+    projectWork: Array<{ id: string; projectId: string; title: string; projectTitle: string; minutes: number | null; dueAt: string | null; recommended: boolean; href: string }>;
   };
   planRow: s.WebAdaptiveDailyPlan;
 }
@@ -785,6 +787,9 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
     completedDurationUnknown: !!dayContext?.truncated || identityAccountingPartial || [...completed.values()].some((c) => c.minutes === null),
     restDay: matchDay(dayContext?.restDays ?? []), offlineDay: matchDay(dayContext?.offlineDays ?? []),
     items: [...requiredWork.map((a) => ({ id: a.id, minutes: a.minutes, required: a.requiredToday, priority: a.requiredToday ? 0 : 3 })),
+      // Project work carries its stable project-milestone identity, so the
+      // allocator's id merge consumes its time exactly once.
+      ...(dayContext?.projectWork ?? []).map((w) => ({ id: w.id, minutes: w.minutes, required: false, priority: 3 })),
       ...composed.items.filter((i) => i.kind !== "reset" && i.itemState !== "completed").map((i) => ({ id: i.id, minutes: i.estMinutes ?? null, required: false, priority: i.kind === "resume" ? 1 : i.kind === "review" ? 2 : 3 }))] });
   const recommended = new Set(workload.recommendedIds);
   const visible = composed.items.filter((i) => i.kind === "reset" || i.itemState === "completed" || recommended.has(i.id));
@@ -793,6 +798,8 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
     plan: {
       day: planDate, timezone, workloadSourceState: !dayContext ? "unavailable" : dayContext.truncated || identityAccountingPartial || dayContext.timezoneSource === "unavailable" ? "partial" : "live",
       workload, deferredItems, requiredWork,
+      projectWork: (dayContext?.projectWork ?? []).map((w) => ({ id: w.id, projectId: w.projectId, title: w.title, projectTitle: w.projectTitle, minutes: w.minutes, dueAt: w.dueAt,
+        recommended: recommended.has(w.id), href: `/learner/projects/${encodeURIComponent(w.projectId)}` })),
       pendingReviewCount: Math.max(0, inputs.dueChecks.length - composed.items.filter(i => i.kind === "review").length),
       pendingReviewCountIsLowerBound: inputs.dueChecks.length > 100,
       optionalItems: deferredItems.filter(i => workload.deferred.some(d => d.id === i.id && d.reason === "capacity_unknown")),
